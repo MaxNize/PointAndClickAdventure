@@ -6,7 +6,7 @@ import { AXIS, yearX } from "../../assets-src/tafel/geschichte.ts";
 import { PICTURES } from "../../assets-src/tafel/pictures.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { isVisible } from "@engine/core/state/conditions.ts";
-import { content, DARK, LIGHT, play, roomOf } from "./kapitel1Stage.ts";
+import { content, DARK, LIGHT, play, roomOf, writtenOn } from "./kapitel1Stage.ts";
 
 const W1 = [...LIGHT, "k1.r01.geloest"], W2 = [...W1, "zeit.s1w2"], W4 = [...W1, "k1.w2.freunde", "zeit.s1w4"];
 const TIMES: [when: string, flags: string[], shown: string[]][] = [
@@ -23,13 +23,6 @@ test("FA-E-40: Auf der Tafel steht in jeder Stunde das passende Bild", (t) => {
     assert.deepEqual(parts.filter(([, p]) => isVisible(p.visibleIf, game.state)).map(([name]) => name), shown, when);
   }
 });
-
-/** Was mit Kreide geschrieben ist, ohne die Striche zu bauen */
-function writtenOn(part: string): string[] {
-  const out: string[] = [], c = new Proxy({}, { get: (_, key) => (text: unknown) => { if (key === "write") out.push(String(text)); return 0; } }) as Chalk;
-  PICTURES[part.replace("tafel-", "") as keyof typeof PICTURES](c);
-  return out;
-}
 
 test("FA-E-40: Was Vita an der Tafel vorliest, steht in dieser Stunde wirklich dort", () => {
   const said = TIMES.map(([when, flags, shown]) => {

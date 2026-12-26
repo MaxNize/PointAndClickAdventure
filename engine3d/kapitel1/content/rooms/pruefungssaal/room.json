@@ -1,5 +1,302 @@
 {
   "schemaVersion": 1,
   "id": "pruefungssaal",
-  "hotspots": { "hotspot-tuer-korridor": {} }
+  "parts": {
+    "r05-tisch": { "visibleIf": { "flag": "zeit.s1w19" } },
+    "r05-kupfer": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.leicht" } }] } },
+    "r05-kupfer-getrennt": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.leicht" }] } },
+    "r05-schwefel": {
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+          { "not": { "flag": "k1.r05.klumpen" } },
+          { "not": { "flag": "k1.r05.warm" } }
+        ]
+      }
+    },
+    "r05-klumpen": {
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+          { "flag": "k1.r05.klumpen" }
+        ]
+      }
+    },
+    "r05-weich": {
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+          { "flag": "k1.r05.warm" },
+          { "not": { "flag": "k1.r05.fertig" } },
+          { "not": { "flag": "k1.r05.gold" } }
+        ]
+      }
+    },
+    "r05-schmutz": {
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+          { "flag": "k1.r05.getrennt" },
+          { "not": { "flag": "k1.r05.sauber" } }
+        ]
+      }
+    },
+    "r05-rein": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s1w19" }, { "any": [{ "flag": "k1.r05.fertig" }, { "flag": "k1.r05.gold" }] }]
+      }
+    },
+    "r05-gold": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.gold" }] } },
+    "r05-sand-1": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-1" } }] } },
+    "r05-sand-2": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-2" } }] } },
+    "r05-sand-3": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-3" } }] } }
+  },
+  "hotspots": {
+    "hotspot-tuer-korridor": {
+      "verbs": { "look": [{ "type": "say", "text": "Da geht es zurück in den Korridor. Jetzt nicht." }] },
+      "exit": {
+        "if": { "any": [{ "not": { "flag": "zeit.s1w19" } }, { "flag": "k1.r05.geloest" }] },
+        "else": [{ "type": "say", "text": "Wer jetzt hinausgeht, ist durchgefallen. Und Honor stünde allein hier." }]
+      }
+    },
+    "hotspot-klaerwasser": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "klaerwasser" },
+            "then": [{ "type": "say", "text": "Klärwasser. Es trennt, was nicht zusammengehört. Meistens." }],
+            "else": [{ "type": "say", "text": "Leer. Das Rezept steht in meinem Buch." }]
+          }
+        ]
+      }
+    },
+    "hotspot-bindeleim": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "bindeleim" },
+            "then": [{ "type": "say", "text": "Bindeleim. Er hält alles fest. Auch die Fehler." }],
+            "else": [{ "type": "say", "text": "Leer. Das Rezept steht in meinem Buch." }]
+          }
+        ]
+      }
+    },
+    "hotspot-zinnfigur": {
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Meine Zinnfigur aus der Aufnahmeprüfung. Sie steht noch genau da, wo ich sie stehen gelassen habe."
+          }
+        ],
+        "take": [{ "type": "say", "text": "Die hat ihre Prüfung hinter sich." }]
+      }
+    },
+    "hotspot-sanduhr": {
+      "name": "Sanduhr",
+      "walkTo": { "x": 1120, "y": 650 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s1w19" },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Drei Striche sind ins Glas geritzt. Neben dem letzten hat jemand ein Gesicht gemalt. Es weint."
+          }
+        ],
+        "use": [{ "type": "say", "text": "Umdrehen gilt nicht. Das hat bestimmt schon einer versucht." }]
+      }
+    },
+    "hotspot-aufgabe": {
+      "name": "Prüfungsaufgaben",
+      "walkTo": { "x": 800, "y": 650 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Zwei Schalen. Links Kupfer und Zinn, rechts Schwefel. Der Zettel daneben sagt nur: „Trennen und verbinden.“"
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "hasItem": "klaerwasser" }, { "hasItem": "bindeleim" }] },
+            "then": [
+              { "type": "startDialog", "dialog": "raetsel-r05-spiel" },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r05.fertig" },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "r05-geschafft" },
+                  { "type": "startCutscene", "cutscene": "r05-lob" },
+                  { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r05.splitter" },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "r05-splitter" },
+                      { "type": "startCutscene", "cutscene": "r05-lob" },
+                      { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r05.abgelaufen" },
+                        "then": [
+                          { "type": "startCutscene", "cutscene": "r05-abgelaufen" },
+                          { "type": "startCutscene", "cutscene": "r05-lob" },
+                          { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k1.r05.leicht" },
+                            "then": [
+                              { "type": "startCutscene", "cutscene": "r05-leicht" },
+                              { "type": "startCutscene", "cutscene": "r05-lob" },
+                              { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Erst brauche ich Klärwasser und Bindeleim. Die Rezepte stehen in meinem Buch."
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "splitter": [
+          { "type": "setFlag", "flag": "k1.r05.splitter" },
+          { "type": "startCutscene", "cutscene": "r05-splitter" },
+          { "type": "startCutscene", "cutscene": "r05-lob" },
+          { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+        ],
+        "geschichtsbuch": [
+          {
+            "type": "say",
+            "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
+          }
+        ],
+        "klaerwasser": [{ "type": "say", "text": "Gleich. Erst sage ich, welche Aufgabe ich nehme." }],
+        "bindeleim": [{ "type": "say", "text": "Gleich. Erst sage ich, welche Aufgabe ich nehme." }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "statist-pruefer",
+      "x": 460,
+      "y": 370,
+      "facing": "front",
+      "walkTo": { "x": 490, "y": 570 },
+      "visibleIf": { "flag": "zeit.s1w19" },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Grünspan und altes Papier. Derselbe Prüfer. Er sieht mich an, als wäre ich eine andere."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Fragen beantworte ich nachher. Dann nützen sie dir nichts mehr.",
+            "speaker": "statist-pruefer"
+          }
+        ]
+      }
+    },
+    {
+      "character": "gloria-vitrum-ehrgeiziger-mitschueler",
+      "x": 1060,
+      "y": 350,
+      "facing": "front",
+      "walkTo": { "x": 880, "y": 640 },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.leer" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Glas. Man sieht ihm an, wie dringend er drankommen will." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "gloria.vorgestellt" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Hast du die Antwort schon? Ich hab drei. Eine davon bestimmt.",
+                "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Gloria Vitrum. Merk dir den Namen, bald steht er irgendwo dran!",
+                "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+              },
+              { "type": "say", "text": "Vita." },
+              {
+                "type": "say",
+                "text": "Kenn ich! Zweite Reihe, hebt nie die Hand. Warum hebst du nie die Hand?",
+                "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+              },
+              { "type": "setFlag", "flag": "gloria.vorgestellt" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 1330,
+      "y": 480,
+      "facing": "left",
+      "walkTo": { "x": 1180, "y": 650 },
+      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.leer" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Er hat seine drei Federn nach Größe sortiert. Jetzt sortiert er sie zurück." }
+        ],
+        "talk": [{ "type": "startDialog", "dialog": "r05-honor" }]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 640,
+      "y": 190,
+      "facing": "front",
+      "walkTo": { "x": 740, "y": 330 },
+      "visibleIf": { "flag": "zeit.s1w19" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Siegelwachs. Das habe ich schon einmal gerochen, nachts im Gang." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Lass dich nicht stören. Ich bin gar nicht hier.",
+            "speaker": "ordo-cera-kommunikator"
+          }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.begonnen" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "r05-beginn" }]
+    }
+  ]
 }

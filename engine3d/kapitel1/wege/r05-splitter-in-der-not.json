@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 1900, "y": 250, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "honor.vorgestellt",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "gebet.gesprochen",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "k1.w2.vitrine",
+      "k1.w2.schlaf",
+      "k1.w4.leihzettel",
+      "k1.r09.begonnen",
+      "k1.r09.geloest",
+      "k1.r07.begonnen",
+      "k1.r07.geloest",
+      "festsaal.betreten",
+      "k1.w19.begonnen",
+      "zeit.s1w19"
+    ],
+    "inventory": [
+      { "item": "bindeleim", "count": 1 },
+      { "item": "klaerwasser", "count": 1 },
+      { "item": "splitter", "count": 1 },
+      { "item": "geschichtsbuch", "count": 1 }
+    ]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-pruefungssaal" },
+    { "do": "interact", "target": "hotspot-aufgabe", "verb": "use" },
+    { "do": "choose", "option": "zeigen" },
+    { "do": "choose", "option": "klaerwasser" },
+    { "do": "choose", "option": "bindeleim" },
+    { "do": "choose", "option": "splitter" },
+    { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" }
+  ],
+  "expect": {
+    "flags": ["k1.r05.geloest", "rettung.gloria", "k1.r05.splitter", "zeit.s1w20"],
+    "without": ["zeit.s1w19", "k1.r05.abgelaufen"],
+    "items": ["pruefungspreis", "splitter"],
+    "ended": false
+  }
+}
