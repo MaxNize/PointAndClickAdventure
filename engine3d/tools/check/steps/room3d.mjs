@@ -20,6 +20,7 @@ import { formatIssue, suggest } from "../../../src/world/issues.ts";
 import { builtExtras } from "../../../src/world/layerWorld.ts";
 import { loadGame } from "../../../src/world/loadGame.ts";
 import { checkPassages } from "../../../src/world/passageChecks.ts";
+import { checkRests } from "../../../src/world/restChecks.ts";
 import { checkRoom } from "../../../src/world/roomChecks.ts";
 import { checkSources } from "../../../src/world/sourceChecks.ts";
 import { ROOT } from "../../lib/alias.mjs";
@@ -50,7 +51,7 @@ function checkGame(root, game, { content, world, rooms, own, issues }, reports, 
   const all = [...world.issues, ...issues, ...effectIssues, ...palettes.issues, ...builtExtras(world.extras, reports.nodes)];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
-    if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes), ...checkPalettes(composed, palettes, effects, painted));
+    if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes), ...checkRests(composed, def), ...checkPalettes(composed, palettes, effects, painted));
     else if (!issues.length) all.push({ level: "error", code: "room3d.base-missing", file: `world3d/${id}/base.json`, message: "fehlt oder ist ungültig" });
   }
   for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in ${game.content} nicht. ${suggest(id, content.rooms.keys())}` });

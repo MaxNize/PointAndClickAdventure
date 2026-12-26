@@ -96,7 +96,7 @@ Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
 | `walk` | etwas auf Beinen loslaufen lassen, siehe [laufwerk.md](laufwerk.md) |
 | `mood`, `change`, `liquid` | [Stimmung, Verwandlung, Flüssigkeit](effekte.md) |
 
-`signals` lösen dasselbe über eine Bedingung aus, ohne Raumteil. Was kein Antrieb nennt, läuft immer.
+`signals` lösen dasselbe über eine Bedingung aus, ohne Raumteil. Was kein Antrieb nennt, läuft immer. Wo Figuren sitzen, sagt `rests`, siehe [ruheplatz.md](ruheplatz.md).
 
 | Regel | Fehlercode |
 |---|---|

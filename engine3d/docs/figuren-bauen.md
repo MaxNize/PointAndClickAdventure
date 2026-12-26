@@ -136,6 +136,22 @@ rig.settle();                  // nach Raumwechsel oder Einblenden
 
 `capsules[]` halten den Stoff vom Körper fern: `from`, `to`, `radius`, dazu `offset` und `only: "scarf"`. Kniet eine Figur, braucht die Schleppe eine Kapsel quer über den Fersen (Vita: `foot_l` nach `foot_r`), sonst sinkt sie zwischen die Beine, und die Stiefel stehen hindurch. Eine Kette weicht nur Kapseln aus, nie einer anderen Kette: Liegt eine Schleppe über dem Rock, braucht ihr oberes Glied fast dieselbe `stiff` wie er, sonst sticht er bei schnellen Bewegungen hindurch. Im Betrachter laufen Clips so wie im Spiel, `rig=0` zeigt den nackten Clip, `look=x,y,z` und `reach=x,y,z` setzen Ziele.
 
+## Sitzen
+
+Sitzen ist kein Clip, sondern gerechnet (`src/world/restPose.ts`): `rig.rest({ height: 0.56, desk: { height: 0.79, edge: 0.23 } }, haltung)`, danach `rig.settle()`. Der Knoten der Figur steht unter der Mitte des Sitzes und blickt über die Platte. `rig.rest()` lässt sie wieder stehen. Im Raum ruft das niemand von Hand auf: Dort genügt ein [Ruheplatz](vertrag/ruheplatz.md) in den Daten.
+
+| Datei | |
+|---|---|
+| `restMeasure.ts` | liest Schenkel, Ärmel, Hände und Stoff einmal aus dem Netz. Eine neue Figur braucht keine Angabe |
+| `restPose.ts` | nach dem Clip Becken und Beine, dann der Blick, danach Arme und Hände. Brust, Hals und Kopf behalten den Clip. Trägt eine Hand etwas (`prop_l`, `prop_r`), behält auch sie ihn |
+| `seating.ts` | merkt sich den Sitz und ruft die beiden anderen an ihrer Stelle im Bild auf |
+| `restCloth.ts` | Ruheform der Ketten an `hips`: vorn über die Schenkel, hinten sitzt sie darauf. Ein Stück nur hinten, etwa eine Schleppe, hängt über die Sitzkante |
+
+- **Haltung** (`Posture`): Neigung, Kopf, Füße und je Hand ein Ort auf der Platte, `wange`, `schoss` oder `clip`. Beispiele: `src/viewer/seat.ts`.
+- **Blick:** Im Sitzen dreht der Oberkörper mit, es gelten die Grenzen aus `SEATED_LOOK` statt `look`. `turn` setzt die Figur schräg, die Platte bleibt gerade.
+- **Ansehen:** `npm run shot -- --scene viewer --query "scene=figur&figur=<id>&sitz=0.56&platte=0.79" --view vorn,seite,hinten`, dazu `drehung`, `haltung`, `blick` und `reihe` (Kopf von `src/viewer/scenes/figur.ts`).
+- **Prüfen:** `node --import ./tools/lib/alias.mjs tools/check/seat.ts [id …]` misst jeden Netzpunkt gegen Sitz, Platte, Fach, Rückwand und Wangen. Mitschüler dürfen höchstens 1 cm hineinragen (`seat.test.ts`).
+
 ## Im Spiel
 
 Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.json` da sind. Fehlt eins davon, steht dort bei `lio`, `vita`, `kolben` und `hubert` ein Graukasten (Maße in `src/world/figures.ts`), bei jeder anderen Figur bricht das Spiel mit `figure.unknown` ab: Der Startraum startet nicht, in einen späteren Raum kommt man nicht hinein, die Tür wartet ohne Ende. Ob Quelle und Angaben da sind, prüft `npm run check -- room3d` (`room3d.figure-missing`). Eine neue Figur braucht keinen Code. Steht sie in mehreren Räumen, bekommt jede ihr eigenes Skelett, Netz und Material bleiben gemeinsam.

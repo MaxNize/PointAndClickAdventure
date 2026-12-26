@@ -12,12 +12,12 @@ import { readWays } from "../../tools/lib/ways.mjs";
 import { applySavedState } from "@engine/core/save/loadState.ts";
 import { atRest } from "@engine/core/walkthrough/steps.ts";
 import { nodeShotName, PLAYER_SPEAKER, shotName } from "../features/director/dialogShots.ts";
-import { content, roomOf, worlds } from "./kapitel1Stage.ts";
+import { content, roomOf, SEATED, worlds } from "./kapitel1Stage.ts";
 import { createRoomFrame, METERS_PER_UNIT as U } from "./roomFrame.ts";
 import type { RoomCamera } from "./schema.ts";
 import { applyFov } from "./viewCamera.ts";
 
-type Who = { id: string; x: number; z: number };
+type Who = { id: string; x: number; z: number; /** So viel tiefer liegt der Kopf, wenn sie sitzt (m) */ low?: number };
 export type Said = { room: string; /** Gespräch oder Szene */ id: string; scene: boolean; /** Gespräch in einer Szene */ talk?: string; speaker: string; nth: number; camera: string; view: RoomCamera; people: Who[] };
 type Mark = number | { when?: object & { says?: string; nth?: number }; mark?: string; after?: number };
 type Key = RoomCamera & { t: number };
@@ -26,7 +26,7 @@ type Scene = { on: string; marks?: Record<string, Mark>; shots: { mark?: string;
 type Runtime = ReturnType<typeof createRuntime>;
 
 const KIND = 1.14, GROWN = 1.63;
-/** Scheitel über dem Boden (m). Haare und Mützen eingerechnet */
+/** Scheitel im Stehen über dem Boden (m), Haare und Mützen eingerechnet. `headOf` rechnet auch das Sitzen */
 export const topOf = (id: string) => (/kind-am-incendium/.test(id) ? KIND : GROWN) + 0.02;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * Math.min(1, Math.max(0, k));
 
@@ -73,8 +73,8 @@ function createClock(room: string, id: string, scene: Scene) {
 
 /** Wer im Raum steht, geführte Figuren dort, wo die Szene sie gerade hat */
 function peopleIn(state: Runtime["state"], clock: ReturnType<typeof createClock> | undefined): Who[] {
-  const spot = (id: string, x: number, z: number): Who => { const [lx, lz] = clock?.led(id) ?? [x * U, z * U]; return { id, x: lx, z: lz }; };
-  return [spot(PLAYER_SPEAKER, state.player.x, state.player.y), ...placementsOf(roomOf(state.room), state).map((c) => spot(c.character, c.x, c.y))];
+  const spot = (id: string, x: number, z: number, rest?: string): Who => { const led = clock?.led(id), [lx, lz] = led ?? [x * U, z * U]; return { id, x: lx, z: lz, low: rest === undefined || led ? 0 : SEATED }; };
+  return [spot(PLAYER_SPEAKER, state.player.x, state.player.y), ...placementsOf(roomOf(state.room), state).map((c) => spot(c.character, c.x, c.y, c.rest))];
 }
 /** Ansicht eines Satzes im Gespräch. `undefined`, wenn eine Szene das Gespräch führt oder das Bild des Raums bleibt */
 function talkCamera(room: string, dialog: string, node: string, speaker: string): string | undefined {
@@ -111,6 +111,7 @@ export function everythingSaid(): Said[] {
 }
 
 const HEAD = 0.15, FACE = 0.2;
+const headOf = ({ id, low = 0 }: Who) => topOf(id) - low;
 /** Der Kopf im Bild (−1 bis 1), `undefined` hinter der Kamera */
 function lookAt({ room, view }: Said) {
   const frame = createRoomFrame(worlds.get(room)!.frame), camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), at = ([x, y, z]: RoomCamera["position"]) => frame.toWorld([x / U, z / U], y);
@@ -128,8 +129,8 @@ function inTheWay(from: Vector3, face: Vector3, foot: Vector3, top: number): boo
 /** Was am Bild eines Satzes nicht stimmt. Steht der Sprecher nicht im Raum (Creta hinter der Tür), zählt der Blickpunkt. */
 export function hiddenSpeaker(said: Said): string[] {
   const { from, point, see } = lookAt(said), { people, speaker, view: { target: [x, y, z] } } = said, who = people.find((p) => p.id === speaker && p.z > 0);
-  const face = who ? point(who, topOf(speaker) - FACE) : point({ id: "", x, z }, y), seen = see(face), away = !seen || Math.max(Math.abs(seen.x), Math.abs(seen.y)) > 0.95;
-  const others = people.filter((o) => o !== who && o.z > 0 && inTheWay(from, face, point(o, 0), topOf(o.id)));
+  const face = who ? point(who, headOf(who) - FACE) : point({ id: "", x, z }, y), seen = see(face), away = !seen || Math.max(Math.abs(seen.x), Math.abs(seen.y)) > 0.95;
+  const others = people.filter((o) => o !== who && o.z > 0 && inTheWay(from, face, point(o, 0), headOf(o)));
   return [...(away ? [`${speaker} nicht im Bild`] : []), ...others.map((o) => `${o.id} steht vor ${speaker}`)];
 }
 
@@ -146,7 +147,7 @@ export function peeping(said: Said): string[] {
 export function cutHeads(said: Said): string[] {
   const { point, see } = lookAt(said);
   return said.people.filter((p) => p.z > 0).flatMap((p) => {
-    const top = see(point(p, topOf(p.id))), chin = see(point(p, topOf(p.id) - 0.3));
+    const top = see(point(p, headOf(p))), chin = see(point(p, headOf(p) - 0.3));
     return top && chin && Math.abs(top.x) < 0.85 && top.y > 1 && chin.y > -1 && chin.y < 1.6 ? [`${p.id} oben abgeschnitten`] : [];
   });
 }
