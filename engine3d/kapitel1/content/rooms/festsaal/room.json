@@ -345,7 +345,7 @@
               },
               {
                 "type": "say",
-                "text": "Den Rest hat er nicht angerührt."
+                "text": "Der Rest ist so nass wie vorher."
               }
             ],
             "else": [
@@ -689,7 +689,7 @@
         "look": [
           {
             "type": "say",
-            "text": "„Gloria Vitrum“. Kein Staub, nicht einmal oben. Wie hat sie das gemacht?"
+            "text": "„Gloria Vitrum“. Kein Staub, nicht einmal oben. Wie hat er das gemacht?"
           }
         ]
       }
@@ -1012,7 +1012,7 @@
                 "then": [
                   {
                     "type": "say",
-                    "text": "Frag den mit dem Koffer. Der riecht wie das Siegel aussieht.",
+                    "text": "Frag den mit dem Koffer. Der riecht, wie das Siegel aussieht.",
                     "speaker": "patiens-charta-schueler-ohne-post"
                   }
                 ],
