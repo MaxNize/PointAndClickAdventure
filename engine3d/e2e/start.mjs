@@ -76,6 +76,9 @@ function hands(page) {
     async combine(s) { await page.locator(`[data-inventory-item="${s.a}"]`).click({ button: "right" }); await entry('[data-entry="combine"]'); await entry(`[data-item="${s.b}"]`); },
     async craft(s) {
       if (!(await book.count())) await page.locator("[data-testid=recipe-book-button]").click({ timeout: 5000 });
+      // Das Buch schlägt neue Rezepte auf. Steht das gesuchte auf einer anderen Seite, führt das Register hin.
+      await book.waitFor({ timeout: 5000 });
+      if (!(await page.locator(`[data-craft="${s.recipe}"]`).count())) await page.locator(`[data-register="${s.recipe}"]`).click({ timeout: 5000 });
       const { inventory: before } = await state();
       await page.locator(`[data-craft="${s.recipe}"]`).click({ timeout: 5000 });
       if (JSON.stringify((await state()).inventory) === JSON.stringify(before)) throw new Error("„Herstellen“ legt nichts ins Inventar");
