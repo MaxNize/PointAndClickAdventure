@@ -6,14 +6,14 @@ import type { WorldState } from "@engine/core/state/conditions.ts";
 export type Seat = {
   /** Nach jeder Änderung am Spielstand: Gilt jetzt ein anderer Eintrag? */
   look(): void;
-  /** Zieht um, wenn es ansteht. Solange eine Szene die Figur führt (`free` false), bleibt der Umzug vorgemerkt. */
-  settle(free: boolean): void;
+  /** Zieht um, wenn es ansteht. Solange eine Szene die Figur führt (`free` false), bleibt der Umzug vorgemerkt. `snap`: Niemand sieht sie, sie steht sofort dort. */
+  settle(free: boolean, snap?: boolean): void;
 };
 
-export function createSeat(def: Room, character: string, state: WorldState, move: () => void): Seat {
+export function createSeat(def: Room, character: string, state: WorldState, move: (snap: boolean) => void): Seat {
   let last = homeOf(def, character, state), due = false;
   return {
     look() { const now = homeOf(def, character, state); due ||= now !== last; last = now; },
-    settle(free) { if (due && free) { due = false; move(); } },
+    settle(free, snap = false) { if (due && free) { due = false; move(snap); } },
   };
 }
