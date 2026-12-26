@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "emitters": { "lichtstaub": { "effect": "dust", "node": "emit:lichtbahn", "rate": 7 } }
+}
