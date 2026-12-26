@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "gespraech-r05-honor-honor-plumbum-mitschueler": { "position": [5.35, 1.5, 4.0], "target": [6.5, 1.35, 2.45], "fov": 32 },
+    "gespraech-r05-honor-player": { "position": [7.3, 1.5, 4.6], "target": [6.0, 1.35, 3.2], "fov": 32 }
+  }
+}

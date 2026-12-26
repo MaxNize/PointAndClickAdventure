@@ -22,7 +22,7 @@ type Ride = {
   marks: Marks; path: readonly Stop[];
   /** 0: Nacht unter dem Zitat, 1: der volle Abend */ open: Curve;
   /** Balken: 0 keine, 1,44 ergibt 2,6 : 1 */ letterbox: Curve; exposure: Curve;
-  /** Bilder für „Bewegung verringern“: Zeitpunkt der Fahrt und Dauer (s). Danach folgt das Bild, in dem man spielt */ stills: readonly (readonly [at: number, sec: number])[];
+  /** Bilder für „Bewegung verringern“: Zeitpunkt der Fahrt und Dauer (s). Das erste zeigt das ganze Zitat mit seiner Quelle. Danach folgt das Bild, in dem man spielt */ stills: readonly (readonly [at: number, sec: number])[];
 };
 
 /** 2,6 : 1 im Bild von 16 : 9, `--letterbox` 1 sind 11 % je Balken */
@@ -61,7 +61,7 @@ export const RIDE: Ride = {
     { t: 48.6, position: [-0.7, 0.95, 3.3], yaw: 9, pitch: -9, fov: 34, with: 1, blur: 0.2, sharp: 2.6 },
     { t: 54, position: [3.9, 1.05, 9], yaw: 0, pitch: PLAY_PITCH, fov: 32, with: 0, blur: 0, sharp: 6.8 },
   ],
-  stills: [[9.5, 9], [30, 3], [39, 4], [44, 4]],
+  stills: [[12, 11], [30, 3], [39, 4], [44, 4]],
 };
 
 export function valueAt(curve: Curve, t: number): number {

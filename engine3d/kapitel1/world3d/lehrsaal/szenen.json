@@ -441,6 +441,59 @@
           "path": [{ "t": 0, "position": [2.25, 1.6, 4.15], "target": [2.25, 1.25, 2.6], "fov": 48 }]
         }
       ]
+    },
+    "zeit-s1w20": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "sal": { "when": { "says": "iuvare-sal-professor-alchemie", "nth": 1 } },
+        "frage": { "when": { "says": "gloria-vitrum-ehrgeiziger-mitschueler", "nth": 1 } },
+        "nein": { "when": { "says": "iuvare-sal-professor-alchemie", "nth": 2 } },
+        "honor": { "when": { "says": "honor-plumbum-mitschueler", "nth": 1 } },
+        "schluss": { "when": { "says": "iuvare-sal-professor-alchemie", "nth": 5 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.5, 2.0, 0], "fov": 46 },
+            { "t": 9, "position": [5.5, 2.9, 8.0], "target": [5.5, 2.0, 0], "fov": 46 }
+          ]
+        },
+        {
+          "mark": "sal",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.6, 1.6, 4.0], "target": [5.3, 1.35, 1.45], "fov": 32 }]
+        },
+        {
+          "mark": "frage",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.2, 1.6, 3.75], "target": [3.2, 1.35, 1.45], "fov": 32 }]
+        },
+        {
+          "mark": "nein",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.6, 1.6, 4.0], "target": [5.3, 1.35, 1.45], "fov": 32 },
+            { "t": 14, "position": [4.68, 1.57, 3.75], "target": [5.3, 1.35, 1.45], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "honor",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.05, 1.55, 3.5], "target": [6.6, 1.35, 1.65], "fov": 30 }]
+        },
+        {
+          "mark": "schluss",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.5, 2.9, 8.0], "target": [5.5, 1.8, 0], "fov": 46 },
+            { "t": 5, "position": [5.5, 3.1, 8.5], "target": [5.5, 1.8, 0], "fov": 46 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[0, 0.05], [1.6, 0.05], [3.4, 1]] },
+      "plays": [{ "do": "text", "lines": ["Semester 1, Woche 20", "Notenvergabe"], "at": [1.8, 2.6], "until": 5.6 }]
     }
   }
 }

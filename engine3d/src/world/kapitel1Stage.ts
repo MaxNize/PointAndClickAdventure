@@ -6,6 +6,8 @@ import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { placementsOf } from "@engine/core/scene/placement.ts";
 import type { Point } from "@engine/core/schema/index.ts";
 import { isVisible, type WorldState } from "@engine/core/state/conditions.ts";
+import type { Chalk } from "../../assets-src/kit/chalk.ts";
+import { PICTURES } from "../../assets-src/tafel/pictures.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { PLAYER_SPEAKER, shotName, type Talk } from "../features/director/dialogShots.ts";
@@ -158,4 +160,11 @@ export function blockedFloor(id: string): string[] {
     ...low.flatMap((f) => characters.filter((c) => Math.abs(c.x - f.mid[0]) < f.half[0] + 20 && Math.abs(c.y - f.mid[1]) < f.half[1] + 20).map((c) => `${id}: ${c.character} an ${f.asset}`)),
     ...goals.filter(([, { x, y }]) => [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].some(([dx, dy]) => !walk([x + dx!, y + dy!]))).map(([name]) => `${id}: Laufziel von ${name}`),
   ];
+}
+
+/** Was mit Kreide geschrieben ist, ohne die Striche zu bauen */
+export function writtenOn(part: string): string[] {
+  const out: string[] = [], c = new Proxy({}, { get: (_, key) => (text: unknown) => { if (key === "write") out.push(String(text)); return 0; } }) as Chalk;
+  PICTURES[part.replace("tafel-", "") as keyof typeof PICTURES](c);
+  return out;
 }

@@ -302,13 +302,25 @@
                                                     "then": [
                                                       {
                                                         "type": "say",
-                                                        "text": "„Semesterprüfung im Prüfungssaal, die Treppe hinauf. Die Sanduhr wartet nicht.“"
+                                                        "text": "„Semesterprüfung im Prüfungssaal, die Treppe hinauf. Die Sanduhr wartet nicht.“ Daneben sucht jemand einen Handschuh. Links, Wolle."
                                                       }
                                                     ],
                                                     "else": [
                                                       {
-                                                        "type": "say",
-                                                        "text": "Alte Zettel. Der neueste sucht einen Handschuh. Links, Wolle, vermisst."
+                                                        "type": "if",
+                                                        "cond": { "flag": "zeit.s1w20" },
+                                                        "then": [
+                                                          {
+                                                            "type": "say",
+                                                            "text": "„Ferien. Morgen früh gehen die Tore auf.“ Der Zettel mit dem Handschuh hängt immer noch."
+                                                          }
+                                                        ],
+                                                        "else": [
+                                                          {
+                                                            "type": "say",
+                                                            "text": "Alte Zettel. Der neueste sucht einen Handschuh. Links, Wolle, vermisst."
+                                                          }
+                                                        ]
                                                       }
                                                     ]
                                                   }
@@ -414,15 +426,24 @@
                 "type": "if",
                 "cond": { "flag": "zeit.s1w19" },
                 "then": [
-                  { "type": "startCutscene", "cutscene": "zeit-s1w20" },
                   { "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }
                 ],
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "zeit.s2w1" },
-                    "then": [{ "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }],
-                    "else": [{ "type": "say", "text": "Da oben habe ich jetzt nichts zu tun." }]
+                    "cond": { "flag": "zeit.s1w20" },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "abend-w20" },
+                      { "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "zeit.s2w1" },
+                        "then": [{ "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }],
+                        "else": [{ "type": "say", "text": "Da oben habe ich jetzt nichts zu tun." }]
+                      }
+                    ]
                   }
                 ]
               }
@@ -454,7 +475,7 @@
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "zeit.s1w19" },
+                    "cond": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] },
                     "then": [
                       { "type": "say", "text": "Schnee. Dem Baum steht er." }
                     ],
@@ -531,11 +552,22 @@
     "jahr-sommernacht": { "visibleIf": { "flag": "zeit.s2w14" } },
     "fenster-abend": {
       "visibleIf": {
-        "any": [{ "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] }, { "flag": "zeit.s1w20" }]
+        "any": [
+          { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] },
+          { "all": [{ "flag": "zeit.s1w20" }, { "flag": "k1.w20.abend" }] }
+        ]
       }
     },
     "herbst-abend": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.r03.vorbei" }] } },
-    "schnee-tag": { "visibleIf": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20-morgen" }] } },
+    "schnee-tag": {
+      "visibleIf": {
+        "any": [
+          { "flag": "zeit.s1w19" },
+          { "flag": "zeit.s1w20-morgen" },
+          { "all": [{ "flag": "zeit.s1w20" }, { "not": { "flag": "k1.w20.abend" } }] }
+        ]
+      }
+    },
     "guttas-tuer-zu": { "visibleIf": { "not": { "flag": "gutta.tuer-offen" } } },
     "guttas-tuer-offen": { "visibleIf": { "flag": "gutta.tuer-offen" } },
     "vitrine-stein": { "visibleIf": { "flag": "k1.r03.vorbei" } },

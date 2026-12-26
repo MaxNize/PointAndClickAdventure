@@ -28,8 +28,8 @@ function begun(...more: string[]): WorldState {
 }
 
 /** Wie `begun`, aber zu einer anderen Zeit */
-function timeOnly(time: string): WorldState {
-  const { flags, inventory } = begun(time);
+function timeOnly(time: string, ...more: string[]): WorldState {
+  const { flags, inventory } = begun(time, ...more);
   return { flags: new Set([...flags].filter((f) => f === time || !f.startsWith("zeit."))), inventory };
 }
 
@@ -74,8 +74,33 @@ const EVENING: Running = {
 for (const [when, rooms, flags] of [["am Tag nach dem Beginn", DAY, []], ["am Abend", EVENING, ["tag.abend"]]] as const) for (const [id, expected] of Object.entries(rooms))
   test(`FA-E-52: ${id} in Kapitel 1, ${when}: genau diese Klänge und Stimmungen laufen`, () => assert.deepEqual(running(id, begun(...flags)), expected));
 
-test("FA-E-52: In Woche 20 klingt der Lehrgang nach Winterabend und Wintermorgen, nicht nach Herbst", () => {
-  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20")), { klang: ["fenster-abendwind", "haus-knackt", "raumton", "tuerstock-knackt"], stimmung: ["gang-abend"] });
+/** Woche 19 und 20 erreicht man nicht mit Flags allein: Der Anfang der Prüfung nimmt welche weg. */
+function later(id: string, spawn: string, ...flags: string[]): WorldState {
+  const { startRoom: room, startSpawn } = content.game!, runtime = createRuntime(content, { room, spawn: startSpawn });
+  runtime.start();
+  assert.ok(settle(runtime, DEFAULTS));
+  runtime.runEffects([{ type: "clearFlag", flag: "zeit.s1w1" }, ...["vorlesung.vorbei", "k1.r01.geloest", "vorlesung.techniken-vorbei", "k1.w2.freunde", "k1.r03.vorbei", ...flags].map((flag) => ({ type: "setFlag" as const, flag })), { type: "changeRoom", room: id, spawn }]);
+  assert.ok(settle(runtime, DEFAULTS));
+  assert.equal(runtime.state.room, id);
+  return { flags: new Set(runtime.state.flags), inventory: runtime.state.inventory };
+}
+
+test("FA-E-52: In Woche 19 scheint im Prüfungssaal wieder die Sonne, statt der Dämmerung vom Herbst", () => {
+  assert.deepEqual(running("pruefungssaal", later("pruefungssaal", "von-korridor", "zeit.s1w19")), {
+    klang: ["laborregal-links-perlen", "laborregal-rechts-knistern", "pendel-her", "pendel-hin", "raumton"], stimmung: ["sonne-letzte"],
+  });
+});
+
+test("FA-E-52: Bei den Noten in Woche 20 klingt der Lehrsaal wie an jedem Tag", () => {
+  assert.deepEqual(running("lehrsaal", later("lehrsaal", "zur-notenvergabe", "zeit.s1w19", "k1.r05.geloest")), DAY.lehrsaal);
+});
+
+test("FA-E-52: In Woche 20 klingt der Lehrgang nach Wintertag, Winterabend und Wintermorgen, nicht nach Herbst", () => {
+  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20")), { klang: ["fenster-schnee", "raumton", "schnee-rutscht"], stimmung: ["gang-winter"] });
+  assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20", "k1.w20.abend")), { klang: ["fenster-abendwind", "haus-knackt", "raumton", "tuerstock-knackt"], stimmung: ["gang-abend"] });
+  // Das Fenster zeigt dieselbe Tageszeit.
+  const window = content.rooms.get("lehrgang")!.def.parts!["fenster-abend"]!.visibleIf!;
+  assert.deepEqual([timeOnly("zeit.s1w20"), timeOnly("zeit.s1w20", "k1.w20.abend")].map((s) => evalCondition(window, s)), [false, true]);
   assert.deepEqual(running("lehrgang", timeOnly("zeit.s1w20-morgen")), running("lehrgang", timeOnly("zeit.s1w19")));
 });
 
