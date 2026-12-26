@@ -135,6 +135,8 @@ Der erste Eintrag mit erfüllter Bedingung gilt. Unbekannte Figur: `room3d.actor
 
 **Mehrere Plätze (FA-E-49):** Nennt `room.json` eine Figur mehrfach, gilt der erste Eintrag mit erfülltem `visibleIf` ([Raum](../../../docs/architektur/asset-vertrag/raum.md)). In 3D bleibt sie ein Körper und zählt einmal zu den Dreiecken. Wechselt ein Flag den Platz, steht sie sofort dort. Läuft sie gerade, geht sie erst ihren Weg. Führt eine Szene sie, zieht sie nach der Szene um. Gesprächsansichten passen zu dem Platz, dessen `verbs` das Gespräch starten.
 
+**Sitzen (FA-E-51):** Nennt der Platz einen Ruheplatz (`rest`), stehen dessen Maße im Raum, siehe [ruheplatz.md](ruheplatz.md).
+
 ## Gelieferte Figuren
 
 Eine Lieferung ist ein Ordner oder ZIP mit GLB und JSON-Dateien. Beides gehört zusammen, tausch nie nur eines. Eine zweite GLB `<id>-fein.glb` ist freiwillig, für sie gilt [dasselbe wie für jede feine Fassung](#normale-und-feine-fassung). Ihre Clips liest der Bau nicht, er nimmt die der normalen. Die gelieferten Dateien bleiben unverändert (`figure.source-changed`). Was fehlt, ergänzt der Bau: Anker, dunkle Fassung, weniger Netze, Füße ohne Rutschen.

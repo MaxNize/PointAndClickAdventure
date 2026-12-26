@@ -16,6 +16,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 | Deko mehrmals verwenden | [requisite.md](requisite.md) |
 | einen Gegenstand fürs Inventar bauen | [gegenstand.md](gegenstand.md) |
 | eine Figur bauen oder einbinden | [figur.md](figur.md) |
+| eine Figur hinsetzen | [ruheplatz.md](ruheplatz.md) |
 | Stimmung, Verwandlung, Flüssigkeit, Funken oder Dampf einsetzen | [effekte.md](effekte.md) |
 | etwas auf Beinen laufen lassen | [laufwerk.md](laufwerk.md) |
 | eine Zwischensequenz ins Bild setzen | [szene.md](szene.md) |
