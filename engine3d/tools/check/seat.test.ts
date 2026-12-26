@@ -116,3 +116,13 @@ test("FA-E-51: Kurze Arme strecken sich nicht, die Hände rücken an die Kante",
   rig.rest(REST); rig.play("idle", { fade: 0 }); rig.settle(); rig.update(0);
   for (const s of ["l", "r"]) { const arm = at(`upperarm_${s}`).sub(at(`forearm_${s}`)).angleTo(at(`hand_${s}`).sub(at(`forearm_${s}`))) * 180 / Math.PI; assert.ok(arm < 140, `Ellbogen ${s} ${arm.toFixed(0)}°`); assert.ok(at(`hand_${s}`).z > REST.desk!.edge - 0.001); }
 });
+
+test("FA-E-51: An ihren Plätzen im Lehrsaal streifen Audacia und Fides keine Wange. 60 cm weiter rechts schon", async () => {
+  // Meter neben der Mitte des Pults wie in room.json (geprüft in lehrsaalSitzen.test.ts), Wangen wie in lectureBench. Links der Figur ist im Raum rechts
+  const cheeks = [-1.66, -0.553, 0.553, 1.66], at = (x: number) => benchFor(REST, { half: 2.4, cheeks: cheeks.map((c) => x - c) });
+  for (const [id, x] of [["audacia-ferrum-neue-freundin", 0.75], ["fides-stannum-neuer-freund", -0.235]] as const) {
+    const { figure, spec } = await seatedFigure(id), look = new Vector3(-1.4, 1.38, 0.27), rest = { ...REST, turn: -25 };
+    assert.deepEqual(over(measureSeat(figure, spec, { rest, blocks: at(x), look })), [], id);
+    if (x < 0) assert.ok(over(measureSeat(figure, spec, { rest, blocks: at(x + 0.6), look })).some((r) => r.includes("wange")), "eine Wange im Bein fällt nicht auf");
+  }
+});
