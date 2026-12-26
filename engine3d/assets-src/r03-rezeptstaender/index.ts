@@ -24,7 +24,7 @@ export default defineAsset({
     const seal = set(kit.place(kit.lathe([[0, 0], [0.015, 0], [0.0155, 0.002], [0.011, 0.0035], [0.009, 0.0025], [0, 0.0025]], { segments: 20, bevel: 0 }), { at: [0.075, -0.115, 0.0065], rotate: [90, 0, 0] })), clips = [-0.07, 0.07].map((x): V3 => [x, 0.148, 0.008]);
     return kit.group(
       kit.part("r03-staender", kit.mesh(kit.merge([...legs, post, ...bars].map((g) => cast(kit.paint(g, { tone: -0.3 }), { wear: 0.5 }))), "gusseisen"), kit.mesh(kit.merge([screw, ...clips.map((p) => set(kit.place(kit.bevelBox(0.012, 0.028, 0.004, { bevel: 0.001, segments: 1, rim: 0 }), { at: p })))].map((g) => cast(g, { wear: 0.6 }))), "messing"), kit.mesh(board, "holz-dunkel"),
-        kit.mesh(kit.paint(page, { tone: 0.85 }), "papier"), kit.mesh(kit.merge(ink), "tafel", { castShadow: false }), kit.mesh(seal, "wachs")),
+        kit.mesh(kit.paint(page, { tone: 0.85 }), "papier"), kit.pivot("rezept-schrift", [0, 0, 0], kit.mesh(kit.merge(ink), "tafel", { castShadow: false })), kit.mesh(seal, "wachs")),
       kit.hotspot("hotspot-rezept", kit.place(kit.bevelBox(0.25, 0.34, 0.07, { bevel: 0 }), { at: [0, 1.25, 0.012] })),
     );
   },

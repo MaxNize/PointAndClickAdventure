@@ -15,14 +15,14 @@ export default defineAsset({
     kit.ambient({ distance: 0.06, wall: false, ground: true });
     const dish = kit.place(kit.lathe([[0, 0], [0.08, 0], [0.084, 0.004], [0.11, 0.024], [0.125, 0.044], [0.143, 0.05], [0.145, 0.053], [0.142, 0.055], [0.122, 0.05], [0.105, 0.028], [0.078, 0.008], [0, 0.007]], { segments: 56, bevel: 0.0008 }), { scale: [1, 1, 0.84] });
     const lead = [nugget(kit, [-0.035, 0.03, 0.01], [0.07, 0.042, 0.05], 1), nugget(kit, [0.038, 0.028, 0.022], [0.055, 0.036, 0.045], 4), nugget(kit, [0.012, 0.027, -0.038], [0.05, 0.034, 0.04], 7)].map((g) => kit.paint(g, { tone: -0.25, dirt: 0.45, wear: 0.25 }));
-    const water = kit.paint(kit.place(kit.deform(kit.lathe([[0, 0.036], [0.06, 0.036], [0.11, 0.0365], [0.113, 0.035], [0, 0.03]], { segments: 40, bevel: 0 }), (p) => { p.y += 0.0012 * (kit.noise(p.x * 50, 1, p.z * 50) - 0.5); }), { scale: [1, 1, 0.84] }), { tone: -0.5, dirt: 0.8, where: ([x, , z]) => kit.noise(x * 26, 2, z * 26) });
-    const clot = kit.merge([[0, 0.066, 0, 0.095, 0.07, 0.085, 2], [-0.045, 0.05, 0.024, 0.06, 0.042, 0.05, 5], [0.05, 0.05, -0.014, 0.055, 0.04, 0.05, 9]].map(([x, y, z, w, h, d, s]) => nugget(kit, [x!, y!, z!], [w!, h!, d!], s!))), glue = [[-0.03, 0.09, 0.044, -0.045, 0.05, 0.066], [0.03, 0.088, 0.04, 0.04, 0.045, 0.062], [0.0, 0.1, 0.036, 0.004, 0.055, 0.066]].map(([a, b, c, d, e, f]) => kit.tube([[a!, b!, c!], [(a! + d!) / 2, (b! + e!) / 2, f! + 0.002], [d!, e!, f!]], 0.0036, { radial: 8, taper: (t) => 0.7 + 0.7 * t }));
+    const water = kit.paint(kit.place(kit.deform(kit.lathe([[0, 0.036], [0.06, 0.036], [0.11, 0.0365], [0.113, 0.035], [0, 0.03]], { segments: 40, bevel: 0 }), (p) => { p.y += 0.0012 * (kit.noise(p.x * 50, 1, p.z * 50) - 0.5); }), { scale: [1, 1, 0.84] }), { tone: 0.5, dirt: 0.6, where: ([x, , z]) => kit.noise(x * 26, 2, z * 26) });
+    const clot = kit.merge([[0, 0.066, 0, 0.095, 0.07, 0.085, 2], [-0.045, 0.05, 0.024, 0.06, 0.042, 0.05, 5], [0.05, 0.05, -0.014, 0.055, 0.04, 0.05, 9]].map(([x, y, z, w, h, d, s]) => nugget(kit, [x!, y!, z!], [w!, h!, d!], s!))), glue = kit.place(kit.deform(kit.lathe([[0, 0.05], [0.05, 0.046], [0.076, 0.0415], [0.09, 0.0385], [0, 0.034]], { segments: 44, bevel: 0 }), (p) => { const a = Math.atan2(p.z, p.x), k = 1 + 0.3 * (kit.noise(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 5) - 0.5); p.x *= k; p.z *= k * 0.84; }), {});
     // Zinn als gegossenes Stück mit Eingusszapfen, blank und hell
     const tin = [kit.place(kit.extrude([[-0.075, -0.032], [0.075, -0.032], [0.066, 0.032], [-0.066, 0.032]], { depth: 0.036, bevel: 0.006, segments: 3, rim: 0 }), { at: [0, 0.074, 0.006], rotate: [-90, 24, 0] }), kit.place(kit.extrude([[-0.075, -0.032], [0.075, -0.032], [0.066, 0.032], [-0.066, 0.032]], { depth: 0.036, bevel: 0.006, segments: 3, rim: 0 }), { at: [0.008, 0.106, -0.004], rotate: [-90, -12, 0], scale: 0.86 })].map((g) => cast(g, { wear: 0.9, dirt: 0.05 }));
     return kit.group(
       kit.part("r02-schale", kit.mesh(cast(dish, { wear: 0.6, dirt: 0.35, tone: -0.3 }), "eisen-matt"), kit.mesh(kit.merge(lead), "eisen-matt")),
-      kit.part("r02-trueb", kit.mesh(water, "papier")),
-      kit.part("r02-klumpen", kit.mesh(kit.paint(clot, { tone: -0.9, dirt: 0.6, wear: 0.15 }), "gusseisen"), kit.mesh(kit.merge(glue), "wachs")), kit.part("r02-zinn", kit.mesh(kit.merge(tin), "stahl-blank")),
+      kit.part("r02-trueb", kit.mesh(water, "stein")),
+      kit.part("r02-klumpen", kit.mesh(kit.paint(clot, { tone: -0.9, dirt: 0.6, wear: 0.15 }), "gusseisen"), kit.mesh(kit.paint(glue, { tone: -0.5, dirt: 0.35 }), "wachs")), kit.part("r02-zinn", kit.mesh(kit.merge(tin), "stahl-blank")),
       kit.hotspot("hotspot-blei", kit.place(kit.bevelBox(0.3, 0.09, 0.25, { bevel: 0 }), { at: [0, 0.045, 0] })),
     );
   },

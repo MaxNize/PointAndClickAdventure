@@ -8,8 +8,8 @@ import type { Kit } from "../kit/types.ts";
 /** Kristalle in der Höhlung, `grow` macht die leuchtende Fassung einen Hauch größer */
 function druse(kit: Kit, grow: number): BufferGeometry {
   const random = kit.rng("druse"), out: BufferGeometry[] = [];
-  for (let i = 0; i < 34; i++) {
-    const a = random() * 2 * Math.PI, q = Math.sqrt(random()), u = Math.cos(a) * q * 0.036, v = Math.sin(a) * q * 0.027, long = 0.016 + 0.016 * random() * (1.2 - q), r = 0.0036 + 0.003 * random();
+  for (let i = 0; i < 24; i++) {
+    const a = random() * 2 * Math.PI, q = Math.sqrt(random()), u = Math.cos(a) * q * 0.036, v = Math.sin(a) * q * 0.027, long = 0.018 + 0.022 * random() * (1.25 - q), r = 0.0044 + 0.0042 * random() ** 2;
     out.push(kit.place(kit.lathe([[0, 0], [r * grow, 0], [r * grow, long * 0.68], [0, long * grow]], { segments: 6, bevel: 0, crease: 20 }), { at: [u, v, -0.02 + 0.012 * q], rotate: [90 - v * 700 + (random() - 0.5) * 26, 0, -u * 700 + (random() - 0.5) * 26] }));
   }
   return kit.merge(out);

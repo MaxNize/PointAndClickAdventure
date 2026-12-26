@@ -153,12 +153,17 @@
     "kessel-feuer": {
       "effect": "flame",
       "node": "emit:kessel-feuer",
-      "rate": 0.3
+      "rate": 0.42
+    },
+    "kessel-feuer-2": {
+      "effect": "flame",
+      "node": "emit:kessel-feuer-2",
+      "rate": 0.32
     },
     "kessel-dampf": {
       "effect": "steam",
       "node": "emit:kessel-dampf",
-      "rate": 5
+      "rate": 9
     }
   },
   "parts": {
@@ -335,6 +340,18 @@
             "hz": 0.7,
             "depth": 0.2
           }
+        },
+        {
+          "do": "liquid",
+          "liquid": "kessel",
+          "mix": 0.34,
+          "ms": 600
+        },
+        {
+          "do": "liquid",
+          "liquid": "kessel",
+          "stir": 0.5,
+          "ms": 600
         }
       ]
     }

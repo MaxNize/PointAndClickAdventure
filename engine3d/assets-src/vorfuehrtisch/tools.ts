@@ -22,10 +22,10 @@ function mortar(kit: Kit): Goods {
   const powder = kit.lathe([[0, 0.062], [0.028, 0.056], [0.0465, 0.052], [0, 0.05]], { segments: 20, bevel: 0 }), pestle = kit.place(kit.lathe([[0, 0], [0.014, 0.003], [0.018, 0.014], [0.012, 0.03], [0.0085, 0.08], [0.011, 0.128], [0.007, 0.138], [0, 0.14]], { segments: 14, bevel: 0 }), { at: [-0.008, 0.052, 0], rotate: [8, 0, -36] });
   return { stein: [kit.paint(bowl, { tone: 0.75, wear: 0.4 }), kit.paint(pestle, { tone: 0.85, wear: 0.5 })], papier: [kit.paint(powder, { tone: 0.9 })] };
 }
-/** Kalt, der Docht ist schwarz */
+/** Spirituslampe aus Messing, kalt, der Docht ist schwarz */
 function lamp(kit: Kit): Goods {
-  const glass = kit.lathe([[0, 0], [0.036, 0], [0.043, 0.012], [0.04, 0.035], [0.022, 0.052], [0.016, 0.056], [0.0145, 0.052], [0.037, 0.033], [0.04, 0.013], [0, 0.004]], { segments: 22, bevel: 0 }), collar = kit.lathe([[0, 0.054], [0.018, 0.054], [0.018, 0.064], [0.009, 0.068], [0.007, 0.076], [0, 0.076]], { segments: 16, bevel: 0 });
-  return { glas: [glass], messing: [cast(collar, { wear: 0.5 })], stoff: [kit.paint(kit.lathe([[0, 0.074], [0.0045, 0.074], [0.004, 0.09], [0, 0.092]], { segments: 7, bevel: 0 }), { tone: -0.6 })] };
+  const font = kit.lathe([[0, 0], [0.034, 0], [0.036, 0.004], [0.043, 0.014], [0.041, 0.034], [0.024, 0.05], [0.014, 0.054], [0.014, 0.064], [0.017, 0.066], [0.017, 0.072], [0.008, 0.075], [0.007, 0.081], [0, 0.081]], { segments: 26, bevel: 0.0008 }), grip = kit.tube([[0.04, 0.03, 0], [0.066, 0.036, 0], [0.066, 0.014, 0], [0.043, 0.012, 0]], 0.0028, { radial: 6, bend: 0.01 });
+  return { messing: [font, grip].map((g) => cast(g, { wear: 0.5, dirt: 0.45 })), stoff: [kit.paint(kit.lathe([[0, 0.078], [0.0045, 0.078], [0.004, 0.092], [0, 0.094]], { segments: 7, bevel: 0 }), { tone: -0.6 })] };
 }
 /** Leinentuch über der vorderen Kante, unten zipfelig und an einer Ecke angesengt */
 function rag(kit: Kit): Goods {
@@ -33,7 +33,7 @@ function rag(kit: Kit): Goods {
     const t = p.z + (back + fall) / 2, x = p.x, fold = Math.sin(x * 58 + 1) * 0.6 + Math.sin(x * 97) * 0.35, lift = p.y;
     if (t < back) { p.y = 0.004 + lift + 0.0045 * Math.max(0, fold) * (0.3 + (0.7 * t) / back); p.z = 0.293 - (back - t); p.x += 0.012 * Math.sin(t * 30); return; }
     const d = t - back, open = Math.min(1, d / 0.09), a = Math.min(1, d / 0.016) * (Math.PI / 2);
-    p.y = 0.004 - Math.max(0, d - 0.006) - Math.sin(x * 23) * 0.018 * open * (d / fall) + lift * Math.cos(a); p.z = 0.295 + 0.009 * Math.sin(a) + 0.011 * fold * open + lift * Math.sin(a); p.x = x * (1 - 0.16 * open) + 0.012 * d;
+    p.y = 0.004 - Math.max(0, d - 0.006) - Math.sin(x * 23) * 0.018 * open * (d / fall) + lift * Math.cos(a); p.z = 0.295 + 0.012 * Math.sin(a) + 0.016 * fold * open + lift * Math.sin(a); p.x = x * (1 - 0.16 * open) + 0.012 * d;
   });
   g.computeVertexNormals();
   const out = kit.paint(kit.paint(g, { tone: 0.75 }), { tone: -0.8, dirt: 0.8, where: ([x, y]) => Math.max(0, 1 - Math.hypot(x - 0.07, (y + 0.22) * 0.8) / 0.055) + 0.5 * Math.max(0, kit.noise(x * 19, y * 14, 6) - 0.6) });

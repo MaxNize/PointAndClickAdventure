@@ -10,7 +10,7 @@ const SHELF: Rack = { w: 1.36, h: 2.4, d: 0.38, seed: "lehrsaal-regal", levels: 
 
 export default defineAsset({
   id: "lehrsaal-regal",
-  budget: { triangles: 45000, size: [1.42, 2.57, 0.5], tolerance: 0.06 },
+  budget: { triangles: 47000, size: [1.42, 2.57, 0.5], tolerance: 0.06 },
   build(kit) {
     kit.ambient({ distance: 0.26, growth: 0.03, wall: true, ground: true });
     const goods = stack(rack(kit, SHELF), stock(kit, SHELF, [

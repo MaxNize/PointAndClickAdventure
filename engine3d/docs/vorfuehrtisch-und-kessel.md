@@ -1,0 +1,27 @@
+# Vorführtisch und Kessel im Lehrsaal
+
+Alles, woran im Lehrsaal gearbeitet wird. Verdrahtet in `kapitel1/world3d/lehrsaal/vorfuehrung.json`, die Flüssigkeiten in `effekte.json`.
+
+## Kessel (`assets-src/kessel-dreibein`)
+
+Neben dem Ofen das zweite Licht im Saal: unten Glut und zwei Flammen, oben der blaue Sud.
+
+- **Sud:** `pivot:kesselinhalt` ist das ganze Innere, die Höhe sagt `fill` (0,955 steht 5 cm unter dem Rand). Ändert sie sich, stimmt `LEVEL` in `pot.ts` nicht mehr, der Test meldet es. Violette Schlieren kommen aus `mix` und `stir`.
+- **Blasen:** `pivot:kesselblase-1` bis `-4` steigen im Takt der `phase` `kessel-brodeln`: „Blubb, blubb, Pause“, vier Sekunden, wie in `raetsel-r03-ruehren`. Wer den Takt ändert, ändert den Text mit.
+- **Schild:** `part:schild-nicht` („Nicht anfassen“) und `part:schild-schon` („Heute schon“, solange das Projekt läuft).
+- **Licht:** `kesselfeuer` liegt in der Schicht `glut` und atmet mit dem Ofen. `kessel` und `kessel-nacht` sind der Schein des Suds.
+- **Für die Minispiele:** `r03-kesselinhalt` trägt Schaum und Stein, Ursprung wie der Kessel. Vor der Vorderseite steht zwischen den Beinen nichts.
+
+## Vorführtisch (`assets-src/vorfuehrtisch`)
+
+Die Platte liegt auf 0,819 m, Gefäße stehen auf 0,82 m. Rechts der Mitte ist ein Feld aus Schiefer für Heißes, dort steht Honors Schale. Auf der Zarge sitzen die sieben Zeichen der Metalle, Gold in der Mitte.
+
+| Raumteil | Knoten | Asset |
+|---|---|---|
+| `r02-tisch` | `part:r02-schale`, `part:r02-notizen` | Schale mit Blei, Honors Notizen |
+| `r02-trueb`, `r02-klumpen`, `r02-zinn` | gleicher Name | in `r02-schale` |
+| `r02-spaene` | `part:r02-spaene` | Eisenspäne auf Filterpapier |
+| `r03-projekt` | `part:r03-staender`, `part:r03-topf` | Rezept, Topf der zweiten Gruppe |
+| `r03-kruemel` | `part:r03-kruemel` | Splitterkrümel unter der Glocke |
+| `r03-schaum`, `r03-stein` | gleicher Name | in `r03-kesselinhalt` |
+| `leuchtstein-an` | `part:leuchtstein-an` | Druse und Adern im Stein |

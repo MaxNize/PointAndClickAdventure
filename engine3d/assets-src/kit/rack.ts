@@ -5,7 +5,7 @@ import type { BufferGeometry } from "three";
 import type { MaterialName } from "../../src/materials/names.ts";
 import { book, type Shape, vessel } from "../laborregal-links/glass.ts";
 import { cast } from "./fittings.ts";
-import { moulding, panel, plank, walnut } from "./joinery.ts";
+import { border, moulding, panel, plank, walnut } from "./joinery.ts";
 import type { V2, V3 } from "./solid.ts";
 import { canister, carton, type Goods, jar, put, scroll, stack, tin } from "./stores.ts";
 import type { Kit } from "./types.ts";
@@ -56,12 +56,13 @@ function shelves(kit: Kit, r: Rack): Goods {
 /** Tür mit Füllung, um ihre linke oder rechte Kante gedreht, hinten geschlossen */
 function door(kit: Kit, r: Rack, i: number, w: number, h: number): Goods {
   const left = i % 2 === 0, x0 = -inner(r) + i * w + (left ? 0 : w), deg = r.ajar?.[0] === i ? r.ajar[1] : 0, s = left ? 1 : -1, z = r.d / 2 - 0.03;
-  const { frame: rim, field } = panel(kit, w - 0.006, h - 0.006, { deep: 0.009, grain: "y", step: 0.12, seed: `${r.seed}/${i}` }), back = kit.place(kit.board(w - 0.01, h - 0.01, 0.012, { bevel: 0, rim: 0, tone: -0.6 }), { at: [0, 0, -0.018] });
+  const { frame: rim, field } = panel(kit, w - 0.006, h - 0.006, { deep: 0.014, grain: "y", step: 0.12, seed: `${r.seed}/${i}` }), back = kit.place(kit.board(w - 0.01, h - 0.01, 0.012, { bevel: 0, rim: 0, tone: -0.6 }), { at: [0, 0, -0.018] });
   const hang = (g: BufferGeometry) => kit.place(kit.place(g, { at: [(s * w) / 2, 0, 0] }), { at: [x0, FOOT + h / 2, z], rotate: [0, -s * deg, 0] });
   const knob = kit.place(kit.lathe([[0, 0], [0.006, 0], [0.005, 0.011], [0.013, 0.018], [0.012, 0.026], [0, 0.03]], { segments: 12 }), { at: [s * (w / 2 - 0.035), 0.03, 0.006], rotate: [90, 0, 0] });
   const scutcheon = kit.place(kit.lathe([[0, 0], [0.012, 0], [0.01, 0.003], [0, 0.003]], { segments: 14, bevel: 0 }), { at: [s * (w / 2 - 0.035), -0.02, 0.006], rotate: [90, 0, 0] });
   const hinges = [-1, 1].map((k) => kit.place(kit.lathe([[0, 0], [0.007, 0], [0.007, 0.05], [0, 0.05]], { segments: 8, bevel: 0 }), { at: [-s * (w / 2 - 0.002), k * h * 0.34 - 0.025, 0.008] }));
-  return { "holz-dunkel": [rim, field, back].map((g, k) => (k === 2 ? hang(g) : walnut(kit, hang(g), (r.tone ?? 0) + (k ? 0 : 0.2), { seed: `${r.seed}${i}` }))), messing: [knob, scutcheon, ...hinges].map((g) => cast(hang(g), { wear: 0.6 })) };
+  const beading = kit.place(border(w - 0.1, h - 0.11, 0.015, 0.012), { at: [0, 0, 0.002] });
+  return { "holz-dunkel": [rim, field, back, beading].map((g, k) => (k === 2 ? hang(g) : walnut(kit, hang(g), (r.tone ?? 0) + (k ? 0 : 0.2), { seed: `${r.seed}${i}` }))), messing: [knob, scutcheon, ...hinges].map((g) => cast(hang(g), { wear: 0.6 })) };
 }
 /** Das leere Möbel */
 export function rack(kit: Kit, r: Rack): Goods {

@@ -72,7 +72,7 @@ function stone({ noise }: Kit): (x: number, z: number) => Spot {
 /** Von oben: Holz und Schiefer, dazu zwei Messingleisten auf den Stößen */
 export function top(kit: Kit): { holz: BufferGeometry[]; tafel: BufferGeometry[]; messing: BufferGeometry[] } {
   const up = (g: BufferGeometry) => { const out = kit.place(g, { at: [0, TOP, 0] }); out.userData.painted = true; return out; }, spot = planks(kit), [a, b] = SLATE, half = SIZE[0] / 2;
-  const field = (from: number, to: number, tiles: V2, at: (x: number, z: number) => Spot) => up(sheet(kit, { at: [(from + to) / 2, 0], size: [to - from, SIZE[1]], tiles, depth: 7, open: 16, care: (z) => (z > 0.27 ? 0.7 : z < -0.08 ? 0.22 : 0.42), spot: at, uv: (x, z) => [x + 0.83 * JOINTS.filter((j) => z > j).length, z] }));
+  const field = (from: number, to: number, tiles: V2, at: (x: number, z: number) => Spot) => up(sheet(kit, { at: [(from + to) / 2, 0], size: [to - from, SIZE[1]], tiles, depth: 7, open: 32, care: (z) => (z > 0.27 ? 0.5 : z < -0.08 ? 0.14 : 0.3), spot: at, uv: (x, z) => [x + 0.83 * JOINTS.filter((j) => z > j).length, z] }));
   const body = kit.paintWear(kit.place(kit.refine(kit.uv(kit.bevelBox(SIZE[0], 0.05, SIZE[1], { bevel: 0.0015, segments: 1, rim: 0 }), "grain", { along: "x" }), 0.2), { at: [0, TOP - ROUND - 0.026, 0] }), { amount: 0.5, radius: 0.008, dirt: 0.5 });
   const strips = [a, b].map((x) => kit.paint(kit.place(kit.refine(kit.bevelBox(0.012, 0.004, SIZE[1] - 0.012, { bevel: 0.0012, segments: 1, rim: 0 }), 0.1), { at: [x, TOP - 0.0012, 0] }), { dirt: 0.5, wear: 0.4 }));
   return { holz: [field(-half, a, [5, 2], spot), field(b, half, [2, 2], spot), body], tafel: [field(a, b, [2, 2], stone(kit))], messing: strips };

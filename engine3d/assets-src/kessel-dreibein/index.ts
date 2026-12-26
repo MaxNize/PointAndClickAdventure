@@ -28,25 +28,33 @@ function hearth(kit: Kit): Object3D[] {
 export const BUBBLES: readonly (readonly [x: number, z: number, r: number])[] = [[-0.09, 0.1, 0.06], [0.12, 0.03, 0.045], [0.02, -0.12, 0.075], [-0.17, -0.05, 0.032]];
 const bubble = (kit: Kit, [x, z, r]: readonly [number, number, number], i: number): Object3D => {
   const dome = (s: number): V2[] => Array.from({ length: 9 }, (_, k): V2 => { const a = (Math.PI * k) / 16; return [Math.cos(a) * s, Math.sin(a) * s * 0.86]; }), small = kit.place(kit.lathe([[0, 0], ...dome(r * 0.4)], { segments: 14, bevel: 0 }), { at: [r * 1.2, 0, r * 0.5] });
-  return kit.pivot(`kesselblase-${i + 1}`, [x, LEVEL, z], glow(kit.mesh(kit.merge(kit.lathe([[0, 0], ...dome(r)], { segments: 22, bevel: 0 }), small), "leuchten-wasser", { castShadow: false }), 0.5));
+  return kit.pivot(`kesselblase-${i + 1}`, [x, LEVEL, z], glow(kit.mesh(kit.merge(kit.lathe([[0, 0], ...dome(r)], { segments: 22, bevel: 0 }), small), "leuchten-wasser", { castShadow: false }), 0.3));
 };
+/** Saum aus kleinen Blasen an der Wand, dichter auf der Seite, zu der der Sud beim Rühren drängt */
+function fringe(kit: Kit): Object3D {
+  const random = kit.rng("saum"), foam = Array.from({ length: 74 }, () => {
+    const a = random() * 2 * Math.PI, thick = 0.4 + 0.6 * Math.max(0, Math.sin(a * 2 + 0.6)), r = 0.005 + 0.013 * random() ** 2 * (0.5 + thick), q = 0.296 - r - random() ** 2 * 0.07 * thick;
+    return kit.place(kit.lathe([[0, -r * 0.3], [r, -r * 0.3], [r * 0.75, r * 0.55], [0, r * 0.9]], { segments: 9, bevel: 0, crease: 80 }), { at: [Math.cos(a) * q, LEVEL, Math.sin(a) * q] });
+  });
+  return kit.pivot("kesselsaum", [0, 0, 0], glow(kit.mesh(kit.merge(foam), "leuchten-eis", { castShadow: false }), 0.13));
+}
 /** Das ganze Innere bis unter den Rand. Wie hoch der Sud steht, sagt `fill` im Raum. */
 function brew(kit: Kit): Object3D {
-  const line: V2[] = kit.curve([[0.1, 0.468], [0.186, 0.494], [0.279, 0.55], [0.335, 0.633], [0.357, 0.72], [0.355, 0.8], [0.338, 0.88], [0.313, 0.945], [0.306, 0.99]], 2), pool = kit.lathe([[0, 0.466], ...line, [0, 0.99]], { segments: 56, bevel: 0, crease: 45 });
+  const line: V2[] = kit.curve([[0.1, 0.468], [0.186, 0.494], [0.279, 0.55], [0.335, 0.633], [0.357, 0.72], [0.355, 0.8], [0.338, 0.88], [0.31, 0.945], [0.3, 0.99]], 2).map(([r, y]): V2 => [r - 0.005, y]), pool = kit.lathe([[0, 0.466], ...line, [0, 0.99]], { segments: 56, bevel: 0, crease: 45 });
   pool.userData.painted = true;
-  return kit.pivot("kesselinhalt", [0, 0, 0], glow(kit.mesh(pool, "leuchten-wasser", { castShadow: false }), 0.42));
+  return kit.pivot("kesselinhalt", [0, 0, 0], glow(kit.mesh(pool, "leuchten-wasser", { castShadow: false }), 0.2));
 }
 const emit = (kit: Kit, name: string, at: V3) => kit.marker("emit", name, at, [0, 1, 0]);
 
 export default defineAsset({
   id: "kessel-dreibein",
-  budget: { triangles: 42000, size: [0.93, 1.33, 0.94], tolerance: 0.06 },
+  budget: { triangles: 48000, size: [0.93, 1.33, 0.94], tolerance: 0.06 },
   build(kit) {
     kit.ambient({ distance: 0.24, growth: 0.04, ground: true, wall: false });
     return kit.group(
-      ...pot(kit), kit.mesh(kit.merge(tripod(kit)), "gusseisen"), kit.mesh(paddle(kit), "holz"), ...hearth(kit), brew(kit), ...BUBBLES.map((b, i) => bubble(kit, b, i)),
-      kit.part("schild-nicht", ...sign(kit, ["NICHT", "ANFASSEN"], -4)), kit.part("schild-schon", ...sign(kit, ["HEUTE", "SCHON"], 5)),
-      emit(kit, "kessel-feuer", [0, 0.15, 0.06]), emit(kit, "kessel-dampf", [0, LEVEL + 0.02, 0]),
+      ...pot(kit), kit.mesh(kit.merge(tripod(kit)), "gusseisen"), kit.mesh(paddle(kit), "holz"), ...hearth(kit), brew(kit), fringe(kit), ...BUBBLES.map((b, i) => bubble(kit, b, i)),
+      kit.part("schild-nicht", ...sign(kit, "schild-nicht", ["NICHT", "ANFASSEN"], -4)), kit.part("schild-schon", ...sign(kit, "schild-schon", ["HEUTE", "SCHON"], 5)), emit(kit, "kessel-feuer-2", [-0.09, 0.13, -0.05]),
+      emit(kit, "kessel-feuer", [0.05, 0.15, 0.09]), emit(kit, "kessel-dampf", [0, LEVEL + 0.02, 0]),
       kit.hotspot("hotspot-kessel", kit.merge(kit.place(kit.bevelBox(0.8, 0.6, 0.8, { bevel: 0 }), { at: [0, 0.73, 0] }), kit.place(kit.bevelBox(0.7, 0.4, 0.7, { bevel: 0 }), { at: [0, 0.22, 0] }))),
     );
   },

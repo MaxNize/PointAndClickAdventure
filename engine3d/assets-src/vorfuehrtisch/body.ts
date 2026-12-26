@@ -4,7 +4,7 @@ import type { BufferGeometry } from "three";
 import { SIGNS } from "../fenster-rund/signs.ts";
 import { cast } from "../kit/fittings.ts";
 import type { Kit, V2, V3 } from "../kit/index.ts";
-import { panel, plank, walnut } from "../kit/joinery.ts";
+import { border, panel, plank, walnut } from "../kit/joinery.ts";
 import { type Goods, put, stack } from "../kit/stores.ts";
 
 const FRONT = 0.215, W = 2.24, UNDER = 0.757, BAY: V2 = [-0.36, 0.36];
@@ -24,8 +24,10 @@ function cupboard(kit: Kit, side: number): Goods {
   for (const k of [-1, 1]) wood.push(walnut(kit, kit.place(kit.board(0.024, UNDER - 0.08, FRONT * 2 - 0.06, { bevel: 0.002, rim: 0 }), { at: [mid + k * (w / 2 - 0.016), UNDER / 2 + 0.04, -0.01] }), -0.1));
   const leaf = (w - 0.12) / 2;
   for (const k of [-1, 1]) {
-    const { frame, field } = panel(kit, leaf - 0.006, h - 0.012, { deep: 0.011, grain: "y", step: 0.09, seed: `tuer${side}${k}` }), at: V3 = [mid + (k * leaf) / 2, 0.1 + h / 2, FRONT - 0.018];
+    const { frame, field } = panel(kit, leaf - 0.006, h - 0.012, { deep: 0.016, grain: "y", step: 0.09, seed: `tuer${side}${k}` }), at: V3 = [mid + (k * leaf) / 2, 0.1 + h / 2, FRONT - 0.018];
     wood.push(...[frame, field].map((g, i) => walnut(kit, kit.place(g, { at }), (i ? -0.05 : 0.15) + (random() - 0.5) * 0.15, { seed: `t${side}${k}` })));
+    // Aufgesetzte Leiste rund um die Füllung: Ihre Schattenkante gliedert die dunkle Front
+    wood.push(walnut(kit, kit.place(border(leaf - 0.09, h - 0.11, 0.017, 0.014), { at: [at[0], at[1], at[2] + 0.002] }), 0.42, { seed: `l${side}${k}` }));
     const x = at[0] - k * (leaf / 2 - 0.03);
     brass.push(cast(kit.place(kit.lathe([[0, 0], [0.013, 0], [0.012, 0.003], [0.005, 0.005], [0.005, 0.012], [0.014, 0.02], [0.013, 0.028], [0, 0.032]], { segments: 14 }), { at: [x, at[1] + 0.05, FRONT - 0.01], rotate: [90, 0, 0] }), { wear: 0.7 }));
     for (const v of [-0.18, 0.18]) brass.push(kit.paint(kit.place(kit.bevelBox(0.05, 0.016, 0.004, { bevel: 0.0015, segments: 1, rim: 0 }), { at: [at[0] + k * (leaf / 2 - 0.02), at[1] + v, FRONT - 0.008] }), { dirt: 0.4, wear: 0.3 }));
@@ -37,13 +39,14 @@ function cupboard(kit: Kit, side: number): Goods {
 }
 /** Zarge mit den Zeichen, eingelegt in Messing. Reihenfolge der Ringe von außen nach innen, das Gold in der Mitte */
 function apron(kit: Kit): Goods {
-  const names = ["blei", "zinn", "eisen", "gold", "kupfer", "quecksilber", "silber"], y = UNDER - 0.047, brass: BufferGeometry[] = [], wood = [walnut(kit, kit.place(kit.refine(plank(kit, W, 0.094, 0.028, "zarge", 0.004), 0.12), { at: [0, y, FRONT + 0.002] }), 0.12), walnut(kit, kit.place(plank(kit, W, 0.09, 0.024, "zarge-hinten", 0.003), { at: [0, y, -FRONT + 0.01] }), -0.2)];
+  const names = ["blei", "zinn", "eisen", "gold", "kupfer", "quecksilber", "silber"], y = UNDER - 0.047, brass: BufferGeometry[] = [], dark: BufferGeometry[] = [], wood = [walnut(kit, kit.place(kit.refine(plank(kit, W, 0.094, 0.028, "zarge", 0.004), 0.12), { at: [0, y, FRONT + 0.002] }), 0.12), walnut(kit, kit.place(plank(kit, W, 0.09, 0.024, "zarge-hinten", 0.003), { at: [0, y, -FRONT + 0.01] }), -0.2)];
   for (const [i, name] of names.entries()) {
-    const x = -0.96 + i * 0.32, big = name === "gold" ? 1.12 : 1;
-    brass.push(...SIGNS[name]!.map((path) => kit.paint(kit.tube(path.map(([a, b]): V3 => [x + a * 0.058 * big, y + b * 0.058 * big, FRONT + 0.0165]), 0.0026, { radial: 4, bend: 0.0004 }), { wear: 0.5 + 0.3 * kit.noise(i * 3, 1, 1), dirt: 0.35 })));
-    wood.push(kit.paint(kit.place(kit.lathe([[0.034 * big, 0], [0.041 * big, 0], [0.0395 * big, 0.0035], [0.0355 * big, 0.0035]], { segments: 20, bevel: 0 }), { at: [x, y, FRONT + 0.0155], rotate: [90, 0, 0] }), { tone: 0.35, wear: 0.4 }));
+    const x = -0.96 + i * 0.32, big = name === "gold" ? 1.15 : 1, z = FRONT + 0.0155;
+    // Messingscheibe, das Zeichen darin schwarz ausgelegt. Das Gold in der Mitte ist am meisten angefasst worden
+    brass.push(cast(kit.place(kit.lathe([[0, 0], [0.037 * big, 0], [0.0365 * big, 0.003], [0.0335 * big, 0.0042], [0.032 * big, 0.0026], [0, 0.0026]], { segments: 28, bevel: 0 }), { at: [x, y - 0.006, z], rotate: [90, 0, 0] }), { wear: name === "gold" ? 0.6 : 0.18, dirt: name === "gold" ? 0.3 : 0.55 }));
+    dark.push(...SIGNS[name]!.map((path) => kit.tube(path.map(([u, v]): V3 => [x + u * 0.05 * big, y - 0.006 + v * 0.05 * big, z + 0.0026]), 0.0029, { radial: 4, bend: 0 })));
   }
-  return { "holz-dunkel": wood, messing: brass };
+  return { "holz-dunkel": wood, messing: brass, tafel: dark };
 }
 /** Löscheimer aus Leder mit Sand, Blasebalg am Haken: Beides wurde schon gebraucht */
 function bay(kit: Kit): Goods {

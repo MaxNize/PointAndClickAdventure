@@ -16,7 +16,7 @@ export default defineAsset({
     for (let i = 0; i < 3; i++) ink.push(stroke(kit, [[0.042, -0.052 - i * 0.0036], [0.078, -0.05 - i * 0.004]], 0.0008));
     const pencil = kit.place(kit.lathe([[0, 0], [0.0036, 0], [0.0038, 0.07], [0.0009, 0.082], [0, 0.083]], { segments: 6, bevel: 0 }), { at: [0.062, 0.0055, 0.038], rotate: [90, 62, 0] }), blot = kit.lathe([[0, 0], [0.007, 0], [0, 0.0007]], { segments: 14, bevel: 0 });
     return kit.group(
-      kit.part("r02-notizen", kit.mesh(kit.paint(page, { tone: 0.7, dirt: 0.15 }), "papier"), kit.mesh(kit.merge([...ink.map((g) => flat(g, 0.0006)), kit.place(blot, { at: [0.06, 0.0045, -0.05], scale: [1.2, 1, 0.8] })]), "tafel", { castShadow: false }), kit.mesh(kit.paint(pencil, { tone: 0.3, wear: 0.5 }), "holz")),
+      kit.part("r02-notizen", kit.mesh(kit.paint(page, { tone: 0.7, dirt: 0.15 }), "papier"), kit.pivot("notizen-schrift", [0, 0, 0], kit.mesh(kit.merge([...ink.map((g) => flat(g, 0.0006)), kit.place(blot, { at: [0.06, 0.0045, -0.05], scale: [1.2, 1, 0.8] })]), "tafel", { castShadow: false })), kit.mesh(kit.paint(pencil, { tone: 0.3, wear: 0.5 }), "holz")),
       kit.hotspot("hotspot-notizen", kit.place(kit.bevelBox(0.21, 0.02, 0.16, { bevel: 0 }), { at: [0, 0.01, 0] })),
     );
   },

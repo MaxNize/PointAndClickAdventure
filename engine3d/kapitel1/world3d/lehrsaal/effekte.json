@@ -5,7 +5,7 @@
       "node": "pivot:kesselinhalt",
       "shape": "schnitt",
       "fill": 0.955,
-      "second": "leuchten-violett",
+      "second": "leuchten-eis",
       "slosh": {
         "hz": 0.7,
         "damping": 0.2,

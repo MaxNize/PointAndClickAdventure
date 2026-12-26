@@ -9,7 +9,7 @@ import { top } from "./top.ts";
 
 export default defineAsset({
   id: "vorfuehrtisch",
-  budget: { triangles: 60000, size: [2.5, 1.11, 0.61], tolerance: 0.04 },
+  budget: { triangles: 90000, size: [2.5, 1.11, 0.61], tolerance: 0.04 },
   build(kit) {
     kit.ambient({ distance: 0.22, growth: 0.05, wall: false, ground: true });
     const { holz, tafel, messing } = top(kit), below = body(kit);
