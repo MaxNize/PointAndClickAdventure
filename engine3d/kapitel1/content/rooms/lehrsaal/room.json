@@ -619,7 +619,7 @@
                 "cond": { "flag": "vorlesung.vorbei" },
                 "then": [{ "type": "say", "text": "Ich hab nichts angefasst. Noch nicht.", "speaker": "audacia-ferrum-neue-freundin" }],
                 "else": [
-                  { "type": "say", "text": "Stell dich hin, dann geht es vielleicht los.", "speaker": "audacia-ferrum-neue-freundin" }
+                  { "type": "say", "text": "Such dir einen Platz, dann geht es vielleicht los.", "speaker": "audacia-ferrum-neue-freundin" }
                 ]
               }
             ],
