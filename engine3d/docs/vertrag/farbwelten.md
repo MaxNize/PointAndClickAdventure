@@ -54,7 +54,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 
 ## Wechsel
 
-Die Engine fragt die Regeln einmal je Bild. Gilt eine andere Farbwelt, springen alle geladenen Räume im selben Bild um, ohne Überblendung. Setz Flags aus `rules` deshalb nur, solange das Bild schwarz ist.
+Die Engine fragt die Regeln einmal je Bild. Gilt eine andere Farbwelt, springen alle geladenen Räume im selben Bild um, ohne Überblendung. Setz Flags aus `rules` deshalb nur, solange das Bild schwarz ist. Lösch ein altes Flag und setz das neue direkt hintereinander, ohne `wait`, `say`, `walkTo`, `playAnimation` oder Dialog dazwischen, sonst gilt für diese Zeit die falsche.
 
 Beginnt ein Kapitel [allein](schicht.md), setzt erst sein Startraum die Flags aus `start` und `since`. Das Licht zählt sie dort schon vorher mit: Der Raum hinter dem Titel steht vom ersten Bild an in der Farbwelt des Kapitels. Am Spielstand ändert das nichts.
 
