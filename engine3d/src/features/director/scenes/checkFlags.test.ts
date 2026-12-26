@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { ContentIndex } from "@engine/core/content/load.ts";
 import { composeRooms } from "../../../world/room3d.ts";
-import { checkFlags } from "./checkFlags.ts";
+import { checkFlags, type SharedRules } from "./checkFlags.ts";
 
 const drives = [{ do: "mood", mood: "nacht", ms: 100 }];
 /** Eine Stube, deren Sequenz `tag.abend` setzt und in der man eine Kerze nehmen kann */
-function check(own: object) {
+function check(own: object, shared?: SharedRules) {
   const map = (o: object) => new Map(Object.entries(o)), def = { spawns: {}, items: [{ item: "kerze", x: 1, y: 1 }] };
   const content = { rooms: map({ stube: { def, file: "content/rooms/stube/room.json" } }), cutscenes: map({ gruss: { steps: [{ type: "setFlag", flag: "tag.abend" }] } }), dialogs: new Map(), items: map({ kerze: { def: {} } }), recipes: new Map(), characters: new Map() } as unknown as ContentIndex;
   const { rooms, issues } = composeRooms({
@@ -15,7 +15,7 @@ function check(own: object) {
     "world3d/stube/licht.json": { schemaVersion: 1, ...own },
   });
   assert.deepEqual(issues, []);
-  return checkFlags(rooms, content);
+  return checkFlags(rooms, content, shared);
 }
 const signals = (...whens: object[]) => ({ signals: Object.fromEntries(whens.map((when, i) => [`s${i}`, { when, drives }])) });
 
@@ -41,4 +41,15 @@ test("FA-E-31: dasselbe Flag zählt je Raum einmal, auch aus Clips und dem nasse
   assert.match(found[0]!.message, /3 Stellen.*Fehlt die Szene/);
   assert.deepEqual(check({ actors: { wirt: { clips } } }).map((i) => i.path), ["actors.wirt.clips[1].when"]);
   assert.deepEqual(check({ floor: { polish: 0.5, reflect: "alles", wet: { when } } }).map((i) => i.path), ["floor.wet.when"]);
+});
+
+test("FA-E-55: Auch die Regeln der Farbwelten und Bildstimmungen fallen mit einem nie gesetzten Flag auf, je Datei einmal", () => {
+  const typo = { flag: "tag.abnd" }, good = { flag: "tag.abend" }, mood = (when: typeof good) => ({ mood: "nacht", when, ms: 0 });
+  assert.deepEqual(check({}, { moods: [mood(good)], palettes: [{ palette: "rot" }, { palette: "silber", when: good }] }), []);
+  const found = check({}, { moods: [mood(good), mood(typo)], palettes: [{ palette: "rot" }, { palette: "silber", when: { any: [good, typo] } }, { palette: "winter", when: typo }] });
+  assert.deepEqual(found.map((i) => [i.level, i.code, i.file, i.path]), [
+    ["open", "room3d.flag-never", "world3d/effekte/stimmungen.json", "rules[1].when"],
+    ["open", "room3d.flag-never", "world3d/effekte/farbwelten.json", "rules[1].when"],
+  ]);
+  assert.match(found[1]!.message, /2 Stellen in dieser Datei.*Meintest du „tag\.abend“/);
 });

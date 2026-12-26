@@ -228,6 +228,18 @@ test("FA-E-31: Dateien, die niemand lesen kann, und Asset-Berichte ohne Knotenli
   assert.deepEqual(readAssetNodes(dir).issues.map((i: Issue) => `${i.file} ${i.code}`), ["assets-out/uhr.report.json room3d.report-invalid"]);
 });
 
+test("FA-E-55: Ein Bericht, der gemalte Fassungen unter den Knoten hat, muss sie auch unter „palettes“ nennen", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "world3d-")), nodes = ["palette:nigredo", "palette:silber", "part:aussicht"];
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  fs.mkdirSync(path.join(dir, "assets-out"));
+  const read = (report: object) => { fs.writeFileSync(path.join(dir, "assets-out/fenster.report.json"), JSON.stringify(report)); const { issues, painted } = readAssetNodes(dir); return { found: issues.map((i: Issue) => i.code), text: issues.map((i: Issue) => i.message).join(), painted: [...painted.keys()] }; };
+  const lost = read({ nodes }), half = read({ nodes, palettes: { "part:aussicht": ["nigredo"] } });
+  assert.deepEqual([lost.found, half.found, lost.painted], [["room3d.report-invalid"], ["room3d.report-invalid"], []]);
+  assert.match(half.text, /^„palettes“ nennt „palette:silber“ nicht/);
+  assert.deepEqual(read({ nodes, palettes: { "part:aussicht": ["nigredo", "silber"] } }), { found: [], text: "", painted: ["fenster"] });
+  assert.deepEqual(read({ nodes: ["part:aussicht"] }), { found: [], text: "", painted: [] });
+});
+
 test("FA-E-31: der Prüfschritt meldet Räume, die nur auf einer Seite stehen", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "raeume-"));
   t.after(() => fs.rmSync(dir, { recursive: true }));

@@ -3,12 +3,18 @@
 import { contentGraph } from "@engine/core/content/graph.ts";
 import type { ContentIndex } from "@engine/core/content/load.ts";
 import type { Condition } from "@engine/core/schema/index.ts";
+import { MOOD_FILE, type MoodRule } from "../../../world/effects.ts";
 import { suggest, type Issue } from "../../../world/issues.ts";
+import { PALETTE_FILE, type PaletteRule } from "../../../world/palettes.ts";
 import type { ComposedRoom } from "../../../world/room3d.ts";
 import { factsOf, knownBefore } from "./facts.ts";
 
-/** Bedingungen des Raums mit Fundstelle. `entry`: Schlüssel in `origins` */
-function conditions({ signals, actors, floor }: ComposedRoom["room"]): { when: Condition; path: string; entry: string }[] {
+/** Eine Bedingung mit Fundstelle. `entry`: Schlüssel in `origins` */
+type Asked = { when: Condition; path: string; entry: string };
+/** Regeln, die in jedem Raum gelten: Bildstimmungen und Farbwelten */
+export type SharedRules = { moods?: readonly MoodRule[]; palettes?: readonly PaletteRule[] };
+
+function conditions({ signals, actors, floor }: ComposedRoom["room"]): Asked[] {
   const clips = Object.entries(actors).flatMap(([who, a]) => a.clips.flatMap(({ when }, i) => (when ? [{ when, path: `actors.${who}.clips[${i}].when`, entry: `actors.${who}` }] : [])));
   const wet = floor?.wet ? [{ when: floor.wet.when, path: "floor.wet.when", entry: "floor" }] : [];
   return [...Object.entries(signals).map(([name, { when }]) => ({ when, path: `signals.${name}.when`, entry: `signals.${name}` })), ...clips, ...wet];
@@ -17,14 +23,20 @@ function conditions({ signals, actors, floor }: ComposedRoom["room"]): { when: C
 /** Nur ein ähnlicher Name, die Auswahl aller Flags wäre in einer Warnung zu lang. */
 const typo = (flag: string, names: readonly string[]) => { const hint = suggest(flag, names); return hint.startsWith("Meintest") ? hint : undefined; };
 
-/** Je Raum und Flag ein Fund, an der ersten Stelle */
-export function checkFlags(rooms: ReadonlyMap<string, ComposedRoom>, content: ContentIndex): Issue[] {
+const rulesOf = (rules: readonly { when?: Condition | undefined }[] = []): Asked[] => rules.flatMap(({ when }, i) => (when ? [{ when, path: `rules[${i}].when`, entry: "" }] : []));
+
+/** Je Raum und Flag ein Fund, an der ersten Stelle. Regeln für alle Räume zählen je Datei. */
+export function checkFlags(rooms: ReadonlyMap<string, ComposedRoom>, content: ContentIndex, { moods, palettes }: SharedRules = {}): Issue[] {
   const graph = contentGraph(content), known = knownBefore(graph, ""), names = Object.keys(graph.flags).filter((f) => graph.flags[f]!.set.length > 0);
-  return [...rooms].flatMap(([id, { room, origins }]) => {
-    const asked = conditions(room).flatMap((c) => [...new Set(factsOf(c.when))].filter((f) => f.startsWith("flag ") && !known(f)).map((f) => ({ ...c, flag: f.slice(5) })));
+  const lost = (all: readonly Asked[], where: string, fileOf: (entry: string) => string) => {
+    const asked = all.flatMap((c) => [...new Set(factsOf(c.when))].filter((f) => f.startsWith("flag ") && !known(f)).map((f) => ({ ...c, flag: f.slice(5) })));
     return [...Map.groupBy(asked, (a) => a.flag)].map(([flag, places]): Issue => ({
-      level: "open", code: "room3d.flag-never", file: origins.get(places[0]!.entry) ?? `world3d/${id}/base.json`, path: places[0]!.path,
-      message: `Flag „${flag}“ setzt im Inhalt nichts${places.length > 1 ? ` (${places.length} Stellen in diesem Raum)` : ""}. ${typo(flag, names) ?? "Fehlt die Szene dazu noch, oder ist es ein Tippfehler?"}`,
+      level: "open", code: "room3d.flag-never", file: fileOf(places[0]!.entry), path: places[0]!.path,
+      message: `Flag „${flag}“ setzt im Inhalt nichts${places.length > 1 ? ` (${places.length} Stellen in ${where})` : ""}. ${typo(flag, names) ?? "Fehlt die Szene dazu noch, oder ist es ein Tippfehler?"}`,
     }));
-  });
+  };
+  return [
+    ...[...rooms].flatMap(([id, { room, origins }]) => lost(conditions(room), "diesem Raum", (entry) => origins.get(entry) ?? `world3d/${id}/base.json`)),
+    ...lost(rulesOf(moods), "dieser Datei", () => MOOD_FILE), ...lost(rulesOf(palettes), "dieser Datei", () => PALETTE_FILE),
+  ];
 }

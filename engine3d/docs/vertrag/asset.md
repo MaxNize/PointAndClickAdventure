@@ -57,15 +57,16 @@ Namen mit Präfix sind Anschlüsse für den Raum. Nach dem Doppelpunkt steht ein
 | `emit:` | Ort für Funken, Dampf und andere Effekte | `emit:ventil` |
 | `light:` | Ort einer Lampe | `light:gluehbirne` |
 | `anchor:` | Griffpunkt oder Blickziel | `anchor:griff` |
+| `palette:` | gemalte Fassung für eine [Farbwelt](farbwelten.md#aussicht-und-buntglas), nur unter einem Teil, das der Raum mit `show` schaltet | `palette:nigredo` |
 
 | Regel | Fehlercode |
 |---|---|
 | Nur diese Präfixe, dahinter eine ID | `asset.node-name` |
-| Jeder Name nur einmal im Asset | `asset.node-duplicate` |
+| Jeder Name nur einmal im Asset, `palette:` nur einmal je Teil | `asset.node-duplicate` |
 | Ein Klickkörper hat eine Form | `asset.hotspot-empty` |
 | Ein Klickkörper hat höchstens 200 Dreiecke | `asset.hotspot-heavy` |
 
-Knotennamen müssen auch im ganzen Raum eindeutig sein (`room3d.node-ambiguous`). Nenn ein Rad also `pivot:uhr-rad`, nicht `pivot:rad`.
+Knotennamen müssen auch im ganzen Raum eindeutig sein (`room3d.node-ambiguous`), außer `palette:`. Nenn ein Rad also `pivot:uhr-rad`, nicht `pivot:rad`.
 
 ## Flächen
 
