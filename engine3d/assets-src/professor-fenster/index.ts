@@ -43,6 +43,15 @@ export const seamWidth = (kit: Kit, i: number): number => 0.01 + 0.0115 * kit.no
 /** Scherben und Nähte. Die Saat ist so gewählt, dass beide Fundorte jedes Möbels gleich viel Licht bekommen, ein Test rechnet nach. */
 export const pattern = (kit: Kit, seed = SEED): Broken => shatter(arch(0.01), { random: kit.rng(seed), count: 54, hit: [4.68, 3.2], rays: 4 });
 
+/** Buchdeckel in einer Lücke: Maße, Drehung in Grad und die Stelle, der er am nächsten liegt. Er ist dicht und wirft Schatten, also weit weg von den
+ *  Bahnen zu den Fundorten. `netLight` rechnet ihn mit. */
+export const COVER = { w: 0.25, h: 0.34, turn: 17, near: [5.56, 2.55] as V2 } as const;
+/** Die Scherbe, die fehlt: groß und nah an der Stelle */
+export function gapOf(shards: readonly V2[][]): number {
+  const far = (p: readonly V2[]) => { const [x, y] = middleOf(p); return Math.hypot(x - COVER.near[0], y - COVER.near[1]) - areaOf(p); };
+  return shards.reduce((best, s, i) => (far(s) < far(shards[best]) ? i : best), 0);
+}
+
 export default defineAsset({
   id: "professor-fenster",
   budget: { triangles: 45000, size: [3.05, 1.1, 0.1], tolerance: 0.1 },
@@ -50,14 +59,13 @@ export default defineAsset({
     kit.ambient(false);
     const random = kit.rng("scherben"), outline = arch(0.01), { shards, cracks } = pattern(kit);
     const painted: BufferGeometry[] = [], clear: BufferGeometry[] = [];
-    // Eine Lücke hat er mit einem Buchdeckel verschlossen: das Stück, das einem Rechteck von Buchgröße am nächsten kommt
-    const [bx, by] = [5.35, 2.72], gap = shards.reduce((best, s, i) => { const far = (p: readonly V2[]) => Math.hypot(middleOf(p)[0] - bx, middleOf(p)[1] - by) - areaOf(p); return far(s) < far(shards[best]) ? i : best; }, 0);
+    const gap = gapOf(shards);
     shards.forEach((s, i) => {
       if (i === gap) return;
       const g = pane(kit, s, i, random), kind = MIX[(i * 7 + Math.floor(random() * 3)) % MIX.length];
       if (kind === "klar") clear.push(kit.paint(g, { dirt: 0.16, where: ([x, y]) => 0.2 + 0.8 * kit.noise(x * 4, y * 9, 1) })); else painted.push(milky(kit, g, kind, i));
     });
-    const [gx, gy] = middleOf(shards[gap]), cover = kit.place(kit.bevelBox(0.25, 0.34, 0.012, { bevel: 0.004, segments: 1 }), { at: [gx, gy, z + 0.02], rotate: [2, -3, 17] });
+    const [gx, gy] = middleOf(shards[gap]), cover = kit.place(kit.bevelBox(COVER.w, COVER.h, 0.012, { bevel: 0.004, segments: 1 }), { at: [gx, gy, z + 0.02], rotate: [2, -3, COVER.turn] });
     const border = outline.map(([x, y]): V3 => [x, y, z]);
     return kit.group(
       kit.mesh(kit.merge(painted), "bild", { castShadow: false }), kit.mesh(kit.merge(clear), "glas-alt", { castShadow: false }),
