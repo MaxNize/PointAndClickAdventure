@@ -23,11 +23,12 @@ const STORIES = {
 };
 const DOORS = Object.keys(loadGame(GAMES.kapitel1!).worlds.get(ROOM)!.doors).map((hotspot) => loadGame(GAMES.kapitel1!).content.rooms.get(ROOM)!.def.hotspots![hotspot]!.exit!.room);
 
-/** Sekunden hinter der Schwelle, in denen Vita nicht im Bild ist */
-function lost(t: TestContext, from: string, flags: readonly string[], edit: (world: Room3D, spawn: { x: number; y: number }) => void = () => {}): number {
+type Edit = (world: Room3D, spawn: { x: number; y: number }) => void;
+/** Vita steht im Nachbarraum vor der Tür, die Fahrt beginnt. Beide Räume waren schon einmal dran. */
+function leaving(t: TestContext, from: string, flags: readonly string[], edit: Edit) {
   const { content, worlds } = loadGame(GAMES.kapitel1!), { exit, walkTo } = Object.values(content.rooms.get(from)!.def.hotspots!).find((h) => h.exit?.room === ROOM)!;
   edit(worlds.get(ROOM)!, content.rooms.get(ROOM)!.def.spawns[exit!.spawn]!);
-  const { runtime, travel, actors, camera, stage, frame, go } = playWorld(t, { content, worlds, assets: new Map(), players: [content.game!.player] });
+  const game = playWorld(t, { content, worlds, assets: new Map(), players: [content.game!.player] }), { runtime, travel, actors, frame, go } = game;
   runtime.runEffects(flags.map((flag) => ({ type: "setFlag", flag })));
   for (const room of [ROOM, from]) {
     if (runtime.state.room !== room) go(room, Object.keys(content.rooms.get(room)!.def.spawns)[0]!);
@@ -38,14 +39,22 @@ function lost(t: TestContext, from: string, flags: readonly string[], edit: (wor
   actors.reset(from, { player: true });
   go(ROOM, exit!.spawn);
   for (let i = 0; i < 10 && !travel.active; i++) frame(0);
+  return game;
+}
+/** Sekunden hinter der Schwelle, in denen Vita nicht im Bild ist */
+function lost(t: TestContext, from: string, flags: readonly string[], edit: Edit = () => {}): number {
+  const { travel, actors, camera, stage, frame } = leaving(t, from, flags, edit);
+  const inPicture = () => {
+    camera.updateMatrixWorld(true);
+    const { x, y, z } = actors.view("player")!.root.getWorldPosition(new Vector3()).add(new Vector3(0, CHEST, 0)).project(camera);
+    return z <= 1 && Math.abs(x) <= EDGE && Math.abs(y) <= EDGE;
+  };
   let gone = 0, inside = 0;
   for (let sec = 0; travel.active && sec < 20; sec += STEP) {
     frame(STEP);
     if (stage.active.id !== ROOM) continue;
     inside += STEP;
-    camera.updateMatrixWorld(true);
-    const { x, y, z } = actors.view("player")!.root.getWorldPosition(new Vector3()).add(new Vector3(0, CHEST, 0)).project(camera);
-    if (z > 1 || Math.abs(x) > EDGE || Math.abs(y) > EDGE) gone += STEP;
+    if (!inPicture()) gone += STEP;
   }
   assert.ok(inside > 1.5, `nur ${inside.toFixed(1)} s hinter der Schwelle`);
   return gone;
