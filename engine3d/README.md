@@ -54,6 +54,7 @@ Neu hier? Fang mit dem [Handbuch](docs/handbuch/README.md) an.
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
 | [planetenwerk.md](docs/planetenwerk.md) | Planetenwerk im Lehrsaal: Getriebe, Bewegung, glimmende Kugeln, Schwanken |
+| [vorfuehrtisch-und-kessel.md](docs/vorfuehrtisch-und-kessel.md) | Lehrsaal: Vorführtisch, Kessel mit Sud und Blasen, Gefäße der Rätsel K1-R02 und K1-R03 |
 | [hoersaal-moebel.md](docs/hoersaal-moebel.md) | Bänke, Kreide und Handschrift, Seile zu den Läden |
 | [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) und [kantenglaettung.md](docs/kantenglaettung.md) |
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |

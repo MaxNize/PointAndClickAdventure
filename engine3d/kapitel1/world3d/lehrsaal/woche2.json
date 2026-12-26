@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "cameras": {
     "blei": { "position": [6.7, 1.5, 3.1], "target": [5.4, 0.95, 2.1], "fov": 32 },
-    "gespraech-r02-honor-player": { "position": [6.4, 1.5, 4], "target": [5.65, 1.35, 2.8], "fov": 34 },
+    "gespraech-r02-honor-player": { "position": [7.4, 1.7, 3.8], "target": [5.9, 1.1, 2.1], "fov": 40 },
     "gespraech-r02-honor-honor-plumbum-mitschueler": {
       "position": [6.05, 1.55, 3.75],
       "target": [6.6, 1.35, 1.65],
