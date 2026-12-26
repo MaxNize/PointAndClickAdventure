@@ -5,7 +5,8 @@
       "on": "cutscene",
       "ui": false,
       "marks": {
-        "kommt": { "when": { "flag": "k1.r01.hausmeister" } }
+        "kommt": { "when": { "flag": "k1.r01.hausmeister" } },
+        "auf": { "when": { "flag": "k1.r01.aufgeschlossen" } }
       },
       "shots": [
         {
@@ -47,6 +48,14 @@
           "points": [[10.6, 1.15], [7.6, 1], [4.95, 0.85]],
           "speed": 1.1,
           "go": [[2.4, 8]]
+        },
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "mark": "auf",
+          "points": [[4.95, 0.85], [5.92, 0.8]],
+          "speed": 1.1,
+          "go": [[0, 0.95]]
         }
       ],
       "back": 0
@@ -87,9 +96,9 @@
           "do": "figure",
           "who": "domus-lignum-hausmeister",
           "mark": "hilfe",
-          "points": [[4.95, 0.85], [7.6, 1], [10, 1.15]],
+          "points": [[5.92, 0.8], [7.6, 1], [10, 1.15]],
           "speed": 1.1,
-          "go": [[0.8, 5.8]]
+          "go": [[1.7, 5.8]]
         },
         {
           "do": "figure",

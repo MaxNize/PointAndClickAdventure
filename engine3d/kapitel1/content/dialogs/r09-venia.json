@@ -32,7 +32,7 @@
     "mit": {
       "lines": [
         { "speaker": "venia-argilla-armes-maedchen", "text": "Zu deinen Freunden? Ich? Entschuldigung, meinst du wirklich mich?" },
-        { "speaker": "player", "text": "Eine fasst alles an, einer erzählt alles. Dazwischen ist ein Platz frei." },
+        { "speaker": "player", "text": "Eine hat zwei Decken, einer zählt Punkte. Dazwischen ist ein Platz frei." },
         { "speaker": "venia-argilla-armes-maedchen", "text": "Dann … ja. Entschuldigung. Ich meine nur: ja." }
       ],
       "effects": [{ "type": "setFlag", "flag": "rettung.venia" }, { "type": "setFlag", "flag": "k1.r09.entschieden" }]

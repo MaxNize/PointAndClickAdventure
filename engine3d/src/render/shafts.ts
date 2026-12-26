@@ -35,6 +35,16 @@ export function shadowBox(sun: DirectionalLight): ShaftSource {
 
 /** Trübung je 100 m Weg. Der Dunst rechnet mit dem Mittel über den ganzen Strahl, unter etwa 10 sieht man im Zimmer nichts. */
 const DENSITY = 26, MOST = 0.6;
+/**
+ * Seitenrand einer Scheibe, wenn der Blick an ihm entlangläuft (eine Sonne, die am Fenster vorbeizieht): Dann liegen alle Punkte des
+ * Strahls auf derselben Seite, und der Rand stünde als senkrechte Kante im Bild. `along`: Sinus zwischen Blick und Rand, von dort bis dort
+ * wird er weich, bis zur Mitte der Scheibe. `gap`: Nur, wo die Lücken schmal sind, breite sind schon weich.
+ */
+const SIDE = { along: [0.3, 0.12], gap: [0.5, 0.2] } as const;
+/** Wie sehr der Blick am Seitenrand entlangläuft, 0 bis 1. `across`: Weg quer zum Rand je Meter Blick, `gap`: Lücke zwischen den Scheiben */
+export const alongSide = (across: Node<"float">, gap: Node<"float">): Node<"float"> => smoothstep(...SIDE.along, across.abs()).mul(smoothstep(...SIDE.gap, gap)) as Node<"float">;
+/** Wie viel Licht im Abstand `edge` vom Rand der Scheibe steht, die Mitte liegt bei 0,5. Mit `along` 0 ein fester Rand, so breit wie `gap` */
+export const paneLight = (edge: Node<"float">, gap: Node<"float">, along: Node<"float">): Node<"float"> => mix(smoothstep(gap.mul(0.3), gap, edge), smoothstep(0, 0.5, edge), along) as Node<"float">;
 const quad = new QuadMesh(undefined as never), size = new Vector2(), corner = new Vector3();
 let saved: RendererUtils.RendererState;
 
@@ -132,11 +142,11 @@ export class ShaftsNode extends Node<"vec4"> {
     if (this.built) return this.image;
     this.built = true;
     /** Helligkeit im Blatt: weich nach oben und unten, Lücken an den Sprossen, jede Scheibe etwas anders, zum Boden hin schwächer. */
-    const sheet = (p: Node<"vec3">) => {
+    const sheet = (p: Node<"vec3">, along: Node<"float">) => {
       const inside = p.z.sub(this.window.z), off = p.y.sub(this.window.y).sub(inside.mul(this.slope.y)).div(this.bars.z), soft = off.mul(off).oneMinus().max(0);
       const pane = p.x.sub(this.window.x).sub(inside.mul(this.slope.x)).div(this.window.w).add(0.5).mul(this.bars.x).toVar(), at = pane.fract(), edge = min(at, at.oneMinus());
-      const open = smoothstep(this.bars.y.mul(0.3), this.bars.y, edge).mul(pane.greaterThan(0).and(pane.lessThan(this.bars.x)).select(1, 0));
-      const uneven = hash(pane.floor().add(3)).mul(0.3).add(0.7), grain = pane.mul(11.3).sin().mul(pane.mul(27.1).add(1).sin()).mul(0.12).add(1);
+      const open = paneLight(edge as Node<"float">, this.bars.y, along).mul(pane.greaterThan(0).and(pane.lessThan(this.bars.x)).select(1, 0));
+      const uneven = mix(hash(pane.floor().add(3)).mul(0.3).add(0.7), 0.85, along), grain = pane.mul(11.3).sin().mul(pane.mul(27.1).add(1).sin()).mul(0.12).add(1);
       return soft.mul(soft).mul(open).mul(uneven).mul(grain).mul(inside.div(4.5).clamp(0, 1).mul(-0.45).add(1));
     };
     const march = Fn(() => {
@@ -149,6 +159,7 @@ export class ShaftsNode extends Node<"vec4"> {
       // Abstand von der Mitte des Blatts, an die Scheibe zurückgerechnet. Er wächst entlang des Strahls gleichmäßig.
       const framed = this.window.w.greaterThan(0), above = (p: Node<"vec3">) => p.y.sub(this.window.y).sub(p.z.sub(this.window.z).mul(this.slope.y));
       const start = above(from).toVar(), rise = way.y.sub(way.z.mul(this.slope.y)).toVar(), climb = rise.abs().lessThan(1e-4).select(float(1e-4), rise).toVar();
+      const along = alongSide(way.x.sub(way.z.mul(this.slope.x)).div(way.length()) as Node<"float">, this.bars.y).toVar();
       If(framed, () => {
         const one = this.bars.z.negate().sub(start).div(climb), two = this.bars.z.sub(start).div(climb);
         enter.assign(max(enter, min(one, two)));
@@ -163,7 +174,7 @@ export class ShaftsNode extends Node<"vec4"> {
             const lit = this.shadowMap.sample(vec3(at.x, at.y.oneMinus(), 0).xy).compare(at.z).r, off = p.sub(this.lampAt).toVar();
             const away = mix(mix(this.reach.x, this.reach.y, at.z), off.length(), this.isSpot), round = smoothstep(this.cone.x, this.cone.y, off.normalize().dot(this.lampTo));
             const beam = away.div(this.reach.y).oneMinus().max(0).mul(mix(float(1), round, this.isSpot)).toVar();
-            If(framed, () => { beam.assign(sheet(p)); });
+            If(framed, () => { beam.assign(sheet(p, along)); });
             light.addAssign(lit.mul(beam));
           });
         });

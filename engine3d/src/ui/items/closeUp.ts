@@ -2,6 +2,7 @@
 // Farben und ohne zweite Leinwand. Geschlossen kostet die Schicht nur eine Abfrage, sie ist aber schon übersetzt.
 import type { Node } from "three/webgpu";
 import { color, Fn, If, mix, screenUV, smoothstep, texture, uniform, vec2, vec4 } from "three/tsl";
+import { calmMotion } from "../../app/motion.ts";
 import type { Game } from "../../app/startGame.ts";
 import type { Showcase } from "./showcase.ts";
 import { coasted, turned, type Spin } from "./turntable.ts";
@@ -41,7 +42,6 @@ export function createCloseUp(game: Game, showcase: Showcase): CloseUp {
     return out;
   })() as unknown as Node<"vec4">, { graded: false });
 
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   let slot: number | undefined, wanted = false, held = false, touched = false, spin = START, zoom = 1, near = 1;
   const draw = () => {
     const [, height] = game.output(), size = Math.min(MAX_PIXELS, Math.round((height * SIZE) / 16) * 16);
@@ -51,9 +51,9 @@ export function createCloseUp(game: Game, showcase: Showcase): CloseUp {
     if (slot === undefined) return;
     shown.value += ((wanted ? 1 : 0) - shown.value) * (1 - Math.exp(-dt / OPEN_SEC));
     if (!wanted && shown.value < 0.01) { shown.value = 0; slot = undefined; return; }
-    if (!held) spin = coasted(touched || calm.matches ? spin : { ...spin, yaw: spin.yaw + IDLE * dt }, dt);
+    if (!held) spin = coasted(touched || calmMotion() ? spin : { ...spin, yaw: spin.yaw + IDLE * dt }, dt);
     near += (zoom - near) * (1 - Math.exp(-dt / 0.08));
-    scale.value = calm.matches ? 1 : 0.8 + 0.2 * shown.value;
+    scale.value = calmMotion() ? 1 : 0.8 + 0.2 * shown.value;
     aspect.value = ctx.camera.aspect;
     draw();
   });
@@ -62,7 +62,7 @@ export function createCloseUp(game: Game, showcase: Showcase): CloseUp {
     close() { wanted = held = false; },
     turn(yaw, pitch) { touched = true; spin = turned(spin, yaw, pitch); },
     grab() { held = touched = true; spin = { ...spin, speed: 0 }; },
-    release(speed) { held = false; spin = { ...spin, speed: calm.matches ? 0 : Math.max(-12, Math.min(12, speed)) }; },
+    release(speed) { held = false; spin = { ...spin, speed: calmMotion() ? 0 : Math.max(-12, Math.min(12, speed)) }; },
     zoom(factor) { zoom = Math.max(1, Math.min(2.4, zoom * factor)); },
     get spin() { return spin; },
   };

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "kupferkopf",
-  "name": "Kopf der Kupferfigur",
+  "name": "Kupferkopf",
   "description": "Ein kleiner Kopf aus Kupfer.",
   "type": "quest",
   "maxCount": 1

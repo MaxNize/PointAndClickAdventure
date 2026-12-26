@@ -26,7 +26,8 @@ const TURN = 74, DRIFT = 56, CLEAR = 0.25, LIO = 0.6;
 const ASPECTS = { "16:9": 16 / 9, "21:9": 21 / 9, "4:3": 4 / 3 };
 type At = readonly [number, number];
 let calm = false;
-globalThis.matchMedia = ((query: string) => ({ matches: calm && query.includes("reduce") })) as unknown as typeof matchMedia;
+Object.assign(globalThis, { location: { search: "" } });
+globalThis.matchMedia = ((query: string) => ({ get matches() { return calm && query.includes("reduce"); } })) as unknown as typeof matchMedia;
 
 const built = solids((await Promise.all(["galerie-huelle", "gemaelde", "fluchtpunkt", "siegelpodest", "vitrine-stiefel", "vitrine-kompass", "vitrine-lineal", "statue-perspektivist", "statue-goettin", "bilder"]
   .map(async (id) => trianglesOf(put(await readBuilt(id), room, id), id)))).flat());

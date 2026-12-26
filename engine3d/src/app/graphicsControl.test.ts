@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { DirectionalLight, PointLight, Scene, type PassNode } from "three/webgpu";
 import { anisotropy } from "../materials/filter.ts";
-import { refraction, sheenOn } from "../materials/switches.ts";
+import { occlusion, refraction, sheenOn } from "../materials/switches.ts";
 import type { Quality } from "../render/quality.ts";
 import { applyGraphics, createCalm } from "./graphicsControl.ts";
 import { createGraphicsStore } from "./graphicsStore.ts";
@@ -50,6 +50,7 @@ test("FA-E-38: Jede Einstellung landet an ihrer Stelle, und nur dort", () => {
   assert.deepEqual([refraction.value, sheenOn()], [0, true]);
   graphics.change({ preset: "mittel" });
   assert.deepEqual([refraction.value, sheenOn()], [0, false]);
+  assert.equal(occlusion.on, false);
   graphics.change({ preset: "hoch" });
   assert.deepEqual([refraction.value, sheenOn()], [1, true]);
 });

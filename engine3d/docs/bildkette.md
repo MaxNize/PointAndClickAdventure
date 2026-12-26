@@ -103,7 +103,7 @@ Effekte und Saum liegen über dem geglätteten Bild und verdecken sich selbst an
 
 ## Kantenglättung
 
-Filter, Innenauflösung, Umrisse bewegter Figuren und der Schutz vor Schlieren: [kantenglaettung.md](kantenglaettung.md).
+Filter, Innenauflösung, Umrisse bewegter Figuren, gepunktete Kanten im Stand und der Schutz vor Schlieren: [kantenglaettung.md](kantenglaettung.md).
 
 ## Rauschen gegen Farbstufen
 
@@ -137,7 +137,7 @@ Filter, Innenauflösung, Umrisse bewegter Figuren und der Schutz vor Schlieren: 
 
 Räume ohne Hauptlicht zeichnen keinen der drei Durchgänge. Sobald ein Raum ein `look` und eine Lampe mit `shadow` hat, hat er Bahnen, Sonne und Kegel gehen beide. Stärke und Farbe: `picture.godrays`, `picture.haze`.
 
-**Fenster:** Steht der Raum in `WINDOWS` (`lightShafts.ts`), sammelt der Dunst nur in einem dünnen Blatt mitten in der Bahn, geteilt durch die Sprossen. Über die ganze Dicke gerechnet kreuzt jeder Blick mehrere Scheiben, dann bleibt ein gleichmäßiger Schleier ohne Kante, egal wie stark. `strength` und `color` gelten dort statt der Werte aus `picture`. Die Farbe muss gelber und heller sein als die Wand dahinter.
+**Fenster:** Steht der Raum in `WINDOWS` (`lightShafts.ts`), sammelt der Dunst nur in einem dünnen Blatt mitten in der Bahn, geteilt durch die Sprossen. Über die ganze Dicke gerechnet kreuzt jeder Blick mehrere Scheiben, dann bleibt ein gleichmäßiger Schleier ohne Kante, egal wie stark. `strength` und `color` gelten dort statt der Werte aus `picture`. Die Farbe muss gelber und heller sein als die Wand dahinter. Läuft der Blick am Seitenrand des Blatts entlang, wenn eine Sonne am Fenster vorbeizieht, läuft er weich aus (`alongSide`, `paneLight`). Sonst steht eine senkrechte Kante im Raum.
 
 ## Kontaktschatten
 
@@ -177,7 +177,7 @@ Wo ein Raum `floor` nennt ([Raum](vertrag/raum.md#polierter-boden)), zeichnet `s
 - **Freigabe:** Die Ziele teilen sich in three die Angaben mit dem Hauptpass und warten deshalb wie er auf `holdTargets.ts`.
 - **Wie stark** eine Stelle spiegelt, folgt aus dem Glanz in A der Normale und dem Blickwinkel (`floorShare`). Den Glanz der Lampen stellt `polish` für den ganzen Boden, denn das Material darf keinen weiteren Griff in eine Textur bekommen.
 - **Nass und trocken:** `FloorSource.map` nennt die Nässekarte des Raums (`src/render/floorMap.ts`). Wert 1 ist nass und genau das Bild ohne Karte. Bei 0 bleibt vom Glanz nur `matt`, das Spiegelbild ist dann blass und unscharf, und die Fliese darunter etwas heller. Der zweite Kanal nennt Abdrücke: Dort liegt ein Hauch aus dem mittleren Licht des Spiegelbilds (`floorLight`), flach gesehen dichter, sonst ginge eine Spur im dunklen Spiegelbild unter. Karte, Ausschnitt und `matt` sind Werte und brauchen kein neues Programm. Gerechnet wird die Karte auf der CPU (`src/features/wet/paint.ts`): 2 cm je Bildpunkt, höchstens 512 je Seite, kein Muster unter 6 cm, denn sie hat keine Verkleinerungsstufen. Schließt sich der Film oder trocknet der Boden, rechnet jeder Schritt nur die wandernde Front (`front.ts`). Der Lampenglanz bleibt auch auf Trockenem, solange noch etwas nass ist. Trocknet der ganze Boden, senkt `src/features/wet/room.ts` dazu `userData.polish` der Hülle und hebt `matt` im selben Maß, das Produkt bleibt gleich. Seine Karte gibt ein Paket mit `ctx.floors.set(raum, karte)` ab und nimmt sie vor dem Freigeben mit `undefined` zurück. **Linear filtern** muss schon der Platzhalter: three schreibt die Art zu filtern fest ins Programm.
-- **Schalter aus** (und in Mittel): Der Boden ist auch nicht poliert, das Bild ist das alte.
+- **Schalter aus** (und in Mittel): Das Spiegelbild fehlt, die Politur (`polish`) bleibt. Matt gerechnet liefe der Glanz der Sonne auf den Fliesen so breit, dass der Fleck am Boden weiß überstrahlt.
 
 ## Anisotrope Filterung
 

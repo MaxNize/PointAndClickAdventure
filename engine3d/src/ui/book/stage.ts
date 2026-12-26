@@ -6,6 +6,7 @@ import built from "virtual:built-assets";
 import type { BookStage } from "@engine/render/RecipeBook/index.ts";
 import { IMPATIENT_MS, type BookView } from "@engine/render/RecipeBook/bookControl.ts";
 import { BOOK } from "../../app/afterBook.ts";
+import { calmMotion } from "../../app/motion.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Game } from "../../app/startGame.ts";
 import { loadGlb } from "../../world/assets.ts";
@@ -29,7 +30,7 @@ type Ready = { scene: BookScene; pages: Pages; spread: Spread };
 type Run = { kind: "auf" | "zu" | "still"; t: number; first: boolean; from: Stand };
 
 function createBookStage(game: Game): BookStage {
-  const { ctx } = game, { recipes } = ctx.host.runtime.content, less = matchMedia("(prefers-reduced-motion: reduce)"), turn = calmTurns(game), models = new Map<string, Object3D | undefined>();
+  const { ctx } = game, { recipes } = ctx.host.runtime.content, turn = calmTurns(game), models = new Map<string, Object3D | undefined>();
   const sounds = createBookSounds();
   let ready: Ready | undefined, /** Das offene Fenster, auch wenn es gerade die Doppelseite zeigt */ asked: { dialog: HTMLElement; view: BookView } | undefined, dialog: HTMLElement | undefined, view: BookView | undefined, run: Run | undefined, stand: Stand = CLOSED, origin: Origin | undefined;
   let release: (() => void) | undefined, ink = 0, dirty = false, known = false;
@@ -65,9 +66,9 @@ function createBookStage(game: Game): BookStage {
       made = l.crafted || r.crafted;
       return [l.page, r.page, nav && pages.register(nav, unit, v)] as const;
     });
-    if (spread.show(v.first, left, right, list ?? undefined, run?.kind !== "still" || less.matches)) sounds.start("blatt", CUES.turn);
+    if (spread.show(v.first, left, right, list ?? undefined, run?.kind !== "still" || calmMotion())) sounds.start("blatt", CUES.turn);
     // Wer herstellt, während noch geschrieben wird, will das Neue sehen. Die Feder von vorhin schweigt.
-    if (made) { sounds.stop("feder"); sounds.start("trank", less.matches ? CUES.done : craftCues(v.pages.find(({ recipe }) => recipe?.id === v.crafted!.recipe)!.recipe!.ingredients.length)); }
+    if (made) { sounds.stop("feder"); sounds.start("trank", calmMotion() ? CUES.done : craftCues(v.pages.find(({ recipe }) => recipe?.id === v.crafted!.recipe)!.recipe!.ingredients.length)); }
     pages.sweep((page) => spread.has(page));
     fitButtons(d, scene.camera, size(), wide());
     dirty = true;
@@ -87,10 +88,10 @@ function createBookStage(game: Game): BookStage {
     run = { kind: "auf", t: 0, first: !known, from: CLOSED };
     ink = known ? -INK.soon : -INK.delay;
     dialog!.dataset.stage = ""; dialog!.dataset.moving = "";
-    if (less.matches || known) sounds.start("buch", CUES.again); else sounds.start("buch", CUES.first);
+    if (calmMotion() || known) sounds.start("buch", CUES.again); else sounds.start("buch", CUES.first);
   };
   const advance = ({ kind, t, first, from }: Run) => {
-    const still = less.matches, part = Math.min(1, t / CALM), ends = still ? CALM : kind === "zu" ? CLOSE : first ? FIRST : AGAIN;
+    const still = calmMotion(), part = Math.min(1, t / CALM), ends = still ? CALM : kind === "zu" ? CLOSE : first ? FIRST : AGAIN;
     if (kind === "auf") stand = still ? { ...OPEN, shown: part } : opening(t, first);
     if (kind === "zu") stand = still ? { ...from, shown: from.shown * (1 - part) } : closing(t, from);
     if (t >= ends) ({ auf: settle, zu: finish, still() {} })[kind]();
@@ -99,8 +100,8 @@ function createBookStage(game: Game): BookStage {
   const write = (dt: number) => {
     const list = ready!.pages.writing(), before = ink;
     ink += dt;
-    if (before <= 0 && ink > 0 && list.length && !less.matches) sounds.start("feder", CUES.write);
-    for (const [i, page] of list.entries()) page.written = less.matches ? 2 : Math.max(0, page.written + (ink > i * 0.25 ? (dt * INK.pace) / INK.long : 0));
+    if (before <= 0 && ink > 0 && list.length && !calmMotion()) sounds.start("feder", CUES.write);
+    for (const [i, page] of list.entries()) page.written = calmMotion() ? 2 : Math.max(0, page.written + (ink > i * 0.25 ? (dt * INK.pace) / INK.long : 0));
     if (dialog) dialog.toggleAttribute("data-writing", list.length > 0);
     return list.length > 0;
   };

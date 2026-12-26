@@ -5,11 +5,18 @@
   "nodes": {
     "buch": {
       "lines": [
+        { "speaker": "player", "text": "Kupfer und Tinte, richtig? Entschuldigung. Gesichter vergesse ich, Material nie." }
+      ],
+      "effects": [
+        { "type": "setFlag", "flag": "korridor.gesichter" },
+        { "type": "wait", "ms": 1300 },
         {
+          "type": "say",
           "speaker": "cognitio-gutta-professor",
           "text": "Hier, Vita, nimm dieses Rezeptbuch. Es ist von großer Wichtigkeit für die Prüfung."
         },
         {
+          "type": "say",
           "speaker": "cognitio-gutta-professor",
           "text": "Es ist mein eigenes, siebenfach verbessert. Nimm beide Hände, es ist schwer."
         }

@@ -825,8 +825,8 @@
     },
     {
       "character": "domus-lignum-hausmeister",
-      "x": 990,
-      "y": 170,
+      "x": 1184,
+      "y": 160,
       "facing": "left",
       "walkTo": { "x": 1520, "y": 230 },
       "visibleIf": { "flag": "k1.r01.hausmeister" },

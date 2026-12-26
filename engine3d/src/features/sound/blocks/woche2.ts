@@ -50,6 +50,11 @@ export const WEEK2: BlockSet = {
     b.add(puff(b.r, b.rng, 0.12, [180, 650], 0.004, 0.02), 0.035, 0.45);
     for (let i = 0; i < 3; i++) b.add(drop(b.r, b.pick(260, 420), 0.014), b.pick(0.1, 0.22), b.pick(0.08, 0.18));
   }, 4),
+  // Zum Mitzählen: immer gleich hoch, kurz und ohne Nachtropfen. Die Töne ab 300 Hz tragen den Schlag auch auf kleinen Lautsprechern.
+  "kessel-schlag": hit("Die Blase, zu der Vita rührt: ein satter, kurzer Schlag, danach sofort Ruhe", 0.32, 0.42, (b) => {
+    b.add(drop(b.r, 150, 0.036), 0, 1); b.add(drop(b.r, 330, 0.03), 0, 0.85); b.add(drop(b.r, 495, 0.02), 0.004, 0.4);
+    b.add(thud(b.r, 420, 190, 0.016), 0, 0.7); b.add(puff(b.r, b.rng, 0.06, [250, 900], 0.0008, 0.012), 0, 0.5);
+  }, 2),
   "kessel-siedet": loop("Kessel zwischen den Blasen: Dampf und feines Sieden, kein Schlag", 11, 0.016, (t, out) => {
     bed(t, out, [900, 3000], 0.5, 3, 0.35); bed(t, out, [70, 190], 0.35, 2, 0.3);
     scatter(t, out, 260, (rng) => drop(t.rate, between(rng, 800, 1700), between(rng, 0.004, 0.009)), [0.06, 0.3]);

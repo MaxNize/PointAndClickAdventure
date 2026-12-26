@@ -5,6 +5,7 @@
     "flags": [
       "korridor.abend",
       "korridor.betreten",
+      "korridor.gesichter",
       "prolog.ende",
       "pruefung.begonnen",
       "pruefung.bestanden",

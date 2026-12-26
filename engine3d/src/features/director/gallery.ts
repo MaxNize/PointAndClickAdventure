@@ -2,6 +2,7 @@
 // Spricht Kolben vom großen Gemälde, geht sie auf der Mittelachse darauf zu und wieder zurück. Sieht Lio beim zweiten Wanderer in
 // die Sonne, zeigt ein festes Bild sie über seine Schulter. Jeder Befehl des Spielers bricht ab.
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { calmMotion } from "../../app/motion.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import type { Vec3 } from "../../world/schema.ts";
 import { arrivalGoal, lifted, type CameraGoal } from "../../world/viewCamera.ts";
@@ -31,10 +32,9 @@ export function createGalleryCamera({ host, stage, camera }: Pick<WorldContext, 
   const off = host.onCommand(({ type }) => { if (type !== "save") stop(run?.whileBusy ? 0 : ABORT_SEC); });
 
   const local = ([x, y, z]: Vec3) => stage.active.frame.toWorld([x / METERS_PER_UNIT, z / METERS_PER_UNIT], y);
-  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const approach = () => {
-    if (calm()) return;
+    if (calmMotion()) return;
     const claim = desk.claim("heran", 20), mine = { claim, t: 0, end: APPROACH.sec, gliding: true }, look = local(APPROACH.look), ahead = local([0, 0, -APPROACH.by]).sub(local([0, 0, 0]));
     claim.cut(() => {
       const { position, target, fov } = follow(), k = smooth(Math.min(mine.t, APPROACH.sec - mine.t) / ((APPROACH.sec - APPROACH.hold) / 2));
@@ -45,17 +45,17 @@ export function createGalleryCamera({ host, stage, camera }: Pick<WorldContext, 
 
   /** Schnitt hin und zurück: Dazwischen läge eine halbe Drehung um Lio. */
   const sun = () => {
-    const claim = desk.claim("sonne", 20), mine = { claim, t: 0, end: Infinity, gliding: true, whileBusy: true }, still = calm();
+    const claim = desk.claim("sonne", 20), mine = { claim, t: 0, end: Infinity, gliding: true, whileBusy: true }, still = calmMotion();
     const from = local(SUN.position), target = local(SUN.target), way = target.clone().sub(from).setLength(SUN.push);
     claim.cut(() => ({ position: from.clone().addScaledVector(way, still ? 0 : glide(mine.t / SUN.sec)), target, fov: SUN.fov }));
     run = mine;
   };
 
   return {
-    /** Die Türfahrt ist zu Ende. */
+    /** Der Raumwechsel ist zu Ende. Bei „Bewegung verringern“ steht die Kamera schon auf der Standardansicht. */
     arrive() {
       const { frame, view, world } = stage.active, { player } = state;
-      if (!world.cameras.einfahrt) return;
+      if (!world.cameras.einfahrt || calmMotion()) return;
       const claim = desk.claim("einfahrt", 20);
       claim.cut(lifted(arrivalGoal(frame, view, world, [player.x, player.y]), camera.aspect));
       run = { claim, t: 0, end: REVEAL.hold + REVEAL.glide, gliding: false };

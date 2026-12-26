@@ -27,7 +27,7 @@
     "lied": {
       "sound": "lied-fern",
       "node": "emit:feuer-1",
-      "gain": 0.5
+      "gain": 1
     },
     "feuer-1": {
       "sound": "feuer",
@@ -35,17 +35,17 @@
       "gain": 0.45
     },
     "feuer-3": {
-      "sound": "feuer",
+      "sound": "feuer-2",
       "node": "emit:feuer-3",
       "gain": 0.45
     },
     "feuer-5": {
-      "sound": "feuer",
+      "sound": "feuer-3",
       "node": "emit:feuer-5",
       "gain": 0.45
     },
     "feuer-6": {
-      "sound": "feuer",
+      "sound": "feuer-4",
       "node": "emit:feuer-6",
       "gain": 0.45
     },

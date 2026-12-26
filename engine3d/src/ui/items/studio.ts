@@ -4,6 +4,7 @@
 import { CustomToneMapping, NodeMaterial, NoColorSpace, QuadMesh, RenderTarget, SRGBColorSpace, UnsignedByteType } from "three/webgpu";
 import { renderOutput, texture, uv, vec2, vec4 } from "three/tsl";
 import built from "virtual:built-assets";
+import { calmMotion } from "../../app/motion.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Game } from "../../app/startGame.ts";
 import { titleGate } from "../title/gate.ts";
@@ -40,7 +41,6 @@ function createStudio(game: Game): Studio {
   const quad = new QuadMesh(material);
   const closeUp = createCloseUp(game, showcase);
 
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   let image: ImageData | undefined, cell = cellSize(), age = Infinity, reading = false, draws = 0, drawn = "";
   /** Das erste Bild mit allen Gegenständen. Ein neuer Gegenstand zeigt es, bis er im laufenden Bild steht. */
   let stills: ImageData | undefined;
@@ -67,7 +67,7 @@ function createStudio(game: Game): Studio {
   const draw = async (slots: ReadonlySet<number>, time: number) => {
     reading = true;
     try {
-      showcase.drawRow(slots, cell, (i) => turnAngle(still.matches ? 0 : time, -0.5 + i * 0.7 * (still.matches ? 0 : 1)));
+      showcase.drawRow(slots, cell, (i) => turnAngle(calmMotion() ? 0 : time, -0.5 + i * 0.7 * (calmMotion() ? 0 : 1)));
       draws++;
       const width = showcase.row.width, height = showcase.row.height, before = renderer.getRenderTarget();
       flat.setSize(width, height);
@@ -128,8 +128,8 @@ function createStudio(game: Game): Studio {
       age += dt;
       if (failed || reading || !slots.size) return;
       hosts();
-      const stand = `${[...slots].join()} ${still.matches ? playArea.now.height : ""}`;
-      if (stand === drawn && (still.matches || age < 1 / HZ - 0.002)) return;
+      const stand = `${[...slots].join()} ${calmMotion() ? playArea.now.height : ""}`;
+      if (stand === drawn && (calmMotion() || age < 1 / HZ - 0.002)) return;
       if (stand !== drawn || draws % HZ === 0) cell = cellSize();
       drawn = stand;
       age = 0;

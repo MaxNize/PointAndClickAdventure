@@ -73,7 +73,7 @@ function rhythm(key: string): string {
 test("FA-E-36: Der Kessel schlägt in jeder Runde den Takt, den Vita mitzählt", () => {
   const { nodes } = content.dialogs.get("raetsel-r03-ruehren")!, flags = new Set(STIRS), wanted = ["blubb, blubb, pause", "blubb, pause, pause", "blubb, pause, blubb, blubb"];
   for (const [i, id] of ["start", "runde-2", "runde-3"].entries()) {
-    const now = sounding("lehrsaal", "kessel-", ...flags).filter((k) => k !== "kessel-schaum" && k !== "kessel-schaeumt");
+    const now = sounding("lehrsaal", "kessel-", ...flags).filter((k) => k.startsWith("kessel-takt") || k.startsWith("kessel-blubb"));
     assert.deepEqual(now, [`kessel-takt-${i + 1}`]);
     assert.equal(rhythm(now[0]!), wanted[i]);
     assert.ok(nodes[id]!.lines!.some((l) => l.text.toLowerCase().includes(wanted[i]!)), `${id}: Vita zählt einen anderen Takt`);
@@ -87,9 +87,9 @@ test("FA-E-36: Der Kessel schlägt in jeder Runde den Takt, den Vita mitzählt",
   assert.deepEqual(sounding("lehrsaal", "kessel-", ...R03), ["kessel-blubb"]);
 });
 test("FA-E-36: Unter dem Rühren liegt nichts, was den Takt verdeckt", () => {
-  assert.ok(deep("kessel-blubb", BUBBLE_TOP) > 0.9);
+  for (const name of ["kessel-blubb", "kessel-schlag"]) assert.ok(deep(name, BUBBLE_TOP) > 0.9, `${name}: ${deep(name, BUBBLE_TOP).toFixed(2)}`);
   for (const name of ["schaum-knistert", "schaum-steigt", "kessel-siedet"]) assert.ok(deep(name, BUBBLE_TOP) < 0.15, `${name}: ${deep(name, BUBBLE_TOP).toFixed(2)} unter ${BUBBLE_TOP} Hz`);
-  const drives = drivesOf("lehrsaal", STIRS), { loops } = planRoom(roomOf("lehrsaal")), beat = roomOf("lehrsaal").sounds["kessel-takt-1"]!.gain * level("kessel-blubb", 0, 0.1);
+  const drives = drivesOf("lehrsaal", STIRS), { loops } = planRoom(roomOf("lehrsaal")), beat = roomOf("lehrsaal").sounds["kessel-takt-1"]!.gain * level("kessel-schlag", 0, 0.1);
   const rest = Math.hypot(...loops.filter((c) => drives.isOn("sounds", c.key)).map((c) => c.def.gain * c.block.level * Math.sqrt(deep(c.def.sound, BUBBLE_TOP))));
   assert.ok(beat > 4 * rest, `Blase ${beat.toFixed(4)}, der Rest darunter ${rest.toFixed(4)}`);
 });

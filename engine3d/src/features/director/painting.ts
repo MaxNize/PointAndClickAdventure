@@ -3,6 +3,7 @@
 // rechnet paintingPath.ts, hier stehen Anfang, Ende, Überspringen und „Bewegung verringern“.
 import { MathUtils, Vector3 } from "three";
 import type { Point } from "@engine/core/schema/index.ts";
+import { calmMotion } from "../../app/motion.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import { annexAt, floorHeight } from "../../world/roomShape.ts";
@@ -88,7 +89,7 @@ export function createPaintingCamera({ host, stage }: PaintingContext, desk: Des
   return {
     update(dt) {
       if (!stage.active.world.annex) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (calmMotion()) {
         // Hier genügt der Schnitt der Folgekamera. Steht Lio am Ziel, gibt es in der Sequenz nichts mehr abzuwarten.
         if (ride) stop();
         inside = isIn(here());

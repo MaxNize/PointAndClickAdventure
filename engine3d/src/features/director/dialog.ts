@@ -3,9 +3,10 @@
 // Hat das Gespräch eine eigene Szene (szenen.json), führt sie die Kamera allein. Lios Blick bleibt hier.
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { placementOf } from "@engine/core/scene/placement.ts";
+import { calmMotion } from "../../app/motion.ts";
 import type { WorldContext } from "../../world/context.ts";
 import type { Claim, Desk } from "./desk.ts";
-import { inPlace, nodeShotName, PLAYER_SPEAKER, shotAt, shotName, speakerOf, talksOf } from "./dialogShots.ts";
+import { inPlace, nodeShotName, PLAYER_SPEAKER, SETTLE_SEC, shotAt, shotName, speakerOf, talksOf } from "./dialogShots.ts";
 
 export function createDialogCamera({ host, stage, actor }: WorldContext, desk: Desk) {
   const { state } = host.runtime;
@@ -53,7 +54,7 @@ export function createDialogCamera({ host, stage, actor }: WorldContext, desk: D
       if (!state.speech) actor(PLAYER)!.lookAt(faceOf(talkNow()!.partner));
       if (staged()) return release();
       claim ??= desk.claim("dialog", 10);
-      claim.cut(() => shotAt(frame, camera, time - cut));
+      claim.cut(() => shotAt(frame, camera, calmMotion() ? SETTLE_SEC : time - cut));
     },
     /** Eine Türfahrt hat das Pult geräumt. */
     reset() { claim = undefined; speaker = undefined; shown = ""; },

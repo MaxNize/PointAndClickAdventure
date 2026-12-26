@@ -3,6 +3,7 @@
 // immer im Bereich, in dem die Täuschung hält. Jeder Befehl des Spielers bricht ab.
 import { MathUtils } from "three";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { calmMotion } from "../../app/motion.ts";
 import type { WorldContext } from "../../world/context.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import { smooth, type Claim, type Desk, type Shot } from "./desk.ts";
@@ -31,7 +32,7 @@ export function createBustCamera({ host, stage }: Pick<WorldContext, "host" | "s
   const start = () => {
     const { frame, world } = stage.active, bust = world.assets.find((a) => a.id === "bueste");
     if (!bust?.at) return;
-    calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    calm = calmMotion();
     t = 0;
     claim = desk.claim("bueste", 20);
     const [x, y] = bust.at;

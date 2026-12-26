@@ -28,6 +28,15 @@ test("FA-E-33: am bewegten Umriss gilt die weitere Grenze, sonst die des Pakets"
   assert.ok(!/NaN|undefined/.test(code.slice(code.indexOf("fn alongEdge"), code.indexOf("fn alongEdge") + 20000)));
 });
 
+test("FA-E-33: das ruhigere Gewicht gilt nur an Umrissen und nur beim Hochrechnen, der kurze Verlauf bleibt der des Pakets", () => {
+  const code = sharpenStill(chunk!)!;
+  assert.match(code, /let steep = mix\(5\.0, 2\.5, depthStep \* clamp\(\(ratio\.x - 1\.0\) \* 2\.0, 0\.0, 1\.0\)\);/);
+  assert.ok(code.indexOf("let depthStep") < code.indexOf("let steep = mix("));
+  assert.match(code, /let nowRange = mix\(0\.25, 0\.5, depthStep\);/);
+  assert.match(code, /current = mix\(current, near\.rgb \/ max\(near\.a, 1\.0e-6\), settled\);/);
+  assert.match(code, /mix\(quickHeld, upsampled, 1\.0 \/ C\.maxAccumulation\)/);
+});
+
 test("FA-E-33: ein fremdes Programm bleibt, wie es ist, und wird gemeldet", (t) => {
   assert.equal(sharpenStill("fn main() {}"), undefined);
   const made: string[] = [], report = t.mock.method(console, "error", () => {});
