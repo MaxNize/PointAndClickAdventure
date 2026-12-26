@@ -21,10 +21,12 @@
   },
   "doors": { "hotspot-tuer-gang": { "asset": "tuer-lehrsaal", "leaf": 78 } },
   "assets": [
+    { "id": "lehrsaal-huelle", "at": [ 0, 0 ] },
+    { "id": "aussicht-lehrsaal", "at": [ 1960, 0 ], "elevation": -4 },
     { "id": "tuer-lehrsaal", "at": [ 2280, 230 ], "rotationY": 90 },
     {
       "id": "lehrsaal-fenster-1",
-      "at": [ 400, 2 ],
+      "at": [ 400, 0 ],
       "grey": [
         { "box": [ 1.51, 3.6, 0.04 ], "at": [ 0, 2.73, 0 ], "color": "#d98a4a" },
         { "box": [ 0.07, 3.6, 0.08 ], "at": [ 0, 2.73, 0.02 ], "color": "#3a2a30" },
@@ -39,7 +41,7 @@
     },
     {
       "id": "lehrsaal-fenster-2",
-      "at": [ 770, 2 ],
+      "at": [ 770, 0 ],
       "grey": [
         { "box": [ 1.51, 3.6, 0.04 ], "at": [ 0, 2.73, 0 ], "color": "#d98a4a", "hotspot": "hotspot-fenster" },
         { "box": [ 0.07, 3.6, 0.08 ], "at": [ 0, 2.73, 0.02 ], "color": "#3a2a30" },
@@ -54,7 +56,7 @@
     },
     {
       "id": "lehrsaal-fenster-3",
-      "at": [ 1140, 2 ],
+      "at": [ 1140, 0 ],
       "grey": [
         { "box": [ 1.51, 3.6, 0.04 ], "at": [ 0, 2.73, 0 ], "color": "#d98a4a" },
         { "box": [ 0.07, 3.6, 0.08 ], "at": [ 0, 2.73, 0.02 ], "color": "#3a2a30" },
@@ -135,10 +137,10 @@
     {
       "id": "athanor",
       "at": [ 90, 330 ],
+      "rotationY": 90,
       "grey": [
-        { "box": [ 0.85, 2.1, 1.1 ], "at": [ 0, 1.05, 0 ], "hotspot": "hotspot-athanor", "color": "#5a3a34" },
-        { "box": [ 0.04, 0.5, 0.5 ], "at": [ 0.44, 0.8, 0 ], "hotspot": "hotspot-athanor", "color": "#ff7a2a" },
-        { "box": [ 0.4, 3.4, 0.4 ], "at": [ -0.1, 3.8, 0 ], "color": "#3a2a30" }
+        { "box": [ 1.1, 2.1, 0.85 ], "at": [ 0, 1.05, 0 ], "hotspot": "hotspot-athanor", "color": "#5a3a34" },
+        { "box": [ 0.5, 0.5, 0.04 ], "at": [ 0, 0.8, 0.44 ], "hotspot": "hotspot-athanor", "color": "#ff7a2a" }
       ]
     },
     {

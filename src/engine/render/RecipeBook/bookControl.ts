@@ -143,9 +143,10 @@ export function createBookControl(runtime: Runtime, gate: BookGate): BookControl
   return {
     subscribe: (onChange) => { listeners.add(onChange); return () => void listeners.delete(onChange); },
     getSnapshot() {
-      const all = pages(), key = JSON.stringify([all, [...unread]]);
+      // Geht das Buch gleich von selbst auf, meldet erst das offene Buch, was neu ist, nicht schon die Übergabe davor.
+      const all = pages(), news = wantsOpen ? [] : [...unread], key = JSON.stringify([all, news]);
       const { page: _, ...rest } = shown;
-      if (cache?.key !== key) cache = { key, view: { ...rest, first: firstOf(shown), pages: all, fresh: new Set(unread) } };
+      if (cache?.key !== key) cache = { key, view: { ...rest, first: firstOf(shown), pages: all, fresh: new Set(news) } };
       return cache.view;
     },
     connect() {

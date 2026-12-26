@@ -51,15 +51,18 @@ test("FA-E-33: Ein Fehler beim Aussuchen der Teile lässt Renderer und Szene, wi
 test("FA-E-33: Das Spiegelbild entsteht nur im Ausschnitt des Bodens, beim Aufwärmen ganz, und ohne Boden im Bild gar nicht", () => {
   const { floor, frame, shots, camera } = setup();
   floor.updateBefore(frame);
-  const flat = shots.map(({ target }) => { assert.ok(target.scissorTest); return target.scissor.clone(); });
+  const flat = shots.slice(0, 2).map(({ target }) => { assert.ok(target.scissorTest); return target.scissor.clone(); });
   assert.ok(flat[0]!.y > 100 && flat[0]!.equals(flat[1]!), "auch für Flammen und Funken");
+  const calmAt = shots.length - 1;
   floor.warm = true;
   floor.updateBefore(frame);
-  assert.deepEqual(shots[2]!.target.scissor.toArray(), [0, 0, 730, 410]);
+  // Je Bild kommt das Mitteln für die stehende Kamera dazu (floorCalm.ts).
+  assert.deepEqual(shots[calmAt + 1]!.target.scissor.toArray(), [0, 0, 730, 410]);
   floor.warm = false;
   camera.rotation.y = Math.PI; camera.updateMatrixWorld();
+  const drawn = shots.length;
   floor.updateBefore(frame);
-  assert.deepEqual([shots.length, floor.on.value], [4, 0]);
+  assert.deepEqual([shots.length, floor.on.value], [drawn, 0]);
 });
 
 test("FA-E-33: Beide Ziele des Spiegelbilds sind so groß wie ihr Ausschnitt, auch wenn der Hauptpass seine Texturen gewechselt hat", () => {
@@ -102,4 +105,14 @@ test("FA-E-42: Die Nässekarte bleibt nicht hängen, wenn im nächsten Raum nich
   assert.equal(bound(), image);
   camera.rotation.y = Math.PI; camera.updateMatrixWorld();
   assert.equal(bound(), floorMap.everywhere, "Kamera sieht vom Boden weg");
+});
+
+test("FA-E-33: Das Mitteln übersetzt beim Aufwärmen auch in einem Raum ohne Spiegelboden, sonst käme sein Programm erst auf der Türfahrt dazu", () => {
+  const { floor, frame, shots, here } = setup();
+  here.floor = undefined;
+  floor.updateBefore(frame);
+  assert.equal(shots.length, 0);
+  floor.warm = true;
+  floor.updateBefore(frame);
+  assert.deepEqual([shots.length, floor.on.value], [1, 0]);
 });

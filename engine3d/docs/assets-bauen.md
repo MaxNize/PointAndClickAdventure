@@ -183,6 +183,7 @@ Ein einzelnes großes Bild: `npm run sheet -- <id> --cells "schraeg@pivot:rad;zo
 
 ## Fallen
 
+- **Eine Raumhülle endet in der Wand zum Nachbarraum.** Türwände sind 40 cm dick, und auf der Türfahrt sind beide Räume zu sehen: Was weiter reicht, steht drüben als Streifen im Bild, auch in einer Nische. Das prüft `src/world/shellReach.test.ts`.
 - Blanke Kanten verlaufen über die ganze Fläche: Die Form hat keinen Randstreifen (`rim: 0`, nach `csg`, Umriss ohne Zwischenpunkte). Dann nur die Rundung bemalen, wie `cast` in `assets-src/siegelpresse/parts.ts`: Sie erkennt Kanten an der schrägen Normale und spart die Hälfte der Dreiecke.
 - „csg: … ist nicht geschlossen“: Eine Eingabe ist zusammengefasst oder offen. Einzelformen übergeben.
 - Schwarze Flecken: Die Fläche steckt in einer anderen. `channel=ao` zeigt es.
