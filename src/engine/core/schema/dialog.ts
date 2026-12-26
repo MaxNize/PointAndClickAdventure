@@ -9,7 +9,10 @@ const option = z
   .strictObject({
     id,
     text,
+    /** Ohne erfüllte Bedingung fehlt die Option (FA-E-19). */
     if: condition.optional(),
+    /** Erfüllt: Die Option ist zu sehen, aber nicht wählbar (FA-E-46). Unabhängig von `if`. */
+    lockedIf: condition.optional(),
     effects: effectList.optional(),
     next: id.optional(),
     end: z.literal(true).optional(),

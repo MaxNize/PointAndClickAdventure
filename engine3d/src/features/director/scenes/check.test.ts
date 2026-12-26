@@ -86,6 +86,14 @@ test("FA-E-41: ein Zweig, dem der Ablauf selbst widerspricht, kommt nicht vor", 
   assert.deepEqual(branch({ flag: "b" }, flag("a")), ["scene.nested"], "b kann schon vorher gelten");
 });
 
+test("FA-E-46: eine Antwort, die der Ablauf selbst sperrt, wählt niemand", () => {
+  const scenes = { ...gruss({}).scenes, ende: { on: "dialog", back: 3, shots: [near] } };
+  const ask = { start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Und?" }], options: [{ id: "ja", text: "Ja", lockedIf: { flag: "zu" }, effects: [{ type: "startCutscene", cutscene: "gruss" }], end: true }, { id: "nein", text: "Nein", end: true }] } } };
+  const codes = (first: object) => check({ scenes: { ...scenes, wahl: { on: "dialog", back: 3, shots: [near] } }, others: { dialogs: { wahl: { ...ask, nodes: { a: { ...ask.nodes.a, effects: [first] } } } } } }).map((i) => i.code);
+  assert.deepEqual(codes({ type: "clearFlag", flag: "zu" }), ["scene.nested"]);
+  assert.deepEqual(codes(flag("zu")), []);
+});
+
 test("FA-E-41: scene.never, wenn nichts die Marke auslöst", () => {
   const marks = (when: object) => ({ a: { when } }), at = (when: object, more: Partial<Parameters<typeof check>[0]> = {}) => check({ ...gruss({ marks: marks(when) }), steps: [wait(3000), flag("tor.auf"), wait(3000)], ...more });
   only(at({ flag: "tor.auv" }), "scene.never", "scenes.gruss.marks.a.when", /nie erreicht\. Meintest du „tor\.auf“/);

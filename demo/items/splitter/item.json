@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "splitter",
+  "name": "Splitter",
+  "description": "Ein Splitter von sehr weit oben. Er liegt nicht im Inventar, er hat ein Feld für sich. Eitel, aber selten.",
+  "type": "splitter",
+  "maxCount": 2
+}

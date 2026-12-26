@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import type { Room } from "@engine/core/schema/index.ts";
+import type { Condition, Room } from "@engine/core/schema/index.ts";
 import roomStep from "../../tools/check/steps/room3d.mjs";
 import { duplicateKeys, readAssetNodes, readWorld } from "../../tools/world3d/readWorld.mjs";
 import { formatIssue, type Issue } from "./issues.ts";
@@ -167,6 +167,12 @@ test("FA-E-31: Knoten werden geprüft, sobald Berichte da sind: fehlend, doppelt
   const partly = check(fragment, {}, { nodes: new Map([["kessel", ["hotspot:kessel"]]]), hotspotAsset: (h) => (h === "hotspot-kessel" ? "kessel" : "pult") });
   assert.deepEqual(errors(partly), ["kessel.glb: Klickkörper „hotspot:hotspot-kessel“ fehlt. Es gibt: hotspot:kessel (room3d.node-missing)"]);
   assert.ok(partly.some((i) => i.level === "open" && i.path === "motions.rad.node"));
+});
+
+test("FA-E-47: areOpposite rechnet auch mit einer Mindestzahl", () => {
+  const [a, b, c] = ["a", "b", "c"].map((flag) => ({ flag })) as [Condition, Condition, Condition], two: Condition = { atLeast: { count: 2, of: [a, b, c] } };
+  assert.ok(areOpposite(two, { any: [{ all: [{ not: a }, { not: b }] }, { all: [{ not: a }, { not: c }] }, { all: [{ not: b }, { not: c }] }] }));
+  assert.ok(!areOpposite(two, { not: { any: [a, b, c] } }));
 });
 
 test("FA-E-31: areOpposite rechnet, statt Schreibweisen zu vergleichen", () => {

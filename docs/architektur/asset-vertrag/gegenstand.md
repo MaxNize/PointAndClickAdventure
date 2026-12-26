@@ -19,8 +19,8 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 | Feld | Typ | Pflicht | Bedeutung |
 |---|---|---|---|
 | `schemaVersion`, `id`, `name`, `description` | – | ja | `description` ist der Text bei „Ansehen“ |
-| `type` | `alchemie` oder `quest` | ja | Alchemiegegenstand (herstellbar, unbegrenzt) oder Questgegenstand (nicht herstellbar, begrenzt) |
-| `maxCount` | ganze Zahl ≥ 1 | bei `quest` ja, bei `alchemie` verboten | Höchstmenge im Inventar (FA-G-07) |
+| `type` | `alchemie`, `quest` oder `splitter` | ja | Alchemiegegenstand (herstellbar, unbegrenzt), Questgegenstand (nicht herstellbar, begrenzt) oder [Splitter](#splitter) |
+| `maxCount` | ganze Zahl ≥ 1 | bei `quest` und `splitter` ja, bei `alchemie` verboten | Höchstmenge im Inventar (FA-G-07) |
 | `combine` | Objekt `Gegenstand-ID → Effektliste` | nein | Erlaubte Kombinationen |
 
 **Kombinationen:** Eine Kombination steht nur bei einem der beiden Gegenstände. Die Engine findet sie in beiden Reihenfolgen (`combine(a, b)`, FA-E-15). Beide Gegenstände müssen im Inventar liegen und verschieden sein. Was mit ihnen passiert, legt die Effektliste fest. Steht dasselbe Paar bei beiden, meldet der Validator `item.combine-duplicate`. Jede nicht definierte Kombination lehnt die Engine ab: Alle Gegenstände bleiben unverändert, es erscheint `defaults.combine` (FA-G-04; Rückmeldung ist eine Annahme bis zur Antwort von Creative).
@@ -47,7 +47,8 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 
 | Prüfung | Fehlercode |
 |---|---|
-| `quest` ohne `maxCount` | `item.quest-max-missing` |
+| `quest` oder `splitter` ohne `maxCount` | `item.quest-max-missing` |
+| Höchstens ein Gegenstand mit `type: "splitter"` je Spiel (FA-G-16) | `item.splitter-duplicate` |
 | `alchemie` mit `maxCount` | `item.alchemie-max-forbidden` |
 | Ein Gegenstand, der in einem Raum platziert ist, hat `world.svg` | `item.world-missing` |
 | Dasselbe Paar steht in `combine` bei beiden Gegenständen | `item.combine-duplicate` |
@@ -56,6 +57,14 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 | `icon.svg` hat die viewBox `0 0 128 128` | `svg.viewbox` |
 | Im Typordner passt `type` zum Ordnernamen, flache Gegenstände sind ausgenommen (FA-G-13) | `item.type-folder-mismatch` |
 | Eine Gegenstands-ID an höchstens einem der drei Orte (FA-G-14) | `item.id-duplicate` |
+
+## Splitter
+
+`type: "splitter"` ist die dritte Art (FA-G-16). Je Spiel gibt es höchstens einen solchen Gegenstand, mit `maxCount` und flach unter `content/items/<id>/`, einen Typordner hat er nicht. Er liegt wie jeder Gegenstand im Spielstand unter `inventory`, `hasItem`, `addItem`, `removeItem`, `useItem` und `give` gelten unverändert. Unterschiede:
+
+- **Anzeige:** Seine Anzahl steht in einem eigenen Feld oben rechts, auch bei 1. Im Inventar erscheint er nicht. Ohne Splitter gibt es das Feld nicht.
+- **Menü:** Rechtsklick auf das Feld zeigt „Ansehen“ und „Benutzen mit …“. „Kombinieren mit …“ fehlt, und bei anderen Gegenständen steht er dort nicht zur Wahl. Einträge unter `combine` mit einem Splitter erreicht also niemand. Bei „Gegenstand benutzen …“ und „Geben …“ am Ziel steht er in der Liste.
+- **Rezepte** erzeugen ihn nie (`recipe.result-quest`).
 
 ## Rezept
 
@@ -102,7 +111,7 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 
 | Prüfung | Fehlercode |
 |---|---|
-| `result` ist kein Questgegenstand (FA-G-05, NF-V-01) | `recipe.result-quest` |
+| `result` ist weder Questgegenstand noch Splitter (FA-G-05, FA-G-16, NF-V-01) | `recipe.result-quest` |
 | `result` existiert | `content.ref-missing` |
 | `unlockedBy` wird irgendwo gesetzt | `content.flag-never-set` |
 | Höchstens ein Rezept je Ergebnis | `recipe.result-duplicate` |

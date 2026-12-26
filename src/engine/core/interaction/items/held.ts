@@ -14,6 +14,9 @@ export const fail = (code: string, message: string): ItemCommandResult => ({ ok:
 /** Anzeigename aus item.json, ohne item.json die ID. */
 export const itemName = (content: ContentIndex, item: string) => content.items.get(item)?.def.name ?? item;
 
+/** Splitter stehen in einer eigenen Anzeige statt im Inventar und lassen sich nicht kombinieren (FA-G-16). */
+export const isSplitter = (content: ContentIndex, item: string) => content.items.get(item)?.def.type === "splitter";
+
 /** true, wenn mindestens ein Exemplar im Inventar liegt. */
 export const isHeld = (state: Pick<TargetState, "inventory">, item: string) => (state.inventory.get(item) ?? 0) > 0;
 
