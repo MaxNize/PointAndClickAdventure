@@ -475,7 +475,7 @@
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "zeit.s1w19" },
+                    "cond": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] },
                     "then": [
                       { "type": "say", "text": "Schnee. Dem Baum steht er." }
                     ],

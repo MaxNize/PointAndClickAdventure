@@ -68,6 +68,17 @@ test("FA-E-41: Belaubt ist der Baum im Fenster nur im Herbst, bei den Noten lieg
   }
 });
 
+test("FA-E-41: Liegt vor dem Fenster Schnee, spricht Vita dort von Schnee und nie von Laub", (t) => {
+  for (const flags of WEEKS.flatMap((week) => [[week], [week, "k1.w20.abend"]])) {
+    const { runtime, enter, state } = play(t), lines: string[] = [];
+    enter(ROOM, ["lehrgang.betreten", "k1.w19.begonnen", ...flags]);
+    runtime.events.on("say", ({ text }) => lines.push(text));
+    runtime.runEffects(hotspots["hotspot-fenster"]!.verbs.look!);
+    assert.equal(lines.length, 1, flags.join());
+    assert.equal(/Schnee/.test(lines[0]!), isVisible(parts["jahr-schnee"]!.visibleIf, state), `${flags.join()}: ${lines[0]}`);
+  }
+});
+
 test("FA-E-40: Die Treppe führt nur dorthin, wo gerade etwas ansteht, und wer herunterkommt, steht davor", (t) => {
   const { exit, walkTo } = hotspots["hotspot-treppe"]!, spawn = spawns["von-treppe"]!;
   const climb = (flags: string[]) => { const { runtime, enter } = play(t); enter(ROOM, ["lehrgang.betreten", "festsaal.betreten", ...flags]); runtime.runEffects(exitEffects(exit!)); return runtime.state.room; };
