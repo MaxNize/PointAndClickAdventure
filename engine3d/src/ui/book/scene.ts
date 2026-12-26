@@ -65,14 +65,19 @@ export function createBookScene(renderer: WebGPURenderer, asset: LoadedAsset, { 
       // In den Händen steht es noch im Licht des Raums, erst vor der Kamera wird es zum Lesen hell.
       lights[0].color.lerpColors(ROOM, READ, near); lights[0].intensity = 1.5 + 1.2 * near; lights[3].intensity = 0.3 + 0.7 * near; scene.environmentIntensity = 0.2 + 0.22 * near;
     },
-    draw(width: number, height: number) {
-      if (target.width !== width || target.height !== height) { target.setSize(width, height); cameraFor(camera, width / height); }
+    /** Stellt Bild und Kamera auf diese Größe. Wahr, wenn sich etwas geändert hat. */
+    fit(width: number, height: number): boolean {
+      if (target.width === width && target.height === height) return false;
+      target.setSize(width, height); cameraFor(camera, width / height);
+      return true;
+    },
+    draw() {
       into(() => renderer.render(scene, camera));
     },
     /** Übersetzt alles im Hintergrund. */
     async compile() { await into(() => renderer.compileAsync(scene, camera)); },
     /** Ein kleines Bild: Erst danach stehen auch die Programme des Schattens. */
-    probe() { this.draw(64, 36); },
+    probe() { this.fit(64, 36); this.draw(); },
     /** Gibt das große Bild frei. */
     rest() { shown.value = dim.value = 0; if (target.width > 64) target.setSize(4, 4); },
     dispose() { library.dispose(); mirror.dispose(); target.dispose(); },

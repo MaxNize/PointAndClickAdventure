@@ -105,8 +105,15 @@ function createBookStage(game: Game): BookStage {
     return list.length > 0;
   };
 
+  /** Das Fenster meldet seine Größe vor der Grafik. Erst wenn deren Bild steht, liegen die Knöpfe richtig. */
+  const refit = (scene: BookScene) => {
+    if (!scene.fit(...game.output())) return;
+    if (dialog) fitButtons(dialog, scene.camera, size(), wide());
+    dirty = true;
+  };
   const frame = ({ scene, spread }: Ready, { kind }: Run, step: number) => {
-    const [width, height] = game.output(), writing = write(step), turning = spread.frame(step, dialog), moving = kind !== "still";
+    refit(scene);
+    const writing = write(step), turning = spread.frame(step, dialog), moving = kind !== "still";
     if (moving) spread.loose(stand.leaves, curlAt);
     // Das Buch im Raum ist weg, sobald dieses ganz da ist, und kommt wieder, bevor es verblasst.
     if (stand.shown >= 1) origin?.hide(); else if (kind === "zu") origin?.show();
@@ -115,7 +122,7 @@ function createBookStage(game: Game): BookStage {
     scene.place(origin!.at(), stand, wide());
     scene.body.update(stand, moving || turning || dirty);
     scene.body.ink(stand.open);
-    scene.draw(width, height);
+    scene.draw();
     dirty = false;
   };
   game.onFrame(({ dt }) => {
