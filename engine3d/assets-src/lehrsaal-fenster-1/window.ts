@@ -1,13 +1,14 @@
-// Ein Fenster des Lehrsaals, dreimal gebaut: Laibung, Werksteinbogen, Bank, Sprossen und zwei Läden, dazu ein Gegengewicht am Ständer
+// Ein Fenster des Lehrsaals, dreimal gebaut: Laibung, Werksteinbogen, Bank, Sprossen, zwei Klappläden und Fächer im Bogen, dazu ein Gegengewicht am Ständer
 // rechts davon. Ursprung: Fenstermitte am Boden, z = 0 ist die Wand, draußen ist −Z.
-import type { BufferGeometry } from "three";
+import { Group, type BufferGeometry } from "three";
 import { type AssetDef, defineAsset } from "../kit/index.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import { type Goods, shelve, stack } from "../kit/stores.ts";
 import type { Kit } from "../kit/types.ts";
 import { arch, WINDOW } from "../lehrsaal-huelle/measures.ts";
 import { rim } from "../zimmer-huelle/plaster.ts";
-import { LAP, shutter, type Star } from "./shutter.ts";
+import { shutClip } from "./shut.ts";
+import { fan, hub, shutter, type Star } from "./shutter.ts";
 
 const { half: R, sill: SILL, spring: SPRING, depth: DEPTH, sash: PLANE } = WINDOW, HIGH = SPRING + R;
 export type Variant = { nr: 1 | 2 | 3; /** Sterne je Laden, Abstand vom Band und Höhe über der Bank */ left: readonly Star[]; right: readonly Star[]; things: (kit: Kit) => Goods };
@@ -64,17 +65,16 @@ export function hallWindow(id: string, { nr, left, right, things }: Variant): As
       kit.ambient({ distance: 0.3, growth: 0.06, detail: 0.1, ground: false, wall: false });
       const up = (g: BufferGeometry) => { const o = kit.place(g, { at: [0, SILL, 0] }); if (g.userData.painted) own(o); return o; };
       const lift = (goods: Goods): Goods => Object.fromEntries(Object.entries(goods).map(([name, list]) => [name, list.map(up)]));
-      // Die Läden schlagen außen auf das Gewände und hängen 6 cm vor der Wand
-      const leaf = (side: -1 | 1, stars: readonly Star[]) => kit.pivot(`laden-${nr}-${side < 0 ? "links" : "rechts"}`, [side * (R + LAP), SILL, 0.062], ...shelve(kit, shutter(kit, side, stars, `${nr}${side}`)));
       return kit.group(
         kit.mesh(up(reveal(kit)), "stein"),
         kit.pivot(`gewaende-${nr}`, [0, 0, 0], kit.mesh(kit.merge(ring(kit, id).map(up)), "stein")),
         kit.pivot(`bank-${nr}`, [0, 0, 0], kit.mesh(kit.merge(bench(kit).map(up)), "stein"), ...shelve(kit, lift(things(kit)))),
         ...shelve(kit, stack(lift(sash(kit)), pulley(kit))),
-        leaf(-1, left), leaf(1, right),
+        Object.assign(new Group(), { name: "verdunkelung" }).translateY(SILL).add(shutter(kit, -1, left, `${nr}l`), shutter(kit, 1, right, `${nr}r`), ...fan(kit, -1, left, `${nr}l`), ...fan(kit, 1, right, `${nr}r`), ...shelve(kit, hub(kit))),
         kit.pivot(`gewicht-${nr}`, [WEIGHT_X + 0.045, 3.4, 0.2], ...shelve(kit, weight(kit))),
         ...(nr === 2 ? [kit.hotspot("hotspot-fenster", kit.place(kit.bevelBox(2 * R, HIGH, 0.12, { bevel: 0 }), { at: [0, SILL + HIGH / 2, 0.02] }))] : []),
       );
     },
+    clips: () => [shutClip()],
   });
 }
