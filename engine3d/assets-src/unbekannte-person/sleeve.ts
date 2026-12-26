@@ -26,7 +26,7 @@ export function around(arm: Arm, side: Side, turn: number, t: number, lift = 0):
   // Beuge: drei Stauchfalten vorn, die nach außen und hinten auslaufen. Hinten am Ellbogen Reserve, damit er beim Beugen nicht einfällt.
   const front = Math.max(0, Math.cos(turn + 0.45)) ** 1.2, crush = 0.0062 * front * Math.exp(-(((t - 1.02) / 0.2) ** 2)) * Math.cos((t - 1) * 28 + 0.7 * s + 0.5 * wild), bulge = 0.0045 * Math.exp(-(((t - 1) / 0.16) ** 2)) * Math.max(0, -c);
   // Vom Ellbogen zum Saum eine lange Zugfalte, die sich um den Arm legt, darüber dem Saum ein leichter Stau
-  const long = 0.0046 * smooth(1.12, 1.4, t) * smooth(1.93, 1.75, t) * (pipe((turn * 1.5 + (t - 1.5) * 2.1 + own + wild * 0.4) / Math.PI) - 0.05), stack = 0.0026 * Math.exp(-(((t - 1.76) / 0.09) ** 2)) * Math.cos((t - 1.76) * 52 + 1.4 * s + own) * (0.45 + 0.55 * Math.max(0, c));
+  const long = 0.0046 * smooth(1.12, 1.4, t) * smooth(1.93, 1.75, t) * (pipe((turn * 1.5 + (t - 1.5) * 2.1 + own + wild * 0.4) / Math.PI) - 0.05), stack = 0.0026 * Math.exp(-(((t - 1.76) / 0.09) ** 2)) * Math.cos((t - 1.76) * 46 + 2.3 * s + own + wild) * (0.2 + 0.8 * Math.max(0, c + 0.4 * s));
   const drape = 0.0036 * smooth(0.3, 0.55, t) * smooth(1.0, 0.78, t) * Math.cos(turn * 2 + t * 6.5 + own + wild), pull = 0.0042 * inner * Math.exp(-(((t - 0.4) / 0.2) ** 2)) * Math.cos(t * 26 + 1.6 * c);
   const r = round(t) - 0.0055 * inner ** 1.5 * smooth(1.1, 0.5, t) + crush + bulge + long + stack + drape + pull + 0.0009 * wild + lift, x = arm.x, z = arm.z(t);
   return arm.at(t).addScaledVector(x, s * r).addScaledVector(z, c * r);

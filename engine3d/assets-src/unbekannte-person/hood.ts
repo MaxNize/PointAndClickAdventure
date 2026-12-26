@@ -1,6 +1,6 @@
 // Kapuze, zurückgeschlagen: Sie steigt aus dem Halsausschnitt auf, legt sich als weicher Kragen um den Hals und hängt hinten als Beutel mit
 // offener Tasche. Beschrieben durch einen Querschnitt je Winkel um den Hals, von der Halsnaht innen über den Rand nach außen unten.
-import { Vector3 } from "three";
+import type { Vector3 } from "three";
 import { noise3 } from "../kit/figur/random.ts";
 import { clamp, keyed, mix, smooth, v3, type Surface } from "../kit/figur/shape.ts";
 import { groove, onTrunk, RAD, trunk } from "./cut.ts";

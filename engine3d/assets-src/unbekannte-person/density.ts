@@ -2,8 +2,8 @@
 import type { Plan } from "../kit/figur/density.ts";
 import type { SourcePart } from "../kit/import/read.ts";
 
-/** Dreiecke je Teil. Mantel und Haar tragen die Figur. Das Gesicht ist im Dunkeln eine glatte Fläche. */
-const SHARE: Readonly<Record<string, number>> = { gesicht: 6200, haut: 9000, haar: 20_500, mantel: 24_000, innen: 3000, hose: 4400, schuh: 4200, sohle: 1400, fassung: 1300, material: 800 };
+/** Dreiecke je Teil. Mantel und Haar tragen die Figur. Das Gesicht ist im Dunkeln eine glatte Fläche, das Abzeichen bleibt ungekürzt, sonst franst sein Rand. */
+const SHARE: Readonly<Record<string, number>> = { gesicht: 4600, haut: 7200, haar: 24_000, mantel: 24_500, innen: 2400, hose: 3600, schuh: 3200, sohle: 1200, fassung: 1900, material: 900 };
 /** Nähte des Mantels bleiben zu, sonst stünden dort einzelne Dreiecke mit fremder Normale im Licht. */
 const SEAMED = new Set(["mantel"]);
 /** Schädel unter dem Haar und Hals im Kragen: dort sieht ihn niemand. */

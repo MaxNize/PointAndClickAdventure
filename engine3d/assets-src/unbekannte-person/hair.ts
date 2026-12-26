@@ -40,7 +40,7 @@ const RINGS: Readonly<Record<"wide" | "mid" | "fine", Ring>> = {
   wide: [[-1, 0], [-0.78, 0.6], [-0.4, 0.9], [-0.1, 0.84], [0.25, 1], [0.7, 0.68], [1, 0], [0, -0.3]], mid: [[-1, 0], [-0.52, 0.74], [0, 1], [0.52, 0.74], [1, 0], [0, -0.4]], fine: THREAD,
 };
 type Lock = {
-  size: keyof typeof RINGS; steps: number; width: number; thick: number; id: number;
+  size: keyof typeof RINGS; /** Ohne Rückseite: Sie liegt auf anderen Strähnen auf */ flat: boolean; steps: number; width: number; thick: number; id: number;
   /** Winkel um den Kopf, an dem die Spitze liegt, und wie weit sie über der Unterkante endet */ turn: number; up: number;
   /** Beginn auf dem Weg vom Wirbel, 0 bis 1 */ start: number;
   /** Schwung quer dazu, im Bogenmaß */ bow: number;
@@ -77,8 +77,9 @@ function grow(net: Net, head: Head, l: Lock): void {
   const path = pathOf(head, l), from = net.count;
   let length = 0;
   for (let k = 0; k < 8; k++) length += path(k / 8).distanceTo(path((k + 1) / 8));
-  strand(net, { ring: RINGS[l.size], steps: l.steps, length, id: l.id, open: l.size === "fine", paint: net.paint }, (k) => {
-    const t = k / l.steps, along = path(Math.min(1, t + 0.02)).sub(path(Math.max(0, t - 0.02))).normalize(), born = l.start < 0.08 ? 0.35 : 0.12, wideFrom = l.size === "wide" ? 0.5 : 0.35;
+  strand(net, { ring: l.flat && l.size !== "fine" ? RINGS[l.size].slice(0, -1) : RINGS[l.size], steps: l.steps, length, id: l.id, open: l.flat, paint: net.paint }, (k) => {
+    // Zur Spitze hin stehen die Schnitte dichter, dort rundet sie sich
+    const t = 1 - (1 - k / l.steps) ** 1.25, along = path(Math.min(1, t + 0.02)).sub(path(Math.max(0, t - 0.02))).normalize(), born = l.start < 0.08 ? 0.35 : 0.12, wideFrom = l.size === "wide" ? 0.5 : 0.35;
     // Die Spitze läuft rund zu: Lange Nadeln am Rand wirkten wie Fransen
     const taper = mix(born, 1, smooth(0, 0.42, t)) * Math.max(0.04, (1 - clamp((t - wideFrom) / (1.02 - wideFrom)) ** 2.1) ** 0.85), half = l.width * 0.5 * taper, high = l.thick * mix(0.4, 1, smooth(0, 0.3, t)) * Math.max(0.1, 1 - smooth(0.62, 1.03, t));
     const corner = (a: number, b: number) => {
@@ -105,19 +106,19 @@ export function buildHair(paint: RGB, bone: number, face: SourcePart): FreshPart
   const add = (l: Omit<Lock, "id">, id = next()) => grow(net, head, { ...l, id });
   underlay(net, head);
   // Rundum Büschel in drei Stufen wie Schuppen: Die unterste reicht bis zur Kante, jede weitere endet höher und liegt auf der vorigen
-  const TIERS = [{ count: 28, up: 0, start: 0.34, layer: 0, turn: 0.5 }, { count: 21, up: 0.024, start: 0.12, layer: 0.0026, turn: 0.1 }, { count: 15, up: 0.054, start: 0, layer: 0.0048, turn: 0.35 }];
+  const TIERS = [{ count: 28, up: 0, start: 0.3, layer: 0, turn: 0.5 }, { count: 22, up: 0.014, start: 0.1, layer: 0.0024, turn: 0.1 }, { count: 15, up: 0.037, start: 0, layer: 0.0044, turn: 0.35 }];
   for (const { count, up, start, layer, turn: shift } of TIERS) for (let i = 0; i < count; i++) {
     const step = (2 * PI) / count, at = -PI + (i + shift + between(-0.16, 0.16)) * step, off = Math.abs(at), front = smooth(1.15, 0.55, off), nape = smooth(1.9, 2.6, off);
     // Vorn fällt der Pony schräg zur Seite, an der Schläfe streicht es nach hinten, im Nacken gerade hinab
-    const turn = at + 0.2 * front * smooth(-0.95, 0.15, at) + Math.sign(at) * 0.13 * smooth(0.95, 1.3, off) * smooth(2.4, 1.6, off) + between(-0.03, 0.03), bow = mix(0.07 * Math.sign(at) * smooth(0.7, 1.5, off) * smooth(PI, 2.2, off), -0.2 * smooth(-1, 0, at), front) + between(-0.03, 0.03), more = up * mix(1, 0.5, front) + between(-0.004, 0.006) * mix(1, 0.7, nape), id = between(0.3, 0.7), rise = layer + (i % 2) * 0.0013, curl = between(0.0005, 0.0035);
+    const turn = at + 0.2 * front * smooth(-0.95, 0.15, at) + Math.sign(at) * 0.13 * smooth(0.95, 1.3, off) * smooth(2.4, 1.6, off) + between(-0.03, 0.03), bow = mix(0.07 * Math.sign(at) * smooth(0.7, 1.5, off) * smooth(PI, 2.2, off), -0.2 * smooth(-1, 0, at), front) + between(-0.03, 0.03), more = up * mix(1, 0.5, front) + between(-0.004, 0.006) * mix(1, 0.7, nape), id = between(0.3, 0.7), rise = layer + (i % 2) * 0.0013, /* Einzelne Büschel stehen an der Spitze einen Hauch ab, die übrigen legen sich an */ curl = i % 5 === 2 && nape < 0.5 ? between(-0.0028, -0.0012) : between(0.0005, 0.0032);
     const piece = (k: number, merge: number, l: Pick<Lock, "size" | "steps" | "width" | "thick"> & { more: number; high: number; from?: number }) => {
       const { more: longer, high, from, ...form } = l;
-      add({ ...form, turn: turn + k * step * (1 - merge), up: more + longer, start: from ?? start, bow: bow + k * step * 0.3 * merge, layer: rise + high, lift: 0.0016, curl: curl + between(0, 0.001) }, clamp(id + between(-0.14, 0.14)));
+      add({ ...form, flat: up > 0 || form.size !== "wide", turn: turn + k * step * (1 - merge), up: more + longer, start: from ?? start, bow: bow + k * step * 0.3 * merge, layer: rise + high, lift: 0.0016, curl: curl + between(0, 0.001) }, clamp(id + between(-0.14, 0.14)));
     };
-    for (const k of [-0.36, 0.36]) piece(k, 0.3, { size: "wide", steps: 14, width: 0.03, thick: 0.0044, more: between(0.002, 0.007), high: 0 });
-    piece(between(-0.12, 0.12), 0.7, { size: "wide", steps: 15, width: 0.021, thick: 0.005, more: -0.001, high: 0.001 });
-    for (let m = 0; m < 4; m++) piece(between(-0.75, 0.75), 0.62, { size: "mid", steps: 12, width: between(0.0055, 0.0095), thick: between(0.0026, 0.0036), more: between(-0.002, 0.012), high: between(0.0012, 0.0028), from: Math.max(start, between(0.12, 0.45)) });
-    if (i % 3 === 1) piece(between(-0.8, 0.8), 0.5, { size: "fine", steps: 9, width: 0.0019, thick: 0.0009, more: between(0, 0.012), high: 0.0036, from: between(0.35, 0.6) });
+    for (const k of [-0.36, 0.36]) piece(k, 0.3, { size: "wide", steps: 10, width: 0.03, thick: 0.0042, more: between(0.002, 0.007), high: 0 });
+    piece(between(-0.12, 0.12), 0.7, { size: "wide", steps: 11, width: 0.021, thick: 0.0048, more: -0.001, high: 0.001 });
+    for (let m = 0; m < 3; m++) piece(between(-0.75, 0.75), 0.62, { size: "mid", steps: 9, width: between(0.006, 0.01), thick: between(0.0026, 0.0036), more: between(-0.002, 0.012), high: between(0.0012, 0.0028), from: Math.max(start, between(0.12, 0.45)) });
+    if (i % 3 === 1) piece(between(-0.8, 0.8), 0.5, { size: "fine", steps: 8, width: 0.0019, thick: 0.0009, more: between(0, 0.012), high: 0.0036, from: between(0.35, 0.6) });
   }
   return net.part([], () => [[bone, 1]]);
 }

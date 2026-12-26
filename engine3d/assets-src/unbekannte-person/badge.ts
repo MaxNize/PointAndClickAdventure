@@ -31,7 +31,7 @@ function slab(net: Net, { at }: Frame, sides: number, rings: readonly (readonly 
 export function buildBadge(paint: { glow: RGB; metal: RGB }): { glow: Net; mount: Net } {
   const glow = new Net("material", paint.glow), mount = new Net("fassung", paint.metal), on = frame();
   // Scheibe: außen eine runde Fassung, innen flach vertieft, in der Mitte der Rahmen der Tafel
-  turned(mount, on, 72, [[0.0008, 0.0001], [0.009, 0.0001], [0.0155, 0.0002], [0.0182, 0.0007], [0.0195, 0.0009], [0.0216, 0.0009], [0.0225, 0.0018], [0.0233, 0.0025], [0.0242, 0.0025], [R, 0.0018], [R + 0.0002, 0.0004], [R - 0.0002, -0.0012], [R - 0.003, -0.0024]], (r) => 0.6 * smooth(0.0223, 0.0236, r));
+  turned(mount, on, 60, [[0.0008, 0.0001], [0.009, 0.0001], [0.0155, 0.0002], [0.0182, 0.0007], [0.0195, 0.0009], [0.0216, 0.0009], [0.0225, 0.0018], [0.0233, 0.0025], [0.0242, 0.0025], [R, 0.0018], [R + 0.0002, 0.0004], [R - 0.0002, -0.0012], [R - 0.003, -0.0024]], (r) => 0.6 * smooth(0.0223, 0.0236, r));
   slab(mount, on, 40, [[0.0002, 0.0011], [0.0003, 0.002], [0.0009, 0.0024], [0.0015, 0.0021], [0.0018, 0.0011], [0.0024, -0.0002]]);
   // Leuchtend: feiner Ring in seiner Rille, 0,9 mm breit, und die Tafel
   const line = keyed([[0, 0.01985], [0.3, 0.02005], [0.5, 0.0205], [0.7, 0.02095], [1, 0.02115]]);
