@@ -1,5 +1,6 @@
 // Verzeichnis aller Klangbausteine und ihre Berechnung. Neue Bausteine kommen in eine der Listen.
 import { createRng, peakOf, rmsOf, seedOf } from "../dsp.ts";
+import { BOOK } from "./buch.ts";
 import { FLOORS } from "./floors.ts";
 import { CORRIDOR } from "./gang.ts";
 import { HALLS } from "./halls.ts";
@@ -17,7 +18,7 @@ import { SHOW } from "./show.ts";
 import type { Block, BlockSet } from "./types.ts";
 
 export type { Block, BlockKind } from "./types.ts";
-export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...SQUARE, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...MUSIC };
+export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...MUSIC };
 /** Abtastrate aller Bausteine außer der Musik */
 export const RATE = 48000;
 const CREST = 7;
