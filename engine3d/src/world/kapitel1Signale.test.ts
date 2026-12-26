@@ -53,11 +53,11 @@ const DAY: Running = {
   // Räume des Kapitels
   lehrgang: { klang: [], stimmung: [] },
   // Das Planetenwerk ist so laut, wie es sich dreht. Vor dem Unterricht steht es still.
-  lehrsaal: { klang: ["kessel", "ofen", "planetenwerk"], stimmung: [] },
+  lehrsaal: { klang: ["kessel", "kessel-blubb", "ofen", "planetenwerk"], stimmung: [] },
   professorenzimmer: { klang: [], stimmung: [] },
-  bibliothek: { klang: [], stimmung: [] },
+  bibliothek: { klang: ["fabula-blaettert", "holz-arbeitet", "raumton"], stimmung: [] },
   // Ohne Leuchtstein in der Hand ist es dunkel.
-  magazin: { klang: [], stimmung: ["stein-aus"] },
+  magazin: { klang: ["raumton-dunkel", "regale-arbeiten"], stimmung: ["stein-aus"] },
 };
 /** Setzt das Kapitel später `tag.abend`, die Lampe brennt */
 const EVENING: Running = {
@@ -67,6 +67,27 @@ const EVENING: Running = {
 
 for (const [when, rooms, flags] of [["am Tag nach dem Beginn", DAY, []], ["am Abend", EVENING, ["tag.abend"]]] as const) for (const [id, expected] of Object.entries(rooms))
   test(`FA-E-52: ${id} in Kapitel 1, ${when}: genau diese Klänge und Stimmungen laufen`, () => assert.deepEqual(running(id, begun(...flags)), expected));
+
+/** Woche 19 und 20 erreicht man nicht mit Flags allein: Der Anfang der Prüfung nimmt welche weg. */
+function later(id: string, spawn: string, ...flags: string[]): WorldState {
+  const { startRoom: room, startSpawn } = content.game!, runtime = createRuntime(content, { room, spawn: startSpawn });
+  runtime.start();
+  assert.ok(settle(runtime, DEFAULTS));
+  runtime.runEffects([{ type: "clearFlag", flag: "zeit.s1w1" }, ...["vorlesung.vorbei", "k1.r01.geloest", "vorlesung.techniken-vorbei", "k1.w2.freunde", "k1.r03.vorbei", ...flags].map((flag) => ({ type: "setFlag" as const, flag })), { type: "changeRoom", room: id, spawn }]);
+  assert.ok(settle(runtime, DEFAULTS));
+  assert.equal(runtime.state.room, id);
+  return { flags: new Set(runtime.state.flags), inventory: runtime.state.inventory };
+}
+
+test("FA-E-52: In Woche 19 scheint im Prüfungssaal wieder die Sonne, statt der Dämmerung vom Herbst", () => {
+  assert.deepEqual(running("pruefungssaal", later("pruefungssaal", "von-korridor", "zeit.s1w19")), {
+    klang: ["laborregal-links-perlen", "laborregal-rechts-knistern", "pendel-her", "pendel-hin", "raumton"], stimmung: ["sonne-letzte"],
+  });
+});
+
+test("FA-E-52: Bei den Noten in Woche 20 klingt der Lehrsaal wie an jedem Tag", () => {
+  assert.deepEqual(running("lehrsaal", later("lehrsaal", "zur-notenvergabe", "zeit.s1w19", "k1.r05.geloest")), DAY.lehrsaal);
+});
 
 test("FA-E-52: Jeder Raum des Prologs steht in der Liste, außer denen ohne Weg", () => {
   assert.deepEqual([...worlds.keys()].filter((id) => !own.has(id) && !CLOSED.includes(id) && !(id in DAY)), []);
