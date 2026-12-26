@@ -81,7 +81,7 @@
           {
             "type": "if",
             "cond": { "flag": "k1.w2.freunde" },
-            "then": [{ "type": "say", "text": "„Trends“, zweimal unterstrichen. Die Kurve geht nach oben." }],
+            "then": [{ "type": "say", "text": "„Trends“, dick unterstrichen. Die Kurve geht nach oben." }],
             "else": [
               {
                 "type": "if",
@@ -181,7 +181,7 @@
                 "type": "if",
                 "cond": { "flag": "vorlesung.vorbei" },
                 "then": [{ "type": "say", "text": "Schwerspat und Holzkohle. Im Hellen sieht er nach nichts aus." }],
-                "else": [{ "type": "say", "text": "Ein grauer Stein. Er liegt da, als wäre er wichtig." }]
+                "else": [{ "type": "say", "text": "Ein grauer Stein. Warum liegt der hier vorn?" }]
               }
             ]
           }
@@ -676,7 +676,7 @@
             "type": "if",
             "cond": { "flag": "k1.r03.vorbei" },
             "then": [
-              { "type": "say", "text": "Eurer strahlt bis in den Gang. Das glaubt mir keiner.", "speaker": "fides-stannum-neuer-freund" }
+              { "type": "say", "text": "Eurer strahlt bis in den Gang. Ich hab nachgesehen.", "speaker": "fides-stannum-neuer-freund" }
             ],
             "else": [
               { "type": "say", "text": "Das glaubst du mir nie: Honor wiegt sogar die Löffel.", "speaker": "fides-stannum-neuer-freund" }

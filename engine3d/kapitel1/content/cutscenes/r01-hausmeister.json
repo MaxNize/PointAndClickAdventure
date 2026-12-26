@@ -10,7 +10,7 @@
     { "type": "wait", "ms": 2600 },
     {
       "type": "say",
-      "text": "Ich suche ihn auch. Zehn Minuten, das gibt drei Punkte Abzug.",
+      "text": "Ich suche ihn auch. Eine halbe Stunde, das gibt drei Punkte Abzug.",
       "speaker": "honor-plumbum-mitschueler"
     },
     { "type": "wait", "ms": 5200 },

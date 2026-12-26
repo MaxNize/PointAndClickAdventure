@@ -87,7 +87,7 @@
               },
               {
                 "type": "say",
-                "text": "Von der Kutsche aus war das ein Stein."
+                "text": "Vom Gefährt aus war das ein Stein."
               }
             ]
           }
@@ -443,7 +443,7 @@
         "look": [
           {
             "type": "say",
-            "text": "Sie singen es zum dritten Mal. Zum Stein schauen sie nicht einmal hin."
+            "text": "Sie singen es immer wieder. Zum Stein schauen sie nicht einmal hin."
           }
         ],
         "talk": [

@@ -105,7 +105,7 @@
               "then": [
                 { "type": "clearFlag", "flag": "zeit.s1w1" },
                 { "type": "setFlag", "flag": "zeit.s1w1-techniken" },
-                { "type": "wait", "ms": 900 },
+                { "type": "startCutscene", "cutscene": "tag-nach-platz" },
                 { "type": "walkTo", "x": 850, "y": 330 },
                 { "type": "face", "facing": "right" },
                 { "type": "startDialog", "dialog": "techniken-fehlt" }
@@ -114,7 +114,7 @@
                 { "type": "wait", "ms": 700 },
                 {
                   "type": "say",
-                  "text": "Religion! Wer sitzen will, war hier falsch. Wir gehen zum Incendium.",
+                  "text": "Religion! Wer sitzen will, ist hier falsch. Wir gehen zum Incendium.",
                   "speaker": "cognitio-gutta-professor"
                 },
                 {
@@ -256,7 +256,7 @@
                                     "then": [
                                       {
                                         "type": "say",
-                                        "text": "„Geschichte der Alchemie, Memoria Pulvis, Lehrsaal. Pünktlich, seit 489.“"
+                                        "text": "„Geschichte der Alchemie, Memoria Pulvis, Lehrsaal. Pünktlich.“"
                                       }
                                     ],
                                     "else": [
@@ -435,7 +435,7 @@
                     "type": "if",
                     "cond": { "flag": "zeit.s1w19" },
                     "then": [
-                      { "type": "say", "text": "Schnee. Der Baum trägt ihn, als hätte er ihn sich ausgesucht." }
+                      { "type": "say", "text": "Schnee. Dem Baum steht er." }
                     ],
                     "else": [
                       {
@@ -554,7 +554,7 @@
             "then": [
               {
                 "type": "say",
-                "text": "Splitter! In der Vorlesung! Das glaubt mir zu Hause keiner.",
+                "text": "Splitter! In der Vorlesung! Ich weiß gar nicht, wem ich es zuerst erzähle.",
                 "speaker": "fides-stannum-neuer-freund"
               }
             ],
@@ -613,7 +613,7 @@
         "talk": [
           {
             "type": "say",
-            "text": "Zwei an einem Tag. Das glaubt mir keiner.",
+            "text": "Zwei in einer Woche. Das glaubt mir keiner.",
             "speaker": "fides-stannum-neuer-freund"
           }
         ]

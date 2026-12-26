@@ -1047,7 +1047,7 @@
       "walkTo": { "x": 2020, "y": 900 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "G wie Geschichte. Der Staub liegt hier, als gehörte er zum Bestand." }]
+        "look": [{ "type": "say", "text": "G wie Geschichte. Der Staub gehört hier zum Bestand." }]
       },
       "useItem": {
         "splitter": [
