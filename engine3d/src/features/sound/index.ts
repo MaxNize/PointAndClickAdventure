@@ -12,6 +12,7 @@ import { createBank } from "./bank.ts";
 import { beatOf } from "./beat.ts";
 import { soundBoard, type Note } from "./board.ts";
 import { cueFor, DOOR_OPEN, DOOR_SHUT, doorNames, interactionNames, passed, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
+import { nextHall } from "./halls.ts";
 import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
@@ -24,7 +25,7 @@ const OTHERS = 0.6;
 const EAR = 0.45, HEAD = 1.5;
 
 type How = Pick<Note, "gain" | "rate" | "delay">;
-const tuned = ({ def }: Cue, n: number, { gain = 1, rate = 1, delay = 0 }: How = {}) => ({ gain: def.gain * gain, delay, rate: rate * (1 + (((n * 5) % 7) - 3) * 0.008) });
+const tuned = ({ def }: { def: Pick<Cue["def"], "gain"> }, n: number, { gain = 1, rate = 1, delay = 0 }: How = {}) => ({ gain: def.gain * gain, delay, rate: rate * (1 + (((n * 5) % 7) - 3) * 0.008) });
 
 const sound: Feature = (ctx) => {
   const { stage, settings, events, host } = ctx, { runtime } = host;
@@ -33,7 +34,6 @@ const sound: Feature = (ctx) => {
   let mixer: Mixer | undefined, fresh = true, count = 0;
   /** In diesem Bild wurde ein Gegenstand abgelehnt, weil die Höchstmenge erreicht ist. */
   let full = false;
-
   // Reihenfolge: erst der Startraum mit seiner Musik, dann die übrigen Räume, deren Musik zuletzt, sie rechnet am längsten.
   const sounds = (r: RoomState) => [...r.cues.floors, ...r.cues.loops, ...r.cues.timed, ...r.cues.switched, ...r.cues.named.values(), ...(r.cues.hall ? [r.cues.hall] : [])];
   /** Alle, die zugleich kamen. Berechnete Klänge bleiben in der Bank, auch wenn der Raum geht. */
@@ -57,7 +57,9 @@ const sound: Feature = (ctx) => {
     return mixer.play(r.room.id, clips[n % clips.length]!, { ...tuned(cue, n, how), at: at ?? (o && centerOf(o)) });
   };
   const active = () => rooms.get(stage.active.id)!;
-  const called = ({ key, at, ...how }: Note) => strike(active(), active().cues.named.get(key), at && new Vector3(at.x, at.y, at.z), how);
+  /** Klang der Oberfläche: ohne Ort, im Hall des Raums, in dem man steht */
+  const direct = (key: string, how: How) => { const clips = bank.get(key), n = count++; return clips && mixer?.play(active().room.id, clips[n % clips.length]!, tuned({ def: { gain: 1 } }, n, how)); };
+  const called = ({ key, block, at, ...how }: Note) => (block ? direct(key, how) : strike(active(), active().cues.named.get(key), at && new Vector3(at.x, at.y, at.z), how));
   const headOf = (key: string) => { const a = ctx.actor(key); return a && a.root.position.clone().setY(a.root.position.y + 1); };
 
   /** Das Mischpult steht stumm bereit, sobald beim Laden Zeit ist: Es holt den Tonausgang des Rechners, das dauert bis zu einer halben Sekunde und fiele sonst in den Klick auf „Eintreten“. */
@@ -139,6 +141,14 @@ const sound: Feature = (ctx) => {
       if (r.room.drives.isOn("sounds", cue.key) && cue.def.at!.some((at) => passed(before, now, at))) strike(r, cue, beat.at);
     }
   }
+  /** Was ein Drive gerade angeschaltet hat */
+  function switches(r: RoomState, near: boolean) {
+    for (const cue of r.cues.switched) {
+      const now = r.room.drives.isOn("sounds", cue.key), before = r.on.get(cue.key) ?? now;
+      r.on.set(cue.key, now);
+      if (now && !before && !fresh && near) strike(r, cue);
+    }
+  }
 
   const ear = new Vector3(), look = new Vector3();
   function listen(m: Mixer) {
@@ -162,19 +172,12 @@ const sound: Feature = (ctx) => {
     },
     update() {
       if (mixer) listen(mixer);
-      // Höchstens ein Nachhall je Bild, alle fünf zugleich hielten es rund 100 ms an.
-      if (ready) for (const r of rooms.values()) {
-        const clip = !r.hall && r.cues.hall ? bank.get(r.cues.hall.def.sound)?.[0] : undefined;
-        if (clip) { ready.setHall(r.room.id, clip, r.cues.hall!.def.gain); r.hall = true; break; }
-      }
+      for (const name of soundBoard.ordered()) void bank.want(name);
+      if (ready) nextHall(rooms.values(), ready, bank);
       for (const r of rooms.values()) {
-        const heard = hearing.of(r.room.id), { drives } = r.room;
+        const heard = hearing.of(r.room.id);
         beats(r);
-        for (const cue of r.cues.switched) {
-          const now = drives.isOn("sounds", cue.key), before = r.on.get(cue.key) ?? now;
-          r.on.set(cue.key, now);
-          if (now && !before && !fresh && (heard === "open" || heard === "door")) strike(r, cue);
-        }
+        switches(r, heard === "open" || heard === "door");
         if (!mixer) continue;
         mixer.setHearing(r.room.id, heard, hearing.seconds);
         loops(r, heard);

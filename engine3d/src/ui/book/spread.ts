@@ -36,16 +36,17 @@ export function createSpread(body: Body) {
   };
   return {
     finish,
-    /** `still`: ohne Blättern, beim Aufschlagen und mit „Bewegung verringern“ */
-    show(next: number, left: Page, right: Page, list: Page | undefined, still: boolean) {
+    /** `still`: ohne Blättern, beim Aufschlagen und mit „Bewegung verringern“. Wahr, wenn ein Blatt umschlägt. */
+    show(next: number, left: Page, right: Page, list: Page | undefined, still: boolean): boolean {
       finish();
       const from = first;
       first = next;
       register.wanted = list !== undefined;
       if (list) register.set(list, list);
-      if (still || from === undefined || from === next) { pages = [left, right]; restOn(leaves, left, right); return; }
+      if (still || from === undefined || from === next) { pages = [left, right]; restOn(leaves, left, right); return false; }
       begin(next > from, left, right);
       pages = [left, right];
+      return true;
     },
     /** Lose Blätter beim Auf- und Zuklappen: Das letzte trägt die linke Seite. */
     loose(at: readonly number[], curl: (at: number) => number) { rank().slice(0, at.length).forEach((leaf, i) => { leaf.at = at[i]!; leaf.curl = curl(at[i]!) * 0.8; leaf.twist = TWIST; }); },

@@ -1,8 +1,8 @@
 // Kamera vor dem Rezeptbuch und wo die Seiten im Bild liegen. Das Buch liegt leicht geneigt, oben weiter weg.
 // Die Kamera steht im Ursprung und schaut nach −z. Ihre Höhe zeigt genau 1080 Maße der Doppelseite, in jeder Auflösung.
-import { Matrix4, Quaternion, Vector3, type PerspectiveCamera } from "three/webgpu";
-
-import { middle, onPage, TEXT, TOP, UNIT, type Side } from "./bend.ts";
+import { Matrix4, Quaternion, Vector3, type Object3D, type PerspectiveCamera } from "three/webgpu";
+import { middle, mix, onPage, TEXT, TOP, UNIT, type Side } from "./bend.ts";
+import type { Stand } from "./motion.ts";
 import { projection, type Projection, type XY } from "./project.ts";
 
 export type Size = { width: number; height: number };
@@ -10,6 +10,8 @@ const FOV = 18, TILT = (17 * Math.PI) / 180, X = new Vector3(1, 0, 0);
 const DISTANCE = (540 * UNIT) / Math.tan((FOV * Math.PI) / 360);
 /** Maße der Doppelseite, um die das Buch über der Mitte liegt: Unten steht die Zeile mit den Tasten. */
 const LIFT = 26;
+/** Solange Deckel und Blätter stehen, ragen sie dem Leser entgegen. So lange hält das Buch diesen Abstand (m) und steht aufrechter (Bogenmaß), danach legt es sich hin (motion.ts, `lies`). */
+const AWAY = 0.24, UPRIGHT = (2 * Math.PI) / 180;
 /** Mit Register rückt das Buch zur Seite und etwas weg. */
 const SHIFT = 112;
 
@@ -30,7 +32,15 @@ export const placeOf = (register: boolean): Vector3 => PLACE.clone().add(registe
 export function restMatrix(register = false): Matrix4 {
   return new Matrix4().compose(placeOf(register), FACING, new Vector3(1, 1, 1)).multiply(new Matrix4().makeTranslation(-middle(1), -TOP, 0));
 }
-const p = new Vector3();
+const p = new Vector3(), a = new Vector3(), qa = new Quaternion(), qb = new Quaternion(), size = new Vector3();
+/** Stellt das Buch zwischen seinen Ausgangspunkt und den Platz vor der Kamera, beides aus Sicht der Kamera. */
+export function stand(root: Object3D, from: Matrix4, { near, lies }: Pick<Stand, "near" | "lies">, register: boolean): void {
+  from.decompose(a, qa, size);
+  root.position.lerpVectors(a, placeOf(register), near);
+  root.position.y += 0.012 * Math.sin(Math.PI * near) - LIFT * UNIT * (1 - lies) * near;
+  root.position.z -= AWAY * (1 - lies) * near;
+  root.quaternion.slerpQuaternions(qa, qb.setFromAxisAngle(X, Math.PI / 2 - mix(UPRIGHT, TILT, lies)), near);
+}
 /** Punkt im aufgeschlagenen Buch → Bildpunkt in der Fläche des Spiels */
 export function screenOf(camera: PerspectiveCamera, at: readonly [number, number, number], { width, height }: Size, rest = restMatrix()): XY {
   p.set(...at).applyMatrix4(rest).applyMatrix4(camera.projectionMatrix);
