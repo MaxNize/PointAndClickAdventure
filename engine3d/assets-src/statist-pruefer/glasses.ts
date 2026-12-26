@@ -17,8 +17,11 @@ export function eyeOf({ position }: SourcePart): Vector3 {
   for (let i = 0; i < position.length; i += 3) { p.fromArray(position, i); if (p.x > 0) { lo.min(p); hi.max(p); } }
   return lo.lerp(hi, 0.5);
 }
-/** Ringe vom Rand zur Mitte des Glases, als Anteil des Umrisses */
-const GRIND = [0.988, 0.972, 0.945, 0.9, 0.7, 0.35, 0];
+/**
+ * Ringe des geschliffenen Rands, als Anteil des Umrisses. Mehr vom Glas gibt es nicht: Auch blankes Glas legt einen Hauch Film über das
+ * Bild, und vor dem schwarzen Gesicht sah man dann zwei braune Scheiben.
+ */
+const GRIND = [0.988, 0.974, 0.957, 0.936];
 export function buildGlasses(eye: Vector3, paint: { wire: RGB; glass: RGB }): { frame: Net; lenses: Net } {
   const frame = new Net("fassung", paint.wire), lenses = new Net("glaeser", paint.glass), outline = rounded(LENS.w * 2, LENS.h * 2, LENS.r), c = Math.cos(LENS.wrap), s = Math.sin(LENS.wrap);
   for (const sign of [1, -1]) {
@@ -26,8 +29,8 @@ export function buildGlasses(eye: Vector3, paint: { wire: RGB; glass: RGB }): { 
     const on = (x: number, y: number, z = 0) => { const dome = 0.0022 * (1 - (x / LENS.w) ** 2) * (1 - (y / LENS.h) ** 2) - (x / LENS.w) ** 2 * 0.0008 + z + y * LENS.lean, p = v3(eye.x + x * c + dome * s, eye.y + LENS.up + y, eye.z + LENS.ahead - x * s + dome * c); return p.setX(p.x * sign); };
     const loop = (t: number) => { const [x, y] = outline(sign > 0 ? t : 1 - t); return on(x, y * (1 - 0.05 * (x / LENS.w) * Math.sign(-y))); };
     frame.tube(52, 6, loop, () => 0.00115, { length: 0.135, up: v3(0, 0, 1) });
-    // Am Rand ist das Glas geschliffen: Dort biegt es weg und fängt einen schmalen Glanz (`wear` 1), die Fläche bleibt klar
-    lenses.grid(40, 6, (u, v) => { const [x, y] = outline(sign > 0 ? -u : u), k = GRIND[Math.round(v * 6)]!; return on(x * k, y * k, -0.0016 * smooth(0.93, 1, k)); }, { closed: true, wear: (_, v) => smooth(0.4, 0.1, v) });
+    // Der Rand biegt weg und fängt einen schmalen Glanz (`wear` 1), nach innen läuft er aus
+    lenses.grid(48, 3, (u, v) => { const [x, y] = outline(sign > 0 ? -u : u), k = GRIND[Math.round(v * 3)]!; return on(x * k, y * k, -0.0016 * smooth(0.93, 1, k)); }, { closed: true, wear: (_, v) => smooth(0.9, 0.2, v) });
     // Backe und Bügel über das Ohr
     const hinge = on(LENS.w + 0.0006, LENS.h * 0.42), way = [hinge.clone(), v3(sign * 0.0835, eye.y + 0.0085, 0.0735), v3(sign * 0.101, eye.y + 0.0092, 0.0495), v3(sign * 0.1135, eye.y + 0.0088, 0.0205), v3(sign * 0.1205, eye.y + 0.0072, -0.0065), v3(sign * 0.1195, eye.y - 0.0055, -0.0245), v3(sign * 0.1155, eye.y - 0.0195, -0.0315)];
     const axis = (k: 0 | 1 | 2) => keyed(way.map((p, i) => [i / (way.length - 1), p.getComponent(k)] as const)), [px, py, pz] = [axis(0), axis(1), axis(2)];

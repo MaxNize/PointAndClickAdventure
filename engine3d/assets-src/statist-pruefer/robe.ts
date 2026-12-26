@@ -46,10 +46,10 @@ const wide = keyed([[HEM, 0.13], [0.3, 0.127], [0.45, 0.125], [0.6, 0.1245], [0.
 const fore = keyed([[HEM, 0.113], [0.3, 0.109], [0.45, 0.104], [0.6, 0.0995], [0.75, 0.096], [0.9, 0.092], [1, 0.089], [1.1, 0.0845], [1.165, 0.0805], [1.18, 0.08]]);
 const rear = keyed([[HEM, 0.125], [0.3, 0.119], [0.45, 0.113], [0.6, 0.107], [0.75, 0.102], [0.9, 0.0965], [1, 0.0935], [1.1, 0.0905], [1.165, 0.0845], [1.18, 0.083]]);
 /** Rücken der Falten rechts, Grad von vorn. Ungleich weit, die Seite bleibt ruhig. */
-const RIDGES = [-32, 6, 42, 82, 114, 149, 180], WEIGHT = [0.5, 0.7, 1.05, 0.6, 0.85, 1.15, 1.05];
+const RIDGES = [-32, 6, 42, 82, 114, 149, 180], WEIGHT = [0.55, 1.05, 1.3, 0.95, 1, 1.2, 1.1];
 /** So weit greift die vordere Kante über die Mitte, in Metern. In den Haltungen des Spiels öffnet sich der Schoß, erst dann hängt er richtig. */
 const across = keyed([[HEM, 0.072], [0.3, 0.07], [0.45, 0.063], [0.56, 0.05], [0.7, 0.028], [0.8, 0.02], [0.95, 0.014], [1.08, 0.002], [1.18, 0.004]]);
-const amount = keyed([[HEM, 0.0265], [0.35, 0.0225], [0.6, 0.0175], [0.8, 0.0125], [1, 0.0075], [1.1, 0.0052], [1.18, 0.0042]]);
+const amount = keyed([[HEM, 0.0285], [0.35, 0.026], [0.6, 0.0215], [0.8, 0.017], [1, 0.0115], [1.1, 0.0075], [1.18, 0.0048]]);
 /** Schoß rechts: `u` 0 vordere Kante, 1 hintere Mitte, `v` 0 unter dem Gürtel, 1 am Saum */
 const skirtAt = (phase: number): Surface => (a, v) => {
   const drop = v ** 0.92, high = mix(1.176, HEM, drop), reach = -across(high) / fore(high), sway = 0.0085 * Math.sin(high * 9.5 + phase) * smooth(1.05, 0.6, high), from = reach + sway / 0.1, turn = mix(from, Math.PI, a), deg = turn / RAD + 2.4 * Math.sin(high * 5.2 + turn * 2) * smooth(1.1, 0.5, high);

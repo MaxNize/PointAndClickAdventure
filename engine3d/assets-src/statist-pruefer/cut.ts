@@ -55,12 +55,12 @@ export const groove = (d: number): number => -0.0013 * Math.exp(-((d / 0.0016) *
 /** Linke Hälfte aus der rechten, von außen gesehen läuft u weiter nach rechts */
 export const mirrored = (at: Surface): Surface => (u, v) => { const p = at(1 - u, v); return p.setX(-p.x); };
 /** Falten im Rumpf: vorn zwei neben dem Besatz, hinten drei unter der Passe. Der Gürtel zieht sie zusammen. */
-const FRONT_TOP = [0.026, 0.062, 0.096], FRONT_LOW = [0.022, 0.054, 0.088], BACK_TOP = [0, 0.046, 0.09], BACK_LOW = [0, 0.042, 0.083];
+const FRONT_TOP = [0.037, 0.069, 0.1], FRONT_LOW = [0.03, 0.06, 0.09], BACK_TOP = [0, 0.046, 0.09], BACK_LOW = [0, 0.042, 0.083];
 /** Passe: die Naht quer über den Rücken */
 export const yokeAt = (x: number): number => 1.424 - 0.35 * x * x;
 export function bodiceFolds(p: Vector3): number {
   const x = Math.abs(p.x), down = clamp((1.44 - p.y) / 0.27), rear = p.z < 0, knots = (rear ? BACK_TOP : FRONT_TOP).map((k, i) => mix(k, (rear ? BACK_LOW : FRONT_LOW)[i]!, down)), t = fallAt(x, knots);
-  const from = rear ? smooth(yokeAt(x) - 0.002, yokeAt(x) - 0.055, p.y) : smooth(1.43, 1.3, p.y) * smooth(1.75, 1.2, t), side = smooth(0.094, 0.078, x), deep = rear ? 0.0062 : 0.0052;
+  const from = rear ? smooth(yokeAt(x) - 0.002, yokeAt(x) - 0.055, p.y) : smooth(1.445, 1.34, p.y) * smooth(1.95, 1.5, t), side = smooth(0.097, 0.084, x), deep = rear ? 0.0068 : 0.0078;
   const yoke = rear ? groove(p.y - yokeAt(x)) * smooth(0.099, 0.09, x) : 0;
   return yoke + from * side * deep * mix(1, 0.62, smooth(1.23, 1.18, p.y)) * (pipe(t) + 0.1);
 }

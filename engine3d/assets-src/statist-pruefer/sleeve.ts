@@ -5,7 +5,7 @@ import type { Source } from "../kit/import/read.ts";
 import type { Net } from "../kit/figur/mesh.ts";
 import { noise3 } from "../kit/figur/random.ts";
 import { keyed, mix, smooth, v3, wrap, type Surface } from "../kit/figur/shape.ts";
-import { armhole, bodiceFolds, groove, mirrored, onTrunk } from "./cut.ts";
+import { armhole, bodiceFolds, groove, mirrored, onTrunk, pipe } from "./cut.ts";
 import type { Sewing } from "./sewing.ts";
 
 export type Side = "l" | "r";
@@ -29,10 +29,10 @@ function around(arm: Arm, side: Side, turn: number, t: number, lift = 0): Vector
   const s = Math.sin(turn), c = Math.cos(turn), off = wrap(turn - HANGS[side]), down = Math.max(0, Math.cos(off)) ** 1.4, flat = 0.0115 * Math.max(0, -s) ** 1.6 * smooth(0.95, 0.4, t), elbow = Math.exp(-(((t - 1) / 0.16) ** 2));
   const wild = noise3(s * 2.1 + (side === "l" ? 7 : 0), t * 5, c * 2.1);
   // Beuge: drei Stauchfalten vorn, die nach hinten auslaufen. Außen am Ellbogen Reserve, damit er beim Beugen nicht einfällt.
-  const inner = Math.max(0, Math.cos(turn + 0.35)) ** 1.3, crush = 0.0052 * inner * Math.exp(-(((t - 1.0) / 0.21) ** 2)) * Math.cos((t - 1) * 27 + 0.5 * s + 0.4 * wild), bulge = 0.006 * elbow * Math.max(0, -c);
+  const inner = Math.max(0, Math.cos(turn + 0.35)) ** 1.3, crush = 0.0078 * inner * Math.exp(-(((t - 1.0) / 0.21) ** 2)) * Math.cos((t - 1) * 27 + 0.5 * s + 0.4 * wild), bulge = 0.006 * elbow * Math.max(0, -c);
   // Vom Ellbogen zur Tülle zwei lange Zugfalten, oben am Kopf kurze Einhaltefalten
-  const long = 0.0042 * smooth(1.12, 1.5, t) * (Math.cos(off * 3.1 + (t - 1.5) * 1.6 + wild * 0.5) - 0.2) * (0.35 + 0.65 * Math.max(0, Math.cos(off * 0.5)));
-  const drape = 0.0026 * smooth(0.35, 0.6, t) * smooth(1.05, 0.8, t) * Math.cos(turn * 2 + t * 7 + wild);
+  const long = 0.0072 * smooth(1.1, 1.42, t) * (pipe((off * 2.5 + (t - 1.5) * 1.6 + wild * 0.5) / Math.PI) - 0.1) * (0.6 + 0.4 * Math.max(0, Math.cos(off * 0.5)));
+  const drape = 0.0036 * smooth(0.35, 0.6, t) * smooth(1.05, 0.8, t) * Math.cos(turn * 2 + t * 7 + wild);
   const r = round(t) + hang(t) * down - flat + crush + bulge + long + drape + 0.0011 * wild + lift, x = arm.x, z = arm.z(t);
   return arm.at(t).addScaledVector(x, s * r).addScaledVector(z, c * r);
 }
