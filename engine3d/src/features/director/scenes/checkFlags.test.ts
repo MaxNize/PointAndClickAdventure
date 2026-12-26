@@ -29,6 +29,11 @@ test("FA-E-31: room3d.flag-never ist offen und nennt Datei, Stelle und den ähnl
   assert.match(found!.message, /„tag\.abnd“.*Meintest du „tag\.abend“/);
 });
 
+test("FA-E-47: ein nie gesetztes Flag fällt auch in einer Mindestzahl auf", () => {
+  const found = check(signals({ atLeast: { count: 1, of: [{ flag: "tag.abend" }, { flag: "tag.abnd" }] } }));
+  assert.deepEqual(found.map((i) => [i.code, i.path]), [["room3d.flag-never", "signals.s0.when"]]);
+});
+
 test("FA-E-31: dasselbe Flag zählt je Raum einmal, auch aus Clips und dem nassen Boden", () => {
   const when = { flag: "lampe.aus" }, clips = [{ for: "idle", clip: "wischen" }, { for: "idle", clip: "ruhen", when }];
   const found = check({ ...signals(when, { any: [when, when] }), actors: { wirt: { clips } } });
