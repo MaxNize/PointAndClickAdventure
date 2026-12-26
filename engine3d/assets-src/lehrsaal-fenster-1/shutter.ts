@@ -53,9 +53,11 @@ const STRAP: readonly V2[] = [[0, -0.016], [0.22, -0.01], [0.25, -0.02], [0.28, 
 /** Langband mit Lilienspitze */
 const strap = (kit: Kit, side: -1 | 1) => kit.extrude(side < 0 ? [...STRAP] : [...STRAP].reverse().map(([d, v]): V2 => [-d, v]), { depth: 0.005, bevel: 0.0015, segments: 1, rim: 0 });
 
+/** Beschläge liegen flach auf dem Holz: Ihr Schatten fällt nirgends auf, kostet aber je Teil einen Zeichenaufruf. */
+const flush = (kit: Kit, goods: Goods): Object3D[] => shelve(kit, goods).map((mesh, i) => { if (Object.keys(goods)[i] !== "holz-dunkel") mesh.userData.castShadow = false; return mesh; });
 /** Laden einer Seite: `laden-<seite>` am Gewände, darin `fluegel-<seite>`. Gebaut wird er offen, so liegt er auch im gebackenen Licht. */
 export function shutter(kit: Kit, side: -1 | 1, stars: readonly Star[], seed: string): Object3D {
-  const name = side < 0 ? "links" : "rechts", outer = shelve(kit, wing(kit, side, 0, stars, `${seed}a`)), inner = shelve(kit, wing(kit, side, LEAF.w + 0.002, stars, `${seed}b`));
+  const name = side < 0 ? "links" : "rechts", outer = flush(kit, wing(kit, side, 0, stars, `${seed}a`)), inner = flush(kit, wing(kit, side, LEAF.w + 0.002, stars, `${seed}b`));
   return node(`laden-${name}`, [side * (WINDOW.half - LEAF.inset), 0, LEAF.z], [0, side * OPEN.leaf, 0], ...outer, node(`fluegel-${name}`, [-side * (LEAF.w + 0.001), 0, -LEAF.gap / 2], [0, -side * OPEN.wing, 0], node(`brett-${name}`, [0, 0, LEAF.gap / 2], [0, 0, 0], ...inner)));
 }
 /** Offen: Der Laden steht senkrecht zur Wand, der innere Flügel liegt auf ihm. */
@@ -75,6 +77,7 @@ function slat(kit: Kit, side: -1 | 1, k: number, stars: readonly Star[], seed: s
 }
 /** Winkel, auf dem Brettchen `k` geschlossen steht. Offen liegen alle auf 0°. */
 export const slatTurn = (side: -1 | 1, k: number): number => side * k * FAN.step;
-export const fan = (kit: Kit, side: -1 | 1, stars: readonly Star[], seed: string): Object3D[] => Array.from({ length: FAN.slats }, (_, k) => node(`faecher-${side < 0 ? "links" : "rechts"}-${k + 1}`, [0, WINDOW.spring, FAN.z - k * FAN.pitch + (side < 0 ? 0 : FAN.pitch * 0.45)], [0, 0, 0], ...shelve(kit, slat(kit, side, k, stars, `${seed}${k}`))));
+/** Der Fächer einer Seite. Das unterste Brettchen bewegt sich nie, ohne Namen verschmilzt es mit dem Rest. */
+export const fan = (kit: Kit, side: -1 | 1, stars: readonly Star[], seed: string): Object3D[] => Array.from({ length: FAN.slats }, (_, k) => node(k ? `faecher-${side < 0 ? "links" : "rechts"}-${k + 1}` : "", [0, WINDOW.spring, FAN.z - k * FAN.pitch + (side < 0 ? 0 : FAN.pitch * 0.45)], [0, 0, 0], ...flush(kit, slat(kit, side, k, stars, `${seed}${k}`))));
 /** Nabe des Fächers mit Sonnenscheibe */
 export const hub = (kit: Kit): Goods => ({ messing: [kit.paint(kit.place(kit.lathe([[0, 0], [0.062, 0], [0.066, 0.006], [0.05, 0.012], [0.03, 0.013], [0.022, 0.022], [0, 0.025]], { segments: 24 }), { at: [0, WINDOW.spring, FAN.z + FAN.thick + 0.006], rotate: [90, 0, 0] }), { wear: 0.4, dirt: 0.2 })] });

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "festsaal-ankunft",
+  "steps": [
+    {
+      "type": "wait",
+      "ms": 3600
+    },
+    {
+      "type": "say",
+      "text": "So viele Lampen. An jeder hängt ein Name."
+    },
+    {
+      "type": "wait",
+      "ms": 500
+    },
+    {
+      "type": "walkTo",
+      "x": 2690,
+      "y": 600
+    },
+    {
+      "type": "say",
+      "text": "Und da hängt meiner. Ganz vorn."
+    },
+    {
+      "type": "wait",
+      "ms": 1200
+    }
+  ]
+}

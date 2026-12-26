@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "festsaal",
+    "player": { "x": 2720, "y": 230, "facing": "front" },
+    "flags": ["lehrgang.betreten", "rezeptbuch.erhalten", "festsaal.betreten", "iuvare.vorgestellt", "zeit.s1w6"],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
+    { "do": "choose", "option": "wem" },
+    { "do": "choose", "option": "drin" },
+    { "do": "choose", "option": "mach" },
+    { "do": "interact", "target": "salus-herba-schueler-mit-kranker-mutter", "verb": "talk" },
+    { "do": "choose", "option": "spaeter" },
+    { "do": "craft", "recipe": "klaerwasser" },
+    { "do": "combine", "a": "klaerwasser", "b": "brief-kranke-mutter" },
+    { "do": "choose", "option": "zu" },
+    { "do": "interact", "target": "patiens-charta-schueler-ohne-post", "verb": "talk" },
+    { "do": "choose", "option": "geben" },
+    { "do": "interact", "target": "patiens-charta-schueler-ohne-post", "verb": "talk" },
+    { "do": "useItem", "item": "brief-kranke-mutter", "target": "patiens-charta-schueler-ohne-post" },
+    { "do": "useItem", "item": "brief-kranke-mutter", "target": "salus-herba-schueler-mit-kranker-mutter" },
+    { "do": "exit", "target": "hotspot-treppe-hinab" }
+  ],
+  "expect": {
+    "flags": ["k1.r07.begonnen", "k1.r07.klar", "k1.r07.geloest", "zeit.s1w19", "rettung.salus", "salus.vorgestellt", "k1.r07.falscher"],
+    "items": ["heilkraut"],
+    "ended": true,
+    "without": ["brief-kranke-mutter", "k1.r07.gelesen", "k1.r07.beim-falschen", "k1.r07.abgereist", "zeit.s1w6"]
+  }
+}
