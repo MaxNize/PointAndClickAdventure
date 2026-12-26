@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "honor-plumbum-mitschueler",
+  "name": "Honor Plumbum",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#9ab4ff",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

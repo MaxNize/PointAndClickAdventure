@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExtern
 import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
+import { BOOK } from "./app/afterBook.ts";
 import type { Game } from "./app/startGame.ts";
 import { bindHold } from "./input/bindHold.ts";
 import { bindInput } from "./input/bindInput.ts";
@@ -65,7 +66,7 @@ export function App3D({ game, canvas, showUi, entered, note }: Props) {
   useEffect(() => { void entered.then(() => { begun.current = true; game.begin(); }); }, [game, entered]);
   const started = useCallback(() => begun.current, []);
   useKeys(host, started, hurry);
-  const bookReady = useCallback(() => begun.current && !host.held, [host]), holdForBook = useCallback(() => host.hold("rezeptbuch"), [host]);
+  const bookReady = useCallback(() => begun.current && !host.held, [host]), holdForBook = useCallback(() => host.hold(BOOK), [host]);
   const bookStage = useMemo(() => (showUi ? bookStageOf(game) : undefined), [game, showUi]);
 
   return (

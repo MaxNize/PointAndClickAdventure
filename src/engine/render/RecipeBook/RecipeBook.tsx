@@ -80,6 +80,10 @@ function OpenBook({ control, view, stage }: { control: BookControl; view: BookVi
   }, [first, byItself]);
 
   const onKey = (e: KeyboardEvent) => {
+    // Esc schließt nur das Buch. Was die Figur in der Hand hält, legt es nicht auch noch weg (useHeldItem hört am Fenster zu).
+    if (e.key === "Escape") e.stopPropagation();
+    // Gehaltene Eingabetaste: einmal gedrückt, einmal hergestellt.
+    if (e.key === "Enter" && e.repeat) e.preventDefault();
     stage?.skip(); // jede Taste kürzt ab, was gerade läuft
     const by = TURNS[e.key];
     if (!by) return;
@@ -87,12 +91,12 @@ function OpenBook({ control, view, stage }: { control: BookControl; view: BookVi
     control.turn(by);
   };
   // Neben dem Buch liegt nur das Fenster selbst.
-  const outside = (e: MouseEvent) => { if (e.target === e.currentTarget && !stage?.skip()) control.close(); };
+  const outside = (e: MouseEvent) => { if (e.target === e.currentTarget && !stage?.skip()) control.dismiss(); };
   // `close` kommt verspätet: Im StrictMode öffnet React das Fenster zweimal, dann ist es längst wieder offen.
   const onClose = () => { if (!box.current?.open) control.close(); };
   const made = crafted && pages.find((p) => p.recipe?.id === crafted.recipe);
   return (
-    <dialog ref={box} tabIndex={-1} className="recipe-book" data-testid="recipe-book" data-single={span === 1 || undefined} data-register={pages.length > 2 || undefined} aria-label="Rezeptbuch" onCancel={(e) => { e.preventDefault(); control.close(); }} onClose={onClose} onKeyDown={onKey} onClick={outside} onContextMenu={(e) => { e.preventDefault(); control.close(); }}>
+    <dialog ref={box} tabIndex={-1} className="recipe-book" data-testid="recipe-book" data-single={span === 1 || undefined} data-register={pages.length > 2 || undefined} aria-label="Rezeptbuch" onCancel={(e) => { e.preventDefault(); control.close(); }} onClose={onClose} onKeyDown={onKey} onClick={outside} onContextMenu={(e) => { e.preventDefault(); control.dismiss(); }}>
       <div className="recipe-book__body">
         <div className="recipe-book__pages">
           {pages.slice(first - 1, first - 1 + span).map((p) => (

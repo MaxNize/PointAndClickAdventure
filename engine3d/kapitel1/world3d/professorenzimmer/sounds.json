@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-lager": { "when": { "flag": "k1.r01.tuer-auf" }, "drives": [{ "do": "sound", "sound": "lager-auf" }] },
+    "klang-leim": {
+      "when": { "any": [{ "flag": "k1.r01.gerade" }, { "flag": "k1.r01.schief" }] },
+      "drives": [{ "do": "sound", "sound": "leim" }]
+    },
+    "klang-klopfen": { "when": { "flag": "k1.r01.gehoert" }, "drives": [{ "do": "sound", "sound": "klopfen" }] }
+  },
+  "sounds": {
+    "lager-auf": { "sound": "tuer-auf", "node": "hotspot:hotspot-lagertuer", "gain": 0.7 },
+    "leim": { "sound": "leim-klebt", "node": "hotspot:hotspot-werktisch", "gain": 0.7 },
+    "klopfen": { "sound": "tuer-zu", "node": "hotspot:hotspot-lagertuer", "gain": 0.5 }
+  }
+}

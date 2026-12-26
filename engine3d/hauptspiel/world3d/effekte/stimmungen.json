@@ -29,7 +29,8 @@
       "saturation": 1,
       "keep": { "color": "#8dffbd", "width": 60 }
     },
-    "zimmer-abend": { "shadows": "#b0a8f0", "lights": "#ffe6c4", "exposure": 1, "contrast": 1.06, "saturation": 0.95 }
+    "zimmer-abend": { "shadows": "#b0a8f0", "lights": "#ffe6c4", "exposure": 1, "contrast": 1.06, "saturation": 0.95 },
+    "angehaltener-atem": { "shadows": "#b4a4e8", "exposure": 0.8, "contrast": 1.08 }
   },
   "rules": []
 }

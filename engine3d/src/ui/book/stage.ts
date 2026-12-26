@@ -4,11 +4,13 @@
 import type { Object3D } from "three/webgpu";
 import built from "virtual:built-assets";
 import type { BookStage } from "@engine/render/RecipeBook/index.ts";
-import type { BookView } from "@engine/render/RecipeBook/bookControl.ts";
+import { IMPATIENT_MS, type BookView } from "@engine/render/RecipeBook/bookControl.ts";
+import { BOOK } from "../../app/afterBook.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Game } from "../../app/startGame.ts";
 import { loadGlb } from "../../world/assets.ts";
 import { studioOf } from "../items/studio.ts";
+import { hideRoomParts } from "../items/turntable.ts";
 import { fitButtons, measured, unitOf } from "./fit.ts";
 import { AGAIN, CALM, CLOSE, CLOSED, closing, curlAt, FIRST, INK, OPEN, opening, type Stand } from "./motion.ts";
 import { BOOK_ASSET, originOf, type Origin } from "./origin.ts";
@@ -33,7 +35,7 @@ function createBookStage(game: Game): BookStage {
   const model = (item: string) => {
     if (!models.has(item) && built.includes(item)) {
       models.set(item, undefined);
-      loadGlb(`/${item}.glb`).then(({ root }) => { models.set(item, root); if (dialog && view) lay(); }, (e: unknown) => console.error(`book.model-failed: ${item} bleibt der gezeichnete Kolben: ${String(e)}`));
+      loadGlb(`/${item}.glb`).then(({ root }) => { hideRoomParts(root); models.set(item, root); if (dialog && view) lay(); }, (e: unknown) => console.error(`book.model-failed: ${item} bleibt der gezeichnete Kolben: ${String(e)}`));
     }
     return models.get(item);
   };
@@ -71,7 +73,7 @@ function createBookStage(game: Game): BookStage {
   };
   const start = () => {
     // Bis das Buch wieder ganz weg ist, steht die Uhr. Die Doppelseite gibt sie schon frei, wenn es erst zu klappen beginnt.
-    release ??= ctx.host.hold("rezeptbuch");
+    release ??= ctx.host.hold(BOOK);
     origin?.show();
     origin = originOf(ctx.scene, ctx.camera, ready!.scene.camera);
     run = { kind: "auf", t: 0, first: !known, from: CLOSED };
@@ -133,11 +135,13 @@ function createBookStage(game: Game): BookStage {
       if (stand.shown >= 1) origin.hide();
     },
     skip() {
-      if (!dialog || !ready) return false;
-      const moving = run?.kind === "auf" || ready.pages.writing.length > 0;
-      for (const page of ready.pages.writing) page.written = 2;
-      ready.spread.finish();
-      if (run?.kind === "auf") settle();
+      if (!dialog || !ready || !run) return false;
+      const opens = run.kind === "auf", { pages, spread } = ready, moving = opens || pages.writing.length > 0;
+      // Kam das Buch von selbst, gilt der erste Klick oft noch dem Gespräch davor. Er soll das Aufschlagen nicht verschlucken.
+      if (opens && run.first && run.t * 1000 < IMPATIENT_MS) return true;
+      for (const page of pages.writing) page.written = 2;
+      spread.finish();
+      if (opens) settle();
       dirty = true;
       return moving;
     },
