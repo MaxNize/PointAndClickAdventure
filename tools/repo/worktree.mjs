@@ -107,7 +107,7 @@ export function create(cwd, opts) {
   const fetched = git(cwd, ["fetch", "origin"]);
   if (!fetched.ok) return { errors: [finding("worktree.fetch_failed", "origin", 0, `git fetch origin fehlgeschlagen: ${fetched.err}`)] };
   const catalog = readBaseCatalog(cwd);
-  if (catalog.err) return { errors: [finding("worktree.catalog_missing", catalog.file, 0, `nicht lesbar auf ${BASE}: ${catalog.err}`)] };
+  if (catalog.out === undefined) return { errors: [finding("worktree.catalog_missing", catalog.file, 0, `nicht lesbar auf ${BASE}: ${catalog.err}`)] };
   const p = plan(catalog.out, opts, path.join(path.dirname(repo.mainRoot), "worktrees"));
   if (p.error) return { errors: [p.error] };
   const clash = existing(cwd, p.branch, p.dir);

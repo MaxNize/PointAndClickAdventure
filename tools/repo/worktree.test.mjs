@@ -128,6 +128,16 @@ test("EP-14: Story aus einer Teildatei des Katalogs auf origin/main, Aufruf aus 
   assert.equal(branchOf(path.join(f.worktrees, "sitzen"), f.env), "feat/fa-e-51-sitzen");
 }));
 
+test("EP-14: ohne Katalog auf origin/main Fehlercode und kein Worktree", withFixture((f) => {
+  sh(f.repo, f.env, "git", ["rm", "-q", CATALOG_PATH]);
+  sh(f.repo, f.env, "git", ["commit", "-q", "--allow-empty", "-m", "ohne Katalog"]);
+  sh(f.repo, f.env, "git", ["push", "-q", "origin", "main"]);
+  const r = run(f.repo, f.env, ["create", "--story", "FA-E-07"]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^worktree\.catalog_missing /m);
+  assert.equal(fs.existsSync(f.worktrees), false);
+}));
+
 test("EP-14: vorhandener Branch oder Worktree bricht mit Fehlercode ab", withFixture((f) => {
   assert.equal(run(f.repo, f.env, ["create", "--story", "FA-E-07"]).status, 0);
   const again = run(f.repo, f.env, ["create", "--story", "FA-E-07"]);
