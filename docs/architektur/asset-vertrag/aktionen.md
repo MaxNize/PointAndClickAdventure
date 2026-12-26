@@ -110,7 +110,7 @@ Gegenstände aus dem Inventar wenden die Befehle `useItem(item, target)` (FA-E-1
 | Knoten `options[]` | `{ id, text, if?, lockedIf?, effects?, next \| end }` | nein | Ohne Optionen endet der Dialog nach dem Knoten. Optionen mit nicht erfüllter Bedingung `if` erscheinen nicht. |
 | Option `lockedIf` | Bedingung | nein | Erfüllt: Die Option ist zu sehen, aber nicht wählbar (FA-E-46) |
 
-`if` und `lockedIf` sind unabhängig: `if` entscheidet, ob es die Antwort gibt, `lockedIf`, ob man sie gerade wählen kann. Ist `if` nicht erfüllt, fehlt die Antwort auch dann, wenn `lockedIf` gilt. Beide wertet der Kern aus, wenn er die Auswahl anbietet. Einen Grund für die Sperre zeigt das Spiel nicht. `choose` auf eine gesperrte Option meldet `command.option-locked`. Bleibt keine wählbare Option übrig, endet der Dialog, eine Auswahl nur aus gesperrten Antworten gibt es nie. Ein Knoten mit Sperren braucht also eine Antwort, die immer geht.
+`if` und `lockedIf` sind unabhängig: `if` entscheidet, ob es die Antwort gibt, `lockedIf`, ob man sie gerade wählen kann. Ist `if` nicht erfüllt, fehlt die Antwort auch dann, wenn `lockedIf` gilt. Beide wertet der Kern aus, wenn er die Auswahl anbietet. Einen Grund für die Sperre zeigt das Spiel nicht. `choose` auf eine gesperrte Option meldet `command.option-locked`. Bleibt keine wählbare Option übrig, endet der Dialog, eine Auswahl nur aus gesperrten Antworten gibt es nie. Ob das Gespräch trotz Sperren in jedem Spielstand endet, prüft der Validator (siehe unten).
 
 ```json
 {
@@ -142,7 +142,9 @@ Gegenstände aus dem Inventar wenden die Befehle `useItem(item, target)` (FA-E-1
 | In jedem möglichen Spielstand kommt das Gespräch zu einem Ende, auch mit `if` und `lockedIf` | `dialog.end-conditional` |
 | Options-IDs sind je Knoten eindeutig | `dialog.option-duplicate` |
 
-**Ausweg in jedem Spielstand:** Am sichersten führt von jedem Knoten ein Weg aus Antworten ohne `if` und `lockedIf` zum Ende. Fehlt er, spielt der Validator das Gespräch mit jeder Kombination der Flags und Gegenstände durch, die seine Bedingungen lesen. Effekte des Gesprächs und seiner Zwischensequenzen zählen mit. Zwei Antworten mit genau gegenteiliger Bedingung sind also erlaubt, ebenso ein Knoten, an dem nichts mehr wählbar ist (der Dialog endet dort). Welche Kombinationen im Spiel wirklich vorkommen, weiß der Validator nicht. Liest ein Gespräch mehr als zehn Flags und Gegenstände, verlangt er den Weg ohne Bedingungen.
+**Ausweg in jedem Spielstand:** Am sichersten führt von jedem Knoten ein Weg aus Antworten ohne `if` und `lockedIf` zum Ende. Fehlt er, spielt der Validator das Gespräch mit jeder Kombination der Flags und Gegenstände durch, die seine Bedingungen lesen. Effekte des Gesprächs und seiner Zwischensequenzen zählen mit. Zwei Antworten mit genau gegenteiliger Bedingung sind also erlaubt, ebenso ein Knoten, an dem nichts mehr wählbar ist (der Dialog endet dort). Nur im Knotengraphen muss es immer ein Ende geben, sonst meldet er `dialog.no-end`. Gemeldet werden Knoten mit einer bedingten Antwort, mit einem Spielstand als Beispiel.
+
+Grenzen: Welche Kombinationen im Spiel wirklich vorkommen, weiß der Validator nicht. Aufheben (`pickUp`) gilt als gelungen. Liest ein Gespräch mehr als zehn Flags und Gegenstände, verlangt er den Weg ohne Bedingungen, außer keine Antwort führt in einen Kreis.
 
 ### Dialog zur Laufzeit
 

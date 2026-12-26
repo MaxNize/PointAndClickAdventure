@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
 import { readContent } from "../../../../tools/content/readContent.mjs";
-import { MAX_FACTS } from "./dialogExit.ts";
+import { MAX_FACTS, trappedNodes } from "./dialogExit.ts";
 import { validateContent } from "./validate.ts";
 
 const ROOT = repoRoot();
@@ -167,7 +167,7 @@ const again = (more) => ({ id: "nochmal", text: "Noch mal", next: "a", ...more }
 test("NF-V-01, FA-E-46: Ende nur unter Bedingung und freie Antwort im Kreis wird gemeldet", () => {
   assert.deepEqual(trapped({ a: node([again(), bye({ if: F })]) }), ["nodes.a"]);
   assert.deepEqual(trapped({ a: node([again(), bye({ lockedIf: F })]) }), ["nodes.a"]);
-  assert.deepEqual(trapped({ a: node([again({ next: "b" })]), b: node([again(), bye({ if: F })]) }), ["nodes.a", "nodes.b"]);
+  assert.deepEqual(trapped({ a: node([again({ next: "b" })]), b: node([again(), bye({ if: F })]) }), ["nodes.b"], "Beheben lässt es sich nur am Knoten mit der bedingten Antwort");
   // Bedingter Kreis: Mit gesetztem Flag gibt es nur „Noch mal“.
   assert.deepEqual(trapped({ a: node([again({ if: F }), bye({ if: NOT_F })]) }), ["nodes.a"]);
   // Der Effekt sperrt das Ende erst im Gespräch.
@@ -197,12 +197,36 @@ test("NF-V-01, FA-E-46: Zwischensequenz, if-Effekt und Gegenstände zählen für
   assert.deepEqual(trapped({ a: node([again({ if: has, effects: [{ type: "removeItem", item: "kugel" }] }), bye(bySecret)]) }), []);
 });
 
+test("NF-V-01, FA-E-46: Spielende, gelöschtes Flag, Aufheben und Sequenzen, die sich gegenseitig starten", () => {
+  assert.deepEqual(trapped({ a: node([again(), again({ id: "schluss", effects: [{ type: "endGame" }] }), bye({ if: F })]) }), []);
+  assert.deepEqual(trapped({ a: node([again({ effects: [{ type: "clearFlag", flag: "f" }] }), bye({ if: F })]) }), ["nodes.a"]);
+  assert.deepEqual(trapped({ a: node([again({ effects: [{ type: "clearFlag", flag: "f" }] }), bye({ if: NOT_F })]) }), []);
+  assert.deepEqual(trapped({ a: node([again({ effects: [{ type: "pickUp", item: "kugel" }] }), bye({ if: { hasItem: "kugel" } })]) }), []);
+  const start = (cutscene) => ({ type: "startCutscene", cutscene });
+  assert.deepEqual(trapped({ a: node([again({ effects: [start("eins")] }), bye({ if: F })]) }, { eins: [start("zwei")], zwei: [start("eins"), setF] }), []);
+});
+
+test("NF-V-01, FA-E-46: abgegeben ist abgegeben, wenn es höchstens ein Stück gibt", () => {
+  const d = { id: "d", start: "a", nodes: { a: { options: [{ id: "geben", next: "b", effects: [{ type: "removeItem", item: "ring" }] }] }, b: { options: [again({ next: "b" }), bye({ if: { not: { hasItem: "ring" } } })] } } };
+  const stuck = (maxCount) => [...trappedNodes(d, new Set(["a", "b"]), { cutscenes: new Map(), items: new Map([["ring", { def: { maxCount } }]]) })];
+  assert.deepEqual(stuck(1), []);
+  assert.deepEqual(stuck(2), [["b", "mit Gegenstand „ring“"]]);
+});
+
+test("NF-V-01, FA-E-46: die Meldung nennt einen Spielstand", () => {
+  const files = fixture();
+  files["content/dialogs/d.json"] = dialog({ a: node([again(), bye({ if: { all: [F, { not: { hasItem: "kugel" } }] } })]) });
+  const { message } = validateContent(files).errors.find((e) => e.code === "dialog.end-conditional");
+  assert.match(message, /^nodes\.a: .*(ohne Flag „f“|mit Gegenstand „kugel“)/);
+});
+
 test("NF-V-01, FA-E-46: bei sehr vielen gelesenen Flags verlangt die Prüfung einen Weg ohne Bedingung", () => {
   const many = Array.from({ length: MAX_FACTS + 1 }, (_, i) => ({ flag: `f${i}` }));
   const ends = (all) => [bye({ if: { all } }), { ...bye({ if: { not: { all } } }), id: "sonst" }];
   assert.deepEqual(trapped({ a: node([again(), ...ends(many.slice(1))]) }), []);
   assert.deepEqual(trapped({ a: node([again(), ...ends(many)]) }), ["nodes.a"]);
   assert.deepEqual(trapped({ a: node([again(), ...ends(many), { ...bye(), id: "frei" }]) }), []);
+  assert.deepEqual(trapped({ a: node(ends(many)) }), [], "Jede Antwort endet, hier läuft nichts im Kreis");
 });
 
 test("NF-V-01: Dialog mit Rücksprung und Ende ist gültig, Sprecher player ist erlaubt", () => {

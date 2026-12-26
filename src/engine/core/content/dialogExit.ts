@@ -6,19 +6,23 @@ import { evalCondition, subConditions, type WorldState } from "../state/conditio
 
 type Option = NonNullable<Dialog["nodes"][string]["options"]>[number];
 type Cutscenes = ReadonlyMap<string, Pick<Cutscene, "steps">>;
+/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen, die es startet, und Höchstmengen seiner Gegenstände */
+export type Around = { cutscenes: Cutscenes; items: ReadonlyMap<string, { def: { maxCount?: number } }> };
 
 /** So viele Flags und Gegenstände spielt die Prüfung in allen Kombinationen durch (2^n Spielstände). */
 export const MAX_FACTS = 10;
 
 const isFree = (o: Option) => o.if === undefined && o.lockedIf === undefined;
 
-/** Knoten, die in jedem Spielstand zu einem Ende führen: ohne Antworten oder nur über Antworten ohne Bedingung. */
+/** Knoten, die in jedem Spielstand zu einem Ende führen: über Antworten ohne Bedingung oder weil keine Antwort in einen Kreis führt. */
 function alwaysEnds(d: Dialog): Set<string> {
   const safe = new Set<string>();
   for (let before = -1; before < safe.size; ) {
     before = safe.size;
-    for (const [id, { options = [] }] of Object.entries(d.nodes))
-      if (options.length === 0 || options.some((o) => isFree(o) && (o.end || safe.has(o.next!)))) safe.add(id);
+    for (const [id, { options = [] }] of Object.entries(d.nodes)) {
+      const out = (o: Option) => o.end === true || safe.has(o.next!);
+      if (options.every(out) || options.some((o) => isFree(o) && out(o))) safe.add(id);
+    }
   }
   return safe;
 }
@@ -46,7 +50,7 @@ const effectConditions = (effects: readonly Effect[]): Condition[] =>
   effects.flatMap((e) => (e.type === "if" ? [e.cond, ...effectConditions(e.then), ...effectConditions(e.else ?? [])] : []));
 
 /** Spielstände als Bitmasken über `facts`. */
-function worlds(facts: readonly string[]) {
+function worlds(facts: readonly string[], items: Around["items"]) {
   const known = new Map<number, WorldState>();
   const world = (mask: number): WorldState => {
     const names = (kind: string) => facts.filter((f, i) => mask & (1 << i) && f.startsWith(kind)).map((f) => f.slice(kind.length));
@@ -63,8 +67,8 @@ function worlds(facts: readonly string[]) {
     if (e.type === "clearFlag") return [mask & ~bits((f) => f === `flag:${e.flag}`)];
     if (e.type === "addItem") return [mask | bits((f) => f === `item:${e.item}`)];
     if (e.type === "pickUp") return [mask | bits((f) => f === `item:${e.item}` || (f.startsWith("flag:item.") && f.endsWith(`.${e.item}.taken`)))];
-    // Danach kann noch ein weiteres Stück im Inventar liegen, beides ist möglich.
-    if (e.type === "removeItem") return [...new Set([mask, mask & ~bits((f) => f === `item:${e.item}`)])];
+    // Danach kann noch ein weiteres Stück im Inventar liegen, außer es gibt höchstens eines.
+    if (e.type === "removeItem") return [...new Set([...(items.get(e.item)?.def.maxCount === 1 ? [] : [mask]), mask & ~bits((f) => f === `item:${e.item}`)])];
     return [mask];
   }
 
@@ -76,18 +80,23 @@ function worlds(facts: readonly string[]) {
     if (e.type === "if") return run([...(holds(e.cond, mask) ? e.then : (e.else ?? [])), ...rest], mask);
     return change(e, mask).flatMap((m) => run(rest, m));
   }
-  return { holds, run };
+  /** Spielstand in Worten, für die Meldung */
+  const describe = (mask: number) => facts.map((f, i) => `${mask & (1 << i) ? "mit" : "ohne"} ${f.startsWith("flag:") ? "Flag" : "Gegenstand"} „${f.slice(5)}“`).join(", ");
+  return { holds, run, describe };
 }
 
 /**
- * Knoten, an denen das Gespräch in mindestens einem Spielstand nie mehr endet. Am Start gilt jede Kombination der
- * gelesenen Flags und Gegenstände als möglich, danach zählen die Effekte des Gesprächs und seiner Zwischensequenzen.
- * Bei mehr als `MAX_FACTS` davon zählt jeder erreichte Knoten ohne Weg aus freien Antworten.
+ * Knoten, an denen das Gespräch in mindestens einem Spielstand nie mehr endet, mit einem solchen Spielstand in Worten.
+ * Am Start gilt jede Kombination der gelesenen Flags und Gegenstände als möglich, danach zählen die Effekte des Gesprächs
+ * und seiner Zwischensequenzen. Genannt sind nur Knoten mit einer bedingten Antwort, dort lässt es sich beheben: Einen
+ * gibt es immer, weil der Knotengraph sonst gar kein Ende hätte (`dialog.no-end`).
+ * Bei mehr als `MAX_FACTS` zählt jeder erreichte Knoten ohne Weg aus freien Antworten, dann ohne Spielstand.
  */
-export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, cutscenes: Cutscenes): Set<string> {
+export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { cutscenes, items }: Around): Map<string, string | undefined> {
   const safe = alwaysEnds(d);
   const risky = new Set([...reachable].filter((id) => !safe.has(id)));
-  if (risky.size === 0) return risky;
+  if (risky.size === 0) return new Map();
+  const conditional = (id: string) => d.nodes[id]!.options?.some((o) => !isFree(o)) === true;
 
   const nodes = new Map([...reachable].map((id) => {
     const { effects = [], options = [] } = d.nodes[id]!;
@@ -98,9 +107,9 @@ export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, cutscene
     ...n.options.flatMap((o) => [...[o.if, o.lockedIf].filter((c) => c !== undefined), ...effectConditions(o.effects)]),
   ]);
   const facts = [...readFacts(conditions)];
-  if (facts.length > MAX_FACTS) return risky;
+  if (facts.length > MAX_FACTS) return new Map([...risky].filter(conditional).map((id) => [id, undefined]));
 
-  const { holds, run } = worlds(facts);
+  const { holds, run, describe } = worlds(facts, items);
   const END = "";
   const enter = (id: string, mask: number): string[] => {
     const node = nodes.get(id);
@@ -135,5 +144,6 @@ export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, cutscene
     ending.add(state);
     back.push(...(before.get(state) ?? []));
   }
-  return new Set([...seen].filter((s) => !ending.has(s)).map((s) => s.slice(s.indexOf(" ") + 1)));
+  const stuck = [...seen].filter((s) => !ending.has(s)).map((s): [string, string] => [s.slice(s.indexOf(" ") + 1), describe(Number(s.slice(0, s.indexOf(" "))))]);
+  return new Map(stuck.filter(([id]) => conditional(id)));
 }

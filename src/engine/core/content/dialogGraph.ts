@@ -1,7 +1,7 @@
 // Prüfungen eines Dialogs (NF-V-01, Asset-Vertrag: Dialog): Knotenverweise, Erreichbarkeit, Weg zu einem Ende,
 // eindeutige Options-IDs, Ausweg in jedem Spielstand (dialogExit.ts). Dazu Knoten und Übergänge für den Inhaltsgraphen (FA-DEV-12).
-import type { ContentError, Cutscene, Dialog } from "../schema/index.ts";
-import { trappedNodes } from "./dialogExit.ts";
+import type { ContentError, Dialog } from "../schema/index.ts";
+import { MAX_FACTS, trappedNodes, type Around } from "./dialogExit.ts";
 
 const nextOf = (d: Dialog, id: string) => (d.nodes[id]?.options ?? []).flatMap((o) => (o.next ? [o.next] : []));
 /** Ein Knoten beendet den Dialog, wenn er keine Optionen hat oder eine Option mit `end`. */
@@ -56,19 +56,24 @@ export function dialogTransitions(d: Dialog): DialogTransitions {
   return { start: d.start, nodes: Object.keys(d.nodes).map((id) => ({ id, end: ends(d, id) })), edges };
 }
 
-/** `cutscenes`: Zwischensequenzen, die das Gespräch starten kann, ihre Effekte zählen für den Ausweg mit. */
-export function dialogErrors(d: Dialog, file: string, cutscenes: ReadonlyMap<string, Cutscene>): ContentError[] {
+const FREE_EXIT = "eine Antwort zum Ende, die weder `if` noch `lockedIf` hat";
+const trappedMessage = (world: string | undefined) =>
+  world === undefined
+    ? `Das Gespräch liest mehr als ${MAX_FACTS} Flags und Gegenstände, so viele Spielstände spielt die Prüfung nicht durch. Dann braucht es hier ${FREE_EXIT}`
+    : `Das Gespräch läuft hier in einem Spielstand endlos im Kreis: ${world}. Es braucht ${FREE_EXIT}. Oder die Bedingung des letzten Ausgangs ist genau das Gegenteil der übrigen`;
+
+/** `around`: Zwischensequenzen und Gegenstände des Spiels, sie zählen für den Ausweg mit. */
+export function dialogErrors(d: Dialog, file: string, around: Around): ContentError[] {
   const errors: ContentError[] = [];
   const add = (code: string, message: string) => errors.push({ code, file, message });
   referenceErrors(d, add);
   const reach = reachable(d);
   const end = canEnd(d);
-  const trapped = trappedNodes(d, reach, cutscenes);
+  const trapped = trappedNodes(d, reach, around);
   for (const id of Object.keys(d.nodes)) {
     if (!reach.has(id)) add("dialog.unreachable", `nodes.${id}: vom Start „${d.start}“ aus nicht erreichbar`);
     else if (!end.has(id)) add("dialog.no-end", `nodes.${id}: von hier führt kein Weg zu einem Ende`);
-    else if (trapped.has(id))
-      add("dialog.end-conditional", `nodes.${id}: Das Gespräch kann hier endlos im Kreis laufen, weil jeder Weg zum Ende an \`if\` oder \`lockedIf\` hängt. Gib einer Antwort, die zum Ende führt, weder \`if\` noch \`lockedIf\``);
+    else if (trapped.has(id)) add("dialog.end-conditional", `nodes.${id}: ${trappedMessage(trapped.get(id))}`);
   }
   return errors;
 }
