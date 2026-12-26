@@ -56,7 +56,8 @@ test("FA-E-45: Gezählt wird jeder Raum aller Spiele, in jedem Stand des Lösung
   for (const game of games) {
     const loaded = loadGame(game), states = statesOf(loaded);
     assert.deepEqual([...states.keys()].sort(), [...loaded.content.rooms.keys()].sort(), game.id);
-    for (const [room, list] of states) {
+    // Räume des Grundspiels einer Schicht zählen mit ihm (sceneTour.mjs).
+    for (const [room, list] of [...states].filter(([id]) => loaded.own.has(id))) {
       const world = loaded.worlds.get(room), names = viewsOf(world, loaded.content.rooms.get(room).def).map((v) => v.name);
       assert.ok(list.length > 1, `${room}: der Lösungsweg kommt vorbei`);
       assert.ok(names[0].startsWith("standard"), room);
