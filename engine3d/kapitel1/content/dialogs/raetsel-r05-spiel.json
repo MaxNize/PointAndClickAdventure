@@ -68,6 +68,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-leim"
@@ -92,6 +93,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-leim"
@@ -103,6 +105,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-heiss"
@@ -133,6 +136,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-schmutz"
@@ -174,6 +178,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-heiss"
@@ -213,6 +218,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-leim"
@@ -241,6 +247,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-leim"
@@ -252,6 +259,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-heiss"
@@ -286,6 +294,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-1" }
           ],
           "next": "fehler-1-schmutz"
@@ -315,6 +324,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-leim"
@@ -326,6 +336,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-heiss"
@@ -356,6 +367,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-schmutz"
@@ -397,6 +409,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-heiss"
@@ -436,6 +449,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-leim"
@@ -464,6 +478,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-leim"
@@ -475,6 +490,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-heiss"
@@ -509,6 +525,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-schmutz"
@@ -538,6 +555,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -550,6 +568,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -581,6 +600,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -623,6 +643,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -664,6 +685,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -693,6 +715,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -705,6 +728,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -740,6 +764,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -792,6 +817,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-leim"
@@ -838,6 +864,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-leim"
@@ -884,6 +911,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-leim"
@@ -930,6 +958,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-2" }
           ],
           "next": "fehler-2-leim"
@@ -977,6 +1006,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -1025,6 +1055,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -1073,6 +1104,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],
@@ -1121,6 +1153,7 @@
             { "type": "clearFlag", "flag": "k1.r05.warm" },
             { "type": "clearFlag", "flag": "k1.r05.getrennt" },
             { "type": "clearFlag", "flag": "k1.r05.sauber" },
+            { "type": "clearFlag", "flag": "k1.r05.klumpen" },
             { "type": "setFlag", "flag": "k1.r05.strich-3" },
             { "type": "setFlag", "flag": "k1.r05.abgelaufen" }
           ],

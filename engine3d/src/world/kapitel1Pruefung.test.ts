@@ -61,6 +61,16 @@ test("FA-G-02: Die Prüfung steckt in einem Dialog, den genau eine Stelle starte
   assert.doesNotMatch(textOf("raetsel-r05-spiel"), /"wait"/);
 });
 
+test("FA-G-02: Nach jedem Strich liegt neues Material da, ein Klumpen nur, wenn es gerade verklumpt ist", () => {
+  const strokes = Object.values(content.dialogs.get("raetsel-r05-spiel")!.nodes).flatMap(({ options = [] }) => options).filter(({ effects }) => /"flag":"k1.r05.strich-/.test(JSON.stringify(effects)));
+  assert.ok(strokes.length > 20);
+  const wrong = strokes.filter(({ id, effects = [] }) => {
+    const type = effects.flatMap((e) => ("flag" in e && e.flag === "k1.r05.klumpen" ? [e.type] : []));
+    return type.join() !== (id === "klaerwasser" ? "setFlag" : "clearFlag");
+  });
+  assert.deepEqual(wrong.map(({ id }) => id), []);
+});
+
 test("FA-E-40: Bei der Notenvergabe ist jede Person zu treffen, die Klasse vom Herbst ist weg", (t) => {
   const game = play(t);
   game.enter("lehrsaal", NOTES);
