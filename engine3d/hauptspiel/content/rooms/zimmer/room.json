@@ -95,7 +95,15 @@
           }
         ]
       },
-      "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
+      "give": {
+        "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ],
+        "splitter": [
+          { "type": "startDialog", "dialog": "regina-abend" },
+          { "type": "startDialog", "dialog": "regina-abend-splitter" },
+          { "type": "startDialog", "dialog": "regina-abend-ende" },
+          { "type": "startCutscene", "cutscene": "prolog-ende" }
+        ]
+      }
     },
     {
       "character": "cognitio-gutta-professor",
