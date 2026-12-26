@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "tropfen": {
+      "rpm": 25,
+      "upSec": 0,
+      "downSec": 0
+    }
+  },
+  "motions": {
+    "tropfen-fall": {
+      "type": "cycle",
+      "node": "pivot:tropfen",
+      "phase": "tropfen",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0.72,
+          -0.004,
+          "in"
+        ],
+        [
+          0.86,
+          -0.41,
+          "in"
+        ],
+        [
+          0.9,
+          -0.44
+        ],
+        [
+          0.901,
+          -0.02
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "parts": {
+    "vitrine-stein": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:vitrine-stein"
+        },
+        {
+          "do": "light",
+          "light": "vitrine-leuchten",
+          "ms": 900,
+          "offMs": 400
+        }
+      ]
+    }
+  },
+  "signals": {
+    "zettel-grundlagen": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w1"
+          },
+          {
+            "not": {
+              "flag": "vorlesung.vorbei"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-grundlagen"
+        }
+      ]
+    },
+    "zettel-techniken": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w1-techniken"
+          },
+          {
+            "not": {
+              "flag": "k1.r01.geloest"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-techniken"
+        }
+      ]
+    },
+    "zettel-techniken-gefunden": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w1-techniken"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "zeit.s1w1-techniken"
+                },
+                {
+                  "not": {
+                    "flag": "k1.r01.geloest"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-techniken-gefunden"
+        }
+      ]
+    },
+    "zettel-ueben": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w2"
+          },
+          {
+            "not": {
+              "flag": "k1.r02.vorbei"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-ueben"
+        }
+      ]
+    },
+    "zettel-trends": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w2"
+          },
+          {
+            "not": {
+              "flag": "k1.r03.vorbei"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "zeit.s1w2"
+                },
+                {
+                  "not": {
+                    "flag": "k1.r02.vorbei"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-trends"
+        }
+      ]
+    },
+    "zettel-abendruhe": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w2"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "zeit.s1w2"
+                },
+                {
+                  "not": {
+                    "flag": "k1.r02.vorbei"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "zeit.s1w2"
+                },
+                {
+                  "not": {
+                    "flag": "k1.r03.vorbei"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-abendruhe"
+        }
+      ]
+    },
+    "zettel-geschichte": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w4"
+          },
+          {
+            "not": {
+              "hasItem": "leihzettel"
+            }
+          },
+          {
+            "not": {
+              "hasItem": "geschichtsbuch"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-geschichte"
+        }
+      ]
+    },
+    "zettel-ausleihe": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w4"
+          },
+          {
+            "not": {
+              "hasItem": "geschichtsbuch"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "zeit.s1w4"
+                },
+                {
+                  "not": {
+                    "hasItem": "leihzettel"
+                  }
+                },
+                {
+                  "not": {
+                    "hasItem": "geschichtsbuch"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-ausleihe"
+        }
+      ]
+    },
+    "zettel-suppe": {
+      "when": {
+        "all": [
+          {
+            "flag": "zeit.s1w4"
+          },
+          {
+            "hasItem": "geschichtsbuch"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "zeit.s1w4"
+                },
+                {
+                  "not": {
+                    "hasItem": "leihzettel"
+                  }
+                },
+                {
+                  "not": {
+                    "hasItem": "geschichtsbuch"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "flag": "zeit.s1w4"
+                },
+                {
+                  "not": {
+                    "hasItem": "geschichtsbuch"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-suppe"
+        }
+      ]
+    },
+    "zettel-post": {
+      "when": {
+        "flag": "zeit.s1w6"
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-post"
+        }
+      ]
+    },
+    "zettel-pruefung": {
+      "when": {
+        "flag": "zeit.s1w19"
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-pruefung"
+        }
+      ]
+    },
+    "zettel-ferien": {
+      "when": {
+        "flag": "zeit.s1w20"
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-ferien"
+        }
+      ]
+    },
+    "zettel-handschuh": {
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "flag": "zeit.s1w1"
+              },
+              {
+                "flag": "vorlesung.vorbei"
+              }
+            ]
+          },
+          {
+            "flag": "zeit.s1w19"
+          },
+          {
+            "flag": "zeit.s1w20"
+          },
+          {
+            "flag": "zeit.s1w20-morgen"
+          },
+          {
+            "flag": "zeit.s2w1"
+          },
+          {
+            "flag": "zeit.s2w14"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:zettel-handschuh"
+        }
+      ]
+    },
+    "haken-muetzen": {
+      "when": {
+        "any": [
+          {
+            "flag": "zeit.s1w1"
+          },
+          {
+            "flag": "zeit.s1w1-techniken"
+          },
+          {
+            "flag": "zeit.s1w2"
+          },
+          {
+            "flag": "zeit.s1w4"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:muetzen"
+        }
+      ]
+    },
+    "haken-umhang": {
+      "when": {
+        "flag": "zeit.s1w6"
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:umhang"
+        },
+        {
+          "do": "motion",
+          "motion": "tropfen-fall"
+        }
+      ]
+    },
+    "haken-schals": {
+      "when": {
+        "any": [
+          {
+            "flag": "zeit.s1w19"
+          },
+          {
+            "flag": "zeit.s1w20"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:schals"
+        }
+      ]
+    },
+    "laternen": {
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "flag": "zeit.s1w2"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "tag.abend"
+                  },
+                  {
+                    "flag": "k1.r03.vorbei"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "flag": "zeit.s1w20"
+              },
+              {
+                "flag": "k1.w20.abend"
+              }
+            ]
+          },
+          {
+            "flag": "zeit.s2w14"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:gang-laternen"
+        },
+        {
+          "do": "show",
+          "node": "part:treppenlaterne-an"
+        },
+        {
+          "do": "light",
+          "light": "laterne-links",
+          "ms": 1200,
+          "offMs": 1200
+        },
+        {
+          "do": "light",
+          "light": "laterne-mitte",
+          "ms": 1200,
+          "offMs": 1200
+        },
+        {
+          "do": "light",
+          "light": "laterne-treppe",
+          "ms": 1200,
+          "offMs": 1200
+        }
+      ]
+    }
+  }
+}

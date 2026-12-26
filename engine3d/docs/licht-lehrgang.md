@@ -21,3 +21,16 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapit
 - **Winter:** `shaft` an `sonne-winter` hält den Dunst klein, sonst wird die Aussicht milchig. Die Bahn trägt das Bild, das übrige Licht bleibt schwach.
 - **`guttaschein`** hat einen engen, weichen Kegel nach links unten und wenig Reichweite. So verläuft der Schatten des Türblatts an der Vorderwand weich, und der Boden vor dem Raum bleibt dunkel.
 - **Staub:** Die Rate ist klein, denn der Effekt füllt den ganzen Raum und lässt sich nicht schalten.
+
+## Treppe und Möbel
+
+Assets `treppe`, `vitrine`, `aushang`, `lehrgang-bank`, `lehrgang-leuchten`. Was wechselt, steht in `world3d/lehrgang/moebel.json`, `room.json` bleibt dafür gleich.
+
+- **Laternen:** Drei gebackene Lampen in einer eigenen Schicht `laternen`, denn sie brennen auch in der Sommernacht, wenn Abendmond und Abendhimmel aus sein sollen. Ein Signal schaltet Flamme und Licht zusammen. Die Bauform ist `lehrgang-leuchten/lantern.ts`, die Treppe benutzt sie mit. Die Lampe an der Treppe steht vor dem Pfosten, sonst bliebe der Wegweiser dunkel.
+- **`vitrine-leuchten`** ist das einzige Licht der Möbel in Echtzeit (grün, 1,3 m weit), denn der Stein liegt ab Woche 2 zu jeder Tageszeit dort.
+- **Aushang:** Die Blätter stehen in `aushang/texte.ts`, Wort für Wort aus den Sätzen beim Klick. Ein Test liest beides und vergleicht auch die Bedingungen. Ändert sich ein Satz in `room.json`, ändert sich das Blatt mit.
+- **Wegweiser:** Die Ziele (`SIGNS` in `treppe/index.ts`) prüft ein Test gegen die Ausgänge der Treppe und des Korridors.
+- **Der Aushang rechnet keine Verdeckung** (`kit.ambient(false)`). Alle Blätter der Wochen liegen am selben Platz und färbten sich sonst gegenseitig schwarz.
+- **Grenzen für Möbel** wacht `src/world/lehrgangMoebel.test.ts`: höchstens bis z 0,61, nichts vor einer Tür, keine Kamera näher als 8 cm.
+- **Bedingungen für wechselnde Teile immer positiv schreiben** (`any` der Wochen, kein `not`): Gebacken wird der Raum ohne ein einziges Flag. Was dort zu sehen ist, brennt seinen Schatten in die Wand und die Zettel dahinter.
+- **`vitrine-innen`** hellt die Fächer schwach auf. Ohne sie blieben die Stücke am Tag schwarz.
