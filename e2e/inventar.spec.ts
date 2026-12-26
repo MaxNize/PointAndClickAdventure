@@ -121,3 +121,16 @@ test("FA-G-16: Nach Erhalt von 2 Splittern zeigt die Anzeige 2, das Inventar 0 E
   await run(page, [remove("splitter"), remove("splitter")]);
   await expect(field).toHaveCount(0);
 });
+
+test("FA-G-16: neben dem Knopf des Rezeptbuchs bleibt das Feld der Splitter oben rechts, nur das Inventar rückt", async ({ page }) => {
+  await run(page, [add("splitter"), add("trank")]);
+  const field = page.getByTestId("splitter"), inventory = page.getByTestId("inventory");
+  const before = { field: await field.boundingBox(), inventory: await inventory.boundingBox() };
+
+  await run(page, [{ type: "startCutscene", cutscene: "rezepte-erste" }]);
+  await expect(page.getByTestId("recipe-book")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("recipe-book-button")).toBeVisible();
+  expect((await inventory.boundingBox())!.x, "das Inventar macht dem Knopf Platz").toBeGreaterThan(before.inventory!.x);
+  expect(await field.boundingBox()).toEqual(before.field);
+});
