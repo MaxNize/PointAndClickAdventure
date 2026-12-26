@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-frei",
+  "steps": [
+    { "type": "walkTo", "x": 1080, "y": 270 },
+    { "type": "face", "facing": "left" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "if",
+      "cond": { "hasItem": "lagerschluessel" },
+      "then": [{ "type": "removeItem", "item": "lagerschluessel" }]
+    },
+    { "type": "setFlag", "flag": "k1.r01.tuer-auf" },
+    { "type": "wait", "ms": 3400 },
+    { "type": "say", "text": "Kann man kleben.", "speaker": "creare-creta-professor-alchemie-techniken" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k1.r01.splitter" } },
+      "then": [
+        {
+          "type": "say",
+          "text": "Krumm, aber selbst gemacht. Das ist mir lieber als perfekt.",
+          "speaker": "creare-creta-professor-alchemie-techniken"
+        }
+      ]
+    },
+    {
+      "type": "say",
+      "text": "Den Schlüssel behalte ich. Aber hier, damit kommst du ins Lager, wenn du etwas brauchst.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    { "type": "addItem", "item": "lagernotiz" },
+    { "type": "wait", "ms": 600 },
+    {
+      "type": "say",
+      "text": "Und jetzt los. Wir sind zu spät, und ich bin schuld.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    { "type": "setFlag", "flag": "k1.r01.geht" },
+    { "type": "wait", "ms": 7000 },
+    { "type": "setFlag", "flag": "k1.r01.geloest" },
+    { "type": "clearFlag", "flag": "k1.r01.tuer-auf" },
+    { "type": "clearFlag", "flag": "k1.r01.geht" },
+    { "type": "wait", "ms": 300 }
+  ]
+}

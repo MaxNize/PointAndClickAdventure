@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-hausmeister",
+  "steps": [
+    { "type": "walkTo", "x": 1080, "y": 270 },
+    { "type": "face", "facing": "left" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Er dreht sich. Aber die Tür nicht." },
+    { "type": "setFlag", "flag": "k1.r01.hausmeister" },
+    { "type": "wait", "ms": 2600 },
+    {
+      "type": "say",
+      "text": "Ich suche ihn auch. Zehn Minuten, das gibt drei Punkte Abzug.",
+      "speaker": "honor-plumbum-mitschueler"
+    },
+    { "type": "wait", "ms": 5200 },
+    { "type": "setFlag", "flag": "k1.r01.aufgeschlossen" },
+    { "type": "wait", "ms": 6000 },
+    { "type": "clearFlag", "flag": "k1.r01.hausmeister" }
+  ]
+}

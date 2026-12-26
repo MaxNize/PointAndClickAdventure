@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "klaerwasser",
+  "name": "Klärwasser",
+  "result": "klaerwasser",
+  "unlockedBy": "rezeptbuch.erhalten",
+  "ingredients": ["Quellwasser", "Holzkohle"],
+  "summary": "Trennt, was nicht zusammengehört.",
+  "page": 2,
+  "note": "Trübt es sich, war etwas darin."
+}
