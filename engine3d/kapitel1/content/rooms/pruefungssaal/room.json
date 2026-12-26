@@ -1,4 +1,5 @@
 {
   "schemaVersion": 1,
-  "id": "pruefungssaal"
+  "id": "pruefungssaal",
+  "hotspots": { "hotspot-tuer-korridor": {} }
 }

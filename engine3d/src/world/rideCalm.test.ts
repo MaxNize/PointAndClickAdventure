@@ -13,18 +13,21 @@ import type { TransitPlan } from "./transitPath.ts";
 const STEP = 1 / 60, MIN_FIGURE = 0.6;
 /** Dauer einer Fahrt, die sich keine Zeit nimmt (transitPath.ts), s */
 const PLAIN = 6.35;
-const DOORS = (["demo", "hauptspiel", "kapitel1"] as const).flatMap((name) => {
-  const game = loadGame(GAMES[name]!);
-  return [...game.worlds.values()].filter((room) => game.own.has(room.id)).flatMap((room) => Object.keys(room.doors).map((hotspot) => {
+/** Kapitel 1 in den Räumen des Prologs, am letzten Abend: Im Zimmer steht dann auch Honor. */
+const LAST_EVENING = ["kapitel1.begonnen", "pruefung.begonnen", "zeit.s1w20", "tag.abend"];
+const DOORS = (["demo", "hauptspiel", "kapitel1", "kapitel1 über dem Prolog"] as const).flatMap((name) => {
+  const below = name === "kapitel1 über dem Prolog", game = loadGame(GAMES[below ? "kapitel1" : name]!);
+  return [...game.worlds.values()].filter((room) => game.own.has(room.id) !== below).flatMap((room) => Object.keys(room.doors).map((hotspot) => {
     const { exit, walkTo } = game.content.rooms.get(room.id)!.def.hotspots![hotspot]!;
-    return { ...game, name, from: room.id, to: exit!.room, spawn: exit!.spawn, walkTo, calm: game.worlds.get(exit!.room)!.cameras.einfahrt !== undefined };
+    return { ...game, name, flags: below ? LAST_EVENING : [], from: room.id, to: exit!.room, spawn: exit!.spawn, walkTo, calm: game.worlds.get(exit!.room)!.cameras.einfahrt !== undefined };
   }));
 });
 type Way = (typeof DOORS)[number];
 
 /** Steht vor der Tür. Beide Räume waren schon einmal dran, was sie beim ersten Mal zeigen, ist vorbei. */
-function standing(t: TestContext, { content, worlds, from, to, spawn, walkTo }: Way) {
+function standing(t: TestContext, { content, worlds, flags, from, to, spawn, walkTo }: Way) {
   const game = playWorld(t, { content, worlds, assets: new Map(), players: [content.game!.player] }), { runtime, travel, actors } = game;
+  runtime.runEffects(flags.map((flag) => ({ type: "setFlag", flag })));
   for (const room of [to, from]) {
     if (runtime.state.room !== room) game.go(room, Object.keys(content.rooms.get(room)!.def.spawns)[0]!);
     while (travel.active) game.frame(0.1);

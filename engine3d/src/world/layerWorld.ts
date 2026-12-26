@@ -2,7 +2,7 @@
 // Grundspiels bleibt, wie er ist, deshalb passt sein gebackenes Licht weiter (tools/licht/key.mjs). Regeln: docs/vertrag/schicht.md.
 import type { ContentFiles } from "@engine/core/content/load.ts";
 import { fromZod, type Issue } from "./issues.ts";
-import { baseSchema } from "./schema.ts";
+import { baseSchema, fragmentSchema } from "./schema.ts";
 import { SHARED } from "./stock.ts";
 import { strict } from "./strict.ts";
 
@@ -14,6 +14,8 @@ export const EXTRA = "beigabe.json";
 const MOODS = "world3d/effekte/stimmungen.json";
 /** Diese Dateien ändern das gebackene Licht nicht (`SILENT` in tools/licht/key.mjs). Ein Test vergleicht beide Listen. */
 export const LAYER_FILES: readonly string[] = ["sounds.json", "cameras.json", "figuren.json", "effekte.json", "szenen.json"];
+/** Was die Schicht dort hineinschreiben darf. Alles andere kann zum gebackenen Licht zählen. effekte.json und szenen.json prüft fileRules.ts. */
+const SILENT_SECTIONS: Readonly<Record<string, readonly string[]>> = { "sounds.json": ["phases", "signals", "sounds"], "cameras.json": ["cameras"], "figuren.json": ["actors"] };
 const shape = baseSchema.shape;
 const extraSchema = strict({ schemaVersion: shape.schemaVersion, assets: shape.assets.optional(), hotspots: shape.hotspots, passages: shape.passages });
 
@@ -65,6 +67,18 @@ function joinShared(issues: Issue[], file: string, base: unknown, own: unknown):
   return base;
 }
 
+/** Lampen und andere Abschnitte, die nicht in diese Datei gehören. Das Licht des Grundspiels wüsste nichts von ihnen. */
+function litSections(file: string, name: string, json: unknown): Issue[] {
+  const allowed = SILENT_SECTIONS[name];
+  if (!allowed || !isRecord(json)) return [];
+  const wrong = (path: string) => error("game.base-light", file, `der Raum gehört dem Grundspiel, sein Licht ist gebacken. In einer Schicht stehen hier nur ${allowed.join(", ")}${name === "sounds.json" ? ", und Signale schalten nur Klänge" : ""}`, path);
+  const sections = Object.keys(json).filter((key) => key !== "schemaVersion" && key in fragmentSchema.shape && !allowed.includes(key));
+  // `show` macht einen Knoten beweglich, das Backen ließe ihn aus (tools/licht/scene.ts).
+  const signals = allowed.includes("signals") && isRecord(json.signals) ? Object.entries(json.signals) : [];
+  const drives = signals.flatMap(([key, s]) => (isRecord(s) && Array.isArray(s.drives) ? s.drives : []).flatMap((d: unknown, i) => (isRecord(d) && d.do !== "sound" ? [`signals.${key}.drives[${i}].do`] : [])));
+  return [...sections, ...drives].map(wrong);
+}
+
 /** Datei zu einem Raum des Grundspiels */
 function intoRoom({ files, issues, extras }: JoinedWorld, folder: string, name: string, json: unknown): void {
   const file = `world3d/${folder}/${name}`, home = `world3d/${folder}/base.json`;
@@ -72,8 +86,10 @@ function intoRoom({ files, issues, extras }: JoinedWorld, folder: string, name: 
     const added = addExtra(issues, file, files[home], json);
     files[home] = added.base;
     extras.set(folder, new Set(added.ids));
-  } else if (LAYER_FILES.includes(name)) files[file] = file in files ? joinFile(issues, file, files[file], json) : json;
-  else issues.push(error("game.base-light", file, `der Raum gehört dem Grundspiel, sein Licht ist gebacken. Eine Schicht darf dort nur ${[...LAYER_FILES, EXTRA].join(", ")} haben`));
+  } else if (LAYER_FILES.includes(name)) {
+    issues.push(...litSections(file, name, json));
+    files[file] = file in files ? joinFile(issues, file, files[file], json) : json;
+  } else issues.push(error("game.base-light", file, `der Raum gehört dem Grundspiel, sein Licht ist gebacken. Eine Schicht darf dort nur ${[...LAYER_FILES, EXTRA].join(", ")} haben`));
 }
 
 /** Beide Seiten ohne den Vorrat (stock.ts), der kommt danach dazu. */

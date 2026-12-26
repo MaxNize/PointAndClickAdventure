@@ -12,7 +12,7 @@ const FIXTURE = `e2e/fixtures/${testspiel}`;
 // Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
 Object.assign(process.env, spiel ? { GAME: spiel } : { GAME: "hauptspiel", CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` });
 const { launch, openPage, startServer } = await import("../tools/lib/browser.mjs");
-const { holdToSkip } = await import("./hold.mjs"), { CONTENT_DIR, GAME, ROOT, WORLD_DIR } = await import("../tools/lib/alias.mjs"), { baseOf } = await import("../tools/lib/games.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs");
+const { holdToSkip } = await import("./hold.mjs"), { CONTENT_DIR, GAME, ROOT, WORLD_DIR } = await import("../tools/lib/alias.mjs"), { baseOf } = await import("../tools/lib/games.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs"), { placementOf } = await import("@engine/core/scene/placement.ts");
 
 const VERBS = { look: "look", use: "use", talk: "talk", take: "take", open: "open" }, STEP_MS = 60_000;
 const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "walkthrough.json"), "utf8"));
@@ -37,10 +37,12 @@ function hands(page) {
   /** Lange Räume zeigt die Folgekamera nur zum Teil: Liegt das Ziel außerhalb, geht Vita wie beim Spielen mit Klicks auf den Boden in seine Richtung. */
   const approach = async (target) => {
     for (let i = 0; i < 6 && !(await page.evaluate((t) => window.__spiel.screenOf(t), target)); i++) {
-      const right = await page.evaluate((t) => {
-        const { content, state: s } = window.__spiel.game.ctx.host.runtime, { hotspots = {}, characters = [] } = content.rooms.get(s.room).def;
-        return (hotspots[t] ?? characters.find((c) => c.character === t))?.walkTo.x > s.player.x;
-      }, target);
+      const { def, x, flags, inventory } = await page.evaluate(() => {
+        const { content, state: s } = window.__spiel.game.ctx.host.runtime;
+        return { def: content.rooms.get(s.room).def, x: s.player.x, flags: [...s.flags], inventory: [...s.inventory] };
+      });
+      // Eine Figur kann mehrere Plätze haben, es gilt der sichtbare. In einem Kapitel steht der des Prologs zuerst.
+      const right = (def.hotspots?.[target] ?? placementOf(def, target, { flags: new Set(flags), inventory: new Map(inventory) }))?.walkTo.x > x;
       await page.mouse.click(right ? 1720 : 200, 1000);
       await page.waitForTimeout(200);
       for (const end = Date.now() + 15_000; (await state()).player.path.length && Date.now() < end;) await page.waitForTimeout(100);

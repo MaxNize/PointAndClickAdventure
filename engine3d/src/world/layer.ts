@@ -131,7 +131,8 @@ export const startEffects = ({ since, start }: Layer): Effect[] => [
   { type: "setFlag", flag: since },
 ];
 
-/** Beginnt die Schicht ohne das Grundspiel, setzt ihr Startraum zuerst dessen Endstand. Kommt man daraus, geschieht nichts. */
+/** Beginnt die Schicht ohne das Grundspiel, setzt ihr Startraum zuerst dessen Endstand. Ist `since` schon gesetzt, geschieht nichts.
+ *  Kommt man aus dem Grundspiel, muss `since` deshalb vor dem Raumwechsel gesetzt sein, sonst liegen dessen Gegenstände doppelt im Inventar. */
 function withStart(files: ContentFiles, base: ContentFiles, layer: Layer, errors: ContentError[]): ContentFiles {
   const game = files[GAME_FILE], file = `content/rooms/${isRecord(game) ? String(game.startRoom) : ""}/room.json`, room = files[file];
   if (file in base) errors.push(fail("layer.invalid", GAME_FILE, "startRoom: gehört dem Grundspiel. Beginne in einem Raum der Schicht, sonst begänne sie schon, wenn man ihn im Grundspiel betritt"));

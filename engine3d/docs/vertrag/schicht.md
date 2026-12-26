@@ -2,7 +2,7 @@
 
 Ein späteres Kapitel benutzt Räume des Prologs, aber mit anderen Figuren, Sätzen und Dingen. Dafür liegt es als **Schicht** über dem Prolog: Das Spiel lädt beide und führt sie zusammen, bevor der Spielkern sie sieht. Bis zu einem Flag gelten die Einträge des Prologs, danach die der Schicht. Der Prolog bleibt dabei Datei für Datei gleich.
 
-**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerWorld.ts` und diese Seite. Beigaben stehen dann in `base.json`, die Räume werden dabei einmal neu gebacken.
+**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerWorld.ts` und diese Seite. Beigaben stehen dann in `base.json`, die Räume werden dabei einmal neu gebacken.
 
 Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
 
@@ -17,7 +17,7 @@ Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
   "start": { "flags": ["prolog.ende", "tag.abend"], "inventory": [{ "item": "bindeleim", "count": 1 }] } }
 ```
 
-`since` ist das Flag, ab dem die Schicht gilt. `start` ist der Spielstand, mit dem das Grundspiel endet. Startet man das Kapitel allein, setzt sein Startraum zuerst diesen Stand und dann `since`. Der Startraum aus `game.json` gehört deshalb der Schicht (`layer.invalid`).
+`since` ist das Flag, ab dem die Schicht gilt. `start` ist der Spielstand, mit dem das Grundspiel endet. Startet man das Kapitel allein, setzt sein Startraum zuerst diesen Stand und dann `since`. Kommt man aus dem Grundspiel, muss `since` schon vor dem Raumwechsel gesetzt sein, sonst liegen dessen Gegenstände doppelt im Inventar. Der Startraum aus `game.json` gehört deshalb der Schicht (`layer.invalid`).
 
 ## Inhalt
 
@@ -28,7 +28,7 @@ Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
 | `rooms/<raum>/room.json` auf beiden Seiten | eine **Ergänzung**, siehe unten |
 | jede andere Datei auf beiden Seiten | Fehler `layer.file-duplicate`, auch wenn beide gleich sind. Figuren und Gegenstände des Grundspiels sind schon da |
 
-**Ein Raum ohne Ergänzung bleibt auch im Kapitel der des Grundspiels**, mit Figuren, Sätzen und `onEnter`. Jeder Raum, in den das Kapitel führt, braucht deshalb eine, notfalls nur mit `schemaVersion` und `id`. Ein Test prüft das für Kapitel 1.
+**Ein Raum ohne Ergänzung bleibt auch im Kapitel der des Grundspiels**, mit Figuren, Sätzen und `onEnter`. Jeder Raum, in den das Kapitel führt, braucht deshalb eine, mindestens mit `schemaVersion`, `id` und einem Ausgang, zum Beispiel `"hotspots": { "hotspot-tuer-korridor": {} }`. Ein Test prüft das für Kapitel 1.
 
 Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`, `hotspots`, `characters`, `parts`, `onEnter`. `A` heißt: `since` ist gesetzt.
 
@@ -40,6 +40,8 @@ Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`
 | `onEnter` | nur ohne `A` | nur mit `A` |
 | `parts` | immer, denn Licht hängt daran | neue Namen, nur mit `A` |
 | `spawns` | immer | neue Namen, immer |
+
+Merke: Ein fehlendes **Feld** bleibt, ein fehlender **Hotspot** verschwindet, auch eine Tür.
 
 Die eigene Bedingung eines Eintrags gilt dazu. Denselben Namen bei `parts` und `spawns` gibt es nicht (`layer.file-duplicate`). Form und Zeichnung des Raums kommen vom Grundspiel: `name`, `walkable`, `depth`, `layers`, `animations`, `props` (`layer.shape-fixed`).
 
@@ -62,7 +64,7 @@ Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `exit.if`, `exit.
 
 ## 3D-Seite
 
-Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `figuren.json`, `effekte.json` und `szenen.json` haben. Sie zählen nicht zum gebackenen Licht. Gleichnamige Dateien wachsen Abschnitt für Abschnitt zusammen, denselben Schlüssel gibt es nur auf einer Seite (`room3d.duplicate-key`). Jede andere Datei dort, auch `base.json`, ist ein Fehler (`game.base-light`). In `effekte/stimmungen.json` gelten die Stimmungen beider Seiten, die Regeln der Schicht folgen auf die des Grundspiels.
+Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `figuren.json`, `effekte.json` und `szenen.json` haben. Sie zählen nicht zum gebackenen Licht. Gleichnamige Dateien wachsen Abschnitt für Abschnitt zusammen, denselben Schlüssel gibt es nur auf einer Seite (`room3d.duplicate-key`). Jede andere Datei dort, auch `base.json`, ist ein Fehler (`game.base-light`), ebenso in `sounds.json`, `cameras.json` und `figuren.json` jeder Abschnitt, der nicht dorthin gehört, etwa eine Lampe. 3D-Einträge beider Seiten gelten unabhängig von `since`: Was erst im Kapitel wirken soll, braucht eine eigene Bedingung. In `effekte/stimmungen.json` gelten die Stimmungen beider Seiten, die Regeln der Schicht folgen auf die des Grundspiels.
 
 ### Beigaben
 
