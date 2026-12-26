@@ -27,7 +27,11 @@
       "speaker": "iuvare-sal-professor-alchemie"
     },
     { "type": "wait", "ms": 500 },
-    { "type": "say", "text": "Dreißig Tage. Kriegen wir dafür wenigstens Aufgaben?", "speaker": "honor-plumbum-mitschueler" },
+    {
+      "type": "say",
+      "text": "Dreißig Tage. Kriegen wir dafür wenigstens Aufgaben?",
+      "speaker": "honor-plumbum-mitschueler"
+    },
     { "type": "say", "text": "Ausschlafen. Schriftlich.", "speaker": "iuvare-sal-professor-alchemie" },
     { "type": "wait", "ms": 3400 },
     { "type": "setFlag", "flag": "k1.w20.noten" }

@@ -34,7 +34,11 @@
       "k1.w19.begonnen",
       "zeit.s1w19"
     ],
-    "inventory": [{ "item": "bindeleim", "count": 1 }, { "item": "klaerwasser", "count": 1 }, { "item": "splitter", "count": 1 }]
+    "inventory": [
+      { "item": "bindeleim", "count": 1 },
+      { "item": "klaerwasser", "count": 1 },
+      { "item": "splitter", "count": 1 }
+    ]
   },
   "steps": [
     { "do": "interact", "target": "hotspot-aushang", "verb": "look" },

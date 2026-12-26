@@ -44,7 +44,11 @@
             { "t": 12, "position": [5.5, 2.9, 7.9], "target": [5.5, 2.15, 0], "fov": 46 }
           ]
         },
-        { "mark": "stein", "sec": 5, "path": [{ "t": 0, "position": [5.95, 1.6, 4.9], "target": [5.3, 1.15, 1.7], "fov": 32 }] },
+        {
+          "mark": "stein",
+          "sec": 5,
+          "path": [{ "t": 0, "position": [5.95, 1.6, 4.9], "target": [5.3, 1.15, 1.7], "fov": 32 }]
+        },
         { "mark": "auf", "how": "schnitt", "path": "standard" }
       ],
       "plays": [
@@ -268,7 +272,9 @@
     },
     "raetsel-r02-fehler": {
       "on": "dialog",
-      "shots": [{ "how": "schnitt", "path": [{ "t": 0, "position": [7.2, 1.6, 3.6], "target": [5.9, 1.15, 2.1], "fov": 40 }] }]
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [7.2, 1.6, 3.6], "target": [5.9, 1.15, 2.1], "fov": 40 }] }
+      ]
     },
     "trends": {
       "on": "cutscene",
@@ -423,12 +429,17 @@
     },
     "raetsel-r03-ruehren": {
       "on": "dialog",
-      "shots": [{ "how": "schnitt", "path": [{ "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 }] }]
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [2.35, 1.75, 4.1], "target": [2.35, 1.1, 2.1], "fov": 42 }] }
+      ]
     },
     "raetsel-r03-rufen": {
       "on": "dialog",
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [2.25, 1.6, 4.15], "target": [2.25, 1.25, 2.6], "fov": 48 }] }
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [2.25, 1.6, 4.15], "target": [2.25, 1.25, 2.6], "fov": 48 }]
+        }
       ]
     },
     "zeit-s1w20": {

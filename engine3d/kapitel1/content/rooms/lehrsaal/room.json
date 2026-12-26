@@ -36,16 +36,13 @@
     "tafel-grundlagen": { "visibleIf": { "not": { "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] } } },
     "tafel-techniken": {
       "visibleIf": {
-        "all": [
-          { "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] },
-          { "not": { "flag": "k1.w2.freunde" } }
-        ]
+        "all": [{ "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] }, { "not": { "flag": "k1.w2.freunde" } }]
       }
     },
     "tafel-honor": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] } },
     "tafel-trends": { "visibleIf": { "flag": "k1.w2.freunde" } },
     "leuchtstein-an": { "visibleIf": { "flag": "lehrsaal.dunkel" } },
-    "klasse": { "visibleIf": { "any": [{ "not": { "flag": "zeit.s1w2" } }, { "flag": "k1.w2.freunde" }] } },
+    "klasse": { "visibleIf": { "any": [ { "not": { "flag": "zeit.s1w2" } }, { "flag": "k1.w2.freunde" } ] } },
     "r02-tisch": { "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] } },
     "r02-trueb": { "visibleIf": { "any": [{ "flag": "k1.r02.trueb" }, { "flag": "k1.r02.getrennt" }] } },
     "r02-spaene": { "visibleIf": { "all": [{ "flag": "k1.r02.getrennt" }, { "not": { "flag": "k1.r02.sauber" } }] } },
@@ -387,9 +384,7 @@
       "name": "Planetenwerk",
       "walkTo": { "x": 1100, "y": 690 },
       "facing": "back",
-      "verbs": {
-        "look": [{ "type": "say", "text": "Sechs Kugeln an Ringen, jede aus einem anderen Metall. Da fehlt eine." }]
-      }
+      "verbs": { "look": [{ "type": "say", "text": "Sechs Kugeln an Ringen, jede aus einem anderen Metall. Da fehlt eine." }] }
     },
     "hotspot-regal": {
       "name": "Regal",
@@ -449,9 +444,7 @@
               {
                 "type": "if",
                 "cond": { "flag": "k1.r02.getrennt" },
-                "then": [
-                  { "type": "say", "text": "Das Wasser ist trüb, und daneben liegt etwas Dunkles. Das war im Blei." }
-                ],
+                "then": [{ "type": "say", "text": "Das Wasser ist trüb, und daneben liegt etwas Dunkles. Das war im Blei." }],
                 "else": [{ "type": "say", "text": "Blei. Aber es riecht auch nach etwas anderem." }]
               }
             ]
@@ -490,9 +483,7 @@
                 "type": "if",
                 "cond": { "all": [{ "flag": "k1.r02.getrennt" }] },
                 "then": [{ "type": "say", "text": "Es hält. Und die Späne kleben mit drin." }],
-                "else": [
-                  { "type": "say", "text": "Es hält. Aber jetzt klebt auch alles zusammen, was nicht hineingehört." }
-                ]
+                "else": [{ "type": "say", "text": "Es hält. Aber jetzt klebt auch alles zusammen, was nicht hineingehört." }]
               },
               { "type": "clearFlag", "flag": "k1.r02.getrennt" },
               { "type": "clearFlag", "flag": "k1.r02.sauber" },
@@ -565,18 +556,13 @@
       "facing": "back",
       "verbs": {
         "look": [
-          {
-            "type": "say",
-            "text": "„1. Klärwasser. 2. Bindeleim. 3. Zinn.“ Darunter sechs Striche, und hinter jedem steht „Blei“."
-          }
+          { "type": "say", "text": "„1. Klärwasser. 2. Bindeleim. 3. Zinn.“ Darunter sechs Striche, und hinter jedem steht „Blei“." }
         ]
       }
     },
     "hotspot-rezept": {
       "name": "Rezept von Novitas",
-      "visibleIf": {
-        "all": [{ "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.w2.freunde" }] }, { "flag": "k1.r03.begonnen" }]
-      },
+      "visibleIf": { "all": [{ "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.w2.freunde" }] }, { "flag": "k1.r03.begonnen" }] },
       "walkTo": { "x": 660, "y": 540 },
       "facing": "back",
       "verbs": {
@@ -587,11 +573,7 @@
             "then": [{ "type": "say", "text": "Zerstoßen, Kohle zum Schluss, Deckel drauf. Steht jetzt am Rand." }],
             "else": [
               { "type": "say", "text": "Sehr schöne Schrift. Dreimal steht mitten im Satz einfach nichts." },
-              {
-                "type": "say",
-                "text": "Digga, ich weiß, was da fehlt. Frag mich!",
-                "speaker": "dominae-feroces-klassenclown"
-              }
+              { "type": "say", "text": "Digga, ich weiß, was da fehlt. Frag mich!", "speaker": "dominae-feroces-klassenclown" }
             ]
           }
         ]
@@ -604,9 +586,7 @@
       "facing": "back",
       "verbs": {
         "look": [{ "type": "say", "text": "So klein wie ein Reiskorn, unter einem Glas. Ein Schild sagt „Geliehen“." }],
-        "take": [
-          { "type": "say", "text": "Erst der Stein, dann der Wunsch!", "speaker": "novitas-fumus-trends-in-alchemie" }
-        ]
+        "take": [{ "type": "say", "text": "Erst der Stein, dann der Wunsch!", "speaker": "novitas-fumus-trends-in-alchemie" }]
       }
     }
   },
@@ -627,19 +607,9 @@
               {
                 "type": "if",
                 "cond": { "flag": "vorlesung.vorbei" },
-                "then": [
-                  {
-                    "type": "say",
-                    "text": "Ich hab nichts angefasst. Noch nicht.",
-                    "speaker": "audacia-ferrum-neue-freundin"
-                  }
-                ],
+                "then": [{ "type": "say", "text": "Ich hab nichts angefasst. Noch nicht.", "speaker": "audacia-ferrum-neue-freundin" }],
                 "else": [
-                  {
-                    "type": "say",
-                    "text": "Stell dich hin, dann geht es vielleicht los.",
-                    "speaker": "audacia-ferrum-neue-freundin"
-                  }
+                  { "type": "say", "text": "Stell dich hin, dann geht es vielleicht los.", "speaker": "audacia-ferrum-neue-freundin" }
                 ]
               }
             ],
@@ -671,9 +641,7 @@
               {
                 "type": "if",
                 "cond": { "flag": "vorlesung.vorbei" },
-                "then": [
-                  { "type": "say", "text": "Das glaubt mir zu Hause keiner.", "speaker": "fides-stannum-neuer-freund" }
-                ],
+                "then": [{ "type": "say", "text": "Das glaubt mir zu Hause keiner.", "speaker": "fides-stannum-neuer-freund" }],
                 "else": [
                   {
                     "type": "say",
@@ -714,11 +682,7 @@
       "verbs": {
         "look": [{ "type": "say", "text": "Kreide an den Ärmeln. Der Professor." }],
         "talk": [
-          {
-            "type": "say",
-            "text": "Falsch gemischt ist auch gemischt. Schau dich ruhig um.",
-            "speaker": "iuvare-sal-professor-alchemie"
-          }
+          { "type": "say", "text": "Falsch gemischt ist auch gemischt. Schau dich ruhig um.", "speaker": "iuvare-sal-professor-alchemie" }
         ]
       }
     },
@@ -739,13 +703,7 @@
       },
       "verbs": {
         "look": [{ "type": "say", "text": "Leim an den Fingern. Der Professor." }],
-        "talk": [
-          {
-            "type": "say",
-            "text": "Kann man kleben. Fast alles.",
-            "speaker": "creare-creta-professor-alchemie-techniken"
-          }
-        ]
+        "talk": [{ "type": "say", "text": "Kann man kleben. Fast alles.", "speaker": "creare-creta-professor-alchemie-techniken" }]
       }
     },
     {
@@ -774,19 +732,9 @@
             "type": "if",
             "cond": { "flag": "k1.r03.vorbei" },
             "then": [
-              {
-                "type": "say",
-                "text": "Unserer leuchtet auch. Wenn man die Hand darüberhält.",
-                "speaker": "honor-plumbum-mitschueler"
-              }
+              { "type": "say", "text": "Unserer leuchtet auch. Wenn man die Hand darüberhält.", "speaker": "honor-plumbum-mitschueler" }
             ],
-            "else": [
-              {
-                "type": "say",
-                "text": "Drei Gramm. Oder dreieinhalb. Nicht atmen, bitte.",
-                "speaker": "honor-plumbum-mitschueler"
-              }
-            ]
+            "else": [{ "type": "say", "text": "Drei Gramm. Oder dreieinhalb. Nicht atmen, bitte.", "speaker": "honor-plumbum-mitschueler" }]
           }
         ]
       }
@@ -804,20 +752,8 @@
           {
             "type": "if",
             "cond": { "flag": "k1.r03.vorbei" },
-            "then": [
-              {
-                "type": "say",
-                "text": "Nichts explodiert. Schade eigentlich.",
-                "speaker": "audacia-ferrum-neue-freundin"
-              }
-            ],
-            "else": [
-              {
-                "type": "say",
-                "text": "In unserem Rezept fehlt auch etwas. Wir raten.",
-                "speaker": "audacia-ferrum-neue-freundin"
-              }
-            ]
+            "then": [{ "type": "say", "text": "Nichts explodiert. Schade eigentlich.", "speaker": "audacia-ferrum-neue-freundin" }],
+            "else": [{ "type": "say", "text": "In unserem Rezept fehlt auch etwas. Wir raten.", "speaker": "audacia-ferrum-neue-freundin" }]
           }
         ]
       }
@@ -836,18 +772,10 @@
             "type": "if",
             "cond": { "flag": "k1.r03.vorbei" },
             "then": [
-              {
-                "type": "say",
-                "text": "Eurer strahlt bis in den Gang. Das glaubt mir keiner.",
-                "speaker": "fides-stannum-neuer-freund"
-              }
+              { "type": "say", "text": "Eurer strahlt bis in den Gang. Das glaubt mir keiner.", "speaker": "fides-stannum-neuer-freund" }
             ],
             "else": [
-              {
-                "type": "say",
-                "text": "Das glaubst du mir nie: Honor wiegt sogar die Löffel.",
-                "speaker": "fides-stannum-neuer-freund"
-              }
+              { "type": "say", "text": "Das glaubst du mir nie: Honor wiegt sogar die Löffel.", "speaker": "fides-stannum-neuer-freund" }
             ]
           }
         ]
@@ -861,19 +789,13 @@
       "walkTo": { "x": 650, "y": 560 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.w2.freunde" }] },
       "verbs": {
-        "look": [
-          { "type": "say", "text": "Rauch in den Haaren und ein Brandloch im Ärmel. Es scheint ihn zu freuen." }
-        ],
+        "look": [{ "type": "say", "text": "Rauch in den Haaren und ein Brandloch im Ärmel. Es scheint ihn zu freuen." }],
         "talk": [
           {
             "type": "if",
             "cond": { "flag": "k1.r03.vorbei" },
             "then": [
-              {
-                "type": "say",
-                "text": "Nächstes Mal ohne Schüler. Ich meine: ohne Mühe!",
-                "speaker": "novitas-fumus-trends-in-alchemie"
-              }
+              { "type": "say", "text": "Nächstes Mal ohne Schüler. Ich meine: ohne Mühe!", "speaker": "novitas-fumus-trends-in-alchemie" }
             ],
             "else": [
               {
@@ -899,20 +821,14 @@
           {
             "type": "if",
             "cond": { "flag": "k1.r03.vorbei" },
-            "then": [
-              { "type": "say", "text": "Wir zwei, Digga. Legenden.", "speaker": "dominae-feroces-klassenclown" }
-            ],
+            "then": [{ "type": "say", "text": "Wir zwei, Digga. Legenden.", "speaker": "dominae-feroces-klassenclown" }],
             "else": [
               {
                 "type": "if",
                 "cond": { "not": { "flag": "k1.r03.rezept" } },
                 "then": [
                   { "type": "startDialog", "dialog": "r03-dominae" },
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r03.witze" },
-                    "then": [{ "type": "startDialog", "dialog": "r03-rezept" }]
-                  }
+                  { "type": "if", "cond": { "flag": "k1.r03.witze" }, "then": [{ "type": "startDialog", "dialog": "r03-rezept" }] }
                 ]
               },
               {
@@ -928,9 +844,7 @@
                   {
                     "type": "if",
                     "cond": { "flag": "k1.r03.rezept" },
-                    "then": [
-                      { "type": "say", "text": "Der Kessel wartet, Digga!", "speaker": "dominae-feroces-klassenclown" }
-                    ]
+                    "then": [{ "type": "say", "text": "Der Kessel wartet, Digga!", "speaker": "dominae-feroces-klassenclown" }]
                   }
                 ]
               }
@@ -1228,10 +1142,7 @@
             {
               "type": "if",
               "cond": {
-                "all": [
-                  { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.w2.freunde" }] },
-                  { "not": { "flag": "k1.r03.begonnen" } }
-                ]
+                "all": [{ "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.w2.freunde" }] }, { "not": { "flag": "k1.r03.begonnen" } }]
               },
               "then": [{ "type": "startCutscene", "cutscene": "trends" }]
             }

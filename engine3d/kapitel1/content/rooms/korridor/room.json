@@ -1,12 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "korridor",
-  "spawns": {
-    "von-treppe": { "x": 1400, "y": 500, "facing": "right" }
-  },
-  "parts": {
-    "treppe": { "visibleIf": { "flag": "kapitel1.begonnen" } }
-  },
+  "spawns": { "von-treppe": { "x": 1400, "y": 500, "facing": "right" } },
+  "parts": { "treppe": { "visibleIf": { "flag": "kapitel1.begonnen" } } },
   "hotspots": {
     "hotspot-tuer-zimmer": {
       "verbs": {
@@ -31,7 +27,9 @@
               {
                 "type": "if",
                 "cond": { "flag": "zeit.s1w20" },
-                "then": [{ "type": "say", "text": "Die Prüfung ist vorbei. Unter der Tür riecht es noch nach Schwefel." }],
+                "then": [
+                  { "type": "say", "text": "Die Prüfung ist vorbei. Unter der Tür riecht es noch nach Schwefel." }
+                ],
                 "else": [
                   {
                     "type": "if",
@@ -42,7 +40,9 @@
                         "text": "Zwei Prüfungen habe ich da drin geschafft. Die Tür sieht trotzdem noch größer aus als ich."
                       }
                     ],
-                    "else": [{ "type": "say", "text": "Dahinter war die Aufnahmeprüfung. Und in Woche 19 kommt die nächste." }]
+                    "else": [
+                      { "type": "say", "text": "Dahinter war die Aufnahmeprüfung. Und in Woche 19 kommt die nächste." }
+                    ]
                   }
                 ]
               }
@@ -125,7 +125,11 @@
                       }
                     ],
                     "else": [
-                      { "type": "say", "text": "Außen herum. Der Boden ist nass.", "speaker": "domus-lignum-hausmeister" }
+                      {
+                        "type": "say",
+                        "text": "Außen herum. Der Boden ist nass.",
+                        "speaker": "domus-lignum-hausmeister"
+                      }
                     ]
                   }
                 ]

@@ -2,13 +2,8 @@
   "schemaVersion": 1,
   "id": "lehrgang",
   "name": "Lehrgang",
-  "walkable": {
-    "outer": [[70, 140], [1960, 140], [1960, 250], [2290, 250], [2290, 560], [70, 560]]
-  },
-  "depth": {
-    "far": { "y": 140, "scale": 1 },
-    "near": { "y": 560, "scale": 1 }
-  },
+  "walkable": { "outer": [[70, 140], [1960, 140], [1960, 250], [2290, 250], [2290, 560], [70, 560]] },
+  "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 560, "scale": 1 } },
   "spawns": {
     "start": { "x": 560, "y": 330, "facing": "left" },
     "von-lehrsaal": { "x": 970, "y": 420, "facing": "right" },
@@ -500,7 +495,9 @@
               {
                 "type": "if",
                 "cond": { "flag": "zeit.s1w19" },
-                "then": [{ "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }],
+                "then": [
+                  { "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" }
+                ],
                 "else": [
                   {
                     "type": "if",
@@ -620,9 +617,7 @@
       }
     },
     "laub-gefallen": { "visibleIf": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } },
-    "jahr-schnee": {
-      "visibleIf": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] }
-    },
+    "jahr-schnee": { "visibleIf": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] } },
     "jahr-fruehling": { "visibleIf": { "flag": "zeit.s2w1" } },
     "jahr-sommernacht": { "visibleIf": { "flag": "zeit.s2w14" } },
     "fenster-abend": {

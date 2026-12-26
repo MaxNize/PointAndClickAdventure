@@ -3,23 +3,13 @@
   "id": "ordo-cera-kommunikator",
   "height": 1.628,
   "maxWidth": 0.42,
-  "look": {
-    "yaw": 12,
-    "pitch": 5,
-    "seconds": 1.4,
-    "share": { "chest": 0.14, "neck": 0.3, "head": 0.56 }
-  },
-  "chains": [
-    { "name": "schoss", "stiff": [1000, 700], "damping": 20, "air": 1.5, "weight": 0.1, "margin": 0.0042 }
-  ],
+  "look": { "yaw": 12, "pitch": 5, "seconds": 1.4, "share": { "chest": 0.14, "neck": 0.3, "head": 0.56 } },
+  "chains": [{ "name": "schoss", "stiff": [1000, 700], "damping": 20, "air": 1.5, "weight": 0.1, "margin": 0.0042 }],
   "capsules": [
     { "from": "thigh_l", "to": "shin_l", "radius": 0.0424 },
     { "from": "shin_l", "to": "foot_l", "radius": 0.0382 },
     { "from": "thigh_r", "to": "shin_r", "radius": 0.0424 },
     { "from": "shin_r", "to": "foot_r", "radius": 0.0382 }
   ],
-  "acquaintance": {
-    "soul": "#b3243a",
-    "known": { "flag": "ordo.vorgestellt" }
-  }
+  "acquaintance": { "soul": "#b3243a", "known": { "flag": "ordo.vorgestellt" } }
 }
