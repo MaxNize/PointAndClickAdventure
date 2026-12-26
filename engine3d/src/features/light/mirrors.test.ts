@@ -7,17 +7,18 @@ import { ROOMS } from "./testRooms.ts";
 
 /** Zwei Räume mit einer Lampe, die Aufnahme braucht drei Schritte. */
 function setup() {
-  const taken: string[] = [], level: Record<string, number> = { foyer: 1, werkstatt: 1 }, noise = { now: 0 }, sun = { glides: false };
+  const taken: string[] = [], level: Record<string, number> = { foyer: 1, werkstatt: 1 }, noise = { now: 0 }, sun = { glides: false }, palette = { version: 1 };
   const rooms = ["foyer", "werkstatt"].map((id): MirrorRoom => ({
     values: { ...ROOMS.find((r) => r.room === id)!, dim: undefined } as unknown as MirrorRoom["values"],
     drives: { shown: new Map(), lightLevel: (_, steady) => level[id]! + (steady ? 0 : noise.now) },
     gliding: () => sun.glides,
+    palette: () => palette.version,
     shoot() { let left = 3; return { next() { if (--left) return true; taken.push(id); return false; } }; },
   }));
   const mirrors = createMirrors(rooms), run = (n: number, active = "foyer") => { for (let i = 0; i < n; i++) mirrors.update(active); };
   for (const id of ["foyer", "werkstatt"]) { const work = mirrors.first(id)!; while (work.next()); }
   taken.length = 0;
-  return { taken, level, noise, mirrors, run, sun };
+  return { taken, level, noise, mirrors, run, sun, palette };
 }
 
 test("FA-E-34: Spiegelung: Ohne Schalten bleibt die Aufnahme, auch bei flackerndem Licht", () => {
@@ -68,4 +69,14 @@ test("FA-E-34: Spiegelung: Solange die Sonne wandert, wartet die Aufnahme, danac
   sun.glides = false;
   run(400);
   assert.ok(taken.length >= 1 && taken.length <= 2 && taken.every((id) => id === "foyer"), taken.join());
+});
+
+test("FA-E-55: Spiegelung: Nach einem Wechsel der Farbwelt kommt jeder Raum neu dran, während einer Fahrt erst danach", () => {
+  const { taken, mirrors, run, palette } = setup();
+  mirrors.pause(true); palette.version++; run(400);
+  assert.deepEqual(taken, []);
+  mirrors.pause(false); run(600);
+  assert.deepEqual([...new Set(taken)].sort(), ["foyer", "werkstatt"]);
+  taken.length = 0; run(600);
+  assert.deepEqual(taken, []);
 });

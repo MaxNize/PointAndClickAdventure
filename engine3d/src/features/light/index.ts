@@ -17,7 +17,8 @@
 //    `rotate` dreht eine Lampe mit einer Bewegung mit, samt Schatten (turning.ts), `carried` trägt sie in der Hand (carried.ts).
 // 4. Je Raum: Kommt er, gibt er Werte auf seinen Platz (src/world/seats.ts), geht er, bleiben Lampen, Ziele und Knoten dort für
 //    den nächsten stehen. Nur `bakeRoom`, Pegel und Messpunkte gehören dem Raum.
-// 5. Flackern und Dimmen im Betrieb ändert nur Werte (`intensity`, `color`, Lage) oder das Gewicht einer Schicht
+// 5. Farbwelten (palette.ts) färben Lampen mit `role` je Kapitel um: einmal je Bild gefragt, nur beim Wechsel gerechnet.
+// 6. Flackern und Dimmen im Betrieb ändert nur Werte (`intensity`, `color`, Lage) oder das Gewicht einer Schicht
 //    (`mixer.set`). `castShadow`, `visible`, `setLights` und `needsUpdate` bauen Programme neu und lassen das Bild stocken.
 import { Color, Vector3, type Mesh, type Object3D } from "three/webgpu";
 import type { Feature } from "../../world/context.ts";
@@ -35,9 +36,10 @@ import { createCarried, lampPlace } from "./carried.ts";
 import { createLevels, lampLevel, sharedLight } from "./levels.ts";
 import { forgetMainLight, mainLight } from "./mainLight.ts";
 import { createMirrors } from "./mirrors.ts";
+import { createPaletteSwitch } from "./palette.ts";
 import { rideLight } from "./rideLight.ts";
 import { attachLights } from "./roomLight.ts";
-import { litRooms } from "./rooms.ts";
+import { litPalettes, litRooms } from "./rooms.ts";
 import { partnerOf } from "./shared.ts";
 import { createShoot, mirrorTarget } from "./shoot.ts";
 import { sunOf } from "./stands.ts";
@@ -46,8 +48,11 @@ import { placeLamps, type LightSpec, type RoomLight } from "./values.ts";
 
 export { mainLight, mainLightRooms } from "./mainLight.ts";
 
-const light: Feature = ({ stage, scene, renderer, pipeline, events, baked, held }) => {
+const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked, held }) => {
   settleShaders(renderer);
+  /** Geltende Farbwelt. Schon hier gefragt: So steht nach dem Laden der erste Raum gleich richtig. */
+  const palette = createPaletteSwitch(litPalettes(), litRooms(), () => host.runtime.state);
+  palette.update();
   /** Werte der Räume, die stehen, samt Lampen an Knoten ihrer GLB. `joint`: Wer sich mit einer anderen Lampe die Öffnung teilt (`with`), scheint auch auf Figuren: in der Rotunde nachts der Mond. */
   type Lit = { values: RoomLight; specs: Map<string, LightSpec>; joint: Map<string, LightSpec> };
   const lit = new Map<string, Lit>(), named = (specs: readonly LightSpec[]) => new Map(specs.map((l) => [l.name, l] as const)), tint = new Color();
@@ -82,15 +87,17 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked, held 
       if (missing.length) console.warn(`light.node-missing: In „${id}“ fehlen Knoten für ${missing.join(", ")}, die Lampen bleiben aus`);
       if (!file) later(() => forgetMainLight(id));
       later(() => { lit.delete(id); attached.leave(id); });
+      const { version } = palette;
       const specs = named([...values.figures, ...values.lights]);
       attached.enter(values);
       lit.set(id, { values, specs, joint: named(values.lights.filter((l) => values.lights.some((o) => partnerOf(o) === l.name))) });
       yield "Licht: Lampen";
-      const bake = file && bakeRoom(renderer, stage, room, file), lamps = attached.rigs.get(id)!.room;
+      const bake = file && bakeRoom(renderer, stage, room, file, raw), lamps = attached.rigs.get(id)!.room;
       if (bake) later(() => { probes.drop(bake.room); bake.mixer.dispose(); });
       yield "Licht: Datei";
       const levels = createLevels(values, drives, { lights: lamps, ...(bake ? { mixer: bake.mixer, layers: file.file.layers } : {}), shown: () => group.visible, seat: (host, before, spec) => attached.seat(id, host, before, spec), move: (host, position, target) => attached.move(id, specs.get(host)!, position, target), night: (now) => node("pivot:himmel")?.traverse((o) => { o.userData.night = now; }) });
       levels.update(0, true);
+      later(palette.follow(raw, version, () => { attached.paint(values); levels.paint(); bake?.dye(); }));
       bake?.mixer.update();
       // Alles andere nimmt die Messpunkte: Bewegtes und Graukästen je Netz.
       if (bake) { group.traverse((o) => { if ((o as Mesh).isMesh) probes.add(o, { rooms: [bake.room], direct: true }); }); bakedRooms.push(bake.room); later(() => void bakedRooms.splice(bakedRooms.indexOf(bake.room), 1)); later(openAir(bake.room)); }
@@ -102,11 +109,14 @@ const light: Feature = ({ stage, scene, renderer, pipeline, events, baked, held 
       attached.setMirror(values, target.texture, 0);
       greet();
       later(() => mirrors.leave(id));
-      mirrors.enter({ values, drives, gliding: () => levels.gliding(), shoot: createShoot({ scene, stage, room, values, capture, target, attached, before() { levels.update(0, true); bake?.mixer.update(); } }) });
+      mirrors.enter({ values, drives, gliding: () => levels.gliding(), palette: () => palette.countOf(raw), shoot: createShoot({ scene, stage, room, values, capture, target, attached, before() { levels.update(0, true); bake?.mixer.update(); } }) });
       return { update({ dt }) { levels.update(dt); carried.update(dt); turning.update(); } };
     }),
     warmed: (room) => mirrors.first(room),
-    update({ dt }) { figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id); },
+    update({ dt }) {
+      palette.update();
+      figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id);
+    },
     dispose() { off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); },
   };
 };

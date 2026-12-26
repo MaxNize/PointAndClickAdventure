@@ -79,5 +79,5 @@ Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` 
 
 ## Kommt noch
 
-- Die Engine prüft Farbwelten schon, zeichnet sie aber noch nicht: `look.palette`, `role` und Fassungen ändern das Bild noch nicht.
+- Fassungen unter `palette:` zeigt die Engine noch nicht.
 - Der Baukasten legt `palette:`-Knoten noch nicht an. Der Bericht des Assets nennt sie dann unter `palettes`, je Teil eine Liste: `{ "part:aussicht-tag": ["albedo", "nigredo"] }`.

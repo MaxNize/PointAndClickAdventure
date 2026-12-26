@@ -19,6 +19,8 @@ export type MirrorRoom = {
   drives: Pick<RoomDrives, "lightLevel" | "shown">;
   /** Wandert die Sonne? Dann wartet die Aufnahme, bis sie steht: Schatten und Aufnahme zugleich wären zu viel. */
   gliding?(): boolean;
+  /** Zählt mit jedem Wechsel der Farbwelt hoch, nur in Räumen, die ihr folgen */
+  palette?(): number;
   /** Bereitet den Raum vor, auch wenn ihn niemand sieht, und beginnt eine Aufnahme. `next` macht einen Schritt. */
   shoot(): Portions;
 };
@@ -34,10 +36,10 @@ export type Mirrors = {
   pause(on: boolean): void;
 };
 
-/** Was man einem Raum an Licht ansieht, als Zahlen von 0 bis 1. Flackern zählt nicht, ebenso wenig, was jemand trägt: In der Aufnahme fehlt es (shoot.ts). */
-export function lookOf({ values, drives }: Pick<MirrorRoom, "values" | "drives">): number[] {
+/** Was man einem Raum an Licht ansieht, als Zahlen von 0 bis 1, dazu die Zählung der Farbwelt. Flackern zählt nicht, ebenso wenig, was jemand trägt: In der Aufnahme fehlt es (shoot.ts). */
+export function lookOf({ values, drives, palette }: Pick<MirrorRoom, "values" | "drives" | "palette">): number[] {
   const steady = { lightLevel: (name: string) => drives.lightLevel(name, true) };
-  return [...values.lights.filter((l) => carriedOf(l) === undefined).map((l) => lampLevel(values, steady, l)), ...drives.shown.values()];
+  return [...values.lights.filter((l) => carriedOf(l) === undefined).map((l) => lampLevel(values, steady, l)), ...drives.shown.values(), ...(palette ? [palette()] : [])];
 }
 const apart = (a: readonly number[], b: readonly number[]) => (a.length !== b.length ? 1 : a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i]!)), 0));
 
