@@ -2,8 +2,9 @@
 // Props (FA-E-28). Props sind keine Interaktionsziele, sie stehen hier nur für Zeichenreihenfolge und Tiefe.
 import type { ContentIndex, RoomEntry } from "../content/load.ts";
 import type { ContentError, Facing } from "../schema/index.ts";
-import { isVisible, type WorldState } from "../state/conditions.ts";
+import type { WorldState } from "../state/conditions.ts";
 import { isPlacedItemShown } from "../state/placedItems.ts";
+import { placementsOf } from "./placement.ts";
 import { propKey } from "./props.ts";
 
 export type Actor = {
@@ -39,8 +40,7 @@ function addPlayer(c: Collect, spawn: PlayerAt) {
 }
 
 function addCharacters(c: Collect) {
-  for (const p of c.room.def.characters ?? []) {
-    if (!isVisible(p.visibleIf, c.state)) continue;
+  for (const p of placementsOf(c.room.def, c.state)) {
     if (!c.content.characters.has(p.character)) missing(c, "content.ref-missing", `Figur „${p.character}“ gibt es nicht`);
     else c.out.actors.push({ key: `figur-${p.character}`, kind: "character", ref: p.character, x: p.x, y: p.y, facing: p.facing, baseline: p.y });
   }

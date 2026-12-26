@@ -534,7 +534,61 @@
                               {
                                 "type": "if",
                                 "cond": { "hasItem": "abgebrochener-schluessel" },
-                                "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Da sind noch Lücken." }],
+                                "then": [
+                                  {
+                                    "type": "if",
+                                    "cond": {
+                                      "atLeast": {
+                                        "count": 4,
+                                        "of": [
+                                          { "flag": "k1.r01.stueck-regal" },
+                                          { "flag": "k1.r01.stueck-sessel" },
+                                          { "flag": "k1.r01.stueck-globus" },
+                                          { "flag": "k1.r01.stueck-kiste" },
+                                          { "flag": "k1.r01.stueck-teppich" }
+                                        ]
+                                      }
+                                    },
+                                    "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Eine Lücke ist noch da." }],
+                                    "else": [
+                                      {
+                                        "type": "if",
+                                        "cond": {
+                                          "atLeast": {
+                                            "count": 3,
+                                            "of": [
+                                              { "flag": "k1.r01.stueck-regal" },
+                                              { "flag": "k1.r01.stueck-sessel" },
+                                              { "flag": "k1.r01.stueck-globus" },
+                                              { "flag": "k1.r01.stueck-kiste" },
+                                              { "flag": "k1.r01.stueck-teppich" }
+                                            ]
+                                          }
+                                        },
+                                        "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Zwei Lücken sind noch da." }],
+                                        "else": [
+                                          {
+                                            "type": "if",
+                                            "cond": {
+                                              "atLeast": {
+                                                "count": 2,
+                                                "of": [
+                                                  { "flag": "k1.r01.stueck-regal" },
+                                                  { "flag": "k1.r01.stueck-sessel" },
+                                                  { "flag": "k1.r01.stueck-globus" },
+                                                  { "flag": "k1.r01.stueck-kiste" },
+                                                  { "flag": "k1.r01.stueck-teppich" }
+                                                ]
+                                              }
+                                            },
+                                            "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Drei Lücken sind noch da." }],
+                                            "else": [{ "type": "say", "text": "Ich lege aus, was ich habe. Vier Lücken sind noch da." }]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
                                 "else": [{ "type": "say", "text": "Ohne die Stücke ist das nur ein Tisch." }]
                               }
                             ]
@@ -631,7 +685,61 @@
                               {
                                 "type": "if",
                                 "cond": { "hasItem": "abgebrochener-schluessel" },
-                                "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Da sind noch Lücken." }],
+                                "then": [
+                                  {
+                                    "type": "if",
+                                    "cond": {
+                                      "atLeast": {
+                                        "count": 4,
+                                        "of": [
+                                          { "flag": "k1.r01.stueck-regal" },
+                                          { "flag": "k1.r01.stueck-sessel" },
+                                          { "flag": "k1.r01.stueck-globus" },
+                                          { "flag": "k1.r01.stueck-kiste" },
+                                          { "flag": "k1.r01.stueck-teppich" }
+                                        ]
+                                      }
+                                    },
+                                    "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Eine Lücke ist noch da." }],
+                                    "else": [
+                                      {
+                                        "type": "if",
+                                        "cond": {
+                                          "atLeast": {
+                                            "count": 3,
+                                            "of": [
+                                              { "flag": "k1.r01.stueck-regal" },
+                                              { "flag": "k1.r01.stueck-sessel" },
+                                              { "flag": "k1.r01.stueck-globus" },
+                                              { "flag": "k1.r01.stueck-kiste" },
+                                              { "flag": "k1.r01.stueck-teppich" }
+                                            ]
+                                          }
+                                        },
+                                        "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Zwei Lücken sind noch da." }],
+                                        "else": [
+                                          {
+                                            "type": "if",
+                                            "cond": {
+                                              "atLeast": {
+                                                "count": 2,
+                                                "of": [
+                                                  { "flag": "k1.r01.stueck-regal" },
+                                                  { "flag": "k1.r01.stueck-sessel" },
+                                                  { "flag": "k1.r01.stueck-globus" },
+                                                  { "flag": "k1.r01.stueck-kiste" },
+                                                  { "flag": "k1.r01.stueck-teppich" }
+                                                ]
+                                              }
+                                            },
+                                            "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Drei Lücken sind noch da." }],
+                                            "else": [{ "type": "say", "text": "Ich lege aus, was ich habe. Vier Lücken sind noch da." }]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
                                 "else": [{ "type": "say", "text": "Ohne die Stücke ist das nur ein Tisch." }]
                               }
                             ]

@@ -19,6 +19,8 @@ const START = 7;
 const CATCH_UP = 1.3;
 /** Darüber zählt der Ort als Sprung, nicht als Weg. */
 const JUMP = 2.5;
+/** Weiter weg (m) ist es kein Schritt mehr, etwa beim Umzug an einen anderen Platz oder nach einer Szene: Dann steht sie sofort dort. Näher läuft sie weich hin. */
+export const APART = 0.6;
 /** Darüber (m/s) zählt es als Gehen, und der Körper wendet sich in die Laufrichtung. */
 const WALKS = 0.25;
 /** So weit darf der Körper beim Loslaufen noch von der Laufrichtung weg sein */

@@ -11,5 +11,5 @@
     { "from": "thigh_r", "to": "shin_r", "radius": 0.0424 },
     { "from": "shin_r", "to": "foot_r", "radius": 0.0382 }
   ],
-  "acquaintance": { "soul": "#ffcf6b" }
+  "acquaintance": { "soul": "#ffcf6b", "known": { "flag": "audacia.vorgestellt" } }
 }

@@ -5,6 +5,7 @@ import { CylinderGeometry, Group, Vector3, type Camera, type Object3D } from "th
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import { actorActivity, PLAYER } from "@engine/core/runtime/runtime.ts";
 import { sceneActors } from "@engine/core/scene/actors.ts";
+import { castOf, homeOf as placeOf } from "@engine/core/scene/placement.ts";
 import type { Facing } from "@engine/core/schema/index.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import { createItemEntry } from "./actorItem.ts";
@@ -17,10 +18,11 @@ import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
 import { createFigureLook, type Look } from "./figureLook.ts";
 import { createFigure } from "./figures.ts";
-import { clampTurn, createFollow, yawTo } from "./follow.ts";
+import { APART, clampTurn, createFollow, yawTo } from "./follow.ts";
 import { freeTree, holdGeometry } from "./freeRoom.ts";
 import { TARGET_PADDING, targetBody } from "./greyAsset.ts";
 import { stageOf, type NightLook } from "./nightLook.ts";
+import { createSeat } from "./seat.ts";
 import { finish, undoing } from "./steps.ts";
 import type { RoomPlan, Stage } from "./stage.ts";
 
@@ -60,20 +62,20 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const follow = createFollow();
     let { id, model, known } = body; // die Spielfigur tauscht sie in `wear`
     root.add(at); if (room) at.visible = false; // Bis der ganze Raum steht (`refresh`): Dazwischen laufen Bilder, und sie stünde am Nullpunkt der Welt.
-    let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false, led = false;
+    let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false, led = false, facing = 0;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
-    let facing = 0;
+    const seat = room && createSeat(room.def, id, state, (snap) => { const to = entry.home!(); if (!moving) entry.place(to, { snap: snap || to.position.distanceTo(follow.position) > APART }); }); // Nach `walkTo` hängt der Körper noch hinter dem Kern und läuft weich aus.
     const entry = {
       key, room: room?.id, root: at, held: body.held, known: body.known, get lag() { return model.lag; }, bubble: model.bubble, eyes: model.height * 0.86,
       place(pose, { snap = false, leads = false } = {}) {
         led = leads; ({ moving = false, backwards = false } = pose);
         facing = pose.yaw;
-        if (moving || snap) bodyTarget = undefined;
-        if (snap) lookTarget = undefined;
+        if (moving || snap) bodyTarget = undefined; if (snap) lookTarget = undefined;
         if (follow.goTo(pose.position, pose.yaw, { snap, backwards })) { show(); model.settle(); }
       },
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
+      reseat(snap) { seat?.look(); seat?.settle(!led, snap); },
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
@@ -91,10 +93,9 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         model.settle();
       },
       update(dt) {
-        led = false; follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), MAX_BODY) : 0));
+        seat?.settle(!led); led = false; follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), MAX_BODY) : 0));
         show();
-        model.lookAt(moving ? undefined : lookTarget);
-        model.update(dt, { speed: backwards ? 0 : follow.speed, turnLeft: follow.turnLeft }); // Rückwärts gilt ihr Clip für „steht“, auch wenn ein langes Bild sie kurz schneller macht.
+        model.lookAt(moving ? undefined : lookTarget); model.update(dt, { speed: backwards ? 0 : follow.speed, turnLeft: follow.turnLeft }); // Rückwärts gilt ihr Clip für „steht“, auch wenn ein langes Bild sie kurz schneller macht.
         known?.update(dt);
       },
     } as Entry & { wear(body: Body): void };
@@ -105,8 +106,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       entry.dress = () => { const now = actorState(state, stage.marks.names); model.setClips({ idle: actorClip(room.world, id, "idle", now), talk: actorClip(room.world, id, "talk", now) }); };
       const target = targetBody(new CylinderGeometry(model.width / 2 + TARGET_PADDING, model.width / 2 + TARGET_PADDING, model.height + 0.05, 12), id);
       target.position.y = model.height / 2;
-      model.root.add(target);
-      entry.target = target;
+      model.root.add(entry.target = target);
     }
     entries.push(entry);
     return entry;
@@ -114,12 +114,12 @@ export function createActors({ host, stage, events, assets, players, figures, ni
 
   const find = (key: string, room = stage.active.id as string) => (key === PLAYER ? player : entries.find((e) => e.key === key && e.room === room));
   const standing = (room: RoomPlan, p: { x: number; y: number; facing: Facing }): ActorPose => ({ position: room.frame.toWorld([p.x, p.y]), yaw: room.frame.yawOf(p.facing) });
-
+  const update = (e: Entry, snap: boolean) => { e.reseat?.(snap); e.dress?.(); e.meet?.(snap); e.sync?.(snap); };
   const refresh = () => {
     player.sync?.(false);
     for (const room of stage.rooms.values()) {
       const shown = new Set(sceneActors(runtime.content, room.id, state.player, state).actors.map((a) => a.key));
-      for (const e of entries) if (e.room === room.id) { const before = e.root.visible; e.root.visible = room.group.visible && shown.has(e.key); const snap = !before || !e.root.visible; e.dress?.(); e.meet?.(snap); e.sync?.(snap); }
+      for (const e of entries) if (e.room === room.id) { const before = e.root.visible; e.root.visible = room.group.visible && shown.has(e.key); update(e, !before || !e.root.visible); }
     }
   };
 
@@ -157,7 +157,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     events.on("interactionStarted", ({ target }) => { const at = spotOf(target, "grip"); if (at) player.reach?.(at); }),
   ];
 
-  const homeOf = (room: RoomPlan, id: string) => standing(room, (room.id === state.room && state.figures.get(`figur-${id}`)) || room.def.characters!.find((c) => c.character === id)!);
+  const homeOf = (room: RoomPlan, id: string) => standing(room, (room.id === state.room && state.figures.get(`figur-${id}`)) || placeOf(room.def, id, state)!);
   const settle = (e: Entry) => {
     e.place(e.home!(), { snap: true });
     e.setActivity(e.room === state.room ? actorActivity(state, e.key) : "idle");
@@ -181,8 +181,8 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     }
   };
   const stand: Actors["entering"] = function* (id, from) {
-    const room = stage.plan(id), { characters = [], items = [] } = room.def;
-    for (const p of characters) { figureEntry(`figur-${p.character}`, bodyOf(`figur-${p.character}`, p.character, from), room); yield `Figur ${p.character}`; }
+    const room = stage.plan(id), { items = [] } = room.def;
+    for (const who of castOf(room.def)) { figureEntry(`figur-${who}`, bodyOf(`figur-${who}`, who, from), room); yield `Figur ${who}`; } // ein Körper, auch bei mehreren Plätzen
     for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); e.root.visible = false; root.add(e.root); entries.push(e); yield `Gegenstand ${p.item}`; }
     dressAll(); reset(id); refresh();
   };

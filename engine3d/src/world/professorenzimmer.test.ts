@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
 import { Box3, Vector3 } from "three/webgpu";
+import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import type { StateSnapshot } from "@engine/core/runtime/state.ts";
 import { isVisible } from "@engine/core/state/conditions.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
@@ -88,5 +89,20 @@ test("FA-E-41: Wer danach zurückkommt, findet Creta nicht mehr hinter der Lager
     }
     const lehrsaal = roomOf("lehrsaal").characters!.find((c) => c.character === CRETA)!;
     assert.ok(isVisible(lehrsaal.visibleIf, { flags: new Set(inside.flags), inventory: new Map() }));
+  }
+});
+
+test("FA-E-47: Der Werktisch sagt, wie viele Stücke noch fehlen, egal welche schon da sind", () => {
+  const table = hotspots["hotspot-werktisch"]!, item = "abgebrochener-schluessel", flags = PIECES.map((h) => `k1.r01.stueck-${h.split("-")[1]}`);
+  const gaps = ["", "Eine Lücke ist", "Zwei Lücken sind", "Drei Lücken sind", "Vier Lücken sind"];
+  for (let mask = 1; mask < 2 ** flags.length - 1; mask++) {
+    const found = flags.filter((_, i) => mask & (1 << i));
+    for (const effects of [table.verbs.use!, table.useItem![item]!]) {
+      const runtime = createRuntime(content, { room: ROOM, spawn: "von-lehrgang" }), said: string[] = [];
+      runtime.events.on("say", ({ text }) => said.push(text));
+      for (const flag of ["k1.r01.begonnen", ...found]) runtime.setFlag(flag);
+      runtime.runEffects([...found.map(() => ({ type: "addItem", item }) as const), ...effects]);
+      assert.deepEqual(said, [`Ich lege aus, was ich habe. ${gaps[flags.length - found.length]} noch da.`], found.join(", "));
+    }
   }
 });
