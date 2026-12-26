@@ -138,7 +138,7 @@ rig.settle();                  // nach Raumwechsel oder Einblenden
 
 ## Im Spiel
 
-Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.json` da sind. Fehlt eins davon, steht dort bei `lio`, `vita`, `kolben` und `hubert` ein Graukasten (Maße in `src/world/figures.ts`), bei jeder anderen Figur bricht das Spiel mit `figure.unknown` ab. Eine neue Figur braucht keinen Code. Steht sie in mehreren Räumen, bekommt jede ihr eigenes Skelett, Netz und Material bleiben gemeinsam.
+Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.json` da sind. Fehlt eins davon, steht dort bei `lio`, `vita`, `kolben` und `hubert` ein Graukasten (Maße in `src/world/figures.ts`), bei jeder anderen Figur bricht das Spiel mit `figure.unknown` ab: Der Startraum startet nicht, in einen späteren Raum kommt man nicht hinein, die Tür wartet ohne Ende. Ob Quelle und Angaben da sind, prüft `npm run check -- room3d` (`room3d.figure-missing`). Eine neue Figur braucht keinen Code. Steht sie in mehreren Räumen, bekommt jede ihr eigenes Skelett, Netz und Material bleiben gemeinsam.
 
 | Datei | Aufgabe |
 |---|---|

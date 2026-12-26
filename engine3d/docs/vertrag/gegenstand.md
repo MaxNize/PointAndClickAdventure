@@ -22,12 +22,12 @@ Es gelten alle Regeln für ein [Asset](asset.md). Dazu kommt:
 | Ständer, Schale oder Sockel, die nur im Raum zu sehen sind, stecken in `part:halter`. In Hand, Fach und Nahansicht blendet die Engine sie aus | im Betrachter ansehen |
 | Ein Klickkörper `hotspot:` am selben Modell gilt nur im Raum. In Fach und Nahansicht blendet die Engine ihn aus | Test in `src/ui/items/turntable.test.ts` |
 | Der Gegenstand hat sichtbare Netze | `items.empty` im Spiel |
+| Liegt er in einem Raum, gibt es `assets-src/<id>/index.ts`. Bis dahin steht dort ein grauer Körper mit Namen | `item3d.asset-missing` (offen) |
 | Im Fach ist er bei 64 Bildpunkten zu erkennen | selbst ansehen |
 
 Ein klarer Umriss hilft im Fach mehr als viele Einzelheiten. Zwei Gegenstände, die sich ähneln, brauchen einen deutlichen Unterschied in Form **oder** Farbe. Beispiel: Das trockene Zahnrad ist matt und staubig, das geölte dunkel und glänzend.
 
 ## Kommt noch
 
-- Fehlt das Modell, steht ein grauer Würfel mit Namen da, und die Prüfung warnt mit `item3d.asset-missing`.
 - Ein Griffpunkt `anchor:griff`, wenn die Hand nicht am Ursprung zufassen soll.
 - `world.svg` und `icon.svg` verlangt der Spielkern heute noch. Für neue Gegenstände erzeugt die Engine sie später selbst als unsichtbaren Ersatz.
