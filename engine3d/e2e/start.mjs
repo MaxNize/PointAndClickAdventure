@@ -36,10 +36,19 @@ function hands(page) {
   };
   const click = async (target, button = "left") => { const { x, y } = await pointOf(target); await page.mouse.click(x, y, { button }); };
   const entry = (name) => page.locator(`[data-testid=context-menu] ${name}`).click({ timeout: 5000 });
+  const book = page.locator("[data-testid=recipe-book]");
+  /** Das Rezeptbuch geht beim ersten Rezept von selbst auf. Gleich danach überhört es Klicks, die Taste gilt immer. */
+  const closeBook = async () => { if (await book.count()) { await page.keyboard.press("Escape"); await book.waitFor({ state: "detached", timeout: 5000 }); } };
   const does = {
     async interact(s) { await click(s.target, "right"); await entry(`[data-entry="${VERBS[s.verb]}"]`); },
     exit: (s) => click(s.target),
     async useItem(s) { await page.locator(`[data-inventory-item="${s.item}"]`).click({ button: "right" }); await entry('[data-entry="hold"]'); await click(s.target); },
+    async craft(s) {
+      if (!(await book.count())) await page.locator("[data-testid=recipe-book-button]").click({ timeout: 5000 });
+      const { inventory: before } = await state();
+      await page.locator(`[data-craft="${s.recipe}"]`).click({ timeout: 5000 });
+      if (JSON.stringify((await state()).inventory) === JSON.stringify(before)) throw new Error("„Herstellen“ legt nichts ins Inventar");
+    },
     choose: (s) => page.locator(`[data-option="${s.option}"]`).click({ timeout: 5000 }),
   };
   const calm = (s) => s.ended || s.dialog.length > 0 || !(s.busy || s.held || s.approaching || s.player.path.length);
@@ -58,8 +67,10 @@ function hands(page) {
   /** Wartet, bis wieder etwas zu tun ist, und klickt Sprechtexte weg. */
   const rest = async (label) => {
     for (const end = Date.now() + STEP_MS; ;) {
+      await closeBook();
       const s = await state();
-      if (calm(s)) return s;
+      // Das Buch geht erst ein Bild nach dem Skript von selbst auf.
+      if (calm(s)) { await page.waitForTimeout(100); if (await book.count()) continue; return s; }
       if (Date.now() > end) throw new Error(`${label}: kommt nicht zur Ruhe. Stand: ${JSON.stringify(s)}`);
       if (s.speech && !s.held) await tap(label);
       await page.waitForTimeout(60);

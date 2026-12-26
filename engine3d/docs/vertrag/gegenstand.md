@@ -20,6 +20,7 @@ Es gelten alle Regeln für ein [Asset](asset.md). Dazu kommt:
 | Regel | Prüfung |
 |---|---|
 | Ständer, Schale oder Sockel, die nur im Raum zu sehen sind, stecken in `part:halter`. In Hand, Fach und Nahansicht blendet die Engine sie aus | im Betrachter ansehen |
+| Ein Klickkörper `hotspot:` am selben Modell gilt nur im Raum. In Fach und Nahansicht blendet die Engine ihn aus | Test in `src/ui/items/turntable.test.ts` |
 | Der Gegenstand hat sichtbare Netze | `items.empty` im Spiel |
 | Im Fach ist er bei 64 Bildpunkten zu erkennen | selbst ansehen |
 

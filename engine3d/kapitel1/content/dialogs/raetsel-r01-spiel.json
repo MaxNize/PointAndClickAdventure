@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r01-spiel",
+  "start": "bart",
+  "nodes": {
+    "bart": {
+      "lines": [{ "speaker": "player", "text": "Fünf Stücke, ein Schlüssel. Wohin zeigt der Bart?" }],
+      "options": [
+        {
+          "id": "bart-links",
+          "text": "Nach links.",
+          "next": "kerbe",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r01.bart-rechts" }]
+        },
+        {
+          "id": "bart-rechts",
+          "text": "Nach rechts.",
+          "next": "kerbe",
+          "effects": [{ "type": "setFlag", "flag": "k1.r01.bart-rechts" }]
+        }
+      ]
+    },
+    "kerbe": {
+      "lines": [{ "speaker": "player", "text": "Und die Kerbe?" }],
+      "options": [
+        {
+          "id": "kerbe-links",
+          "text": "Sie sitzt links.",
+          "next": "liegt",
+          "effects": [{ "type": "setFlag", "flag": "k1.r01.kerbe-links" }]
+        },
+        {
+          "id": "kerbe-rechts",
+          "text": "Sie sitzt rechts.",
+          "next": "liegt",
+          "effects": [{ "type": "clearFlag", "flag": "k1.r01.kerbe-links" }]
+        }
+      ]
+    },
+    "liegt": {
+      "lines": [{ "speaker": "player", "text": "So liegt er. Jetzt fehlt nur noch Leim." }],
+      "effects": [{ "type": "setFlag", "flag": "k1.r01.ausgelegt" }]
+    }
+  }
+}

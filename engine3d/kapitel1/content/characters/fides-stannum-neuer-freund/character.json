@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "fides-stannum-neuer-freund",
   "name": "Fides Stannum",
+  "unknown": { "name": "Zinn", "until": { "flag": "fides.vorgestellt" } },
   "height": 326,
   "speed": 189,
   "textColor": "#ffcf6b",

@@ -1,0 +1,838 @@
+{
+  "schemaVersion": 1,
+  "id": "professorenzimmer",
+  "name": "Professorenzimmer",
+  "walkable": {
+    "outer": [[60, 150], [1750, 150], [1750, 1000], [60, 1000]],
+    "holes": [
+      [[270, 410], [670, 410], [670, 560], [270, 560]],
+      [[1130, 410], [1530, 410], [1530, 560], [1130, 560]],
+      [[770, 560], [1030, 560], [1030, 730], [770, 730]]
+    ]
+  },
+  "depth": { "far": { "y": 150, "scale": 1 }, "near": { "y": 1000, "scale": 1 } },
+  "spawns": { "von-lehrgang": { "x": 1600, "y": 240, "facing": "left" } },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k1.r01.gehoert" } },
+      "then": [
+        { "type": "setFlag", "flag": "k1.r01.gehoert" },
+        { "type": "wait", "ms": 1600 },
+        { "type": "say", "text": "Da klopft jemand. Aus der Wand?" }
+      ]
+    }
+  ],
+  "parts": {
+    "lagertuer-zu": { "visibleIf": { "not": { "flag": "k1.r01.tuer-auf" } } },
+    "lagertuer-offen": { "visibleIf": { "flag": "k1.r01.tuer-auf" } },
+    "auge": {
+      "visibleIf": { "all": [{ "not": { "flag": "k1.r01.tuer-auf" } }, { "not": { "flag": "k1.r01.geloest" } }] }
+    },
+    "schluessel-krumm": {
+      "visibleIf": { "all": [{ "flag": "k1.r01.schief" }, { "not": { "flag": "k1.r01.geloest" } }] }
+    }
+  },
+  "hotspots": {
+    "hotspot-lagertuer": {
+      "name": "Tür zum Materiallager",
+      "walkTo": { "x": 900, "y": 190 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Das Materiallager. Es ist wieder abgeschlossen." }],
+            "else": [{ "type": "say", "text": "Im Schlüsselloch steckt kein Schlüssel. Da schaut ein Auge heraus." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Abgeschlossen. Den Schlüssel hat er behalten." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Erst will ich wissen, wer da klopft." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "lagerschluessel" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r01-frei" }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r01.schief" },
+                        "then": [
+                          { "type": "startCutscene", "cutscene": "r01-hausmeister" },
+                          { "type": "startCutscene", "cutscene": "r01-frei" }
+                        ],
+                        "else": [{ "type": "say", "text": "Zu. Und der Schlüssel liegt in Stücken im Zimmer." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Jetzt ist keiner mehr dahinter." }],
+            "else": [
+              { "type": "setFlag", "flag": "k1.r01.spricht" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "startDialog", "dialog": "r01-tuer" }]
+              },
+              { "type": "startDialog", "dialog": "r01-tipps" },
+              { "type": "clearFlag", "flag": "k1.r01.spricht" }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "lagerschluessel": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Abgeschlossen. Den Schlüssel hat er behalten." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Erst will ich wissen, wer da klopft." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "lagerschluessel" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r01-frei" }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r01.schief" },
+                        "then": [
+                          { "type": "startCutscene", "cutscene": "r01-hausmeister" },
+                          { "type": "startCutscene", "cutscene": "r01-frei" }
+                        ],
+                        "else": [{ "type": "say", "text": "Zu. Und der Schlüssel liegt in Stücken im Zimmer." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Die Tür ist schon offen gewesen. Das wäre Verschwendung." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Wofür denn? Ich weiß noch nicht einmal, wer da klopft." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "lagerschluessel" },
+                    "then": [{ "type": "say", "text": "Den Schlüssel habe ich schon." }],
+                    "else": [
+                      { "type": "startCutscene", "cutscene": "r01-splitter" },
+                      { "type": "startCutscene", "cutscene": "r01-frei" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "abgebrochener-schluessel": [{ "type": "say", "text": "Ein Stück allein schließt nichts auf." }],
+        "bindeleim": [{ "type": "say", "text": "Die Tür ist nicht kaputt. Der Schlüssel ist es." }]
+      }
+    },
+    "hotspot-regal-links": {
+      "name": "Neben dem Regal, links",
+      "walkTo": { "x": 430, "y": 170 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Staub, ein Korken, ein halber Bleistift." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.tipps" },
+                    "then": [{ "type": "say", "text": "Nichts. Dabei hat er doch „links vom Regal“ gerufen." }],
+                    "else": [{ "type": "say", "text": "Nichts. Nur Staub." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-regal-rechts": {
+      "name": "Neben dem Regal, rechts",
+      "walkTo": { "x": 710, "y": 170 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Staub, ein Korken, ein halber Bleistift." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.stueck-regal" },
+                    "then": [{ "type": "say", "text": "Hier war schon eins. Mehr liegt da nicht." }],
+                    "else": [
+                      { "type": "addItem", "item": "abgebrochener-schluessel" },
+                      { "type": "setFlag", "flag": "k1.r01.stueck-regal" },
+                      { "type": "say", "text": "Ein Stück von einem Schlüssel." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-sessel-links": {
+      "name": "Neben dem Sessel, links",
+      "walkTo": { "x": 1090, "y": 170 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Krümel. Er isst also im Sessel." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.stueck-sessel" },
+                    "then": [{ "type": "say", "text": "Hier war schon eins. Mehr liegt da nicht." }],
+                    "else": [
+                      { "type": "addItem", "item": "abgebrochener-schluessel" },
+                      { "type": "setFlag", "flag": "k1.r01.stueck-sessel" },
+                      { "type": "say", "text": "Ein Stück von einem Schlüssel." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-sessel-rechts": {
+      "name": "Neben dem Sessel, rechts",
+      "walkTo": { "x": 1370, "y": 170 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Krümel. Er isst also im Sessel." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.tipps" },
+                    "then": [
+                      { "type": "say", "text": "Nichts. Dabei soll es doch rechts neben den Sessel gerollt sein." }
+                    ],
+                    "else": [{ "type": "say", "text": "Nichts. Nur Staub." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-globus-links": {
+      "name": "Beim Globus, links",
+      "walkTo": { "x": 330, "y": 580 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Unter dem Globus sammelt sich, was herunterfällt." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.stueck-globus" },
+                    "then": [{ "type": "say", "text": "Hier war schon eins. Mehr liegt da nicht." }],
+                    "else": [
+                      { "type": "addItem", "item": "abgebrochener-schluessel" },
+                      { "type": "setFlag", "flag": "k1.r01.stueck-globus" },
+                      { "type": "say", "text": "Ein Stück von einem Schlüssel." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-globus-rechts": {
+      "name": "Beim Globus, rechts",
+      "walkTo": { "x": 610, "y": 580 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Unter dem Globus sammelt sich, was herunterfällt." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.tipps" },
+                    "then": [{ "type": "say", "text": "Nichts. Dabei hat er doch „die rechte Seite“ gesagt." }],
+                    "else": [{ "type": "say", "text": "Nichts. Nur Staub." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-kiste-links": {
+      "name": "An der Kiste, links",
+      "walkTo": { "x": 1190, "y": 580 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Holzwolle quillt unter der Kiste hervor." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.tipps" },
+                    "then": [{ "type": "say", "text": "Nichts. Dabei hat er doch „links an der Kiste“ gesagt." }],
+                    "else": [{ "type": "say", "text": "Nichts. Nur Staub." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-kiste-rechts": {
+      "name": "An der Kiste, rechts",
+      "walkTo": { "x": 1470, "y": 580 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Holzwolle quillt unter der Kiste hervor." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.stueck-kiste" },
+                    "then": [{ "type": "say", "text": "Hier war schon eins. Mehr liegt da nicht." }],
+                    "else": [
+                      { "type": "addItem", "item": "abgebrochener-schluessel" },
+                      { "type": "setFlag", "flag": "k1.r01.stueck-kiste" },
+                      { "type": "say", "text": "Ein Stück von einem Schlüssel." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-teppich-links": {
+      "name": "Ecke vom Teppich, links",
+      "walkTo": { "x": 720, "y": 430 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Teppich wirft hier eine kleine Falte." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.tipps" },
+                    "then": [{ "type": "say", "text": "Nichts. Dabei hat er doch „linke Ecke“ gesagt." }],
+                    "else": [{ "type": "say", "text": "Nichts. Nur Staub." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-teppich-rechts": {
+      "name": "Ecke vom Teppich, rechts",
+      "walkTo": { "x": 1080, "y": 430 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Teppich wirft hier eine kleine Falte." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Hier liegt nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ich räume hier nicht auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.stueck-teppich" },
+                    "then": [{ "type": "say", "text": "Hier war schon eins. Mehr liegt da nicht." }],
+                    "else": [
+                      { "type": "addItem", "item": "abgebrochener-schluessel" },
+                      { "type": "setFlag", "flag": "k1.r01.stueck-teppich" },
+                      { "type": "say", "text": "Ein Stück von einem Schlüssel." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-werktisch": {
+      "name": "Werktisch",
+      "walkTo": { "x": 900, "y": 490 },
+      "facing": "front",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k1.r01.schief" }, { "not": { "flag": "k1.r01.geloest" } }] },
+            "then": [{ "type": "say", "text": "Der Schlüssel. Krumm wie eine Wurzel, aber ganz." }],
+            "else": [{ "type": "say", "text": "Alter Leim, neuer Leim. Hier wird oft etwas geklebt." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Nur noch Leimspuren." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ein Tisch voller Leimflecken. Hier wird oft etwas geklebt." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.schief" },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "r01-hausmeister" },
+                      { "type": "startCutscene", "cutscene": "r01-frei" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r01.gerade" },
+                        "then": [{ "type": "say", "text": "Der Leim hält. Jetzt die Tür." }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "all": [
+                                { "flag": "k1.r01.stueck-regal" },
+                                { "flag": "k1.r01.stueck-sessel" },
+                                { "flag": "k1.r01.stueck-globus" },
+                                { "flag": "k1.r01.stueck-kiste" },
+                                { "flag": "k1.r01.stueck-teppich" }
+                              ]
+                            },
+                            "then": [{ "type": "startDialog", "dialog": "raetsel-r01-spiel" }],
+                            "else": [
+                              {
+                                "type": "if",
+                                "cond": { "hasItem": "abgebrochener-schluessel" },
+                                "then": [
+                                  {
+                                    "type": "if",
+                                    "cond": {
+                                      "atLeast": {
+                                        "count": 4,
+                                        "of": [
+                                          { "flag": "k1.r01.stueck-regal" },
+                                          { "flag": "k1.r01.stueck-sessel" },
+                                          { "flag": "k1.r01.stueck-globus" },
+                                          { "flag": "k1.r01.stueck-kiste" },
+                                          { "flag": "k1.r01.stueck-teppich" }
+                                        ]
+                                      }
+                                    },
+                                    "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Eine Lücke ist noch da." }],
+                                    "else": [
+                                      {
+                                        "type": "if",
+                                        "cond": {
+                                          "atLeast": {
+                                            "count": 3,
+                                            "of": [
+                                              { "flag": "k1.r01.stueck-regal" },
+                                              { "flag": "k1.r01.stueck-sessel" },
+                                              { "flag": "k1.r01.stueck-globus" },
+                                              { "flag": "k1.r01.stueck-kiste" },
+                                              { "flag": "k1.r01.stueck-teppich" }
+                                            ]
+                                          }
+                                        },
+                                        "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Zwei Lücken sind noch da." }],
+                                        "else": [
+                                          {
+                                            "type": "if",
+                                            "cond": {
+                                              "atLeast": {
+                                                "count": 2,
+                                                "of": [
+                                                  { "flag": "k1.r01.stueck-regal" },
+                                                  { "flag": "k1.r01.stueck-sessel" },
+                                                  { "flag": "k1.r01.stueck-globus" },
+                                                  { "flag": "k1.r01.stueck-kiste" },
+                                                  { "flag": "k1.r01.stueck-teppich" }
+                                                ]
+                                              }
+                                            },
+                                            "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Drei Lücken sind noch da." }],
+                                            "else": [{ "type": "say", "text": "Ich lege aus, was ich habe. Vier Lücken sind noch da." }]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "else": [{ "type": "say", "text": "Ohne die Stücke ist das nur ein Tisch." }]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "bindeleim": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Das ist erledigt." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "any": [{ "flag": "k1.r01.schief" }, { "flag": "k1.r01.gerade" }] },
+                "then": [{ "type": "say", "text": "Der Leim hält schon." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "not": { "flag": "k1.r01.ausgelegt" } },
+                    "then": [{ "type": "say", "text": "Erst muss es zusammenpassen." }],
+                    "else": [
+                      { "type": "removeItem", "item": "abgebrochener-schluessel" },
+                      { "type": "removeItem", "item": "abgebrochener-schluessel" },
+                      { "type": "removeItem", "item": "abgebrochener-schluessel" },
+                      { "type": "removeItem", "item": "abgebrochener-schluessel" },
+                      { "type": "removeItem", "item": "abgebrochener-schluessel" },
+                      {
+                        "type": "if",
+                        "cond": { "all": [{ "flag": "k1.r01.bart-rechts" }, { "flag": "k1.r01.kerbe-links" }] },
+                        "then": [
+                          { "type": "addItem", "item": "lagerschluessel" },
+                          { "type": "setFlag", "flag": "k1.r01.gerade" },
+                          { "type": "say", "text": "Er hält. Und er sieht aus wie ein Schlüssel." }
+                        ],
+                        "else": [
+                          { "type": "setFlag", "flag": "k1.r01.schief" },
+                          { "type": "say", "text": "Er hält. Aber er ist ganz schön krumm." }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "abgebrochener-schluessel": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Nur noch Leimspuren." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Ein Tisch voller Leimflecken. Hier wird oft etwas geklebt." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r01.schief" },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "r01-hausmeister" },
+                      { "type": "startCutscene", "cutscene": "r01-frei" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r01.gerade" },
+                        "then": [{ "type": "say", "text": "Der Leim hält. Jetzt die Tür." }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "all": [
+                                { "flag": "k1.r01.stueck-regal" },
+                                { "flag": "k1.r01.stueck-sessel" },
+                                { "flag": "k1.r01.stueck-globus" },
+                                { "flag": "k1.r01.stueck-kiste" },
+                                { "flag": "k1.r01.stueck-teppich" }
+                              ]
+                            },
+                            "then": [{ "type": "startDialog", "dialog": "raetsel-r01-spiel" }],
+                            "else": [
+                              {
+                                "type": "if",
+                                "cond": { "hasItem": "abgebrochener-schluessel" },
+                                "then": [
+                                  {
+                                    "type": "if",
+                                    "cond": {
+                                      "atLeast": {
+                                        "count": 4,
+                                        "of": [
+                                          { "flag": "k1.r01.stueck-regal" },
+                                          { "flag": "k1.r01.stueck-sessel" },
+                                          { "flag": "k1.r01.stueck-globus" },
+                                          { "flag": "k1.r01.stueck-kiste" },
+                                          { "flag": "k1.r01.stueck-teppich" }
+                                        ]
+                                      }
+                                    },
+                                    "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Eine Lücke ist noch da." }],
+                                    "else": [
+                                      {
+                                        "type": "if",
+                                        "cond": {
+                                          "atLeast": {
+                                            "count": 3,
+                                            "of": [
+                                              { "flag": "k1.r01.stueck-regal" },
+                                              { "flag": "k1.r01.stueck-sessel" },
+                                              { "flag": "k1.r01.stueck-globus" },
+                                              { "flag": "k1.r01.stueck-kiste" },
+                                              { "flag": "k1.r01.stueck-teppich" }
+                                            ]
+                                          }
+                                        },
+                                        "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Zwei Lücken sind noch da." }],
+                                        "else": [
+                                          {
+                                            "type": "if",
+                                            "cond": {
+                                              "atLeast": {
+                                                "count": 2,
+                                                "of": [
+                                                  { "flag": "k1.r01.stueck-regal" },
+                                                  { "flag": "k1.r01.stueck-sessel" },
+                                                  { "flag": "k1.r01.stueck-globus" },
+                                                  { "flag": "k1.r01.stueck-kiste" },
+                                                  { "flag": "k1.r01.stueck-teppich" }
+                                                ]
+                                              }
+                                            },
+                                            "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Drei Lücken sind noch da." }],
+                                            "else": [{ "type": "say", "text": "Ich lege aus, was ich habe. Vier Lücken sind noch da." }]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "else": [{ "type": "say", "text": "Ohne die Stücke ist das nur ein Tisch." }]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r01.geloest" },
+            "then": [{ "type": "say", "text": "Die Tür ist schon offen gewesen. Das wäre Verschwendung." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                "then": [{ "type": "say", "text": "Wofür denn? Ich weiß noch nicht einmal, wer da klopft." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "lagerschluessel" },
+                    "then": [{ "type": "say", "text": "Den Schlüssel habe ich schon." }],
+                    "else": [
+                      { "type": "startCutscene", "cutscene": "r01-splitter" },
+                      { "type": "startCutscene", "cutscene": "r01-frei" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "klaerwasser": [{ "type": "say", "text": "Das gehört alles zu einem Schlüssel. Da trennt sich nichts." }]
+      }
+    },
+    "hotspot-tuer-lehrgang": {
+      "name": "Tür zum Gang",
+      "walkTo": { "x": 1735, "y": 230 },
+      "facing": "right",
+      "verbs": { "look": [{ "type": "say", "text": "Dahinter liegt der Gang." }] },
+      "exit": { "room": "lehrgang", "spawn": "von-professorenzimmer" }
+    }
+  },
+  "characters": [
+    {
+      "character": "creare-creta-professor-alchemie-techniken",
+      "x": 900,
+      "y": -150,
+      "facing": "front",
+      "walkTo": { "x": 900, "y": 190 },
+      "visibleIf": {
+        "all": [
+          { "not": { "flag": "k1.r01.geloest" } },
+          { "any": [{ "flag": "k1.r01.spricht" }, { "flag": "k1.r01.tuer-auf" }] }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Man sieht nur ein Auge." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.r01.begonnen" } },
+            "then": [{ "type": "startDialog", "dialog": "r01-tuer" }]
+          },
+          { "type": "startDialog", "dialog": "r01-tipps" }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 1560,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1380, "y": 330 },
+      "visibleIf": { "flag": "k1.r01.hausmeister" },
+      "verbs": { "look": [{ "type": "say", "text": "Er rechnet etwas an den Fingern." }] }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1700,
+      "y": 230,
+      "facing": "left",
+      "walkTo": { "x": 1520, "y": 230 },
+      "visibleIf": { "flag": "k1.r01.hausmeister" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Sein Schlüsselbund ist größer als seine Hand." }]
+      }
+    }
+  ]
+}

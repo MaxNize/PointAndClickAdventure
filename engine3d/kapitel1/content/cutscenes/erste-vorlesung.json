@@ -12,6 +12,7 @@
     },
     { "type": "wait", "ms": 5200 },
     { "type": "say", "text": "Iuvare Sal. Und wer seid ihr?", "speaker": "iuvare-sal-professor-alchemie" },
+    { "type": "setFlag", "flag": "iuvare.vorgestellt" },
     { "type": "say", "text": "Audacia Ferrum.", "speaker": "audacia-ferrum-neue-freundin" },
     { "type": "say", "text": "Fides Stannum. Das glauben Sie mir nie, aber …", "speaker": "fides-stannum-neuer-freund" },
     { "type": "say", "text": "Doch. Später.", "speaker": "iuvare-sal-professor-alchemie" },

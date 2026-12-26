@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "techniken-fehlt",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Der Nächste fehlt auch." },
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Das glaubst du mir nie: zwei Professoren, zwei falsche Räume."
+        },
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Alchemie-Techniken. Seit zehn Minuten. Das ist ein halber Punkt."
+        },
+        {
+          "speaker": "audacia-ferrum-neue-freundin",
+          "text": "Sein Zimmer ist gleich da hinten. Ich würde ja nachsehen, aber da steht bestimmt etwas zum Anfassen."
+        },
+        { "speaker": "player", "text": "Ich gehe." },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Honor Plumbum. Falls er fragt, wer pünktlich war." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "honor.vorgestellt" }, { "type": "setFlag", "flag": "k1.r01.geschickt" }]
+    }
+  }
+}

@@ -188,3 +188,15 @@ test("FA-E-31: Flüssigkeit: falscher Name und falscher Drehpunkt sind Fehler mi
   assert.throws(() => createLiquid(root, { ...TRANK, node: "hand_r" }), /liquid\.not-round/);
   assert.throws(() => createLiquid(root, { ...TRANK, mesh: "glas", node: "prop_r" }), /liquid\.not-round/);
 });
+
+test("FA-G-01: Schnitt: Leer liegt die Ebene unter dem Boden, der erste Tropfen steht gleich am richtigen Ort", () => {
+  const body = new Mesh(new BoxGeometry(0.1, 0.4, 0.1)), pot = new Group(), { level } = liquidState(body);
+  body.name = "inhalt"; pot.add(body);
+  /** Höhe des Bodens über der Ebene */
+  const liquid = createLiquid(pot, { node: "inhalt", shape: "schnitt", fill: 0, slosh: SLOSH }), above = () => -0.2 * level.y - level.w;
+  liquid.update(1 / 60);
+  assert.ok(above() > 1, "auch der Boden liegt über der Ebene, es ist nichts zu sehen");
+  liquid.set({ fill: 0.5 });
+  liquid.update(1 / 60);
+  assert.ok(Math.abs(above() + 0.2) < 1e-6);
+});
