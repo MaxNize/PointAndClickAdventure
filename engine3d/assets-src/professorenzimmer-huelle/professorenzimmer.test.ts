@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
+import { Vector3 } from "three";
 import { DOOR, HOLE } from "../lagertuer/index.ts";
 import { createKit } from "../kit/index.ts";
 import { areaOf, bead, shatter } from "../kit/mend.ts";
@@ -69,4 +70,9 @@ test("FA-E-32: kit/mend: Scherben füllen die Fläche ganz, und jede Naht ist ei
   assert.ok(shards.every((s) => areaOf(s) > 0) && cracks.length >= 27);
   const index = bead(kit, [[0, 0, 0], [0.4, 0.1, 0]], { r: 0.01 });
   assert.ok(index.index!.count / 3 > 60);
+  // Nach außen gewickelt: Der Rauminhalt ist positiv. Sonst sieht man nur die dunkle Innenseite.
+  const p = index.attributes.position, at = (i: number) => new Vector3().fromBufferAttribute(p, index.index!.getX(i));
+  let volume = 0;
+  for (let i = 0; i < index.index!.count; i += 3) volume += at(i).dot(at(i + 1).cross(at(i + 2))) / 6;
+  assert.ok(volume > 0.4 * 0.01 ** 2, `Rauminhalt ${volume}`);
 });

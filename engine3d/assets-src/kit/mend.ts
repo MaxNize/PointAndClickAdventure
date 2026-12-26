@@ -60,11 +60,11 @@ function swell({ noise }: Kit, [x, y, z]: V3, r: number, uneven: number, seed: n
   const thick = noise(x * 9 + seed, y * 9, z * 9 + seed * 3), drop = Math.max(0, noise(x * 21, y * 21 + seed, z * 21) - 0.68) * 2.4;
   return { size: r * (1 + uneven * (thick * 1.6 - 0.8) + uneven * drop), off: r * 0.5 * uneven * (noise(x * 6, y * 6 + seed, z * 6 + 4) - 0.5) };
 }
-/** Dreiecke zwischen den Ringen und die beiden Enden */
+/** Dreiecke zwischen den Ringen und die beiden Enden, von außen gegen den Uhrzeigersinn */
 function skinOf(rings: number, sides: number): number[] {
   const index: number[] = [], end = (rings - 1) * sides;
-  for (let i = 1; i < rings; i++) for (let k = 0; k < sides; k++) { const at = i * sides + k, next = i * sides + ((k + 1) % sides); index.push(at - sides, at, next, at - sides, next, next - sides); }
-  for (let k = 1; k < sides - 1; k++) index.push(0, k, k + 1, end, end + k + 1, end + k);
+  for (let i = 1; i < rings; i++) for (let k = 0; k < sides; k++) { const at = i * sides + k, next = i * sides + ((k + 1) % sides); index.push(at - sides, next, at, at - sides, next - sides, next); }
+  for (let k = 1; k < sides - 1; k++) index.push(0, k + 1, k, end, end + k, end + k + 1);
   return index;
 }
 const REST = { high: 0.8, low: 0.8, normal: [0, 0, 1] as V3, step: 0.05, uneven: 0.6, seed: 0, sides: 6 };
@@ -76,4 +76,11 @@ export function bead(kit: Kit, line: readonly V3[], options: Bead): BufferGeomet
     for (let k = 0; k < sides; k++) { const t = (k / sides) * Math.PI * 2, u = Math.cos(t) * size * end + off, v = Math.sin(t) * size * end * (Math.sin(t) > 0 ? high : low); points.push(...p.map((q, n) => q + side[n] * u + normal[n] * v)); }
   }
   return finish({ points, index: skinOf(path.length, sides) }, { crease: 70 });
+}
+/** Schraubzwinge: hält, bis der Leim trocken ist. Maul nach +X offen, `gap` weit, Mitte des Mauls im Ursprung, die Spindel kommt von unten. */
+export function clamp(kit: Kit, gap = 0.07, deep = 0.09): { iron: BufferGeometry; wood: BufferGeometry } {
+  const h = gap / 2, t = 0.016, bow = kit.extrude([[-deep, -h - t], [0.012, -h - t], [0.012, -h - 0.002], [-deep + t, -h - 0.002], [-deep + t, h], [0.012, h], [0.012, h + t], [-deep, h + t]], { depth: 0.014, bevel: 0.003, segments: 1, rim: 0 });
+  const rod = kit.lathe([[0, 0], [0.006, 0], [0.006, gap * 1.35], [0.014, gap * 1.36], [0.014, gap * 1.36 + 0.007], [0, gap * 1.36 + 0.008]], { segments: 10, bevel: 0 });
+  const grip = kit.lathe([[0, 0], [0.009, 0.004], [0.013, 0.03], [0.011, 0.062], [0.007, 0.074], [0, 0.074]], { segments: 12, bevel: 0 });
+  return { iron: kit.merge(kit.place(bow, { at: [0, 0, -0.007] }), kit.place(rod, { at: [0, -h - gap * 0.62, 0] })), wood: kit.place(grip, { at: [0, -h - gap * 0.62 - 0.07, 0] }) };
 }

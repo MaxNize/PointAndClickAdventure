@@ -39,7 +39,7 @@ export default defineAsset({
       kit.mesh(own(kit.merge(boards(kit))), "dielen"), kit.mesh(own(kit.merge([...ceiling(kit), ...skin(kit)])), "holz-dunkel"),
       // Eigener Knoten: So verdecken aufgesetzte Teile die Flächen dahinter nicht zu schwarzen Flecken. Stein trägt dunklen `putz`, nicht `stein`.
       kit.pivot("tragwerk", [0, 0, 0], kit.mesh(kit.merge(frame(kit)), "holz-dunkel"), kit.mesh(kit.merge(stones), "putz")),
-      kit.pivot("flicken", [0, 0, 0], kit.mesh(kit.paint(kit.merge(glue), { tone: -0.05, dirt: 0.15, wear: 0.35 }), "papier", { castShadow: false }), kit.mesh(kit.merge(staples(kit)), "gusseisen", { castShadow: false })),
+      kit.pivot("flicken", [0, 0, 0], kit.mesh(kit.paint(kit.merge(glue), { tone: -0.5, dirt: 0.1, wear: 0.1 }), "papier", { castShadow: false }), kit.mesh(kit.merge(staples(kit)), "gusseisen", { castShadow: false })),
     );
   },
 });
