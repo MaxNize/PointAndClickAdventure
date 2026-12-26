@@ -32,6 +32,8 @@ export interface KitBase {
   // Aufbau
   rng(seed: string): () => number;
   part(name: string, ...children: Object3D[]): Group;
+  /** Fassung eines Teils für eine Farbwelt (docs/vertrag/farbwelten.md). Steht direkt in `part`, je Farbwelt eine. */
+  palette(name: string, ...children: Object3D[]): Group;
   pivot(name: string, position: V3, ...children: Object3D[]): Group;
   hotspot(id: string, geometry: BufferGeometry): Mesh;
   marker(kind: MarkerKind, name: string, position: V3, direction?: V3): Object3D;

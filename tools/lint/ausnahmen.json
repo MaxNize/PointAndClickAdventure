@@ -341,7 +341,7 @@
     },
     "engine3d/src/app/lightShafts.ts": {
       "complexity": {
-        "Arrow function": [19]
+        "Arrow function": [17]
       }
     },
     "engine3d/src/app/options.ts": {
