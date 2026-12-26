@@ -58,7 +58,7 @@
           {
             "type": "if",
             "cond": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.geloest" }] },
-            "then": [{ "type": "say", "text": "Hinter der Tür liegt eine ganze Woche. Dann erst gibt es Noten." }],
+            "then": [{ "type": "say", "text": "Eine Woche warten, dann gibt es Noten. Honor zählt bestimmt die Stunden." }],
             "else": [{ "type": "say", "text": "Da geht es zurück in den Korridor. Jetzt nicht." }]
           }
         ]
