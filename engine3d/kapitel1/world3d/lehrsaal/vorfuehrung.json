@@ -1,17 +1,10 @@
 {
   "schemaVersion": 1,
-  "phases": {
-    "kessel-brodeln": {
-      "rpm": 15,
-      "upSec": 0,
-      "downSec": 0
-    }
-  },
   "motions": {
-    "kesselblase-1": {
+    "kesselblase-1-1": {
       "type": "cycle",
-      "node": "pivot:kesselblase-1",
-      "phase": "kessel-brodeln",
+      "node": "pivot:kesselblase-1-1",
+      "phase": "klang-kessel",
       "channel": "y",
       "keys": [
         [
@@ -24,7 +17,7 @@
         ],
         [
           0.155,
-          0.0,
+          0.006,
           "out"
         ],
         [
@@ -43,10 +36,10 @@
         ]
       ]
     },
-    "kesselblase-2": {
+    "kesselblase-1-2": {
       "type": "cycle",
-      "node": "pivot:kesselblase-2",
-      "phase": "kessel-brodeln",
+      "node": "pivot:kesselblase-1-2",
+      "phase": "klang-kessel",
       "channel": "y",
       "keys": [
         [
@@ -54,12 +47,12 @@
           -0.09
         ],
         [
-          0.33,
+          0.31,
           -0.09
         ],
         [
-          0.41500000000000004,
-          -0.012,
+          0.405,
+          0.006,
           "out"
         ],
         [
@@ -78,10 +71,10 @@
         ]
       ]
     },
-    "kesselblase-3": {
+    "kesselblase-2-1": {
       "type": "cycle",
-      "node": "pivot:kesselblase-3",
-      "phase": "kessel-brodeln",
+      "node": "pivot:kesselblase-2-1",
+      "phase": "klang-kessel",
       "channel": "y",
       "keys": [
         [
@@ -89,21 +82,21 @@
           -0.09
         ],
         [
-          0.3,
+          0.06,
           -0.09
         ],
         [
-          0.4,
-          0.011,
+          0.155,
+          0.006,
           "out"
         ],
         [
-          0.5,
+          0.25,
           -0.012,
           "inOut"
         ],
         [
-          0.512,
+          0.262,
           -0.09,
           "in"
         ],
@@ -113,10 +106,10 @@
         ]
       ]
     },
-    "kesselblase-4": {
+    "kesselblase-3-1": {
       "type": "cycle",
-      "node": "pivot:kesselblase-4",
-      "phase": "kessel-brodeln",
+      "node": "pivot:kesselblase-3-1",
+      "phase": "klang-kessel-lang",
       "channel": "y",
       "keys": [
         [
@@ -124,21 +117,91 @@
           -0.09
         ],
         [
-          0.62,
+          0.048,
           -0.09
         ],
         [
-          0.6699999999999999,
-          -0.024,
+          0.124,
+          0.006,
           "out"
         ],
         [
-          0.72,
+          0.2,
           -0.012,
           "inOut"
         ],
         [
-          0.732,
+          0.2096,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-3-2": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-3-2",
+      "phase": "klang-kessel-lang",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.448,
+          -0.09
+        ],
+        [
+          0.524,
+          0.006,
+          "out"
+        ],
+        [
+          0.6,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.6096,
+          -0.09,
+          "in"
+        ],
+        [
+          1,
+          -0.09
+        ]
+      ]
+    },
+    "kesselblase-3-3": {
+      "type": "cycle",
+      "node": "pivot:kesselblase-3-3",
+      "phase": "klang-kessel-lang",
+      "channel": "y",
+      "keys": [
+        [
+          0,
+          -0.09
+        ],
+        [
+          0.648,
+          -0.09
+        ],
+        [
+          0.724,
+          0.006,
+          "out"
+        ],
+        [
+          0.8,
+          -0.012,
+          "inOut"
+        ],
+        [
+          0.8096,
           -0.09,
           "in"
         ],
@@ -352,6 +415,155 @@
           "liquid": "kessel",
           "stir": 0.5,
           "ms": 600
+        }
+      ]
+    },
+    "blasen-takt-1": {
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "flag": "zeit.s1w2"
+              },
+              {
+                "not": {
+                  "flag": "k1.w2.freunde"
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "flag": "k1.r09.begonnen"
+              },
+              {
+                "not": {
+                  "flag": "k1.r09.geloest"
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "all": [
+                  {
+                    "flag": "k1.r03.dominae-haelt"
+                  },
+                  {
+                    "not": {
+                      "flag": "k1.r03.gekocht"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "flag": "k1.r03.takt-2"
+                }
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "all": [
+                    {
+                      "flag": "k1.r03.dominae-haelt"
+                    },
+                    {
+                      "not": {
+                        "flag": "k1.r03.gekocht"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flag": "k1.r03.still"
+                },
+                {
+                  "all": [
+                    {
+                      "flag": "k1.r03.gekocht"
+                    },
+                    {
+                      "not": {
+                        "flag": "k1.r03.vorbei"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:kesseltakt-1"
+        }
+      ]
+    },
+    "blasen-takt-2": {
+      "when": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "k1.r03.dominae-haelt"
+              },
+              {
+                "not": {
+                  "flag": "k1.r03.gekocht"
+                }
+              }
+            ]
+          },
+          {
+            "flag": "k1.r03.takt-2"
+          },
+          {
+            "not": {
+              "flag": "k1.r03.takt-3"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:kesseltakt-2"
+        }
+      ]
+    },
+    "blasen-takt-3": {
+      "when": {
+        "all": [
+          {
+            "all": [
+              {
+                "flag": "k1.r03.dominae-haelt"
+              },
+              {
+                "not": {
+                  "flag": "k1.r03.gekocht"
+                }
+              }
+            ]
+          },
+          {
+            "flag": "k1.r03.takt-3"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:kesseltakt-3"
         }
       ]
     }

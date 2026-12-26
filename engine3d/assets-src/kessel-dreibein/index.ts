@@ -1,6 +1,6 @@
 // Kessel auf dem Dreibein, neben dem Ofen das zweite Licht im Saal: unten Kohlenglut auf den Steinplatten, oben der blaue Sud.
-// Er brodelt im Takt „Blubb, blubb, Pause“, derselbe, den Vita beim Rühren hört (raetsel-r03-ruehren).
-// Knoten: `pivot:kesselinhalt` das Innere für `liquids`, `pivot:kesselblase-1` bis `-4` die Blasen, `emit:kessel-feuer`, `emit:kessel-dampf`.
+// Er brodelt in dem Takt, den Vita beim Rühren hört (raetsel-r03-ruehren), in jeder der drei Runden in einem anderen.
+// Knoten: `pivot:kesselinhalt` das Innere für `liquids`, `part:kesseltakt-1` bis `-3` die Blasen, `emit:kessel-feuer`, `emit:kessel-dampf`.
 // Ursprung: Mitte der Standfläche.
 import type { BufferGeometry, Object3D } from "three";
 import { visible } from "../kit/hidden.ts";
@@ -28,13 +28,16 @@ function hearth(kit: Kit): Object3D[] {
   return [kit.pivot("kesselglutbett", [0, 0, 0], glow(kit.mesh(bed, "leuchten-glut", { castShadow: false }), 1.1)), kit.pivot("kesselglut", [0, 0, 0], glow(kit.mesh(kit.merge(hot), "leuchten-glut", { castShadow: false }), 0.6)),
     kit.pivot("kesselkohle", [0, 0, 0], kit.mesh(crust, "stein", { castShadow: false })), kit.mesh(kit.merge([tray, ...feet].map((g) => kit.paint(g, { tone: -0.5, dirt: 0.6 }))), "gusseisen"), kit.mesh(kit.merge(logs), "holz-dunkel")];
 }
-/** Blasen: Kuppel auf der Oberfläche. Der Raum hebt sie aus dem Sud, das Platzen ist der schnelle Weg zurück. */
-export const BUBBLES: readonly (readonly [x: number, z: number, r: number])[] = [[-0.09, 0.1, 0.06], [0.12, 0.03, 0.045], [0.02, -0.12, 0.075], [-0.17, -0.05, 0.032]];
+/** Blasen je Runde des Rührens (K1-R03), jede an ihrem Ort, damit man sie zählen kann. Eine Blase ist eine Kuppel auf der Oberfläche:
+ *  Der Raum hebt sie aus dem Sud, das Platzen ist der schnelle Weg zurück. Zu sehen ist immer nur `part:kesseltakt-<Runde>`. */
+export const BUBBLES: readonly (readonly (readonly [x: number, z: number, r: number])[])[] = [
+  [[-0.1, 0.09, 0.066], [0.09, -0.07, 0.075]], [[0, 0.02, 0.085]], [[-0.13, 0.05, 0.064], [0.03, -0.12, 0.072], [0.13, 0.06, 0.058]],
+];
 /** So tief reicht die Wand der Blase in den Sud. Ohne sie sah man beim Steigen unter die Kuppel */
 export const SKIRT = 0.03;
-const bubble = (kit: Kit, [x, z, r]: readonly [number, number, number], i: number): Object3D => {
+const bubble = (kit: Kit, [x, z, r]: readonly [number, number, number], name: string): Object3D => {
   const dome = (s: number): V2[] => Array.from({ length: 9 }, (_, k): V2 => { const a = (Math.PI * k) / 16; return [Math.cos(a) * s, Math.sin(a) * s * 0.86]; }), small = kit.place(kit.lathe([[r * 0.38, -SKIRT], ...dome(r * 0.4)], { segments: 14, bevel: 0 }), { at: [r * 1.2, 0, r * 0.5] });
-  return kit.pivot(`kesselblase-${i + 1}`, [x, LEVEL, z], glow(kit.mesh(kit.merge(kit.lathe([[r * 0.95, -SKIRT], ...dome(r)], { segments: 22, bevel: 0 }), small), "leuchten-wasser", { castShadow: false }), 0.3));
+  return kit.pivot(`kesselblase-${name}`, [x, LEVEL, z], glow(kit.mesh(kit.merge(kit.lathe([[r * 0.95, -SKIRT], ...dome(r)], { segments: 22, bevel: 0 }), small), "leuchten-wasser", { castShadow: false }), 0.3));
 };
 /** Saum aus kleinen Blasen an der Wand, dichter auf der Seite, zu der der Sud beim Rühren drängt */
 function fringe(kit: Kit): Object3D {
@@ -63,7 +66,7 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ distance: 0.24, growth: 0.04, ground: true, wall: false });
     return kit.group(
-      ...pot(kit), kit.mesh(kit.merge(tripod(kit)), "gusseisen"), kit.mesh(paddle(kit), "holz"), ...hearth(kit), brew(kit), ...surface(kit), fringe(kit), ...BUBBLES.map((b, i) => bubble(kit, b, i)),
+      ...pot(kit), kit.mesh(kit.merge(tripod(kit)), "gusseisen"), kit.mesh(paddle(kit), "holz"), ...hearth(kit), brew(kit), ...surface(kit), fringe(kit), ...BUBBLES.map((round, r) => kit.part(`kesseltakt-${r + 1}`, ...round.map((b, i) => bubble(kit, b, `${r + 1}-${i + 1}`)))),
       kit.part("schild-nicht", ...sign(kit, "schild-nicht", ["NICHT", "ANFASSEN"], -4)), kit.part("schild-schon", ...sign(kit, "schild-schon", ["HEUTE", "SCHON"], 5)), emit(kit, "kessel-feuer-2", [-0.09, 0.13, -0.05]),
       emit(kit, "kessel-feuer", [0.05, 0.15, 0.09]), emit(kit, "kessel-dampf", [0, LEVEL + 0.02, 0]),
       kit.hotspot("hotspot-kessel", kit.merge(kit.place(kit.bevelBox(0.8, 0.6, 0.8, { bevel: 0 }), { at: [0, 0.73, 0] }), kit.place(kit.bevelBox(0.7, 0.4, 0.7, { bevel: 0 }), { at: [0, 0.22, 0] }))),
