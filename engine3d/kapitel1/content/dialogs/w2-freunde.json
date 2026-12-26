@@ -31,7 +31,7 @@
       "lines": [
         {
           "speaker": "fides-stannum-neuer-freund",
-          "text": "Keiner. Er lost mit Alchemie. Letztes Mal hat er sich selbst gezogen."
+          "text": "Keiner. Er lost mit Alchemie. Letztes Jahr hat er sich selbst gezogen."
         },
         { "speaker": "audacia-ferrum-neue-freundin", "text": "Und?" },
         { "speaker": "fides-stannum-neuer-freund", "text": "Er hat sehr gut mit sich zusammengearbeitet." }
@@ -93,7 +93,7 @@
     "geht": {
       "lines": [
         { "speaker": "honor-plumbum-mitschueler", "text": "Klar. Sind nur zehn Punkte." },
-        { "speaker": "fides-stannum-neuer-freund", "text": "Gestern waren es noch zehn mit Ausrufezeichen." },
+        { "speaker": "player", "text": "Gestern waren es noch zehn mit Ausrufezeichen." },
         { "speaker": "honor-plumbum-mitschueler", "text": "Gestern hatte ich noch Blei." }
       ],
       "options": [
