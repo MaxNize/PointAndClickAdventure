@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "splitter",
+  "name": "Splitter",
+  "description": "Ein Stück vom Incendium. Es ist warm.",
+  "type": "splitter",
+  "maxCount": 9
+}
