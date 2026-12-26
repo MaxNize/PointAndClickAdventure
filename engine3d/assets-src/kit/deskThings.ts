@@ -14,7 +14,7 @@ const FLAT: V3 = [-90, 0, 0];
 /** Geschlossenes Buch, liegend, Rücken nach +Z. `w` am Rücken entlang */
 export function book(kit: Kit, { w = 0.19, d = 0.135, t = 0.032, tone = 0, ribs = 3 }: { w?: number; d?: number; t?: number; tone?: number; ribs?: number } = {}): Goods {
   const hide = (g: BufferGeometry) => kit.paintWear(kit.paint(g, { tone }), { amount: 0.75, dirt: 0.3, radius: 0.008 });
-  const covers = [0.0015, t - 0.0015].map((y) => hide(kit.place(kit.bevelBox(w, 0.003, d, { bevel: 0.001, segments: 1, rim: 0.008 }), { at: [0, y, 0] })));
+  const covers = [0.0015, t - 0.0015].map((y) => hide(kit.place(kit.bevelBox(w, 0.003, d, { bevel: 0.001, segments: 1, rim: 0 }), { at: [0, y, 0] })));
   const spine = hide(kit.place(kit.extrude(Array.from({ length: 9 }, (_, i): V2 => { const a = -Math.PI / 2 + (Math.PI * i) / 8; return [Math.cos(a) * 0.007, t / 2 + (Math.sin(a) * t) / 2]; }), { depth: w, bevel: 0, rim: 0 }), { at: [-w / 2, 0, d / 2 - 0.001], rotate: [0, 90, 0] }));
   const bands = Array.from({ length: ribs }, (_, i) => hide(kit.place(kit.bevelBox(0.006, t * 0.94, 0.004, { bevel: 0.001, segments: 1 }), { at: [((i + 1) / (ribs + 1) - 0.5) * w, t / 2, d / 2 + 0.0065] })));
   const pages = own(kit.paint(kit.place(kit.bevelBox(w - 0.01, t - 0.006, d - 0.008, { bevel: 0 }), { at: [0, t / 2, -0.001] }), { tone: 0.35, dirt: 0.25 }));

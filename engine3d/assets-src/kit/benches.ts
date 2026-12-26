@@ -14,7 +14,7 @@ import type { Kit } from "./types.ts";
 
 export const DESK = { top: 0.79, depth: 0.42, thick: 0.045, shelf: 0.615, back: -0.14 } as const;
 /** Sitz: `sit` ist die Mitte, wenn jemand sitzt, `away` steht er zurückgeschoben, damit man hinter dem Pult stehen kann. */
-export const SEAT = { top: 0.46, depth: 0.29, thick: 0.038, sit: 0.4, away: 0.66 } as const;
+export const SEAT = { top: 0.46, depth: 0.29, thick: 0.038, sit: 0.4, away: 0.8 } as const;
 export type Seat = { x: number; length: number; /** Grad, Bänke stehen nie genau gerade */ turn?: number; z?: number };
 export type Desk = {
   length: number; seed: string; /** Metall im Medaillon der Wangen */ sign: keyof typeof SIGNS; /** Mitten der Plätze */ places: readonly number[];
@@ -95,9 +95,9 @@ function cheek(kit: Kit, x: number, sign: string | undefined): Goods {
     flat([[-0.19, 0.012], [0.19, 0.012]], 0.012, 0.042, 0), flat([[-0.17, under - 0.01], [0.17, under - 0.01]], 0.01, 0.036, 0),
     flat([[-0.15, 0.02], [-0.135, 0.1], [-0.09, 0.22], [-0.085, 0.4], [-0.1, 0.56], [-0.14, under - 0.015]], 0.012),
     flat([[0.15, 0.02], [0.125, 0.1], [0.09, 0.22], [0.085, 0.4], [0.09, 0.56], [0.13, under - 0.015]], 0.012),
-    flat([[-0.085, 0.245], [0, 0.2], [0.085, 0.245]], 0.008), flat([[-0.09, 0.56], [0, 0.605], [0.09, 0.56]], 0.008),
+    flat([[-0.085, 0.245], [0, 0.2], [0.085, 0.245]], 0.008, 0.026, 0.03), flat([[-0.09, 0.56], [0, 0.605], [0.09, 0.56]], 0.008, 0.026, 0.03),
     kit.tube([...curl(mid[0], mid[1], r, 0, 337)].map(([z, y]): V3 => { const l = Math.hypot(z - mid[0], y - mid[1]) / r; return [x, mid[1] + (y - mid[1]) / l, mid[0] + (z - mid[0]) / l]; }).slice(0, -1).concat([[x, mid[1] - 0.03, r * 0.94]]), 0.008, { closed: true, radial: 5, bend: 0 }),
-    ...[1, -1].map((k) => flat(curl(k * 0.045, 0.1, 0.055, k > 0 ? -60 : 240, k > 0 ? 210 : -30), 0.006)),
+    ...[1, -1].map((k) => flat(curl(k * 0.045, 0.1, 0.055, k > 0 ? -60 : 240, k > 0 ? 210 : -30), 0.006, 0.026, 0)),
     ...[-0.155, 0.155].map((z) => kit.place(kit.rivets([[0, 0, 0]], { radius: 0.01, style: "hex" }), { at: [x + 0.012 * Math.sign(z), 0.024, z], up: [0, 0, 1], rotate: [-90, 0, 0] })),
   ];
   const cross = sign ? SIGNS[sign]!.map((path) => { const g = kit.tube(path.map(([u, v]): V3 => [x, mid[1] + v * 0.135, -u * 0.135 * (x < 0 ? -1 : 1)]), 0.0062, { radial: 5, bend: 0 }); g.userData.painted = true; return kit.paint(g, { wear: 0.55, dirt: 0.35 }); }) : [];

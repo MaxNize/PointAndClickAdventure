@@ -11,7 +11,7 @@ test("FA-E-32: An jeder Bank kann man sitzen: Knie frei, Sitz auf Stuhlhöhe, zu
   assert.ok(DESK.shelf - 0.008 >= 0.6, "unter dem Fach fehlt Platz für die Knie");
   assert.ok(DESK.top - SEAT.top >= 0.27 && DESK.top - SEAT.top <= 0.35, "Abstand von Sitz und Platte");
   assert.ok(SEAT.sit - SEAT.depth / 2 >= DESK.depth / 2, "im Sitzen steckt die Bank im Pult");
-  for (const [name, { seats }] of rows) for (const { z = SEAT.away } of seats) assert.ok(z - SEAT.depth / 2 - DESK.depth / 2 >= 0.27, `${name}: zu eng zum Stehen`);
+  for (const [name, { seats }] of rows) for (const { z = SEAT.away } of seats) assert.ok(z - SEAT.depth / 2 - DESK.depth / 2 >= 0.4, `${name}: zu eng zum Stehen, der Mantel steckt im Sitz`);
 });
 
 test("FA-E-32: Jeder Block trägt ein anderes Metall, Gold steht nur am Lehrerpult", () => {

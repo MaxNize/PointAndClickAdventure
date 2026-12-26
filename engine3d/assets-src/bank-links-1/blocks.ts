@@ -19,7 +19,7 @@ const heart = (at: V2, s: number) => cut(lay([[0, -0.9], [-0.9, 0.1], [-0.75, 0.
 export const BLOCKS = {
   // Vorn sitzen die Fleißigen. Ganz rechts ist der freie Platz: aufgeräumt, frisches Blatt, neue Feder.
   "links-1": {
-    length: 3.5, seed: "zinn", sign: "zinn", places: LEFT, dry: [1], tone: 0, seats: [{ x: -0.86, length: 1.66, turn: 1.2 }, { x: 0.87, length: 1.62, turn: -0.8, z: 0.64 }],
+    length: 3.5, seed: "zinn", sign: "zinn", places: LEFT, dry: [1], tone: 0, seats: [{ x: -0.86, length: 1.66, turn: 1.2 }, { x: 0.87, length: 1.62, turn: -0.8, z: 0.78 }],
     marks: [ring([-1.05, 0.02], 0.035, { turn: 40 }), ring([0.32, -0.04], 0.042, { turn: 210, seed: 2 }), acid([-0.28, 0.05], 0.03, { seed: 4 }), ...carve("7 x 8 = 56", [-0.68, -0.02], 0.022, { turn: 3 }), ...emblem("zinn", [0.78, 0.06], 0.05, 8), ...tally([-1.62, 0.02], 8), ...carve("Mitte!", [0.02, 0.1], 0.018, { turn: -5 })],
     things: (kit) => [
       on(kit, openBook(kit, "fides", { rows: ["Klärwasser trennt", "Bindeleim klebt", "der dritte leuchtet", "fragen: warum?"] }), 0.5, 0.045, 4), on(kit, quill(kit, 0.5), 0.62, -0.146, 176),
@@ -48,7 +48,7 @@ export const BLOCKS = {
     ],
   },
   "rechts-2": {
-    length: 3.3, seed: "kupfer", sign: "kupfer", places: RIGHT, dry: [], tone: -0.05, seats: [{ x: -0.8, length: 1.56, turn: -1.4 }, { x: 0.82, length: 1.54, turn: 1.8, z: 0.69 }],
+    length: 3.3, seed: "kupfer", sign: "kupfer", places: RIGHT, dry: [], tone: -0.05, seats: [{ x: -0.8, length: 1.56, turn: -1.4 }, { x: 0.82, length: 1.54, turn: 1.8, z: 0.83 }],
     marks: [ring([-0.35, 0], 0.045, { turn: 20 }), ring([-0.29, 0.03], 0.045, { turn: 160, seed: 5 }), ring([-0.33, 0.07], 0.03, { turn: 260, seed: 6 }), burn([0.95, 0.06], 0.02, { seed: 8 }), acid([1.35, -0.02], 0.04, { seed: 3 }), ...carve("Uhu war hier", [0.02, 0.08], 0.021, { turn: 2 }), ...carve("5 Jahre", [-1.28, 0.05], 0.027, { turn: -5 }), ...emblem("kupfer", [0.42, 0.04], 0.06, 10)],
     things: (kit) => [
       on(kit, openBook(kit, "kupfer", { rows: ["Woche 1", "Nichts anfassen.", "Woche 2", "Angefasst."], tone: 0.1 }), -0.88, 0.045, 7), on(kit, quill(kit, 0.7), -0.62, 0.02, 62), on(kit, stub(kit, 0.022), 0.86, -0.125),
@@ -65,7 +65,7 @@ export const BLOCKS = {
     ],
   },
   "rechts-3": {
-    length: 3.3, seed: "silber", sign: "silber", places: RIGHT, dry: [0, 4], tone: 0.09, seats: [{ x: -0.78, length: 1.6, turn: 0.7, z: 0.69 }, { x: 0.84, length: 1.5, turn: -2.2 }],
+    length: 3.3, seed: "silber", sign: "silber", places: RIGHT, dry: [0, 4], tone: 0.09, seats: [{ x: -0.78, length: 1.6, turn: 0.7, z: 0.83 }, { x: 0.84, length: 1.5, turn: -2.2 }],
     marks: [ring([-0.72, 0.03], 0.05, { heat: 0.85, wide: 0.0055, turn: 60 }), acid([0.15, 0], 0.05, { seed: 21 }), ...carve("Silber ist auch schön", [-0.62, 0.11], 0.017, { turn: 1 }), ...emblem("silber", [-1.3, 0.04], 0.07, -8), ...carve("A + F", [0.72, 0.05], 0.028, { turn: 4 }), ...carve("immer", [0.74, 0.1], 0.016, { turn: 4 })],
     things: (kit) => [
       on(kit, openBook(kit, "silber", { tone: 0.3 }), 0.3, 0.05, -11), on(kit, quill(kit, 0.1), 0.52, 0.08, 150), on(kit, stub(kit, 0.04), -0.3, -0.12), on(kit, book(kit, { tone: -0.1, t: 0.03 }), 1.2, -0.05, 8), on(kit, book(kit, { tone: 0.3, t: 0.022, w: 0.16 }), 1.21, -0.05, -14, DESK.top + 0.031), ...under(kit, -0.9, -4, { tone: 0.1 }), ...under(kit, 0.8, 6, { tone: -0.3 }),
