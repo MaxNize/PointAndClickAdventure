@@ -16,10 +16,10 @@ import { composePalettes, type Palettes } from "../world/palettes.ts";
 import { composeRooms } from "../world/room3d.ts";
 import type { Room3D } from "../world/schema.ts";
 import { nightLookSchema, type NightLook } from "../world/nightLook.ts";
-import type { Layer } from "../world/layer.ts";
+import { openingOf, type Layer, type Opening } from "../world/layer.ts";
 import { layerIssues, readEffectFiles, readFigureFiles, readNightLook, readWorldFiles } from "../world/worldFiles.ts";
 
-export type GameContent = { /** Inhalt, mit dem das Spiel lädt: der der ersten Spielfigur */ content: ContentIndex; /** Inhalt je Spielfigur, für `runtime.replaceContent` vor dem Start */ variants: ReadonlyMap<string, ContentIndex>; worlds: Map<string, Room3D>; /** Lichtwerte der Räume, die eigene haben */ lit: RoomLight[]; /** Farbwelten und wann welche gilt */ palettes: Palettes; /** Angaben zum Skelett je Figur */ figures: Map<string, FigureSpec>; /** Aussehen der dunklen Figuren */ nightLook: NightLook; /** Stoffe für Verwandlungen */ looks: ReadonlyMap<string, ChangeLook>; /** Nur bei einer Schicht: ab welchem Flag sie gilt und womit sie beginnt */ layer?: Layer; /** Gibt es gezeichnete Räume, mit denen man 3D vergleichen kann? */ drawings: boolean };
+export type GameContent = { /** Inhalt, mit dem das Spiel lädt: der der ersten Spielfigur */ content: ContentIndex; /** Inhalt je Spielfigur, für `runtime.replaceContent` vor dem Start */ variants: ReadonlyMap<string, ContentIndex>; worlds: Map<string, Room3D>; /** Lichtwerte der Räume, die eigene haben */ lit: RoomLight[]; /** Farbwelten und wann welche gilt */ palettes: Palettes & { opening: Opening | undefined }; /** Angaben zum Skelett je Figur */ figures: Map<string, FigureSpec>; /** Aussehen der dunklen Figuren */ nightLook: NightLook; /** Stoffe für Verwandlungen */ looks: ReadonlyMap<string, ChangeLook>; /** Nur bei einer Schicht: ab welchem Flag sie gilt und womit sie beginnt */ layer?: Layer; /** Gibt es gezeichnete Räume, mit denen man 3D vergleichen kann? */ drawings: boolean };
 
 const ownPlayer = (files: ContentFiles) => (files["content/game.json"] as { player?: string } | undefined)?.player ?? "";
 /** Wen man spielen kann. Steht schon vor dem Laden fest, denn gewählt wird auf dem Titel. */
@@ -33,8 +33,8 @@ export function loadGameContent(): GameContent {
   const problems = [...[...errors, ...loaded.flatMap(([, own]) => own.errors)].map((e) => `${e.code} ${e.file}: ${e.message}`), ...[...issues, ...layerIssues(ownFiles, built)].filter((i) => i.level === "error").map(formatIssue)];
   if (problems.length) throw new Error(`Inhalt ungültig:\n${problems.join("\n")}`);
   // Wie bei den Stimmungen nur melden: Mit einer fehlerhaften Farbwelt läuft das Spiel, `npm run check` ist rot.
-  const effectFiles = readEffectFiles(), palettes = composePalettes(effectFiles);
+  const effectFiles = readEffectFiles(), palettes = composePalettes(effectFiles), { content } = loaded[0]![1];
   for (const i of palettes.issues) console.error(formatIssue(i));
   applyFabricLook(); // gemeinsame Regler, gelten für alle Figuren, die danach entstehen
-  return { content: loaded[0]![1].content, variants, worlds: new Map([...rooms].map(([id, r]) => [id, r.room])), lit: lightRooms(rooms), palettes, figures, nightLook: nightLookSchema.parse(readNightLook()), looks: composeEffects(effectFiles).effects.looks, ...(layer && { layer }), drawings: hasDrawings(files) };
+  return { content, variants, worlds: new Map([...rooms].map(([id, r]) => [id, r.room])), lit: lightRooms(rooms), palettes: { ...palettes, opening: openingOf(layer, content.game) }, figures, nightLook: nightLookSchema.parse(readNightLook()), looks: composeEffects(effectFiles).effects.looks, ...(layer && { layer }), drawings: hasDrawings(files) };
 }
