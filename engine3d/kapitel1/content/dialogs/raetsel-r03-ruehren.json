@@ -18,7 +18,7 @@
         {
           "id": "warten",
           "text": "Warten.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-2" }],
           "next": "runde-2"
         },
         {
@@ -43,7 +43,7 @@
         {
           "id": "warten",
           "text": "Warten.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-2" }],
           "next": "runde-2"
         },
         {
@@ -66,7 +66,7 @@
         {
           "id": "warten",
           "text": "Warten.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-2" }],
           "next": "runde-2"
         },
         {
@@ -92,7 +92,7 @@
         {
           "id": "ruehren",
           "text": "Jetzt umrühren.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-3" }],
           "next": "runde-3"
         },
         {
@@ -115,7 +115,7 @@
         {
           "id": "ruehren",
           "text": "Jetzt umrühren.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-3" }],
           "next": "runde-3"
         },
         {
@@ -141,7 +141,7 @@
         {
           "id": "ruehren",
           "text": "Jetzt umrühren.",
-          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
+          "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }, { "type": "setFlag", "flag": "k1.r03.takt-3" }],
           "next": "runde-3"
         },
         {
