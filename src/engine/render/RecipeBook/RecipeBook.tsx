@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import type { BookControl, BookView } from "./bookControl.ts";
+import type { BookStage } from "./bookStage.ts";
 import { heldText, RecipePage } from "./RecipePage.tsx";
 import { Register } from "./Register.tsx";
 import { useBookControl } from "./useBookControl.ts";
@@ -15,19 +16,21 @@ type Props = {
   ready?: () => boolean;
   /** Hält die Uhr des Spiels an, solange das Buch offen ist. Muss dieselbe Funktion bleiben. */
   hold?: () => () => void;
+  /** Zeigt das Buch anders als mit dieser Doppelseite, z. B. in 3D. Muss dasselbe Objekt bleiben. */
+  stage?: BookStage | undefined;
 };
 
 export function RecipeBook({ runtime, ...gate }: Props) {
   return runtime ? <Book runtime={runtime} {...gate} /> : null;
 }
 
-function Book({ runtime, ...gate }: Props & { runtime: Runtime }) {
+function Book({ runtime, stage, ...gate }: Props & { runtime: Runtime }) {
   const [control, view] = useBookControl(runtime, gate);
   if (view.pages.length === 0) return null;
   return (
     <>
       <BookButton control={control} news={view.pages.flatMap(({ recipe }) => (recipe && view.fresh.has(recipe.id) ? [recipe.name] : []))} />
-      {view.open && <OpenBook control={control} view={view} />}
+      {view.open && <OpenBook control={control} view={view} stage={stage} />}
     </>
   );
 }
@@ -58,7 +61,7 @@ function Corner({ by, control, hidden }: { by: 1 | -1; control: BookControl; hid
 
 const TURNS: Record<string, 1 | -1> = { ArrowRight: 1, ArrowLeft: -1 };
 
-function OpenBook({ control, view }: { control: BookControl; view: BookView }) {
+function OpenBook({ control, view, stage }: { control: BookControl; view: BookView; stage?: BookStage | undefined }) {
   const { pages, first, span, crafted, byItself } = view, box = useRef<HTMLDialogElement>(null);
 
   // Vor dem Entfernen aus dem Dokument schließen, nur dann kehrt der Fokus von selbst zurück.
@@ -67,6 +70,9 @@ function OpenBook({ control, view }: { control: BookControl; view: BookView }) {
     dialog.showModal();
     return () => dialog.close();
   }, []);
+  // Nach jedem Rendern steht die Doppelseite, erst dann kann die Bühne sie ablesen.
+  useLayoutEffect(() => stage?.show(box.current!, view), [stage, view]);
+  useLayoutEffect(() => () => stage?.hide(), [stage]);
   // Nach dem Öffnen und Umblättern liegt der Fokus auf „Herstellen“, außer das Buch kam von selbst (bookControl.ts: byItself).
   useEffect(() => {
     const dialog = box.current!;
@@ -78,13 +84,14 @@ function OpenBook({ control, view }: { control: BookControl; view: BookView }) {
     if (e.key === "Escape") e.stopPropagation();
     // Gehaltene Eingabetaste: einmal gedrückt, einmal hergestellt.
     if (e.key === "Enter" && e.repeat) e.preventDefault();
+    stage?.skip(); // jede Taste kürzt ab, was gerade läuft
     const by = TURNS[e.key];
     if (!by) return;
     e.preventDefault();
     control.turn(by);
   };
   // Neben dem Buch liegt nur das Fenster selbst.
-  const outside = (e: MouseEvent) => { if (e.target === e.currentTarget) control.dismiss(); };
+  const outside = (e: MouseEvent) => { if (e.target === e.currentTarget && !stage?.skip()) control.dismiss(); };
   // `close` kommt verspätet: Im StrictMode öffnet React das Fenster zweimal, dann ist es längst wieder offen.
   const onClose = () => { if (!box.current?.open) control.close(); };
   const made = crafted && pages.find((p) => p.recipe?.id === crafted.recipe);
