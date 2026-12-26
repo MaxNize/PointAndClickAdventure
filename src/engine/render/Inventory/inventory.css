@@ -20,9 +20,9 @@
   pointer-events: none;
 }
 
-/* Splitter (FA-G-16): eigenes Feld oben rechts, unter den Knöpfen, die dort im Entwicklungs-Build liegen. Mit `ul`, damit
+/* Splitter (FA-G-16): eigenes Feld oben rechts, unter den Knöpfen, die dort im Entwicklungs-Build liegen. Mit beiden Klassen, damit
    der Platz auch neben dem Knopf des Rezeptbuchs gilt, der das Inventar verschiebt (recipeBook.css). */
-ul.inventory--splitter {
+ul.inventory.inventory--splitter {
   top: calc((100vh - var(--stage-h)) / 2 + var(--stage-w) * 0.06);
   left: auto;
   right: calc((100vw - var(--stage-w)) / 2 + var(--stage-w) * 0.01);
