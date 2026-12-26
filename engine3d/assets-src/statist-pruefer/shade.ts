@@ -6,7 +6,7 @@ import type { Source, SourcePart } from "../kit/import/read.ts";
 /** Weicher Stoff und seine dunkelste Stelle. Unter Knopf und Hutband liegt ein Punkt ganz im Dunkeln, nach dem Kürzen zöge er schwarze Zacken über die Fläche. */
 const CLOTH: Readonly<Record<string, number>> = { robe: 0, aufschlag: 0, manschette: 0, schaerpe: 0.3, hemd: 0.35, hut: 0.86 };
 /** Teile, die am Unterarm hängen, und so viel vom Himmel nimmt ihnen dort der Körper */
-const ON_ARM = new Set(["robe", "aufschlag", "manschette"]), UNDER_HEAD = 0.34;
+const ON_ARM = new Set(["robe", "aufschlag", "manschette"]), UNDER_HEAD = 0.44;
 /** So oft nimmt jeder Punkt das Mittel seiner Nachbarn an, bei 2 bis 4 mm Abstand rund 1 cm weit. Die Täler der Falten sind breiter und bleiben. */
 const ROUNDS = 12;
 

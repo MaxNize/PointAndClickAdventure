@@ -12,8 +12,8 @@ export function buildTrousers(paint: RGB): Net {
   for (const outer of [-1, 1]) net.cloth(34, 58, (u, v) => {
     const y = mix(1.1, 0.098, v ** 0.94), turn = u * Math.PI * 2, s = Math.sin(turn), c = Math.cos(turn), z = c > 0 ? fore(y) : aft(y), r = 1 / Math.hypot(s / wide(y), c / z);
     // Bügelfalte vorn und hinten, Zug am Knie, zwei Stauchfalten über dem Schuh
-    const crease = 0.0032 * (Math.exp(-((s / 0.13) ** 2)) - 0.18) * smooth(1.05, 0.85, y), knee = 0.0022 * bump(y, 0.56, 0.055) * Math.max(0, -c) * Math.cos((y - 0.56) * 150 + s * 1.5), stack = 0.003 * bump(y, 0.158, 0.034) * Math.cos((y - 0.158) * 165 + 0.9 * s * outer + 0.5 * c), wild = 0.0011 * noise3(s * 2 + outer * 4, y * 9, c * 2);
-    const out = r + crease + knee + stack + wild + groove(y - 0.122) * 0.5 * smooth(0.14, 0.13, y);
+    const crease = 0.0032 * (Math.exp(-((s / 0.13) ** 2)) - 0.18) * smooth(1.05, 0.85, y) * smooth(0.1, 0.15, y), knee = 0.0022 * bump(y, 0.56, 0.055) * Math.max(0, -c) * Math.cos((y - 0.56) * 150 + s * 1.5), stack = 0.003 * bump(y, 0.158, 0.034) * Math.cos((y - 0.158) * 165 + 0.9 * s * outer + 0.5 * c), wild = 0.0011 * noise3(s * 2 + outer * 4, y * 9, c * 2);
+    const out = r + crease + knee + stack + wild;
     return v3(outer * HIP + s * out, y - 0.007 * c * smooth(0.16, 0.1, y), 0.0025 + c * out);
   }, { thick: 0.0018, closed: true, open: "u" });
   return net;
