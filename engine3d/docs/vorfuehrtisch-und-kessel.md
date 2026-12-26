@@ -31,3 +31,7 @@ Die Platte liegt auf 0,819 m, Gefäße stehen auf 0,82 m. Rechts der Mitte ist e
 | `r03-kruemel` | `part:r03-kruemel` | Splitterkrümel unter der Glocke |
 | `r03-schaum`, `r03-stein` | gleicher Name | in `r03-kesselinhalt` |
 | `leuchtstein-an` | `part:leuchtstein-an` | Druse und Adern im Stein |
+
+## Regal
+
+**Regal in wählbarer Breite:** `kit/rack.ts`. `rack(kit, { w, h, d, seed, levels, doors, ajar, sag, rails })` baut das Möbel: `levels` sind die Oberkanten der Böden, `doors` die Schranktüren darunter, `sag` der Durchhang je Boden. `stock(kit, möbel, [{ level, books, glass, front, to }])` räumt es ein, Bücher in Gruppen, Gläser und Dosen dazwischen. Gläser kosten je rund 1.000 Dreiecke, Bücher 130: Für die Bibliothek also `books` nahe 1. Unleserliche Handschrift auf Zetteln: `scrawl` in `kit/scrawl.ts`. Vorlage: `lehrsaal-regal`.
