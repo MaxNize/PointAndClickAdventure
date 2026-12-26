@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrsaal",
+    "player": { "x": 1760, "y": 430, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "iuvare.vorgestellt",
+      "honor.vorgestellt",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "zeit.s1w2"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-gang" },
+    { "do": "interact", "target": "hotspot-guttas-tuer", "verb": "open" },
+    { "do": "interact", "target": "hotspot-aushang", "verb": "look" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" }
+  ],
+  "expect": {
+    "flags": ["ordo.gesehen", "zeit.s1w4", "k1.w4.leihzettel", "memoria.vorgestellt"],
+    "without": ["zeit.s1w2", "gutta.tuer-offen", "k1.w2.gast"],
+    "items": ["leihzettel", "splitter"],
+    "ended": false
+  }
+}

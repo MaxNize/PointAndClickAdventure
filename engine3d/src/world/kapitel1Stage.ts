@@ -1,6 +1,6 @@
 // Prüfstand für die Räume von `kapitel1`, ohne Grafik: Klickstrahl aus der Kamera, freie Sicht, Grundriss der Graukästen, Abstand der Kameras.
 // Jeder Raum hat seine eigene Testdatei, sie fragt hier.
-import { Box3, PerspectiveCamera, Raycaster, Scene, Vector3, type Mesh, type Object3D } from "three/webgpu";
+import { Box3, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, type Mesh, type Object3D } from "three/webgpu";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { placementsOf } from "@engine/core/scene/placement.ts";
@@ -68,7 +68,28 @@ export function play(t: { after(fn: () => void): void }) {
     if (seen < ray.intersectObject(body, true)[0]!.distance - 1e-3) return "verdeckt";
     return pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts";
   };
-  return { runtime, actors, stage, camera, enter, look, aim, bodyOf, blockedAt, state: runtime.state };
+  /** Stellen im Bild (−1 bis 1), die das Ziel überdecken: ein Raster über seinem Umriss */
+  const spotsOn = (body: Object3D, many = 12): Vector2[] => {
+    const { min, max } = new Box3().setFromObject(body), seen = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => new Vector3(x, y, z).project(camera))));
+    const span = (v: number[], i: number) => { const [a, b] = [Math.max(-1, Math.min(...v)), Math.min(1, Math.max(...v))]; return a + ((b - a) * (i + 0.5)) / many; };
+    return Array.from({ length: many * many }, (_, i) => new Vector2(span(seen.map((p) => p.x), i % many), span(seen.map((p) => p.y), Math.floor(i / many))));
+  };
+  /** Welcher Anteil des Ziels im Bild lässt sich anklicken? Ein Klick auf die Mitte allein übersieht, was daneben davorsteht. */
+  const clickable = (target: string): { share: number; instead: string[] } => {
+    const body = bodyOf(target);
+    if (!body) return { share: 0, instead: ["kein Klickkörper"] };
+    body.updateWorldMatrix(true, true);
+    const ray = new Raycaster(), walls = solid();
+    const hits = spotsOn(body).flatMap((at) => {
+      ray.setFromCamera(at, camera); ray.layers.enableAll();
+      const own = ray.intersectObject(body, true)[0]?.distance;
+      if (own === undefined) return [];
+      const wall = ray.intersectObjects(walls, false)[0]?.distance ?? Infinity;
+      return [wall < own - 1e-3 ? "verdeckt" : pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts"];
+    });
+    return { share: hits.filter((h) => h === target).length / Math.max(1, hits.length), instead: [...new Set(hits)].filter((h) => h !== target) };
+  };
+  return { runtime, actors, stage, camera, enter, look, aim, clickable, bodyOf, blockedAt, state: runtime.state };
 }
 /** Alle Ziele, die es im Zustand `state` gibt */
 export const targetsOf = (id: string, state: WorldState) => {

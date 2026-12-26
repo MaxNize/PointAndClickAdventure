@@ -43,8 +43,14 @@ type Hour = "Tag" | "Abend";
 const HOURS: Record<string, (has: (flag: string) => boolean) => Hour | undefined> = {
   "zeit.s1w1": () => "Tag",
   "zeit.s1w1-techniken": () => "Tag",
-  // Abends zeigt Honor sein Blei, am nächsten Tag beginnt das Projekt.
-  "zeit.s1w2": (has) => (!has("k1.w2.begonnen") || has("k1.w2.freunde") ? "Tag" : has("k1.r02.vorbei") ? undefined : "Abend"),
+  // Abends zeigt Honor sein Blei, am nächsten Tag kommt das Projekt. Es ist wieder Abend, wenn der Leuchtstein in der Vitrine steht.
+  "zeit.s1w2": (has) => {
+    if (has("k1.r03.vorbei")) return has("k1.w2.vitrine") ? "Abend" : undefined;
+    return !has("k1.w2.begonnen") || has("k1.w2.freunde") ? "Tag" : has("k1.r02.vorbei") ? undefined : "Abend";
+  },
+  "zeit.s1w4": () => "Tag",
+  "zeit.s1w6": () => "Tag",
+  "zeit.s1w19": () => "Tag",
 };
 
 test("FA-E-54: `tag.abend` passt nach jedem Zeitsprung, die Lampe im Zimmer ist nur abends gelöscht", () => {

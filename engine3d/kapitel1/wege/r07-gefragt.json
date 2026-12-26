@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "festsaal",
+    "player": { "x": 2720, "y": 230, "facing": "front" },
+    "flags": ["kapitel1.begonnen", "lehrgang.betreten", "rezeptbuch.erhalten", "festsaal.betreten", "iuvare.vorgestellt", "zeit.s1w6"],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-lampe-salus", "verb": "look" },
+    { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
+    { "do": "choose", "option": "wem" },
+    { "do": "choose", "option": "drin" },
+    { "do": "choose", "option": "mach" },
+    { "do": "craft", "recipe": "klaerwasser" },
+    { "do": "combine", "a": "klaerwasser", "b": "brief-kranke-mutter" },
+    { "do": "choose", "option": "zu" },
+    { "do": "interact", "target": "patiens-charta-schueler-ohne-post", "verb": "talk" },
+    { "do": "choose", "option": "von" },
+    { "do": "choose", "option": "siegel" },
+    { "do": "choose", "option": "geruch" },
+    { "do": "choose", "option": "spaeter" },
+    { "do": "interact", "target": "salus-herba-schueler-mit-kranker-mutter", "verb": "talk" },
+    { "do": "choose", "option": "von" },
+    { "do": "choose", "option": "siegel" },
+    { "do": "choose", "option": "geruch" },
+    { "do": "choose", "option": "geben" },
+    { "do": "interact", "target": "patiens-charta-schueler-ohne-post", "verb": "talk" },
+    { "do": "choose", "option": "schreiben" },
+    { "do": "exit", "target": "hotspot-treppe-hinab" }
+  ],
+  "expect": {
+    "flags": ["k1.r07.begonnen", "k1.r07.klar", "k1.r07.geloest", "zeit.s1w19", "rettung.salus", "salus.vorgestellt", "patiens.vorgestellt"],
+    "items": ["heilkraut"],
+    "ended": true,
+    "without": [
+      "brief-kranke-mutter",
+      "k1.r07.gelesen",
+      "k1.r07.falscher",
+      "k1.r07.abgereist",
+      "k1.r07.splitter",
+      "klaerwasser",
+      "zeit.s1w6"
+    ]
+  }
+}

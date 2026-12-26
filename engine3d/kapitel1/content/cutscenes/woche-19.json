@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "woche-19",
+  "steps": [
+    { "type": "wait", "ms": 6600 },
+    { "type": "say", "text": "Schnee. Und auf dem Aushang steht: Prüfung." },
+    { "type": "wait", "ms": 900 },
+    { "type": "endGame" }
+  ]
+}

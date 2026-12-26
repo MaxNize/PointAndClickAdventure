@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "platz",
+  "frame": {
+    "position": [
+      60,
+      0,
+      -60
+    ],
+    "rotationY": 0,
+    "height": 12,
+    "outline": [
+      [
+        0,
+        0
+      ],
+      [
+        8000,
+        0
+      ],
+      [
+        8000,
+        3000
+      ],
+      [
+        0,
+        3000
+      ]
+    ],
+    "open": {
+      "walls": []
+    }
+  },
+  "cameras": {
+    "standard": {
+      "position": [
+        20,
+        1.35,
+        12.2
+      ],
+      "target": [
+        20,
+        3,
+        0
+      ],
+      "fov": 44,
+      "follow": {
+        "center": 20,
+        "deadZone": 2.4,
+        "factor": 0.3
+      }
+    }
+  },
+  "passages": {
+    "lehrgang": {
+      "how": "blende",
+      "ms": 1400
+    }
+  },
+  "assets": [
+    {
+      "id": "platz-huelle",
+      "at": [
+        0,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            26,
+            24,
+            0.4
+          ],
+          "at": [
+            20,
+            14,
+            -21
+          ],
+          "hotspot": "hotspot-incendium",
+          "color": "#3a262d"
+        },
+        {
+          "box": [
+            3,
+            14,
+            0.5
+          ],
+          "at": [
+            11,
+            6,
+            -20.6
+          ],
+          "color": "#ff8a3a"
+        },
+        {
+          "box": [
+            1.2,
+            12,
+            0.5
+          ],
+          "at": [
+            34,
+            14,
+            -20.6
+          ],
+          "color": "#ff8a3a"
+        },
+        {
+          "box": [
+            4,
+            0.3,
+            0.6
+          ],
+          "at": [
+            19.2,
+            0.7,
+            0.37
+          ],
+          "hotspot": "hotspot-bruestung",
+          "color": "#8a7a6a"
+        },
+        {
+          "box": [
+            11.6,
+            0.5,
+            0.5
+          ],
+          "at": [
+            21.4,
+            0.25,
+            0.37
+          ],
+          "color": "#6a5a55"
+        },
+        {
+          "box": [
+            2.5,
+            0.4,
+            0.1
+          ],
+          "at": [
+            19.3,
+            0.3,
+            0.66
+          ],
+          "hotspot": "hotspot-inschrift",
+          "color": "#b09a80"
+        },
+        {
+          "box": [
+            0.9,
+            2.1,
+            0.8
+          ],
+          "at": [
+            28.7,
+            1.05,
+            -0.5
+          ],
+          "hotspot": "hotspot-wache",
+          "color": "#2a1d24"
+        },
+        {
+          "box": [
+            2.1,
+            3.1,
+            0.3
+          ],
+          "at": [
+            12.6,
+            1.6,
+            0.5
+          ],
+          "hotspot": "hotspot-bogengang",
+          "color": "#120c14"
+        },
+        {
+          "box": [
+            2,
+            14,
+            1
+          ],
+          "at": [
+            7,
+            7,
+            -8
+          ],
+          "color": "#4a333b"
+        },
+        {
+          "box": [
+            2,
+            14,
+            1
+          ],
+          "at": [
+            33,
+            7,
+            -8
+          ],
+          "color": "#4a333b"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-incendium": {
+      "node": "hotspot:hotspot-incendium"
+    },
+    "hotspot-bruestung": {
+      "node": "hotspot:hotspot-bruestung"
+    },
+    "hotspot-inschrift": {
+      "node": "hotspot:hotspot-inschrift"
+    },
+    "hotspot-wache": {
+      "node": "hotspot:hotspot-wache"
+    },
+    "hotspot-bogengang": {
+      "node": "hotspot:hotspot-bogengang"
+    }
+  }
+}

@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 1,
+  "id": "platz",
+  "name": "Platz am Incendium",
+  "walkable": {
+    "outer": [
+      [
+        2280,
+        240
+      ],
+      [
+        5400,
+        240
+      ],
+      [
+        5400,
+        1700
+      ],
+      [
+        2280,
+        1700
+      ]
+    ]
+  },
+  "depth": {
+    "far": {
+      "y": 240,
+      "scale": 1
+    },
+    "near": {
+      "y": 1700,
+      "scale": 1
+    }
+  },
+  "spawns": {
+    "aus-dem-tor": {
+      "x": 3840,
+      "y": 1000,
+      "facing": "back"
+    }
+  },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": {
+        "not": {
+          "flag": "platz.betreten"
+        }
+      },
+      "then": [
+        {
+          "type": "setFlag",
+          "flag": "platz.betreten"
+        },
+        {
+          "type": "startCutscene",
+          "cutscene": "platz-ankunft"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-incendium": {
+      "name": "Incendium",
+      "walkTo": {
+        "x": 3840,
+        "y": 400
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "platz.gesehen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Ich lege den Kopf in den Nacken. Es geht immer noch weiter."
+              }
+            ],
+            "else": [
+              {
+                "type": "setFlag",
+                "flag": "platz.gesehen"
+              },
+              {
+                "type": "say",
+                "text": "Von der Kutsche aus war das ein Stein."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-bruestung": {
+      "name": "Brüstung",
+      "walkTo": {
+        "x": 3840,
+        "y": 400
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Oben ist der Stein ganz glatt. Da, wo die Hände liegen."
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "gebet.gesprochen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Einmal in der Woche. Das war es für mich."
+              }
+            ],
+            "else": [
+              {
+                "type": "startCutscene",
+                "cutscene": "gebet"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-inschrift": {
+      "name": "Inschrift",
+      "walkTo": {
+        "x": 3840,
+        "y": 420
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Einmal in der Woche. Sonst schweigt der Platz.“"
+          }
+        ]
+      }
+    },
+    "hotspot-wache": {
+      "name": "Wache",
+      "walkTo": {
+        "x": 5240,
+        "y": 300
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Sie sieht an mir vorbei. Schon die ganze Zeit."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Guten Abend."
+          },
+          {
+            "type": "wait",
+            "ms": 1600
+          },
+          {
+            "type": "say",
+            "text": "Dann eben nicht."
+          }
+        ]
+      }
+    },
+    "hotspot-bogengang": {
+      "name": "Bogengang",
+      "walkTo": {
+        "x": 2560,
+        "y": 280
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Der Gang im Ring. Er führt zurück zur Akademie."
+          }
+        ]
+      },
+      "exit": {
+        "room": "lehrgang",
+        "spawn": "von-platz",
+        "if": {
+          "flag": "gebet.gesprochen"
+        },
+        "else": [
+          {
+            "type": "say",
+            "text": "Erst das Gebet. Danach gehen wir alle."
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 3200,
+      "y": 400,
+      "facing": "back",
+      "walkTo": {
+        "x": 3200,
+        "y": 560
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Er zählt die Risse und kommt jedes Mal auf eine andere Zahl."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "gebet.gesprochen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Das glaubst du mir nie: Ich spüre meine Nase nicht mehr.",
+                "speaker": "fides-stannum-neuer-freund"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Das glaubst du mir nie: Ich habe ihn mir kleiner erzählt.",
+                "speaker": "fides-stannum-neuer-freund"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 3480,
+      "y": 400,
+      "facing": "back",
+      "walkTo": {
+        "x": 3480,
+        "y": 560
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Sie misst mit den Augen, wie weit es bis zum Stein ist."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "gebet.gesprochen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Stillstehen ist nichts für mich. Und jetzt sind auch noch meine Finger steif.",
+                "speaker": "audacia-ferrum-neue-freundin"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Da ist ein Geländer. Da steht aber nicht, warum.",
+                "speaker": "audacia-ferrum-neue-freundin"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 4200,
+      "y": 400,
+      "facing": "back",
+      "walkTo": {
+        "x": 4200,
+        "y": 560
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Regina. Sie steht, als hätte sie das schon hundertmal geübt."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "gebet.gesprochen"
+            },
+            "then": [
+              {
+                "type": "wait",
+                "ms": 900
+              },
+              {
+                "type": "say",
+                "text": "Gehen wir rein? Bitte schnell.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Mein Bruder sagt, man gewöhnt sich an ihn. Ich glaube, er hat gelogen.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 4480,
+      "y": 400,
+      "facing": "back",
+      "walkTo": {
+        "x": 4480,
+        "y": 560
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Blei. Er steht genau in der Mitte seiner Platte."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "gebet.gesprochen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Ich habe gezittert. Zweimal. Hoffentlich gibt das keinen Abzug.",
+                "speaker": "honor-plumbum-mitschueler"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Gibt es darauf Punkte? Er hat nichts von Punkten gesagt.",
+                "speaker": "honor-plumbum-mitschueler"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 4920,
+      "y": 520,
+      "facing": "left",
+      "walkTo": {
+        "x": 4790,
+        "y": 600
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Er schaut nicht zum Stein. Er schaut auf uns."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "gebet.gesprochen"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Bewundern und gehen, in dieser Reihenfolge. Der Bogengang ist links.",
+                "speaker": "cognitio-gutta-professor"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "gebet.vorbei"
+                },
+                "then": [
+                  {
+                    "type": "startDialog",
+                    "dialog": "gebet-gutta"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "An die Brüstung, wenn du so weit bist. Der Stein läuft nicht weg, ich schon.",
+                    "speaker": "cognitio-gutta-professor"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "kind-am-incendium",
+      "x": 2870,
+      "y": 520,
+      "facing": "right",
+      "walkTo": {
+        "x": 2940,
+        "y": 680
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "gebet.gesprochen"
+        }
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Sie singen es zum dritten Mal. Zum Stein schauen sie nicht einmal hin."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Er bat um eine Ernte und bekam die ganze Welt.",
+            "speaker": "kind-am-incendium"
+          }
+        ]
+      }
+    },
+    {
+      "character": "zweites-kind-am-incendium",
+      "x": 3010,
+      "y": 520,
+      "facing": "left",
+      "walkTo": {
+        "x": 2940,
+        "y": 680
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "gebet.gesprochen"
+        }
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Es singt mit, immer ein Wort zu spät."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Ich war der Bauer. Jetzt ist er dran.",
+            "speaker": "zweites-kind-am-incendium"
+          }
+        ]
+      }
+    }
+  ]
+}
