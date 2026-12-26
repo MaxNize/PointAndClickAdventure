@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "id": "zeit-s1w4",
   "steps": [
-    { "type": "wait", "ms": 2600 },
+    { "type": "wait", "ms": 900 },
     { "type": "clearFlag", "flag": "zeit.s1w2" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
     { "type": "setFlag", "flag": "zeit.s1w4" },
-    { "type": "wait", "ms": 3800 }
+    { "type": "wait", "ms": 5200 }
   ]
 }

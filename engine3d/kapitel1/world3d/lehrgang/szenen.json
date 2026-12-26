@@ -108,8 +108,24 @@
           ]
         }
       ],
+      "look": { "exposure": [[0, 0.02], [1.1, 0.02], [2.8, 1]] },
+      "plays": [{ "do": "text", "lines": ["Semester 1, Woche 4", "Geschichte der Alchemie"], "at": [1.4, 2], "until": 5.4 }],
+      "back": 0
+    },
+    "zeit-s1w20": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [8.6, 1.6, 2.6], "target": [12, 1.75, 2.2], "fov": 40 },
+            { "t": 6, "position": [8.9, 1.6, 2.57], "target": [12, 1.75, 2.2], "fov": 40 }
+          ]
+        }
+      ],
       "look": { "exposure": [[0, 1], [2.2, 0.08], [2.9, 0.08], [4.4, 1]] },
-      "plays": [{ "do": "text", "lines": ["Semester 1, Woche 4", "Geschichte der Alchemie"], "at": [3.4, 4.0], "until": 6.2 }],
+      "plays": [{ "do": "text", "lines": ["Semester 1, Woche 20", "Der letzte Abend"], "at": [3.4, 4.0], "until": 6.2 }],
       "back": 0
     },
     "zeit-s1w6": {

@@ -25,6 +25,6 @@
   "expect": {
     "flags": ["k1.r07.begonnen", "k1.r07.klar", "k1.r07.geloest", "zeit.s1w19", "k1.r07.gelesen", "k1.r07.abgereist", "salus.vorgestellt"],
     "without": ["brief-kranke-mutter", "rettung.salus", "heilkraut", "k1.r07.geht", "zeit.s1w6"],
-    "ended": true
+    "ended": false
   }
 }

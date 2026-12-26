@@ -32,7 +32,7 @@
   "expect": {
     "flags": ["k1.r07.begonnen", "k1.r07.klar", "k1.r07.geloest", "zeit.s1w19", "rettung.salus", "salus.vorgestellt", "patiens.vorgestellt"],
     "items": ["heilkraut"],
-    "ended": true,
+    "ended": false,
     "without": [
       "brief-kranke-mutter",
       "k1.r07.gelesen",
