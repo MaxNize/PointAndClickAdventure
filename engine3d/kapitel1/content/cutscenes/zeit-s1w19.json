@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s1w19",
+  "steps": [
+    {
+      "type": "wait",
+      "ms": 5200
+    },
+    {
+      "type": "setFlag",
+      "flag": "zeit.s1w19"
+    }
+  ]
+}

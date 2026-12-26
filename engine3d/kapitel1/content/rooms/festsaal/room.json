@@ -1,0 +1,1169 @@
+{
+  "schemaVersion": 1,
+  "id": "festsaal",
+  "name": "Festsaal",
+  "walkable": {
+    "outer": [
+      [
+        200,
+        170
+      ],
+      [
+        780,
+        170
+      ],
+      [
+        780,
+        620
+      ],
+      [
+        2420,
+        620
+      ],
+      [
+        2420,
+        170
+      ],
+      [
+        3000,
+        170
+      ],
+      [
+        3000,
+        1720
+      ],
+      [
+        200,
+        1720
+      ]
+    ],
+    "holes": [
+      [
+        [
+          680,
+          690
+        ],
+        [
+          1390,
+          690
+        ],
+        [
+          1390,
+          1620
+        ],
+        [
+          680,
+          1620
+        ]
+      ],
+      [
+        [
+          1810,
+          690
+        ],
+        [
+          2520,
+          690
+        ],
+        [
+          2520,
+          1620
+        ],
+        [
+          1810,
+          1620
+        ]
+      ]
+    ]
+  },
+  "depth": {
+    "far": {
+      "y": 170,
+      "scale": 1
+    },
+    "near": {
+      "y": 1720,
+      "scale": 1
+    }
+  },
+  "spawns": {
+    "von-lehrgang": {
+      "x": 2720,
+      "y": 230,
+      "facing": "front"
+    }
+  },
+  "parts": {
+    "koffer-offen": {
+      "visibleIf": {
+        "not": {
+          "flag": "k1.r07.geloest"
+        }
+      }
+    },
+    "koffer-zu": {
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "k1.r07.geloest"
+          },
+          {
+            "flag": "rettung.salus"
+          }
+        ]
+      }
+    }
+  },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": {
+        "not": {
+          "flag": "festsaal.betreten"
+        }
+      },
+      "then": [
+        {
+          "type": "setFlag",
+          "flag": "festsaal.betreten"
+        },
+        {
+          "type": "startCutscene",
+          "cutscene": "festsaal-ankunft"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-treppe-hinab": {
+      "name": "Treppe hinunter",
+      "walkTo": {
+        "x": 2720,
+        "y": 200
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Da geht es hinunter in den Gang. Von unten riecht es nach nassen Mänteln."
+          }
+        ]
+      },
+      "exit": {
+        "room": "lehrgang",
+        "spawn": "von-lehrsaal",
+        "if": {
+          "not": {
+            "flag": "k1.r07.geloest"
+          }
+        },
+        "else": [
+          {
+            "type": "startCutscene",
+            "cutscene": "zeit-s1w19"
+          },
+          {
+            "type": "changeRoom",
+            "room": "lehrgang",
+            "spawn": "von-lehrsaal"
+          }
+        ]
+      }
+    },
+    "hotspot-post": {
+      "name": "Posttisch",
+      "walkTo": {
+        "x": 1600,
+        "y": 635
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                {
+                  "flag": "k1.r07.begonnen"
+                },
+                {
+                  "not": {
+                    "flag": "k1.r07.geloest"
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Briefe, Päckchen, eine Pfütze. Hier ist Platz, um einen Brief auszubreiten."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Briefe und Päckchen, alle nass. Eins davon tickt."
+              }
+            ]
+          }
+        ],
+        "use": [
+          {
+            "type": "say",
+            "text": "Die anderen haben alle einen Namen. Keiner davon ist meiner."
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                {
+                  "flag": "k1.r07.begonnen"
+                },
+                {
+                  "not": {
+                    "flag": "k1.r07.geloest"
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "k1.r07.gelesen"
+                },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Klarer wird er nicht mehr. Leider."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "flag": "k1.r07.splitter"
+                    },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Der Name steht wieder da. Mehr brauche ich nicht."
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": {
+                          "not": {
+                            "flag": "k1.r07.klar"
+                          }
+                        },
+                        "then": [
+                          {
+                            "type": "removeItem",
+                            "item": "klaerwasser"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "startDialog",
+                        "dialog": "raetsel-r07-brief"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Hier gibt es nichts zu trennen."
+              }
+            ]
+          }
+        ],
+        "brief-kranke-mutter": [
+          {
+            "type": "say",
+            "text": "Der Tisch hilft mir nicht. Ich brauche etwas, das Wasser und Tinte trennt."
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                {
+                  "all": [
+                    {
+                      "flag": "k1.r07.begonnen"
+                    },
+                    {
+                      "not": {
+                        "flag": "k1.r07.geloest"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "not": {
+                    "flag": "k1.r07.gelesen"
+                  }
+                },
+                {
+                  "not": {
+                    "flag": "k1.r07.splitter"
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "removeItem",
+                "item": "splitter"
+              },
+              {
+                "type": "setFlag",
+                "flag": "k1.r07.splitter"
+              },
+              {
+                "type": "setFlag",
+                "flag": "k1.r07.klar"
+              },
+              {
+                "type": "wait",
+                "ms": 700
+              },
+              {
+                "type": "say",
+                "text": "Der Splitter wird warm. Nur der Name kommt zurück, in Gold: „Salus Herba“."
+              },
+              {
+                "type": "say",
+                "text": "Den Rest hat er nicht angerührt."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Dafür ist er zu schade."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-buehne": {
+      "name": "Bühne",
+      "walkTo": {
+        "x": 1160,
+        "y": 635
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Hier oben steht am Ende des Jahres jemand und hält eine Rede. Hoffentlich nicht ich."
+          }
+        ]
+      }
+    },
+    "hotspot-fenster": {
+      "name": "Fenster",
+      "walkTo": {
+        "x": 1990,
+        "y": 635
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Es regnet seit drei Tagen. Man sieht es sogar an den Briefen."
+          }
+        ]
+      }
+    },
+    "hotspot-suppe": {
+      "name": "Suppentopf",
+      "walkTo": {
+        "x": 1750,
+        "y": 1290
+      },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Rübensuppe. Der Löffel steht von allein."
+          }
+        ],
+        "use": [
+          {
+            "type": "say",
+            "text": "Danke. Ich merke gar nicht, ob ich Hunger habe."
+          }
+        ]
+      }
+    },
+    "hotspot-koffer": {
+      "name": "Koffer",
+      "walkTo": {
+        "x": 1500,
+        "y": 1540
+      },
+      "facing": "left",
+      "visibleIf": {
+        "any": [
+          {
+            "not": {
+              "flag": "k1.r07.geloest"
+            }
+          },
+          {
+            "flag": "rettung.salus"
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "k1.r07.geloest"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Zu und leer. Den Topf hat er auf den Tisch gestellt."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Ein halb gepackter Koffer. Hemden, ein Topf, noch mehr Hemden."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-regina": {
+      "name": "Regina Aurum",
+      "walkTo": {
+        "x": 1500,
+        "y": 1550
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Regina Aurum“. Sie hat ihre Lampe geputzt. Nur ihre."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-vita": {
+      "name": "Vita",
+      "walkTo": {
+        "x": 1500,
+        "y": 1550
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Vita“. Nur ein Wort. Bei den anderen stehen zwei."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-honor": {
+      "name": "Honor Plumbum",
+      "walkTo": {
+        "x": 1700,
+        "y": 1550
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Honor Plumbum“. Sie hängt ganz gerade. Er hat bestimmt nachgemessen."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-fides": {
+      "name": "Fides Stannum",
+      "walkTo": {
+        "x": 1700,
+        "y": 1550
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Fides Stannum“. Dass sie da hängt, hat er mir schon dreimal erzählt."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-dominae": {
+      "name": "Dominae Feroces",
+      "walkTo": {
+        "x": 1500,
+        "y": 1450
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Dominae Feroces“. Jemand hat dem Schild ein Gesicht gemalt. Er selbst, nehme ich an."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-salus": {
+      "name": "Salus Herba",
+      "walkTo": {
+        "x": 1500,
+        "y": 1450
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Salus Herba“. Hinter dem Schild steckt ein trockener Kräuterzweig."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-patiens": {
+      "name": "Patiens Charta",
+      "walkTo": {
+        "x": 1700,
+        "y": 1450
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Patiens Charta“. Das Schild ist aus Papier. Es hält trotzdem."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-audacia": {
+      "name": "Audacia Ferrum",
+      "walkTo": {
+        "x": 1700,
+        "y": 1450
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Audacia Ferrum“. Am Glas ist ein Fingerabdruck. Von unten kommt man da nicht hin."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-placere": {
+      "name": "Placere Mel",
+      "walkTo": {
+        "x": 1500,
+        "y": 1210
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Placere Mel“. Möglichst nah an der von Plus. Das ist kein Zufall."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-venia": {
+      "name": "Venia Argilla",
+      "walkTo": {
+        "x": 1500,
+        "y": 1210
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Venia Argilla“. Das kleinste Schild von allen. Sie hat es selbst geschrieben."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-semper": {
+      "name": "Semper Filum",
+      "walkTo": {
+        "x": 1700,
+        "y": 1210
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Semper Filum“. Ein Faden führt hinüber zur Lampe nebenan."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-cautus": {
+      "name": "Cautus Corium",
+      "walkTo": {
+        "x": 1700,
+        "y": 1210
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Cautus Corium“. Doppelt aufgehängt. Sicher ist sicher."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-plus": {
+      "name": "Plus Argentum",
+      "walkTo": {
+        "x": 1500,
+        "y": 970
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Plus Argentum“. Er hat gefragt, ob das Schild echtes Silber ist."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-fortuna": {
+      "name": "Fortuna Cuprum",
+      "walkTo": {
+        "x": 1500,
+        "y": 970
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Fortuna Cuprum“. Kupfer. Die Aufhängung ist geflickt, aber ordentlich."
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-gloria": {
+      "name": "Gloria Vitrum",
+      "walkTo": {
+        "x": 1700,
+        "y": 970
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Gloria Vitrum“. Kein Staub, nicht einmal oben. Wie hat sie das gemacht?"
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-prudens": {
+      "name": "Prudens Cortex",
+      "walkTo": {
+        "x": 1700,
+        "y": 970
+      },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "„Prudens Cortex“. Zu dem Namen kenne ich noch kein Gesicht. Gesichter merke ich mir sowieso schlecht."
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "iuvare-sal-professor-alchemie",
+      "x": 1330,
+      "y": 585,
+      "facing": "right",
+      "walkTo": {
+        "x": 1510,
+        "y": 640
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Der Professor verteilt die Post. Sein Ärmel tropft."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "not": {
+                "flag": "k1.r07.begonnen"
+              }
+            },
+            "then": [
+              {
+                "type": "startDialog",
+                "dialog": "r07-post"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "rettung.salus"
+                },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Angekommen? Super. Dann bist du ab heute schneller als die Post.",
+                    "speaker": "iuvare-sal-professor-alchemie"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "flag": "k1.r07.geloest"
+                    },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Angekommen ist er also. Lass ihm ein bisschen Zeit.",
+                        "speaker": "iuvare-sal-professor-alchemie"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": {
+                          "flag": "k1.r07.klar"
+                        },
+                        "then": [
+                          {
+                            "type": "say",
+                            "text": "Zwei wollen ihn haben? Dann frag etwas, das nur einer wissen kann.",
+                            "speaker": "iuvare-sal-professor-alchemie"
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "say",
+                            "text": "Kleiner Tipp: Was trennt noch mal, was nicht zusammengehört? Steht in deinem Buch.",
+                            "speaker": "iuvare-sal-professor-alchemie"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "give": {
+        "brief-kranke-mutter": [
+          {
+            "type": "say",
+            "text": "Nicht mir. Ich bin heute nur der Bote vom Boten.",
+            "speaker": "iuvare-sal-professor-alchemie"
+          }
+        ]
+      }
+    },
+    {
+      "character": "salus-herba-schueler-mit-kranker-mutter",
+      "x": 1344,
+      "y": 1380,
+      "facing": "right",
+      "walkTo": {
+        "x": 1490,
+        "y": 1380
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "k1.r07.abgereist"
+        }
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "k1.r07.geloest"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Kraut. Er packt wieder aus. Zuerst den Topf."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Kraut, getrocknet. Er packt einen Koffer und sieht dabei immer wieder zum Posttisch."
+              }
+            ]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "k1.r07.geloest"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Hast du schon gegessen? Setz dich. Hier ist noch frei.",
+                "speaker": "salus-herba-schueler-mit-kranker-mutter"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "k1.r07.begonnen"
+                },
+                "then": [
+                  {
+                    "type": "startDialog",
+                    "dialog": "r07-salus"
+                  },
+                  {
+                    "type": "if",
+                    "cond": {
+                      "flag": "k1.r07.fuer-salus"
+                    },
+                    "then": [
+                      {
+                        "type": "clearFlag",
+                        "flag": "k1.r07.fuer-salus"
+                      },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "flag": "k1.r07.klar"
+                        },
+                        "then": [
+                          {
+                            "type": "if",
+                            "cond": {
+                              "flag": "k1.r07.gelesen"
+                            },
+                            "then": [
+                              {
+                                "type": "startCutscene",
+                                "cutscene": "r07-verletzt"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "startCutscene",
+                                "cutscene": "r07-zugestellt"
+                              }
+                            ]
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "say",
+                            "text": "Noch nicht. Erst will ich sehen, was davon noch zu lesen ist."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Hast du schon gegessen? Ich nicht. Ich muss nach Hause, bevor es zu spät ist.",
+                    "speaker": "salus-herba-schueler-mit-kranker-mutter"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "give": {
+        "brief-kranke-mutter": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "k1.r07.klar"
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "k1.r07.gelesen"
+                },
+                "then": [
+                  {
+                    "type": "startCutscene",
+                    "cutscene": "r07-verletzt"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "startCutscene",
+                    "cutscene": "r07-zugestellt"
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Noch nicht. Erst will ich sehen, was davon noch zu lesen ist."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "patiens-charta-schueler-ohne-post",
+      "x": 1856,
+      "y": 1000,
+      "facing": "left",
+      "walkTo": {
+        "x": 1710,
+        "y": 1000
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Papier. Er steht so, dass er den Posttisch sieht. Schon länger, glaube ich."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "k1.r07.geloest"
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "patiens.vorgestellt"
+                },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Morgen kommt wieder Post. Bestimmt.",
+                    "speaker": "patiens-charta-schueler-ohne-post"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "startDialog",
+                    "dialog": "r07-suppe"
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "k1.r07.falscher"
+                },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Frag den mit dem Koffer. Der riecht wie das Siegel aussieht.",
+                    "speaker": "patiens-charta-schueler-ohne-post"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "flag": "k1.r07.begonnen"
+                    },
+                    "then": [
+                      {
+                        "type": "startDialog",
+                        "dialog": "r07-patiens"
+                      },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "flag": "k1.r07.fuer-patiens"
+                        },
+                        "then": [
+                          {
+                            "type": "clearFlag",
+                            "flag": "k1.r07.fuer-patiens"
+                          },
+                          {
+                            "type": "if",
+                            "cond": {
+                              "any": [
+                                {
+                                  "flag": "k1.r07.gelesen"
+                                },
+                                {
+                                  "flag": "k1.r07.splitter"
+                                }
+                              ]
+                            },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "Nein. Er gehört Salus Herba."
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "if",
+                                "cond": {
+                                  "flag": "k1.r07.falscher"
+                                },
+                                "then": [
+                                  {
+                                    "type": "say",
+                                    "text": "Den Fehler mache ich nicht zweimal."
+                                  }
+                                ],
+                                "else": [
+                                  {
+                                    "type": "if",
+                                    "cond": {
+                                      "flag": "k1.r07.klar"
+                                    },
+                                    "then": [
+                                      {
+                                        "type": "startCutscene",
+                                        "cutscene": "r07-falsch"
+                                      }
+                                    ],
+                                    "else": [
+                                      {
+                                        "type": "say",
+                                        "text": "Noch nicht. Erst will ich sehen, was davon noch zu lesen ist."
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Ist Post da? Für mich? Egal, was.",
+                        "speaker": "patiens-charta-schueler-ohne-post"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "give": {
+        "brief-kranke-mutter": [
+          {
+            "type": "if",
+            "cond": {
+              "any": [
+                {
+                  "flag": "k1.r07.gelesen"
+                },
+                {
+                  "flag": "k1.r07.splitter"
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Nein. Er gehört Salus Herba."
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "flag": "k1.r07.falscher"
+                },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Den Fehler mache ich nicht zweimal."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "flag": "k1.r07.klar"
+                    },
+                    "then": [
+                      {
+                        "type": "startCutscene",
+                        "cutscene": "r07-falsch"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Noch nicht. Erst will ich sehen, was davon noch zu lesen ist."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

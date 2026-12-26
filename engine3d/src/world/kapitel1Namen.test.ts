@@ -21,7 +21,7 @@ const acquaintanceOf = (folder: string, id: string): { known?: unknown } | undef
 test("FA-E-48: `until` und `known` nennen dasselbe Flag, in jedem Spiel", () => {
   const strangers = games.flatMap(({ id, folder, content: { characters } }) => [...characters].flatMap(([who, { def }]) => (def.unknown ? [{ who: `${id}: ${who}`, until: def.unknown.until, known: acquaintanceOf(folder, who)?.known }] : [])));
   assert.deepEqual(strangers.filter(({ until, known }) => JSON.stringify(until) !== JSON.stringify(known)), []);
-  assert.deepEqual(strangers.map(({ who }) => who).sort(), ["audacia-ferrum-neue-freundin", "fides-stannum-neuer-freund", "honor-plumbum-mitschueler", "iuvare-sal-professor-alchemie"].map((who) => `kapitel1: ${who}`));
+  assert.deepEqual(strangers.map(({ who }) => who).sort(), ["audacia-ferrum-neue-freundin", "fides-stannum-neuer-freund", "honor-plumbum-mitschueler", "iuvare-sal-professor-alchemie", "patiens-charta-schueler-ohne-post", "salus-herba-schueler-mit-kranker-mutter"].map((who) => `kapitel1: ${who}`));
 });
 
 /** Nur, was die Sprechblase beim Zeigen und Messen anfasst */
