@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-wunsch-vita",
+  "steps": [
+    { "type": "wait", "ms": 1400 },
+    { "type": "say", "text": "Ich wünsche mir, dass er nie mehr verlischt." },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k1.r03.kruemel" },
+    { "type": "setFlag", "flag": "k1.r03.stein" },
+    { "type": "wait", "ms": 3000 },
+    {
+      "type": "say",
+      "text": "Sheesh, Vita, du bist ja voll der Main Character. Kein Cap.",
+      "speaker": "dominae-feroces-klassenclown"
+    },
+    { "type": "say", "text": "Er ist ganz warm." },
+    { "type": "wait", "ms": 800 },
+    {
+      "type": "say",
+      "text": "Wunderbar! Den behalte ich. Als Vorzeigestück.",
+      "speaker": "novitas-fumus-trends-in-alchemie"
+    },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Sagt allen, ich war dabei.", "speaker": "dominae-feroces-klassenclown" },
+    { "type": "wait", "ms": 800 },
+    { "type": "setFlag", "flag": "rettung.dominae" },
+    { "type": "setFlag", "flag": "k1.r03.vorbei" },
+    { "type": "wait", "ms": 400 }
+  ]
+}

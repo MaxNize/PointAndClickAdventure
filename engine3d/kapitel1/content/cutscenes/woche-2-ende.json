@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "woche-2-ende",
+  "steps": [
+    { "type": "walkTo", "x": 885, "y": 230 },
+    { "type": "face", "facing": "back" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Da steht er schon. Hinter Glas." },
+    { "type": "wait", "ms": 1500 },
+    { "type": "say", "text": "Unser Leuchtstein." },
+    { "type": "setFlag", "flag": "k1.w2.vitrine" },
+    { "type": "wait", "ms": 6500 },
+    { "type": "endGame" }
+  ]
+}
