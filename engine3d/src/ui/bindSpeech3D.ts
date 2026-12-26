@@ -36,7 +36,7 @@ function showLine(bubble: HTMLElement, line: SpeechLine | undefined, name: strin
 export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: SpeechScene): () => void {
   const { runtime } = host;
   let line: SpeechLine | undefined, size = { width: 0, height: 0 }, sized = "", below: SpeechLine | undefined, blocks: Block[] = [], /** Im ersten Bild eines Satzes steht die Kamera beim Sprecher. Dann zeigt sich, ob die Blase über den Kopf passt, danach bricht sie nicht mehr um. */ fresh = false;
-  const measure = (maxWidth: number) => { bubble.style.maxWidth = `${maxWidth}px`; size = { width: bubble.offsetWidth, height: bubble.offsetHeight }; };
+  const measure = (maxWidth: number) => { bubble.style.maxWidth = `${maxWidth}px`; return (size = { width: bubble.offsetWidth, height: bubble.offsetHeight }); };
   const place = () => {
     if (!line || bubble.hidden) return;
     const view = playArea.now, key = `${view.width}x${view.height} ${line.text}`, seen = line === below ? undefined : scene.headAt(line.actor);
@@ -64,8 +64,8 @@ export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: Spee
     const seen = fresh && line && !bubble.hidden && line !== below ? scene.headAt(line.actor) : undefined;
     fresh = false;
     if (!seen) return;
-    const view = playArea.now, width = widthFor(playArea.toLocal(seen), size, blocks, view);
-    if (width > BUBBLE.maxWidth * bubbleScale(view)) { measure(width); place(); }
+    measure(widthFor(measure, playArea.toLocal(seen), headsOf(scene, line!.actor, seen), blocks, playArea.now));
+    place();
   };
   const refresh = () => {
     showLine(bubble, host.held || (line && scene.dismissed.has(line)) ? undefined : line, line && displayName(runtime.content, line.character, runtime.state));
