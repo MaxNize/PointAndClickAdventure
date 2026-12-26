@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "venia-argilla-armes-maedchen",
+  "name": "Venia Argilla",
+  "unknown": { "name": "Ton", "until": { "flag": "venia.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#d98b6a",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}
