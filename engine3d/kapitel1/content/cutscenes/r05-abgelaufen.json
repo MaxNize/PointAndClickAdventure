@@ -8,7 +8,7 @@
       "text": "Der Sand ist durch. Auch das ist ein Ergebnis. Bestanden, knapp.",
       "speaker": "statist-pruefer"
     },
-    { "type": "say", "text": "Es hat gerade erst angefangen, mir zu gehorchen." },
+    { "type": "say", "text": "Ein Glas mehr, und er hätte mir gehorcht." },
     { "type": "wait", "ms": 900 },
     { "type": "say", "text": "Fertig! Die schwere! Hat das jemand gesehen?", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" },
     { "type": "wait", "ms": 800 },

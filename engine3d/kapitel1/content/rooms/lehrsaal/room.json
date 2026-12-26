@@ -172,7 +172,7 @@
                 "cond": { "flag": "rettung.salus" },
                 "then": [{ "type": "say", "text": "Leer. Alle haben ihren Zettel abgeholt." }],
                 "else": [
-                  { "type": "say", "text": "Ein Zettel liegt noch da. „Salus Herba.“ Den hat keiner abgeholt." }
+                  { "type": "say", "text": "Ein Zettel liegt noch da. „Salus Herba.“ Sonst steht nichts darauf." }
                 ]
               }
             ],
@@ -939,7 +939,7 @@
                         "else": [
                           {
                             "type": "say",
-                            "text": "Eine Drei. Falsch gemischt? Super. Jetzt weißt du was, das nicht im Buch steht.",
+                            "text": "Eine Drei. Falsch gemischt? Super. Jetzt weißt du was, das nicht im Rezeptbuch steht.",
                             "speaker": "iuvare-sal-professor-alchemie"
                           }
                         ]
@@ -1044,7 +1044,7 @@
             "else": [
               {
                 "type": "say",
-                "text": "Der Herr mit dem Siegelwachs will mich nach den Ferien sprechen. Mich! Was war noch mal die Frage?",
+                "text": "Der Herr von der Regierung will mich nach den Ferien sprechen. Mich! Was war noch mal die Frage?",
                 "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
               }
             ]

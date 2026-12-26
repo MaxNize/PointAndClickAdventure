@@ -302,7 +302,7 @@
                                                     "then": [
                                                       {
                                                         "type": "say",
-                                                        "text": "„Semesterprüfung im Prüfungssaal, die Treppe hinauf. Die Sanduhr wartet nicht.“"
+                                                        "text": "„Semesterprüfung im Prüfungssaal, die Treppe hinauf. Die Sanduhr wartet nicht.“ Daneben sucht jemand einen Handschuh. Links, Wolle."
                                                       }
                                                     ],
                                                     "else": [
