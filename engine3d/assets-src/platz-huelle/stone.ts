@@ -1,8 +1,10 @@
 // Der Stein aus der Nähe: dieselben großen Risse wie auf dem Vorplatz (src/hauptspiel/forecourt/incendium.ts), hier als Spalten im Netz.
 // Ihr Fuß ist mannshoch breit. Die Glut steht tief darin und beleuchtet nur ihre Wände. Sie ruht: nichts pulsiert.
+// Die Oberfläche besteht aus Bruchflächen in zwei Größen (facets.ts), jede mit scharfen Graten zu ihren Nachbarn.
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { mix, rgb, type Tone } from "../aussicht-korridor/brush.ts";
 import type { Kit } from "../kit/types.ts";
+import { along, cells, type Flake, overlay, refine } from "./facets.ts";
 import { clamp, MID, smooth, STONE } from "./plan.ts";
 
 type P = readonly [x: number, y: number];
@@ -17,9 +19,7 @@ const CRACKS: readonly Crack[] = [
   { line: [[-6, 26], [2, 23], [5, 17], [9, 16]], low: 0.32, high: 0.08 },
   { line: [[21, 16], [28, 12], [27, 5]], low: 0.24, high: 0.1 },
 ];
-const HOT = rgb(0xff8a3a), COAL = rgb(0xa8341c), ROCK = rgb(0x3a262d), LIT = rgb(0x6d4a50), DARK = rgb(0x120b11);
-/** Schichten liegen schräg, wie der Stein einst aufschlug */
-const LAYER = new Vector3(0.34, 0.93, 0.12).normalize();
+const HOT = rgb(0xff8a3a), COAL = rgb(0x9c2f18), CRUST = rgb(0x1f151b), PALE = rgb(0x3a2a30), LIT = rgb(0x6a5668), DARK = rgb(0x0f090e), DUSK = rgb(0x4a3448), EMBER = rgb(0x64190d);
 
 /** Teilt jede Strecke mehrmals und schiebt die Mitte zur Seite: So bricht Stein. */
 function shatter(line: readonly P[], roll: () => number, times: number): P[] {
@@ -31,45 +31,49 @@ function shatter(line: readonly P[], roll: () => number, times: number): P[] {
 export function stone(kit: Kit): { rock: BufferGeometry; glow: BufferGeometry[] } {
   const roll = kit.rng("incendium-nah"), [hx, hy, hz] = STONE.half, [, cy, cz] = STONE.at;
   const lines = CRACKS.map(({ line, low, high }) => { const points = shatter(line, roll, 4), last = points.length - 1; return points.map(([x, y], i) => ({ x, y, w: (low + (high - low) * (i / last)) * (0.4 + 0.95 * roll()) * Math.min(1, (last - i) / 3 + 0.12) })); });
-  /** Abstand zur nächsten Spalte in halben Breiten, 0 in der Mitte */
-  const near = (x: number, y: number): number => {
-    let best = 9;
+  /** Nächste Spalte: Abstand in halben Breiten (0 in der Mitte), Abstand zum Rand in Metern und Richtung dorthin. Weiter als 7 m zählt keine. */
+  const near = (x: number, y: number) => {
+    const best = { n: 99, d: 7, dx: 0, dy: 0 };
     for (const points of lines) for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1], b = points[i], dx = b.x - a.x, dy = b.y - a.y, t = clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy)), d = Math.hypot(x - a.x - dx * t, y - a.y - dy * t) / Math.max(0.12, a.w + (b.w - a.w) * t);
-      if (d < best) best = d;
+      const a = points[i - 1], b = points[i];
+      if (x < Math.min(a.x, b.x) - 7 || x > Math.max(a.x, b.x) + 7 || y < Math.min(a.y, b.y) - 7 || y > Math.max(a.y, b.y) + 7) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, t = clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy)), px = a.x + dx * t - x, py = a.y + dy * t - y, wide = Math.max(0.12, a.w + (b.w - a.w) * t), far = Math.hypot(px, py);
+      best.n = Math.min(best.n, far / wide);
+      if (far - wide < best.d) Object.assign(best, { d: far - wide, dx: px / (far || 1), dy: py / (far || 1) });
     }
     return best;
   };
-  // Große Bruchebenen: Jede schneidet die Wölbung flach ab, ihre Kanten sind die Grate des Steins.
-  const planes = Array.from({ length: 170 }, () => ({ x: (roll() - 0.5) * 84, y: roll() * 58 - 6, sx: (roll() - 0.5) * 1.1, sy: (roll() - 0.42) * 0.95, d: 0.6 + 3.4 * roll() }));
-  /** Vorderkante des Steins an der Stelle (x ab der Mitte, y über dem Boden) */
-  const depth = (x: number, y: number): number => {
-    const round = 1 - (x / hx) ** 2 - ((y - cy) / hy) ** 2, front = cz + hz * Math.sqrt(Math.max(0.0004, round));
-    let cut = 0;
-    for (const p of planes) { const [dx, dy] = [x - p.x, y - p.y], r = Math.hypot(dx, dy); if (r < 17) cut = Math.max(cut, p.d + p.sx * dx + p.sy * dy - (r / 17) ** 4 * 9); }
-    const band = (x * LAYER.x + y * LAYER.y) * 0.34 + kit.noise(x * 0.09, y * 0.09, 3) * 5, step = band - Math.floor(band);
-    return front - cut + 0.55 * smooth(0, 0.8, step) - 0.55 * smooth(0.86, 1, step) + (kit.noise(x * 0.55, y * 0.55, 5) - 0.5) * 0.7 + (kit.noise(x * 1.9, y * 1.9, 8) - 0.5) * 0.22;
+  // Große Schollen, wie der Aufschlag sie gebrochen hat, darin die kleineren Abschläge
+  const area = [-58, -9, 58, 62] as const, big = cells(roll, area, 8, 0.74, 5, along(0.05, [0.9, -0.44], 0.35)), small = cells(roll, area, 2.7, 0.4, 1.1, along(0.09, [0.95, 0.3], 0.4));
+  const round = (x: number, y: number) => cz + hz * Math.sqrt(Math.max(0.0004, 1 - (x / hx) ** 2 - ((y - cy) / hy) ** 2));
+  /** Kein Abschlag reicht tiefer als `DEEPEST`, sonst läge der Stein dort hinter der Sicht der Kamera. Grate bleiben, wo sie sind. */
+  const DEEPEST = 7, held = (v: number) => (v < 0 ? DEEPEST * (Math.exp(v / DEEPEST) - 1) : v), share = (v: number) => (v < 0 ? Math.exp(v / DEEPEST) : 1);
+  const base = (x: number, y: number) => round(x, y) + held(big.at(x, y)) + small.at(x, y);
+  const rough = (x: number, y: number) => (kit.noise(x * 0.8, y * 0.8, 5) - 0.5) * 0.3 + (kit.noise(x * 2.6, y * 2.6, 8) - 0.5) * 0.12;
+  const carved = (x: number, y: number, n: number) => base(x, y) + rough(x, y) - 2.6 * (1 - smooth(0.55, 1.12, n));
+  const spots: number[] = [], colors: number[] = [], index: number[] = [], normal = new Vector3(), e = 0.05;
+  /** Kante der Maschen: fein an den Spalten, mittel im Blickfeld, sonst grob */
+  const mesh = (x: number, y: number) => { const away = Math.max(0, -22 - x, x - 25, -3 - y, y - 28); return Math.min(0.62 + away * 0.16, Math.max(0.2, 0.2 + 0.4 * Math.max(0, near(x, y).d - 0.35)) + away * 0.05); };
+  const paint = (x: number, y: number, one: Flake, two: Flake, own: number): Tone => {
+    const { n, d, dx, dy } = near(x, y);
+    const [ax, ay] = one.slope(x, y), [bx, by] = two.slope(x, y), k = 0.35 + 0.65 * share(big.at(x, y));
+    normal.set((round(x - e, y) - round(x + e, y)) / (2 * e) - ax * k - bx, (round(x, y - e) - round(x, y + e)) / (2 * e) - ay * k - by, 1).normalize();
+    // Letztes Licht von oben links, kalt. Schein der Mulde von unten. Die Kruste selbst ist fast schwarz.
+    const sky = clamp(normal.y * 0.95 - normal.x * 0.6 + 0.16), low = clamp(0.22 - normal.y * 1.1) * Math.exp(-Math.max(0, y + 3) / 7), grain = kit.noise(x * 1.3, y * 1.3, 2) * 0.6 + kit.noise(x * 4.1, y * 4.1, 6) * 0.4;
+    let tone = mix(mix(DARK, CRUST, 0.45 + 0.75 * grain), PALE, own * 0.5);
+    tone = mix(tone, LIT, sky ** 1.7 * (0.62 + 0.45 * grain) * (0.85 + 0.3 * own));
+    tone = mix(tone, COAL, low * 0.6);
+    // Neben der Spalte glimmt nur, was sich ihr zuneigt.
+    tone = mix(tone, COAL, 0.75 * clamp(normal.x * dx + normal.y * dy + 0.12) * Math.exp(-Math.max(0, d) / 0.75));
+    tone = mix(tone, DUSK, 0.5 * smooth(14, 44, y));
+    // In der Spalte: unten hell, die Wand hinauf rasch dunkler. Auf der Kruste daneben bleibt nichts davon.
+    return mix(tone, mix(mix(HOT, EMBER, smooth(0.12, 0.45, n)), DARK, 0.75 * smooth(0.5, 1, n)), smooth(1.25, 0.85, n));
   };
-  const carved = (x: number, y: number, n: number) => depth(x, y) - 2.6 * (1 - smooth(0.55, 1.12, n));
-  // Maschen von 0,28 m im Blickfeld, nach außen gröber
-  const steps = (from: number, to: number, fine: readonly [number, number]) => { const out = [from]; while (out.at(-1)! < to) { const at = out.at(-1)!, away = Math.max(0, fine[0] - at, at - fine[1]); out.push(at + 0.28 + away * 0.09); } return out; };
-  const xs = steps(-56, 56, [-20, 24]), ys = steps(-6.5, 60, [-1, 26]), spots: number[] = [], colors: number[] = [], index: number[] = [], n = new Vector3(), e = 0.2;
-  for (const y of ys) for (const x of xs) {
-    const c = near(x, y), z = carved(x, y, c);
-    n.set(-(depth(x + e, y) - depth(x - e, y)) / (2 * e), -(depth(x, y + e) - depth(x, y - e)) / (2 * e), 1).normalize();
-    // Letztes Licht von oben und links, Schein der Mulde von unten, nach oben verliert sich der Stein im Dunst des Abends.
-    const sky = clamp(n.y * 1.15 - n.x * 0.75 + 0.08), low = clamp(0.35 - n.y * 0.9) * Math.exp(-Math.max(0, y + 2) / 9), layer = 0.7 + 0.3 * kit.noise(x * 0.8, y * 1.1, 2) + 0.3 * kit.noise(x * 3.1, y * 3.1, 6);
-    let tone = mix(mix(DARK, ROCK, 0.5 * layer + 0.12), LIT, sky * 0.8);
-    tone = mix(tone, COAL, low * 0.55);
-    tone = mix(tone, COAL, 0.34 * Math.exp(-Math.max(0, c - 1.1) * 1.5) * smooth(1, 1.12, c));
-    tone = mix(tone, mix(HOT, COAL, smooth(0.2, 0.7, c)), smooth(1.08, 0.8, c));
-    spots.push(MID + x, y, z); colors.push(...tone.map(Math.round), 0);
-  }
-  const w = xs.length;
-  for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < w - 1; i++) {
-    const a = j * w + i, out = (k: number) => (((spots[k * 3] - MID) / hx) ** 2 + ((spots[k * 3 + 1] - cy) / hy) ** 2) > 0.985;
-    if (out(a) && out(a + 1) && out(a + w) && out(a + w + 1)) continue;
-    index.push(a, a + 1, a + w + 1, a, a + w + 1, a + w);
+  for (const { corners, one, two } of overlay(big, small)) {
+    if (corners.every(([x, y]) => (x / hx) ** 2 + ((y - cy) / hy) ** 2 > 0.97)) continue;
+    const { points, triangles } = refine(corners, mesh), first = spots.length / 3, own = 0.5 * one.own + 0.5 * two.own;
+    for (const [x, y] of points) { spots.push(MID + x, y, carved(x, y, near(x, y).n)); colors.push(...paint(x, y, one, two, own).map(Math.round), 0); }
+    for (const i of triangles) index.push(first + i);
   }
   const rock = new BufferGeometry(), count = spots.length / 3;
   rock.setAttribute("position", new BufferAttribute(Float32Array.from(spots), 3));
@@ -83,7 +87,7 @@ export function stone(kit: Kit): { rock: BufferGeometry; glow: BufferGeometry[] 
     const p: number[] = [], id: number[] = [];
     points.forEach(({ x, y, w: wide }, i) => {
       const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)], len = Math.hypot(b.x - a.x, b.y - a.y), [nx, ny] = [(b.y - a.y) / len, -(b.x - a.x) / len], half = wide * 0.26;
-      for (const s of [-1, 1]) { const [px, py] = [x + nx * half * s, y + ny * half * s]; p.push(MID + px, py, carved(px, py, 0) + 0.2); }
+      for (const s of [-1, 1]) { const [px, py] = [x + nx * half * s, y + ny * half * s]; p.push(MID + px, py, carved(px, py, 0) + 0.25); }
       if (i) { const k = i * 2; id.push(k - 2, k - 1, k + 1, k - 2, k + 1, k); }
     });
     const g = new BufferGeometry(), many = p.length / 3;
@@ -96,4 +100,3 @@ export function stone(kit: Kit): { rock: BufferGeometry; glow: BufferGeometry[] 
   });
   return { rock, glow };
 }
-export type { Tone };

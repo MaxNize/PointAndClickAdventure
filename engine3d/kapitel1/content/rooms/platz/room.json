@@ -141,7 +141,7 @@
         "look": [
           {
             "type": "say",
-            "text": "„Einmal in der Woche. Das Feuer braucht Ruhe.“"
+            "text": "„Einmal in der Woche. Sonst schweigt der Platz.“"
           }
         ]
       }
@@ -427,12 +427,12 @@
     },
     {
       "character": "kind-am-incendium",
-      "x": 2960,
-      "y": 330,
-      "facing": "back",
+      "x": 2870,
+      "y": 520,
+      "facing": "right",
       "walkTo": {
-        "x": 3000,
-        "y": 480
+        "x": 2940,
+        "y": 680
       },
       "visibleIf": {
         "not": {
@@ -443,7 +443,7 @@
         "look": [
           {
             "type": "say",
-            "text": "Es hüpft von Platte zu Platte und schaut den Stein nicht einmal an."
+            "text": "Sie singen es zum dritten Mal. Zum Stein schauen sie nicht einmal hin."
           }
         ],
         "talk": [
@@ -451,6 +451,36 @@
             "type": "say",
             "text": "Er bat um eine Ernte und bekam die ganze Welt.",
             "speaker": "kind-am-incendium"
+          }
+        ]
+      }
+    },
+    {
+      "character": "zweites-kind-am-incendium",
+      "x": 3010,
+      "y": 520,
+      "facing": "left",
+      "walkTo": {
+        "x": 2940,
+        "y": 680
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "gebet.gesprochen"
+        }
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Es singt mit, immer ein Wort zu spät."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Ich war der Bauer. Jetzt ist er dran.",
+            "speaker": "zweites-kind-am-incendium"
           }
         ]
       }

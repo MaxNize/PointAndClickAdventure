@@ -4,7 +4,7 @@
   "steps": [
     {
       "type": "wait",
-      "ms": 2600
+      "ms": 1800
     },
     {
       "type": "say",
@@ -18,11 +18,11 @@
     {
       "type": "say",
       "text": "Er bat um eine Ernte und bekam die ganze Welt.",
-      "speaker": "kind-am-incendium"
+      "speaker": "zweites-kind-am-incendium"
     },
     {
       "type": "wait",
-      "ms": 4600
+      "ms": 9400
     },
     {
       "type": "say",

@@ -5,25 +5,29 @@ import { STOREYS } from "../aussicht-korridor/arenaPlan.ts";
 import { mix, Painting, rgb, type Tone } from "../aussicht-korridor/brush.ts";
 import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
-import { clamp, EXIT, MID, POSTS, RING_Z, smooth } from "./plan.ts";
+import { clamp, EXIT, GATEKEEPER, HEARTHS, MID, POSTS, RING_Z, smooth, TORCH } from "./plan.ts";
 
 const BLOCK = rgb(0x4a333b), SHADE = rgb(0x140d14), SKYLIT = rgb(0x74606f), EMBER = rgb(0xb0482a), FIRE = rgb(0xffa04e);
 /** Woher der Schein des Steins kommt: vom Fuß des großen Risses */
 const HEART = new Vector3(12, 5, -23);
+const FLAMES: readonly V3[] = [...POSTS.map(({ fire: [x, y, z] }): V3 => [x, y + 1.3, z]), ...HEARTHS.map(([x, y, z]): V3 => [x, y + 1.3, z]), TORCH];
+/** Abendhimmel, unten noch warm vom letzten Licht, mit langen Wolkenbänken */
+const STOPS: readonly (readonly [number, Tone])[] = [[-4, rgb(0x66343e)], [5, rgb(0x583248)], [13, rgb(0x4a2f55)], [24, rgb(0x2c2347)], [46, rgb(0x171832)]];
+const skyOf = (kit: Kit) => (v: V3): Tone => { const k = Math.max(1, STOPS.findIndex(([h]) => h > v[1])), [a, from] = STOPS[k - 1], [b, to] = STOPS[k]; return mix(mix(from, to, (v[1] - a) / (b - a)), rgb(0x9a5a62), 0.5 * clamp((kit.noise((v[0] + v[2]) * 0.05, v[1] * 0.22, 3) - 0.5) * 3)); };
 type Frame = (u: number, v: number, w: number) => Vector3;
-export type Quarry = { p: Painting; quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3, tone?: number): void };
+export type Quarry = { p: Painting; sky(v: V3): Tone; quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3, tone?: number): void };
 
-export function quarry(): Quarry {
+export function quarry(kit: Kit): Quarry {
   const p = new Painting(), n = new Vector3(), u1 = new Vector3(), u2 = new Vector3(), way = new Vector3();
   const light = (q: V3, tone: number): Tone => {
     const at = new Vector3(...q), far = way.subVectors(HEART, at).length(), front = clamp(n.dot(way.normalize()) * 0.8 + 0.2);
     let c = mix(SHADE, BLOCK, 0.5 * tone);
     c = mix(c, SKYLIT, clamp(n.y * 0.6 + 0.12) * 0.75 * tone * smooth(-2, 12, at.y + 6));
     c = mix(c, EMBER, front * 0.62 * Math.exp(-far / 38));
-    for (const { fire: [x, y, z] } of POSTS) { way.set(x, y + 1.3, z).sub(at); const d = way.length(); c = mix(c, FIRE, 0.62 * clamp(n.dot(way.normalize()) + 0.25) * Math.exp(-d / 2.4)); }
+    for (const [x, y, z] of FLAMES) { way.set(x, y, z).sub(at); const d = way.length(); c = mix(c, FIRE, 0.62 * Math.min(1, 0.25 + 0.85 * tone) * clamp(n.dot(way.normalize()) + 0.25) * Math.exp(-d / 2.4)); }
     return c;
   };
-  return { p, quad(a, b, c, d, out, tone = 1) {
+  return { p, sky: skyOf(kit), quad(a, b, c, d, out, tone = 1) {
     n.crossVectors(u1.subVectors(b, a), u2.subVectors(c, a)); if (n.lengthSq() < 1e-9) n.crossVectors(u1.subVectors(c, a), u2.subVectors(d, a));
     const flip = n.dot(out) < 0; n.normalize(); if (flip) n.negate();
     const all = (flip ? [d, c, b, a] : [a, b, c, d]).map((v): V3 => [v.x, v.y, v.z]);
@@ -42,8 +46,10 @@ function slab(q: Quarry, f: Frame, [u0, u1]: readonly [number, number], [v0, v1]
   q.quad(f(u0, v1, w0), f(u1, v1, w0), f(u1, v1, w1), f(u0, v1, w1), up, tone);
 }
 type Bay = { half: number; spring: number; point: number; low: number; high: number; deep: number; side: number; top(u: number): number };
-/** Mauerstück mit Bogen, Laibung und schwarzem Grund */
-function bay(q: Quarry, f: Frame, b: Bay, tone: number): void {
+/** Was hinter dem Bogen steht: der Umgang mit einem kleineren Fenster zum Abendhimmel, der Gang im Tor oder nichts */
+type Behind = "umgang" | "gang" | "frei";
+/** Mauerstück mit Bogen und Laibung. Dahinter liegt immer etwas, nie Schwarz. */
+function bay(q: Quarry, f: Frame, b: Bay, tone: number, behind: Behind = "umgang"): void {
   const out = f(0, 0, 1).sub(f(0, 0, 0)), side = f(1, 0, 0).sub(f(0, 0, 0)), rows = (from: number, to: number) => { const n = Math.max(1, Math.ceil((to - from) / 1.2)); return Array.from({ length: n }, (_, i) => [from + ((to - from) * i) / n, from + ((to - from) * (i + 1)) / n] as const); };
   const line = Array.from({ length: 13 }, (_, i) => { const t = Math.PI * (1 - i / 12), x = Math.cos(t); return [b.half * x, b.spring + b.half * (Math.sin(t) + (b.point - 1) * (1 - Math.abs(x)) * 1.15)] as const; });
   for (const [u0, u1] of [[-b.side, -b.half], [b.half, b.side]] as const) for (const [v0, v1] of rows(b.low, b.high)) { const [t0, t1] = [Math.min(v1, b.top(u0)), Math.min(v1, b.top(u1))]; if (t0 > v0 || t1 > v0) q.quad(f(u0, v0, 0), f(u1, v0, 0), f(u1, Math.max(v0, t1), 0), f(u0, Math.max(v0, t0), 0), out, tone); }
@@ -54,8 +60,17 @@ function bay(q: Quarry, f: Frame, b: Bay, tone: number): void {
     q.quad(f(u0, v0, 0), f(u1, v1, 0), f(u1, t1, 0), f(u0, t0, 0), out, tone);
     q.quad(f(u0, v0, 0), f(u1, v1, 0), f(u1, v1, -b.deep), f(u0, v0, -b.deep), new Vector3(0, -1, 0), tone * 0.7);
   }
-  const crown = Math.min(b.top(-b.half), b.top(b.half), b.spring + b.half * b.point);
-  q.p.poly([f(-b.half, b.low, -b.deep), f(b.half, b.low, -b.deep), f(b.half, crown, -b.deep), f(-b.half, crown, -b.deep)].map((v): V3 => [v.x, v.y, v.z]), [10, 6, 10]);
+  const crown = Math.min(b.top(-b.half), b.top(b.half), b.spring + b.half * (b.point + 0.12)), [l, r] = [-b.half - 0.05, b.half + 0.05];
+  if (behind === "umgang") {
+    // Der Umgang ist zwei Meter tief. Seine Außenwand hat ein schmales Fenster, darin steht der Himmel.
+    const inner = b.half * 0.5, sill = b.low + (b.spring - b.low) * 0.28, back = b.deep + 1.6, wall: Frame = (u, v, w) => f(u, v, w - back);
+    q.quad(f(l - 1, b.low, -b.deep), f(r + 1, b.low, -b.deep), f(r + 1, b.low, -back), f(l - 1, b.low, -back), new Vector3(0, 1, 0), tone * 0.7);
+    for (const [v0, v1] of rows(b.low, sill)) q.quad(wall(-inner, v0, 0), wall(inner, v0, 0), wall(inner, v1, 0), wall(-inner, v1, 0), out, tone * 0.62);
+    bay(q, wall, { half: inner, spring: b.spring - 0.2, point: b.point, low: b.low, high: crown + 0.6, deep: 0.7, side: b.half + 1.2, top: () => crown + 0.6 }, tone * 0.62, "frei");
+    const s = -0.68, open = b.spring - 0.2 + inner * (b.point + 0.15), many = 5;
+    for (let i = 0; i < many; i++) { const [v0, v1] = [i, i + 1].map((k) => sill + ((open - sill) * k) / many); q.p.poly([wall(-inner, v0, s), wall(inner, v0, s), wall(inner, v1, s), wall(-inner, v1, s)].map((v): V3 => [v.x, v.y, v.z]), q.sky); }
+    q.quad(wall(-inner, sill, 0), wall(inner, sill, 0), wall(inner, sill, s), wall(-inner, sill, s), new Vector3(0, 1, 0), tone);
+  } else if (behind === "gang") for (const [v0, v1] of rows(b.low, crown)) for (let i = 0; i < 6; i++) { const [u0, u1] = [i, i + 1].map((k) => l + ((r - l) * k) / 6); q.quad(f(u0, v0, -b.deep), f(u1, v0, -b.deep), f(u1, v1, -b.deep), f(u0, v1, -b.deep), out, 0.6); }
 }
 const SIDE = 3.1;
 /** Ein Flügel vom Rand der Brüstung bis fast an den Stein. `up`: so viele Geschosse stehen je Joch noch */
@@ -72,6 +87,8 @@ function wing(kit: Kit, q: Quarry, s: -1 | 1, up: readonly number[]): void {
       if (whole) slab(q, f, [-SIDE, SIDE], [st.high - 0.5, st.high + 0.35], [-0.5, 0.55], 1.25 * tone);
       if (!whole && left > 0.3) for (let r = 0; r < 3; r++) { const u = (roll() - 0.5) * 4, size = 0.5 + 0.7 * roll(); slab(q, f, [u, u + size], [-3 + 0.2 * r, -2.4 + size * 0.6], [1.5 + 2 * roll(), 3 + 2 * roll()], 0.8); }
     });
+    // Das freie Ende des Flügels ist zu, sonst sähe man von der Seite zwischen die Mauern.
+    if (!i) slab(q, f, [-SIDE - 0.5, -SIDE], [-4, STOREYS[Math.min(2, Math.ceil(stand) - 1)].high], [-4.6, 0.3], 0.95);
     const stands = Math.min(stand, up[i + 1] ?? 0.4), n = Math.min(2, Math.floor(stands)), h = STOREYS[n].low + (STOREYS[n].high - STOREYS[n].low) * clamp(stands - n);
     slab(q, (u, v, w) => f(u + SIDE, v, w), [-0.6, 0.6], [-4, h], [-0.3, 1.1], 1.05);
     slab(q, f, [-SIDE, SIDE], [-4.5, 0.04], [-0.5, 1.5], 0.9);
@@ -86,7 +103,7 @@ function back(kit: Kit, q: Quarry): void {
       const left = clamp(up - k), tall = st.high - st.low, tone = 0.8 + 0.4 * roll(), rag = [roll(), roll(), roll(), roll()], gate = i === 4 && k === 0;
       if (left < 0.05) return;
       const top = (u: number) => (left > 0.97 ? st.high : st.low + clamp(left * tall - 2 * rag[clamp(Math.floor((u / 3.24 + 1) * 2), 0, 3)], 0.3, tall));
-      bay(q, f, { ...st, half: gate ? 2.2 : 2.4, spring: gate ? 3.1 : st.spring, deep: gate ? 7 : 2.4, side: 3.26, top }, tone);
+      bay(q, f, { ...st, half: gate ? 2.2 : 2.4, spring: gate ? 3.1 : st.spring, deep: gate ? 7 : 2.4, side: 3.26, top }, tone, gate ? "gang" : "umgang");
       if (left > 0.97) slab(q, f, [-3.24, 3.24], [st.high - 0.5, st.high + 0.35], [-0.5, 0.6], 1.25 * tone);
     });
     slab(q, (u, v, w) => f(u + 3.24, v, w), [-0.7, 0.7], [0, STOREYS[Math.min(2, Math.floor(up))].low + 5], [-0.3, 1.2], 1);
@@ -102,15 +119,17 @@ function guard(q: Quarry, [x, y, z]: V3, turn: number): void {
 
 /** Alles Gemalte rund um den Platz: Flügel, Ringmauer, Wachen, Feuerschalen, Mulde und Abendhimmel */
 export function ring(kit: Kit): Painting {
-  const q = quarry(), roll = kit.rng("mulde");
+  const q = quarry(kit), roll = kit.rng("mulde");
   wing(kit, q, -1, [3, 3, 2.5, 2]); wing(kit, q, 1, [2.6, 2, 1.45, 0.8]);
   back(kit, q);
   const exit: Frame = (u, v, w) => new Vector3(EXIT.x + u, v, EXIT.z + w);
-  bay(q, exit, { half: EXIT.half, spring: 1.9, point: 1.3, low: 0, high: EXIT.tall, deep: 2.6, side: EXIT.side, top: () => EXIT.tall }, 1);
+  bay(q, exit, { half: EXIT.half, spring: 1.9, point: 1.3, low: 0, high: EXIT.tall, deep: 2.6, side: EXIT.side, top: () => EXIT.tall }, 1, "gang");
   slab(q, exit, [-EXIT.side - 0.1, EXIT.side + 0.1], [EXIT.tall, EXIT.tall + 0.4], [-0.6, 0.2], 1.2);
   slab(q, exit, [EXIT.side, EXIT.side + 0.02], [0, EXIT.tall], [-2.6, 0], 0.9);
-  POSTS.forEach(({ fire: [x, y, z], guard: g }) => {
-    guard(q, g, g[0] < x ? -1 : 1);
+  POSTS.forEach(({ fire: [x], guard: g }) => guard(q, g, g[0] < x ? -1 : 1));
+  guard(q, GATEKEEPER, 1);
+  slab(q, (u, v, w) => new Vector3(TORCH[0] + u, TORCH[1] - 0.12 + v, TORCH[2] + w), [-0.09, 0.5], [-0.3, 0], [-0.09, 0.09], 0.6);
+  [...POSTS.map((p) => p.fire), ...HEARTHS].forEach(([x, y, z]) => {
     const at = (r: number, h: number, a: number) => new Vector3(x + Math.cos(a) * r, y + h, z + Math.sin(a) * r), profile = [[0.3, 0], [0.16, 0.2], [0.13, 0.72], [0.42, 0.95], [0.48, 1.08]] as const;
     for (let k = 1; k < profile.length; k++) for (let i = 0; i < 12; i++) { const [a, b] = [i, i + 1].map((j) => (j / 12) * 2 * Math.PI), m = (a + b) / 2, [[r0, h0], [r1, h1]] = [profile[k - 1], profile[k]]; q.quad(at(r0, h0, a), at(r0, h0, b), at(r1, h1, b), at(r1, h1, a), new Vector3(Math.cos(m), (r0 - r1) * 0.7, Math.sin(m)), 0.7); }
   });
@@ -121,10 +140,10 @@ export function ring(kit: Kit): Painting {
     const x = 6 + 28 * roll(), z = -4 - 19 * roll(), size = 0.35 + 1.5 * roll() ** 2, turn = roll() * 3, lean = (roll() - 0.5) * 0.5, y = low(x, z) - 0.3;
     slab(q, (u, v, w) => new Vector3(x + Math.cos(turn) * u + Math.sin(turn) * w + lean * v, y + v + lean * u * 0.6, z - Math.sin(turn) * u + Math.cos(turn) * w), [-size, size], [0, size * (0.5 + 0.9 * roll())], [-size * 0.6, size * 0.6], 0.8);
   }
-  // Himmel über der Ringmauer, nur im Rücken der Klasse. Vor ihr steht der Stein.
-  const stops: readonly (readonly [number, Tone])[] = [[-4, rgb(0x6a3a48)], [9, rgb(0x5c3450)], [20, rgb(0x3a2850)], [44, rgb(0x191934)]];
-  const sky = (v: V3): Tone => { const k = Math.max(1, stops.findIndex(([h]) => h > v[1])), [a, from] = stops[k - 1], [b, to] = stops[k]; return mix(mix(from, to, (v[1] - a) / (b - a)), rgb(0x8a5060), 0.55 * clamp((kit.noise(v[0] * 0.05, v[1] * 0.22, 3) - 0.5) * 3)); };
-  const dome = (a: number, y: number): V3 => [MID + Math.sin(a) * 40, y, 4 + Math.cos(a) * 40];
-  for (let i = -14; i < 14; i++) for (let y = -4; y < 43; y += 1.6) q.p.poly([dome((i + 1) * 0.12, y), dome(i * 0.12, y), dome(i * 0.12, y + 1.6), dome((i + 1) * 0.12, y + 1.6)], sky);
+  // Land außerhalb des Rings, nur aus den hohen Bögen zu sehen
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) for (let z = -36; z < 44; z += 8) { const [a, b] = [18.5 + i * 7, 25.5 + i * 7].map((x) => MID + s * x); q.quad(new Vector3(a, -1.4, z), new Vector3(b, -1.4, z), new Vector3(b, -1.4, z + 8), new Vector3(a, -1.4, z + 8), new Vector3(0, 1, 0), 0.3 + 0.12 * roll()); }
+  // Himmel ringsum. Seitlich reicht er bis an den Stein, davor läge Schwarz: Die Kamera sieht 60 m weit.
+  const rim: readonly (readonly [number, number])[] = [[-44, -36], [-42, -16], ...Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + (i / 20) * Math.PI; return [Math.sin(a) * 40, 4 + Math.cos(a) * 40] as const; }), [42, -16], [44, -36]];
+  for (let i = 1; i < rim.length; i++) { const [[x0, z0], [x1, z1]] = [rim[i - 1], rim[i]]; for (let y = -6; y < 45; y += 1.6) q.p.poly([[MID + x1, y, z1], [MID + x0, y, z0], [MID + x0, y + 1.6, z0], [MID + x1, y + 1.6, z1]], q.sky); }
   return q.p;
 }

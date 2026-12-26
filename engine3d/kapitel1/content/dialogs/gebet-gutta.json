@@ -14,7 +14,13 @@
         {
           "id": "schlimm",
           "text": "Ist das schlimm, Professor?",
-          "next": "foerderung"
+          "next": "foerderung",
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "gebet.foerderung"
+            }
+          ]
         }
       ]
     },

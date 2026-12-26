@@ -17,6 +17,12 @@ export const POSTS: readonly { fire: V3; guard: V3 }[] = [
   { fire: [15.05, 0, 0.1], guard: [14.5, 0, 0.8] }, { fire: [7.4, 0, -13.6], guard: [8.4, 0, -13.2] },
   { fire: [27.8, 0, -0.9], guard: [28.8, 0, -0.5] }, { fire: [32.6, 0, -13.6], guard: [31.6, 0, -13.2] },
 ];
+/** Feuerschalen ohne Wache: im Rücken der Klasse, zwischen den Bögen der Ringmauer */
+export const HEARTHS: readonly V3[] = [[16.6, 0, 12.6], [23.4, 0, 12.6], [10.2, 0, 11.9], [29.8, 0, 11.9]];
+/** Die Wache am Tor. Sie steht mit dem Rücken zur Mauer. */
+export const GATEKEEPER: V3 = [17.4, 0, 13.1];
+/** Fackel tief im Tor, sie macht den Gang dahinter sichtbar */
+export const TORCH: V3 = [21.7, 2.5, 19.4];
 /** Wo der Atem der Frierenden steht: Mund von Fides, Audacia, Regina, Honor und Gutta. Vita hat keinen. */
 export const BREATH = { fides: [16, 1.42, 1.72], audacia: [17.4, 1.42, 1.72], regina: [21, 1.38, 1.72], honor: [22.4, 1.42, 1.72], gutta: [24.6, 1.6, 2.35] } as const satisfies Record<string, V3>;
 export const clamp = (t: number, a = 0, b = 1) => Math.min(b, Math.max(a, t));

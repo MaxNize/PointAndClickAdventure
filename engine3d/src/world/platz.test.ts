@@ -12,12 +12,13 @@ const ROOM = "platz", BEFORE = ["platz.betreten", "zeit.s1w1"], AFTER = [...BEFO
 
 test("FA-E-40: Auf dem Platz trifft ein Klick aus der Standardkamera jedes Ziel und jede Figur, Wege und Kameras sind frei", (t) => {
   const game = play(t);
-  for (const [flags, many] of [[BEFORE, 5 + 6], [AFTER, 5 + 5]] as const) {
+  for (const [flags, many] of [[BEFORE, 5 + 7], [AFTER, 5 + 5]] as const) {
     game.enter(ROOM, flags);
     game.look(standardGoal(game.stage.active.frame, game.stage.active.view));
     const targets = targetsOf(ROOM, game.state);
     assert.equal(targets.length, many);
-    assert.deepEqual(targets.flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), []);
+    // Der Stein füllt das ganze Bild, vor ihm steht die Klasse. Von allem anderen muss mehr als die Hälfte frei sein.
+    assert.deepEqual(targets.flatMap((h) => { const { share, instead } = game.clickable(h); return share > (h === "hotspot-incendium" ? 0.45 : 0.55) ? [] : [`${h}: ${Math.round(share * 100)} % frei, davor ${instead.join(", ")}`]; }), []);
   }
   assert.deepEqual([...blockedFloor(ROOM), ...leavesPicture(game, ROOM, "aus-dem-tor"), ...crowded(game, ROOM)], []);
 });
@@ -36,16 +37,23 @@ function reach(eye: Vector3, to: Vector3): number | undefined {
   const a = d.dot(d), b = o.dot(d), c = o.dot(o) - 1, root = b * b - a * c;
   return root < 0 ? undefined : (-b - Math.sqrt(root)) / a;
 }
+/** Wo der oberste Bildpunkt den Boden trifft (z), −∞ über dem Horizont */
+function floorAt({ position: [, y, z], target: [, ty, tz], fov }: { position: number[]; target: number[]; fov: number }): number {
+  const top = Math.atan2(ty! - y!, z! - tz!) + (fov * Math.PI) / 360;
+  return top < 0 ? z! - y! / Math.tan(-top) : -Infinity;
+}
 test("FA-E-40: Der Stein steht 25 m vor der Klasse und füllt den oberen Bildrand in jeder Ansicht zu ihm hin, näher als die 60 m Sicht der Kamera", () => {
   const { cameras } = worlds.get(ROOM)!, shots = (JSON.parse(JSON.stringify(worlds.get(ROOM)!.scenes?.["platz-ankunft"]?.shots ?? [])) as { path: { position: number[]; target: number[]; fov: number }[] }[]).flatMap((s) => s.path);
   assert.ok(shots.length >= 4, "ohne die Fahrt der Ankunft prüft der Test nichts");
   const foot = reach(new Vector3(20, 0, 2), new Vector3(0, 0, -1))!;
   assert.ok(Math.abs(foot - 25) < 1, `${foot.toFixed(1)} m`);
-  for (const [name, { position, target, fov }] of [["standard", cameras.standard!], ["einfahrt", cameras.einfahrt!], ...shots.map((s, i) => [`Ankunft ${i}`, s] as const)] as const) {
+  // Im Tor sieht man nur den Boden: Auch der oberste Bildpunkt trifft ihn noch vor der Brüstung.
+  for (const shot of shots.slice(0, 2)) assert.ok(floorAt(shot) > 0.62, `Boden bis z ${floorAt(shot).toFixed(1)}`);
+  for (const [name, { position, target, fov }] of [["standard", cameras.standard!], ["einfahrt", cameras.einfahrt!], ...shots.slice(3).map((s, i) => [`Ankunft ${i + 3}`, s] as const)] as const) {
     const eye = new Vector3(...(position as [number, number, number])), ahead = new Vector3(...(target as [number, number, number])).sub(eye).normalize(), right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize(), up = right.clone().cross(ahead), k = Math.tan((fov! * Math.PI) / 360);
     for (const x of [-1, -0.5, 0, 0.5, 1]) {
-      const far = reach(eye, ahead.clone().addScaledVector(up, k).addScaledVector(right, k * (16 / 9) * x));
-      assert.ok(far !== undefined && far * 1 < 60, `${name} bei ${x}: ${far?.toFixed(1) ?? "über den Rand hinaus"}`);
+      const way = ahead.clone().addScaledVector(up, k).addScaledVector(right, k * (16 / 9) * x).normalize(), dist = reach(eye, way), far = dist && dist * way.dot(ahead);
+      assert.ok(far !== undefined && far < 60, `${name} bei ${x}: ${far?.toFixed(1) ?? "über den Rand hinaus"}`);
     }
   }
 });

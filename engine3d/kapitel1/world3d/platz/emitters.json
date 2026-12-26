@@ -60,6 +60,21 @@
       "effect": "steam",
       "node": "emit:atem-gutta",
       "rate": 0.8
+    },
+    "feuer-5": {
+      "effect": "flame",
+      "node": "emit:feuer-5",
+      "rate": 0.6
+    },
+    "feuer-6": {
+      "effect": "flame",
+      "node": "emit:feuer-6",
+      "rate": 0.6
+    },
+    "fackel": {
+      "effect": "flame",
+      "node": "emit:fackel",
+      "rate": 0.22
     }
   },
   "signals": {
