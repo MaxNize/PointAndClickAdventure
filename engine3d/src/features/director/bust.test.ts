@@ -18,8 +18,11 @@ const bust = world.assets.find((a) => a.id === "bueste")!, spot = def.hotspots![
 /** Winkel der Kamera um die Büste, 0 ist von vorn */
 const around = (f: Frame) => { const [x, y] = frame.toPlan(f.position); return Math.atan2(x - bust.at![0], y - bust.at![1]) * MathUtils.RAD2DEG - bust.rotationY!; };
 
+let reduced = false;
+Object.assign(globalThis, { location: { search: "" } });
 function look(calm = false) {
-  globalThis.matchMedia = (() => ({ matches: calm })) as unknown as typeof matchMedia;
+  reduced = calm;
+  globalThis.matchMedia = (() => ({ get matches() { return reduced; } })) as unknown as typeof matchMedia;
   const host = createRuntimeHost(newRuntime("galerie")), { runtime } = host, { state } = runtime;
   [state.player.x, state.player.y] = [spot.walkTo.x, spot.walkTo.y];
   const ctx = { host, stage: { active: { id: "galerie", def, world, frame, view } } } as unknown as Pick<WorldContext, "host" | "stage">;
