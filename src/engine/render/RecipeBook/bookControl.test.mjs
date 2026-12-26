@@ -69,6 +69,18 @@ test("FA-G-03: beim ersten Rezept geht das Buch von selbst auf, sobald das Skrip
   assert.equal(view().first, 1, "das Buch merkt sich die Seite");
 });
 
+test("FA-G-03: geht das Buch gleich von selbst auf, meldet niemand vorher, was neu ist", () => {
+  const { rt, book, frame, gate, view } = game();
+  gate.free = false;
+  rt.runEffects([{ type: "startCutscene", cutscene: "rezepte-erste" }]);
+  for (let i = 0; i < 20; i++) { frame(); assert.deepEqual([view().open, [...view().fresh]], [false, []], `Bild ${i}`); }
+  gate.free = true;
+  frame();
+  assert.deepEqual([view().open, [...view().fresh]], [true, ["trank"]], "beides im selben Bild");
+  book.close();
+  assert.equal(view().fresh.size, 0);
+});
+
 test("FA-G-03: im schmalen Fenster liegt eine Seite auf, Blättern geht dann um eine Seite, nur sie gilt als angesehen", () => {
   const { book, milestone, view } = game();
   milestone("erste");

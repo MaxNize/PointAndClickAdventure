@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "id": "woche-2",
+  "steps": [{ "type": "wait", "ms": 6500 }, { "type": "say", "text": "Im Lehrsaal brennt noch Licht. Um diese Zeit?" }]
+}

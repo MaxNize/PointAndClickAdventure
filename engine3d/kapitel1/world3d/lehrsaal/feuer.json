@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "feuer-links": {
+      "effect": "flame",
+      "node": "emit:feuer-links",
+      "rate": 0.38
+    },
+    "feuer-rechts": {
+      "effect": "flame",
+      "node": "emit:feuer-rechts",
+      "rate": 0.34
+    },
+    "funken": {
+      "effect": "embers",
+      "node": "emit:funken",
+      "rate": 7
+    }
+  },
+  "signals": {
+    "glut": {
+      "when": {
+        "any": [
+          {
+            "flag": "lehrsaal.laden-1"
+          },
+          {
+            "not": {
+              "flag": "lehrsaal.laden-1"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "pivot:glut",
+          "on": 0.4,
+          "off": 0,
+          "ms": 600,
+          "flicker": {
+            "hz": 0.55,
+            "depth": 0.34
+          }
+        },
+        {
+          "do": "glow",
+          "node": "pivot:glutbett",
+          "on": 1.15,
+          "off": 0,
+          "ms": 600,
+          "flicker": {
+            "hz": 0.55,
+            "depth": 0.2
+          }
+        },
+        {
+          "do": "light",
+          "light": "ofen"
+        },
+        {
+          "do": "light",
+          "light": "ofen-decke"
+        },
+        {
+          "do": "light",
+          "light": "saum-ofen"
+        }
+      ]
+    }
+  }
+}

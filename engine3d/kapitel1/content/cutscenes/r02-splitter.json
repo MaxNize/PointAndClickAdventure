@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-splitter",
+  "steps": [
+    { "type": "wait", "ms": 900 },
+    { "type": "if", "cond": { "hasItem": "splitter" }, "then": [{ "type": "removeItem", "item": "splitter" }] },
+    { "type": "setFlag", "flag": "k1.r02.zinn" },
+    { "type": "wait", "ms": 2600 },
+    { "type": "say", "text": "Zinn! Einfach so! Das sind zehn Punkte!", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Ein Splitter ist ja nur ein Stück vom Incendium." },
+    { "type": "wait", "ms": 1600 },
+    { "type": "say", "text": "Stimmt.", "speaker": "honor-plumbum-mitschueler" },
+    { "type": "wait", "ms": 1600 },
+    { "type": "setFlag", "flag": "k1.r02.vorbei" }
+  ]
+}
