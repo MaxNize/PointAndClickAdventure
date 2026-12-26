@@ -8,7 +8,7 @@
     "outline": [[0, 0], [1800, 0], [1800, 1200], [0, 1200]]
   },
   "cameras": { "standard": { "position": [4.5, 1.9, 10.3], "target": [4.5, 1.2, 1], "fov": 34 } },
-  "doors": { "hotspot-tuer-lehrgang": { "asset": "tuer-professorenzimmer", "leaf": -78 } },
+  "doors": { "hotspot-tuer-lehrgang": { "asset": "tuer-professorenzimmer", "leaf": -78, "how": "schnitt" } },
   "assets": [
     { "id": "tuer-professorenzimmer", "at": [1880, 230], "rotationY": 90 },
     {

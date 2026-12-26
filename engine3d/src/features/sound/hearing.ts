@@ -2,12 +2,24 @@
 // `passages`) hört man nur den Raum, der zu sehen ist, mit einer Blende gehen beide im selben Takt aus und an, und ein Schnitt
 // bricht den alten mitten im Klang ab.
 import type { SceneEvents } from "../../world/context.ts";
-import { doorBetween } from "../../world/doors.ts";
+import { doorBetween, doorFrom } from "../../world/doors.ts";
 import type { Stage } from "../../world/stage.ts";
+import { DOOR_OPEN, DOOR_SHUT } from "./cues.ts";
 import type { Hearing } from "./mixer.ts";
 
 /** Dauer eines Schnitts: für das Ohr sofort, aber ohne Knacken */
 export const CUT_SEC = 0.03;
+
+/**
+ * Was man an der Tür hört: bei der Fahrt erst auf, am Ende zu. Schneidet die Tür (`how`), fiele beides in ein Bild, dann nur zu.
+ * Ohne Tür, bei der Blende aus „Bewegung verringern“ und in einem Durchgang, der immer offen steht, gibt es keine Klinke.
+ */
+export function doorSound(worlds: Stage["worlds"], { phase, from, to, passage }: SceneEvents["transit"]): typeof DOOR_OPEN | typeof DOOR_SHUT | undefined {
+  const door = doorFrom(worlds, from, to);
+  if (!door || door.open) return undefined;
+  if (phase === "end") return !passage || (door.how && passage.how === "schnitt") ? DOOR_SHUT : undefined;
+  return phase === "start" && !passage ? DOOR_OPEN : undefined;
+}
 
 export function createHearing(stage: Pick<Stage, "active" | "worlds">) {
   let ride: SceneEvents["transit"] | undefined, cut = false;

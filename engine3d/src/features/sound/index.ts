@@ -6,14 +6,13 @@ import { isSplitter } from "@engine/core/interaction/items/held.ts";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { deviceLoss } from "../../render/deviceLoss.ts";
 import type { Feature } from "../../world/context.ts";
-import { doorBetween } from "../../world/doors.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { createBank } from "./bank.ts";
 import { beatOf } from "./beat.ts";
 import { soundBoard, type Note } from "./board.ts";
-import { cueFor, DOOR_OPEN, DOOR_SHUT, doorNames, interactionNames, passed, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
+import { cueFor, DOOR_OPEN, doorNames, interactionNames, passed, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
 import { nextHall } from "./halls.ts";
-import { createHearing } from "./hearing.ts";
+import { createHearing, doorSound } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
 import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
@@ -90,12 +89,11 @@ const sound: Feature = (ctx) => {
     events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
     runtime.events.on("error", ({ code }) => { if (code === "inventory.quest-limit") full = true; }),
     events.on("transit", (e) => {
-      const { phase, from, to } = e;
       hearing.ride(e);
-      // Ohne Tür und in einem Durchgang, der immer offen steht, gibt es keine Klinke.
-      if (e.passage || doorBetween(stage.worlds, from, to)?.open !== false) return;
-      if (phase === "start") strike(rooms.get(from)!, cueFor(rooms.get(from)!.cues, ...doorNames(DOOR_OPEN, to)));
-      if (phase === "end") strike(rooms.get(to)!, cueFor(rooms.get(to)!.cues, ...doorNames(DOOR_SHUT, from)));
+      const name = doorSound(stage.worlds, e);
+      if (!name) return;
+      const [here, beyond] = name === DOOR_OPEN ? [e.from, e.to] : [e.to, e.from], r = rooms.get(here)!;
+      strike(r, cueFor(r.cues, ...doorNames(name, beyond)));
     }),
     runtime.events.on("inventoryChanged", ({ item, count: now }) => {
       const before = bag.get(item) ?? 0, r = active();

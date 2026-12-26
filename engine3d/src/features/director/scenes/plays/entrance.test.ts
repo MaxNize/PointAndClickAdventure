@@ -11,7 +11,7 @@ const VIEWS = { "gespraech-x-vita": { position: [3, 1.6, 8], target: [6, 1.2, 3]
 const HOME = [6, 3.5] as const, SPAWN = [3.5, 3] as const;
 type Edit = NonNullable<Parameters<typeof playScenes>[1]["edit"]>;
 const passage = (way: object): Edit => (hof, stube) => { for (const file of [hof, stube]) for (const id of Object.keys(file.passages!)) file.passages![id] = way; };
-const WAYS: Record<string, Edit> = { Tür: withDoor, Schnitt: passage({ how: "schnitt" }), Blende: passage({ how: "blende", ms: 800 }) };
+const WAYS: Record<string, Edit> = { Tür: withDoor, "Tür mit Schnitt": (hof, stube) => { withDoor(hof, stube); stube.doors!["hotspot-klingel"] = { ...stube.doors!["hotspot-klingel"], how: "schnitt" }; }, Schnitt: passage({ how: "schnitt" }), Blende: passage({ how: "blende", ms: 800 }) };
 
 for (const [way, edit] of Object.entries(WAYS)) for (const off of [0.1, 0.3, 0.5]) test(`FA-E-41: ${way}: Eine Szene beginnt ${off} m neben dem Platz einer Figur, sie steht vom ersten Bild an still`, (t) => {
   const start = (who: string, [x, z]: readonly [number, number]): Play => ({ do: "figure", who, points: [[x + off, z], [x + off, z + 1]], speed: 1, go: [[3, 4]], clips: [["winken", 0, 3]] });

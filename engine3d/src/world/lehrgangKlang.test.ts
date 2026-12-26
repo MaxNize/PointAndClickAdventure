@@ -8,6 +8,7 @@ import { EAVES, GUTTA_SHARP, GUTTA_TUNE } from "../features/sound/blocks/lehrgan
 import { SONG } from "../features/sound/blocks/platz.ts";
 import { cueFor, DOOR_OPEN, DOOR_SHUT, doorNames, planRoom } from "../features/sound/cues.ts";
 import { filter, rmsOf } from "../features/sound/dsp.ts";
+import { doorFrom } from "./doors.ts";
 import { createRoomDrives } from "./drives.ts";
 import { loadGame } from "./loadGame.ts";
 
@@ -115,11 +116,11 @@ test("FA-E-36: Guttas Tür: Mit dem Lichtspalt geht sie hörbar auf und wieder z
   assert.ok(cueFor(planRoom(roomOf("lehrgang")), "hotspot-guttas-tuer-open"));
 });
 
-test("FA-E-36: Jede Tür des Lehrgangs geht hörbar auf und zu, von beiden Seiten", () => {
+test("FA-E-36: Jede Tür des Lehrgangs geht hörbar auf und zu, von beiden Seiten. Schneidet sie, fällt sie nur zu", () => {
   const doors = Object.values(defOf("lehrgang").hotspots!).flatMap((h) => (h.exit && !(h.exit.room in roomOf("lehrgang").passages) ? [h.exit.room] : []));
   assert.ok(doors.length >= 3);
   for (const room of doors) for (const [from, to] of [["lehrgang", room], [room, "lehrgang"]] as const) {
-    assert.ok(cueFor(planRoom(roomOf(from)), ...doorNames(DOOR_OPEN, to)), `${from} nach ${to}: auf`);
+    assert.equal(cueFor(planRoom(roomOf(from)), ...doorNames(DOOR_OPEN, to)) !== undefined, doorFrom(worlds, from, to)!.how === undefined, `${from} nach ${to}: auf`);
     assert.ok(cueFor(planRoom(roomOf(to)), ...doorNames(DOOR_SHUT, from)), `${from} nach ${to}: zu`);
   }
 });
