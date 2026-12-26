@@ -6,6 +6,7 @@
 @import "./styles/bubble.css";
 @import "./styles/notice.css";
 @import "./styles/inventory.css";
+@import "./shards/shards.css";
 @import "./styles/book.css";
 @import "./styles/items.css";
 @import "./styles/end.css";

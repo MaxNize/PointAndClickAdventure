@@ -11,6 +11,7 @@ Was es gibt, steht in `world3d/<raum>/emitters.json`, wie es aussieht, in einer 
 | `sparks` | Funken je Sekunde. Mit `phase` und `burst` stattdessen `count` Funken je Schlag | Mitte der Schlagfläche |
 | `squeak` | Stöße je Sekunde | Mitte des quietschenden Kopfs |
 | `steam` | Schwaden je Sekunde | Austritt, Richtung des Strahls |
+| `breath` | **Atemzüge je Sekunde**, ruhig rund 0,25. Jeder ist ein Hauch von gut 1 s. Mit „Bewegung verringern“ läuft er weiter wie die übrigen Teilchen | Mund, Richtung des Blicks |
 | `embers` | Glutpunkte je Sekunde | Mitte des Glutbetts, Richtung des Zugs |
 | `flame` | **Breite des Feuers in m**, die Höhe ist etwa das 1,25-fache. Beim Anfachen schlägt es 4 s lang hoch (`surge`) | Mitte des Glutbetts, auf den Kohlen |
 | `water` | Spritzer je Sekunde am Aufschlag eines Strahls, dazu Ringe und Lichtnetz (Kaustik) auf dem Grund. `color` tönt | auf dem Wasserspiegel, Richtung hoch und vom Becken weg |
@@ -63,7 +64,7 @@ Alle Klänge rechnet der Code (`src/features/sound/blocks`), es gibt keine Tonda
 | Dauerklang (`brunnen`, `raumton-…`) | solange ein Drive ihn anschaltet, ohne Drive immer. Mit `phase` folgen Lautstärke und Tempo der Drehzahl |
 | Geräusch mit `phase` und `at` | an diesen Stellen jeder Umdrehung |
 | Geräusch, das ein Drive nennt | einmal, wenn der Drive angeht. Nicht beim Betreten des Raums |
-| anderes Geräusch | auf Zuruf, der Schlüssel ist der Name: `<ziel>-<verb>` (`use`, `take`, `open`), `<ziel>-<gegenstand>`, `<ziel>`, eine Zwischensequenz (`applaus`), eine Figurenanimation (`fegen`), `nehmen` oder `nehmen-<gegenstand>`, `tuer-auf`, `tuer-zu`, für eine bestimmte Tür `tuer-auf-<nachbarraum>`. Der genauere Name gewinnt |
+| anderes Geräusch | auf Zuruf, der Schlüssel ist der Name: `<ziel>-<verb>` (`use`, `take`, `open`), `<ziel>-<gegenstand>`, `<ziel>`, eine Zwischensequenz (`applaus`), eine Figurenanimation (`fegen`), `nehmen` oder `nehmen-<gegenstand>` (ein Splitter klingt nur mit eigenem Eintrag, sonst schweigt er: Seinen Klang setzt die Szene), `tuer-auf`, `tuer-zu`, für eine bestimmte Tür `tuer-auf-<nachbarraum>`. Der genauere Name gewinnt |
 | Schritt (`boden-…`) | Schlüssel `boden` überall, `boden-erhoeht` auf Podest und Treppe (`frame.floor` über 10 cm), `boden-<zustand>` (`boden-nass`) überall, solange ein Drive ihn anschaltet, jeder andere nur auf den Körpern seines `node` oder Assets (`gitterroste`) |
 | `hall-…`, `musik-…` | je Raum höchstens einer. `gain` ist beim Hall der Anteil am Klang |
 

@@ -6,7 +6,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 
 | Effekt | Datei | Beispiele |
 |---|---|---|
-| Teilchen und Flammen (`emitters`) | `world3d/<raum>/emitters.json` | `sparks`, `steam`, `embers`, `flame`, `candle`, `dust`, `drip`, `squeak`, `water`, `firework` |
+| Teilchen und Flammen (`emitters`) | `world3d/<raum>/emitters.json` | `sparks`, `steam`, `embers`, `flame`, `candle`, `dust`, `drip`, `squeak`, `water`, `firework`, `breath` |
 | Heiße Luft (`heat`) | `world3d/<raum>/effekte.json` | Flimmern über einem Kessel |
 | Bildstimmung (`mood`) | Stimmungen in `world3d/effekte/stimmungen.json` | Farben verblassen, das Bild schwankt |
 | Verwandlung (`changes`) | Stoffe in `world3d/effekte/verwandlungen.json` | ein Putto wird zu Gold |
@@ -24,6 +24,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 
 - `node` ist ein Knoten `emit:` oder `anchor:` in einem Asset. Sonst: `room3d.invalid` oder `room3d.node-missing`.
 - `burst` gibt je Umdrehung der `phase` einen Stoß.
+- `breath` ist Atem in der Kälte: `rate` sind **Atemzüge je Sekunde** (ruhig rund 0,25, frierend rund 0,4), der Knoten sitzt am Mund und zeigt dorthin, wohin die Figur blickt. Die Wolken sind klein und kühl, das Licht am Ort färbt sie kaum. Jeder Name atmet zu seiner eigenen Zeit.
 - An und aus geht es mit `{ "do": "emit", "emitter": "ventil" }`. Ohne Antrieb läuft der Effekt immer.
 - Effekt, Licht und Klang derselben Sache heißen gleich: `ventil`, `ventil`, `ventil`.
 
