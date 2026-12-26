@@ -66,7 +66,7 @@ const director: Feature = (ctx) => {
   const off = events.on("transit", ({ phase, passage }) => {
     if (phase === "threshold") { if (passage && calmMotion()) { followed = start(); arrival = player.arrival(); } return; }
     arrival = undefined;
-    riding = phase === "start";
+    riding = phase !== "end";
     followed = start();
     desk.reset();
     dialog.reset();

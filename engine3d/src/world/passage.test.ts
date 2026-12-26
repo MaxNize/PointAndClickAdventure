@@ -12,6 +12,9 @@ import { brightness } from "./passage.ts";
 import { HOF, playPassages, STUBE } from "./testPassages.ts";
 
 const STEP = 1 / 50;
+/** „Bewegung verringern“. Der Code fragt das System nur einmal nach der Liste, deshalb gibt es sie auch hier nur einmal. */
+let calm = false;
+Object.assign(globalThis, { matchMedia: () => ({ get matches() { return calm; } }), location: { search: "" } });
 const near = (a: { distanceTo(b: never): number }, b: object, what: string) => assert.ok(a.distanceTo(b as never) < 1e-6, `${what}: ${a.distanceTo(b as never)} m daneben`);
 
 test("FA-E-31: Blende: erst ganz dunkel, dann erst der neue Raum, die Figur steht am Startpunkt, so lange nimmt das Spiel nichts an", (t) => {
@@ -55,14 +58,39 @@ test("FA-E-31: Schnitt aus einer Sequenz: im selben Bild steht der andere Raum, 
   assert.ok(game.runtime.state.ended, "die Sequenz läuft danach weiter");
 });
 
-test("FA-E-31: ist der neue Raum noch nicht vorgewärmt, bleibt es schwarz, vor einem Schnitt steht der alte Raum", (t) => {
-  const dark = playPassages(t, { ready: [HOF] });
-  dark.go(STUBE, "angekommen");
-  for (let i = 0; i < 100; i++) dark.frame(STEP);
-  assert.deepEqual([dark.visible(), dark.look.exposure, dark.travel.waiting, dark.host.held], [[HOF], 0, true, true]);
-  dark.ready.push(STUBE);
-  dark.frame(STEP);
-  assert.deepEqual([dark.visible(), dark.look.exposure, dark.travel.waiting], [[STUBE], 0, false]);
+for (const door of [false, true]) test(`FA-E-31: Ist der neue Raum noch nicht vorgewärmt, bleibt der alte hell im Bild, ${door ? "an der Tür mit „Bewegung verringern“" : "ohne Tür"}, erst dann beginnt die Blende`, (t) => {
+  calm = door;
+  t.after(() => { calm = false; });
+  const game = playPassages(t, { ready: [HOF], ...(door && { edit: withDoor }) }), { look, travel, stage } = game, hearing = createHearing(stage), eye = game.camera.position.clone(), heard: string[] = [];
+  game.events.on("transit", (e) => hearing.through(e, (name) => heard.push(name)));
+  game.go(STUBE, "angekommen");
+  for (let i = 0; i < 100; i++) { game.frame(STEP); assert.deepEqual([game.visible(), look.exposure, travel.waiting, game.host.held, hearing.of(HOF)], [[HOF], 1, true, true, "open"], `Bild ${i}`); }
+  near(game.camera.position, eye, "Kamera");
+  assert.deepEqual([game.log, heard], [[`wait ${HOF} ${STUBE} blende`], []], "zu hören ist noch nichts vom Wechsel");
+  game.ready.push(STUBE);
+  let sec = 0, light = 1;
+  while (travel.active && sec < 5) { game.frame(STEP); sec += STEP; assert.ok(Math.abs(look.exposure - light) < 0.2, `Helligkeit springt von ${light} auf ${look.exposure}`); light = look.exposure; }
+  assert.ok(Math.abs(sec - 0.8) < 2 * STEP, `die ganze Blende, nicht nur der Rest: ${sec.toFixed(2)} s`);
+  assert.deepEqual(game.log.slice(1), ["start", "threshold", "end"].map((p) => `${p} ${HOF} ${STUBE} blende`));
+  assert.deepEqual([game.visible(), look.exposure, heard], [[STUBE], 1, door ? ["tuer-auf", "tuer-zu"] : []]);
+});
+
+test("FA-E-31: Beginnt in einer Blende schon der Wechsel in einen Raum, der noch lädt, wird der alte Raum wieder hell", (t) => {
+  const game = playPassages(t, { edit: (_hof, stube) => { stube.passages![HOF] = { how: "blende", ms: 800 }; } }), { look, ready, travel } = game;
+  game.go(STUBE, "angekommen");
+  for (let i = 0; i < 10; i++) game.frame(STEP);
+  const dim = look.exposure;
+  ready.length = 0;
+  travel.start(STUBE, HOF);
+  game.frame(STEP);
+  assert.ok(dim < 0.6 && look.exposure > dim && look.exposure < dim + 0.2, `${dim} → ${look.exposure}`);
+  for (let i = 0; i < 100; i++) game.frame(STEP);
+  assert.deepEqual([game.visible(), look.exposure, travel.waiting], [[HOF], 1, true]);
+  travel.finish();
+  assert.deepEqual([travel.active, game.host.held, game.log.slice(-3)], [false, false, ["start", "threshold", "end"].map((p) => `${p} ${HOF} ${HOF} blende`)], "auch ein Abbruch meldet alles der Reihe nach");
+});
+
+test("FA-E-31: Vor einem Schnitt steht so lange der alte Raum", (t) => {
   const cut = playPassages(t, { ready: [HOF], edit: (hof) => { hof.passages![STUBE] = { how: "schnitt" }; } });
   cut.go(STUBE, "angekommen");
   cut.frame(STEP);
@@ -131,8 +159,7 @@ test("FA-E-31: Klang: Bei einer Blende verklingt erst der alte Raum, dann kommt 
 });
 
 test("FA-E-36: Klang: Mit „Bewegung verringern“ hört man die Tür am Anfang der Blende im alten Raum aufgehen und am Ende im neuen zufallen", (t) => {
-  let calm = true;
-  Object.assign(globalThis, { matchMedia: () => ({ get matches() { return calm; } }), location: { search: "" } });
+  calm = true;
   t.after(() => { calm = false; });
   const game = playPassages(t, { edit: withDoor }), { stage, look } = game, hearing = createHearing(stage), heard: unknown[] = [];
   game.events.on("transit", (e) => hearing.through(e, (name, here, beyond) => heard.push([name, here, beyond, hearing.of(here), look.exposure])));

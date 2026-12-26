@@ -31,7 +31,7 @@ Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/pass
 - Die Blende schreibt `view.exposure`, die Regie rührt es in dieser Zeit nicht an. Das erste Bild des neuen Raums ist ganz schwarz.
 - Das Ereignis `transit` trägt dann `passage`. Bildstimmung, Lichtbahnen, Kontaktschatten und das Licht auf Figuren und Türen springen mit dem Bild, statt wie an der Tür überzublenden (`leap.ts`, `rideLight.ts`).
 - Haben beide Räume dieselbe Ansicht, bemerkt die Bildkette den Schnitt nicht von selbst. Wer so schneidet, setzt `camera.userData.cut`.
-- Ist der neue Raum noch nicht vorgewärmt, bleibt es so lange schwarz. Vor einem Schnitt steht so lange der alte Raum.
+- Ist der neue Raum noch nicht vorgewärmt, steht so lange der alte im Bild, vor einer Blende wie vor einem Schnitt. Die Blende beginnt erst, wenn sie ganz durchlaufen kann: `transit` meldet bis dahin `wait`, dann `start`. Der Klang des alten Raums läuft in dieser Zeit weiter.
 - **„Bewegung verringern“:** So geht es dann auch durch jede Tür, mit einer Blende von 0,8 s (`INSTEAD` in `travel.ts`). Der Flügel bewegt sich nicht, [zu hören ist die Tür](partikel-physik-klang.md#klang-world3draumsoundsjson) trotzdem. Die `einfahrt` entfällt, die Blende endet auf der Standardansicht. Wartet im neuen Raum eine Szene, endet sie auf deren erstem Bild (`arrival` in `scenes/player.ts`), danach gibt es keinen Schnitt mehr.
 
 ## Gespräche

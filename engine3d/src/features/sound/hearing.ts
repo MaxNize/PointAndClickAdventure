@@ -37,7 +37,8 @@ export function createHearing(stage: Pick<Stage, "active" | "worlds">) {
   const follow = (e: SceneEvents["transit"]) => {
     // Ein Schnitt ist vorbei, bevor das Mischpult im selben Bild fragt. Gemerkt bleibt er bis `done`.
     if (e.phase === "threshold" && e.passage?.how === "schnitt") cut = true;
-    ride = e.phase === "end" ? undefined : e;
+    // Solange der neue Raum noch lädt (`wait`), klingt der alte weiter.
+    ride = e.phase === "end" || e.phase === "wait" ? undefined : e;
   };
   return {
     ride: follow,
