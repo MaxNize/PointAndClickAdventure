@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "blei": { "position": [6.7, 1.5, 3.1], "target": [5.4, 0.95, 2.1], "fov": 32 },
+    "gespraech-r02-honor-player": { "position": [6.4, 1.5, 4], "target": [5.65, 1.35, 2.8], "fov": 34 },
+    "gespraech-r02-honor-honor-plumbum-mitschueler": {
+      "position": [6.05, 1.55, 3.75],
+      "target": [6.6, 1.35, 1.65],
+      "fov": 30
+    },
+    "gespraech-r03-dominae-player": { "position": [1.95, 1.5, 4.1], "target": [3.1, 1.35, 2.8], "fov": 34 },
+    "gespraech-r03-dominae-dominae-feroces-klassenclown": {
+      "position": [2.6, 1.5, 3.75],
+      "target": [1.4, 1.35, 2.8],
+      "fov": 34
+    },
+    "gespraech-r03-rezept-player": { "position": [1.95, 1.5, 4.1], "target": [3.1, 1.35, 2.8], "fov": 34 },
+    "gespraech-r03-rezept-dominae-feroces-klassenclown": {
+      "position": [2.6, 1.5, 3.75],
+      "target": [1.4, 1.35, 2.8],
+      "fov": 34
+    },
+    "gespraech-r03-wahl-player": { "position": [1.95, 1.5, 4.1], "target": [3.1, 1.35, 2.8], "fov": 34 },
+    "gespraech-r03-wahl-dominae-feroces-klassenclown": {
+      "position": [2.6, 1.5, 3.75],
+      "target": [1.4, 1.35, 2.8],
+      "fov": 34
+    },
+    "gespraech-r03-wahl-novitas-fumus-trends-in-alchemie": {
+      "position": [4.3, 1.55, 3.5],
+      "target": [3.18, 1.35, 1.45],
+      "fov": 32
+    }
+  },
+  "hotspots": {
+    "hotspot-blei": { "node": "hotspot:hotspot-blei", "closeup": "blei" },
+    "hotspot-spaene": { "node": "hotspot:hotspot-spaene", "closeup": "blei" },
+    "hotspot-notizen": { "node": "hotspot:hotspot-notizen", "closeup": "blei" },
+    "hotspot-rezept": { "node": "hotspot:hotspot-rezept" },
+    "hotspot-kruemel": { "node": "hotspot:hotspot-kruemel" }
+  }
+}

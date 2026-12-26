@@ -120,8 +120,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     actors.reset(room, { player: true });
     actors.refresh();
   });
-  const sync = () => stage.sync(runtime.state), afterBook = createAfterBook(host, sync);
-  (["flagChanged", "inventoryChanged"] as const).forEach((change) => runtime.events.on(change, afterBook.changed));
+  const afterBook = createAfterBook(host, (state) => stage.sync(state)), sync = afterBook.changed;
+  (["flagChanged", "inventoryChanged"] as const).forEach((change) => runtime.events.on(change, sync));
   stage.marks.onChange(() => { sync(); actors.refresh(); });
   // Raumteile dürfen auf eine laufende Zwischensequenz hören (`szene.<id>`), z. B. die Sitze beim Applaus. Ist sie übersprungen, steht am Ziel, was unterwegs ist, wie nach dem Laden (docs/vertrag/laufwerk.md).
   runtime.events.on("cutsceneStarted", sync);

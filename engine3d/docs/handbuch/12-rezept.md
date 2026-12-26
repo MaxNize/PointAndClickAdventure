@@ -10,6 +10,17 @@ Ein Rezept ist eine JSON-Datei, kein Code. Beispiel: `hauptspiel/content/recipes
 
 ## Was der Raum dazu zeigt
 
-Soll sich beim Herstellen etwas im Raum ändern, hängt es an `{ "hasItem": "<id>" }`. Der Raum reagiert **erst, wenn das Buch zu ist**, sonst sähe es niemand (`src/app/afterBook.ts`). Wer beim Betreten schon hergestellt hat, findet alles fertig vor.
+Soll sich beim Herstellen etwas im Raum ändern, hängt es an `{ "hasItem": "<id>" }`. Der Raum reagiert **erst, wenn das Buch zu ist**, sonst sähe es niemand (`src/app/afterBook.ts`). Stellt jemand in einem Zug zweierlei zum ersten Mal her, folgt das zweite 0,8 s nach dem ersten. Wer beim Betreten schon hergestellt hat, findet alles fertig vor.
 
-Vorlage ist der Prüfungstisch: In `world3d/pruefungssaal/effekte.json` füllt `klaerwasser-fuellt` das leere Glas, in `szenen.json` lässt `klaerwasser-leuchtet` es leuchten, in `sounds.json` gibt `klang-klaerwasser-fuellt` den Klang dazu. Keine dieser Dateien zählt zum [gebackenen Licht](../vertrag/licht.md#gebackenes-licht).
+Vorlage ist der Prüfungstisch: In `world3d/pruefungssaal/effekte.json` füllt `klaerwasser-fuellt` das leere Glas, in `szenen.json` lässt `klaerwasser-leuchtet` es leuchten, in `sounds.json` gibt `klang-klaerwasser-fuellt` den Klang dazu. Beim ersten Mal [fährt die Kamera an den Tisch](#an-den-prüfungstisch) und bleibt, bis das Glas voll ist. Keine dieser Dateien zählt zum [gebackenen Licht](../vertrag/licht.md#gebackenes-licht).
+
+## An den Prüfungstisch
+
+`src/hauptspiel/pruefung/tableCamera.ts`, im Prüfungssaal des Hauptspiels. Entsteht ein Trank zum ersten Mal, fährt die Kamera nach dem Zuklappen des Rezeptbuchs in 2,6 s an den Tisch, wartet, bis die Flasche voll ist und leuchtet, und kehrt ruhig zurück, zusammen rund 6 s. Stellt jemand beides in einem Zug her, ist es eine Fahrt, und die Flaschen füllen sich nacheinander.
+
+- **Bild:** Ansicht `flaschen` in `cameras.json` des Saals. Welche Flaschen es gibt und wie lange sie brauchen, liest die Szene aus den Signalen mit `hasItem` und `liquid`.
+- **Eingaben:** Das Spiel nimmt weiter Befehle an. Jeder schickt die Kamera nach Hause, ebenso ein Fenster, ein Gespräch oder das wieder geöffnete Buch.
+- **Vita:** Steht sie vor den Flaschen, tritt sie an ihren Platz am Tisch. Sonst bleibt sie, wo sie ist.
+- **Keine Fahrt** gibt es in anderen Räumen und bei jeder weiteren Portion.
+- **Bewegung verringern:** ein stehendes Bild zwischen zwei Schnitten.
+- `tableCamera.test.ts` prüft Dauer, Ruhe, volle Flaschen und freie Sicht von jedem Platz vor dem Tisch.

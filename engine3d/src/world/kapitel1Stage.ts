@@ -5,7 +5,7 @@ import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { placementsOf } from "@engine/core/scene/placement.ts";
 import type { Point } from "@engine/core/schema/index.ts";
-import type { WorldState } from "@engine/core/state/conditions.ts";
+import { isVisible, type WorldState } from "@engine/core/state/conditions.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { PLAYER_SPEAKER, shotName, type Talk } from "../features/director/dialogShots.ts";
@@ -70,9 +70,10 @@ export function play(t: { after(fn: () => void): void }) {
   };
   return { runtime, actors, stage, camera, enter, look, aim, bodyOf, blockedAt, state: runtime.state };
 }
+/** Alle Ziele, die es im Zustand `state` gibt */
 export const targetsOf = (id: string, state: WorldState) => {
   const def = roomOf(id);
-  return [...Object.keys(def.hotspots ?? {}), ...placementsOf(def, state).map((c) => c.character)];
+  return [...Object.entries(def.hotspots ?? {}).filter(([, h]) => isVisible(h.visibleIf, state)).map(([name]) => name), ...placementsOf(def, state).map((c) => c.character)];
 };
 
 type Footprint = { asset: string; mid: Point; half: Point; from: number; to: number };

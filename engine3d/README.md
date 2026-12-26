@@ -52,6 +52,7 @@ Neu hier? Fang mit dem [Handbuch](docs/handbuch/README.md) an.
 | [figuren-import.md](docs/figuren-import.md) | eine fertig gelieferte Figur übernehmen |
 | [figuren-neuer-stil.md](docs/figuren-neuer-stil.md) | eine Figur im neuen Stil bauen: Bausteine, Stofffamilien, Grenzen. Dazu `npm run figurenvorschau` und `npm run figurenbilder` |
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
+| [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
 | [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) und [kantenglaettung.md](docs/kantenglaettung.md) |
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |

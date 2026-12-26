@@ -5,7 +5,7 @@ import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { createRoomDrives } from "../world/drives.ts";
 import { loadGame } from "../world/loadGame.ts";
-import { BOOK, BREATH, createAfterBook } from "./afterBook.ts";
+import { APART, BOOK, BREATH, createAfterBook } from "./afterBook.ts";
 import { createRuntimeHost } from "./runtimeHost.ts";
 
 const { content, worlds } = loadGame(GAMES.hauptspiel!), ROOM = "pruefungssaal", STEP = 0.05;
@@ -16,7 +16,7 @@ function table(items: string[] = []) {
   runtime.setFlag("rezeptbuch.erhalten");
   runtime.setFlag("pruefung.begonnen");
   for (const item of items) runtime.runEffects([{ type: "addItem", item }]);
-  const drives = createRoomDrives(worlds.get(ROOM)!, def), book = createAfterBook(host, () => drives.sync(runtime.state));
+  const drives = createRoomDrives(worlds.get(ROOM)!, def), book = createAfterBook(host, (state) => drives.sync(state));
   drives.sync(runtime.state, { snap: true });
   for (const change of ["flagChanged", "inventoryChanged"] as const) runtime.events.on(change, book.changed);
   const run = (sec: number) => { for (let t = 0; t < sec - 1e-9; t += STEP) { host.frame(STEP * 1000); book.update(STEP); drives.update(STEP); } };
@@ -63,4 +63,29 @@ test("FA-G-01: ohne Buch und bei jedem anderen Grund, die Uhr zu halten, gleicht
   run(1);
   assert.ok(look().fill > 0.05);
   release();
+});
+
+test("FA-G-01: in einem Zug Hergestelltes füllt sich nacheinander, in der Reihenfolge des Herstellens", () => {
+  const { host, drives, run, craft } = table(), fills = () => ["bindeleim", "klaerwasser"].map((id) => drives.liquids.get(id)!.fill > 0), close = host.hold(BOOK);
+  craft("bindeleim");
+  craft("klaerwasser");
+  craft("bindeleim");
+  close();
+  run(BREATH + 2 * STEP);
+  assert.deepEqual(fills(), [true, false]);
+  run(APART - 3 * STEP);
+  assert.deepEqual(fills(), [true, false], "das zweite wartet");
+  run(5 * STEP);
+  assert.deepEqual(fills(), [true, true]);
+});
+
+test("FA-G-01: geschieht dazwischen etwas, gleicht sich der Raum ganz ab, und nichts geht zurück", () => {
+  const { host, runtime, drives, run, craft } = table(), close = host.hold(BOOK);
+  craft("bindeleim");
+  craft("klaerwasser");
+  close();
+  run(BREATH + 2 * STEP);
+  runtime.setFlag("pruefung.kupfer.getrennt");
+  let last = 0;
+  for (let i = 0; i < 40; i++) { run(STEP); const { fill } = drives.liquids.get("klaerwasser")!; assert.ok(fill > last || i > 30, `Bild ${i}`); last = fill; }
 });
