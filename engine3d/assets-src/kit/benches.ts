@@ -91,7 +91,7 @@ function carcass(kit: Kit, { length, seed, tone = 0 }: Desk): BufferGeometry[] {
 /** Gusseiserne Wange: Fuß mit eingerollten Enden, geschwungene Säule, Medaillon mit dem Zeichen eines Metalls.
  *  Ohne Zeichen steht sie in der Mitte zwischen den Knien: weniger Rundungen, keine Schrauben. */
 function cheek(kit: Kit, x: number, sign: string | undefined): Goods {
-  const turns = sign ? 14 : 8, bendSegments = sign ? 3 : 2;
+  const turns = sign ? 14 : 12, bendSegments = sign ? 3 : 2;
   const flat = (line: readonly V2[], half: number, wide = 0.026, bend = 0.05) => kit.tube(line.map(([z, y]): V3 => [x, y, z]), half, { bend, bendSegments, profile: [[-half, -wide / 2], [half, -wide / 2], [half * 1.25, 0], [half, wide / 2], [-half, wide / 2], [-half * 1.25, 0]], normal: [1, 0, 0] });
   const curl = (cz: number, cy: number, r: number, from: number, to: number): V2[] => Array.from({ length: turns + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / turns) * Math.PI) / 180, q = r * (1 - (i / turns) * 0.434); return [cz + Math.cos(a) * q, cy + Math.sin(a) * q]; });
   const under = DESK.top - ROUND - DESK.thick, mid: V2 = [0.0, 0.4], r = 0.085;
