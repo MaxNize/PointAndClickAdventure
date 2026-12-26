@@ -69,7 +69,7 @@ function node(dialog: string, id: string | undefined, f: Flow, walk: Walk, seen:
   if (seen.includes(id!)) return [{ ...f, open: true, loops: true }];
   const said = def.lines.reduce((flow, { speaker: who, text }) => speech(flow, who, text, walk), f);
   return run(def.effects ?? [], said, walk).flatMap((after) => {
-    const offered = after.over ? [] : (def.options ?? []).filter((o) => o.if === undefined || mayHold(o.if, after.events));
+    const offered = after.over ? [] : (def.options ?? []).filter((o) => (o.if === undefined || mayHold(o.if, after.events)) && (o.lockedIf === undefined || mayHold(o.lockedIf, after.events, false)));
     return offered.length === 0 ? [after] : offered.flatMap((o) => run(o.effects ?? [], { ...after, open: true }, walk).flatMap((chosen) => (chosen.over ? [chosen] : node(dialog, o.next, chosen, walk, [...seen, id!]))));
   }).slice(0, MOST);
 }
