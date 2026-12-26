@@ -53,6 +53,9 @@ test("FA-E-40: Der Stein steht 25 m vor der Klasse und füllt den oberen Bildran
   assert.ok(shots.length >= 4, "ohne die Fahrt der Ankunft prüft der Test nichts");
   const foot = reach(new Vector3(20, 0, 2), new Vector3(0, 0, -1))!;
   assert.ok(Math.abs(foot - 25) < 1, `${foot.toFixed(1)} m`);
+  // Bei einer Blende stünde zuerst die normale Kamera im Bild, und der erste Blick wäre verschenkt. Deshalb Schnitt auf Schwarz.
+  assert.equal(worlds.get("lehrgang")!.passages![ROOM]!.how, "schnitt");
+  assert.match(JSON.stringify(worlds.get(ROOM)!.scenes!["platz-ankunft"]!.look), /"exposure":\[\[0,0\]/);
   // Im Tor sieht man nur den Boden: Auch der oberste Bildpunkt trifft ihn noch vor der Brüstung.
   for (const shot of shots.slice(0, 2)) assert.ok(floorAt(shot) > 0.62, `Boden bis z ${floorAt(shot).toFixed(1)}`);
   for (const [name, { position, target, fov }] of [["standard", cameras.standard!], ["einfahrt", cameras.einfahrt!], ...shots.slice(3).map((s, i) => [`Ankunft ${i + 3}`, s] as const)] as const) {

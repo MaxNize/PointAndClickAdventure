@@ -141,8 +141,7 @@
   },
   "passages": {
     "platz": {
-      "how": "blende",
-      "ms": 2400
+      "how": "schnitt"
     }
   }
 }
