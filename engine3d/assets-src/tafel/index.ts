@@ -81,7 +81,7 @@ function tools(kit: Kit): { holz: BufferGeometry[]; messing: BufferGeometry[] } 
 
 export default defineAsset({
   id: "tafel",
-  budget: { triangles: 82000, size: [2.68, 2.22, 0.18], tolerance: 0.08 },
+  budget: { triangles: 126000, size: [2.68, 2.22, 0.18], tolerance: 0.08 },
   build(kit) {
     kit.ambient({ distance: 0.18, dirt: 0.2, wall: false, ground: false, growth: 0.12 });
     const front = BOARD.face + 0.0016, { w, h, mid } = BOARD;

@@ -3,6 +3,7 @@
 import { chalk, type Chalk } from "../kit/chalk.ts";
 import type { V2 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
+import { headline, history } from "./geschichte.ts";
 
 const RED = { red: true, dry: 0.2 } as const;
 /** Erlenmeyerkolben: Fuß bei `y`, `fill` ist der Pegel von 0 bis 1 */
@@ -98,7 +99,7 @@ function honor(c: Chalk): void {
 
 /** Trends in Alchemie bei Novitas Fumus: viel Schwung, wenig Inhalt */
 function trends(c: Chalk): void {
-  c.write("TRENDS!", [-1.1, 0.42], { size: 0.135, w: 0.02, dry: 0.1, slant: 0.22 }); c.write("in Alchemie", [0.03, 0.43], { size: 0.056, w: 0.008 });
+  headline(c, 0.1); c.write("in Alchemie", [0.03, 0.43], { size: 0.056, w: 0.008 });
   c.curve([[-1.12, 0.35], [-0.7, 0.372], [-0.22, 0.362]], { ...RED, w: 0.017 }); c.curve([[-1.04, 0.315], [-0.66, 0.332], [-0.3, 0.325]], { ...RED, w: 0.012 });
   // Die Kurve zeigt nach oben, die Achsen haben keine Einheit
   c.arrow([[-1.06, -0.6], [-1.055, -0.2], [-1.06, 0.2]], 0.045, { w: 0.011 }); c.arrow([[-1.09, -0.565], [-0.5, -0.57], [0.02, -0.56]], 0.045, { w: 0.011 });
@@ -116,8 +117,10 @@ function trends(c: Chalk): void {
   c.write("wertvoller!", [0.36, -0.52], { size: 0.075, w: 0.0125, dry: 0.08, slant: 0.22 }); c.curve([[0.36, -0.575], [0.68, -0.56], [1.04, -0.572]], { ...RED, w: 0.012 });
 }
 
-export const PICTURES = { grundlagen: basics, techniken: techniques, honor, trends } as const;
-export const picture = (kit: Kit, name: keyof typeof PICTURES) => { const c = chalk(kit, name); PICTURES[name](c); return c.done(); };
+export const PICTURES = { grundlagen: basics, techniken: techniques, honor, trends, geschichte: history } as const;
+/** In der Geschichtsstunde steht noch die Überschrift von „Trends“. Mit demselben Anfang schreibt die Hand sie Strich für Strich gleich. */
+const HANDS: Partial<Record<keyof typeof PICTURES, string>> = { geschichte: "trends" };
+export const picture = (kit: Kit, name: keyof typeof PICTURES) => { const c = chalk(kit, HANDS[name] ?? name); PICTURES[name](c); return c.done(); };
 /** Reste von früher: fast weggewischt, sie liegen unter jedem Bild */
 export function ghost(kit: Kit) {
   const c = chalk(kit, "alt"), o = { dry: 0.5, w: 0.01 };

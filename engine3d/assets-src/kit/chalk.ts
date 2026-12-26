@@ -12,9 +12,16 @@ export type StrokeOptions = {
   /** Wie trocken die Kreide ist: 0 deckt voll, 1 lässt nur Krümel */ dry?: number;
   /** Rote Kreide statt weißer */ red?: boolean;
   /** Zittern der Hand in Metern */ shake?: number;
+  /** Abstand der Stützpunkte in Metern, für Schrift unter 2 cm kleiner als die Vorgabe, 0 nimmt nur die Ecken des Zugs */ step?: number;
+  /** Bahnen nebeneinander, sonst aus der Breite gerechnet */ lanes?: number;
 };
 export type WriteOptions = Omit<ScriptOptions, "random"> & StrokeOptions;
 const STEP = 0.011, LANE = 0.0034;
+/** Was von Buchstaben bleibt, wenn man sie nicht lesen kann: Bögen, Schlaufen, Ober- und Unterlängen */
+const MINIMS: readonly (readonly V2[])[] = [
+  [[0.05, 0], [0.08, 0.95], [0.5, 0.98], [0.62, 0]], [[0.08, 0.95], [0.12, 0.05], [0.5, 0.06], [0.62, 0.95]], [[0.62, 0.8], [0.3, 1], [0.08, 0.5], [0.3, 0.02], [0.66, 0.2]], [[0.35, 1], [0.08, 0.5], [0.35, 0], [0.6, 0.5], [0.35, 1]],
+  [[0.3, 1], [0.32, 0]], [[0.25, 1.7], [0.28, 0.05], [0.5, 0]], [[0.1, 1.7], [0.12, 0], [0.55, 0.1], [0.5, 0.9], [0.14, 0.7]], [[0.08, 0], [0.12, 0.95], [0.55, 0.9]], [[0.55, 0.95], [0.12, 0.8], [0.5, 0.35], [0.1, 0.02]], [[0.6, 0.95], [0.15, 0.6], [0.55, 0.3], [0.45, -0.6], [0.1, -0.5]],
+];
 
 /** Gleiche Abstände entlang des Zugs */
 function even(points: readonly V2[], step: number): V2[] {
@@ -33,9 +40,9 @@ function even(points: readonly V2[], step: number): V2[] {
 export function chalk(kit: Kit, seed: string) {
   const random = kit.rng(`kreide/${seed}`), points: number[] = [], index: number[] = [], look: number[] = [];
   let stroke = 0;
-  const line = (path: readonly V2[], { w = 0.009, dry = 0.3, red = false, shake = 0.0014 }: StrokeOptions = {}): void => {
-    const id = ++stroke, p = even(path, STEP).map(([x, y]): V2 => [x + shake * 2 * (kit.noise(x * 14, y * 14, id) - 0.5), y + shake * 2 * (kit.noise(x * 14, y * 14, id + 91) - 0.5)]);
-    const lanes = Math.max(2, Math.round(w / LANE)), wide = w / lanes, press = 0.85 + 0.3 * random();
+  const line = (path: readonly V2[], { w = 0.009, dry = 0.3, red = false, shake = 0.0014, step = STEP, lanes: wanted }: StrokeOptions = {}): void => {
+    const id = ++stroke, p = (step > 0 ? even(path, step) : path).map(([x, y]): V2 => [x + shake * 2 * (kit.noise(x * 14, y * 14, id) - 0.5), y + shake * 2 * (kit.noise(x * 14, y * 14, id + 91) - 0.5)]);
+    const lanes = wanted ?? Math.max(2, Math.round(w / LANE)), wide = w / lanes, press = 0.85 + 0.3 * random();
     for (let l = 0; l < lanes; l++) {
       const off = (l - (lanes - 1) / 2) * wide, rim = Math.abs(l - (lanes - 1) / 2) / (lanes / 2);
       let last = -1;
@@ -72,7 +79,16 @@ export function chalk(kit: Kit, seed: string) {
     /** Zeichen eines Metalls: blei, zinn, eisen, gold, kupfer, quecksilber, silber */
     sign: (name: string, [x, y]: V2, size: number, o?: StrokeOptions) => all(SIGNS[name]!.map((path) => path.map(([u, v]): V2 => [x + u * size, y + v * size])), o),
     /** Schreibt eine Zeile und gibt ihre Länge zurück */
-    write: (text: string, at: V2, { size, align, slant, hand, ...o }: WriteOptions): number => { const { strokes, width } = script(text, at, { size, random, ...(align && { align }), ...(slant !== undefined && { slant }), ...(hand !== undefined && { hand }) }); all(strokes, { w: size * 0.13, shake: 0, ...o }); return width; },
+    write: (text: string, at: V2, { size, align, slant, hand, narrow, ...o }: WriteOptions): number => { const { strokes, width } = script(text, at, { size, random, ...(align && { align }), ...(slant !== undefined && { slant }), ...(hand !== undefined && { hand }), ...(narrow !== undefined && { narrow }) }); all(strokes, { w: size * 0.13, shake: 0, ...o }); return width; },
+    /** Eine Zeile unleserlicher Schrift, genau `width` lang. `size` ist die Höhe kleiner Buchstaben. Sechs bis zwölf Dreiecke je Buchstabe */
+    scrawl: ([x0, y]: V2, width: number, size: number, o?: StrokeOptions): void => {
+      const pitch = size * 0.66, count = Math.round(width / pitch);
+      for (let i = 0, left = 0; i < count; i++) {
+        if (left-- <= 0) { left = 2 + Math.floor(random() * 7); if (i > 0 && i < count - 2) continue; }
+        const shape = MINIMS[Math.floor(random() * MINIMS.length)]!, x = x0 + i * (width / count), lift = 0.94 + 0.12 * random();
+        line(shape.map(([u, v]): V2 => [x + u * pitch, y + v * size * lift]), { w: size * 0.17, lanes: 1, step: 0, shake: 0, ...o });
+      }
+    },
     done: (): BufferGeometry => {
       const g = finish({ points, index }), at = g.attributes.position, seen = new Map<string, number>();
       for (let i = 0; i < look.length; i++) seen.set(`${points[i * 3]!.toFixed(4)},${points[i * 3 + 1]!.toFixed(4)}`, look[i]!);
