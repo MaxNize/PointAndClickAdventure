@@ -7,7 +7,7 @@ import type { Room3D } from "../world/schema.ts";
 /** Standplatz je Raum im Grundriss: frei, gut im Licht und mit Platz für die Kamera davor */
 export const SPOTS: Readonly<Record<string, readonly [number, number]>> = { foyer: [560, 1250], werkstatt: [960, 620], galerie: [1000, 1500], maschinenraum: [1150, 760], buehne: [870, 1130] };
 
-const EMPTY = { hotspots: {}, parts: {}, phases: {}, signals: {}, motions: {}, lights: {}, emitters: {}, cameras: {}, sounds: {}, actors: {}, changes: {}, covers: {}, liquids: {}, walkers: {} } satisfies Partial<Room3D>;
+const EMPTY = { hotspots: {}, parts: {}, phases: {}, signals: {}, motions: {}, lights: {}, emitters: {}, cameras: {}, sounds: {}, actors: {}, changes: {}, covers: {}, liquids: {}, walkers: {}, rests: {} } satisfies Partial<Room3D>;
 
 function neighbour({ look: _look, annex: _annex, ...world }: Room3D, shared: ReadonlySet<string>): Room3D {
   return { ...world, ...EMPTY, assets: world.assets.filter((a) => shared.has(a.id)), doors: Object.fromEntries(Object.entries(world.doors).filter(([, d]) => shared.has(d.asset))) } as Room3D;

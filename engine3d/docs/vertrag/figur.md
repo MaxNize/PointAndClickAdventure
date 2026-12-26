@@ -12,7 +12,7 @@ assets-src/<id>/index.ts       baut die GLB, bei gelieferten Figuren aus der fer
 assets-src/<id>-fein/index.ts  freiwillig: dieselbe Figur mit mehr Dreiecken
 assets-src/<id>/inhalt/        Quelle der Kerndaten einer gelieferten Figur, das Spiel bekommt eine geprüfte Kopie
 world3d/figuren/<id>.json      Angaben für die Engine
-world3d/<raum>/figuren.json    welche Clips sie in diesem Raum zeigt
+world3d/<raum>/figuren.json    welche Clips sie in diesem Raum zeigt, und worauf man dort sitzt (`rests`)
 ```
 
 Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz haben heute nur `lio`, `vita`, `kolben` und `hubert`, denn seine Maße stehen im Code (`src/world/figures.ts`). Jeder anderen Figur fehlt er, und das Spiel bricht mit `figure.unknown` ab. Damit das nicht erst im Browser auffällt, verlangt der Schritt `room3d` für jede Figur in `room.json` Quelle und Angaben (`room3d.figure-missing`). **Kommt noch:** ein grauer Körper für jede Figur, mit den Maßen aus ihren Angaben.
@@ -134,6 +134,8 @@ Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world
 Der erste Eintrag mit erfüllter Bedingung gilt. Unbekannte Figur: `room3d.actor-unknown`. Unbekannter Clip: `room3d.clip-missing`.
 
 **Mehrere Plätze (FA-E-49):** Nennt `room.json` eine Figur mehrfach, gilt der erste Eintrag mit erfülltem `visibleIf` ([Raum](../../../docs/architektur/asset-vertrag/raum.md)). In 3D bleibt sie ein Körper und zählt einmal zu den Dreiecken. Wechselt ein Flag den Platz, steht sie sofort dort. Läuft sie gerade, geht sie erst ihren Weg. Führt eine Szene sie, zieht sie nach der Szene um. Gesprächsansichten passen zu dem Platz, dessen `verbs` das Gespräch starten.
+
+**Sitzen (FA-E-51):** Nennt der Platz einen Ruheplatz (`rest`), stehen dessen Maße im Raum, siehe [ruheplatz.md](ruheplatz.md).
 
 ## Gelieferte Figuren
 

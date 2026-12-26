@@ -4,15 +4,22 @@ Bausätze für Bänke, Kreide und Handschrift, zuerst im Lehrsaal benutzt. Allge
 
 ## Bank
 
-`lectureBench` in `kit/benches.ts` baut Pult, Fach, gusseiserne Wangen und Sitze in wählbarer Länge. Plätze, Metallzeichen, Kerben und Sitze stehen in einem `Desk`, Vorlage `bank-links-1/blocks.ts`. `carve` schneidet Worte ins Holz. Der Sitz steht mit `SEAT.away` zurückgeschoben, weil die Schüler dahinter stehen. Sollen sie sitzen, bekommt er `z: SEAT.sit`. Bücher, Hefte, Federn, Schiefertäfelchen, Kerzen und eine Tasche liegen in `kit/deskThings.ts`.
+`lectureBench` in `kit/benches.ts` baut Pult, Fach, gusseiserne Wangen und Sitze in wählbarer Länge. Plätze, Metallzeichen, Kerben und Sitze stehen in einem `Desk`, Vorlage `bank-links-1/blocks.ts`. `carve` schneidet Worte ins Holz. Der Sitz steht `SEAT.away` hinter der Mitte des Pults, so sitzt man daran. Zum Stehen ist dazwischen kein Platz. Bücher, Hefte, Federn, Schiefertäfelchen, Kerzen und eine Tasche liegen in `kit/deskThings.ts`.
 
 | Maß | Wert | Grund |
 |---|---|---|
 | Platte `DESK.top` | 79 cm | |
 | Sitz `SEAT.top` | 56 cm | Unsere Figuren haben lange Beine und einen kurzen Rumpf. Bei 46 cm lägen die Schultern auf Höhe der Platte. |
+| Abstand `SEAT.away` | 44 cm, je Sitz höchstens 3 cm anders (`z`) | Knie und Unterschenkel passen unter das Pult, die Hände reichen auf die Platte. |
 | Fach `DESK.shelf` | 65 cm, darunter 64 cm frei | Platz für die Schenkel. Im Fach bleiben knapp 9 cm, Bücherstapel sind höchstens 7 cm hoch. |
 
 `care` im `Desk` sagt, wie genau die Platte ihren Kerben folgt. Reihen, die jede Kamera nur aus der Ferne sieht, nehmen weniger (`FAR` in `blocks.ts`). Wangen ohne Zeichen stehen in der Mitte und sind einfacher gebaut. Alle sechs Bänke zusammen bleiben unter 150.000 Dreiecken.
+
+## Klasse
+
+**Sitzplätze** stehen als Ruheplätze in `world3d/lehrsaal/figuren.json` ([Ruheplatz](vertrag/ruheplatz.md)). Der Name nennt die Bank und den Platz. Knie brauchen Abstand zu den Wangen: 19 cm links und 24 cm rechts der Mitte, 25° gedreht 43 cm auf der Seite, zu der sie zeigen. `src/world/lehrsaalSitzen.test.ts` prüft jeden Platz gegen die Maße der echten Bank.
+
+**Umrisse:** Das Asset `mitschueler` zeigt vier Mitschüler ohne Namen, Klickziel und Skelett. `mitschueler/klasse.ts` nennt Platz, Haltung und Blick. Beim Bau setzt sich die unbekannte Person mit derselben Rechnung hin wie im Spiel, ihr Stoff fällt, dann wird sie eingefroren und auf 7.600 Dreiecke gekürzt. Jeder Kopf ist ein eigener `pivot:`, `world3d/lehrsaal/klasse.json` bewegt ihn. Einen weiteren Platz trägst du dort als Zeile ein.
 
 ## Kreide und Handschrift
 
