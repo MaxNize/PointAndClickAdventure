@@ -4,7 +4,7 @@ import type { WorldContext } from "../../../world/context.ts";
 import type { GameBlocks } from "../../../world/gameExtras.ts";
 import type { CameraGoal } from "../../../world/viewCamera.ts";
 import { calmMotion } from "../../../app/motion.ts";
-import type { Desk } from "../desk.ts";
+import type { Desk, Shot } from "../desk.ts";
 import type { SceneCamera } from "../scene.ts";
 import { createPlays } from "./plays/index.ts";
 import { createOwnBlocks } from "./plays/own.ts";
@@ -15,7 +15,7 @@ import { createTurns, type Part } from "./turns.ts";
 const PAUSE = 250;
 
 export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor" | "camera">;
-export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void };
+export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void; /** Bei „Bewegung verringern“ das erste Bild der Szene, die im neuen Raum wartet. Darauf endet der Raumwechsel, statt danach noch zu schneiden. */ arrival(): Shot | undefined };
 /** Knöpfe und Inventar, Sprechblasen bleiben. `last`: Endet das Spiel in dieser Szene, bleibt ihr Bild frei, von der Endkarte kommt nur der Knopf (ui/game3d.css). */
 const showUi = (on: boolean, last = false) => { const root = globalThis.document?.documentElement; root?.toggleAttribute("data-scene-no-ui", !on); root?.toggleAttribute("data-scene-stays", last); };
 
@@ -103,6 +103,12 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
       return { update: () => { attempt(() => { if (room.id === host.runtime.state.room) wait(room.id); }); }, dispose() { built?.dispose(); } };
     },
     warmed: own.warmed,
+    arrival() {
+      const { next } = turns;
+      if (!calm() || next?.room !== stage.active.id) return undefined;
+      // Lässt es sich nicht rechnen, meldet das gleich die Szene selbst.
+      try { return ride.first(next, stage.plan(next.room)); } catch { return undefined; }
+    },
     update() {
       passing = false; // `wait` lief schon, die Regie ruht während des Wechsels
       if (!ride.broken && attempt(play)) return;

@@ -29,7 +29,6 @@ fn stepsOf(a : f32, b : f32, c : f32, d : f32) -> vec3f {
 
 /** Verlauf am bewegten Umriss längs der Kante glätten. Quer dazu bleibt er scharf, an Ecken und in Mustern ohne klare Richtung unverändert. */
 const SMOOTH_HISTORY = `let speed = length(motion * C.renderSize);
-    let depthStep = smoothstep(${RIM[0]}, ${RIM[1]}, textureLoad(dilatedMotion, renderCoord, 0).z);
     let rim = depthStep * smoothstep(0.5, 1.5, speed) * (1.0 - reactivity);
     if (rim > 0.0) {
         var tones : array<f32, 9>;
@@ -85,6 +84,8 @@ const SMOOTH_NEW = `let bare = max(1.0 - smoothstep(${BARE[0]}.0, ${BARE[1]}.0, 
 const before = (line: string, code: string): [was: string, now: string] => [line, `${code}\n    ${line}`];
 
 export const EDGE_EDITS: [was: string, now: string][] = [
+  // Auch fsrProgram.ts liest `depthStep`: Im Stand zählen an Umrissen mehr Messpunkte.
+  before("var colorSum = vec3f(0.0);", `let depthStep = smoothstep(${RIM[0]}, ${RIM[1]}, textureLoad(dilatedMotion, renderCoord, 0).z);`),
   ["fn clipToAABB(", `${HELPERS}\nfn clipToAABB(`],
   before("//* History Exposure Delta (FSR3's DeltaPreExposure)", SMOOTH_HISTORY),
   ["let clippedYcc = clipToAABB(mean, extents, historyYcc);", WIDER_BOX],
