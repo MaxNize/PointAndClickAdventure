@@ -21,6 +21,7 @@
     { "id": "tuer-magazin", "at": [-80, 980], "rotationY": -90 },
     { "id": "magazin-balken", "at": [0, 0] },
     { "id": "magazin-stadt", "at": [0, 0] },
+    { "id": "magazin-hausmeister", "at": [0, 0] },
     {
       "id": "gangschild-a",
       "at": [380, 850],
