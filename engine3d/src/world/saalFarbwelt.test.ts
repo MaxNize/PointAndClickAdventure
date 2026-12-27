@@ -24,7 +24,7 @@ test("FA-E-55: Splitter, Glas und Tränke leuchten im Prüfungssaal in jeder Far
   const plain = lamps.filter(([, l]) => !l.role).map(([name]) => name).sort();
   assert.deepEqual(plain, ["glas-links-gruen", "glas-links-rot", "glas-links-violett", "glas-rechts-gruen", "glas-rechts-kupfer", "glas-rechts-wasser", "gestuehl-glas", "kupferglanz", "metalle-daemmerung", "schein-links", "schein-pfeiler-links", "schein-pfeiler-rechts", "schein-rechts", "splitterschein", "splitterstrahl", "tisch-bindeleim", "tisch-klaerwasser"].sort());
   // Der Strahl gleicht mit weniger Rot den rötlichen Putz aus: An der Wand steht so das Grün des Splitters.
-  assert.deepEqual([lamp("splitterschein").color, lamp("splitterstrahl").color], ["#8dffbd", "#46ffb6"]);
+  assert.deepEqual([lamp("splitterschein").color, lamp("splitterstrahl").color], ["#8dffbd", "#46ffa0"]);
 });
 
 test("FA-E-55: Jeder Stand der Sonne ist im Prolog tiefrot und in Kapitel 1 silbern", () => {
