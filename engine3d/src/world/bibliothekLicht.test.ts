@@ -1,7 +1,9 @@
-// Licht in der Bibliothek: Das Buch auf dem Pult macht das Licht. Seine Seite wendet sich im Takt ihres Klangs.
+// Licht in der Bibliothek: Das Buch auf dem Pult macht das Licht. Seine Seite wendet sich im Takt ihres Klangs, und das Gitter sitzt so
+// tief in der Laibung, dass seine Stäbe vor der Lampe des Magazins stehen.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { DOORWAY } from "../../assets-src/kit/doorway.ts";
 import { TILT } from "../../assets-src/bibliothek-pult/book.ts";
 import { HATCH, ROOM } from "../../assets-src/bibliothek-huelle/measures.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
@@ -39,4 +41,9 @@ test("FA-E-34: Der Strahl fällt durch die Luke, und der Abglanz kommt vom Buch 
   const pult = (read("bibliothek/base").assets as { id: string; at: number[] }[]).find((a) => a.id === "bibliothek-pult")!, book = [pult.at[0]! / 200 + 0.395, pult.at[1]! / 200 - 0.05];
   assert.ok(Math.hypot(abglanz!.position[0]! - book[0]!, abglanz!.position[2]! - book[1]!) < 0.4);
   assert.deepEqual([abglanz!.shadow, abglanz!.bake], ["dynamic", "none"]);
+});
+
+test("FA-E-34: Die Stäbe des Gitters stehen vor der Lampe `gitter`, von der Mitte des Magazins aus gesehen", async () => {
+  const { PLANE } = await import("../../assets-src/tuer-magazin/index.ts"), lamp = read("magazin/lights").lights.gitter as Lamp;
+  assert.ok(-DOORWAY.wall - PLANE > lamp.position[0]! + 0.1, `Gitter ${-DOORWAY.wall - PLANE}, Lampe ${lamp.position[0]}`);
 });
