@@ -73,7 +73,6 @@
       "k1.r06.fehler-haut"
     ],
     "items": ["lagernotiz"],
-    "without": ["zeit.s2w5", "starker-heiltrank"],
-    "ended": true
+    "without": ["zeit.s2w5", "starker-heiltrank"]
   }
 }

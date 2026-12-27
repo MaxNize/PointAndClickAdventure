@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "platz-nacht",
+  "steps": [
+    { "type": "wait", "ms": 8000 },
+    { "type": "setFlag", "flag": "k1.s2.umgedreht" },
+    { "type": "wait", "ms": 5200 },
+    { "type": "wait", "ms": 6500 },
+    { "type": "endGame" }
+  ]
+}

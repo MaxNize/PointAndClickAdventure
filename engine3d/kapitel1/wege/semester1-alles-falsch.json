@@ -196,7 +196,19 @@
     { "do": "choose", "option": "klein" },
     { "do": "useItem", "item": "mondtau", "target": "hotspot-kessel" },
     { "do": "useItem", "item": "heilkraut", "target": "hotspot-kessel" },
-    { "do": "useItem", "item": "starker-heiltrank", "target": "cautus-corium-verletzter-schueler" }
+    { "do": "useItem", "item": "starker-heiltrank", "target": "cautus-corium-verletzter-schueler" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "choose", "option": "worum" },
+    { "do": "choose", "option": "geben" },
+    { "do": "choose", "option": "spaeter" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-treppe-hinab" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "choose", "option": "punkte" },
+    { "do": "choose", "option": "nacht" }
   ],
   "expect": {
     "flags": [
@@ -205,14 +217,16 @@
       "k1.r03.dominae-haelt",
       "k1.r05.abgelaufen",
       "k1.r07.gelesen",
-      "zeit.s2w10",
+      "zeit.s2w14",
       "k1.r04.fertig",
       "k1.r04.regal-g4",
       "k1.r04.regal-g2",
       "k1.s2.w5-vorbei",
       "k1.r06.uebergekocht-2",
       "k1.r06.semper-weg",
-      "k1.r06.geloest"
+      "k1.r06.geloest",
+      "k1.s2.verliehen",
+      "k1.s2.nacht"
     ],
     "without": [
       "heilkraut",
@@ -221,7 +235,9 @@
       "rettung.venia",
       "rettung.salus",
       "rettung.gloria",
-      "rettung.semper"
+      "rettung.semper",
+      "rettung.plus",
+      "rettung.placere"
     ],
     "items": ["pruefungspreis", "geschichtsbuch", "lagernotiz", "splitter"],
     "ended": true

@@ -61,7 +61,6 @@
   "expect": {
     "flags": ["k1.r06.geloest", "zeit.s2w10", "rettung.semper", "k1.s2.paeckchen"],
     "items": ["lagernotiz"],
-    "without": ["zeit.s2w5", "starker-heiltrank", "heilkraut", "rettung.salus", "k1.r06.uebergekocht-1"],
-    "ended": true
+    "without": ["zeit.s2w5", "starker-heiltrank", "heilkraut", "rettung.salus", "k1.r06.uebergekocht-1"]
   }
 }

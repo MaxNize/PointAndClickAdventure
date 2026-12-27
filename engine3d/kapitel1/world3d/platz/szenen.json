@@ -327,6 +327,105 @@
         }
       ],
       "back": 0
+    },
+    "platz-nacht": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "um": {
+          "when": {
+            "flag": "k1.s2.umgedreht"
+          }
+        }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                21.5,
+                13.5,
+                14
+              ],
+              "target": [
+                20.1,
+                4.2,
+                0
+              ],
+              "fov": 46
+            },
+            {
+              "t": 14,
+              "position": [
+                21.5,
+                13.5,
+                14
+              ],
+              "target": [
+                19.8,
+                2.9,
+                0.6
+              ],
+              "fov": 30
+            }
+          ]
+        }
+      ],
+      "look": {
+        "exposure": {
+          "mark": "um",
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              5.1,
+              1
+            ],
+            [
+              5.15,
+              0
+            ]
+          ]
+        }
+      },
+      "plays": [
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "mark": "um",
+          "points": [
+            [
+              19.2,
+              1.6
+            ]
+          ],
+          "turn": [
+            [
+              0,
+              0
+            ],
+            [
+              3.8,
+              170
+            ]
+          ]
+        },
+        {
+          "do": "text",
+          "mark": "um",
+          "lines": [
+            "Ende von Kapitel 1"
+          ],
+          "at": [
+            7
+          ]
+        }
+      ],
+      "back": "stay"
     }
   },
   "gives": {

@@ -1,0 +1,53 @@
+// Woche 14 bis 20 von Semester 2: Plakettenkunde im Lehrsaal, das Fest unter den Namenslampen, der Platz in der Nacht.
+// Gerechnet wie die übrigen Räume (kapitel1Stage.ts), mit den Zielen und Figuren, die es dann gibt.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { evalCondition } from "@engine/core/state/conditions.ts";
+import { LAMPS } from "../../assets-src/festsaal-lampen/plan.ts";
+import { ROOT } from "../../tools/lib/alias.mjs";
+import { play, roomOf, targetsOf } from "./kapitel1Stage.ts";
+import { standardGoal } from "./viewCamera.ts";
+
+type Signal = { when: Parameters<typeof evalCondition>[0]; drives: { do: string; node: string; on: number; off: number }[] };
+const json = <T>(file: string) => JSON.parse(readFileSync(`${ROOT}${file}`, "utf8")) as T;
+const NIGHT = ["festsaal.betreten", "k1.r07.geloest", "zeit.s2w14", "k1.s2.w20", "k1.s2.feier", "tag.abend"];
+const HELPED = ["dominae", "fortuna", "gloria", "honor", "placere", "plus", "salus", "semper", "venia"], ALL = [...NIGHT, ...HELPED.map((n) => `rettung.${n}`)];
+const guestsOf = (state: Parameters<typeof targetsOf>[1]) => targetsOf("festsaal", state).filter((h) => !h.startsWith("hotspot-"));
+
+test("FA-E-40: Auf dem Fest trifft ein Klick jeden Gast, ob vier oder zehn gekommen sind", (t) => {
+  for (const [flags, guests] of [[NIGHT, 5], [ALL, 10]] as const) {
+    const game = play(t);
+    game.enter("festsaal", flags);
+    game.look(standardGoal(game.stage.active.frame, game.stage.active.view));
+    const there = guestsOf(game.state);
+    assert.equal(there.length, guests);
+    assert.deepEqual(there.flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), []);
+  }
+});
+
+test("FA-E-40: Alle Gäste und Vita zusammen bleiben unter 1,5 Millionen Dreiecken", (t) => {
+  const game = play(t);
+  game.enter("festsaal", ALL);
+  const count = (id: string) => json<{ triangles: number }>(`assets-out/${id}.report.json`).triangles;
+  const sum = ["vita", ...guestsOf(game.state)].reduce((n, id) => n + count(id), 0);
+  assert.ok(sum > 500_000 && sum < 1_500_000, `${sum} Dreiecke`);
+});
+
+test("FA-E-40: Eine Namenslampe brennt immer, nur auf dem Fest hängt sie an ihrem Flag", () => {
+  const { signals } = json<{ signals: Record<string, Signal> }>("kapitel1/world3d/festsaal/szenen.json");
+  const dark = (flags: readonly string[]) => Object.values(signals).filter(({ when }) => !evalCondition(when, { flags: new Set(flags), inventory: new Map() })).map(({ drives }) => drives[0]!.node.slice("part:lampe-".length)).sort();
+  assert.deepEqual([dark(["zeit.s1w6"]), dark(ALL), dark(NIGHT)], [[], [], HELPED]);
+  for (const id of HELPED) assert.ok(LAMPS.some((lamp) => lamp.id === id), id);
+  for (const { drives } of Object.values(signals)) assert.deepEqual(drives.map((d) => [d.do, d.on, d.off]), [["glow", 1, 0]]);
+});
+
+test("FA-E-41: Nachts steht auf dem Platz nur der Hausmeister. Er dreht sich erst nach drei Sekunden um, langsam, dann schneidet das Bild auf Schwarz", () => {
+  const state = { flags: new Set(["k1.s2.nacht", "platz.betreten", "gebet.gesprochen"]), inventory: new Map<string, number>() };
+  assert.deepEqual(roomOf("platz").characters!.filter((c) => evalCondition(c.visibleIf!, state)).map((c) => c.character), ["domus-lignum-hausmeister"]);
+  const { steps } = json<{ steps: { type: string; ms?: number }[] }>("kapitel1/content/cutscenes/platz-nacht.json"), turned = steps.findIndex((s) => s.type === "setFlag");
+  assert.ok(steps.slice(0, turned).reduce((n, s) => n + (s.ms ?? 0), 0) >= 3000 && !steps.some((s) => s.type === "say"));
+  const scene = json<{ scenes: Record<string, { look: { exposure: { keys: [number, number][] } }; plays: { turn?: [number, number][] }[] }> }>("kapitel1/world3d/platz/szenen.json").scenes["platz-nacht"]!;
+  const turn = scene.plays[0]!.turn!, [, hold, black] = scene.look.exposure.keys, sec = turn.at(-1)![0] - turn[0]![0];
+  assert.ok(sec >= 3 && hold![0] > turn.at(-1)![0] && black![0] - hold![0] <= 0.1 && black![1] === 0);
+});
