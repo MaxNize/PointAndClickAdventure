@@ -29,7 +29,8 @@ function ring(q: number, t: number): { p: Vector3; n: Vector3; s: number } {
   const a = q * PI * 2, c = Math.cos(a), sn = Math.sin(a);
   if (t < SWING) {
     const k = t / SWING, tilt = LEAN * k, reach = mix(0.056, 0.0225, smooth(-0.35, 1, k) * 1.02 - 0.02), half = mix(0.0545, 0.0368, k ** 0.55), deep = mix(0.05, 0.0368, k ** 0.8), up = v3(Math.sin(tilt), Math.cos(tilt), 0);
-    const circle = PIVOT.clone().addScaledVector(up, reach + sn * half).add(v3(0, 0, c * deep)), y = 1.27 + 0.0545 * sn, [turn, high] = armhole(clamp((1.3285 - y) / 0.1125), c < 0), hole = trunk(turn, high, -0.004), n = up.clone().multiplyScalar(sn).add(v3(0, 0, c));
+    // Oben liegt die Ärmelkugel dicht unter der Weste und steckt eine Fingerbreite darin, sonst klafft das Armloch auf der Schulter
+    const crown = smooth(0.1, 0.8, sn), circle = PIVOT.clone().addScaledVector(up, reach + sn * half + 0.0042 * crown * smooth(0.55, 0.08, k)).add(v3(0, 0, c * deep)), [turn, high] = armhole((1 - sn) / 2, c < 0), hole = trunk(turn + (turn - PI / 2) * 0.12, high + 0.011 * crown, -0.0042), n = up.clone().multiplyScalar(sn).add(v3(0, 0, c));
     return { p: circle.lerp(hole, smooth(0.5, 0, k)), n, s: mix(-0.148, START, k) };
   }
   const s = mix(START, END, (t - SWING) / (1 - SWING)), { at, out, fore } = armAt(s), n = fore.clone().multiplyScalar(c).addScaledVector(out, sn);
@@ -40,8 +41,9 @@ type Held = readonly [s: number, under: number];
 /** Der ganze Ärmel in einem Stück, unten verschwindet er im Aufschlag. Merkt sich je Punkt den Abstand vom Ellbogen. */
 function sleeve(net: Net, side: Turned, hold: Map<number, Held>): void {
   const base = net.count, nu = 44, nv = 64, seen: Held[] = [], at = (u: number, v: number) => {
-    const { p, n, s } = ring(u, v), a = u * ROUND, high = folds[side](a, s) * smooth(0.02, 0.2, v) * smooth(ROLL.from + 0.02, ROLL.from + 0.004, s) + 0.0016 * smooth(0.005, 0.045, s) * Math.sin(u * PI * 14 + side) * smooth(ROLL.from + 0.02, ROLL.from, s);
-    return p.addScaledVector(n, high + slub(p, 0.001, 30, side) + seam((u - 0.78) * ROUND, 0.0006, 0.001) * smooth(SWING, SWING + 0.1, v));
+    // Unter der Achsel bleibt das Tuch glatt: Hebt er den Arm, schieben sich Falten dort ineinander und fransen an der Weste aus
+    const { p, n, s } = ring(u, v), a = u * ROUND, pit = smooth(-0.15, -0.75, Math.sin(u * PI * 2)) * smooth(-0.025, -0.085, s), high = folds[side](a, s) * (1 - pit) * smooth(0.02, 0.2, v) * smooth(ROLL.from + 0.02, ROLL.from + 0.004, s) + 0.0016 * smooth(0.005, 0.045, s) * Math.sin(u * PI * 14 + side) * smooth(ROLL.from + 0.02, ROLL.from, s);
+    return p.addScaledVector(n, high + slub(p, 0.001, 30, side) * (1 - pit) + seam((u - 0.78) * ROUND, 0.0006, 0.001) * smooth(SWING, SWING + 0.1, v));
   };
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) seen.push([ring(i / nu, j / nv).s, smooth(0.35, -0.8, Math.sin((i / nu) * PI * 2) * (side > 0 ? 1 : -1))]);
   net.grid(nu, nv, mirrored(side, at), { closed: true });

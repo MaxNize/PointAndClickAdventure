@@ -93,7 +93,7 @@ export function buildSmall(paint: { gold: RGB; iron: RGB; brass: RGB; wood: RGB;
   const side = 1.83, hip = v3(Math.sin(side) * 0.1195, 1.012, Math.cos(side) * 0.112 - 0.004), pelvis: Hold = [[bone("hips"), 1]];
   bunch(iron, iron, { at: hip, down: v3(0.03, -1, 0).normalize(), across: v3(Math.cos(side), 0, -Math.sin(side)), radius: 0.0138, keys: IRON }); iron.tube(12, 5, (t) => v3(hip.x - 0.004, hip.y + 0.012 + 0.052 * t, hip.z), () => 0.0015); fix(iron, pelvis);
   // Knöpfe: Holz an den Trägern und an der Weste, Messing nur als Ring
-  for (const s of SIDES) { const p = strapAt(s, 0.035, 0.0016), n = strapAt(s, 0.035, 0.01).sub(p).normalize(); disc(wood, p, n, 0.0072, 0.0034, true); }
+  for (const s of SIDES) { const p = strapAt(s, 0.035, 0.0004), n = strapAt(s, 0.035, 0.01).sub(p).normalize(); disc(wood, p, n, 0.0072, 0.0034, true); }
   for (const y of BUTTONS.slice(0, 1)) { const p = trunk(0.004, y, 0.002), n = trunk(0.004, y, 0.01).sub(p).normalize(); disc(wood, p, n, 0.0048, 0.0026, true); }
   for (const y of [1.316, 1.268, 1.222]) { const p = trunk(-0.012, y, -0.0018), n = trunk(-0.012, y, 0.006).sub(p).normalize(); disc(wood, p, n, 0.0036, 0.002, true); }
   // Namensschild auf dem Latz: Messingrahmen, darin die Tafel

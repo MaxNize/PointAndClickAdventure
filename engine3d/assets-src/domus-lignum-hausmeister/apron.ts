@@ -66,12 +66,26 @@ function bib(net: Net): void {
 }
 /** Träger vom Latz über die Schulter, im Rücken gekreuzt, bis zum Band auf der anderen Seite. `t` 0 vorn, 1 hinten */
 const height = keyed([[0, 1.214], [0.2, 1.281], [0.36, 1.332], [0.44, 1.3425], [0.52, 1.332], [0.64, 1.288], [0.82, 1.196], [1, 1.084]]), round = keyed([[0, turnAt(0.0375, 1.214)], [0.2, turnAt(0.054, 1.281)], [0.36, 1.2], [0.44, PI / 2], [0.52, 1.95], [0.64, 2.42], [0.82, PI], [1, PI + 0.86]]);
-export const strapAt = (side: number, t: number, lift = 0): Vector3 => trunk(side * round(t), height(t), 0.0044 + 0.0014 * smooth(0.12, 0, t) + (side > 0 ? 0.0032 * Math.exp(-(((t - 0.82) / 0.1) ** 2)) : 0) + lift);
+/** Höhe der Außenseite über der Weste: vorn über der Latzkante, dann eng, hinten liegt der rechte über dem linken */
+const lying = (side: number, t: number): number => 0.0026 + 0.0054 * smooth(0.15, 0.05, t) + (side > 0 ? 0.0041 * Math.exp(-(((t - 0.82) / 0.1) ** 2)) : 0);
+export const strapAt = (side: number, t: number, lift = 0): Vector3 => trunk(side * round(t), height(t), lying(side, t) + lift);
+const PRESS = SIDES.map((side) => Array.from({ length: 60 }, (_, i) => strapAt(side, i / 59)));
+/** 1 unter einem Träger: Dort drückt er das Tuch flach, und keine Falte hebt ihn an */
+export const pressed = (p: Vector3): number => smooth(0.021, 0.0125, Math.min(...PRESS[p.x > 0 ? 0 : 1]!.map((q) => q.distanceTo(p)), ...(p.z < 0 ? PRESS[p.x > 0 ? 1 : 0]!.map((q) => q.distanceTo(p)) : [])));
+/** Stelle der Weste unter `p`: läuft senkrecht auf die Fläche zu, bis Winkel und Höhe stimmen */
+function under(p: Vector3, turn: number, y: number): readonly [turn: number, y: number] {
+  for (let i = 0; i < 6; i++) { const at = trunk(turn, y), n = outward((a, b) => trunk(a, b), turn, y), to = p.clone().addScaledVector(n, -p.clone().sub(at).dot(n)); turn += wrap(Math.atan2(to.x, to.z) - turn); y = clamp(to.y, 1.05, 1.37); }
+  return [turn, y];
+}
+/** Getragenes Tuch schmiegt sich an: Jede Stelle der Breite liegt für sich auf der Weste, an den Kanten am engsten. Ein gerades Band stünde
+ *  auf der runden Schulter außen ab, und darunter wäre Licht zu sehen. */
 function straps(net: Net): void {
-  for (const side of SIDES) {
-    const out = (t: number) => strapAt(side, t, 0.004).sub(strapAt(side, t)).normalize();
-    ribbon(net, (t) => strapAt(side, t), out, { steps: 58, across: 8, width: (t) => 0.0225 + 0.0012 * Math.sin(t * 17 + side), thick: 0.0024, dome: 0.0008, stitched: 0.003 });
-  }
+  const STEPS = 58, e = 0.4 / STEPS;
+  for (const side of SIDES) net.cloth(8, STEPS, (u, t) => {
+    const c = strapAt(side, t), along = strapAt(side, Math.min(1, t + e)).sub(strapAt(side, Math.max(0, t - e))).normalize(), out = strapAt(side, t, 0.004).sub(c).normalize(), across = out.cross(along).normalize();
+    const width = 0.0225 + 0.0012 * Math.sin(t * 17 + side), x = (u - 0.5) * width, [turn, y] = under(c.clone().addScaledVector(across, x), side * round(t), height(t));
+    return trunk(turn, y, lying(side, t) + 0.0017 * (1 - (2 * u - 1) ** 2) + seam(width / 2 - Math.abs(x) - 0.003, 0.0006, 0.0011));
+  }, { thick: 0.0024, open: "ous" });
 }
 /** Taillenband rundum, vorn über Latz und Schoß genäht, hinten geknotet */
 const bandAt = (turn: number, y: number, lift: number): Vector3 => { const c = Math.cos(turn), r = Math.max(oval(turn, wide(y), front(y), 0.0795, 2.35), trunk(turn, y, 0.003).setY(0).length()); return v3(Math.sin(turn) * (r + lift), y, c * (r + lift)); };

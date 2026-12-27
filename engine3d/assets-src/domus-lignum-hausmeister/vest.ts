@@ -1,6 +1,7 @@
 // Weste über dem Hemd: vier Bahnen mit Ausschnitt, Armlöchern, Knopfleiste und zwei Paspeltaschen. Jede Kante hat Dicke.
 import { Net } from "../kit/figur/mesh.ts";
 import { clamp, keyed, mix, smooth, v3, type RGB, type Surface } from "../kit/figur/shape.ts";
+import { pressed } from "./apron.ts";
 import { mirrored, PI, SIDES, trunk, turnAt, type Turned } from "./body.ts";
 import { creased, seam, slub, type Crease } from "./folds.ts";
 
@@ -9,7 +10,7 @@ export const CHEST = 0.44;
 const HEM = 1.02, PIT = 1.216, TIP = 1.3285, NECK = 1.358;
 /** Armloch von der Schulterspitze zur Achsel: Winkel und Höhe. `t` 0 oben, 1 unten */
 export function armhole(t: number, behind: boolean): [turn: number, y: number] {
-  const dip = (behind ? 0.56 : 0.64) * Math.sin(PI * clamp(t)) ** 0.8, y = mix(TIP, PIT, t);
+  const dip = (behind ? 0.56 : 0.64) * Math.sin(PI * clamp(t)) ** 0.62, y = mix(TIP, PIT, t);
   return [behind ? PI / 2 + dip : PI / 2 - dip, y];
 }
 type Edge = (v: number) => readonly [turn: number, y: number];
@@ -27,10 +28,13 @@ const pulls = creased(PULLS), sags = creased(SAGS);
 
 function panel(side: Turned, behind: boolean): Surface {
   const [from, to] = [behind ? spine : centre(side), outer(behind)];
-  return (u, v) => {
-    const [a, ya] = from(v), [b, yb] = to(v), k = behind ? 1 - u : u, turn = mix(a, b, k), y = mix(ya, yb, k), p = trunk(turn, y), across = Math.abs(behind ? PI - turn : turn) * 0.09;
+  return (u, down) => {
+    // Auf der Schulter biegt sich das Tuch am engsten: Dort liegen die Reihen dichter, sonst schneiden sie die Rundung ab
+    const v = down ** 1.4, [a, ya] = from(v), [b, yb] = to(v), k = behind ? 1 - u : u, turn = mix(a, b, k), y = mix(ya, yb, k), p = trunk(turn, y), across = Math.abs(behind ? PI - turn : turn) * 0.09;
     const fold = behind ? sags(across, y) : pulls(across - 0.002 * side, y) * mix(0.3, 1, smooth(0.045, 0.075, across)), lap = behind ? 0 : side < 0 ? 0.0021 * smooth(0.05, 0.014, across) : -0.0008 * smooth(0.02, 0.006, across), edge = behind ? 0 : seam(across - 0.0045 - (side < 0 ? 0 : 0.006), 0.0005, 0.001) * smooth(CHEST, CHEST + 0.04, v);
-    return trunk(turn, y, (fold + 0.0007 * side * Math.sin(y * 90) * smooth(0.02, 0.05, across)) * smooth(0, 0.14, v) + lap + edge + slub(p, 0.0009, 24, side * 3 + (behind ? 7 : 0)));
+    // `side` spiegelt die Fläche erst danach: Gefragt wird, ob auf dieser Seite ein Träger liegt
+    const free = 1 - pressed(v3(p.x * side, p.y, p.z));
+    return trunk(turn, y, ((fold + 0.0007 * side * Math.sin(y * 90) * smooth(0.02, 0.05, across)) + slub(p, 0.0009, 24, side * 3 + (behind ? 7 : 0))) * smooth(0, 0.14, v) * free + lap + edge);
   };
 }
 /** Paspeltasche: schmale Leiste schräg über dem Bund, darunter ein Schatten */
