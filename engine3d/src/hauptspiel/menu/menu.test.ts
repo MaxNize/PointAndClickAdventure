@@ -3,12 +3,14 @@ import { test } from "node:test";
 import { entriesOf, firstOf, stepOf } from "./entries.ts";
 import { shadowMatrix, shares } from "./horizon/light.ts";
 import { zooms } from "./horizon/rays.ts";
+import type { Saved } from "./types.ts";
 
-const words = (saved?: { place: string; when: string }) => entriesOf("start", saved).map((e) => e.label);
+const words = (saved?: Saved) => entriesOf("start", saved).map((e) => e.label), stand: Saved = { chapter: "Prolog", place: "Zimmer", resume() {} };
 
 test("FA-E-40: „Fortsetzen“ steht nur mit einem Spielstand im Menü, dann vorn", () => {
   assert.deepEqual(words(), ["Neues Spiel", "Einstellungen", "Mitwirkende"]);
-  assert.deepEqual(words({ place: "Zimmer", when: "heute" }), ["Fortsetzen", "Neues Spiel", "Einstellungen", "Mitwirkende"]);
+  assert.deepEqual(words(stand), ["Fortsetzen", "Neues Spiel", "Einstellungen", "Mitwirkende"]);
+  assert.equal(entriesOf("start", stand)[0]!.hint, "Prolog, Zimmer");
 });
 
 test("FA-E-40: Pfeiltasten laufen im Kreis, zurück landet man beim Punkt, von dem man kam", () => {

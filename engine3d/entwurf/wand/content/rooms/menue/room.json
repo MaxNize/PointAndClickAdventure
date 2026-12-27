@@ -1,1 +1,0 @@
-{ "schemaVersion": 1, "id": "menue", "name": "Hauptmenü", "walkable": { "outer": [[60, 740], [860, 740], [860, 795], [60, 795]] }, "depth": { "far": { "y": 740, "scale": 1 }, "near": { "y": 795, "scale": 1 } }, "spawns": { "start": { "x": 100, "y": 785, "facing": "back" } }, "hotspots": {} }

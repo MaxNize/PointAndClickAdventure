@@ -15,7 +15,7 @@ const HEAD = "// Erzeugt von tools/brand/build.mjs, nicht von Hand ändern.\n";
 /** Das Zeichen: das O des Namens allein, kräftiger, damit es auch 16 Bildpunkte trägt */
 function sign(style) {
   const at = 400, place = ([x, y]) => [x + at, at + 350 - y], shapes = letter(style, "O");
-  return { d: curves(shapes, place), letters: [{ faces: facets(shapes).map((f) => [Math.round((f.turn * 180) / Math.PI + 360) % 360, flank(f.points, place)]) }] };
+  return { d: curves(shapes, place), letters: [{ faces: facets(shapes, FINE).map((f) => [Math.round((f.turn * 180) / Math.PI + 360) % 360, flank(f.points, place)]) }] };
 }
 function plates() {
   const name = drawn(styles.majuskel, NAME, { faces: FINE }), flat = name.letters.map((l) => l.d).join(""), o = sign(styles.zeichen);

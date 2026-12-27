@@ -9,7 +9,7 @@ const DUST = [[-22, 14, 2, 21, 0], [-15, 30, 3, 26, -9], [-9, 9, 2, 18, -4], [-5
 
 export const Sky = () => (
   <>
-    <div className="hz__stars">{STARS.map(([x, y, size, light]) => <i key={x} style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, opacity: light }} />)}</div>
+    <div className="hz__stars">{STARS.map(([x, y, size, light]) => <i key={x} style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, opacity: Math.min(1, light * 1.35) }} />)}</div>
     <div data-power>
       <div className="hz__sun" data-follows />
       {/* Die Maske wandert mit dem Licht, die Wolken darin wandern zurück und bleiben stehen. */}

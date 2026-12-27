@@ -33,7 +33,7 @@
 /* Der Körper ist Scherenschnitt, nur die Flanken sind Gold. Der dünne Strich schließt die Fugen zwischen ihnen. */
 .lit__letter { isolation: isolate; }
 .lit__body { fill: #120a14; }
-.lit__face { opacity: 0; mix-blend-mode: plus-lighter; stroke-width: 3; stroke-linejoin: round; will-change: opacity; }
+.lit__face { opacity: 0; mix-blend-mode: plus-lighter; stroke-width: 1.2; stroke-linejoin: round; will-change: opacity; }
 .hz > .hz__track { inset: 74.5% var(--rest) auto; height: 0; }
 .hz__spark { position: absolute; left: 50%; top: 0; width: 26%; height: 5px; margin: -2.5px 0 0 -13%; will-change: transform; border-radius: 50%;
   background: radial-gradient(closest-side, #fff, #fff0cf 30%, transparent); box-shadow: 0 0 26px 2px #ffcf8a8c; }

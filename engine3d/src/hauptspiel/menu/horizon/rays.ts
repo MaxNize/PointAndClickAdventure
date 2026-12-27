@@ -7,8 +7,8 @@ import type { Light } from "./light.ts";
 const PASSES = 8;
 /** Vergrößerung über alle Durchgänge: So weit tragen die Bahnen, in Höhen des Namens */
 const REACH = 7.5;
-/** Bildpunkte der Fläche je Bildpunkt der Bahnen. Dunst ist weich, die halbe Auflösung genügt. */
-const COARSE = 2;
+/** Bildpunkte der Fläche je Bildpunkt der Bahnen. Dunst ist weich, ein Drittel der Auflösung genügt. */
+const COARSE = 3;
 /** Das Licht steht knapp unter der Linie (in Versalhöhen), sonst liefen die Bahnen neben ihm waagerecht. */
 const BELOW = 0.16;
 /** Je Durchgang etwas mehr als die Hälfte, damit weit oben noch Licht ankommt */

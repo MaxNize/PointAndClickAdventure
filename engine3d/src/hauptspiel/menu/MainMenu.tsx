@@ -1,4 +1,4 @@
-// Hauptmenü (Entwurf, zwei Richtungen). Es ist Titel, Ladeanzeige und Menü in einem: Die Linie wächst mit dem Ladestand, dann geht das Licht
+// Hauptmenü (Entwurf). Es ist Titel, Ladeanzeige und Menü in einem: Die Linie wächst mit dem Ladestand, dann geht das Licht
 // auf, und beim Beginn eines Spiels geht es unter, bis nur die Linie bleibt, auf der die Eröffnung beginnt.
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { graphicsMenu } from "../../ui/grafik/open.ts";
@@ -8,11 +8,9 @@ import { entriesOf, firstOf, stepOf, type Act, type Entry } from "./entries.ts";
 import { Horizon } from "./horizon/Horizon.tsx";
 import { Credits, SoundPanel } from "./panels.tsx";
 import { SPAN, type Saved, type SoundStore, type View } from "./types.ts";
-import { Wall } from "./wall/Wall.tsx";
 import "./menu.css";
 
-export type Look = "horizont" | "wand";
-type Props = { gate: TitleGate; look: Look; sound: SoundStore; saved?: Saved | undefined };
+type Props = { gate: TitleGate; sound: SoundStore; saved?: Saved | undefined };
 
 /** Lage des Lichts: beim Ton die Lautstärke, sonst über dem gewählten Punkt */
 const lampAt = (view: View, volume: number, spot: number) => (view === "ton" ? volume - 0.5 : spot);
@@ -39,7 +37,7 @@ function Panel({ now: { phase, text }, view, sound }: { now: TitleView; view: Vi
   return view === "mitwirkende" ? <Credits /> : view === "ton" ? <SoundPanel sound={sound} /> : null;
 }
 
-export function MainMenu({ gate, look, sound, saved }: Props) {
+export function MainMenu({ gate, sound, saved }: Props) {
   const now = useSyncExternalStore(gate.subscribe, () => gate.view), { volume } = useSyncExternalStore(sound.subscribe, () => sound.values);
   const [view, setView] = useState<View>("start"), [at, setAt] = useState(0), [spot, setSpot] = useState(0), row = useRef<HTMLElement>(null);
   const { phase, note } = now, ready = phase === "ready", entries = entriesOf(view, saved);
@@ -56,6 +54,7 @@ export function MainMenu({ gate, look, sound, saved }: Props) {
   if (phase === "gone") return null;
   const open = (next: View, from: Act) => { setView(next); setAt(firstOf(entriesOf(next, saved), from)); };
   const run = ({ act }: Entry) => {
+    if (act === "weiter") saved?.resume();
     if (act === "neu" || act === "weiter") gate.enter();
     else if (act === "grafik") graphicsMenu.set(true);
     else open(act, view);
@@ -65,10 +64,9 @@ export function MainMenu({ gate, look, sound, saved }: Props) {
     const next = view === "ton" ? undefined : stepOf(e.key, at, entries.length);
     if (next !== undefined) { e.preventDefault(); setAt(next); }
   };
-  const Backdrop = look === "horizont" ? Horizon : Wall;
   return (
-    <section className="menu" data-testid="title" data-phase={phase} data-look={look} data-view={view} aria-label={NAME} style={{ "--span": `${SPAN * 100}%`, "--rest": `${(1 - SPAN) * 50}%`, "--grow": SPAN / 0.6 } as CSSProperties} onKeyDown={onKey}>
-      <Backdrop power={ready ? 1 : 0} x={ready ? lampAt(view, volume, spot) : 0} view={view} />
+    <section className="menu" data-testid="title" data-phase={phase} data-view={view} aria-label={NAME} style={{ "--span": `${SPAN * 100}%`, "--rest": `${(1 - SPAN) * 50}%`, "--grow": SPAN / 0.6 } as CSSProperties} onKeyDown={onKey}>
+      <Horizon power={ready ? 1 : 0} x={ready ? lampAt(view, volume, spot) : 0} view={view} />
       <h1 className="menu__name">{NAME}</h1>
       <Loading view={now} />
       <Panel now={now} view={view} sound={sound} />

@@ -1,6 +1,0 @@
-{ "schemaVersion": 1,
-  "look": { "palette": "vorlage", "ambient": { "sky": "#7f86c8", "ground": "#4a3a66", "intensity": 0.55 }, "environment": { "from": [2.7, 1.2, 1.6], "intensity": 0.6 }, "picture": { "exposure": 1, "bloom": 0.3, "godrays": 0, "haze": "#e4d4d4", "vignette": 0.5, "occlusion": 0.9 } },
-  "lights": {
-    "lampe": { "type": "point", "role": "lampe", "position": [2.76, 1.0, 0.36], "color": "#ffa850", "intensity": 1.5, "range": 4.2, "decay": 1.7, "shadow": "static", "radius": 0.05 },
-    "mond": { "type": "spot", "role": "nacht", "position": [0.1, 2.9, 2.6], "target": [1.35, 1.0, 0], "color": "#8fa4ec", "intensity": 9, "range": 7, "decay": 1.2, "angle": 34, "soft": 0.9 },
-    "vorn": { "type": "point", "role": "himmel", "position": [2.0, 0.5, 2.4], "color": "#7d74c0", "intensity": 1.6, "range": 5, "decay": 1.5, "radius": 0.4 } } }

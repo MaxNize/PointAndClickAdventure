@@ -5,8 +5,8 @@ import { WORDMARK } from "../../brand/wordmark.ts";
 import { catches, SIDES, type Side } from "./light.ts";
 
 const PAD = 24, STEPS = 20;
-/** Schatten, Gold und Glanz: Je steiler das Licht auf eine Flanke trifft, desto heller und blasser wird sie. */
-const TONES = [[0, 0, 0], [140, 74, 26], [236, 160, 74], [255, 226, 164]] as const;
+/** Schatten, Glut, Gold: Je steiler das Licht auf eine Flanke trifft, desto heller. Blass wird sie erst, wo sich zwei Lagen Licht addieren. */
+const TONES = [[0, 0, 0], [122, 58, 20], [224, 138, 54], [255, 206, 116]] as const;
 export function tone(k: number): string {
   const at = Math.min(TONES.length - 1.001, k * (TONES.length - 1)), i = Math.floor(at), [a, b] = [TONES[i]!, TONES[i + 1]!];
   return `rgb(${a.map((v, c) => Math.round(v + (b[c]! - v) * (at - i))).join(" ")})`;

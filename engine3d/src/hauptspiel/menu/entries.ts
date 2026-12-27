@@ -11,7 +11,7 @@ export function entriesOf(view: View, saved?: Saved): readonly Entry[] {
   if (view === "einstellungen") return [{ act: "grafik", word: "GRAFIK", label: "Grafik", testid: "title-graphics" }, { act: "ton", word: "TON", label: "Ton" }, BACK];
   if (view === "ton") return [{ ...BACK, act: "einstellungen" }];
   if (view === "mitwirkende") return [BACK];
-  const more: Entry[] = saved ? [{ act: "weiter", word: "FORTSETZEN", label: "Fortsetzen", hint: `${saved.place}, ${saved.when}` }] : [];
+  const more: Entry[] = saved ? [{ act: "weiter", word: "FORTSETZEN", label: "Fortsetzen", hint: `${saved.chapter}, ${saved.place}` }] : [];
   return [...more, { act: "neu", word: "NEUES SPIEL", label: "Neues Spiel", testid: "title-enter" }, { act: "einstellungen", word: "EINSTELLUNGEN", label: "Einstellungen" }, { act: "mitwirkende", word: "MITWIRKENDE", label: "Mitwirkende" }];
 }
 /** Der Punkt, bei dem die Auswahl beginnt */

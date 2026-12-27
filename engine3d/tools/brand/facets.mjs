@@ -6,7 +6,7 @@ import { flatten } from "./pen.mjs";
 
 const wasm = await Module();
 wasm.setup();
-const STEP = 9, TURN = Math.PI / 18;
+const STEP = 6, TURN = Math.PI / 18;
 /** Feiner Schliff für den Namen auf dem Schirm: So groß gezeigt, sähe man in den Rundungen sonst Stufen. */
 export const FINE = Math.PI / 45;
 /** Unter diesem Knick (Bogenmaß) gehören zwei Kanten zu einem Bogen, darüber ist es eine Ecke. */
@@ -55,7 +55,7 @@ export function facets(shapes, step = TURN) {
   return out.map((f) => ({ ...f, points: thin(f.points) }));
 }
 /** Nimmt Punkte weg, die auf der Geraden zwischen ihren Nachbarn liegen */
-function thin(points, off = 0.5) {
+function thin(points, off = 0.15) {
   const keep = [points[0]];
   for (let i = 1; i < points.length; i++) {
     const a = keep.at(-1), p = points[i], b = points[i + 1];

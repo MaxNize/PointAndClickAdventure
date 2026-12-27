@@ -21,10 +21,13 @@ export function shadowMatrix({ x }: Light, { width, cap, ground }: Frame): strin
   const lean = (x * width) / (LIFT * cap), pull = RUSH / cap, long = (LENGTH * ground * (1 - RUSH)) / cap;
   return `matrix3d(1,0,0,0,${lean.toFixed(4)},${(-long).toFixed(4)},0,${pull.toFixed(6)},0,0,1,0,0,0,0,1)`;
 }
-/** Wie hell das Licht von links, von rechts und von unten auf einen Buchstaben bei `at` fällt */
+/**
+ * Wie hell das Licht von links, von rechts und von unten auf einen Buchstaben bei `at` fällt. Wer genau davor steht, ist gegen das Licht
+ * gesehen und wird fast schwarz (`against`), sonst verlöre er sich im hellsten Schein.
+ */
 export function shares({ x, power }: Light, at: number): { left: number; right: number; below: number } {
-  const away = at - x, near = 1 / (1 + (away / 0.2) ** 2), side = away / Math.hypot(away, 0.05);
-  return { left: power * Math.max(0, side) * (0.62 + 0.38 * near), right: power * Math.max(0, -side) * (0.62 + 0.38 * near), below: power * (0.6 + 0.4 * near) };
+  const away = at - x, near = 1 / (1 + (away / 0.2) ** 2), side = away / Math.hypot(away, 0.05), against = 1 - 0.72 * Math.exp(-((away / 0.055) ** 2)), all = power * against;
+  return { left: all * Math.max(0, side) * (0.62 + 0.38 * near), right: all * Math.max(0, -side) * (0.62 + 0.38 * near), below: all * (0.6 + 0.4 * near) };
 }
 /** Richtung nach innen (Grad), bei der eine Flanke das Licht voll trifft: Die linke Flanke eines Buchstabens zeigt nach rechts innen. */
 export const FACING = { left: 0, right: 180, below: 90 } as const;
