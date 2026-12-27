@@ -55,6 +55,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
 | [licht-korridor.md](docs/licht-korridor.md) | Licht im Korridor: Schichten, Aussicht und Buntglas in beiden Farbwelten |
+| [licht-zimmer.md](docs/licht-zimmer.md) | Licht im Zimmer: Schichten, Abend und Aussicht in beiden Farbwelten |
 | [planetenwerk.md](docs/planetenwerk.md) | Planetenwerk im Lehrsaal: Getriebe, Bewegung, glimmende Kugeln, Schwanken |
 | [vorfuehrtisch-und-kessel.md](docs/vorfuehrtisch-und-kessel.md) | Lehrsaal: Vorführtisch, Kessel mit Sud und Blasen, Gefäße der Rätsel K1-R02 und K1-R03 |
 | [hoersaal-moebel.md](docs/hoersaal-moebel.md) | Bänke, Kreide und Handschrift, Seile zu den Läden |
