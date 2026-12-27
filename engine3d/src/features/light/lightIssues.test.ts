@@ -51,6 +51,7 @@ test("FA-E-34: Buntes Glas gibt es nur an einem Kegel, der das Hauptlicht ist, u
   assert.deepEqual(codes({ spot: glass }), []);
   assert.deepEqual(codes({ sonne: { ...glass, type: "sun" } }), [["error", "light.glass-unseated", undefined]], "eine Sonne als Hauptlicht");
   assert.deepEqual(codes({ spot, lampe: { ...lamp, glass: "anchor:glas" } }), [["error", "light.glass-unseated", undefined]], "eine Lampe ohne Schatten");
+  assert.deepEqual(codes({ spot, saum: { ...lamp, glass: "anchor:glas", figures: true } }), [["error", "light.glass-unseated", undefined]], "eine Figurenlampe");
   const assets = worlds.get("werkstatt")!.assets.map((a) => a.id), built = (nodes: string[], ids = assets) => new Map(ids.map((id, i) => [id, i ? [] : nodes]));
   assert.deepEqual(codes({ spot: glass }, built(["anchor:glas"])), []);
   assert.deepEqual(codes({ spot: glass }, built(["anchor:glass"])), [["error", "light.glass-unknown", "lights.spot.glass"]]);

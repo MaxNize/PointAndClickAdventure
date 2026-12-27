@@ -26,9 +26,9 @@ function carriedLamps({ lights }: RoomLight, { room: { gives } }: ComposedRoom):
 }
 
 /** Buntes Glas färbt nur das Hauptlicht, und das muss ein Kegel sein: Eine Sonne steht für diese Rechnung zu nah am Raum (render/glassLight.ts). */
-function misplacedGlass({ lights }: RoomLight): string[] {
+function misplacedGlass({ lights, figures }: RoomLight): string[] {
   const main = lights.find((l) => l.shadow);
-  return lights.filter((l) => glassNodeOf(l) !== undefined && !(l === main && l.type === "spot"))
+  return [...lights, ...figures].filter((l) => glassNodeOf(l) !== undefined && !(l === main && l.type === "spot"))
     .map((l) => `light.glass-unseated: Lampe „${l.name}“ hat „glass“, das gibt es nur am Hauptlicht (der ersten Lampe mit „shadow“), und nur als „spot“`);
 }
 /** Der Knoten mit dem Farbbild steht in einem Asset des Raums. Fehlen noch gebaute Assets, kann er noch kommen. */
