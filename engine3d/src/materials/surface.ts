@@ -72,10 +72,17 @@ export function readSurface(params: ParamNodes): Surface {
   };
 }
 
-/** Lichtkante nach Artstyle (#d98a62): warmer Saum an Oberseiten, nur dort, wo die Fläche wegkippt. */
+/** Vorgabe nach Artstyle, gilt ohne `kante` in der Farbwelt */
+export const EDGE = 0xd98a62;
+/** Farbe der Lichtkante, eine für alle Materialien. Ein Wechsel braucht kein neues Programm. Gesetzt wird sie nur über `setEdgeColor`. */
+export const edgeColor = uniform(new Color(EDGE));
+/** Stellt die Lichtkante um: Farbe mal Stärke je Kanal, linear. Ohne Angabe zurück auf die Vorgabe. */
+export function setEdgeColor(rgb?: readonly [number, number, number]): void { if (rgb) edgeColor.value.setRGB(...rgb); else edgeColor.value.set(EDGE); }
+
+/** Lichtkante: Saum an Oberseiten, nur dort, wo die Fläche wegkippt. Die Farbe kommt aus der Farbwelt (`kante`). */
 export function edgeGlow(params: ParamNodes, ao: F): V3 {
   const rim = float(1).sub(normalView.dot(positionViewDirection).clamp(0, 1)).pow(4);
-  return color(0xd98a62).mul(rim).mul(normalWorld.y.mul(0.5).add(0.5)).mul(ao).mul(params.edgeLight) as V3;
+  return edgeColor.mul(rim).mul(normalWorld.y.mul(0.5).add(0.5)).mul(ao).mul(params.edgeLight) as V3;
 }
 
 /** Sichtbare Dunkelheit in Kehlen auch unter direktem Licht. `aoNode` wirkt nur auf das Umgebungslicht. */

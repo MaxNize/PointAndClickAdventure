@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "phases": { "schritte": { "rpm": 1.9, "upSec": 0, "downSec": 0 } },
+  "motions": {
+    "guttas-blatt": { "type": "pose", "node": "pivot:guttas-blatt", "a": { "ry": 98 }, "b": {}, "hz": 0.42, "damping": 0.9 },
+    "schuh-links": {
+      "type": "cycle",
+      "node": "pivot:schuh-links",
+      "phase": "schritte",
+      "channel": "x",
+      "keys": [
+        [0, 0],
+        [0.07, 0],
+        [0.085, 0.1, "inOut"],
+        [0.165, 0.1],
+        [0.18, 0.2, "inOut"],
+        [0.42, 0.2],
+        [0.435, 0.1, "inOut"],
+        [0.5, 0.1],
+        [0.52, -0.02, "inOut"],
+        [0.6, -0.02],
+        [0.617, -0.14, "inOut"],
+        [0.88, -0.14],
+        [0.9, 0, "inOut"],
+        [1, 0]
+      ]
+    },
+    "schuh-rechts": {
+      "type": "cycle",
+      "node": "pivot:schuh-rechts",
+      "phase": "schritte",
+      "channel": "x",
+      "keys": [
+        [0, 0],
+        [0.06, 0],
+        [0.075, 0.12, "inOut"],
+        [0.155, 0.12],
+        [0.17, 0.22, "inOut"],
+        [0.29, 0.22],
+        [0.3, 0.25, "inOut"],
+        [0.33, 0.25],
+        [0.34, 0.22, "inOut"],
+        [0.43, 0.22],
+        [0.445, 0.12, "inOut"],
+        [0.51, 0.12],
+        [0.53, 0, "inOut"],
+        [0.61, 0],
+        [0.627, -0.13, "inOut"],
+        [0.87, -0.13],
+        [0.89, 0, "inOut"],
+        [1, 0]
+      ]
+    }
+  },
+  "parts": { "guttas-tuer-zu": { "drives": [{ "do": "pose", "motion": "guttas-blatt" }] } },
+  "signals": {
+    "guttas-licht": {
+      "when": {
+        "all": [
+          { "not": { "flag": "gutta.tuer-offen" } },
+          {
+            "any": [
+              {
+                "not": {
+                  "any": [
+                    { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] },
+                    {
+                      "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }]
+                    },
+                    { "flag": "zeit.s1w19" },
+                    { "flag": "zeit.s1w20" },
+                    { "flag": "zeit.s1w20-morgen" },
+                    { "flag": "zeit.s2w14" },
+                    {
+                      "all": [
+                        { "flag": "zeit.s1w1" },
+                        { "flag": "vorlesung.vorbei" },
+                        { "not": { "flag": "gebet.gesprochen" } }
+                      ]
+                    }
+                  ]
+                }
+              },
+              { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] }
+            ]
+          }
+        ]
+      },
+      "drives": [{ "do": "show", "node": "part:lichtspalt" }, { "do": "light", "light": "spaltlicht", "ms": 500, "offMs": 150 }]
+    }
+  }
+}

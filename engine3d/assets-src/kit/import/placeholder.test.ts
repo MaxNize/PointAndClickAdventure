@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Matrix4, Vector3 } from "three";
+import { createKit } from "../index.ts";
 import { readAdopted } from "./delivery.ts";
 import { planFigure } from "./figure.ts";
-import { resized } from "./placeholder.ts";
+import { placeholderFigure, resized } from "./placeholder.ts";
 
 const plan = async () => { const { delivery, changes } = readAdopted("unbekannte-person", new URL("../../unbekannte-person/", import.meta.url), "normal"); return (await planFigure(delivery, changes)).source; };
 const tallest = (source: Awaited<ReturnType<typeof plan>>) => Math.max(...[...source.parts.values()].map((p) => p.position.reduce((most, v, i) => (i % 3 === 1 ? Math.max(most, v) : most), 0)));
@@ -20,4 +21,16 @@ test("FA-E-41: Ein Platzhalter in Kindergröße ist überall gleich verkleinert,
     at.set(0.21, 0.7, 0.07).applyMatrix4(new Matrix4().multiplyMatrices(bone.matrixWorld, small.inverses[i]!));
     assert.ok(at.distanceTo(was) < 1e-4, `${bone.name}: ${at.distanceTo(was).toFixed(4)} m`);
   });
+});
+
+test("FA-E-35: Mit `stoff` nennt jedes Netz des Platzhalters die Familie, nur das leuchtende der Person behält seine Farbe", async () => {
+  const fabrics = async (options?: { stoff: string }) => {
+    const def = await placeholderFigure("probe", options), out: [string, unknown][] = [];
+    (await def.build(createKit("probe").kit)).traverse((o) => { if (o.userData.dark !== undefined) out.push([o.name, o.userData.stoff]); });
+    return out;
+  };
+  const dressed = await fabrics({ stoff: "umriss" });
+  assert.deepEqual(dressed.filter(([, stoff]) => stoff !== "umriss"), [["material", undefined]]);
+  assert.ok(dressed.length > 4);
+  assert.ok((await fabrics()).every(([, stoff]) => stoff === undefined), "ohne Angabe bleibt der Platzhalter, wie er war");
 });

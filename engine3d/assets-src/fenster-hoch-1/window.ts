@@ -7,7 +7,7 @@ import { type Goods, put, shelve, stack } from "../kit/stores.ts";
 import type { Kit } from "../kit/types.ts";
 import { bench, reveal, ring } from "./frame.ts";
 import { forgotten, type Thing } from "./forgotten.ts";
-import { coloured, cracks, type Element, type Hour } from "./panes.ts";
+import { coloured, cracks, type Element, type Hour, type World } from "./panes.ts";
 import { casement, sash } from "./sash.ts";
 
 export type Variant = {
@@ -30,7 +30,8 @@ export function tallWindow(id: string, variant: Variant): AssetDef {
     build(kit: Kit) {
       kit.ambient({ distance: 0.3, growth: 0.08, detail: 0.1, ground: false, wall: false });
       const metal: Goods = stack(sash(kit, variant), variant.wing ? casement(kit, variant.wing) : {}), far = { castShadow: false };
-      const glass = (hour: Hour) => kit.part(`glas-${hour}-${variant.element}`, kit.mesh(own(kit.merge(...coloured(kit, variant.element, hour), ...cracks(kit, variant, hour))), "bild", far));
+      const painted = (hour: Hour, world: World) => kit.palette(world, kit.mesh(own(kit.merge(...coloured(kit, variant.element, hour, world), ...cracks(kit, variant, hour, world))), "bild", far));
+      const glass = (hour: Hour) => kit.part(`glas-${hour}-${variant.element}`, painted(hour, "nigredo"), painted(hour, "albedo"));
       return kit.group(
         kit.mesh(own(reveal(kit)), "stein"),
         // Eigene Knoten: Ring und Bank verdecken so weder Laibung noch Wand zu schwarzen Flecken.
