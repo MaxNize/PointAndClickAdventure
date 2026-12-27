@@ -22,3 +22,10 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 - **Quader ohne Seitenflächen:** In den Fugen glühten sonst helle Striche, denn `edgeGlow` legt den Saum auf jede Fläche, die vom Auge wegkippt.
 - **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich. Silber wird er erst durch bläulicheres Licht (`#9cc4ff`).
 - **Die Lampen stehen in Endfarbe,** ohne Rolle.
+
+## Dinge im Hof
+
+- **Inschrift** (`tore-inschrift`): Die Zeilen sind in den Stein geschnitten, am Grund der Kerben sitzt Reif aus `eisen-matt`. Er nimmt das Licht vom Boden an, deshalb liest man den Satz erst bei offenem Tor gut. Den Wortlaut vergleicht ein Test mit `room.json`.
+- **Laterne** (`tore-laterne`): dieselbe Bauform wie im Lehrgang, 1,28-mal so groß. Unter `laterne-an` liegen die Flamme und hinter den Scheiben leuchtende Eisblumen. Ohne sie wäre die Flamme aus 18 m nur ein Punkt.
+- **Glocke, Laterne und Luke** tragen Eiszapfen aus `glas` (`icicles` in `tore-laterne/bracket.ts`), Glocke und Laterne denselben geschmiedeten Arm (`bracket`). Schnee gehört nicht in diese Assets.
+- **Klickkörper** liegen genau dort, wo die Graukästen lagen (`tore-inschrift/dinge.test.ts`).
