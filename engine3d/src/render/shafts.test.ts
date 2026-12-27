@@ -4,7 +4,8 @@ import { DepthTexture, DirectionalLight, Matrix4, PerspectiveCamera, RenderTarge
 import { float, smoothstep, texture } from "three/tsl";
 import { bilateralBlur } from "three/addons/tsl/display/BilateralBlurNode.js";
 import { buildOnce } from "./chain.ts";
-import { alongSide, paneLight, ShaftsNode, type ShaftSource } from "./shafts.ts";
+import { alongSide, dense, HAZE, paneLight, settled } from "./shaftHaze.ts";
+import { ShaftsNode, type ShaftSource } from "./shafts.ts";
 import { evalNode } from "../../tools/lib/evalNode.ts";
 
 test("FA-E-33: Lichtbahnen zeichnen nur mit Lampe und Schattenkarte. Lampe und Karte wechseln ohne neues Programm", () => {
@@ -52,4 +53,14 @@ test("FA-E-33: Läuft der Blick am Seitenrand der Lichtbahn entlang, endet sie w
   // Von der Seite gesehen und bei breiten Lücken (Korridor) bleibt das Bild, wie es war.
   const firm = (gap: number, edge: number) => evalNode(smoothstep(gap * 0.3, gap, edge))[0]!;
   for (const m of [0, 0.03, 0.3]) assert.deepEqual([value(0.4, 0.066, m), value(-0.4, 0.066, m), value(0, 0.82, m)], [firm(0.066, m), firm(0.066, m), firm(0.82, m)]);
+});
+
+test("FA-E-33: Ohne buntes Glas rechnet der Dunst wie immer, dahinter bleiben auch dichte Strahlen farbig", () => {
+  const at = (meters: number, blades: 0 | 1, bright = meters) => { const { density } = blades ? HAZE.blades : HAZE.plain; return evalNode(settled(dense(float(meters), float(bright), float(density), float(blades)), float(blades)))[0]!; };
+  for (const m of [0, 0.01, 0.4, 2, 9]) assert.equal(at(m, 0), Math.min(0.6, 1 - Math.exp(m * -0.26)), `${m} m`);
+  assert.deepEqual([HAZE.plain.overDark, HAZE.plain.edges], [0, 1], "So bleiben Auftrag und Weichzeichner in allen anderen Räumen gleich (chain.ts)");
+  // Ein dichter silberner Strahl: Rot ist schwächer als Blau und bleibt es, abgeschnitten wären beide 0,6.
+  const [red, blue] = [at(0.45, 1, 0.6), at(0.75, 1, 0.6)];
+  assert.ok(blue < 0.6 && red < blue * 0.85, `Rot ${red}, Blau ${blue}`);
+  assert.ok(at(0.4, 1) / at(0.2, 1) > 2.5, "Wo doppelt so viel Licht liegt, steht mehr als doppelt so viel Dunst, sonst verschwinden die Nähte");
 });

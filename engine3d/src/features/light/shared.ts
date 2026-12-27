@@ -17,6 +17,7 @@ export type Extras = {
    * Beginn der Schattenkarte eines Kegels (m ab Lampe). Steht die Lampe weit weg, gehört er dicht vor das erste Teil, das
    * Schatten wirft: Die Tiefe wird sonst so grob, dass Schatten sich ablösen und gemustert sind.
    */ near?: number;
+  /** Knoten mit dem Farbbild der Scheibe, durch die das Hauptlicht scheint (glass.ts) */ glass?: string;
   /** Übergabe (`gives` in szenen.json), an der die Lampe hängt (carried.ts) */ carried?: string | Carried;
 };
 /** Versatz in Metern vom Gegenstand aus, `ahead` in Blickrichtung dessen, der ihn hält */
@@ -31,6 +32,7 @@ export const seatOf = (spec: object): string | undefined => (spec as Extras).sea
 /** Name der Lampe, auf deren Platz diese sitzt. Sie braucht keinen eigenen. */
 export const hostOf = (spec: LightSpec): string | undefined => partnerOf(spec) ?? seatOf(spec);
 export const shaftOf = (spec: LightSpec): number => extras(spec).shaft ?? 1;
+export const glassNodeOf = (spec: LightSpec): string | undefined => extras(spec).glass;
 export const boxOf = (spec: LightSpec): number => extras(spec).box ?? 6.2;
 /** Übergabe, mit der diese Lampe wandert */
 export const carriedOf = (spec: LightSpec): Carried | undefined => { const { carried } = extras(spec); return typeof carried === "string" ? { give: carried } : carried; };

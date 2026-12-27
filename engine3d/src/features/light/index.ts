@@ -34,6 +34,7 @@ import { settleShaders } from "../../render/sameShaders.ts";
 import { bakeRoom, checkFresh } from "./bakeRoom.ts";
 import { createCarried, lampPlace } from "./carried.ts";
 import { createLevels, lampLevel, sharedLight } from "./levels.ts";
+import { putGlass } from "./glass.ts";
 import { forgetMainLight, mainLight } from "./mainLight.ts";
 import { createMirrors } from "./mirrors.ts";
 import { createPaletteSwitch } from "./palette.ts";
@@ -90,6 +91,7 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
       later(() => { lit.delete(id); attached.leave(id); });
       const { version } = palette;
       const specs = named([...values.figures, ...values.lights]);
+      later(putGlass(values, node));
       attached.enter(values);
       lit.set(id, { values, specs, joint: named(values.lights.filter((l) => values.lights.some((o) => partnerOf(o) === l.name))) });
       yield "Licht: Lampen";
