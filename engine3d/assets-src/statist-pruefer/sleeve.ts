@@ -71,8 +71,8 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing, c
     const from = cloth.count;
     cloth.grid(52, 84, hand(sleeveAt(arm, side)), { closed: true });
     evenWeave(cloth, from, 53);
-    // Futter, so weit man in den Ärmel sieht
-    lining.grid(40, 10, hand((u, v) => around(arm, side, turned(u), mix(1.45, CUFF.to, v), -0.0022)), { closed: true, flip: true });
+    // Futter, so weit man in den Ärmel sieht. Am Ende steigt es in den Aufschlag hinein, sonst schaute zwischen beiden der Raum durch.
+    lining.grid(40, 12, hand((u, v) => around(arm, side, turned(u), mix(1.45, CUFF.to + 0.008, v ** 0.8), mix(-0.0022, 0.002, smooth(CUFF.to - 0.006, CUFF.to + 0.006, mix(1.45, CUFF.to + 0.008, v ** 0.8))))), { closed: true, flip: true });
     // Aufschlag: umgelegter Stoff mit runder Kante oben und unten
     cuff.cloth(60, 7, hand((u, v) => around(arm, side, turned(u), mix(CUFF.from, CUFF.to + 0.012, v), 0.0032 + 0.0012 * Math.sin(Math.PI * v) + groove(0.004 - Math.min(v, 1 - v) * 0.032) * 0.5)), { thick: 0.0024, closed: true, open: "ou" });
     // Hemdmanschette um das Handgelenk, vorn ein wenig zu sehen

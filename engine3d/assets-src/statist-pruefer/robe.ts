@@ -75,12 +75,21 @@ const skirtAt = (phase: number): Surface => (a, v) => {
   return v3(s * out + over * 0.13, high + (0.0035 * pipe(t) + 0.009 * Math.exp(-((edge / 0.045) ** 2))) * drop ** 3, c * out + over * 0.13);
 };
 
+/** So weit liegt die Innenseite des Rumpfs unter dem Stoff, in Metern. Das Hemd liegt 7,5 mm tiefer. */
+const INSIDE = 0.0024, /** Mitte des Armlochs, etwas weiter innen */ LID = v3(0.098, 1.418, -0.003);
 /** Felder je Hälfte des Schoßes längs, quer sind es `COLS` */
 const ROWS = 52;
 export function buildRobe({ cloth, lining, start }: Sewing): void {
   start("bodice");
   for (const at of [frontAt, mirrored(frontAt)]) cloth.grid(30, 54, at);
   cloth.grid(64, 54, backAt);
+  // Innenseite, so weit man von der Seite zwischen Hemd und Besatz und hinten in den Kragen sieht. Sonst schaute dort der Raum durch.
+  const inner = (at: Surface): Surface => (a, v) => { const p = at(a, v); return p.addScaledVector(outward(p), -INSIDE * smooth(0, 0.05, Math.min(a, v))); }, front = inner(frontAt);
+  for (const at of [front, mirrored(front)]) lining.grid(14, 26, at, { flip: true });
+  lining.grid(20, 8, (u, v) => inner(backAt)(u, v * 0.36), { flip: true });
+  // Deckel im Armloch: Neben dem Kragen ginge der Blick sonst in den Ärmel und durch ihn hindurch
+  const lid: Surface = (u, v) => armhole(u).lerp(LID, v * 0.97);
+  for (const at of [lid, mirrored(lid)]) lining.grid(16, 2, at, { closed: true, flip: true });
   for (const [piece, at] of [["right", skirtAt(0.6)], ["left", mirrored(skirtAt(2.5))]] as const) {
     start(piece);
     const from = lining.count, cols = COLS / 2 + 1;

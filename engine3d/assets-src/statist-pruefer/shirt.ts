@@ -17,10 +17,14 @@ export function buildShirt(paint: { shirt: RGB; button: RGB }): { shirt: Net; bu
     return p.addScaledVector(outward(p), placket + pull);
   };
   shirt.grid(40, 46, chest);
+  // Sattel: Das Hemd geht unter dem Talar über die Schultern weiter. Ohne ihn sähe man neben dem Kragen durch das Armloch in den Raum.
+  shirt.grid(40, 7, (u, v) => { const turn = u * Math.PI * 2, s = Math.sin(turn), c = Math.cos(turn); return onTrunk(v3(mix(0.037, 0.097, v) * s, mix(1.482, 1.41, v), mix(NECK_Z + 0.037 * c, c > 0 ? 0.074 * c : 0.072 * c, v)), -0.0088); }, { closed: true });
   for (const v of [0.2, 0.39, 0.58, 0.77]) { const p = chest(0.5, v), n = outward(p); button(buttons, p, n, 0.0046, 0.0024); }
   // Stehkragen um den Hals, vorn geschlossen
   const ring = (turn: number, y: number, r: number) => v3(Math.sin(turn) * r * 0.98, y, NECK_Z + Math.cos(turn) * r);
   shirt.cloth(44, 6, (u, v) => { const turn = u * Math.PI * 2; return ring(turn, mix(1.4935, 1.458, v) - 0.004 * Math.max(0, Math.cos(turn)) ** 3 * (1 - v), mix(0.0375, 0.0415, v)); }, { thick: 0.0015, closed: true, open: "o" });
+  // Boden im Stehkragen bis an den Hals, sonst sähe man von oben hinein
+  shirt.grid(24, 1, (u, v) => ring(u * Math.PI * 2, 1.468, mix(0.0165, 0.0392, v)), { closed: true });
   // Umgelegte Ecken: oben am Bruch eng, unten abstehend, die Spitzen laufen nach außen
   const fall: Surface = (u, v) => {
     const long = mix(0.0345, 0.02, smooth(0, 0.75, u)), turn = mix(0.045 + 0.36 * v ** 1.1, 2.35, u), r = mix(0.0392, 0.0512, v ** 0.8) + 0.0035 * Math.sin(Math.PI * Math.min(1, v * 1.3)) * (1 - u), top = 1.4945 - 0.0045 * Math.max(0, Math.cos(turn)) ** 3;

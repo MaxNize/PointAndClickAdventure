@@ -5,7 +5,7 @@ import type { SourcePart } from "../kit/import/read.ts";
 /** Dreiecke je Teil. Talar und Haar tragen die Figur, die Züge im Gesicht sieht man im Dunkeln nie. */
 const SHARE: Readonly<Record<string, number>> = {
   gesicht: 4600, mund: 900, auge: 700, iris: 800, strich: 600, lidfalte: 150, braue: 150, glanz: 130,
-  haut: 7600, haar: 10_500, robe: 18_000, futter: 3000, schaerpe: 3600, aufschlag: 1300, hutband: 900, hemd: 2600, manschette: 700, hut: 2400, hose: 2000,
+  haut: 7600, haar: 10_500, robe: 18_000, futter: 3500, schaerpe: 3600, aufschlag: 1300, hutband: 900, hemd: 2800, manschette: 700, hut: 2400, hose: 2000,
   schuh: 3400, sohle: 1000, holz: 500, papier: 1000, schrift: 60, feder: 1100, klemme: 700, fassung: 2800, glaeser: 520, hemdknopf: 400, plakette: 280, zeichen: 500, paspel: 1500,
 };
 /** Nähte des Talars bleiben zu, sonst stünden dort einzelne Dreiecke mit fremder Normale im Licht. */
