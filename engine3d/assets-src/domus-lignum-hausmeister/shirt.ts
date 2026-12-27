@@ -3,7 +3,7 @@
 import type { Vector3 } from "three";
 import { Net } from "../kit/figur/mesh.ts";
 import type { FreshPart, RGB } from "../kit/figur/shape.ts";
-import { clamp, keyed, mix, smooth, v3 } from "../kit/figur/shape.ts";
+import { keyed, mix, smooth, v3 } from "../kit/figur/shape.ts";
 import { armAt, armHold, blend, mirrored, PI, restOn, SIDES, trunk, trunkHold, type Bones, type Hold, type Turned } from "./body.ts";
 import { creased, seam, slub, type Crease } from "./folds.ts";
 import { armhole } from "./vest.ts";
