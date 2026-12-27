@@ -133,11 +133,7 @@ Filter, Innenauflösung, Umrisse bewegter Figuren, gepunktete Kanten im Stand un
 
 ## Lichtbahnen
 
-`src/render/shafts.ts` geht je Bildpunkt durch die Schattenkarte des Hauptlichts und sammelt Licht im Dunst. `src/app/lightShafts.ts` setzt die Quelle je Raum: `mainLight(raum)` und den Kasten um den Grundriss. Außerhalb des Kastens gibt es keinen Dunst, deshalb braucht es kein unsichtbares Dach vor der Bühne und keine Scheibe, die Tiefe schreibt. Die Schattenkarte gehört der Lampe, sie wird nicht noch einmal gezeichnet.
-
-Räume ohne Hauptlicht zeichnen keinen der drei Durchgänge. Sobald ein Raum ein `look` und eine Lampe mit `shadow` hat, hat er Bahnen, Sonne und Kegel gehen beide. Stärke und Farbe: `picture.godrays`, `picture.haze`.
-
-**Fenster:** Steht der Raum in `WINDOWS` (`lightShafts.ts`), sammelt der Dunst nur in einem dünnen Blatt mitten in der Bahn, geteilt durch die Sprossen. Über die ganze Dicke gerechnet kreuzt jeder Blick mehrere Scheiben, dann bleibt ein gleichmäßiger Schleier ohne Kante, egal wie stark. `strength` und `color` gelten dort statt der Werte aus `picture`. Die Farbe muss gelber und heller sein als die Wand dahinter. Läuft der Blick am Seitenrand des Blatts entlang, wenn eine Sonne am Fenster vorbeizieht, läuft er weich aus (`alongSide`, `paneLight`). Sonst steht eine senkrechte Kante im Raum.
+Licht im Dunst eines Raums, gerechnet aus der Schattenkarte des Hauptlichts, auch farbig durch buntes Glas: [Lichtbahnen](lichtbahnen.md).
 
 ## Kontaktschatten
 

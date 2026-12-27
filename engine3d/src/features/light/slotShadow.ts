@@ -4,6 +4,7 @@
 // Greift in Interna von three 0.188 ein (nodes/lighting/ShadowNode.js, ShadowBaseNode.js).
 import { ShadowNode, SpotLight, type Camera, type NodeFrame, type NodeMaterial, type RenderTarget, type Scene, type WebGPURenderer } from "three/webgpu";
 import { isBorrowingShadows, isWarmingShadows } from "../../render/shadowCache.ts";
+import type { GlassTint } from "../../render/glassLight.ts";
 import type { ShadowLamp } from "./borrowedShadow.ts";
 
 type Internals = {
@@ -21,6 +22,8 @@ export type MapJob = { renderer: WebGPURenderer; scene: Scene; eye: Camera; map:
 export class SlotShadowNode extends ShadowNode {
   /** Lampe des Raums, die auf dem Platz sitzt. Sie steht in den Achsen des Raums, ihre Weltmatrix hält die Bühne aktuell. */
   lender: ShadowLamp | undefined;
+  /** Farbe des Glases vor der Lampe, nur auf dem Platz `haupt` */
+  tint: GlassTint | undefined;
   private drawn = false;
 
   override getShadowMaterial(): NodeMaterial { return base.getShadowMaterial.call(OWNER as unknown as Internals); }
@@ -49,6 +52,7 @@ export class SlotShadowNode extends ShadowNode {
       shadow.bias = from.bias; shadow.normalBias = from.normalBias; shadow.radius = from.radius; shadow.intensity = from.intensity;
       from.map = shadowMap;
     }
+    this.tint?.take(lamp);
     shadowMap.setSize(shadow.mapSize.width, shadow.mapSize.height, shadowMap.depth);
     const { mask } = eye.layers, { name } = scene;
     eye.layers.mask = shadow.camera.layers.mask;
