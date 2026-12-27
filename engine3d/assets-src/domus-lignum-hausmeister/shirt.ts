@@ -51,8 +51,8 @@ function sleeve(net: Net, side: Turned, hold: Map<number, Held>): void {
   net.grid(nu, nv, mirrored(side, at), { closed: true });
   seen.forEach((s, k) => hold.set(base + k, s));
 }
-/** Aufschlag: zweimal umgelegt, oben die offene Kante, unten der Bruch. Abstand vom Ellbogen und Höhe über dem Ärmel */
-const LAYERS: readonly (readonly [number, number])[] = [[0.0545, -0.0008], [0.0525, 0.0018], [0.053, 0.0042], [0.0565, 0.0056], [0.064, 0.0062], [0.0705, 0.0058], [0.0728, 0.0046], [0.0732, 0.0066], [0.0755, 0.0084], [0.083, 0.0092], [0.0915, 0.0088], [0.0975, 0.007], [0.0995, 0.0038], [0.0975, 0.0006], [0.09, -0.0012], [0.078, -0.0022]];
+/** Aufschlag: zweimal umgelegt, oben die offene Kante, unten der Bruch, innen bis an den Arm geschlossen. Abstand vom Ellbogen und Höhe über dem Ärmel */
+const LAYERS: readonly (readonly [number, number])[] = [[0.0545, -0.0008], [0.0525, 0.0018], [0.053, 0.0042], [0.0565, 0.0056], [0.064, 0.0062], [0.0705, 0.0058], [0.0728, 0.0046], [0.0732, 0.0066], [0.0755, 0.0084], [0.083, 0.0092], [0.0915, 0.0088], [0.0975, 0.007], [0.0995, 0.0038], [0.0975, 0.0006], [0.09, -0.0012], [0.0795, -0.0022], [0.0805, -0.0088]];
 function cuff(net: Net, side: Turned, hold: Map<number, Held>): void {
   const base = net.count, nu = 48, nv = LAYERS.length - 1, along = (u: number, v: number) => { const [s] = LAYERS[Math.round(v * nv)]!; return s + 0.0022 * Math.sin(u * PI * 2 + side * 1.1) + 0.0011 * Math.sin(u * PI * 6 + side) * (v > 0.4 ? 1 : 0.4); };
   net.grid(nu, nv, mirrored(side, (u, v) => {
