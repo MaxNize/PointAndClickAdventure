@@ -1,17 +1,50 @@
 {
   "schemaVersion": 1,
+  "phases": { "klang-klopfen": { "rpm": 1.1, "upSec": 0, "downSec": 0 } },
+  "motions": {
+    "nicken": {
+      "type": "cycle",
+      "node": "pivot:blick",
+      "phase": "klang-klopfen",
+      "channel": "y",
+      "keys": [[0, 0], [0.005, -0.001], [0.01, 0], [0.018, -0.001], [0.026, 0], [0.47, 0], [0.475, -0.001], [0.48, 0], [0.488, -0.001], [0.496, 0], [1, 0]]
+    }
+  },
   "signals": {
     "klang-lager": { "when": { "flag": "k1.r01.tuer-auf" }, "drives": [{ "do": "sound", "sound": "lager-auf" }] },
     "klang-leim": {
       "when": { "any": [{ "flag": "k1.r01.gerade" }, { "flag": "k1.r01.schief" }] },
       "drives": [{ "do": "sound", "sound": "leim" }]
     },
-    "klang-klopfen": { "when": { "flag": "k1.r01.gehoert" }, "drives": [{ "do": "sound", "sound": "klopfen" }] }
+    "klang-klopfen": {
+      "when": {
+        "all": [
+          { "flag": "k1.r01.gehoert" },
+          { "not": { "any": [{ "flag": "k1.r01.hausmeister" }, { "flag": "k1.r01.tuer-auf" }, { "flag": "k1.r01.geloest" }] } }
+        ]
+      },
+      "drives": [
+        { "do": "sound", "sound": "klopfen" },
+        { "do": "sound", "sound": "klopfen-wieder" },
+        { "do": "motion", "motion": "nicken" }
+      ]
+    }
   },
   "sounds": {
+    "hall": { "sound": "hall-holzraum", "gain": 0.14 },
+    "boden": { "sound": "boden-dielen", "gain": 0.42 },
+    "raumton": { "sound": "raumton-professorenzimmer", "gain": 0.9 },
+    "professor-leuchter-zischen": { "sound": "oellampen-zischen", "gain": 0.7 },
     "lager-auf": { "sound": "tuer-auf", "node": "hotspot:hotspot-lagertuer", "gain": 0.7 },
     "leim": { "sound": "leim-klebt", "node": "hotspot:hotspot-werktisch", "gain": 0.7 },
-    "klopfen": { "sound": "tuer-zu", "node": "hotspot:hotspot-lagertuer", "gain": 0.5 },
+    "klopfen": { "sound": "professor-klopft", "node": "hotspot:hotspot-lagertuer", "gain": 0.75 },
+    "klopfen-wieder": {
+      "sound": "professor-klopft",
+      "node": "hotspot:hotspot-lagertuer",
+      "gain": 0.75,
+      "phase": "klang-klopfen",
+      "at": [0, 0.47]
+    },
     "tuer-zu": { "sound": "tuer-zu", "gain": 0.4 }
   }
 }
