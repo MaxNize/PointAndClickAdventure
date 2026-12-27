@@ -1,15 +1,16 @@
-// Was man durch das Tor sieht: Morgen über dem Tal, der Stein im ersten Sonnenlicht, um ihn der Ring aus Bogengängen. Die Sonne steht hinter der
-// Akademie. Alles ist gemalt (`bild`), in Schichten hintereinander. Umrisse stehen in den Maßen von `plan.ts` ab der Mitte des Tors.
+// Was man durch das Tor sieht: Wintermorgen über dem Tal, der Stein silbern im ersten Licht, um ihn der Ring aus Bogengängen. Das Licht kommt
+// von rechts: So trägt der Stein dieselbe Sichel wie das Tor, wenn es aufgeht. Alles ist gemalt (`bild`), in Schichten hintereinander.
+// Umrisse stehen in den Maßen von `plan.ts` ab der Mitte des Tors.
 import { IcosahedronGeometry, Vector3 } from "three";
 import { clamp, mix, Painting, rgb, type Tone } from "../aussicht-korridor/brush.ts";
 import type { Kit, V2, V3 } from "../kit/index.ts";
-import { AXIS, GATE, onto, RING, STONE, TERRACE } from "./plan.ts";
+import { AXIS, GATE, onto, RING, STONE, TERRACE } from "../tore-huelle/plan.ts";
 
-const SUN = new Vector3(-0.52, 0.5, 0.69).normalize();
-const LIT = rgb(0xffcb92), MID = rgb(0xa8705f), SHADE = rgb(0x453553), AIR = rgb(0xe6bfc0), SNOW = rgb(0xf1e4e2), BLUE = rgb(0xa9a4c8), HOLLOW = rgb(0x5d4668);
+const SUN = new Vector3(0.6, 0.46, 0.65).normalize();
+const LIT = rgb(0xf6faff), MID = rgb(0x8f9cc4), SHADE = rgb(0x39365f), AIR = rgb(0xb4c6e6), SNOW = rgb(0xc4d3f0), BLUE = rgb(0x7484b8), HOLLOW = rgb(0x46447a);
 const ramp = (stops: readonly (readonly [number, number])[], v: number): Tone => { const i = Math.max(1, stops.findIndex(([at]) => at >= v)), [a, b] = [stops[(v > stops.at(-1)![0] ? stops.length - 1 : i) - 1]!, stops[v > stops.at(-1)![0] ? stops.length - 1 : i]!]; return mix(rgb(a[1]), rgb(b[1]), (v - a[0]) / (b[0] - a[0])); };
-/** Himmel gegenüber der Sonne, von unten: Dunst, der rosa Gürtel, darüber helles Blau */
-const SKY = [[-1, 0xcdb2c6], [0.8, 0xdcb7c0], [2.2, 0xf6cbb4], [4, 0xf3dccf], [7, 0xc3d2e6], [14, 0x88a9d6], [26, 0x5f84bd]] as const;
+/** Himmel, von unten: Dunst, perlgraues Licht über dem Tal, darüber Stahlblau */
+const SKY = [[-1, 0xa4b6dc], [0.5, 0xb4c6e8], [1.6, 0x91a8d6], [3.4, 0x6c86c0], [6, 0x5470ae], [14, 0x3f5896], [26, 0x2e427a]] as const;
 const sunlit = (light: number): Tone => (light < 0.45 ? mix(SHADE, MID, light / 0.45) : mix(MID, LIT, (light - 0.45) / 0.5));
 
 /** Fläche aus lauter Feldern, damit der Verlauf weich bleibt */
@@ -43,7 +44,7 @@ function boulder(kit: Kit, p: Painting) {
   const tone = (d: Vector3): Tone => {
     const grain = kit.noise(d.x * 9, d.y * 9, d.z * 9, 3) - 0.5, light = clamp(0.02 + 0.8 * cut(big, d).n.dot(SUN) + 0.2 * cut(small, d).n.dot(SUN) + 0.14 * grain);
     // Unten steht er im Dunst des Tals, am Rand liegt Luft davor.
-    return mix(sunlit(light), AIR, 0.1 + 0.22 * clamp(0.35 - d.y) + 0.14 * (1 - clamp(d.z)) ** 2);
+    return mix(sunlit(light), AIR, 0.03 + 0.16 * clamp(0.2 - d.y) + 0.08 * (1 - clamp(d.z)) ** 2);
   };
   for (let i = 0; i < at.count; i += 3) {
     const corners = [0, 1, 2].map((k) => new Vector3().fromBufferAttribute(at, i + k));
@@ -69,7 +70,7 @@ function arcade(kit: Kit, p: Painting, near: boolean, z: number) {
   const N = 46, { a, b, tall } = RING, { side, airy, deep } = near ? { side: -1, airy: 0.12, deep: 0.12 } : { side: 1, airy: 0.26, deep: 0.35 }, rim = (t: number, s = 1): V2 => [-a * s * Math.cos(t), side * b * s * Math.sin(t)];
   for (let i = 0; i < N; i++) {
     const [t0, t1] = [(i * Math.PI) / N, ((i + 1) * Math.PI) / N], [l, r] = [rim(t0), rim(t1)], tm = (t0 + t1) / 2, broken = near ? 0 : 0.28 * Math.max(0, kit.noise(i * 0.31, 2, 5, 8) - 0.45);
-    // Außen steht die linke Seite in der Sonne, innen die rechte.
+    // Außen steht die rechte Seite im Licht, innen die linke.
     const face = new Vector3(side * Math.cos(tm), 0, Math.sin(tm)), wall = mix(sunlit(clamp(0.16 + 0.95 * face.dot(SUN))), AIR, airy);
     const on: Bay = (x, h) => [l[0] + (r[0] - l[0]) * x, l[1] + (r[1] - l[1]) * x - h], row = (h0: number, h1: number, paint: Tone) => quad(p, [on(0, h1), on(1, h1), on(1, h0), on(0, h0)], z, paint);
     row(broken, tall, wall);
@@ -95,14 +96,14 @@ export function distance(kit: Kit) {
   for (let i = 0; i < 40; i++) quad(p, [foot(i, 1.07), foot(i + 1, 1.07), foot(i + 1, 0.98), foot(i, 0.98)], -26.7, mix(BLUE, HOLLOW, 0.35));
   arcade(kit, p, true, -26.6);
   const road = (v: number): V2 => { const t = (-2.5 - v) / 2, wide = 0.07 + 0.34 * clamp(t) ** 1.6; return [0.62 * Math.sin(clamp(t) * 4.4) * (1 - 0.5 * clamp(t)), wide]; };
-  for (let i = 0; i < 22; i++) { const [v0, v1] = [-4.5 + (2 * i) / 22, -4.5 + (2 * (i + 1)) / 22], [c0, w0] = road(v0), [c1, w1] = road(v1); quad(p, [[c0 - w0, v0], [c0 + w0, v0], [c1 + w1, v1], [c1 - w1, v1]], -26.4, mix(rgb(0x9a86a6), AIR, 0.25)); }
+  for (let i = 0; i < 22; i++) { const [v0, v1] = [-4.5 + (2 * i) / 22, -4.5 + (2 * (i + 1)) / 22], [c0, w0] = road(v0), [c1, w1] = road(v1); quad(p, [[c0 - w0, v0], [c0 + w0, v0], [c1 + w1, v1], [c1 - w1, v1]], -26.4, mix(rgb(0x7482b0), AIR, 0.25)); }
   return p.done();
 }
 
 /** Boden vor dem Tor: festgetretener Schnee, zur Kante hin heller */
 export function terrace(kit: Kit) {
   const p = new Painting(), N = 30, M = 22, at = (i: number, k: number): V3 => [AXIS - 15 + i, -0.03, TERRACE + ((-GATE.deep - TERRACE) * k) / M];
-  const paint = ([x, , z]: V3): Tone => { const trod = Math.exp(-(((x - AXIS) / 1.1) ** 2)), far = clamp((z + 1.2) / (TERRACE + 1.2)); return mix(mix(mix(BLUE, SNOW, 0.25 + 0.6 * far), rgb(0x8d7b9c), 0.4 * trod), rgb(0x6a5c80), 0.3 * (1 - far) + 0.18 * kit.noise(x * 1.3, z * 1.3, 3, 4)); };
+  const paint = ([x, , z]: V3): Tone => { const trod = Math.exp(-(((x - AXIS) / 1.1) ** 2)), far = clamp((z + 1.2) / (TERRACE + 1.2)); return mix(mix(mix(BLUE, SNOW, 0.25 + 0.6 * far), rgb(0x7382b4), 0.4 * trod), rgb(0x4b5488), 0.3 * (1 - far) + 0.18 * kit.noise(x * 1.3, z * 1.3, 3, 4)); };
   for (let i = 0; i < N; i++) for (let k = 0; k < M; k++) p.poly([at(i, k + 1), at(i + 1, k + 1), at(i + 1, k), at(i, k)], paint);
   return p.done();
 }

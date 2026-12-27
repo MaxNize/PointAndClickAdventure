@@ -44,7 +44,7 @@ const opening = (): AnimationClip => {
 
 export default defineAsset({
   id: "tore-rad",
-  budget: { triangles: 60000, size: [7.99, 6.3, 0.78], tolerance: 0.4 },
+  budget: { triangles: 62000, size: [7.99, 6.3, 0.78], tolerance: 0.4 },
   build(kit) {
     kit.ambient({ distance: 0.28, ground: false, wall: false });
     const rad = wheel(kit), flaps = Array.from({ length: FLAPS }, (_, i) => flap(kit, i)), body = (id: string, size: V3, at: V3) => kit.hotspot(id, kit.place(kit.bevelBox(...size, { bevel: 0 }), { at }));

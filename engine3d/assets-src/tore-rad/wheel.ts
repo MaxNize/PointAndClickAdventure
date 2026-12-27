@@ -40,6 +40,7 @@ function spoke(kit: Kit, deg: number, tone: number): BufferGeometry {
 /** Eisen auf einer Speiche: zwei Bänder und ihre Nägel */
 const straps = (kit: Kit, deg: number): BufferGeometry[] => [0.86, 1.36].flatMap((r) => { const [x, y] = on(r, deg), wide = 0.15 - ((r - HUB) * 0.045) / (MOONS[0] - HUB); return [kit.place(kit.bevelBox(0.075, 2 * wide + 0.03, 0.03, { bevel: 0.006, segments: 1, rim: 0 }), { at: [x, y, Z.spoke + 0.006], rotate: [0, 0, deg] }), kit.rivets([-0.09, 0, 0.09].map((q): V3 => [x - q * Math.sin(deg * RAD), y + q * Math.cos(deg * RAD), Z.spoke + 0.02]), { radius: 0.017, segments: 7 })]; });
 
+// Matt wie Zinn: Blanker Stahl blitzte beim Rollen auf wie eine Lampe.
 /** Mond der `i`-ten Phase: die beleuchtete Sichel über einer dunklen Scheibe. Rechts wächst er, wie das Licht im Tor. */
 function moon(kit: Kit, i: number): BufferGeometry {
   const r = 0.098, share = i / 8, k = Math.cos(share * 2 * Math.PI), side = share <= 0.5 ? 1 : -1, n = 16;
@@ -77,7 +78,7 @@ export function wheel(kit: Kit): Object3D {
   // Sprossen im Fenster: ein Stern aus sechs Strahlen um einen kleinen Ring, eine davon doppelt so breit
   iron.push(ring(kit, 0.13, 0.165, -0.02, 0.02, 32, 0.005), ...spokes.map((deg, i) => { const [x, y] = on((0.16 + OCULUS) / 2, deg + 30); return kit.place(kit.bevelBox(OCULUS - 0.14, i === 1 ? 0.05 : 0.026, 0.036, { bevel: 0.005, segments: 1, rim: 0 }), { at: [x, y, 0], rotate: [0, 0, deg + 30] }); }));
   const back = own(kit.paint(ring(kit, HUB - 0.1, TYRE + 0.05, -0.1, -0.05, 96), { tone: -1, dirt: 0.6 }));
-  const body = kit.group(kit.mesh(kit.merge(back, ...boards(kit), ...spokes.map((deg, i) => spoke(kit, deg, -0.1 + 0.18 * (i % 3))), plank), "holz"), kit.mesh(kit.merge(...iron), "gusseisen"), kit.mesh(kit.merge(...moons.flatMap((m) => m.moon)), "stahl-blank"), kit.mesh(kit.merge(...frost(kit)), "eisen-matt", { castShadow: false }));
+  const body = kit.group(kit.mesh(kit.merge(back, ...boards(kit), ...spokes.map((deg, i) => spoke(kit, deg, -0.1 + 0.18 * (i % 3))), plank), "holz"), kit.mesh(kit.merge(...iron), "gusseisen"), kit.mesh(kit.merge(...moons.flatMap((m) => m.moon), ...frost(kit)), "eisen-matt", { castShadow: false }));
   body.name = "rad";
   return body;
 }

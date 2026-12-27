@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "eisstaub": {
+      "effect": "dust",
+      "node": "emit:eisstaub",
+      "rate": 3
+    }
+  }
+}
