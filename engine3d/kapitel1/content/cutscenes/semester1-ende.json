@@ -33,7 +33,7 @@
     },
     {
       "type": "wait",
-      "ms": 8000
+      "ms": 9600
     },
     {
       "type": "clearFlag",

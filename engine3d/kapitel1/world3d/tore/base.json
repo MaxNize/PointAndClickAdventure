@@ -55,7 +55,14 @@
       ]
     },
     {
-      "id": "tore-fluegel",
+      "id": "tore-ferne",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tore-rad",
       "at": [
         1400,
         0
@@ -63,26 +70,12 @@
       "grey": [
         {
           "box": [
-            2.1,
+            4.2,
             3.8,
             0.1
           ],
           "at": [
-            -1.08,
-            1.95,
-            -0.3
-          ],
-          "hotspot": "hotspot-tor",
-          "part": "tor-zu"
-        },
-        {
-          "box": [
-            2.1,
-            3.8,
-            0.1
-          ],
-          "at": [
-            1.08,
+            0,
             1.95,
             -0.3
           ],
@@ -133,14 +126,14 @@
             0.06
           ],
           "hotspot": "hotspot-inschrift",
-          "color": "#6e6470"
+          "color": "#33292f"
         }
       ]
     },
     {
       "id": "tore-glocke",
       "at": [
-        730,
+        2260,
         0
       ],
       "grey": [
@@ -152,7 +145,7 @@
           ],
           "at": [
             0,
-            2.35,
+            2.75,
             0.42
           ],
           "hotspot": "hotspot-glocke",
@@ -166,20 +159,33 @@
           ],
           "at": [
             0,
-            2.6,
+            3.0,
             0.25
           ],
           "color": "#2c2428"
         },
         {
           "box": [
+            0.44,
+            0.03,
+            0.03
+          ],
+          "at": [
+            0.21,
+            2.6,
+            0.42
+          ],
+          "color": "#2c2428"
+        },
+        {
+          "box": [
             0.02,
-            0.8,
+            1.3,
             0.02
           ],
           "at": [
-            0,
-            1.8,
+            0.42,
+            1.95,
             0.42
           ],
           "color": "#2c2428"
@@ -189,7 +195,7 @@
     {
       "id": "tore-luke",
       "at": [
-        520,
+        2240,
         0
       ],
       "grey": [
@@ -225,7 +231,7 @@
     {
       "id": "tore-laterne",
       "at": [
-        2080,
+        2040,
         0
       ],
       "grey": [
@@ -293,7 +299,7 @@
           "turn": -20,
           "hotspot": "hotspot-koffer",
           "part": "koffer-da",
-          "color": "#9a6a48"
+          "color": "#5a3a2a"
         },
         {
           "box": [
@@ -331,7 +337,29 @@
             0
           ],
           "hotspot": "hotspot-hof",
-          "color": "#5d5562"
+          "color": "#2f2830"
+        }
+      ]
+    },
+    {
+      "id": "tore-schnee",
+      "at": [
+        0,
+        0
+      ],
+      "grey": [
+        {
+          "box": [
+            1.2,
+            0.06,
+            0.3
+          ],
+          "at": [
+            10.9,
+            0.03,
+            0.8
+          ],
+          "color": "#262636"
         }
       ]
     }
@@ -362,5 +390,9 @@
       "node": "hotspot:hotspot-hof"
     }
   },
-  "passages": { "zimmer": { "how": "schnitt" } }
+  "passages": {
+    "zimmer": {
+      "how": "schnitt"
+    }
+  }
 }

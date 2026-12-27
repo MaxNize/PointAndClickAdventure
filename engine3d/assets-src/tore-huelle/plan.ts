@@ -16,8 +16,14 @@ export const STONE = 3.4;
 export const RING = { a: 4.45, b: 0.8, tall: 1.7 } as const;
 /** Terrasse vor dem Tor: Hier endet der Boden, dahinter fällt das Land ab. */
 export const TERRACE = -9;
-/** Runde Öffnung in der Mitte der beiden Flügel */
+/** Rundes Fenster in der Mitte des Rads */
 export const OCULUS = 0.42;
+/** Blindes Rund links daneben, so groß wie das Tor. Davor steht das Rad, wenn es offen ist. */
+export const BLIND = { x: 2.44, deep: 0.12 } as const;
+/** Rinne im Boden, von Wand zu Wand: Hier läuft das Rad. `deep` reicht bis unter seinen Rand. */
+export const GUTTER = { back: 0.2, front: 0.56, deep: 0.64 } as const;
+/** Pfeiler rechts, an ihm sinkt das Gegengewicht */
+export const PIER = { x: 12.4, w: 0.9, deep: 0.5 } as const;
 
 /** Punkt der gemalten Ferne auf der Ebene z: Aus der Standardkamera liegt er immer an derselben Stelle. */
 export const onto = ([u, v]: V2, z: number): V3 => { const s = (EYE[2] - z) / FAR; return [AXIS + u * s, GATE.y + v * s, z]; };
