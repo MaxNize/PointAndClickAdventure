@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "pilze",
+  "name": "Pilze",
+  "description": "Klein und grau. Auf dem Zettel: „Brauchen Zeit. Früh hinein, nie kochen.“",
+  "type": "quest",
+  "maxCount": 1
+}

@@ -57,6 +57,7 @@ const HOURS: Record<string, (has: (flag: string) => boolean) => Hour | undefined
   "zeit.s2w1": () => "Tag",
   "zeit.s2w3": () => "Tag",
   "zeit.s2w5": () => "Tag",
+  "zeit.s2w10": () => "Tag",
 };
 
 test("FA-E-54: `tag.abend` passt nach jedem Zeitsprung, die Lampe im Zimmer ist nur abends gelöscht", () => {

@@ -74,6 +74,6 @@
     ],
     "without": ["zeit.s2w3", "zeit.s2w1", "tag.abend", "k1.r08.abgelehnt", "k1.r08.splitter"],
     "items": ["splitter", "klaerwasser"],
-    "ended": true
+    "ended": false
   }
 }

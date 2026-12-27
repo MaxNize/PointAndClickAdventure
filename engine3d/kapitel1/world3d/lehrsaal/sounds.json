@@ -109,7 +109,7 @@
       "drives": [{ "do": "sound", "sound": "kessel-takt-3" }]
     },
     "klang-schaum": {
-      "when": { "flag": "k1.r03.schaum" },
+      "when": { "any": [{ "flag": "k1.r03.schaum" }, { "flag": "k1.r06.schaum" }] },
       "drives": [{ "do": "sound", "sound": "kessel-schaeumt" }, { "do": "sound", "sound": "kessel-schaum" }]
     },
     "klang-leuchtstein": { "when": { "flag": "k1.r03.stein" }, "drives": [{ "do": "sound", "sound": "stein-fertig" }] },
@@ -138,6 +138,10 @@
     "klang-splitter": {
       "when": { "any": [{ "flag": "k1.r02.splitter" }, { "flag": "k1.r03.splitter" }] },
       "drives": [{ "do": "sound", "sound": "splitter" }]
+    },
+    "klang-unfall": {
+      "when": { "flag": "k1.r06.knall" },
+      "drives": [{ "do": "sound", "sound": "unfall-schlag" }, { "do": "sound", "sound": "unfall-scherben" }]
     }
   },
   "sounds": {
@@ -215,7 +219,9 @@
     "hotspot-blei-bindeleim": { "sound": "leim-klebt", "gain": 0.5 },
     "hotspot-spaene-take": { "sound": "spaene-nehmen", "gain": 0.8 },
     "zinn": { "sound": "zinn-blank", "node": "hotspot:hotspot-blei", "gain": 1 },
-    "splitter": { "sound": "splitter-klingt", "gain": 0.8 }
+    "splitter": { "sound": "splitter-klingt", "gain": 0.8 },
+    "unfall-schlag": { "sound": "kessel-schlag", "gain": 1 },
+    "unfall-scherben": { "sound": "gefaesse-knistern", "gain": 0.9 }
   },
   "phases": {
     "klang-kessel": { "rpm": 15, "upSec": 0, "downSec": 0 },
