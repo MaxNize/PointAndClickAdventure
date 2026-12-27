@@ -22,7 +22,8 @@ test("FA-E-34: Solange der Stein leuchtet, macht jedes falsche Regal das Bild du
 
 test("FA-E-34: Die Lampe am Gitter steht hinter den Stäben und leuchtet in den Raum", () => {
   const { position, target, shadow } = lights.gitter!;
-  assert.ok(position[0]! < -0.1 && position[0]! > -0.4, `x ${position[0]}`);
+  // So nah an den Stäben, dass ihre Schatten sich zum Fächer öffnen, so weit weg, dass mehrere hineinpassen. Das Gitter sitzt bei x = -0,29.
+  assert.ok(position[0]! < -0.8 && position[0]! > -1.8, `x ${position[0]}`);
   assert.ok(target[0]! > 2 && shadow !== undefined);
 });
 

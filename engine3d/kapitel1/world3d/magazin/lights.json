@@ -33,8 +33,8 @@
   "lights": {
     "gitter": {
       "type": "spot",
-      "position": [-0.35, 2.1, 4.9],
-      "target": [4, 0, 4.9],
+      "position": [-1.3, 2.1, 4.9],
+      "target": [2.6, 0, 4.9],
       "angle": 34,
       "soft": 0.5,
       "color": "#c6dcff",
@@ -72,6 +72,18 @@
       "color": "#a9ffce",
       "intensity": 5,
       "range": 6,
+      "bake": "none"
+    },
+    "steinlicht": {
+      "type": "point",
+      "carried": {
+        "give": "leuchtstein",
+        "up": 0.19
+      },
+      "position": [1, 1.2, 5],
+      "color": "#7dffb0",
+      "intensity": 0.3,
+      "range": 0.5,
       "bake": "none"
     },
     "saum": {
