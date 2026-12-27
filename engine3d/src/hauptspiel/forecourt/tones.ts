@@ -1,6 +1,6 @@
 // Alle Farben des Abends über dem Vorplatz an einer Stelle: Himmel, Dunst, Lampen und was ihr Licht auf jeder Oberfläche tut.
 // Was selbst brennt (Glut des Incendiums, Wachfeuer, Laternen), gehört nicht zum Abend und steht bei seinem Bauteil, ebenso die
-// eigene Farbe von Stein, Holz und Laub. Beschreibung: docs/eroeffnung.md, „Farben“.
+// eigene Farbe von Stein, Holz und Laub. Beschreibung: docs/licht-vorplatz.md.
 
 /** Linear, über 1 heißt heller als Weiß im Bild */
 export type Rgb = readonly [number, number, number];
