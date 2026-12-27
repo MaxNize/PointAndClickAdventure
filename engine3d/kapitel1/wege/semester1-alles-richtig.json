@@ -136,19 +136,39 @@
     { "do": "choose", "option": "abgeholt" },
     { "do": "interact", "target": "cura-lana-adoptivmutter", "verb": "talk" },
     { "do": "choose", "option": "vermisst" },
-    { "do": "interact", "target": "hotspot-tor", "verb": "use" }
+    { "do": "interact", "target": "hotspot-tor", "verb": "use" },
+    { "do": "choose", "option": "still" },
+    { "do": "choose", "option": "gesagt" },
+    { "do": "choose", "option": "bist" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "choose", "option": "kostet" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "interact", "target": "fortuna-cuprum-schueler-mit-schulden", "verb": "talk" },
+    { "do": "choose", "option": "schlimm" },
+    { "do": "choose", "option": "dafuer" },
+    { "do": "choose", "option": "waage" },
+    { "do": "interact", "target": "hotspot-waage", "verb": "use" },
+    { "do": "choose", "option": "medaille" },
+    { "do": "choose", "option": "geben" },
+    { "do": "choose", "option": "klaerwasser" },
+    { "do": "choose", "option": "ruhe" },
+    { "do": "choose", "option": "decke" }
   ],
   "expect": {
     "flags": [
       "k1.r01.gerade",
       "k1.r05.schwer",
-      "zeit.s2w1",
+      "zeit.s2w5",
       "rettung.honor",
       "rettung.dominae",
       "rettung.venia",
       "rettung.salus",
       "rettung.gloria",
-      "k1.r04.fertig"
+      "k1.r04.fertig",
+      "k1.s2.w5-vorbei"
     ],
     "without": [
       "k1.r01.splitter",
@@ -159,7 +179,7 @@
       "k1.r07.gelesen",
       "k1.r04.splitter"
     ],
-    "items": ["pruefungspreis", "geschichtsbuch", "heilkraut", "lagernotiz", "splitter"],
+    "items": ["geschichtsbuch", "heilkraut", "lagernotiz", "splitter"],
     "ended": true
   }
 }

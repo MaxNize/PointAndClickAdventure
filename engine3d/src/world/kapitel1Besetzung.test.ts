@@ -40,10 +40,9 @@ const MOMENTS: ReadonlyArray<[name: string, when: string, cast: Cast]> = [
   ["Woche 20, der letzte Abend", "zeit.s1w20 k1.w20.abend", { lehrsaal: "dominae gloria honor iuvare plus venia", zimmer: "honor regina" }],
   ["der Morgen der Abreise", "zeit.s1w20-morgen !tore.cura", {}],
   ["Cura ist da", "zeit.s1w20-morgen tore.cura", { tore: "cura domus" }],
-  ["Semester 2", "zeit.s2w1", {}],
 ];
 const MATES = "audacia fides";
-/** Semester 2 hat eigene Wege, sie beginnen am ersten Tag im Zimmer. */
+/** Semester 2 hat auch eigene Wege, sie beginnen am ersten Tag im Zimmer. */
 const LATER: typeof MOMENTS = [
   ["Semester 2", "zeit.s2w1 !k1.s2.w2", {}],
   ["Semester 2, Woche 2", "zeit.s2w1 k1.s2.w2", { lehrsaal: `${MATES} cognitio fortuna` }],
@@ -72,7 +71,7 @@ test("FA-E-40: In jeder Woche steht in jedem Raum von Kapitel 1 genau, wer dort 
   assert.equal(WAYS.length, 4);
   const out: string[] = [], rooms = [...game.content.rooms.keys()].filter((id) => !CLOSED.includes(id));
   for (const { name, way } of WAYS) {
-    const moments = name.startsWith("semester2-") ? LATER : MOMENTS;
+    const moments = name.startsWith("semester2-") ? LATER : [...MOMENTS, ...LATER];
     const open = new Set(moments), times = new Set<string>();
     playWay(game, way, ({ flags, inventory }) => {
       for (const f of flags) if (f.startsWith("zeit.")) times.add(f);
