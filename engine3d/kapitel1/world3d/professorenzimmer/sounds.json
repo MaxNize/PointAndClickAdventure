@@ -20,7 +20,7 @@
       "when": {
         "all": [
           { "flag": "k1.r01.gehoert" },
-          { "not": { "any": [{ "flag": "k1.r01.tuer-auf" }, { "flag": "k1.r01.geloest" }] } }
+          { "not": { "any": [{ "flag": "k1.r01.hausmeister" }, { "flag": "k1.r01.tuer-auf" }, { "flag": "k1.r01.geloest" }] } }
         ]
       },
       "drives": [

@@ -85,9 +85,18 @@ function later(id: string, spawn: string, ...flags: string[]): WorldState {
   return { flags: new Set(runtime.state.flags), inventory: runtime.state.inventory };
 }
 
-test("FA-E-52: Der Professor klopft weiter, bis die Lagertür offen ist, danach nie wieder", () => {
+test("FA-E-52: Der Professor klopft weiter, bis der Hausmeister kommt, danach nie wieder", () => {
   const knocks = (...flags: string[]) => running("professorenzimmer", begun(...flags)).klang.includes("klopfen-wieder"), heard = "k1.r01.gehoert", open = "k1.r01.tuer-auf", solved = "k1.r01.geloest";
   assert.deepEqual([knocks(), knocks(heard), knocks(heard, open), knocks(heard, open, solved), knocks(heard, solved)], [false, true, false, false, false]);
+  // Beide Szenen Schritt für Schritt: vor dem Hausmeister klopft er, ab seinem Auftritt in keinem Zwischenstand mehr.
+  const flags = new Set([heard]), heardAt: [string, boolean][] = [];
+  for (const id of ["r01-hausmeister", "r01-frei"]) for (const step of content.cutscenes.get(id)!.steps) {
+    if (step.type !== "setFlag" && step.type !== "clearFlag") continue;
+    if (step.type === "setFlag") flags.add(step.flag); else flags.delete(step.flag);
+    heardAt.push([`${id}: ${step.type} ${step.flag}`, knocks(...flags)]);
+  }
+  assert.ok(knocks(heard) && heardAt[0]![0] === "r01-hausmeister: setFlag k1.r01.hausmeister" && heardAt.length > 4);
+  assert.deepEqual(heardAt.filter(([, loud]) => loud), []);
   // Der erste Schlag kommt mit dem Drive, die Phase beginnt mit ihm. So fällt nie ein zweites Klopfen in das erste.
   const { phases, sounds } = worlds.get("professorenzimmer")!, turn = 60 / phases["klang-klopfen"]!.rpm, at = sounds["klopfen-wieder"]!.at!, beats = [0, ...at.filter((a) => a > 0), 1];
   assert.equal(at[0], 0);
