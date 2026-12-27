@@ -49,6 +49,8 @@ function mended(kit: Kit): Goods {
 
 /** Die Platte und darauf ein Kasten um den Leimtopf samt Pinsel: Wer auf das Leuchten klickt, meint den Tisch */
 export const POT_AT = { x: -0.32, z: -0.1, turn: -0.35 } as const;
+/** Wohin die Spielfigur schaut (zwischen Topf und Arbeitsplatz) und was sie greift (den Stiel des Pinsels) */
+export const LOOK_AT: V3 = [-0.1, TOP + 0.05, -0.04], GRIP_AT: V3 = [POT_AT.x + 0.06, TOP + 0.24, POT_AT.z + 0.01];
 const clickBody = (kit: Kit): BufferGeometry => kit.merge(kit.place(kit.bevelBox(W + 0.03, 0.09, D + 0.03, { bevel: 0 }), { at: [0, TOP - 0.02, 0] }), kit.place(kit.bevelBox(0.23, 0.29, 0.2, { bevel: 0 }), { at: [POT_AT.x + 0.01, TOP + 0.145, POT_AT.z] }));
 
 export default defineAsset({
@@ -62,6 +64,6 @@ export default defineAsset({
     const mat = own(kit.paintWear(kit.paint(kit.deform(kit.refine(kit.place(kit.extrude(kit.rect(0.37, 0.25, 0.022, 4), { depth: 0.0035, bevel: 0.0012, segments: 1, rim: 0 }), { at: [0.1, TOP, 0.02], rotate: [-90, 0, 6] }), 0.05), (p) => { p.y += 0.0006 + 0.007 * Math.max(0, kit.noise(p.x * 7, p.z * 7, 2) - 0.55) * (Math.hypot((p.x - 0.1) / 0.18, (p.z - 0.02) / 0.12) > 0.9 ? 1 : 0); }), { tone: -0.75, dirt: 0.3 }), { amount: 0.7, dirt: 0.4, radius: 0.012 }));
     const goods = stack({ holz: [...plate(kit), ...frame(kit)], leder: [mat] }, splint(kit), mended(kit), put(kit, { papier: rings(kit) }, on(0, 0)), put(kit, cup(kit), on(0.37, -0.15)), put(kit, tools(kit), on(0, 0)));
     return kit.group(...shelve(kit, goods), pot, kit.part("schluessel-krumm", ...shelve(kit, put(kit, crookedKey(kit), { at: [0.1, TOP + 0.005, 0.01], rotate: [0, 25, 0] }))),
-      kit.hotspot("hotspot-werktisch", clickBody(kit)));
+      kit.hotspot("hotspot-werktisch", clickBody(kit)), kit.marker("anchor", "werktisch-blick", LOOK_AT), kit.marker("anchor", "werktisch-griff", GRIP_AT, [0, 0, -1]));
   },
 });

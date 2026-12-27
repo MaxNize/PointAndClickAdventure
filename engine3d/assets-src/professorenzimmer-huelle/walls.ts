@@ -25,7 +25,7 @@ const doorway = (x: number, half: number, top: number): Gap => ({ from: x - half
 export const gapsOf = (side: Side): Gap[] => (side === "back" ? [doorway(STORE_DOOR.x, STORE_DOOR.half, STORE_DOOR.height)] : side === "right" ? [doorway(EXIT.z, EXIT.half, EXIT.height)] : []);
 export const holesOf = (side: Side): V2[][] => [...gapsOf(side).map(({ from, to, top }) => box(from, to, -SUNK * 0.9, top)), ...(side === "back" ? [arch()] : [])];
 
-const PATCHES: Record<Side, Patch[]> = {
+export const PATCHES: Record<Side, Patch[]> = {
   back: [{ at: [1.75, 2.62], r: [0.34, 0.2], seed: "professor-links" }, { at: [7.35, 1.72], r: [0.26, 0.34], seed: "professor-rechts" }],
   left: [], right: [{ at: [2.5, 2.2], r: [0.3, 0.4], seed: "professor-gang" }], front: [],
 };

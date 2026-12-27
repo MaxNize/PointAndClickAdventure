@@ -141,6 +141,19 @@
       "layer": "feuer",
       "flicker": { "hz": 0.8, "depth": 0.1 }
     },
+    "leimschein": {
+      "type": "point",
+      "position": [4.22, 1.2, 3.17],
+      "color": "#ff9f4c",
+      "intensity": 0.7,
+      "range": 1.4,
+      "decay": 1.5,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.06,
+      "layer": "feuer",
+      "flicker": { "hz": 0.8, "depth": 0.1 }
+    },
     "tuerspalt": {
       "type": "point",
       "position": [4.5, 0.06, 0.2],

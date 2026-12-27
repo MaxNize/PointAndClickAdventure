@@ -1,5 +1,8 @@
 {
   "schemaVersion": 1,
+  "hotspots": {
+    "hotspot-werktisch": { "grip": "anchor:werktisch-griff", "lookAt": "anchor:werktisch-blick" }
+  },
   "motions": {
     "schwalbe": { "type": "sway", "node": "pivot:schwalbe", "deg": 16, "sec": 23 },
     "spanvogel": { "type": "sway", "node": "pivot:spanvogel", "deg": 21, "sec": 29 },

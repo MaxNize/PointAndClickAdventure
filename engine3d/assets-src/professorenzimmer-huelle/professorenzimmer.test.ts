@@ -8,14 +8,15 @@ import { areaOf, bead, shatter } from "../kit/mend.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import { netLight } from "../professor-fenster/net.ts";
 import birds from "../professor-voegel/index.ts";
-import decor from "../professor-wand/index.ts";
+import decor, { RAIL } from "../professor-wand/index.ts";
 import { shell } from "./box.ts";
 import { arch, STORE, STORE_DOOR, WINDOW } from "./measures.ts";
+import { PATCHES } from "./walls.ts";
 
 type Box = { box: V3; at: V3; part?: string; hotspot?: string };
 type Asset = { id: string; at: V2; grey?: Box[] };
 const read = <T>(name: string): T => JSON.parse(fs.readFileSync(new URL(`../../kapitel1/world3d/professorenzimmer/${name}.json`, import.meta.url), "utf8")) as T;
-const { assets } = read<{ assets: Asset[] }>("base"), { lights } = read<{ lights: Record<string, { position: V3; target?: V3; angle?: number }> }>("lights"), { motions } = read<{ motions: Record<string, { b: { ry: number } }> }>("lager");
+const { assets } = read<{ assets: Asset[] }>("base"), { lights } = read<{ lights: Record<string, { position: V3; target?: V3; angle?: number; range?: number }> }>("lights"), { motions } = read<{ motions: Record<string, { b: { ry: number } }> }>("lager");
 const { scenes } = read<{ scenes: Record<string, { plays: { do: string; points?: V2[] }[] }> }>("szenen");
 const inside = ([x, y]: V2, p: readonly V2[]) => p.reduce((odd, [ax, ay], i) => { const [bx, by] = p[(i + 1) % p.length]; return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !odd : odd; }, false);
 
@@ -47,6 +48,15 @@ test("FA-E-34: Professorenzimmer: Die Öllampen stehen gleich weit von beiden Fu
     const [x, , z] = lights[lamp].position, far = ["links", "rechts"].map((side) => { const { at } = places.find((a) => a.id === `fundort-${furniture}-${side}`)!; return Math.hypot(at[0] / 200 - x, at[1] / 200 - z); });
     assert.ok(Math.abs(far[0] - far[1]) < 0.02, `${lamp}: ${far.map((d) => d.toFixed(2)).join(" und ")} m`);
   }
+});
+test("FA-E-34: Professorenzimmer: Der Schein über dem Leimtopf bleibt am Tisch, kein Fundort bekommt etwas ab", () => {
+  const [x, y, z] = lights.leimschein.position, { range } = lights.leimschein;
+  for (const { id, at } of places) { const far = Math.hypot(at[0] / 200 - x, y, at[1] / 200 - z); assert.ok(far > range! + 0.15, `${id}: ${far.toFixed(2)} m bei ${range} m Reichweite`); }
+});
+test("FA-E-40: Professorenzimmer: Die Hakenleisten hängen an festem Putz, nicht über einem Loch", () => {
+  const free = (side: "left" | "right", mid: number) => PATCHES[side].every(({ at, r }) => Math.abs(at[1] - RAIL.y) > r[1] + 0.15 || Math.abs(at[0] - mid) > r[0] + 0.56 + 0.05);
+  assert.ok(free("left", RAIL.left) && free("right", RAIL.right));
+  assert.ok(!free("right", 2.75), "Gegenprobe: Hier hing sie über dem Loch");
 });
 test("FA-E-41: Professorenzimmer: Das offene Blatt der Lagertür berührt weder Möbel noch Fundort noch den Weg einer Figur", () => {
   const { at } = assets.find((a) => a.id === "lagertuer")!, turn = (motions.lagertuer.b.ry * Math.PI) / 180, [hx, , hz] = DOOR.hinge;

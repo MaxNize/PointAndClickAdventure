@@ -1,13 +1,13 @@
 # Licht im Professorenzimmer
 
-Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (Kapitel 1). Die Tür zum Gang ist noch ein Graukasten.
+Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (Kapitel 1). Was dort klingt, steht in [Partikel, Physik, Klang](partikel-physik-klang.md).
 
 **Das geklebte Fenster** ist die Idee des Raums. Er hat kein Fenster nach draußen. Alles kühle Licht kommt von `lagerlampe`, die im Materiallager hinter der Rückwand hängt, höher als die Decke des Zimmers. Sie scheint durch ein Bogenfenster aus Scherben, und dessen Leimnähte werfen ihre Schatten als Netz auf den Boden. Geht die Lagertür auf, fällt dieselbe Lampe zusätzlich durch die Öffnung.
 
 | Schicht | Lampen | An |
 |---|---|---|
 | Ruhe | `lagerlampe`, `fensterschein`, `netzschein`, `wandschein-*`, `randschein-*`, `teppichschein`, `raumluft` | immer |
-| `feuer` | `oellampe-links`, `oellampe-rechts` | immer |
+| `feuer` | `oellampe-links`, `oellampe-rechts`, `leimschein` | immer |
 | `spalt` | `tuerspalt`, `schluessellicht` | solange die Lagertür zu ist |
 | `lager-offen` | `lagerschein` | solange sie offen steht |
 
@@ -15,6 +15,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (
 - **Die Öllampen sind kleine Inseln** (Reichweite 2,6 m). Die Wand dazwischen bekommt ihr Silber von `wandschein-links` und `-rechts`. Beide stehen vor der Mitte von Regal und Sessel. Die türnahen Fundorte bekommen dazu Licht von Fenster und Türspalt, das gleicht `randschein-*` neben den äußeren aus. `teppichschein` hebt die Ecke, die das Netz etwas stärker beschattet.
 - **Die äußeren Fundorte liegen weiter von `lagerlampe` weg** und bekämen bei gleichem Netz ein Fünftel weniger Licht. Die Saat des Fensters (`SEED` in `professor-fenster/index.ts`) gleicht das aus, `netLight` rechnet Netz, Abstand und Winkel zusammen, ein Test erlaubt 10 %. Der Buchdeckel (`COVER`) ist dicht und liegt deshalb neben allen Bahnen zu den Fundorten. Wer Lampe, Fenster oder Saat ändert, sucht eine neue.
 - **Ohne `look.shaft` steht der Dunst als gleichmäßiger Schleier im ganzen Kegel.** Nur hinter den Nähten fehlt er, dort sah die Wand als roter Balken durch. Mit `shaft` stehen helle Bahnen vor der dunklen Wand.
+- **`leimschein` gehört zum Leimtopf:** Er hängt 40 cm über dem Tisch, neben dem Topf zur Tischmitte hin, und macht das Leder und was darauf liegt lesbar. Als Quelle liest man den leuchtenden Leim. Seine Reichweite (1,4 m) endet vor jedem Fundort, ein Test wacht darüber.
 - **Leim an Tür und Wand ist `papier`,** nicht `messing`: Metall ohne Spiegelbild bleibt im Dunkeln schwarz.
 - **Die Wand zum Lager ist nur 12 cm dick** (`THIN` in `professorenzimmer-huelle/measures.ts`). Eine tiefe Laibung schnitte das Licht oben ab, und das Netz reichte nur halb so weit.
 - **Die Nische ist zur Lampe hin doppelt gebaut:** Einseitige Flächen werfen nur mit ihrer Rückseite Schatten. Fehlt die zweite Wand, scheint die Lampe über die Mauer.
