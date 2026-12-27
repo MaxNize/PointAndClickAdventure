@@ -7,6 +7,7 @@ import { shapeHands } from "../kit/figur/hand.ts";
 import { createStage, FINGERS, type Side, type Stage } from "../kit/import/poseStage.ts";
 import type { Source, SourcePart } from "../kit/import/read.ts";
 import { smooth, v3 } from "../kit/figur/shape.ts";
+import { setWorldQuaternion } from "../../src/world/ik.ts";
 import { BOARD } from "./board.ts";
 
 /** Seine Hände sind in allen Maßen um diesen Faktor größer als Vitas, die Gelenke liegen gleich. Etwas schlanker. */
@@ -23,8 +24,10 @@ const lie = (at: Vector3, y: Vector3, z: Vector3): Matrix4 => { const up = y.clo
 /** Handgelenk im Raum des Bretts, Richtung der Finger und Richtung, in die die Handfläche zeigt */
 export const LEFT = { wrist: v3(0.047, -0.1225, -0.0232), fingers: v3(-0.2, 1, 0.02), palm: v3(0, 0, 1) } as const;
 /** Spitze der Feder im Raum der rechten Hand wie in der Lieferung, und wohin der Kiel zeigt */
-export const PEN = { tip: v3(-0.033, -0.114, 0.0301), along: v3(0.53, 0.84, 0.03), face: v3(0.2, 0, 1), radius: 0.0018 } as const;
-const PEN_IN_HAND = lie(PEN.tip, PEN.along, PEN.face);
+export const PEN = { tip: v3(-0.033, -0.114, 0.0301), along: v3(0.53, 0.84, 0.03), face: v3(0.2, 0, 1), radius: 0.0018, /** So weit schaut die Spitze weiter aus den Fingern als in der Lieferung, sonst käme beim Schreiben der Mittelfinger zuerst aufs Papier */ out: 0.003 } as const;
+/** Spitze der Feder im Raum der rechten Hand */
+export const NIB = PEN.tip.clone().addScaledVector(PEN.along.clone().normalize(), -PEN.out);
+const PEN_IN_HAND = lie(NIB, PEN.along, PEN.face);
 
 /** Hand am Brett: Lage der Hand im Raum des Bretts. Finger entlang −y der Hand, die Handfläche der linken zeigt nach +x. */
 function handOnBoard(): Matrix4 {
@@ -69,6 +72,38 @@ function openness(stage: Stage, clip: string, t: number, closed: Quaternion): nu
 /** Offene Hand mit Feder: Daumen, Zeige- und Mittelfinger halten sie weiter, die anderen beiden strecken sich. */
 const LETS_GO = /^(ring|pinky)_/;
 
+/** Spitze auf dem Papier: so viel Luft bleibt, damit nichts flimmert. Ab dieser Höhe hat die Hand nichts mehr mit dem Brett zu tun. */
+const TOUCH = 0.0004, AWAY = [0.02, 0.06] as const, /** Neben dem Brett hebt sie sich über den Rand */ OVER = 0.006;
+/** Gleitende untere Grenze einer Reihe: liegt nirgends darüber und berührt sie in jedem Tal, `n` Bilder weit */
+function under(list: readonly number[], n: number): number[] {
+  const near = (from: readonly number[], i: number) => from.slice(Math.max(0, i - n), i + n + 1), low = list.map((_, i) => Math.min(...near(list, i)));
+  return low.map((_, i) => { const l = near(low, i); return l.reduce((a, b) => a + b, 0) / l.length; });
+}
+/**
+ * Wie hoch die Hand über dem Brett führt, je Bild in Metern zur Lieferung. Dort schwebt die Feder 5 mm über dem Papier, tippt beim Benoten
+ * nur in die Luft und fährt beim Greifen durch das Brett. Hier ruht die Spitze auf dem Papier, bleibt beim Schreiben in jedem Abstrich
+ * daran, hebt sich zwischen den Zeilen und geht über den Rand hinweg.
+ */
+export function penLift(tips: readonly Vector3[]): number[] {
+  const high = tips.map((p) => p.z - BOARD.paper), ground = under(high, 7);
+  return tips.map((p, i) => {
+    const h = high[i]! - ground[i]!, beside = Math.max(Math.abs(p.x) - BOARD.w, Math.abs(p.y) - BOARD.h), inside = smooth(0, 4, Math.min(i, tips.length - 1 - i));
+    // Am Anfang und Ende jeder Bewegung ruht sie wie in `idle`, sonst zuckte sie beim Wechsel
+    const goal = TOUCH + inside * ((h * h) / (h + 0.014) + OVER * smooth(-0.03, 0, beside));
+    return (goal - high[i]!) * smooth(AWAY[1], AWAY[0], high[i]!) * smooth(0.08, 0.03, beside);
+  });
+}
+/** Dreht den rechten Unterarm im Ellbogen, bis die Hand um `lift` höher über dem Brett steht. Die Hand behält ihre Richtung, der Oberarm bleibt. */
+function raise(stage: Stage, normal: Vector3, lift: number): void {
+  const lower = stage.bone("forearm_r"), end = stage.bone("hand_r"), turn = end.getWorldQuaternion(new Quaternion()), way = lower.getWorldQuaternion(new Quaternion()), elbow = v3(0, 0, 0).setFromMatrixPosition(lower.matrixWorld), from = v3(0, 0, 0).setFromMatrixPosition(end.matrixWorld).sub(elbow), long = from.length(), dir = from.clone().normalize();
+  // Der Unterarm wird nicht länger: Die Hand weicht dabei ein wenig zur Seite, die Höhe stimmt nach drei Schritten
+  let push = lift, to = dir;
+  for (let i = 0; i < 4; i++) { to = from.clone().addScaledVector(normal, push).normalize(); push += lift - to.clone().multiplyScalar(long).sub(from).dot(normal); }
+  setWorldQuaternion(lower, way.premultiply(new Quaternion().setFromUnitVectors(dir, to)));
+  lower.updateWorldMatrix(false, true);
+  setWorldQuaternion(end, turn);
+}
+
 export function withHold(source: Source): AnimationClip[] {
   const rest = source.bones.map((b) => ({ b, q: b.quaternion.clone(), p: b.position.clone(), s: b.scale.clone() })), clips = held(source);
   // Das Skelett steht danach wieder in der Bindehaltung
@@ -84,12 +119,14 @@ function held(source: Source): AnimationClip[] {
   return source.clips.map((clip) => {
     const count = Math.max(2, Math.ceil(clip.duration * FPS)), times = Array.from({ length: count + 1 }, (_, i) => (i / count) * clip.duration), rows = new Map<string, number[]>(), ends = [0, clip.duration];
     const keep = (name: string, q: Quaternion) => { const list = rows.get(name) ?? rows.set(name, []).get(name)!, v = q.toArray(), n = list.length; if (n && v.reduce((s, x, k) => s + x * list[n - 4 + k]!, 0) < 0) v.forEach((x, k) => { v[k] = -x; }); list.push(...v); };
-    for (const t of times) {
+    const lifts = penLift(times.map((t) => { stage.load(clip.name, t); return NIB.clone().applyMatrix4(stage.bone("hand_r").matrixWorld).applyMatrix4(stage.bone("prop_l").matrixWorld.clone().invert()); }));
+    for (const [i, t] of times.entries()) {
       const open = openness(stage, clip.name, t, closed), free = new Map([...rightTurns.keys()].map((n) => [n, stage.bone(n).quaternion.clone()]));
-      const hand = stage.bone("prop_l").matrixWorld.clone().multiply(HAND_ON_BOARD), wrist = v3(0, 0, 0).setFromMatrixPosition(hand), chest = stage.world("chest");
+      const board = stage.bone("prop_l").matrixWorld.clone(), normal = v3(0, 0, 0).setFromMatrixColumn(board, 2).normalize(), hand = board.multiply(HAND_ON_BOARD), wrist = v3(0, 0, 0).setFromMatrixPosition(hand), chest = stage.world("chest");
       const miss = stage.arm("l", wrist, new Quaternion().setFromRotationMatrix(hand), v3(-0.56, -0.35, -1).applyQuaternion(chest));
       if (miss > 0.0005) throw new Error(`figure.stage-reach: Linke Hand ist in ${clip.name} ${(miss * 1000).toFixed(1)} mm zu weit weg`);
-      for (const n of ["upperarm_l", "forearm_l", "hand_l"]) keep(n, stage.bone(n).quaternion);
+      raise(stage, normal, lifts[i]!);
+      for (const n of ["upperarm_l", "forearm_l", "hand_l", "forearm_r", "hand_r"]) keep(n, stage.bone(n).quaternion);
       for (const [n, q] of rightTurns) keep(n, q.clone().slerp(free.get(n)!, LETS_GO.test(n) ? open : open * 0.12));
     }
     const still = (name: string, q: Quaternion) => new QuaternionKeyframeTrack(`${name}.quaternion`, ends, [...q.toArray(), ...q.toArray()]), fixed = (name: string, p: Vector3) => new VectorKeyframeTrack(`${name}.position`, ends, [...p.toArray(), ...p.toArray()]);

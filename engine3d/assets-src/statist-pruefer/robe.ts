@@ -50,9 +50,21 @@ const RIDGES = [-32, 6, 42, 82, 114, 149, 180], WEIGHT = [0.55, 1.05, 1.3, 0.95,
 /** So weit greift die vordere Kante über die Mitte, in Metern. In den Haltungen des Spiels öffnet sich der Schoß, erst dann hängt er richtig. */
 const across = keyed([[HEM, 0.072], [0.3, 0.07], [0.45, 0.063], [0.56, 0.05], [0.7, 0.028], [0.8, 0.02], [0.95, 0.014], [1.08, 0.002], [1.18, 0.004]]);
 const amount = keyed([[HEM, 0.0285], [0.35, 0.026], [0.6, 0.0215], [0.8, 0.017], [1, 0.0115], [1.1, 0.0075], [1.18, 0.0048]]);
+/**
+ * Täler der Falten ab der zweiten, in Grad, und die Spalte des Netzes, die darin von oben bis unten läuft. Liefe ein enges Tal quer über die
+ * Spalten, bekäme es beim Gehen am Knie Zähne. Gerade Zahlen, denn das Futter hat nur jede zweite Spalte.
+ */
+const COLS = 150, VALLEYS = [24, 62, 98, 131.5, 164.5], LINES = [38, 66, 92, 116, 138];
+/** Stelle im Faltenwurf, `a` 0 vordere Kante bei `first` Grad, 1 hintere Mitte bei `last` */
+function columnAt(a: number, first: number, last: number): number {
+  const at = [0, ...LINES, COLS], to = [first, ...VALLEYS, last], x = a * COLS, i = clamp(at.findIndex((c) => c > x) - 1, 0, VALLEYS.length);
+  return x >= COLS ? last : mix(to[i]!, to[i + 1]!, (x - at[i]!) / (at[i + 1]! - at[i]!));
+}
 /** Schoß rechts: `u` 0 vordere Kante, 1 hintere Mitte, `v` 0 unter dem Gürtel, 1 am Saum */
 const skirtAt = (phase: number): Surface => (a, v) => {
-  const drop = v ** 0.92, high = mix(1.176, HEM, drop), reach = -across(high) / fore(high), sway = 0.0085 * Math.sin(high * 9.5 + phase) * smooth(1.05, 0.6, high), from = reach + sway / 0.1, turn = mix(from, Math.PI, a), deg = turn / RAD + 2.4 * Math.sin(high * 5.2 + turn * 2) * smooth(1.1, 0.5, high);
+  const drop = v ** 0.92, high = mix(1.176, HEM, drop), reach = -across(high) / fore(high), sway = 0.0085 * Math.sin(high * 9.5 + phase) * smooth(1.05, 0.6, high), from = reach + sway / 0.1, lean = 2.4 * smooth(1.1, 0.5, high), wavy = (x: number) => lean * Math.sin(high * 5.2 + x * 2);
+  // Erst die Stelle im Faltenwurf, dann der Winkel dazu: `wavy` ist flach, drei Schritte genügen
+  const deg = columnAt(a, from / RAD + wavy(from), 180 + wavy(Math.PI)), turn = [0, 1, 2, 3].reduce((x) => (deg - wavy(x)) * RAD, deg * RAD);
   const s = Math.sin(turn), c = Math.cos(turn), r = oval(turn, wide(high), c > 0 ? fore(high) : rear(high)), t = fallAt(deg, RIDGES), k = clamp(Math.floor(t), 0, RIDGES.length - 2), strong = mix(WEIGHT[k]!, WEIGHT[k + 1]!, clamp(t - k)), deep = amount(high) * strong;
   // Die vordere Kante rollt weich nach innen, statt als Brett zu stehen
   const edge = (turn - from) * 0.11, roll = -0.016 * Math.exp(-((edge / 0.018) ** 2)) * smooth(1.12, 0.7, high) + 0.006 * Math.exp(-(((edge - 0.033) / 0.016) ** 2)) * smooth(1.1, 0.6, high);
@@ -63,8 +75,8 @@ const skirtAt = (phase: number): Surface => (a, v) => {
   return v3(s * out + over * 0.13, high + (0.0035 * pipe(t) + 0.009 * Math.exp(-((edge / 0.045) ** 2))) * drop ** 3, c * out + over * 0.13);
 };
 
-/** Felder je Hälfte des Schoßes, quer und längs */
-const COLS = 150, ROWS = 52;
+/** Felder je Hälfte des Schoßes längs, quer sind es `COLS` */
+const ROWS = 52;
 export function buildRobe({ cloth, lining, start }: Sewing): void {
   start("bodice");
   for (const at of [frontAt, mirrored(frontAt)]) cloth.grid(30, 54, at);
