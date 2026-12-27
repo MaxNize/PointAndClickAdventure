@@ -36,9 +36,14 @@ export function leaf(kit: Kit): Object3D {
   }
   return outer!;
 }
+/** Dieselben Zeilen auf dem Buchblock, rechts wie links: Springt die gewendete Seite zurück, liegt darunter genau das gleiche Bild */
+const print = (kit: Kit): BufferGeometry[] => TILT.flatMap((deg, i) => {
+  const [x, y] = LIE[i]!, stand = (g: BufferGeometry, side: 1 | -1) => own(kit.place(g, { at: [side * x, y + 0.0006, 0], rotate: [0, 0, side > 0 ? deg : 180 - deg] }));
+  return [...lines(kit, i, 0.0004, 1).map((g) => stand(g, 1)), ...lines(kit, i, 0.0004, -1).map((g) => stand(g, -1))];
+});
 /** Buchblock beider Hälften und der Einband darunter */
 export function block(kit: Kit): Object3D[] {
   const half = (s: number) => kit.extrude([[0, 0.006], [s * 0.254, 0.006], ...[...LIE].reverse().map(([x, y]): V2 => [s * x, y])], { depth: PAGE.long, bevel: 0, rim: 0, center: true });
   const cover = kit.bevelBox(0.544, 0.007, 0.384, { bevel: 0.002, rim: 0 });
-  return [kit.mesh(white(kit, kit.refine(kit.merge(half(1), half(-1)), 0.03)), "bild"), kit.mesh(own(kit.paint(kit.place(cover, { at: [0, 0.0035, 0] }), { tone: -0.2 })), "leder")];
+  return [kit.mesh(white(kit, kit.refine(kit.merge(half(1), half(-1)), 0.03)), "bild"), kit.mesh(kit.merge(print(kit)), "tafel", { castShadow: false }), kit.mesh(own(kit.paint(kit.place(cover, { at: [0, 0.0035, 0] }), { tone: -0.2 })), "leder")];
 }
