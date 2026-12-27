@@ -9,7 +9,7 @@ import { GAMES } from "../../tools/lib/games.mjs";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
 import { loadGame } from "./loadGame.ts";
 
-const game = loadGame(GAMES.kapitel1!), WAYS = readWays(path.join(ROOT, "kapitel1/wege")).filter(({ name }) => name.startsWith("semester1-"));
+const game = loadGame(GAMES.kapitel1!), WAYS = readWays(path.join(ROOT, "kapitel1/wege")).filter(({ name }) => name.startsWith("semester"));
 /** Hier führt in Kapitel 1 kein Weg hin. */
 const CLOSED = ["vorplatz"];
 
@@ -42,6 +42,14 @@ const MOMENTS: ReadonlyArray<[name: string, when: string, cast: Cast]> = [
   ["Cura ist da", "zeit.s1w20-morgen tore.cura", { tore: "cura domus" }],
   ["Semester 2", "zeit.s2w1", {}],
 ];
+const MATES = "audacia fides";
+/** Semester 2 hat eigene Wege, sie beginnen am ersten Tag im Zimmer. */
+const LATER: typeof MOMENTS = [
+  ["Semester 2", "zeit.s2w1 !k1.s2.w2", {}],
+  ["Semester 2, Woche 2", "zeit.s2w1 k1.s2.w2", { lehrsaal: `${MATES} cognitio fortuna` }],
+  ["Semester 2, Woche 3", "zeit.s2w3", { zimmer: "fortuna" }],
+  ["Semester 2, Woche 5", "zeit.s2w5", { lehrsaal: `${MATES} sanare` }],
+];
 
 /** Wer im Raum steht, Vornamen nach dem Alphabet */
 function castOf(id: string, state: WorldState): string {
@@ -49,18 +57,23 @@ function castOf(id: string, state: WorldState): string {
   return characters.filter((c) => !c.visibleIf || evalCondition(c.visibleIf, state)).map((c) => c.character.split("-")[0]!).sort().join(" ");
 }
 
+/** In Woche 5 ist Fortuna nur da, wenn Vita ihm geholfen hat. */
+const staysForLesson = (id: string, flags: readonly string[]) => id === "lehrsaal" && holds("zeit.s2w5 rettung.fortuna", flags);
+
 /** Salus kommt nur, wenn Vita ihm den Brief gegeben hat, sonst ist er schon abgereist. */
 function expected(cast: Cast, id: string, flags: readonly string[]): string {
   const names = (cast[id] ?? USUAL[id])?.split(" ").filter(Boolean) ?? [];
   if (id === "lehrsaal" && names.includes("iuvare") && flags.includes("zeit.s1w20") && flags.includes("rettung.salus")) names.push("salus");
+  if (staysForLesson(id, flags)) names.push("fortuna");
   return names.filter((n) => !(id === "festsaal" && n === "salus" && flags.includes("k1.r07.abgereist"))).sort().join(" ");
 }
 
 test("FA-E-40: In jeder Woche steht in jedem Raum von Kapitel 1 genau, wer dort hingehört", () => {
-  assert.equal(WAYS.length, 2);
+  assert.equal(WAYS.length, 4);
   const out: string[] = [], rooms = [...game.content.rooms.keys()].filter((id) => !CLOSED.includes(id));
   for (const { name, way } of WAYS) {
-    const open = new Set(MOMENTS), times = new Set<string>();
+    const moments = name.startsWith("semester2-") ? LATER : MOMENTS;
+    const open = new Set(moments), times = new Set<string>();
     playWay(game, way, ({ flags, inventory }) => {
       for (const f of flags) if (f.startsWith("zeit.")) times.add(f);
       for (const moment of open) if (holds(moment[1], flags)) {
@@ -73,7 +86,7 @@ test("FA-E-40: In jeder Woche steht in jedem Raum von Kapitel 1 genau, wer dort 
       }
     });
     out.push(...[...open].map(([moment]) => `${name}: ${moment} kommt nicht vor`));
-    out.push(...[...times].filter((time) => !MOMENTS.some(([, when]) => when.split(" ")[0] === time)).map((time) => `${time} fehlt in MOMENTS`));
+    out.push(...[...times].filter((time) => !moments.some(([, when]) => when.split(" ")[0] === time)).map((time) => `${time} fehlt in MOMENTS`));
   }
   assert.deepEqual(out, []);
 });
