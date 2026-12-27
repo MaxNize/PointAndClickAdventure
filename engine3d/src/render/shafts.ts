@@ -7,7 +7,9 @@
 // - Mit `opening` (Fenster) steht das Licht in einem dünnen Blatt mitten in der Bahn, geteilt durch die Sprossen. Über die
 //   ganze Dicke gerechnet kreuzt jeder Blick mehrere Scheiben, dann bleibt ein gleichmäßiger Schleier ohne Kante.
 import { DepthTexture, HalfFloatType, LessEqualCompare, Matrix4, Node, NodeMaterial, NodeUpdateType, QuadMesh, RendererUtils, RenderTarget, SpotLight, UnsignedIntType, Vector2, Vector3, Vector4, type DirectionalLight, type NodeBuilder, type NodeFrame, type PassNode, type PerspectiveCamera, type TextureNode } from "three/webgpu";
-import { context, exp, float, Fn, getViewPosition, hash, If, interleavedGradientNoise, Loop, max, min, mix, passTexture, screenCoordinate, smoothstep, texture, uniform, uv, vec3, vec4 } from "three/tsl";
+import { glassOf, GlassTint } from "./glassLight.ts";
+import { alongSide, dense, HAZE, settled, sheetLight, throughGlass } from "./shaftHaze.ts";
+import { context, float, Fn, getViewPosition, If, interleavedGradientNoise, Loop, max, min, mix, passTexture, screenCoordinate, smoothstep, texture, uniform, uv, vec3, vec4 } from "three/tsl";
 
 /** Fenster in der Rückwand, durch das die Bahn fällt. Raumlokale Meter. */
 export type Opening = {
@@ -33,18 +35,6 @@ export function shadowBox(sun: DirectionalLight): ShaftSource {
   return { lamp: sun, toWorld: camera.matrixWorld, min: new Vector3(camera.left, camera.bottom, -camera.far), max: new Vector3(camera.right, camera.top, -camera.near) };
 }
 
-/** Trübung je 100 m Weg. Der Dunst rechnet mit dem Mittel über den ganzen Strahl, unter etwa 10 sieht man im Zimmer nichts. */
-const DENSITY = 26, MOST = 0.6;
-/**
- * Seitenrand einer Scheibe, wenn der Blick an ihm entlangläuft (eine Sonne, die am Fenster vorbeizieht): Dann liegen alle Punkte des
- * Strahls auf derselben Seite, und der Rand stünde als senkrechte Kante im Bild. `along`: Sinus zwischen Blick und Rand, von dort bis dort
- * wird er weich, bis zur Mitte der Scheibe. `gap`: Nur, wo die Lücken schmal sind, breite sind schon weich.
- */
-const SIDE = { along: [0.3, 0.12], gap: [0.5, 0.2] } as const;
-/** Wie sehr der Blick am Seitenrand entlangläuft, 0 bis 1. `across`: Weg quer zum Rand je Meter Blick, `gap`: Lücke zwischen den Scheiben */
-export const alongSide = (across: Node<"float">, gap: Node<"float">): Node<"float"> => smoothstep(...SIDE.along, across.abs()).mul(smoothstep(...SIDE.gap, gap)) as Node<"float">;
-/** Wie viel Licht im Abstand `edge` vom Rand der Scheibe steht, die Mitte liegt bei 0,5. Mit `along` 0 ein fester Rand, so breit wie `gap` */
-export const paneLight = (edge: Node<"float">, gap: Node<"float">, along: Node<"float">): Node<"float"> => mix(smoothstep(gap.mul(0.3), gap, edge), smoothstep(0, 0.5, edge), along) as Node<"float">;
 const quad = new QuadMesh(undefined as never), size = new Vector2(), corner = new Vector3();
 let saved: RendererUtils.RendererState;
 
@@ -70,10 +60,18 @@ export class ShaftsNode extends Node<"vec4"> {
   private readonly isSpot = uniform(0);
   private readonly reach = uniform(new Vector2(1, 20));
   /** Mitte des Fensters, dahinter Breite. Breite 0: kein Fenster */
-  private readonly window = uniform(new Vector4());
-  private readonly bars = uniform(new Vector3(1, 0, 1));
+  readonly window = uniform(new Vector4());
+  readonly bars = uniform(new Vector3(1, 0, 1));
   /** Versatz der Bahn je Meter in den Raum hinein: x und y */
-  private readonly slope = uniform(new Vector2());
+  readonly slope = uniform(new Vector2());
+  private readonly glass = new GlassTint();
+  /** 1: Die Lampe scheint durch buntes Glas */
+  private readonly blades = uniform(0);
+  private readonly density = uniform(HAZE.plain.density);
+  /** Wie wenig der Dunst vor dunklen Flächen nachlässt, 0 bis 1 */
+  readonly overDark = uniform(0);
+  /** Damit ist das Bild malgenommen, wer es liest, teilt wieder. */
+  readonly edges = uniform(1);
   private readonly cameraWorld = uniform(new Matrix4());
   private readonly cameraInverse = uniform(new Matrix4());
 
@@ -110,6 +108,10 @@ export class ShaftsNode extends Node<"vec4"> {
     if (spot) this.cone.value.set(Math.cos(lamp.angle), Math.cos(lamp.angle * (1 - lamp.penumbra)));
     this.reach.value.set(shadow.camera.near, shadow.camera.far);
     this.shadowMap.value = shadow.map?.depthTexture ?? this.empty;
+    this.glass.take(lamp, toWorld);
+    this.blades.value = glassOf(lamp) ? 1 : 0;
+    const { density, overDark, edges } = glassOf(lamp) ? HAZE.blades : HAZE.plain;
+    this.density.value = density; this.overDark.value = overDark; this.edges.value = edges;
     this.window.value.set(0, 0, 0, 0);
     if (!opening) return;
     const { at, width, panes, gap, thick } = opening, d = this.lampTo.value;
@@ -141,16 +143,8 @@ export class ShaftsNode extends Node<"vec4"> {
   override setup(builder: NodeBuilder): TextureNode {
     if (this.built) return this.image;
     this.built = true;
-    /** Helligkeit im Blatt: weich nach oben und unten, Lücken an den Sprossen, jede Scheibe etwas anders, zum Boden hin schwächer. */
-    const sheet = (p: Node<"vec3">, along: Node<"float">) => {
-      const inside = p.z.sub(this.window.z), off = p.y.sub(this.window.y).sub(inside.mul(this.slope.y)).div(this.bars.z), soft = off.mul(off).oneMinus().max(0);
-      const pane = p.x.sub(this.window.x).sub(inside.mul(this.slope.x)).div(this.window.w).add(0.5).mul(this.bars.x).toVar(), at = pane.fract(), edge = min(at, at.oneMinus());
-      const open = paneLight(edge as Node<"float">, this.bars.y, along).mul(pane.greaterThan(0).and(pane.lessThan(this.bars.x)).select(1, 0));
-      const uneven = mix(hash(pane.floor().add(3)).mul(0.3).add(0.7), 0.85, along), grain = pane.mul(11.3).sin().mul(pane.mul(27.1).add(1).sin()).mul(0.12).add(1);
-      return soft.mul(soft).mul(open).mul(uneven).mul(grain).mul(inside.div(4.5).clamp(0, 1).mul(-0.45).add(1));
-    };
     const march = Fn(() => {
-      const depth = this.sceneDepth.sample(uv()).r.toVar(), result = float(0).toVar();
+      const depth = this.sceneDepth.sample(uv()).r.toVar(), result = vec3(0).toVar();
       const toBox = (p: Node<"vec3">) => this.toBox.mul(this.cameraWorld.mul(vec4(p, 1))).xyz;
       const from = toBox(vec3(0)).toVar(), way = toBox(getViewPosition(uv(), depth, this.cameraInverse) as unknown as Node<"vec3">).sub(from).toVar();
       // Wo der Strahl in den Kasten tritt und wo er ihn verlässt, als Anteil am Weg bis zur Fläche. Nie durch 0 teilen.
@@ -165,24 +159,29 @@ export class ShaftsNode extends Node<"vec4"> {
         enter.assign(max(enter, min(one, two)));
         leave.assign(min(leave, max(one, two)));
       });
+      // Durch Glas: nur zwischen den Seiten und unter der Oberkante des Bilds. Darunter kann eine offene Tür liegen.
+      If(this.blades.greaterThan(0), () => {
+        throughGlass(this.glass, from, way, (t, inward) => { If(inward, () => { enter.assign(max(enter, t)); }).Else(() => { leave.assign(min(leave, t)); }); });
+      });
       If(leave.greaterThan(enter), () => {
         // Je Bildpunkt etwas andere Schrittzahl, Kantenglättung und Weichzeichnen danach machen daraus eine glatte Fläche.
-        const count = this.steps.add(this.steps.div(8).add(2).mul(interleavedGradientNoise(screenCoordinate.xy))).round().toVar(), light = float(0).toVar();
+        const count = this.steps.add(this.steps.div(8).add(2).mul(interleavedGradientNoise(screenCoordinate.xy))).round().toVar(), light = vec3(0).toVar();
         Loop({ start: 0, end: count.toInt(), type: "int", condition: "<" }, ({ i }) => {
           const p = from.add(way.mul(mix(enter, leave, float(i).div(count)))).toVar(), clip = this.toShadow.mul(vec4(p, 1)).toVar(), at = clip.xyz.div(clip.w).toVar();
           If(at.greaterThanEqual(0).all().and(at.lessThanEqual(1).all()), () => {
             const lit = this.shadowMap.sample(vec3(at.x, at.y.oneMinus(), 0).xy).compare(at.z).r, off = p.sub(this.lampAt).toVar();
             const away = mix(mix(this.reach.x, this.reach.y, at.z), off.length(), this.isSpot), round = smoothstep(this.cone.x, this.cone.y, off.normalize().dot(this.lampTo));
             const beam = away.div(this.reach.y).oneMinus().max(0).mul(mix(float(1), round, this.isSpot)).toVar();
-            If(framed, () => { beam.assign(sheet(p, along)); });
-            light.addAssign(lit.mul(beam));
+            If(framed, () => { beam.assign(sheetLight(p as unknown as Node<"vec3">, along, this)); });
+            light.addAssign(this.glass.over(p).mul(lit.mul(beam)));
           });
         });
         // Im Blatt zählt nur, wie viel davon beleuchtet vor der Fläche liegt, 1 ist die ganze Dicke. Sonst der Dunst des ganzen Wegs.
         const share = light.div(count).mul(leave.sub(enter)).mul(climb.abs()).div(this.bars.z).mul(15 / 16);
-        result.assign(framed.select(share.clamp(0, 1), exp(light.div(count).mul(way.length()).mul(leave.sub(enter)).mul(-DENSITY / 100)).oneMinus().clamp(0, MOST)));
+        const haze = light.div(count).mul(way.length()).mul(leave.sub(enter)).toVar(), thick = dense(haze, haze.dot(vec3(0.2, 0.7, 0.1)) as Node<"float">, this.density, this.blades).toVar();
+        result.assign(framed.select(share.clamp(0, 1), settled(thick, this.blades)));
       });
-      return vec4(vec3(result), depth);
+      return vec4(result.mul(this.edges), depth);
     });
     this.material.contextNode = context((builder as unknown as { getSharedContext(): object }).getSharedContext()) as never;
     this.material.fragmentNode = march() as unknown as Node<"vec4">;

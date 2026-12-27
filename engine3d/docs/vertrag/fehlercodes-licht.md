@@ -15,6 +15,8 @@ Schritte `room3d` und `licht`, Regeln in [licht.md](licht.md).
 | `light.dim-unknown` | `look.dim` nennt eine Lampe, die es nicht gibt |
 | `light.with-unknown`, `light.seat-unknown` | `with` oder `seat` nennt keine passende Lampe |
 | `light.carried-unknown` | `carried` nennt keine Übergabe aus `gives` dieses Raums |
+| `light.glass-unseated` | `glass` an einer Lampe, die nicht das Hauptlicht ist, oder das Hauptlicht ist kein `spot` |
+| `light.glass-unknown` | Den Knoten aus `glass` gibt es in keinem Asset des Raums. Fehlen noch gebaute Assets, ist der Fund offen |
 | `light.slots-full` | Mehr Lampen in Echtzeit, als es Plätze gibt |
 | `light.shadow-unseated` | Lampe mit `shadow`, die gar nicht in Echtzeit rechnet |
 | `light.missing` | Gebackene Lichtdatei fehlt |
