@@ -19,12 +19,12 @@ const DUST = [[22, 58, 3, 17, 0], [31, 40, 2, 23, -8], [38, 66, 2, 19, -3], [44,
 const Dust = () => <div className="edge__dust" aria-hidden="true">{DUST.map(([x, y, size, sec, from]) => <i key={x} style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDuration: `${sec}s`, animationDelay: `${from}s` }} />)}</div>;
 
 export function EdgeScreen({ gate, occasion, title }: LoadingProps) {
-  const view = useGate(gate), { pictures } = occasion, { turn, closing } = useBeat(view.progress, pictures.length);
+  const view = useGate(gate), { pictures } = occasion, { turn, closing, light } = useBeat(view.progress, pictures.length);
   if (view.phase === "gone") return null;
   // Der nächste Raum steht schon im Dokument, damit er entziffert ist, bevor er dran ist.
   const rooms = pictures.length > 1 ? [turn, turn + 1] : [turn];
   return (
-    <section className="load edge" data-testid="title" data-phase={view.phase} data-closing={closing || undefined} style={{ "--share": view.progress } as CSSProperties} aria-label={title}>
+    <section className="load edge" data-testid="title" data-phase={view.phase} data-closing={closing || undefined} style={{ "--share": view.progress, "--light": light } as CSSProperties} aria-label={title}>
       {rooms.map((n) => <Room key={n} picture={pictures[n % pictures.length]!} shown={n === turn} />)}
       <Dust />
       <div className="edge__veil" /><div className="edge__slit" />

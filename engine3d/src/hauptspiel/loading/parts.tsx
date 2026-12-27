@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { graphicsMenu } from "../../ui/grafik/open.ts";
 import type { TitleGate, TitleView } from "../../ui/title/gate.ts";
-import { type Beat, beatAt } from "./pace.ts";
+import { type Beat, beatAt, lightAt } from "./pace.ts";
 import type { Occasion } from "./pictures.ts";
 import "./loading.css";
 
@@ -10,14 +10,18 @@ export type LoadingProps = { gate: TitleGate; occasion: Occasion; /** Name des S
 
 export const useGate = (gate: TitleGate): TitleView => useSyncExternalStore(gate.subscribe, () => gate.view);
 
-/** Zählt die Räume weiter. Alles Sichtbare sind Übergänge in CSS, die auch laufen, solange die Welt den Hauptfaden belegt. */
-export function useBeat(progress: number, rooms: number): Beat {
-  const [beat, setBeat] = useState<Beat>({ turn: 0, closing: false }), [start] = useState(() => performance.now());
+/** Zählt die Räume weiter und sagt, wie hell es ist. Alles Sichtbare sind Übergänge in CSS, die auch laufen, solange die Welt den Hauptfaden belegt. */
+export function useBeat(progress: number, rooms: number): Beat & { light: number } {
+  const [beat, setBeat] = useState<Beat>({ turn: 0, closing: false }), [dawn, setDawn] = useState(0), [start] = useState(() => performance.now());
   useEffect(() => {
-    const timer = setInterval(() => setBeat((b) => beatAt(b, (performance.now() - start) / 1000, progress, rooms)), 200);
+    const timer = setInterval(() => {
+      const t = (performance.now() - start) / 1000;
+      setBeat((b) => beatAt(b, t, progress, rooms));
+      setDawn(lightAt(t, 0));
+    }, 200);
     return () => clearInterval(timer);
   }, [progress, rooms, start]);
-  return beat;
+  return { ...beat, light: Math.max(dawn, progress) };
 }
 
 /** Die Linie aus Licht, ihre Länge ist der Ladestand. Sie wächst über `transform`, ihre volle Breite ist die der Eröffnung. */

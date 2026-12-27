@@ -5,6 +5,14 @@ export const PACE = { first: 15, next: 13, /** Licht zieht sich auf die Linie zu
 /** Ab diesem Ladestand kommt kein neuer Raum mehr: Er wäre gleich wieder weg. */
 export const LAST_CALL = 0.88;
 
+/** So hell wird der Raum allein durch die Zeit. Den Rest bringt erst der Ladestand, sonst säße man bei langer Ladezeit im Dunkeln. */
+const DAWN = { sec: 5, level: 0.62 } as const;
+/** Helligkeit des Raums, 0 bis 1. Sie sinkt nie, solange der Ladestand nicht sinkt. */
+export function lightAt(t: number, progress: number): number {
+  const k = Math.min(1, Math.max(0, t / DAWN.sec));
+  return Math.max(progress, DAWN.level * k * (2 - k));
+}
+
 export type Beat = { /** laufende Nummer des Raums, ohne Ende */ turn: number; /** Das Licht geht gerade auf die Linie zurück */ closing: boolean };
 
 /** Wechsel, die bis zur Zeit `t` fällig waren */

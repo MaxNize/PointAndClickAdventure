@@ -2,7 +2,7 @@
 // hinter einem Fenster hell, erst in der Mitte, dann nach außen. Hinter jedem Fenster liegt ein Raum des Spiels.
 import type { CSSProperties } from "react";
 import { Tracery } from "./Tracery.tsx";
-import { Caption, Foot, LoadLine, type LoadingProps, useGate } from "./parts.tsx";
+import { Caption, Foot, LoadLine, type LoadingProps, useBeat, useGate } from "./parts.tsx";
 import { type Picture, ROW } from "./pictures.ts";
 import "./window.css";
 
@@ -22,7 +22,7 @@ const vars = ({ picture, light }: PaneProps) => ({ "--light": light, "--glow": p
 const Pane = (props: PaneProps) => (
   <div className="pane" data-place={props.place} style={vars(props)}>
     <span className="pane__halo" />
-    <div className="pane__glass"><img src={props.picture.dark} alt="" /><img className="pane__lit" src={props.picture.lit} alt="" /></div>
+    <div className="pane__glass"><img className="pane__dark" src={props.picture.dark} alt="" /><img className="pane__lit" src={props.picture.lit} alt="" /></div>
     <Tracery />
   </div>
 );
@@ -30,9 +30,9 @@ const Pane = (props: PaneProps) => (
 const Mirror = (props: PaneProps) => <div className="pane" data-place={props.place} style={vars(props)}><div className="pane__glass"><img className="pane__lit" src={props.picture.lit} alt="" /></div></div>;
 
 export function WindowScreen({ gate, occasion, title }: LoadingProps) {
-  const view = useGate(gate), single = occasion.name !== undefined, middle = Math.floor(ROW.length / 2);
+  const view = useGate(gate), single = occasion.name !== undefined, middle = Math.floor(ROW.length / 2), { light } = useBeat(view.progress, 1);
   if (view.phase === "gone") return null;
-  const row = ROW.map((p, i) => ({ picture: single && i === middle ? occasion.pictures[0]! : p, place: Math.abs(i - middle), light: level(Math.abs(i - middle), view.progress, single) }));
+  const row = ROW.map((p, i) => ({ picture: single && i === middle ? occasion.pictures[0]! : p, place: Math.abs(i - middle), light: level(Math.abs(i - middle), i === middle ? light : view.progress, single) }));
   return (
     <section className="load window" data-testid="title" data-phase={view.phase} data-single={single || undefined} style={{ "--share": view.progress } as CSSProperties} aria-label={title}>
       <div className="window__hall" aria-hidden="true">
