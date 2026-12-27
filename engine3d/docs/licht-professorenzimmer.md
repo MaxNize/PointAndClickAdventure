@@ -31,7 +31,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (
 
 1. Die zwei Fundorte eines Möbels sind dasselbe Netz, gleich gedreht und gleich hell, in der Standardansicht höchstens Faktor 1,25. Nichts daran ist vorher zu sehen.
 2. Regal, Sessel, Globus, Kiste und Teppich gibt es je genau einmal. Nichts anderes sieht so aus.
-3. Kein Spiegel, keine Spiegelschrift, keine Pfeile, kein spiegelnder Boden, kein Möbel als Spiegelbild eines anderen.
+3. Nichts im Raum deutet eine Lösung an: keine Pfeile, keine lesbare Schrift, keine glänzenden Flächen, kein Möbel in zweiter Ausführung.
 4. Das Schlüsselloch ist ein neutrales Loch mit Schlitz nach unten. Kein Schlüssel ist gezeichnet.
 5. Fundorte liegen frei und heben sich vom Boden ab. Nähte dürfen auf keinen sichtbar zulaufen.
 6. Vor dem Bogenfenster hängt nichts, der Lichtweg bleibt frei. Zwischen Kamera und Schlüsselloch steht auf dem Werktisch (x 4,55 bis 4,95) nichts höher als 40 cm.
