@@ -7,13 +7,15 @@ import { readRecord, type RecordResult, type SaveRecord } from "./record.ts";
 export const SLOTS = ["auto", "vorher", "raum", "1", "2", "3"] as const;
 export type Slot = (typeof SLOTS)[number];
 export type SlotStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
+/** Unter dieser Spielzeit (ms) verdrängt ein Spiel in `vorher` kein längeres: Zweimal „Neues Spiel“ kostet sonst das lange davor. */
+export const SHORT_GAME_MS = 5 * 60_000;
 /** Wohin der bisherige automatische Stand geht, bevor ihn ein neuer ersetzt */
 export type KeepAs = "vorher" | "raum";
 
 export type Slots = {
   /** `undefined`: leer oder nicht lesbar */
   read(slot: Slot): RecordResult | undefined;
-  /** Ersetzt den automatischen Stand. Geht der bisherige nicht nach `vorher`, wird auch nicht geschrieben: Er wäre sonst verloren. */
+  /** Ersetzt den automatischen Stand. Lässt sich der bisherige nicht nach `vorher` schreiben, bleibt alles, wie es ist: Er wäre sonst verloren. */
   save(record: SaveRecord, keep?: KeepAs): RuntimeError | undefined;
 };
 
@@ -24,12 +26,21 @@ const storageError = (e: unknown): RuntimeError => ({ code: "stand.storage", mes
 export function createSlots({ storage, game }: { storage: SlotStorage | undefined; game: string }): Slots {
   const get = (slot: Slot) => storage?.getItem(slotKey(game, slot)) ?? undefined;
   const set = (slot: Slot, text: string) => { if (!storage) throw new Error(LOCKED); storage.setItem(slotKey(game, slot), text); };
-  const broken = (text: string) => { const read = readRecord(text, game); return !read.ok && read.error.code === "stand.unreadable"; };
-
-  /** Legt den bisherigen Stand beiseite und gibt zurück, wie es wieder wie vorher wird. Ein beschädigter verdrängt keinen brauchbaren. */
+  /** Gespielte Zeit. Beschädigt zählt nichts. Was nur dieses Spiel nicht lesen kann, etwa eine neuere Fassung, gilt als lang. */
+  function playedIn(text: string): number {
+    const read = readRecord(text, game);
+    if (read.ok) return read.record.playedMs;
+    return read.error.code === "stand.unreadable" ? -1 : Infinity;
+  }
+  /** Bleibt am Platz liegen, was dort steht? Ein beschädigter Stand verdrängt keinen brauchbaren, ein kurzes Spiel in `vorher` kein längeres. */
+  function stays(there: string, old: string, keep: KeepAs): boolean {
+    const played = playedIn(old);
+    return played < (keep === "vorher" ? SHORT_GAME_MS : 0) && playedIn(there) > played;
+  }
+  /** Legt den bisherigen Stand beiseite und gibt zurück, wie es wieder wie vorher wird. */
   function keepOld(old: string | undefined, keep: KeepAs): () => void {
     const there = get(keep);
-    if (old === undefined || (broken(old) && there !== undefined && !broken(there))) return () => {};
+    if (old === undefined || (there !== undefined && stays(there, old, keep))) return () => {};
     set(keep, old);
     return () => { if (there !== undefined) set(keep, there); };
   }

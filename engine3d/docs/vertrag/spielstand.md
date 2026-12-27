@@ -37,7 +37,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 | Platz | Inhalt |
 |---|---|
 | `auto` | der laufende Stand |
-| `vorher` | der automatische Stand, der vor diesem Spiel dort lag |
+| `vorher` | der automatische Stand des Spiels davor, mit der Ausnahme für kurze Spiele unten |
 | `raum` | der letzte Stand vor dem letzten Raumwechsel |
 | `1`, `2`, `3` | Plätze des Spielers, noch ohne Oberfläche |
 
@@ -45,7 +45,9 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 
 - Bevor ein anderes Spiel `auto` ersetzt, wandert der alte Text unverändert nach `vorher`. Klappt das nicht, bleibt `auto`, wie es ist, und das Spiel meldet `stand.storage`.
 - Ein beschädigter Stand verdrängt keinen brauchbaren aus `vorher` oder `raum`.
-- `vorher` hält genau ein Spiel. Das zweite „Neues Spiel“ ersetzt es.
+- `vorher` hält genau ein Spiel, und zwar das letzte. **Ausnahme:** Ein Spiel mit weniger als 5 Minuten Spielzeit (`playedMs`, `SHORT_GAME_MS` in `slots.ts`) verdrängt dort kein längeres. Zweimal „Neues Spiel“ kurz nacheinander kostet also nicht das lange Spiel davor.
+
+**Was dabei verloren geht:** Der kurze Stand. Er liegt in `auto`, bis das nächste Spiel zum ersten Mal sichert, danach gibt es ihn nicht mehr. Das gilt auch beim Laden aus `vorher`: Der lange Stand spielt in `auto` weiter und bleibt zugleich in `vorher` liegen, wie er war.
 
 ## Wenn sich der Inhalt geändert hat
 
@@ -68,7 +70,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 - **Sobald es ruht:** kein Gespräch, keine Zwischensequenz, die Figur steht. Höchstens einmal je Sekunde und nur, wenn sich etwas geändert hat, auch der Standort.
 - **Beim Verlassen oder Verdecken der Seite** sofort, falls es gerade ruht.
 - **Mitten in einer Szene nie.** Wer dort aufhört, erlebt sie beim Fortsetzen noch einmal ganz.
-- **Titel und Eröffnung** sichern nichts. Ein neues Spiel ersetzt den alten Stand erst, wenn man darin etwas getan hat.
+- **Titel und Eröffnung** sichern nichts. Ersetzt ein Spiel einen anderen Stand in `auto`, wartet es damit, bis der Spieler darin etwas tut: gehen, ansehen, nehmen, antworten. Eine Szene am Anfang läuft von selbst und zählt nicht, einen Satz wegklicken auch nicht. Liegt in `auto` nichts, sichert es gleich.
 - **Nach dem Spielende** bleibt der Stand vor der letzten Szene.
 - **Zwei Tabs:** Der letzte Schreiber gewinnt.
 
@@ -96,7 +98,7 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 | kein Stand | `saved` fehlt | wie ohne Speichern |
 
 - „Neues Spiel“ ruft `fresh()`, nie `gate.enter()`. Auch die Ansicht nach einer Störung und das Fenster zur Grafikkarte bieten es an. Sonst säße man fest, wenn der Start gerade an diesem Stand scheitert.
-- `chosen` heißt, die Wahl fiel schon vor dem Neuladen. Der Titel zeigt nur noch „Beginnen“. Erlaubt der Browser den Ton ohne Klick, öffnet er sich von selbst, außer es sind noch Spielfiguren zu wählen.
+- `chosen` heißt, die Wahl fiel schon vor dem Neuladen. Der Titel zeigt nur noch „Beginnen“. Erlaubt der Browser den Ton ohne Klick, öffnet er sich von selbst. Er bleibt zu, wenn noch Spielfiguren zu wählen sind oder der gewählte Stand nicht lädt (`opensItself` in `start.ts`), sonst läse niemand den Grund.
 
 ## Wenn Kapitel 1 ins Hauptspiel umzieht
 

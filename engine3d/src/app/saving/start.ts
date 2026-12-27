@@ -52,3 +52,9 @@ export function chooseStart(deps: Deps): Start {
   // Ein Stand, an dem das Anpassen selbst scheitert, darf die Seite nicht festhalten.
   try { return { ...resume(deps, order ?? "auto"), chosen }; } catch (e) { return { problem: { code: "stand.unreadable", message: `Der Spielstand lässt sich nicht laden: ${String(e)}` }, chosen }; }
 }
+
+/**
+ * Öffnet sich der Titel nach dem Neuladen von selbst? Wer schon gewählt hat, soll nicht noch einmal klicken. Lädt der gewählte Stand aber
+ * nicht, begänne sonst ungefragt ein neues Spiel und niemand läse den Grund. Zu wählen gibt es nur bei mehreren Spielfiguren etwas.
+ */
+export const opensItself = ({ chosen, problem, resumed }: Start, players: number): boolean => chosen && !problem && (resumed !== undefined || players < 2);

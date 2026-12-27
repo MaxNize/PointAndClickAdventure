@@ -11,6 +11,7 @@ import { createPlayerStore } from "./app/playerStore.ts";
 import { installPlayArea } from "./app/playArea.ts";
 import { createSession } from "./app/saving/session.ts";
 import { soundAllowed } from "./app/saving/soundAllowed.ts";
+import { opensItself } from "./app/saving/start.ts";
 import { startGame } from "./app/startGame.ts";
 import { deviceLoss } from "./render/deviceLoss.ts";
 import { installIcons } from "./ui/icons.ts";
@@ -68,8 +69,7 @@ game.then(
     createRoot(host).render(<StrictMode><App3D game={g} canvas={canvas} showUi={options.ui} note={note} drawings={drawings} autosave={autosave} fresh={saves.fresh} entered={options.title ? titleGate.entered : Promise.resolve()} /></StrictMode>);
     for (let i = 0; i < MOUNT_FRAMES; i++) await new Promise(requestAnimationFrame);
     titleGate.ready(note);
-    // Wer schon „Neues Spiel“ bestätigt hat, soll nicht noch einmal klicken. Zu wählen gibt es nur bei mehreren Spielfiguren etwas.
-    if (saves.start.chosen && (saves.state || players.length < 2) && await soundAllowed()) titleGate.enter();
+    if (opensItself(saves.start, players.length) && await soundAllowed()) titleGate.enter();
   },
   (e: unknown) => {
     const reason = e instanceof Error ? e.message : String(e);

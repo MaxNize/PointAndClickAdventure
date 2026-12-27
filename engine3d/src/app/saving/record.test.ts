@@ -4,7 +4,7 @@ import type { SavedState } from "@engine/core/schema/state.ts";
 import { content } from "../../world/testWorld.ts";
 import { fitState, unknownFlags } from "./fit.ts";
 import { FORMAT, readRecord } from "./record.ts";
-import { createSlots, slotKey } from "./slots.ts";
+import { createSlots, SHORT_GAME_MS, slotKey } from "./slots.ts";
 import { memoryStorage, recordOf } from "./testing.ts";
 
 const spawn = Object.values(content.rooms.get("werkstatt")!.def.spawns)[0]!;
@@ -71,6 +71,25 @@ test("FA-E-58: Ein beschädigter Stand verdrängt keinen brauchbaren, ein neuere
   const newer = JSON.stringify({ format: FORMAT + 1, geheim: 1 }), kept = start({ auto: "{kaputt", vorher: text("buehne") }), moved = start({ auto: newer, vorher: text("buehne") }), only = start({ auto: "{kaputt" });
   for (const { slots } of [kept, moved, only]) assert.equal(slots.save(recordOf(STATE), "vorher"), undefined);
   assert.deepEqual([kept.at("vorher"), moved.at("vorher"), only.at("vorher")], [text("buehne"), newer, "{kaputt"]);
+});
+
+test("FA-E-56: Ein kurzes Spiel verdrängt in „vorher“ kein längeres, sonst gilt immer das letzte", () => {
+  const played = (room: string, playedMs: number) => JSON.stringify({ ...recordOf({ ...STATE, room }), playedMs }), short = played("foyer", SHORT_GAME_MS - 1), long = played("buehne", SHORT_GAME_MS);
+  const after = (auto: string, vorher: string, next = recordOf(STATE)) => { const g = start({ auto, vorher }); assert.equal(g.slots.save(next, "vorher"), undefined); assert.equal(g.at("auto"), JSON.stringify(next)); return g.at("vorher"); };
+  assert.equal(after(short, long), long, "kurz gegen lang");
+  assert.equal(after(long, played("galerie", SHORT_GAME_MS * 9)), long, "lang gegen länger");
+  assert.equal(after(played("foyer", 2000), played("galerie", 1000)), played("foyer", 2000), "kurz gegen kürzer");
+  assert.equal(after(played("foyer", 1000), played("galerie", 2000)), played("galerie", 2000), "kurz gegen etwas länger");
+  assert.equal(after(short, "{kaputt"), short, "kurz gegen beschädigt");
+  const newer = JSON.stringify({ format: FORMAT + 1 });
+  assert.equal(after(short, newer), newer, "kurz gegen eine neuere Fassung");
+  // Geladen aus `vorher`: Der lange Stand spielt in `auto` weiter und bleibt auch liegen, wie er war. Der kurze ist weg.
+  assert.equal(after(short, long, { ...recordOf({ ...STATE, room: "buehne" }), playedMs: SHORT_GAME_MS + 1 }), long, "Tausch, kurz gegen lang");
+  assert.equal(after(long, short, { ...recordOf(STATE), playedMs: SHORT_GAME_MS }), long, "Tausch, lang gegen kurz");
+  // `raum` gehört zum laufenden Spiel, dort gilt immer der letzte.
+  const g = start({ auto: short, raum: long });
+  assert.equal(g.slots.save(recordOf(STATE), "raum"), undefined);
+  assert.equal(g.at("raum"), short);
 });
 
 test("FA-E-56: Voller oder gesperrter Speicher meldet sich und verliert nichts", () => {

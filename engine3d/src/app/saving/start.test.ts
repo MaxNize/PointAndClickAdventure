@@ -7,6 +7,7 @@ import { readGameOptions } from "../options.ts";
 import { createRuntimeHost } from "../runtimeHost.ts";
 import { createSession } from "./session.ts";
 import { slotKey, type Slot } from "./slots.ts";
+import { opensItself } from "./start.ts";
 import { memoryStorage, recordOf } from "./testing.ts";
 
 const spawn = Object.values(content.rooms.get("galerie")!.def.spawns)[0]!;
@@ -71,6 +72,15 @@ test("FA-E-58: Ein Stand, der nicht lädt, hält niemanden fest und bleibt liege
   }
 });
 
+test("FA-E-58: Der Titel öffnet sich nach dem Neuladen von selbst, aber nie an einem Stand vorbei, der nicht lädt", (t) => {
+  quiet(t);
+  const opens = (setup: Setup, players: number) => opensItself(open(setup).session.start, players), good = { slots: { vorher: saved() }, order: "vorher" };
+  assert.deepEqual([opens({ order: "neu" }, 1), opens(good, 1), opens(good, 2)], [true, true, true]);
+  // Ohne Auftrag hat niemand gewählt, und ein neues Spiel mit mehreren Figuren fragt noch nach ihnen.
+  assert.deepEqual([opens({ slots: { auto: saved() } }, 1), opens({}, 1), opens({ order: "neu" }, 2)], [false, false, false]);
+  for (const text of ["{", saved({ room: "weg" }), saved({}, { format: 9 })]) assert.equal(opens({ slots: { vorher: text }, order: "vorher" }, 1), false, text.slice(0, 40));
+});
+
 test("FA-E-58: Lädt der Inhalt nicht, bietet der Titel trotzdem „Neues Spiel“ an", (t) => {
   quiet(t);
   const page = open({ slots: { auto: saved() }, known: false });
@@ -93,7 +103,8 @@ test("FA-E-56: Nur ein unverändert fortgesetzter Stand macht in „auto“ weit
   quiet(t);
   const auto = saved(), other = saved({ flags: ["anderes.spiel"] }), lossy = saved({ inventory: [{ item: "weg", count: 1 }] });
   for (const [setup, vorher] of [[{ slots: { auto } }, undefined], [{ slots: { auto, 1: other }, order: "1" }, auto], [{ slots: { auto, vorher: other }, order: "vorher" }, auto], [{ slots: { auto }, order: "neu" }, auto], [{ slots: { auto: lossy } }, lossy]] as const) {
-    const game = playing(setup);
+    const game = playing(setup), { x, y } = game.host.runtime.state.player;
+    assert.ok(game.host.runtime.dispatch({ type: "walkTo", point: [x, y] }).ok);
     game.host.runtime.setFlag("probe.a");
     game.pass(2);
     assert.equal(game.at("vorher"), vorher, JSON.stringify(setup).slice(0, 60));

@@ -28,8 +28,8 @@ export type Autosave = {
 };
 
 type Deps = {
-  host: Pick<RuntimeHost, "runtime">;
-  slots: Pick<Slots, "save">;
+  host: Pick<RuntimeHost, "runtime" | "onCommand">;
+  slots: Pick<Slots, "save" | "read">;
   /** Packt den Zustand in die Hülle */
   wrap(state: SavedState): SaveRecord;
   /** Stand, mit dem das Spiel beginnt. `continues`: Er liegt genau so in `auto`. Sonst geht der dortige zuerst nach `vorher`. */
@@ -39,17 +39,20 @@ type Deps = {
 /** Alles außer dem Standort */
 const worldOf = ({ room, flags, inventory }: SavedState) => JSON.stringify([room, flags, inventory]);
 
-export function createAutosave({ host: { runtime }, slots, wrap, from }: Deps): Autosave {
+export function createAutosave({ host: { runtime, onCommand }, slots, wrap, from }: Deps): Autosave {
   const { state, events } = runtime, listeners = new Set<() => void>();
   let view: AutosaveView = { saved: 0 }, armed = false, changed = false, wait = 0, told = false;
   let last = from?.state, continues = from?.continues ?? false;
+  /** Ersetzt das Spiel einen anderen Stand, wartet es damit, bis der Spieler etwas tut. Eine erste Szene läuft von selbst, wegklicken zählt nicht. */
+  let idle = !continues && slots.read("auto") !== undefined;
+  onCommand(({ type }, { ok }) => { if (armed && ok && type !== "skip") idle = false; });
   const show = (next: AutosaveView) => { view = next; for (const l of [...listeners]) l(); };
   const mark = () => { changed = armed; };
   events.on("flagChanged", mark);
   events.on("inventoryChanged", mark);
   events.on("roomEntered", mark);
   events.on("actorMoved", ({ actor }) => { if (actor === PLAYER) mark(); });
-  const resting = () => !state.ended && atRest(runtime.busy, state, runtime.approaching);
+  const resting = () => !idle && !state.ended && atRest(runtime.busy, state, runtime.approaching);
 
   function failed(error: RuntimeError) {
     changed = true;
