@@ -1,6 +1,9 @@
 /* Titel und Laden: Name, Linie, Knöpfe, Störung. Der Grund ist `.dusk` (title/title.css). Die Linie liegt auf derselben Höhe wie in der
    Eröffnung (LINE in opening/ride.ts), die Karte eines Kapitels steht wie „NIGREDO“ (ui/sceneText.css). Bewegt wird nur über transform und
    opacity, damit nichts stockt. */
+/* Solange `.dusk` ganz deckt, lässt der Browser die Leinwand der Welt darunter weg, und Laden und Abschied laufen in voller Bildrate. Bindet er sie zum
+   ersten Mal ein, steht das Bild rund eine Sekunde. `data-open` legt das auf einen Augenblick, in dem sich nichts bewegt, statt in die Eröffnung. */
+.load[data-open]:not([data-phase="opening"]) { opacity: 0.999; transition: none; }
 .load { user-select: none; color: #f8e6c8; --edge: 74.5%; }
 
 .load__line { position: absolute; top: var(--edge); left: 20%; width: 60%; height: 2px; margin-top: -1px; transform: scaleX(max(0.035, var(--share, 0))); transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1); will-change: transform; }
@@ -12,12 +15,16 @@
 .load[data-phase="failed"] .load__line { opacity: 0.35; }
 @keyframes load-breath { 50% { opacity: 0.5; } }
 
-/* Der Name steht mit der Grundlinie auf der Linie, so breit wie im Hauptmenü. Unbeleuchtet ist er schon zu lesen, mit der Linie leuchtet er auf. */
+/* Der Name steht mit der Grundlinie auf der Linie, so breit wie im Hauptmenü. Unbeleuchtet hat er die Farbe von Stein im Abendlicht und ist
+   schon zu lesen, mit der Linie leuchtet er auf. Darunter liegt ein weicher dunkler Hof, denn das Bild dahinter kann hell sein. */
 .load__name { position: absolute; top: var(--edge); left: 12%; width: 76%; aspect-ratio: 7795 / 709; margin: 0; transform: translateY(-98.7%); animation: load-rise 1.4s both ease-out; }
-.load__name svg { position: absolute; top: 0; height: 100%; opacity: 0.55; transition: opacity 1.4s ease-out; }
-.load__name svg[data-lit] { opacity: 1; }
-.load__name .load__shade { left: 0; width: 100%; color: #0d0815; opacity: 0.85; filter: blur(calc(0.5 * var(--vw))); }
-.load[data-phase="failed"] .load__name svg:not(.load__shade) { opacity: 0.55; }
+.load__name svg { position: absolute; top: 0; height: 100%; }
+.load__name .load__shade, .load__name .load__stone { left: 0; width: 100%; }
+.load__name .load__shade { color: #0d0815; opacity: 0.85; filter: blur(calc(0.5 * var(--vw))); }
+.load__name .load__stone { color: #cbaa99; }
+.load__name .load__letter { opacity: 0; transition: opacity 1.4s ease-out; }
+.load__name .load__letter[data-lit] { opacity: 1; }
+.load[data-phase="failed"] .load__name .load__letter { opacity: 0; }
 @keyframes load-rise { from { opacity: 0; } }
 
 .load__card { animation: load-rise 1.6s 0.25s both ease-out; }
@@ -27,6 +34,7 @@
 
 .load__menu { position: absolute; top: 81%; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 0.5rem; opacity: 0; transition: opacity 0.9s; }
 .load__menu[data-shown] { opacity: 1; }
+.load__card ~ .load__menu { top: 85%; }
 .load button { padding: 0.3em 1.2em; font: inherit; font-size: max(20px, calc(1.55 * var(--vw))); letter-spacing: 0.14em; color: inherit; background: none; border: 0; cursor: pointer; text-shadow: 0 0 0.3em #0d0815, 0 0 0.9em #0d0815; }
 .load button:hover { color: #fff; }
 .load button:focus-visible { outline: 1px solid #ffcf8a; outline-offset: 2px; border-radius: 3px; }

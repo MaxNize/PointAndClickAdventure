@@ -6,8 +6,8 @@ export const PACE = { first: 15, next: 13, /** Licht zieht sich auf die Linie zu
 export const LAST_CALL = 0.88;
 /** So hell wird ein Raum von selbst. Den Rest bringt erst der Ladestand, sonst säße man bei langer Ladezeit im Dunkeln. */
 export const DAWN = 0.62;
-/** Nach dem Laden (ms): Der Raum steht einmal ganz im Licht, es zieht sich auf die Linie zurück, der Titel dahinter blendet auf. */
-export const LEAVE = { hold: 900, close: 1700, fade: 800 } as const;
+/** Nach dem Laden (ms): Der Raum steht einmal ganz im Licht, es zieht sich auf die Linie zurück, der Titel dahinter blendet auf und kommt zur Ruhe. */
+export const LEAVE = { hold: 900, close: 1700, fade: 1200 } as const;
 /** Ein Kapitel bleibt hell, bis man beginnt. Dann muss es schnell gehen: Licht zurück und Blende zusammen `DOORS_MS` aus ui/title/gate.ts. */
 export const LEAVE_CHAPTER = { hold: 0, close: 1000, fade: 800 } as const;
 

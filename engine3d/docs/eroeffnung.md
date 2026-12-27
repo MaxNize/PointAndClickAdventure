@@ -13,7 +13,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/card.ts` | Zitat, Linie, Ortsschild und Blende über dem Bild |
 | `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie behalten deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Nur ihre Stufe (`known`) ist die mittlere: hinter der Scheibe fast schwarz. Ihr Lichtsaum (`EDGE`, `EDGES`) ist schmaler und dunkler als der Himmel, sonst sähen Gesicht, Hals und Bluse davor aus wie ein Loch. Umhang und Korb fehlen im Sitzen, gerafft lägen sie als heller Stoff im Schoß. Auch das Leuchtband am Schultertuch fehlt, es wäre bei dieser Belichtung weiß. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
 | `opening/tread.ts` | meldet dem Klang, wann und wo ein Fuß aufsetzt |
-| `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
+| `title/`, `loading/` | Titel und Laden, siehe [Ladebildschirm](ladebildschirm.md) |
 | `farewell/` | was vom Abschied Code bleibt, siehe unten |
 | `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
 | `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht. Alle Farben des Abends stehen in `tones.ts`: [Licht am Vorplatz](licht-vorplatz.md). Was davon gezeichnet wird: [Dreiecke](#dreiecke) |
@@ -22,7 +22,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 
 | Zeit | Was man sieht |
 |---|---|
-| Titel | Dunkel und eine Linie aus Licht. Sie wächst mit dem Ladestand auf 60 % der Bildbreite |
+| Titel | Nach dem [Laden](ladebildschirm.md): Dunkel, der Name „Memento Auri“ auf einer Linie aus Licht, 60 % der Bildbreite |
 | 0 bis 12,5 s | Zitat in 2,6 : 1. Auf der Linie läuft ein Käfer auf einen Stein zu, der in einer zerbrochenen Fassung steckt |
 | 12,5 bis 17 s | Aus Violett wird Abend, die Balken gehen auf |
 | 14 bis 26 s | gerade nach vorn durchs Gras, der Blick schwenkt langsam nach rechts: Der Käfer ist das Gefährt, der Stein das Incendium, die Fassung ein gewaltiger Ring aus Bogengängen. Mit der Glut gehen dort die Wachfeuer an |
@@ -38,7 +38,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 Ein Stützpunkt in `path` hat Zeit, Ort, Blickrichtung (`yaw`, `pitch` in Grad), Bildwinkel, Unschärfe und Abstand der Schärfe. Mit `with: 1` zählt der Ort vom Boden unter der Mitte des Gefährts. `lookAt` rechnet zuerst alle Punkte in den Raum um und legt dann eine einzige Kurve hindurch, deren Beschleunigung stetig ist. Wenige Punkte mit 2 bis 5 s Abstand laufen am ruhigsten. Die Anfahrt (`approach`) ist eine Gerade mit einem einzigen Bogen im Tempo. `open`, `letterbox` und `exposure` sind Kurven über die Zeit, `marks` die Zeitpunkte für Text, Glut, Halt und Ende.
 
 - **Letzter Punkt** ist die Standardansicht aus `base.json`, sonst springt das Bild bei der Übergabe.
-- **Linie:** Titel, Zitat und Horizont liegen auf 74,5 % der Bildhöhe (`LINE`, dieselben Werte in `title.css`).
+- **Linie:** Titel, Zitat und Horizont liegen auf 74,5 % der Bildhöhe (`LINE`, dieselben Werte in `title.css`, `loading.css` und `sceneText.css`).
 - **Halt:** Das Gefährt wird so gestellt, dass es bei `marks.halt` steht. Seinen Weg nennt `gefaehrt.json`. `cartAt` rechnet ihn nach. Ändert sich dessen Ende oder Tempo, zieht `CART` nach.
 
 `ride.test.ts` prüft: 25 cm über dem Boden, Abstand zu Rumpf und Beinen, höchstens 9 m/s² in der Anfahrt und 4 am Gefährt, Schwenk unter 14° je Sekunde ohne Richtungswechsel binnen 2 s, Horizont auf der Linie, Ende auf der Standardansicht, Sprünge zum nächsten Teil und die stehenden Bilder.

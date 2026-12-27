@@ -41,9 +41,9 @@ export function titleFor(occasion: Occasion): ComponentType<TitleProps> {
     // Vor einem Kapitel bleibt der Raum hell, bis man beginnt. Beim Start des Spiels geht das Licht von selbst.
     const stage = useStage(phase === "opening" || (!chapter && phase === "ready"), times);
     if (phase === "gone") return null;
-    const open = chapter !== undefined || stage === "fading" || stage === "over";
+    const open = chapter !== undefined || stage === "fading" || stage === "over", still = stage === "over" || (chapter !== undefined && phase === "ready");
     return (
-      <section className="dusk load" data-testid="title" data-phase={phase} data-opening={view.opening} data-calm={calmMotion() || undefined} style={{ "--share": progress, "--close": `${times.close}ms` } as CSSProperties} aria-label={chapter ? `${chapter.name}, ${chapter.below}` : NAME}>
+      <section className="dusk load" data-testid="title" data-phase={phase} data-opening={view.opening} data-open={still || undefined} data-calm={calmMotion() || undefined} style={{ "--share": progress, "--close": `${times.close}ms` } as CSSProperties} aria-label={chapter ? `${chapter.name}, ${chapter.below}` : NAME}>
         {stage !== "over" && <EdgeScreen occasion={occasion} progress={progress} stage={stage} broken={failed} />}
         {chapter ? <ChapterCard {...chapter} /> : <Name progress={progress} />}
         <LoadLine {...view} />

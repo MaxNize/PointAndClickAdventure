@@ -1,6 +1,6 @@
 /* Grund des Titels und Karte der Eröffnung. Die Linie liegt überall auf derselben Höhe: LINE in opening/ride.ts. */
 .dusk { position: fixed; inset: 0; z-index: 40; overflow: hidden; color: #f4dfc0; font-family: Georgia, "Times New Roman", serif;
-  background: radial-gradient(60% 62% at 50% 78%, #3a2338 0%, #241630 42%, #150d20 78%, #0d0815 100%); transition: opacity 2.4s ease-in-out; }
+  background: radial-gradient(60% 62% at 50% 78%, #3a2338 0%, #241630 42%, #150d20 78%, #0d0815 100%), #0d0815; transition: opacity 2.4s ease-in-out; }
 /* Rauschen gegen Farbstufen im dunklen Verlauf */
 .dusk::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.05;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E"); }
