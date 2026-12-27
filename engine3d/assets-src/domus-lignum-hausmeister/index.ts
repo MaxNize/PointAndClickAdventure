@@ -51,7 +51,8 @@ const shade = (kept: Kept): Float32Array => { const out = full(kept), valley = v
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 export const domus = (detail: Detail) => defineAsset({
   id: detail === "fein" ? fineOf(ID) : ID,
-  budget: { triangles: limitFor(PLAN.role, detail), size: [0.5, 1.65, 0.4] },
+  // Maße in der Bindehaltung: Der Stiel reicht dort unter die Füße, deshalb ist das Maß höher als er selbst
+  budget: { triangles: limitFor(PLAN.role, detail), size: [0.39, 2.02, 0.275] },
   async build(kit) {
     kit.ambient(false); // steht schon in A
     const slims = await thinParts(detail);
