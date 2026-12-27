@@ -8,6 +8,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 |---|---|---|
 | Teilchen und Flammen (`emitters`) | `world3d/<raum>/emitters.json` | `sparks`, `steam`, `embers`, `flame`, `candle`, `dust`, `drip`, `squeak`, `water`, `firework`, `breath` |
 | Heiße Luft (`heat`) | `world3d/<raum>/effekte.json` | Flimmern über einem Kessel |
+| Schneefall (`snow`) | `world3d/<raum>/effekte.json` | es schneit in einem Hof |
 | Farbwelt je Kapitel | `world3d/effekte/farbwelten.json` | Silber in Kapitel 1, siehe [Farbwelten](farbwelten.md) |
 | Bildstimmung (`mood`) | Stimmungen in `world3d/effekte/stimmungen.json` | Farben verblassen, das Bild schwankt |
 | Verwandlung (`changes`) | Stoffe in `world3d/effekte/verwandlungen.json` | ein Putto wird zu Gold |
@@ -28,6 +29,28 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 - `breath` ist Atem in der Kälte: `rate` sind **Atemzüge je Sekunde** (ruhig rund 0,25, frierend rund 0,4), der Knoten sitzt am Mund und zeigt dorthin, wohin die Figur blickt. Die Wolken sind klein und kühl, das Licht am Ort färbt sie kaum. Auch im Dunkeln bleibt der Atem deshalb sichtbar. Jeder Name atmet zu seiner eigenen Zeit, der erste Zug kommt bis zu 1/`rate` Sekunden nach dem Einschalten. Ausschalten bricht einen laufenden Zug ab. Ab rund 0,9 gehen die Züge ineinander über. `burst` gibt es hier nicht.
 - An und aus geht es mit `{ "do": "emit", "emitter": "ventil" }`. Ohne Antrieb läuft der Effekt immer.
 - Effekt, Licht und Klang derselben Sache heißen gleich: `ventil`, `ventil`, `ventil`.
+
+## Schneefall
+
+```json fragment
+{ "schemaVersion": 1,
+  "emitters": {
+    "schnee-hof": { "effect": "snow", "node": "emit:hof", "rate": 4, "area": [[40, 140], [2760, 2800]], "top": 7, "wind": [0.08, 0] } } }
+```
+
+Der Schnee fällt langsam in einem Kasten und nimmt jedes Licht des Raums mit seinem Schatten an. Er steht in `effekte.json`: Dichte und Fläche lassen sich ändern, ohne das Licht neu zu rechnen.
+
+| Feld | Regel |
+|---|---|
+| `rate` | Flocken je m³ in der Stufe Hoch, über 0, höchstens 12. Mal Rauminhalt höchstens 20.000 |
+| `area` | Pflicht: zwei gegenüberliegende Ecken im Grundriss (Einheiten), die erste in beiden Werten kleiner |
+| `top`, `bottom` | Höhe von oben bis unten in m. `top` ist Pflicht, `bottom` ohne Angabe 0 |
+| `wind` | freiwillig: m/s in x und z, zusammen höchstens 0,6 |
+| `node` | irgendein `emit:` oder `anchor:` im Raum, seine Lage zählt nicht |
+
+- **Wände und Dächer kennt er nicht.** Endet eine Fläche vor der Wand, fällt nichts hindurch. Drinnen und draußen sind zwei Einträge, ein Vordach lässt man zwischen zwei Flächen aus.
+- `phase` und `burst` gibt es nicht. An und aus geht es mit `emit`, in 8 s werden es mehr oder weniger Flocken.
+- Im Spiegelbild des Bodens fehlen die Flocken.
 
 ## Stimmung, Verwandlung, Flüssigkeit
 
@@ -110,7 +133,7 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 | Mischen (`mix`) braucht eine zweite Farbe (`second`) | `liquid.second-missing` |
 | Der Eintrag, den ein Antrieb nennt, steht im Raum | `room3d.ref-missing` |
 | Jede Kulisse aus `covers` ist im Raum | `room3d.node-missing` |
-| `effekte.json` enthält nur, was das gebackene Licht nicht ändert, und nur sie enthält `covers` | `room3d.effects-only` |
+| `effekte.json` enthält nur, was das gebackene Licht nicht ändert, und nur sie enthält `covers` und `snow` | `room3d.effects-only` |
 
 Die letzte Regel hat einen Grund: `effekte.json` zählt nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ändern, ohne neu zu backen. Deshalb darf dort nichts stehen, was leuchtet.
 

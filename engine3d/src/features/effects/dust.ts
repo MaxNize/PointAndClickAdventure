@@ -9,8 +9,8 @@ import type { EffectFactory } from "./types.ts";
 
 /** So stark verdrängt ein heller Punkt den Verlauf der Kantenglättung: mehr flimmert, weniger zieht Striche. Bei der Helligkeit `LEVEL` ist es die Hälfte. */
 const FLEETING = 0.3, LEVEL = 0.003;
-/** Maske für die Kantenglättung aus der Helligkeit, die der Punkt dem Bild gibt */
-export const fleeting = (light: Node<"float">): Node<"float"> => light.div(light.add(LEVEL)).mul(FLEETING);
+/** Maske für die Kantenglättung aus der Helligkeit, die der Punkt dem Bild gibt. `most`: Wert für helle Punkte */
+export const fleeting = (light: Node<"float">, most: number | Node<"float"> = FLEETING): Node<"float"> => light.div(light.add(LEVEL)).mul(most);
 
 /** Staub streut vor allem nach vorn: Gegen das Licht gesehen leuchtet er, mit dem Licht im Rücken sieht man ihn kaum. */
 class DustLighting extends LightingModel {

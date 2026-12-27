@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Color, DepthTexture, DirectionalLight, Vector2, Vector3, Vector4, type InstancedBufferGeometry, type Mesh } from "three/webgpu";
+import { float, texture, uniform } from "three/tsl";
+import { evalNode } from "../../../tools/lib/evalNode.ts";
+import { createFakeGpu } from "../../../tools/lib/fakeGpu.ts";
+import { createRandom } from "./emission.ts";
+import { createLightSample } from "./lightSample.ts";
+import { createShading } from "./shading.ts";
+import { flakeNode, snow, snowMask } from "./snow.ts";
+import { fieldOf, flakeAt, type Seed } from "./snowField.ts";
+
+const emitter = { effect: "snow" as const, node: "emit:schnee", rate: 1, area: [[0, 0], [800, 800]] as [[number, number], [number, number]], top: 3, wind: [0.2, 0.1] as [number, number] };
+const make = () => snow({ name: "schnee", emitter, shading: createShading(texture(new DepthTexture(4, 4))), amount: 1, seed: 0.5, room: { min: [0, 0, 0], max: [4, 3, 4] }, below: () => 0 });
+
+test("FA-E-60: Das Programm rechnet Ort, Weg, Größe und Deckung jeder Flocke genau wie die Rechnung ohne Grafik", () => {
+  const field = fieldOf(emitter), random = createRandom(3), box = { extent: uniform(new Vector3(4, 3, 4)), wind: uniform(new Vector2(...emitter.wind)) };
+  for (let i = 0; i < 60; i++) {
+    const seed: Seed = [random(), random(), random(), random()], t = i * 1.7 + 0.1, n = flakeNode(uniform(new Vector4(...seed)) as never, box as never, uniform(t) as never, uniform(t - 1 / 30) as never), want = flakeAt(field, seed, t, t - 1 / 30);
+    const got = [...evalNode(n.at), ...evalNode(n.moved), ...evalNode(n.size), ...evalNode(n.cover)];
+    [...want.p, ...want.moved, want.size, want.cover].forEach((v, k) => assert.ok(Math.abs(v - got[k]!) < 1e-6, `Flocke ${i}, Wert ${k}: ${got[k]} statt ${v}`));
+  }
+});
+
+test("FA-E-60: Bei 30 und 120 Bildern je Sekunde sind es dieselben Flocken an denselben Orten", () => {
+  const run = (fps: number) => {
+    const effect = make(), mesh = effect.object as Mesh, light = createLightSample(), zero = new Vector3();
+    for (let i = 1; i <= 2 * fps; i++) effect.update({ time: i / fps, since: (i - 1) / fps, level: 1, hits: [], origin: zero, direction: zero, light });
+    const geometry = mesh.geometry as InstancedBufferGeometry;
+    return [geometry.instanceCount, [...geometry.getAttribute("aFlake").array]];
+  };
+  assert.deepEqual(run(30), run(120));
+  assert.equal(run(30)[0], 48);
+});
+
+test("FA-E-60: Eine Flocke im Schatten bekommt das Licht des Raums und ist nicht schwarz", () => {
+  const effect = make(), light = createLightSample(), zero = new Vector3();
+  light.ambient.setRGB(0.1, 0.2, 0.3);
+  effect.update({ time: 1, since: 0, level: 1, hits: [], origin: zero, direction: zero, light });
+  const glow = evalNode((effect.object as Mesh & { material: { emissiveNode: never } }).material.emissiveNode);
+  assert.ok(glow.every((v, i) => v >= light.ambient.toArray()[i]!), `${glow}`);
+  assert.ok(new Color(...(glow as [number, number, number])).b > 0.2);
+});
+
+test("FA-E-60: Eine Flocke lässt Normale und Bewegung der Fläche dahinter stehen und schreibt nur ihre Maske", async () => {
+  const { renderer, scene, main, draw } = await createFakeGpu(), codes: string[] = [];
+  const { device } = renderer.backend as unknown as { device: GPUDevice }, build = device.createShaderModule.bind(device);
+  device.createShaderModule = (d) => { codes.push(d.code); return build(d); };
+  const { object } = make(), sun = new DirectionalLight(), targets = (object as Mesh & { material: { mrtNode: { outputNodes: Record<string, never> } } }).material.mrtNode.outputNodes;
+  assert.deepEqual(evalNode(targets.normal!), [0, 0, 0, 0], "sonst addierte die Mischung ihre eigene Normale");
+  sun.position.set(1, 2, 1);
+  scene.add(object, sun);
+  main.getTexture("velocity"); // legt das zweite Ziel an
+  draw();
+  const code = codes.find((c) => c.includes("output.m1 = "))!, name = /output\.m1 = (\w+);/.exec(code)?.[1], written = new RegExp(`let ${name} = (.*);`).exec(code)?.[1];
+  assert.match(written ?? "", /^vec4<f32>\( 0\.0, 0\.0, .*[a-zA-Z].*, 0\.0 \)$/);
+  assert.equal(object.renderOrder, 10, "nach allem, was die Bewegung überschreibt");
+});
+
+/** So viel vom Alten lässt `@pmndrs/upscaler` bei dieser Maske höchstens stehen (REACTIVE_STRENGTH) */
+const kept = (light: number, behind: number) => 1 - 0.9 * evalNode(snowMask(float(light) as never, float(behind) as never))[0]!;
+
+test("FA-E-60: An der Stelle, die eine Flocke gerade verlassen hat, bleibt höchstens ein Fünftel von ihr stehen, sonst zöge sie Punktketten", () => {
+  for (const light of [0.1, 0.5, 2]) for (const behind of [1, 2, 6]) assert.ok(kept(light, behind) <= 0.2, `Licht ${light}, Abstand ${behind}: ${kept(light, behind).toFixed(2)}`);
+  assert.ok(kept(0.5, 0) > 0.35 && kept(0.5, 0) < 0.65, "auf der Flocke selbst hält der Verlauf mit, sonst flimmert sie");
+  assert.equal(kept(0, 3), 1, "wo man keine Flocke sieht, bleibt die Wand geglättet");
+});
