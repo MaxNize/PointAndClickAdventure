@@ -70,6 +70,8 @@ export type AttachedLight = {
   move(room: string, spec: LightSpec, position: Vector3, target: Vector3): void;
   /** Setzt `spec` auf den Platz von `host`, statt `before`: für den Raum, die Schattenkamera, Figuren und Türen. Ändert nur Werte. */
   seat(room: string, host: string, before: string, spec: LightSpec): void;
+  /** Die Farbwelt hat gewechselt: neue Farben für Figuren und Türen. Die Lampen im Raum färbt levels.ts. Ändert nur Werte. */
+  paint(values: RoomLight): void;
   /** Alles, was wandert oder zwischen Räumen steht: Figuren, Gegenstände, Türen */
   wanderers(): { object: Object3D; /** Asset der Tür */ door?: string }[];
   detach(): void;
@@ -159,6 +161,7 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
       for (const l of [...rig.room, ...(rig.lenders?.children ?? [])]) if (l.name === host) writeSlot(l as Light, valuesOf(spec, true));
       for (const group of [figures, doors]) group.seat(room, before, valuesOf(spec, true, stage.room(room).group.matrixWorld));
     },
+    paint(values) { for (const group of [figures, doors]) group.paint(values.room, values); },
     wanderers: () => { const doorOf = doorRoots(); return outside().flatMap((o) => o.children).map((object) => { const door = doorOf.get(object); return { object, ...(door === undefined ? {} : { door }) }; }); },
     detach() {
       reflect([...[...rigs.keys()].map((id) => stage.room(id).group), ...outside()], null);
