@@ -1,0 +1,46 @@
+/* Richtung 2, „Fünf Fenster“. Wand, Fenster mit Licht dahinter, Boden mit Spiegelbild. Maße in Hundertsteln der Spielfläche. */
+.window { background: radial-gradient(70% 60% at 50% 62%, #2a1a34 0%, #1b1128 46%, #110a1b 78%, #0b0712 100%); }
+.window__hall { position: absolute; inset: 0; transform-origin: 50% var(--edge); animation: window-near 60s linear both; }
+@keyframes window-near { to { transform: scale(1.1); } }
+/* Quadermauerwerk, nur zu sehen, wo Licht aus den Fenstern darauf fällt */
+.window__wall { position: absolute; inset: 0 0 25.5%; opacity: calc(0.1 + var(--share) * 0.5); transition: opacity 2s; mask-image: radial-gradient(62% 74% at 50% 62%, #000 30%, transparent);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cg fill='none' stroke-width='2'%3E%3Cpath stroke='%23050309' d='M0 1h240M0 61h240M60 1v60M180 1v60M0 61v60M120 61v60'/%3E%3Cpath stroke='%236a4f78' stroke-opacity='.55' d='M0 3h240M0 63h240M62 3v58M182 3v58M2 63v58M122 63v58'/%3E%3C/g%3E%3C/svg%3E") 50% 100% / calc(9.4 * var(--vw)) auto; }
+.window__row, .window__mirror { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-end; gap: calc(1.7 * var(--vw)); }
+.window__row { bottom: 25.5%; }
+.pane { position: relative; flex: none; width: calc(20 * var(--vw)); height: calc(65 * var(--vh)); }
+.pane[data-place="1"] { width: calc(16 * var(--vw)); height: calc(56 * var(--vh)); }
+.pane[data-place="2"] { width: calc(13 * var(--vw)); height: calc(47 * var(--vh)); }
+
+/* Laibung: außen Stein im Dunkeln, innen eine Kante, die das Licht streift */
+.pane__glass { position: absolute; inset: 0; overflow: hidden; border-radius: calc(10 * var(--vw)) calc(10 * var(--vw)) 0 0; background: #0a0714; }
+.pane::before { content: ""; position: absolute; inset: calc(-0.75 * var(--vw)) calc(-0.75 * var(--vw)) 0; border-radius: calc(11 * var(--vw)) calc(11 * var(--vw)) 0 0; background: linear-gradient(#2e2238, #1a1226); box-shadow: 0 0 0 1px #4a375033, inset 0 0 calc(0.6 * var(--vw)) #000; }
+.pane__glass img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--crop) 50%; transform-origin: 50% 80%; animation: pane-drift 50s linear both; }
+.pane__glass img:first-child { opacity: 0.4; }
+.pane__glass .pane__lit { opacity: var(--light); transition: opacity 2.2s ease-out; }
+/* Der Raum dahinter kommt langsamer näher als die Wand davor: Er wird im Fenster kleiner, man sieht mehr von ihm. */
+@keyframes pane-drift { from { transform: scale(1.16); } to { transform: scale(1.02); } }
+.pane__lead { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; border-radius: calc(10 * var(--vw)) calc(10 * var(--vw)) 0 0; }
+.window[data-single] [data-place="0"] .pane__lead { border-radius: 50% 50% 0 0 / 42% 42% 0 0; }
+.pane__shade { stroke: #120b1a; stroke-width: calc(0.28 * var(--vw)); }
+.pane__shade--thin { stroke-width: calc(0.12 * var(--vw)); opacity: 0.85; }
+.pane__rim { stroke: #d9a56a; stroke-width: 1px; opacity: 0.5; }
+.pane__halo { position: absolute; inset: -34% -70% -8%; background: radial-gradient(closest-side, var(--glow), transparent); opacity: calc(var(--light) * 0.2); transition: opacity 2.2s ease-out; }
+
+.window__floor { position: absolute; inset: var(--edge) 0 0; overflow: hidden; background: linear-gradient(#1a1024, #0b0712 85%); }
+.window__mirror { top: 0; transform: scaleY(-1); filter: blur(4px) saturate(1.15) brightness(1.25); opacity: 0.95; }
+.window__mirror .pane::before { display: none; }
+.window__mirror .pane__glass img { animation: none; transform: scale(1.06); }
+.window__floor::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, rgb(11 7 18 / 0.38) 40%, rgb(11 7 18 / 0.94) 92%); }
+
+/* Die Schrift steht hier im Boden unter der Linie, über ihr stehen die Fenster. */
+.window .load__name { bottom: auto; top: calc(var(--edge) + 0.5em); }
+.window .load__below { top: calc(var(--edge) + max(24px, 3.1 * var(--vw)) * 1.75); }
+.window .load__menu { top: 88%; grid-auto-flow: column; align-items: baseline; }
+/* Kapitelwechsel: ein breites Tor, die anderen Fenster bleiben Nacht. */
+.window[data-single] .pane[data-place="0"] { width: calc(37 * var(--vw)); height: calc(67 * var(--vh)); }
+.window[data-single] .pane[data-place="0"] .pane__glass, .window[data-single] .pane[data-place="0"]::before { border-radius: 50% 50% 0 0 / 42% 42% 0 0; }
+.window[data-single] .pane[data-place="1"] { width: calc(12 * var(--vw)); height: calc(46 * var(--vh)); }
+.window[data-single] .pane[data-place="2"] { width: calc(9.5 * var(--vw)); height: calc(38 * var(--vh)); }
+.window[data-phase="failed"] .pane__lit { opacity: 0; }
+.window[data-phase="failed"] .load__name { display: none; }
+@media (prefers-reduced-motion: reduce) { .window__hall, .pane__glass img { animation: none; } }

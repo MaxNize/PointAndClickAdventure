@@ -1,0 +1,26 @@
+/* Richtung 1, „Die Kante“. Von hinten nach vorn: Raum (dunkel, hell, Vordergrund), Staub, zwei Blenden mit Loch um die Linie, Boden für die Schrift. */
+.edge__room { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.3s ease-in; }
+.edge__room[data-shown] { opacity: 1; transition: opacity 0.4s; }
+/* Ruhige Fahrt nach vorn. Ihr Fluchtpunkt liegt auf der Linie, deshalb bleibt die Kante des Raums dort liegen. */
+.edge__far, .edge__front { position: absolute; inset: 0; transform-origin: 50% var(--edge); }
+.edge__room[data-shown] .edge__far { animation: edge-far 46s linear both; }
+.edge__room[data-shown] .edge__front { animation: edge-front 46s linear both; }
+@keyframes edge-far { from { transform: scale(1.015); } to { transform: scale(1.13); } }
+@keyframes edge-front { from { transform: scale(1.03); } to { transform: scale(1.42); } }
+.edge__room img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--edge); }
+/* Das helle Bild zweimal: zuerst nur im Oval um die Linie, da liegen die Lichtbahnen auf dem Boden, danach überall bis in die Gewölbe. */
+.edge__first { opacity: clamp(0, calc(var(--share) * 2.4 + 0.04), 1); transition: opacity 1.4s ease-out; mask-image: radial-gradient(58% 34% at 50% var(--edge), #000 25%, #0008 60%, transparent); }
+.edge__lit { opacity: clamp(0, calc((var(--share) - 0.3) * 1.5), 1); transition: opacity 1.8s ease-out; }
+
+/* Erst ein Schlitz um die Linie, dann ein weites Oval, am Ende das ganze Bild. */
+.edge__slit, .edge__veil { position: absolute; inset: 0; transition: opacity 1.6s ease-out; }
+.edge__slit { background: radial-gradient(64% 40% at 50% var(--edge), transparent 0%, #0d081566 45%, #0d0815b8 80%, #0d0815d4 100%); opacity: calc(1 - clamp(0, calc(var(--share) * 2.6), 1)); }
+.edge__veil { background: radial-gradient(62% 58% at 50% var(--edge), transparent 25%, #0d081570 66%, #0d0815c4 100%); opacity: calc(1 - clamp(0, calc((var(--share) - 0.1) * 1.4), 1)); }
+.edge[data-closing] :is(.edge__slit, .edge__veil), .edge[data-phase="failed"] :is(.edge__slit, .edge__veil) { opacity: 1; transition: opacity 1.8s ease-in; }
+.edge[data-closing] :is(.edge__first, .edge__lit), .edge[data-phase="failed"] :is(.edge__first, .edge__lit) { opacity: 0; transition: opacity 1.7s ease-in; }
+.edge__ground { position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, rgb(13 8 21 / 0.42) 42%, rgb(13 8 21 / 0.72)); }
+
+.edge__dust { position: absolute; inset: 0; opacity: calc(var(--share) * 0.8); transition: opacity 2s; }
+.edge__dust i { position: absolute; border-radius: 50%; background: #ffe9c4; opacity: 0; animation: edge-dust 20s linear infinite; }
+@keyframes edge-dust { 12% { opacity: 0.55; } 50% { opacity: 0.2; } 82% { opacity: 0.6; } to { opacity: 0; transform: translate(70px, -120px); } }
+@media (prefers-reduced-motion: reduce) { .edge__room[data-shown] :is(.edge__far, .edge__front) { animation: none; } .edge__dust { display: none; } }
