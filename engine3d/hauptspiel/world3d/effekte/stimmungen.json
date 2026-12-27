@@ -8,7 +8,7 @@
     "splitterlicht": { "exposure": 0.76, "contrast": 1.2 },
     "mondlicht": { "exposure": 1, "contrast": 1.06 },
     "splitterweg": { "exposure": 0.86, "contrast": 1.14 },
-    "zimmer-abend": { "shadows": "#b0a8f0", "lights": "#ffe6c4", "exposure": 1, "contrast": 1.06, "saturation": 0.95 },
+    "zimmer-abend": { "exposure": 1, "contrast": 1.06 },
     "angehaltener-atem": { "exposure": 0.8, "contrast": 1.08 }
   },
   "rules": []

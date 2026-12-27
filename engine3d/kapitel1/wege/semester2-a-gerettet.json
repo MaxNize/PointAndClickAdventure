@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "zimmer",
+    "player": { "x": 470, "y": 350, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "honor.vorgestellt",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "gebet.gesprochen",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "k1.w2.vitrine",
+      "k1.w2.schlaf",
+      "k1.w4.leihzettel",
+      "k1.r09.begonnen",
+      "k1.r09.geloest",
+      "k1.r07.begonnen",
+      "k1.r07.geloest",
+      "festsaal.betreten",
+      "k1.w20.honor-weg",
+      "k1.w20.schlaf",
+      "zeit.s2w1"
+    ],
+    "inventory": [
+      { "item": "splitter", "count": 1 },
+      { "item": "pruefungspreis", "count": 1 },
+      { "item": "klaerwasser", "count": 1 }
+    ]
+  },
+  "steps": [
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "still" },
+    { "do": "choose", "option": "gesagt" },
+    { "do": "choose", "option": "bist" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "choose", "option": "kostet" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "interact", "target": "fortuna-cuprum-schueler-mit-schulden", "verb": "talk" },
+    { "do": "choose", "option": "schlimm" },
+    { "do": "choose", "option": "dafuer" },
+    { "do": "choose", "option": "waage" },
+    { "do": "interact", "target": "hotspot-waage", "verb": "use" },
+    { "do": "choose", "option": "medaille" },
+    { "do": "choose", "option": "geben" },
+    { "do": "choose", "option": "klaerwasser" },
+    { "do": "choose", "option": "ruhe" },
+    { "do": "choose", "option": "decke" }
+  ],
+  "expect": {
+    "flags": [
+      "rettung.fortuna",
+      "k1.r08.gab-medaille",
+      "k1.r08.vorbei",
+      "k1.s2.heilkunde",
+      "k1.s2.w5-vorbei",
+      "zeit.s2w5"
+    ],
+    "without": ["zeit.s2w3", "zeit.s2w1", "tag.abend", "k1.r08.abgelehnt", "k1.r08.splitter"],
+    "items": ["splitter", "klaerwasser"],
+    "ended": true
+  }
+}

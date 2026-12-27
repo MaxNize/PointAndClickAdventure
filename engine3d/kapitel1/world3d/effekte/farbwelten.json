@@ -11,6 +11,6 @@
   "rules": [
     { "palette": "albedo", "when": { "flag": "kapitel1.begonnen" } },
     { "palette": "albedo-winter", "when": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] } },
-    { "palette": "albedo-fruehling", "when": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w14" }] } }
+    { "palette": "albedo-fruehling", "when": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w3" }, { "flag": "zeit.s2w5" }, { "flag": "zeit.s2w14" }] } }
   ]
 }

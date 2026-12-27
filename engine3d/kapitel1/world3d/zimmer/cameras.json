@@ -26,6 +26,12 @@
       "target": [4.7, 1.38, 1.2],
       "fov": 32
     },
-    "gespraech-letzter-abend-knoten-start": { "position": [3.95, 1.3, 4.8], "target": [3.95, 1.1, 1.3], "fov": 34 }
+    "gespraech-letzter-abend-knoten-start": { "position": [3.95, 1.3, 4.8], "target": [3.95, 1.1, 1.3], "fov": 34 },
+    "gespraech-r08-fortuna-fortuna-cuprum-schueler-mit-schulden": {
+      "position": [3.7, 1.5, 3.1],
+      "target": [4.7, 1.38, 1.2],
+      "fov": 32
+    },
+    "gespraech-r08-fortuna-player": { "position": [5.1, 1.5, 3.1], "target": [3.85, 1.42, 1.75], "fov": 32 }
   }
 }

@@ -4,6 +4,7 @@ import { Vector3, type Node, type Texture } from "three/webgpu";
 import { Color } from "three/webgpu";
 import { dFdx, dFdy, exp, float, int, mix, normalize, pow, saturate, sin, smoothstep, texture, uniform, vec2, vec3 } from "three/tsl";
 import { DISC, SUN } from "./plan.ts";
+import { HEAVEN, type Rgb } from "./tones.ts";
 
 export type F = Node<"float">;
 export type V2 = Node<"vec2">;
@@ -11,6 +12,8 @@ export type V3 = Node<"vec3">;
 /** TSL-Typen kennen nicht jede Mischung aus Zahl und Knoten, hier steht die Umwandlung einmal. */
 export const as = <T>(node: unknown): T => node as T;
 export const tone = (hex: string): V3 => as<V3>(uniform(new Color(hex)));
+/** Licht aus tones.ts */
+export const beam = (rgb: Rgb): V3 => as<V3>(vec3(...rgb));
 
 export const createAir = (clouds: Texture) => {
   const time = uniform(0), before = uniform(0), gale = uniform(1), eye = uniform(new Vector3()), eyeBefore = uniform(new Vector3());
@@ -19,17 +22,17 @@ export const createAir = (clouds: Texture) => {
   /** Glimmen der Risse im Incendium */
   const ember = uniform(1);
   const disc = uniform(new Vector3(...DISC)), sun = uniform(new Vector3(...SUN));
-  const violet = tone("#42243a"), rose = tone("#9a4e44"), amber = tone("#e8a16a"), gold = tone("#ffcf6b");
+  const violet = tone(HEAVEN.violet), rose = tone(HEAVEN.rose), amber = tone(HEAVEN.amber), gold = tone(HEAVEN.gold);
 
   /** Himmel ohne Wolken und Scheibe. `strength`: wie viel vom Schein um die Sonne dazukommt */
   const glow = (way: V3, strength = 1): V3 => {
     const up = as<F>(way.y.max(0)), near = as<F>(saturate(way.dot(disc))).toVar(), side = as<F>(pow(near.mul(0.5).add(0.5), 3));
-    const ember = mix(rose.mul(0.95), amber.mul(1.7), side), base = mix(mix(ember, rose.mul(side.mul(1.15).add(0.55)), smoothstep(0.0, 0.17, up)), violet.mul(1.05), smoothstep(0.1, 0.42, up));
+    const ember = mix(rose.mul(0.95), amber.mul(1.7), side), base = mix(mix(ember, rose.mul(side.mul(1.15).add(0.55)), smoothstep(0.0, HEAVEN.bands[0], up)), violet.mul(1.05), smoothstep(0.1, HEAVEN.bands[1], up));
     const low = exp(up.mul(-9)).mul(0.75).add(0.25), halo = pow(near, 26).mul(0.55).add(pow(near, 420).mul(3.4)).mul(low), core = pow(near, 3200).mul(2.4);
-    return as<V3>(base.add(gold.mul(halo).mul(strength)).add(vec3(1, 0.72, 0.34).mul(core).mul(strength)));
+    return as<V3>(base.add(gold.mul(halo).mul(strength)).add(beam(HEAVEN.core).mul(core).mul(strength)));
   };
   /** Vor der Blende bleibt vom Abend nur ein violetter Schein. */
-  const veil = (color: V3): V3 => as<V3>(mix(vec3(0.24, 0.15, 0.3).mul(color.dot(vec3(0.3, 0.5, 0.2)).mul(0.22).add(0.012)), color, open));
+  const veil = (color: V3): V3 => as<V3>(mix(beam(HEAVEN.veil).mul(color.dot(beam(HEAVEN.weigh)).mul(0.22).add(0.012)), color, open));
 
   /** Eine Wolkenschicht: Dichte und wie weit die Sonne von unten hineinleuchtet. Ein zweiter, feiner Griff franst die Ränder aus. */
   const layer = (way: V3, size: V2, speed: number, channel: "r" | "g", from: number, to: number) => {
@@ -40,12 +43,12 @@ export const createAir = (clouds: Texture) => {
   };
   const sky = (way: V3): V3 => {
     const base = glow(way).toVar(), near = as<F>(saturate(way.dot(disc))).toVar(), low = as<F>(smoothstep(0.004, 0.05, way.y));
-    const shine = as<V3>(base.add(vec3(9, 5.6, 2.3).mul(smoothstep(0.0128, 0.0112, way.dot(disc).acos()).mul(open))));
+    const shine = as<V3>(base.add(beam(HEAVEN.disc).mul(smoothstep(0.0128, 0.0112, way.dot(disc).acos()).mul(open))));
     const high = layer(way, as<V2>(vec2(0.3, 0.42)), 0.0016, "g", 0.52, 0.92), deep = layer(way, as<V2>(vec2(0.36, 0.7)), 0.0034, "r", 0.54, 0.74);
     // Weit weg von der Sonne glühen nur noch die Ränder, rosa statt golden.
-    const warm = as<V3>(mix(rose.mul(0.85), vec3(1.25, 0.66, 0.27), pow(near, 48))), dark = as<V3>(mix(violet.mul(0.42), rose.mul(0.42), pow(near, 30)));
+    const warm = as<V3>(mix(rose.mul(0.85), beam(HEAVEN.cloud), pow(near, 48))), dark = as<V3>(mix(violet.mul(HEAVEN.shadow[0]), rose.mul(HEAVEN.shadow[1]), pow(near, 30)));
     const thin = mix(shine, warm.mul(high.lit.mul(0.9).add(0.3)), high.cover.mul(0.62).mul(low));
-    return as<V3>(mix(thin, mix(dark, warm, pow(deep.lit, 1.8)), deep.cover.mul(0.6).mul(low).mul(as<F>(smoothstep(0.62, 0.16, way.y)).mul(0.75).add(0.25))));
+    return as<V3>(mix(thin, mix(dark, warm, pow(deep.lit, 1.8)), deep.cover.mul(HEAVEN.shadow[2]).mul(low).mul(as<F>(smoothstep(0.62, 0.16, way.y)).mul(0.75).add(0.25))));
   };
 
   /** Dunst nach Entfernung, in Senken dichter. Zur Sonne hin leuchtet er. */

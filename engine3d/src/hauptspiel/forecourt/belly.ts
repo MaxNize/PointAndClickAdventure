@@ -4,9 +4,8 @@ import { Color, HemisphereLight, Vector3 } from "three/webgpu";
 import { normalWorld, positionWorld, smoothstep, uniform } from "three/tsl";
 import type { Walker } from "../../world/walk/walker.ts";
 import { as, type F, type V3 } from "./air.ts";
+import { GROUND } from "./tones.ts";
 
-/** Grundlicht vom Boden, überall am Gefährt (index.ts, `lamps`) */
-export const GROUND = 0x5a3426;
 /** So oft kommt es unter dem Bauch noch dazu, zusammen also das Fünffache */
 const MORE = 4;
 /** Halbe Länge, halbe Breite und Höhe (m) des Raums unter dem Rumpf: bis `full` ganz, ab `none` nichts */

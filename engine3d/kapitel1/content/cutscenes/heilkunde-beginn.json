@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "heilkunde-beginn",
+  "steps": [
+    { "type": "wait", "ms": 6400 },
+    {
+      "type": "say",
+      "text": "Schön, dass ihr alle da seid. WER hat das Kraut ungewaschen in den Kessel geworfen? Setzt euch, meine Lieben.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    {
+      "type": "say",
+      "text": "Sanare Spina, Heilkunde. Heute lernt ihr drei Dinge. Wunde, Puls, Haut. In DIESER Reihenfolge.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "setFlag", "flag": "sanare.vorgestellt" },
+    { "type": "say", "text": "Darf man die Wunde anfassen?", "speaker": "audacia-ferrum-neue-freundin" },
+    {
+      "type": "say",
+      "text": "Mit sauberen Händen, Liebes. Also NICHT mit deinen.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "wait", "ms": 500 }
+  ]
+}

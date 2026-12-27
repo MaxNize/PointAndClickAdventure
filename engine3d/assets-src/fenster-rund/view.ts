@@ -1,17 +1,15 @@
 // Was man durch das runde Fenster sieht: die Pilgerstadt im Krater, das Incendium, einen Turm der Akademie. Unbeleuchtet
-// (`bild`), Dunst und Gegenlicht sind gemalt, einmal für die Dämmerung und einmal für den Abend. Die Standardkamera schaut von
-// oben durch das Fenster, der Horizont liegt deshalb tief: Er soll im unteren Viertel der Öffnung stehen.
+// (`bild`), Dunst und Gegenlicht sind gemalt, je Farbwelt für Tag und Abend. Himmel und Farben sind die des Korridors: Beide
+// Räume sehen dieselbe Landschaft. Die Standardkamera schaut von oben durch das Fenster, der Horizont liegt deshalb tief.
 import { BufferAttribute, BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
+import * as far from "../aussicht-korridor/brush.ts";
+import { clamp, isDay, mix, PALETTE, rgb, type Tone } from "../aussicht-korridor/brush.ts";
+import { LIGHT } from "../aussicht-korridor/land.ts";
 import { coat, DEPTH, depthOf, type Face, type Light, ring, rock, unitOf } from "../aussicht-korridor/ring.ts";
+import { skyTone } from "../aussicht-korridor/sky.ts";
 import { WINDOW } from "./measures.ts";
-
-export type Hour = "tag" | "abend";
-type Tone = readonly [number, number, number];
-const rgb = (hex: number): Tone => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
-const clamp = (t: number) => Math.min(1, Math.max(0, t));
-const mix = (a: Tone, b: Tone, t: number): Tone => a.map((v, i) => v + (b[i] - v) * clamp(t)) as unknown as Tone;
 
 /** Standardkamera, vom Ursprung des Fensters aus gesehen (base.json) */
 const EYE: V3 = [3 - WINDOW.x, 2.75 - WINDOW.sill, 8.8];
@@ -23,12 +21,10 @@ export const seen = (x: number, y: number, z: number): V3 => {
 /** Größe in der Öffnung → Größe in der Tiefe z */
 export const scaleAt = (z: number) => (EYE[2] - z) / EYE[2];
 /** Die Kamera reicht 60 m weit (startGame.ts), deshalb endet die Kulisse hier. */
-export const SKY = -46, HORIZON = 0.4, SUN: V2 = [0.23, 0.52], MOON: V2 = [0.29, 1.2], STONE: V2 = [-0.135, 0.36];
+export const SKY = -46, HORIZON = 0.4, SUN: V2 = [0.23, 0.62], MOON: V2 = [0.29, 1.2], STONE: V2 = [-0.135, 0.36];
 
-const PALETTE = {
-  tag: { stops: [[-9, 0xffdfa6], [0, 0xffd592], [1.1, 0xf6b26e], [3, 0xd98058], [6, 0x9a4e4a], [11, 0x5c3044], [20, 0x3a2038]], haze: 0xf0a868, near: 0x2c1a20, town: 0x7a4038, stone: 0x5a2e30, lamp: 0xffd890, lit: 0.16, rim: 0xffcf88 },
-  abend: { stops: [[-9, 0x7e4a58], [0, 0x74455a], [1.4, 0x5a3a5c], [3.6, 0x3c305c], [7, 0x2a2850], [12, 0x1c1c3e], [20, 0x14142e]], haze: 0x5c3e5a, near: 0x0e0c16, town: 0x241c30, stone: 0x18121e, lamp: 0xffc868, lit: 0.6, rim: 0x7c84b8 },
-} as const;
+/** `glut` und `abend`: Prolog. `silber` und `silbernacht`: Kapitel 1 */
+export type Hour = Exclude<far.Hour, "tag">;
 
 /** Sammelt gemalte Vielecke. RGB der Vertexfarbe ist die sichtbare Farbe, A = 0: keine Umgebungsverdeckung. */
 class Painting {
@@ -53,19 +49,37 @@ class Painting {
   }
 }
 
-function skyTone(kit: Kit, hour: Hour, [x, y]: V3): Tone {
-  const { stops, rim } = PALETTE[hour], [, base] = seen(0, HORIZON, SKY), h = (y - base) * 1.25, k = Math.max(1, stops.findIndex(([at]) => at > h)), [a, from] = stops[k - 1], [b, to] = stops[k];
-  let tone = mix(rgb(from), rgb(to), (h - a) / (b - a));
-  // Lange Wolkenbänder, von unten beleuchtet
-  const band = kit.noise(x * 0.13 + 3, h * 0.8, hour === "tag" ? 1 : 5), cloud = clamp((band - 0.5) * 4) * clamp(h / 1.2) * clamp((16 - h) / 8);
-  tone = mix(tone, mix(rgb(hour === "tag" ? 0x8a3f48 : 0x1e1a38), rgb(rim), (kit.noise(x * 0.13 + 3, (h - 0.35) * 0.8, hour === "tag" ? 1 : 5) < band ? 0.5 : 0.1)), cloud * 0.62);
-  const [sx, sy] = seen(...(hour === "tag" ? SUN : MOON), SKY), d = Math.hypot((x - sx) * 0.75, y - sy);
-  return mix(tone, rgb(hour === "tag" ? 0xfff0c0 : 0x8f94c8), Math.exp(-d * (hour === "tag" ? 0.42 : 0.7)) * (hour === "tag" ? 0.85 : 0.5));
+/** Derselbe Himmel wie im Korridor, so verschoben, dass Sonne und Mond an ihrem Platz in diesem Fenster stehen */
+const [, BASE] = seen(0, HORIZON, SKY), FAR_BASE = far.heightAt(far.HORIZON, far.SKY);
+const DRIFT: Record<Hour, number> = { glut: 14, abend: 0, silber: 0, silbernacht: 0 };
+function toneAt(kit: Kit, hour: Hour, x: number, y: number): Tone {
+  const [here, there] = isDay(hour) ? [SUN, far.SUN] : [MOON, far.MOON];
+  return skyTone(kit, hour, x - seen(...here, SKY)[0] + there[0] * far.scaleAt(far.SKY), y - BASE + FAR_BASE, DRIFT[hour]);
 }
 
+const steps = (from: number, to: number, by: (at: number) => number): number[] => { const out = [from]; while (out.at(-1)! < to) out.push(out.at(-1)! + by(out.at(-1)!)); return out; };
+/** Eng gemalt, wo man den Himmel durchs Fenster sieht, sonst grob */
 function sky(kit: Kit, p: Painting, hour: Hour): void {
-  const xs = Array.from({ length: 81 }, (_, i) => -46 + i * 1.35), ys = [...Array.from({ length: 49 }, (_, i) => -13 + i * 0.4), 9, 12, 16, 22, 30, 42], tone = (q: V3) => skyTone(kit, hour, q);
-  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) p.poly([[xs[i], ys[j], SKY], [xs[i + 1], ys[j], SKY], [xs[i + 1], ys[j + 1], SKY], [xs[i], ys[j + 1], SKY]], tone);
+  const xs = steps(-46, 62, (x) => (x >= -2 && x < 11 ? 0.32 : x > -14 && x < 24 ? 1.2 : 4)), ys = steps(-13, 42, (y) => (y >= -5 && y < 6 ? 0.26 : y < 12 ? 0.8 : 5));
+  const tone = xs.map((x) => ys.map((y) => toneAt(kit, hour, x, y)));
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
+    const corners = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]] as const, spots = corners.map(([a, b]): V3 => [xs[a], ys[b], SKY]);
+    p.poly(spots, (q) => { const [a, b] = corners[spots.indexOf(q)]; return tone[a][b]; });
+  }
+}
+
+/** Die Sonne im Prolog ist gemalt statt leuchtend, so bleibt sie tiefrot. Davor hängen schmale Wolkenbänke, die unten glühen. */
+const EMBER = 0.09, STREAKS: readonly (readonly [x: number, y: number, wide: number, high: number])[] = [[0.27, 0.652, 0.42, 0.022], [0.14, 0.604, 0.34, 0.016], [0.36, 0.69, 0.24, 0.009], [0.31, 0.572, 0.22, 0.008]], PARTS = 28;
+function ember(kit: Kit, p: Painting): void {
+  const z = SKY + 0.6, low = seen(0, SUN[1] - EMBER, z)[1], high = seen(0, SUN[1] + EMBER, z)[1];
+  p.poly(Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2; return seen(SUN[0] + Math.cos(a) * EMBER, SUN[1] + Math.sin(a) * EMBER, z); }), (q) => mix(rgb(0xff5426), rgb(0xffa660), (q[1] - low) / (high - low)));
+  for (const [k, [x, y, wide, high]] of STREAKS.entries()) for (const [up, tone] of [[1, rgb(0x1c0b18)], [-1, rgb(0x8c2a20)]] as const) {
+    const spot = (i: number, out: number): readonly [V3, number] => { const t = (i / PARTS) * 2 - 1, lump = 0.45 + 1.1 * kit.noise(t * 3.4 + k * 7, up, 9); return [seen(x + t * wide, y + kit.noise(t * 1.6, k, 5) * 0.01 + out * up * high * (1 - t * t) * lump * (up > 0 ? 1 : 0.5), z + 0.3), t]; };
+    for (let i = 0; i < PARTS; i++) {
+      const four = [spot(i, 0), spot(i + 1, 0), spot(i + 1, 1), spot(i, 1)], order = up > 0 ? four : four.reverse(), spots = order.map(([at]) => at);
+      p.poly(spots, (q) => { const [, t] = order[spots.indexOf(q)]; return mix(tone, toneAt(kit, "glut", q[0], q[1]), Math.abs(t) ** 2.2); });
+    }
+  }
 }
 
 /** Höhenzug: Oberkante `y` in der Öffnung, unten löst er sich im Dunst auf */
@@ -80,10 +94,10 @@ function ridge(kit: Kit, p: Painting, z: number, y: number, rough: number, tone:
 }
 
 /** Haus der Pilgerstadt: Wand, Giebel, Fenster mit Licht */
-function house(p: Painting, z: number, [x, y]: V2, w: number, h: number, roof: number, tone: Tone, haze: Tone, light: Tone | undefined): void {
+function house(p: Painting, z: number, [x, y]: V2, w: number, h: number, roof: number, tone: Tone, haze: Tone, dark: Tone, light: Tone | undefined): void {
   const low = seen(0, y - 0.12, z)[1], high = seen(0, y + h, z)[1], fog = (q: V3) => mix(haze, tone, (q[1] - low) / (high - low));
   p.poly([seen(x, y - 0.12, z), seen(x + w, y - 0.12, z), seen(x + w, y + h, z), seen(x, y + h, z)], fog);
-  p.poly([seen(x - 0.003, y + h, z), seen(x + w + 0.003, y + h, z), seen(x + w / 2, y + h + roof, z)], mix(tone, rgb(0x120a10), 0.3));
+  p.poly([seen(x - 0.003, y + h, z), seen(x + w + 0.003, y + h, z), seen(x + w / 2, y + h + roof, z)], mix(tone, dark, 0.3));
   if (light) p.poly([seen(x + w * 0.35, y + h * 0.35, z + 0.05), seen(x + w * 0.35 + 0.006, y + h * 0.35, z + 0.05), seen(x + w * 0.35 + 0.006, y + h * 0.35 + 0.009, z + 0.05), seen(x + w * 0.35, y + h * 0.35 + 0.009, z + 0.05)], light);
 }
 
@@ -93,17 +107,13 @@ function town(kit: Kit, p: Painting, hour: Hour): void {
     const tone = mix(rgb(c.town), haze, fog);
     for (let x = -2.4; x < 3; x += size * (0.7 + random() * 0.7)) {
       const tower = random() < 0.09, w = size * (tower ? 0.4 : 0.7 + random() * 0.7), h = size * (tower ? 2 : 0.5 + random() * 0.7);
-      house(p, z - random(), [x, y + (random() - 0.5) * size * 0.7], w, h, size * (tower ? 1.3 : 0.45), mix(tone, rgb(0x100a14), random() * 0.18), mix(haze, tone, 0.3), random() < c.lit ? mix(rgb(c.lamp), haze, fog * 0.5) : undefined);
+      house(p, z - random(), [x, y + (random() - 0.5) * size * 0.7], w, h, size * (tower ? 1.3 : 0.45), mix(tone, rgb(c.near), random() * 0.18), mix(haze, tone, 0.3), rgb(c.near), random() < c.lit ? mix(rgb(c.lamp), haze, fog * 0.5) : undefined);
     }
   }
 }
 
 /** Halbmesser des Steins im Bild */
 const SIZE = 0.165;
-const LIGHT: Record<Hour, Light> = {
-  tag: { wall: rgb(0x3e1c22), haze: rgb(PALETTE.tag.haze), edge: rgb(PALETTE.tag.rim), ember: rgb(0xffb068), lamp: rgb(PALETTE.tag.lamp), fire: 0.25, fog: 0.12 },
-  abend: { wall: rgb(0x100c16), haze: rgb(PALETTE.abend.haze), edge: rgb(PALETTE.abend.rim), ember: rgb(0xc05a3c), lamp: rgb(0xffb450), fire: 1, fog: 0.1 },
-};
 /** Der Ring aus Bogengängen. Vom Fuß des Steins aus in Metern gerechnet, hier in den Maßstab des Fensters gebracht. */
 function arena(p: Painting, faces: readonly Face[], light: Light): void {
   const unit = unitOf(SIZE);
@@ -131,7 +141,7 @@ function tower(p: Painting, hour: Hour): void {
   p.poly([seen(x0 - 0.03, 0.8, z), seen(x1 + 0.03, 0.8, z), seen((x0 + x1) / 2, 1.42, z)], mix(dark, haze, 0.12));
   p.poly([seen(x1 + 0.024, 0.8, z + 0.02), seen(x1 + 0.03, 0.8, z + 0.02), seen((x0 + x1) / 2, 1.43, z + 0.02), seen((x0 + x1) / 2, 1.42, z + 0.02)], mix(rgb(c.rim), haze, 0.3));
   p.poly([seen(x1 - 0.005, -0.7, z + 0.02), seen(x1, -0.7, z + 0.02), seen(x1, 0.77, z + 0.02), seen(x1 - 0.005, 0.77, z + 0.02)], mix(rgb(c.rim), dark, 0.35));
-  for (const [x, y] of [[-0.505, 0.55], [-0.505, 0.2]] as const) p.poly([seen(x, y, z + 0.05), seen(x + 0.028, y, z + 0.05), seen(x + 0.028, y + 0.055, z + 0.05), seen(x + 0.014, y + 0.075, z + 0.05), seen(x, y + 0.055, z + 0.05)], mix(rgb(c.lamp), dark, hour === "tag" ? 0.25 : 0));
+  for (const [x, y] of [[-0.505, 0.55], [-0.505, 0.2]] as const) p.poly([seen(x, y, z + 0.05), seen(x + 0.028, y, z + 0.05), seen(x + 0.028, y + 0.055, z + 0.05), seen(x + 0.014, y + 0.075, z + 0.05), seen(x, y + 0.055, z + 0.05)], mix(rgb(c.lamp), dark, isDay(hour) ? 0.25 : 0));
 }
 
 function stars(kit: Kit, p: Painting): void {
@@ -142,12 +152,14 @@ function stars(kit: Kit, p: Painting): void {
   }
 }
 
-export const disc = (kit: Kit, at: V2, r: number): BufferGeometry => kit.place(kit.lathe([[0, 0], [r * scaleAt(SKY + 1), 0], [0, 0.02]], { segments: 48, bevel: 0 }), { at: seen(...at, SKY + 1), rotate: [90, 0, 0] });
+/** Mond als Scheibe, zur Kamera gedreht */
+export const moon = (kit: Kit): BufferGeometry => kit.place(kit.lathe([[0, 0], [0.135 * scaleAt(SKY + 1), 0], [0, 0.02]], { segments: 48, bevel: 0 }), { at: seen(...MOON, SKY + 1), rotate: [90, 0, 0] });
 
 export function view(kit: Kit, hour: Hour): { painting: BufferGeometry; cracks: BufferGeometry[] } {
   const p = new Painting(), c = PALETTE[hour], haze = rgb(c.haze);
   sky(kit, p, hour);
-  if (hour === "abend") stars(kit, p);
+  if (hour === "glut") ember(kit, p);
+  if (!isDay(hour)) stars(kit, p);
   ridge(kit, p, -44, HORIZON + 0.015, 0.05, mix(rgb(c.town), haze, 0.72), haze, mix(rgb(c.rim), haze, 0.4));
   const { back, front } = ring(kit.rng("ring-zimmer"));
   arena(p, back, LIGHT[hour]);

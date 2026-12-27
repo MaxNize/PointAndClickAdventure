@@ -3,6 +3,7 @@ import { BoxGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, ExtrudeG
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { V3 } from "../plan.ts";
 import { dress, SMOKE, SOLID } from "../shapes.ts";
+import { AFAR } from "../tones.ts";
 import { dice } from "../soil/fields.ts";
 import { around, clad, flat, STONE, type Lay } from "./skin.ts";
 
@@ -89,7 +90,7 @@ export function smoke([x, y, z]: V3, tall: number, lean: number, dense = 1): Par
     p.setXYZ(i, x + lean * k ** 1.5 + side * half, y + tall * k, z);
   }
   g.computeVertexNormals();
-  const flat = g.toNonIndexed(), source = g.index!, out = dress(flat, "#4a2a30", SMOKE), look = out.attributes.look!;
+  const flat = g.toNonIndexed(), source = g.index!, out = dress(flat, AFAR.smoke, SMOKE), look = out.attributes.look!;
   for (let i = 0; i < source.count; i++) look.setY(i, fade[source.getX(i)]!);
   return out;
 }

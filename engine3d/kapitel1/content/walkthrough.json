@@ -136,6 +136,25 @@
     { "do": "choose", "option": "abgeholt" },
     { "do": "interact", "target": "cura-lana-adoptivmutter", "verb": "talk" },
     { "do": "choose", "option": "vermisst" },
-    { "do": "interact", "target": "hotspot-tor", "verb": "use" }
+    { "do": "interact", "target": "hotspot-tor", "verb": "use" },
+    { "do": "choose", "option": "still" },
+    { "do": "choose", "option": "gesagt" },
+    { "do": "choose", "option": "bist" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "choose", "option": "kostet" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "interact", "target": "fortuna-cuprum-schueler-mit-schulden", "verb": "talk" },
+    { "do": "choose", "option": "schlimm" },
+    { "do": "choose", "option": "dafuer" },
+    { "do": "choose", "option": "waage" },
+    { "do": "interact", "target": "hotspot-waage", "verb": "use" },
+    { "do": "choose", "option": "medaille" },
+    { "do": "choose", "option": "geben" },
+    { "do": "choose", "option": "klaerwasser" },
+    { "do": "choose", "option": "ruhe" },
+    { "do": "choose", "option": "decke" }
   ]
 }
