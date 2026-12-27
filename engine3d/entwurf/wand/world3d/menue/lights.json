@@ -1,0 +1,5 @@
+{ "schemaVersion": 1,
+  "look": { "palette": "vorlage", "ambient": { "sky": "#6c6494", "ground": "#4a3048", "intensity": 0.5 }, "environment": { "from": [2.7, 1.2, 1.6], "intensity": 0.5 }, "picture": { "exposure": 1, "bloom": 0.3, "vignette": 0.5, "occlusion": 0.9 } },
+  "lights": {
+    "lampe": { "type": "point", "role": "lampe", "position": [2.76, 1.0, 0.34], "color": "#ffb050", "intensity": 7, "range": 4.6, "decay": 1.6, "shadow": "static", "radius": 0.05 },
+    "streif": { "type": "spot", "role": "lampe", "position": [2.9, 0.86, 0.5], "target": [1.9, 1.6, 0], "color": "#ffa850", "intensity": 12, "range": 4, "decay": 1.3, "angle": 62, "soft": 1 } } }

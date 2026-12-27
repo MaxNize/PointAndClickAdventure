@@ -1,0 +1,37 @@
+/* Richtung „Horizont“. Die Linie liegt auf 74,5 % wie LINE in opening/ride.ts. Bewegt wird nur über transform und opacity. */
+.hz, .hz > div, .hz [data-power], .hz__sun, .hz__pool, .hz__grain, .hz__bands { position: absolute; inset: 0; }
+.hz { overflow: hidden; }
+.hz [data-power] { opacity: 0; }
+.hz > .hz__sky { bottom: 25.5%; overflow: hidden; }
+.hz > .hz__ground { top: 74.5%; overflow: hidden; background: linear-gradient(#1a1024, #0d0815 85%); }
+/* Licht hinter dem Namen: ein weiter Schein im Himmel und ein heller Kern knapp über der Linie */
+.hz__sun { will-change: transform; background:
+  radial-gradient(13% 24% at 50% 100%, #ffe2a6e6, #f29a5e99 34%, #c9654800 100%),
+  radial-gradient(34% 58% at 50% 101%, #e8a16a8c, #9a4e4470 42%, #5c2c4000 100%),
+  radial-gradient(75% 96% at 50% 104%, #7a3a4a8c, #42243a66 55%, #1a102400 100%); }
+/* Dunststreifen, von unten beschienen */
+.hz__bands { mix-blend-mode: soft-light; opacity: 0.55; background:
+  radial-gradient(38% 1.6% at 31% 63%, #ffd9a0, transparent), radial-gradient(52% 2.2% at 68% 71%, #ffcf8a, transparent),
+  radial-gradient(30% 1.2% at 58% 52%, #f3b98a, transparent), radial-gradient(60% 2.6% at 40% 83%, #ffd9a0, transparent); }
+.hz__pool { will-change: transform; background:
+  radial-gradient(16% 60% at 50% 0%, #f2a566b3, #b5665a66 45%, transparent),
+  radial-gradient(52% 118% at 50% -4%, #9a4e44d9, #6a34409e 45%, #2a162a00 100%); }
+.hz__grain { opacity: 0.32; mix-blend-mode: overlay; transform-origin: 50% 0; transform: perspective(420px) rotateX(48deg) scale(2.2, 2.4);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.055 .11' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Eine Kopie des Namens, die stage.ts auf den Boden legt. Die Unschärfe wächst mit der Entfernung, weil die Matrix sie mitvergrößert. */
+.hz__shadow { position: absolute; left: 20%; width: 60%; bottom: 100%; color: #0f0818; opacity: 0.9; transform-origin: 50% 98.73%; will-change: transform; }
+.hz__shadow svg { display: block; width: 100%; margin-bottom: -0.12%; filter: blur(1.2px); }
+.hz > .hz__name { inset: auto 20% 25.5%; }
+.lit { position: relative; }
+.lit__letter { position: absolute; top: -3.43%; height: 108.15%; }
+.lit__letter svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lit__body { fill: #5b3a3c; }
+.lit__face { fill: #ffd089; opacity: 0; will-change: opacity; }
+.lit__face[data-side="below"] { fill: #fff0cf; }
+.hz > .hz__track { inset: 74.5% 20% auto; height: 0; }
+.hz__spark { position: absolute; left: 50%; top: 0; width: 34%; height: 5px; margin: -2.5px 0 0 -17%; will-change: transform; border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, #fff0cf 30%, transparent); box-shadow: 0 0 26px 2px #ffcf8a8c; }
+/* Tritt der Name zurück, bleibt der Horizont */
+.hz__name, .hz__shadow { transition: opacity 0.7s; }
+.hz[data-view="mitwirkende"] .hz__name { opacity: 0.16; }
+.hz[data-view="mitwirkende"] .hz__shadow { opacity: 0.4; }

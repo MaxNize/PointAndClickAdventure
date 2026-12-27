@@ -1,0 +1,31 @@
+// Der Name als Körper im Licht: je Buchstabe eine dunkle Grundform und drei Lagen Flanken, die das Licht von links, rechts und unten
+// fangen. Wie hell jede Lage ist, setzt stage.ts über `opacity`.
+import { memo } from "react";
+import { WORDMARK } from "../../brand/wordmark.ts";
+import { catches, SIDES, type Side } from "./light.ts";
+
+const PAD = 24, STEPS = 8;
+type Letter = (typeof WORDMARK.letters)[number];
+/** Flanken gleicher Helligkeit in einem Pfad, damit wenige Elemente genügen */
+function lit(letter: Letter, side: Side): [number, string][] {
+  const rows = new Map<number, string>();
+  for (const [turn, d] of letter.faces) { const step = Math.round(catches(turn, side) * STEPS); if (step) rows.set(step, (rows.get(step) ?? "") + d); }
+  return [...rows].map(([step, d]) => [step / STEPS, d]);
+}
+const LETTERS = WORDMARK.letters.map((l) => ({ ...l, x: ((l.from + l.to) / 2 / WORDMARK.width) - 0.5, layers: SIDES.map((side) => ({ side, rows: lit(l, side) })) }));
+
+export const LitName = memo(function LitName() {
+  return (
+    <div className="lit" aria-hidden style={{ aspectRatio: `${WORDMARK.width} / ${WORDMARK.base}` }}>
+      {LETTERS.map((l, i) => {
+        const from = l.from - PAD, wide = l.to - l.from + 2 * PAD, box = `${from} ${-PAD} ${wide} ${WORDMARK.height + 2 * PAD}`;
+        return (
+          <span key={i} className="lit__letter" data-at={l.x} style={{ left: `${(from / WORDMARK.width) * 100}%`, width: `${(wide / WORDMARK.width) * 100}%` }}>
+            <svg viewBox={box} className="lit__body"><path d={l.d} /></svg>
+            {l.layers.map(({ side, rows }) => <svg key={side} viewBox={box} className="lit__face" data-side={side}>{rows.map(([k, d]) => <path key={k} fillOpacity={k} d={d} />)}</svg>)}
+          </span>
+        );
+      })}
+    </div>
+  );
+});

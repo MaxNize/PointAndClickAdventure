@@ -1,0 +1,9 @@
+{ "schemaVersion": 1, "id": "menue",
+  "frame": { "position": [0, 0, 0], "rotationY": 0, "height": 2.4, "outline": [[0, 0], [920, 0], [920, 800], [0, 800]] },
+  "cameras": { "standard": { "position": [2.3, 1.086, 3.62], "target": [2.3, 1.086, 0], "fov": 22 } },
+  "assets": [
+    { "id": "menue-wand", "at": [460, 0] },
+    { "id": "tischlampe", "at": [552, 58], "elevation": 0.8 },
+    { "id": "buecherstapel", "at": [492, 66], "rotationY": -14, "elevation": 0.8 }
+  ],
+  "hotspots": {} }

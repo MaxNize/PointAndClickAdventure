@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "lio",
+  "name": "Lio",
+  "height": 300,
+  "speed": 300,
+  "textColor": "#ffffff",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}
