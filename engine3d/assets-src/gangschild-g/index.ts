@@ -3,11 +3,12 @@ import type { BufferGeometry } from "three";
 import { SIGN, signOf } from "../gangschild-a/sign.ts";
 import { strand } from "../kit/cloth.ts";
 import { sheet } from "../kit/ink.ts";
+import type { V2 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 
 /** Staubdecke auf der Oberkante: ungleich hoch, an den Rändern weich, vorn hängt sie ein wenig über */
 function drift(kit: Kit): BufferGeometry {
-  const g = kit.deform(sheet(SIGN.w - 0.004, SIGN.thick + 0.006, 0.001, 48, 4), (p) => {
+  const g = kit.deform(sheet(SIGN.w - 0.004, SIGN.thick + 0.006, 0.001, 36, 4), (p) => {
     const across = Math.max(0, 1 - (p.y / (SIGN.thick / 2 + 0.003)) ** 2), high = 0.004 + 0.014 * kit.noise(p.x * 13, 1, 5) ** 1.5 + 0.004 * kit.noise(p.x * 60, p.y * 60, 5), up = p.z > 0.0005 ? high * across : 0;
     const over = p.y < -SIGN.thick / 2 ? 0.004 + 0.026 * kit.noise(p.x * 21, 3, 5) ** 2 : 0;
     p.set(p.x, SIGN.h / 2 + up - over, -p.y);
@@ -25,10 +26,19 @@ function fluff(kit: Kit): BufferGeometry[] {
   });
 }
 
+/** Staub, der sich vorn auf den Kanten der Bretter gesammelt hat: unten gerade, oben ausgefranst, stellenweise abgefallen */
+const settled = (kit: Kit): BufferGeometry[] => [[0, 0.03], [SIGN.h / 3, 0.013], [(SIGN.h * 2) / 3, 0.011]].flatMap(([y, most], k) => [-0.3, -0.19, -0.08, 0.03, 0.14, 0.215].map((x, i) => {
+  const long = 0.085 + 0.03 * kit.noise(i, k, 8), steps = 8, foot = -SIGN.h / 2 + y! + 0.003;
+  const top = Array.from({ length: steps + 1 }, (_, j): V2 => { const t = 1 - j / steps; return [x + t * long, foot + 0.0012 + most! * Math.sin(Math.PI * t) ** 0.6 * kit.noise((x + t * long) * 34, k * 3, 8) ** 1.4]; });
+  const g = kit.paint(kit.place(kit.extrude([[x, foot], [x + long, foot], ...top], { depth: 0.0008, bevel: 0, rim: 0 }), { at: [0, 0, SIGN.front + 0.0016] }), { tone: 0.6 });
+  g.userData.painted = true;
+  return g;
+}));
+
 export default signOf("g", {
   // Staub hält sich an der Unterkante jedes Bretts und legt sich als Schleier über den Rand
   paint(kit, g) {
     kit.paint(g, { dirt: 0.75, tone: 1, where: ([x, y]) => { const edge = Math.max(0, (Math.hypot(x / 0.31, y / 0.18) - 0.75) * 1.6), seam = Math.max(0, 1 - ((y + SIGN.h / 2) % (SIGN.h / 3)) / 0.02) * 0.6; return Math.min(1, (edge + seam) * (0.35 + 0.9 * kit.noise(x * 22, y * 22, 6))); } });
   },
-  things: (kit) => ({ putz: [drift(kit), ...fluff(kit)] }),
+  things: (kit) => ({ putz: [drift(kit), ...fluff(kit), ...settled(kit)] }),
 });

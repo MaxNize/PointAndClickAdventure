@@ -24,7 +24,7 @@ export function trap(kit: Kit): Goods {
 
 /** Handbesen, liegt auf den Borsten: gedrechselter Griff, Holzrücken, Büschel in vier Reihen, vorn breitgekehrt */
 export function brush(kit: Kit): Goods {
-  const random = kit.rng("borsten"), back = kit.refine(kit.bevelBox(0.2, 0.024, 0.052, { bevel: 0.007, segments: 2, rim: 0 }), 0.03), handle = kit.place(kit.lathe([[0, 0], [0.011, 0], [0.0105, 0.02], [0.0085, 0.036], [0.013, 0.07], [0.0145, 0.1], [0.0115, 0.135], [0.0135, 0.152], [0.009, 0.162], [0, 0.163]], { segments: 14, bevel: 0 }), { at: [0.094, 0.004, 0], rotate: [0, 0, -78] });
+  const random = kit.rng("borsten"), back = kit.refine(kit.bevelBox(0.2, 0.024, 0.052, { bevel: 0.007, segments: 2, rim: 0 }), 0.03), handle = kit.place(kit.lathe([[0, 0], [0.011, 0], [0.0105, 0.02], [0.0085, 0.036], [0.013, 0.07], [0.0145, 0.1], [0.0115, 0.135], [0.0135, 0.152], [0.009, 0.162], [0, 0.163]], { segments: 12, bevel: 0 }), { at: [0.094, 0.004, 0], rotate: [0, 0, -78] });
   kit.paint(back, { tone: 0.1, wear: 0.35 }); kit.paint(handle, { tone: 0.2, wear: 0.5, where: ([x]) => Math.max(0, 1 - Math.abs(x - 0.19) / 0.06) });
   const tufts: BufferGeometry[] = [];
   for (let i = 0; i < 15; i++) for (let j = 0; j < 4; j++) {

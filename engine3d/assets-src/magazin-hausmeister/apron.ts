@@ -36,5 +36,5 @@ export function apron(kit: Kit): { hook: Goods; cloth: Goods } {
   // Der Lappen quillt aus der Tasche
   const at = lay(kit, 0.05, 0.5), rag = kit.deform(sheet(0.075, 0.1, 0.002, 10, 8), (p) => { const t = 0.5 - p.y / 0.1; p.set(at[0] + p.x * (1 - 0.35 * t) + 0.004 * Math.sin(p.y * 90), at[1] + 0.03 - Math.abs(t - 0.32) * 0.09, at[2] + 0.008 + p.z + (t < 0.32 ? -0.004 : 0.008) + 0.007 * Math.sin(p.x * 120 + t * 3)); });
   const dark = [strap, tie(-1, 0.3), tie(1, 0.22), ...hem, rim].map((g) => own(kit.paint(g, { tone: -0.1, dirt: 0.15 })));
-  return { hook: { gusseisen: hook.map((g) => cast(g, { wear: 0.6 })) }, cloth: { stoff: dark, putz: [used(kit, patch(kit, [-1, 1], [0, 1], 0, 26, 26)), used(kit, pocket), own(kit.paint(rag, { tone: -1, dirt: 0.5 }))] } };
+  return { hook: { gusseisen: hook.map((g) => cast(g, { wear: 0.6 })) }, cloth: { stoff: dark, putz: [used(kit, patch(kit, [-1, 1], [0, 1], 0, 22, 22)), used(kit, pocket), own(kit.paint(rag, { tone: -1, dirt: 0.5 }))] } };
 }
