@@ -2,12 +2,13 @@
 //   npm run e2e:start                     das Testspiel e2e/fixtures/graukasten, nur aus Daten
 //   npm run e2e:start -- --testspiel szenen  das Testspiel mit Szenen, e2e/fixtures/szenen
 //   npm run e2e:start -- --spiel hauptspiel --bilder <ordner>
+//   … --adresse http://127.0.0.1:5310/pfad/  spielt eine Seite, die schon läuft, statt selbst einen Server zu starten (e2e/unterpfad.mjs)
 // Rot bei jedem Fehler der Konsole und des Kerns, bei fremdem oder fehlendem Licht und bei jedem Schritt, der mit der Maus nicht geht.
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
-const { spiel, testspiel, bilder, query } = parseArgs({ options: { spiel: { type: "string" }, testspiel: { type: "string", default: "graukasten" }, bilder: { type: "string" }, query: { type: "string", default: "" } } }).values;
+const { spiel, testspiel, bilder, query, adresse } = parseArgs({ options: { adresse: { type: "string" }, spiel: { type: "string" }, testspiel: { type: "string", default: "graukasten" }, bilder: { type: "string" }, query: { type: "string", default: "" } } }).values;
 const FIXTURE = `e2e/fixtures/${testspiel}`;
 // Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
 Object.assign(process.env, spiel ? { GAME: spiel } : { GAME: "hauptspiel", CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` });
@@ -169,12 +170,12 @@ async function play(page, shoot) {
   return page.evaluate(() => ({ ended: window.__spiel.state().ended, core: window.__spiel.errors, rooms: [...window.__spiel.game.ctx.stage.rooms.keys()] }));
 }
 
-const server = await startServer(), browser = await launch();
+const server = adresse ? { base: adresse, close: async () => {} } : await startServer(), browser = await launch();
 let failed;
 try {
   const { page, errors, requests } = await openPage(browser, `${server.base}index.html?${query}`, { width: 1920, height: 1080, timeout: 180_000 });
   const shoot = async (name) => { if (bilder) { fs.mkdirSync(bilder, { recursive: true }); await page.screenshot({ path: path.join(bilder, `${name}.png`) }); } };
-  const { ended, core, rooms } = await play(page, shoot), light = checkLight(requests, litRoomsOf(ROOT, [WORLD_DIR, baseOf(GAME)?.world].filter(Boolean), rooms));
+  const { ended, core, rooms } = await play(page, shoot), light = checkLight(requests.map((p) => p.replace(new URL(server.base).pathname, "/")), litRoomsOf(ROOT, [WORLD_DIR, baseOf(GAME)?.world].filter(Boolean), rooms));
   const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...(speaks && !tapped ? ["Kein kurzer Klick traf einen Satz in einer Sequenz"] : []), ...core.map((c) => `Kern: ${c}`), ...errors, ...light.faults];
   for (const w of wrong) console.error(`FEHLER ${w}`);
   console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.files.length} Lichtdateien, ${tapped} Sequenzen überstehen einen kurzen Klick`);

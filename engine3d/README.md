@@ -23,6 +23,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run vergleich` | Vorher-nachher-Bilder aller Räume, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md#vergleichsbilder) |
 | `npm run content3d` | `content3d/` neu ableiten, siehe [docs/inhalt-und-raeume.md](docs/inhalt-und-raeume.md) |
 | `npm run e2e` | Kapitel mit echten Mausklicks durchspielen, siehe [docs/spiel.md](docs/spiel.md) |
+| `npm run e2e:unterpfad` | den fertigen Build des Prologs unter seinem Unterpfad bis zum Ende spielen. Rot bei jeder fehlenden Datei. Mit `-- --ohne-bau` ohne neuen Build, mit `-- --loeschen vita.glb` als Gegenprobe |
 | `npm run e2e:oberflaeche` | Bilder von Titel, Menü, Dialog, Saum, Inventar, Ansehen, Ton, Vergleich, Grafikmenü, Leistungsanzeige und Hilfe, dazu Schildchen und Menüs in allen fünf Räumen, prüft Ränder, Schriftgröße, den Weg nur mit Tasten und dass kein Wasser durch Figuren scheint |
 | `npm run e2e:figuren` | Lio läuft gerade, um Ecken, hält an und wendet. Rot, wenn ein aufgesetzter Fuß rutscht. `--shots <ordner>` speichert den Gang als Bildstreifen |
 | `npm run e2e:schatten` | vergleicht das Bild mit Ruhekarten und mit ganz gezeichneten Schatten: Werkstatt, Presse, Türfahrt, Maschinenraum. `--backend webgl`, dazu die Tiefe jeder Schattenkarte. `--gegenprobe` muss rot werden |
