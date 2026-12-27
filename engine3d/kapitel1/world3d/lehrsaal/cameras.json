@@ -68,6 +68,6 @@
       "target": [5.3, 1.38, 1.45],
       "fov": 30
     },
-    "gespraech-plakette-vita-player": { "position": [4.5, 1.5, 1.2], "target": [5.4, 1.4, 2.9], "fov": 32 }
+    "gespraech-plakette-vita-player": { "position": [7.25, 1.5, 3.12], "target": [5.3, 1.42, 2.75], "fov": 30 }
   }
 }
