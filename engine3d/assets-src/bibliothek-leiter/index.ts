@@ -24,8 +24,8 @@ function rungs(kit: Kit): { wood: BufferGeometry[]; twine: BufferGeometry[] } {
     for (const s of [-1, 1]) wood.push(kit.paint(kit.place(turned(long / 2 + 0.03), { at: at((s * long) / 2), rotate: [0, 0, s * 93.5] }), { tone: -0.35 }));
     const wraps: V2[] = [[0.0155, -0.052]];
     for (let k = 0; k < 13; k++) wraps.push([0.0205, -0.05 + k * 0.0078], [0.0235, -0.0465 + k * 0.0078], [0.0205, -0.043 + k * 0.0078]);
-    twine.push(kit.paint(kit.place(kit.lathe([...wraps, [0.0155, 0.053]], { segments: 12, bevel: 0 }), { at: at(0.004, -0.012), rotate: [0, 0, -90] }), { tone: -0.5, dirt: 0.3 }));
-    twine.push(kit.paint(kit.tube([at(0.03, -0.03), [0.036, y - 0.06, z + 0.02], [0.03, y - 0.1, z + 0.014], [0.041, y - 0.125, z + 0.018]], 0.0022, { radial: 5, bend: 0.02 }), { tone: -0.5, dirt: 0.3 }));
+    twine.push(kit.paint(kit.place(kit.lathe([...wraps, [0.0155, 0.053]], { segments: 12, bevel: 0 }), { at: at(0.004, -0.012), rotate: [0, 0, -90] }), { tone: 0.9, dirt: 0.5 }));
+    twine.push(kit.paint(kit.tube([at(0.03, -0.03), [0.036, y - 0.06, z + 0.02], [0.03, y - 0.1, z + 0.014], [0.041, y - 0.125, z + 0.018]], 0.0022, { radial: 5, bend: 0.02 }), { tone: 0.9, dirt: 0.5 }));
   }
   return { wood, twine };
 }
@@ -58,7 +58,7 @@ export default defineAsset({
   build(kit) {
     const { wood, twine } = rungs(kit), { brass, iron } = metal(kit);
     return kit.group(
-      kit.mesh(own(kit.merge([...stiles(kit), ...wood])), "holz-dunkel"), kit.mesh(own(kit.merge(twine)), "papier"),
+      kit.mesh(own(kit.merge([...stiles(kit), ...wood])), "holz-dunkel"), kit.mesh(own(kit.merge(twine)), "stoff"),
       kit.mesh(own(kit.paint(kit.merge(brass), { tone: -0.5, dirt: 0.6 })), "messing"), kit.mesh(kit.merge(iron), "gusseisen"),
     );
   },

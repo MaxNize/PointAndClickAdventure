@@ -15,7 +15,7 @@ const { top, deep, post, board, head, levels } = RACK;
 type Frame = { id: string; w: number; inner: number; aside: boolean };
 const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
 /** So stumpf ist die Goldschrift */
-export const TITLE = { tone: -0.25, dirt: 0.45 } as const;
+export const TITLE = { tone: -0.42, dirt: 0.6 } as const;
 /** 0 bis zur gepflegten Höhe, 1 unter der Decke */
 const forgotten = (y: number): number => Math.min(1, Math.max(0, (y - CARED) / 1.6));
 const gradeAt = (y: number, aside: boolean): Grade => (y < CARED && !aside ? "near" : y < 3.1 ? "middle" : "far");
