@@ -113,7 +113,7 @@ flowchart LR
 
 ### Vom Klick zum Ergebnis
 
-Du klickst auf ein Fass und wählst „Öffnen“:
+Ein Beispiel: In einem Raum steht ein Fass, das sich öffnen lässt. Du klickst darauf und wählst „Öffnen“:
 
 1. Die Darstellung prüft, welches Ding unter dem Mauszeiger liegt, und schickt dem Kern den Befehl „Fass öffnen“.
 2. Der Kern sucht den Weg dorthin und prüft die Bedingungen, zum Beispiel ob du vorher gefragt hast.
