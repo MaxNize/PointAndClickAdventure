@@ -40,13 +40,15 @@ const FIRST = 47, APART = 38, JOINTS = [0.9075, 0.6586, 0.4096], BLEND = 0.075;
 /** Schoß: zwei Nachbarketten, je zwei Glieder, oben die Hüfte. `right`: Ketten 0 bis 3, sonst 7 bis 4 */
 function skirtSkin(p: Vector3, bone: Bones, right: boolean): Weights {
   const turn = Math.atan2(right ? p.x : -p.x, p.z) / RAD, along = turn < -60 ? 3.5 : clamp((turn - FIRST) / APART, 0, 3.5), one = Math.min(3, Math.floor(along)), part = along - one;
-  const chain = (k: number, w: number): Weights => {
-    if (w < 1e-3) return [];
-    const n = right ? k : 7 - k, low = JOINTS.map((y) => smooth(y + BLEND, y - BLEND, p.y));
-    return [[bone(`schoss_${n}_0`), w * (1 - low[0]!)], [bone(`schoss_${n}_1`), w * low[0]! * (1 - low[1]!)], [bone(`schoss_${n}_2`), w * low[1]! * (1 - low[2]!)], [bone(`schoss_${n}_3`), w * low[2]!]];
-  };
+  // Glied der Kette `k`, `step` weiter unten als das obere der beiden, zwischen denen die Höhe liegt
+  const low = JOINTS.map((y) => smooth(y + BLEND, y - BLEND, p.y)), up = Math.max(0, low.findLastIndex((x) => x > 0)), down = low[up]!, link = (k: number, step: number) => bone(`schoss_${right ? k : 7 - k}_${up + step}`);
+  /*
+   * Zwischen vier Gliedern mischen nur die drei nächsten: Mit dem Schenkel wären es sonst fünf, und mehr als vier Gelenke trägt kein Punkt.
+   * Das fünfte fiele weg, und die Falte knickte beim Gehen am Knie um 2 cm.
+   */
+  const near: Weights = part + down < 1 ? [[link(one, 0), 1 - part - down], [link(one + 1, 0), part], [link(one, 1), down]] : [[link(one + 1, 1), part + down - 1], [link(one + 1, 0), 1 - down], [link(one, 1), 1 - part]];
   const hang = smooth(1.125, 0.97, p.y), over = turn < -60 ? 0 : overThigh(turn, p.y);
-  return [[bone("hips"), (1 - hang) * (1 - over)], [bone(right ? "thigh_r" : "thigh_l"), over], ...scaled([...chain(one, 1 - part), ...chain(one + 1, part)], hang * (1 - over))];
+  return [[bone("hips"), (1 - hang) * (1 - over)], [bone(right ? "thigh_r" : "thigh_l"), over], ...scaled(near, hang * (1 - over))];
 }
 
 /** Zwei Netze, außen und Futter, an denen Stück für Stück genäht wird */
