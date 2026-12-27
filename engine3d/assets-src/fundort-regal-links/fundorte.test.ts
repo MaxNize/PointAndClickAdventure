@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { Object3D, Raycaster, Vector3 } from "three";
+import { type Material, type Mesh, Object3D, Raycaster, Vector3 } from "three";
 import { buildAsset } from "../kit/export.ts";
 import { createKit } from "../kit/index.ts";
 import globe from "../professor-globus/index.ts";
@@ -9,11 +9,12 @@ import crate from "../professor-kiste/index.ts";
 import shelf from "../professor-regal/index.ts";
 import chair from "../professor-sessel/index.ts";
 import carpet from "../professor-teppich/index.ts";
+import bench, { TOP } from "../professor-werktisch/index.ts";
 import { HOLE } from "../lagertuer/index.ts";
 import { shell } from "../professorenzimmer-huelle/box.ts";
 import { type Furniture, spot } from "./heaps.ts";
 
-type Grey = { box: number[]; at: number[]; hotspot?: string };
+type Grey = { box: number[]; at: number[]; hotspot?: string; part?: string };
 const { assets } = JSON.parse(fs.readFileSync(new URL("../../kapitel1/world3d/professorenzimmer/base.json", import.meta.url), "utf8")) as { assets: { id: string; at: number[]; grey?: Grey[] }[] };
 const greyOf = (id: string): Grey[] => assets.find((a) => a.id === id)!.grey!;
 const ALL: readonly Furniture[] = ["regal", "sessel", "globus", "kiste", "teppich"];
@@ -59,7 +60,7 @@ test("FA-E-40: Professorenzimmer: Jedes Möbel füllt seinen Graukasten und ragt
 });
 test("FA-E-40: Professorenzimmer: Aus der Standardkamera verdeckt kein Möbel einen Fundort oder das Schlüsselloch, und die Kiste nimmt keinem das Licht", () => {
   const room = new Object3D(), lamp = new Vector3(4.5, 4.4, -1.25), eye = new Vector3(4.5, 1.9, 10.3);
-  for (const def of FURNITURE) { const o = def.build(createKit(def.id).kit) as Object3D; o.position.copy(placeOf(def.id)); room.add(o); }
+  for (const def of [...FURNITURE, bench]) { const o = def.build(createKit(def.id).kit) as Object3D; o.position.copy(placeOf(def.id)); room.add(o); }
   room.updateMatrixWorld(true);
   const ray = new Raycaster(), hits = (from: Vector3, to: Vector3) => { ray.set(from, to.clone().sub(from).normalize()); ray.far = from.distanceTo(to) - 0.02; return ray.intersectObject(room, true).length > 0; };
   assert.ok(!hits(eye, new Vector3(4.5 + HOLE[0], HOLE[1], HOLE[2])), "Schlüsselloch");
@@ -68,4 +69,24 @@ test("FA-E-40: Professorenzimmer: Aus der Standardkamera verdeckt kein Möbel ei
     assert.ok(!hits(eye, p), `${name} ${side} ist bei ${x} | ${z} verdeckt`);
     if (name !== "regal" && name !== "sessel") assert.ok(!hits(lamp, p), `${name} ${side} liegt bei ${x} | ${z} im Schatten eines Möbels`);
   }
+});
+test("FA-E-40: Professorenzimmer: Der Werktisch bleibt so breit wie sein Graukasten, sein Klickkörper wächst höchstens 6 cm, und vor dem Schlüsselloch steht nichts Hohes", () => {
+  const [plate] = greyOf(bench.id), seen = shell(bench), body = shell(bench, `hotspot:${plate.hotspot}`);
+  for (const k of [0, 2]) assert.ok(seen.min[k] > -plate.box[k] / 2 - (k ? 0.07 : 0.02) && seen.max[k] < plate.box[k] / 2 + (k ? 0.07 : 0.02), `Achse ${k}: ${seen.min[k].toFixed(3)} bis ${seen.max[k].toFixed(3)}`);
+  for (const k of [0, 1, 2]) {
+    const low = plate.at[k] - plate.box[k] / 2 - body.min[k], high = body.max[k] - plate.at[k] - plate.box[k] / 2;
+    assert.ok(low >= -1e-6 && high >= -1e-6 && low + high <= 0.06, `Klickkörper, Achse ${k}: ${low.toFixed(3)} und ${high.toFixed(3)} m`);
+  }
+  const o = bench.build(createKit(bench.id).kit) as Object3D, at = new Vector3(); let top = 0;
+  o.updateMatrixWorld(true);
+  o.traverse((m) => { const p = (m as Mesh).geometry?.attributes.position; for (let i = 0; p && i < p.count; i++) { at.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (at.x > 0.05 && at.x < 0.45) top = Math.max(top, at.y); } });
+  assert.ok(top > TOP && top < TOP + 0.4, `höchster Punkt ${top.toFixed(2)}`);
+});
+test("FA-E-40: Professorenzimmer: Auf dem Werktisch leuchtet nur der Leim im Topf, der krumme Schlüssel liegt an der Stelle seines Graukastens", () => {
+  const o = bench.build(createKit(bench.id).kit) as Object3D, glowing: string[] = []; o.updateMatrixWorld(true);
+  o.traverse((m) => { const { material } = m as Mesh; if (material && (material as Material).name.includes("leuchten")) glowing.push((material as Material).name); });
+  assert.deepEqual(glowing, ["mat:leuchten-orange"]);
+  const key = greyOf(bench.id).find((g) => g.part === "schluessel-krumm")!, seen = shell(bench, "part:schluessel-krumm"), long = Math.hypot(seen.max[0] - seen.min[0], seen.max[2] - seen.min[2]);
+  for (const k of [0, 2]) assert.ok(Math.abs((seen.min[k] + seen.max[k]) / 2 - key.at[k]) < 0.03, `Achse ${k}`);
+  assert.ok(long > 0.27 && long < 0.36 && seen.min[1] >= TOP, `${long.toFixed(2)} m lang, unten ${seen.min[1].toFixed(3)}`);
 });

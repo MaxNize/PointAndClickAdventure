@@ -1,6 +1,6 @@
 # Licht im Professorenzimmer
 
-Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (Kapitel 1). Werktisch, Wandschmuck und die Tür zum Gang sind noch Graukästen.
+Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (Kapitel 1). Wandschmuck und die Tür zum Gang sind noch Graukästen.
 
 **Das geklebte Fenster** ist die Idee des Raums. Er hat kein Fenster nach draußen. Alles kühle Licht kommt von `lagerlampe`, die im Materiallager hinter der Rückwand hängt, höher als die Decke des Zimmers. Sie scheint durch ein Bogenfenster aus Scherben, und dessen Leimnähte werfen ihre Schatten als Netz auf den Boden. Geht die Lagertür auf, fällt dieselbe Lampe zusätzlich durch die Öffnung.
 
@@ -21,6 +21,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (
 - **Die Schattenkarte zieht nach,** während das Türblatt schwenkt, auch bei einem `spot`.
 - **Flaschen und trübe Scherben sind mit `bild` gemalt.** Sie leuchten im Durchlicht und kosten keinen gebackenen Punkt.
 - **Farben** stehen an je einer Stelle: Putz in `weather` (`professorenzimmer-huelle/walls.ts`), Glas in `GLASS` (`professor-fenster/index.ts`), Flaschen in `BOTTLES` (`professor-lager/index.ts`), Grundlicht in `look.baked.ambient`. Das Auge trägt die Seelenfarbe des Professors, kein Licht färbt sie um.
+- **Von den Dingen des Professors leuchtet nur der Leim im Topf** auf dem Werktisch (`leuchten-orange`). Alle anderen Nähte sind `papier` und glänzen nur, wo Licht hinfällt.
 
 ## Regeln für alles, was hier dazukommt
 
@@ -30,3 +31,4 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (
 4. Das Schlüsselloch ist ein neutrales Loch mit Schlitz nach unten. Kein Schlüssel ist gezeichnet.
 5. Fundorte liegen frei und heben sich vom Boden ab. Nähte dürfen auf keinen sichtbar zulaufen.
 6. Vor dem Bogenfenster hängt nichts, der Lichtweg bleibt frei. Zwischen Kamera und Schlüsselloch steht auf dem Werktisch (x 4,55 bis 4,95) nichts höher als 40 cm.
+7. Der krumme Schlüssel sieht nach jeder falschen Antwort gleich aus. Sein Bart steckt in Leim und zeigt weder Form noch Kerbe. Unter ihm liegt dunkles Leder: Ein heller Lappen sähe aus wie ein Fundort.

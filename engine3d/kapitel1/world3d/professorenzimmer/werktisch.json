@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "parts": { "schluessel-krumm": { "drives": [{ "do": "show", "node": "part:schluessel-krumm" }] } }
+}
