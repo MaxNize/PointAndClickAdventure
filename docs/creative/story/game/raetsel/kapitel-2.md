@@ -17,6 +17,7 @@
 | `schattentinktur` | Wer sie aufträgt, verschwindet im Schatten. Wirkt nur im Dunkeln. Wer vor Angst zittert, von dem bröckelt sie ab *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. | Licht: `leuchtstein`, jede Lampe | R01, R02, R05, R07, R09 |
 | `tarnlack` | Macht einen Gegenstand unsichtbar, bis Klärwasser den Lack löst. Wirkt nur auf Gegenstände, nicht auf Menschen *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. Sein Schatten bleibt zu sehen *(Fabian, 2026-12-27)*. | `klaerwasser` (trennt, was nicht zusammengehört) | R01, R03, R04, R06 |
 
+- **Zutaten** *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*: Schattentinktur aus Lampenruß und Harz. Der Ruß macht schwarz, das Harz hält ihn. Trocken bröckelt es, wenn jemand zittert (R09). Tarnlack aus Eiklar und Glimmer. Eiklar löst sich in Wasser, also auch in Klärwasser, der Glimmer verrät den Lack durch Glanz (R04).
 - **Passt zum Stil:** Im Scherenschnitt verschmilzt Vitas Silhouette mit dem schwarzen Hintergrund. Das kostet keine neue Grafik, nur eine Figurvariante.
 - **Passt zur Welt:** Beides ist gewöhnliche Alchemie ohne Meteor. Nichts wird wertvoller, es ändert sich nur, was man sieht.
 - **Zweiter Durchgang:** In R04 hat der Bruder seine Notizen mit Tarnlack versteckt. Die Regierung tarnt die Wahrheit mit denselben Mitteln, die Vita lernt.
@@ -112,8 +113,7 @@ Geprüft sind die bestätigten Rätsel.
 
 ## Offen
 
-- **Woraus bestehen Schattentinktur und Tarnlack?** Die Zutaten stehen im Rezeptbuch, bei den vier Rezepten aus Prolog und Kapitel 1 sind sie festgelegt.
-  **Antwort:**
+*(keine offenen Fragen)*
 
 ## Ideen (KI-Vorschlag)
 

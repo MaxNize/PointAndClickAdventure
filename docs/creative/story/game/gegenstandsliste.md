@@ -54,8 +54,8 @@ Rezeptbuch und Splitter stehen nicht in der Liste: Sie haben eine eigene Anzeige
 | bindeleim | Harz und Nährschlamm *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* | im Rezeptbuch von Anfang an, Prolog *(Fabian, 2026-12-11)*. Wirkung zeigt der Professor in der ersten Vorlesung, Woche 1 | P-R01, K1-R01, K1-R02, K1-R05, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | klaerwasser | Quellwasser und Holzkohle *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* | im Rezeptbuch von Anfang an, Prolog *(Fabian, 2026-12-11)*. Wirkung zeigt der Professor in der ersten Vorlesung, Woche 1 | P-R01, K1-R02, K1-R05, K1-R06, K1-R07, K2-R01, K2-R03, K2-R04, K2-R05, K2-R08, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
 | leuchtstein | Schwerspat und Holzkohle *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* | Rezeptbuch, gezeigt in der ersten Vorlesung, Woche 1 | K1-R03, K1-R04, K2-R01, K3-R01 (Konzept) | Fabian, aus einem KI-Vorschlag |
-| schattentinktur | offen | Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-12)* | K2-R01, K2-R02, K2-R05, K2-R07, K2-R09 | Fabian, aus einem KI-Vorschlag |
-| tarnlack | offen | ebenso | K2-R01, K2-R03, K2-R04, K2-R06 | Fabian, aus einem KI-Vorschlag |
+| schattentinktur | Lampenruß und Harz *(Fabian, aus einem KI-Vorschlag, 2026-12-27)* | Vorlesung Fortgeschrittene Alchemie, Semester 3, Woche 1 *(Fabian, 2026-12-12)* | K2-R01, K2-R02, K2-R05, K2-R07, K2-R09 | Fabian, aus einem KI-Vorschlag |
+| tarnlack | Eiklar und Glimmer *(Fabian, aus einem KI-Vorschlag, 2026-12-27)* | ebenso | K2-R01, K2-R03, K2-R04, K2-R06 | Fabian, aus einem KI-Vorschlag |
 | heiltrank | Ringelblume und Honig *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* | Vorlesung Heilkunde, Semester 2 ab Woche 5 | K1-R06 | Fabian, aus einem KI-Vorschlag |
 
 Ein Rezept kommt nur ins Rezeptbuch, wenn mindestens ein Rätsel es braucht. Freigeschaltet wird es in der Vorlesung, in der Vita es lernt *(Fabian, 2026-12-23, OP-45)*. Rezepte sind unendlich oft herstellbar. Vita behält alle Gegenstände über die Semester, das Geschichtsbuch bis zum Abschluss *(Fabian, 2026-12-11)*.
