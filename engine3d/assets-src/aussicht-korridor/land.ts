@@ -126,7 +126,7 @@ export function view(kit: Kit, hour: Hour): { painting: BufferGeometry; cracks: 
   const p = new Painting(), c = PALETTE[hour], haze = rgb(c.haze), near = rgb(c.near), day = isDay(hour), far = (fog: number) => ({ tone: mix(rgb(c.town), haze, fog), haze, ground: near });
   const b: Brush = { p, dark: near, soft: mix(near, haze, 0.16), rim: mix(rgb(c.rim), near, day ? 0.2 : 0.45), lamp: mix(rgb(c.lamp), near, day ? 0.15 : 0.02) };
   sky(kit, p, hour);
-  if (hour === "glut") streaks(p);
+  if (hour === "glut") streaks(kit, p);
   ridge(kit, p, { r: 43.5, y: HORIZON - 0.03, rough: 0.14, ...far(0.72), rim: mix(rgb(c.rim), haze, 0.35) });
   const { back, front } = ring(kit.rng("ring-korridor"));
   arena(p, back, LIGHT[hour]);

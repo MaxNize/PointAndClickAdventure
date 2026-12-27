@@ -18,7 +18,7 @@ type Look = { cloud: number; lit: number; glow: number; wide: number; strong: nu
 const SOFT = { cover: 0.72, from: 0.47, hard: 3.4, gleam: 0.8, rim: 4 } as const;
 const LOOK: Record<Hour, Look> = {
   tag: { cloud: 0x7c3a48, lit: 0xffc888, glow: 0xfff0c0, wide: 0.36, strong: 0.85, ...SOFT },
-  glut: { cloud: 0x100816, lit: 0xf04a22, glow: 0xff5a28, wide: 0.55, strong: 0.88, cover: 0.95, from: 0.39, hard: 6.5, gleam: 0.95, rim: 6.5 },
+  glut: { cloud: 0x1a0a28, lit: 0xf04a22, glow: 0xff5a28, wide: 0.55, strong: 0.88, cover: 0.95, from: 0.39, hard: 6.5, gleam: 0.95, rim: 6.5 },
   abend: { cloud: 0x0c0a1c, lit: 0x7f7cc8, glow: 0xa8a6ea, wide: 0.6, strong: 0.5, ...SOFT, cover: 0.85 },
   silber: { cloud: 0xa7b7c8, lit: 0xf3f7fb, glow: 0xfbfdfe, wide: 0.36, strong: 0.85, ...SOFT },
   silbernacht: { cloud: 0x2a3654, lit: 0xccd8f4, glow: 0xdce6fc, wide: 0.5, strong: 0.65, ...SOFT },
@@ -56,12 +56,17 @@ function stars(kit: Kit, p: Painting, hour: Hour): void {
 
 /** Halbmesser im Fenster. Die Glut steht groß und tief hinter dem Dunst */
 const RADIUS: Record<Hour, number> = { tag: 0.075, glut: 0.105, abend: 0.115, silber: 0.075, silbernacht: 0.115 };
-/** Schmale Wolkenstreifen quer vor der Sonne: Sie steht hinter der Bank, nicht davor */
-const STREAKS: readonly (readonly [x: number, y: number, wide: number, high: number])[] = [[-2.47, 2.705, 0.34, 0.017], [-2.62, 2.648, 0.3, 0.012], [-2.4, 2.745, 0.2, 0.007]];
-export function streaks(p: Painting): void {
-  for (const [x, y, wide, high] of STREAKS) for (const up of [1, -1]) {
-    const edge = Array.from({ length: 13 }, (_, i): V2 => { const t = (i / 12) * 2 - 1; return [x + t * wide, y + up * high * (1 - t * t) * (up > 0 ? 1 : 0.6)]; });
-    for (let i = 0; i < 12; i++) { const [a, b] = [edge[i], edge[i + 1]], four: V2[] = [[a[0], y], [b[0], y], b, a]; p.shape(up > 0 ? four : four.reverse(), SUN_AT - 0.3, rgb(up > 0 ? 0x2a0f1c : 0x7a2220)); }
+/** Schmale Wolkenbänke quer vor der Sonne: Sie steht dahinter. Zu den Enden hin lösen sie sich im Himmel auf, unten glühen sie. */
+const STREAKS: readonly (readonly [x: number, y: number, wide: number, high: number])[] = [[-2.5, 2.71, 0.62, 0.032], [-2.7, 2.642, 0.5, 0.022], [-2.36, 2.758, 0.34, 0.012], [-2.42, 2.6, 0.3, 0.011]];
+const PARTS = 28;
+export function streaks(kit: Kit, p: Painting): void {
+  const r = SUN_AT - 0.3, own = (at: V2, tone: Tone, t: number): Tone => mix(tone, skyTone(kit, "glut", at[0] * scaleAt(SKY), heightAt(at[1], SKY)), Math.abs(t) ** 2.2);
+  for (const [k, [x, y, wide, high]] of STREAKS.entries()) for (const [up, tone] of [[1, rgb(0x1c0b18)], [-1, rgb(0x8c2a20)]] as const) {
+    const spot = (i: number, out: number): readonly [V2, number] => { const t = (i / PARTS) * 2 - 1, lump = 0.45 + 1.1 * kit.noise(t * 3.4 + k * 7, up, 9); return [[x + t * wide, y + kit.noise(t * 1.6, k, 5) * 0.012 + out * up * high * (1 - t * t) * lump * (up > 0 ? 1 : 0.5)], t]; };
+    for (let i = 0; i < PARTS; i++) {
+      const four = [spot(i, 0), spot(i + 1, 0), spot(i + 1, 1), spot(i, 1)], order = up > 0 ? four : four.reverse(), spots = order.map(([at]) => seen(at, r));
+      p.poly(spots, (q) => { const [at, t] = order[spots.indexOf(q)]; return own(at, tone, t); });
+    }
   }
 }
 
