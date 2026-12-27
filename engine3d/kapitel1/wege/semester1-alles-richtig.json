@@ -179,13 +179,26 @@
     { "do": "useItem", "item": "pilze", "target": "hotspot-kessel" },
     { "do": "useItem", "item": "mondtau", "target": "hotspot-kessel" },
     { "do": "useItem", "item": "heilkraut", "target": "hotspot-kessel" },
-    { "do": "useItem", "item": "starker-heiltrank", "target": "cautus-corium-verletzter-schueler" }
+    { "do": "useItem", "item": "starker-heiltrank", "target": "cautus-corium-verletzter-schueler" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "choose", "option": "worum" },
+    { "do": "choose", "option": "ohne" },
+    { "do": "choose", "option": "behalten" },
+    { "do": "choose", "option": "lachen" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-treppe-hinab" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "choose", "option": "drei" },
+    { "do": "choose", "option": "nacht" }
   ],
   "expect": {
     "flags": [
       "k1.r01.gerade",
       "k1.r05.schwer",
-      "zeit.s2w10",
+      "zeit.s2w14",
       "rettung.honor",
       "rettung.dominae",
       "rettung.venia",
@@ -194,7 +207,10 @@
       "k1.r04.fertig",
       "k1.s2.w5-vorbei",
       "rettung.semper",
-      "k1.r06.geloest"
+      "k1.r06.geloest",
+      "rettung.plus",
+      "rettung.placere",
+      "k1.s2.nacht"
     ],
     "without": [
       "k1.r01.splitter",

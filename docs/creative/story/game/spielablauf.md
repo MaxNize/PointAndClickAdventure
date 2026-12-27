@@ -57,7 +57,7 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | | K1-A13 | Sprich mit deiner Zimmerpartnerin. | „Hast du nicht gefroren?“ | – |
 | | | *Szene:* Zeitsprung über Woche 3 | | |
 | **K1-M07 Geschichte der Alchemie** (S1, W4) | K1-A14 | Geh zur Vorlesung Geschichte der Alchemie. | Auftrag: Bücher holen | – |
-| | K1-A15 | Hol die Geschichtsbücher aus der Bibliothek. | `geschichtsbuch` im Inventar | K1-R04. Die Bibliothekarin erzählt eine Geschichte zum Buch *(Fabian, 2026-12-22)* |
+| | K1-A15 | Hol die Geschichtsbücher aus der Bibliothek. | `geschichtsbuch` im Inventar | K1-R04. Die Bibliothekarin erzählt eine Geschichte zum Buch *(Fabian, 2026-12-22)*. Zu sehen: ein verschlossenes Regal, im Buch fehlt eine Seite *(Fabian, aus einem KI-Vorschlag, 2026-12-27)* |
 | **K1-M08 Ärger im Gang** (S1, W4) | K1-A16 | Geh dazwischen. | Der Bully geht | K1-R09 *(Fabian, 2026-12-23)* |
 | | K1-A17 | Sprich mit dem Mädchen. | Gespräch zu Ende | Rettung 3, wenn Vita sie mitnimmt |
 | | | *Szene:* Zeitsprung über Woche 5 | | |
@@ -78,7 +78,7 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | **K1-M16 Plakettenkunde** (S2, W13–14) | K1-A31 | Geh zur Vorlesung Plakettenkunde. | Vorlesung zu Ende | – |
 | | K1-A32 | Lies deinen Gebetsnamen vor. | Alle haben vorgelesen | Rettung 9, je nach Vitas Wahl |
 | **K1-M17 Das Jahresabschlussfest** (S2, W20) | K1-A33 | Geh zur Jahresabschlussfeier. | Vita ist im Festsaal | – |
-| | K1-A34 | Sprich mit deinen Freunden. | Gespräch zu Ende | Der Mitschüler spricht gerettet und als Homunkulus, nur der Ton ist anders. Die Geretteten aus Rettung 4 bis 7 sagen je einen kurzen Satz *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
+| | K1-A34 | Sprich mit deinen Freunden. | Gespräch zu Ende | Der Mitschüler spricht gerettet und als Homunkulus, nur der Ton ist anders. Die Geretteten aus Rettung 4 bis 7 sagen je einen kurzen Satz *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Homunkuli sagen auch je einen, siehe [Was aus den nicht Geretteten wird](enden-und-hinweise.md#was-aus-den-nicht-geretteten-wird) *(Fabian, aus einem KI-Vorschlag, 2026-12-27)* |
 | | K1-A35 | Geh zurück in dein Zimmer. | Nachklang zu Ende | *Szene:* der Hausmeister nachts am Meteor, Ende von Kapitel 1 |
 
 ## Kapitel 2: *Citrinitas – Goldene Statuen*
@@ -137,7 +137,7 @@ Ferien vor Semester 5 bis Mitte Semester 6. Keine neuen Rettungen.
 | | K3-A10 | Geh zu deinem Vater. | Guttas Brief „Triff mich am Meteor“ ist da | – |
 | **K3-M06 Am Meteor** (S6) | K3-A11 | Geh mit deinem Vater zum Meteor. | Beide sind am Meteor | – |
 | | K3-A12 | Hör dir Guttas Angebot an. | Vita hat entschieden | *Midas* oder *Ernte*. „Dem Vater vertrauen“ ist ausgegraut bei zu vielen Splittern und Homunkuli |
-| | | *Szene:* Ende und Abspann | | |
+| | | *Szene:* Ende und Abspann mit den Silhouetten der Geretteten *(Fabian, aus einem KI-Vorschlag, 2026-12-27)* | | |
 
 ## Überblick
 

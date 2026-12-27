@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "semester2-woche20",
+  "steps": [
+    { "type": "wait", "ms": 6400 },
+    { "type": "say", "text": "Musik von oben. Und jemand lacht, der sonst nie lacht." }
+  ]
+}

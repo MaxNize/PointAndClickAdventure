@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "plakette-ende",
+  "steps": [
+    { "type": "walkTo", "x": 1130, "y": 560 },
+    { "type": "face", "facing": "right" },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.placere" },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.s2.gelesen-lachen" },
+          "then": [{ "type": "say", "text": "Jetzt lachen sie über mich. Das kenne ich, das tut nicht weh." }],
+          "else": [{ "type": "say", "text": "Es ist still. Dann nickt jemand in der zweiten Reihe." }]
+        },
+        {
+          "type": "say",
+          "text": "Du hättest das nicht machen müssen. Sag ihm nicht, dass ich das gesagt hab.",
+          "speaker": "placere-mel-schleimer"
+        }
+      ],
+      "else": [
+        { "type": "say", "text": "Nächste Woche. Haha.", "speaker": "placere-mel-schleimer" },
+        { "type": "say", "text": "Er reibt mit dem Daumen über das Wort. Als ginge es ab." }
+      ]
+    },
+    { "type": "wait", "ms": 500 },
+    { "type": "setFlag", "flag": "k1.s2.w14-vorbei" },
+    { "type": "wait", "ms": 1700 }
+  ]
+}

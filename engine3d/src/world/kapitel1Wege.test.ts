@@ -58,6 +58,8 @@ const HOURS: Record<string, (has: (flag: string) => boolean) => Hour | undefined
   "zeit.s2w3": () => "Tag",
   "zeit.s2w5": () => "Tag",
   "zeit.s2w10": () => "Tag",
+  // Tagsüber Plakettenkunde. Das Fest in Woche 20 läuft unter derselben Zeit mit `k1.s2.w20`.
+  "zeit.s2w14": (has) => (has("k1.s2.w20") ? "Abend" : has("k1.s2.w14-vorbei") ? undefined : "Tag"),
 };
 
 test("FA-E-54: `tag.abend` passt nach jedem Zeitsprung, die Lampe im Zimmer ist nur abends gelöscht", () => {
