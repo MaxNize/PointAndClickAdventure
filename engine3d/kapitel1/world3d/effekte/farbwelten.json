@@ -3,7 +3,7 @@
   "palettes": {
     "albedo": {
       "sonne": ["#c6dcff", 1], "himmel": ["#93b6ee", 1], "nacht": ["#8c9ce8", 1], "schatten": ["#4448c0", 1], "dunst": ["#98b8ec", 1],
-      "lampe": 0.5, "glas": 0.4
+      "lampe": 0.5, "glas": 0.4, "kante": ["#b4c4e4", 0.62]
     },
     "albedo-winter": { "base": "albedo", "sonne": ["#b8d2ff", 1.05], "himmel": ["#84a8f0", 1.1] },
     "albedo-fruehling": { "base": "albedo", "sonne": ["#e0ecff", 1.1], "himmel": ["#a8c8f4", 1.1] }
