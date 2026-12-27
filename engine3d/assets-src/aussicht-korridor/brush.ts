@@ -3,7 +3,9 @@
 import { BufferAttribute, BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 
-export type Hour = "tag" | "abend";
+/** `silber`: derselbe Tag in der Farbwelt von Kapitel 1, heller Dunst ohne Sonnenscheibe */
+export type Hour = "tag" | "abend" | "silber";
+export const isDay = (hour: Hour): boolean => hour !== "abend";
 export type Tone = readonly [number, number, number];
 export const rgb = (hex: number): Tone => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
 export const clamp = (t: number) => Math.min(1, Math.max(0, t));
@@ -27,6 +29,7 @@ type Palette = { haze: number; near: number; town: number; stone: number; lamp: 
 export const PALETTE: Record<Hour, Palette> = {
   tag: { haze: 0xf0a060, near: 0x26151d, town: 0x743830, stone: 0x50282b, lamp: 0xffd890, lit: 0.12, rim: 0xffcf88 },
   abend: { haze: 0x4c3a60, near: 0x0c0b17, town: 0x201a30, stone: 0x16111f, lamp: 0xffc868, lit: 0.55, rim: 0x8590cc },
+  silber: { haze: 0xb7c5d4, near: 0x3f4a5b, town: 0x606d82, stone: 0x515d71, lamp: 0xdee8f0, lit: 0.12, rim: 0xd9e3ec },
 };
 
 type Paint = Tone | ((p: V3) => Tone);

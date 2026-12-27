@@ -1,17 +1,9 @@
 {
   "schemaVersion": 1,
   "moods": {
-    "daemmer-1": { "tint": "#ffe6d2", "exposure": 0.96, "contrast": 1.05 },
-    "daemmer-2": { "tint": "#d8d4ff", "shadows": "#8a9cf0", "exposure": 0.92, "contrast": 1.1 },
-    "dunkel": {
-      "tint": "#dfe4ff",
-      "shadows": "#8a9cf0",
-      "lights": "#dfe8ff",
-      "exposure": 0.95,
-      "contrast": 1.1,
-      "saturation": 1,
-      "keep": { "color": "#8dffbd", "width": 60 }
-    },
+    "daemmer-1": { "exposure": 0.96, "contrast": 1.05 },
+    "daemmer-2": { "exposure": 0.92, "contrast": 1.1 },
+    "dunkel": { "exposure": 0.95, "contrast": 1.1 },
     "stein-schwach": { "exposure": 0.74, "contrast": 1.05 },
     "stein-glimmt": { "exposure": 0.5, "contrast": 1.1, "saturation": 0.85 },
     "stein-aus": { "exposure": 0.14, "contrast": 1.1, "saturation": 0.6 },
