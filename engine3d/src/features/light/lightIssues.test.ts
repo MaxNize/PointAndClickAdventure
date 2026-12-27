@@ -36,6 +36,7 @@ test("FA-E-34: jede falsche Angabe hat ihren Code und nennt die Datei", () => {
     "light.shadow-unseated": { look, lights: { spot, lampe: { ...spot, bake: "full" } } },
     "light.slots-full": { look, lights: { eins: spot, zwei: spot, drei: spot } },
     "light.shadow-missing": { look, lights: { lampe: lamp } },
+    "light.glass-unseated": { look, lights: { spot, zweit: { ...spot, glass: "anchor:glas" } } },
   };
   for (const [code, file] of Object.entries(broken)) {
     const issues = found(file);
@@ -43,6 +44,20 @@ test("FA-E-34: jede falsche Angabe hat ihren Code und nennt die Datei", () => {
     for (const i of issues) assert.deepEqual([i.level, i.file, i.message.includes("light.")], ["error", "world3d/probe/lights.json", false]);
   }
   assert.deepEqual(found({ look, lights: { spot } }), []);
+});
+
+test("FA-E-34: Buntes Glas gibt es nur an einem Kegel, der das Hauptlicht ist, und sein Bild steht in einem Asset des Raums", () => {
+  const glass = { ...spot, glass: "anchor:glas" }, codes = (lights: Record<string, Light>, nodes?: Map<string, string[]>) => lightIssues("probe", roomOf({ look, lights }), nodes).map((i) => [i.level, i.code, i.path]);
+  assert.deepEqual(codes({ spot: glass }), []);
+  assert.deepEqual(codes({ sonne: { ...glass, type: "sun" } }), [["error", "light.glass-unseated", undefined]], "eine Sonne als Hauptlicht");
+  assert.deepEqual(codes({ spot, lampe: { ...lamp, glass: "anchor:glas" } }), [["error", "light.glass-unseated", undefined]], "eine Lampe ohne Schatten");
+  assert.deepEqual(codes({ spot, saum: { ...lamp, glass: "anchor:glas", figures: true } }), [["error", "light.glass-unseated", undefined]], "eine Figurenlampe");
+  const assets = worlds.get("werkstatt")!.assets.map((a) => a.id), built = (nodes: string[], ids = assets) => new Map(ids.map((id, i) => [id, i ? [] : nodes]));
+  assert.deepEqual(codes({ spot: glass }, built(["anchor:glas"])), []);
+  assert.deepEqual(codes({ spot: glass }, built(["anchor:glass"])), [["error", "light.glass-unknown", "lights.spot.glass"]]);
+  assert.match(lightIssues("probe", roomOf({ look, lights: { spot: glass } }), built(["anchor:glass"]))[0]!.message, /„anchor:glass“/, "nennt den ähnlichsten Knoten");
+  assert.deepEqual(codes({ spot: glass }, built([], assets.slice(1))), [["open", "light.glass-unknown", "lights.spot.glass"]], "ein Asset fehlt noch, dort kann er stehen");
+  assert.deepEqual(codes({ spot: glass }, new Map([["fremd", ["anchor:glas"]]])), [], "noch nichts gebaut, oder nur Assets anderer Räume");
 });
 
 test("FA-E-34: Schatten nur an einer Figurenlampe ist noch kein Hauptlicht", () => {
