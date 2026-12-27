@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-lager",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "player", "text": "Flaschen bis unter die Decke. An jeder hängt ein Zettel." }],
+      "options": [
+        {
+          "id": "mondtau",
+          "text": "Das Glas mit dem Wachsdeckel nehmen.",
+          "if": { "not": { "hasItem": "mondtau" } },
+          "effects": [{ "type": "addItem", "item": "mondtau" }],
+          "next": "mondtau"
+        },
+        {
+          "id": "schwefel",
+          "text": "Das gelbe Glas ansehen.",
+          "if": { "not": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] } },
+          "next": "schwefel"
+        },
+        {
+          "id": "pilze",
+          "text": "Die graue Dose nehmen.",
+          "if": { "not": { "hasItem": "pilze" } },
+          "effects": [{ "type": "addItem", "item": "pilze" }],
+          "next": "pilze"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] },
+          "end": true
+        }
+      ]
+    },
+    "mondtau": {
+      "lines": [{ "speaker": "player", "text": "Mondtau. „Verfliegt schnell. Spät hinein.“" }],
+      "options": [
+        {
+          "id": "mondtau",
+          "text": "Das Glas mit dem Wachsdeckel nehmen.",
+          "if": { "not": { "hasItem": "mondtau" } },
+          "effects": [{ "type": "addItem", "item": "mondtau" }],
+          "next": "mondtau"
+        },
+        {
+          "id": "schwefel",
+          "text": "Das gelbe Glas ansehen.",
+          "if": { "not": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] } },
+          "next": "schwefel"
+        },
+        {
+          "id": "pilze",
+          "text": "Die graue Dose nehmen.",
+          "if": { "not": { "hasItem": "pilze" } },
+          "effects": [{ "type": "addItem", "item": "pilze" }],
+          "next": "pilze"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] },
+          "end": true
+        }
+      ]
+    },
+    "pilze": {
+      "lines": [{ "speaker": "player", "text": "Pilze. „Brauchen Zeit. Früh hinein, nie kochen.“" }],
+      "options": [
+        {
+          "id": "mondtau",
+          "text": "Das Glas mit dem Wachsdeckel nehmen.",
+          "if": { "not": { "hasItem": "mondtau" } },
+          "effects": [{ "type": "addItem", "item": "mondtau" }],
+          "next": "mondtau"
+        },
+        {
+          "id": "schwefel",
+          "text": "Das gelbe Glas ansehen.",
+          "if": { "not": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] } },
+          "next": "schwefel"
+        },
+        {
+          "id": "pilze",
+          "text": "Die graue Dose nehmen.",
+          "if": { "not": { "hasItem": "pilze" } },
+          "effects": [{ "type": "addItem", "item": "pilze" }],
+          "next": "pilze"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] },
+          "end": true
+        }
+      ]
+    },
+    "schwefel": {
+      "lines": [{ "speaker": "player", "text": "Schwefel. Nein. Nicht noch ein Knall." }],
+      "options": [
+        {
+          "id": "mondtau",
+          "text": "Das Glas mit dem Wachsdeckel nehmen.",
+          "if": { "not": { "hasItem": "mondtau" } },
+          "effects": [{ "type": "addItem", "item": "mondtau" }],
+          "next": "mondtau"
+        },
+        {
+          "id": "schwefel",
+          "text": "Das gelbe Glas ansehen.",
+          "if": { "not": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] } },
+          "next": "schwefel"
+        },
+        {
+          "id": "pilze",
+          "text": "Die graue Dose nehmen.",
+          "if": { "not": { "hasItem": "pilze" } },
+          "effects": [{ "type": "addItem", "item": "pilze" }],
+          "next": "pilze"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] },
+          "end": true
+        }
+      ]
+    }
+  }
+}

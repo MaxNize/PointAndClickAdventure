@@ -47,8 +47,21 @@ const LATER: typeof MOMENTS = [
   ["Semester 2", "zeit.s2w1 !k1.s2.w2", {}],
   ["Semester 2, Woche 2", "zeit.s2w1 k1.s2.w2", { lehrsaal: `${MATES} cognitio fortuna` }],
   ["Semester 2, Woche 3", "zeit.s2w3", { zimmer: "fortuna" }],
-  ["Semester 2, Woche 5", "zeit.s2w5", { lehrsaal: `${MATES} sanare` }],
+  ["Semester 2, Woche 5", "zeit.s2w5 !k1.s2.w6", { lehrsaal: `${MATES} sanare` }],
 ];
+/** Woche 6 hängt am Weg: ob Salus Vita das Kraut gegeben hat und ob Semper eine Aufgabe bekommt. */
+const ACCIDENT = "cautus creare semper", W6 = "zeit.s2w5 k1.s2.w6";
+const SAVED: typeof MOMENTS = [
+  ["Woche 6, vor dem Unfall", `${W6} !k1.r06.unfall rettung.salus`, { lehrsaal: ACCIDENT }],
+  ["Woche 6, der Heiltrank", `${W6} k1.r06.aufgabe !k1.r06.geheilt`, { lehrsaal: "cautus semper", professorenzimmer: "domus" }],
+  ["Semester 2, Woche 10", "zeit.s2w10", {}],
+];
+const LOST: typeof MOMENTS = [
+  ["Woche 6, das Päckchen", `${W6} !k1.r06.unfall !rettung.salus`, { lehrgang: "iuvare", lehrsaal: ACCIDENT }],
+  ["Woche 6, Semper ist weg", `${W6} k1.r06.semper-weg !k1.r06.geheilt`, { lehrsaal: "cautus", professorenzimmer: "domus" }],
+  ["Semester 2, Woche 10", "zeit.s2w10", {}],
+];
+const ENDS: Readonly<Record<string, typeof MOMENTS>> = { "semester1-alles-richtig": SAVED, "semester1-alles-falsch": LOST };
 
 /** Wer im Raum steht, Vornamen nach dem Alphabet */
 function castOf(id: string, state: WorldState): string {
@@ -57,7 +70,7 @@ function castOf(id: string, state: WorldState): string {
 }
 
 /** In Woche 5 ist Fortuna nur da, wenn Vita ihm geholfen hat. */
-const staysForLesson = (id: string, flags: readonly string[]) => id === "lehrsaal" && holds("zeit.s2w5 rettung.fortuna", flags);
+const staysForLesson = (id: string, flags: readonly string[]) => id === "lehrsaal" && holds("zeit.s2w5 !k1.s2.w6 rettung.fortuna", flags);
 
 /** Salus kommt nur, wenn Vita ihm den Brief gegeben hat, sonst ist er schon abgereist. */
 function expected(cast: Cast, id: string, flags: readonly string[]): string {
@@ -71,7 +84,7 @@ test("FA-E-40: In jeder Woche steht in jedem Raum von Kapitel 1 genau, wer dort 
   assert.equal(WAYS.length, 4);
   const out: string[] = [], rooms = [...game.content.rooms.keys()].filter((id) => !CLOSED.includes(id));
   for (const { name, way } of WAYS) {
-    const moments = name.startsWith("semester2-") ? LATER : [...MOMENTS, ...LATER];
+    const moments = name.startsWith("semester2-") ? LATER : [...MOMENTS, ...LATER, ...(ENDS[name] ?? [])];
     const open = new Set(moments), times = new Set<string>();
     playWay(game, way, ({ flags, inventory }) => {
       for (const f of flags) if (f.startsWith("zeit.")) times.add(f);

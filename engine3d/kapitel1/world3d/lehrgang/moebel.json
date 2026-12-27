@@ -121,6 +121,8 @@
           { "flag": "zeit.s1w20" },
           { "flag": "zeit.s1w20-morgen" },
           { "flag": "zeit.s2w1" },
+          { "flag": "zeit.s2w5" },
+          { "flag": "zeit.s2w10" },
           { "flag": "zeit.s2w14" }
         ]
       },

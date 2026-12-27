@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-gold",
+  "steps": [
+    { "type": "wait", "ms": 700 },
+    { "type": "if", "cond": { "hasItem": "splitter" }, "then": [{ "type": "removeItem", "item": "splitter" }] },
+    { "type": "say", "text": "Nur ein kleiner Wunsch. Dass er wieder gesund ist." },
+    { "type": "wait", "ms": 1300 },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k1.r06.semper-weg" } },
+      "then": [{ "type": "setFlag", "flag": "rettung.semper" }]
+    },
+    { "type": "setFlag", "flag": "k1.r06.splitter" },
+    { "type": "setFlag", "flag": "k1.r06.geheilt" },
+    { "type": "wait", "ms": 2600 },
+    { "type": "say", "text": "Die Wunde ist zu. Die Narbe schimmert golden." },
+    { "type": "wait", "ms": 900 }
+  ]
+}

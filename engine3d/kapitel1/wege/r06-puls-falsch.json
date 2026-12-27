@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 970, "y": 420, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "iuvare.vorgestellt",
+      "sanare.vorgestellt",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "gebet.gesprochen",
+      "k1.r01.geloest",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.w4.leihzettel",
+      "k1.s2.w2",
+      "k1.s2.incendiumkunde",
+      "k1.s2.heilkunde",
+      "k1.s2.w5-vorbei",
+      "zeit.s2w5",
+      "k1.s2.w6",
+      "rettung.salus",
+      "salus.vorgestellt"
+    ],
+    "inventory": [
+      { "item": "lagernotiz", "count": 1 },
+      { "item": "klaerwasser", "count": 1 },
+      { "item": "heilkraut", "count": 1 }
+    ]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "choose", "option": "klaerwasser" },
+    { "do": "choose", "option": "trank" },
+    { "do": "choose", "option": "decke" },
+    { "do": "choose", "option": "weiter" },
+    { "do": "choose", "option": "los" },
+    { "do": "interact", "target": "semper-filum-freund-des-verletzten", "verb": "talk" },
+    { "do": "choose", "option": "feuer" },
+    { "do": "exit", "target": "hotspot-tuer-gang" },
+    { "do": "exit", "target": "hotspot-tuer-professorenzimmer" },
+    { "do": "useItem", "item": "lagernotiz", "target": "domus-lignum-hausmeister" },
+    { "do": "choose", "option": "pilze" },
+    { "do": "choose", "option": "mondtau" },
+    { "do": "choose", "option": "fertig" },
+    { "do": "exit", "target": "hotspot-tuer-lehrgang" },
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "craft", "recipe": "heiltrank" },
+    { "do": "interact", "target": "hotspot-kessel", "verb": "use" },
+    { "do": "choose", "option": "klein" },
+    { "do": "useItem", "item": "heiltrank", "target": "hotspot-kessel" },
+    { "do": "useItem", "item": "pilze", "target": "hotspot-kessel" },
+    { "do": "useItem", "item": "mondtau", "target": "hotspot-kessel" },
+    { "do": "useItem", "item": "heilkraut", "target": "hotspot-kessel" },
+    { "do": "useItem", "item": "starker-heiltrank", "target": "cautus-corium-verletzter-schueler" }
+  ],
+  "expect": {
+    "flags": ["k1.r06.geloest", "zeit.s2w10", "rettung.semper", "k1.r06.fehler-puls"],
+    "items": ["lagernotiz"],
+    "without": ["zeit.s2w5", "starker-heiltrank", "k1.r06.fehler-wunde", "k1.r06.fehler-haut"],
+    "ended": true
+  }
+}

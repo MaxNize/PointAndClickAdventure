@@ -36,7 +36,7 @@
       "drives": [{ "do": "mood", "mood": "gang-regen", "ms": 900, "offMs": 900 }]
     },
     "fruehling": {
-      "when": { "flag": "zeit.s2w1" },
+      "when": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w5" }, { "flag": "zeit.s2w10" }] },
       "drives": [{ "do": "mood", "mood": "gang-fruehling", "ms": 900, "offMs": 900 }]
     },
     "sommernacht": {
