@@ -6,6 +6,7 @@
         { "do": "show", "node": "part:aussicht-tag" },
         { "do": "light", "light": "sonne", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "fensterschein", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "himmel-raum", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "abendrot", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "fleckschein", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "waeschetag", "ms": 2500, "offMs": 1600 },
@@ -18,6 +19,7 @@
         { "do": "show", "node": "part:wolltuch" },
         { "do": "show", "node": "part:haarspange" },
         { "do": "light", "light": "mond", "ms": 2500, "offMs": 1600 },
+        { "do": "light", "light": "nachtluft", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "nachthimmel", "ms": 2500, "offMs": 1600 },
         { "do": "light", "light": "mondsaum", "ms": 2500, "offMs": 1600 }
       ]
