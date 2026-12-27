@@ -746,7 +746,7 @@
       "max-lines": 220
     },
     "engine3d/src/world/schema.ts": {
-      "max-lines": 241
+      "max-lines": 230
     },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {
