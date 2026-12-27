@@ -88,12 +88,15 @@ export function buildShirt(paint: RGB, bone: Bones): FreshPart {
   const net = new Net("hemd", paint), hold = new Map<number, Held>(), from: [Turned, number, number][] = [];
   front(net); collar(net);
   for (const side of SIDES) { const start = net.count; sleeve(net, side, hold); cuff(net, side, hold); from.push([side, start, net.count]); }
-  const rest = (p: Vector3): Hold => trunkHold(bone, p);
-  return net.part([], (p, k) => {
+  const rest = (p: Vector3): Hold => trunkHold(bone, p), part = net.part([], (p, k) => {
     const held = hold.get(k);
     if (!held) return blend(rest(p), [[bone("neck"), 1]], 0.35 * smooth(1.345, 1.385, p.y));
     const [s, under] = held, side = from.find(([, a, b]) => k >= a && k < b)![0];
     // Unter dem Arm wechselt das Tuch über eine ganze Handbreit vom Rumpf zum Arm, sonst reißt es beim Heben an der Achsel ein
     return blend(rest(p), armHold(bone, side, s), smooth(mix(-0.15, -0.142, under), mix(-0.1, -0.035, under), s));
   });
+  // In der Achsel liegt das Tuch in Falten aufeinander und zeigt zum Rumpf. Gehoben sieht man es von unten, also zeigt es dort nach unten.
+  const n = v3(0, 0, 0), down = v3(0, -1, 0);
+  for (const [k, [s, under]] of hold) n.fromArray(part.normal, k * 3).lerp(down, smooth(0.6, 1, under) * smooth(-0.066, -0.096, s)).normalize().toArray(part.normal, k * 3);
+  return part;
 }
