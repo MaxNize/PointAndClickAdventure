@@ -14,6 +14,8 @@ export type Known = {
   /** 0 fremd, 1 angesprochen, 2 gut bekannt. Ohne `snap` läuft der Wandel, Schritt für Schritt. */
   set(stage: number, options?: { snap?: boolean }): void;
   readonly known: number;
+  /** So hoch (m) ragt sie gerade auf, im Sitzen weniger. Danach richtet sich das Licht auf ihrer Kleidung. */
+  tall(height: number): void;
   /** Farbig oder dunkel. Die Stufen sieht man nur dunkel. */
   dress(look: Look): void;
   /** Einmal je Bild, nachdem die Figur steht */
@@ -166,6 +168,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
   };
   return {
     get known() { return night.known; },
+    tall(height) { night.height = height; },
     set(stage, { snap = false } = {}) {
       if (snap) { night.known = target = stage; wait = 0; show(); return; }
       if (stage === target) return;

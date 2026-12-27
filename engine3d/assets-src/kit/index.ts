@@ -73,6 +73,7 @@ export function createKit(id: string): KitSession {
   const base: KitBase = {
     rng: (seed) => rng(`${id}/${seed}`),
     part: (name, ...children) => fill(named(new Group(), "part", name), children),
+    palette: (name, ...children) => fill(named(new Group(), "palette", name), children),
     pivot: (name, position, ...children) => { const g = fill(named(new Group(), "pivot", name), children); g.position.set(...position); return g; },
     hotspot(name, geometry) {
       const mesh = named(new Mesh(geometry.clone(), new MeshBasicMaterial({ name: "hotspot" })), "hotspot", name);

@@ -48,7 +48,7 @@ Alle Maße in Metern, alle Winkel in Grad. Punkte sind `[x, y]` oder `[x, y, z]`
 | Aufbau | |
 |---|---|
 | `mesh(geometrie, material, { fade, castShadow })` | sichtbare Fläche |
-| `group(…)`, `part(name, …)`, `pivot(name, ort, …)` | Gruppe, schaltbares Teil, Drehpunkt (Achse Z, Hub Y) |
+| `group(…)`, `part(name, …)`, `palette(name, …)`, `pivot(name, ort, …)` | Gruppe, schaltbares Teil, dessen Fassung je [Farbwelt](vertrag/farbwelten.md#aussicht-und-buntglas), Drehpunkt (Achse Z, Hub Y) |
 | `hotspot(id, geometrie)` | Klickkörper, höchstens 200 Dreiecke, z. B. `bevelBox(…, { bevel: 0 })` |
 | `marker("emit" \| "light" \| "anchor", name, ort, richtung?)` | leerer Knoten, +Z zeigt in `richtung` |
 | `instances(geometrie, material, plätze)` | `InstancedMesh`, nur für viele gleiche Teile, die sich bewegen |
@@ -130,7 +130,7 @@ kit.pivot("rad-klein", [pair.at[0], 1 + pair.at[1], 0],
 
 **Tischlerarbeit:** `kit/joinery.ts` baut Möbel aus einem Grundriss (`Plan`, wahlweise mit schrägen Ecken): `moulding` zieht ein Profil auf Gehrung ringsum, die Faser läuft je Seite mit, `panel` ist eine gestemmte Füllung, `plank` ein Rahmenholz mit 18 Dreiecken, dazu `spindle`, `fluted` und die Holztönung `walnut`. `kit/showcase.ts` setzt daraus die drei Vitrinen zusammen, Bauart über `style`, Beschläge und Samtpolster (`cushion`, `sunburst`) in `kit/showcaseParts.ts`. Samt, den man flach sieht, vorher mit `shade` abdunkeln, sonst wird er rosa. Was im Kasten leuchtet, liegt unter dem Deckelrand: Durch den Deckel sieht die Standardkamera fast nichts.
 
-**Hörsaal:** Bänke, Kreide und Handschrift stehen in [hoersaal-moebel.md](hoersaal-moebel.md), das Regal in wählbarer Breite (`kit/rack.ts`) in [vorfuehrtisch-und-kessel.md](vorfuehrtisch-und-kessel.md#regal).
+**Hörsaal:** Bänke, Kreide und Handschrift stehen in [hoersaal-moebel.md](hoersaal-moebel.md), das Regal in wählbarer Breite (`kit/rack.ts`) in [vorfuehrtisch-und-kessel.md](vorfuehrtisch-und-kessel.md#regal). **Baum:** `kit/tree.ts` lässt ein Gerüst wachsen (`grow`, `keep` hält Äste aus Mauern) und setzt je Jahreszeit eine Hülle darauf: `leaves`, `snowCaps`. Starke Äste setzt man mit `trunkAt` an den Stamm. Vorlage: `lehrgang-fenster/tree.ts`. **Türen und Schilder:** `kit/doorframe.ts`, `kit/signs.ts`, siehe [Licht im Lehrgang](licht-lehrgang.md#türen).
 
 **Erweitern:** Eine Datei in `kit/` exportiert `extend: KitExtension`, trägt ihre Typen in `KitExtensions` (`kit/types.ts`) ein und steht in der Liste `EXTENSIONS` in `kit/index.ts`.
 

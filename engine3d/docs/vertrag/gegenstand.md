@@ -24,6 +24,7 @@ Es gelten alle Regeln für ein [Asset](asset.md). Dazu kommt:
 | Der Gegenstand hat sichtbare Netze | `items.empty` im Spiel |
 | Liegt er in einem Raum, gibt es `assets-src/<id>/index.ts`. Bis dahin steht dort ein grauer Körper mit Namen | `item3d.asset-missing` (offen) |
 | Im Fach ist er bei 64 Bildpunkten zu erkennen | selbst ansehen |
+| Flaches wie Zettel oder Buch steht aufrecht, die Schauseite nach +Z. Langes wie ein Schlüssel steht schräg. Fach und Nahansicht drehen um die senkrechte Achse, Liegendes wäre dort nur ein Strich | selbst ansehen |
 
 Ein klarer Umriss hilft im Fach mehr als viele Einzelheiten. Zwei Gegenstände, die sich ähneln, brauchen einen deutlichen Unterschied in Form **oder** Farbe. Beispiel: Das trockene Zahnrad ist matt und staubig, das geölte dunkel und glänzend.
 

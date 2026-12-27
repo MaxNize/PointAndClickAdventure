@@ -3,6 +3,7 @@
 import { Color, Vector3 } from "three/webgpu";
 import { mainLight } from "../features/light/index.ts";
 import { lampLevel, sharedLight } from "../features/light/levels.ts";
+import { ink } from "../features/light/palette.ts";
 import { litRooms } from "../features/light/rooms.ts";
 import { partnerOf, seatOf, shaftOf } from "../features/light/shared.ts";
 import type { RoomLight } from "../features/light/values.ts";
@@ -27,7 +28,7 @@ const sourceOf = ({ id, group, world }: StageRoom, shaft: RoomLight["shaft"]): S
 
 export function createLightShafts(stage: Stage, pipeline: Pick<Pipeline, "controls" | "setShafts">): (dtSec: number) => void {
   const lit = hazy(), { godrayStrength, godrayColor } = pipeline.controls;
-  const tint = new Color();
+  const tint = new Color(), dust = ({ shaft, picture }: RoomLight) => ink(godrayColor.value, shaft?.color ?? picture.haze, shaft ?? picture);
   let shown: string | undefined, level = 0, full = 0;
   /** Die Bahn hat Farbe und Stärke der Lampe: abends golden, nachts wie der Mond, der durch dieselbe Öffnung scheint. */
   const follow = (values: RoomLight): number => {
@@ -36,15 +37,15 @@ export function createLightShafts(stage: Stage, pipeline: Pick<Pipeline, "contro
     if (next) {
       // Es scheint immer nur eine von beiden, am Wechsel keine (levels.ts).
       const power = lampLevel(values, drives, next);
-      if (power > 0) { godrayColor.value.set(next.color); return power * shaftOf(next); }
-      godrayColor.value.set(values.picture.haze);
+      if (power > 0) { ink(godrayColor.value, next.color, next); return power * shaftOf(next); }
+      ink(godrayColor.value, values.picture.haze, values.picture);
       return lampLevel(values, drives, lamp);
     }
     const others = values.lights.filter((l) => partnerOf(l) === lamp.name);
-    if (!others.length) return 1;
+    if (!others.length) { dust(values); return 1; }
     sharedLight(values, drives, lamp, tint);
     const power = lampLevel(values, drives, lamp) + others.reduce((sum, l) => sum + (lampLevel(values, drives, l) * l.intensity * shaftOf(l)) / lamp.intensity, 0);
-    godrayColor.value.set(values.shaft?.color ?? values.picture.haze).lerp(tint, 1 - Math.min(1, drives.lightLevel(lamp.name)));
+    dust(values).lerp(tint, 1 - Math.min(1, drives.lightLevel(lamp.name)));
     return power;
   };
   return (dt) => {
@@ -57,7 +58,7 @@ export function createLightShafts(stage: Stage, pipeline: Pick<Pipeline, "contro
         shown = wanted;
         const values = lit.get(wanted), shaft = values?.shaft;
         pipeline.setShafts(values && sourceOf(room, shaft));
-        if (values) godrayColor.value.set(shaft?.color ?? values.picture.haze);
+        if (values) dust(values);
         full = shaft?.strength ?? values?.picture.godrays ?? 0;
         if (first || dt >= FADE_SEC) level = 1;
       }

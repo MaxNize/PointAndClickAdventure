@@ -1,6 +1,6 @@
 # Handbuch der 3D-Engine
 
-Für alle im Team, die zum ersten Mal in `engine3d/` stehen. Du brauchst kein Vorwissen über 3D.
+Für alle im Team, die zum ersten Mal in `engine3d/` stehen. Du brauchst kein Vorwissen über 3D. Willst du nur das Spiel starten und sehen, was die Engine kann, lies [Die 3D-Engine auf einen Blick](../handbuch.md).
 
 ## Was die Engine ist
 

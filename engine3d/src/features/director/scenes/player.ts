@@ -88,7 +88,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
   };
 
   const off = events.on("transit", ({ phase, to, passage }) => {
-    if (phase === "start") { turns.enter(to); byDoor = !passage; passing = true; }
+    if (phase === "start" || phase === "wait") { turns.enter(to); byDoor = !passage; passing = true; }
     // Ohne Tür bleibt das letzte Bild samt allem, was die Szene zeigt, bis der neue Raum da ist. Eine Fahrt durch die Tür braucht freie Figuren.
     if (phase === "threshold" || (phase === "start" && !passage)) {
       ride.reset();

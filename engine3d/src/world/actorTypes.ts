@@ -32,8 +32,8 @@ export type ActorView = {
 /** Ein Akteur mit allem, was nur `createActors` selbst braucht */
 export type Entry = ActorView & {
   readonly room: string | undefined;
-  /** Höhe der Sprechblase und der Augen über dem Boden */
-  bubble: number; eyes: number;
+  /** Höhe der Sprechblase und der Augen über dem Boden, im Sitzen tiefer */
+  readonly bubble: number; readonly eyes: number;
   target?: Object3D;
   /** Angemeldete Formen (freeRoom.ts): Dieselbe Figur steht in mehreren Räumen und als Spielfigur, alle teilen sich ihre Netze. */
   readonly held: readonly BufferGeometry[];

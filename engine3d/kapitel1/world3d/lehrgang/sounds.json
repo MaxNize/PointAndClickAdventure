@@ -35,6 +35,7 @@
           "any": [
             { "all": [{ "flag": "plus.vorgestellt" }, { "not": { "flag": "k1.r09.geloest" } }] },
             { "all": [{ "flag": "zeit.s1w2" }, { "any": [{ "flag": "tag.abend" }, { "flag": "k1.r03.vorbei" }] }] },
+            { "flag": "zeit.s1w6" },
             { "flag": "zeit.s1w19" },
             { "flag": "zeit.s1w20" },
             { "flag": "zeit.s1w20-morgen" },
@@ -73,6 +74,7 @@
       },
       "drives": [{ "do": "sound", "sound": "fenster-schnee" }, { "do": "sound", "sound": "schnee-rutscht" }]
     },
+    "klang-regen": { "when": { "flag": "zeit.s1w6" }, "drives": [{ "do": "sound", "sound": "fenster-regen" }] },
     "klang-fruehling": {
       "when": { "flag": "zeit.s2w1" },
       "drives": [{ "do": "sound", "sound": "fenster-traufe" }, { "do": "sound", "sound": "meise" }]
@@ -176,6 +178,7 @@
     "akademie": { "sound": "akademie-fern", "gain": 0.3 },
     "fenster-wind": { "sound": "fenster-herbst", "node": "hotspot:hotspot-fenster", "gain": 0.8 },
     "fenster-wind-fern": { "sound": "fenster-herbst", "node": "hotspot:hotspot-fenster", "gain": 0.15 },
+    "fenster-regen": { "sound": "fenster-regen", "node": "hotspot:hotspot-fenster", "gain": 0.8 },
     "fenster-abendwind": { "sound": "fenster-abend", "node": "hotspot:hotspot-fenster", "gain": 0.9 },
     "fenster-schnee": { "sound": "fenster-schnee", "node": "hotspot:hotspot-fenster", "gain": 0.6 },
     "fenster-traufe": { "sound": "fenster-tauwetter", "node": "hotspot:hotspot-fenster", "gain": 1 },

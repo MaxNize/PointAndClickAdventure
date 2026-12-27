@@ -31,8 +31,8 @@ Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/pass
 - Die Blende schreibt `view.exposure`, die Regie rührt es in dieser Zeit nicht an. Das erste Bild des neuen Raums ist ganz schwarz.
 - Das Ereignis `transit` trägt dann `passage`. Bildstimmung, Lichtbahnen, Kontaktschatten und das Licht auf Figuren und Türen springen mit dem Bild, statt wie an der Tür überzublenden (`leap.ts`, `rideLight.ts`).
 - Haben beide Räume dieselbe Ansicht, bemerkt die Bildkette den Schnitt nicht von selbst. Wer so schneidet, setzt `camera.userData.cut`.
-- Ist der neue Raum noch nicht vorgewärmt, bleibt es so lange schwarz. Vor einem Schnitt steht so lange der alte Raum.
-- **„Bewegung verringern“:** So geht es dann auch durch jede Tür, mit einer Blende von 0,8 s (`INSTEAD` in `travel.ts`), ohne Klinke und Türflügel. Die `einfahrt` entfällt, die Blende endet auf der Standardansicht. Wartet im neuen Raum eine Szene, endet sie auf deren erstem Bild (`arrival` in `scenes/player.ts`), danach gibt es keinen Schnitt mehr.
+- Ist der neue Raum noch nicht vorgewärmt, steht so lange der alte im Bild, vor einer Blende wie vor einem Schnitt. Die Blende beginnt erst, wenn sie ganz durchlaufen kann: `transit` meldet bis dahin `wait`, dann `start`. Der Klang des alten Raums läuft in dieser Zeit weiter.
+- **„Bewegung verringern“:** So geht es dann auch durch jede Tür, mit einer Blende von 0,8 s (`INSTEAD` in `travel.ts`). Der Flügel bewegt sich nicht, [zu hören ist die Tür](partikel-physik-klang.md#klang-world3draumsoundsjson) trotzdem. Die `einfahrt` entfällt, die Blende endet auf der Standardansicht. Wartet im neuen Raum eine Szene, endet sie auf deren erstem Bild (`arrival` in `scenes/player.ts`), danach gibt es keinen Schnitt mehr.
 
 ## Gespräche
 
@@ -102,6 +102,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 
 - Zeiten und Orte in `TAKES`. Ändert sich `presse` in `world3d/werkstatt/presse.json` (Drehzahl, Anlauf) oder der Platz der Presse, nachziehen, `repair.test.ts` wird sonst rot.
 - `track.ts`: Fahrt über Stützpunkte mit festen Zeiten (`lookOf`), auch für weitere Szenen.
+- Passt die Sprechblase nicht mehr über den Kopf, weil die Kamera nah steht, wird sie breiter statt höher (`widthFor` in `ui/bubbleRoom.ts`), aber nur so weit, wie es Zeilen spart, und nur, wenn sie damit nicht mehr von den Köpfen verdeckt, auch von denen daneben. Besser ist eine Ansicht mit Luft über dem Kopf: Bei 1080 Zeilen braucht ein langer Satz rund 220.
 - Wer spricht, während sein Kopf hinter der Kamera ist, bekommt die Sprechblase unten in der Mitte (`ui/bindSpeech3D.ts`).
 
 ## Galerie

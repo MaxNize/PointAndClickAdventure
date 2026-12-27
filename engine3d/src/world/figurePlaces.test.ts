@@ -10,6 +10,7 @@ import { play, roomOf, targetsOf } from "./kapitel1Stage.ts";
 const ROOM = "lehrsaal", WHO = "audacia-ferrum-neue-freundin", KEY = `figur-${WHO}`, FRAME = 1 / 60;
 const def = roomOf(ROOM), own = structuredClone(def.characters!.find((c) => c.character === WHO)!);
 delete own.visibleIf;
+delete own.rest; // Hier geht es um Plätze zum Stehen
 const say = (text: string): CharacterPlacement["verbs"] => ({ look: [{ type: "say", text }], talk: [{ type: "startDialog", dialog: "platz-zwei" }] });
 /** Beide auf der begehbaren Fläche, sonst fände sie keinen Weg */
 const FIRST = { x: 1100, y: 690 }, SECOND = { x: 1700, y: 560 };
