@@ -85,7 +85,7 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 
 **Laden heißt immer: Auftrag geben und die Seite neu laden.** So gibt es nur einen Weg, und nichts baut sich vor den Augen um. Der Kernbefehl `load` bleibt der 2D-Fassung.
 
-Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht erst (`resumed` in `src/world/context.ts`). Eigene Bausteine eines Spiels müssen deshalb allein aus Raum und Flags richtig stehen. Nebenfiguren stehen an ihrem Platz, auch wenn eine Szene sie vorher weggeführt hat. `src/world/spielstand.test.ts` prüft das Fortsetzen an jeder Ruhestelle aller Wege und nennt die Figuren, für die das gilt.
+Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht erst (`resumed` in `src/world/context.ts`). Eigene Bausteine eines Spiels müssen deshalb allein aus Raum und Flags richtig stehen. Nebenfiguren stehen an ihrem Platz, auch wenn eine Szene sie vorher weggeführt hat. `src/world/spielstand.test.ts` prüft das Fortsetzen an jeder Ruhestelle aller Wege und nennt die Figuren, für die das gilt. Die Spielfigur blickt nach links oder rechts, wie der Kern es speichert: Hatte sie sich beim Greifen schräg zu einem Ding gedreht, steht sie danach gerade.
 
 ## Was der Titel bekommt
 
