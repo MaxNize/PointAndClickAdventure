@@ -21,6 +21,7 @@
 .load__name svg { position: absolute; top: 0; height: 100%; }
 .load__name .load__shade, .load__name .load__stone { left: 0; width: 100%; }
 .load__name .load__shade { color: #0d0815; opacity: 0.85; filter: blur(calc(0.5 * var(--vw))); }
+.load__name .load__shade path { stroke: currentColor; stroke-width: 60; }
 .load__name .load__stone { color: #cbaa99; }
 .load__name .load__letter { opacity: 0; transition: opacity 1.4s ease-out; }
 .load__name .load__letter[data-lit] { opacity: 1; }
