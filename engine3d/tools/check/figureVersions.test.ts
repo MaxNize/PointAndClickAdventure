@@ -16,7 +16,8 @@ const read = (id: string) => ({ glb: file(`assets-src/${id}/quelle/${id}.glb`), 
 const bare = (spec: FigureSpec): FigureSpec => ({ ...spec, chains: [], capsules: [] });
 
 test("FA-DEV-29, FA-E-44: Die feine Fassung hält ihre eigene Grenze, und jede Meldung zu ihr sagt, dass sie gemeint ist", async () => {
-  const { glb, spec, animations } = read("statist-pruefer"), run = async (triangles: number) => (await checkVersions({ normal: glb, fine: denser(glb, "statist-pruefer_haar", triangles) }, bare(spec), animations, { delivered: true })).errors;
+  // Ohne Rolle gilt die Grenze einer Nebenfigur, und die Meldung nennt das. Im Projekt hat er eine, hier fehlt sie mit Absicht
+  const { glb, spec: known, animations } = read("statist-pruefer"), spec = { ...known, role: undefined }, run = async (triangles: number) => (await checkVersions({ normal: glb, fine: denser(glb, "statist-pruefer_haar", triangles) }, bare(spec), animations, { delivered: true })).errors;
   const alone = (await checkVersions({ normal: glb }, bare(spec), animations, { delivered: true })).errors;
   assert.ok(alone.length > 0 && alone.every((e) => !/feine Fassung/.test(e)));
   const good = await run(80_000);
