@@ -1,6 +1,6 @@
 # Licht und Bild
 
-Wie das Licht der Räume entsteht, wie man es einregelt und wie man es prüft. Alle fünf Räume haben gebackenes Licht. Alle fünf sind eingeregelt. Ein Raum ohne eigene Werte bekommt die Lampen des Graukastens (`src/world/greyLight.ts`). Der Korridor mit seinen zwei Farbwelten steht in [licht-korridor.md](licht-korridor.md), aus Kapitel 1 der Lehrsaal in [licht-lehrsaal.md](licht-lehrsaal.md) und der Gang davor in [licht-lehrgang.md](licht-lehrgang.md), dazu die Bibliothek in [licht-bibliothek.md](licht-bibliothek.md).
+Wie das Licht der Räume entsteht, wie man es einregelt und wie man es prüft. Alle fünf Räume haben gebackenes Licht. Alle fünf sind eingeregelt. Ein Raum ohne eigene Werte bekommt die Lampen des Graukastens (`src/world/greyLight.ts`). Der Korridor mit seinen zwei Farbwelten steht in [licht-korridor.md](licht-korridor.md), aus Kapitel 1 der Lehrsaal in [licht-lehrsaal.md](licht-lehrsaal.md), der Gang davor in [licht-lehrgang.md](licht-lehrgang.md), das Professorenzimmer in [licht-professorenzimmer.md](licht-professorenzimmer.md) und die Bibliothek in [licht-bibliothek.md](licht-bibliothek.md).
 
 ## Licht backen
 
@@ -122,7 +122,7 @@ Alle Lampen dieser Tabelle außer `fensterschein` und `abendrot` sind `bakedOnly
 - **Der Strahl beginnt an der Lampe,** weil die Schattenkarte eines Kegels im Dunst schon nach 20 cm anfängt (`NEAR` in `mainLight.ts`).
 - **Der Vorhang hält beim Backen kein Licht auf.** Er ist ein Skelettnetz und fehlt im Rechenschritt. Deshalb bleibt kein Schatten von ihm stehen, wenn er aufgeht. Deshalb gehört aber auch jede Lampe hinter ihm in die Schicht `offen`.
 
-**Zwei Tageszeiten im Zimmer** (Hauptspiel, Flag `tag.abend`): Der Raum hat eine Lichtdatei, beide Stände sind Schichten darin. Das Grundlicht (`baked.ambient`) ist das des dunkleren Stands und gilt immer. Alles, was die Dämmerung heller macht, liegt in der Schicht `tag`, Mond und Nachthimmel in `abend`, die Lampe in `lampe`. `mond` hängt mit `with` an `sonne`: gleiche Richtung, gleicher Schattenplatz. Geschaltet wird in `licht.json` über die Raumteile `tag` und `abend`, zusammen mit der Aussicht im Fenster (`part:aussicht-tag`, `part:aussicht-abend`).
+**Zwei Tageszeiten im Zimmer** (Hauptspiel, Flag `tag.abend`): Der Raum hat eine Lichtdatei, beide Stände sind Schichten darin. Das Grundlicht (`baked.ambient`) ist das des dunkleren Stands und gilt immer. Alles, was die Dämmerung heller macht, liegt in den Schichten `tag-sonne` und `tag-himmel`, Mond und Nachthimmel in `abend`, die Lampe in `lampe`. Farben und Farbwelten: [Licht im Zimmer](licht-zimmer.md). `mond` hängt mit `with` an `sonne`: gleiche Richtung, gleicher Schattenplatz. Geschaltet wird in `licht.json` über die Raumteile `tag` und `abend`, zusammen mit der Aussicht im Fenster (`part:aussicht-tag`, `part:aussicht-abend`).
 
 - **Die Lampe steht als Licht vor dem Nachttisch,** nicht in ihrem Schirm, sonst meldet das Backen `bake.lamp-in-wall`. `lampenhof` trägt ihren Schein über die Kopfhäupter hinweg weiter in den Raum. Zu stark, und die Insel verschwindet.
 - **Zwei Abpraller der Lampe gehören dazu:** `wandschein` kommt vom hellen Getäfel und Putz neben ihr und macht Reginas Bett lesbar, das sonst ganz im Schatten seines Kopfhaupts läge. `teppichschein` kommt vom Teppich und zeichnet Koffer und Box.
@@ -141,7 +141,7 @@ Wie viele Lampen ein Raum hat und welcher Art sie sind, steckt in jedem seiner P
 
 | Platz | wer dort sitzt |
 |---|---|
-| `haupt` | die erste Lampe mit `shadow`, Sonne oder Kegel. An ihr hängen auch die Lichtbahnen |
+| `haupt` | die erste Lampe mit `shadow`, Sonne oder Kegel. An ihr hängen auch die Lichtbahnen und mit `glass` [buntes Glas](vertrag/licht.md#buntes-glas) |
 | `zweit` | die zweite Lampe mit `shadow`, Sonne oder Kegel |
 | `sonne-1` | `sun` ohne Schatten |
 | `lampe-1`, `lampe-2` | `point` oder `spot` ohne Schatten |

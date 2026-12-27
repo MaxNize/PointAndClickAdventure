@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-beginn",
+  "steps": [
+    { "type": "wait", "ms": 1500 },
+    { "type": "clearFlag", "flag": "zeit.s2w1" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s2w3" },
+    { "type": "walkTo", "x": 770, "y": 350 },
+    { "type": "face", "facing": "right" },
+    { "type": "wait", "ms": 6000 },
+    {
+      "type": "say",
+      "text": "Vita, oder? Fortuna Cuprum. Wetten, du hast mich schon mal übersehen?",
+      "speaker": "fortuna-cuprum-schueler-mit-schulden"
+    },
+    { "type": "setFlag", "flag": "fortuna.vorgestellt" },
+    { "type": "say", "text": "Kupfer. Der mit den drei Geschenken." },
+    {
+      "type": "say",
+      "text": "Regina hat mich hereingelassen. Ich stell nur die Waage ab. Creare Creta leiht sie keinem, der Dinge fallen lässt. Also dir.",
+      "speaker": "fortuna-cuprum-schueler-mit-schulden"
+    },
+    { "type": "say", "text": "Und was liegt da schon drauf?" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Ach, das. Nichts. Familienkram.", "speaker": "fortuna-cuprum-schueler-mit-schulden" },
+    { "type": "setFlag", "flag": "k1.r08.begonnen" }
+  ]
+}

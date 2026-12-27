@@ -1,6 +1,7 @@
 // Gemalte Vielecke auf Zylindern um die Mitte des Gangs. Alle vier Fenster zeigen so dieselbe Landschaft, und beim Gehen
 // verschieben sich nahe Türme gegen ferne Hügel. Orte nennt man, wie die Standardkamera sie in der Wand sieht (x ab Raummitte).
 import { BufferAttribute, BufferGeometry } from "three";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { V2, V3 } from "../kit/solid.ts";
 
 /** Je Himmel eine Fassung. `tag`: Abendrot im Lehrsaal. `glut` und `abend`: Prolog, rote Glut hinter schwarzvioletten Wolken und die Nacht
@@ -57,3 +58,10 @@ export class Painting {
     return g;
   }
 }
+
+/** Nachbarn mit gleicher Farbe teilen sich ihre Ecken: gleiches Bild, weniger als die halbe Datei. Nicht im Lehrsaal: Sein Modell bleibt, wie es gebacken ist. */
+export const joined = (painting: BufferGeometry): BufferGeometry => {
+  const geometry = mergeVertices(painting, 1e-6), all = Array.from(geometry.index!.array);
+  // Dreiecke ohne Fläche fallen beim Zusammenfassen auf eine Kante zusammen, die Prüfung der Modelle lehnt sie ab.
+  return geometry.setIndex(all.filter((_, i) => { const [a, b, c] = all.slice(i - (i % 3), i - (i % 3) + 3); return a !== b && b !== c && a !== c; }));
+};

@@ -1,4 +1,48 @@
 {
   "schemaVersion": 1,
-  "passages": { "lehrgang": { "how": "schnitt" }, "tore": { "how": "schnitt" } }
+  "assets": [
+    {
+      "id": "waage",
+      "at": [800, 150],
+      "grey": [
+        { "box": [0.34, 0.78, 0.3], "at": [0, 0.39, 0], "hotspot": "hotspot-waage", "part": "waage" },
+        { "box": [0.03, 0.42, 0.03], "at": [0, 0.99, 0], "hotspot": "hotspot-waage", "part": "waage" },
+        { "box": [0.34, 0.02, 0.02], "at": [0, 1.18, 0], "part": "waage-gleich" },
+        { "box": [0.14, 0.02, 0.14], "at": [-0.17, 0.95, 0], "part": "waage-gleich" },
+        { "box": [0.14, 0.02, 0.14], "at": [0.17, 0.95, 0], "part": "waage-gleich" },
+        { "box": [0.09, 0.08, 0.09], "at": [-0.17, 1.0, 0], "part": "waage-gleich" },
+        { "box": [0.09, 0.06, 0.09], "at": [0.17, 0.99, 0], "part": "waage-gleich" },
+        { "box": [0.34, 0.02, 0.02], "at": [0, 1.18, 0], "part": "waage-schief" },
+        { "box": [0.14, 0.02, 0.14], "at": [-0.17, 0.84, 0], "part": "waage-schief" },
+        { "box": [0.14, 0.02, 0.14], "at": [0.17, 1.06, 0], "part": "waage-schief" },
+        { "box": [0.09, 0.08, 0.09], "at": [-0.17, 0.89, 0], "part": "waage-schief" }
+      ]
+    },
+    {
+      "id": "vitas-dinge",
+      "at": [420, 150],
+      "grey": [
+        { "box": [0.38, 0.07, 0.3], "at": [-0.25, 0.555, 0.02], "hotspot": "hotspot-wolltuch", "part": "r08-wolltuch" },
+        {
+          "box": [0.13, 0.04, 0.08],
+          "at": [0.07, 0.535, 0.05],
+          "hotspot": "hotspot-haarspange",
+          "part": "r08-haarspange"
+        },
+        {
+          "box": [0.2, 0.06, 0.27],
+          "at": [0.3, 0.545, 0.02],
+          "hotspot": "hotspot-alchemiebuch",
+          "part": "r08-alchemiebuch"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-waage": { "node": "hotspot:hotspot-waage" },
+    "hotspot-wolltuch": { "node": "hotspot:hotspot-wolltuch" },
+    "hotspot-haarspange": { "node": "hotspot:hotspot-haarspange" },
+    "hotspot-alchemiebuch": { "node": "hotspot:hotspot-alchemiebuch" }
+  },
+  "passages": { "lehrgang": { "how": "schnitt" }, "tore": { "how": "schnitt" }, "lehrsaal": { "how": "schnitt" } }
 }

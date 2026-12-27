@@ -8,14 +8,14 @@
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [6.4, 1.5, 3.05], "target": [0, 1.5, 1], "fov": 40 },
-            { "t": 6.5, "position": [6, 1.5, 2.95], "target": [0, 1.5, 1], "fov": 40 }
+            { "t": 0, "position": [6.5, 1.65, 3.2], "target": [12, 1, 2.3], "fov": 43 },
+            { "t": 8.2, "position": [0.75, 1.45, 2.75], "target": [3, 1.28, 2.27], "fov": 40 }
           ]
         }
       ],
       "look": { "exposure": [[0, 0], [1.6, 1]] },
       "plays": [
-        { "do": "text", "lines": ["Semester 1, Woche 1", "Grundlagen der Alchemie"], "at": [1.2, 2.2], "until": 6 }
+        { "do": "text", "lines": ["Semester 1, Woche 1", "Grundlagen der Alchemie"], "at": [1.2, 2.2], "until": 5.6 }
       ]
     },
     "woche-2": {
@@ -256,6 +256,22 @@
       "look": { "exposure": [[0, 0.08], [2.6, 1]] },
       "plays": [{ "do": "text", "lines": ["Semester 1, Woche 19", "Prüfungswoche"], "at": [1.6, 2.4], "until": 6.2 }],
       "back": "stay"
+    },
+    "semester2-woche2": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [8.6, 1.6, 2.6], "target": [12, 1.75, 2.2], "fov": 40 },
+            { "t": 6, "position": [8.9, 1.6, 2.57], "target": [12, 1.75, 2.2], "fov": 40 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[0, 0.08], [2.6, 1]] },
+      "plays": [{ "do": "text", "lines": ["Semester 2, Woche 2", "Incendiumkunde"], "at": [1.6, 2.4], "until": 6.2 }],
+      "back": 0
     }
   }
 }

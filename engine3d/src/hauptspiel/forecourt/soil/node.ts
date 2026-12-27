@@ -1,9 +1,10 @@
 // Boden im Programm der Kulisse: Krume aus zwei verschobenen Griffen (so wiederholt sie sich nicht sichtbar), darüber Klumpen,
 // der Platz mit Weg und Spuren, die Abdrücke des Gefährts und der warme Schein der Laternen. Farben linear.
 import { Vector3, type Node, type Texture } from "three/webgpu";
-import { float, fract, floor, int, mix, pow, saturate, sin, smoothstep, texture, uniform, vec2, vec3 } from "three/tsl";
-import { as, tone, type Air, type F, type V2, type V3 } from "../air.ts";
+import { float, fract, floor, int, mix, pow, saturate, sin, smoothstep, texture, uniform, vec2 } from "three/tsl";
+import { as, beam, tone, type Air, type F, type V2, type V3 } from "../air.ts";
 import { FIELD, SUN } from "../plan.ts";
+import { ON } from "../tones.ts";
 import { CRUMB } from "./crumb.ts";
 import { BRIGHT } from "./fields.ts";
 import { LANE } from "./prints.ts";
@@ -48,10 +49,10 @@ export function createSoil(air: Air, { crumb, yard, prints, ground }: SoilMaps) 
     const deep = as<F>(fine.b.mul(1.1).add(0.45).mul(clods.b.mul(0.7).add(0.65)).mul(mix(1, lot.map.b.mul(1.2).add(0.4), lot.inside)).mul(mix(1, lane.map.g.mul(1.3).add(0.35), pressed))).toVar();
     const tint = as<V3>(mix(mix(mix(earth, dust, as<F>(worn.mul(0.6).add(smoothstep(0.35, 0.75, wide.r).mul(0.5)).min(1))), gravel, as<F>(fine.a.mul(nest.mul(0.55).add(0.12)))), own, as<F>(slab.mul(0.85))).mul(fine.g.mul(0.5).add(0.75))), base = as<V3>(mix(tint, straw.mul(0.4).mul(clods.g.add(0.3)), field)).toVar();
     // Gegen die Sonne gesehen streut trockene Erde nach vorn: Zur Scheibe hin wird der Boden heller, jede beschienene Krume glitzert.
-    const ahead = as<F>(pow(toward, 6)).toVar(), glint = air.gold.mul(vec3(1, 0.66, 0.32)).mul(ahead.mul(0.012).add(pow(toward, 60).mul(0.06)).mul(sun).mul(field.oneMinus()));
+    const ahead = as<F>(pow(toward, 6)).toVar(), glint = air.gold.mul(beam(ON.soil.glint)).mul(ahead.mul(0.012).add(pow(toward, 60).mul(0.06)).mul(sun).mul(field.oneMinus()));
     const swell = air.gust(at, as<F>(air.time)), sheen = pow(toward, 7).mul(0.34).add(pow(toward, 90).mul(0.6)).add(0.03).mul(light).mul(field).mul(swell.mul(1.1).add(0.4)).mul(clods.g.mul(0.9).add(0.3)).mul(smoothstep(8, 60, far).mul(0.5).add(0.12));
-    const glow = as<V3>(warmth(place).mul(fine.r.mul(1.6).add(0.55)).add(shine.mul(lot.map.a.mul(lot.inside).mul(1.1)))), sky = vec3(0.37, 0.235, 0.285).mul(deep), low = vec3(1.08, 0.55, 0.235).mul(sun).mul(ahead.mul(0.5).add(0.75));
-    const lit = base.mul(as<V3>(sky.add(low).add(glow))).add(glint).add(air.gold.mul(vec3(1, 0.7, 0.34)).mul(sheen));
+    const glow = as<V3>(warmth(place).mul(fine.r.mul(1.6).add(0.55)).add(shine.mul(lot.map.a.mul(lot.inside).mul(1.1)))), sky = beam(ON.soil.sky).mul(deep), low = beam(ON.soil.low).mul(sun).mul(ahead.mul(0.5).add(0.75));
+    const lit = base.mul(as<V3>(sky.add(low).add(glow))).add(glint).add(air.gold.mul(beam(ON.soil.sheen)).mul(sheen));
     return as<V3>(lit);
   };
 
@@ -64,7 +65,7 @@ export function createSoil(air: Air, { crumb, yard, prints, ground }: SoilMaps) 
     // Unten hängt Erde, oben liegt Staub
     const soiled = as<F>(smoothstep(0.75, 0.1, above.add(broad.g.sub(0.5).mul(0.7)))), dusty = as<F>(smoothstep(0.55, 1, normal.y.add(broad.g.sub(0.5).mul(0.5))).mul(0.55));
     const tint = as<V3>(mix(mix(own.mul(fine.g.mul(1.3).add(0.35)).mul(broad.g.add(0.5)), dust, dusty), earth, as<F>(soiled.mul(0.8))));
-    const sky = vec3(0.37, 0.235, 0.285).mul(normal.y.mul(0.5).add(0.6)).mul(pore).mul(above.mul(0.55).add(0.45)), bounce = vec3(0.34, 0.16, 0.07).mul(normal.y.oneMinus().mul(0.5)), low = vec3(1.08, 0.55, 0.235).mul(sun);
+    const sky = beam(ON.soil.sky).mul(normal.y.mul(0.5).add(0.6)).mul(pore).mul(above.mul(0.55).add(0.45)), bounce = beam(ON.soil.bounce).mul(normal.y.oneMinus().mul(0.5)), low = beam(ON.soil.low).mul(sun);
     const rim = as<F>(pow(saturate(normal.dot(way).add(1)), 3).mul(pow(toward, 3)).mul(0.4).mul(grain));
     return as<V3>(tint.mul(sky.add(bounce).add(low).add(warmth(place).mul(grain).mul(1.4))).add(air.amber.mul(rim)));
   };

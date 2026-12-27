@@ -10,7 +10,7 @@ import { courseMap } from "./academy/courses.ts";
 import { createWall } from "./academy/wall.ts";
 import { createAir } from "./air.ts";
 import { coarseShadow } from "./cart.ts";
-import { createBelly, GROUND } from "./belly.ts";
+import { createBelly } from "./belly.ts";
 import { createCraft } from "./craft.ts";
 import { duskOn } from "./figures.ts";
 import { createGrass } from "./grass.ts";
@@ -27,6 +27,7 @@ import { crumbMap } from "./soil/crumb.ts";
 import { createSoil } from "./soil/node.ts";
 import { printMap, stepsOf } from "./soil/prints.ts";
 import { yardMap } from "./soil/yard.ts";
+import { GROUND, HEAVEN, LAMPS as TONES } from "./tones.ts";
 import { LAMPS } from "./wayside.ts";
 
 export const ROOM = "vorplatz", CART = "gefaehrt";
@@ -44,7 +45,7 @@ export const forecourt = () => current;
 
 /** Ersatz für das Licht des Graukastens: tiefe Sonne von hinten, violetter Himmel, Schein vom Boden, die Laterne. Die Sonne leiht sich die Schattenkarte der Kulisse, sonst schiene sie durch den Rumpf auf alles, was darunter hängt. */
 function lamps(ctx: WorldContext, shade: Shade) {
-  const sun = new DirectionalLight(0xff9c4a, 7), sky = new HemisphereLight(0x8a6a92, GROUND, 1), fill = new DirectionalLight(0x9a6f9a, 0.55), lantern = new PointLight(0xffb45c, 5, 6, 2), belly = createBelly();
+  const sun = new DirectionalLight(...TONES.sun), sky = new HemisphereLight(TONES.sky[0], GROUND, TONES.sky[1]), fill = new DirectionalLight(...TONES.fill), lantern = new PointLight(...TONES.lantern, 6, 2), belly = createBelly();
   sun.position.set(SUN[0] * 40, SUN[1] * 40, SUN[2] * 40);
   sun.castShadow = true;
   (sun.shadow as unknown as { shadowNode: unknown }).shadowNode = shade.node;
@@ -86,7 +87,7 @@ function build(ctx: WorldContext, room: StageRoom): Forecourt {
   };
   room.group.add(...meshes, grass.group);
   lantern?.traverse((o) => { o.userData.glow = 1.6; });
-  ctx.scene.background = dusk.set(0x120b10);
+  ctx.scene.background = dusk.set(HEAVEN.behind);
 
   // Die Karten folgen der Einstellung „Anisotrope Filterung“. three liest sie erst mit einer neuen Fassung der Karte wieder, ohne neues Programm.
   const filtered = [clouds, maps.crumb, maps.yard, maps.prints, maps.courses, maps.face];

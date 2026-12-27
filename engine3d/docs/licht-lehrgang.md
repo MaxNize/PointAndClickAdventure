@@ -4,6 +4,8 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapit
 
 **Die Mittagslinie** ist die Idee des Raums: ein Messingband im Boden, genau unter der Mitte des einzigen Fensters. Der Schatten des senkrechten Fensterholzes liegt auf ihr, das Querholz kreuzt sie an der Marke der Jahreszeit (Blatt, Kristall, Blüte). Die Marken rechnet `markOf` in `assets-src/lehrgang-huelle/measures.ts` aus der Sonnenhöhe (`NOON`). Ein Test vergleicht sie mit `lights.json`: Wer die Sonne dreht, verschiebt die Marke mit.
 
+**Der erste Blick in Kapitel 1** gehört ihr: `kapitel1-beginn` in `world3d/lehrgang/szenen.json` beginnt am Fenster, zieht in einer einzigen geraden Fahrt über der Linie zurück und ruht vor der Lehrsaaltür. Vita steht dann vorn, das Licht hinter ihr. Dieses letzte Bild steht auch bei „Bewegung verringern“. Die Fahrt bleibt dicht an der Vorderwand, denn weiter hinten käme sie dem Platz zu nah, an dem Audacia in Woche 2 wartet. `lehrgangAnkunft.test.ts` hält Anfang und Ende fest.
+
 **So bleibt die Linie lesbar:** Sie liegt in einem Band aus Schiefer. Ihr Kern ist matt (`papier`), nur die schmalen Kanten sind `messing`. Ganz aus Metall war sie in der Standardkamera dunkel und gleißte im Gegenlicht weiß.
 
 **Schichten und Zeiten:** Geschaltet wird in `jahreszeiten.json`, die Bedingungen der Lampen schließen sich gegenseitig aus, auch wenn zwei Zeitflags zugleich stehen. Deshalb hängen die Sonnenstände an `signals` und nicht an den Raumteilen.
