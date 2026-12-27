@@ -16,7 +16,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `title/` | Titel ohne Namen, seine Linie ist der Ladebalken |
 | `farewell/` | was vom Abschied Code bleibt, siehe unten |
 | `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
-| `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht. Was davon gezeichnet wird: [Dreiecke](#dreiecke) |
+| `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht. Alle Farben des Abends stehen in `tones.ts`: [Licht am Vorplatz](licht-vorplatz.md). Was davon gezeichnet wird: [Dreiecke](#dreiecke) |
 
 ## Ablauf
 

@@ -1,6 +1,8 @@
 // Lampenplätze als Lampen von three. Es sind immer dieselben Objekte, ein Raum schreibt nur Werte hinein. Ein leerer Platz hat
 // Stärke 0, der Shader überspringt ihn (materials/skipLamps.ts). Wer wo sitzt, steht in seats.ts.
 import { Color, DirectionalLight, HemisphereLight, MathUtils, Matrix4, PointLight, SpotLight, Vector3, type Light, type ShadowNode } from "three/webgpu";
+import { Fn, positionWorld } from "three/tsl";
+import { GlassTint } from "../../render/glassLight.ts";
 import { ink } from "./palette.ts";
 import { seatLamps, type SlotPlan } from "./seats.ts";
 import type { LightSpec } from "./values.ts";
@@ -54,7 +56,12 @@ export type Slots = {
 export function createSlots(plan: SlotPlan, shadowOf: (light: SpotLight, index: number) => ShadowNode): Slots {
   const named = <T extends Light>(count: number, name: (i: number) => string, make: () => T): T[] => Array.from({ length: count }, (_, i) => { const l = make(); l.name = name(i); l.intensity = 0; return l; });
   const shadows = named(plan.shadows, (i) => ["haupt", "zweit"][i] ?? `schatten-${i + 1}`, () => new SpotLight());
-  shadows.forEach((l, i) => { l.castShadow = true; (l.shadow as unknown as { shadowNode: unknown }).shadowNode = shadowOf(l, i); });
+  shadows.forEach((l, i) => {
+    const node = shadowOf(l, i) as ShadowNode & { tint?: GlassTint };
+    l.castShadow = true; (l.shadow as unknown as { shadowNode: unknown }).shadowNode = node;
+    // Buntes Glas gibt es nur vor dem Hauptlicht: Es kostet jedes Programm eine Textur.
+    if (i === 0) { const tint = (node.tint = new GlassTint()); (l as unknown as { colorNode: unknown }).colorNode = Fn(() => tint.over(positionWorld)); }
+  });
   const seats: Light[] = [...named(plan.ambient ? 1 : 0, () => "grundlicht", () => new HemisphereLight()), ...shadows, ...named(plan.suns, (i) => `sonne-${i + 1}`, () => new DirectionalLight()), ...named(plan.lamps, (i) => `lampe-${i + 1}`, () => new SpotLight())];
   const lights = [...seats, ...named(plan.flash ? 1 : 0, () => FLASH, () => new PointLight(0xffffff, 0, 1, 2))];
   return {

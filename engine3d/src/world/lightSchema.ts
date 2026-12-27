@@ -28,6 +28,8 @@ export const light = strict({
   box: positive.optional(),
   /** Beginn der Schattenkarte eines Kegels (m ab Lampe), Vorgabe 0,5 */
   near: positive.optional(),
+  /** Knoten mit dem Farbbild einer bunten Scheibe, durch die diese Lampe scheint. Nur am Hauptlicht und nur für „spot“ (lightIssues.ts) */
+  glass: z.string().regex(/^anchor:[a-z0-9]+(-[a-z0-9]+)*$/, "erwartet „anchor:<name>“, den Knoten mit dem Farbbild der Scheibe").optional(),
   /** Scheint aus derselben Öffnung wie diese Lampe: Ort, Ziel und Schatten kommen von ihr, nur Farbe und Stärke sind eigen. Mit eigenem `position` und `target` ist sie ein weiterer Stand derselben Sonne */
   with: id.optional(),
   /** Löst diese Lampe ab: Solange sie an ist, gehört ihr deren Platz mit Schatten, und die andere ist aus */

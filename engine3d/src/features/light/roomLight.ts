@@ -3,6 +3,7 @@
 import { Vector3, type Color, type Light, type Material, type Mesh, type NodeMaterial, type Object3D, type SpotLight, type Texture } from "three/webgpu";
 import { DOORS, type Stage } from "../../world/stage.ts";
 import type { Seat } from "../../world/seats.ts";
+import { coverGlass } from "../../render/glassLight.ts";
 import type { ShadowLamp } from "./borrowedShadow.ts";
 import { createFigureLights, doorsOf, figuresOf, type FigureLights } from "./figureLight.ts";
 import { createRoomRig, createSeatRig, type RoomRig, type SeatRig } from "./rig.ts";
@@ -159,6 +160,8 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
       const rig = rigs.get(room);
       if (!rig) return;
       for (const l of [...rig.room, ...(rig.lenders?.children ?? [])]) if (l.name === host) writeSlot(l as Light, valuesOf(spec, true));
+      // Das Hauptlicht bleibt dasselbe Objekt, auch wenn eine andere Lampe auf seinem Platz brennt. Sein Glas gilt ihr nicht.
+      if (rig.sun.name === host) coverGlass(rig.sun, spec.name !== host);
       for (const group of [figures, doors]) group.seat(room, before, valuesOf(spec, true, stage.room(room).group.matrixWorld));
     },
     paint(values) { for (const group of [figures, doors]) group.paint(values.room, values); },

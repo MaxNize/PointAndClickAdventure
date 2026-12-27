@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { MathUtils, Raycaster, Vector3 } from "three";
 import { talksOf } from "../features/director/dialogShots.ts";
+import { markOf, ROOM as SIZE, WINDOW } from "../../assets-src/lehrgang-huelle/measures.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { direct } from "../features/director/scenes/testScenes.ts";
 import { REVEAL } from "../features/director/gallery.ts";
@@ -94,6 +95,25 @@ for (const from of CUTS) for (const [story, flags] of Object.entries(STORIES)) t
 
 test("FA-E-31: Gegenprobe zum Schnitt: Mit Vitas Platz an der Bibliothekstür stimmt der Anschluss nicht", (t) => {
   assert.equal(afterCut(t, "professorenzimmer", STORIES["leerer Gang"], (_, spawn) => Object.assign(spawn, { x: 1520, y: 230 })).infront, false);
+});
+
+test("FA-E-41: Kapitel 1 beginnt am Fenster mit seinem Licht auf dem Boden und endet bei Vita, das Licht hinter ihr", (t) => {
+  const game = play(t);
+  game.enter(ROOM, SEEN);
+  const { frame, world } = game.stage.active, at = (x: number, y: number, z: number) => frame.toWorld([x * 200, z * 200], y), start = content.rooms.get(ROOM)!.def.spawns.start!;
+  // Fenstermitte und die Stelle auf der Mittagslinie, auf die am Mittag im Herbst das Querholz fällt
+  const points = { fenster: at(SIZE.w, 1.7, WINDOW.z), licht: at(markOf("herbst") + 1, 0, WINDOW.z), vita: frame.toWorld([start.x, start.y], CHEST) }, eye = new Vector3();
+  const inView = ([x, y, z]: readonly number[], target: readonly number[], fov: number) => {
+    game.look({ position: at(x!, y!, z!), target: at(target[0]!, target[1]!, target[2]!), fov });
+    return Object.entries(points).filter(([, p]) => { eye.copy(p).project(game.camera); return Math.abs(eye.x) < EDGE && Math.abs(eye.y) < EDGE && eye.z < 1; }).map(([name]) => name);
+  };
+  const { path } = world.scenes["kapitel1-beginn"]!.shots[0]!;
+  assert.ok(Array.isArray(path));
+  const [first, last] = [path[0]!, path.at(-1)!];
+  assert.deepEqual(inView(first.position, first.target, first.fov), ["fenster", "licht"]);
+  // Dieses Bild steht auch bei „Bewegung verringern“.
+  assert.deepEqual(inView(last.position, last.target, last.fov), ["fenster", "licht", "vita"]);
+  assert.deepEqual(inView([6, 1.5, 2.95], [0, 1.5, 1], 40), ["vita"], "Gegenprobe: die frühere Einstellung zeigte die dunkle Ecke");
 });
 
 test("FA-E-41: In Szene 10 steht die Tür zur Bibliothek nicht im Bild, Guttas Tür schon", (t) => {

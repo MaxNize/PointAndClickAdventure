@@ -125,7 +125,7 @@ export function buildChain(options: ChainOptions): Chain {
     smooth.updateBefore = (frame: NodeFrame) => (rays.active ? soften(frame) : undefined);
     // Vor dunklen Flächen nur ein Siebtel: Figuren und Möbel bleiben Scherenschnitt, der Dunst steht vor Wand und Boden.
     const dark = beauty.rgb.dot(vec3(0.3, 0.5, 0.2)).smoothstep(0.018, 0.11).mul(0.85).add(0.15);
-    const amount = smooth.getTextureNode().r.mul(controls.godrayStrength).mul(level).mul(dark);
+    const amount = smooth.getTextureNode().rgb.div(rays.edges).mul(controls.godrayStrength).mul(level).mul(mix(dark, float(1), rays.overDark));
     beauty = vec4(beauty.rgb.add((controls.godrayColor as unknown as Node<"vec3">).mul(amount)), beauty.a);
     composed = true;
   }

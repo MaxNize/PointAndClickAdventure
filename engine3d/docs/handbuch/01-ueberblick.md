@@ -45,9 +45,10 @@ Beide treffen sich nur über Namen: Der Hotspot `hotspot-fass` steht in beiden. 
 | Spiel | Was es ist | Start |
 |---|---|---|
 | `demo` | „Das Kabinett der Kunststücke“, fünf fertige Räume. Gut zum Abschauen | `npm run dev` |
-| `hauptspiel` | der Prolog, im Aufbau. Manche Dinge sind noch grau | `npm run spiel -- hauptspiel` |
+| `hauptspiel` | der Prolog, von Anfang bis Ende spielbar und ausgestaltet | `npm run spiel -- hauptspiel` |
+| `kapitel1` | Kapitel 1, im Aufbau. Einige Räume sind noch grau | `npm run spiel -- kapitel1` |
 
-Modelle, Materialien und Figuren gehören beiden.
+Modelle, Materialien und Figuren gehören allen dreien.
 
 ## Wer entscheidet was
 
