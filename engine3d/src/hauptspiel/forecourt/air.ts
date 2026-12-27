@@ -27,7 +27,7 @@ export const createAir = (clouds: Texture) => {
   /** Himmel ohne Wolken und Scheibe. `strength`: wie viel vom Schein um die Sonne dazukommt */
   const glow = (way: V3, strength = 1): V3 => {
     const up = as<F>(way.y.max(0)), near = as<F>(saturate(way.dot(disc))).toVar(), side = as<F>(pow(near.mul(0.5).add(0.5), 3));
-    const ember = mix(rose.mul(0.95), amber.mul(1.7), side), base = mix(mix(ember, rose.mul(side.mul(1.15).add(0.55)), smoothstep(0.0, 0.17, up)), violet.mul(1.05), smoothstep(0.1, 0.42, up));
+    const ember = mix(rose.mul(0.95), amber.mul(1.7), side), base = mix(mix(ember, rose.mul(side.mul(1.15).add(0.55)), smoothstep(0.0, HEAVEN.bands[0], up)), violet.mul(1.05), smoothstep(0.1, HEAVEN.bands[1], up));
     const low = exp(up.mul(-9)).mul(0.75).add(0.25), halo = pow(near, 26).mul(0.55).add(pow(near, 420).mul(3.4)).mul(low), core = pow(near, 3200).mul(2.4);
     return as<V3>(base.add(gold.mul(halo).mul(strength)).add(beam(HEAVEN.core).mul(core).mul(strength)));
   };
@@ -46,9 +46,9 @@ export const createAir = (clouds: Texture) => {
     const shine = as<V3>(base.add(beam(HEAVEN.disc).mul(smoothstep(0.0128, 0.0112, way.dot(disc).acos()).mul(open))));
     const high = layer(way, as<V2>(vec2(0.3, 0.42)), 0.0016, "g", 0.52, 0.92), deep = layer(way, as<V2>(vec2(0.36, 0.7)), 0.0034, "r", 0.54, 0.74);
     // Weit weg von der Sonne glühen nur noch die Ränder, rosa statt golden.
-    const warm = as<V3>(mix(rose.mul(0.85), beam(HEAVEN.cloud), pow(near, 48))), dark = as<V3>(mix(violet.mul(0.42), rose.mul(0.42), pow(near, 30)));
+    const warm = as<V3>(mix(rose.mul(0.85), beam(HEAVEN.cloud), pow(near, 48))), dark = as<V3>(mix(violet.mul(HEAVEN.shadow[0]), rose.mul(HEAVEN.shadow[1]), pow(near, 30)));
     const thin = mix(shine, warm.mul(high.lit.mul(0.9).add(0.3)), high.cover.mul(0.62).mul(low));
-    return as<V3>(mix(thin, mix(dark, warm, pow(deep.lit, 1.8)), deep.cover.mul(0.6).mul(low).mul(as<F>(smoothstep(0.62, 0.16, way.y)).mul(0.75).add(0.25))));
+    return as<V3>(mix(thin, mix(dark, warm, pow(deep.lit, 1.8)), deep.cover.mul(HEAVEN.shadow[2]).mul(low).mul(as<F>(smoothstep(0.62, 0.16, way.y)).mul(0.75).add(0.25))));
   };
 
   /** Dunst nach Entfernung, in Senken dichter. Zur Sonne hin leuchtet er. */
