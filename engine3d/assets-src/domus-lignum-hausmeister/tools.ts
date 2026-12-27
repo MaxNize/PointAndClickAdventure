@@ -7,7 +7,7 @@ import { keyed, mix, smooth, v3, type FreshPart, type RGB } from "../kit/figur/s
 import { bibAt, skirtAt, skirtSkin, strapAt } from "./apron.ts";
 import { PI, SIDES, trunk, trunkHold, type Bones, type Hold } from "./body.ts";
 import { curve, ribbon, spaced } from "./folds.ts";
-import { between, MOP_AT, ropeWeights } from "./kette.ts";
+import { between, chainBone, CHAINS, MOP_AT } from "./kette.ts";
 import { BUTTONS, DISC } from "./vest.ts";
 
 /** Maserung an einer Stelle des Stiels, 0 dunkel bis 1 hell */
@@ -30,20 +30,31 @@ export function buildStick(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
 const bulge = keyed([[-0.01, 0.017], [0.012, 0.032], [0.04, 0.0505], [0.08, 0.061], [0.13, 0.0655], [0.2, 0.0662], [0.31, 0.061]]);
 /** Lagen von außen nach innen: Abstand, Abstand am Boden, Länge in Metern, Zahl der Schlingen */
 const LAYERS = [[1, 1, 0.244, 16], [0.8, 0.94, 0.236, 11], [0.5, 0.92, 0.226, 6]] as const;
+/** Das Garn biegt sich wie eine Schnur, nicht wie ein Scharnier: Jeder Punkt wechselt über ein ganzes Glied hinweg vom einen Gelenk zum nächsten.
+ *  Bis zu vier Gelenke: zwei Nachbarketten, je zwei Glieder. Oben hält die Klemme. */
+function yarnWeights(angle: number, down: number): [name: string, weight: number][] {
+  const { count, down: at } = CHAINS, turn = (((angle / (2 * PI)) * count) % count + count) % count, first = Math.floor(turn), side = between(0, 1, turn - first), held = between(at[0] - 0.012, at[0] + 0.012, down), chains = [[first, 1 - side], [(first + 1) % count, side]] as const;
+  if (held < 1) return [["prop_r", 1 - held], ...chains.map(([c, w]): [string, number] => [chainBone(c, 0), held * w])];
+  const middle = (at[1] + at[2]) / 2, low = down > middle ? 1 : 0, w = low ? between(middle, at[2] + 0.07, down) : between(2 * at[1] - middle, middle, down);
+  return chains.flatMap(([c, k]): [string, number][] => [[chainBone(c, low), k * (1 - w)], [chainBone(c, low + 1), k * w]]);
+}
+/** Auf der Seite, auf der beim Stehen der Schuh ist, sind die Schnüre kürzer und liegen enger am Stiel: 1 mitten vor dem Schuh, 0 ringsum */
+const SHOE = { turn: PI * 0.98, wide: 1.6, short: 0.088, slim: 0.24 } as const;
+const beside = (turn: number): number => between(SHOE.wide, SHOE.wide * 0.4, Math.abs(Math.atan2(Math.sin(turn - SHOE.turn), Math.cos(turn - SHOE.turn))));
 /** Dicke Baumwollschnüre statt Borsten: Jede läuft hinunter, kehrt in einer Schlinge um und wieder hinauf in die Klemme. Die Lagen treffen
  *  sich nach unten: Innere lägen sonst unter dem Boden, wenn der Mopp aufliegt. Gewichte je Punkt nach seinem Winkel, wie die Ketten sie tragen. */
 export function buildYarn(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
-  const net = new Net("mopp-fransen", paint), random = rng(1902), owner: [turn: number, down: number][] = [], TOP = -0.006, ROUND = 6;
+  const net = new Net("mopp-fransen", paint), random = rng(1902), owner: [turn: number, down: number][] = [], TOP = -0.006, ROUND = 5;
   LAYERS.forEach(([layer, low, long, count], l) => {
     for (let i = 0; i < count; i++) {
-      const middle = ((i + 0.5 * l + 0.7 * (random() - 0.5)) / count) * 2 * PI, half = (PI / count) * (0.42 + 0.22 * random()), leg = long - random() ** 1.6 * 0.024, sway = random() * 6.3, wide = 0.09 + random() * 0.13, thick = 0.0049 + random() * 0.0009, shade = 0.8 + random() * 0.32, base = net.count;
+      const middle = ((i + 0.5 * l + 0.7 * (random() - 0.5)) / count) * 2 * PI, half = (PI / count) * (0.42 + 0.22 * random()), leg = long - random() ** 1.6 * 0.024 - SHOE.short * beside(middle), sway = random() * 6.3, wide = 0.09 + random() * 0.13, thick = 0.0049 + random() * 0.0009, shade = 0.8 + random() * 0.32, base = net.count;
       // Schenkel, Schlinge, Schenkel: In der Schlinge stehen die Ringe dicht
-      const bend = 0.0045 + half * bulge(leg) * 0.86, arc = PI * bend, all = 2 * leg + arc, rows = [0, 0.014, 0.036, 0.064, 0.096, 0.13, 0.165, leg - 0.014].map((d) => d / all), turnOver = Array.from({ length: 6 }, (_, k) => (leg + (arc * k) / 5) / all), STEPS = rows.length * 2 + turnOver.length - 1, at = spaced([...rows, ...turnOver, ...rows.map((d) => 1 - d).reverse()]);
+      const bend = 0.0045 + half * bulge(leg) * 0.86, arc = PI * bend, all = 2 * leg + arc, rows = [0, 0.014, 0.036, ...Array.from({ length: 9 }, (_, k) => mix(0.058, leg - 0.012, k / 8))].map((d) => d / all), turnOver = Array.from({ length: 6 }, (_, k) => (leg + (arc * k) / 5) / all), STEPS = rows.length * 2 + turnOver.length - 1, at = spaced([...rows, ...turnOver, ...rows.map((d) => 1 - d).reverse()]);
       const place = (t: number): [turn: number, down: number] => {
         const d = at(t) * all, under = d > leg && d < leg + arc ? (d - leg) / bend : d <= leg ? 0 : PI, down = TOP + (under > 0 && under < PI ? leg + bend * Math.sin(under) : Math.min(d, all - d)), open = Math.cos(under) * mix(1.12, 0.86, between(0.12, 0.23, down));
         return [middle - half * open + (Math.sin(sway + down * 19 + 1.3 * smooth(0.3, 0.7, t)) + 0.3 * Math.sin(sway * 3 + down * 47)) * wide * between(0.02, 0.15, down), down];
       };
-      net.tube(STEPS, ROUND, (t) => { const [turn, down] = place(t), r = bulge(down) * mix(mix(1, layer, between(0, 0.04, down)), low, between(0.05, 0.13, down)) + 0.0026 * Math.sin(sway * 2 + down * 31 + 2.2 * smooth(0.3, 0.7, t)) * between(0.03, 0.1, down); return v3(Math.cos(turn) * r, MOP_AT.clamp - down, Math.sin(turn) * r).applyMatrix4(prop); },
+      net.tube(STEPS, ROUND, (t) => { const [turn, down] = place(t), r = bulge(down) * mix(mix(1, layer, between(0, 0.04, down)), low, between(0.05, 0.13, down)) * (1 - SHOE.slim * beside(middle) * between(0.03, 0.1, down)) + 0.0026 * Math.sin(sway * 2 + down * 31 + 2.2 * smooth(0.3, 0.7, t)) * between(0.03, 0.1, down); return v3(Math.cos(turn) * r, MOP_AT.clamp - down, Math.sin(turn) * r).applyMatrix4(prop); },
         (t) => thick * mix(0.72, 1, smooth(0, 0.1, Math.min(t, 1 - t))) * (1 + 0.05 * Math.sin(sway + t * 40) + 0.16 * smooth(0.3, 0.5, Math.min(t, 1 - t))), { length: all, id: random(), up: v3(0.3, 0.1, 1).normalize() });
       for (let k = base; k < net.count; k++) {
         const ring = Math.floor((k - base) / (ROUND + 1)) / STEPS, around = ((k - base) % (ROUND + 1)) / ROUND, held = place(ring), along = at(ring) * all;
@@ -54,7 +65,7 @@ export function buildYarn(paint: RGB, prop: Matrix4, bone: Bones): FreshPart {
       }
     }
   });
-  return net.part([], (_, k) => ropeWeights(owner[k]![0], owner[k]![1]).map(([name, w]) => [bone(name), w] as const));
+  return net.part([], (_, k) => yarnWeights(owner[k]![0], owner[k]![1]).map(([name, w]) => [bone(name), w] as const));
 }
 
 /** Umlaufende Form um eine Achse: Knöpfe und Nieten */
