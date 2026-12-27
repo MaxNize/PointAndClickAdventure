@@ -3,9 +3,10 @@
 import { Vector3, type BufferGeometry } from "three/webgpu";
 import type { V3 } from "../plan.ts";
 import { dress, SOLID, WALL } from "../shapes.ts";
+import { AFAR } from "../tones.ts";
 
 /** Stein je Bauzeit. Weiter hinten steht mehr Abendluft davor. */
-export const STONE = { keep: "#24161b", gothic: "#1b1015", copper: "#2f1a17", brick: "#2b1613", roof: "#150c11", rock: "#160d10", second: "#38222a", third: "#573432", last: "#7a4a3e" } as const;
+export const STONE = { keep: "#24161b", gothic: "#1b1015", copper: "#2f1a17", brick: "#2b1613", roof: "#150c11", rock: "#160d10", ...AFAR.rows } as const;
 /** Lagen der Musterkarte */
 export const LAYER = { quader: 0, ziegel: 1, schiefer: 2, kupfer: 3, fels: 4, holz: 5, eisen: 6 } as const;
 export type Layer = (typeof LAYER)[keyof typeof LAYER];

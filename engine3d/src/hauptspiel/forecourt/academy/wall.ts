@@ -2,8 +2,9 @@
 // Abend die Flächen, rechts liegt kühler Schatten, von unten kommt Schein von der Wiese. Farben linear.
 import type { DataArrayTexture, Node } from "three/webgpu";
 import { exp, mix, normalize, pow, reflect, saturate, smoothstep, step, texture, vec2, vec3 } from "three/tsl";
-import { as, tone, type Air, type F, type V2, type V3 } from "../air.ts";
+import { as, beam, tone, type Air, type F, type V2, type V3 } from "../air.ts";
 import { SCHOOL, SUN } from "../plan.ts";
+import { ON } from "../tones.ts";
 import { WALL } from "../shapes.ts";
 import type { SoilMaps } from "../soil/node.ts";
 import { TILE } from "./courses.ts";
@@ -37,7 +38,7 @@ export function createWall(air: Air, courses: DataArrayTexture, { crumb }: Pick<
     const base = as<V3>(mix(mix(mix(quarry, patina.mul(0.42), green.mul(0.75)), moss, mossy.mul(crag.mul(-0.3).add(0.6))), soot, sooty.mul(0.8))).mul(stone).mul(grain).mul(old).mul(wet).mul(damp.mul(0.25).oneMinus()).toVar();
     // Licht
     const glow = as<F>(pow(saturate(n.dot(west).mul(0.62).add(0.38)), 2)).toVar(), sun = as<F>(saturate(n.dot(air.sun).div(SUN[1]).mul(0.4))), high = as<F>(smoothstep(2, 34, up).mul(0.45).add(0.55).max(crag));
-    const sky = vec3(0.8, 0.52, 0.62).mul(crag.mul(-0.4).add(1)).mul(near.mul(0.5).add(0.5)).mul(n.y.mul(0.5).add(0.72)).mul(open), cool = vec3(0.34, 0.3, 0.62).mul(near).mul(saturate(n.dot(east))).mul(open), warm = vec3(3.4, 1.7, 0.72).mul(glow.mul(near.mul(1.35).add(0.2)).mul(crag.mul(0.1).add(1)).add(sun.mul(2))).mul(high).mul(open).mul(broadside), meadow = vec3(0.7, 0.36, 0.14).mul(n.y.oneMinus().mul(0.5)).mul(exp(up.div(-13)));
+    const sky = beam(ON.wall.sky).mul(crag.mul(-0.4).add(1)).mul(near.mul(0.5).add(0.5)).mul(n.y.mul(0.5).add(0.72)).mul(open), cool = beam(ON.wall.cool).mul(near).mul(saturate(n.dot(east))).mul(open), warm = beam(ON.wall.low).mul(glow.mul(near.mul(1.35).add(0.2)).mul(crag.mul(0.1).add(1)).add(sun.mul(2))).mul(high).mul(open).mul(broadside), meadow = beam(ON.wall.bounce).mul(n.y.oneMinus().mul(0.5)).mul(exp(up.div(-13)));
     // Glatter Schiefer und Kupferblech spiegeln den hellen Himmel, Stein nur am Rand
     const shine = as<F>(pow(saturate(as<V3>(reflect(way, n)).dot(west)), 7).mul(copper.mul(0.13).add(slate.mul(0.05))).mul(open).mul(stone)), rim = as<F>(pow(saturate(n.dot(way).add(1)), 3).mul(pow(toward, 3)).mul(open).mul(crag.mul(0.6).oneMinus()).mul(broadside));
     const lit = base.mul(as<V3>(sky.add(cool).add(warm).add(meadow))).add(air.amber.mul(rim.mul(0.4).add(shine).mul(near.mul(0.5).add(0.5))));
