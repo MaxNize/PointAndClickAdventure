@@ -1,0 +1,92 @@
+// Baut die Auslieferung des Prologs mit leeren Modellen und prüft das Ergebnis (FA-E-61): nur die Spielseite, nur Dateien des
+// Prologs, nichts aus Kapitel 1, und unter dem Unterpfad ist jede Datei da. Ohne Browser, den Lösungsweg spielt e2e/unterpfad.mjs.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test, { after } from "node:test";
+import { GAMES } from "../lib/games.mjs";
+import { ROOT } from "../lib/alias.mjs";
+import { servePages } from "./serve.mjs";
+
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "auslieferung-")), ASSETS = path.join(TMP, "assets-out"), OUT = path.join(TMP, "pages"), BASE = "/unter/pfad/";
+after(() => fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 3 }));
+const filesIn = (dir) => fs.readdirSync(dir, { recursive: true }).map((f) => f.replaceAll("\\", "/")).filter((f) => fs.statSync(path.join(dir, f)).isFile());
+const SOURCES = fs.readdirSync(path.join(ROOT, "assets-src")).filter((id) => fs.existsSync(path.join(ROOT, "assets-src", id, "index.ts")));
+
+/** Von jedem Asset aller Spiele eine leere GLB samt Bericht, von jedem Raum mit Licht eine leere Lichtdatei */
+function fakeAssets() {
+  fs.mkdirSync(path.join(ASSETS, "licht"), { recursive: true });
+  for (const id of SOURCES) for (const end of ["glb", "report.json"]) fs.writeFileSync(path.join(ASSETS, `${id}.${end}`), "");
+  for (const { world } of Object.values(GAMES)) for (const file of filesIn(path.join(ROOT, world)).filter((f) => f.endsWith("/licht.json") || f.endsWith("/lights.json"))) {
+    fs.writeFileSync(path.join(ASSETS, "licht", `${path.dirname(file)}.json`), JSON.stringify({ hashes: {} }));
+    fs.writeFileSync(path.join(ASSETS, "licht", `${path.dirname(file)}.bin`), "");
+  }
+}
+const deliver = (...more) => spawnSync(process.execPath, [path.join(ROOT, "tools/auslieferung/run.mjs"), "--nach", OUT, "--assets", ASSETS, ...more], { encoding: "utf8", env: { ...process.env, GAME: "", CONTENT_DIR: "", WORLD_DIR: "", BASE_PATH: BASE } });
+
+fakeAssets();
+const built = deliver();
+const shipped = built.status === 0 ? filesIn(OUT) : [];
+
+test("FA-E-61: Der Build enthält nur die Spielseite, Modelle und Licht des Prologs", () => {
+  assert.equal(built.status, 0, built.stderr);
+  assert.deepEqual(shipped.filter((f) => f.endsWith(".html")), ["index.html"]);
+  assert.deepEqual(shipped.filter((f) => f.startsWith("licht/")).sort(), ["korridor", "pruefungssaal", "zimmer"].flatMap((r) => [`licht/${r}.bin`, `licht/${r}.json`]));
+  assert.deepEqual(shipped.filter((f) => !/^(index\.html|assets\/[\w-]+(\.worker-[\w-]+)?\.(js|css)|[\w-]+\.glb|licht\/[\w-]+\.(json|bin))$/.test(f)), []);
+  for (const id of ["vita", "vita-fein", "rezeptbuch", "zimmer-huelle", "gefaehrt", "bindeleim"]) assert.ok(shipped.includes(`${id}.glb`), id);
+  for (const id of ["foyer-huelle", "lehrsaal-huelle", "lio"]) assert.ok(SOURCES.includes(id) && !shipped.includes(`${id}.glb`), id);
+});
+
+/** So lang ist ein Text mindestens, kürzere stehen zufällig auch anderswo. */
+const SHORTEST = 12;
+/** Welche von `words` stehen in `text`? Geht einmal durch den Text und sieht nur nach, wo ein Anfang passt. */
+function foundIn(text, words) {
+  const starts = Map.groupBy(words, (w) => w.slice(0, SHORTEST)), found = new Set();
+  for (let i = 0; i + SHORTEST <= text.length; i++) for (const w of starts.get(text.slice(i, i + SHORTEST)) ?? []) if (text.startsWith(w, i)) found.add(w);
+  return found;
+}
+const read = (dir, files) => files.map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+/** Alle Texte und Namen in den Dateien eines Spiels. Stücke ohne Zeichen, die im Bündel anders geschrieben stehen (Anführung, Umbruch) */
+function wordsOf(folder) {
+  const dir = path.join(ROOT, folder), out = new Set(), add = (text) => { for (const piece of text.split(/["'`\\\n$]/)) if (piece.trim().length >= SHORTEST) out.add(piece.trim()); };
+  const walk = (value) => { if (typeof value === "string") add(value); else if (value && typeof value === "object") for (const [key, inner] of Object.entries(value)) { add(key); walk(inner); } };
+  for (const file of filesIn(dir).filter((f) => f.endsWith(".json") && !f.startsWith("wege/") && !f.endsWith("walkthrough.json"))) walk(JSON.parse(read(dir, [file])));
+  return out;
+}
+test("FA-E-61: Kein Text und kein Name aus Kapitel 1 steht im Bündel", () => {
+  // Ohne das Programm von Rapier, das als langer Text ohne Leerzeichen im Worker steht.
+  const bundle = read(OUT, shipped.filter((f) => /\.(js|css|html)$/.test(f))).replace(/[\w+/=]{2000,}/g, "");
+  // Was der gemeinsame Code selbst nennt, gehört zu jedem Spiel: Vorrat der Klänge, Namen der Graukästen, Räume der Demo (features/compare).
+  const engine = ["src", "../src", "../demo/rooms"].map((d) => path.join(ROOT, d)).map((dir) => read(dir, filesIn(dir).filter((f) => /(\.tsx?|room\.json)$/.test(f) && !f.startsWith("kapitel1/") && !f.includes(".test.")))).join("\n");
+  const prolog = [...wordsOf("hauptspiel")], all = [...wordsOf("kapitel1")], known = foundIn(`${engine}\n${prolog.join("\n")}`, all), later = all.filter((w) => !known.has(w));
+  // Gegenprobe: Mit demselben Verfahren findet sich der Prolog ganz.
+  const own = foundIn(bundle, prolog);
+  assert.deepEqual(prolog.filter((w) => !own.has(w)), []);
+  assert.ok(later.length > 500, `nur ${later.length} Texte verglichen`);
+  assert.deepEqual([...foundIn(bundle, later)], []);
+});
+
+test("FA-E-61: Unter dem Unterpfad kommt jede Datei an, eine fehlende ist ein 404 und nie die Startseite", async () => {
+  const { url, missing, served, close } = await servePages({ dir: OUT, base: BASE });
+  try {
+    const answers = await Promise.all(shipped.map(async (f) => { const a = await fetch(url + f); await a.arrayBuffer(); return [f, a.status, a.headers.get("content-type")?.startsWith("text/html") ?? false]; }));
+    assert.deepEqual(answers.filter(([f, status, html]) => status !== 200 || html !== (f === "index.html")), []);
+    assert.deepEqual([missing, served.size], [[], shipped.length]);
+    // Was die Seite und ihr Bündel fest beim Namen nennen, liegt auch da.
+    const named = shipped.filter((f) => /\.(js|html)$/.test(f)).flatMap((f) => [...fs.readFileSync(path.join(OUT, f), "utf8").matchAll(/\/unter\/pfad\/(assets\/[\w.-]+)/g)].map((m) => m[1]));
+    assert.ok(named.length >= 5 && named.every((f) => shipped.includes(f)), String(named));
+    fs.rmSync(path.join(OUT, "vita.glb"));
+    assert.deepEqual([(await fetch(`${url}vita.glb`)).status, (await fetch(new URL("/vita.glb", url))).status], [404, 404]);
+    assert.deepEqual(missing.sort(), ["404 /unter/pfad/vita.glb", "404 /vita.glb"]);
+  } finally { await close(); }
+});
+
+test("FA-E-61: Fehlt ein Modell oder ist das Licht nur ein Verweis von Git LFS, bricht die Auslieferung ab", () => {
+  fs.rmSync(path.join(ASSETS, "tuer-zimmer.glb"));
+  fs.writeFileSync(path.join(ASSETS, "licht/zimmer.bin"), "version https://git-lfs.github.com/spec/v1\n");
+  const { status, stderr } = deliver("--dateien");
+  assert.equal(status, 1);
+  assert.match(stderr, /pages\.files-missing[^]*tuer-zimmer\.glb ist nicht gebaut[^]*licht\/zimmer\.bin ist nur der Verweis/);
+});
