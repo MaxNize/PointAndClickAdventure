@@ -33,8 +33,7 @@ function frame(kit: Kit): BufferGeometry[] {
 /** Reif am Grund der Kerben: ungleich hoch, stellenweise ausgefallen */
 function frost(kit: Kit): BufferGeometry {
   const top = visible(text(kit, 0.125, 0.004, 0.001), (_, n) => n[2] > 0.5), g = kit.refine(kit.place(top, { at: [0, FOOT, FACE - DEEP + 0.002] }), 0.11);
-  kit.deform(g, (p) => { p.z += 0.0165 - 0.026 * Math.max(0, kit.noise(p.x * 6, p.y * 9, 2) - 0.5); });
-  return own(kit.paint(g, { tone: 1 }));
+  return own(kit.paint(kit.deform(g, (p) => { p.z += 0.0125 - 0.05 * Math.max(0, kit.noise(p.x * 6, p.y * 9, 2) - 0.55); }), { tone: 1 }));
 }
 
 /** Zunehmende und abnehmende Sichel an den Enden, aus demselben Zinn wie die Monde am Rad */

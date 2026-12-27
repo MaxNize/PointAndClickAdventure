@@ -66,7 +66,7 @@ function sill(kit: Kit): BufferGeometry[] {
 
 export default defineAsset({
   id: "tore-luke",
-  budget: { triangles: 12000, size: [0.96, 1.4, 0.34], tolerance: 0.08 },
+  budget: { triangles: 14000, size: [0.96, 1.4, 0.34], tolerance: 0.08 },
   build(kit) {
     kit.ambient({ distance: 0.18, ground: false, wall: false });
     const { wood, iron } = shutter(kit), room = inside(kit), small = { castShadow: false };

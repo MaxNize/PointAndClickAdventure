@@ -12,14 +12,14 @@ const near = (d: number, r: number) => Math.max(0, 1 - Math.abs(d) / r);
 
 /** Achtkantig zugehauen, von Hand und deshalb nie ganz gerade. Rechts vorn haben Naben eine Rille geschliffen. */
 function stone(kit: Kit): BufferGeometry {
-  const { noise } = kit, g = kit.refine(kit.place(kit.lathe([[0, 0], ...PROFILE], { segments: 8, bevel: 0, crease: 24 }), { rotate: [0, 22.5, 0] }), 0.055);
+  const { noise } = kit, raw = kit.refine(kit.place(kit.lathe([[0, 0], ...PROFILE], { segments: 8, bevel: 0, crease: 24 }), { rotate: [0, 22.5, 0] }), 0.055);
   const scar = ([x, y, z]: V3) => near(Math.atan2(z, x) - 0.95, 0.75) * near(y - 0.36, 0.05);
-  kit.deform(g, (p) => {
+  const g = kit.deform(raw, (p) => {
     const r = Math.hypot(p.x, p.z);
     if (r < 1e-5) return;
     const chip = 0.055 * Math.max(0, noise(p.x * 13, p.y * 11, p.z * 13, 4) - 0.56), s = 1 + 0.07 * (noise(p.x * 6, p.y * 5, p.z * 6, 9) - 0.5) - (chip + 0.02 * scar([p.x, p.y, p.z])) / Math.max(r, 0.05);
     p.x *= s; p.z *= s;
-  });
+  }, { crease: 30 });
   kit.uv(g, "wall");
   kit.paint(g, { tone: -0.05, dirt: 0.2 });
   kit.paint(g, { tone: -1, dirt: 0.9, where: ([x, y, z]) => Math.max(near(y, 0.16), 2 * (noise(x * 7, y * 3, z * 7, 1) - 0.56)) });
