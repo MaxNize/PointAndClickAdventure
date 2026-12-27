@@ -9,6 +9,6 @@ export const styles = {
   linie: { ...base, thick: 24, thin: 24, line: true, round: true, dot: 30, gap: 190, least: 90, space: 330 },
 };
 /** Menüwörter: derselbe Schnitt, weiter gesetzt und etwas kräftiger. Der Punkt im O gehört allein dem Namen. */
-styles.menue = { ...styles.majuskel, dot: 0, gap: 250, least: 130, deep: 220, space: 330, thick: 88, thin: 52 };
+styles.menue = { ...styles.majuskel, dot: 0, gap: 188, least: 116, deep: 230, space: 380, thick: 98, thin: 60 };
 /** Das O allein, für kleine Bilder */
 styles.zeichen = { ...styles.majuskel, thick: 132, thin: 92, dot: 92, over: 0 };

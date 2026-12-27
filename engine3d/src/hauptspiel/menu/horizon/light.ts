@@ -24,7 +24,7 @@ export function shadowMatrix({ x }: Light, { width, cap, ground }: Frame): strin
 /** Wie hell das Licht von links, von rechts und von unten auf einen Buchstaben bei `at` fällt */
 export function shares({ x, power }: Light, at: number): { left: number; right: number; below: number } {
   const away = at - x, near = 1 / (1 + (away / 0.2) ** 2), side = away / Math.hypot(away, 0.05);
-  return { left: power * Math.max(0, side) * (0.25 + 0.75 * near), right: power * Math.max(0, -side) * (0.25 + 0.75 * near), below: power * (0.45 + 0.55 * near) };
+  return { left: power * Math.max(0, side) * (0.62 + 0.38 * near), right: power * Math.max(0, -side) * (0.62 + 0.38 * near), below: power * (0.6 + 0.4 * near) };
 }
 /** Richtung nach innen (Grad), bei der eine Flanke das Licht voll trifft: Die linke Flanke eines Buchstabens zeigt nach rechts innen. */
 export const FACING = { left: 0, right: 180, below: 90 } as const;

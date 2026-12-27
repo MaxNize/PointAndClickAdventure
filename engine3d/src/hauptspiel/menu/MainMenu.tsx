@@ -7,7 +7,7 @@ import { Lettering, NAME } from "../brand/Wordmark.tsx";
 import { entriesOf, firstOf, stepOf, type Act, type Entry } from "./entries.ts";
 import { Horizon } from "./horizon/Horizon.tsx";
 import { Credits, SoundPanel } from "./panels.tsx";
-import type { Saved, SoundStore, View } from "./types.ts";
+import { SPAN, type Saved, type SoundStore, type View } from "./types.ts";
 import { Wall } from "./wall/Wall.tsx";
 import "./menu.css";
 
@@ -44,12 +44,12 @@ export function MainMenu({ gate, look, sound, saved }: Props) {
   const [view, setView] = useState<View>("start"), [at, setAt] = useState(0), [spot, setSpot] = useState(0), row = useRef<HTMLElement>(null);
   const { phase, note } = now, ready = phase === "ready", entries = entriesOf(view, saved);
 
-  // Das Licht steht über dem gewählten Punkt, gemessen an der Breite des Namens (60 % der Fläche).
+  // Das Licht steht über dem gewählten Punkt, gemessen an der Breite des Namens (`SPAN` der Fläche).
   useEffect(() => {
     const button = row.current?.querySelectorAll("button")[at], area = row.current?.closest(".menu")?.clientWidth;
     if (!button || !area || !ready) return;
     const box = button.getBoundingClientRect(), whole = row.current!.closest(".menu")!.getBoundingClientRect();
-    setSpot((box.left + box.width / 2 - whole.left - area / 2) / (area * 0.6));
+    setSpot((box.left + box.width / 2 - whole.left - area / 2) / (area * SPAN));
     if (view !== "ton") button.focus({ preventScroll: true });
   }, [at, view, ready]);
 
@@ -67,7 +67,7 @@ export function MainMenu({ gate, look, sound, saved }: Props) {
   };
   const Backdrop = look === "horizont" ? Horizon : Wall;
   return (
-    <section className="menu" data-testid="title" data-phase={phase} data-look={look} data-view={view} aria-label={NAME} onKeyDown={onKey}>
+    <section className="menu" data-testid="title" data-phase={phase} data-look={look} data-view={view} aria-label={NAME} style={{ "--span": `${SPAN * 100}%`, "--rest": `${(1 - SPAN) * 50}%`, "--grow": SPAN / 0.6 } as CSSProperties} onKeyDown={onKey}>
       <Backdrop power={ready ? 1 : 0} x={ready ? lampAt(view, volume, spot) : 0} view={view} />
       <h1 className="menu__name">{NAME}</h1>
       <Loading view={now} />
