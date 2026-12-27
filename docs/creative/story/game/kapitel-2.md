@@ -83,6 +83,8 @@ Aus einem Vorschlag (KI), im Grundsatz in Ordnung *(Fabian, 2026-12-11)*, die Ve
 | Zimmerpartnerin | löst mit ihr den Fall des Bruders, eine Rätselkette aus mehreren Rätseln. Eine Mindestanzahl davon muss ohne Splitter gelöst werden *(Fabian, W-06)* | Sie wird kein Homunkulus: Der Professor bereut schon und weiß, dass Vita ihm dann nicht helfen würde. Sie wird zu Gold wie ihr Bruder, ihre Statue kommt neben seine. Das zeigt sich am Ende des Kapitels, die Statue am Anfang von Kapitel 3 *(Fabian, 2026-12-11)* |
 | Werwolf | Vita entlarvt den versteckten Homunkulus durch Rätsel und Kombinieren *(Benedict, EN-19)* | Der Falsche bekommt einen Akademieverweis auf Lebenszeit statt geopfert zu werden *(Fabian, 2026-12-11, **Benedict mitsehen**)*. Er will sich wieder „rein beten“ und wird dabei zum „Heiligen“ *(Fabian, 2026-12-13)*, das zählt als eine gerettete Person weniger |
 
+**Nicht Gerettete aus Kapitel 1:** Vita begegnet jedem Homunkulus einmal kurz im Vorbeigehen, und von Salus’ Mutter liegt ein ungeöffneter Brief in der Post. Szenen und Sätze: [Was aus den nicht Geretteten wird](enden-und-hinweise.md#was-aus-den-nicht-geretteten-wird) *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
+
 ## Überblick
 
 | Punkt | Inhalt |

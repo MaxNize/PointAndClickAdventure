@@ -13,7 +13,7 @@
 - **Seine Familie:** eine der reichsten. Der Reichtum kommt von hohen Posten bei der Regierung. Eingeweiht ist sie nicht *(Fabian, 2026-12-22)*.
 - **Was ihn antreibt:** Zu Hause zählt nur, wer Talent ist. Er hat Angst, durchschnittlich zu sein, und Vita zeigt ihm das jeden Tag. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Gerettet:** Er fällt durch den Talent-Test. Er dankt Vita nie und gibt ihr die Schuld, lässt aber das arme Mädchen in Ruhe. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
-- **Nicht gerettet:** Als Homunkulus ist er nett zu allen, aber seine Höflichkeit sitzt an der falschen Stelle. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+- **Nicht gerettet:** Als Homunkulus ist er nett zu allen, aber seine Höflichkeit sitzt an der falschen Stelle. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)* In Kapitel 2 hält er eine Tür auf, obwohl niemand kommt. *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - **Der Streit in Woche 4 (K1-R09)** ist ein Wortgefecht *(Fabian, 2026-12-23)*. Jede Beleidigung steckt in einem Kompliment *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Nach drei passenden Kontern zieht er ab *(Fabian, 2026-12-23)*.
 - **In Kapitel 3 (K3-R03),** wenn gerettet: Beim Hinausschleichen hält er im Wohnflur die Wache mit seinem Familiennamen auf *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 
@@ -48,7 +48,8 @@
 - (zu Vita) „Deine Note ist beachtlich. Für jemanden von dort, wo du herkommst.“
 - (K1-R09, wenn Vita den Streit verliert) „Es war mir ein Vergnügen.“ *(2026-12-23)*
 - (Semester 2, will den Splitter) „Ich bitte dich ungern. Du verstehst sicher, wie ungern.“
-- (als Homunkulus, zur Begrüßung) „Es war mir ein Vergnügen. Auf Wiedersehen. Wie heißt du?“
+- (Jahresabschlussfeier, als Homunkulus, zur Begrüßung) „Es war mir ein Vergnügen. Auf Wiedersehen. Wie heißt du?“
+- (Kapitel 2, als Homunkulus, an der Tür, niemand kommt) „Nach Ihnen.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - (K3-R03, gerettet) (zur Wache) „Mein Vater wird sich freuen, wie gründlich man mich hier kontrolliert. Nehmen Sie sich Zeit.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
