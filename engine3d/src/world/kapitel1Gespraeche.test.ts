@@ -26,7 +26,9 @@ test("FA-E-41: Spricht Audacia im Lehrgang, sieht niemand halb hinter ihrem Kopf
   const said = ALL.filter((s) => !s.scene && s.room === "lehrgang" && s.speaker === "audacia-ferrum-neue-freundin");
   assert.deepEqual([...new Set(said.map((s) => s.id))].sort(), ["techniken-fehlt", "w2-freunde"]);
   assert.deepEqual(faults(said, peeping), []);
-  const before = said.map((s) => ({ ...s, people: s.people.map((p) => (p.id === s.speaker ? { ...p, x: 5.45, z: 2.65 } : p)) }));
+  // Gegenprobe: ihr früherer Platz mit der Kamera, die damals galt
+  const view: Said["view"] = { position: [4.55, 1.5, 3.35], target: [5.45, 1.35, 2.65], fov: 34 };
+  const before = said.map((s) => ({ ...s, view, people: s.people.map((p) => (p.id === s.speaker ? { ...p, x: 5.45, z: 2.65 } : p)) }));
   assert.equal(faults(before, peeping).length, 2, "an ihrem alten Platz fiel Fides auf");
 });
 
