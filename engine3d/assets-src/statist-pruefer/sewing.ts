@@ -47,7 +47,7 @@ function skirtSkin(p: Vector3, bone: Bones, right: boolean): Weights {
    * Das fünfte fiele weg, und die Falte knickte beim Gehen am Knie um 2 cm.
    */
   const near: Weights = part + down < 1 ? [[link(one, 0), 1 - part - down], [link(one + 1, 0), part], [link(one, 1), down]] : [[link(one + 1, 1), part + down - 1], [link(one + 1, 0), 1 - down], [link(one, 1), 1 - part]];
-  const hang = smooth(1.125, 0.97, p.y), over = turn < -60 ? 0 : overThigh(turn, p.y);
+  const hang = smooth(1.125, JOINTS[0]! + BLEND, p.y), over = turn < -60 ? 0 : overThigh(turn, p.y);
   return [[bone("hips"), (1 - hang) * (1 - over)], [bone(right ? "thigh_r" : "thigh_l"), over], ...scaled(near, hang * (1 - over))];
 }
 
