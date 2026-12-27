@@ -6,7 +6,13 @@
         { "do": "show", "node": "part:aussicht-5", "fadeMs": 690 },
         { "do": "show", "node": "part:aussicht-6", "fadeMs": 1570 },
         { "do": "show", "node": "part:aussicht-7", "fadeMs": 3030 },
-        { "do": "show", "node": "pivot:sonne", "fadeMs": 4000 },
+        { "do": "show", "node": "part:sonnenscheibe", "fadeMs": 4000 },
+        { "do": "light", "light": "himmel-tag", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "himmel-raum", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "regal-links", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "regal-rechts", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "gestuehl", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "metalle-sonne", "ms": 2500, "offMs": 1400 },
         { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1400 }
       ]
     },
@@ -18,7 +24,7 @@
         { "do": "light", "light": "daemmerschein", "ms": 3600, "offMs": 1200 },
         { "do": "light", "light": "himmel-daemmerung", "ms": 3600, "offMs": 1200 },
         { "do": "light", "light": "nachglut", "ms": 3600, "offMs": 1200 },
-        { "do": "light", "light": "nachglut-tisch", "ms": 3600, "offMs": 1200 },
+        { "do": "light", "light": "nachtluft", "ms": 3600, "offMs": 1200 },
         { "do": "light", "light": "schein-links", "ms": 3600, "offMs": 1200 },
         { "do": "light", "light": "schein-rechts", "ms": 3600, "offMs": 1200 },
         { "do": "light", "light": "schein-pfeiler-links", "ms": 3600, "offMs": 1200 },
@@ -52,6 +58,9 @@
     "sonne-sinkt": { "type": "pose", "node": "pivot:sonne", "a": { "y": 0.3 }, "b": { "y": -6.6 }, "hz": 0.17, "damping": 1 }
   },
   "signals": {
+    "himmel-je-farbwelt": {
+      "when": { "any": [ { "flag": "pruefung.bestanden" }, { "not": { "flag": "pruefung.bestanden" } } ] },
+      "drives": [ { "do": "show", "node": "part:himmelsbahn" } ] },
     "stand-1": {
       "when": {
         "not": {
@@ -65,14 +74,9 @@
       },
       "drives": [
         { "do": "light", "light": "sonne", "ms": 2500, "offMs": 6000 },
-        { "do": "light", "light": "himmel-tag", "ms": 2500, "offMs": 6000 },
         { "do": "light", "light": "abendrot", "ms": 2500, "offMs": 6000 },
         { "do": "light", "light": "fleckschein", "ms": 2500, "offMs": 6000 },
         { "do": "light", "light": "tischschein", "ms": 2500, "offMs": 6000 },
-        { "do": "light", "light": "metalle-sonne", "ms": 2500, "offMs": 6000 },
-        { "do": "light", "light": "regal-links", "ms": 2500, "offMs": 6000 },
-        { "do": "light", "light": "regal-rechts", "ms": 2500, "offMs": 6000 },
-        { "do": "light", "light": "gestuehl", "ms": 2500, "offMs": 6000 },
         { "do": "light", "light": "gestuehl-sonne", "ms": 2500, "offMs": 6000 }
       ]
     },
@@ -93,15 +97,10 @@
       },
       "drives": [
         { "do": "light", "light": "sonne-2", "ms": 6000, "offMs": 6000 },
-        { "do": "light", "light": "himmel-tag-2", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "abendrot-2", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "fleckschein-2", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "tischschein-2", "ms": 6000, "offMs": 6000 },
-        { "do": "light", "light": "metalle-sonne-2", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "gesicht-pruefer-2", "ms": 6000, "offMs": 6000 },
-        { "do": "light", "light": "regal-links-2", "ms": 6000, "offMs": 6000 },
-        { "do": "light", "light": "regal-rechts-2", "ms": 6000, "offMs": 6000 },
-        { "do": "light", "light": "gestuehl-2", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "gestuehl-sonne-2", "ms": 6000, "offMs": 6000 }
       ]
     },
@@ -132,18 +131,13 @@
         ]
       },
       "drives": [
-        { "do": "light", "light": "himmel-tag-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "abendrot-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "fleckschein-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "tischschein-3", "ms": 6000, "offMs": 3000 },
-        { "do": "light", "light": "metalle-sonne-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "gesicht-pruefer-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "gesicht-gutta-3", "ms": 6000, "offMs": 3000 },
-        { "do": "light", "light": "regal-links-3", "ms": 6000, "offMs": 3000 },
-        { "do": "light", "light": "regal-rechts-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "waerme-rechts-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "waerme-links-3", "ms": 6000, "offMs": 3000 },
-        { "do": "light", "light": "gestuehl-3", "ms": 6000, "offMs": 3000 },
         { "do": "light", "light": "gestuehl-sonne-3", "ms": 6000, "offMs": 3000 }
       ]
     },
