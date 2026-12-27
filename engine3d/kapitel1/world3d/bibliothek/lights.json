@@ -1,28 +1,68 @@
 {
   "schemaVersion": 1,
   "look": {
-    "ambient": { "sky": "#5a5a86", "ground": "#3a2a30", "intensity": 0.8 },
-    "environment": { "from": [5, 1.6, 4], "intensity": 0.2 },
-    "picture": { "exposure": 1, "bloom": 0.35, "godrays": 2.0, "haze": "#ffc27a", "vignette": 0.45, "occlusion": 0.9 }
+    "ambient": {
+      "sky": "#6c78b4",
+      "ground": "#48487c",
+      "intensity": 0.9
+    },
+    "environment": {
+      "from": [5, 1.6, 4],
+      "intensity": 0.3
+    },
+    "picture": {
+      "exposure": 1,
+      "bloom": 0.35,
+      "godrays": 2,
+      "haze": "#98b8ec",
+      "vignette": 0.45,
+      "occlusion": 0.9
+    },
+    "baked": {
+      "ambient": {
+        "sky": "#4c56c4",
+        "ground": "#3a3a86",
+        "intensity": 2.1
+      },
+      "open": 0.2,
+      "reach": 2.6,
+      "bounceTint": 0.3,
+      "bounceGain": 1.8
+    }
   },
   "lights": {
     "strahl": {
       "type": "spot",
-      "position": [3.1, 4.8, 1.1],
-      "target": [4.75, 1.0, 2.8],
-      "angle": 12.5,
+      "position": [1.23, 9.1, -1.13],
+      "target": [5.07, 0.79, 3.46],
+      "angle": 7.5,
+      "soft": 0.12,
+      "color": "#c6dcff",
+      "intensity": 800,
+      "range": 18,
+      "near": 4,
+      "shadow": "static",
+      "decay": 1.4
+    },
+    "abglanz": {
+      "type": "spot",
+      "position": [4.795, 0.875, 3.44],
+      "target": [4.6, 2.3, 0],
+      "angle": 62,
       "soft": 0.35,
-      "color": "#ffd9a0",
-      "intensity": 850,
-      "range": 12,
-      "near": 0.3,
-      "shadow": "static"
+      "color": "#d8dcf2",
+      "intensity": 14,
+      "range": 14,
+      "decay": 0.35,
+      "near": 0.05,
+      "shadow": "dynamic",
+      "bake": "none"
     },
     "schein": {
       "type": "point",
-      "position": [5.0, 1.9, 3.9],
-      "color": "#ffc58a",
-      "intensity": 12,
+      "position": [5, 1.9, 3.9],
+      "color": "#c6d4ff",
+      "intensity": 7,
       "range": 9,
       "bake": "none"
     },
@@ -30,25 +70,41 @@
       "type": "sun",
       "position": [2, 6, -4],
       "target": [5, 1, 4],
-      "color": "#9fb0ff",
-      "intensity": 0.9,
+      "color": "#c4dcff",
+      "intensity": 4,
       "figures": true
     },
     "strahl-figuren": {
       "type": "sun",
       "position": [3.1, 5, 1.1],
       "target": [4.8, 1.2, 2.9],
-      "color": "#ffd9a0",
-      "intensity": 3.4,
+      "color": "#c4dcff",
+      "intensity": 8,
       "figures": true
     },
     "pult-figuren": {
       "type": "sun",
       "position": [6.5, 3, 9],
       "target": [4.8, 1.2, 2.6],
-      "color": "#ffb878",
-      "intensity": 0.8,
+      "color": "#ffe2c0",
+      "intensity": 1.4,
       "figures": true
+    },
+    "regalschein-links": {
+      "type": "point",
+      "position": [1.9, 1.9, 4.4],
+      "color": "#b8c8f4",
+      "intensity": 5,
+      "range": 6,
+      "bake": "full"
+    },
+    "regalschein-rechts": {
+      "type": "point",
+      "position": [7.9, 1.9, 4.4],
+      "color": "#b8c8f4",
+      "intensity": 5,
+      "range": 6,
+      "bake": "full"
     }
   }
 }

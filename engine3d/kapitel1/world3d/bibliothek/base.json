@@ -20,6 +20,7 @@
     "hotspot-gitter": { "asset": "tuer-magazin", "leaf": -78 }
   },
   "assets": [
+    { "id": "bibliothek-huelle", "at": [0, 0] },
     { "id": "tuer-bibliothek", "at": [-80, 230], "rotationY": -90 },
     { "id": "tuer-magazin", "at": [2000, 230], "rotationY": -90 },
     { "id": "bibliothek-oberlicht", "at": [0, 0] },
