@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { entriesOf, firstOf, stepOf } from "./entries.ts";
 import { shadowMatrix, shares } from "./horizon/light.ts";
+import { zooms } from "./horizon/rays.ts";
 
 const words = (saved?: { place: string; when: string }) => entriesOf("start", saved).map((e) => e.label);
 
@@ -28,4 +29,10 @@ test("FA-E-40: Der Schatten hängt an der Grundlinie, zeigt vom Licht weg und l�
 test("FA-E-40: Ohne Licht leuchtet keine Flanke, und Buchstaben beiderseits fangen es auf der zugewandten Seite", () => {
   assert.deepEqual(shares({ x: 0, power: 0 }, 0.2), { left: 0, right: 0, below: 0 });
   assert.ok(shares({ x: 0, power: 1 }, 0.2).left > 0.3 && shares({ x: 0, power: 1 }, 0.2).right === 0);
+});
+
+test("FA-E-40: Die Lichtbahnen tragen bis zur vollen Reichweite, und jeder Durchgang verdoppelt den Abstand der Abzüge", () => {
+  const steps = zooms(7.5, 8).map(Math.log);
+  assert.ok(Math.abs(steps.reduce((sum, v) => sum + v, 0) - Math.log(7.5)) < 1e-9);
+  assert.ok(steps.slice(1).every((v, i) => Math.abs(v / steps[i]! - 2) < 1e-9));
 });

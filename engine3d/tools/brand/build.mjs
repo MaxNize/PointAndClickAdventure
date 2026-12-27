@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { facets } from "./facets.mjs";
+import { facets, FINE } from "./facets.mjs";
 import { letter } from "./set.mjs";
 import { styles } from "./styles.mjs";
 import { curves, drawn, file, flank, gilded } from "./svg.mjs";
@@ -18,7 +18,7 @@ function sign(style) {
   return { d: curves(shapes, place), letters: [{ faces: facets(shapes).map((f) => [Math.round((f.turn * 180) / Math.PI + 360) % 360, flank(f.points, place)]) }] };
 }
 function plates() {
-  const name = drawn(styles.majuskel, NAME, { faces: true }), flat = name.letters.map((l) => l.d).join(""), o = sign(styles.zeichen);
+  const name = drawn(styles.majuskel, NAME, { faces: FINE }), flat = name.letters.map((l) => l.d).join(""), o = sign(styles.zeichen);
   const words = Object.fromEntries(WORDS.map((w) => { const q = drawn(styles.menue, w, { fine: Math.round }); return [w, { width: q.width, height: q.height, base: q.base, d: q.letters.map((l) => l.d).join("") }]; }));
   return {
     "wordmark.ts": `${HEAD}export const WORDMARK = ${JSON.stringify(name)} as const;\n`,

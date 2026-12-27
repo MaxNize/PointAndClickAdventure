@@ -1,11 +1,11 @@
 // Szene hinter dem Hauptmenü (Entwurf „Wand“): Steinwand mit dem vergoldeten Namen, davor ein langer Tisch mit einer Sanduhr. Die
 // vordere Tischkante liegt im Bild genau auf der Lichtlinie. Ursprung: Mitte der Wand am Boden.
-import type { Object3D } from "three";
+import type { BufferGeometry, Object3D } from "three";
 import { defineAsset } from "../kit/index.ts";
 import type { V2 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { carved } from "./carved.ts";
-import { GLASS, TABLE, WALL } from "./plan.ts";
+import { GLASS, PLATE, TABLE, WALL } from "./plan.ts";
 
 /** Tischplatte aus drei Bohlen, vorn eine schwere Kante, darunter die Zarge */
 function table(kit: Kit): Object3D[] {
@@ -25,13 +25,25 @@ function hourglass(kit: Kit): Object3D {
   return kit.group(kit.mesh(kit.merge(plate(0), plate(2 * h - 0.012), post(0), post(1), post(2)), "messing"), kit.mesh(kit.merge(heap, rest), "papier"), kit.mesh(kit.lathe(wall, { segments: 40, bevel: 0 }), "glas", { castShadow: false }));
 }
 
+/** Rahmen der Tafel aus vier Steinleisten mit schräger Kante */
+function frame(kit: Kit): Object3D {
+  const { half, low, high, frame: f, deep } = PLATE, long = 2 * (half + f), tall = high - low, bar = (w: number, h: number, x: number, y: number) => kit.place(kit.bevelBox(w, h, deep, { bevel: 0.009 }), { at: [x, y, deep / 2 - 0.004] });
+  return kit.mesh(kit.merge(bar(long, f, 0, low - f / 2), bar(long, f, 0, high + f / 2), bar(f, tall, -half - f / 2, (low + high) / 2), bar(f, tall, half + f / 2, (low + high) / 2)), "messing");
+}
+/** Eine Stufe des Goldes, `glow` stellt die Lampe */
+function shade(kit: Kit, geometry: BufferGeometry, i: number): Object3D {
+  const mesh = kit.mesh(geometry, "leuchten-gold", { castShadow: false });
+  mesh.userData.glow = 0;
+  return kit.pivot(`gold-${i}`, [0, 0, 0], mesh);
+}
+
 export default defineAsset({
   id: "menue-wand",
   budget: { triangles: 40000, size: [WALL.width, WALL.high - WALL.low, TABLE.depth + 0.02], tolerance: 0.06 },
   build(kit) {
     kit.ambient({ distance: 0.05, growth: 0.03, ground: false, wall: false });
-    const { stone, gold } = carved(), glass = hourglass(kit);
+    const { wall, slate, gold } = carved(), glass = hourglass(kit);
     glass.position.set(GLASS.x, TABLE.top, GLASS.z);
-    return kit.group(kit.mesh(stone, "stein"), kit.mesh(gold, "gold"), ...table(kit), glass);
+    return kit.group(kit.mesh(wall, "stein"), kit.mesh(slate, "tafel"), frame(kit), ...gold.map((g, i) => shade(kit, g, i)), ...table(kit), glass);
   },
 });

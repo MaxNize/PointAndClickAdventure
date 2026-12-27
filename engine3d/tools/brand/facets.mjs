@@ -7,6 +7,8 @@ import { flatten } from "./pen.mjs";
 const wasm = await Module();
 wasm.setup();
 const STEP = 9, TURN = Math.PI / 18;
+/** Feiner Schliff für den Namen auf dem Schirm: So groß gezeigt, sähe man in den Rundungen sonst Stufen. */
+export const FINE = Math.PI / 45;
 /** Unter diesem Knick (Bogenmaß) gehören zwei Kanten zu einem Bogen, darüber ist es eine Ecke. */
 const CORNER = 0.3;
 const swing = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -18,11 +20,11 @@ export function outline(shapes, tolerance = 0.25) {
   return polys;
 }
 /** Punkte des Umrisses mit der Richtung nach innen. Im Bogen dreht sie stetig, an einspringenden Ecken fächert sie auf. */
-function samples(poly) {
+function samples(poly, step) {
   const n = poly.length, edges = poly.map((a, i) => { const b = poly[(i + 1) % n]; return { a, b, l: Math.hypot(b[0] - a[0], b[1] - a[1]), turn: Math.atan2(b[0] - a[0], a[1] - b[1]) }; });
   const bends = edges.map((e, i) => swing(edges[(i + 1) % n].turn - e.turn)), soft = (i) => { const v = bends[(i + n) % n]; return Math.abs(v) < CORNER ? v / 2 : 0; };
   return edges.flatMap(({ a, b, l, turn }, i) => {
-    const parts = Math.max(1, Math.ceil(l / STEP)), from = turn - soft(i - 1), to = turn + soft(i), fan = bends[i] < -CORNER ? Math.ceil(-bends[i] / TURN) : 0;
+    const parts = Math.max(1, Math.ceil(l / STEP)), from = turn - soft(i - 1), to = turn + soft(i), fan = bends[i] < -CORNER ? Math.ceil(-bends[i] / step) : 0;
     const along = Array.from({ length: parts + 1 }, (_, k) => ({ p: [a[0] + ((b[0] - a[0]) * k) / parts, a[1] + ((b[1] - a[1]) * k) / parts], turn: from + ((to - from) * k) / parts }));
     return [...along, ...Array.from({ length: Math.max(0, fan - 1) }, (_, k) => ({ p: b, turn: turn + (bends[i] * (k + 1)) / fan }))];
   });
@@ -37,14 +39,14 @@ function depth({ p, turn }, all) {
   }
   return r;
 }
-/** Vielecke `{ turn, points }`: `turn` ist die Richtung nach innen (Bogenmaß), `points` tragen als dritte Zahl die Tiefe. */
-export function facets(shapes) {
-  const rings = outline(shapes).map(samples), all = rings.flat(), out = [];
+/** Vielecke `{ turn, points }`, je Vieleck dreht der Bogen höchstens um `step`. `turn` ist die Richtung nach innen (Bogenmaß), `points` tragen als dritte Zahl die Tiefe. */
+export function facets(shapes, step = TURN) {
+  const rings = outline(shapes).map((r) => samples(r, step)), all = rings.flat(), out = [];
   for (const ring of rings) {
     const cut = ring.map((s) => { const r = depth(s, all); return { ...s, m: [s.p[0] + Math.cos(s.turn) * r, s.p[1] + Math.sin(s.turn) * r, r] }; });
     for (let i = 0; i < cut.length;) {
       let k = i + 1;
-      while (k < cut.length && Math.abs(swing(cut[k].turn - cut[i].turn)) < TURN) k++;
+      while (k < cut.length && Math.abs(swing(cut[k].turn - cut[i].turn)) < step) k++;
       const last = Math.min(k, cut.length - 1), run = cut.slice(i, last + 1), mid = cut[Math.floor((i + k - 1) / 2)].turn;
       if (run.length > 1) out.push({ turn: mid, points: [...run.map((s) => [...s.p, 0]), ...run.map((s) => s.m).reverse()] });
       i = k;

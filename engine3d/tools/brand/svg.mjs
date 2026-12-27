@@ -10,11 +10,11 @@ export function curves(shapes, place, fine = num) {
 }
 export const flank = (points, place) => `M${points.map((p) => place(p).map((v) => Math.round(v)).join(" ")).join("L")}Z`;
 
-/** Ein Wort fertig zum Zeichnen. `margin`: Rand rundum. `base`: Höhe der Grundlinie im Bild. */
-export function drawn(style, text, { faces = false, margin = 0, fine = num } = {}) {
+/** Ein Wort fertig zum Zeichnen. `faces`: Schliff, höchste Drehung je Flanke. `margin`: Rand rundum. `base`: Höhe der Grundlinie im Bild. */
+export function drawn(style, text, { faces = 0, margin = 0, fine = num } = {}) {
   const word = set(style, text), e = extent(word), base = style.H + margin + (e.high > style.H + 40 ? e.high - style.H : 0), place = ([x, y]) => [x - e.left + margin, base - y];
   const letters = word.map((l) => ({ name: l.name, from: Math.round(place([Math.min(...l.shapes.map((s) => extent([{ shapes: [s] }]).left)), 0])[0]), to: Math.round(place([Math.max(...l.shapes.map((s) => extent([{ shapes: [s] }]).right)), 0])[0]), d: curves(l.shapes, place, fine),
-    ...(faces && { faces: facets(l.shapes).map((f) => [Math.round((f.turn * 180) / Math.PI + 360) % 360, flank(f.points, place)]) }) }));
+    ...(faces && { faces: facets(l.shapes, faces).map((f) => [Math.round((f.turn * 180) / Math.PI + 360) % 360, flank(f.points, place)]) }) }));
   return { text, width: Math.ceil(e.right - e.left + 2 * margin), height: Math.ceil(base + margin + style.over), base, letters };
 }
 
