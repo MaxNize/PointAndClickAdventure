@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-lager-auf",
+  "steps": [
+    { "type": "walkTo", "x": 900, "y": 190 },
+    { "type": "face", "facing": "back" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "„Darf ins Lager. Creta.“ Er liest es zweimal." },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r06.lager-offen" },
+    { "type": "wait", "ms": 2200 }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-semper-jetzt",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "semper-filum-freund-des-verletzten", "text": "Wir müssen doch was tun. Irgendwas!" }],
+      "options": [
+        {
+          "id": "nicht-jetzt",
+          "text": "Nicht jetzt, Semper. Ich muss mich konzentrieren.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.semper-allein" }],
+          "end": true
+        },
+        {
+          "id": "feuer",
+          "text": "Komm zum Kessel. Du hältst das Feuer, ganz gleichmäßig.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.zusage" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

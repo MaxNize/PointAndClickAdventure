@@ -1,25 +1,56 @@
 {
   "schemaVersion": 1,
   "cameras": {
-    "einfahrt": { "position": [ 7.5, 2.3, 7.4 ], "target": [ 5.9, 1.5, 0.6 ], "fov": 36 },
-    "tafel": { "position": [ 7.4, 1.75, 3.4 ], "target": [ 8, 2, 0 ], "fov": 34 },
-    "pult": { "position": [ 7, 1.5, 3.5 ], "target": [ 7.8, 1.35, 1.95 ], "fov": 32 },
-    "tisch": { "position": [ 5.7, 1.65, 4.1 ], "target": [ 5.05, 0.95, 2.1 ], "fov": 32 },
-    "kessel": { "position": [ 3.9, 1.6, 3.6 ], "target": [ 2.35, 1, 2.1 ], "fov": 32 },
-    "gespraech-sitznachbarn-player": { "position": [ 3.7, 1.5, 5.9 ], "target": [ 4.85, 1.35, 4.45 ], "fov": 30 },
-    "gespraech-sitznachbarn-audacia-ferrum-neue-freundin": { "position": [ 5.35, 1.35, 5.75 ], "target": [ 3.9, 0.99, 4.5 ], "fov": 30 },
-    "gespraech-sitznachbarn-fides-stannum-neuer-freund": { "position": [ 4.75, 1.4, 6.25 ], "target": [ 2.95, 0.99, 4.45 ], "fov": 28 },
+    "einfahrt": { "position": [7.5, 2.3, 7.4], "target": [5.9, 1.5, 0.6], "fov": 36 },
+    "tafel": { "position": [7.4, 1.75, 3.4], "target": [8, 2, 0], "fov": 34 },
+    "pult": { "position": [7, 1.5, 3.5], "target": [7.8, 1.35, 1.95], "fov": 32 },
+    "tisch": { "position": [5.7, 1.65, 4.1], "target": [5.05, 0.95, 2.1], "fov": 32 },
+    "kessel": { "position": [3.9, 1.6, 3.6], "target": [2.35, 1, 2.1], "fov": 32 },
+    "gespraech-sitznachbarn-player": { "position": [3.7, 1.5, 5.9], "target": [4.85, 1.35, 4.45], "fov": 30 },
+    "gespraech-sitznachbarn-audacia-ferrum-neue-freundin": {
+      "position": [5.35, 1.35, 5.75],
+      "target": [3.9, 0.99, 4.5],
+      "fov": 30
+    },
+    "gespraech-sitznachbarn-fides-stannum-neuer-freund": {
+      "position": [4.75, 1.4, 6.25],
+      "target": [2.95, 0.99, 4.45],
+      "fov": 28
+    },
     "gespraech-incendiumkunde-frage-cognitio-gutta-professor": {
       "position": [6.4, 1.55, 3.6],
       "target": [5.3, 1.38, 1.45],
       "fov": 30
     },
-    "gespraech-incendiumkunde-frage-player": { "position": [7.0, 1.55, 3.5], "target": [5.3, 1.42, 2.75], "fov": 30 },
+    "gespraech-incendiumkunde-frage-player": { "position": [7, 1.55, 3.5], "target": [5.3, 1.42, 2.75], "fov": 30 },
     "gespraech-heilkunde-sanare-spina-heilkunde-professorin": {
       "position": [6.4, 1.55, 3.6],
       "target": [5.3, 1.38, 1.45],
       "fov": 30
     },
-    "gespraech-heilkunde-player": { "position": [7.0, 1.55, 3.5], "target": [5.3, 1.42, 2.75], "fov": 30 }
+    "gespraech-heilkunde-player": { "position": [7, 1.55, 3.5], "target": [5.3, 1.42, 2.75], "fov": 30 },
+    "gespraech-r06-untersuchen-cautus-corium-verletzter-schueler": {
+      "position": [3.3, 1.5, 6.3],
+      "target": [3.8, 1.28, 4.6],
+      "fov": 28
+    },
+    "gespraech-r06-untersuchen-semper-filum-freund-des-verletzten": {
+      "position": [5.6, 1.55, 5.9],
+      "target": [4.2, 1.4, 5.05],
+      "fov": 30
+    },
+    "gespraech-r06-untersuchen-player": { "position": [4.9, 1.55, 6.3], "target": [5, 1.35, 4.4], "fov": 32 },
+    "gespraech-r06-semper-semper-filum-freund-des-verletzten": {
+      "position": [5.6, 1.55, 5.9],
+      "target": [4.2, 1.4, 5.05],
+      "fov": 30
+    },
+    "gespraech-r06-semper-player": { "position": [4.9, 1.55, 6.3], "target": [5, 1.35, 4.4], "fov": 32 },
+    "gespraech-r06-semper-jetzt-semper-filum-freund-des-verletzten": {
+      "position": [5.6, 1.55, 5.9],
+      "target": [4.2, 1.4, 5.05],
+      "fov": 30
+    },
+    "gespraech-r06-semper-jetzt-player": { "position": [4.9, 1.55, 6.3], "target": [5, 1.35, 4.4], "fov": 32 }
   }
 }

@@ -40,6 +40,8 @@
             { "flag": "zeit.s1w20" },
             { "flag": "zeit.s1w20-morgen" },
             { "flag": "zeit.s2w1" },
+            { "flag": "zeit.s2w5" },
+            { "flag": "zeit.s2w10" },
             { "flag": "zeit.s2w14" },
             { "flag": "k1.r03.still" }
           ]
@@ -76,7 +78,7 @@
     },
     "klang-regen": { "when": { "flag": "zeit.s1w6" }, "drives": [{ "do": "sound", "sound": "fenster-regen" }] },
     "klang-fruehling": {
-      "when": { "flag": "zeit.s2w1" },
+      "when": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w5" }, { "flag": "zeit.s2w10" }] },
       "drives": [{ "do": "sound", "sound": "fenster-traufe" }, { "do": "sound", "sound": "meise" }]
     },
     "klang-sommernacht": {

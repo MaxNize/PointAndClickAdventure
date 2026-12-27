@@ -1,6 +1,6 @@
 # Fragen an Creative
 
-**Stand:** Alle Figuren mit Rolle sind ausgearbeitet, und alle Rätsel von Kapitel 1 sind bestätigt (Fabian, 2026-12-23). Übrig sind drei alte Weltfragen. Keine davon hält Figuren oder Rätsel auf.
+**Stand:** Alle Rätsel vom Prolog bis Kapitel 3 sind bestätigt (Fabian, 2026-12-27). Übrig sind drei alte Weltfragen, die nichts aufhalten.
 
 Ihr tragt eure Antwort unter „Deine Antwort“ ein oder antwortet im Chat.
 
@@ -48,10 +48,10 @@ Mein Vorschlag: A, mehr sieht der Spieler nicht.
 
 ## Zuletzt entschieden
 
-- Gutta erzählt Vita, dass ihre Mutter als Gold im Tresor steht, gesehen wird sie nie (Fabian, 2026-12-23).
-- Vitas Vater erkennt die Herrscherin an ihrer Beschreibung (Fabian, 2026-12-23).
-- Regina wusste das mit ihrem Bruder längst und wollte es nur einmal hören (Fabian, 2026-12-23).
-- Einmal pro Woche bleibt das Höchstmaß, die persönliche Wartezeit kommt obendrauf (Fabian, 2026-12-23).
-- Rezepte lernt Vita in den Vorlesungen, und jedes wird für mindestens ein Rätsel gebraucht (Fabian, 2026-12-23).
+- Beim Hinausschleichen helfen die Geretteten aus Kapitel 1, sonst stehen dort Homunkuli (Fabian, 2026-12-27).
+- Das Wesen spricht im Labor in Vitas Kopf. Mit „dir“ sagt es die Wahrheit, mit „wir“ lügt es (Fabian, 2026-12-27).
+- Der Vater erkennt Vita an Beweisen, Erinnerungen und seinem Gedicht (Fabian, 2026-12-27).
+- Das Gedicht hängt in Kapitel 2 ohne Namen auf einem Flugblatt neben der Gedenkstatue (Fabian, 2026-12-27).
+- Aus dem Hausmeister sagt das Wesen beim Ausbrennen: „Komm zu uns. Ausbreiten.“ (Fabian, 2026-12-27).
 
 ## Sonstiger Input

@@ -14,6 +14,7 @@
 - **Nicht gerettet:** Ohne Aufgabe hält er das Warten nicht aus und läuft während des Brauens zum Meteor *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Er wünscht sich am Meteor die Heilung, gibt dafür fast seine ganze Seele und wird Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
 - **Auf der Jahresabschlussfeier** sagt er Vita einen kurzen Satz, wenn er gerettet ist *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 - **Der Unfall** ist seine Schuld, nicht die von Cautus *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
+- **In Kapitel 3 (K3-R03),** wenn gerettet: Beim Hinausschleichen hat er die Tür zum Keller vorbereitet *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. Er sagt auch hier „wir“, und Vita stutzt, denn im Labor hat sie gelernt, dass das Wesen mit „wir“ lügt. Dann verbessert er sich selbst („Na gut, ich“), und sie weiß: Aus ihm spricht nicht das Wesen, das sagt nie „ich“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 
 ## Charakter
 
@@ -35,6 +36,7 @@
 - (nach dem Unfall) „Wir haben nicht aufgepasst. Wir kriegen das hin. Wir müssen das hinkriegen.“
 - (während des Brauens, ohne Aufgabe) „Wir müssen doch was tun. Irgendwas!“
 - (nach dem Heiltrank) „Er atmet ruhiger. Ich wollte schon zum Meteor. Gut, dass du schneller warst.“
+- (K3-R03, gerettet) „Wir haben die Tür schon offen. Na gut, ich. Aber wir haben es zusammen geplant.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
 
@@ -45,7 +47,3 @@
 ## Offen
 
 *(keine offenen Fragen zur Figur)*
-
-## Ideen (KI-Vorschlag)
-
-- Als Homunkulus sagt er „ich“ statt „wir“, auch wenn sein Freund neben ihm steht.

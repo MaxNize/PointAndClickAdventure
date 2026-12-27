@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** Anführer der Rebellion gegen die Regierung. Glaubt, sein Kind sei tot.
-- **Kapitel:** 1 über ein Lied von ihm, aus dem das Kapitelzitat stammt *(Fabian, 2026-12-10)*. In Kapitel 3 erfährt Vita im Gespräch mit dem Professor von ihm und dem Widerstand. Gutta organisiert ein Treffen. Der Vater ist erst skeptisch, baut im Gespräch Vertrauen auf und sieht in Vita die Chance, die Regierung bloßzustellen und die Welt von den Plagen des Meteors zu befreien. Vor dem Finale ist Vita noch einmal bei ihm, und er geht mit ihr zum Meteor. Dort streitet er mit dem Professor, nennt ihn einen Verräter und sagt Vita, dass das nicht die Lösung ist und dass er sie nicht noch einmal verlieren will. Vertraut sie ihm, kommt das gute Ende *(Fabian, 2026-12-12)*.
+- **Kapitel:** 1 über ein Lied von ihm, aus dem das Kapitelzitat stammt *(Fabian, 2026-12-10)*. In Kapitel 2 hängt ein Gedicht von ihm ohne Namen auf Flugblättern an der Akademie, eins davon neben der Gedenkstatue in der Halle *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. In Kapitel 3 erfährt Vita im Gespräch mit dem Professor von ihm und dem Widerstand. Gutta organisiert ein Treffen. Der Vater ist erst skeptisch, baut im Gespräch Vertrauen auf und sieht in Vita die Chance, die Regierung bloßzustellen und die Welt von den Plagen des Meteors zu befreien. Vor dem Finale ist Vita noch einmal bei ihm, und er geht mit ihr zum Meteor. Dort streitet er mit dem Professor, nennt ihn einen Verräter und sagt Vita, dass das nicht die Lösung ist und dass er sie nicht noch einmal verlieren will. Vertraut sie ihm, kommt das gute Ende *(Fabian, 2026-12-12)*.
 - **Gebetsname:** *Assentior Atramentum*, „Stimme“ und „Tinte“. Als Kind wollte er gehört werden, heute schreibt er *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-43)*. Der Wunsch bleibt gleich, *Assentior* ist nur eine besser klingende Übersetzung als *Vox* *(Fabian, 2026-12-20)*. ~~*Vox Atramentum*~~. Sein Name steht unter den Zitaten von Kapitel 1 (*Numquam scire*) und Kapitel 3 (*De humanitate amissa*) *(Fabian, 2026-12-13, OP-43)*.
 - **In einem Satz:** Ein Mann, dem man Frau und Kind genommen hat und der mit Worten zurückschlägt.
 
@@ -22,7 +22,9 @@
 - Er schreibt Lieder. Zwei davon sind Kapitelzitate: *Numquam scire* (Kapitel 1) und *De humanitate amissa* (Kapitel 3), ein Protestlied gegen die Regierung. *(Fabian, 2026-12-10 und 2026-12-13, OP-43, OP-80)*
 - Der Widerstand will das Volk mit der Wahrheit wecken, damit niemand mehr betet, und die Regierung stürzen. *(Fabian, OP-65)*
 - Gutta ist schon länger Infospion des Widerstands. *(Fabian, OP-52)*
-- Beim Treffen in Kapitel 3 überzeugen ihn Beweise aus Vitas Inventar, z. B. Plakette und Brief der Eltern (K3-R02, Entwurf). Mit Splitter kennt Vita den Wunsch der Mutter Wort für Wort. Dann glaubt er ihr, sieht aber erschrocken die Farbe des Meteors in ihren Augen. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*
+- **Beim Treffen in Kapitel 3 (K3-R02)** hält er Vita erst für eine Falle der Regierung und nennt seine Zweifel selbst, einen nach dem anderen *(Fabian, 2026-12-27)*. Drei Beweise überzeugen ihn: der Brief der Eltern, die unten leere Plakette und Vitas Beschreibung der Herrscherin. Erinnerungen, die sie erzählt, machen das Gespräch wärmer. Sind alle drei da, nennt er sie beim Namen. Sonst nickt er nur und bleibt beim Sie *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
+- **Mit Splitter** kennt Vita den Wunsch der Mutter Wort für Wort. Dann glaubt er ihr, sieht aber erschrocken die Farbe des Meteors in ihren Augen *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Das Gedicht fällt weg, er hat Angst um sie *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
+- **Sein Gedicht** handelt von seinem totgeglaubten Kind: „Ich schrieb ein Lied für ein Kind, / das keinen Atem fand. / Ich sing es gegen den Wind / und halte noch seine Hand.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)* Er beginnt es, und Vita ergänzt die Zeilen, die sie von den Flugblättern kennt *(Fabian, 2026-12-27)*.
 - Im guten Ende vertraut Vita ihm. Im Abspann wird die Regierung gestürzt. *(Fabian, 2026-12-12)*
 
 ## Charakter
@@ -59,6 +61,9 @@
 - „Sie haben mir gesagt, du hättest nie geatmet. Ich habe ihnen geglaubt. Das verzeihe ich mir nicht.“
 - (zu Gutta, am Meteor) „Du hast uns Nachrichten gebracht und dabei dein eigenes Feuer geschürt. Verräter.“
 - (zu Vita) „Das ist nicht die Lösung. Ich verliere dich nicht ein zweites Mal.“
+- (K3-R02, erster Zweifel) „Mein Kind hat nie geatmet.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
+- (K3-R02, zweiter Zweifel) „Einen Namen kann man fälschen.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
+- (K3-R02, dritter Zweifel) „Dann schicken sie eben die Echte.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
 
@@ -73,6 +78,5 @@
 
 ## Ideen (KI-Vorschlag)
 
-- Seine anonymen Gedichte hängen als Flugblätter an der Akademie. Die Regierung reißt sie ab. Vita sammelt sie, ohne zu wissen, von wem sie sind.
-- Ein Gedicht handelt von einem Kind, „das nie geatmet hat“. Beim zweiten Durchgang weiß man, dass es um Vita geht.
+- Die Regierung reißt seine Flugblätter ab, am nächsten Tag hängen sie wieder.
 - Ein Rebell ist ein möglicher Verbündeter im guten Ende (FG-10).

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-kessel",
+  "steps": [
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "if",
+      "cond": { "flag": "k1.r06.zutat-3" },
+      "then": [{ "type": "say", "text": "Klar bis auf den Grund. Jetzt darf das Kraut hinein." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r06.zutat-2" },
+          "then": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r06.uebergekocht-2" },
+              "then": [{ "type": "say", "text": "Jetzt der Mondtau." }],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": {
+                    "any": [
+                      { "flag": "k1.r06.fehler-wunde" },
+                      { "flag": "k1.r06.fehler-puls" },
+                      { "flag": "k1.r06.fehler-haut" }
+                    ]
+                  },
+                  "then": [{ "type": "say", "text": "Meine Hände zittern. Was stand noch auf den Zetteln?" }],
+                  "else": [{ "type": "say", "text": "Fast still. Was schnell verfliegt, kommt spät." }]
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k1.r06.zutat-1" },
+              "then": [
+                {
+                  "type": "if",
+                  "cond": { "flag": "k1.r06.uebergekocht-2" },
+                  "then": [{ "type": "say", "text": "Als Nächstes die Pilze." }],
+                  "else": [
+                    {
+                      "type": "if",
+                      "cond": {
+                        "any": [
+                          { "flag": "k1.r06.fehler-wunde" },
+                          { "flag": "k1.r06.fehler-puls" },
+                          { "flag": "k1.r06.fehler-haut" }
+                        ]
+                      },
+                      "then": [{ "type": "say", "text": "Meine Hände zittern. Was stand noch auf den Zetteln?" }],
+                      "else": [{ "type": "say", "text": "Jetzt etwas, das Zeit braucht." }]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "flag": "k1.r06.uebergekocht-2" },
+                  "then": [{ "type": "say", "text": "Zuerst der Heiltrank." }],
+                  "else": [
+                    {
+                      "type": "if",
+                      "cond": {
+                        "any": [
+                          { "flag": "k1.r06.fehler-wunde" },
+                          { "flag": "k1.r06.fehler-puls" },
+                          { "flag": "k1.r06.fehler-haut" }
+                        ]
+                      },
+                      "then": [{ "type": "say", "text": "Meine Hände zittern. Was stand noch auf den Zetteln?" }],
+                      "else": [{ "type": "say", "text": "Das Feuer steht. Jetzt der Anfang: der Heiltrank." }]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "wait", "ms": 300 }
+  ]
+}

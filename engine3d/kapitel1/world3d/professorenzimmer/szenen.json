@@ -26,12 +26,7 @@
         }
       ],
       "plays": [
-        {
-          "do": "door",
-          "door": "tuer-professorenzimmer",
-          "mark": "kommt",
-          "open": [[0, 0], [0.8, 1], [60, 1]]
-        },
+        { "do": "door", "door": "tuer-professorenzimmer", "mark": "kommt", "open": [[0, 0], [0.8, 1], [60, 1]] },
         {
           "do": "figure",
           "who": "honor-plumbum-mitschueler",
@@ -86,12 +81,7 @@
         }
       ],
       "plays": [
-        {
-          "do": "door",
-          "door": "tuer-professorenzimmer",
-          "mark": "hilfe",
-          "open": [[0, 1], [6, 1], [6.8, 0]]
-        },
+        { "do": "door", "door": "tuer-professorenzimmer", "mark": "hilfe", "open": [[0, 1], [6, 1], [6.8, 0]] },
         {
           "do": "figure",
           "who": "domus-lignum-hausmeister",
@@ -133,6 +123,55 @@
         }
       ],
       "back": 0
+    },
+    "r06-lager-auf": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "auf": { "when": { "flag": "k1.r06.lager-offen" } } },
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [6.2, 1.6, 3.6], "target": [5.1, 1.3, 0.8], "fov": 34 }] },
+        {
+          "mark": "auf",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.6, 1.6, 3.3], "target": [4.5, 1.4, 0.1], "fov": 32 },
+            { "t": 6, "position": [5.503, 1.569, 3.018], "target": [4.5, 1.4, 0.1], "fov": 32 }
+          ]
+        }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "points": [[5.92, 0.8], [5.15, 0.85]],
+          "speed": 1,
+          "go": [[1.6, 2.4]]
+        },
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "mark": "auf",
+          "points": [[5.15, 0.85], [5.92, 0.8]],
+          "speed": 1,
+          "go": [[0.9, 1.7]]
+        }
+      ]
+    },
+    "r06-lager-zu": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [6.2, 1.6, 3.6], "target": [5.1, 1.3, 0.8], "fov": 34 }] }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "domus-lignum-hausmeister",
+          "points": [[5.92, 0.8], [5.15, 0.85], [5.92, 0.8]],
+          "speed": 1,
+          "go": [[0, 0.8], [1.6, 2.4]]
+        }
+      ]
     }
   }
 }
