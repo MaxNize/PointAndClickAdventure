@@ -141,7 +141,7 @@ Wie viele Lampen ein Raum hat und welcher Art sie sind, steckt in jedem seiner P
 
 | Platz | wer dort sitzt |
 |---|---|
-| `haupt` | die erste Lampe mit `shadow`, Sonne oder Kegel. An ihr hängen auch die Lichtbahnen |
+| `haupt` | die erste Lampe mit `shadow`, Sonne oder Kegel. An ihr hängen auch die Lichtbahnen und mit `glass` [buntes Glas](vertrag/licht.md#buntes-glas) |
 | `zweit` | die zweite Lampe mit `shadow`, Sonne oder Kegel |
 | `sonne-1` | `sun` ohne Schatten |
 | `lampe-1`, `lampe-2` | `point` oder `spot` ohne Schatten |
