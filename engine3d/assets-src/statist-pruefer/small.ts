@@ -7,7 +7,7 @@ import { keyed, v3, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 /** Knopf mit Rand und flacher Mulde */
 export function button(net: Net, at: Vector3, n: Vector3, r: number, high: number): void {
   const x = v3(0, 1, 0).cross(n).normalize(), y = n.clone().cross(x), shape = keyed([[0, 1], [0.2, 1.02], [0.4, 0.92], [0.55, 0.72], [1, 0]]), rise = keyed([[0, 0], [0.2, 0.7], [0.4, 1], [0.55, 0.78], [1, 0.72]]);
-  net.grid(12, 5, (u, v) => { const a = u * Math.PI * 2, k = shape(v) * r; return at.clone().addScaledVector(x, Math.cos(a) * k).addScaledVector(y, Math.sin(a) * k).addScaledVector(n, rise(v) * high); }, { closed: true, wear: (_, v) => (v < 0.45 ? 0.5 : 0.1) });
+  net.grid(12, 5, (u, v) => { const a = u * Math.PI * 2, k = shape(v) * r; return at.clone().addScaledVector(x, Math.cos(a) * k).addScaledVector(y, Math.sin(a) * k).addScaledVector(n, rise(v) * high); }, { closed: true, flip: true, wear: (_, v) => (v < 0.45 ? 0.5 : 0.1) });
 }
 
 /** Umriss eines Rechtecks mit runden Ecken, `u` einmal rundum, von +z gesehen gegen den Uhrzeigersinn */
