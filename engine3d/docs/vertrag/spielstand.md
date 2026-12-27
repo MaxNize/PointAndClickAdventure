@@ -73,3 +73,14 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 - **Zwei Tabs:** Der letzte Schreiber gewinnt.
 
 Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert hat. Geht das Sichern nicht, sagt es ein Satz, einmal je Sitzung.
+
+## Womit eine Seite beginnt
+
+1. Mit `room`, `flags`, `items`, `title=0` oder `ui=0` in der Adresse liest und schreibt das Spiel keinen Stand. Bilder, Tests und Links überschreiben also nie einen echten.
+2. Liegt in `sessionStorage` ein Auftrag (`kabinett3d.auftrag.<spiel>`), gilt er genau einmal: `neu` beginnt von vorn, der Name eines Platzes lädt diesen Stand.
+3. Sonst gilt `auto`. Die Welt entsteht gleich in dessen Raum, noch bevor man „Fortsetzen“ klickt.
+4. Ohne brauchbaren Stand beginnt das Spiel am Anfang.
+
+**Laden heißt immer: Auftrag geben und die Seite neu laden.** So gibt es nur einen Weg, und nichts baut sich vor den Augen um. Der Kernbefehl `load` bleibt der 2D-Fassung.
+
+Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht erst (`resumed` in `src/world/context.ts`). Eigene Bausteine eines Spiels müssen deshalb allein aus Raum und Flags richtig stehen. Nebenfiguren stehen an ihrem Platz, auch wenn eine Szene sie vorher weggeführt hat. `src/world/spielstand.test.ts` prüft das Fortsetzen an jeder Ruhestelle aller Wege und nennt die Figuren, für die das gilt.
