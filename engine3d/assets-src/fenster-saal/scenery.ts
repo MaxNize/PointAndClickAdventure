@@ -5,26 +5,28 @@ import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { bend, clamp, HOURS, mix, rgb, scaleAt, seen, SHOWN, type Tone, type World } from "./painting.ts";
 
-type Tones = { haze: Tone; rim: Tone; sun: number; dim: Tone; lamp: Tone };
+type Tones = { haze: Tone; rim: Tone; sun: number; dim: Tone; grey: number; lamp: Tone };
 /** Ein Stand in einer Farbwelt: `hour` von 0 (Tag) bis `HOURS − 1` (Dämmerung), `late` von 0 im ersten gezeigten Stand bis 1 */
 export type Light = Tones & { world: World; hour: number; late: number };
 /** Farbe einer Ecke in einem Stand */
 export type Tint = (l: Light) => Tone;
-/** Je Farbwelt Tag und Dämmerung, `dim` tönt die eigene Farbe der Dinge. Farben wie in der Aussicht des Korridors (`PALETTE` in brush.ts) */
+/** Je Farbwelt Tag und Dämmerung, `dim` tönt die eigene Farbe der Dinge, `grey` nimmt ihr vorher das Rot. Farben wie in der Aussicht des Korridors (`PALETTE` in brush.ts) */
 const ENDS: Record<World, readonly [day: Tones, dusk: Tones]> = {
   nigredo: [
-    { haze: rgb(0x742438), rim: rgb(0xe2542c), sun: 0.95, dim: [0.46, 0.4, 0.66], lamp: rgb(0xffae5c) },
-    { haze: rgb(0x2c2a72), rim: rgb(0x8a92dc), sun: 0.36, dim: [0.24, 0.4, 1.15], lamp: rgb(0xffc060) },
+    { haze: rgb(0x742438), rim: rgb(0xe2542c), sun: 0.95, dim: [0.46, 0.4, 0.66], grey: 0, lamp: rgb(0xffae5c) },
+    { haze: rgb(0x2c2a72), rim: rgb(0x8a92dc), sun: 0.36, dim: [0.24, 0.4, 1.15], grey: 0, lamp: rgb(0xffc060) },
   ],
   albedo: [
-    { haze: rgb(0xb7c5d4), rim: rgb(0xe6eef6), sun: 0.7, dim: [1.4, 2.05, 2.45], lamp: rgb(0xffe2b4) },
-    { haze: rgb(0x5b6c90), rim: rgb(0xb4c6ee), sun: 0.42, dim: [0.5, 0.95, 1.5], lamp: rgb(0xffd49a) },
+    { haze: rgb(0xb7c5d4), rim: rgb(0xe6eef6), sun: 0.7, dim: [1.85, 2.1, 2.5], grey: 0.85, lamp: rgb(0xffe2b4) },
+    { haze: rgb(0x5b6c90), rim: rgb(0xb4c6ee), sun: 0.42, dim: [0.77, 0.98, 1.5], grey: 0.85, lamp: rgb(0xffd49a) },
   ],
 };
 export const lightOf = (world: World, hour: number): Light => {
   const [day, dusk] = ENDS[world], first = SHOWN[world][0], late = (hour - first) / (HOURS - 1 - first), at = (k: "haze" | "rim" | "dim" | "lamp") => mix(day[k], dusk[k], late);
-  return { world, hour, late, haze: at("haze"), rim: at("rim"), dim: at("dim"), lamp: at("lamp"), sun: day.sun + (dusk.sun - day.sun) * late };
+  return { world, hour, late, haze: at("haze"), rim: at("rim"), dim: at("dim"), lamp: at("lamp"), sun: day.sun + (dusk.sun - day.sun) * late, grey: day.grey };
 };
+/** Eigene Farbe im Schatten dieses Stands */
+export const shade = (own: Tone, { dim, grey }: Light): Tone => { const y = own[0] * 0.3 + own[1] * 0.59 + own[2] * 0.11; return own.map((v, i) => (v + (y - v) * grey) * dim[i]) as unknown as Tone; };
 /** Richtung zur Sonne: tief, hinten rechts */
 const SUN: V3 = [0.42, 0.3, -0.86];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -32,14 +34,11 @@ const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** Fläche der Farbe `own` mit Außennormale `n`: Gegenlicht auf allem, was sich zur Sonne neigt, davor `fog` Dunst */
 export function lit(own: Tone, n: V3, fog: number, edge = 1): Tint {
   const sun = clamp(dot(n, SUN) * 1.5) * edge, sky = clamp(n[1]) * 0.12;
-  return (l) => {
-    const shade = own.map((v, i) => v * l.dim[i] * (1 + sky)) as unknown as Tone;
-    return mix(mix(shade, l.rim, sun * l.sun * 0.8), l.haze, fog);
-  };
+  return (l) => mix(mix(shade(own, l).map((v) => v * (1 + sky)) as unknown as Tone, l.rim, sun * l.sun * 0.8), l.haze, fog);
 }
 /** Fenster oder Laterne: brennt ab dem Stand `from`, davor eine dunkle Scheibe */
 export function lamp(from: number, power: number, fog: number, pane: Tone = [30, 18, 26]): Tint {
-  return (l) => mix(l.hour >= from ? mix(rgb(0xd0602c), l.lamp, power) : (pane.map((v, i) => v * l.dim[i]) as unknown as Tone), l.haze, l.hour >= from ? fog * 0.45 : fog);
+  return (l) => mix(l.hour >= from ? mix(rgb(0xd0602c), l.lamp, power) : shade(pane, l), l.haze, l.hour >= from ? fog * 0.45 : fog);
 }
 /** Wann ein Fenster angeht: wenige brennen schon bei Sonne, die meisten nie */
 export const dawnOf = (u: number, share = 0.36): number => (u < 0.05 ? 0 : u < share ? 1 + Math.floor(((u - 0.05) / (share - 0.05)) * (HOURS - 1)) : HOURS);

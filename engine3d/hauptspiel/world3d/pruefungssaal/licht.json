@@ -13,6 +13,7 @@
         { "do": "light", "light": "regal-rechts", "ms": 2500, "offMs": 1400 },
         { "do": "light", "light": "gestuehl", "ms": 2500, "offMs": 1400 },
         { "do": "light", "light": "metalle-sonne", "ms": 2500, "offMs": 1400 },
+        { "do": "light", "light": "kupferglanz", "ms": 2500, "offMs": 1400 },
         { "do": "light", "light": "saum-sonne", "ms": 2500, "offMs": 1400 }
       ]
     },

@@ -5,7 +5,7 @@
     "ambient": { "sky": "#8d9eb8", "ground": "#5a5c88", "intensity": 0.7 },
     "baked": { "ambient": { "sky": "#8490c8", "ground": "#6770bf", "intensity": 1.9 }, "open": 0.15, "reach": 2.6, "bounceTint": 0.15, "bounceGain": 1.8 },
     "environment": { "from": [ 4.5, 1.7, 3.6 ], "intensity": 0.5 },
-    "shaft": { "at": [ 4.5, 2.9, 0 ], "width": 2.3, "panes": 2, "gap": 0.066, "thick": 0.5, "strength": 1.1, "color": "#f0e0e0" },
+    "shaft": { "at": [ 4.5, 2.9, 0 ], "width": 2.3, "panes": 2, "gap": 0.066, "thick": 0.5, "strength": 1.7, "color": "#f0e0e0" },
     "picture": { "exposure": 1, "bloom": 0.26, "godrays": 1, "haze": "#e4d4d4", "vignette": 0.42, "occlusion": 0.9 }
   },
   "lights": {
@@ -14,7 +14,7 @@
     "sonne-3": { "type": "sun", "role": "sonne", "with": "sonne", "position": [ 9.25, 4.19, -2.91 ], "target": [ 4.5, 2.5, 4.4 ], "color": "#dce4ee", "intensity": 74, "layer": "sonne-3" },
     "sonne-4": { "type": "sun", "role": "sonne", "with": "sonne", "position": [ -0.18, 3.35, -3.1 ], "target": [ 4.5, 2.5, 4.4 ], "color": "#dce4ee", "intensity": 88, "bakeGain": 0.001, "layer": "sonne-3" },
     "himmel-tag": { "type": "point", "role": "himmel", "position": [ 4.5, 3.1, 1.25 ], "color": "#d8ecf0", "intensity": 9, "range": 7, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 1, "layer": "tag-himmel" },
-    "abendrot": { "type": "point", "role": "sonne", "position": [ 4.2, 2.4, 2.6 ], "color": "#dcd8e0", "intensity": 2.2, "range": 9, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 1.1, "layer": "sonne-1" },
+    "abendrot": { "type": "point", "role": "sonne", "position": [ 4.2, 2.4, 2.6 ], "color": "#dcd8e0", "intensity": 1.7, "range": 9, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 1.1, "layer": "sonne-1" },
     "fleckschein": { "type": "point", "role": "sonne", "position": [ 2.1, 0.5, 3.1 ], "color": "#dcd8e0", "intensity": 4.4, "range": 4.5, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 0.6, "layer": "sonne-1" },
     "tischschein": { "type": "point", "role": "sonne", "position": [ 4.1, 1.35, 2.3 ], "color": "#dcd8e0", "intensity": 1.8, "range": 3.5, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 0.4, "layer": "sonne-1" },
     "metalle-sonne": { "type": "point", "role": "himmel", "position": [ 5.2, 1.7, 3.35 ], "color": "#d8ecf0", "intensity": 2.4, "range": 1.8, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.15, "layer": "tag-himmel" },
@@ -23,12 +23,12 @@
     "gestuehl": { "type": "point", "role": "himmel", "position": [ 2.2, 2.5, 7.9 ], "color": "#d8ecf0", "intensity": 6, "range": 4.6, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 0.4, "layer": "tag-himmel" },
     "himmel-raum": { "type": "point", "role": "himmel", "position": [ 4.6, 3.4, 6.2 ], "color": "#d8ecf0", "intensity": 7, "range": 9, "decay": 1.3, "bake": "full", "bakedOnly": true, "radius": 0.9, "layer": "tag-himmel" },
     "gestuehl-sonne": { "type": "point", "role": "sonne", "position": [ 0.75, 2.3, 6.1 ], "color": "#dcd8e0", "intensity": 2.4, "range": 3.8, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 0.4, "layer": "sonne-1" },
-    "abendrot-2": { "type": "point", "role": "sonne", "position": [ 4.2, 2.4, 2.6 ], "color": "#dcd8e0", "intensity": 2.2, "range": 9, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 1.1, "layer": "sonne-2" },
+    "abendrot-2": { "type": "point", "role": "sonne", "position": [ 4.2, 2.4, 2.6 ], "color": "#dcd8e0", "intensity": 1.8, "range": 9, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 1.1, "layer": "sonne-2" },
     "fleckschein-2": { "type": "point", "role": "sonne", "position": [ 2.4, 0.5, 3.9 ], "color": "#dcd8e0", "intensity": 5.4, "range": 4.5, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 0.6, "layer": "sonne-2" },
     "tischschein-2": { "type": "point", "role": "sonne", "position": [ 3.4, 1.35, 2.3 ], "color": "#dcd8e0", "intensity": 3.2, "range": 3.5, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 0.4, "layer": "sonne-2" },
     "gesicht-pruefer-2": { "type": "point", "role": "sonne", "position": [ 2.45, 1.75, 2.55 ], "color": "#dcd8e0", "intensity": 1.6, "range": 1.6, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.3, "layer": "sonne-2" },
     "gestuehl-sonne-2": { "type": "point", "role": "sonne", "position": [ 0.75, 2.3, 6.1 ], "color": "#dcd8e0", "intensity": 2.8, "range": 3.8, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 0.4, "layer": "sonne-2" },
-    "abendrot-3": { "type": "point", "role": "sonne", "position": [ 4.2, 2.4, 2.6 ], "color": "#dcd8e0", "intensity": 2.4, "range": 9, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 1.1, "layer": "sonne-3" },
+    "abendrot-3": { "type": "point", "role": "sonne", "position": [ 4.2, 2.4, 2.6 ], "color": "#dcd8e0", "intensity": 2.1, "range": 9, "decay": 1.4, "bake": "full", "bakedOnly": true, "radius": 1.1, "layer": "sonne-3" },
     "fleckschein-3": { "type": "point", "role": "sonne", "position": [ 1.1, 1.3, 3.6 ], "color": "#dcd8e0", "intensity": 5.4, "range": 4.5, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 0.6, "layer": "sonne-3" },
     "tischschein-3": { "type": "point", "role": "sonne", "position": [ 3.4, 1.35, 2.4 ], "color": "#dcd8e0", "intensity": 2.8, "range": 3.5, "decay": 1.6, "bake": "full", "bakedOnly": true, "radius": 0.4, "layer": "sonne-3" },
     "gesicht-pruefer-3": { "type": "point", "role": "sonne", "position": [ 2.45, 1.75, 2.55 ], "color": "#dcd8e0", "intensity": 6, "range": 1.6, "decay": 1.5, "bake": "full", "bakedOnly": true, "radius": 0.3, "layer": "sonne-3" },
@@ -61,8 +61,8 @@
     "saum-daemmerung": { "type": "sun", "role": "nacht", "position": [ 5, 5, -5 ], "target": [ 4.4, 1.1, 2.4 ], "color": "#a8b4ec", "intensity": 3.4, "figures": true },
     "saum-links": { "type": "point", "role": "himmel", "position": [ 1.7, 2.3, 0.9 ], "color": "#d8ecf0", "intensity": 9, "range": 7, "decay": 1.4, "figures": true },
     "splitterschein": { "type": "point", "carried": "splitter", "position": [ 6.45, 1.13, 3.2 ], "color": "#8dffbd", "intensity": 10, "range": 3.4, "decay": 1.6, "bake": "none" },
-    "splitterstrahl": { "type": "spot", "carried": { "give": "splitter", "ahead": 1.2, "up": -0.3 }, "position": [ 6.45, 1.13, 3.2 ], "target": [ 0, 1.9, 2 ], "color": "#8dffbd", "intensity": 27, "range": 13, "decay": 0.7, "angle": 65, "soft": 0.5, "shadow": "dynamic", "bake": "none" },
-    "kupferglanz": { "type": "point", "position": [ 4.72, 1.36, 3 ], "color": "#ffae66", "intensity": 1.1, "range": 1.3, "decay": 1.5, "bake": "none" },
+    "splitterstrahl": { "type": "spot", "carried": { "give": "splitter", "ahead": 1.2, "up": -0.3 }, "position": [ 6.45, 1.13, 3.2 ], "target": [ 0, 1.9, 2 ], "color": "#46ffb6", "intensity": 42, "range": 13, "decay": 0.7, "angle": 65, "soft": 0.5, "shadow": "dynamic", "bake": "none" },
+    "kupferglanz": { "type": "point", "position": [ 4.72, 1.36, 3 ], "color": "#ffe2c4", "intensity": 1.5, "range": 1.3, "decay": 1.5, "bake": "none" },
     "figurenschein": { "type": "sun", "role": "schatten", "position": [ 2, 4, 12 ], "target": [ 4.5, 1.1, 2.4 ], "color": "#d2fff0", "intensity": 0.5, "figures": true }
   }
 }

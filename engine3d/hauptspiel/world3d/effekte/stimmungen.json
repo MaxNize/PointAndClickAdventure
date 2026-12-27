@@ -5,7 +5,7 @@
     "sonne-tief": { "exposure": 1, "contrast": 1.06 },
     "sonne-letzte": { "exposure": 0.95, "contrast": 1.1 },
     "glimmen": { "exposure": 1.06, "contrast": 1.05 },
-    "splitterlicht": { "exposure": 0.9, "contrast": 1.2 },
+    "splitterlicht": { "exposure": 0.76, "contrast": 1.2 },
     "mondlicht": { "exposure": 1, "contrast": 1.06 },
     "splitterweg": { "exposure": 0.86, "contrast": 1.14 },
     "zimmer-abend": { "shadows": "#b0a8f0", "lights": "#ffe6c4", "exposure": 1, "contrast": 1.06, "saturation": 0.95 },

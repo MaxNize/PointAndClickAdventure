@@ -6,7 +6,7 @@ import type { Kit } from "../kit/types.ts";
 import { coat, DEPTH, depthOf, type Face, type Light as Glow, ring, rock, unitOf } from "../aussicht-korridor/ring.ts";
 import { academy } from "./academy.ts";
 import { clamp, EYE, HORIZON, mix, rgb, scaleAt, seen, STONE, type Tone } from "./painting.ts";
-import { type Light, Scenery, type Tint } from "./scenery.ts";
+import { type Light, Scenery, shade, type Tint } from "./scenery.ts";
 import { skyTone, SUNK } from "./sky.ts";
 import { town } from "./town.ts";
 
@@ -15,8 +15,8 @@ type Ridge = { z: number; y: number; rough: number; fog: number; edge: number };
 /** Höhenzug: Oberkante `y` in der Öffnung, unten löst er sich im Dunst auf. Darunter der Kratergrund für den Blick von oben. */
 function ridge(kit: Kit, s: Scenery, { z, y, rough, fog, edge }: Ridge): void {
   const at = (x: number) => y + (kit.noise(x * 3.4 + z, z, 1) - 0.5) * rough + (kit.noise(x * 12, z, 4) - 0.5) * rough * 0.3 + (kit.noise(x * 41, z, 6) - 0.5) * rough * 0.12;
-  const haze: Tint = (l) => l.haze, tone = (x: number): Tint => { const own = mix(HILL, NIGHT, 0.35 * kit.noise(x * 9, z, 8)); return (l) => mix(own.map((v, i) => v * l.dim[i]) as unknown as Tone, l.haze, fog); };
-  const rim: Tint = (l) => mix(l.rim, l.haze, edge + 0.2 * l.late), deep: Tint = (l) => DEEP.map((v, i) => v * l.dim[i]) as unknown as Tone;
+  const haze: Tint = (l) => l.haze, tone = (x: number): Tint => { const own = mix(HILL, NIGHT, 0.35 * kit.noise(x * 9, z, 8)); return (l) => mix(shade(own, l), l.haze, fog); };
+  const rim: Tint = (l) => mix(l.rim, l.haze, edge + 0.2 * l.late), deep: Tint = (l) => shade(DEEP, l);
   for (let x = -13, step = 0.15; x < 13; x += step) {
     step = Math.abs(x) < 2.6 ? 0.02 : 0.15;
     const [a, b, q] = [at(x), at(x + step), x + step], up = (u: number, v: number, dz = 0) => seen(u, v, z + dz);
