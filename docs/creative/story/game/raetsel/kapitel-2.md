@@ -117,6 +117,5 @@ Geprüft sind die bestätigten Rätsel.
 
 ## Ideen (KI-Vorschlag)
 
-- **Kapitel 3:** Schattentinktur hilft beim Hinausschleichen (K3-R03), Tarnlack beim Labor (K3-R01), z. B. Guttas Notizen sind getarnt. So zahlen sich die Rezepte bis zum Ende aus.
 - **Woche 20, Anwesen:** Vita deckt Gutta beim Herumschnüffeln, indem sie seine offene Tür mit Tarnlack verbirgt. Ein kleines Zusatzrätsel, nur falls Semester 3 zu kurz wirkt.
 - **Woche 1, Replika:** Kein Rätsel, nur eine Szene. Die Zimmerpartnerin bleibt lange vor der Replika ihres Bruders stehen. Vita spürt an ihr ein Material, das sie nicht deuten kann.

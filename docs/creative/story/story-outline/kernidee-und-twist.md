@@ -21,7 +21,7 @@ Sprachhinweis: *philosophorum*, nicht *philosophum*.
 - **Name:** keiner, im Spiel heißt es „das Wesen“. [Cognitio Gutta](../../figuren/cognitio-gutta-professor/cognitio-gutta-professor.md) (der Professor) nennt es *Incendium* *(Fabian, 2026-12-12, KI-15)*.
 - **Hive Mind:** Jeder Homunkulus trägt einen Splitter als Kern und wird dadurch Teil des Wesens. Die Homunkuli sind Ableger eines gemeinsamen Geistes. *(Fabian, Weltlore 9)*
 - **Man sieht es nie direkt.** Man spürt es nur durch andere und im Midas-Ende durch [Vita](../../figuren/vita/vita.md) *(Fabian, aus einem KI-Vorschlag, 2026-12-22, FG-11)*.
-- **Bei Vita meldet es sich als fremder Text,** der mit jedem benutzten Splitter lesbarer wird. Anfangs hält sie ihn für eigene Gedanken, in Kapitel 3 spricht es offen *(Fabian, aus einem KI-Vorschlag, 2026-12-22, EN-23, **Benedict mitsehen**: weicht von „Spricht nie selbst“ ab)*.
+- **Bei Vita meldet es sich als fremder Text,** der mit jedem benutzten Splitter lesbarer wird. Anfangs hält sie ihn für eigene Gedanken, in Kapitel 3 spricht es offen *(Fabian, aus einem KI-Vorschlag, 2026-12-22, EN-23, **Benedict mitsehen**: weicht von „Spricht nie selbst“ ab)*. In Guttas Labor (K3-R01) rät es ihr als Stimme im Kopf. Es kann lügen: Sagt es „dir“, stimmt es, sagt es „wir“, lügt es *(Fabian, 2026-12-27)*. „Ich“ sagt es nie *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. **Benedict mitsehen**: weicht ebenso von „Spricht nie selbst“ ab.
 - **Der Ausbruch ist das Midas-Ende:** Es bekommt Vita als Wirt und verschlingt die Welt. Im guten Ende verhindert das der letzte Wunsch des Professors *(Fabian, aus einem KI-Vorschlag, 2026-12-22, KI-12)*.
 
 Details: [figuren/das-wesen](../../figuren/das-wesen/das-wesen.md).
