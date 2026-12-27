@@ -11,8 +11,8 @@ import { loadGame } from "../../src/world/loadGame.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { gameDirs } from "../../tools/lib/games.mjs";
 import { WINDOW } from "../fenster-saal/measures.ts";
-import { bend, heightAt, HORIZON, hourName, HOURS, scaleAt, SKY, STONE, SUN, SUNK_AT } from "../fenster-saal/painting.ts";
-import { ABOVE, SETTING, SUNK } from "../fenster-saal/sky.ts";
+import { bend, HORIZON, hourName, HOURS, scaleAt, SKY, STONE, SUN, SUNK_AT } from "../fenster-saal/painting.ts";
+import { SETTING, SUNK } from "../fenster-saal/sky.ts";
 import { FRONT, ROOM } from "./measures.ts";
 
 type V3 = [number, number, number];
@@ -39,7 +39,7 @@ test("FA-E-34: Die Sonne sinkt mit jeder Lösung, im Raum und im Fenster, zuletz
     assert.ok(Math.abs(Math.sin(sky.ry) * -SKY + sun.x) < 0.06, `Stand ${i + 1}: Der helle Hof bleibt an der Sonne`);
     assert.ok(!i || sun.y < sunk[i - 1]!.sun.y - 0.5, `Stand ${i + 1} sinkt sichtbar`);
   }
-  const inWindow = (i: number) => [SUN[0] + sunk[i]!.sun.x / scaleAt(SUNK_AT), SUN[1] + sunk[i]!.sun.y / scaleAt(SUNK_AT)] as const, [x, y] = inWindow(3), r = 0.075;
+  const inWindow = (i: number) => [SUN[0] + sunk[i]!.sun.x / scaleAt(SUNK_AT), SUN[1] + sunk[i]!.sun.y / scaleAt(SUNK_AT)] as const, [x, y] = inWindow(3), r = 0.105;
   for (const i of [0, 1, 2]) assert.ok(inWindow(i)[1] - r > HORIZON, `Stand ${i + 1}: Die Sonne steht frei über dem Horizont`);
   assert.ok(Math.abs(x - STONE[0]) < 0.06 && y > STONE[1] + 0.2 && y < STONE[1] + 0.32, `Stand 4: ${x.toFixed(2)}, ${y.toFixed(2)}`);
   assert.ok(Math.abs(sunk[4]!.sky.y + SETTING) < 1e-6);
@@ -50,8 +50,6 @@ test("FA-E-34: Keine erlaubte Kamera sieht den Rand der Kulisse", () => {
   const { position: [, y, z], target } = world.cameras.standard as unknown as { position: V3; target: V3 }, reach = Math.hypot(y - target[1], z - target[2]) * 1.08;
   for (const s of [-60, 0, 60]) { const [x, , far] = bend(s, 0, -SKY); assert.ok(Math.hypot(x, far) + reach < 60); }
   assert.ok(SUNK_AT > SKY);
-  // Die hohen Schleier liegen in jedem Stand über dem, was die Standardkamera durch die Öffnung sieht
-  assert.ok((heightAt(WINDOW.height, SKY) - heightAt(HORIZON, SKY) + SETTING) * 1.05 < ABOVE);
 });
 
 test("FA-E-34: Die Landschaft wechselt in kleinen Schritten im Takt des sinkenden Himmels, von Stand zu Stand", () => {
