@@ -55,3 +55,13 @@ test("FA-E-34: Die Stäbe des Gitters stehen vor der Lampe `gitter`, von der Mit
   const { PLANE } = await import("../../assets-src/tuer-magazin/index.ts"), lamp = read("magazin/lights").lights.gitter as Lamp;
   assert.ok(-DOORWAY.wall - PLANE > lamp.position[0]! + 0.1, `Gitter ${-DOORWAY.wall - PLANE}, Lampe ${lamp.position[0]}`);
 });
+
+test("FA-E-34: Offen zeigt der Schein im Gitter von der Bibliothek weg, sonst wirkt es dort wie ein helles Brett", async () => {
+  const { views } = await import("../../assets-src/tuer-magazin/view.ts"), normal = views(createKit("tuer-magazin").kit, 0.49, 2.29).back.attributes.normal!;
+  const { doors } = JSON.parse(readFileSync(`${ROOT}/kapitel1/world3d/bibliothek/base.json`, "utf8")) as { doors: Record<string, { leaf: number }> }, open = (doors["hotspot-gitter"]!.leaf * Math.PI) / 180;
+  for (let i = 0; i < normal.count; i++) {
+    const x = normal.getX(i), z = normal.getZ(i), ahead = z * Math.cos(open) - x * Math.sin(open);
+    assert.ok(z < -0.9, "Zu: Der Schein zeigt ins Magazin");
+    assert.ok(ahead < -0.4, `Offen: Der Schein zeigt mit ${ahead.toFixed(2)} noch zur Bibliothek`);
+  }
+});

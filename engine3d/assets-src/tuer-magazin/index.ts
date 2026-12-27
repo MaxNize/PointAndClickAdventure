@@ -57,10 +57,9 @@ export default defineAsset({
     const { box, brass } = lock(kit), keyholes = [1, -1].map((s) => kit.place(kit.bevelBox(0.008, 0.032, 0.002, { bevel: 0, rim: 0 }), { at: [LOCK[0], LOCK[1] - 0.034, s * 0.0385] }));
     const leaf = kit.group(kit.mesh(kit.merge([...iron(kit), ...box]), "gusseisen"), kit.mesh(kit.merge(brass), "messing"), kit.mesh(kit.merge(keyholes), "tafel", { castShadow: false }));
     const { ahead, back } = views(kit, HALF, HIGH), [sight, shine] = [ahead, back].map((g) => kit.mesh(g, "bild", { castShadow: false })) as [Mesh, Mesh];
-    leaf.position.set(-STEM, 0, 0); sight.position.set(-STEM, 0.03, -0.03);
-    shine.position.set(0, 0, -0.012);
+    leaf.position.set(-STEM, 0, 0); sight.position.set(-STEM, 0.03, -0.03); shine.position.set(-STEM, 0, 0.05);
     return kit.group(
-      kit.mesh(kit.merge(reveal(kit)), "stein"), kit.pivot("tuerblatt", [STEM, 0, PLANE], leaf, sight), shine, ...doorTargets(kit, "hotspot-gitter", "hotspot-gitter-bibliothek"),
+      kit.mesh(kit.merge(reveal(kit)), "stein"), kit.pivot("tuerblatt", [STEM, 0, PLANE], leaf, sight, shine), ...doorTargets(kit, "hotspot-gitter", "hotspot-gitter-bibliothek"),
     );
   },
 });
