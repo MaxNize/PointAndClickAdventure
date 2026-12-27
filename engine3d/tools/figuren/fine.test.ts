@@ -1,6 +1,5 @@
 // Eine Lieferung mit feiner Fassung: übernehmen, noch einmal, ohne sie, und was dabei nie still geschehen darf.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -14,6 +13,7 @@ import { countsOf, fineHint, hintsOf } from "./hints.ts";
 import { openInbox } from "./inbox.ts";
 import { apartOf, buildVersions, verdictOf } from "./report.ts";
 import { readSource, staleImport } from "./stale.ts";
+import { testProject } from "./testProject.ts";
 
 const ID = "unbekannte-person", FINE = `${ID}-fein`, OLD = "01.01.2027", NEXT = "02.01.2027";
 const normal = readSource(ID, path.join(ROOT, "assets-src", ID, "quelle")), GLB = normal[`${ID}.glb`]!, both: Files = { ...normal, [fineFile(ID)]: finer(GLB) };
@@ -121,8 +121,8 @@ test("FA-DEV-29: Dreiecke je Fassung gegen die Grenze der Rolle, und der Verglei
 });
 
 test("FA-DEV-29: npm run figur: Eine unpassende feine Fassung nennt in Alltagssprache, was fehlt, und --ohne-fein gilt nur für eine Figur", (t) => {
-  const { full } = project(t), box = full("eingang");
-  const run = (...args: string[]) => { const { status, stdout, stderr } = spawnSync(process.execPath, ["--import", "./tools/lib/alias.mjs", "tools/figuren/run.ts", box, "--nur-pruefen", ...args], { cwd: ROOT, encoding: "utf8" }); return { status, text: stdout + stderr }; };
+  const { full } = project(t), box = full("eingang"), standard = testProject(ID), run = (...args: string[]) => standard.figur(box, "--nur-pruefen", ...args);
+  t.after(standard.clean);
   const lay = (id: string, files: Files) => { fs.mkdirSync(path.join(box, id), { recursive: true }); for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(box, id, name), data); };
   lay(ID, { ...normal, [fineFile(ID)]: finer(GLB, { change: (json) => { json.nodes.find((n) => n.name === "jaw")!.name = "kiefer"; } }) });
   const bad = run();
@@ -133,4 +133,5 @@ test("FA-DEV-29: npm run figur: Eine unpassende feine Fassung nennt in Alltagssp
   assert.equal(two.status, 2, two.text);
   assert.match(two.text, /--ohne-fein .*nur für eine einzelne Figur/);
   assert.equal(fs.existsSync(path.join(ROOT, "assets-src", FINE)), false);
+  assert.equal(fs.existsSync(path.join(standard.root, "assets-src", FINE)), false);
 });
