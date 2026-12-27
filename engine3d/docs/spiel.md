@@ -19,8 +19,8 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `figuren` | `dunkel`, `farbig`: geht vor der gespeicherten Wahl |
 | `leistung` | `1` zeigt die Leistungsanzeige, `0` nicht: geht vor der gespeicherten Wahl |
 | `physics=0` | Zahnräder in der Glaskugel und Kette stehen still |
-| `figur=lio` oder `vita` | wen man spielt, geht vor der letzten Wahl vom Titel und wird nicht gespeichert. Ab „Eintreten“ steht die Figur fest |
-| `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel |
+| `figur=lio` oder `vita` | wen man spielt, geht vor der letzten Wahl vom Titel und wird nicht gespeichert. Mit einem Spielstand gilt dessen Figur. Ab „Eintreten“ steht die Figur fest |
+| `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel. Mit `title=0`, `ui=0`, `room`, `flags` oder `items` liest und schreibt das Spiel keinen [Spielstand](vertrag/spielstand.md) |
 
 Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, nur „Figurenmodelle“ gilt erst ab dem nächsten Start, siehe [Bildkette](bildkette.md#grafikmenü).
 
@@ -79,7 +79,7 @@ Ein Teil exportiert aus `src/features/<name>/index.ts` eine Funktion `Feature` (
 const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); await auffaltung(); });
 ```
 
-**Grafikkarte weg:** Reißt die Verbindung ab, meldet `src/render/deviceLoss.ts` es allen, die zuhören. Die Bildschleife (`src/app/frameLoop.ts`) hält an, der Klang verstummt, und `src/ui/loss` legt ein Fenster mit „Neu laden“ über alles, auch beim Laden und im Titel. Figurenraum, Betrachter und Probeszene hängen dasselbe Fenster über `src/ui/loss/standalone.tsx` ein. Beim Verlassen der Seite bleibt es zu. Die 3D-Fassung speichert keinen Spielstand, deshalb sagt das Fenster, dass das Spiel von vorn beginnt. Kommt das Speichern dazu, gehört der Satz geändert. `npm run e2e:verlust` beendet dafür den Grafikprozess seines Browsers in WebGPU und WebGL2, mit `-- --spiel hauptspiel` im Hauptspiel.
+**Grafikkarte weg:** Reißt die Verbindung ab, meldet `src/render/deviceLoss.ts` es allen, die zuhören. Die Bildschleife (`src/app/frameLoop.ts`) hält an, der Klang verstummt, und `src/ui/loss` legt ein Fenster mit „Neu laden“ über alles, auch beim Laden und im Titel. Figurenraum, Betrachter und Probeszene hängen dasselbe Fenster über `src/ui/loss/standalone.tsx` ein. Beim Verlassen der Seite bleibt es zu. Gibt es einen [Spielstand](vertrag/spielstand.md), sagt das Fenster, dass es dort weitergeht, und bietet daneben „Neues Spiel“ an. Sonst beginnt das Spiel von vorn. `npm run e2e:verlust` beendet dafür den Grafikprozess seines Browsers in WebGPU und WebGL2, mit `-- --spiel hauptspiel` im Hauptspiel.
 
 **Aussehen:** `src/ui/styles` kleidet die Teile der Engine über `.game3d …` ein, die Engine bleibt unberührt. Farben und Maße stehen in `theme.css`, die Maße und was Seiten ohne Spiel davon brauchen in `tokens.css`: `--u` ist ein Bildpunkt bei 1920 × 1080, Schrift hat immer eine Untergrenze (`max(16px, …)`). Zeichen für Menü und Mauszeiger kommen aus `src/ui/icons.ts`.
 

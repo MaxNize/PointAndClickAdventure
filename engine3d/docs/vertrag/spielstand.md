@@ -84,3 +84,20 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 **Laden heißt immer: Auftrag geben und die Seite neu laden.** So gibt es nur einen Weg, und nichts baut sich vor den Augen um. Der Kernbefehl `load` bleibt der 2D-Fassung.
 
 Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht erst (`resumed` in `src/world/context.ts`). Eigene Bausteine eines Spiels müssen deshalb allein aus Raum und Flags richtig stehen. Nebenfiguren stehen an ihrem Platz, auch wenn eine Szene sie vorher weggeführt hat. `src/world/spielstand.test.ts` prüft das Fortsetzen an jeder Ruhestelle aller Wege und nennt die Figuren, für die das gilt.
+
+## Was der Titel bekommt
+
+`saved` in `TitleProps` (`src/world/gameExtras.ts`):
+
+| Fall | Felder | Was der Titel zeigt |
+|---|---|---|
+| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt | „Fortsetzen“ mit Kapitel und Ort, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
+| Stand lädt nicht | `problem`, `fresh` | den Grund und „Neues Spiel“ |
+| kein Stand | `saved` fehlt | wie ohne Speichern |
+
+- „Neues Spiel“ ruft `fresh()`, nie `gate.enter()`. Auch die Ansicht nach einer Störung und das Fenster zur Grafikkarte bieten es an. Sonst säße man fest, wenn der Start gerade an diesem Stand scheitert.
+- `chosen` heißt, die Wahl fiel schon vor dem Neuladen. Der Titel zeigt nur noch „Beginnen“. Erlaubt der Browser den Ton ohne Klick, öffnet er sich von selbst, außer es sind noch Spielfiguren zu wählen.
+
+## Wenn Kapitel 1 ins Hauptspiel umzieht
+
+Räume, Flags und Gegenstände behalten ihre Namen, und `since` steht schon im Stand ([Schicht](schicht.md)). Ein Stand von `kapitel1` ist dann ein gültiger Stand des Hauptspiels. Der Umzug muss nur ergänzen, dass das Hauptspiel auch dessen Schlüssel und `game: "kapitel1"` annimmt.

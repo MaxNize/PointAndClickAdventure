@@ -61,7 +61,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `stand.unreadable`, `stand.newer`, `stand.other-game`, `stand.room-gone` | Der [Spielstand](spielstand.md) lässt sich nicht laden: beschädigt, aus einer neueren Fassung, von einem anderen Spiel, oder den Raum gibt es nicht mehr. Der Titel sagt es und bietet ein neues Spiel an, der Stand bleibt liegen |
 | `stand.changed` | Der Spielstand ist älter als der Inhalt und kommt angepasst ins Spiel. Die Meldung nennt, was fehlt |
 | `stand.storage` | Der Speicher des Browsers ist gesperrt oder voll. Das Spiel läuft weiter, sichert aber nicht |
-| `render.device-lost` | Der Browser hat die Grafikkarte verloren, etwa nach einem Neustart des Treibers oder dem Ruhezustand. Bild und Ton halten an, ein Fenster bietet „Neu laden“ an. Das Spiel beginnt danach von vorn ([Ablauf](../spiel.md)) |
+| `render.device-lost` | Der Browser hat die Grafikkarte verloren, etwa nach einem Neustart des Treibers oder dem Ruhezustand. Bild und Ton halten an, ein Fenster bietet „Neu laden“ an. Danach geht es beim letzten Spielstand weiter, ohne Stand von vorn ([Ablauf](../spiel.md)) |
 | `figure.joint-missing` | Angaben mit `mirrorDelay`, aber der GLB fehlt das Gelenk `spine` |
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown`, `actors.room-twice` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar, oder ihr Raum steht schon |
 | `light.load-failed`, `light.file-broken`, `light.file-used`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt, für einen zweiten Besuch nicht neu geladen oder passt nicht zu einem Asset |
