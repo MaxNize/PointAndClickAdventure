@@ -54,7 +54,9 @@ export function mended(kit: Kit, side: Side): BufferGeometry[] {
       line.push([x + Math.cos(turn) * d, y + Math.sin(turn) * d, 0.002]);
       if (random() < 0.14) { const a = turn + (random() < 0.5 ? -0.8 : 0.8), l = 0.1 + random() * 0.16; forks.push([line[line.length - 1], [x + Math.cos(turn) * d + Math.cos(a) * l, y + Math.sin(turn) * d + Math.sin(a) * l, 0.002]]); }
     }
-    return [line, ...forks].map((l, i) => bead(kit, l, { r: i ? 0.0045 : 0.0075, high: 0.55, low: 0.2, uneven: 0.8, seed: n * 7 + i, sides: 5 }));
+    // Hinter der Ecke des Zimmers ist Schluss: Dort stünde der Leim im Gang vor der Wand.
+    const end = line.findIndex(([x]) => x < 0 || x > lengthOf(side)), cut = [end < 0 ? line : line.slice(0, end), ...forks.filter((f) => f.every(([x]) => x >= 0 && x <= lengthOf(side)))];
+    return cut.map((l, i) => bead(kit, l, { r: i ? 0.0045 : 0.0075, high: 0.55, low: 0.2, uneven: 0.8, seed: n * 7 + i, sides: 5 }));
   });
 }
 
