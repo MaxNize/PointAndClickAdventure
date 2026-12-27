@@ -39,8 +39,10 @@ function crate(w: number, y: number, seed: number): Piece[] {
   return [...posts, body("slat", 0, y, w, thick, 0.13), body("slat", 0, y + CRATE - thick, w, thick, 0.13)];
 }
 const mound: Heap = (w, h, n) => { const at = h - rise(w, 50); return [...pile(0, w, 0, at, n), ...heaped(w, at, 50, n)]; };
+/** Bücher in der Kiste. Man sieht sie nur: Von vorn ist die Kiste voll, im Schatten fällt Licht durch die Latten. */
+const inside = (w: number, y: number, seed: number): Piece[] => [0, 1].map((i): Piece => ({ ...body("book", odd(seed + i) * 0.01, y + 0.015 + i * 0.023, w + 0.03, 0.022, 0.07), only: "seen", turn: odd(seed + i * 5) * 4 }));
 /** Dasselbe auf einer Lattenkiste */
-const boxed: Heap = (w, h, n) => { const at = h - rise(w, 38); return [...pile(0, w, 0, at - CRATE, n), ...crate(w, at - CRATE, n), ...heaped(w, at, 38, n)]; };
+const boxed: Heap = (w, h, n) => { const at = h - rise(w, 38); return [...pile(0, w, 0, at - CRATE, n), ...crate(w, at - CRATE, n), ...inside(w, at - CRATE, n), ...heaped(w, at, 38, n)]; };
 /** Rollen, zu einem Bündel gestellt, die längste in der Mitte. Darin steckt ein Kegel. */
 const bundle: Heap = (w, h, n) => {
   const tip = Math.min(h * 0.45, w * 1.35), y = h - tip, r = w * 0.6;
