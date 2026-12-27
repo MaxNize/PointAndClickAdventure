@@ -26,3 +26,15 @@ Ergänzt [Licht und Bild](licht-und-bild.md). Farben und Stil folgen dem [Lehrsa
 - **Leiter:** Sie bleibt dunkel und fällt nicht auf. Sie endet zwei Böden zu tief, die Schiene läuft vor der Kante des achten Bodens.
 - **Lageplan und Schild** stimmen, zeigen aber keine Lösung: kein Pfeil, keine Markierung, kein Beispiel. Der Plan liegt so herum wie das Magazin, alle Gänge sind gleich gezeichnet. Das Schild trägt wörtlich, was Vita vorliest. Tests vergleichen beides mit `magazin/base.json` und `room.json`. Beide Tafeln sind aus `papier`, nicht aus `bild`, damit Vitas Schatten darüber wandert. Schrift steht als eigener Knoten vor dem Bogen, sonst verdeckt sie ihn zu dunklen Flecken.
 - **Vordergrund** (`foreground.ts`): zwei Bücherstapel und zwei Lesetische, fast schwarz, höchstens 1 m hoch, zwischen x 3 und 7 frei. Freistehende Bücher baut `tome.ts`, sie sind von allen Seiten geschlossen. Bücher aus `kit/books.ts` haben keine Rückseite.
+
+## Magazin
+
+Dasselbe Silber, aber kühler in den Schatten. Das Hauptlicht trägt Vita: `strahl`, `schein` und `steinlicht` hängen am Leuchtstein in ihrer Hand ([Räume](inhalt-und-raeume.md), „Licht im Magazin“).
+
+| Stand | Belichtung | Was trägt |
+|---|---|---|
+| Stein voll, `stein-schwach`, `stein-glimmt` | fällt je Stufe | der Stein, an der Rückwand stehen die Schatten |
+| `stein-aus` | bleibt hoch | blaues Grundlicht und `gitter`: Die Lampe steht 1 m jenseits der Stäbe und legt sie als Fächer auf den Boden |
+
+- **Wer wirft Schatten?** Die Karte des Steins entsteht beim Gehen in jedem Bild neu. Quader, Putz und Bodenplatten der Hülle haben deshalb `castShadow: false`. Dicht ist die Haut dahinter, sie trägt auch das Loch für die Tür.
+- **Neu backen:** `tuer-magazin` steht in beiden Räumen, `tuer-bibliothek` auch im Lehrgang. Wer eine Tür ändert, rechnet beide Seiten neu.

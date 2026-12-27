@@ -84,10 +84,13 @@ export default defineAsset({
     const at = (side: Side) => (g: BufferGeometry) => kit.place(g, STAND[side]), { putz, stein } = canvas(kit);
     const reveal = own(kit.paint(kit.refine(rim(hole(), [0.002, -DOOR.deep]), 0.2), { tone: -0.4, dirt: 0.2 }));
     const front = kit.paint(sheet(kit, box(-LAP, W + LAP, -SUNK, H + 0.04), [], 1.4), { tone: -0.3 });
+    // Quader, Putz und Platten werfen keinen Schatten: Dicht ist die Haut dahinter. Die Lampe in Vitas Hand zeichnet ihre Karte in jedem
+    // Bild neu, das spart dort 55.000 Dreiecke.
+    const lit = { castShadow: false };
     return kit.group(
-      kit.mesh(kit.merge(putz), "putz"),
-      kit.mesh(kit.merge([...ashlar(kit, FRONT, "links", { from: GATE - DOOR.half - 0.2, to: GATE + DOOR.half + 0.2, high: DOOR.height }).map(at("left")), ...ashlar(kit, FRONT, "rechts").map(at("right")), at("left")(reveal), at("front")(own(front)), ...stein]), "stein"),
-      kit.mesh(kit.merge(floor(kit)), "stein"),
+      kit.mesh(kit.merge(putz), "putz", lit),
+      kit.mesh(kit.merge([...ashlar(kit, FRONT, "links", { from: GATE - DOOR.half - 0.2, to: GATE + DOOR.half + 0.2, high: DOOR.height }).map(at("left")), ...ashlar(kit, FRONT, "rechts").map(at("right")), at("left")(reveal), at("front")(own(front)), ...stein]), "stein", lit),
+      kit.mesh(kit.merge(floor(kit)), "stein", lit),
       kit.mesh(kit.merge([...ceiling(kit), ...skin(kit)]), "holz-dunkel"),
       kit.pivot("portal", [0, 0, 0], kit.mesh(kit.merge(portal(kit, GATE, DOOR.half, DOOR.height).map(at("left"))), "stein")),
       ...[1.9, 6, 10.1].map((x, i) => kit.marker("emit", `staub-${i + 1}`, [x, 2, 2.6])),

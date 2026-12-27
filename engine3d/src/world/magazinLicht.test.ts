@@ -5,7 +5,7 @@ import test from "node:test";
 import { ROOT } from "../../tools/lib/alias.mjs";
 
 const read = (path: string) => JSON.parse(readFileSync(`${ROOT}kapitel1/world3d/${path}.json`, "utf8"));
-type Lamp = { carried?: object; position: number[]; target: number[]; shadow?: string; figures?: true };
+type Lamp = { carried?: object; position: number[]; target: number[]; shadow?: string; figures?: true; roomOnly?: true; range?: number };
 const lights = read("magazin/lights").lights as Record<string, Lamp>, moods = read("effekte/stimmungen").moods as Record<string, { exposure: number }>;
 
 test("FA-E-34: Ist der Stein aus, sind genau seine Lampen aus, dunkel wird es nicht über die Belichtung", () => {
@@ -13,6 +13,13 @@ test("FA-E-34: Ist der Stein aus, sind genau seine Lampen aus, dunkel wird es ni
   assert.deepEqual(when, { flag: "k1.r04.licht" });
   assert.deepEqual(drives.map((d) => d.light).sort(), Object.keys(lights).filter((name) => lights[name]!.carried).sort());
   assert.ok(moods["stein-aus"]!.exposure >= 0.7);
+});
+
+test("FA-E-34: Der Schein des Steins färbt Vitas Gesicht nicht grün, nur das kleine Licht am Stein reicht bis zu ihrer Hand", () => {
+  const { schein, steinlicht } = lights;
+  assert.equal(schein!.roomOnly, true);
+  // Von der Lampe bis zum Kinn sind es gut 50 cm.
+  assert.ok(!steinlicht!.roomOnly && steinlicht!.range! <= 0.4, `Reichweite ${steinlicht!.range}`);
 });
 
 test("FA-E-34: Solange der Stein leuchtet, macht jedes falsche Regal das Bild dunkler", () => {

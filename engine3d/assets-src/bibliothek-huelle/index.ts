@@ -89,7 +89,7 @@ export default defineAsset({
     for (const side of ["back", "left", "right", "front"] as const) oneWall(kit, side, parts);
     const { wool, inlay } = carpet(kit);
     return kit.group(
-      // Der Putz wirft keinen Schatten: Dicht ist die Haut dahinter, und 74.000 Dreiecke je Schattenkarte sparen wir je Schattenkarte.
+      // Der Putz wirft keinen Schatten: Dicht ist die Haut dahinter, und das spart 74.000 Dreiecke je Schattenkarte.
       kit.mesh(kit.merge(parts.plaster), "putz", { castShadow: false }), kit.mesh(kit.merge(parts.bricks), "ziegel"),
       kit.mesh(own(kit.merge(floor(kit))), "dielen"), kit.mesh(own(kit.merge([...ceiling(kit), ...skin(kit)])), "holz-dunkel"),
       // Eigene Knoten: So verdecken aufgesetzte Teile die Flächen dahinter nicht zu schwarzen Flecken.

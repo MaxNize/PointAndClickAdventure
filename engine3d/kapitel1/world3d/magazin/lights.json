@@ -72,6 +72,7 @@
       "color": "#a9ffce",
       "intensity": 5,
       "range": 6,
+      "roomOnly": true,
       "bake": "none"
     },
     "steinlicht": {
@@ -83,7 +84,7 @@
       "position": [1, 1.2, 5],
       "color": "#7dffb0",
       "intensity": 0.3,
-      "range": 0.5,
+      "range": 0.4,
       "bake": "none"
     },
     "saum": {

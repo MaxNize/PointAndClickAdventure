@@ -48,6 +48,14 @@ test("FA-E-34 Vom Hauptweg aus steht jeder Umriss frei auf der Rückwand, unter 
   assert.ok(TOP_LIMIT < ROOM.h);
 });
 
+test("FA-E-34 Von der Hülle wirft nur die dichte Haut mit Decke und Türrahmen Schatten", async () => {
+  const { default: shell } = await import("./index.ts"), casts: string[] = [];
+  let count = 0;
+  (await shell.build(createKit("magazin-huelle").kit)).traverse((o) => { const mesh = o as Mesh; if (mesh.isMesh && mesh.userData.castShadow !== false) { casts.push((mesh.material as { name: string }).name); count += triangles(mesh.geometry); } });
+  assert.deepEqual(casts, ["mat:holz-dunkel", "mat:stein"]);
+  assert.ok(count < 10000, `${count} Dreiecke in der Schattenkarte`);
+});
+
 test("FA-E-34 Schatten wirft je Regal nur ein grober Körper und was obenauf liegt", () => {
   for (const [id, root] of built) {
     let count = 0;
