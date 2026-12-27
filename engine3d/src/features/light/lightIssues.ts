@@ -3,9 +3,10 @@
 // shared.ts und seats.ts beginnen mit ihrem Code, hier wird daraus ein Fund mit Datei.
 import { suggest, type Issue } from "../../world/issues.ts";
 import type { ComposedRoom } from "../../world/room3d.ts";
+import type { AssetNodes } from "../../world/roomChecks.ts";
 import { FLASHING, ownLamps } from "./rooms.ts";
 import { checkSeats } from "./seats.ts";
-import { carriedOf, readLight } from "./shared.ts";
+import { carriedOf, glassNodeOf, readLight } from "./shared.ts";
 import type { RoomLight } from "./values.ts";
 
 /** Lampen außerhalb von `lights.json`, die auch kein Effekt als Blitz nimmt: Im Spiel fehlen sie. */
@@ -24,7 +25,25 @@ function carriedLamps({ lights }: RoomLight, { room: { gives } }: ComposedRoom):
   return out;
 }
 
-export function lightIssues(id: string, composed: ComposedRoom): Issue[] {
+/** Buntes Glas färbt nur das Hauptlicht, und das muss ein Kegel sein: Eine Sonne steht für diese Rechnung zu nah am Raum (render/glassLight.ts). */
+function misplacedGlass({ lights }: RoomLight): string[] {
+  const main = lights.find((l) => l.shadow);
+  return lights.filter((l) => glassNodeOf(l) !== undefined && !(l === main && l.type === "spot"))
+    .map((l) => `light.glass-unseated: Lampe „${l.name}“ hat „glass“, das gibt es nur am Hauptlicht (der ersten Lampe mit „shadow“), und nur als „spot“`);
+}
+/** Der Knoten mit dem Farbbild steht in einem Asset des Raums. Fehlen noch gebaute Assets, kann er noch kommen. */
+function lostGlass(file: string, { lights }: RoomLight, { room: { assets } }: ComposedRoom, nodes: AssetNodes): Issue[] {
+  const ready = assets.filter(({ id }) => nodes.has(id)), built = ready.flatMap(({ id }) => nodes.get(id)!), pending = ready.length < assets.length;
+  if (!ready.length) return [];
+  return lights.flatMap((l) => {
+    const node = glassNodeOf(l);
+    return node === undefined || built.includes(node) ? [] : [{ level: pending ? "open" : "error", code: "light.glass-unknown", file, path: `lights.${l.name}.glass`,
+      message: `Knoten „${node}“ mit dem Bild der Scheibe ist in keinem gebauten Asset des Raums, das Licht bliebe ungefärbt. ${suggest(node, built.filter((n) => n.startsWith("anchor:")))}` }];
+  });
+}
+
+/** `nodes`: Knoten je gebautem Asset aus den Asset-Berichten */
+export function lightIssues(id: string, composed: ComposedRoom, nodes: AssetNodes = new Map()): Issue[] {
   const file = `world3d/${id}/lights.json`, { look } = composed.room, lights = ownLamps(id, composed), stray = strayLamps(file, composed, lights);
   const issue = (text: string): Issue => {
     const [, code, message] = /^(light\.[a-z-]+): ([^]+)$/.exec(text) ?? [];
@@ -35,6 +54,6 @@ export function lightIssues(id: string, composed: ComposedRoom): Issue[] {
     const values = readLight(id, { look, lights });
     // mainLight.ts nimmt die erste Lampe mit Schatten und bricht ohne sie den Start ab.
     const main = values.lights.some((l) => l.shadow) ? [] : [issue(`light.shadow-missing: „${id}“ hat ein „look“, aber keine Lampe mit „shadow“ (ohne „figures“). Die erste solche ist das Hauptlicht, ohne es startet das Spiel nicht`)];
-    return [...stray, ...main, ...[...carriedLamps(values, composed), ...checkSeats(values)].map(issue)];
+    return [...stray, ...main, ...[...carriedLamps(values, composed), ...misplacedGlass(values), ...checkSeats(values)].map(issue), ...lostGlass(file, values, composed, nodes)];
   } catch (e) { return [...stray, issue((e as Error).message)]; }
 }

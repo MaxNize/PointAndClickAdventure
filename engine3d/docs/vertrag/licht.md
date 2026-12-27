@@ -98,6 +98,11 @@ Scheint das Hauptlicht durch buntes Glas, färbt jede Scherbe ihren eigenen Stra
 - Die Abpraller im gebackenen Licht bleiben ungefärbt.
 - Liegt unter dem Licht etwas, das gleich aussehen muss, etwa zwei Fundorte eines Rätsels, prüfe Helligkeit und Farbe mit einem Test.
 
+| Regel | Fehlercode |
+|---|---|
+| `glass` steht nur am Hauptlicht, und das ist ein `spot` | `light.glass-unseated` |
+| Den Knoten gibt es in einem Asset des Raums | `light.glass-unknown` |
+
 ## Lampenplätze
 
 Jeder Raum hat dieselbe Zahl Plätze für Lampen in Echtzeit. Nur so ruckelt ein neuer Raum nicht beim ersten Betreten.
