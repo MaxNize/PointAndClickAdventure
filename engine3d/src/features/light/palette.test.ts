@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { Color, Object3D, type Node, type PassNode } from "three/webgpu";
-import { float, pass } from "three/tsl";
+import { pass } from "three/tsl";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime, type Runtime } from "@engine/core/runtime/runtime.ts";
 import { applySavedState } from "@engine/core/save/loadState.ts";
@@ -16,7 +16,8 @@ import { createHeldPlaces } from "../../world/held.ts";
 import { openingOf } from "../../world/layer.ts";
 import { loadGame } from "../../world/loadGame.ts";
 import { noCanvas } from "../../world/noCanvas.ts";
-import { EDGE, edgeColor, edgeGlow, createParams } from "../../materials/surface.ts";
+import { createLibrary, type MaterialName } from "../../materials/library.ts";
+import { EDGE, edgeColor } from "../../materials/surface.ts";
 import { composePalettes, factorOf, type Palettes, type Role } from "../../world/palettes.ts";
 import { runFeatures } from "../../world/runFeatures.ts";
 import { createStage } from "../../world/stage.ts";
@@ -148,9 +149,11 @@ test("FA-E-55: Die Lichtkante wechselt mit der Farbwelt im selben Bild, ohne neu
   assert.deepEqual(problems(), []);
 });
 
-test("FA-E-55: Alle Materialien lesen dieselbe Lichtkante", () => {
-  const holds = (node: Node): boolean => node === (edgeColor as unknown) || [...node.getChildren()].some((c) => holds(c as Node));
-  for (const edgeLight of [0.1, 0.3]) assert.ok(holds(edgeGlow(createParams(edgeLight), float(1) as never)));
+test("FA-E-55: Materialien von Räumen und Möbeln lesen dieselbe Lichtkante, Figuren und Glas haben keine", () => {
+  const holds = (node: Node): boolean => node === (edgeColor as unknown) || [...node.getChildren()].some((c) => holds(c as Node)), library = createLibrary();
+  const edged = (name: MaterialName) => { const { emissiveNode } = library.get(name) as { emissiveNode?: Node | null }; return !!emissiveNode && holds(emissiveNode); };
+  assert.deepEqual((["messing", "gusseisen", "holz", "putz", "leuchten-gold"] as const).map(edged), [true, true, true, true, false]);
+  assert.deepEqual((["figur", "figur-haar", "glas"] as const).map(edged), [false, false, false]);
 });
 
 /** Ein Spiel bis kurz vor `begin()`, wie in app/content.ts und app/startGame.ts. `search`: Adresse */
