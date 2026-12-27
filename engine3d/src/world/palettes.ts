@@ -18,11 +18,14 @@ export const ROLES = [...TINTED, ...GAINED] as const;
 export type Role = (typeof ROLES)[number];
 
 export type Rgb = readonly [number, number, number];
-/** `roles`: Farbe mal Stärke je Kanal, linear. `base`: von ihr kommen die Rollen, die diese Farbwelt nicht selbst nennt. */
-export type Palette = { base?: string; roles: Readonly<Record<Role, Rgb>> };
+/**
+ * `roles`: Farbe mal Stärke je Kanal, linear. `base`: von ihr kommen die Rollen, die diese Farbwelt nicht selbst nennt. `edge`: Saum an
+ * Kanten (`kante`), eine feste Farbe und kein Faktor. Fehlt er, gilt die Vorgabe aus materials/surface.ts.
+ */
+export type Palette = { base?: string; roles: Readonly<Record<Role, Rgb>>; edge?: Rgb };
 
 const tint = z.tuple([color, positive]).optional(), gain = positive.optional();
-const palette = strict({ base: id.optional(), sonne: tint, himmel: tint, nacht: tint, schatten: tint, dunst: tint, lampe: gain, glas: gain });
+const palette = strict({ base: id.optional(), sonne: tint, himmel: tint, nacht: tint, schatten: tint, dunst: tint, lampe: gain, glas: gain, kante: tint });
 const rule = strict({ palette: id, when: condition.optional() });
 const paletteFile = strict({ schemaVersion: z.literal(1), palettes: z.record(id, palette), rules: z.array(rule) });
 
@@ -65,8 +68,8 @@ export function composePalettes(files: Readonly<Record<string, unknown>>): Palet
   if (!data) return { palettes: new Map(), rules: [], issues: error.issues.map((i) => fromZod(i, json, PALETTE_FILE)) };
   const all = data.palettes, names = Object.keys(all);
   const resolved = names.map((name): [string, Palette] => {
-    const own = all[name]!, from = own.base === undefined ? undefined : all[own.base];
-    return [name, { ...(own.base !== undefined && { base: own.base }), roles: Object.fromEntries(ROLES.map((role) => [role, lightOf(own[role] ?? from?.[role])])) as Record<Role, Rgb> }];
+    const own = all[name]!, from = own.base === undefined ? undefined : all[own.base], edge = own.kante ?? from?.kante;
+    return [name, { ...(own.base !== undefined && { base: own.base }), ...(edge && { edge: lightOf(edge) }), roles: Object.fromEntries(ROLES.map((role) => [role, lightOf(own[role] ?? from?.[role])])) as Record<Role, Rgb> }];
   });
   const lost = data.rules.flatMap((r, i) => (Object.hasOwn(all, r.palette) ? [] : [unknownPalette(PALETTE_FILE, `rules[${i}].palette`, r.palette, names)]));
   return { palettes: new Map(resolved), rules: data.rules, issues: [...names.flatMap((name) => paletteIssues(name, all)), ...lost] };

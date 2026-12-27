@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { Color, Object3D, type PassNode } from "three/webgpu";
-import { pass } from "three/tsl";
+import { Color, Object3D, type Node, type PassNode } from "three/webgpu";
+import { float, pass } from "three/tsl";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime, type Runtime } from "@engine/core/runtime/runtime.ts";
 import { applySavedState } from "@engine/core/save/loadState.ts";
@@ -16,6 +16,7 @@ import { createHeldPlaces } from "../../world/held.ts";
 import { openingOf } from "../../world/layer.ts";
 import { loadGame } from "../../world/loadGame.ts";
 import { noCanvas } from "../../world/noCanvas.ts";
+import { EDGE, edgeColor, edgeGlow, createParams } from "../../materials/surface.ts";
 import { composePalettes, factorOf, type Palettes, type Role } from "../../world/palettes.ts";
 import { runFeatures } from "../../world/runFeatures.ts";
 import { createStage } from "../../world/stage.ts";
@@ -128,6 +129,30 @@ test("FA-E-55: Altes Zeitflag weg und neues da im selben Bild gibt einen Wechsel
   assert.deepEqual(problems(), []);
 });
 
+const edgeNow = () => edgeColor.value.toArray(), WARM = new Color(EDGE).toArray();
+
+test("FA-E-55: Die Lichtkante wechselt mit der Farbwelt im selben Bild, ohne neues Programm, auch wenn kein Raum `look.palette` hat, und Aufräumen stellt die Vorgabe her", async (t) => {
+  assert.equal(EDGE, 0xd98a62, "der Wert aus dem Artstyle");
+  const { gpu, now, all, tick, problems } = await setup(t, [], [...ROOMS]), silver = kapitel1.palettes.get(HOME)!.edge!;
+  assert.deepEqual(edgeNow(), WARM, "Prolog, auch wenn vorher ein anderes Spiel lief");
+  await gpu.compile(); tick();
+  const fresh = await gpu.count(() => {
+    now.state = stateOf(BEGUN); tick(); assert.deepEqual(edgeNow(), [...silver], "Kapitel 1");
+    now.state = stateOf(BEGUN, NEW); tick(); assert.deepEqual(edgeNow(), [...silver], "Winter erbt");
+    now.state = stateOf(); tick(); assert.deepEqual(edgeNow(), WARM, "zurück im Prolog");
+  });
+  assert.deepEqual(fresh, { pipelines: 0, modules: 0, nodes: 0 });
+  now.state = stateOf(BEGUN); tick();
+  all.dispose();
+  assert.deepEqual(edgeNow(), WARM, "aufgeräumt");
+  assert.deepEqual(problems(), []);
+});
+
+test("FA-E-55: Alle Materialien lesen dieselbe Lichtkante", () => {
+  const holds = (node: Node): boolean => node === (edgeColor as unknown) || [...node.getChildren()].some((c) => holds(c as Node));
+  for (const edgeLight of [0.1, 0.3]) assert.ok(holds(edgeGlow(createParams(edgeLight), float(1) as never)));
+});
+
 /** Ein Spiel bis kurz vor `begin()`, wie in app/content.ts und app/startGame.ts. `search`: Adresse */
 async function beforeStart(t: TestContext, name: "kapitel1" | "hauptspiel", search = "") {
   const { content: own, layer, world } = loadGame(GAMES[name]), options = readGameOptions(search), { startRoom, startSpawn } = own.game!, room = options.room ?? startRoom;
@@ -142,6 +167,7 @@ async function beforeStart(t: TestContext, name: "kapitel1" | "hauptspiel", sear
 test("FA-E-55: Beginnt Kapitel 1 allein, steht der erste Raum schon hinter dem Titel in der Farbwelt des Kapitels, und der Start ändert daran nichts", async (t) => {
   const { gpu, runtime, layer, tick, shows, problems } = await beforeStart(t, "kapitel1");
   shows(HOME, "vor dem ersten Bild");
+  assert.deepEqual(edgeNow(), [...kapitel1.palettes.get(HOME)!.edge!], "Lichtkante vor dem ersten Bild");
   await gpu.compile();
   for (let i = 0; i < 3; i++) { tick(); shows(HOME, "hinter dem Titel"); }
   assert.deepEqual([[...runtime.state.flags], [...runtime.state.inventory]], [[], []], "Der Spielstand beginnt erst mit dem Start");

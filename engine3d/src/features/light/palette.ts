@@ -51,6 +51,8 @@ function setTint({ home, by }: RoomTint, { palettes }: Palettes, now: string | u
 export type PaletteSwitch = {
   /** Name der geltenden Farbwelt */
   readonly now: string | undefined;
+  /** Lichtkante der geltenden Farbwelt (`kante`), linear. Ohne Angabe die Vorgabe der Materialien. */
+  readonly edge: Rgb | undefined;
   /** Zählt mit jedem Wechsel hoch */
   readonly version: number;
   /** Fragt die Regeln, höchstens einmal je Bild rufen. `true`: Es gilt eine andere, die Faktoren aller Räume sind neu und wer folgt, ist umgefärbt. */
@@ -70,6 +72,7 @@ export function createPaletteSwitch(all: Palettes, rooms: readonly RoomLight[], 
   let now: string | undefined, version = 0;
   return {
     get now() { return now; },
+    get edge() { return all.palettes.get(now ?? "")?.edge; },
     get version() { return version; },
     update() {
       const next = all.rules.length ? paletteNow(all.rules, afterStart(all.opening, state())) : undefined;
