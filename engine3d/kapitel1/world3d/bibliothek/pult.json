@@ -4,7 +4,8 @@
   "lesen": {
    "rpm": 1.25,
    "upSec": 0,
-   "downSec": 0
+   "downSec": 0,
+   "calm": "still"
   }
  },
  "motions": {

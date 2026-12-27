@@ -150,7 +150,7 @@ const camera = strict({
   position: vec3, target: vec3, fov: positive.max(120), focus: positive.optional(),
   follow: strict({ center: number, deadZone: notNegative, factor: share, ahead: strict({ from: number, factor: share, target: z.boolean().optional() }).optional() }).optional(),
 });
-const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, downSec: notNegative });
+const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, downSec: notNegative, /** Bei „Bewegung verringern“ steht alles an ihr auf dem Stand bei t = 0 */ calm: z.literal("still").optional() });
 
 const hotspotFields = { node: node("hotspot"), lookAt: anyNode.optional(), grip: node("anchor").optional(), closeup: id.optional() };
 
