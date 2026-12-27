@@ -21,7 +21,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Textkarte vor dem ersten Raum (Kapitelzitat aus JSON) | KA-05 | wartet |
 | Lesbare Bücher in der Bibliothek, längerer Text aus JSON. Das Geschichtsbuch auch aus dem Inventar, während die Sanduhr läuft (K1-R05) | ME-03, K1-R05 | Bedarf steht fest |
 | **Intro als Folge von Standbildern mit Text** | Konzeptidee Intro | **neu**, wartet |
-| Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold | EN-16 | Bedarf steht fest (Fabian, 2026-12-12) |
+| Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold. Dazu eine Reihe von Silhouetten, je nach Rettung gefüllt, golden oder nur als Umriss | EN-16, EN-08 | Bedarf steht fest (Fabian, 2026-12-12 und 2026-12-27) |
 | Laufendes Gefährt mit Beinen (Prolog) | ST-01 | wartet, vermutlich mit Raumanimationen lösbar |
 | Anklage-Auswahl im Werwolf-Kapitel, Ergebnis als Flag | EN-19 | wartet |
 | Fremder Text, der je nach Splitterzahl teilweise übersetzt erscheint | EN-23 | Bedarf steht fest: Das Wesen meldet sich so bei Vita, mit jedem benutzten Splitter lesbarer (Fabian, 2026-12-22) |
@@ -32,7 +32,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | **Nahansicht mit Puzzle: Stücke frei drehen und schieben, beim Kleben prüfen, je nach Ergebnis (richtig oder falsch) laufen andere Effekte. Stücke und Ziel aus SVG und JSON** | K1-R01, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
 | **Minispiel im Takt: Blasen steigen in einem Muster auf, der Klick muss passen, Muster wechselt, Fehler lassen einen Füllstand steigen. Muster und Toleranz aus JSON** | K1-R03, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
 | **Minispiel Zuschauen und Rufen: Eine Figur macht Fehler, der Spieler wählt rechtzeitig den passenden Ruf** | K1-R03, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
-| **Lichtstand eines Gegenstands: sinkt mit jedem Abschnitt, steigt an Lampen, bei null Effekte (zurück zum Eingang). Sichtbar als Helligkeit im Raum** | K1-R04, Fabian 2026-12-23 | **neu**, Bedarf steht fest. Mit Flags nur umständlich möglich, die Engine hat keine Zähler |
+| **Lichtstand eines Gegenstands: sinkt bei jedem falschen Regal, an Lampen wieder voll, bei null Effekte (zurück zum Eingang). Sichtbar als Helligkeit im Raum** | K1-R04, Fabian 2026-12-23, geändert 2026-12-27 | **neu**, Bedarf steht fest. Mit Flags nur umständlich möglich, die Engine hat keine Zähler |
 | **Sanduhr: sichtbare Zeit läuft in der Zeit des Kerns ab, bei null Effekte. Steht in Gesprächen und Menüs still (Vorschlag, KI)** | K1-R05, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
 | **Minispiel Brauen: Hitze regeln und Zutaten im richtigen Moment hineingeben, Feuer ruhig oder flackernd je nach Flag, Schwierigkeit je nach Flag, Überkochen führt zum Neustart. Kann sich den Kessel mit dem Takt-Minispiel teilen (Vorschlag, KI)** | K1-R06, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
 | **Waage: Gegenstände auflegen und wieder wegnehmen, jeder hat einen Wert, die Waage zeigt den Stand. Bei Gleichstand Effekte. Werte aus JSON** | K1-R08, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
