@@ -59,9 +59,9 @@ test("FA-E-41: Vita spricht ihre Gesichtsblindheit aus, bevor Gutta ihr das Reze
   assert.deepEqual(ask(["rezeptbuch.erhalten"]), [[GUTTA, "Der Prüfungssaal ist am Ende des Korridors."]]);
 });
 
-test("FA-E-19: Cura weiß es, seit Vita bei ihr ist", () => {
+test("FA-E-19: Cura wusste es, seit Vita bei ihr ist", () => {
   const { lines, effects } = content.dialogs.get("cura-antwort")!.nodes.start!, said = effects!.flatMap((e) => (e.type === "say" ? [e.text] : []));
-  assert.deepEqual([...lines.map((l) => l.text), ...said], ["Das wirst du merken.", "Seit du bei uns bist, weiß ich, dass dieser Tag kommt."]);
+  assert.deepEqual([...lines.map((l) => l.text), ...said], ["Das wirst du merken.", "Seit du bei uns bist, wusste ich, dass dieser Tag kommt."]);
 });
 
 test("FA-G-04: Die losen Köpfe heißen nach ihrem Material, kein Text im Prolog nennt sie nach der Figur", () => {
