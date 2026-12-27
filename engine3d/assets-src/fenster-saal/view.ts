@@ -5,7 +5,7 @@ import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { coat, DEPTH, depthOf, type Face, type Light as Glow, ring, rock, unitOf } from "../aussicht-korridor/ring.ts";
 import { academy } from "./academy.ts";
-import { clamp, EYE, HORIZON, mix, rgb, scaleAt, seen, STONE, type Tone } from "./painting.ts";
+import { clamp, EYE, HORIZON, mix, rgb, scaleAt, seen, STONE } from "./painting.ts";
 import { type Light, Scenery, shade, type Tint } from "./scenery.ts";
 import { skyTone, SUNK } from "./sky.ts";
 import { town } from "./town.ts";
