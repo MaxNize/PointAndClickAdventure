@@ -60,7 +60,7 @@ const DAY: Running = {
   lehrgang: { klang: ["akademie", "fenster-wind", "gutta-pfeift", "raumton", "saal-wartet", "zettel"], stimmung: [] },
   // Das Planetenwerk ist so laut, wie es sich dreht. Vor dem Unterricht steht es still.
   lehrsaal: { klang: ["kessel", "kessel-blubb", "ofen", "planetenwerk"], stimmung: [] },
-  professorenzimmer: { klang: [], stimmung: [] },
+  professorenzimmer: { klang: ["professor-leuchter-zischen", "raumton"], stimmung: [] },
   bibliothek: { klang: ["fabula-blaettert", "holz-arbeitet", "raumton"], stimmung: [] },
   // Ohne Leuchtstein in der Hand ist es dunkel.
   magazin: { klang: ["raumton-dunkel", "regale-arbeiten"], stimmung: ["stein-aus"] },
@@ -84,6 +84,15 @@ function later(id: string, spawn: string, ...flags: string[]): WorldState {
   assert.equal(runtime.state.room, id);
   return { flags: new Set(runtime.state.flags), inventory: runtime.state.inventory };
 }
+
+test("FA-E-52: Der Professor klopft weiter, bis die Lagertür offen ist, danach nie wieder", () => {
+  const knocks = (...flags: string[]) => running("professorenzimmer", begun(...flags)).klang.includes("klopfen-wieder"), heard = "k1.r01.gehoert", open = "k1.r01.tuer-auf", solved = "k1.r01.geloest";
+  assert.deepEqual([knocks(), knocks(heard), knocks(heard, open), knocks(heard, open, solved), knocks(heard, solved)], [false, true, false, false, false]);
+  // Der erste Schlag kommt mit dem Drive, die Phase beginnt mit ihm. So fällt nie ein zweites Klopfen in das erste.
+  const { phases, sounds } = worlds.get("professorenzimmer")!, turn = 60 / phases["klang-klopfen"]!.rpm, at = sounds["klopfen-wieder"]!.at!, beats = [0, ...at.filter((a) => a > 0), 1];
+  assert.equal(at[0], 0);
+  for (const [i, b] of beats.slice(1).entries()) { const pause = (b - beats[i]!) * turn; assert.ok(pause >= 25 && pause <= 30, `${pause.toFixed(1)} s Pause`); }
+});
 
 test("FA-E-52: In Woche 19 scheint im Prüfungssaal wieder die Sonne, statt der Dämmerung vom Herbst", () => {
   assert.deepEqual(running("pruefungssaal", later("pruefungssaal", "von-korridor", "zeit.s1w19")), {
