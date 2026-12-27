@@ -3,9 +3,10 @@
 import { BufferAttribute, BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 
-/** `silber`: derselbe Tag in der Farbwelt von Kapitel 1, heller Dunst ohne Sonnenscheibe */
-export type Hour = "tag" | "abend" | "silber";
-export const isDay = (hour: Hour): boolean => hour !== "abend";
+/** Je Himmel eine Fassung. `tag`: Abendrot im Lehrsaal. `glut` und `abend`: Prolog, rote Glut hinter schwarzvioletten Wolken und die Nacht
+ * danach. `silber` und `silbernacht`: Kapitel 1, heller Dunst ohne Sonnenscheibe und klare Mondnacht */
+export type Hour = "tag" | "glut" | "abend" | "silber" | "silbernacht";
+export const isDay = (hour: Hour): boolean => hour !== "abend" && hour !== "silbernacht";
 export type Tone = readonly [number, number, number];
 export const rgb = (hex: number): Tone => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
 export const clamp = (t: number) => Math.min(1, Math.max(0, t));
@@ -28,8 +29,10 @@ export const HORIZON = 2.36, SUN: V2 = [-2.55, 2.66], MOON: V2 = [-1.18, 3.42], 
 type Palette = { haze: number; near: number; town: number; stone: number; lamp: number; lit: number; rim: number };
 export const PALETTE: Record<Hour, Palette> = {
   tag: { haze: 0xf0a060, near: 0x26151d, town: 0x743830, stone: 0x50282b, lamp: 0xffd890, lit: 0.12, rim: 0xffcf88 },
-  abend: { haze: 0x4c3a60, near: 0x0c0b17, town: 0x201a30, stone: 0x16111f, lamp: 0xffc868, lit: 0.55, rim: 0x8590cc },
+  glut: { haze: 0x742438, near: 0x0b0710, town: 0x24101c, stone: 0x170b14, lamp: 0xffae5c, lit: 0.34, rim: 0xe2542c },
+  abend: { haze: 0x2c2a72, near: 0x070714, town: 0x14133a, stone: 0x0d0c1e, lamp: 0xffc060, lit: 0.55, rim: 0x8a92dc },
   silber: { haze: 0xb7c5d4, near: 0x3f4a5b, town: 0x606d82, stone: 0x515d71, lamp: 0xdee8f0, lit: 0.12, rim: 0xd9e3ec },
+  silbernacht: { haze: 0x5b6c90, near: 0x101724, town: 0x28334e, stone: 0x1e283e, lamp: 0xffd49a, lit: 0.5, rim: 0xb4c6ee },
 };
 
 type Paint = Tone | ((p: V3) => Tone);
