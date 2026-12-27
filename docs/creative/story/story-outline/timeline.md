@@ -42,7 +42,7 @@ Weltlore von Fabian, die ersten Schritte nach dem Einschlag aus dem Intro (Konze
 ## Offen
 
 - **OP-04:** Wann wurde aus der Religion ein Staat, wann wurde die Akademie gegründet? **Vorschlag (KI):** Wichtig ist nur, dass die Akademie alt genug ist, um berühmte Absolventen-Familien zu haben (ST-22), und jung genug, dass die Suche nach dem kompatiblen Talent ein Projekt der heutigen Familie ist.
-- **OP-09:** Wie konnte niemand in 511 Jahren den Zusammenhang „Beten macht leer“ aufschreiben? **Vorschlag (KI):** Die Regierung kontrolliert alle Bücher, und die Bibliothek der Akademie hat gesperrte Bände (Frau-Seidel-Asset: „Band zwei ist für Erstjährige gesperrt“).
+- **Entschieden (OP-09):** Dass Beten leer macht, wurde aufgeschrieben. Die Regierung kontrolliert die Bücher, die Spuren stehen in gesperrten Bänden der Bibliothek (Fabian, aus einem KI-Vorschlag, 2026-12-27).
 - ZL-05: Seit wann experimentiert der Professor?
 - ZL-08: Gibt es eine Frist, die der Spieler kennt (z. B. ein Fest am Meteor)?
 - ZL-09: Was ist nach dem Spiel?

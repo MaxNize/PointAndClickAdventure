@@ -49,17 +49,29 @@ const LATER: typeof MOMENTS = [
   ["Semester 2, Woche 3", "zeit.s2w3", { zimmer: "fortuna" }],
   ["Semester 2, Woche 5", "zeit.s2w5 !k1.s2.w6", { lehrsaal: `${MATES} sanare` }],
 ];
+/** Ab Woche 14. Zum Fest kommt, wem Vita geholfen hat, dazu die Freunde. In der Nacht sind die Gänge leer. */
+const LAST = (guests: string): typeof MOMENTS => {
+  const night = { festsaal: `audacia ${guests}`, korridor: "" };
+  return [
+    ["Woche 14, Plakettenkunde", "zeit.s2w14 !k1.s2.w20", { lehrsaal: "audacia fides legere placere plus" }],
+    ["Woche 20, das Fest", "zeit.s2w14 k1.s2.w20 !k1.s2.feier-vorbei", night],
+    ["Woche 20, der Nachklang", "k1.s2.feier-vorbei !k1.s2.honor-weg", { ...night, zimmer: "honor regina" }],
+    ["Woche 20, am Fenster", "zeit.s2w14 k1.s2.nacht", { ...night, platz: "domus" }],
+  ];
+};
 /** Woche 6 hängt am Weg: ob Salus Vita das Kraut gegeben hat und ob Semper eine Aufgabe bekommt. */
 const ACCIDENT = "cautus creare semper", W6 = "zeit.s2w5 k1.s2.w6";
 const SAVED: typeof MOMENTS = [
   ["Woche 6, vor dem Unfall", `${W6} !k1.r06.unfall rettung.salus`, { lehrsaal: ACCIDENT }],
   ["Woche 6, der Heiltrank", `${W6} k1.r06.aufgabe !k1.r06.geheilt`, { lehrsaal: "cautus semper", professorenzimmer: "domus" }],
-  ["Semester 2, Woche 10", "zeit.s2w10", {}],
+  ["Semester 2, Woche 10", "zeit.s2w10", { lehrsaal: "audacia placere plus" }],
+  ...LAST("dominae fides fortuna gloria honor regina salus semper venia"),
 ];
 const LOST: typeof MOMENTS = [
   ["Woche 6, das Päckchen", `${W6} !k1.r06.unfall !rettung.salus`, { lehrgang: "iuvare", lehrsaal: ACCIDENT }],
   ["Woche 6, Semper ist weg", `${W6} k1.r06.semper-weg !k1.r06.geheilt`, { lehrsaal: "cautus", professorenzimmer: "domus" }],
-  ["Semester 2, Woche 10", "zeit.s2w10", {}],
+  ["Semester 2, Woche 10", "zeit.s2w10", { lehrsaal: "audacia placere plus" }],
+  ...LAST("dominae fides honor regina"),
 ];
 const ENDS: Readonly<Record<string, typeof MOMENTS>> = { "semester1-alles-richtig": SAVED, "semester1-alles-falsch": LOST };
 

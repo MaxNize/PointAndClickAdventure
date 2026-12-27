@@ -44,5 +44,10 @@
     "hotspot-haarspange": { "node": "hotspot:hotspot-haarspange" },
     "hotspot-alchemiebuch": { "node": "hotspot:hotspot-alchemiebuch" }
   },
-  "passages": { "lehrgang": { "how": "schnitt" }, "tore": { "how": "schnitt" }, "lehrsaal": { "how": "schnitt" } }
+  "passages": {
+    "lehrgang": { "how": "schnitt" },
+    "tore": { "how": "schnitt" },
+    "lehrsaal": { "how": "schnitt" },
+    "platz": { "how": "schnitt" }
+  }
 }

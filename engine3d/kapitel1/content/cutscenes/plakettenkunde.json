@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "plakettenkunde",
+  "steps": [
+    { "type": "wait", "ms": 6000 },
+    { "type": "say", "text": "Ah, … Eisen. Schön. Und wer bist du dazu?", "speaker": "legere-aes-plakettenkunde" },
+    {
+      "type": "say",
+      "text": "Audacia. Sie haben meine Plakette jetzt dreimal gelesen.",
+      "speaker": "audacia-ferrum-neue-freundin"
+    },
+    {
+      "type": "say",
+      "text": "Beim dritten Mal liest man sie erst richtig. Legere Aes, Plakettenkunde.",
+      "speaker": "legere-aes-plakettenkunde"
+    },
+    { "type": "setFlag", "flag": "legere.vorgestellt" },
+    { "type": "wait", "ms": 400 },
+    {
+      "type": "say",
+      "text": "Vorn steht euer erster Wunsch. Hinten steht das Material. Wer das Material kennt, erkennt den Menschen.",
+      "speaker": "legere-aes-plakettenkunde"
+    },
+    { "type": "say", "text": "Das mache ich schon das ganze Jahr." },
+    { "type": "wait", "ms": 400 },
+    {
+      "type": "say",
+      "text": "Heute liest jeder seinen Namen vor. Und sagt, was er sich gewünscht hat.",
+      "speaker": "legere-aes-plakettenkunde"
+    },
+    {
+      "type": "say",
+      "text": "Kühnheit und Eisen. Ich wollte auf das Dach.",
+      "speaker": "audacia-ferrum-neue-freundin"
+    },
+    {
+      "type": "say",
+      "text": "Treue und Zinn. Das glaubt ihr mir nie: Ich wollte einen Hund.",
+      "speaker": "fides-stannum-neuer-freund"
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.plus" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Mehr. Und Silber. Weiter bin ich nicht gekommen.",
+          "speaker": "plus-argentum-schulbully"
+        }
+      ],
+      "else": [
+        { "type": "say", "text": "Mehr. Und Silber. Es war mir ein Vergnügen.", "speaker": "plus-argentum-schulbully" }
+      ]
+    },
+    { "type": "wait", "ms": 600 },
+    {
+      "type": "say",
+      "text": "Da steht … ‚gefallen‘. Das ist bestimmt falsch geprägt. Haha. Oder?",
+      "speaker": "placere-mel-schleimer"
+    },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.s2.gelacht" },
+    { "type": "say", "text": "Die halbe Reihe lacht. Sonst lacht er immer als Erster." },
+    {
+      "type": "say",
+      "text": "Über einen Wunsch lacht man nicht. Man war fünf, als man ihn hatte.",
+      "speaker": "legere-aes-plakettenkunde"
+    },
+    { "type": "wait", "ms": 400 },
+    { "type": "say", "text": "Vita. Komm nach vorn, du bist die Nächste.", "speaker": "legere-aes-plakettenkunde" }
+  ]
+}

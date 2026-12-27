@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "legere-aes-plakettenkunde",
+  "name": "Legere Aes",
+  "unknown": { "name": "Bronze", "until": { "flag": "legere.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#d99a5b",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

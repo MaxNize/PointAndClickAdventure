@@ -37,24 +37,43 @@
       "x": 3840,
       "y": 1000,
       "facing": "back"
+    },
+    "am-fenster": {
+      "x": 4000,
+      "y": 1360,
+      "facing": "back"
     }
   },
   "onEnter": [
     {
       "type": "if",
       "cond": {
-        "not": {
-          "flag": "platz.betreten"
-        }
+        "flag": "k1.s2.nacht"
       },
       "then": [
         {
-          "type": "setFlag",
-          "flag": "platz.betreten"
-        },
-        {
           "type": "startCutscene",
-          "cutscene": "platz-ankunft"
+          "cutscene": "platz-nacht"
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": {
+            "not": {
+              "flag": "platz.betreten"
+            }
+          },
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "platz.betreten"
+            },
+            {
+              "type": "startCutscene",
+              "cutscene": "platz-ankunft"
+            }
+          ]
         }
       ]
     }
@@ -245,6 +264,11 @@
             ]
           }
         ]
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "k1.s2.nacht"
+        }
       }
     },
     {
@@ -285,6 +309,11 @@
             ]
           }
         ]
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "k1.s2.nacht"
+        }
       }
     },
     {
@@ -329,6 +358,11 @@
             ]
           }
         ]
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "k1.s2.nacht"
+        }
       }
     },
     {
@@ -369,6 +403,11 @@
             ]
           }
         ]
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "k1.s2.nacht"
+        }
       }
     },
     {
@@ -423,6 +462,11 @@
             ]
           }
         ]
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "k1.s2.nacht"
+        }
       }
     },
     {
@@ -435,9 +479,18 @@
         "y": 680
       },
       "visibleIf": {
-        "not": {
-          "flag": "gebet.gesprochen"
-        }
+        "all": [
+          {
+            "not": {
+              "flag": "k1.s2.nacht"
+            }
+          },
+          {
+            "not": {
+              "flag": "gebet.gesprochen"
+            }
+          }
+        ]
       },
       "verbs": {
         "look": [
@@ -465,9 +518,18 @@
         "y": 680
       },
       "visibleIf": {
-        "not": {
-          "flag": "gebet.gesprochen"
-        }
+        "all": [
+          {
+            "not": {
+              "flag": "k1.s2.nacht"
+            }
+          },
+          {
+            "not": {
+              "flag": "gebet.gesprochen"
+            }
+          }
+        ]
       },
       "verbs": {
         "look": [
@@ -481,6 +543,27 @@
             "type": "say",
             "text": "Ich war der Bauer. Jetzt ist er dran.",
             "speaker": "zweites-kind-am-incendium"
+          }
+        ]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 4000,
+      "y": 680,
+      "facing": "back",
+      "walkTo": {
+        "x": 4000,
+        "y": 840
+      },
+      "visibleIf": {
+        "flag": "k1.s2.nacht"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Er steht nur da."
           }
         ]
       }
