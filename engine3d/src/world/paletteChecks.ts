@@ -68,8 +68,8 @@ function checkVersions({ room, origins }: ComposedRoom, { palettes, rules }: Pal
     return [
       ...unknown,
       ...(shown.has(part) ? [] : [say(`${versions.map((v) => `„palette:${v}“`).join(", ")} braucht darüber ein Teil, das der Raum „${room.id}“ mit „show“ schaltet`)]),
-      ...(gaps.length ? [say(`Es fehlt die Fassung für ${gaps.map((p) => `„${p}“`).join(", ")}, das Teil wäre dort leer`)] : []),
-      ...(always ? [] : [say("Keine Regel in farbwelten.json gilt ohne „when“. Ist keine erfüllt, gibt es keine Farbwelt, und das Teil wäre leer")]),
+      ...(gaps.length ? [say(`Es fehlt die Fassung für ${gaps.map((p) => `„${p}“`).join(", ")}, dort stünde die erste gemalte`)] : []),
+      ...(always ? [] : [say("Keine Regel in farbwelten.json gilt ohne „when“. Ist keine erfüllt, gibt es keine Farbwelt, und zu sehen ist die erste gemalte Fassung")]),
     ];
   }));
 }

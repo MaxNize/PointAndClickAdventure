@@ -52,6 +52,12 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 - **Eine Schicht, eine Rolle:** Gebackenes Licht einer `layer` geht zusammen in ein Bild und lässt sich nur als Ganzes färben. Alle Lampen einer Schicht haben deshalb dieselbe Rolle, oder keine hat eine. Lampen ohne `layer` bilden zusammen eine Schicht. Lampen mit `figures` oder `"bake": "none"` zählen nicht mit.
 - **Keine tönende Bildstimmung:** Stimmungen in einem Raum mit `look.palette` haben kein `tint`, `shadows` und `lights` und keine `saturation` außer 1. Sie färbten auch die Leuchtfarben. Belichtung und Kontrast bleiben erlaubt.
 
+## Wechsel
+
+Die Engine fragt die Regeln einmal je Bild. Gilt eine andere Farbwelt, springen alle geladenen Räume im selben Bild um, ohne Überblendung. Setz Flags aus `rules` deshalb nur, solange das Bild schwarz ist. Lösch ein altes Flag und setz das neue direkt hintereinander, ohne `wait`, `say`, `walkTo`, `playAnimation` oder Dialog dazwischen, sonst gilt für diese Zeit die falsche.
+
+Beginnt ein Kapitel [allein](schicht.md), setzt erst sein Startraum die Flags aus `start` und `since`. Das Licht zählt sie dort schon vorher mit: Der Raum hinter dem Titel steht vom ersten Bild an in der Farbwelt des Kapitels. Am Spielstand ändert das nichts.
+
 ## Umrechnen
 
 Licht einer Rolle wird je Farbkanal und linear malgenommen mit
@@ -62,10 +68,11 @@ Eigene Abstufungen der Lampen bleiben so erhalten. Kräftige Farben lassen sich 
 
 ## Aussicht und Buntglas
 
-Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` schaltet, darf ein [Asset](asset.md#knoten) deshalb mehrere Fassungen haben: Knoten `palette:nigredo` und `palette:albedo`. Gezeigt wird die der geltenden Farbwelt, fehlt sie, die ihrer `base`. In JSON steht dazu nichts. Ein Raum, den es nur in einer Farbwelt gibt, malt seine Aussicht gleich passend.
+Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` schaltet, darf ein [Asset](asset.md#knoten) deshalb mehrere Fassungen haben: Knoten `palette:nigredo` und `palette:albedo`. Gezeigt wird immer genau eine: die der geltenden Farbwelt, fehlt sie, die ihrer `base`, sonst die erste. In JSON steht dazu nichts. Ein Raum, den es nur in einer Farbwelt gibt, malt seine Aussicht gleich passend.
 
+- Im Baukasten heißen sie `kit.palette("nigredo", …)` und stehen direkt in `kit.part(…)`. Der Bericht des Assets nennt sie unter `palettes`, je Teil eine Liste: `{ "part:aussicht-tag": ["albedo", "nigredo"] }`.
 - Wer ein Teil mit Fassungen schaltet, nennt `look.palette`. Ein Raum ohne Farbwelt darf dasselbe Asset benutzen, solange er das Teil nicht schaltet.
-- Eine Regel ohne `when` muss es geben, sonst ist das Teil leer, solange keine Regel erfüllt ist.
+- Eine Regel ohne `when` muss es geben, sonst steht dort die erste Fassung, solange keine Regel erfüllt ist.
 
 ## Regeln
 
@@ -80,10 +87,5 @@ Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` 
 | Ein Raum mit `role`, oder der ein Teil mit Fassungen schaltet, hat `look.palette` | `palette.home-missing` |
 | Gebackene Lampen einer Schicht haben dieselbe Rolle oder alle keine | `palette.layer-mixed` |
 | Keine Stimmung in einem Raum mit `look.palette` tönt das Bild, auch keine aus den Regeln für alle Räume | `palette.mood-tint` |
-| Fassungen hängen unter einem Teil mit `show`, keine Farbwelt aus den Regeln bleibt leer, und eine Regel gilt immer | `palette.node-missing` |
+| Fassungen hängen unter einem Teil mit `show`, jede Farbwelt aus den Regeln hat eine, und eine Regel gilt immer. Sonst ist die erste gemalte Fassung zu sehen, auch in der falschen Farbwelt | `palette.node-missing` |
 | Kein Farbanteil wächst gegen die gebackene Farbe auf mehr als das 4-Fache | `palette.coarse` (Hinweis) |
-
-## Kommt noch
-
-- Die Engine prüft Farbwelten schon, zeichnet sie aber noch nicht: `look.palette`, `role` und Fassungen ändern das Bild noch nicht.
-- Der Baukasten legt `palette:`-Knoten noch nicht an. Der Bericht des Assets nennt sie dann unter `palettes`, je Teil eine Liste: `{ "part:aussicht-tag": ["albedo", "nigredo"] }`.

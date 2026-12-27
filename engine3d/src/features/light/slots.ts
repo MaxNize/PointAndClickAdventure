@@ -1,6 +1,7 @@
 // Lampenplätze als Lampen von three. Es sind immer dieselben Objekte, ein Raum schreibt nur Werte hinein. Ein leerer Platz hat
 // Stärke 0, der Shader überspringt ihn (materials/skipLamps.ts). Wer wo sitzt, steht in seats.ts.
 import { Color, DirectionalLight, HemisphereLight, MathUtils, Matrix4, PointLight, SpotLight, Vector3, type Light, type ShadowNode } from "three/webgpu";
+import { ink } from "./palette.ts";
 import { seatLamps, type SlotPlan } from "./seats.ts";
 import type { LightSpec } from "./values.ts";
 
@@ -22,7 +23,7 @@ export function valuesOf(spec: LightSpec, onShadow: boolean, toWorld: Matrix4 = 
   v.name = spec.name;
   v.position.set(...spec.position).applyMatrix4(toWorld);
   v.target.set(...(spec.target ?? [spec.position[0], 0, spec.position[2]])).applyMatrix4(toWorld);
-  v.color.set(spec.color);
+  ink(v.color, spec.color, spec);
   v.intensity = spec.intensity;
   if (spec.type !== "sun") Object.assign(v, { range: spec.range || ENDLESS, decay: spec.decay ?? 2 });
   if (spec.type === "spot") Object.assign(v, { angle: MathUtils.degToRad(spec.angle ?? 40), soft: spec.soft ?? 0.7 });
@@ -36,7 +37,7 @@ export function assignSlots(room: string, specs: readonly LightSpec[], plan: Slo
   // three nimmt den Weltort des Grundlichts als Richtung „oben“.
   const base = emptyValues();
   base.position.set(0, 1000, 0);
-  if (ambient) { base.color.set(ambient.sky); base.ground.set(ambient.ground); base.intensity = ambient.intensity; }
+  if (ambient) { ink(base.color, ambient.sky, ambient); ink(base.ground, ambient.ground, ambient); base.intensity = ambient.intensity; }
   return [base, ...seats];
 }
 

@@ -7,6 +7,7 @@ import { flag, id, positive } from "@engine/core/schema/common.ts";
 import { condition } from "@engine/core/schema/condition.ts";
 import { effectList } from "@engine/core/schema/effect.ts";
 import { contentSchemas, parseContent, type Condition, type ContentError, type Effect, type Hotspot, type Room } from "@engine/core/schema/index.ts";
+import type { WorldState } from "@engine/core/state/conditions.ts";
 import { fromZod } from "./issues.ts";
 import { strict } from "./strict.ts";
 
@@ -130,6 +131,18 @@ export const startEffects = ({ since, start }: Layer): Effect[] => [
   ...start.inventory.flatMap(({ item, count }) => Array.from({ length: count }, () => ({ type: "addItem" as const, item }))),
   { type: "setFlag", flag: since },
 ];
+
+/** Schicht samt dem Raum, in dem sie allein beginnt */
+export type Opening = Layer & { startRoom: string };
+export const openingOf = (layer: Layer | undefined, game: { startRoom: string } | undefined): Opening | undefined => layer && game && { ...layer, startRoom: game.startRoom };
+/** Spielstand, wie ihn der Startraum gleich setzen wird (`withStart`), für alles, was schon hinter dem Titel richtig stehen muss. Überall
+ *  sonst und ab `since` ist es `state` selbst. Am Spielstand ändert sich nichts. */
+export function afterStart(opening: Opening | undefined, state: WorldState & { readonly room?: string }): WorldState {
+  if (!opening || state.room !== opening.startRoom || state.flags.has(opening.since)) return state;
+  const flags = new Set(state.flags), inventory = new Map(state.inventory);
+  for (const e of startEffects(opening)) if (e.type === "setFlag") flags.add(e.flag); else if (e.type === "addItem") inventory.set(e.item, (inventory.get(e.item) ?? 0) + 1);
+  return { flags, inventory };
+}
 
 /** Beginnt die Schicht ohne das Grundspiel, setzt ihr Startraum zuerst dessen Endstand. Ist `since` schon gesetzt, geschieht nichts.
  *  Kommt man aus dem Grundspiel, muss `since` deshalb vor dem Raumwechsel gesetzt sein, sonst liegen dessen Gegenstände doppelt im Inventar. */

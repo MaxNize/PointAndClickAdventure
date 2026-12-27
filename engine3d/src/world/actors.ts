@@ -1,7 +1,7 @@
 // Akteure in der Szene: die Spielfigur einmal für alle Räume, alle anderen Figuren und Gegenstände je Raum einmal. Sie kommen mit
 // ihrem Raum (`enter`) und gehen mit ihm (`leave`). Lage und Sichtbarkeit kommen aus dem Kern. Hier entstehen Bögen und Drehung
 // (follow.ts), Blick, Griff und Schritte.
-import { CylinderGeometry, Group, Vector3, type Camera, type Object3D } from "three/webgpu";
+import { Group, Vector3, type Camera, type Object3D } from "three/webgpu";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import { actorActivity, PLAYER } from "@engine/core/runtime/runtime.ts";
 import { sceneActors } from "@engine/core/scene/actors.ts";
@@ -9,6 +9,7 @@ import { castOf, homeOf as placeOf } from "@engine/core/scene/placement.ts";
 import type { Facing } from "@engine/core/schema/index.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import { createItemEntry } from "./actorItem.ts";
+import { createActorRest, stanceOf } from "./actorRest.ts";
 import type { ActorPose, Actors, Body, Entry } from "./actorTypes.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec } from "./characterRig.ts";
@@ -20,7 +21,6 @@ import { createFigureLook, type Look } from "./figureLook.ts";
 import { createFigure } from "./figures.ts";
 import { APART, clampTurn, createFollow, yawTo } from "./follow.ts";
 import { freeTree, holdGeometry } from "./freeRoom.ts";
-import { TARGET_PADDING, targetBody } from "./greyAsset.ts";
 import { stageOf, type NightLook } from "./nightLook.ts";
 import { createSeat } from "./seat.ts";
 import { finish, undoing } from "./steps.ts";
@@ -65,17 +65,18 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false, led = false, facing = 0;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
-    const seat = room && createSeat(room.def, id, state, (snap) => { const to = entry.home!(); if (!moving) entry.place(to, { snap: snap || to.position.distanceTo(follow.position) > APART }); }); // Nach `walkTo` hängt der Körper noch hinter dem Kern und läuft weich aus.
+    const rest = room && createActorRest(room, id, state, model, known), stance = stanceOf(rest), seat = room && createSeat(room.def, id, state, (snap) => { const to = entry.home!(); if (!moving) entry.place(to, { snap: snap || to.position.distanceTo(follow.position) > APART }); }); // Nach `walkTo` hängt der Körper noch hinter dem Kern und läuft weich aus.
     const entry = {
-      key, room: room?.id, root: at, held: body.held, known: body.known, get lag() { return model.lag; }, bubble: model.bubble, eyes: model.height * 0.86,
+      key, room: room?.id, root: at, held: body.held, known: body.known, get lag() { return model.lag; }, get bubble() { return model.bubble - (model.drop ?? 0); }, get eyes() { return model.height * 0.86 - (model.drop ?? 0); },
       place(pose, { snap = false, leads = false } = {}) {
         led = leads; ({ moving = false, backwards = false } = pose);
-        facing = pose.yaw;
-        if (moving || snap) bodyTarget = undefined; if (snap) lookTarget = undefined;
-        if (follow.goTo(pose.position, pose.yaw, { snap, backwards })) { show(); model.settle(); }
+        const now = stance(pose, { led, snap, from: follow.position, look: lookTarget });
+        ({ yaw: facing, look: lookTarget } = now);
+        if (moving || now.snap) bodyTarget = undefined;
+        if (follow.goTo(pose.position, facing, { snap: now.snap, backwards })) { show(); model.settle(); }
       },
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
-      reseat(snap) { seat?.look(); seat?.settle(!led, snap); },
+      reseat(snap) { seat?.look(); seat?.settle(!led, snap); if (!led && rest?.stale()) entry.place(entry.home!(), { snap }); },
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
@@ -86,7 +87,6 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         model.root.visible = false;
         ({ id, model, known } = next);
         model.root.visible = true;
-        [entry.bubble, entry.eyes] = [model.bubble, model.height * 0.86];
         model.sync?.(state, true);
         model.setActivity(actorActivity(state, key));
         show();
@@ -104,9 +104,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       const { who, known } = body;
       if (who && known) entry.meet = (snap) => known.set(fixed ?? stageOf(who, state), { snap });
       entry.dress = () => { const now = actorState(state, stage.marks.names); model.setClips({ idle: actorClip(room.world, id, "idle", now), talk: actorClip(room.world, id, "talk", now) }); };
-      const target = targetBody(new CylinderGeometry(model.width / 2 + TARGET_PADDING, model.width / 2 + TARGET_PADDING, model.height + 0.05, 12), id);
-      target.position.y = model.height / 2;
-      model.root.add(entry.target = target);
+      entry.target = rest!.target;
     }
     entries.push(entry);
     return entry;

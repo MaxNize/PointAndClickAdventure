@@ -3,7 +3,7 @@
 import { Box3, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, type Mesh, type Object3D } from "three/webgpu";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { placementsOf } from "@engine/core/scene/placement.ts";
+import { placementsOf, restOf } from "@engine/core/scene/placement.ts";
 import type { Point } from "@engine/core/schema/index.ts";
 import { isVisible, type WorldState } from "@engine/core/state/conditions.ts";
 import type { Chalk } from "../../assets-src/kit/chalk.ts";
@@ -12,24 +12,28 @@ import { GAMES } from "../../tools/lib/games.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { PLAYER_SPEAKER, shotName, type Talk } from "../features/director/dialogShots.ts";
 import { inWall } from "../features/director/follow.ts";
-import { createPick } from "../input/pick.ts";
+import { createPick, shownHotspots } from "../input/pick.ts";
 import { createActors } from "./actors.ts";
 import type { SceneEvents } from "./context.ts";
-import { FIGURES } from "./figures.ts";
+import { FIGURES, type FigureSpec } from "./figures.ts";
 import { loadGame } from "./loadGame.ts";
 import type { NightLook } from "./nightLook.ts";
 import { noCanvas } from "./noCanvas.ts";
-import { METERS_PER_UNIT as U } from "./roomFrame.ts";
+import { createRoomFrame, METERS_PER_UNIT as U } from "./roomFrame.ts";
 import { createStage } from "./stage.ts";
 import { applyFov, arrivalGoal, goalAt, type CameraGoal } from "./viewCamera.ts";
 
 /** `worlds` enthält auch die Räume des Prologs, `own` nur die des Kapitels (docs/vertrag/schicht.md). */
 export const { content, files, errors, worlds, issues, own, layer } = loadGame(GAMES.kapitel1!);
+/** Wie groß jemand steht und wie viel tiefer der Kopf im Sitzen liegt (m). Mit dem Skelett gerechnet: `actorRest.test.ts` */
 const TALL = 1.65;
+export const SEATED = 0.4;
 const SCREEN = { left: 0, top: 0, width: 1920, height: 1080 }, LOOK = { rim: 1, crease: 1 };
 const NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
-// Der Graukörper kennt nur die Figuren der Demo. Für die Klickprobe reicht deren Maß.
-for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
+// Der Graukörper kennt nur die Figuren der Demo. Für die Klickprobe reichen die Maße der Person, die Mitschüler und Professoren vertritt:
+// Wie viel tiefer jemand sitzt, folgt aus der Höhe der Hüfte.
+const PERSON: FigureSpec = { height: 1.628, width: 0.42, neck: 1.36, shoulder: 1.3, shoulderHalf: 0.12, hip: 1.013, arm: 0.4, stride: 1.06, accent: 0x7dffb0 };
+for (const id of content.characters.keys()) FIGURES[id] ??= PERSON;
 
 /** Der Professor ist da. Hell stehen alle Läden offen, dunkel sind alle zu. */
 export const LIGHT = ["zeit.s1w1", "lehrgang.betreten", "vorlesung.kennengelernt", "vorlesung.professor-da", "vorlesung.vorbei"], DARK = [...LIGHT, "lehrsaal.laden-1", "lehrsaal.laden-2", "lehrsaal.laden-3", "lehrsaal.dunkel"];
@@ -58,12 +62,13 @@ export function play(t: { after(fn: () => void): void }) {
   const blockedAt = (from: Vector3, to: Vector3) => new Raycaster(from.clone(), to.clone().sub(from).normalize(), 0.01, from.distanceTo(to)).intersectObjects(solid(), false)[0]?.distance;
   const look = ({ position, target, fov }: CameraGoal) => { applyFov(camera, fov); camera.position.copy(position); camera.lookAt(target); camera.updateMatrixWorld(true); };
   const bodyOf = (target: string) => [...actors.targets(), ...stage.active.targets].find((o) => o.userData.target === target);
-  /** Was trifft ein Klick auf die Mitte des Ziels? */
+  /** Was trifft ein Klick auf die Mitte des Ziels? Bei Sitzenden auf die Brust: Tiefer verdeckt sie die Reihe dahinter */
   const aim = (target: string): string => {
     const body = bodyOf(target);
     if (!body) return "kein Klickkörper";
     body.updateWorldMatrix(true, true);
-    const middle = new Box3().setFromObject(body).getCenter(new Vector3()), at = middle.clone().project(camera);
+    const box = new Box3().setFromObject(body), middle = box.getCenter(new Vector3()); if (restOf(roomOf(stage.active.id), target, runtime.state)) middle.y = box.max.y - 0.45;
+    const at = middle.clone().project(camera);
     if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) return "außerhalb des Bildes";
     const ray = new Raycaster(camera.position.clone(), middle.clone().sub(camera.position).normalize()), seen = ray.intersectObjects(solid(), false)[0]?.distance ?? Infinity;
     ray.layers.enableAll();
@@ -76,7 +81,12 @@ export function play(t: { after(fn: () => void): void }) {
     const span = (v: number[], i: number) => { const [a, b] = [Math.max(-1, Math.min(...v)), Math.min(1, Math.max(...v))]; return a + ((b - a) * (i + 0.5)) / many; };
     return Array.from({ length: many * many }, (_, i) => new Vector2(span(seen.map((p) => p.x), i % many), span(seen.map((p) => p.y), Math.floor(i / many))));
   };
-  /** Welcher Anteil des Ziels im Bild lässt sich anklicken? Ein Klick auf die Mitte allein übersieht, was daneben davorsteht. */
+  /** Was verdeckt das Ziel in der Entfernung `own`? Figuren gehen beim Klick vor, auch wenn ein Hotspot davorsteht. Zu sehen ist dort aber der Hotspot */
+  const coverAt = (ray: Raycaster, own: number): string => {
+    const front = ray.intersectObjects(shownHotspots(stage.active, runtime.state), true)[0];
+    return front && front.distance < own - 1e-3 ? String(front.object.userData.target) : "verdeckt";
+  };
+  /** Welcher Anteil des Ziels im Bild lässt sich anklicken? Ein Klick auf die Mitte allein übersieht, was daneben davorsteht. `instead`: `verdeckt` von Möbeln oder das Ziel, das den Klick dort bekommt */
   const clickable = (target: string): { share: number; instead: string[] } => {
     const body = bodyOf(target);
     if (!body) return { share: 0, instead: ["kein Klickkörper"] };
@@ -87,7 +97,8 @@ export function play(t: { after(fn: () => void): void }) {
       const own = ray.intersectObject(body, true)[0]?.distance;
       if (own === undefined) return [];
       const wall = ray.intersectObjects(walls, false)[0]?.distance ?? Infinity;
-      return [wall < own - 1e-3 ? "verdeckt" : pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts"];
+      const got = pick(((at.x + 1) / 2) * SCREEN.width, ((1 - at.y) / 2) * SCREEN.height)?.target ?? "nichts";
+      return [got === target && wall < own - 1e-3 ? coverAt(ray, own) : got];
     });
     return { share: hits.filter((h) => h === target).length / Math.max(1, hits.length), instead: [...new Set(hits)].filter((h) => h !== target) };
   };
@@ -130,7 +141,7 @@ export function crowded({ stage: { active: { frame, view, world } } }: Game, id:
 /** Was an der Ansicht eines Sprechers nicht stimmt. Alle stehen in einer Reihe: Jede Ansicht bleibt auf der Seite der Standardkamera. */
 export function badShot(game: Game, id: string, { dialog, partner, stand, at: own }: Talk, speaker: string): string[] {
   const { frame, world } = game.stage.active, { position, target, fov } = world.cameras[shotName(dialog, speaker)]!, place = roomOf(id).characters!.find((c) => c.character === speaker), at: Point = speaker === partner ? own : place ? [place.x, place.y] : stand;
-  const from = frame.toWorld([position[0] / U, position[2] / U], position[1]), face = frame.toWorld(at, TALL * 0.88), free = game.blockedAt(from, face.clone().lerp(from, 0.35 / from.distanceTo(face)));
+  const from = frame.toWorld([position[0] / U, position[2] / U], position[1]), face = frame.toWorld(at, TALL * 0.88 - (place?.rest === undefined ? 0 : SEATED)), free = game.blockedAt(from, face.clone().lerp(from, 0.35 / from.distanceTo(face)));
   game.look({ position: from, target: frame.toWorld([target[0] / U, target[2] / U], target[1]), fov });
   const seen = face.project(game.camera), wrong = {
     "falsche Seite": position[2] / U < at[1] + 60, [`nach ${free?.toFixed(1)} m verdeckt`]: free !== undefined,
@@ -150,14 +161,20 @@ export function leavesPicture(game: Game, id: string, spawn: string): string[] {
   check(arrivalGoal(frame, view, world, [entry.x, entry.y]), entry, "Einfahrt", [1.2, 1.6]);
   return out;
 }
-/** Kästen auf dem Weg, Figuren in Kästen und Laufziele, die weniger als 5 cm im Weg liegen */
+/** Kästen auf dem Weg, Figuren in Kästen und Laufziele, die weniger als 5 cm im Weg liegen. Wer sitzt, sitzt mitten auf einem Kasten, dessen Oberkante so hoch liegt wie sein Ruheplatz */
 export function blockedFloor(id: string): string[] {
   const { walkable: { outer, holes = [] }, hotspots = {}, characters = [] } = roomOf(id), walk = (p: Point) => inside(p, outer) && !holes.some((h) => inside(p, h));
   const low = boxesOf(id).filter((b) => b.from < 1.7);
   const goals = [...Object.entries(hotspots).map(([name, h]) => [name, h.walkTo] as const), ...characters.map((c) => [c.character, c.walkTo] as const)];
+  const { rests, frame } = worlds.get(id)!, seatOf = ({ x, y, rest }: { x: number; y: number; rest?: string }) => {
+    if (rest === undefined) return undefined;
+    const top = createRoomFrame(frame).toWorld([x, y]).y + rests[rest]!.height;
+    return low.find((f) => Math.abs(x - f.mid[0]) < f.half[0] && Math.abs(y - f.mid[1]) < 2 && Math.abs(f.to - top) < 0.01);
+  };
   return [
+    ...characters.filter((c) => c.rest !== undefined && !seatOf(c)).map((c) => `${id}: ${c.character} sitzt neben dem Sitz`),
     ...new Set(low.filter((f) => gridOf(f).some(walk)).map((f) => `${id}: ${f.asset} auf dem Weg`)),
-    ...low.flatMap((f) => characters.filter((c) => Math.abs(c.x - f.mid[0]) < f.half[0] + 20 && Math.abs(c.y - f.mid[1]) < f.half[1] + 20).map((c) => `${id}: ${c.character} an ${f.asset}`)),
+    ...low.flatMap((f) => characters.filter((c) => seatOf(c) !== f && Math.abs(c.x - f.mid[0]) < f.half[0] + 20 && Math.abs(c.y - f.mid[1]) < f.half[1] + 20).map((c) => `${id}: ${c.character} an ${f.asset}`)),
     ...goals.filter(([, { x, y }]) => [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].some(([dx, dy]) => !walk([x + dx!, y + dy!]))).map(([name]) => `${id}: Laufziel von ${name}`),
   ];
 }

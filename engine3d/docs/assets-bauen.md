@@ -48,7 +48,7 @@ Alle Maße in Metern, alle Winkel in Grad. Punkte sind `[x, y]` oder `[x, y, z]`
 | Aufbau | |
 |---|---|
 | `mesh(geometrie, material, { fade, castShadow })` | sichtbare Fläche |
-| `group(…)`, `part(name, …)`, `pivot(name, ort, …)` | Gruppe, schaltbares Teil, Drehpunkt (Achse Z, Hub Y) |
+| `group(…)`, `part(name, …)`, `palette(name, …)`, `pivot(name, ort, …)` | Gruppe, schaltbares Teil, dessen Fassung je [Farbwelt](vertrag/farbwelten.md#aussicht-und-buntglas), Drehpunkt (Achse Z, Hub Y) |
 | `hotspot(id, geometrie)` | Klickkörper, höchstens 200 Dreiecke, z. B. `bevelBox(…, { bevel: 0 })` |
 | `marker("emit" \| "light" \| "anchor", name, ort, richtung?)` | leerer Knoten, +Z zeigt in `richtung` |
 | `instances(geometrie, material, plätze)` | `InstancedMesh`, nur für viele gleiche Teile, die sich bewegen |

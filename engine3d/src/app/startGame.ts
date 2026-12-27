@@ -52,7 +52,7 @@ export type { Game } from "./game.ts";
 /** Nach einer Pause des Browsers (Tab im Hintergrund) rechnet die Darstellung höchstens so viel nach. Der Kern bekommt bis zu 10 s (runtimeHost.ts). */
 const MAX_STEP = 0.1;
 
-export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, figures: specs, nightLook, looks, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
+export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, palettes, figures: specs, nightLook, looks, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
   const { game } = content;
   if (!game) throw new Error("content.game-missing: game.json fehlt");
   const startRoom = options.room ?? game.startRoom;
@@ -75,7 +75,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   scene.background = new Color(0x120b10);
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera);
 
-  const files = createRoomFiles({ content, worlds, built, lit, lights: options.oldLight ? {} : lights, models: graphics.values.models });
+  const files = createRoomFiles({ content, worlds, built, lit, palettes, lights: options.oldLight ? {} : lights, models: graphics.values.models });
   onProgress(0.25, "Die Exponate werden aufgestellt");
   const { assets, baked } = await files.start(startRoom, [...variants.keys()], (share) => onProgress(0.25 + 0.4 * share, "Die Exponate werden aufgestellt"));
   onProgress(0.65, "Die Räume werden eingerichtet");

@@ -1,6 +1,7 @@
 // Macht aus den Lichtwerten eines Raums Lichter.
 import { DirectionalLight, Group, HemisphereLight, PointLight, SpotLight, type Light, type Object3D } from "three/webgpu";
 import { lendShadow, type ShadowLamp } from "./borrowedShadow.ts";
+import { ink } from "./palette.ts";
 import { roomLamps, ROOM_PLAN, shadowNames } from "./seats.ts";
 import { boxOf, nearOf } from "./shared.ts";
 import { CachedShadowNode } from "./cachedShadow.ts";
@@ -24,6 +25,7 @@ export function buildLight(spec: LightSpec, shadowSize = 2048): Light {
   const { color, intensity, range = 0, decay = 2 } = spec;
   const light = spec.type === "point" ? new PointLight(color, intensity, range, decay)
     : spec.type === "spot" ? new SpotLight(color, intensity, range, ((spec.angle ?? 40) * Math.PI) / 180, spec.soft ?? 0.7, decay) : new DirectionalLight(color, intensity);
+  ink(light.color, color, spec);
   light.name = spec.name;
   light.position.set(...spec.position);
   if (spec.target) (light as unknown as { target: Object3D }).target.position.set(...spec.target);
@@ -97,6 +99,7 @@ export const createSlotRig = (values: RoomLight, shadowSize?: number, main?: Sha
 export function createRoomRig(values: RoomLight, shadowSize = 2048, main?: ShadowLamp): RoomRig & { /** Für Figuren: ohne `roomOnly`, dazu Säume und Aufhellung. Die geteilten Lichter sind dieselben Objekte. */ figures: Light[] } {
   const names = shadowNames(values.lights.filter((s) => !s.bakedOnly)), build = (s: LightSpec) => (s.shadow ? shadowLamp(s, shadowSize, s.name === names[0] ? main : undefined) : buildLight(s, shadowSize));
   const { sky, ground, intensity } = values.ambient, ambient = new HemisphereLight(sky, ground, intensity);
+  ink(ambient.color, sky, values.ambient); ink(ambient.groundColor, ground, values.ambient);
   // three nimmt den Weltort des Lichts als Richtung „oben“. In einem verschobenen Raum kippte es, weit oben bleibt es gerade.
   ambient.position.set(0, 1000, 0);
   const lamps = roomLamps(values, false), own = lamps.map(build), shadows = own.flatMap((l, i): LentShadow[] => (lamps[i]!.shadow ? [{ name: lamps[i]!.name, lamp: l as ShadowLamp }] : []));

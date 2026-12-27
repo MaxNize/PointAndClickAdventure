@@ -602,9 +602,10 @@
   "characters": [
     {
       "character": "audacia-ferrum-neue-freundin",
-      "x": 820,
-      "y": 905,
-      "facing": "right",
+      "x": 735,
+      "y": 923,
+      "facing": "back",
+      "rest": "bank-links-1-4",
       "walkTo": { "x": 1000, "y": 880 },
       "verbs": {
         "look": [{ "type": "say", "text": "Eisen. Sie riecht nach Werkstatt." }],
@@ -618,7 +619,7 @@
                 "cond": { "flag": "vorlesung.vorbei" },
                 "then": [{ "type": "say", "text": "Ich hab nichts angefasst. Noch nicht.", "speaker": "audacia-ferrum-neue-freundin" }],
                 "else": [
-                  { "type": "say", "text": "Stell dich hin, dann geht es vielleicht los.", "speaker": "audacia-ferrum-neue-freundin" }
+                  { "type": "say", "text": "Such dir einen Platz, dann geht es vielleicht los.", "speaker": "audacia-ferrum-neue-freundin" }
                 ]
               }
             ],
@@ -637,9 +638,10 @@
     },
     {
       "character": "fides-stannum-neuer-freund",
-      "x": 670,
-      "y": 905,
-      "facing": "right",
+      "x": 538,
+      "y": 923,
+      "facing": "back",
+      "rest": "bank-links-1-2",
       "walkTo": { "x": 1000, "y": 880 },
       "verbs": {
         "look": [{ "type": "say", "text": "Zinn. Er redet, bevor man fragt." }],
@@ -735,9 +737,10 @@
     },
     {
       "character": "audacia-ferrum-neue-freundin",
-      "x": 820,
-      "y": 905,
-      "facing": "right",
+      "x": 735,
+      "y": 923,
+      "facing": "back",
+      "rest": "bank-links-1-4",
       "walkTo": { "x": 1000, "y": 880 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.w2.freunde" }] },
       "verbs": {
@@ -754,9 +757,10 @@
     },
     {
       "character": "fides-stannum-neuer-freund",
-      "x": 670,
-      "y": 905,
-      "facing": "right",
+      "x": 538,
+      "y": 923,
+      "facing": "back",
+      "rest": "bank-links-1-2",
       "walkTo": { "x": 1000, "y": 880 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w2" }, { "flag": "k1.w2.freunde" }] },
       "verbs": {
@@ -1049,8 +1053,8 @@
     },
     {
       "character": "venia-argilla-armes-maedchen",
-      "x": 820,
-      "y": 905,
+      "x": 840,
+      "y": 1015,
       "facing": "right",
       "walkTo": { "x": 1000, "y": 880 },
       "visibleIf": { "flag": "zeit.s1w20" },
@@ -1083,9 +1087,10 @@
     },
     {
       "character": "salus-herba-schueler-mit-kranker-mutter",
-      "x": 670,
-      "y": 905,
-      "facing": "right",
+      "x": 538,
+      "y": 923,
+      "facing": "back",
+      "rest": "bank-links-1-2-gerade",
       "walkTo": { "x": 1000, "y": 880 },
       "visibleIf": { "all": [{ "flag": "zeit.s1w20" }, { "flag": "rettung.salus" }] },
       "verbs": {
