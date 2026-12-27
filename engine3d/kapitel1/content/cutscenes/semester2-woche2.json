@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "semester2-woche2",
+  "steps": [
+    { "type": "wait", "ms": 6600 },
+    { "type": "say", "text": "Incendiumkunde. Der Stein hat jetzt ein eigenes Fach." }
+  ]
+}

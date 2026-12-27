@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-gegeben",
+  "steps": [
+    { "type": "wait", "ms": 1200 },
+    { "type": "say", "text": "Rechts liegt jetzt Silber. Genau so viel wie links." },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "Das kann ich nicht annehmen.", "speaker": "fortuna-cuprum-schueler-mit-schulden" },
+    { "type": "wait", "ms": 1300 },
+    { "type": "say", "text": "… Doch, kann ich. Danke.", "speaker": "fortuna-cuprum-schueler-mit-schulden" },
+    { "type": "setFlag", "flag": "rettung.fortuna" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Wetten, ich zahl dir das zurück?", "speaker": "fortuna-cuprum-schueler-mit-schulden" },
+    { "type": "say", "text": "Die Wette verlierst du." },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r08.vorbei" },
+    { "type": "wait", "ms": 1600 },
+    { "type": "clearFlag", "flag": "zeit.s2w3" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s2w5" },
+    { "type": "wait", "ms": 400 }
+  ]
+}

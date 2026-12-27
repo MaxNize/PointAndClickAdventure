@@ -37,7 +37,7 @@ function town(kit: Kit, p: Painting, hour: Hour): void {
 
 /** Halbmesser des Steins im Bild */
 const SIZE = 0.295;
-const LIGHT: Record<Hour, Light> = {
+export const LIGHT: Record<Hour, Light> = {
   tag: { wall: rgb(0x43202a), haze: rgb(PALETTE.tag.haze), edge: rgb(PALETTE.tag.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.tag.lamp), fire: 0.25, fog: 0.12 },
   glut: { wall: rgb(0x180a14), haze: rgb(PALETTE.glut.haze), edge: rgb(PALETTE.glut.rim), ember: rgb(0xd8602c), lamp: rgb(0xffb450), fire: 0.8, fog: 0.14 },
   abend: { wall: rgb(0x0a0812), haze: rgb(PALETTE.abend.haze), edge: rgb(PALETTE.abend.rim), ember: rgb(0xc05a3c), lamp: rgb(0xffb450), fire: 1, fog: 0.1 },

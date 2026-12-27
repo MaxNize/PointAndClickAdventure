@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "incendiumkunde-frage",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Vita, komm nach vorn. Du siehst aus, als hättest du eine Frage."
+        }
+      ],
+      "options": [
+        { "id": "kostet", "text": "Was kostet das Geschenk?", "next": "kostet" },
+        { "id": "woher", "text": "Woher weiß man das alles?", "next": "woher" },
+        { "id": "keine", "text": "Nein, Herr Professor.", "next": "keine" }
+      ]
+    },
+    "kostet": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Eine Stunde Schlaf. Das Gebet ist wirklich sehr früh." }
+      ]
+    },
+    "woher": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Aus dem Lehrbuch. Und das Lehrbuch weiß es von sich selbst." }
+      ]
+    },
+    "keine": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Die klügste Antwort der Stunde. Sie spart uns beiden Zeit." }
+      ]
+    }
+  }
+}

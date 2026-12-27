@@ -99,6 +99,178 @@
           "go": [[12, 13.600000000000001]]
         }
       ]
+    },
+    "semester2-beginn": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.4, 1.45, 5.4], "target": [3, 1.05, 1], "fov": 38 },
+            { "t": 8, "position": [3.35, 1.45, 5.1], "target": [3, 1.05, 1], "fov": 38 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[0, 0], [1.2, 0], [3, 1]] },
+      "plays": [
+        { "do": "text", "lines": ["Semester 2, Woche 1", "Zurück an der Akademie"], "at": [1.4, 2.2], "until": 5.8 }
+      ]
+    },
+    "r08-beginn": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "er": { "when": { "says": "fortuna-cuprum-schueler-mit-schulden", "nth": 1 } },
+        "sie": { "when": { "says": "player", "nth": 1 } },
+        "weiter": { "when": { "says": "fortuna-cuprum-schueler-mit-schulden", "nth": 2 } },
+        "frage": { "when": { "says": "player", "nth": 2 } },
+        "kram": { "when": { "says": "fortuna-cuprum-schueler-mit-schulden", "nth": 3 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.4, 1.45, 5.4], "target": [3.4, 1.05, 1], "fov": 38 },
+            { "t": 8, "position": [3.4, 1.45, 5.1], "target": [3.4, 1.05, 1], "fov": 38 }
+          ]
+        },
+        {
+          "mark": "er",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [3.7, 1.5, 3.1], "target": [4.7, 1.38, 1.2], "fov": 32 }]
+        },
+        {
+          "mark": "sie",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.2, 1.5, 3.3], "target": [3.3, 1.35, 1.75], "fov": 32 }]
+        },
+        {
+          "mark": "weiter",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.7, 1.5, 3.1], "target": [4.7, 1.38, 1.2], "fov": 32 },
+            { "t": 10, "position": [3.76, 1.49, 2.98], "target": [4.7, 1.38, 1.2], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "frage",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 },
+            { "t": 2.5, "position": [4.15, 1.52, 3.9], "target": [4.15, 1.1, 1.1], "fov": 40 }
+          ]
+        },
+        {
+          "mark": "kram",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [3.7, 1.5, 3.1], "target": [4.7, 1.38, 1.2], "fov": 32 }]
+        }
+      ],
+      "look": { "exposure": [[0, 0], [2.2, 0], [4, 1]] },
+      "plays": [{ "do": "text", "lines": ["Semester 2, Woche 3", "Am Nachmittag"], "at": [2.6, 3.4], "until": 7.2 }]
+    },
+    "r08-gegeben": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "er": { "when": { "says": "fortuna-cuprum-schueler-mit-schulden", "nth": 1 } },
+        "wette": { "when": { "says": "fortuna-cuprum-schueler-mit-schulden", "nth": 3 } },
+        "dunkel": { "when": { "flag": "k1.r08.vorbei" } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 },
+            { "t": 10, "position": [4.15, 1.52, 3.85], "target": [4.15, 1.1, 1.1], "fov": 40 }
+          ]
+        },
+        {
+          "mark": "er",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.7, 1.5, 3.1], "target": [4.7, 1.38, 1.2], "fov": 32 },
+            { "t": 10, "position": [3.8, 1.48, 2.9], "target": [4.7, 1.38, 1.2], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "wette",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 },
+            { "t": 6, "position": [4.15, 1.52, 3.9], "target": [4.15, 1.1, 1.1], "fov": 40 }
+          ]
+        }
+      ],
+      "look": { "exposure": { "mark": "dunkel", "keys": [[0, 1], [1.4, 0]] } },
+      "back": "stay"
+    },
+    "r08-splitter": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "er": { "when": { "says": "fortuna-cuprum-schueler-mit-schulden", "nth": 1 } },
+        "weg": { "when": { "says": "player", "nth": 3 } },
+        "dunkel": { "when": { "flag": "k1.r08.vorbei" } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 },
+            { "t": 10, "position": [4.15, 1.52, 3.85], "target": [4.15, 1.1, 1.1], "fov": 40 }
+          ]
+        },
+        {
+          "mark": "er",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.7, 1.5, 3.1], "target": [4.7, 1.38, 1.2], "fov": 32 },
+            { "t": 10, "position": [3.8, 1.48, 2.9], "target": [4.7, 1.38, 1.2], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "weg",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 },
+            { "t": 6, "position": [4.15, 1.52, 3.9], "target": [4.15, 1.1, 1.1], "fov": 40 }
+          ]
+        }
+      ],
+      "look": { "exposure": { "mark": "dunkel", "keys": [[0, 1], [1.4, 0]] } },
+      "back": "stay"
+    },
+    "r08-abgelehnt": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "weg": { "when": { "says": "player", "nth": 1 } }, "dunkel": { "when": { "flag": "k1.r08.vorbei" } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.7, 1.5, 3.1], "target": [4.7, 1.38, 1.2], "fov": 32 },
+            { "t": 10, "position": [3.8, 1.48, 2.9], "target": [4.7, 1.38, 1.2], "fov": 32 }
+          ]
+        },
+        {
+          "mark": "weg",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 },
+            { "t": 6, "position": [4.15, 1.52, 3.9], "target": [4.15, 1.1, 1.1], "fov": 40 }
+          ]
+        }
+      ],
+      "look": { "exposure": { "mark": "dunkel", "keys": [[0, 1], [1.4, 0]] } },
+      "back": "stay"
+    },
+    "raetsel-r08-spiel": {
+      "on": "dialog",
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 }] }
+      ]
     }
   }
 }

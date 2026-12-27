@@ -21,12 +21,13 @@ Alle Befehle gelten im Ordner `engine3d`:
 | Was | Befehl | Adresse |
 |---|---|---|
 | Hauptspiel (Prolog) | `npm run spiel -- hauptspiel` | `http://127.0.0.1:5301/` |
+| Kapitel 1 | `npm run spiel -- kapitel1` | `http://127.0.0.1:5301/` |
 | Demo „Kabinett der Kunststücke“ | `npm run dev` | `http://127.0.0.1:5301/` |
 | Figurenraum | `npm run figurenraum` | öffnet sich von selbst |
 
 Öffne die Adresse in Chrome oder Edge. Lass das Terminal offen, solange du spielst. Beenden: `Strg + C`. Läuft schon ein Spiel, meldet das zweite, dass der Port belegt ist. Beende erst das andere.
 
-Der Prolog ist im Aufbau. **Graue Kästen mit Schrift sind Absicht**, dort fehlt nur das Modell. Wege, Rätsel und Gespräche gehen trotzdem.
+Der Prolog ist ausgestaltet, Kapitel 1 ist noch im Aufbau. **Graue Kästen mit Schrift sind dort Absicht**, es fehlt nur das Modell. Wege, Rätsel und Gespräche gehen trotzdem.
 
 ## Maus und Tasten
 
@@ -58,7 +59,7 @@ Häng Zusätze an die Adresse. Der erste beginnt mit `?`, jeder weitere mit `&`:
 
 | Zusatz | Wirkung |
 |---|---|
-| `room=korridor` | beginnt in diesem Raum. Hauptspiel: `vorplatz`, `zimmer`, `korridor`, `pruefungssaal`. Demo: `foyer`, `werkstatt`, `galerie`, `buehne`, `maschinenraum` |
+| `room=korridor` | beginnt in diesem Raum. Hauptspiel: `vorplatz`, `zimmer`, `korridor`, `pruefungssaal`. Kapitel 1 zum Beispiel: `lehrgang`, `lehrsaal`. Demo: `foyer`, `werkstatt`, `galerie`, `buehne`, `maschinenraum` |
 | `flags=tag.abend` | so, als wäre das schon geschehen. Mehrere mit Komma |
 | `items=box-der-mutter` | mit diesem Gegenstand im Inventar. Mehrere mit Komma |
 | `title=0` | ohne Titel und Eröffnung |

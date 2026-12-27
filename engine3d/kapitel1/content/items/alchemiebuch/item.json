@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "alchemiebuch",
+  "name": "Erstes Alchemiebuch",
+  "description": "Mein erstes. Auf Seite drei habe ich etwas verbessert. Mit Buntstift.",
+  "type": "quest",
+  "maxCount": 1
+}

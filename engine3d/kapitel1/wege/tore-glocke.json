@@ -47,6 +47,18 @@
       "do": "interact",
       "target": "hotspot-tor",
       "verb": "use"
+    },
+    {
+      "do": "choose",
+      "option": "still"
+    },
+    {
+      "do": "choose",
+      "option": "gesagt"
+    },
+    {
+      "do": "choose",
+      "option": "bist"
     }
   ],
   "expect": {
@@ -58,6 +70,6 @@
       "zeit.s1w20-morgen",
       "tore.offen"
     ],
-    "ended": true
+    "ended": false
   }
 }

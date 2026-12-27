@@ -46,9 +46,6 @@
     {
       "type": "wait",
       "ms": 5200
-    },
-    {
-      "type": "endGame"
     }
   ]
 }
