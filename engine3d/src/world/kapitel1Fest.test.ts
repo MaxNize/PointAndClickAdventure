@@ -42,12 +42,13 @@ test("FA-E-40: Eine Namenslampe brennt immer, nur auf dem Fest hängt sie an ihr
   for (const { drives } of Object.values(signals)) assert.deepEqual(drives.map((d) => [d.do, d.on, d.off]), [["glow", 1, 0]]);
 });
 
-test("FA-E-41: Nachts steht auf dem Platz nur der Hausmeister. Er dreht sich erst nach drei Sekunden um, langsam, dann schneidet das Bild auf Schwarz", () => {
+test("FA-E-41: Nachts steht auf dem Platz nur der Hausmeister. Die Kamera steht drei Sekunden still, dann dreht er sich um, langsam, dann schneidet das Bild auf Schwarz", () => {
   const state = { flags: new Set(["k1.s2.nacht", "platz.betreten", "gebet.gesprochen"]), inventory: new Map<string, number>() };
   assert.deepEqual(roomOf("platz").characters!.filter((c) => evalCondition(c.visibleIf!, state)).map((c) => c.character), ["domus-lignum-hausmeister"]);
   const { steps } = json<{ steps: { type: string; ms?: number }[] }>("kapitel1/content/cutscenes/platz-nacht.json"), turned = steps.findIndex((s) => s.type === "setFlag");
-  assert.ok(steps.slice(0, turned).reduce((n, s) => n + (s.ms ?? 0), 0) >= 3000 && !steps.some((s) => s.type === "say"));
-  const scene = json<{ scenes: Record<string, { look: { exposure: { keys: [number, number][] } }; plays: { turn?: [number, number][] }[] }> }>("kapitel1/world3d/platz/szenen.json").scenes["platz-nacht"]!;
+  const scene = json<{ scenes: Record<string, { shots: { path: { t: number }[] }[]; look: { exposure: { keys: [number, number][] } }; plays: { turn?: [number, number][] }[] }> }>("kapitel1/world3d/platz/szenen.json").scenes["platz-nacht"]!;
+  const quiet = steps.slice(0, turned).reduce((n, s) => n + (s.ms ?? 0), 0) / 1000 - scene.shots[0]!.path.at(-1)!.t;
+  assert.ok(quiet >= 3 && !steps.some((s) => s.type === "say"), `Die Kamera steht nur ${quiet} s still`);
   const turn = scene.plays[0]!.turn!, [, hold, black] = scene.look.exposure.keys, sec = turn.at(-1)![0] - turn[0]![0];
   assert.ok(sec >= 3 && hold![0] > turn.at(-1)![0] && black![0] - hold![0] <= 0.1 && black![1] === 0);
 });

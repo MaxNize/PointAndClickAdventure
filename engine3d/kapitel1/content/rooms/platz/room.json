@@ -549,11 +549,11 @@
     },
     {
       "character": "domus-lignum-hausmeister",
-      "x": 3840,
+      "x": 4000,
       "y": 320,
       "facing": "back",
       "walkTo": {
-        "x": 3840,
+        "x": 4000,
         "y": 480
       },
       "visibleIf": {

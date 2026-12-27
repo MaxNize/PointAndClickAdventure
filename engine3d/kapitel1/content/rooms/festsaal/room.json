@@ -1436,28 +1436,8 @@
         ],
         "talk": [
           {
-            "type": "if",
-            "cond": {
-              "flag": "rettung.honor"
-            },
-            "then": [
-              {
-                "type": "say",
-                "text": "Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.",
-                "speaker": "honor-plumbum-mitschueler"
-              }
-            ],
-            "else": [
-              {
-                "type": "say",
-                "text": "Danke für deine Hilfe damals. Sie war hilfreich.",
-                "speaker": "honor-plumbum-mitschueler"
-              }
-            ]
-          },
-          {
-            "type": "setFlag",
-            "flag": "k1.s2.feier-honor"
+            "type": "startCutscene",
+            "cutscene": "feier-honor"
           }
         ]
       }
@@ -1483,13 +1463,8 @@
         ],
         "talk": [
           {
-            "type": "say",
-            "text": "Da bist du ja! Komm nachher hoch. Honor kommt auch, er weiß es nur noch nicht.",
-            "speaker": "regina-aurum-zimmerpartnerin"
-          },
-          {
-            "type": "setFlag",
-            "flag": "k1.s2.feier-regina"
+            "type": "startCutscene",
+            "cutscene": "feier-regina"
           }
         ]
       }
@@ -1740,12 +1715,12 @@
     },
     {
       "character": "semper-filum-freund-des-verletzten",
-      "x": 2580,
-      "y": 400,
+      "x": 2880,
+      "y": 520,
       "facing": "left",
       "walkTo": {
-        "x": 2580,
-        "y": 520
+        "x": 2760,
+        "y": 560
       },
       "visibleIf": {
         "all": [
