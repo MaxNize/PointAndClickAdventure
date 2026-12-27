@@ -1,7 +1,8 @@
 // Das Pult selbst: Platte, geschnitzte Front, Wangen, und was darauf liegt. Alles auf der Platte bleibt unter 9 cm, nur der Stapel links
 // ragt höher: Sonst stünde es zwischen dem Licht vom Buch und den Regalen.
 import type { BufferGeometry } from "three";
-import { COVERS, type Placed, setDown } from "../kit/books.ts";
+import { COVERS } from "../kit/books.ts";
+import { tome } from "../bibliothek-huelle/tome.ts";
 import { edges } from "../kit/doorway.ts";
 import { sheet } from "../kit/ink.ts";
 import type { V2, V3 } from "../kit/solid.ts";
@@ -46,8 +47,8 @@ export function things(kit: Kit): Goods {
   const random = kit.rng("pult"), goods: Goods[] = [];
   let y = TOP;
   for (const [i, turn] of [4, -9, 6, -5].entries()) {
-    const size: V3 = [0.05 + random() * 0.02, 0.34 - i * 0.02, 0.24], b: Placed = { size, cover: COVERS.library[(i * 2) % COVERS.library.length]!, title: "gold", flat: true, turn, at: [-0.62 + (random() - 0.5) * 0.03, y, 0.02] };
-    goods.push(setDown(kit, b, "near"), { [i % 2 ? "samt" : "papier"]: [own(kit.paint(kit.place(kit.deform(sheet(0.016, 0.1, 0.0008, 4), (p) => { p.z -= 2.5 * (p.y - 0.05) ** 2; }), { at: [-0.7 + i * 0.05, y + size[0] - 0.045, 0.148] }), { tone: 0.5 }))] });
+    const size: V3 = [0.05 + random() * 0.02, 0.34 - i * 0.02, 0.24], book = put(kit, tome(kit, { size, cover: COVERS.library[(i * 2) % COVERS.library.length]!, title: true, page: -0.5 }), { at: [-0.62 + (random() - 0.5) * 0.03, y, 0.02], rotate: [0, turn, 0] });
+    goods.push(book, { [i % 2 ? "samt" : "papier"]: [own(kit.paint(kit.place(kit.deform(sheet(0.016, 0.1, 0.0008, 4), (p) => { p.z -= 2.5 * (p.y - 0.05) ** 2; }), { at: [-0.7 + i * 0.05, y + size[0] - 0.045, 0.148] }), { tone: 0.5 }))] });
     y += size[0] + 0.0008;
   }
   const wood = (w: number, h: number, d: number, at: V3, turn = 0) => own(kit.place(kit.board(w, h, d, { bevel: 0.003, rim: 0, tone: 0.1 }), { at, rotate: [0, turn, 0] })), box: V3 = [0.84, TOP, 0.1];
