@@ -64,6 +64,14 @@ Die Entscheidung steht in den [Entscheidungen](../entscheidungen.md).
 
 Doku- und Prozessaufgaben laufen über Issues mit dem Label `prozess` und der Vorlage „Prozessaufgabe“. Sie enthalten **keinen Code**. Für Code gilt immer: Story-ID, sonst kein Code.
 
+## Fehler melden
+
+Wer beim Spielen einen Fehler findet, ruft in Claude Code `/bug-report` auf und beschreibt ihn in eigenen Worten. Der Skill fragt nach, was fehlt, und legt nach einem Ja ein Issue mit Label `bug` an: Kategorie, Priorität, geschätzter Aufwand, Schritte zum Nachstellen, zugewiesen an Lars. Ohne Claude Code geht es über das [Formular](https://github.com/MaxNize/PointAndClickAdventure/issues/new?template=bug.yml).
+
+- **Einschätzung:** Priorität und Aufwand im Issue sind ein Vorschlag. Die Felder auf dem Board füllt, wer den Fehler einplant: Hoch = Must, Mittel = Should, Niedrig = Could.
+- **Titel:** Die Anforderungsnummer steht am Ende in Klammern, nie am Anfang. Sonst wird EP-21 in allen Pull Requests rot.
+- **Übersicht:** `/bug-report` mit „Welche Bugs sind offen?“ listet alle nach Priorität.
+
 ## Creative: Arbeit in Kapiteln
 
 Alle Kapitel sind fertig entworfen ([Kapitel](../creative/story/game/kapitel.md), [Spielablauf](../creative/story/game/spielablauf.md)). Jede Person in Creative hat deshalb **einen festen Bereich** und arbeitet ihn Kapitel für Kapitel ab: Prolog, Kapitel 1, Kapitel 2, Kapitel 3. Ist ihr Teil eines Kapitels fertig, macht sie sofort im nächsten Kapitel weiter. Sie wartet nicht auf die anderen Bereiche.
