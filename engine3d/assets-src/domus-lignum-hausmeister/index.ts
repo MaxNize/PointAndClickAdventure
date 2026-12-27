@@ -11,7 +11,7 @@ import { readAdopted } from "../kit/import/delivery.ts";
 import { planFigure } from "../kit/import/figure.ts";
 import { occlusion, type Kept } from "../kit/import/occlusion.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
-import { mix } from "../kit/figur/shape.ts";
+import { mix, smooth } from "../kit/figur/shape.ts";
 import { PLAN } from "./density.ts";
 import { hollows } from "./hollow.ts";
 import { withMop } from "./mopp.ts";
@@ -40,11 +40,13 @@ const { source, nets, anchors } = await planFigure(delivery, changes, withMop), 
 const kept: Look[] = nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), parts: net.parts.filter((n) => parts.has(n)) }));
 /** Der Stiel steht in der Bindehaltung mitten im Unterarm. Er bekäme dort Schatten, die es in keiner Bewegung gibt, und gäbe sie weiter. */
 const free = new Set(["schluessel", "holz", ...nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), full = occlusion({ parts }, free);
-/** Was flach auf der Schürze liegt, verdeckt die Punkte darunter ganz. Reicht ein Dreieck von dort ins Freie, stünde daneben ein schwarzer Fleck. */
-const laid = new Set(["tasche", "band", "schlaufe", "schluessel", "messing", "plakette"]), below = new Set(["schoss", "latz"]), bare = occlusion({ parts: new Map([...parts].filter(([name]) => !laid.has(name))) }, free);
+/** Was flach auf der Schürze liegt, verdeckt die Punkte darunter ganz. Reicht ein Dreieck von dort ins Freie, stünde daneben ein schwarzer Fleck. Die Hände hängen nur in der Bindehaltung so dicht an ihrem Rand. */
+const laid = new Set(["tasche", "band", "schlaufe", "schluessel", "messing", "plakette", "haut", "unterarm"]), below = new Set(["schoss", "latz"]), bare = occlusion({ parts: new Map([...parts].filter(([name]) => !laid.has(name))) }, free);
+/** In der Bindehaltung steckt der Ärmel an der Achsel in der Weste und liegt dort in Falten aufeinander: Er wäre schwarz. Hebt er den Arm, stünden die Dreiecke als dunkle Zacken im hellen Tuch. */
+const over = new Set(["weste", "latz", "band", "schoss"]), loose = occlusion({ parts: new Map([...parts].filter(([name]) => !over.has(name))) }, free);
 /** Kleidung, in deren Falten es dunkler wird */
 const VALLEYS: Readonly<Record<string, number>> = { hose: 0.55, hemd: 0.42, weste: 0.4 }, valleys = new Map(Object.entries(VALLEYS).map(([name, deep]) => [name, hollows(parts.get(name)!, deep)]));
-const shade = (kept: Kept): Float32Array => { const out = full(kept), valley = valleys.get(kept.part.name); if (valley) kept.keep.forEach((v, i) => { out[i]! *= valley[v]!; }); if (/^(haar|bart)$/.test(kept.part.name)) out.forEach((open, i) => { out[i] = mix(0.35, 1, open); }); if (below.has(kept.part.name)) bare(kept).forEach((open, i) => { out[i] = Math.max(out[i]!, 0.86 * open); }); return out; };
+const shade = (kept: Kept): Float32Array => { const out = full(kept), valley = valleys.get(kept.part.name); if (valley) kept.keep.forEach((v, i) => { out[i]! *= valley[v]!; }); if (/^(haar|bart)$/.test(kept.part.name)) out.forEach((open, i) => { out[i] = mix(0.35, 1, open); }); if (kept.part.name === "hemd") loose(kept).forEach((open, i) => { const [x, y, z] = [0, 1, 2].map((k) => kept.part.position[kept.keep[i]! * 3 + k]!) as [number, number, number], arm = Math.abs(x); out[i] = Math.max(out[i]!, 0.62 * open * smooth(0.06, 0.08, arm), 0.56 * smooth(0.075, 0.045, Math.hypot(arm - 0.085, y - 1.205, z))); }); if (below.has(kept.part.name)) bare(kept).forEach((open, i) => { out[i] = Math.max(out[i]!, 0.86 * open); }); return out; };
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 export const domus = (detail: Detail) => defineAsset({
