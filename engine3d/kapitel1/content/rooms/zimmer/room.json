@@ -534,7 +534,7 @@
       "y": 240,
       "facing": "left",
       "walkTo": { "x": 770, "y": 350 },
-      "visibleIf": { "flag": "zeit.s2w3" },
+      "visibleIf": { "all": [{ "flag": "zeit.s2w3" }, { "not": { "flag": "k1.r08.gegangen" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Kupfer. Er lächelt, und seine Hände suchen in leeren Taschen." }],
         "talk": [

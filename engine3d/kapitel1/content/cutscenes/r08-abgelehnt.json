@@ -15,6 +15,7 @@
       "speaker": "fortuna-cuprum-schueler-mit-schulden"
     },
     { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r08.gegangen" },
     { "type": "say", "text": "Er hat gelacht. Die linke Schale steht immer noch unten." },
     { "type": "wait", "ms": 700 },
     { "type": "setFlag", "flag": "k1.r08.vorbei" },

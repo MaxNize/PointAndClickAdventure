@@ -167,7 +167,7 @@
           "path": [{ "t": 0, "position": [3.7, 1.5, 3.1], "target": [4.7, 1.38, 1.2], "fov": 32 }]
         }
       ],
-      "look": { "exposure": [[0, 1], [1.3, 0], [2.2, 0], [4, 1]] },
+      "look": { "exposure": [[0, 0], [2.2, 0], [4, 1]] },
       "plays": [{ "do": "text", "lines": ["Semester 2, Woche 3", "Am Nachmittag"], "at": [2.6, 3.4], "until": 7.2 }]
     },
     "r08-gegeben": {

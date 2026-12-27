@@ -14,6 +14,7 @@
       "speaker": "fortuna-cuprum-schueler-mit-schulden"
     },
     { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r08.gegangen" },
     { "type": "say", "text": "Er nimmt zwei Stufen auf einmal. Man hört es bis hier." },
     { "type": "wait", "ms": 700 },
     { "type": "setFlag", "flag": "k1.r08.vorbei" },
