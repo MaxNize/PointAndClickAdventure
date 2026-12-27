@@ -60,7 +60,8 @@
   "signals": {
     "himmel-je-farbwelt": {
       "when": { "any": [ { "flag": "pruefung.bestanden" }, { "not": { "flag": "pruefung.bestanden" } } ] },
-      "drives": [ { "do": "show", "node": "part:himmelsbahn" } ] },
+      "drives": [ { "do": "show", "node": "part:himmelsbahn" } ]
+    },
     "stand-1": {
       "when": {
         "not": {
