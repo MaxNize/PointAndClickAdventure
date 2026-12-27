@@ -7,15 +7,17 @@ import { Box3, type Mesh, type Object3D } from "three";
 import { createKit, type V3 } from "../kit/index.ts";
 import type { AssetDef } from "../kit/types.ts";
 import bell from "../tore-glocke/index.ts";
+import suitcase from "../tore-koffer/index.ts";
 import lamp from "../tore-laterne/index.ts";
 import hatch from "../tore-luke/index.ts";
+import post from "../tore-poller/index.ts";
 import inscription, { LINES } from "./index.ts";
 
 type Grey = { box: V3; at: V3; turn?: number; hotspot?: string; part?: string };
 type Room = { hotspots: Record<string, { verbs: { look: { text?: string }[] } }> };
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(new URL(`../../kapitel1/${file}`, import.meta.url), "utf8")) as T;
 const { assets } = read<{ assets: { id: string; grey?: Grey[] }[] }>("world3d/tore/base.json"), room = read<Room>("content/rooms/tore/room.json");
-const THINGS: readonly AssetDef[] = [inscription, bell, hatch, lamp];
+const THINGS: readonly AssetDef[] = [inscription, bell, hatch, lamp, suitcase, post];
 
 test("FA-E-40: Die Dinge im Hof der Tore sind dort anzuklicken, wo die Graukästen lagen", async () => {
   for (const def of THINGS) {
