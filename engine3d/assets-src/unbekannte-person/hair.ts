@@ -132,6 +132,12 @@ function underlay(net: Net, head: Head): void {
   placed(net, base);
 }
 
+type Between = (a: number, b: number) => number;
+/** Oben hebt sich hier und da ein Büschel, sonst wäre der Umriss glatt wie ein Helm */
+const airyTuft = (i: number, between: Between): number => between(0.0008, i % 3 === 1 ? 0.0075 : 0.003);
+/** Einzelne Büschel stehen an der Spitze einen Hauch ab, die übrigen legen sich an */
+const curled = (i: number, nape: number, between: Between): number => (i % 5 === 2 && nape < 0.5 ? between(-0.0028, -0.0012) : between(0.0005, 0.0032));
+
 export function buildHair(paint: RGB, bone: number, face: SourcePart): FreshPart {
   const net = new Net("haar", paint), next = rng(77), between = (a: number, b: number) => a + (b - a) * next(), skull = skullOf(face), head: Head = { shell: (d) => Math.max(hull(d), skull(d) + 0.0042) };
   const add = (l: Omit<Lock, "id">, id = next()) => grow(net, head, { ...l, id });
@@ -141,7 +147,7 @@ export function buildHair(paint: RGB, bone: number, face: SourcePart): FreshPart
   for (const { count, up, start, layer, turn: shift } of TIERS) for (let i = 0; i < count; i++) {
     const step = (2 * PI) / count, at = -PI + (i + shift + between(-0.16, 0.16)) * step, off = Math.abs(at), front = smooth(1.15, 0.55, off), nape = smooth(1.9, 2.6, off);
     // Vorn fällt der Pony schräg zur Seite, an der Schläfe streicht es nach hinten, im Nacken gerade hinab
-    const turn = at + 0.2 * front * smooth(-0.95, 0.15, at) + Math.sign(at) * 0.13 * smooth(0.95, 1.3, off) * smooth(2.4, 1.6, off) + between(-0.03, 0.03), bow = mix(0.07 * Math.sign(at) * smooth(0.7, 1.5, off) * smooth(PI, 2.2, off), -0.2 * smooth(-1, 0, at), front) + between(-0.03, 0.03), more = up * mix(1, 0.5, front) * mix(1, 2.1, nape) + between(-0.004, 0.006) * mix(1, 1.5, Math.max(front, nape)), /* Verschiebt das Glanzband: hinten darf es weiter streuen, vorn ergäbe das Flecken */ id = 0.5 + between(-0.5, 0.5) * mix(0.42, 0.64, nape), /* Oben hebt sich hier und da ein Büschel, sonst wäre der Umriss glatt wie ein Helm */ airy = up && nape < 0.5 ? between(0.0008, i % 3 === 1 ? 0.0075 : 0.003) : 0.0016, rise = (layer + (i % 2) * 0.0013) * mix(1, 0.6, nape), /* Einzelne Büschel stehen an der Spitze einen Hauch ab, die übrigen legen sich an */ curl = i % 5 === 2 && nape < 0.5 ? between(-0.0028, -0.0012) : between(0.0005, 0.0032);
+    const turn = at + 0.2 * front * smooth(-0.95, 0.15, at) + Math.sign(at) * 0.13 * smooth(0.95, 1.3, off) * smooth(2.4, 1.6, off) + between(-0.03, 0.03), bow = mix(0.07 * Math.sign(at) * smooth(0.7, 1.5, off) * smooth(PI, 2.2, off), -0.2 * smooth(-1, 0, at), front) + between(-0.03, 0.03), more = up * mix(1, 0.5, front) * mix(1, 2.1, nape) + between(-0.004, 0.006) * mix(1, 1.5, Math.max(front, nape)), /* Verschiebt das Glanzband: hinten darf es weiter streuen, vorn ergäbe das Flecken */ id = 0.5 + between(-0.5, 0.5) * mix(0.42, 0.64, nape), airy = up && nape < 0.5 ? airyTuft(i, between) : 0.0016, rise = (layer + (i % 2) * 0.0013) * mix(1, 0.6, nape), curl = curled(i, nape, between);
     const piece = (k: number, merge: number, l: Pick<Lock, "size" | "steps" | "width" | "thick"> & { more: number; high: number; from?: number }) => {
       const { more: longer, high, from, ...form } = l;
       add({ ...form, flat: up > 0 || form.size !== "wide", turn: turn + k * step * (1 - merge), up: more + longer, start: from ?? start, bow: bow + k * step * 0.3 * merge, layer: rise + high, lift: airy, curl: curl + between(0, 0.001) }, clamp(id + between(-0.14, 0.14)));

@@ -25,24 +25,34 @@ function dense(track: KeyframeTrack, seconds: number): KeyframeTrack {
 }
 const JOINT = /^(index|middle|ring|pinky)_([lr])_([012])\.quaternion$/;
 
+/** Zu welchem Finger, welcher Seite und welchem Glied eine Spur gehört, und wie weit es in jedem Augenblick am Mantel nachgibt */
+type Joint = { finger: string; side: string; k: number; gives: ((t: number) => number) | undefined };
+function jointOf(track: string, clip: string): Joint | undefined {
+  const found = JOINT.exec(track);
+  if (!found) return undefined;
+  const [finger, side, joint] = found.slice(1) as [string, string, string], k = Number(joint), own = GIVES[clip];
+  return { finger, side, k, gives: own?.side === side ? (t) => own.by(t) * own.joints[k]! : undefined };
+}
+
 export function hanging(source: Source): AnimationClip[] {
   const rest = new Map(source.bones.map((b) => [b.name, b.quaternion] as const)), q = new Quaternion(), aim = new Quaternion(), turn = new Euler();
   /** Drehung gegenüber der Bindehaltung an der Stelle `i` */
   const own = (track: KeyframeTrack, i: number): Quaternion => { q.fromArray(track.values, i * 4).premultiply(rest.get(track.name.split(".")[0]!)!.clone().invert()); return q.w < 0 ? q.set(-q.x, -q.y, -q.z, -q.w) : q; };
   const bend = (r: Quaternion): number => (2 * Math.abs(Math.asin(clamp(r.z, -1, 1)))) / DEG;
+  const loosened = (given: KeyframeTrack, middle: KeyframeTrack, { finger, side, k, gives }: Joint, { name, duration }: AnimationClip): KeyframeTrack => {
+    const [track, lead] = gives ? [dense(given, duration), dense(middle, duration)] : [given, middle], [lean, ...curl] = LOOSE[finger]!, sign = side === "l" ? 1 : -1, values = Float32Array.from(track.values), bone = rest.get(track.name.split(".")[0]!)!;
+    for (let i = 0; i < track.times.length; i++) {
+      // Beim Gehen öffnet die Lieferung die Hand im Takt ein wenig, das bleibt als kleiner Ausschlag
+      const now = bend(own(lead, Math.min(lead.times.length - 1, i))), open = gives ? gives(track.times[i]!) : 0, share = name === "walk" ? 1 : smooth(OPEN, HANGS, now), swing = mix(0.8, 1, clamp(now / 25));
+      aim.setFromEuler(turn.set(k ? 0 : lean * DEG, 0, sign * curl[k]! * swing * DEG));
+      bone.clone().multiply(own(track, i).clone().slerp(aim, share)).multiply(aim.setFromEuler(turn.set(0, 0, -sign * open * DEG))).toArray(values, i * 4);
+    }
+    return new QuaternionKeyframeTrack(track.name, Array.from(track.times), Array.from(values));
+  };
   return source.clips.map((clip) => {
-    const at = (name: string) => clip.tracks.find((t) => t.name === `${name}.quaternion`), gives = GIVES[clip.name];
-    const tracks = clip.tracks.map((given) => {
-      const [, finger, side, joint] = JOINT.exec(given.name) ?? [], yields = side !== undefined && gives?.side === side, track = yields ? dense(given, clip.duration) : given, found = side && at(`middle_${side}_1`), lead = found && yields ? dense(found, clip.duration) : found;
-      if (!finger || !lead) return track;
-      const [lean, ...curl] = LOOSE[finger]!, sign = side === "l" ? 1 : -1, k = Number(joint), values = Float32Array.from(track.values), bone = rest.get(track.name.split(".")[0]!)!;
-      for (let i = 0; i < track.times.length; i++) {
-        // Beim Gehen öffnet die Lieferung die Hand im Takt ein wenig, das bleibt als kleiner Ausschlag
-        const now = bend(own(lead, Math.min(lead.times.length - 1, i))), open = yields ? gives!.by(track.times[i]!) * gives!.joints[k]! : 0, share = clip.name === "walk" ? 1 : smooth(OPEN, HANGS, now), swing = mix(0.8, 1, clamp(now / 25));
-        aim.setFromEuler(turn.set(k ? 0 : lean * DEG, 0, sign * curl[k]! * swing * DEG));
-        bone.clone().multiply(own(track, i).clone().slerp(aim, share)).multiply(aim.setFromEuler(turn.set(0, 0, -sign * open * DEG))).toArray(values, i * 4);
-      }
-      return new QuaternionKeyframeTrack(track.name, Array.from(track.times), Array.from(values));
+    const tracks = clip.tracks.map((track) => {
+      const joint = jointOf(track.name, clip.name), middle = joint && clip.tracks.find((t) => t.name === `middle_${joint.side}_1.quaternion`);
+      return joint && middle ? loosened(track, middle, joint, clip) : track;
     });
     const next = new AnimationClip(clip.name, clip.duration, tracks);
     next.userData = clip.userData;
