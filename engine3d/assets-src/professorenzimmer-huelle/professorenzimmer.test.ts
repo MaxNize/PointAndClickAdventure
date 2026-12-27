@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { Vector3 } from "three";
+import { type Mesh, type Object3D, Vector3 } from "three";
 import { DOOR, HOLE } from "../lagertuer/index.ts";
 import { createKit } from "../kit/index.ts";
 import { areaOf, bead, shatter } from "../kit/mend.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import { netLight } from "../professor-fenster/net.ts";
+import birds from "../professor-voegel/index.ts";
+import decor from "../professor-wand/index.ts";
+import { shell } from "./box.ts";
 import { arch, STORE, STORE_DOOR, WINDOW } from "./measures.ts";
 
 type Box = { box: V3; at: V3; part?: string; hotspot?: string };
@@ -75,4 +78,27 @@ test("FA-E-32: kit/mend: Scherben füllen die Fläche ganz, und jede Naht ist ei
   let volume = 0;
   for (let i = 0; i < index.index!.count; i += 3) volume += at(i).dot(at(i + 1).cross(at(i + 2))) / 6;
   assert.ok(volume > 0.4 * 0.01 ** 2, `Rauminhalt ${volume}`);
+});
+/** Alle Punkte eines Assets im Raum. Vögel und Wandschmuck haben ihren Ursprung in der Raumecke. */
+function pointsOf(def: typeof birds): Vector3[] {
+  const root = def.build(createKit(def.id).kit) as Object3D, out: Vector3[] = []; root.updateMatrixWorld(true);
+  root.traverse((o) => { const p = (o as Mesh).geometry?.attributes.position; for (let i = 0; p && i < p.count; i++) out.push(new Vector3().fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); });
+  return out;
+}
+test("FA-E-40: Professorenzimmer: Vögel und Wandschmuck hängen außerhalb des Lichts aus dem Bogenfenster, die Vögel auch gedreht über allen Köpfen", () => {
+  const { position, target, angle } = lights.lagerlampe;
+  for (const name of ["schwalbe", "spanvogel", "faltvogel"]) {
+    const { min, max } = shell(birds, `pivot:${name}`), mid = [0, 2].map((k) => (min[k] + max[k]) / 2), r = Math.hypot(max[0] - min[0], max[2] - min[2]) / 2;
+    assert.ok(min[1] > 2.45, `${name} hängt bis ${min[1].toFixed(2)}`);
+    assert.ok(mid[0] + r < STORE.from || mid[0] - r > STORE.to, `${name} dreht sich vor das Fenster`);
+  }
+  for (const def of [birds, decor]) assert.ok(!pointsOf(def).some((p) => p.z > 0.01 && litThroughWindow(p.toArray() as V3, position, target!, angle!)), `${def.id} steht im Licht`);
+});
+test("FA-E-40: Professorenzimmer: Der Wandschmuck bleibt an den Wänden, über dem Sockel und weg von Türen und Öllampen", () => {
+  for (const { x, y, z } of pointsOf(decor)) {
+    const deep = Math.min(x, 9 - x, z);
+    assert.ok(deep > -0.01 && deep < 0.16 && y > 1, `${[x, y, z].map((v) => v.toFixed(2)).join(" | ")}`);
+    if (z < 0.1) assert.ok(Math.abs(x - 4.5) > 1.75, `vor Lagertür oder Öllampe: x ${x.toFixed(2)}`);
+    if (x > 8.8) assert.ok(z > 1.85, `vor der Tür zum Gang: z ${z.toFixed(2)}`);
+  }
 });

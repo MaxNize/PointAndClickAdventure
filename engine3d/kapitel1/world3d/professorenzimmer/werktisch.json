@@ -1,4 +1,9 @@
 {
   "schemaVersion": 1,
+  "motions": {
+    "schwalbe": { "type": "sway", "node": "pivot:schwalbe", "deg": 16, "sec": 23 },
+    "spanvogel": { "type": "sway", "node": "pivot:spanvogel", "deg": 21, "sec": 29 },
+    "faltvogel": { "type": "sway", "node": "pivot:faltvogel", "deg": 26, "sec": 19 }
+  },
   "parts": { "schluessel-krumm": { "drives": [{ "do": "show", "node": "part:schluessel-krumm" }] } }
 }
