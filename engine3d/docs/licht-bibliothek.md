@@ -13,7 +13,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md). Farben und Stil folgen dem [Lehrsa
 | `regalschein-links`, `-rechts` | gebacken: der Abglanz auf den Seitenregalen |
 | `schein` | was der Teppich vor dem Pult zurückwirft |
 
-- **Die Seite** (`pult.json`, Phase `lesen`) besteht aus vier Streifen, die aneinanderhängen: `pivot:seite` bis `seite-4`. So wölbt sie sich. Der Klang `fabula-blaettert` hängt an derselben Phase. Nach dem Wenden springt sie flach liegend in einem Bild zurück, darunter liegt auf beiden Seiten eine gleiche. Ihre Ruhewinkel folgen aus `TILT` in `bibliothek-pult/book.ts`, ein Test vergleicht beide.
+- **Die Seite** (`pult.json`, Phase `lesen`) besteht aus vier Streifen, die aneinanderhängen: `pivot:seite` bis `seite-4`. So wölbt sie sich. Die Klänge `seite-fliegt` und `fabula-blaettert` hängen an derselben Phase. Nach dem Wenden springt sie flach liegend in einem Bild zurück, darunter liegt auf beiden Seiten eine gleiche. Ihre Ruhewinkel folgen aus `TILT` in `bibliothek-pult/book.ts`, ein Test vergleicht beide.
 - **Papier und Goldschrift:** Die Seiten sind `bild`, also ohne Raumlicht. `papier` wird im Strahl orange und sieht aus wie eine Lampe. Auch die Zeilen darauf sind `bild`, in blasser Tinte (`INK`) und feiner als 3 mm: Dunkel und dick sahen sie von Nahem wie Balken aus. Die Titel sind angelaufenes Messing (`TITLE` in `shelf.ts`), denn `gold` glüht im Abglanz wie Seelenlicht, blankes Messing wie lauter Lämpchen.
 - **Höhe der Lampe:** Sie sitzt tiefer als die Spitze der stehenden Seite. Höher gestellt, bliebe der Schatten der Seite unten am Boden.
 - **Freie Sicht für den Abglanz:** Rechts auf dem Pult bleibt alles unter 9 cm. Was höher ist, steht als Schatten vor den Regalen.

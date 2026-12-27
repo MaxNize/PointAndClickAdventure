@@ -8,6 +8,7 @@ import { DOORWAY } from "../../assets-src/kit/doorway.ts";
 import { leaf, TILT } from "../../assets-src/bibliothek-pult/book.ts";
 import { createKit } from "../../assets-src/kit/index.ts";
 import { HATCH, ROOM } from "../../assets-src/bibliothek-huelle/measures.ts";
+import { PAGE_FLIGHT } from "../features/sound/blocks/magazin.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { sampleKeys } from "./motions.ts";
 
@@ -15,7 +16,8 @@ const read = (path: string) => JSON.parse(readFileSync(`${ROOT}kapitel1/world3d/
 type Keys = Parameters<typeof sampleKeys>[0];
 type Lamp = { position: number[]; target: number[]; shadow?: string; bake?: string };
 const { motions, phases } = read("bibliothek/pult") as { motions: Record<string, { phase: string; keys: Keys }>; phases: Record<string, { rpm: number }> };
-const sound = read("bibliothek/sounds").sounds["fabula-blaettert"] as { phase: string; at: number[] };
+type Timed = { phase: string; at: number[] };
+const { "seite-fliegt": sound, "fabula-blaettert": lands } = read("bibliothek/sounds").sounds as Record<string, Timed> as { "seite-fliegt": Timed; "fabula-blaettert": Timed };
 const { abglanz, strahl } = read("bibliothek/lights").lights as Record<string, Lamp>;
 
 test("FA-E-41: Die Seite hebt sich genau dann, wenn ihr Klang beginnt, und liegt sonst still", () => {
@@ -29,6 +31,15 @@ test("FA-E-41: Die Seite hebt sich genau dann, wenn ihr Klang beginnt, und liegt
   }
   assert.equal(lifts.length, sound.at.length);
   lifts.forEach((t, i) => assert.ok(Math.abs(t - sound.at[i]!) * sec < 0.35, `Seite ${i + 1}: Bild ${t.toFixed(3)}, Klang ${sound.at[i]}`));
+});
+
+test("FA-E-52: Das Papier raschelt, bevor die Seite liegt, und zu jedem Flug genau einmal", () => {
+  const { keys } = motions.seite!, sec = 60 / phases.lesen!.rpm, end = keys.filter(([, , how]) => how === "out").map(([t]) => t);
+  assert.deepEqual([lands.phase, lands.at.length, end.length], ["lesen", sound.at.length, sound.at.length]);
+  lands.at.forEach((t, i) => {
+    assert.ok(Math.abs((t - sound.at[i]!) * sec - 1.6) < 0.05, `Seite ${i + 1}: raschelt ${((t - sound.at[i]!) * sec).toFixed(2)} s nach dem Abheben`);
+    assert.ok(Math.abs((end[i]! - sound.at[i]!) * sec - PAGE_FLIGHT) < 0.05, `Seite ${i + 1}: Bild und Klang sind verschieden lang`);
+  });
 });
 
 test("FA-E-41: Liegt die Seite, folgt jeder Streifen genau der Wölbung des Buchs, rechts wie links", () => {
