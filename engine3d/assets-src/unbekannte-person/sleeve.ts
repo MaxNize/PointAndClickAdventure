@@ -66,8 +66,8 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing): 
       return t > 1.7 ? around(arm, side, a, t, (groove((END - t) * 0.212 - 0.021) + 0.0006 * smooth(0.0225, 0.0195, (END - t) * 0.212)) * 0.9) : smoothArm(u, w);
     }), { closed: true });
     evenWeave(cloth, from, COLS + 1);
-    // Boden im Ärmel, sonst sähe man an der Hand vorbei hinein
-    const wrist = (u: number, t: number) => { const a = u * Math.PI * 2; return arm.at(t).addScaledVector(arm.x, Math.sin(a) * 0.012).addScaledVector(arm.z(t), Math.cos(a) * 0.014); };
+    // Boden im Ärmel. Er endet erst im Inneren des Handgelenks: Dreht sich die Hand, bliebe sonst neben ihr ein Spalt, durch den man in den Raum sieht.
+    const wrist = (u: number, t: number) => { const a = u * Math.PI * 2; return arm.at(t).addScaledVector(arm.x, Math.sin(a) * 0.004).addScaledVector(arm.z(t), Math.cos(a) * 0.004); };
     lining.grid(24, 3, hand((u, v) => around(arm, side, u * Math.PI * 2, 1.73, -0.0032).lerp(wrist(u, 1.69), v)), { closed: true });
   }
 }

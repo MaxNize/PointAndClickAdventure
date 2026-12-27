@@ -113,7 +113,7 @@ function closed(net: Net): void {
 
 export function buildCoat({ cloth, lining, start }: Sewing): void {
   const right = frontAt("over"), left = mirrored(frontAt("under"));
-  start("right"); panel(cloth, FRONT, right, { left: true }); lined(lining, 22, right, [0, 1.03], { left: true });
-  start("left"); panel(cloth, FRONT, left, { right: true }); lined(lining, 22, left, [-0.03, 1], { right: true });
-  start("back"); panel(cloth, BACK, backAt, {}); lined(lining, 40, backAt, [-0.015, 1.015], {}); closed(lining);
+  start("right"); panel(cloth, FRONT, right, { left: true }); lined(lining, 22, right, [0, 1.06], { left: true });
+  start("left"); panel(cloth, FRONT, left, { right: true }); lined(lining, 22, left, [-0.06, 1], { right: true });
+  start("back"); panel(cloth, BACK, backAt, {}); lined(lining, 40, backAt, [-0.04, 1.04], {}); closed(lining);
 }

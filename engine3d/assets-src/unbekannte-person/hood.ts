@@ -50,7 +50,12 @@ export const hoodAt: Surface = (u, v) => {
   return low < rest ? onTrunk(p, rest) : p;
 };
 
-export function buildHood({ cloth, start }: Sewing): void {
+/** Futter im hängenden Teil: Sonst sähe man von der Seite zwischen Kapuze und Rücken durch sie hindurch. */
+const inner: Surface = (a, b) => {
+  const u = mix(0.24, 0.76, a), v = mix(0.56, 0.99, b), e = 0.008, p = hoodAt(u, v), out = hoodAt(u, Math.min(1, v + e)).sub(hoodAt(u, v - e)).cross(hoodAt(u + e, v).sub(hoodAt(u - e, v))).normalize();
+  return p.addScaledVector(out, -0.0022);
+};
+export function buildHood({ cloth, lining, start }: Sewing): void {
   start("hood");
-  cloth.grid(150, 46, hoodAt);
+  cloth.grid(150, 46, hoodAt); lining.grid(30, 9, inner, { flip: true });
 }
