@@ -11,7 +11,7 @@
       "cond": { "all": [{ "flag": "splitter.aufnahmepruefung" }, { "not": { "hasItem": "splitter" } }] },
       "then": [{ "type": "addItem", "item": "splitter" }]
     },
-    { "type": "wait", "ms": 6500 },
+    { "type": "wait", "ms": 8500 },
     { "type": "say", "text": "Erste Vorlesung. Links ist die Tür." }
   ]
 }
