@@ -14,8 +14,8 @@
 - **Der echte Hausmeister ist tot,** als Gold im Tresor der Gründerfamilie. *(Fabian, Änderungsvorschläge, ersetzt „lebt leer in den Verliesen“ aus KI-11)*
 - Er war unglücklich mit seinem Job. *(Fabian, FG-19)* Darum brach er die Regel „einmal pro Woche“: Er suchte Trost im Beten, wie andere im Trinken. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-20)*
 - In Kapitel 1 räumt er das Magazin der Bibliothek ein. Mit Splitter weiß Vita durch ihn, wo ein Buch steht (Quelle eines fremden Wissens). *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* Klebt Vita in K1-R01 den Schlüssel falsch, öffnet er mit dem Universalschlüssel *(Fabian, 2026-12-23)*. In K1-R06 zeigt sie ihm die Lagernotiz, und er schließt das Materiallager auf *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*.
-- In Kapitel 2 sahen Zeugen ihn nachts am Meteor, als der Bruder der Zimmerpartnerin „heilig wurde“. Danach trug er etwas in den Kellerflügel (K2-R05). Er schließt jeden Abend ab und prüft die Tür mit einem Blick (K2-R06). *(Fabian, aus einem KI-Vorschlag)*
-- Vita und die Zimmerpartnerin folgen ihm nachts in den Kellerflügel (K2-R07). Danach wissen sie: Er betet nie, sein Material fühlt sich falsch an. Benutzt Vita einen Splitter, dreht er sich um, sieht sie an und geht weiter: Das Wesen schützt seinen Wirt. *(Fabian, 2026-12-12)*
+- In Kapitel 2 sahen Zeugen ihn nachts am Meteor, als der Bruder der Zimmerpartnerin „heilig wurde“. Danach trug er etwas in den Kellerflügel (K2-R05). Er schließt jeden Abend ab *(Fabian, aus einem KI-Vorschlag)*. Er prüft die Tür gründlich, außer er ist spät dran, dann wirft er nur einen Blick darauf. Was ihn auf seiner Runde stört, bringt er zwanghaft in Ordnung, immer in derselben Weise (K2-R06). *(Fabian, 2026-12-27, ersetzt „prüft die Tür mit einem Blick“)*
+- Vita und die Zimmerpartnerin folgen ihm nachts in den Kellerflügel (K2-R07). Danach wissen sie: Er betet nie, sein Material fühlt sich falsch an. Benutzt Vita einen Splitter, dreht er sich um, sieht sie an und geht weiter: Das Wesen schützt seinen Wirt. *(Fabian, 2026-12-12)* Er geht dabei ganz ohne Licht, er braucht keins. Hinter einer Tür übt er alte Sätze. *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - In Kapitel 3 gesteht Gutta, dass er ein Homunkulus ist. *(Fabian, OP-67)*
 
 ## Charakter
@@ -41,6 +41,7 @@ Als Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
 
 - „Abends wird abgeschlossen. Abends wird immer abgeschlossen.“
 - „Schwefel? Ja. Schwefel. Den hat jemand verschüttet. Das sagt man so.“
+- (K2-R07, allein hinter einer Tür) „Beten? Ja. Früher. Das sagt man so.“ und „Der letzte Heilige war schwer. Den musste ich tragen.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - (beim Ausbrennen, das Wesen spricht) „Komm zu mir. Ausbreiten.“
 
 ## Darstellung

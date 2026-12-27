@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "phases": { "auge": { "part": "auge", "rpm": 5, "upSec": 0.1, "downSec": 0.1 } },
+  "motions": {
+    "lagertuer": {
+      "type": "pose",
+      "node": "pivot:lagertuer",
+      "a": {},
+      "b": { "ry": -100 },
+      "hz": 0.42,
+      "damping": 0.8
+    },
+    "lid": {
+      "type": "cycle",
+      "node": "pivot:lid",
+      "phase": "auge",
+      "channel": "rx",
+      "keys": [[0, 0], [0.3, 0], [0.31, 54], [0.325, 0], [0.71, 0], [0.72, 54], [0.732, 6], [0.742, 54], [0.757, 0], [1, 0]]
+    },
+    "blick": {
+      "type": "cycle",
+      "node": "pivot:blick",
+      "phase": "auge",
+      "channel": "x",
+      "keys": [[0, 0], [0.16, 0], [0.18, 0.002], [0.3, 0.002], [0.33, 0], [0.5, 0], [0.52, -0.002], [0.66, -0.002], [0.69, 0], [1, 0]]
+    }
+  },
+  "parts": {
+    "lagertuer-zu": {
+      "drives": [{ "do": "show", "node": "part:lagertuer-zu" }, { "do": "light", "light": "tuerspalt" }, { "do": "light", "light": "schluessellicht" }]
+    },
+    "lagertuer-offen": {
+      "drives": [{ "do": "pose", "motion": "lagertuer" }, { "do": "light", "light": "lagerschein", "ms": 900, "offMs": 900 }]
+    },
+    "auge": { "drives": [{ "do": "show", "node": "part:auge" }, { "do": "motion", "motion": "lid" }, { "do": "motion", "motion": "blick" }] }
+  }
+}
