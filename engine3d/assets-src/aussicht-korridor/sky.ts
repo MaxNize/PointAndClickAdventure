@@ -9,7 +9,7 @@ import { bend, clamp, HORIZON, type Hour, heightAt, isDay, mix, MOON, type Paint
 const STOPS: Record<Hour, readonly (readonly [number, number])[]> = {
   tag: [[-20, 0xffdc9c], [0, 0xffd08a], [1.2, 0xf8ac66], [3.2, 0xe07c52], [5.6, 0xb8554c], [8.4, 0x8a4450], [12.5, 0x5c3454], [18, 0x3c2c56], [34, 0x1e2048]],
   glut: [[-20, 0x842418], [0, 0xd6401e], [0.6, 0xb82e20], [1.6, 0x7c202c], [3, 0x4a1640], [5, 0x2c1444], [8.5, 0x1b103a], [14, 0x130b26], [34, 0x0a0716]],
-  abend: [[-20, 0x4a2036], [0, 0x4e2038], [0.9, 0x3a1c40], [2.6, 0x251844], [6, 0x181238], [12, 0x100d2a], [34, 0x090818]],
+  abend: [[-20, 0x3c2c7c], [0, 0x402e7e], [0.9, 0x342c82], [2.6, 0x262474], [6, 0x1b1b5c], [12, 0x111344], [34, 0x0a0c26]],
   silber: [[-20, 0xf7fafc], [0, 0xf4f8fc], [1.2, 0xe9f0f6], [3.2, 0xd6e1ea], [5.6, 0xc1cfdd], [8.4, 0xafbfcf], [12.5, 0x9eafc2], [18, 0x98a8bb], [34, 0x8f9fb2]],
   silbernacht: [[-20, 0x7484a8], [0, 0x6e7fa6], [1.4, 0x566892], [3.6, 0x3e4f7c], [7.5, 0x2a3862], [13, 0x1b264a], [34, 0x101830]],
 };
@@ -18,7 +18,7 @@ type Look = { cloud: number; lit: number; glow: number; wide: number; strong: nu
 const SOFT = { cover: 0.72, from: 0.47, hard: 3.4, gleam: 0.8, rim: 4 } as const;
 const LOOK: Record<Hour, Look> = {
   tag: { cloud: 0x7c3a48, lit: 0xffc888, glow: 0xfff0c0, wide: 0.36, strong: 0.85, ...SOFT },
-  glut: { cloud: 0x1a0a28, lit: 0xf04a22, glow: 0xff5a28, wide: 0.55, strong: 0.88, cover: 0.95, from: 0.39, hard: 6.5, gleam: 0.95, rim: 6.5 },
+  glut: { cloud: 0x1a0a28, lit: 0xf04a22, glow: 0xe8441e, wide: 0.55, strong: 0.88, cover: 0.95, from: 0.39, hard: 6.5, gleam: 0.95, rim: 6.5 },
   abend: { cloud: 0x0c0a1c, lit: 0x7f7cc8, glow: 0xa8a6ea, wide: 0.6, strong: 0.5, ...SOFT, cover: 0.85 },
   silber: { cloud: 0xa7b7c8, lit: 0xf3f7fb, glow: 0xfbfdfe, wide: 0.36, strong: 0.85, ...SOFT },
   silbernacht: { cloud: 0x2a3654, lit: 0xccd8f4, glow: 0xdce6fc, wide: 0.5, strong: 0.65, ...SOFT },
@@ -56,6 +56,11 @@ function stars(kit: Kit, p: Painting, hour: Hour): void {
 
 /** Halbmesser im Fenster. Die Glut steht groß und tief hinter dem Dunst */
 const RADIUS: Record<Hour, number> = { tag: 0.075, glut: 0.105, abend: 0.115, silber: 0.075, silbernacht: 0.115 };
+/** Die Sonne im Prolog, gemalt statt leuchtend: So bleibt sie tiefrot, oben heller als unten im Dunst. */
+export function ember(p: Painting): void {
+  const size = RADIUS.glut, n = 48, low = heightAt(SUN[1] - size, SUN_AT), high = heightAt(SUN[1] + size, SUN_AT);
+  p.shape(Array.from({ length: n }, (_, i): V2 => { const a = (i / n) * Math.PI * 2; return [SUN[0] + Math.cos(a) * size, SUN[1] + Math.sin(a) * size]; }), SUN_AT, (q) => mix(rgb(0xf0341c), rgb(0xff9a48), (q[1] - low) / (high - low)));
+}
 /** Schmale Wolkenbänke quer vor der Sonne: Sie steht dahinter. Zu den Enden hin lösen sie sich im Himmel auf, unten glühen sie. */
 const STREAKS: readonly (readonly [x: number, y: number, wide: number, high: number])[] = [[-2.5, 2.71, 0.62, 0.032], [-2.7, 2.642, 0.5, 0.022], [-2.36, 2.758, 0.34, 0.012], [-2.42, 2.6, 0.3, 0.011]];
 const PARTS = 28;

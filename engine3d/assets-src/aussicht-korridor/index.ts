@@ -9,9 +9,9 @@ import { disc } from "./sky.ts";
 /** Nachbarn mit gleicher Farbe teilen sich ihre Ecken: gleiches Bild, weniger als die halbe Datei. Nur hier, das Modell des Lehrsaals bleibt, wie es gebacken ist. */
 const joined = (painting: BufferGeometry): BufferGeometry => mergeVertices(painting, 1e-6);
 const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow = value; return o; };
-/** Risse des Incendiums: Stärke. Sonne und Mond: Material und Stärke, im Silber steht keine Scheibe am Himmel */
-const LIT: Record<Exclude<Hour, "tag">, { cracks: number; disc?: readonly ["leuchten-glut" | "leuchten-mond", number] }> = {
-  glut: { cracks: 1, disc: ["leuchten-glut", 1.5] }, abend: { cracks: 1.1, disc: ["leuchten-mond", 0.95] },
+/** Risse des Incendiums: Stärke. Mond: Material und Stärke. Die Sonne der Glut ist gemalt, im Silber steht keine am Himmel */
+const LIT: Record<Exclude<Hour, "tag">, { cracks: number; disc?: readonly ["leuchten-mond", number] }> = {
+  glut: { cracks: 1 }, abend: { cracks: 1.1, disc: ["leuchten-mond", 0.95] },
   silber: { cracks: 0.75 }, silbernacht: { cracks: 1.1, disc: ["leuchten-mond", 0.95] },
 };
 

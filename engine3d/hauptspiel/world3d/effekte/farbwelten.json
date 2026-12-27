@@ -6,7 +6,7 @@
       "lampe": 1, "glas": 1
     },
     "nigredo": {
-      "sonne": ["#e04a28", 1.1], "himmel": ["#5a4c9c", 2], "nacht": ["#7f8cff", 1.35], "schatten": ["#3e2e94", 1.7], "dunst": ["#8c2c48", 0.9],
+      "sonne": ["#e04a28", 1.35], "himmel": ["#5a4c9c", 1.7], "nacht": ["#7f8cff", 1.7], "schatten": ["#452694", 1.7], "dunst": ["#8c2c48", 0.9],
       "lampe": 0.85, "glas": 0.6
     }
   },

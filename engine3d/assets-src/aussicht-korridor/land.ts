@@ -5,7 +5,7 @@ import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { heightAt, HORIZON, type Hour, isDay, mix, Painting, PALETTE, rgb, scaleAt, seen, STONE, type Tone } from "./brush.ts";
 import { coat, DEPTH, depthOf, type Face, type Light, ring, rock, unitOf } from "./ring.ts";
-import { sky, streaks } from "./sky.ts";
+import { ember, sky, streaks } from "./sky.ts";
 
 type Ridge = { r: number; y: number; rough: number; tone: Tone; haze: Tone; rim: Tone; ground: Tone };
 function ridge(kit: Kit, p: Painting, { r, y, rough, tone, haze, rim, ground }: Ridge): void {
@@ -126,7 +126,7 @@ export function view(kit: Kit, hour: Hour): { painting: BufferGeometry; cracks: 
   const p = new Painting(), c = PALETTE[hour], haze = rgb(c.haze), near = rgb(c.near), day = isDay(hour), far = (fog: number) => ({ tone: mix(rgb(c.town), haze, fog), haze, ground: near });
   const b: Brush = { p, dark: near, soft: mix(near, haze, 0.16), rim: mix(rgb(c.rim), near, day ? 0.2 : 0.45), lamp: mix(rgb(c.lamp), near, day ? 0.15 : 0.02) };
   sky(kit, p, hour);
-  if (hour === "glut") streaks(kit, p);
+  if (hour === "glut") { ember(p); streaks(kit, p); }
   ridge(kit, p, { r: 43.5, y: HORIZON - 0.03, rough: 0.14, ...far(0.72), rim: mix(rgb(c.rim), haze, 0.35) });
   const { back, front } = ring(kit.rng("ring-korridor"));
   arena(p, back, LIGHT[hour]);
