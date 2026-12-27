@@ -2,7 +2,7 @@
 // jede falsche Antwort gleich da, deshalb steckt sein Bart in einem Klumpen Leim und zeigt weder Form noch Kerbe
 // (docs/licht-professorenzimmer.md, Regel 4). Liegt entlang X, Mitte im Ursprung, unten bei y = 0.
 import type { BufferGeometry } from "three";
-import { bead, crack, EVEN, oldBrass, runs, shaft } from "../abgebrochener-schluessel/schaft.ts";
+import { bead, crack, EVEN, runs, shaft } from "../abgebrochener-schluessel/schaft.ts";
 import type { V3 } from "../kit/solid.ts";
 import type { Goods } from "../kit/stores.ts";
 import type { Kit } from "../kit/types.ts";
@@ -14,7 +14,7 @@ const edges = LONG.slice(1).map((_, i) => crack(i * 1.9 + 0.4, 0.003));
 
 /** Dreipass als Griff, wie am heilen Schlüssel */
 function bow(kit: Kit, y: number): BufferGeometry[] {
-  const loops = [90, 210, 330].map((deg) => { const a = (deg * Math.PI) / 180; return kit.tube(kit.circle(0.0185, 36).map(([u, v]): V3 => [u + Math.cos(a) * 0.0232, y + 0.036 + Math.sin(a) * 0.0232 + v, 0]), 0.0055, { closed: true, radial: 10 }); });
+  const loops = [90, 210, 330].map((deg) => { const a = (deg * Math.PI) / 180; return kit.tube(kit.circle(0.0185, 28).map(([u, v]): V3 => [u + Math.cos(a) * 0.0232, y + 0.036 + Math.sin(a) * 0.0232 + v, 0]), 0.0055, { closed: true, radial: 10 }); });
   return [...loops, kit.lathe([[0, y - 0.002], [R, y - 0.002], [0.0112, y + 0.004], [0.0066, y + 0.011], [0.0058, y + 0.018], [0, y + 0.018]], { segments: 28, bevel: 0.0006 })];
 }
 /** Der Bart unter dem Klumpen: nur seine Oberkante schaut heraus */
@@ -36,5 +36,8 @@ export function crookedKey(kit: Kit): Goods {
   });
   // Aus dem Stand auf den Tisch gelegt: Y wird X, die Schauseite zeigt nach oben
   const lay = (g: BufferGeometry) => kit.place(kit.place(g, { rotate: [0, 0, -90] }), { rotate: [-90, 0, 0], at: [-0.148, R + 0.0045, 0] });
-  return { messing: [oldBrass(kit, lay(kit.merge(metal)))], papier: glue.map((g) => kit.paint(lay(g), { tone: 0.1, wear: 0.5 })) };
+  // Blanker als das gefundene Stück: Auf dem Tisch ist wenig Licht, altes Messing bliebe schwarz. Kleine Dellen brechen das Spiegelbild der dunklen Decke
+  const beaten = kit.deform(lay(kit.merge(metal)), (p) => { p.y += 0.0011 * (kit.noise(p.x * 150, p.y * 150, p.z * 150) - 0.5); p.z += 0.0011 * (kit.noise(p.x * 150, p.y * 150, p.z * 150 + 40) - 0.5); });
+  const bright = kit.paint(kit.paint(beaten, { wear: 1, tone: 1 }), { dirt: 0.55, wear: 0.2, where: ([x, y, z]) => Math.max(0, kit.noise(x * 70, y * 70, z * 70) - 0.6) * 2.5 }); bright.userData.painted = true;
+  return { messing: [bright], papier: glue.map((g) => kit.paint(lay(g), { tone: 0.75, wear: 0.6 })) };
 }

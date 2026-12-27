@@ -64,7 +64,7 @@ export function shavings(kit: Kit, up: number): Goods {
   /** Ein Span: schmal am Fuß, vorn breit mit gekerbter Spitze */
   const chip = (long: number, wide: number) => kit.extrude([[0, -0.0035], [long * 0.45, -wide * 0.5], [long * 0.86, -wide * 0.56], [long, 0], [long * 0.86, wide * 0.56], [long * 0.45, wide * 0.5], [0, 0.0035]], { depth: 0.0016, bevel: 0, rim: 0 });
   const lay = (g: BufferGeometry, turn: number, tilt: number, at: V3) => kit.place(kit.place(g, { rotate: [-90, 0, 0] }), { rotate: [0, turn, tilt], at });
-  const tint = (g: BufferGeometry) => own(kit.paint(g, { tone: 0.35 - random() * 0.9, wear: 0.2 }));
+  const tint = (g: BufferGeometry) => own(kit.paint(g, { tone: 0.8 - random() * 0.8, wear: 0.2 }));
   for (const s of [1, -1]) for (let i = 0; i < n; i++) { const t = i / (n - 1), turn = -s * mix(62, 128, t); out.push(tint(lay(chip(mix(0.23, 0.13, t ** 1.3), 0.026), turn, 9 + random() * 4, [0.028 - t * 0.05, DY + 0.008 - t * 0.003 + (i % 2) * 0.0022, s * 0.012]))); }
   for (let i = 0; i < 9; i++) { const t = i / 8 - 0.5; out.push(tint(lay(chip(0.17 - Math.abs(t) * 0.05, 0.023), 180 + t * 78, 8 + (i % 2) * 0.9, [-0.06, DY + 0.002 + (i % 2) * 0.0022, 0]))); }
   const body = carved(kit, [[-0.085, DY, 0.006, 0.01], [-0.05, DY - 0.002, 0.015, 0.016], [0, DY, 0.021, 0.02], [0.04, DY + 0.005, 0.021, 0.018], [0.07, DY + 0.02, 0.015, 0.012], [0.09, DY + 0.038, 0.015, 0.0125], [0.106, DY + 0.043, 0.0135, 0.011], [0.12, DY + 0.041, 0.007, 0.006], [0.148, DY + 0.034, 0.0008, 0.0008]], 10);

@@ -15,13 +15,13 @@ const OUT = 0.001;
 
 export default defineAsset({
   id: "professor-wand",
-  budget: { triangles: 75000, size: [9, 1.75, 3.35], tolerance: 0.2 },
+  budget: { triangles: 58000, size: [9, 1.5, 3.35], tolerance: 0.2 },
   build(kit) {
     kit.ambient({ distance: 0.06, growth: 0.1, ground: false, wall: false });
     const hang = (side: Side, goods: Goods, at: V3): Goods => put(kit, put(kit, goods, { at }), STAND[side]);
     const draw = (g: BufferGeometry, side: Side, [x, y]: V2, turn = 0, scale = 1): Goods => hang(side, { stein: [kit.place(g, { rotate: [0, 0, turn], ...(scale !== 1 && { scale }) })] }, [x, y, OUT]);
     // Links groß: Wer aus dem Gang hereinkommt, schaut genau darauf
-    const plans = stack(draw(flyer(kit), "left", [ROOM.d - 0.86, 1.86], 1.5), draw(repair(kit), "back", [1.83, 1.72], -0.8, 0.94), draw(anatomy(kit), "back", [1.86, 2.12], 2, 0.62), draw(glider(kit), "back", [7.18, 2.42], -2.5));
+    const plans = stack(draw(flyer(kit), "left", [ROOM.d - 0.81, 1.86], 1.5, 0.93), draw(repair(kit), "back", [1.83, 1.72], -0.8, 0.94), draw(anatomy(kit), "back", [1.86, 2.12], 2, 0.62), draw(glider(kit), "back", [7.18, 2.42], -2.5));
     const cups = [hang("left", rail(kit, "links"), [ROOM.d - RAIL.left, RAIL.y, 0]), hang("right", rail(kit, "rechts"), [RAIL.right, RAIL.y, 0])];
     // Kreide wirft keinen Schatten
     return kit.group(...shelve(kit, plans).map((mesh) => Object.assign(mesh, { userData: { ...mesh.userData, castShadow: false } })), kit.pivot("leisten", [0, 0, 0], ...shelve(kit, stack(...cups))));

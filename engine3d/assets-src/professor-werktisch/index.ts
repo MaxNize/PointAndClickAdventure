@@ -47,17 +47,21 @@ function mended(kit: Kit): Goods {
   return { papier: [bead(kit, line, { r: 0.0046, normal: [0, 1, 0], step: 0.02, high: 0.5, low: 0.1, seed: 2 }), ...runs].map((g) => kit.paint(g, { tone: -0.15, wear: 0.4 })), gusseisen: [cast(kit.place(iron, jaw), { wear: 0.6 })], holz: [kit.paint(kit.place(wood, jaw), { tone: 0.6, wear: 0.5 })] };
 }
 
+/** Die Platte und darauf ein Kasten um den Leimtopf samt Pinsel: Wer auf das Leuchten klickt, meint den Tisch */
+export const POT_AT = { x: -0.32, z: -0.1, turn: -0.35 } as const;
+const clickBody = (kit: Kit): BufferGeometry => kit.merge(kit.place(kit.bevelBox(W + 0.03, 0.09, D + 0.03, { bevel: 0 }), { at: [0, TOP - 0.02, 0] }), kit.place(kit.bevelBox(0.23, 0.29, 0.2, { bevel: 0 }), { at: [POT_AT.x + 0.01, TOP + 0.145, POT_AT.z] }));
+
 export default defineAsset({
   id: "professor-werktisch",
   budget: { triangles: 70000, size: [1.02, 1.08, 0.66], tolerance: 0.07 },
   build(kit) {
     kit.ambient({ distance: 0.16, growth: 0.06, detail: 0.08 });
     const on = (x: number, z: number, turn = 0) => ({ at: [x, TOP, z] as V3, rotate: [0, turn, 0] as V3 }), pot = kit.group(...gluePot(kit));
-    pot.position.set(-0.32, TOP, -0.1); pot.rotation.y = -0.35;
+    pot.position.set(POT_AT.x, TOP, POT_AT.z); pot.rotation.y = POT_AT.turn;
     // Dunkles Leder unter dem Arbeitsplatz: Darauf hebt sich der Schlüssel ab. Hell wäre es ein elfter Lappen.
-    const mat = own(kit.paintWear(kit.paint(kit.deform(kit.refine(kit.place(kit.extrude(kit.rect(0.37, 0.25, 0.022, 4), { depth: 0.0035, bevel: 0.0012, segments: 1, rim: 0 }), { at: [0.1, TOP, 0.02], rotate: [-90, 0, 6] }), 0.05), (p) => { p.y += 0.0006 + 0.007 * Math.max(0, kit.noise(p.x * 7, p.z * 7, 2) - 0.55) * (Math.hypot((p.x - 0.1) / 0.18, (p.z - 0.02) / 0.12) > 0.9 ? 1 : 0); }), { tone: -0.35, dirt: 0.2 }), { amount: 0.7, dirt: 0.4, radius: 0.012 }));
+    const mat = own(kit.paintWear(kit.paint(kit.deform(kit.refine(kit.place(kit.extrude(kit.rect(0.37, 0.25, 0.022, 4), { depth: 0.0035, bevel: 0.0012, segments: 1, rim: 0 }), { at: [0.1, TOP, 0.02], rotate: [-90, 0, 6] }), 0.05), (p) => { p.y += 0.0006 + 0.007 * Math.max(0, kit.noise(p.x * 7, p.z * 7, 2) - 0.55) * (Math.hypot((p.x - 0.1) / 0.18, (p.z - 0.02) / 0.12) > 0.9 ? 1 : 0); }), { tone: -0.75, dirt: 0.3 }), { amount: 0.7, dirt: 0.4, radius: 0.012 }));
     const goods = stack({ holz: [...plate(kit), ...frame(kit)], leder: [mat] }, splint(kit), mended(kit), put(kit, { papier: rings(kit) }, on(0, 0)), put(kit, cup(kit), on(0.37, -0.15)), put(kit, tools(kit), on(0, 0)));
     return kit.group(...shelve(kit, goods), pot, kit.part("schluessel-krumm", ...shelve(kit, put(kit, crookedKey(kit), { at: [0.1, TOP + 0.005, 0.01], rotate: [0, 25, 0] }))),
-      kit.hotspot("hotspot-werktisch", kit.place(kit.bevelBox(W + 0.03, 0.09, D + 0.03, { bevel: 0 }), { at: [0, TOP - 0.02, 0] })));
+      kit.hotspot("hotspot-werktisch", clickBody(kit)));
   },
 });

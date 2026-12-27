@@ -21,7 +21,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (
 - **Die Schattenkarte zieht nach,** während das Türblatt schwenkt, auch bei einem `spot`.
 - **Flaschen und trübe Scherben sind mit `bild` gemalt.** Sie leuchten im Durchlicht und kosten keinen gebackenen Punkt.
 - **Farben** stehen an je einer Stelle: Putz in `weather` (`professorenzimmer-huelle/walls.ts`), Glas in `GLASS` (`professor-fenster/index.ts`), Flaschen in `BOTTLES` (`professor-lager/index.ts`), Grundlicht in `look.baked.ambient`. Das Auge trägt die Seelenfarbe des Professors, kein Licht färbt sie um.
-- **Von den Dingen des Professors leuchtet nur der Leim im Topf** auf dem Werktisch (`leuchten-orange`). Alle anderen Nähte sind `papier` und glänzen nur, wo Licht hinfällt.
+- **Von den Dingen des Professors leuchtet nur der Leim im Topf** auf dem Werktisch (`leuchten-orange`). Alle anderen Nähte sind `papier` und glänzen nur, wo Licht hinfällt. Weil das Leuchten zum Klicken lockt, reicht der Klickkörper des Tischs dort über den Topf samt Pinsel.
 - **Die Vögel hängen neben und über dem Lichtkegel,** links bis x 2,8, rechts ab x 6,9. So wandert kein Schatten über die Fundorte, wenn sie sich drehen.
 
 ## Regeln für alles, was hier dazukommt

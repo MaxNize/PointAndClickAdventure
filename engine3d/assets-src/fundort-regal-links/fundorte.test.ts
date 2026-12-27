@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { type Material, type Mesh, Object3D, Raycaster, Vector3 } from "three";
 import { buildAsset } from "../kit/export.ts";
 import { createKit } from "../kit/index.ts";
+import type { Kit } from "../kit/types.ts";
 import globe from "../professor-globus/index.ts";
 import crate from "../professor-kiste/index.ts";
 import shelf from "../professor-regal/index.ts";
@@ -70,17 +71,24 @@ test("FA-E-40: Professorenzimmer: Aus der Standardkamera verdeckt kein Möbel ei
     if (name !== "regal" && name !== "sessel") assert.ok(!hits(lamp, p), `${name} ${side} liegt bei ${x} | ${z} im Schatten eines Möbels`);
   }
 });
-test("FA-E-40: Professorenzimmer: Der Werktisch bleibt so breit wie sein Graukasten, sein Klickkörper wächst höchstens 6 cm, und vor dem Schlüsselloch steht nichts Hohes", () => {
+test("FA-E-40: Professorenzimmer: Der Werktisch bleibt so breit wie sein Graukasten, sein Klickkörper wächst seitlich höchstens 6 cm, und vor dem Schlüsselloch steht nichts Hohes", () => {
   const [plate] = greyOf(bench.id), seen = shell(bench), body = shell(bench, `hotspot:${plate.hotspot}`);
   for (const k of [0, 2]) assert.ok(seen.min[k] > -plate.box[k] / 2 - (k ? 0.07 : 0.02) && seen.max[k] < plate.box[k] / 2 + (k ? 0.07 : 0.02), `Achse ${k}: ${seen.min[k].toFixed(3)} bis ${seen.max[k].toFixed(3)}`);
   for (const k of [0, 1, 2]) {
     const low = plate.at[k] - plate.box[k] / 2 - body.min[k], high = body.max[k] - plate.at[k] - plate.box[k] / 2;
-    assert.ok(low >= -1e-6 && high >= -1e-6 && low + high <= 0.06, `Klickkörper, Achse ${k}: ${low.toFixed(3)} und ${high.toFixed(3)} m`);
+    assert.ok(low >= -1e-6 && high >= -1e-6 && (k === 1 ? low : low + high) <= 0.06, `Klickkörper, Achse ${k}: ${low.toFixed(3)} und ${high.toFixed(3)} m`);
   }
   const o = bench.build(createKit(bench.id).kit) as Object3D, at = new Vector3(); let top = 0;
   o.updateMatrixWorld(true);
   o.traverse((m) => { const p = (m as Mesh).geometry?.attributes.position; for (let i = 0; p && i < p.count; i++) { at.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (at.x > 0.05 && at.x < 0.45) top = Math.max(top, at.y); } });
   assert.ok(top > TOP && top < TOP + 0.4, `höchster Punkt ${top.toFixed(2)}`);
+});
+const potOf = (kit: Kit): Object3D => { const all = bench.build(kit) as Object3D; let found = all; all.traverse((m) => { if (((m as Mesh).material as Material | undefined)?.name === "mat:leuchten-orange") found = m.parent!; }); return found; };
+test("FA-E-40: Professorenzimmer: Der Klickkörper des Werktischs reicht über dem Leimtopf 1 bis 5 cm über den Pinsel, sonst liegt er flach auf der Platte", () => {
+  const o = bench.build(createKit(bench.id).kit) as Object3D, click = o.getObjectByName("hotspot:hotspot-werktisch")!, pot = shell({ ...bench, build: potOf }), ray = new Raycaster(); o.updateMatrixWorld(true);
+  const top = (x: number, z: number) => { ray.set(new Vector3(x, 2, z), new Vector3(0, -1, 0)); return ray.intersectObject(click, true)[0]?.point.y ?? 0; };
+  for (const x of [pot.min[0], pot.max[0]]) for (const z of [pot.min[2], pot.max[2]]) { const over = top(x, z) - pot.max[1]; assert.ok(over > 0.01 && over < 0.05, `über dem Topf ${over.toFixed(3)} m`); }
+  for (const [x, z] of [[0.1, 0], [0.37, -0.15], [-0.36, 0.25], [0, -0.2], [-0.47, -0.1]] as const) assert.ok(top(x, z) < TOP + 0.03, `bei ${x} | ${z} zu hoch`);
 });
 test("FA-E-40: Professorenzimmer: Auf dem Werktisch leuchtet nur der Leim im Topf, der krumme Schlüssel liegt an der Stelle seines Graukastens", () => {
   const o = bench.build(createKit(bench.id).kit) as Object3D, glowing: string[] = []; o.updateMatrixWorld(true);
