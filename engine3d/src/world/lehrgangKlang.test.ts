@@ -42,7 +42,7 @@ const EXPECTED: [string, string[], string[]][] = [
   ["der Streit beginnt", QUARREL, ["fenster-wind", "raumton"]],
   ["Plus hat sich vorgestellt", NARROW, ["fenster-wind-fern", "raumton-leise"]],
   ["Plus ist gegangen", AFTER, [...HERE, "blatt-klopft", "gutta-pfeift", STONE, "vorlesung"]],
-  ["Woche 6", W6, [...HERE, "blatt-klopft", "gutta-pfeift", STONE]],
+  ["Woche 6, es regnet", W6, [...HERE.filter((k) => k !== "fenster-wind"), "blatt-klopft", "fenster-regen", "gutta-pfeift", STONE]],
   ["Winter", WINTER, ["fenster-schnee", "raumton-leise", "schnee-rutscht", STONE]],
   ["Frühling", SPRING, ["akademie", "fenster-traufe", "gutta-pfeift", "meise", "raumton", STONE, "zettel"]],
   ["Sommernacht", SUMMER, ["fenster-nacht", "haus-knackt", "raumton", STONE]],
@@ -51,7 +51,7 @@ for (const [when, flags, expected] of EXPECTED) test(`FA-E-36: Lehrgang, ${when}
 
 test("FA-E-36: Der Klang am Fenster wechselt mit denselben Flags wie das Licht", () => {
   const { signals } = roomOf("lehrgang");
-  for (const season of ["abend", "winter", "fruehling", "sommernacht"]) assert.deepEqual(signals[`klang-${season}`]!.when, signals[season]!.when, season);
+  for (const season of ["regen", "abend", "winter", "fruehling", "sommernacht"]) assert.deepEqual(signals[`klang-${season}`]!.when, signals[season]!.when, season);
   for (const [when, flags] of EXPECTED) assert.equal(keys(...flags).filter((k) => k.startsWith("fenster-")).length, 1, when);
 });
 

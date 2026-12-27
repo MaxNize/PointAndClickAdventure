@@ -9,11 +9,13 @@ import { BLOCKS } from "./blocks.ts";
 
 const rows = Object.entries<Desk>(BLOCKS);
 
-test("FA-E-32: An jeder Bank kann man sitzen: Knie frei, Sitz auf Stuhlhöhe, zurückgeschoben ist Platz zum Stehen", () => {
+test("FA-E-32: An jeder Bank kann man sitzen: Knie frei, Sitz hoch genug und nah am Pult", () => {
   assert.ok(DESK.shelf - 0.008 >= 0.63, "unter dem Fach fehlt Platz für die Knie");
   assert.ok(DESK.top - SEAT.top >= 0.21 && DESK.top - SEAT.top <= 0.26, "Abstand von Sitz und Platte");
-  assert.ok(SEAT.sit - SEAT.depth / 2 >= DESK.depth / 2, "im Sitzen steckt die Bank im Pult");
-  for (const [name, { seats }] of rows) for (const { z = SEAT.away } of seats) assert.ok(z - SEAT.depth / 2 - DESK.depth / 2 >= 0.4, `${name}: zu eng zum Stehen, der Mantel steckt im Sitz`);
+  for (const [name, { seats }] of rows) for (const { z = SEAT.away } of seats) {
+    assert.ok(z - SEAT.depth / 2 >= DESK.depth / 2, `${name}: der Sitz steckt im Pult`);
+    assert.ok(Math.abs(z - SEAT.away) <= 0.035, `${name}: wer hier sitzt, reicht nicht an die Platte`);
+  }
 });
 
 test("FA-E-32: Jeder Block trägt ein anderes Metall, Gold steht nur am Lehrerpult", () => {

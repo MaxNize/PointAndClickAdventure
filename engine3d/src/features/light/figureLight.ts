@@ -6,6 +6,7 @@ import { MathUtils, Matrix4, type Color, type Light, type NodeMaterial, type Vec
 import { doorBetween } from "../../world/doors.ts";
 import type { Stage } from "../../world/stage.ts";
 import { BorrowedShadowNode, type ShadowLamp } from "./borrowedShadow.ts";
+import { ink } from "./palette.ts";
 import type { LentShadow } from "./rig.ts";
 import { createDoorMirror, type RoomMirror } from "./roomMirror.ts";
 import { DOOR_PLAN, doorLamps, FIGURE_PLAN, figureLamps, fitSeats, type SlotPlan } from "./seats.ts";
@@ -67,6 +68,8 @@ export type FigureLights = {
   aim(room: string, name: string, target: Vector3, position?: Vector3): void;
   /** Auf dem Platz der Lampe `before` sitzt ab jetzt eine andere, Werte in Weltachsen. Hat die Gruppe sie nicht, geschieht nichts. */
   seat(room: string, before: string, values: SlotValues): void;
+  /** Die Farbwelt hat gewechselt: Die Lampen des Raums (`specs`) behalten ihre Plätze und bekommen neue Farben. Gilt ab dem nächsten `update`. */
+  paint(room: string, values: Pick<RoomLight, "ambient" | "lights" | "figures">): void;
   update(dtSec: number): void;
 };
 
@@ -148,6 +151,16 @@ export function createFigureLights(stage: Stage, plan: SlotPlan, values: Readonl
       if (i < 0) return;
       seats[i] = next;
       if (room === home) turned = true;
+    },
+    paint(room, { ambient, lights, figures }) {
+      const specs = [...lights, ...figures];
+      get(room).slots.forEach((s, i) => {
+        const spec = specs.find((l) => l.name === s.name);
+        if (spec) ink(s.color, spec.color, spec);
+        else if (plan.ambient && i === 0) { ink(s.color, ambient.sky, ambient); ink(s.ground, ambient.ground, ambient); }
+      });
+      // Mitten in einer Blende endet sie hier: Der Raum davor hätte sonst noch die Farben der alten Farbwelt.
+      if (room === home) { k = 1; turned = true; }
     },
     update(dtSec) {
       // Jedes Bild: Hier entstehen keine Listen.

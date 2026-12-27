@@ -8,6 +8,7 @@ import { shareSkeletons, type LoadedAsset } from "./assets.ts";
 import { createCharacterRig, type FigureSpec } from "./characterRig.ts";
 import type { ActorClips, FigureModel } from "./figures.ts";
 import { createLagPose } from "./lagPose.ts";
+import type { Rest } from "./restPose.ts";
 
 /** Ab diesem Tempo (m/s) geht die Figur, darunter steht sie. Dazwischen bleibt es beim Alten. */
 const WALK_ON = 0.3, WALK_OFF = 0.2;
@@ -24,7 +25,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
   root.updateMatrixWorld(true);
   let bubble = spec.height;
   root.traverse((o) => { if (o.userData.name === "anchor:sprechblase") bubble = o.getWorldPosition(new Vector3()).y; });
-  let activity: ActorActivity = "idle", clips: ActorClips = {}, walking = false, waiting: { at: Vector3; left: number } | undefined;
+  let seat: Rest | undefined, activity: ActorActivity = "idle", clips: ActorClips = {}, walking = false, waiting: { at: Vector3; left: number } | undefined;
   /** Clip für „steht“ und „spricht“ in diesem Raum */
   const loop = (kind: keyof ActorClips) => { const own = clips[kind]; return own !== undefined && names.has(own) ? own : kind; };
   /** Was zum Zustand gehört. Unbekanntes und Gehen ohne Tempo zeigen die Ruhe. */
@@ -40,6 +41,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
     get backwards() { return backward.has(loop("idle")); },
     reach(at) { waiting = { at: at.clone(), left: 0.8 }; },
     settle,
+    rest(next) { seat = next; rig.rest(next); }, get drop() { return rig.drop; },
     sync: (state, snap) => rig.liquids.sync(state, snap),
     update(dt, { speed, turnLeft }) {
       walking = speed > (walking ? WALK_OFF : WALK_ON);
@@ -58,7 +60,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
       lag?.note(dt);
     },
   };
-  rig.onStep = (foot) => model.onStep?.(foot);
+  rig.onStep = (foot) => { if (!seat) model.onStep?.(foot); }; // Auch ein Clip mit Schritten macht im Sitzen keine
   rig.onPlant = (...planted) => model.onPlant?.(...planted);
   return model;
 }

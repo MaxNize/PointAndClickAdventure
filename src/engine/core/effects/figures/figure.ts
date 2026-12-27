@@ -6,7 +6,7 @@ import type { ContentIndex } from "../../content/load.ts";
 import type { EngineEvents, EventBus, RuntimeError } from "../../runtime/events.ts";
 import { advance } from "../../runtime/movement.ts";
 import type { GameState, PlayerState } from "../../runtime/state.ts";
-import { placementOf } from "../../scene/placement.ts";
+import { isAt, placementOf } from "../../scene/placement.ts";
 import { facingFromMotion } from "../../scene/view.ts";
 
 /** Schlüssel der Spielfigur, wie `PLAYER` in runtime.ts. Hier ohne Import, sonst Zyklus über den Effekt-Läufer. */
@@ -49,13 +49,15 @@ export function resolveFigure(content: ContentIndex, state: GameState, character
 /**
  * Gilt für eine Figur jetzt ein anderer Eintrag als der, von dem ihre Pose stammt, verwirft das eine ruhende Pose: Die
  * Figur steht am neuen Platz (FA-E-49). Wer gerade läuft, behält seinen Weg. Ist kein Eintrag sichtbar, bleibt alles.
+ * Ein Ruheplatz gilt nur auf dem Platz selbst: Wer woanders steht, sitzt danach dort (FA-E-51).
  */
 export function dropStalePoses(content: ContentIndex, state: GameState): void {
   for (const [actor, pose] of state.figures) {
-    const place = currentPlace(content, state, pose.character)?.place;
-    if (place === undefined || place === pose.place) continue;
+    const current = currentPlace(content, state, pose.character);
+    if (!current) continue;
+    const { placed, place } = current;
     if (pose.path.length > 0) pose.place = place;
-    else state.figures.delete(actor);
+    else if (place !== pose.place || (placed.rest !== undefined && !isAt(pose, placed))) state.figures.delete(actor);
   }
 }
 
@@ -63,6 +65,17 @@ export function dropStalePoses(content: ContentIndex, state: GameState): void {
 export function reportPose(events: EventBus<EngineEvents>, actor: string, pose: PlayerState): void {
   const { x, y, facing, path } = pose;
   events.emit("actorMoved", { actor, x, y, facing, moving: path.length > 0 });
+}
+
+/**
+ * Meldet einen Schritt auf dem Weg. Endet er und gilt für die Figur inzwischen ein Ruheplatz, verfällt ihre Pose, sonst
+ * setzte sie sich nie (FA-E-51). Die Meldung nennt dann schon den Ruheplatz.
+ */
+export function reportStep(content: ContentIndex, state: GameState, events: EventBus<EngineEvents>, { actor, character, pose }: Figure): void {
+  const placed = pose.path.length === 0 && actor !== PLAYER_KEY ? currentPlace(content, state, character)?.placed : undefined;
+  if (placed?.rest === undefined) return reportPose(events, actor, pose);
+  state.figures.delete(actor);
+  reportPose(events, actor, { x: placed.x, y: placed.y, facing: placed.facing, path: [] });
 }
 
 /**
@@ -74,7 +87,7 @@ export function moveFigures(content: ContentIndex, state: GameState, dtMs: numbe
   if (!room) return;
   for (const [actor, figure] of state.figures) {
     const speed = content.characters.get(figure.character)?.def.speed ?? 0;
-    if (advance(figure, room, speed, dtMs)) reportPose(events, actor, figure);
+    if (advance(figure, room, speed, dtMs)) reportStep(content, state, events, { actor, character: figure.character, pose: figure });
   }
 }
 

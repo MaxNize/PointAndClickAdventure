@@ -1,8 +1,9 @@
 // Pegel der Lampen: Was der Spielstand schaltet (`do: light` in world3d), gibt der Schicht in der Lichtdatei und den
 // Lampen in Echtzeit dieselbe Stärke. Es ändern sich nur Zahlen, nie die Lampenliste, sonst müsste three Programme bauen.
-import { Color, MathUtils, Vector3, type Light } from "three/webgpu";
+import { Color, HemisphereLight, MathUtils, Vector3, type Light } from "three/webgpu";
 import type { RoomDrives } from "../../world/drives.ts";
 import type { Mixer } from "../../render/baked/mixer.ts";
+import { ink } from "./palette.ts";
 import { partnerOf, seatOf } from "./shared.ts";
 import { HANDOVER, sharedStands, standLevel, standPlace, sunOf } from "./stands.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
@@ -40,14 +41,14 @@ export function sharedLight(values: RoomLight, drives: Pick<RoomDrives, "lightLe
   let r = 0, g = 0, b = 0;
   for (const s of values.lights) if ((s === host || partnerOf(s) === host.name) && !(figures && s.roomOnly)) {
     const power = s.intensity * lampLevel(values, drives, s);
-    tint.set(s.color); total += power;
+    ink(tint, s.color, s); total += power;
     r += tint.r * power; g += tint.g * power; b += tint.b * power;
   }
   if (total > 0) color.setRGB(r / total, g / total, b / total);
   return total;
 }
 
-export type RoomLevels = { /** Wandert gerade eine Sonne von einem Stand zum nächsten? */ gliding(): boolean; /** `force`: auch wenn der Raum nicht zu sehen ist, für den Anfang */ update(dtSec: number, force?: boolean): void };
+export type RoomLevels = { /** Wandert gerade eine Sonne von einem Stand zum nächsten? */ gliding(): boolean; /** `force`: auch wenn der Raum nicht zu sehen ist, für den Anfang */ update(dtSec: number, force?: boolean): void; /** Die Farbwelt hat gewechselt: Dieselben Lampen bekommen neue Farben. */ paint(): void };
 
 export function createLevels(values: RoomLight, drives: Pick<RoomDrives, "lightLevel">, { lights, mixer, layers = [], shown, night, seat, move }: { /** Neuer Ort einer Sonne mit Ständen, raumlokal */ move?: (host: string, position: Vector3, target: Vector3) => void; /** Setzt eine andere Lampe auf den Platz von `host`, statt `before` */ seat?: (host: string, before: string, spec: LightSpec) => void; /** Echtzeitlampen des Raums, am Namen erkannt */ lights: readonly Light[]; mixer?: Pick<Mixer, "set">; /** Schichten der Lichtdatei. Eine ältere kennt neue Schalter noch nicht. */ layers?: readonly string[]; shown: () => boolean; /** Wie weit es Nacht ist, 0 bis 1: die Lampe aus `look.dim`. Für den Himmel. */ night?: (level: number) => void }): RoomLevels {
   const lamps = lights.flatMap((light) => { const spec = values.lights.find((l) => l.name === light.name); return spec ? [{ light, spec, full: light.intensity, joined: values.lights.some((l) => partnerOf(l) === spec.name), next: values.lights.find((l) => seatOf(l) === spec.name), sits: spec }] : []; }), set = new Map<string, number>(), weights = new Map<string, number>();
@@ -60,8 +61,14 @@ export function createLevels(values: RoomLight, drives: Pick<RoomDrives, "lightL
     }
   };
   let wait = 0;
-  return {
+  const levels: RoomLevels = {
     gliding: () => suns.some((s) => s.glides),
+    paint() {
+      for (const { light, sits } of lamps) ink(light.color, sits.color, sits);
+      // Nur ohne Lichtdatei: Auf festen Plätzen steht das Grundlicht in der Datei.
+      for (const l of lights) if (l instanceof HemisphereLight && l.intensity > 0) { ink(l.color, values.ambient.sky, values.ambient); ink(l.groundColor, values.ambient.ground, values.ambient); }
+      levels.update(0, true); // Partnerinnen am selben Platz mischen ihre Farbe dort
+    },
     update(dtSec, force = false) {
       wait -= dtSec;
       glide(force);
@@ -84,4 +91,5 @@ export function createLevels(values: RoomLight, drives: Pick<RoomDrives, "lightL
       }
     },
   };
+  return levels;
 }

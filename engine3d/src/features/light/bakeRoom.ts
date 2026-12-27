@@ -9,6 +9,8 @@ import { seatLight } from "../../render/baked/seatLight.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
 import { DEFAULT_OUTLINE } from "../../world/roomShape.ts";
 import type { Stage, StageRoom } from "../../world/stage.ts";
+import { dyeBaked } from "./palette.ts";
+import type { RoomLight } from "./values.ts";
 
 /** `releaseLight` hat die Datei beim ersten Besuch geleert. Vor allem anderen fragen: Der Raum bleibt sonst halb eingerichtet. */
 export function checkFresh(room: string, { file }: LoadedLight): void {
@@ -16,11 +18,11 @@ export function checkFresh(room: string, { file }: LoadedLight): void {
 }
 
 /** Beim Gehen genügt `mixer.dispose()`. Die Materialien gehören dem Platz und behalten ihr gebackenes Licht (render/baked/attach.ts). */
-export function bakeRoom(renderer: WebGPURenderer, stage: Stage, room: StageRoom, { file, stale }: LoadedLight): { mixer: Mixer; room: ProbeRoom } {
+export function bakeRoom(renderer: WebGPURenderer, stage: Stage, room: StageRoom, { file, stale }: LoadedLight, values: RoomLight): { mixer: Mixer; room: ProbeRoom; /** Färbt es nach einem Wechsel der Farbwelt neu */ dye(): void } {
   const { group, world: { frame } } = room, outline = (frame.outline ?? DEFAULT_OUTLINE).map(([x, z]) => [x * METERS_PER_UNIT, z * METERS_PER_UNIT] as const), seat = seatLight(stage.seat(room.id));
   seat.sit(file);
   const mixer = createMixer(renderer, file, seat, group.matrixWorld);
   try { attachBaked(room, file, seat.light, stale); } catch (e) { mixer.dispose(); throw e; }
   releaseLight(file);
-  return { mixer, room: { file, mixer, group, outline } };
+  return { mixer, room: { file, mixer, group, outline }, dye: dyeBaked(values, mixer, file) };
 }
