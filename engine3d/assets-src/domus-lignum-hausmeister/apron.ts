@@ -55,7 +55,8 @@ const BIB = { top: 1.2255, low: 1.094, half: (v: number) => mix(0.0465, 0.0735, 
 const tension = creased([[0.0405, 0.012, 0.004, 0.07, 0.0068, 0.0042, 0.005], [-0.0405, 0.012, -0.007, 0.076, 0.0068, 0.004, -0.005], [0.042, 0.014, 0.03, 0.1, 0.0064, 0.0032, 0.002], [-0.042, 0.014, -0.032, 0.094, 0.0064, 0.0034, -0.002], [0.034, 0.008, -0.024, 0.021, 0.005, 0.0022, -0.004], [0.05, 0.128, 0.012, 0.104, 0.0066, 0.0026, 0.003], [-0.055, 0.13, -0.014, 0.112, 0.0066, 0.0028, -0.003], [0.006, 0.134, 0.002, 0.1, 0.006, 0.002]]);
 export function bibAt(x: number, y: number, lift = 0): Vector3 {
   const v = clamp((BIB.top - y) / (BIB.top - BIB.low)), off = 0.0052 + 0.0034 * Math.exp(-((x / 0.028) ** 2)) * smooth(0.42, 0.02, v);
-  return trunk(turnAt(x, y), y, off + tension(x, BIB.top - y) * smooth(0, 0.05, v + 0.02) + slub(v3(x, y, 0), 0.0008, 30) + lift);
+  // Unter dem Taillenband liegt der Latz flach an, sonst schneidet seine Kante durch das Band
+  return trunk(turnAt(x, y), y, mix(off + tension(x, BIB.top - y) * smooth(0, 0.05, v + 0.02) + slub(v3(x, y, 0), 0.0008, 30) + lift, 0.0034, smooth(1.109, 1.1005, y)));
 }
 function bib(net: Net): void {
   const rows = spaced([0, 0.03, 0.075, 0.095, 0.108, 0.12, 0.17, ...Array.from({ length: 20 }, (_, i) => mix(0.21, 1, i / 19))]), cols = spaced([0, 0.03, 0.05, 0.062, 0.075, ...Array.from({ length: 23 }, (_, i) => mix(0.11, 0.89, i / 22)), 0.925, 0.938, 0.95, 0.97, 1]);
