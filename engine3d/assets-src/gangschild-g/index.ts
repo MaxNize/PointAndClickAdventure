@@ -27,10 +27,10 @@ function fluff(kit: Kit): BufferGeometry[] {
 }
 
 /** Staub, der sich vorn auf den Kanten der Bretter gesammelt hat: unten gerade, oben ausgefranst, stellenweise abgefallen */
-const settled = (kit: Kit): BufferGeometry[] => [[0, 0.03], [SIGN.h / 3, 0.013], [(SIGN.h * 2) / 3, 0.011]].flatMap(([y, most], k) => [-0.3, -0.19, -0.08, 0.03, 0.14, 0.215].map((x, i) => {
-  const long = 0.085 + 0.03 * kit.noise(i, k, 8), steps = 8, foot = -SIGN.h / 2 + y! + 0.003;
-  const top = Array.from({ length: steps + 1 }, (_, j): V2 => { const t = 1 - j / steps; return [x + t * long, foot + 0.0012 + most! * Math.sin(Math.PI * t) ** 0.6 * kit.noise((x + t * long) * 34, k * 3, 8) ** 1.4]; });
-  const g = kit.paint(kit.place(kit.extrude([[x, foot], [x + long, foot], ...top], { depth: 0.0008, bevel: 0, rim: 0 }), { at: [0, 0, SIGN.front + 0.0016] }), { tone: 0.6 });
+const settled = (kit: Kit): BufferGeometry[] => [[0, 0.016], [SIGN.h / 3, 0.008], [(SIGN.h * 2) / 3, 0.007]].flatMap(([y, most], k) => [[-0.3, 0.21], [-0.06, 0.13], [0.12, 0.18]].map(([from, span], i) => {
+  const x = from! + 0.05 * kit.noise(i * 3, k * 5, 8) - 0.02, long = span! * (0.6 + 0.35 * kit.noise(i, k, 3)), steps = 18, foot = -SIGN.h / 2 + y! + 0.003;
+  const top = Array.from({ length: steps + 1 }, (_, j): V2 => { const t = 1 - j / steps; return [x + t * long, foot + 0.0012 + most! * Math.sin(Math.PI * t) ** 0.4 * (0.15 + 0.85 * kit.noise((x + t * long) * 55, k * 3, 8) ** 1.6)]; });
+  const g = kit.paint(kit.place(kit.extrude([[x, foot], [x + long, foot], ...top], { depth: 0.0008, bevel: 0, rim: 0 }), { at: [0, 0, SIGN.front + 0.0016] }), { tone: -0.15, dirt: 0.2 });
   g.userData.painted = true;
   return g;
 }));

@@ -11,7 +11,7 @@ const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; 
 /** Gespannte Schlagfalle. Auf dem Köderblech liegen nur noch Krümel. */
 export function trap(kit: Kit): Goods {
   const L = 0.19, W = 0.095, y = 0.016, wire = 0.0021, random = kit.rng("kruemel");
-  const board = own(kit.place(kit.refine(plankOf(kit, W, L, y, { rows: 10, bevel: 0.002, tone: 0.35 }), 0.02), { at: [0, y / 2, 0], rotate: [90, 0, 90] }));
+  const board = own(kit.place(kit.refine(plankOf(kit, W, L, y, { rows: 10, bevel: 0.002, tone: 0.35 }), 0.02), { at: [0, y / 2, 0], rotate: [-90, 0, 90] }));
   const coil = (s: number) => kit.place(kit.spring({ radius: 0.0085, height: 0.026, turns: 4, wire: 0.002 }), { at: [0.004, y + 0.0105, s * 0.025 - 0.013], rotate: [90, 0, 0] });
   const bow = kit.tube([[0.004, y + 0.0105, -0.041], [0.078, y + 0.012, -0.041], [0.078, y + 0.012, 0.041], [0.004, y + 0.0105, 0.041], [0.004, y + 0.0105, -0.041]], wire, { bend: 0.006, bendSegments: 2, radial: 6 });
   const latch = kit.tube([[0.09, y + 0.003, 0.004], [0.08, y + 0.0165, 0.003], [-0.03, y + 0.0165, 0], [-0.046, y + 0.01, 0]], 0.0014, { radial: 6 });
