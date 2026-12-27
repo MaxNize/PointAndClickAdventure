@@ -4,7 +4,7 @@ import { DepthTexture, DirectionalLight, Matrix4, PerspectiveCamera, RenderTarge
 import { float, smoothstep, texture } from "three/tsl";
 import { bilateralBlur } from "three/addons/tsl/display/BilateralBlurNode.js";
 import { buildOnce } from "./chain.ts";
-import { alongSide, dense, HAZE, paneLight, settled } from "./shaftHaze.ts";
+import { alongSide, crossing, dense, HAZE, paneLight, settled } from "./shaftHaze.ts";
 import { ShaftsNode, type ShaftSource } from "./shafts.ts";
 import { evalNode } from "../../tools/lib/evalNode.ts";
 
@@ -63,4 +63,15 @@ test("FA-E-33: Ohne buntes Glas rechnet der Dunst wie immer, dahinter bleiben au
   const [red, blue] = [at(0.45, 1, 0.6), at(0.75, 1, 0.6)];
   assert.ok(blue < 0.6 && red < blue * 0.85, `Rot ${red}, Blau ${blue}`);
   assert.ok(at(0.4, 1) / at(0.2, 1) > 2.5, "Wo doppelt so viel Licht liegt, steht mehr als doppelt so viel Dunst, sonst verschwinden die Nähte");
+});
+
+test("FA-E-33: Buntes Glas: Läuft der Blick fast am Rand der Scheibe entlang, bleibt der Strahl ganz, wenn er innen liegt, und fällt nur außen weg", () => {
+  /** Beleuchteter Anteil des Blicks an einem Rand, wie shafts.ts ihn rechnet */
+  const span = (at: number, step: number) => { const { t, inward } = crossing(float(at), float(step)), cut = evalNode(t)[0]!; return evalNode(inward as unknown as Node<"float">)[0] ? 1 - Math.max(0, cut) : Math.min(1, cut); };
+  for (const step of [0, -0, -1e-9, -9e-7, 9e-7, 1e-9]) {
+    assert.equal(span(0.4, step), 1, `innen, Schritt ${step}`);
+    assert.ok(span(-0.4, step) <= 0, `außen, Schritt ${step}`);
+  }
+  // Quer zum Rand: hinein nach einem Viertel des Wegs, hinaus nach drei Vierteln
+  assert.deepEqual([span(-0.25, 1), span(0.75, -1)], [0.75, 0.75]);
 });

@@ -94,7 +94,9 @@ Scheint das Hauptlicht durch buntes Glas, färbt jede Scherbe ihren eigenen Stra
 - Das Bild ist ein ebenes Rechteck, höchstens 256 Punkte breit. Wo kein Glas ist, bleibt es weiß. Licht neben der Scheibe vorbei, etwa durch eine offene Tür darunter, bleibt ungefärbt.
 - Die Nähte zwischen den Scherben gehören als Netz ins Asset und werfen Schatten. Erst sie trennen die Strahlen.
 - Lass `look.shaft` weg: Es zeichnet gerade Bahnen, die nichts von den Scherben wissen. Stärke und Grundfarbe des Dunstes stehen in `picture.godrays` und `picture.haze`.
-- Eine Lampe mit `with` scheint durch dasselbe Glas, eine mit `seat` nicht.
+- Eine Lampe mit `with` scheint durch dasselbe Glas, eine mit `seat` nicht: Solange sie brennt, färbt das Glas nichts.
+- Das Farbbild rechnet keine [Farbwelt](farbwelten.md) um: Ein Raum mit Glas gehört in genau eine.
+- Ohne Lichtdatei färben sich nur Dunst, Figuren und Türen, nicht Boden und Möbel.
 - Die Abpraller im gebackenen Licht bleiben ungefärbt.
 - Liegt unter dem Licht etwas, das gleich aussehen muss, etwa zwei Fundorte eines Rätsels, prüfe Helligkeit und Farbe mit einem Test.
 

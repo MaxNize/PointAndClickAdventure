@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Object3D } from "three/webgpu";
-import { glassOf } from "../../render/glassLight.ts";
+import { Object3D, Scene } from "three/webgpu";
+import { glassMap, glassOf, wearGlass } from "../../render/glassLight.ts";
+import { noCanvas } from "../../world/noCanvas.ts";
+import { createStage } from "../../world/stage.ts";
+import { content, worlds } from "../../world/testWorld.ts";
 import { putGlass } from "./glass.ts";
+import { createLevels } from "./levels.ts";
 import { forgetMainLight, mainLight } from "./mainLight.ts";
+import { attachLights } from "./roomLight.ts";
 import { setLitRooms } from "./rooms.ts";
+import { seatOf } from "./shared.ts";
 import { ROOMS } from "./testRooms.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
 
@@ -44,4 +50,21 @@ test("FA-E-33: Buntes Glas: Räume ohne „glass“ und eine Sonne als Hauptlich
     assert.equal(glassOf(lamp), undefined);
   }
   assert.equal(warn.callCount(), 0);
+});
+
+for (const file of [true, false]) test(`FA-E-33: Buntes Glas: Solange der Verfolger der Bühne auf dem Platz des Bühnenlichts brennt, färbt dessen Glas nichts, danach wieder (${file ? "mit" : "ohne"} Lichtdatei)`, (t) => {
+  noCanvas(t);
+  t.mock.method(console, "warn", () => {});
+  const id = "buehne", values = ROOMS.find((r) => r.room === id)!, host = values.lights.find((l) => l.shadow)!, stage = createStage({ scene: new Scene(), content, worlds, assets: new Map(), onHit() {} });
+  forgetMainLight(id); setLitRooms(ROOMS);
+  const lamp = mainLight(id), glass = { map: glassMap(new Uint8Array(4), 1, 1), corner: new Object3D(), size: [1, 1] } as const, now: Record<string, number> = {};
+  wearGlass(lamp, glass);
+  const light = attachLights(stage, [values], { main: mainLight, baked: () => file });
+  const levels = createLevels(values, { lightLevel: (name) => now[name] ?? 1 }, { lights: light.rigs.get(id)!.room, shown: () => true, seat: (at, before, spec) => light.seat(id, at, before, spec) });
+  const shows = (saal: number, spot: number) => { Object.assign(now, { [host.name]: saal, spot }); levels.update(0, true); return glassOf(lamp); };
+  assert.equal(values.lights.find((l) => l.name === "spot") && seatOf(values.lights.find((l) => l.name === "spot")!), host.name, "Der Verfolger sitzt auf dem Platz des Bühnenlichts");
+  assert.deepEqual([shows(1, 0), shows(0, 1), shows(0, 0.5), shows(1, 0)], [glass, undefined, undefined, glass]);
+  // Geht der Raum, solange der Verfolger brennt, ist das Glas beim Wiederkommen wieder da.
+  shows(0, 1); wearGlass(lamp, undefined); wearGlass(lamp, glass);
+  assert.equal(glassOf(lamp), glass);
 });

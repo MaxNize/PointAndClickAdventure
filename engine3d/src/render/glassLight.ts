@@ -24,16 +24,19 @@ export function glassMap(rgba: Uint8Array, width: number, height: number): DataT
 }
 const CLEAR = glassMap(new Uint8Array([255, 255, 255, 255]), 1, 1);
 
-const worn = new WeakMap<Light, Glass>(), at = new Vector3(), toCorner = new Matrix4();
-export function wearGlass(lamp: Light, glass: Glass | undefined): void { if (glass) worn.set(lamp, glass); else worn.delete(lamp); }
-export const glassOf = (lamp: Light): Glass | undefined => worn.get(lamp);
+const worn = new WeakMap<Light, Glass>(), covered = new WeakSet<Light>(), at = new Vector3(), toCorner = new Matrix4();
+export function wearGlass(lamp: Light, glass: Glass | undefined): void { covered.delete(lamp); if (glass) worn.set(lamp, glass); else worn.delete(lamp); }
+/** Auf dem Platz dieser Lampe brennt gerade eine andere (`seat`), deren Licht nicht durch das Glas kommt: Es bleibt dran und wirkt nicht. */
+export function coverGlass(lamp: Light, on: boolean): void { if (on) covered.add(lamp); else covered.delete(lamp); }
+/** Das Glas, das gerade wirkt */
+export const glassOf = (lamp: Light): Glass | undefined => (covered.has(lamp) ? undefined : worn.get(lamp));
 
 /**
  * Punkt → Stelle im Bild, als x/w und y/w. w ist 1 in der Scheibe, dahinter größer, zwischen Lampe und Scheibe kleiner. Ohne Glas ist
  * w überall 0. `space`: Achsen, in denen die Punkte stehen, sonst die der Welt.
  */
 export function intoGlass(out: Matrix4, lamp: Light, space?: Matrix4): Matrix4 {
-  const glass = worn.get(lamp);
+  const glass = glassOf(lamp);
   if (!glass) return out.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
   toCorner.copy(glass.corner.matrixWorld).invert();
   const { x, y, z } = at.setFromMatrixPosition(lamp.matrixWorld).applyMatrix4(toCorner), [w, h] = glass.size;
@@ -47,7 +50,7 @@ export class GlassTint {
   readonly into = uniform(new Matrix4());
   take(lamp: Light, space?: Matrix4): void {
     intoGlass(this.into.value, lamp, space);
-    this.map.value = worn.get(lamp)?.map ?? CLEAR;
+    this.map.value = glassOf(lamp)?.map ?? CLEAR;
   }
   over(point: Node<"vec3">): Node<"vec3"> {
     const p = this.into.mul(vec4(point, 1)).toVar(), color = this.map.sample(p.xy.div(p.w.max(1))).level(int(0)).rgb;

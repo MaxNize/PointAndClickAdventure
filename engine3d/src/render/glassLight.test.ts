@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Group, Matrix4, Object3D, SpotLight, Vector3, Vector4 } from "three/webgpu";
-import { glassMap, GlassTint, intoGlass, wearGlass } from "./glassLight.ts";
+import { coverGlass, glassMap, glassOf, GlassTint, intoGlass, wearGlass } from "./glassLight.ts";
 
 /** Scheibe 3 × 1 m, unten links bei (3, 2,4, 0), die Lampe 1,2 m dahinter und höher als die Scheibe */
 function scene() {
@@ -38,4 +38,17 @@ test("FA-E-33: Buntes Glas: Eine Lampe ohne Glas bekommt einen weißen Punkt, ge
   assert.ok(tint.into.value.elements.every((v) => v === 0), "w ist 0, also gilt überall Weiß");
   // Gleiche Art von Textur, sonst bräuchte der Wechsel ein neues Programm.
   for (const key of ["format", "type", "colorSpace", "minFilter", "magFilter", "generateMipmaps", "flipY"] as const) assert.equal(clear[key], map[key], key);
+});
+
+test("FA-E-33: Buntes Glas: Verdeckt wirkt es weder auf Flächen noch im Dunst, danach wieder. Neues Glas ist nie verdeckt", () => {
+  const { lamp, corner, map } = scene(), glass = { map, corner, size: [3, 1] } as const, tint = new GlassTint(), clear = tint.map.value;
+  const now = () => { tint.take(lamp); return [glassOf(lamp), tint.map.value, tint.into.value.elements.some((v) => v !== 0)]; };
+  wearGlass(lamp, glass);
+  coverGlass(lamp, true);
+  assert.deepEqual(now(), [undefined, clear, false]);
+  coverGlass(lamp, false);
+  assert.deepEqual(now(), [glass, map, true]);
+  coverGlass(lamp, true);
+  wearGlass(lamp, glass);
+  assert.deepEqual(now(), [glass, map, true], "Der Raum kommt wieder");
 });

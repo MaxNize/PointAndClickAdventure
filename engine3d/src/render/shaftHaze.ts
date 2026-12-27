@@ -1,5 +1,5 @@
 // Formeln der Lichtbahnen (shafts.ts): wie dicht der Dunst ist, wie er vor bunten Scheiben anders rechnet und wo eine Bahn weich endet.
-import { exp, float, hash, min, mix, smoothstep, vec4 } from "three/tsl";
+import { exp, float, hash, max, min, mix, smoothstep, vec4 } from "three/tsl";
 import type { Node, UniformNode, Vector2, Vector3, Vector4 } from "three/webgpu";
 import type { GlassTint } from "./glassLight.ts";
 
@@ -23,12 +23,21 @@ export const dense = <T extends F | V3>(haze: T, bright: F, density: F, blades: 
 export const settled = <T extends F | V3>(thick: T, blades: F): T => mix(exp((thick as F).negate()).oneMinus().clamp(0, MOST), exp((thick as F).div(-MOST)).oneMinus().mul(MOST), blades) as unknown as T;
 
 /**
+ * Der Blick bleibt drinnen, wo `at` + t · `step` nicht unter 0 liegt: Dort schneidet er den Rand, und ob er dabei hineinläuft. Läuft er
+ * fast am Rand entlang, behält `step` sein Vorzeichen. Sonst läge der Schnitt hinter dem Auge, und der ganze Strahl fiele weg.
+ */
+export function crossing(at: F, step: F): { t: F; inward: Node<"bool"> } {
+  const out = step.lessThan(0) as Node<"bool">;
+  return { t: at.negate().div(out.select(min(step, -1e-6), max(step, 1e-6))) as F, inward: out.not() as Node<"bool"> };
+}
+
+/**
  * Wo der Blick `from` + t · `way` die Seiten, die Oberkante und die Ebene der Scheibe schneidet. Darunter kann eine offene Tür liegen,
  * deshalb bleibt die Unterkante frei. `cut` bekommt t und ob der Blick dort in den Fächer hineinläuft.
  */
 export function throughGlass({ into }: GlassTint, from: V3, way: V3, cut: (t: F, inward: Node<"bool">) => void): void {
   const a = into.mul(vec4(from, 1)).toVar(), d = into.mul(vec4(way, 0)).toVar();
-  const side = (at: F, step: F) => { cut(at.negate().div(step.abs().lessThan(1e-6).select(float(1e-6), step)).toVar() as F, step.greaterThan(0) as Node<"bool">); };
+  const side = (at: F, step: F) => { const { t, inward } = crossing(at, step); cut(t.toVar() as F, inward); };
   side(a.x, d.x); side(a.w.sub(a.x), d.w.sub(d.x)); side(a.w.sub(a.y), d.w.sub(d.y)); side(a.w.sub(1), d.w);
 }
 
