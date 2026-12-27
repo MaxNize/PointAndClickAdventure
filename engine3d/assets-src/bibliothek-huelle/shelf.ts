@@ -83,7 +83,7 @@ export function shelfOf(id: string, plaque: number, wide?: number): AssetDef {
   const W = wide ?? RACK.wide, f: Frame = { id, w: W, inner: W - 2 * post, aside: wide !== undefined };
   return defineAsset({
     id,
-    budget: { triangles: 40000, size: [W + 0.02, 4.75, 0.45], tolerance: 0.15 },
+    budget: { triangles: 40000, size: [W + 0.02, 4.65, 0.45], tolerance: 0.15 },
     build(kit) {
       kit.ambient({ distance: 0.16, detail: 0, ground: true, wall: false });
       const sign = put(kit, label(kit, { y: 0, w: 0.2, h: 0.065, rows: plaque, tone: -0.9 }), { at: [0, top - head + 0.045, deep / 2 + 0.0115] });
