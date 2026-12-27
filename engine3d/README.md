@@ -58,7 +58,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [planetenwerk.md](docs/planetenwerk.md) | Planetenwerk im Lehrsaal: Getriebe, Bewegung, glimmende Kugeln, Schwanken |
 | [vorfuehrtisch-und-kessel.md](docs/vorfuehrtisch-und-kessel.md) | Lehrsaal: Vorführtisch, Kessel mit Sud und Blasen, Gefäße der Rätsel K1-R02 und K1-R03 |
 | [hoersaal-moebel.md](docs/hoersaal-moebel.md) | Bänke, Kreide und Handschrift, Seile zu den Läden |
-| [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md) und [kantenglaettung.md](docs/kantenglaettung.md) |
+| [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md), [lichtbahnen.md](docs/lichtbahnen.md) und [kantenglaettung.md](docs/kantenglaettung.md) |
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |

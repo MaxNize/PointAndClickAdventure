@@ -2,13 +2,55 @@ name: Fehler
 description: Das System verhält sich anders, als die Anforderung beschreibt.
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Mit Claude Code geht es einfacher: `/bug-report` im Repo aufrufen und den Fehler beschreiben. Das Repo ist öffentlich, bitte keine Rätsellösungen, Handlung oder privaten Daten.
   - type: input
     id: id
     attributes:
       label: Betroffene Story-ID
+      description: Nummer der Anforderung, sonst „unbekannt“. Im Titel nur am Ende in Klammern, nie am Anfang (EP-21).
       placeholder: FA-E-05
     validations:
       required: true
+  - type: dropdown
+    id: kategorie
+    attributes:
+      label: Kategorie
+      options:
+        - Absturz und Laden
+        - Spielablauf und Rätsel
+        - Steuerung und Klicks
+        - Figuren und Animation
+        - Bild und Licht
+        - Kamera und Szenen
+        - Texte und Dialoge
+        - Klang
+        - Oberfläche und Speichern
+        - Leistung
+    validations:
+      required: true
+  - type: dropdown
+    id: prioritaet
+    attributes:
+      label: Priorität
+      description: Deine Einschätzung nach der Wirkung.
+      options:
+        - Hoch, es geht nicht weiter oder jeder sieht es
+        - Mittel, stört deutlich, man kommt aber weiter
+        - Niedrig, fällt kaum auf
+    validations:
+      required: true
+  - type: dropdown
+    id: aufwand
+    attributes:
+      label: Aufwand (geschätzt)
+      options:
+        - Unklar
+        - Klein
+        - Mittel
+        - Groß
   - type: textarea
     id: schritte
     attributes:
@@ -19,6 +61,7 @@ body:
         Wenn:
         Dann erwartet:
         Tatsächlich:
+        Wie oft:
     validations:
       required: true
   - type: input
