@@ -6,7 +6,7 @@ Das Spiel sichert von selbst im Speicher des Browsers (`localStorage`). Nichts d
 
 Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/architektur/asset-vertrag/ablauf.md)). In 3D steckt er in einer Hülle, `record.ts` ist die verbindliche Fassung:
 
-```json
+```json spielstand
 {
   "format": 1,
   "game": "hauptspiel",
