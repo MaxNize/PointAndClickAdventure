@@ -30,10 +30,12 @@ function readGame(game: Game, root: string) {
   return loaded;
 }
 
+const hasSource = (root: string, id: string) => fs.existsSync(path.join(root, "assets-src", id, "index.ts"));
+
 /** Alles, was fehlt, auf einmal: Mit einem Graukasten oder ohne Licht geht nichts online. */
 function gapsIn(dir: string, root: string, named: Iterable<string>, built: readonly string[], rooms: readonly string[], lit: readonly string[]): string[] {
   // Ohne Quelle gibt es ein Modell mit Absicht nicht, dann zeichnet der Code des Spiels den Ort selbst, z. B. den Vorplatz.
-  const models = [...named].filter((id) => !built.includes(id) && fs.existsSync(path.join(root, "assets-src", id, "index.ts")));
+  const models = [...named].filter((id) => !built.includes(id) && hasSource(root, id));
   const bins = rooms.map((r) => `licht/${r}.bin`), missing = bins.filter((f) => !fs.existsSync(path.join(dir, f)));
   return [
     ...models.map((id) => `${id}.glb ist nicht gebaut. Zuerst: npm run assets`),
@@ -41,6 +43,13 @@ function gapsIn(dir: string, root: string, named: Iterable<string>, built: reado
     ...missing.map((f) => `${f} fehlt. Zuerst: git lfs pull`),
     ...bins.filter((f) => !missing.includes(f) && isPointer(path.join(dir, f))).map((f) => `${f} ist nur der Verweis von Git LFS. Zuerst: git lfs pull`),
   ];
+}
+
+/** Dieselben Pfade, bevor gebaut und das Licht aus Git LFS geholt ist: Es zählt, wofür es eine Quelle gibt. */
+export function plannedFiles(game: Game, { root, dir }: { root: string; dir: string }): string[] {
+  const { content, worlds, rooms } = readGame(game, root), sources = fs.readdirSync(path.join(root, "assets-src")).filter((id) => hasSource(root, id));
+  const lit = lightRooms(rooms).map((l) => l.room).filter((room) => fs.existsSync(path.join(dir, `licht/${room}.json`)));
+  return pathsOf(modelsOf({ content, worlds }, [content.game!.player], sources), lit);
 }
 
 /** @param dir Ordner der gebauten Assets, @param root engine3d */

@@ -4,7 +4,7 @@
 //   --assets <ordner> ein anderer Ordner mit Modellen und Licht, für Tests
 //   --vorschau        startet den Build danach unter seinem Unterpfad, bis Strg+C
 //   --ohne-bau        mit --vorschau: zeigt, was schon in dist/pages liegt
-//   --dateien         schreibt nur die Pfade der Modelle und Lichtdateien, die mitgehen, z. B. für `git lfs pull`
+//   --dateien         schreibt nur die Pfade der Modelle und Lichtdateien, die mitgehen. Geht vor `npm run assets` und `git lfs pull`
 // Der Unterpfad kommt aus BASE_PATH, Vorgabe ist die Adresse auf GitHub Pages.
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -19,8 +19,8 @@ const mb = (bytes) => `${(bytes / 1e6).toFixed(1).replace(".", ",")} MB`;
 async function prepare({ spiel, nach, assets }) {
   process.env.GAME = spiel;
   process.env.BASE_PATH ??= PAGES;
-  const { GAME, ROOT } = await import("../lib/alias.mjs"), { deliveredFiles } = await import("./files.ts"), dir = path.resolve(ROOT, assets);
-  return { base: basePath(process.env), dir, outDir: path.resolve(ROOT, nach), list: () => deliveredFiles(GAME, { root: ROOT, dir }) };
+  const { GAME, ROOT } = await import("../lib/alias.mjs"), { deliveredFiles, plannedFiles } = await import("./files.ts"), dir = path.resolve(ROOT, assets);
+  return { base: basePath(process.env), dir, outDir: path.resolve(ROOT, nach), list: () => deliveredFiles(GAME, { root: ROOT, dir }), plan: () => plannedFiles(GAME, { root: ROOT, dir }) };
 }
 
 async function buildPages({ dir, outDir, base, list }) {
@@ -33,7 +33,7 @@ async function buildPages({ dir, outDir, base, list }) {
 
 async function main(argv) {
   const { values } = parseArgs({ options: OPTIONS, args: argv }), job = await prepare(values);
-  if (values.dateien) { const { models, lights } = job.list(), { pathsOf } = await import("./files.ts"); console.log(pathsOf(models, Object.keys(lights)).join("\n")); return; }
+  if (values.dateien) { console.log(job.plan().join("\n")); return; }
   if (!values["ohne-bau"]) await buildPages(job);
   if (!values.vorschau) return;
   const { servePages } = await import("./serve.mjs"), { url } = await servePages({ dir: job.outDir, base: job.base, port: Number(process.env.PORT ?? 5310) });

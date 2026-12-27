@@ -83,10 +83,11 @@ test("FA-E-61: Unter dem Unterpfad kommt jede Datei an, eine fehlende ist ein 40
   } finally { await close(); }
 });
 
-test("FA-E-61: Fehlt ein Modell oder ist das Licht nur ein Verweis von Git LFS, bricht die Auslieferung ab", () => {
+test("FA-E-61: Fehlt ein Modell oder ist das Licht nur ein Verweis von Git LFS, bricht die Auslieferung ab. Die Liste der Dateien gibt es trotzdem", () => {
   fs.rmSync(path.join(ASSETS, "tuer-zimmer.glb"));
   fs.writeFileSync(path.join(ASSETS, "licht/zimmer.bin"), "version https://git-lfs.github.com/spec/v1\n");
-  const { status, stderr } = deliver("--dateien");
+  const { status, stderr } = deliver(), planned = deliver("--dateien");
   assert.equal(status, 1);
   assert.match(stderr, /pages\.files-missing[^]*tuer-zimmer\.glb ist nicht gebaut[^]*licht\/zimmer\.bin ist nur der Verweis/);
+  assert.deepEqual(planned.stdout.trim().split("\n").map((f) => f.trim()).sort(), shipped.filter((f) => /\.glb$|^licht\//.test(f)).sort());
 });
