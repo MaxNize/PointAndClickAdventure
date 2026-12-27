@@ -36,6 +36,12 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | **Sanduhr: sichtbare Zeit läuft in der Zeit des Kerns ab, bei null Effekte. Steht in Gesprächen und Menüs still (Vorschlag, KI)** | K1-R05, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
 | **Minispiel Brauen: Hitze regeln und Zutaten im richtigen Moment hineingeben, Feuer ruhig oder flackernd je nach Flag, Schwierigkeit je nach Flag, Überkochen führt zum Neustart. Kann sich den Kessel mit dem Takt-Minispiel teilen (Vorschlag, KI)** | K1-R06, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
 | **Waage: Gegenstände auflegen und wieder wegnehmen, jeder hat einen Wert, die Waage zeigt den Stand. Bei Gleichstand Effekte. Werte aus JSON** | K1-R08, Fabian 2026-12-23 | **neu**, Bedarf steht fest |
+| **Zuordnen: Sätze auf Ziele im Raum ziehen (Betten), prüfen, ob alles stimmt, dann Effekte. Sätze wiederholbar, Stimmen ohne Namen und Farbe** | K2-R02, Fabian 2026-12-27 | **neu**, Bedarf steht fest |
+| **Handlungszähler: Jede Handlung des Spielers lässt eine Figur eine Station weiterrücken, an der letzten Station Effekte (Szene neu). Welche Befehle zählen, steht im JSON** | K2-R03, Fabian 2026-12-27 | **neu**, Bedarf steht fest |
+| **Ordnen: Zeichen auf verschiedenen Höhen in die Reihenfolge einer Melodie bringen. Die Melodie ist hörbar und als Linie sichtbar, Reihenfolge aus JSON** | K2-R04, Fabian 2026-12-27 | **neu**, Bedarf steht fest |
+| **Wächter: Eine Figur verlässt nach einem Ereignis (Fackel aus) ihren Platz, stellt den alten Zustand wieder her und geht zurück. Entdeckt sie die Spielfigur, laufen Effekte (zurück zum Anfang)** | K2-R05, Fabian 2026-12-27 | **neu**, Bedarf steht fest. In Schritten, mit dem Handlungszähler aus K2-R03 |
+| **Rundgang: Eine Figur geht eine feste Strecke ab, beseitigt Störungen auf ihrem Weg in fester Dauer und verhält sich an der letzten Station je nach Verspätung anders** | K2-R06, Fabian 2026-12-27 | **neu**, Bedarf steht fest |
+| **Geräusche mit Richtung und Lautstärke im dunklen Raum, jedes auch als Text sichtbar** | K2-R07, Fabian 2026-12-27 | **neu**, Bedarf steht fest |
 | Zwei Enden im Lösbarkeitstest, Lösbarkeit ohne Splitter | EN-07, EN-12, P-02 | wartet |
 
 ## Regeln für Anforderungen
