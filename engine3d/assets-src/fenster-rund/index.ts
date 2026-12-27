@@ -1,6 +1,6 @@
 // Rundes Fenster im Zimmer samt Aussicht. Ursprung: Mitte der Unterkante der Öffnung an der Wand.
 import type { BufferGeometry, Object3D } from "three";
-import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { joined } from "../aussicht-korridor/brush.ts";
 import { defineAsset } from "../kit/index.ts";
 import { bench, reveal, ring, sash } from "./frame.ts";
 import { WINDOW } from "./measures.ts";
@@ -20,7 +20,7 @@ export default defineAsset({
     const { stones, brass } = ring(kit), { wood, panes, metal } = sash(kit), far = { castShadow: false };
     const scene = (hour: Hour): Object3D[] => {
       const { painting, cracks } = view(kit, hour), night = hour === "abend" || hour === "silbernacht";
-      return [kit.mesh(mergeVertices(painting, 1e-6), "bild", far), ...(night ? [glow(kit.mesh(moon(kit), "leuchten-mond", far), 0.95)] : []), glow(kit.mesh(kit.merge(cracks), "leuchten-glut", far), CRACKS[hour])];
+      return [kit.mesh(joined(painting), "bild", far), ...(night ? [glow(kit.mesh(moon(kit), "leuchten-mond", far), 0.95)] : []), glow(kit.mesh(kit.merge(cracks), "leuchten-glut", far), CRACKS[hour])];
     };
     return kit.group(
       kit.mesh(wall(reveal(kit)), "putz"),
