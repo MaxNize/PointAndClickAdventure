@@ -61,25 +61,38 @@ const away = (p: Vector3): Vector3 => v3(p.x, (p.y - CROWN.y) * 0.9 * smooth(1.5
 /** Am Ansatz fein wie ein Härchen, in der Mitte voll, zur Spitze schmal */
 const taper = (born: number, full: number, from: number) => (t: number): number => mix(born, 1, smooth(0, full, t)) * Math.max(0.02, 1 - smooth(from, 1.02, t) ** 1.25);
 
+type Given = Partial<Fall> & { more?: number; width: number; thick: number; steps: number; born?: number; full?: number; from?: number; id?: number; lane?: number };
+/** Gilt, wenn eine Strähne nichts anderes nennt */
+const PLAIN_LOCK = { more: 0, lift: 0.004, curl: 0, wave: 0.02, sunk: 0.0018, born: 0.3, full: 0.3, from: 0.55, lane: 0 };
 function wreath(net: Net, head: Head): void {
   const random = rng(4711), between = (a: number, b: number) => a + (b - a) * random(), FRONT = 1.07, all = 2 * (PI - FRONT), at = (x: number) => FRONT + x * all, inside = (root: number) => clamp(root, FRONT + 0.05, 2 * PI - FRONT - 0.05), back = (root: number, much: number) => root + Math.sign(PI - root) * (much * smooth(PI, 1.4, from(root)) + 0.52 * smooth(1.95, 1.15, from(root)));
-  const add = (size: Size, root: number, low: number, f: Partial<Fall> & { more?: number; width: number; thick: number; steps: number; born?: number; full?: number; from?: number; id?: number; lane?: number }) => { const a = from(root), fall = f.fall ?? back(root, 0.2); grow(net, { size, steps: f.steps, width: f.width * mix(0.55, 1, smooth(1, 1.5, a)), thick: f.thick * mix(0.85, 1, smooth(1, 1.7, a)), id: f.id ?? random(), lane: f.lane ?? 0, front: ((random() * 4 + 0.5) % 1) ** 0.6, path: falling(head, { root, start: line(a) - low, fall, to: tips(from(fall)) + (f.more ?? 0), lift: f.lift ?? 0.004, curl: f.curl ?? 0, wave: f.wave ?? 0.02, phase: f.phase ?? between(0, 6), swell: f.swell ?? (size === "wide" ? 0.0026 : 0.0032), turns: between(4.5, 9), begin: between(0, 6.28), late: between(-0.024, 0.024), sunk: (f.sunk ?? 0.0018) * smooth(1.35, 1.75, a) }), up: away, girth: taper(f.born ?? 0.3, f.full ?? 0.3, f.from ?? 0.55) }); };
-  // Unterlage: schließt jede Lücke
-  for (let i = 0; i < 40; i++) add("mid", at((i + 0.5) / 40), 0.05 + (i % 2) * 0.05, { width: 0.027, thick: 0.0026, steps: 13, lift: 0.0016, more: 0.011 + (i % 3) * 0.004, born: 0.3, full: 0.22, from: 0.78, wave: 0, swell: 0.0008, id: 0.5, sunk: 0 });
-  // Hinter dem Ohr liegt eine zweite Lage darunter, sonst scheint dort Licht zwischen den Spitzen durch
-  for (let i = 0; i < 20; i++) { const k = 1.72 + 0.75 * ((i >> 1) / 9), root = i % 2 ? k : 2 * PI - k; add("mid", root, 0.35, { fall: root, width: 0.024, thick: 0.0024, steps: 11, lift: 0.0008, more: 0.011, born: 0.3, full: 0.2, from: 0.85, wave: 0, swell: 0, id: 0.5, sunk: 0 }); }
-  // Schläfe: Dort streicht alles nach hinten und ließe vorn Haut frei. Kurze Strähnen in Stufen untereinander schließen sie.
-  for (let i = 0; i < 26; i++) { const k = 0.04 + 0.42 * ((i * 0.618) % 1), root = i % 2 ? FRONT + k : 2 * PI - FRONT - k; add("mid", root, 0.02 + 0.5 * (i / 26), { fall: back(root, 0.14), width: 0.014, thick: 0.0034, steps: 11, lift: 0.003, more: between(-0.002, 0.012), born: 0.12, full: 0.45, from: 0.5, wave: 0, swell: 0.0008, id: 0.5 + between(-0.12, 0.12), sunk: 0 }); }
-  // Büschel: je zwei breite Bahnen und drei Strähnen, die zur selben Spitze laufen
-  const COUNT = 19;
-  for (let i = 0; i < COUNT; i++) {
-    const root = at((i + 0.5) / COUNT), tip = back(root, between(0.12, 0.26)), more = between(-0.007, 0.008), curl = between(-0.002, 0.004), phase = i * 0.7, high = i % 2 ? 0.0066 : 0.0042, id = between(0.3, 0.7), lane = between(-0.03, 0.03);
-    for (const k of [-0.085, 0.07]) add("wide", inside(root + k), between(0, 0.26), { fall: tip + k * 0.42, width: between(0.027, 0.033), thick: 0.0056, steps: 17, lift: high, more: more + between(0.006, 0.014), curl, phase, born: 0.07, full: 0.5, from: 0.62, id, lane });
-    for (let j = 0; j < 7; j++) { const k = between(-0.18, 0.18), slim = j > 2; add("mid", inside(root + k), between(-0.02, 0.3), { fall: tip + k * 0.4, width: slim ? between(0.0035, 0.006) : between(0.007, 0.011), thick: slim ? 0.0022 : between(0.003, 0.004), steps: slim ? 13 : 15, lift: high + between(0.002, 0.0044), more: more + between(-0.005, 0.008), curl: curl + 0.001, phase, born: 0.06, full: 0.5, id: id + between(-0.14, 0.14), lane: lane + between(-0.035, 0.035) }); }
-    add("fine", inside(root + between(-0.12, 0.12)), between(0, 0.2), { fall: tip + between(-0.1, 0.1), width: between(0.0014, 0.0024), thick: 0.0011, steps: 13, lift: high + between(0.004, 0.0065), more: more + between(-0.004, 0.018), curl: curl + 0.002, phase });
-  }
-  // Auslauf zur Glatze: kurze feine Härchen, die sich an die Haut legen
-  for (let i = 0; i < 96; i++) { const root = at((i + between(0.1, 0.9)) / 96), a = from(root), start = line(a) + between(-0.02, 0.085); grow(net, { size: "fine", steps: 7, width: between(0.0018, 0.0036), thick: 0.0007, id: 0.5, lane: 0, path: ((f) => (t: number) => { const lat = start - t * f.long, turn = f.root + t * f.side; return head.at(turn, lat, 0.0004 + 0.0032 * t); })({ root, long: between(0.26, 0.46), side: Math.sign(PI - root) * (between(0.02, 0.12) * smooth(PI, 2.4, a) + 0.3 * smooth(1.95, 1.15, a)) }), up: away, girth: taper(0.1, 0.45, 0.6) }); }
+  const add = (size: Size, root: number, low: number, given: Given) => {
+    const f = { ...PLAIN_LOCK, fall: back(root, 0.2), swell: size === "wide" ? 0.0026 : 0.0032, ...given }, a = from(root), id = f.id ?? random(), front = ((random() * 4 + 0.5) % 1) ** 0.6;
+    const path = falling(head, { root, start: line(a) - low, fall: f.fall, to: tips(from(f.fall)) + f.more, lift: f.lift, curl: f.curl, wave: f.wave, phase: f.phase ?? between(0, 6), swell: f.swell, turns: between(4.5, 9), begin: between(0, 6.28), late: between(-0.024, 0.024), sunk: f.sunk * smooth(1.35, 1.75, a) });
+    grow(net, { size, steps: f.steps, width: f.width * mix(0.55, 1, smooth(1, 1.5, a)), thick: f.thick * mix(0.85, 1, smooth(1, 1.7, a)), id, lane: f.lane, front, path, up: away, girth: taper(f.born, f.full, f.from) });
+  };
+  const underlay = () => {
+    // Unterlage: schließt jede Lücke
+    for (let i = 0; i < 40; i++) add("mid", at((i + 0.5) / 40), 0.05 + (i % 2) * 0.05, { width: 0.027, thick: 0.0026, steps: 13, lift: 0.0016, more: 0.011 + (i % 3) * 0.004, born: 0.3, full: 0.22, from: 0.78, wave: 0, swell: 0.0008, id: 0.5, sunk: 0 });
+    // Hinter dem Ohr liegt eine zweite Lage darunter, sonst scheint dort Licht zwischen den Spitzen durch
+    for (let i = 0; i < 20; i++) { const k = 1.72 + 0.75 * ((i >> 1) / 9), root = i % 2 ? k : 2 * PI - k; add("mid", root, 0.35, { fall: root, width: 0.024, thick: 0.0024, steps: 11, lift: 0.0008, more: 0.011, born: 0.3, full: 0.2, from: 0.85, wave: 0, swell: 0, id: 0.5, sunk: 0 }); }
+    // Schläfe: Dort streicht alles nach hinten und ließe vorn Haut frei. Kurze Strähnen in Stufen untereinander schließen sie.
+    for (let i = 0; i < 26; i++) { const k = 0.04 + 0.42 * ((i * 0.618) % 1), root = i % 2 ? FRONT + k : 2 * PI - FRONT - k; add("mid", root, 0.02 + 0.5 * (i / 26), { fall: back(root, 0.14), width: 0.014, thick: 0.0034, steps: 11, lift: 0.003, more: between(-0.002, 0.012), born: 0.12, full: 0.45, from: 0.5, wave: 0, swell: 0.0008, id: 0.5 + between(-0.12, 0.12), sunk: 0 }); }
+  };
+  const tufts = () => {
+    // Büschel: je zwei breite Bahnen und drei Strähnen, die zur selben Spitze laufen
+    const COUNT = 19;
+    for (let i = 0; i < COUNT; i++) {
+      const root = at((i + 0.5) / COUNT), tip = back(root, between(0.12, 0.26)), more = between(-0.007, 0.008), curl = between(-0.002, 0.004), phase = i * 0.7, high = i % 2 ? 0.0066 : 0.0042, id = between(0.3, 0.7), lane = between(-0.03, 0.03);
+      for (const k of [-0.085, 0.07]) add("wide", inside(root + k), between(0, 0.26), { fall: tip + k * 0.42, width: between(0.027, 0.033), thick: 0.0056, steps: 17, lift: high, more: more + between(0.006, 0.014), curl, phase, born: 0.07, full: 0.5, from: 0.62, id, lane });
+      for (let j = 0; j < 7; j++) { const k = between(-0.18, 0.18), slim = j > 2; add("mid", inside(root + k), between(-0.02, 0.3), { fall: tip + k * 0.4, width: slim ? between(0.0035, 0.006) : between(0.007, 0.011), thick: slim ? 0.0022 : between(0.003, 0.004), steps: slim ? 13 : 15, lift: high + between(0.002, 0.0044), more: more + between(-0.005, 0.008), curl: curl + 0.001, phase, born: 0.06, full: 0.5, id: id + between(-0.14, 0.14), lane: lane + between(-0.035, 0.035) }); }
+      add("fine", inside(root + between(-0.12, 0.12)), between(0, 0.2), { fall: tip + between(-0.1, 0.1), width: between(0.0014, 0.0024), thick: 0.0011, steps: 13, lift: high + between(0.004, 0.0065), more: more + between(-0.004, 0.018), curl: curl + 0.002, phase });
+    }
+  };
+  const hairline = () => {
+    // Auslauf zur Glatze: kurze feine Härchen, die sich an die Haut legen
+    for (let i = 0; i < 96; i++) { const root = at((i + between(0.1, 0.9)) / 96), a = from(root), start = line(a) + between(-0.02, 0.085); grow(net, { size: "fine", steps: 7, width: between(0.0018, 0.0036), thick: 0.0007, id: 0.5, lane: 0, path: ((f) => (t: number) => { const lat = start - t * f.long, turn = f.root + t * f.side; return head.at(turn, lat, 0.0004 + 0.0032 * t); })({ root, long: between(0.26, 0.46), side: Math.sign(PI - root) * (between(0.02, 0.12) * smooth(PI, 2.4, a) + 0.3 * smooth(1.95, 1.15, a)) }), up: away, girth: taper(0.1, 0.45, 0.6) }); }  };
+  underlay(); tufts(); hairline();
 }
 /** Quer über die Glatze gekämmt: von seiner linken Schläfe nach rechts, oben am höchsten */
 function combed(net: Net, head: Head): void {

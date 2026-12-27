@@ -42,9 +42,7 @@ Ein Netz in `NETS`:
 { name: "tuch", material: "figur-stoff", dark: "figur", parts: ["cape", "mieder", "rock", "rockfutter"], stoff: "tuch-blau" }
 ```
 
-Der **Hausmeister** (`assets-src/domus-lignum-hausmeister/`) ist das Beispiel für Hose, Hemd mit Aufschlag und Schürze. `folds.ts` setzt jede Falte einzeln von einem Zugpunkt aus, `body.ts` nennt Maße und Gewichte des Rumpfs, `apron.ts` hängt den Schoß an die gelieferten Bahnen `schuerze_*`.
-
-Vita kommt aus einer eigenen Vorlage ohne Lieferordner. Bei ihr steht der Ablauf in `shape.ts`, die Dichte in `detail.ts` und der Griff um den Kolben in `flask.ts` und `regrip.ts`.
+Der **Hausmeister** (`assets-src/domus-lignum-hausmeister/`) ist das Beispiel für Hose, Hemd mit Aufschlag und Schürze. `folds.ts` setzt jede Falte einzeln von einem Zugpunkt aus, `body.ts` nennt Maße und Gewichte des Rumpfs, `apron.ts` hängt den Schoß an die gelieferten Bahnen `schuerze_*`. Vita kommt aus einer eigenen Vorlage ohne Lieferordner. Bei ihr steht der Ablauf in `shape.ts`, die Dichte in `detail.ts` und der Griff um den Kolben in `flask.ts` und `regrip.ts`.
 
 ## Gemeinsame Bausteine
 
