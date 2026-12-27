@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "nachklang",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Vor einem Jahr saß ich hier und habe geraten, wer durch die Tür kommt."
+        },
+        {
+          "speaker": "honor-plumbum-mitschueler",
+          "text": "Ein Jahr. Das sind sechs Prüfungen und ein Blei, das hält."
+        }
+      ],
+      "options": [
+        { "id": "trueb", "text": "Und ein Klärwasser, das trüb wird.", "next": "trueb" },
+        { "id": "drei", "text": "Und drei in einem Zimmer für zwei.", "next": "drei" }
+      ]
+    },
+    "trueb": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Das wird immer so. Weiter." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Er macht Witze! Vita, er macht Witze!" }
+      ],
+      "options": [{ "id": "nacht", "text": "Zehn Punkte.", "next": "ende" }]
+    },
+    "drei": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Das gibt Abzug. Aber nicht viel." },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Was würde mein Bruder tun? Die Kekse holen. Es sind nur keine mehr da."
+        }
+      ],
+      "options": [{ "id": "nacht", "text": "Honor hat mitgezählt.", "next": "ende" }]
+    },
+    "ende": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Null Kekse. Gute Nacht, ihr zwei. Volle Punktzahl." }
+      ]
+    }
+  }
+}

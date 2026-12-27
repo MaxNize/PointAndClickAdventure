@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "plus-beginn",
+  "steps": [
+    { "type": "wait", "ms": 2600 },
+    { "type": "say", "text": "Noch einmal.", "speaker": "plus-argentum-schulbully" },
+    { "type": "say", "text": "Noch einmal! Haha. Noch einmal, sagt er.", "speaker": "placere-mel-schleimer" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Mein Buch liegt … oh. Hier ist noch jemand." },
+    {
+      "type": "say",
+      "text": "Er hat mir vorhin die Tür aufgehalten. Mir. Ohne Spruch dazu.",
+      "speaker": "audacia-ferrum-neue-freundin"
+    },
+    { "type": "wait", "ms": 400 },
+    { "type": "say", "text": "Vita. Verzeih. Ich halte dich nicht lange auf.", "speaker": "plus-argentum-schulbully" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "feier-regina",
+  "steps": [
+    {
+      "type": "wait",
+      "ms": 300
+    },
+    {
+      "type": "say",
+      "text": "Da bist du ja! Komm nachher hoch. Honor kommt auch, er weiß es nur noch nicht.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    {
+      "type": "setFlag",
+      "flag": "k1.s2.feier-regina"
+    },
+    {
+      "type": "wait",
+      "ms": 300
+    }
+  ]
+}

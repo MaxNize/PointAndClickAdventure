@@ -317,7 +317,11 @@
           {
             "type": "if",
             "cond": {
-              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+              "all": [
+                { "flag": "zeit.s2w5" },
+                { "flag": "k1.r06.untersucht" },
+                { "not": { "flag": "k1.r06.geloest" } }
+              ]
             },
             "then": [
               {
@@ -347,7 +351,11 @@
           {
             "type": "if",
             "cond": {
-              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+              "all": [
+                { "flag": "zeit.s2w5" },
+                { "flag": "k1.r06.untersucht" },
+                { "not": { "flag": "k1.r06.geloest" } }
+              ]
             },
             "then": [
               {
@@ -477,7 +485,11 @@
           {
             "type": "if",
             "cond": {
-              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+              "all": [
+                { "flag": "zeit.s2w5" },
+                { "flag": "k1.r06.untersucht" },
+                { "not": { "flag": "k1.r06.geloest" } }
+              ]
             },
             "then": [{ "type": "say", "text": "Nicht in den Kessel. Wenn, dann zu ihm." }],
             "else": [
@@ -514,7 +526,11 @@
           {
             "type": "if",
             "cond": {
-              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+              "all": [
+                { "flag": "zeit.s2w5" },
+                { "flag": "k1.r06.untersucht" },
+                { "not": { "flag": "k1.r06.geloest" } }
+              ]
             },
             "then": [
               {
@@ -541,7 +557,11 @@
           {
             "type": "if",
             "cond": {
-              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+              "all": [
+                { "flag": "zeit.s2w5" },
+                { "flag": "k1.r06.untersucht" },
+                { "not": { "flag": "k1.r06.geloest" } }
+              ]
             },
             "then": [
               {
@@ -579,7 +599,10 @@
                                     "then": [{ "type": "startCutscene", "cutscene": "r06-kessel" }],
                                     "else": [
                                       { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                                      { "type": "say", "text": "Die Flamme zuckt wieder. Ich muss sie neu einstellen." }
+                                      {
+                                        "type": "say",
+                                        "text": "Die Flamme zuckt wieder. Ich muss sie neu einstellen."
+                                      }
                                     ]
                                   }
                                 ]
@@ -614,7 +637,11 @@
           {
             "type": "if",
             "cond": {
-              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+              "all": [
+                { "flag": "zeit.s2w5" },
+                { "flag": "k1.r06.untersucht" },
+                { "not": { "flag": "k1.r06.geloest" } }
+              ]
             },
             "then": [
               {
@@ -661,7 +688,11 @@
           {
             "type": "if",
             "cond": {
-              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+              "all": [
+                { "flag": "zeit.s2w5" },
+                { "flag": "k1.r06.untersucht" },
+                { "not": { "flag": "k1.r06.geloest" } }
+              ]
             },
             "then": [
               {
@@ -1347,7 +1378,10 @@
       "visibleIf": { "flag": "zeit.s1w20" },
       "verbs": {
         "look": [
-          { "type": "say", "text": "Er hält den Zettel mit beiden Händen fest, als könnte ihn jemand zurückverlangen." }
+          {
+            "type": "say",
+            "text": "Er hält den Zettel mit beiden Händen fest, als könnte ihn jemand zurückverlangen."
+          }
         ],
         "talk": [
           {
@@ -1717,18 +1751,24 @@
         "starker-heiltrank": [
           { "type": "startCutscene", "cutscene": "r06-geheilt" },
           { "type": "startCutscene", "cutscene": "r06-ende" },
-          { "type": "startCutscene", "cutscene": "zeit-s2w10" }
+          { "type": "startCutscene", "cutscene": "zeit-s2w10" },
+          { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
         ],
         "splitter": [
           {
             "type": "if",
             "cond": {
-              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+              "all": [
+                { "flag": "zeit.s2w5" },
+                { "flag": "k1.r06.untersucht" },
+                { "not": { "flag": "k1.r06.geloest" } }
+              ]
             },
             "then": [
               { "type": "startCutscene", "cutscene": "r06-gold" },
               { "type": "startCutscene", "cutscene": "r06-ende" },
-              { "type": "startCutscene", "cutscene": "zeit-s2w10" }
+              { "type": "startCutscene", "cutscene": "zeit-s2w10" },
+              { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
             ],
             "else": [{ "type": "say", "text": "Erst will ich sehen, was ihm fehlt." }]
           }
@@ -1876,6 +1916,108 @@
           { "type": "say", "text": "Ich stehe jetzt daneben.", "speaker": "creare-creta-professor-alchemie-techniken" }
         ]
       }
+    },
+    {
+      "character": "plus-argentum-schulbully",
+      "x": 1890,
+      "y": 250,
+      "facing": "left",
+      "walkTo": { "x": 1780, "y": 330 },
+      "visibleIf": {
+        "any": [
+          { "all": [{ "flag": "zeit.s2w10" }, { "not": { "flag": "k1.s2.plus-geht" } }] },
+          { "all": [{ "flag": "zeit.s2w14" }, { "not": { "flag": "k1.s2.w20" } }] }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Silber. Er steht sehr gerade." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                { "flag": "zeit.s2w10" },
+                { "not": { "flag": "rettung.plus" } },
+                { "not": { "flag": "k1.s2.verliehen" } }
+              ]
+            },
+            "then": [{ "type": "startDialog", "dialog": "plus-splitter" }],
+            "else": [{ "type": "say", "text": "Verzeih. Ein andermal.", "speaker": "plus-argentum-schulbully" }]
+          }
+        ]
+      }
+    },
+    {
+      "character": "placere-mel-schleimer",
+      "x": 1320,
+      "y": 330,
+      "facing": "right",
+      "walkTo": { "x": 1130, "y": 560 },
+      "visibleIf": {
+        "any": [
+          { "all": [{ "flag": "zeit.s2w10" }, { "not": { "flag": "k1.s2.plus-geht" } }] },
+          { "all": [{ "flag": "zeit.s2w14" }, { "not": { "flag": "k1.s2.w20" } }] }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Honig. Er sieht erst zu Plus und dann zu mir." }],
+        "talk": [{ "type": "say", "text": "Zu mir? Haha. Zu mir.", "speaker": "placere-mel-schleimer" }]
+      }
+    },
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 735,
+      "y": 923,
+      "facing": "back",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": {
+        "any": [{ "flag": "zeit.s2w10" }, { "all": [{ "flag": "zeit.s2w14" }, { "not": { "flag": "k1.s2.w20" } }] }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eisen. Sie dreht an etwas, das nicht zum Drehen da ist." }],
+        "talk": [{ "type": "say", "text": "Es war schon lose.", "speaker": "audacia-ferrum-neue-freundin" }]
+      },
+      "rest": "bank-links-1-4"
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 538,
+      "y": 923,
+      "facing": "back",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": { "all": [{ "flag": "zeit.s2w14" }, { "not": { "flag": "k1.s2.w20" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zinn. Er poliert seine Plakette mit dem Ärmel." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Das glaubst du mir nie: Es war ein sehr kleiner Hund.",
+            "speaker": "fides-stannum-neuer-freund"
+          }
+        ]
+      },
+      "rest": "bank-links-1-2"
+    },
+    {
+      "character": "legere-aes-plakettenkunde",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "all": [{ "flag": "zeit.s2w14" }, { "not": { "flag": "k1.s2.w20" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Bronze. Er sieht jedem zuerst auf die Brust, wo die Plakette hängt." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.s2.w14-vorbei" } },
+            "then": [{ "type": "startDialog", "dialog": "plakette-vita" }],
+            "else": [
+              { "type": "say", "text": "Ah, … schön. Immer noch ein Wort.", "speaker": "legere-aes-plakettenkunde" }
+            ]
+          }
+        ]
+      }
     }
   ],
   "onEnter": [
@@ -1959,6 +2101,31 @@
         { "type": "face", "facing": "back" },
         { "type": "startDialog", "dialog": "heilkunde" },
         { "type": "startCutscene", "cutscene": "heilkunde-ende" },
+        { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s2w10" }, { "not": { "flag": "k1.s2.w10-vorbei" } }] },
+      "then": [
+        { "type": "walkTo", "x": 1780, "y": 330 },
+        { "type": "face", "facing": "right" },
+        { "type": "startCutscene", "cutscene": "plus-beginn" },
+        { "type": "startDialog", "dialog": "plus-splitter" },
+        {
+          "type": "if",
+          "cond": { "flag": "k1.s2.verliehen" },
+          "then": [{ "type": "startCutscene", "cutscene": "plus-verliehen" }],
+          "else": [{ "type": "startCutscene", "cutscene": "plus-behalten" }]
+        },
+        { "type": "startCutscene", "cutscene": "zeit-s2w14" },
+        { "type": "startCutscene", "cutscene": "plakettenkunde" },
+        { "type": "walkTo", "x": 1060, "y": 560 },
+        { "type": "face", "facing": "back" },
+        { "type": "startDialog", "dialog": "plakette-vita" },
+        { "type": "startCutscene", "cutscene": "plakette-ende" },
+        { "type": "setFlag", "flag": "k1.s2.w20" },
+        { "type": "setFlag", "flag": "tag.abend" },
         { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
       ]
     }
