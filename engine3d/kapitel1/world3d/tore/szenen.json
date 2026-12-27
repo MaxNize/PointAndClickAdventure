@@ -176,7 +176,7 @@
         },
         "schwarz": {
           "when": {
-            "flag": "zeit.s2w1"
+            "flag": "tore.schwarz"
           }
         }
       },

@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "look": {
+    "palette": "albedo-winter",
     "ambient": {
       "sky": "#4a5cb0",
       "ground": "#2a2a68",

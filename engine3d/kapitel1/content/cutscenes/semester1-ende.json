@@ -36,6 +36,14 @@
       "ms": 9600
     },
     {
+      "type": "setFlag",
+      "flag": "tore.schwarz"
+    },
+    {
+      "type": "wait",
+      "ms": 2000
+    },
+    {
       "type": "clearFlag",
       "flag": "zeit.s1w20-morgen"
     },
@@ -45,7 +53,7 @@
     },
     {
       "type": "wait",
-      "ms": 5200
+      "ms": 3200
     }
   ]
 }
