@@ -36,11 +36,12 @@ test("FA-E-34: Professorenzimmer: Durchs Bogenfenster erreicht das Licht von jed
     assert.equal(a, b, `${left.id}: links ${a}, rechts ${b}`);
   }
 });
-test("FA-E-34: Professorenzimmer: Durch das Netz der Nähte fällt auf beide Fundorte eines Paars gleich viel Licht, samt Abstand zur Lampe", () => {
+test("FA-E-34: Professorenzimmer: Durch das Netz der Nähte fällt auf beide Fundorte eines Paars gleich viel und gleich gefärbtes Licht, samt Abstand zur Lampe", () => {
   const { kit } = createKit("professor-fenster"), { position } = lights.lagerlampe;
   for (const name of ["globus", "kiste", "teppich"]) {
     const [a, b] = ["links", "rechts"].map((side) => { const { at } = places.find((p) => p.id === `fundort-${name}-${side}`)!; return netLight(kit, [at[0] / 200, at[1] / 200], position); });
-    assert.ok(Math.max(a.light, b.light) / Math.min(a.light, b.light) < 1.1 && Math.min(a.share, b.share) > 0.6, `${name}: links ${a.light.toFixed(4)}, rechts ${b.light.toFixed(4)}, offen ${a.share.toFixed(2)} und ${b.share.toFixed(2)}`);
+    const off = a.light.map((v, i) => Math.max(v, b.light[i]) / Math.min(v, b.light[i])), text = [a, b].map(({ light, share }) => `${light.map((v) => v.toFixed(4)).join(" ")}, offen ${share.toFixed(2)}`).join(" und ");
+    assert.ok(Math.max(...off) < 1.1 && Math.min(a.share, b.share) > 0.6, `${name}: links und rechts in Rot, Grün, Blau ${text}`);
   }
 });
 test("FA-E-34: Professorenzimmer: Die Öllampen stehen gleich weit von beiden Fundorten ihres Möbels", () => {

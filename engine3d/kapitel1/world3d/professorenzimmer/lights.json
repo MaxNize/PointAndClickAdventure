@@ -10,8 +10,7 @@
       "bounceGain": 1.8
     },
     "environment": { "from": [4.5, 1.7, 3], "intensity": 0.5 },
-    "shaft": { "at": [4.5, 2.95, 0], "width": 2.75, "panes": 5, "gap": 0.62, "thick": 0.3, "strength": 0.9, "color": "#a8c6ff" },
-    "picture": { "exposure": 1, "bloom": 0.26, "godrays": 1.1, "haze": "#98b8ec", "vignette": 0.42, "occlusion": 0.9 }
+    "picture": { "exposure": 1, "bloom": 0.26, "godrays": 1.1, "haze": "#a9c0ec", "vignette": 0.42, "occlusion": 0.9 }
   },
   "lights": {
     "lagerlampe": {
@@ -21,9 +20,10 @@
       "angle": 46,
       "soft": 0.28,
       "color": "#c6dcff",
-      "intensity": 420,
+      "intensity": 540,
       "range": 14,
       "near": 0.3,
+      "glass": "anchor:glas",
       "shadow": "static",
       "flicker": { "hz": 0.35, "depth": 0.06 }
     },

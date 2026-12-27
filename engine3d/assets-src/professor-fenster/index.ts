@@ -5,14 +5,10 @@ import { defineAsset } from "../kit/index.ts";
 import { areaOf, bead, type Broken, type Crack, inset, middleOf, shatter } from "../kit/mend.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
+import { stained } from "../kit/stained.ts";
 import { arch, WINDOW } from "../professorenzimmer-huelle/measures.ts";
+import { GLASS, lightThrough, streak, type Tint, tintsOf } from "./glass.ts";
 
-/** Farben des Glases, im Schatten und nah an der Lampe. Trübe Scherben sind gemalt. Alle bleiben matter als jede Seelenfarbe (docs/licht-professorenzimmer.md). */
-export const GLASS = {
-  silber: ["#141b31", "#d3e2ff"], honig: ["#1b1412", "#b0946a"], rauch: ["#0c0e18", "#5f6c8c"], gruen: ["#0d1615", "#56766b"],
-} as const;
-type Tint = keyof typeof GLASS;
-const MIX: readonly (Tint | "klar")[] = ["silber", "klar", "honig", "silber", "rauch", "silber", "klar", "silber", "gruen", "honig", "silber", "rauch"];
 /** Die Lampe des Lagers steht, von der Standardkamera gesehen, über dem Scheitel. */
 const shine = (x: number, y: number) => 1 / (1 + (Math.hypot(x - WINDOW.x, (y - 4.15) * 1.15) / 1.15) ** 2);
 const z = WINDOW.glass, SEED = "scherben-102316";
@@ -22,10 +18,10 @@ function pane(kit: Kit, shape: readonly V2[], i: number, random: () => number): 
   return kit.place(kit.refine(flat, 0.09), { at: [mx, my, z - 0.002 + (loose ? 0.022 : 0)], rotate: [(random() - 0.5) * tilt, (random() - 0.5) * tilt, loose ? 5 : 0] });
 }
 /** Trübes Glas: Schlieren, Staub in den Ecken, heller zur Lampe hin */
-function milky(kit: Kit, g: BufferGeometry, tint: Tint, seed: number): BufferGeometry {
+function milky(kit: Kit, g: BufferGeometry, tint: Exclude<Tint, "klar">, seed: number): BufferGeometry {
   const [dark, light] = GLASS[tint], own = 0.72 + 0.5 * kit.noise(seed * 3.7, 1, 2);
   kit.paintColor(g, dark, { occlusion: 0 });
-  return kit.paintColor(g, light, { occlusion: 0, where: ([x, y]) => Math.min(1, shine(x, y) * own * 1.75 * (0.25 + 0.8 * kit.noise(x * 4 + seed, y * 7, seed) + 0.5 * kit.noise((x + y) * 16, (x - y) * 2.5, seed))) });
+  return kit.paintColor(g, light, { occlusion: 0, where: ([x, y]) => Math.min(1, shine(x, y) * own * 1.75 * (0.3 + 0.7 * kit.noise(x * 4 + seed, y * 7, seed) + 0.7 * (1 - streak(kit, x, y, seed)))) });
 }
 const flat = ([a, b]: Crack): V3[] => [[a[0], a[1], z], [b[0], b[1], z]];
 /** Leim: ein Wulst, der Schatten wirft, und vorn ein schmaler Kern, durch den Licht dringt */
@@ -57,12 +53,12 @@ export default defineAsset({
   budget: { triangles: 45000, size: [3.05, 1.1, 0.1], tolerance: 0.1 },
   build(kit) {
     kit.ambient(false);
-    const random = kit.rng("scherben"), outline = arch(0.01), { shards, cracks } = pattern(kit);
+    const random = kit.rng("scherben"), outline = arch(0.01), { shards, cracks } = pattern(kit), tints = tintsOf(kit, shards);
     const painted: BufferGeometry[] = [], clear: BufferGeometry[] = [];
     const gap = gapOf(shards);
     shards.forEach((s, i) => {
       if (i === gap) return;
-      const g = pane(kit, s, i, random), kind = MIX[(i * 7 + Math.floor(random() * 3)) % MIX.length];
+      const g = pane(kit, s, i, random), kind = tints[i];
       if (kind === "klar") clear.push(kit.paint(g, { dirt: 0.16, where: ([x, y]) => 0.2 + 0.8 * kit.noise(x * 4, y * 9, 1) })); else painted.push(milky(kit, g, kind, i));
     });
     const [gx, gy] = middleOf(shards[gap]), cover = kit.place(kit.bevelBox(COVER.w, COVER.h, 0.012, { bevel: 0.004, segments: 1 }), { at: [gx, gy, z + 0.02], rotate: [2, -3, COVER.turn] });
@@ -71,6 +67,7 @@ export default defineAsset({
       kit.mesh(kit.merge(painted), "bild", { castShadow: false }), kit.mesh(kit.merge(clear), "glas-alt", { castShadow: false }),
       kit.mesh(kit.paint(cover, { tone: 0.2, wear: 0.5 }), "leder"),
       ...glue(kit, [...cracks.map(flat), [...border, border[0]]]),
+      stained(kit, "glas", lightThrough(kit, shards), { at: [WINDOW.x - 1.53, WINDOW.low - 0.03, z], size: [3.06, 1.09] }),
       kit.marker("emit", "staub", [WINDOW.x, 2.2, 1.2]),
     );
   },
