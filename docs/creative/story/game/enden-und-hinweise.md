@@ -43,7 +43,7 @@ Durch die Weltlore heißt Retten jetzt oft: verhindern, dass jemand sich leer be
 - Ein Splitter löst ein Rätsel sofort. Die Verlockung: Es geht einfach und schnell. *(Benedict, EN-20)*
 - Warnzeichen erst kurz vor zu spät: graue Dialogoptionen ohne Erklärung, Schwindel nach dem Benutzen. *(Benedict, EN-21)*
 - Bei Vita: Sie wird gefüllt, nicht geleert. Graue Optionen sind ersetzte Erinnerungen. *(Benedict, FG-15)*
-- **Fremder Text:** So meldet sich das [Wesen](../../figuren/das-wesen/das-wesen.md) bei Vita. Mit jedem benutzten Splitter wird der Text lesbarer. Anfangs hält sie ihn für eigene Gedanken, in Kapitel 3 spricht es offen *(Fabian, aus einem KI-Vorschlag, 2026-12-22, EN-23)*.
+- **Fremder Text:** So meldet sich das [Wesen](../../figuren/das-wesen/das-wesen.md) bei Vita. Mit jedem benutzten Splitter wird der Text lesbarer. Anfangs hält sie ihn für eigene Gedanken, in Kapitel 3 spricht es offen *(Fabian, aus einem KI-Vorschlag, 2026-12-22, EN-23)*. Im Labor (K3-R01) rät es ihr als Stimme im Kopf, für jeden lesbar. Woran man die Lügen erkennt: Mit „dir“ sagt es die Wahrheit, mit „wir“ lügt es *(Fabian, 2026-12-27)*.
 
 Offen: **EN-22** Ab wann kann Vita das Angebot nicht mehr ablehnen? Teilantwort: wenn sie zu viele Splitter benutzt hat *(Fabian, 2026-12-12)*, ein gemeinsamer Wert aus Splittern und nicht Geretteten, ist er zu hoch, ist „Dem Vater vertrauen“ ausgegraut *(Fabian, 2026-12-12, OP-76)*.
 

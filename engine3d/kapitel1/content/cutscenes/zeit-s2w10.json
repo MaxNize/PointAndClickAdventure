@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s2w10",
+  "steps": [
+    { "type": "wait", "ms": 600 },
+    { "type": "clearFlag", "flag": "zeit.s2w5" },
+    { "type": "setFlag", "flag": "zeit.s2w10" },
+    { "type": "wait", "ms": 2600 },
+    { "type": "endGame" }
+  ]
+}

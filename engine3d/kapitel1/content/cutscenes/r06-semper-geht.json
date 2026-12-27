@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-semper-geht",
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Die Flamme zuckt. Keiner hält sie." },
+    { "type": "wait", "ms": 600 },
+    { "type": "setFlag", "flag": "k1.r06.semper-weg" },
+    { "type": "wait", "ms": 1500 },
+    { "type": "say", "text": "Die Tür steht offen. Semper ist weg." },
+    { "type": "wait", "ms": 900 }
+  ]
+}

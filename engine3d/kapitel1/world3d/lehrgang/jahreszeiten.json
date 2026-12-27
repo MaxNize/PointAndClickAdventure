@@ -63,6 +63,8 @@
             { "flag": "zeit.s1w20" },
             { "flag": "zeit.s1w20-morgen" },
             { "flag": "zeit.s2w1" },
+            { "flag": "zeit.s2w5" },
+            { "flag": "zeit.s2w10" },
             { "flag": "zeit.s2w14" }
           ]
         }
@@ -98,7 +100,7 @@
     "gang-tag-fruehling": {
       "when": {
         "all": [
-          { "flag": "zeit.s2w1" },
+          { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w5" }, { "flag": "zeit.s2w10" }] },
           {
             "not": {
               "any": [
@@ -129,7 +131,9 @@
                 { "flag": "zeit.s1w19" },
                 { "flag": "zeit.s1w20" },
                 { "flag": "zeit.s1w20-morgen" },
-                { "flag": "zeit.s2w1" }
+                { "flag": "zeit.s2w1" },
+                { "flag": "zeit.s2w5" },
+                { "flag": "zeit.s2w10" }
               ]
             }
           }
@@ -165,6 +169,8 @@
                 { "flag": "zeit.s1w20" },
                 { "flag": "zeit.s1w20-morgen" },
                 { "flag": "zeit.s2w1" },
+                { "flag": "zeit.s2w5" },
+                { "flag": "zeit.s2w10" },
                 { "flag": "zeit.s2w14" }
               ]
             }
@@ -202,7 +208,9 @@
             { "flag": "zeit.s1w20-morgen" },
             { "flag": "zeit.s1w4" },
             { "flag": "zeit.s1w6" },
-            { "flag": "zeit.s2w1" }
+            { "flag": "zeit.s2w1" },
+            { "flag": "zeit.s2w5" },
+            { "flag": "zeit.s2w10" }
           ]
         }
       },

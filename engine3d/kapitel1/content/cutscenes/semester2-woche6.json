@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "semester2-woche6",
+  "steps": [
+    { "type": "wait", "ms": 6400 },
+    { "type": "say", "text": "Alchemie-Techniken. Heute dürfen wir selbst mischen." }
+  ]
+}

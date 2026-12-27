@@ -6,7 +6,7 @@ Ausgelagert aus [kapitel.md](kapitel.md), dort stehen Grundsätze und Vorlage. D
 
 Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem Team abgesprochen, 2026-12-10)* Semester 5 und die erste Hälfte von Semester 6, das Finale ist während Semester 6 *(Fabian, 2026-12-11, OP-39)*. Name: *Rubedo – Der Preis der Seele* *(Fabian, 2026-12-11, OP-13)*.
 
-**Stand:** Ablauf und Finale stehen *(Fabian, 2026-12-12)*. Offen sind Details zu den Enden. Die Rätsel kommen nach denen von Kapitel 2.
+**Stand:** Ablauf und Finale stehen *(Fabian, 2026-12-12)*. Offen sind Details zu den Enden. Alle drei Rätsel sind bestätigt *(Fabian, 2026-12-27)*.
 
 ## Was vom Ende von Kapitel 2 mitkommt
 
@@ -57,6 +57,8 @@ Alle Fäden laufen zusammen, das Kapitel endet mit dem Finale. *(Fabian, mit dem
 
 Vita beschreibt ihm die alte Frau, mit der sie auf dem Anwesen am Tisch saß. Er erkennt sie: Es ist die Herrscherin *Aeternitas Marmor* *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-98)*.
 
+**Rätsel K3-R02** *(Fabian, 2026-12-27)*: Der Vater hält Vita erst für eine Falle der Regierung. Sie antwortet auf seine drei Zweifel mit Beweisen oder mit Erinnerungen. Je mehr Splitter sie benutzt hat, desto mehr Erinnerungen fehlen. Zum Schluss beginnt er ein Gedicht, und Vita ergänzt die Zeilen. Es hing in Kapitel 2 ohne Namen auf Flugblättern an der Akademie. Sind alle Erinnerungen da, nennt er sie beim Namen. Sonst bleibt er beim Sie *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
+
 Der Widerstand hat ein Versteck in der Stadt um den Meteor. Gutta schleust Vita an einem freien Tag aus der Akademie hinaus *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-69)*. Braucht einen neuen Raum.
 
 ## 3. Gespräch mit dem Kommunikator
@@ -67,19 +69,21 @@ Er meldet seinen Verdacht der Regierung. Die Kontrollen an der Akademie werden s
 
 ## 4. Der Hausmeister brennt aus
 
-*(Fabian, 2026-12-12)* Nach einem Zeitsprung sieht Vita, wie der Hausmeister ausbrennt. Dabei sagt er zu ihr etwas wie „ausbreiten“ oder „komm zu mir“: Das Wesen spricht aus ihm. Danach zerfällt er zu Nährschlamm *(Fabian, aus einem KI-Vorschlag, OP-35)*.
+*(Fabian, 2026-12-12)* Nach einem Zeitsprung sieht Vita, wie der Hausmeister ausbrennt. Dabei sagt er zu ihr „Komm zu uns. Ausbreiten.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27, OP-100, ersetzt „komm zu mir“)* Das Wesen spricht aus ihm. Danach zerfällt er zu Nährschlamm *(Fabian, aus einem KI-Vorschlag, OP-35)*.
 
 Er wurde etwa ein Jahr vor Spielbeginn ersetzt, darum sind seine vier Jahre in Kapitel 3 um *(Fabian, 2026-12-12, OP-71)*.
 
 ## 5. Im Labor des Professors
 
-*(Fabian, 2026-12-12)* Vita geht dem nach und schleicht sich in das Labor des Professors. Sie findet seine Notizen darüber, was er über das Wesen herausgefunden hat und über die Verbindung zu Vita. Damit erfährt sie, was er im Gespräch verschwiegen hat. Dort steht auch, dass der Meteor fast aufgebraucht ist *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-93)*. Rätsel K3-R01, Konzept übernommen, Ausarbeitung nach den Rätseln von Kapitel 2 *(Fabian, 2026-12-12)*.
+*(Fabian, 2026-12-12)* Vita geht dem nach und schleicht sich in das Labor des Professors. Sie findet seine Notizen darüber, was er über das Wesen herausgefunden hat und über die Verbindung zu Vita. Damit erfährt sie, was er im Gespräch verschwiegen hat. Dort steht auch, dass der Meteor fast aufgebraucht ist *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-93)*.
+
+**Rätsel K3-R01** *(Fabian, 2026-12-27)*: Die Notizen liegen in einem Becken voller Schlamm. Eine fremde Stimme in Vitas Kopf rät ihr, welche Verschlüsse sie öffnen soll. Sagt sie „dir“, stimmt es. Sagt sie „wir“, lügt sie. In den Notizen steht dann, wem die Stimme gehört: dem Wesen, das Vita als Körper will. Hinein kommt sie leicht: Seit der Hausmeister ausgebrannt ist, schließt niemand mehr ab, und Gutta hält gerade Vorlesung *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 
 ## 6. Zuspitzung beim Widerstand
 
 **Abschied:** Lebt die Zimmerpartnerin, verabschiedet sich Vita kurz von ihr *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-51)*. Vita erzählt ihr, was mit ihrem Bruder passiert ist, aber nichts vom Wesen *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Sie wusste es längst und wollte es nur einmal hören *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-99)*. **Vorschlag (KI):** bevor sie sich hinausschleicht, in ihrem Zimmer, wo alles angefangen hat. Ist die Zimmerpartnerin Gold, steht Vita kurz vor ihrer Statue.
 
-*(Fabian, 2026-12-12)* Vita schleicht sich allein aus der Akademie, ein kleines Rätsel (K3-R03) *(Fabian, aus einem KI-Vorschlag, OP-74)*. Sie ist noch einmal beim Widerstand, bei ihrem Vater. Ein Brief des Professors kommt für Vita an: „Triff mich am Meteor.“ Vita will nicht allein hin und geht mit ihrem Vater.
+*(Fabian, 2026-12-12)* Vita schleicht sich allein aus der Akademie, ein kleines Rätsel (K3-R03) *(Fabian, aus einem KI-Vorschlag, OP-74)*. Der Weg führt durch den Wohnflur, den Keller und den Ausgang dahinter. Der Keller ist wieder zu: Gutta hat das leere Becken gefunden und lässt abschließen. So merkt Vita, dass er Bescheid weiß. An jeder Station hilft ihr jemand, den sie in Kapitel 1 gerettet hat. Hat sie dort niemanden gerettet, steht da ein Homunkulus, lächelt und fragt: „Wohin gehst du?“ Dann nimmt sie einen Umweg *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. Sie ist noch einmal beim Widerstand, bei ihrem Vater. Ein Brief des Professors kommt für Vita an: „Triff mich am Meteor.“ Vita will nicht allein hin und geht mit ihrem Vater.
 
 ## 7. Finale am Meteor
 
@@ -115,16 +119,16 @@ Er wurde etwa ein Jahr vor Spielbeginn ersetzt, darum sind seine vier Jahre in K
 | Box (Ende Kapitel 2) | Sie ist adoptiert, ihre Eltern haben Geld angenommen und lieben sie. |
 | Gespräch | Preis des Betens, das Wesen im Meteor, Homunkuli, Gründerfamilie, Vater und Widerstand. |
 | Hausmeister | Das Wesen kann sprechen und will etwas von ihr. |
-| Labor | Sie ist der Wirt, den das Wesen braucht. Gutta hat es gewusst und verschwiegen. Der Meteor ist fast aufgebraucht *(OP-93)*. |
+| Labor | Sie ist der Wirt, den das Wesen braucht. Gutta hat es gewusst und verschwiegen. Der Meteor ist fast aufgebraucht *(OP-93)*. Die Stimme in ihrem Kopf ist das Wesen *(Fabian, 2026-12-27)*. Es sagt nie „ich“, und sagt es „wir“, will es etwas *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. |
 | Ende *Ernte* | Sie existiert durch den Meteor und zerfällt mit allem, was er gemacht hat *(Fabian, 2026-12-13)*. |
 
 ## Rettungen
 
-Keine neuen Rettungen. Die Zahl der Geretteten steht nach Kapitel 2. Im Gespräch zählt Gutta auf, wer alles ein Homunkulus ist, so erfährt der Spieler das Ergebnis *(Fabian, 2026-12-12, OP-70, **Benedict mitsehen**: weicht von „In jedem Kapitel rettet man oder rettet nicht“ ab)*.
+Keine neuen Rettungen. Die Zahl der Geretteten steht nach Kapitel 2. Beim Hinausschleichen (K3-R03) sieht man, was sie bewirkt haben *(Fabian, 2026-12-27)*. Im Gespräch zählt Gutta auf, wer alles ein Homunkulus ist, so erfährt der Spieler das Ergebnis *(Fabian, 2026-12-12, OP-70, **Benedict mitsehen**: weicht von „In jedem Kapitel rettet man oder rettet nicht“ ab)*.
 
 ## Rätsel
 
-[raetsel/kapitel-3.md](raetsel/kapitel-3.md): K3-R01 Ins Labor schleichen, K3-R02 Vertrauen des Vaters, K3-R03 Hinausschleichen, alle Entwurf. Ausgearbeitet wird nach den Rätseln von Kapitel 2 *(Fabian, 2026-12-12)*.
+[raetsel/kapitel-3.md](raetsel/kapitel-3.md): K3-R02 Vertrauen des Vaters, K3-R01 Ins Labor schleichen, K3-R03 Hinausschleichen, in dieser Reihenfolge im Spiel. Alle bestätigt *(Fabian, 2026-12-27)*.
 
 
 ## Spielzeit
@@ -145,5 +149,3 @@ Keine neuen Rettungen. Die Zahl der Geretteten steht nach Kapitel 2. Im Gespräc
 ## Offen
 
 Die Fragen stehen in [fragen.md](../../meta/fragen.md), Details in [offene-punkte.md](../../meta/offene-punkte.md#kapitel-3).
-
-- Rätsel: Hinweis für K3-R03 ([raetsel/kapitel-3.md](raetsel/kapitel-3.md#offen)).

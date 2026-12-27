@@ -6,7 +6,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 |---|---|
 | **Incendium philosophorum** | Der Meteor. „Feuer der Weisen“. Scheint Wünsche zu erfüllen, verbrennt die, die zu abhängig werden. Kurz: das Incendium. |
 | **v. Ip / n. Ip** | vor / nach *Incendium philosophorum*. Zeitrechnung ab dem Einschlag. Die Story beginnt 511 n. Ip. |
-| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Hat keinen eigenen Namen, der Professor nennt es *Incendium*. Man sieht es nie direkt, bei Vita meldet es sich als fremder Text, der mit jedem Splitter lesbarer wird (Fabian, 2026-12-22, FG-11, EN-23). |
+| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Hat keinen eigenen Namen, der Professor nennt es *Incendium*. Man sieht es nie direkt, bei Vita meldet es sich als fremder Text, der mit jedem Splitter lesbarer wird (Fabian, 2026-12-22, FG-11, EN-23), in Kapitel 3 auch als Stimme im Kopf, die mit „wir“ lügt und nie „ich“ sagt (Fabian, 2026-12-27). |
 | **Beten** | Am Meteor einen Wunsch äußern, während man etwas in der Hand hält. Das Ding wird wertvoller, man zahlt mit Seele. |
 | **Transmutation** | Verwandlung eines Materials. Ohne Meteor nur Gleichwertiges in Gleichwertiges, mit Meteor mit Mehrwert. |
 | **Seele** | Eine Art Batterie in jedem Menschen. Unterschiedlich stark. Bezahlt jede Transmutation mit Mehrwert. |

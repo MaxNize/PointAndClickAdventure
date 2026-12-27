@@ -31,7 +31,6 @@
     },
     { "type": "wait", "ms": 1600 },
     { "type": "setFlag", "flag": "k1.s2.w5-vorbei" },
-    { "type": "wait", "ms": 2600 },
-    { "type": "endGame" }
+    { "type": "wait", "ms": 2600 }
   ]
 }
