@@ -6,6 +6,7 @@ import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, positive } from "@engine/core/schema/common.ts";
 import { evalCondition, type WorldState } from "@engine/core/state/conditions.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
+import type { Opening } from "./layer.ts";
 import { strict } from "./strict.ts";
 
 export const PALETTE_FILE = "world3d/effekte/farbwelten.json";
@@ -27,7 +28,8 @@ const paletteFile = strict({ schemaVersion: z.literal(1), palettes: z.record(id,
 
 type Written = z.infer<typeof palette>;
 export type PaletteRule = z.infer<typeof rule>;
-export type Palettes = { palettes: ReadonlyMap<string, Palette>; rules: readonly PaletteRule[] };
+/** `opening`: Beginnt eine Schicht allein, gilt schon vor ihrem Start die Farbwelt danach. */
+export type Palettes = { palettes: ReadonlyMap<string, Palette>; rules: readonly PaletteRule[]; opening?: Opening | undefined };
 
 /** sRGB → linear, je Kanal 0 bis 1 */
 export const linearOf = (hex: string): Rgb => [1, 3, 5].map((at) => {
