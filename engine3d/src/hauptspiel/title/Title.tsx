@@ -3,7 +3,7 @@
 // Name und Linie liegen über allem und bewegen sich dabei nie. Das Hauptmenü ersetzt später `Entrance`, sobald der Raum weg ist.
 import { useEffect, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from "react";
 import { calmMotion } from "../../app/motion.ts";
-import type { TitleView } from "../../ui/title/gate.ts";
+import type { TitleGate, TitlePhase, TitleView } from "../../ui/title/gate.ts";
 import type { TitleProps } from "../../world/gameExtras.ts";
 import { NAME } from "../brand/Wordmark.tsx";
 import { EdgeScreen } from "../loading/EdgeScreen.tsx";
@@ -33,22 +33,30 @@ function LoadLine({ phase, progress, text }: TitleView) {
 }
 const Failed = ({ text }: { text: string }) => <div className="load__failed" role="alert"><strong>Es bleibt dunkel.</strong><p>Das Spiel startet nicht: {text}</p></div>;
 
+/** Was unter der Linie steht: Knöpfe und Hinweis, oder die Störung */
+function Foot({ gate, view: { phase, text, note }, shown }: { gate: TitleGate; view: TitleView; shown: boolean }) {
+  if (phase === "failed") return <Failed text={text} />;
+  return <><Entrance gate={gate} phase={phase} shown={shown} />{note && <p className="load__note" data-shown={shown || undefined}>{note}</p>}</>;
+}
+
+/** `shown`: Die Knöpfe sind zu sehen. `still`: Es bewegt sich nichts mehr, siehe `data-open` in loading.css. Vor einem Kapitel bleibt der Raum hell, bis man beginnt, beim Start des Spiels geht das Licht von selbst. */
+const WAYS = {
+  start: { times: LEAVE, leaves: (phase: TitlePhase) => phase === "ready" || phase === "opening", shown: (stage: Stage) => stage === "fading" || stage === "over", still: (_: TitlePhase, stage: Stage) => stage === "over" },
+  chapter: { times: LEAVE_CHAPTER, leaves: (phase: TitlePhase) => phase === "opening", shown: () => true, still: (phase: TitlePhase) => phase === "ready" },
+} as const;
+
 /** Titel eines Spiels, das mit diesem Anlass lädt */
 export function titleFor(occasion: Occasion): ComponentType<TitleProps> {
-  const { chapter } = occasion, times = chapter ? LEAVE_CHAPTER : LEAVE;
+  const { chapter } = occasion, way = chapter ? WAYS.chapter : WAYS.start, label = chapter ? `${chapter.name}, ${chapter.below}` : NAME;
   return function Title({ gate }: TitleProps) {
-    const view = useSyncExternalStore(gate.subscribe, () => gate.view), { phase, progress, note } = view, failed = phase === "failed";
-    // Vor einem Kapitel bleibt der Raum hell, bis man beginnt. Beim Start des Spiels geht das Licht von selbst.
-    const stage = useStage(phase === "opening" || (!chapter && phase === "ready"), times);
+    const view = useSyncExternalStore(gate.subscribe, () => gate.view), { phase, progress } = view, stage = useStage(way.leaves(phase), way.times);
     if (phase === "gone") return null;
-    const open = chapter !== undefined || stage === "fading" || stage === "over", still = stage === "over" || (chapter !== undefined && phase === "ready");
     return (
-      <section className="dusk load" data-testid="title" data-phase={phase} data-opening={view.opening} data-open={still || undefined} data-calm={calmMotion() || undefined} style={{ "--share": progress, "--close": `${times.close}ms` } as CSSProperties} aria-label={chapter ? `${chapter.name}, ${chapter.below}` : NAME}>
-        {stage !== "over" && <EdgeScreen occasion={occasion} progress={progress} stage={stage} broken={failed} />}
+      <section className="dusk load" data-testid="title" data-phase={phase} data-opening={view.opening} data-open={way.still(phase, stage) || undefined} data-calm={calmMotion() || undefined} style={{ "--share": progress, "--close": `${way.times.close}ms` } as CSSProperties} aria-label={label}>
+        {stage !== "over" && <EdgeScreen occasion={occasion} progress={progress} stage={stage} broken={phase === "failed"} />}
         {chapter ? <ChapterCard {...chapter} /> : <Name progress={progress} />}
         <LoadLine {...view} />
-        {failed ? <Failed text={view.text} /> : <Entrance gate={gate} phase={phase} shown={open} />}
-        {note && !failed && <p className="load__note" data-shown={open || undefined}>{note}</p>}
+        <Foot gate={gate} view={view} shown={way.shown(stage)} />
       </section>
     );
   };
