@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "cautus-corium-verletzter-schueler",
+  "name": "Cautus Corium",
+  "unknown": { "name": "Leder", "until": { "flag": "cautus.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#c98f5a",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

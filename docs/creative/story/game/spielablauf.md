@@ -99,7 +99,7 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 | **K2-M03 Die Einladung** (S3, W20) | K2-A07 | Hol deine Noten ab. | Notenvergabe zu Ende | – |
 | | K2-A08 | Folge Gutta und dem Kommunikator zum Anwesen. | Vita ist im Anwesen | – |
 | | K2-A09 | Sprich mit der Gründerfamilie. | Angebot gehört, Splitter als Geschenk | *Szene:* Gutta verschwindet kurz, dann Ferien. Dass die alte Frau die Herrscherin ist, erfährt Vita erst in Kapitel 3 *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* |
-| **K2-M04 Der Fall des Bruders** (S4, W1–8) | K2-A10 | Sprich mit deiner Zimmerpartnerin. | Sie hat vom Bruder erzählt | Gedenkstatue in der Halle |
+| **K2-M04 Der Fall des Bruders** (S4, W1–8) | K2-A10 | Sprich mit deiner Zimmerpartnerin. | Sie hat vom Bruder erzählt | Gedenkstatue in der Halle. Daneben hängt ein Flugblatt mit dem Gedicht des Vaters, ohne Namen, für K3-R02 *(Fabian, aus einem KI-Vorschlag, 2026-12-27, OP-101)* |
 | | K2-A11 | Find heraus, was ihr Bruder in seinen letzten Tagen tat. | `notizbuch-bruder` im Inventar | K2-R04 |
 | | K2-A12 | Belausch die Wächter am Meteor. | Spur zum Kellerflügel | K2-R05 |
 | | K2-A13 | Sorg dafür, dass die Kellertür nachts offen bleibt. | Tür präpariert | K2-R06 |
@@ -119,21 +119,21 @@ Nach dem Intro (Jahr 0, Standbilder, keine Aufgaben) und dem Zitat. 511 n. Ip.
 
 Ferien vor Semester 5 bis Mitte Semester 6. Keine neuen Rettungen.
 
-**Figuren (neu hier):** [Assentior Atramentum](../../figuren/assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) (Vitas Vater), [Wesen](../../figuren/das-wesen/das-wesen.md) (spricht durch den Hausmeister).
+**Figuren (neu hier):** [Assentior Atramentum](../../figuren/assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) (Vitas Vater), [Wesen](../../figuren/das-wesen/das-wesen.md) (spricht durch den Hausmeister und in Vitas Kopf).
 
 | Mission | Nr. | Aufgabe im Spiel | Erledigt, wenn | Rätsel, Folgen |
 |---|---|---|---|---|
 | **K3-M01 Die Wahrheit** (Ferien vor S5) | K3-A01 | Geh zum Ort aus dem Brief. | Vita ist in Guttas Labor | – |
 | | K3-A02 | Sprich mit Gutta über alles, was er weiß. | Alle Themen besprochen | Gutta zählt auf, wer ein Homunkulus ist, und sagt, dass Vitas Mutter als Gold im Tresor steht |
 | **K3-M02 Der Vater** (Anfang S5) | K3-A03 | Geh mit Gutta in die Stadt. | Vita ist im Versteck des Widerstands | – |
-| | K3-A04 | Überzeug deinen Vater, dass du seine Tochter bist. | Der Vater vertraut ihr | K3-R02. Er erkennt an Vitas Beschreibung die Herrscherin |
+| | K3-A04 | Überzeug deinen Vater, dass du seine Tochter bist. | Der Vater vertraut ihr | K3-R02, mit Brief, Plakette und dem Gedicht aus Kapitel 2. Je mehr Splitter benutzt sind, desto mehr Erinnerungen fehlen *(Fabian, 2026-12-27)*. Er erkennt an Vitas Beschreibung die Herrscherin |
 | **K3-M03 Ein Verdacht** (Mitte S5) | K3-A05 | Sprich mit dem Kommunikator. | Gespräch zu Ende | Kontrollen schärfer, Splitter weiter angeboten |
 | | | *Szene:* Zeitsprung über die Ferien | | |
 | **K3-M04 Ausgebrannt** (S6) | | *Szene:* der Hausmeister brennt aus, das Wesen spricht | | |
-| | K3-A06 | Find heraus, was Gutta dir verschwiegen hat. | Vita ist unbemerkt im Labor | K3-R01 |
-| | K3-A07 | Lies Guttas Notizen. | Notizen gelesen | Meteor fast aufgebraucht |
+| | K3-A06 | Find heraus, was Gutta dir verschwiegen hat. | Das Becken im Labor ist leer | K3-R01. Eine fremde Stimme rät Vita, zweimal wahr, zweimal gelogen *(Fabian, 2026-12-27)* |
+| | K3-A07 | Lies Guttas Notizen. | Notizen gelesen | Mit `klaerwasser` lesbar. Die Stimme ist das Wesen, es will Vita als Körper *(Fabian, 2026-12-27)*. Meteor fast aufgebraucht |
 | **K3-M05 Aufbruch** (S6) | K3-A08 | Verabschiede dich von deiner Zimmerpartnerin. Ist sie Gold: Geh zu ihrer Statue. | Gespräch oder Szene zu Ende | Vita erzählt ihr, was mit ihrem Bruder passiert ist *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*. Sie wusste es längst *(Fabian, aus einem KI-Vorschlag, 2026-12-23, OP-99)* |
-| | K3-A09 | Schleich dich aus der Akademie. | Vita ist draußen | K3-R03 |
+| | K3-A09 | Schleich dich aus der Akademie. | Vita ist draußen | K3-R03. Gerettete aus Kapitel 1 öffnen Abkürzungen, sonst Umwege *(Fabian, 2026-12-27)* |
 | | K3-A10 | Geh zu deinem Vater. | Guttas Brief „Triff mich am Meteor“ ist da | – |
 | **K3-M06 Am Meteor** (S6) | K3-A11 | Geh mit deinem Vater zum Meteor. | Beide sind am Meteor | – |
 | | K3-A12 | Hör dir Guttas Angebot an. | Vita hat entschieden | *Midas* oder *Ernte*. „Dem Vater vertrauen“ ist ausgegraut bei zu vielen Splittern und Homunkuli |

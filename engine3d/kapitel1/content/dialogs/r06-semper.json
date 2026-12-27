@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-semper",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "semper-filum-freund-des-verletzten",
+          "text": "Wir stehen hier nur. Wir können doch nicht nur hier stehen."
+        }
+      ],
+      "options": [
+        { "id": "warten", "text": "Setz dich zu ihm und warte.", "next": "warten" },
+        {
+          "id": "feuer",
+          "text": "Komm zum Kessel. Du hältst das Feuer, ganz gleichmäßig.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.zusage" }],
+          "end": true
+        },
+        { "id": "gleich", "text": "Gleich, Semper.", "end": true }
+      ]
+    },
+    "warten": {
+      "lines": [
+        { "speaker": "semper-filum-freund-des-verletzten", "text": "Warten. Ja. Wir warten." },
+        { "speaker": "player", "text": "Seine Hände warten nicht." }
+      ],
+      "options": [
+        {
+          "id": "feuer",
+          "text": "Komm zum Kessel. Du hältst das Feuer, ganz gleichmäßig.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.zusage" }],
+          "end": true
+        },
+        { "id": "gleich", "text": "Ich muss weiter.", "end": true }
+      ]
+    }
+  }
+}

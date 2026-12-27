@@ -14,7 +14,7 @@ Was die Welt antreibt, was wertvoll ist und wie das zum Alchemiesystem im Spiel 
   - **Verwandlung:** Gegenstände und Hindernisse verwandelt er sofort. Ein goldener Schimmer bleibt.
   - **Wissen:** kommt als fremde Erinnerung des Wesens. Die Quelle ist immer ein Splitter oder Homunkulus in der Nähe, durch sie hört und sieht das Wesen.
   - **Schutz:** Muss Vita an einem Homunkulus vorbei, sieht er sie an und lässt sie gehen. Das Wesen schützt seinen Wirt *(Fabian, 2026-12-12)*.
-  - **Steigerung** wie bei den Hinweisen (EN-01): In Kapitel 1 glaubt Vita, sie hätte es selbst gewusst. In Kapitel 2 sagt sie: „Ich weiß es einfach. Nur nicht, woher.“ In Kapitel 3 spricht das Wesen offen.
+  - **Steigerung** wie bei den Hinweisen (EN-01): In Kapitel 1 glaubt Vita, sie hätte es selbst gewusst. In Kapitel 2 sagt sie: „Ich weiß es einfach. Nur nicht, woher.“ In Kapitel 3 spricht das Wesen offen, in K3-R01 sagt es nach dem Splitter: „Wir danken.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
   - Wirkung je Rätsel: Splitter-Felder in [raetsel/](../game/raetsel/README.md).
 - **Warnzeichen** erst kurz vor zu spät: graue Dialogoptionen ohne Erklärung, Schwindel nach dem Benutzen. *(Benedict, EN-21)*
 - **Menge:** etwa zwei pro Kapitel (Arbeitsannahme). *(Benedict, RS-09)*

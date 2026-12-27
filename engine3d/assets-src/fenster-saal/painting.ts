@@ -7,6 +7,10 @@ import { WINDOW } from "./measures.ts";
 
 /** So viele Bilder hat die Landschaft von `tag` bis `daemmerung`. Je mehr, desto kleiner der Schritt, wenn eines verschwindet. */
 export const HOURS = 9;
+/** Farbwelten mit eigener Fassung: `nigredo` im Prolog, `albedo` in Kapitel 1 */
+export type World = "nigredo" | "albedo";
+/** Stände, die das Spiel in der Farbwelt zeigt. Kapitel 1 kennt nur die letzte Sonne in Woche 19 und die Dämmerung (`licht.json`). */
+export const SHOWN: Record<World, readonly number[]> = { nigredo: Array.from({ length: HOURS }, (_, i) => i), albedo: [5, 6, 7, 8] };
 export type Tone = readonly [number, number, number];
 export const rgb = (hex: number): Tone => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
 export const clamp = (t: number) => Math.min(1, Math.max(0, t));

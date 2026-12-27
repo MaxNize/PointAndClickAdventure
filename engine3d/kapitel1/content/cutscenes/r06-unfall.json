@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-unfall",
+  "steps": [
+    { "type": "wait", "ms": 1500 },
+    {
+      "type": "say",
+      "text": "Cautus, Semper, ihr nehmt den großen Kolben. Der andere hat einen Sprung. Kann man kleben.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    { "type": "setFlag", "flag": "cautus.vorgestellt" },
+    { "type": "setFlag", "flag": "semper.vorgestellt" },
+    { "type": "wait", "ms": 300 },
+    { "type": "say", "text": "Hier steht „tropfenweise“.", "speaker": "cautus-corium-verletzter-schueler" },
+    { "type": "say", "text": "Was soll schon passieren?", "speaker": "semper-filum-freund-des-verletzten" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Macht ruhig weiter! Ich suche nur schnell meinen Leim.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r06.knall" },
+    { "type": "wait", "ms": 500 },
+    { "type": "setFlag", "flag": "k1.r06.unfall" },
+    { "type": "wait", "ms": 2600 },
+    { "type": "clearFlag", "flag": "k1.r06.knall" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "Wir haben nicht aufgepasst. Wir kriegen das hin. Wir müssen das hinkriegen.",
+      "speaker": "semper-filum-freund-des-verletzten"
+    },
+    { "type": "wait", "ms": 1100 },
+    { "type": "setFlag", "flag": "k1.r06.still" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "Ich hab immer gesagt, das kann man kleben. Das hier nicht.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    { "type": "wait", "ms": 1200 },
+    {
+      "type": "say",
+      "text": "Ich hätte danebenstehen müssen. Ich hole Sanare Spina, sie ist im Krankenflügel.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    {
+      "type": "say",
+      "text": "Vita, du bleibst bei ihm. Im Lager stehen Mondtau und Pilze. Deine Notiz gilt noch.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    { "type": "wait", "ms": 500 },
+    { "type": "setFlag", "flag": "k1.r06.begonnen" },
+    { "type": "wait", "ms": 1000 },
+    { "type": "say", "text": "Wunde, Puls, Haut. In dieser Reihenfolge." },
+    { "type": "wait", "ms": 300 }
+  ]
+}

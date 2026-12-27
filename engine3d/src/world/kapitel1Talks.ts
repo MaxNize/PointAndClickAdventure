@@ -90,9 +90,12 @@ export function everythingSaid(): Said[] {
     let clock: ReturnType<typeof createClock> | undefined, heard: { actor: string; character?: string }[] = [];
     rt.events.on("cutsceneStarted", ({ cutscene }: { cutscene: string }) => { const scene = (worlds.get(state.room)?.scenes as Record<string, Scene> | undefined)?.[cutscene]; if (state.cutscenes.length <= 1) clock = scene && createClock(state.room, cutscene, scene); });
     rt.events.on("cutsceneEnded", () => { if (!state.cutscenes.length) clock = undefined; });
+    // Auch ein Gespräch darf seine Szene haben: Dann gilt deren Bild, nicht die Ansichten `gespraech-*`.
+    const led = () => { const { dialog, room, cutscenes } = state, id = dialog?.dialog; if (!id || cutscenes.length) return clock; const scene = (worlds.get(room)?.scenes as Record<string, Scene> | undefined)?.[id]; return scene?.on === "dialog" && clock?.id !== id ? createClock(room, id, scene) : clock; };
+    const leave = () => { if (!state.cutscenes.length && clock && clock.id !== state.dialog?.dialog) clock = undefined; };
     rt.events.on("say", () => { if (state.speech) heard.push({ ...state.speech }); });
     const note = (speaker: string) => {
-      const { room, dialog } = state, live = clock, nth = live?.count(speaker) ?? 0;
+      const { room, dialog } = state, live = (clock = led()), nth = live?.count(speaker) ?? 0;
       live?.step(rt, 0);
       const people = peopleIn(state, live), dialogId = dialog?.dialog, put = (said: Omit<Said, "room" | "speaker" | "people">) => {
         const key = JSON.stringify([said.id, speaker, said.nth, said.camera, people.map((w) => [w.id, w.x.toFixed(1), w.z.toFixed(1)])]);
@@ -102,7 +105,7 @@ export function everythingSaid(): Said[] {
       const name = dialog && talkCamera(room, dialog.dialog, dialog.node, speaker);
       if (name) put({ id: dialogId!, scene: false, nth: 0, camera: name, view: worlds.get(room)!.cameras[name]! });
     };
-    const rest = () => { for (let ms = 0; !atRest(rt) && ms < DEFAULTS.maxStepMs; ms += DEFAULTS.tickMs) { rt.tick(DEFAULTS.tickMs); clock?.step(rt, DEFAULTS.tickMs / 1000); const now = heard; heard = []; for (const h of now) note(h.actor === PLAYER_SPEAKER ? PLAYER_SPEAKER : h.character ?? h.actor); } };
+    const rest = () => { for (let ms = 0; !atRest(rt) && ms < DEFAULTS.maxStepMs; ms += DEFAULTS.tickMs) { rt.tick(DEFAULTS.tickMs); leave(); clock?.step(rt, DEFAULTS.tickMs / 1000); const now = heard; heard = []; for (const h of now) note(h.actor === PLAYER_SPEAKER ? PLAYER_SPEAKER : h.character ?? h.actor); } };
     rt.start(); rest();
     if (from) applySavedState(rt, { schemaVersion: 1, flags: [], inventory: [], ...from } as never);
     for (const step of steps) { const mapped = toCommand(step); if (mapped.ok) rt.dispatch(mapped.command as never); rest(); }

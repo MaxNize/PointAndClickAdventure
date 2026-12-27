@@ -24,8 +24,10 @@
     }
   ],
   "parts": {
-    "lagertuer-zu": { "visibleIf": { "not": { "flag": "k1.r01.tuer-auf" } } },
-    "lagertuer-offen": { "visibleIf": { "flag": "k1.r01.tuer-auf" } },
+    "lagertuer-zu": {
+      "visibleIf": { "not": { "any": [{ "flag": "k1.r01.tuer-auf" }, { "flag": "k1.r06.lager-offen" }] } }
+    },
+    "lagertuer-offen": { "visibleIf": { "any": [{ "flag": "k1.r01.tuer-auf" }, { "flag": "k1.r06.lager-offen" }] } },
     "auge": {
       "visibleIf": { "all": [{ "not": { "flag": "k1.r01.tuer-auf" } }, { "not": { "flag": "k1.r01.geloest" } }] }
     },
@@ -50,27 +52,48 @@
         "use": [
           {
             "type": "if",
-            "cond": { "flag": "k1.r01.geloest" },
-            "then": [{ "type": "say", "text": "Abgeschlossen. Den Schlüssel hat er behalten." }],
+            "cond": {
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] },
+                "then": [{ "type": "say", "text": "Wieder abgeschlossen. Ich habe alles." }],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Abgeschlossen. Der Hausmeister hat den Schlüssel. Und ich habe eine Notiz."
+                  }
+                ]
+              }
+            ],
             "else": [
               {
                 "type": "if",
-                "cond": { "not": { "flag": "k1.r01.begonnen" } },
-                "then": [{ "type": "say", "text": "Erst will ich wissen, wer da klopft." }],
+                "cond": { "flag": "k1.r01.geloest" },
+                "then": [{ "type": "say", "text": "Abgeschlossen. Den Schlüssel hat er behalten." }],
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "hasItem": "lagerschluessel" },
-                    "then": [{ "type": "startCutscene", "cutscene": "r01-frei" }],
+                    "cond": { "not": { "flag": "k1.r01.begonnen" } },
+                    "then": [{ "type": "say", "text": "Erst will ich wissen, wer da klopft." }],
                     "else": [
                       {
                         "type": "if",
-                        "cond": { "flag": "k1.r01.schief" },
-                        "then": [
-                          { "type": "startCutscene", "cutscene": "r01-hausmeister" },
-                          { "type": "startCutscene", "cutscene": "r01-frei" }
-                        ],
-                        "else": [{ "type": "say", "text": "Zu. Und der Schlüssel liegt in Stücken im Zimmer." }]
+                        "cond": { "hasItem": "lagerschluessel" },
+                        "then": [{ "type": "startCutscene", "cutscene": "r01-frei" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k1.r01.schief" },
+                            "then": [
+                              { "type": "startCutscene", "cutscene": "r01-hausmeister" },
+                              { "type": "startCutscene", "cutscene": "r01-frei" }
+                            ],
+                            "else": [{ "type": "say", "text": "Zu. Und der Schlüssel liegt in Stücken im Zimmer." }]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -156,7 +179,34 @@
           }
         ],
         "abgebrochener-schluessel": [{ "type": "say", "text": "Ein Stück allein schließt nichts auf." }],
-        "bindeleim": [{ "type": "say", "text": "Die Tür ist nicht kaputt. Der Schlüssel ist es." }]
+        "bindeleim": [{ "type": "say", "text": "Die Tür ist nicht kaputt. Der Schlüssel ist es." }],
+        "lagernotiz": [
+          {
+            "type": "if",
+            "cond": {
+              "not": {
+                "all": [
+                  { "flag": "zeit.s2w5" },
+                  { "flag": "k1.r06.untersucht" },
+                  { "not": { "flag": "k1.r06.geloest" } }
+                ]
+              }
+            },
+            "then": [{ "type": "say", "text": "Die brauche ich jetzt nicht." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] },
+                "then": [{ "type": "say", "text": "Ich habe alles aus dem Lager." }],
+                "else": [
+                  { "type": "startCutscene", "cutscene": "r06-lager-auf" },
+                  { "type": "startDialog", "dialog": "r06-lager" },
+                  { "type": "startCutscene", "cutscene": "r06-lager-zu" }
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "hotspot-regal-links": {
@@ -549,7 +599,9 @@
                                         ]
                                       }
                                     },
-                                    "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Eine Lücke ist noch da." }],
+                                    "then": [
+                                      { "type": "say", "text": "Ich lege aus, was ich habe. Eine Lücke ist noch da." }
+                                    ],
                                     "else": [
                                       {
                                         "type": "if",
@@ -565,7 +617,12 @@
                                             ]
                                           }
                                         },
-                                        "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Zwei Lücken sind noch da." }],
+                                        "then": [
+                                          {
+                                            "type": "say",
+                                            "text": "Ich lege aus, was ich habe. Zwei Lücken sind noch da."
+                                          }
+                                        ],
                                         "else": [
                                           {
                                             "type": "if",
@@ -581,8 +638,18 @@
                                                 ]
                                               }
                                             },
-                                            "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Drei Lücken sind noch da." }],
-                                            "else": [{ "type": "say", "text": "Ich lege aus, was ich habe. Vier Lücken sind noch da." }]
+                                            "then": [
+                                              {
+                                                "type": "say",
+                                                "text": "Ich lege aus, was ich habe. Drei Lücken sind noch da."
+                                              }
+                                            ],
+                                            "else": [
+                                              {
+                                                "type": "say",
+                                                "text": "Ich lege aus, was ich habe. Vier Lücken sind noch da."
+                                              }
+                                            ]
                                           }
                                         ]
                                       }
@@ -700,7 +767,9 @@
                                         ]
                                       }
                                     },
-                                    "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Eine Lücke ist noch da." }],
+                                    "then": [
+                                      { "type": "say", "text": "Ich lege aus, was ich habe. Eine Lücke ist noch da." }
+                                    ],
                                     "else": [
                                       {
                                         "type": "if",
@@ -716,7 +785,12 @@
                                             ]
                                           }
                                         },
-                                        "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Zwei Lücken sind noch da." }],
+                                        "then": [
+                                          {
+                                            "type": "say",
+                                            "text": "Ich lege aus, was ich habe. Zwei Lücken sind noch da."
+                                          }
+                                        ],
                                         "else": [
                                           {
                                             "type": "if",
@@ -732,8 +806,18 @@
                                                 ]
                                               }
                                             },
-                                            "then": [{ "type": "say", "text": "Ich lege aus, was ich habe. Drei Lücken sind noch da." }],
-                                            "else": [{ "type": "say", "text": "Ich lege aus, was ich habe. Vier Lücken sind noch da." }]
+                                            "then": [
+                                              {
+                                                "type": "say",
+                                                "text": "Ich lege aus, was ich habe. Drei Lücken sind noch da."
+                                              }
+                                            ],
+                                            "else": [
+                                              {
+                                                "type": "say",
+                                                "text": "Ich lege aus, was ich habe. Vier Lücken sind noch da."
+                                              }
+                                            ]
                                           }
                                         ]
                                       }
@@ -830,8 +914,56 @@
       "facing": "left",
       "walkTo": { "x": 1520, "y": 230 },
       "visibleIf": { "flag": "k1.r01.hausmeister" },
+      "verbs": { "look": [{ "type": "say", "text": "Der Hausmeister. Sein Schlüsselbund ist größer als seine Hand." }] }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1184,
+      "y": 160,
+      "facing": "left",
+      "walkTo": { "x": 900, "y": 190 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
+      },
       "verbs": {
-        "look": [{ "type": "say", "text": "Der Hausmeister. Sein Schlüsselbund ist größer als seine Hand." }]
+        "look": [{ "type": "say", "text": "Der Hausmeister. Er steht neben der Tür, als stünde er immer da." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] },
+            "then": [{ "type": "say", "text": "Er sieht an mir vorbei. Die Tür ist zu." }],
+            "else": [{ "type": "say", "text": "Er sieht auf meine Hände. Er wartet auf etwas Schriftliches." }]
+          }
+        ]
+      },
+      "give": {
+        "lagernotiz": [
+          {
+            "type": "if",
+            "cond": {
+              "not": {
+                "all": [
+                  { "flag": "zeit.s2w5" },
+                  { "flag": "k1.r06.untersucht" },
+                  { "not": { "flag": "k1.r06.geloest" } }
+                ]
+              }
+            },
+            "then": [{ "type": "say", "text": "Die brauche ich jetzt nicht." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "hasItem": "mondtau" }, { "hasItem": "pilze" }] },
+                "then": [{ "type": "say", "text": "Ich habe alles aus dem Lager." }],
+                "else": [
+                  { "type": "startCutscene", "cutscene": "r06-lager-auf" },
+                  { "type": "startDialog", "dialog": "r06-lager" },
+                  { "type": "startCutscene", "cutscene": "r06-lager-zu" }
+                ]
+              }
+            ]
+          }
+        ]
       }
     }
   ]

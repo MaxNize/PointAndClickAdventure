@@ -3,7 +3,7 @@
 import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { bend, clamp, mix, rgb, scaleAt, type Tone } from "./painting.ts";
-import { lamp, LIGHT, lit, onGround, type Scenery, type Tint } from "./scenery.ts";
+import { lamp, lit, onGround, type Scenery, type Tint } from "./scenery.ts";
 
 export const smooth = (a: number, b: number, v: number): number => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const NEAR = 16.5, FAR = 37.3;
@@ -37,7 +37,7 @@ export function ground(kit: Kit, s: Scenery, posts: readonly Post[]): void {
   const tint = (x: number, d: number): Tint => {
     const k = scaleAt(-d), way = 1 - smooth(0.1, 0.19, Math.abs(x - wayAt(d)) * k), own = mix(mix(EARTH, rgb(0x2a1820), kit.noise(x * 5, d * 0.8, 3)), WAY, way), base = lit(own, [0, 1, 0], fogAt(d));
     const near = posts.map((p) => ({ from: p.from, light: Math.exp(-(((p.x - x) * k) ** 2 + ((p.depth - d) * 0.6) ** 2) * 9) })).filter((p) => p.light > 0.02);
-    return (hour) => mix(base(hour), mix(GLOW, LIGHT[hour].haze, fogAt(d) * 0.5), Math.min(0.8, near.reduce((sum, p) => sum + (hour >= p.from ? p.light * (0.25 + 0.08 * hour) : 0), 0)));
+    return (l) => mix(base(l), mix(GLOW, l.haze, fogAt(d) * 0.5), Math.min(0.8, near.reduce((sum, p) => sum + (l.hour >= p.from ? p.light * (0.25 + 0.08 * l.hour) : 0), 0)));
   };
   const tints = xs.map((x) => ds.map((d) => tint(x, d)));
   for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ds.length - 1; j++) s.sheet([at(xs[i], ds[j]), at(xs[i + 1], ds[j]), at(xs[i + 1], ds[j + 1]), at(xs[i], ds[j + 1])], [tints[i][j], tints[i + 1][j], tints[i + 1][j + 1], tints[i][j + 1]]);

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-ende",
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Okay.", "speaker": "cautus-corium-verletzter-schueler" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Das kann passieren.", "speaker": "cautus-corium-verletzter-schueler" },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.semper" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Er atmet ruhiger. Ich wollte schon zum Meteor. Gut, dass du schneller warst.",
+          "speaker": "semper-filum-freund-des-verletzten"
+        },
+        { "type": "wait", "ms": 900 }
+      ],
+      "else": [
+        { "type": "say", "text": "Wo ist Semper?", "speaker": "cautus-corium-verletzter-schueler" },
+        { "type": "wait", "ms": 2200 },
+        { "type": "say", "text": "Er wollte nicht warten." },
+        { "type": "wait", "ms": 1200 },
+        { "type": "say", "text": "Er geht nie ohne mich.", "speaker": "cautus-corium-verletzter-schueler" },
+        { "type": "wait", "ms": 2200 }
+      ]
+    },
+    { "type": "setFlag", "flag": "k1.r06.sanare-da" },
+    { "type": "wait", "ms": 1100 },
+    {
+      "type": "if",
+      "cond": { "flag": "k1.r06.splitter" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Zu. Sauber. Und GOLDEN. Dafür brauchst du mich also gar nicht. Möchtest du einen Tee?",
+          "speaker": "sanare-spina-heilkunde-professorin"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Gut gemacht, Vita. Zwei Tropfen mehr, und er wäre TOT. Möchtest du einen Tee?",
+          "speaker": "sanare-spina-heilkunde-professorin"
+        }
+      ]
+    },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Ab morgen stehe ich daneben. Bei jedem Tropfen.",
+      "speaker": "creare-creta-professor-alchemie-techniken"
+    },
+    {
+      "type": "say",
+      "text": "DU bekommst auch einen Tee, mein Lieber. OHNE Leim.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "wait", "ms": 1300 },
+    { "type": "setFlag", "flag": "k1.r06.geloest" },
+    { "type": "wait", "ms": 1600 }
+  ]
+}
