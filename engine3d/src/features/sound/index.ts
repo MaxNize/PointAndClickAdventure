@@ -4,6 +4,7 @@
 import { Vector3 } from "three/webgpu";
 import { isSplitter } from "@engine/core/interaction/items/held.ts";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { browserStorage } from "../../app/graphicsStore.ts";
 import { deviceLoss } from "../../render/deviceLoss.ts";
 import type { Feature } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
@@ -86,7 +87,7 @@ const sound: Feature = (ctx) => {
     deviceLoss.subscribe(onVisible),
     // Nach „Neues Spiel“ geht der Titel ohne Klick auf, wenn der Browser den Ton erlaubt (app/saving/soundAllowed.ts).
     titleGate.subscribe(() => { if (titleGate.view.phase === "opening") start(); }),
-    keepSettings(settings, localStorage),
+    keepSettings(settings, browserStorage()),
     settings.subscribe(() => { mixer?.setMaster(loudness(settings.values)); mixer?.setMusic(settings.values.music ? 1 : 0); }),
     events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors.filter((f) => r.room.drives.isOn("sounds", f.key)), world), world, { gain: actor === PLAYER ? 1 : OTHERS }); }),
     events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
