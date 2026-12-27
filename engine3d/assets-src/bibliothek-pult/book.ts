@@ -28,9 +28,11 @@ export function leaf(kit: Kit): Object3D {
   const w = PAGE.wide / PAGE.strips;
   let outer: Object3D | undefined;
   for (let i = PAGE.strips - 1; i >= 0; i--) {
-    const sheet = kit.mesh(white(kit, kit.place(kit.bevelBox(w + 0.0008, 0.0012, PAGE.long, { bevel: 0, rim: 0 }), { at: [w / 2, 0, 0] }), Math.max(0.0001, i * w)), "bild");
+    const flat = (thick: number, long: number) => kit.place(kit.bevelBox(w + 0.0008, thick, long, { bevel: 0, rim: 0 }), { at: [w / 2, 0, 0] });
+    // `bild` wirft keinen Schatten, deshalb steckt in der Seite ein dünneres Blatt, das man nie sieht
+    const sheet = kit.mesh(white(kit, flat(0.0012, PAGE.long), Math.max(0.0001, i * w)), "bild"), caster = kit.mesh(own(flat(0.0005, PAGE.long - 0.002)), "papier");
     const ink = kit.mesh(kit.merge([...lines(kit, i, 0.0009, 1), ...lines(kit, i, 0.0009, -1)]), "tafel", { castShadow: false });
-    outer = kit.pivot(i ? `seite-${i + 1}` : "seite", i ? [w, 0, 0] : [0, 0.028, 0], sheet, ink, ...(outer ? [outer] : []));
+    outer = kit.pivot(i ? `seite-${i + 1}` : "seite", i ? [w, 0, 0] : [0, 0.028, 0], sheet, caster, ink, ...(outer ? [outer] : []));
   }
   return outer!;
 }

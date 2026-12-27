@@ -3,8 +3,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import type { Material, Mesh } from "three";
 import { DOORWAY } from "../../assets-src/kit/doorway.ts";
-import { TILT } from "../../assets-src/bibliothek-pult/book.ts";
+import { leaf, TILT } from "../../assets-src/bibliothek-pult/book.ts";
+import { createKit } from "../../assets-src/kit/index.ts";
 import { HATCH, ROOM } from "../../assets-src/bibliothek-huelle/measures.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { sampleKeys } from "./motions.ts";
@@ -33,6 +35,12 @@ test("FA-E-41: Liegt die Seite, folgt jeder Streifen genau der Wölbung des Buch
   const names = ["seite", "seite-2", "seite-3", "seite-4"], flipped = sound.at[0]! + (2.5 * phases.lesen!.rpm) / 60, slopes = (t: number) => { let sum = 0; return names.map((n) => (sum += sampleKeys(motions[n]!.keys, t))); };
   slopes(0).forEach((deg, i) => assert.ok(Math.abs(deg - TILT[i]!) < 0.1, `rechts ${i}: ${deg}`));
   slopes(flipped).forEach((deg, i) => assert.ok(Math.abs(180 - deg - TILT[i]!) < 0.1, `links ${i}: ${deg}`));
+});
+
+test("FA-E-41: In jedem Streifen der Seite steckt ein Blatt, das Schatten wirft, denn `bild` wirft keinen", () => {
+  const casts: string[] = [];
+  leaf(createKit("bibliothek-pult").kit).traverse((o) => { const mesh = o as Mesh; if (mesh.isMesh && mesh.userData.castShadow !== false) casts.push((mesh.material as Material).name); });
+  assert.equal(casts.filter((name) => name !== "mat:bild").length, TILT.length, casts.join(", "));
 });
 
 test("FA-E-34: Der Strahl fällt durch die Luke, und der Abglanz kommt vom Buch und wirft bewegte Schatten", () => {
