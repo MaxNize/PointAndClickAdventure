@@ -69,6 +69,18 @@ const fingersOf = (side: Side, hold: Hold): Turns => new Map(FINGERS.flatMap((f)
 
 /** Wie weit die rechte Hand im Clip offen ist, 0 schreibend bis 1 winkend, abgelesen am Zeigefinger der Lieferung */
 function openness(stage: Stage, clip: string, t: number, closed: Quaternion): number { stage.load(clip, t); return smooth(0.06, 0.5, closed.angleTo(stage.bone("index_r_0").quaternion)); }
+/**
+ * In der winkenden Hand liegt die Feder ein wenig anders: in der Handebene und aus der Hand heraus gedreht, um die Stelle zwischen den
+ * Fingern. Die Hand ist dort zurückgebogen, sonst schnitte die Fahne durch den Aufschlag.
+ */
+const WAVING = [-14, 7] as const, GRIP = 0.03;
+/** Feder in der Hand, `open` 0 schreibend bis 1 winkend */
+function penAt(open: number): { at: Vector3; turn: Quaternion } {
+  const at = v3(0, 0, 0), turn = new Quaternion(), out = v3(0, 0, 1), along = PEN.along.clone().normalize(), rad = (open * Math.PI) / 180;
+  PEN_IN_HAND.decompose(at, turn, v3(1, 1, 1));
+  const more = new Quaternion().setFromAxisAngle(out, WAVING[0] * rad).multiply(new Quaternion().setFromAxisAngle(along.clone().cross(out).normalize(), WAVING[1] * rad)), hold = PEN.tip.clone().addScaledVector(along, GRIP);
+  return { at: at.sub(hold).applyQuaternion(more).add(hold), turn: turn.premultiply(more) };
+}
 /** Offene Hand mit Feder: Daumen, Zeige- und Mittelfinger halten sie weiter, die anderen beiden strecken sich. */
 const LETS_GO = /^(ring|pinky)_/;
 
@@ -114,10 +126,10 @@ export function withHold(source: Source): AnimationClip[] {
 function held(source: Source): AnimationClip[] {
   const stage = createStage(source), { left, right } = grips(stage), leftTurns = fingersOf("l", left), rightTurns = fingersOf("r", right);
   stage.load("idle", 0);
-  const closed = stage.bone("index_r_0").quaternion.clone(), penAt = v3(0, 0, 0), penTurn = new Quaternion(), one = v3(1, 1, 1), boardAt = v3(0, 0, 0), boardTurn = new Quaternion();
-  PEN_IN_HAND.decompose(penAt, penTurn, one); HAND_ON_BOARD.clone().invert().decompose(boardAt, boardTurn, one);
+  const closed = stage.bone("index_r_0").quaternion.clone(), one = v3(1, 1, 1), boardAt = v3(0, 0, 0), boardTurn = new Quaternion();
+  HAND_ON_BOARD.clone().invert().decompose(boardAt, boardTurn, one);
   return source.clips.map((clip) => {
-    const count = Math.max(2, Math.ceil(clip.duration * FPS)), times = Array.from({ length: count + 1 }, (_, i) => (i / count) * clip.duration), rows = new Map<string, number[]>(), ends = [0, clip.duration];
+    const count = Math.max(2, Math.ceil(clip.duration * FPS)), times = Array.from({ length: count + 1 }, (_, i) => (i / count) * clip.duration), rows = new Map<string, number[]>(), pens: number[] = [], ends = [0, clip.duration];
     const keep = (name: string, q: Quaternion) => { const list = rows.get(name) ?? rows.set(name, []).get(name)!, v = q.toArray(), n = list.length; if (n && v.reduce((s, x, k) => s + x * list[n - 4 + k]!, 0) < 0) v.forEach((x, k) => { v[k] = -x; }); list.push(...v); };
     const lifts = penLift(times.map((t) => { stage.load(clip.name, t); return NIB.clone().applyMatrix4(stage.bone("hand_r").matrixWorld).applyMatrix4(stage.bone("prop_l").matrixWorld.clone().invert()); }));
     for (const [i, t] of times.entries()) {
@@ -127,10 +139,12 @@ function held(source: Source): AnimationClip[] {
       if (miss > 0.0005) throw new Error(`figure.stage-reach: Linke Hand ist in ${clip.name} ${(miss * 1000).toFixed(1)} mm zu weit weg`);
       raise(stage, normal, lifts[i]!);
       for (const n of ["upperarm_l", "forearm_l", "hand_l", "forearm_r", "hand_r"]) keep(n, stage.bone(n).quaternion);
+      const pen = penAt(open);
+      keep("prop_r", pen.turn); pens.push(...pen.at.toArray());
       for (const [n, q] of rightTurns) keep(n, q.clone().slerp(free.get(n)!, LETS_GO.test(n) ? open : open * 0.12));
     }
     const still = (name: string, q: Quaternion) => new QuaternionKeyframeTrack(`${name}.quaternion`, ends, [...q.toArray(), ...q.toArray()]), fixed = (name: string, p: Vector3) => new VectorKeyframeTrack(`${name}.position`, ends, [...p.toArray(), ...p.toArray()]);
-    const own: KeyframeTrack[] = [...[...rows].map(([n, v]) => new QuaternionKeyframeTrack(`${n}.quaternion`, times, v).optimize()), ...[...leftTurns].map(([n, q]) => still(n, q)), still("prop_l", boardTurn), fixed("prop_l", boardAt), still("prop_r", penTurn), fixed("prop_r", penAt)];
+    const own: KeyframeTrack[] = [...[...rows].map(([n, v]) => new QuaternionKeyframeTrack(`${n}.quaternion`, times, v).optimize()), ...[...leftTurns].map(([n, q]) => still(n, q)), still("prop_l", boardTurn), fixed("prop_l", boardAt), new VectorKeyframeTrack("prop_r.position", times, pens).optimize()];
     const names = new Set(own.map((t) => t.name)), out = new AnimationClip(clip.name, clip.duration, [...clip.tracks.filter((t) => !names.has(t.name)), ...own]);
     out.userData = clip.userData;
     return out;
