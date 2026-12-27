@@ -3,6 +3,7 @@
 // Geliehen sind Lampen, die der Vorplatz ohnehin rechnet, deshalb gibt es kein neues Programm und keinen neuen Schatten.
 import { Color, MathUtils, Vector3, type DirectionalLight, type Light, type PerspectiveCamera, type SpotLight } from "three/webgpu";
 import { smooth } from "./plan.ts";
+import { BOUNCE } from "./tones.ts";
 
 type Eye = Pick<PerspectiveCamera, "position" | "fov">;
 type Lamp = SpotLight | DirectionalLight;
@@ -14,9 +15,9 @@ export const PLACE = new Vector3(2.76, 0.97, 2.2);
 export const CLOSE = { full: 0.36, none: 0.76 } as const;
 /** Fast von unten und nah: So bleibt oben Schatten, zwischen den Fingern auch, und auf Ärmel und Gesicht kommt kaum etwas an. Der Kegel
  *  endet vor dem Kolben am Gürtel, sonst sitzt ein heller Fleck auf dem Glas, und das Grün wird gelb. */
-const HANDS: Loan = { from: [0.08, -0.47, 0.22], aim: [-0.02, 0.02, 0.02], color: 0xff9a55, intensity: 7.5, angle: 29, soft: 0.35, range: 1.6 };
+const HANDS: Loan = { from: [0.08, -0.47, 0.22], aim: [-0.02, 0.02, 0.02], color: BOUNCE, intensity: 7.5, angle: 29, soft: 0.35, range: 1.6 };
 /** Dasselbe für die Box. Sie gehört zum Raum und sieht die Lampen der Figuren nicht, deshalb dreht sich dessen Fülllicht. */
-const BOX: Loan = { from: [-3, -8, 14], aim: [0, 0, 0], color: 0xff9a55, intensity: 0.9 };
+const BOX: Loan = { from: [-3, -8, 14], aim: [0, 0, 0], color: BOUNCE, intensity: 0.9 };
 
 const step = new Vector3(), tint = new Color();
 /** 0: weit weg, 1: Nahaufnahme */
