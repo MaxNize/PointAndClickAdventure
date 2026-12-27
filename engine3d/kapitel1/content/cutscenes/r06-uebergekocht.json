@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-uebergekocht",
+  "steps": [
+    { "type": "setFlag", "flag": "k1.r06.schaum" },
+    { "type": "wait", "ms": 2200 },
+    {
+      "type": "if",
+      "cond": { "flag": "k1.r06.uebergekocht-2" },
+      "then": [{ "type": "say", "text": "Noch einmal. Das Kraut ist noch da." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r06.uebergekocht-1" },
+          "then": [
+            { "type": "say", "text": "Wieder zu viel. Halt. Ruhig, Vita. Du weißt, was auf den Zetteln stand." }
+          ],
+          "else": [{ "type": "say", "text": "Es kocht über! Alles von vorn. Wenigstens habe ich das Kraut noch." }]
+        }
+      ]
+    },
+    { "type": "clearFlag", "flag": "k1.r06.schaum" },
+    { "type": "wait", "ms": 700 }
+  ]
+}

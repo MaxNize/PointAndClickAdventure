@@ -66,6 +66,6 @@
     "flags": ["rettung.fortuna", "k1.r08.gab-buch-und-spange", "k1.s2.heilkunde", "k1.s2.w5-vorbei", "zeit.s2w5"],
     "without": ["zeit.s2w3", "zeit.s2w1", "tag.abend", "wolltuch", "alchemiebuch", "haarspange"],
     "items": ["pruefungspreis", "splitter"],
-    "ended": true
+    "ended": false
   }
 }

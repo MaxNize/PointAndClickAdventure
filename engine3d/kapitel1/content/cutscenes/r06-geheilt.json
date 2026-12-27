@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-geheilt",
+  "steps": [
+    { "type": "wait", "ms": 700 },
+    { "type": "removeItem", "item": "starker-heiltrank" },
+    { "type": "say", "text": "Langsam. In kleinen Schlucken." },
+    { "type": "wait", "ms": 1500 },
+    { "type": "if", "cond": { "flag": "k1.r06.aufgabe" }, "then": [{ "type": "setFlag", "flag": "rettung.semper" }] },
+    { "type": "setFlag", "flag": "k1.r06.geheilt" },
+    { "type": "wait", "ms": 2400 },
+    { "type": "say", "text": "Die Wunde schließt sich. Nicht schnell. Aber sie schließt sich." },
+    { "type": "wait", "ms": 900 }
+  ]
+}

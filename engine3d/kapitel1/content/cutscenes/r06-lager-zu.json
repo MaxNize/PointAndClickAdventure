@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-lager-zu",
+  "steps": [
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k1.r06.lager-offen" },
+    { "type": "wait", "ms": 1800 },
+    { "type": "say", "text": "Er schließt wieder ab. Er hat nicht gefragt, wofür." }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "starker-heiltrank",
+  "name": "Starker Heiltrank",
+  "description": "Er riecht nach Honig, nach Erde und nach einer fremden Küche.",
+  "type": "quest",
+  "maxCount": 1
+}

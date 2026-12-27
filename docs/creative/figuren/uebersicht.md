@@ -12,7 +12,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 | Cognitio Gutta (der Professor) | Strippenzieher, gaukelt der Regierung vor, leer zu sein, forscht verdeckt, macht Homunkuli, bereut ab dem „ausbreiten“ des Werwolf-Homunkulus, ganz am Ende von Kapitel 2 (Fabian, 2026-12-11, **Mahmud mitsehen**), ist schon länger Infospion des Widerstands, verfolgt aber seinen eigenen Plan mit dem Meteor (Fabian, 2026-12-11, **Mahmud mitsehen**, **Benedict mitsehen**, OP-52), und will dann mit dem Meteor und Vita die Regierung stürzen (OP-32), macht im Finale aus eigenem Willen das Angebot (OP-26). Hält die Vorlesungen *Religion* und *Incendiumkunde* (Fabian, 2026-12-10) | bestätigt | [cognitio-gutta-professor.md](cognitio-gutta-professor/cognitio-gutta-professor.md) |
 | Regina Aurum (Vitas Zimmerpartnerin) | Vitas engste Freundin, später selbst in Gefahr | bestätigt | [regina-aurum-zimmerpartnerin.md](regina-aurum-zimmerpartnerin/regina-aurum-zimmerpartnerin.md) |
 | Honor Plumbum (der Mitschüler) | in Kapitel 1 in Gefahr, unbewusste Rettung. Gebetsname *Honor Plumbum* (Fabian, 2026-12-22) | bestätigt | [honor-plumbum-mitschueler.md](honor-plumbum-mitschueler/honor-plumbum-mitschueler.md) |
-| Das Wesen | im Meteor, spricht nie selbst | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |
+| Das Wesen | im Meteor, spricht nur durch andere und in Vitas Kopf (Fabian, 2026-12-27, **Benedict mitsehen**) | bestätigt | [das-wesen.md](das-wesen/das-wesen.md) |
 
 ## Familie und Vorgeschichte
 
@@ -20,7 +20,7 @@ Alle Figuren auf einen Blick. Jede Figur hat eine eigene Datei in [figuren/](REA
 |---|---|---|---|
 | Cura Lana (Vitas Adoptivmutter) und der Adoptivvater | lieben Vita, lenken sie gegen Geld zur Alchemie, Box mit Brief. Gebetsname *Cura Lana*, den Vater sieht man nie (Fabian, 2026-12-22) | bestätigt | [cura-lana-adoptivmutter.md](cura-lana-adoptivmutter/cura-lana-adoptivmutter.md) |
 | Spes Linum (Vitas leibliche Mutter) | gab ihre ganze Seele für Vitas Leben, tot | bestätigt | [spes-linum-vitas-mutter.md](spes-linum-vitas-mutter/spes-linum-vitas-mutter.md) |
-| Assentior Atramentum (Vitas leiblicher Vater) | *Assentior Atramentum* (Fabian, 2026-12-20). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Dichter als Idee | bestätigt | [assentior-atramentum-vitas-vater.md](assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) |
+| Assentior Atramentum (Vitas leiblicher Vater) | *Assentior Atramentum* (Fabian, 2026-12-20). Lebt, glaubt Vita tot, führt die Rebellion an. Trifft Vita in Kapitel 3 und geht mit ihr ins Finale. Ein Gedicht von ihm hängt in Kapitel 2 ohne Namen an der Akademie (Fabian, 2026-12-27) | bestätigt | [assentior-atramentum-vitas-vater.md](assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) |
 | Constans Lapis (die Mutter des Professors) | hat sich durch Beten geleert, Kern seiner Vorgeschichte | bestätigt | [constans-lapis-mutter-des-professors.md](constans-lapis-mutter-des-professors/constans-lapis-mutter-des-professors.md) |
 | Sonorum Penna (Bruder der Zimmerpartnerin) | Top-Absolvent, leer gebetet, zu Gold, offiziell „heilig geworden“, als Replika ausgestellt (Treffen, 2026-12-12). Schrieb das Lied *Exustus* (Fabian, 2026-12-12). Gebetsname *Sonorum Penna* (Fabian, 2026-12-20) | bestätigt | [sonorum-penna-bruder-der-zimmerpartnerin.md](sonorum-penna-bruder-der-zimmerpartnerin/sonorum-penna-bruder-der-zimmerpartnerin.md) |
 

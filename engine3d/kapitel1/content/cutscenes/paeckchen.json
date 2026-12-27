@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "paeckchen",
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Vita! Das hier kam vor drei Tagen. Es lag unter einer guten Frage.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "wait", "ms": 400 },
+    { "type": "say", "text": "Ein Päckchen. Für mich. Es riecht nach Thymian." },
+    { "type": "wait", "ms": 1400 },
+    { "type": "setFlag", "flag": "k1.s2.paeckchen-offen" },
+    { "type": "say", "text": "„Mir geht es wieder gut, es ist wie ein Wunder. Mein Junge hat von dir geschrieben.“" },
+    { "type": "say", "text": "„Jetzt schreibt er nicht mehr. Ist er bei euch?“" },
+    { "type": "wait", "ms": 1600 },
+    { "type": "addItem", "item": "heilkraut" },
+    { "type": "say", "text": "Ein Bündel Kraut liegt dabei. Sie schwört darauf, schreibt sie." },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Sie fragt nach Salus." },
+    { "type": "wait", "ms": 1100 },
+    { "type": "say", "text": "Ich dachte, er ist bei ihr.", "speaker": "iuvare-sal-professor-alchemie" },
+    { "type": "wait", "ms": 1800 },
+    {
+      "type": "say",
+      "text": "Ich schreibe ihr. Heute noch. Diesmal komme ich nicht zu spät.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "setFlag", "flag": "k1.s2.paeckchen" },
+    { "type": "wait", "ms": 700 }
+  ]
+}
