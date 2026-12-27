@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "look": {
     "ambient": {
-      "sky": "#6c78b4",
-      "ground": "#48487c",
+      "sky": "#6078c8",
+      "ground": "#40509c",
       "intensity": 0.9
     },
     "environment": {
@@ -20,9 +20,9 @@
     },
     "baked": {
       "ambient": {
-        "sky": "#4c56c4",
-        "ground": "#3a3a86",
-        "intensity": 2.1
+        "sky": "#4c64d0",
+        "ground": "#3c50c0",
+        "intensity": 1.7
       },
       "open": 0.2,
       "reach": 2.6,
@@ -37,8 +37,8 @@
       "target": [5.07, 0.79, 3.46],
       "angle": 7.5,
       "soft": 0.12,
-      "color": "#c6dcff",
-      "intensity": 800,
+      "color": "#b4d4ff",
+      "intensity": 850,
       "range": 18,
       "near": 4,
       "shadow": "static",
@@ -50,8 +50,8 @@
       "target": [4.6, 2.3, 0],
       "angle": 62,
       "soft": 0.35,
-      "color": "#d8dcf2",
-      "intensity": 14,
+      "color": "#a0ccff",
+      "intensity": 21,
       "range": 14,
       "decay": 0.35,
       "near": 0.05,
@@ -61,8 +61,8 @@
     "schein": {
       "type": "point",
       "position": [5, 1.9, 3.9],
-      "color": "#c6d4ff",
-      "intensity": 7,
+      "color": "#a4c8ff",
+      "intensity": 9,
       "range": 9,
       "bake": "none"
     },
@@ -86,23 +86,23 @@
       "type": "sun",
       "position": [6.5, 3, 9],
       "target": [4.8, 1.2, 2.6],
-      "color": "#ffe2c0",
+      "color": "#c4d8ff",
       "intensity": 1.4,
       "figures": true
     },
     "regalschein-links": {
       "type": "point",
       "position": [1.9, 1.9, 4.4],
-      "color": "#b8c8f4",
-      "intensity": 5,
+      "color": "#8cb4f8",
+      "intensity": 7.5,
       "range": 6,
       "bake": "full"
     },
     "regalschein-rechts": {
       "type": "point",
       "position": [7.9, 1.9, 4.4],
-      "color": "#b8c8f4",
-      "intensity": 5,
+      "color": "#8cb4f8",
+      "intensity": 7.5,
       "range": 6,
       "bake": "full"
     }

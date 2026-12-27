@@ -18,7 +18,7 @@ export const COVERS = {
   /** Magazin: graubraun, abgegriffen, nichts sticht hervor */
   store: [["leder", 0.9], ["leder", 0.3], ["stoff", 0.8], ["stoff", 0.2], ["tafel", 0.9], ["tafel", 0.3], ["pappe", -0.9], ["papier", -1]],
   /** Bibliothek: gepflegtes Leder in dunklen Tönen */
-  library: [["leder", 0.6], ["leder", 0], ["samt", -0.4], ["samt", -0.9], ["stoff", 0.4], ["holz-dunkel", 0.2], ["tafel", 0.5]],
+  library: [["leder", 0.2], ["leder", -0.6], ["tafel", 0.2], ["tafel", -0.5], ["stoff", 0.2], ["holz-dunkel", -0.2], ["tafel", 0.8]],
 } satisfies Record<string, readonly Cover[]>;
 
 export type Book = {

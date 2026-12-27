@@ -2,6 +2,8 @@
 
 Ergänzt [Licht und Bild](licht-und-bild.md). Farben und Stil folgen dem [Lehrsaal](licht-lehrsaal.md): silbernes Licht, direkt so geschrieben, ohne `look.palette`.
 
+**Silber trotz rötlicher Stoffe:** Putz und Leder sind im Baukasten rötlich. Der Abglanz ist deshalb deutlich blauer als sein Eindruck (`#a0ccff`), der Putz kühl getönt und der Teppich aus `tafel` mit Fäden aus `eisen-matt`. `samt` bekäme rosa Haarspitzen, egal wie das Licht ist. Warm bleiben nur Pergament, Karteikarten und Messing.
+
 **Ein Buch macht das Licht.** Durch eine Luke in der Decke fällt ein Strahl auf das aufgeschlagene Buch auf dem Pult, und nur sein Abglanz zeigt die Regale. Leselampen gibt es hier nicht.
 
 | Lampe | Aufgabe |

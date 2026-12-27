@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "look": {
     "ambient": {
-      "sky": "#6c78b4",
-      "ground": "#48487c",
+      "sky": "#6078c8",
+      "ground": "#40509c",
       "intensity": 0.9
     },
     "environment": {
@@ -20,9 +20,9 @@
     },
     "baked": {
       "ambient": {
-        "sky": "#5560c4",
-        "ground": "#3a3080",
-        "intensity": 2.6
+        "sky": "#4c64d0",
+        "ground": "#3c50c0",
+        "intensity": 2.2
       },
       "open": 0.2,
       "reach": 2.6,

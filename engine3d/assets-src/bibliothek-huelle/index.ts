@@ -31,10 +31,10 @@ const lengthOf = (side: Side): number => (side === "back" || side === "front" ? 
 /** Dunkler, oft ausgebesserter Putz: große Flecken, helle Flicken, oben grau vom Staub der Bücher */
 function weather(kit: Kit, side: Side, g: BufferGeometry): BufferGeometry {
   const seed = ["back", "left", "right", "front"].indexOf(side) * 5.7 + 3, { noise } = kit, length = lengthOf(side);
-  kit.paint(g, { tone: -0.25 });
-  kit.paint(g, { tone: 0.6, where: ([x, y]) => Math.max(0, noise(x * 0.8 + seed, y * 0.9, 0.4) - 0.48) * 2 });
+  kit.paint(g, { tone: -0.75 });
+  kit.paint(g, { tone: 0.2, where: ([x, y]) => Math.max(0, noise(x * 0.8 + seed, y * 0.9, 0.4) - 0.48) * 2 });
   kit.paint(g, { tone: -0.9, where: ([x, y]) => Math.max(0, 0.52 - noise(x * 0.6, y * 0.7 + seed, 1.3)) * 2 });
-  kit.paint(g, { tone: 0.7, wear: 0.3, where: ([x, y]) => Math.max(0, Math.min(1, (noise(x * 1.7 + seed, y * 2.1, 8) - 0.67) * 14)) * 0.6 });
+  kit.paint(g, { tone: 0.3, where: ([x, y]) => Math.max(0, Math.min(1, (noise(x * 1.7 + seed, y * 2.1, 8) - 0.67) * 14)) * 0.6 });
   g.userData.uv = "wall";
   return own(kit.paint(g, { tone: -0.7, dirt: 0.5, where: ([x, y]) => Math.max(0, (y - 3.9) / 1.4, 0.7 - x / 0.5, 0.7 - (length - x) / 0.5) * 0.8 }));
 }
@@ -94,7 +94,7 @@ export default defineAsset({
       kit.mesh(own(kit.merge(floor(kit))), "dielen"), kit.mesh(own(kit.merge([...ceiling(kit), ...skin(kit)])), "holz-dunkel"),
       // Eigene Knoten: So verdecken aufgesetzte Teile die Flächen dahinter nicht zu schwarzen Flecken.
       kit.pivot("tragwerk", [0, 0, 0], kit.mesh(kit.merge(frame(kit)), "holz-dunkel"), kit.mesh(kit.merge([...parts.stone, ...shaftTop(kit)]), "stein")),
-      kit.pivot("teppich", [0, 0, 0], kit.mesh(wool, "samt", { castShadow: false }), kit.mesh(inlay, "stoff", { castShadow: false })),
+      kit.pivot("teppich", [0, 0, 0], kit.mesh(wool, "tafel", { castShadow: false }), kit.mesh(own(kit.paint(inlay, { tone: -0.5, dirt: 0.55 })), "eisen-matt", { castShadow: false })),
       kit.marker("emit", "staub", [3.95, 2.7, 2.1]),
     );
   },

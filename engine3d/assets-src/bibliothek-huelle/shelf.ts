@@ -19,8 +19,10 @@ export const TITLE = { tone: -0.42, dirt: 0.6 } as const;
 /** 0 bis zur gepflegten Höhe, 1 unter der Decke */
 const forgotten = (y: number): number => Math.min(1, Math.max(0, (y - CARED) / 1.6));
 const gradeAt = (y: number, aside: boolean): Grade => (y < CARED && !aside ? "near" : y < 3.1 ? "middle" : "far");
+/** Was oben steht: graubraun, ohne die gelben Einbände des Magazins, die im Silberlicht wie Lampen wirken */
+const OLD: readonly Cover[] = COVERS.store.slice(0, 6);
 /** Oben mischt sich Graubraunes unter das gepflegte Leder */
-const coversAt = (y: number): readonly Cover[] => { const old = forgotten(y); return old === 0 ? COVERS.library : old < 0.5 ? [...COVERS.library.slice(0, 4), ...COVERS.store.slice(0, 4)] : COVERS.store; };
+const coversAt = (y: number): readonly Cover[] => { const old = forgotten(y); return old === 0 ? COVERS.library : old < 0.5 ? [...COVERS.library.slice(0, 4), ...OLD.slice(0, 4)] : OLD; };
 
 function books(kit: Kit, f: Frame): Goods {
   const { id, inner, aside } = f;
@@ -39,7 +41,7 @@ function onTop(kit: Kit, { id, w: W }: Frame): Goods {
   for (let x = -W / 2 + 0.17; x < W / 2 - 0.15;) {
     const long = 0.24 + random() * 0.1, high = 0.2 + random() * 0.62;
     for (let y = 0; y < high;) {
-      const thick = 0.035 + random() * 0.045, b: Placed = { size: [thick, long * (0.8 + random() * 0.2), 0.24], cover: COVERS.store[Math.floor(random() * COVERS.store.length)]!, dust: 1, flat: true, turn: (random() - 0.5) * 16, at: [x + (random() - 0.5) * 0.03, y, (random() - 0.5) * 0.04] };
+      const thick = 0.035 + random() * 0.045, b: Placed = { size: [thick, long * (0.8 + random() * 0.2), 0.24], cover: OLD[Math.floor(random() * OLD.length)]!, dust: 1, flat: true, turn: (random() - 0.5) * 16, at: [x + (random() - 0.5) * 0.03, y, (random() - 0.5) * 0.04] };
       out.push(put(kit, setDown(kit, b, y > high - 0.1 ? "middle" : "far"), { at: [0, top, 0] }));
       y += thick + 0.0008;
     }
