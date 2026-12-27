@@ -57,7 +57,7 @@ Bis zum Ende von Kapitel 2 weiß sie nichts über Seele, Wesen und ihre Herkunft
 | Box, 18. Geburtstag (Ende Kapitel 2) | Sie ist adoptiert. Ihre Eltern haben Geld angenommen und lieben sie. *(Box: Fabian, OP-55)* |
 | Gespräch mit Gutta (Kapitel 3) | Preis des Betens, das Wesen im Meteor, Homunkuli, Gründerfamilie, Vater und Widerstand. Sie kam tot zur Welt, ihre Mutter gab ihre Seele für sie. *(Fabian, aus einem KI-Vorschlag, 2026-12-12)* |
 | Ausbrennen des Hausmeisters | Das Wesen kann sprechen und will etwas von ihr. |
-| Guttas Labor | Sie ist der Wirt, den das Wesen braucht. Gutta hat es gewusst und verschwiegen. *(Fabian, 2026-12-12)* Der Meteor ist fast aufgebraucht. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-93)* |
+| Guttas Labor | Sie ist der Wirt, den das Wesen braucht. Gutta hat es gewusst und verschwiegen. *(Fabian, 2026-12-12)* Die Stimme in ihrem Kopf ist das Wesen *(Fabian, 2026-12-27)*. Der Meteor ist fast aufgebraucht. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-93)* |
 | Ende *Ernte* | Sie existiert durch den Meteor und zerfällt mit allem, was er gemacht hat. *(Fabian, 2026-12-13)* |
 
 ## Sprechproben
@@ -68,6 +68,7 @@ Bis zum Ende von Kapitel 2 weiß sie nichts über Seele, Wesen und ihre Herkunft
 - „Das ist kein Gold. Das ist Messing, schlecht gemischt. Wer hat das gemacht? Kann ich es noch mal machen?“ (Vorlesung, Kapitel 1)
 - „Ein Splitter ist ja nur ein Stück vom Incendium.“ (zu Honor, nur wenn sie ihm mit Splitter hilft, Kapitel 1, 2026-12-22, OP-17)
 - „Ich weiß es einfach. Nur nicht, woher.“ (nach einem Splitter, Kapitel 2, OP-83)
+- „Da war etwas. Eben noch.“ (K3-R02, vor einer grauen Erinnerung) *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - „Ich will nicht ewig leben. Ich will mein eigenes Leben.“ (Finale, Ende *Ernte*)
 
 ## Darstellung

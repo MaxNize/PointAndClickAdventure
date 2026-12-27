@@ -13,6 +13,7 @@
 - **Hinter der guten Laune:** Er hält Stille nicht aus. Darum lässt ihn das Gefühl vom Splitter nicht mehr los. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Das Rezept im Projekt (K1-R03)** hat er in der Pause heimlich ausprobiert, es ging schief *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. Die fehlenden Schritte verrät er nur in Witzen *(Fabian, 2026-12-23)*.
 - **Sein stiller Moment:** Hält er den Splitter, lacht er nach seinem Wunsch nicht mit und schaut auf seine leere Hand *(Fabian, 2026-12-23)*.
+- **In Kapitel 3 (K3-R03),** wenn gerettet: Beim Hinausschleichen lenkt er eine Wache ab *(Fabian, 2026-12-27)*, im Wohnflur mit einem Witz *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. Hilft an dieser Station niemand, steht er dort als Homunkulus, lächelt und fragt: „Wohin gehst du?“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Charakter
 
@@ -40,6 +41,7 @@
 - (wenn ein Trank misslingt) „Der Trank ist komplett lost.“
 - (zu Vita, gerettet) „Sheesh, Vita, du bist ja voll der Main Character. Kein Cap.“
 - (als Homunkulus, Slang falsch) „Das Wetter ist heute sehr Digga. Kein Cap auf dem Kopf.“
+- (K3-R03, gerettet) „Digga, geh. Die Wache kriegt jetzt mein komplettes Programm. Kein Cap.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
 

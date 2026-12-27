@@ -5,7 +5,7 @@
 ## Kurzprofil
 
 - **Rolle:** zu Spielbeginn schon ein Homunkulus, der erste des Professors. Trägt die erste stille Spur.
-- **Kapitel:** überall auf dem Gelände, ab dem Prolog. Letztes Bild von Kapitel 1: Er steht nachts reglos am Meteor, betet nicht und dreht sich zu Vita um *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. In Kapitel 2 finden Vita und die Zimmerpartnerin bei ihren Nachforschungen zum Bruder das Seltsame an ihm heraus *(Fabian, 2026-12-11)*. Etwa ein Jahr vor Spielbeginn ersetzt *(Fabian, 2026-12-12, OP-71)*, brennt er in Kapitel 3 aus *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-35)*. Vita sieht es nach einem Zeitsprung. Dabei sagt er zu ihr etwas wie „ausbreiten“ oder „komm zu mir“: Das Wesen spricht aus ihm *(Fabian, 2026-12-12)*. Danach zerfällt er zu Nährschlamm *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-35)*.
+- **Kapitel:** überall auf dem Gelände, ab dem Prolog. Letztes Bild von Kapitel 1: Er steht nachts reglos am Meteor, betet nicht und dreht sich zu Vita um *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*. In Kapitel 2 finden Vita und die Zimmerpartnerin bei ihren Nachforschungen zum Bruder das Seltsame an ihm heraus *(Fabian, 2026-12-11)*. Etwa ein Jahr vor Spielbeginn ersetzt *(Fabian, 2026-12-12, OP-71)*, brennt er in Kapitel 3 aus *(Fabian, aus einem KI-Vorschlag, 2026-12-11, OP-35)*. Vita sieht es nach einem Zeitsprung. Dabei sagt er zu ihr „Komm zu uns. Ausbreiten.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27, OP-100, ersetzt „komm zu mir“)* Das Wesen spricht aus ihm *(Fabian, 2026-12-12)*. Danach zerfällt er zu Nährschlamm *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-35)*.
 
 ## Was feststeht
 
@@ -17,6 +17,7 @@
 - In Kapitel 2 sahen Zeugen ihn nachts am Meteor, als der Bruder der Zimmerpartnerin „heilig wurde“. Danach trug er etwas in den Kellerflügel (K2-R05). Er schließt jeden Abend ab *(Fabian, aus einem KI-Vorschlag)*. Er prüft die Tür gründlich, außer er ist spät dran, dann wirft er nur einen Blick darauf. Was ihn auf seiner Runde stört, bringt er zwanghaft in Ordnung, immer in derselben Weise (K2-R06). *(Fabian, 2026-12-27, ersetzt „prüft die Tür mit einem Blick“)*
 - Vita und die Zimmerpartnerin folgen ihm nachts in den Kellerflügel (K2-R07). Danach wissen sie: Er betet nie, sein Material fühlt sich falsch an. Benutzt Vita einen Splitter, dreht er sich um, sieht sie an und geht weiter: Das Wesen schützt seinen Wirt. *(Fabian, 2026-12-12)* Er geht dabei ganz ohne Licht, er braucht keins. Hinter einer Tür übt er alte Sätze. *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - In Kapitel 3 gesteht Gutta, dass er ein Homunkulus ist. *(Fabian, OP-67)*
+- Seit er ausgebrannt ist, schließt niemand mehr den Kellerflügel ab. So kommt Vita in Guttas Labor (K3-R01) *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 
 ## Charakter
 
@@ -42,7 +43,7 @@ Als Homunkulus *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*.
 - „Abends wird abgeschlossen. Abends wird immer abgeschlossen.“
 - „Schwefel? Ja. Schwefel. Den hat jemand verschüttet. Das sagt man so.“
 - (K2-R07, allein hinter einer Tür) „Beten? Ja. Früher. Das sagt man so.“ und „Der letzte Heilige war schwer. Den musste ich tragen.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
-- (beim Ausbrennen, das Wesen spricht) „Komm zu mir. Ausbreiten.“
+- (beim Ausbrennen, das Wesen spricht) „Komm zu uns. Ausbreiten.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
 
