@@ -5,7 +5,7 @@ import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { heightAt, HORIZON, type Hour, isDay, mix, Painting, PALETTE, rgb, scaleAt, seen, STONE, type Tone } from "./brush.ts";
 import { coat, DEPTH, depthOf, type Face, type Light, ring, rock, unitOf } from "./ring.ts";
-import { sky } from "./sky.ts";
+import { ember, sky, streaks } from "./sky.ts";
 
 type Ridge = { r: number; y: number; rough: number; tone: Tone; haze: Tone; rim: Tone; ground: Tone };
 function ridge(kit: Kit, p: Painting, { r, y, rough, tone, haze, rim, ground }: Ridge): void {
@@ -39,8 +39,10 @@ function town(kit: Kit, p: Painting, hour: Hour): void {
 const SIZE = 0.295;
 const LIGHT: Record<Hour, Light> = {
   tag: { wall: rgb(0x43202a), haze: rgb(PALETTE.tag.haze), edge: rgb(PALETTE.tag.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.tag.lamp), fire: 0.25, fog: 0.12 },
-  abend: { wall: rgb(0x0e0b18), haze: rgb(PALETTE.abend.haze), edge: rgb(PALETTE.abend.rim), ember: rgb(0xc05a3c), lamp: rgb(0xffb450), fire: 1, fog: 0.1 },
+  glut: { wall: rgb(0x180a14), haze: rgb(PALETTE.glut.haze), edge: rgb(PALETTE.glut.rim), ember: rgb(0xd8602c), lamp: rgb(0xffb450), fire: 0.8, fog: 0.14 },
+  abend: { wall: rgb(0x0a0812), haze: rgb(PALETTE.abend.haze), edge: rgb(PALETTE.abend.rim), ember: rgb(0xc05a3c), lamp: rgb(0xffb450), fire: 1, fog: 0.1 },
   silber: { wall: rgb(0x4a5769), haze: rgb(PALETTE.silber.haze), edge: rgb(PALETTE.silber.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.silber.lamp), fire: 0.25, fog: 0.12 },
+  silbernacht: { wall: rgb(0x1a2336), haze: rgb(PALETTE.silbernacht.haze), edge: rgb(PALETTE.silbernacht.rim), ember: rgb(0xc8744c), lamp: rgb(0xffc070), fire: 0.8, fog: 0.12 },
 };
 /** Der Ring aus Bogengängen. Vom Fuß des Steins aus in Metern gerechnet, hier in den Maßstab des Fensters gebracht. */
 function arena(p: Painting, faces: readonly Face[], light: Light): void {
@@ -94,7 +96,7 @@ function viaduct(kit: Kit, b: Brush): void {
   }
 }
 
-const PANES: Record<Hour, number> = { tag: 0xe09a68, abend: 0x5f8f74, silber: 0xb1c0d0 };
+const PANES: Record<Hour, number> = { tag: 0xe09a68, glut: 0xa8402c, abend: 0x3f6f58, silber: 0xb1c0d0, silbernacht: 0x7c96b8 };
 /** Glashaus mit Rippenkuppel im vierten Fenster, von innen schwach erleuchtet */
 function glasshouse(b: Brush, hour: Hour): void {
   const { p, dark, soft, rim } = b, r = 15, cx = 3.02, y = 1.96, size = 0.46, glow = mix(rgb(PANES[hour]), dark, isDay(hour) ? 0.35 : 0.42), on = (a: number, k = 1): V2 => [cx + Math.cos(a) * size * k, y + Math.sin(a) * size * 0.92 * k];
@@ -124,6 +126,7 @@ export function view(kit: Kit, hour: Hour): { painting: BufferGeometry; cracks: 
   const p = new Painting(), c = PALETTE[hour], haze = rgb(c.haze), near = rgb(c.near), day = isDay(hour), far = (fog: number) => ({ tone: mix(rgb(c.town), haze, fog), haze, ground: near });
   const b: Brush = { p, dark: near, soft: mix(near, haze, 0.16), rim: mix(rgb(c.rim), near, day ? 0.2 : 0.45), lamp: mix(rgb(c.lamp), near, day ? 0.15 : 0.02) };
   sky(kit, p, hour);
+  if (hour === "glut") { ember(p); streaks(kit, p); }
   ridge(kit, p, { r: 43.5, y: HORIZON - 0.03, rough: 0.14, ...far(0.72), rim: mix(rgb(c.rim), haze, 0.35) });
   const { back, front } = ring(kit.rng("ring-korridor"));
   arena(p, back, LIGHT[hour]);

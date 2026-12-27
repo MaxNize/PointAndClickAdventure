@@ -6,8 +6,8 @@
       "lampe": 1, "glas": 1
     },
     "nigredo": {
-      "sonne": ["#d8502a", 0.5], "himmel": ["#5a4c9c", 1.2], "nacht": ["#8ea6ff", 0.9], "schatten": ["#3a2e90", 1], "dunst": ["#8a3c46", 0.7],
-      "lampe": 1.1, "glas": 0.6
+      "sonne": ["#e04a28", 1.35], "himmel": ["#5a4c9c", 1.7], "nacht": ["#7f8cff", 1.7], "schatten": ["#452694", 1.7], "dunst": ["#8c2c48", 0.9],
+      "lampe": 0.85, "glas": 0.6
     }
   },
   "rules": [{ "palette": "nigredo" }]
