@@ -17,7 +17,7 @@
 //    `rotate` dreht eine Lampe mit einer Bewegung mit, samt Schatten (turning.ts), `carried` trägt sie in der Hand (carried.ts).
 // 4. Je Raum: Kommt er, gibt er Werte auf seinen Platz (src/world/seats.ts), geht er, bleiben Lampen, Ziele und Knoten dort für
 //    den nächsten stehen. Nur `bakeRoom`, Pegel und Messpunkte gehören dem Raum.
-// 5. Farbwelten (palette.ts) färben Lampen mit `role` je Kapitel um: einmal je Bild gefragt, nur beim Wechsel gerechnet.
+// 5. Farbwelten (palette.ts) färben Lampen mit `role` und die Lichtkante aller Räume je Kapitel um: einmal je Bild gefragt, nur beim Wechsel gerechnet.
 // 6. Flackern und Dimmen im Betrieb ändert nur Werte (`intensity`, `color`, Lage) oder das Gewicht einer Schicht
 //    (`mixer.set`). `castShadow`, `visible`, `setLights` und `needsUpdate` bauen Programme neu und lassen das Bild stocken.
 import { Color, Vector3, type Mesh, type Object3D } from "three/webgpu";
@@ -29,6 +29,7 @@ import { switchBaked } from "../../render/baked/attach.ts";
 import type { Mixer } from "../../render/baked/mixer.ts";
 import { createProbeLight, type ProbeRoom } from "../../render/baked/probes.ts";
 import { bakedLight } from "../../render/baked/sample.ts";
+import { setEdgeColor } from "../../materials/surface.ts";
 import { createCapture } from "../../render/capture.ts";
 import { settleShaders } from "../../render/sameShaders.ts";
 import { bakeRoom, checkFresh } from "./bakeRoom.ts";
@@ -54,6 +55,7 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
   /** Geltende Farbwelt. Schon hier gefragt: So steht nach dem Laden der erste Raum gleich richtig, auch wenn ein Kapitel seine Flags erst beim Start setzt (`opening`). */
   const palette = createPaletteSwitch(litPalettes(), litRooms(), () => host.runtime.state);
   palette.update();
+  setEdgeColor(palette.edge);
   /** Werte der Räume, die stehen, samt Lampen an Knoten ihrer GLB. `joint`: Wer sich mit einer anderen Lampe die Öffnung teilt (`with`), scheint auch auf Figuren: in der Rotunde nachts der Mond. */
   type Lit = { values: RoomLight; specs: Map<string, LightSpec>; joint: Map<string, LightSpec> };
   const lit = new Map<string, Lit>(), named = (specs: readonly LightSpec[]) => new Map(specs.map((l) => [l.name, l] as const)), tint = new Color();
@@ -117,10 +119,10 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
     }),
     warmed: (room) => mirrors.first(room),
     update({ dt }) {
-      palette.update();
+      if (palette.update()) setEdgeColor(palette.edge);
       figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id);
     },
-    dispose() { off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); },
+    dispose() { off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); setEdgeColor(); },
   };
 };
 export default light;

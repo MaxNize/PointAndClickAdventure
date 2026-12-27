@@ -101,6 +101,12 @@
         },
         {
           "do": "light",
+          "light": "nachtluft-links",
+          "ms": 2400,
+          "offMs": 500
+        },
+        {
+          "do": "light",
           "light": "sterne-1",
           "ms": 2400,
           "offMs": 500
