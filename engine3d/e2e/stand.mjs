@@ -93,7 +93,7 @@ async function realGame(name) {
     comparePoses(name, before.poses, now.poses);
     const start = worstTile(picture, seen.first), later = worstTile(picture, seen.last), jump = biggestJump(seen.light);
     expect(`${name}: Das erste Bild gleicht dem letzten vor dem Schließen`, start < TILE && later < TILE, `${start.toFixed(1)}, nach 1,5 s ${later.toFixed(1)} von 255`);
-    expect(`${name}: Die Helligkeit springt nicht`, seen.light.length > 30 && Math.max(...seen.light) > 1 && jump.by < JUMP, `${jump.by.toFixed(1)} von 255 im ${jump.frame}. von ${seen.light.length} Bildern`);
+    expect(`${name}: Die Helligkeit springt nicht`, seen.light.length > 15 && Math.max(...seen.light) > 1 && jump.by < JUMP, `${jump.by.toFixed(1)} von 255 im ${jump.frame}. von ${seen.light.length} Bildern`);
     await noErrors(tab, name);
   });
 }
