@@ -89,9 +89,13 @@ Einen Spielstand speichert die 3D-Fassung noch nicht. Nach dem Neuladen beginnt 
 |---|---|---|
 | Demo | Rotunde, Werkstatt, Galerie, Bühne, Maschinenraum | fertig, gut zum Zeigen der Engine |
 | Prolog | Vorplatz, Vitas Zimmer, Korridor, Prüfungssaal | von Anfang bis Ende spielbar, ausgestaltet |
-| Kapitel 1 | Lehrgang, Lehrsaal, Platz am Incendium, Professorenzimmer, Bibliothek, Magazin, Festsaal, Tore, dazu Räume aus dem Prolog | spielbar, aber vorläufig: Mehrere Räume bestehen noch ganz oder zum Teil aus grauen Kästen |
+| Kapitel 1 | Lehrgang, Lehrsaal, Platz am Incendium, Professorenzimmer, Bibliothek, Magazin, Festsaal, Tore, dazu Räume aus dem Prolog | spielbar, aber noch nicht überall ausgestaltet |
 
-**In Arbeit:** der Lehrsaal in den silbernen Farben von Kapitel 1, der ausgestaltete Lehrgang und das Professorenzimmer.
+So weit sind die Räume von Kapitel 1:
+
+- **Ausgestaltet:** Lehrgang (der Gang vor dem Lehrsaal) und Lehrsaal, beide in Silber.
+- **Vorläufig:** Am Platz am Incendium und an den Toren stehen erste Formen, die Feinarbeit folgt.
+- **Noch weitgehend grau:** Bibliothek, Magazin, Festsaal und Professorenzimmer.
 
 ## 3. Wie alles zusammenhängt
 
@@ -134,19 +138,19 @@ Die Technik darunter: Alles ist in TypeScript geschrieben. Die Bibliothek three.
 
 **Licht** entsteht auf zwei Wegen. Das meiste rechnet der Rechner einmal vorher aus und speichert es, das nennt man **gebackenes Licht**. Dazu gehören weiche Schatten und das Licht, das von Wänden zurückkommt. Einige Lampen rechnet das Spiel in jedem Bild neu, damit Schatten den Figuren folgen.
 
-**Farbwelten** geben jedem Kapitel seine Stimmung. Der Prolog ist violett und glutrot, Kapitel 1 silbern. Kommt ein Raum in beiden vor, kann die Engine sein Licht umfärben, ohne es neu zu backen. Leuchtfarben wie das Grün von Vitas Kolben bleiben dabei gleich.
+**Farbwelten** geben jedem Kapitel seine Stimmung. Der Prolog ist violett und glutrot, Kapitel 1 silbern. Kommt ein Raum in beiden vor, kann die Engine sein Licht umfärben, ohne es neu zu backen. Leuchtfarben wie das Grün von Vitas Kolben bleiben dabei gleich. Vitas Zimmer und die Eröffnung sind noch nicht auf Farbwelten umgestellt. Die Regeln stehen im [Vertrag für Farbwelten](vertrag/farbwelten.md).
 
-![Der Lehrsaal in Silber](bilder/lehrsaal-hell.jpg "In Arbeit: der Lehrsaal in Silber, der Farbwelt von Kapitel 1.")
+![Der Lehrsaal in Silber](bilder/lehrsaal-hell.jpg "Der Lehrsaal in Silber, der Farbwelt von Kapitel 1.")
 
-![Der verdunkelte Lehrsaal](bilder/lehrsaal-dunkel.jpg "In Arbeit: derselbe Saal mit geschlossenen Läden. Jetzt leuchten Kessel, Gefäße und Planeten.")
+![Der verdunkelte Lehrsaal](bilder/lehrsaal-dunkel.jpg "Derselbe Saal mit geschlossenen Läden. Jetzt leuchten Kessel, Gefäße und Planeten.")
 
-Räume lädt die Engine nach Bedarf: zuerst den, in dem du stehst, dann im Hintergrund die Nachbarn. Mehr: [Licht und Bild](licht-und-bild.md), [Farbwelten](vertrag/farbwelten.md).
+Räume lädt die Engine nach Bedarf: zuerst den, in dem du stehst, dann im Hintergrund die Nachbarn. Mehr: [Licht und Bild](licht-und-bild.md), Licht im [Korridor](licht-korridor.md), im [Lehrgang](licht-lehrgang.md) und im [Lehrsaal](licht-lehrsaal.md).
 
 ## 5. Figuren und Bewegung
 
 ![Eine Figur im Prüfungssaal](bilder/figur.jpg "Professor Gutta. Figuren sind dunkel und heben sich mit einer Lichtkante vom Raum ab.")
 
-Unsere Figuren sind fast schwarz, mit heller Lichtkante und leuchtenden Augen. **Wie viel du erkennst, hängt davon ab, wie gut Vita die Person kennt:** Es gibt die Stufen fremd, angesprochen und bekannt.
+Unsere Figuren sind fast schwarz, mit heller Lichtkante und leuchtenden Augen. **Wie viel du erkennst, hängt davon ab, wie gut Vita die Person kennt:** Es gibt die Stufen fremd, angesprochen und bekannt. Einige Figuren bleiben trotzdem dunkle Umrisse mit silberner Kante.
 
 - **Skelett:** In jeder Figur stecken Gelenke. Bewegt sich ein Gelenk, bewegt sich der Körper mit.
 - **Bewegungen:** Stehen, Gehen und Sprechen hat jede Figur. Dazu kommen Gesten wie Winken oder Jubeln. Eine Prüfung achtet darauf, dass beim Gehen kein Fuß rutscht.
@@ -169,6 +173,7 @@ Die Kamera folgt der Spielfigur ruhig durch den Raum. Für alles andere gilt ein
 | Gespräch | Sie schneidet auf die Person, die spricht, der Hintergrund wird unscharf |
 | Zwischensequenz | Sie folgt einer Liste von Einstellungen, mit Schrift, Kinobalken und Wegen der Figuren |
 | Eröffnung | 54 Sekunden ohne einen einzigen Schnitt, vom Zitat bis zum ersten spielbaren Bild |
+| Beginn von Kapitel 1 | Eine gerade Fahrt vom Fenster des Lehrgangs zurück bis vor die Tür des Lehrsaals |
 
 Alle Szenen laufen live in der Engine, nichts davon ist ein Video. Wem Kamerafahrten unangenehm sind: Mit „Bewegung verringern“ in den Einstellungen des Betriebssystems zeigt das Spiel Schnitte statt Fahrten. Mehr: [Kamera](kamera.md), [Eröffnung](eroeffnung.md).
 
