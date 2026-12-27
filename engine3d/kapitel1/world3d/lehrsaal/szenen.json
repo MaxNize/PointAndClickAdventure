@@ -635,6 +635,180 @@
         }
       ],
       "back": 0
+    },
+    "incendiumkunde": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "da": { "when": { "says": "cognitio-gutta-professor", "nth": 1 } },
+        "wette": { "when": { "says": "fortuna-cuprum-schueler-mit-schulden", "nth": 1 } },
+        "bitten": { "when": { "says": "cognitio-gutta-professor", "nth": 3 } },
+        "oefter": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 1 } },
+        "nein": { "when": { "says": "cognitio-gutta-professor", "nth": 4 } },
+        "still": { "when": { "says": "fides-stannum-neuer-freund", "nth": 1 } },
+        "schwermut": { "when": { "says": "cognitio-gutta-professor", "nth": 6 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.2, 1.7, 0], "fov": 46 },
+            { "t": 6, "position": [5.4, 2.95, 8.1], "target": [5.2, 1.7, 0], "fov": 46 }
+          ]
+        },
+        {
+          "mark": "da",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
+            { "t": 14, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
+          ]
+        },
+        {
+          "mark": "wette",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.05, 1.55, 3.5], "target": [6.6, 1.35, 1.65], "fov": 30 }]
+        },
+        {
+          "mark": "bitten",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
+            { "t": 14, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
+          ]
+        },
+        {
+          "mark": "oefter",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1.0, 4.5], "fov": 36 }]
+        },
+        {
+          "mark": "nein",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
+            { "t": 14, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
+          ]
+        },
+        {
+          "mark": "still",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1.0, 4.5], "fov": 36 }]
+        },
+        {
+          "mark": "schwermut",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
+            { "t": 5, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[0, 0.05], [1.6, 1]] },
+      "back": 0
+    },
+    "incendiumkunde-ende": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "wette": { "when": { "says": "fortuna-cuprum-schueler-mit-schulden", "nth": 1 } },
+        "vita": { "when": { "says": "player", "nth": 1 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.4, 1.55, 3.6], "target": [5.3, 1.38, 1.45], "fov": 30 },
+            { "t": 8, "position": [6.32, 1.54, 3.45], "target": [5.3, 1.38, 1.45], "fov": 30 }
+          ]
+        },
+        {
+          "mark": "wette",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.05, 1.55, 3.5], "target": [6.6, 1.35, 1.65], "fov": 30 }]
+        },
+        {
+          "mark": "vita",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [7.0, 1.55, 3.5], "target": [5.3, 1.42, 2.75], "fov": 30 }]
+        }
+      ],
+      "back": "stay"
+    },
+    "heilkunde-beginn": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "da": { "when": { "says": "sanare-spina-heilkunde-professorin", "nth": 1 } },
+        "hand": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 1 } },
+        "nein": { "when": { "says": "sanare-spina-heilkunde-professorin", "nth": 3 } }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.2, 1.7, 0], "fov": 46 },
+            { "t": 9, "position": [5.4, 2.95, 8.1], "target": [5.2, 1.7, 0], "fov": 46 }
+          ]
+        },
+        {
+          "mark": "da",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
+            { "t": 20, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
+          ]
+        },
+        {
+          "mark": "hand",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1.0, 4.5], "fov": 36 }]
+        },
+        {
+          "mark": "nein",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
+            { "t": 3, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[0, 0], [1.2, 0], [3, 1]] },
+      "plays": [{ "do": "text", "lines": ["Semester 2, Woche 5", "Heilkunde"], "at": [1.4, 2.2], "until": 5.8 }],
+      "back": 0
+    },
+    "heilkunde-ende": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "platz": { "when": { "flag": "k1.s2.heilkunde" } },
+        "frage": { "when": { "says": "fides-stannum-neuer-freund", "nth": 1 } },
+        "antwort": { "when": { "says": "sanare-spina-heilkunde-professorin", "nth": 2 } },
+        "dunkel": { "when": { "flag": "k1.s2.w5-vorbei" } }
+      },
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [4.6, 1.6, 4.0], "target": [5.3, 1.35, 1.45], "fov": 32 }] },
+        {
+          "mark": "platz",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.05, 1.6, 4.6], "target": [6.1, 1.3, 1.8], "fov": 44 }]
+        },
+        {
+          "mark": "frage",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1.0, 4.5], "fov": 36 }]
+        },
+        {
+          "mark": "antwort",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [4.6, 1.6, 4.0], "target": [5.3, 1.35, 1.45], "fov": 32 },
+            { "t": 8, "position": [4.68, 1.58, 3.8], "target": [5.3, 1.35, 1.45], "fov": 32 }
+          ]
+        }
+      ],
+      "look": { "exposure": { "mark": "dunkel", "keys": [[0, 1], [1.4, 0]] } },
+      "back": "stay"
     }
   },
   "gives": {

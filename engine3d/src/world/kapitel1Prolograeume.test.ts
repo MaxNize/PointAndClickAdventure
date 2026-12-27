@@ -6,16 +6,17 @@ import { talksOf } from "../features/director/dialogShots.ts";
 import { badShot, blockedFloor, content, files, layer, play, roomOf, speakersOf, targetsOf, worlds } from "./kapitel1Stage.ts";
 import { goalAt } from "./viewCamera.ts";
 
-const DAY = ["zeit.s2w1"], WEEK2 = ["zeit.s1w2", "tag.abend", "ordo.gesehen"], LAST = ["zeit.s1w20", "tag.abend"];
-const REGINA = "regina-aurum-zimmerpartnerin", HONOR = "honor-plumbum-mitschueler", DOMUS = "domus-lignum-hausmeister";
+const DAY = ["zeit.s2w1", "k1.s2.ferien"], SCALES = ["zeit.s2w3", "k1.r08.begonnen"], WEEK2 = ["zeit.s1w2", "tag.abend", "ordo.gesehen"], LAST = ["zeit.s1w20", "tag.abend"];
+const REGINA = "regina-aurum-zimmerpartnerin", HONOR = "honor-plumbum-mitschueler", DOMUS = "domus-lignum-hausmeister", FORTUNA = "fortuna-cuprum-schueler-mit-schulden";
+const R08 = ["hotspot-waage", "hotspot-wolltuch", "hotspot-haarspange", "hotspot-alchemiebuch"];
 /** Dialoge des Kapitels im Zimmer, die übrigen gehören dem Prolog */
-const TALKS = ["letzter-abend", "regina-ferien", "regina-gebet"];
-/** Hier steht ab Semester 2 die Waage (K1-R08), Mitte und halbe Breite in Einheiten */
-const SCALE = { at: [850, 150], half: 18 } as const;
+const TALKS = ["letzter-abend", "r08-fortuna", "regina-ferien", "regina-gebet"];
+/** Hier steht in Woche 3 von Semester 2 die Waage (K1-R08), Mitte und halbe Breite in Einheiten */
+const SCALE = { at: [800, 150], half: 17 } as const;
 
 test("FA-E-40: Zimmer und Korridor zeigen in Kapitel 1 genau dessen Ziele, jedes ist von seinem Platz aus zu treffen", (t) => {
   const game = play(t), corridor = ["hotspot-treppe", "hotspot-tuer-pruefungssaal", "hotspot-tuer-zimmer", DOMUS], room = ["hotspot-schublade", "hotspot-tuer-korridor", REGINA];
-  for (const [id, flags, expected] of [["korridor", DAY, corridor], ["korridor", WEEK2, corridor], ["zimmer", DAY, room], ["zimmer", WEEK2, room], ["zimmer", LAST, [...room, HONOR]]] as const) {
+  for (const [id, flags, expected] of [["korridor", DAY, corridor], ["korridor", WEEK2, corridor], ["zimmer", DAY, room], ["zimmer", WEEK2, room], ["zimmer", LAST, [...room, HONOR]], ["zimmer", SCALES, ["hotspot-schublade", "hotspot-tuer-korridor", ...R08, FORTUNA]]] as const) {
     game.enter(id, flags);
     const { frame, world } = game.stage.active, targets = targetsOf(id, game.state), { hotspots = {}, characters = [] } = roomOf(id);
     assert.deepEqual([...targets].sort(), [...expected].sort());
@@ -43,7 +44,7 @@ test("FA-E-41: In den Gesprächen im Zimmer ist jedes Gesicht frei zu sehen", (t
   const game = play(t), talks = talksOf(roomOf("zimmer")).filter((k) => TALKS.includes(k.dialog));
   assert.deepEqual([...new Set(talks.map((k) => k.dialog))].sort(), TALKS);
   for (const talk of talks) {
-    game.enter("zimmer", talk.dialog === "letzter-abend" ? LAST : talk.dialog === "regina-ferien" ? DAY : WEEK2);
+    game.enter("zimmer", talk.dialog === "letzter-abend" ? LAST : talk.dialog.includes("r08") ? SCALES : talk.dialog === "regina-ferien" ? DAY : WEEK2);
     assert.deepEqual(speakersOf(talk.dialog).flatMap((s) => badShot(game, "zimmer", talk, s)), []);
   }
 });

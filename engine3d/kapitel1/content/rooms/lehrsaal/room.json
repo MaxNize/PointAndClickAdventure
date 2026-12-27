@@ -1121,6 +1121,113 @@
           }
         ]
       }
+    },
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 735,
+      "y": 923,
+      "facing": "back",
+      "rest": "bank-links-1-4",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": { "any": [{ "all": [{ "flag": "zeit.s2w1" }, { "flag": "k1.s2.w2" }] }, { "flag": "zeit.s2w5" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eisen. Sie hat sich die Hände gewaschen. Eine davon." }],
+        "talk": [
+          { "type": "say", "text": "Ich hab nur geguckt. Mit den Fingern.", "speaker": "audacia-ferrum-neue-freundin" }
+        ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 538,
+      "y": 923,
+      "facing": "back",
+      "rest": "bank-links-1-2",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": { "any": [{ "all": [{ "flag": "zeit.s2w1" }, { "flag": "k1.s2.w2" }] }, { "flag": "zeit.s2w5" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zinn. Er sammelt schon Stoff für die Pause." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Das glaubst du mir nie: Ich habe mitgeschrieben.",
+            "speaker": "fides-stannum-neuer-freund"
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "all": [{ "flag": "zeit.s2w1" }, { "flag": "k1.s2.w2" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Professor. Sein Umhang hat heute mehr Publikum als er." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.s2.incendiumkunde" } },
+            "then": [{ "type": "startDialog", "dialog": "incendiumkunde-frage" }],
+            "else": [
+              {
+                "type": "say",
+                "text": "Fragen bitte schriftlich. Und dann verbrennen.",
+                "speaker": "cognitio-gutta-professor"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "sanare-spina-heilkunde-professorin",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "flag": "zeit.s2w5" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Dorn und Seife. Sie lächelt. Meistens." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.s2.heilkunde" } },
+            "then": [{ "type": "startDialog", "dialog": "heilkunde" }],
+            "else": [
+              {
+                "type": "say",
+                "text": "Trink einen Tee, Liebes. JETZT.",
+                "speaker": "sanare-spina-heilkunde-professorin"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "fortuna-cuprum-schueler-mit-schulden",
+      "x": 1320,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1130, "y": 560 },
+      "visibleIf": {
+        "any": [
+          { "all": [{ "flag": "zeit.s2w1" }, { "flag": "k1.s2.w2" }] },
+          { "all": [{ "flag": "zeit.s2w5" }, { "flag": "rettung.fortuna" }] }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kupfer. Er kam zu spät und steht noch." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Wetten, das kommt in der Prüfung dran?",
+            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+          }
+        ]
+      }
     }
   ],
   "onEnter": [
@@ -1159,6 +1266,36 @@
       "type": "if",
       "cond": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.geloest" }] },
       "then": [{ "type": "startCutscene", "cutscene": "zeit-s1w20" }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "all": [{ "flag": "zeit.s2w1" }, { "flag": "k1.s2.w2" }] },
+          { "not": { "flag": "k1.s2.incendiumkunde" } }
+        ]
+      },
+      "then": [
+        { "type": "walkTo", "x": 1000, "y": 880 },
+        { "type": "face", "facing": "back" },
+        { "type": "startCutscene", "cutscene": "incendiumkunde" },
+        { "type": "walkTo", "x": 1060, "y": 560 },
+        { "type": "face", "facing": "back" },
+        { "type": "startDialog", "dialog": "incendiumkunde-frage" },
+        { "type": "startCutscene", "cutscene": "incendiumkunde-ende" },
+        { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s2w5" }, { "not": { "flag": "k1.s2.heilkunde" } }] },
+      "then": [
+        { "type": "startCutscene", "cutscene": "heilkunde-beginn" },
+        { "type": "walkTo", "x": 1060, "y": 560 },
+        { "type": "face", "facing": "back" },
+        { "type": "startDialog", "dialog": "heilkunde" },
+        { "type": "startCutscene", "cutscene": "heilkunde-ende" }
+      ]
     }
   ]
 }

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "incendiumkunde",
+  "steps": [
+    { "type": "wait", "ms": 2200 },
+    {
+      "type": "say",
+      "text": "Cognitio Gutta. Ihr kennt mich vom Platz. Und aus euren Träumen, nehme ich an.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    {
+      "type": "say",
+      "text": "Incendiumkunde! Vor 511 Jahren fiel ein Geschenk vom Himmel. Ohne Schleife, aber groß.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    {
+      "type": "say",
+      "text": "Wetten, er sagt noch dreimal „Geschenk“?",
+      "speaker": "fortuna-cuprum-schueler-mit-schulden"
+    },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Das Geschenk erfüllt Bitten. Einmal in der Woche, nach dem Gebet, wie es sich gehört.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Und wer öfter bittet?", "speaker": "audacia-ferrum-neue-freundin" },
+    { "type": "say", "text": "Ist unhöflich.", "speaker": "cognitio-gutta-professor" },
+    { "type": "wait", "ms": 600 },
+    {
+      "type": "say",
+      "text": "Manche beten so innig, dass sie Heilige werden. So steht es im Lehrbuch. Ich habe es siebenfach verbessert.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Und wer danach nur noch still dasitzt?", "speaker": "fides-stannum-neuer-freund" },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "say",
+      "text": "Schwermut. Das Wetter, die Suppe, das Alter. Mit dem Geschenk hat das nichts zu tun.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "wait", "ms": 400 }
+  ]
+}

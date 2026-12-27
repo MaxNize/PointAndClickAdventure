@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "incendiumkunde-ende",
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Merkt euch für die Prüfung: Bei einem Geschenk fragt man nicht nach dem Preis.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Drei! Gewonnen. Und wieder hat keiner eingeschlagen.",
+      "speaker": "fortuna-cuprum-schueler-mit-schulden"
+    },
+    { "type": "wait", "ms": 1200 },
+    { "type": "setFlag", "flag": "k1.s2.incendiumkunde" },
+    { "type": "say", "text": "Für heute reicht es mir. Ich gehe nach oben." },
+    { "type": "wait", "ms": 400 }
+  ]
+}

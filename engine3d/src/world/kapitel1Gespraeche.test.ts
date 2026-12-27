@@ -35,7 +35,7 @@ test("FA-E-41: Spricht Audacia im Lehrgang, sieht niemand halb hinter ihrem Kopf
 /** Hier zeigt das Bild, worüber jemand spricht, oder die Totale des Orts. Jeder andere Satz zeigt seinen Sprecher. */
 const ELSEWHERE: Record<string, readonly number[]> = {
   "erste-vorlesung": [5], "festsaal-ankunft": [1, 2], "platz-ankunft": [1], "r02-beginn": [3, 5], "r02-geklebt": [1], "r02-klaerwasser": [1], "r02-spaene": [1],
-  "r05-beginn": [2, 6], "r05-lob": [3], trends: [7], "vorlesung-techniken": [3], "woche-19": [1],
+  "r05-beginn": [2, 6], "r05-lob": [3], "semester2-woche2": [1], trends: [7], "vorlesung-techniken": [3], "woche-19": [1],
 };
 
 test("FA-E-37: In jeder Szene von Kapitel 1 ist der Sprecher im Bild, außer das Bild zeigt, worüber er spricht", () => {

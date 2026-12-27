@@ -256,6 +256,22 @@
       "look": { "exposure": [[0, 0.08], [2.6, 1]] },
       "plays": [{ "do": "text", "lines": ["Semester 1, Woche 19", "Prüfungswoche"], "at": [1.6, 2.4], "until": 6.2 }],
       "back": "stay"
+    },
+    "semester2-woche2": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [8.6, 1.6, 2.6], "target": [12, 1.75, 2.2], "fov": 40 },
+            { "t": 6, "position": [8.9, 1.6, 2.57], "target": [12, 1.75, 2.2], "fov": 40 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[0, 0.08], [2.6, 1]] },
+      "plays": [{ "do": "text", "lines": ["Semester 2, Woche 2", "Incendiumkunde"], "at": [1.6, 2.4], "until": 6.2 }],
+      "back": 0
     }
   }
 }

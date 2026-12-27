@@ -28,6 +28,14 @@
         },
         {
           "type": "if",
+          "cond": { "all": [{ "flag": "zeit.s2w1" }, { "not": { "flag": "k1.s2.w2" } }] },
+          "then": [
+            { "type": "setFlag", "flag": "k1.s2.w2" },
+            { "type": "startCutscene", "cutscene": "semester2-woche2" }
+          ]
+        },
+        {
+          "type": "if",
           "cond": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.w19.begonnen" } }] },
           "then": [
             { "type": "setFlag", "flag": "k1.w19.begonnen" },
@@ -522,6 +530,8 @@
             { "flag": "zeit.s1w20" },
             { "flag": "zeit.s1w20-morgen" },
             { "flag": "zeit.s2w1" },
+            { "flag": "zeit.s2w3" },
+            { "flag": "zeit.s2w5" },
             { "flag": "zeit.s2w14" }
           ]
         }
@@ -537,6 +547,8 @@
                 { "flag": "zeit.s1w20" },
                 { "flag": "zeit.s1w20-morgen" },
                 { "flag": "zeit.s2w1" },
+                { "flag": "zeit.s2w3" },
+                { "flag": "zeit.s2w5" },
                 { "flag": "zeit.s2w14" }
               ]
             }
@@ -548,7 +560,7 @@
     },
     "laub-gefallen": { "visibleIf": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "zeit.s1w6" }] } },
     "jahr-schnee": { "visibleIf": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] } },
-    "jahr-fruehling": { "visibleIf": { "flag": "zeit.s2w1" } },
+    "jahr-fruehling": { "visibleIf": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w3" }, { "flag": "zeit.s2w5" }] } },
     "jahr-sommernacht": { "visibleIf": { "flag": "zeit.s2w14" } },
     "fenster-abend": {
       "visibleIf": {
@@ -581,6 +593,8 @@
                 { "flag": "zeit.s1w20" },
                 { "flag": "zeit.s1w20-morgen" },
                 { "flag": "zeit.s2w1" },
+                { "flag": "zeit.s2w3" },
+                { "flag": "zeit.s2w5" },
                 { "flag": "zeit.s2w14" }
               ]
             }
