@@ -1,0 +1,64 @@
+# Spielstand
+
+Das Spiel sichert von selbst im Speicher des Browsers (`localStorage`). Nichts davon verlässt den Rechner, persönliche Daten stehen nicht darin. Der Code liegt in `src/app/saving/`.
+
+## Aufbau
+
+Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/architektur/asset-vertrag/ablauf.md)). In 3D steckt er in einer Hülle, `record.ts` ist die verbindliche Fassung:
+
+```json
+{
+  "format": 1,
+  "game": "hauptspiel",
+  "figure": "vita",
+  "savedAt": "2026-12-27T20:14:05.000Z",
+  "build": "d377c6ad",
+  "playedMs": 843000,
+  "label": { "chapter": "Prolog", "place": "Zimmer" },
+  "state": { "schemaVersion": 1, "room": "zimmer", "player": { "x": 640, "y": 520, "facing": "left" }, "inventory": [], "flags": [] }
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `format` | Fassung der Hülle. Steigt nur, wenn ein älteres Spiel den Stand sonst falsch verstünde |
+| `game`, `figure` | Spiel und gewählte Spielfigur. Texte und Flags passen nur zu ihr |
+| `savedAt`, `playedMs` | Zeitpunkt und gespielte Zeit |
+| `build` | Codestand, der geschrieben hat. Ein `+` heißt: mit Änderungen, die nicht eingecheckt waren |
+| `label` | Kapitel und Ort für die Anzeige. Beides steht auch dann noch da, wenn es den Raum nicht mehr gibt |
+| `state` | Zustand des Spielkerns |
+
+Beim Lesen zählt zuerst `format`. Unbekannte Felder bleiben erhalten. Fehlt etwas, das nur der Anzeige dient, lädt der Stand trotzdem.
+
+## Plätze
+
+Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf derselben Adresse, deshalb hat jedes seine eigenen.
+
+| Platz | Inhalt |
+|---|---|
+| `auto` | der laufende Stand |
+| `vorher` | der automatische Stand, der vor diesem Spiel dort lag |
+| `raum` | der letzte Stand vor dem letzten Raumwechsel |
+| `1`, `2`, `3` | Plätze des Spielers, noch ohne Oberfläche |
+
+**Nichts geht verloren, was noch zu brauchen ist:**
+
+- Bevor ein anderes Spiel `auto` ersetzt, wandert der alte Text unverändert nach `vorher`. Klappt das nicht, bleibt `auto`, wie es ist, und das Spiel meldet `stand.storage`.
+- Ein beschädigter Stand verdrängt keinen brauchbaren aus `vorher` oder `raum`.
+- `vorher` hält genau ein Spiel. Das zweite „Neues Spiel“ ersetzt es.
+
+## Wenn sich der Inhalt geändert hat
+
+`fit.ts` passt den Stand beim Laden an. Der gespeicherte Text bleibt dabei stehen, bis das Spiel das nächste Mal sichert.
+
+| Fall | Was geschieht | Code |
+|---|---|---|
+| Standort nicht mehr begehbar | nächster begehbarer Punkt | keiner |
+| Gegenstand unbekannt oder über der Höchstmenge | fällt weg oder sinkt auf die Höchstmenge, der Titel nennt ihn. Der alte Stand geht nach `vorher` | `stand.changed` |
+| Flag, das niemand mehr setzt | bleibt stehen, Hinweis in der Konsole | keiner |
+| Raum unbekannt | lädt nicht | `stand.room-gone` |
+| kein JSON, falsches Schema | lädt nicht | `stand.unreadable` |
+| neuere Fassung | lädt nicht | `stand.newer` |
+| anderes Spiel | lädt nicht | `stand.other-game` |
+
+**Ein umbenanntes Flag erkennt niemand.** Der alte Name bleibt im Stand, der neue fehlt, und an dieser Stelle geht es vielleicht nicht weiter. Solange es keine Umbenennung je Flag gibt, behältst du Namen bei oder nimmst in Kauf, dass alte Stände dort hängen.
