@@ -56,14 +56,26 @@ export const groove = (d: number): number => -0.0011 * Math.exp(-((d / 0.0015) *
 /** Linke Hälfte aus der rechten, von außen gesehen läuft u weiter nach rechts */
 export const mirrored = (at: Surface): Surface => (u, v) => { const p = at(1 - u, v); return p.setX(-p.x); };
 
-/** Rücken der langen Falten, Grad von vorn. Wenige und ungleich weit: vorn eine neben der Kante, eine über dem Schenkel, die Seite ruhig, hinten zwei. */
-const RIDGES = [-34, 12, 50, 97, 139, 180], WEIGHT = [0.5, 0.75, 1.15, 0.8, 1.2, 1.05];
+/** Welche Bahn vorn: `over` liegt außen (ihre rechte Seite), `under` darunter */
+export type Side = "over" | "under";
+/** Eigener Schwung je Seite */
+export const PHASE: Readonly<Record<Side, number>> = { over: 0.4, under: 2.3 };
+/**
+ * Die langen Falten je Seite: Rücken in Grad von vorn, wie weit er bis zum Saum wandert, Stärke, Höhe, in der die Falte beginnt, und Höhe, ab
+ * der sie ganz da ist. Jede hat ihre eigene Länge und Richtung: Gleich lange, gleichlaufende Falten sähen im Gegenlicht der Räume wie Streifen
+ * aus. Die Mitte hinten (180) gehört beiden Seiten.
+ */
+type Fall = readonly [at: number, lean: number, weight: number, from: number, full: number];
+const FALLS: Readonly<Record<Side, readonly Fall[]>> = {
+  over: [[-34, 0, 0.5, 1.2, 1.1], [17, -8, 1.25, 1, 0.62], [52, 5, 0.95, 1.2, 1.1], [97, 0, 0.7, 0.95, 0.6], [139, 3, 1.2, 1.2, 1.1], [180, 0, 1.05, 1.2, 1.1]],
+  under: [[-34, 0, 0.4, 0.8, 0.5], [22, 4, 0.8, 0.74, 0.5], [60, -6, 1, 1.05, 0.85], [104, -4, 0.8, 0.85, 0.55], [143, -4, 1, 1.1, 0.9], [180, 0, 1.05, 1.2, 1.1]],
+};
 const deep = keyed([[HEM, 0.0215], [0.55, 0.0185], [0.7, 0.0135], [0.85, 0.008], [0.96, 0.0042], [1.06, 0.0018], [1.16, 0.0003], [1.3, 0]]), behind = keyed([[0.9, 0], [1.02, 0.0026], [1.12, 0.0038], [1.2, 0.0034], [1.265, 0.0012], [1.29, 0]]);
 /** Vorn beidseits der Kante hängt je eine Falte tiefer und beginnt schon an der Taille: Das Licht der Räume kommt von hinten oben, eine flache Falte verschwände dort im Dunkeln. */
 const fuller = keyed([[HEM, 0.2], [0.7, 0.28], [0.85, 0.75], [0.96, 1.25], [1.06, 2], [1.16, 2], [1.3, 0]]);
-/** Falten auf dem glatten Schnitt. `turn` Grad von vorn, 0 bis 180 (über die Mitte hinaus negativ), `phase` gibt jeder Seite einen eigenen Schwung */
-export function folds(turn: number, y: number, phase: number): number {
-  const slide = turn + 2.6 * Math.sin(y * 6.1 + phase) * smooth(1.05, 0.7, y) * smooth(180, 150, turn), t = fallAt(slide, RIDGES), k = clamp(Math.floor(t), 0, RIDGES.length - 2), strong = mix(WEIGHT[k]!, WEIGHT[k + 1]!, clamp(t - k));
+/** Falten auf dem glatten Schnitt. `turn` Grad von vorn, 0 bis 180 (über die Mitte hinaus negativ) */
+export function folds(turn: number, y: number, side: Side): number {
+  const falls = FALLS[side], down = smooth(1.02, 0.5, y), slide = turn + 2.6 * Math.sin(y * 6.1 + PHASE[side]) * smooth(1.05, 0.7, y) * smooth(180, 150, turn), t = fallAt(slide, falls.map(([at, lean]) => at + lean * down)), k = clamp(Math.floor(t), 0, falls.length - 2), strength = ([, , weight, from, full]: Fall) => weight * smooth(from, full, y), strong = mix(strength(falls[k]!), strength(falls[k + 1]!), clamp(t - k));
   return (deep(y) * strong * (1 + fuller(y) * smooth(13, 28, turn) * smooth(80, 56, turn)) + behind(y) * smooth(104, 132, turn)) * (pipe(t) + 0.14);
 }
 /** So viel folgt die Vorderbahn über dem Oberschenkel dem Bein, Grad von vorn. Sonst wiche sie beim Schritt nur zur Seite, und das Knie stünde hindurch. */

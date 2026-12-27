@@ -1,7 +1,7 @@
 // Was dunkler Stoff vom Licht braucht: weich verteilte Verdeckung und vorn am Mantel deutlichere Längsfalten.
 import type { Kept } from "../kit/import/occlusion.ts";
 import type { SourcePart } from "../kit/import/read.ts";
-import { smooth, v3, type FreshPart } from "../kit/figur/shape.ts";
+import { keyed, smooth, v3, type FreshPart } from "../kit/figur/shape.ts";
 import { outward, RAD, trunk } from "./cut.ts";
 
 /**
@@ -38,19 +38,21 @@ export function softShade(plain: (s: Kept) => Float32Array): (s: Kept) => Float3
   return (s) => (s.part.name in SOFT ? Float32Array.from(s.keep, (v) => whole(s.part)[v]!) : plain(s));
 }
 
+/** Um so viel stärker neigen sich die Normalen: an der Taille, wo die Falten flach beginnen, deutlich, zum Saum hin immer weniger, dort sind sie tief genug. */
+const more = keyed([[0.44, 0.35], [0.6, 0.55], [0.8, 0.95], [0.95, 1.1], [1.2, 1.1]]);
 /**
  * Das Licht der Räume kommt von hinten oben, die Mitte vorn sieht es kaum. Dort neigen sich die Normalen an den Flanken der langen Falten
  * stärker, als der Stoff steht: So fangen sie dieses Licht, und der Umriss bleibt ruhig.
  */
 export function drawnFolds(part: FreshPart): FreshPart {
-  const MORE = 1.1, normal = part.normal.slice(), p = v3(0, 0, 0), n = v3(0, 0, 0);
+  const normal = part.normal.slice(), p = v3(0, 0, 0), n = v3(0, 0, 0);
   for (let i = 0; i < normal.length; i += 3) {
     p.fromArray(part.position, i); n.fromArray(normal, i);
     const share = smooth(1.17, 1.0, p.y) * smooth(78, 52, Math.abs(Math.atan2(p.x, p.z)) / RAD);
     if (!share || trunk(p) > 0.03) continue;
     // Nur was nach außen zeigt: Kanten und Innenseiten bleiben, wie sie sind
     const flat = outward(p), out = n.dot(flat), tilt = n.clone().addScaledVector(flat, -out);
-    n.addScaledVector(tilt.setY(0), MORE * share * smooth(0.4, 0.7, out)).normalize().toArray(normal, i);
+    n.addScaledVector(tilt.setY(0), more(p.y) * share * smooth(0.4, 0.7, out)).normalize().toArray(normal, i);
   }
   return { ...part, normal };
 }

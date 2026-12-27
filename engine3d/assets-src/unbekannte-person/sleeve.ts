@@ -37,7 +37,7 @@ function sleeveAt(arm: Arm, side: Side): Surface {
   return (u, v) => {
     // Die Naht liegt wie eine Kappnaht auf dem Rumpf, damit sie in keiner Haltung aufklafft
     const turn = u * Math.PI * 2, hidden = Math.max(0, TUCK - v) / TUCK, t = (Math.max(0, v - TUCK) / (1 - TUCK)) * END;
-    if (hidden) { const p = armhole(u), under = smooth(0, 0.6, -Math.sin(turn)); p.addScaledVector(v3(0.05, 1.286, p.z).sub(p).normalize().lerp(v3(-0.3, -0.85, 0.5 * Math.cos(turn)), under).normalize(), mix(0.007, 0.012, under) * hidden); const out = onTrunk(p); return onTrunk(p, folds(Math.atan2(out.x, out.z) / RAD, out.y, 0.4) + LAP - (LAP + 0.0022) * smooth(0.45, 1, hidden)); }
+    if (hidden) { const p = armhole(u), under = smooth(0, 0.6, -Math.sin(turn)); p.addScaledVector(v3(0.05, 1.286, p.z).sub(p).normalize().lerp(v3(-0.3, -0.85, 0.5 * Math.cos(turn)), under).normalize(), mix(0.007, 0.012, under) * hidden); const out = onTrunk(p); return onTrunk(p, folds(Math.atan2(out.x, out.z) / RAD, out.y, "over") + LAP - (LAP + 0.0022) * smooth(0.45, 1, hidden)); }
     if (t >= HEAD) return around(arm, side, turn, t);
     // Vom Armloch im Bogen über die Schulter
     const k = t / HEAD, out = 0.5 + 0.5 * Math.sin(turn), from = armhole(u), to = around(arm, side, turn, HEAD), next = around(arm, side, turn, HEAD + 0.02);
