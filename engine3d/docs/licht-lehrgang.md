@@ -28,7 +28,7 @@ Dazu kommt `gutta` für die offene Tür. Eine neue Zeit ist ein Eintrag in beide
 - **`vorfeld`** beleuchtet den Boden zwischen Vorderwand und Bildrand. Dorthin reicht kein Fensterlicht.
 - **`guttaschein`** steht in der Nische hinter Guttas Tür. Die Kante des Türlochs zeichnet den Keil auf dem Boden.
 - **Nicht über die Belichtung abdunkeln.**
-- **Orangebraune Balkenseiten** kommen von keiner Lampe: `edgeGlow` in `src/materials/surface.ts` legt auf jedes Material einen warmen Saum (`#d98a62`), wo die Fläche vom Auge wegkippt. Er leuchtet selbst und bleibt deshalb in jeder Zeit gleich hell. Das gilt für alle Räume, im Raum lässt es sich nicht ändern.
+- **Ein feiner Saum an Balken und Sockel** kommt von keiner Lampe: `edgeGlow` in `src/materials/surface.ts` legt ihn auf jedes Material, wo die Fläche vom Auge wegkippt. Er leuchtet selbst und bleibt deshalb in jeder Zeit gleich hell. Seine Farbe steht als `kante` in der [Farbwelt](vertrag/farbwelten.md), hier Silber. Im Raum lässt sie sich nicht ändern.
 - **Das Laub ist doppelt gebaut:** `laub-hell` ist gemalt und leuchtet im Gegenlicht, wirft aber keinen Schatten. `laub-dunkel` wirft ihn und bleibt am Abend allein stehen.
 - **Die Aussicht** ist in Winkeln gemalt (`project.ts`) und biegt sich dicht um das Fenster, denn gleich links dahinter liegt die Bibliothek.
 - **Farben für die Farbwelt von Kapitel 1** stehen an je einer Stelle: Putz in `weather` (`lehrgang-huelle/walls.ts`), Himmel in `aussicht-lehrgang/sky.ts`, Grundlicht in `look.baked.ambient`, Bildfarbe in den Stimmungen `gang-*`.
