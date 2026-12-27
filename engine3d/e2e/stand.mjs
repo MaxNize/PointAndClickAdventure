@@ -3,13 +3,12 @@
 //   npm run e2e:stand -- --spiel hauptspiel --fall zimmer,vorplatz    im Testspiel heißen die Teile fortsetzen, kaputt, speicher
 // Im echten Spiel beginnt jeder Fall an einer Stelle des Lösungswegs. Ein Schritt mit der Maus führt an die Stelle, an der es danach weitergeht:
 // So steht dort, was gerade erst geschehen ist. Rot, wenn nach dem Fortsetzen ein Feld, eine Figur oder das Bild anders ist, wenn die Helligkeit
-// springt oder eine Eröffnung aufblitzt. `--bilder <ordner>` speichert Bilder, `--ohne-stand` löscht den Stand vor dem Öffnen und muss rot sein,
-// `--stumm` erlaubt Ton erst nach einem Klick auf der Seite: Dann wartet der Titel nach „Neues Spiel“ auf „Eintreten“.
+// springt oder eine Eröffnung aufblitzt. `--bilder <ordner>` speichert Bilder, `--ohne-stand` löscht den Stand vor dem Öffnen und muss rot sein.
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 
-const { spiel, fall, bilder, query, "ohne-stand": without, stumm } = parseArgs({ options: { spiel: { type: "string" }, fall: { type: "string" }, bilder: { type: "string" }, query: { type: "string", default: "" }, "ohne-stand": { type: "boolean", default: false }, stumm: { type: "boolean", default: false } } }).values;
+const { spiel, fall, bilder, query, "ohne-stand": without } = parseArgs({ options: { spiel: { type: "string" }, fall: { type: "string" }, bilder: { type: "string" }, query: { type: "string", default: "" }, "ohne-stand": { type: "boolean", default: false } } }).values;
 const FIXTURE = "e2e/fixtures/graukasten", id = spiel ?? "hauptspiel";
 // Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
 Object.assign(process.env, { GAME: id, ...(!spiel && { CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` }) });
@@ -33,7 +32,7 @@ const ready = (page) => page.waitForFunction(() => document.querySelector("[data
 const gone = (page) => page.waitForFunction(() => window.__spiel && !document.querySelector("[data-testid=title]"), undefined, { timeout: 30_000 });
 const settled = (page) => page.waitForTimeout(1500); // länger, als das Spiel zwischen zwei Sicherungen wartet
 
-const server = await startServer(), browser = await launch(stumm ? ["--autoplay-policy=document-user-activation-required"] : []);
+const server = await startServer(), browser = await launch();
 /** Ein Profil des Browsers: Was darin gespeichert ist, überlebt das Schließen eines Tabs. */
 async function profile(prepare = [], work = async () => {}) {
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
