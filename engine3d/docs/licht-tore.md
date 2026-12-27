@@ -21,4 +21,14 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 - **`morgen` nicht heller machen:** Der Boden ist poliert (`effekte.json`). Schon mit doppelter Stärke überstrahlte ihr Glanz das Spiegelbild der Sichel.
 - **Quader ohne Seitenflächen:** In den Fugen glühten sonst helle Striche, denn `edgeGlow` legt den Saum auf jede Fläche, die vom Auge wegkippt.
 - **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich. Silber wird er erst durch bläulicheres Licht (`#9cc4ff`).
-- **Die Lampen stehen in Endfarbe,** ohne Rolle.
+- **Die Lampen stehen in Endfarbe,** ohne Rolle. `look.palette` nennt die Farbwelt, in der sie geschrieben sind.
+
+## Szenen
+
+Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequenzen `tor-oeffnen` und `semester1-ende`. `src/world/toreSzenen.test.ts` rechnet beide mit `roll.ts` nach.
+
+- **Die Laterne geht aus, wenn das Licht Vita erreicht** (`tore.hell`). Mit demselben Flag läuft das Gefährt los (`gefaehrt.json`).
+- **Das Gefährt bleibt am linken Rand.** Der Stein bleibt frei, nur vor dem unteren Teil des Rings darf ein Bein stehen. Der letzte Punkt seines Wegs ist sein Platz in `base.json`, denn dort ist sein Licht gebacken.
+- **Hinter dem Fenster des Rads steht es nie.** Beim Öffnen kommt es erst, wenn das Fenster schon vor der Mauer ist. Beim Schließen verdeckt das Rad es ganz, bevor das Fenster vorbeikommt. In diesem Augenblick (Marke `gedeckt`) springt es an den Anfang seines Wegs zurück.
+- **Der Koffer wechselt beim ersten Schnitt.** `tore.koffer` nimmt ihn vom Boden und gibt ihn Vita in die Hände. Der erste Schnitt zeigt nur Cura, denn das Aufheben dauert 1,7 s.
+- **Die Farbwelt wechselt erst im Schwarz:** `tore.schwarz` startet die Blende (1,6 s), 2 s später springt die Zeit ([Farbwelten](vertrag/farbwelten.md#wechsel)).
