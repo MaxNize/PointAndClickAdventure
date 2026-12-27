@@ -75,9 +75,9 @@ test("FA-E-55: Beide Spiele sind fehlerfrei, und wo ein Raum eine Farbwelt hat, 
     const { rooms, world } = loadGame(game), palettes = composePalettes(world.files), { effects } = composeEffects(world.files);
     for (const composed of rooms.values()) assert.deepEqual(checkPalettes(composed, palettes, effects, { painted, known: composePalettes(loadGame(GAMES.kapitel1).world.files).palettes.keys() }), []);
   }
-  // Gegenprobe an einem echten Raum: Bekäme der Lehrsaal heute schon seine Farbwelt, fielen seine blauen Stimmungen auf.
-  const { rooms, world } = loadGame(GAMES.kapitel1), { room, origins } = rooms.get("lehrsaal")!, { effects } = composeEffects(world.files);
-  const issues = checkPalettes({ room: { ...room, look: { ...room.look!, palette: "albedo" } }, origins }, composePalettes(world.files), effects);
+  // Gegenprobe an einem echten Raum: Behielte „dunkel“ im Lehrsaal sein Blau, fiele es auf.
+  const { rooms, world } = loadGame(GAMES.kapitel1), { effects } = composeEffects(world.files), moods = new Map(effects.moods).set("dunkel", { ...effects.moods.get("dunkel"), shadows: "#8a9cf0" });
+  const issues = checkPalettes(rooms.get("lehrsaal")!, composePalettes(world.files), { ...effects, moods });
   assert.ok(issues.some((i) => i.code === "palette.mood-tint" && i.message.includes("„dunkel“")), JSON.stringify(issues));
 });
 

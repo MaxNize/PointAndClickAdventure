@@ -6,7 +6,7 @@ import { GAMES } from "../../tools/lib/games.mjs";
 import { composeEffects } from "./effects.ts";
 import { joinWorld } from "./layerWorld.ts";
 import { loadGame } from "./loadGame.ts";
-import { composePalettes, factorOf, linearOf, PALETTE_FILE, paletteNow, ROLES, versionOf, type Role } from "./palettes.ts";
+import { composePalettes, factorOf, linearOf, PALETTE_FILE, paletteNow, ROLES, versionOf, type Rgb, type Role } from "./palettes.ts";
 
 const FULL = { sonne: ["#f2e0e8", 1], himmel: ["#f0e4f0", 1], nacht: ["#a8b4f4", 1], schatten: ["#8c84c8", 1], dunst: ["#f0e0e0", 1], lampe: 1, glas: 1 };
 const RED = { ...FULL, sonne: ["#d8502a", 0.5], lampe: 1.1 }, state = (...flags: string[]) => ({ flags: new Set(flags), inventory: new Map<string, number>() });
@@ -35,7 +35,7 @@ test("FA-E-55: Falsche Farbwelten haben je einen Code mit Fundstelle, und jeder 
   assert.deepEqual(found({ silber: { base: "silber" } }), ["palette.base-nested palettes.silber.base"], "auf sich selbst");
   assert.deepEqual(found({ silber: noGlass, winter: { base: "silber" } }, [{ palette: "silber" }]), ["palette.role-missing palettes.silber", "palette.role-missing palettes.winter"]);
   assert.deepEqual(found({ silber: noGlass, winter: { base: "silber", glas: 1 } }), ["palette.role-missing palettes.silber"], "die Ableitung ergänzt es selbst");
-  for (const wrong of [{ lampe: ["#ffffff", 1] }, { sonne: "#ffffff" }, { sonne: ["#ffffff", 0] }, { lampe: 0 }, { mond: ["#ffffff", 1] }]) assert.match(found({ silber: { ...FULL, ...wrong } }).join(), /^room3d\.invalid palettes\.silber/, JSON.stringify(wrong));
+  for (const wrong of [{ lampe: ["#ffffff", 1] }, { sonne: "#ffffff" }, { sonne: ["#ffffff", 0] }, { lampe: 0 }, { mond: ["#ffffff", 1] }, { kante: "#ffffff" }, { kante: 1 }, { kante: ["silber", 1] }, { kante: ["#ffffff", 0] }]) assert.match(found({ silber: { ...FULL, ...wrong } }).join(), /^room3d\.invalid palettes\.silber/, JSON.stringify(wrong));
 });
 
 test("FA-E-55: Die Demo hat keine Farbwelten, Hauptspiel und Kapitel 1 haben fehlerfreie, und eine unbekannte Datei bleibt ein Fehler", () => {
@@ -60,6 +60,24 @@ test("FA-E-55: Der Faktor ist in der eigenen Farbwelt genau 1, sonst das Verhäl
   assert.deepEqual(factorOf(of("rot"), of("blass"), "himmel"), [1, 1, 1], "gleiche Rolle in beiden");
   assert.ok(factorOf(of("blass"), of("dunkel"), "sonne").every(Number.isFinite), "auch, wo die Raum-Farbwelt einen Kanal nicht hat");
   assert.deepEqual(linearOf("#ffffff"), [1, 1, 1]);
+});
+
+test("FA-E-55: Die Lichtkante `kante` darf fehlen, kommt sonst von der Basis und bleibt eine feste Farbe mal Stärke", () => {
+  const { palettes, issues } = composePalettes(file({ silber: { ...FULL, kante: ["#b4c4e4", 0.5] }, winter: { base: "silber" }, gold: { base: "silber", kante: ["#ffffff", 2] }, rot: RED, glut: { base: "rot" } })), edge = (name: string) => palettes.get(name)!.edge;
+  assert.deepEqual(issues, [], "Ohne `kante` fehlt keine Rolle");
+  const silver = linearOf("#b4c4e4").map((c) => c * 0.5);
+  assert.deepEqual(["silber", "winter", "gold", "rot", "glut"].map(edge), [silver, silver, [2, 2, 2], undefined, undefined]);
+  assert.ok(!(ROLES as readonly string[]).includes("kante"), "Umgerechnet wird sie nie");
+});
+
+test("FA-E-55: Der Prolog behält die Vorgabe der Lichtkante, in Kapitel 1 ist sie zu jeder Zeit kühl und so hell wie die Vorgabe", () => {
+  const { palettes, rules } = composePalettes(loadGame(GAMES.kapitel1).world.files), light = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  assert.equal(palettes.get("nigredo")!.edge, undefined);
+  for (const name of new Set(rules.map((r) => r.palette).filter((p) => p !== "nigredo"))) {
+    const edge = palettes.get(name)!.edge!;
+    assert.ok(edge[2] > edge[1] && edge[1] > edge[0], `${name}: ${edge.join()}`);
+    assert.ok(Math.abs(light(edge) / light(linearOf("#d98a62")) - 1) < 0.02, `${name}: Helligkeit ${light(edge)}`);
+  }
 });
 
 test("FA-E-55: Gezeigt wird die gemalte Fassung der Farbwelt selbst, sonst die ihrer Basis, sonst keine", () => {

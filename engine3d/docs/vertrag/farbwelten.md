@@ -11,7 +11,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 ```json farbwelten
 { "schemaVersion": 1,
   "palettes": {
-    "albedo": { "sonne": ["#c6dcff", 1], "himmel": ["#93b6ee", 1], "nacht": ["#8c9ce8", 1], "schatten": ["#4448c0", 1], "dunst": ["#98b8ec", 1], "lampe": 0.5, "glas": 0.4 },
+    "albedo": { "sonne": ["#c6dcff", 1], "himmel": ["#93b6ee", 1], "nacht": ["#8c9ce8", 1], "schatten": ["#4448c0", 1], "dunst": ["#98b8ec", 1], "lampe": 0.5, "glas": 0.4, "kante": ["#b4c4e4", 0.62] },
     "albedo-winter": { "base": "albedo", "sonne": ["#b8d2ff", 1.05], "himmel": ["#84a8f0", 1.1] } },
   "rules": [
     { "palette": "albedo", "when": { "flag": "kapitel1.begonnen" } },
@@ -30,6 +30,9 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 | `schatten` | Grundlicht (`look.ambient`, `look.baked.ambient`), dort ohne Angabe, und violette Füllung |
 | `dunst` | `look.picture.haze` und `look.shaft`, ohne Angabe |
 | `lampe`, `glas` | Feuer und Lampen, Buntglas: nur die Stärke ändert sich, nie die Farbe |
+| `kante` (freiwillig) | Saum an den Oberkanten von Räumen und Möbeln. Ohne Angabe `#d98a62` mit Stärke 1 |
+
+**`kante` ist eine feste Farbe, kein Faktor.** Sie wird nicht [umgerechnet](#umrechnen), braucht keine `role` und gilt in jedem Raum, auch ohne `look.palette`. Auch Gegenstände im Inventar und das Rezeptbuch tragen ihn. Soll der Saum so hell bleiben wie die Vorgabe, gleich die Stärke aus: Ein helleres Silber braucht weniger als 1. Nenn `kante` in jeder Farbwelt, die nicht warm sein soll, sonst bleibt der Saum dort ohne Meldung orange.
 
 ## Im Raum
 
@@ -45,7 +48,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
     "leuchtstein": { "type": "point", "position": [2, 1, 1], "color": "#8dffbd", "intensity": 3, "range": 4, "bake": "full" } } }
 ```
 
-- `look.palette` sagt, in welcher Farbwelt die Lampen dieses Raums **geschrieben und gebacken** sind. Dort ist der Faktor genau 1. **Fehlt das Feld, wird nichts umgerechnet**, der Raum sieht in jedem Kapitel gleich aus.
+- `look.palette` sagt, in welcher Farbwelt die Lampen dieses Raums **geschrieben und gebacken** sind. Dort ist der Faktor genau 1. **Fehlt das Feld, wird nichts umgerechnet**, der Raum sieht bis auf den Saum (`kante`) in jedem Kapitel gleich aus.
 - **Eine Farbwelt, in der Räume gebacken sind, regelst du nicht einfach nach.** Leg vorher ihre alten Werte unter neuem Namen als eigene Vorlage ab und stell `look.palette` dieser Räume darauf um. Sonst rechnet die Engine mit einer Farbe zurück, in der nie gebacken wurde, und die Räume stimmen nicht mehr. **`npm run check -- licht` merkt das nicht.**
 - `role` sagt, was die Lampe ist. Ohne Rolle bleibt sie immer, wie sie ist. `role` steht nur an Lampen in `lights.json`.
 - Beide Felder zählen nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ergänzen, ohne neu zu backen.
@@ -54,7 +57,9 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 
 ## Wechsel
 
-Die Engine fragt die Regeln einmal je Bild. Gilt eine andere Farbwelt, springen alle geladenen Räume im selben Bild um, ohne Überblendung. Setz Flags aus `rules` deshalb nur, solange das Bild schwarz ist.
+Die Engine fragt die Regeln einmal je Bild. Gilt eine andere Farbwelt, springen alle geladenen Räume im selben Bild um, ohne Überblendung. Setz Flags aus `rules` deshalb nur, solange das Bild schwarz ist. Lösch ein altes Flag und setz das neue direkt hintereinander, ohne `wait`, `say`, `walkTo`, `playAnimation` oder Dialog dazwischen, sonst gilt für diese Zeit die falsche.
+
+Beginnt ein Kapitel [allein](schicht.md), setzt erst sein Startraum die Flags aus `start` und `since`. Das Licht zählt sie dort schon vorher mit: Der Raum hinter dem Titel steht vom ersten Bild an in der Farbwelt des Kapitels. Am Spielstand ändert das nichts.
 
 ## Umrechnen
 
@@ -81,9 +86,9 @@ Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` 
 | Jedes Flag in den Regeln setzt der Inhalt irgendwo, auch in denen der Bildstimmungen | `room3d.flag-never` (offen) |
 | Der Bericht eines Assets nennt jede Fassung unter `palettes` | `room3d.report-invalid` |
 | `base` nennt eine Farbwelt ohne eigene `base` | `palette.base-nested` |
-| Jede Farbwelt hat alle Rollen, selbst oder von ihrer `base` | `palette.role-missing` |
+| Jede Farbwelt hat alle Rollen außer `kante`, selbst oder von ihrer `base` | `palette.role-missing` |
 | Ein Raum mit `role`, oder der ein Teil mit Fassungen schaltet, hat `look.palette` | `palette.home-missing` |
 | Gebackene Lampen einer Schicht haben dieselbe Rolle oder alle keine | `palette.layer-mixed` |
 | Keine Stimmung in einem Raum mit `look.palette` tönt das Bild, auch keine aus den Regeln für alle Räume | `palette.mood-tint` |
-| Fassungen hängen unter einem Teil mit `show`, keine Farbwelt aus den Regeln bleibt leer, und eine Regel gilt immer | `palette.node-missing` |
+| Fassungen hängen unter einem Teil mit `show`, jede Farbwelt aus den Regeln hat eine, und eine Regel gilt immer. Sonst ist die erste gemalte Fassung zu sehen, auch in der falschen Farbwelt | `palette.node-missing` |
 | Kein Farbanteil wächst gegen die gebackene Farbe auf mehr als das 4-Fache | `palette.coarse` (Hinweis) |

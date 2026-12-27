@@ -6,6 +6,7 @@ import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, positive } from "@engine/core/schema/common.ts";
 import { evalCondition, type WorldState } from "@engine/core/state/conditions.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
+import type { Opening } from "./layer.ts";
 import { strict } from "./strict.ts";
 
 export const PALETTE_FILE = "world3d/effekte/farbwelten.json";
@@ -17,17 +18,21 @@ export const ROLES = [...TINTED, ...GAINED] as const;
 export type Role = (typeof ROLES)[number];
 
 export type Rgb = readonly [number, number, number];
-/** `roles`: Farbe mal Stärke je Kanal, linear. `base`: von ihr kommen die Rollen, die diese Farbwelt nicht selbst nennt. */
-export type Palette = { base?: string; roles: Readonly<Record<Role, Rgb>> };
+/**
+ * `roles`: Farbe mal Stärke je Kanal, linear. `base`: von ihr kommen die Rollen, die diese Farbwelt nicht selbst nennt. `edge`: Saum an
+ * Kanten (`kante`), eine feste Farbe und kein Faktor. Fehlt er, gilt die Vorgabe aus materials/surface.ts.
+ */
+export type Palette = { base?: string; roles: Readonly<Record<Role, Rgb>>; edge?: Rgb };
 
 const tint = z.tuple([color, positive]).optional(), gain = positive.optional();
-const palette = strict({ base: id.optional(), sonne: tint, himmel: tint, nacht: tint, schatten: tint, dunst: tint, lampe: gain, glas: gain });
+const palette = strict({ base: id.optional(), sonne: tint, himmel: tint, nacht: tint, schatten: tint, dunst: tint, lampe: gain, glas: gain, kante: tint });
 const rule = strict({ palette: id, when: condition.optional() });
 const paletteFile = strict({ schemaVersion: z.literal(1), palettes: z.record(id, palette), rules: z.array(rule) });
 
 type Written = z.infer<typeof palette>;
 export type PaletteRule = z.infer<typeof rule>;
-export type Palettes = { palettes: ReadonlyMap<string, Palette>; rules: readonly PaletteRule[] };
+/** `opening`: Beginnt eine Schicht allein, gilt schon vor ihrem Start die Farbwelt danach. */
+export type Palettes = { palettes: ReadonlyMap<string, Palette>; rules: readonly PaletteRule[]; opening?: Opening | undefined };
 
 /** sRGB → linear, je Kanal 0 bis 1 */
 export const linearOf = (hex: string): Rgb => [1, 3, 5].map((at) => {
@@ -63,8 +68,8 @@ export function composePalettes(files: Readonly<Record<string, unknown>>): Palet
   if (!data) return { palettes: new Map(), rules: [], issues: error.issues.map((i) => fromZod(i, json, PALETTE_FILE)) };
   const all = data.palettes, names = Object.keys(all);
   const resolved = names.map((name): [string, Palette] => {
-    const own = all[name]!, from = own.base === undefined ? undefined : all[own.base];
-    return [name, { ...(own.base !== undefined && { base: own.base }), roles: Object.fromEntries(ROLES.map((role) => [role, lightOf(own[role] ?? from?.[role])])) as Record<Role, Rgb> }];
+    const own = all[name]!, from = own.base === undefined ? undefined : all[own.base], edge = own.kante ?? from?.kante;
+    return [name, { ...(own.base !== undefined && { base: own.base }), ...(edge && { edge: lightOf(edge) }), roles: Object.fromEntries(ROLES.map((role) => [role, lightOf(own[role] ?? from?.[role])])) as Record<Role, Rgb> }];
   });
   const lost = data.rules.flatMap((r, i) => (Object.hasOwn(all, r.palette) ? [] : [unknownPalette(PALETTE_FILE, `rules[${i}].palette`, r.palette, names)]));
   return { palettes: new Map(resolved), rules: data.rules, issues: [...names.flatMap((name) => paletteIssues(name, all)), ...lost] };

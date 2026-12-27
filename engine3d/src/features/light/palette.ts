@@ -8,6 +8,7 @@ import type { WorldState } from "@engine/core/state/conditions.ts";
 import type { Mixer } from "../../render/baked/mixer.ts";
 import type { LightFile } from "../../render/baked/lightFile.ts";
 import { tintProbes } from "../../render/baked/tint.ts";
+import { afterStart } from "../../world/layer.ts";
 import { paintedUnder, showVersions } from "../../world/paintedVersions.ts";
 import { factorOf, paletteNow, ROLES, type Palettes, type Rgb, type Role } from "../../world/palettes.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
@@ -50,6 +51,8 @@ function setTint({ home, by }: RoomTint, { palettes }: Palettes, now: string | u
 export type PaletteSwitch = {
   /** Name der geltenden Farbwelt */
   readonly now: string | undefined;
+  /** Lichtkante der geltenden Farbwelt (`kante`), linear. Ohne Angabe die Vorgabe der Materialien. */
+  readonly edge: Rgb | undefined;
   /** Zählt mit jedem Wechsel hoch */
   readonly version: number;
   /** Fragt die Regeln, höchstens einmal je Bild rufen. `true`: Es gilt eine andere, die Faktoren aller Räume sind neu und wer folgt, ist umgefärbt. */
@@ -63,15 +66,16 @@ export type PaletteSwitch = {
 };
 
 /** Eine für alle Räume, auch für die, die erst noch laden. So haben zwei Räume an einer Tür nie verschiedene Farbwelten. */
-export function createPaletteSwitch(all: Palettes, rooms: readonly RoomLight[], state: () => WorldState): PaletteSwitch {
+export function createPaletteSwitch(all: Palettes, rooms: readonly RoomLight[], state: () => WorldState & { readonly room?: string }): PaletteSwitch {
   const tints = rooms.flatMap((r) => tintOf(r) ?? []);
   const painters = new Set<() => void>(), join = (paint: () => void) => { painters.add(paint); return () => void painters.delete(paint); };
   let now: string | undefined, version = 0;
   return {
     get now() { return now; },
+    get edge() { return all.palettes.get(now ?? "")?.edge; },
     get version() { return version; },
     update() {
-      const next = all.rules.length ? paletteNow(all.rules, state()) : undefined;
+      const next = all.rules.length ? paletteNow(all.rules, afterStart(all.opening, state())) : undefined;
       if (next === now) return false;
       now = next; version++;
       for (const tint of tints) setTint(tint, all, now);
