@@ -35,6 +35,7 @@ Dunkle Räume mit klaren Lichtinseln und starken Schatten. Jede Lampe gehört zu
 | `figures` | nur für Figuren, etwa eine Lichtkante von hinten |
 | `flicker` | Flackern |
 | `role` | was sie in der [Farbwelt](farbwelten.md) ist, etwa `sonne`. Ohne Rolle bleibt sie in jedem Kapitel gleich |
+| `glass` | scheint durch eine bunte Scheibe, siehe [Buntes Glas](#buntes-glas) |
 | `carried` | wandert mit einer Übergabe, siehe [Getragenes Licht](#getragenes-licht) |
 
 | `bake` | Bedeutung | Nimm es für |
@@ -78,6 +79,31 @@ Mit `carried` hängt eine Lampe an einem Gegenstand, den jemand in der Hand häl
 | `carried` gibt es für `point` und für `spot` mit `target`, mit `"bake": "none"` und `position`, ohne `figures`, `rotate`, `seat` und `layer` | `room3d.invalid` |
 | Die Übergabe steht unter `gives` in `szenen.json` desselben Raums | `light.carried-unknown` |
 | Das Hauptlicht, also die erste Lampe mit `shadow`, wird nicht getragen | `light.shadow-missing` |
+
+## Buntes Glas
+
+Scheint das Hauptlicht durch buntes Glas, färbt jede Scherbe ihren eigenen Strahl. Lichtbahnen, Boden, Möbel und Figuren bekommen überall die Farbe der Stelle, durch die das Licht fällt.
+
+```json fragment
+{ "schemaVersion": 1,
+  "lights": {
+    "lagerlampe": { "type": "spot", "position": [4.5, 4.4, -1.25], "target": [4.5, 0, 2.5], "angle": 46, "color": "#c6dcff", "intensity": 540, "range": 14, "shadow": "static", "glass": "anchor:glas" } } }
+```
+
+- `glass` nennt den Knoten mit dem Bild der Scheibe. Das Asset schreibt es mit `stained` aus `assets-src/kit/stained.ts`, aus derselben Rechnung, mit der es sein Glas bemalt. Zieh die Farben nie von Hand nach, sonst passen Fenster und Fleck nicht zusammen.
+- Das Bild ist ein ebenes Rechteck, höchstens 256 Punkte breit. Wo kein Glas ist, bleibt es weiß. Licht neben der Scheibe vorbei, etwa durch eine offene Tür darunter, bleibt ungefärbt.
+- Die Nähte zwischen den Scherben gehören als Netz ins Asset und werfen Schatten. Erst sie trennen die Strahlen.
+- Lass `look.shaft` weg: Es zeichnet gerade Bahnen, die nichts von den Scherben wissen. Stärke und Grundfarbe des Dunstes stehen in `picture.godrays` und `picture.haze`.
+- Eine Lampe mit `with` scheint durch dasselbe Glas, eine mit `seat` nicht: Solange sie brennt, färbt das Glas nichts.
+- Das Farbbild rechnet keine [Farbwelt](farbwelten.md) um: Ein Raum mit Glas gehört in genau eine.
+- Ohne Lichtdatei färben sich nur Dunst, Figuren und Türen, nicht Boden und Möbel.
+- Die Abpraller im gebackenen Licht bleiben ungefärbt.
+- Liegt unter dem Licht etwas, das gleich aussehen muss, etwa zwei Fundorte eines Rätsels, prüfe Helligkeit und Farbe mit einem Test.
+
+| Regel | Fehlercode |
+|---|---|
+| `glass` steht nur am Hauptlicht, und das ist ein `spot` | `light.glass-unseated` |
+| Den Knoten gibt es in einem Asset des Raums | `light.glass-unknown` |
 
 ## Lampenplätze
 
