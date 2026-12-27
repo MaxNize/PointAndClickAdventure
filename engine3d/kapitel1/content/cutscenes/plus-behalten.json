@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "plus-behalten",
+  "steps": [
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k1.s2.plus-geht" },
+    { "type": "wait", "ms": 1800 },
+    {
+      "type": "say",
+      "text": "Er hat dreimal „Verzeih“ gesagt. Ich habe mitgezählt.",
+      "speaker": "audacia-ferrum-neue-freundin"
+    },
+    { "type": "say", "text": "Und kein einziges Mal gelächelt." },
+    {
+      "type": "say",
+      "text": "Fides sucht mich bestimmt schon. Nimm dein Buch und komm.",
+      "speaker": "audacia-ferrum-neue-freundin"
+    },
+    { "type": "wait", "ms": 500 },
+    { "type": "setFlag", "flag": "k1.s2.w10-vorbei" },
+    { "type": "wait", "ms": 1700 }
+  ]
+}

@@ -21,7 +21,11 @@
     },
     "r08-haarspange": {
       "visibleIf": {
-        "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "haarspange" } }, { "not": { "flag": "k1.r08.vorbei" } }]
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "not": { "hasItem": "haarspange" } },
+          { "not": { "flag": "k1.r08.vorbei" } }
+        ]
       }
     }
   },
@@ -408,7 +412,11 @@
     "hotspot-haarspange": {
       "name": "Haarspange",
       "visibleIf": {
-        "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "haarspange" } }, { "not": { "flag": "k1.r08.vorbei" } }]
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "not": { "hasItem": "haarspange" } },
+          { "not": { "flag": "k1.r08.vorbei" } }
+        ]
       },
       "walkTo": { "x": 436, "y": 290 },
       "facing": "back",
@@ -582,6 +590,27 @@
           }
         ]
       }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 960,
+      "y": 240,
+      "facing": "left",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w14" }, { "flag": "k1.s2.feier-vorbei" }, { "not": { "flag": "k1.s2.honor-weg" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Blei. Er sitzt nicht. Das Bett ist frisch gemacht." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.honor" },
+            "then": [{ "type": "startDialog", "dialog": "nachklang" }],
+            "else": [{ "type": "startDialog", "dialog": "nachklang-ruhig" }]
+          }
+        ]
+      }
     }
   ],
   "onEnter": [
@@ -600,6 +629,29 @@
       "type": "if",
       "cond": { "all": [{ "flag": "zeit.s2w1" }, { "flag": "k1.s2.incendiumkunde" }] },
       "then": [{ "type": "startCutscene", "cutscene": "r08-beginn" }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "all": [{ "flag": "zeit.s2w14" }, { "flag": "k1.s2.feier-vorbei" }, { "not": { "flag": "k1.s2.nacht" } }]
+      },
+      "then": [
+        { "type": "walkTo", "x": 620, "y": 350 },
+        { "type": "face", "facing": "right" },
+        {
+          "type": "if",
+          "cond": { "flag": "rettung.honor" },
+          "then": [{ "type": "startDialog", "dialog": "nachklang" }],
+          "else": [{ "type": "startDialog", "dialog": "nachklang-ruhig" }]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r08.gab-wolltuch" },
+          "then": [{ "type": "startCutscene", "cutscene": "tuch-frage" }]
+        },
+        { "type": "startCutscene", "cutscene": "nachklang-ende" },
+        { "type": "changeRoom", "room": "platz", "spawn": "am-fenster" }
+      ]
     }
   ]
 }

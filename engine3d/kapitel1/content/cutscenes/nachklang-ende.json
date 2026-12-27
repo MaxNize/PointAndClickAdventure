@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "nachklang-ende",
+  "steps": [
+    { "type": "wait", "ms": 5300 },
+    { "type": "setFlag", "flag": "k1.s2.honor-weg" },
+    { "type": "wait", "ms": 3700 },
+    { "type": "setFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "wait", "ms": 4600 },
+    { "type": "say", "text": "Nächstes Jahr wieder? Wir drei?", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Wir drei." },
+    { "type": "wait", "ms": 1300 },
+    { "type": "walkTo", "x": 790, "y": 290 },
+    { "type": "face", "facing": "back" },
+    { "type": "setFlag", "flag": "k1.s2.fenster" },
+    { "type": "wait", "ms": 3200 },
+    { "type": "say", "text": "Da draußen steht noch jemand." },
+    { "type": "wait", "ms": 1500 },
+    { "type": "setFlag", "flag": "k1.s2.nacht" },
+    { "type": "wait", "ms": 200 }
+  ]
+}

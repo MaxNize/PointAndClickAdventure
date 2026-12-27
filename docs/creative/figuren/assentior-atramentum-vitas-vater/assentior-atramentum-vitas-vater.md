@@ -24,7 +24,7 @@
 - Gutta ist schon länger Infospion des Widerstands. *(Fabian, OP-52)*
 - **Beim Treffen in Kapitel 3 (K3-R02)** hält er Vita erst für eine Falle der Regierung und nennt seine Zweifel selbst, einen nach dem anderen *(Fabian, 2026-12-27)*. Drei Beweise überzeugen ihn: der Brief der Eltern, die unten leere Plakette und Vitas Beschreibung der Herrscherin. Erinnerungen, die sie erzählt, machen das Gespräch wärmer. Sind alle drei da, nennt er sie beim Namen. Sonst nickt er nur und bleibt beim Sie *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 - **Mit Splitter** kennt Vita den Wunsch der Mutter Wort für Wort. Dann glaubt er ihr, sieht aber erschrocken die Farbe des Meteors in ihren Augen *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*. Das Gedicht fällt weg, er hat Angst um sie *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
-- **Sein Gedicht** handelt von seinem totgeglaubten Kind: „Ich schrieb ein Lied für ein Kind, / das keinen Atem fand. / Ich sing es gegen den Wind / und halte noch seine Hand.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)* Er beginnt es, und Vita ergänzt die Zeilen, die sie von den Flugblättern kennt *(Fabian, 2026-12-27)*.
+- **Sein Gedicht** handelt von seinem totgeglaubten Kind: „Ich schrieb ein Lied für ein Kind, / das keinen Atem fand. / Ich sing es gegen den Wind / und halte noch seine Hand.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)* Er beginnt es, und Vita ergänzt die Zeilen, die sie von den Flugblättern kennt *(Fabian, 2026-12-27)*. Im Midas-Ende singt eine Stimme mitten im Gold die letzte Zeile und bricht ab *(Fabian, aus einem KI-Vorschlag, 2026-12-27, EN-08)*.
 - Im guten Ende vertraut Vita ihm. Im Abspann wird die Regierung gestürzt. *(Fabian, 2026-12-12)*
 
 ## Charakter

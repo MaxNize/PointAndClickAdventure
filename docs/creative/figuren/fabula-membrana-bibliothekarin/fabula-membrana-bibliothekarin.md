@@ -13,6 +13,7 @@
 **Als Mensch**
 
 - Erzählt Vita bei der Ausleihe in Kapitel 1 eine Geschichte zu dem Buch. *(Fabian, 2026-12-22)* Auf Seite zwölf des Geschichtsbuchs ist ein Suppenfleck. Er stammt von einem Schüler, der zweimal durchfiel und später hier Professor wurde. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
+- In ihrer Bibliothek steht ein verschlossenes Regal mit gesperrten Bänden. Darin stehen Spuren davon, dass Beten leer macht (OP-09). *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - Wurde unter normalen Umständen leer: Sie betete wie erlaubt, aber ihre Seele war nicht so stark, darum ging es relativ schnell. Sie hat nicht versucht, durch Beten das Gefühl beim Lesen zurückzubekommen. *(Fabian, 2026-12-22)*
 - Schwermütig im Krankenflügel, Gutta beobachtet sie dort. *(Fabian, OP-57)* Sie spürt nichts mehr beim Lesen. Vita hört das beim Lauschen (K2-R02). *(Fabian, aus einem KI-Vorschlag, 2026-12-12)*
 - In den Ferien betet sie sich leer. Dabei bittet sie darum, wieder Freude zu spüren, ihr letzter Wunsch. *(Fabian, aus KI-Vorschlägen, OP-57, OP-87)* Die Freude ist nur der Wunsch, der am Ende noch übrig war, nicht der Grund, warum sie leer wurde. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*

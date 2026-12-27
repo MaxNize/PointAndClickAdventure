@@ -64,7 +64,6 @@
   "expect": {
     "flags": ["k1.r06.geloest", "zeit.s2w10", "k1.r06.splitter", "k1.r06.semper-weg"],
     "items": ["lagernotiz", "heilkraut"],
-    "without": ["zeit.s2w5", "starker-heiltrank", "splitter", "rettung.semper"],
-    "ended": true
+    "without": ["zeit.s2w5", "starker-heiltrank", "splitter", "rettung.semper"]
   }
 }
