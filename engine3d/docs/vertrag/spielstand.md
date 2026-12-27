@@ -62,3 +62,14 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 | anderes Spiel | lädt nicht | `stand.other-game` |
 
 **Ein umbenanntes Flag erkennt niemand.** Der alte Name bleibt im Stand, der neue fehlt, und an dieser Stelle geht es vielleicht nicht weiter. Solange es keine Umbenennung je Flag gibt, behältst du Namen bei oder nimmst in Kauf, dass alte Stände dort hängen.
+
+## Wann das Spiel sichert
+
+- **Sobald es ruht:** kein Gespräch, keine Zwischensequenz, die Figur steht. Höchstens einmal je Sekunde und nur, wenn sich etwas geändert hat, auch der Standort.
+- **Beim Verlassen oder Verdecken der Seite** sofort, falls es gerade ruht.
+- **Mitten in einer Szene nie.** Wer dort aufhört, erlebt sie beim Fortsetzen noch einmal ganz.
+- **Titel und Eröffnung** sichern nichts. Ein neues Spiel ersetzt den alten Stand erst, wenn man darin etwas getan hat.
+- **Nach dem Spielende** bleibt der Stand vor der letzten Szene.
+- **Zwei Tabs:** Der letzte Schreiber gewinnt.
+
+Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert hat. Geht das Sichern nicht, sagt es ein Satz, einmal je Sitzung.

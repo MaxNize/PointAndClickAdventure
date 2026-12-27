@@ -1,0 +1,7 @@
+/* Zeichen „gesichert“: eine Linie aus Licht unten rechts, wie auf dem Titel. 1,2 s, dann ist sie weg. */
+.game3d .saved-sign { position: absolute; z-index: 5; right: calc(var(--u) * 30); bottom: calc(var(--u) * 30); width: calc(var(--u) * 92); height: max(2px, calc(var(--u) * 2.5)); border-radius: 9em; background: linear-gradient(90deg, transparent, #ffcf8a 20%, #fff0cf 50%, #ffcf8a 80%, transparent); box-shadow: 0 0 calc(var(--u) * 14) 1px #ffb45c88; pointer-events: none; animation: saved-sign 1.2s ease-in-out both; }
+@keyframes saved-sign { from { opacity: 0; scale: 0.1 1; } 35%, 60% { opacity: 1; scale: 1; } to { opacity: 0; scale: 1; } }
+.game3d .saving-problem { position: absolute; z-index: 5; right: calc(var(--u) * 30); bottom: calc(var(--u) * 30); margin: 0; padding: 0.45em 0.95em 0.52em; border-radius: 0.42em; background: rgb(23 14 17 / 82%); color: #f3e3cf; font-size: 0.8em; pointer-events: none; animation: saving-problem 12s ease-out both; }
+.game3d .saving-problem:empty { display: none; }
+@keyframes saving-problem { from { opacity: 0; } 4%, 92% { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .game3d .saved-sign { scale: 1; animation-timing-function: steps(1); } }
