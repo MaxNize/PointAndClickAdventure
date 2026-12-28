@@ -6,7 +6,7 @@ import { peakOf } from "../../features/sound/dsp.ts";
 import { loudness } from "../../features/sound/store.ts";
 import type { SavedOffer } from "../../world/gameExtras.ts";
 import { named } from "./credits.ts";
-import { answerTo, backOf, entriesOf, firstOf, stepOf, type Offer } from "./entries.ts";
+import { answerTo, backOf, entriesOf, firstOf, landing, stepOf, type Offer } from "./entries.ts";
 import { PROBE, SWITCHES } from "./sound.ts";
 import { advance, ease, fades, shadowMatrix, shares } from "./horizon/light.ts";
 import { LEAVE } from "../loading/pace.ts";
@@ -107,4 +107,9 @@ test("FA-E-40: Der leuchtende Name weicht erst, wenn das Gold der Flanken da ist
   for (let p = 0; p <= 1; p += 0.01) assert.ok(1 - fades(p) + p > 0.72, `bei ${p.toFixed(2)} wäre der Name stumpf`);
   const RISE = 2.6;
   assert.equal(fades(ease(0, 1, LEAVE.fade / 1000, RISE * 1.6)), 1, "auch die langsamere Uhr des Lichts ist dann so weit");
+});
+
+test("FA-E-40: Einstellungen beginnen bei „Grafik“, die Rückfrage bei „Abbrechen“, und zurück steht man, wo man war", () => {
+  const offer: Offer = { saved: stand, sound: true }, at = (next: "start" | "neu" | "einstellungen" | "ton", from: "start" | "neu" | "einstellungen" | "ton") => { const list = entriesOf(next, offer); return list[landing(next, from, list)]!.label; };
+  assert.deepEqual([at("einstellungen", "start"), at("neu", "start"), at("start", "einstellungen"), at("start", "neu"), at("einstellungen", "ton")], ["Grafik", "Abbrechen", "Einstellungen", "Neues Spiel", "Ton"]);
 });

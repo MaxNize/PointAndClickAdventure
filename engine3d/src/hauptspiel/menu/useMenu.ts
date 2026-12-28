@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import { graphicsMenu } from "../../ui/grafik/open.ts";
 import type { SoundStore, TitleProps } from "../../world/gameExtras.ts";
 import { CREDITS, named } from "./credits.ts";
-import { answerTo, entriesOf, firstOf, type Act, type Entry } from "./entries.ts";
+import { answerTo, entriesOf, landing, type Act, type Entry } from "./entries.ts";
 import { SPAN, type View } from "./types.ts";
 
 /** `resume`: statt `saved.resume()`, der Titel sieht dabei nach, ob die Seite neu lädt. `active`: Die Punkte lassen sich wählen */
@@ -27,7 +27,7 @@ export function useMenu({ gate, saved, chosen, active, failed, sound, resume }: 
     if (view !== "ton") button.focus({ preventScroll: true });
   }, [at, view, active]);
 
-  const open = (next: View, from: Act) => { setView(next); setAt(firstOf(list(next), from)); };
+  const open = (next: View, from: View) => { setView(next); setAt(landing(next, from, list(next))); };
   const acts: Partial<Record<Act, () => void>> = {
     beginnen: () => gate.enter(), weiter() { resume(); gate.enter(); }, frisch: () => saved?.fresh(), grafik: () => graphicsMenu.set(true),
   };

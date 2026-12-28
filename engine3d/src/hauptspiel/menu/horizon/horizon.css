@@ -1,7 +1,8 @@
 /* Richtung „Horizont“. Die Linie liegt auf 74,5 % wie LINE in opening/ride.ts. Bewegt wird nur über transform und opacity. */
 .hz, .hz > div, .hz [data-power], .hz__pool, .hz__grain { position: absolute; inset: 0; }
 .hz { overflow: hidden; }
-.hz [data-power] { opacity: 0; }
+/* `will-change`: Der Browser malt Wolken und Schein schon hinter dem Raum des Ladens. Ohne das steht das Bild beim Aufgang 0,3 s. */
+.hz [data-power] { opacity: 0; will-change: opacity; }
 .hz > .hz__sky { bottom: 25.5%; overflow: hidden; }
 .hz > .hz__ground { top: 74.5%; overflow: hidden; background: linear-gradient(#1a1024, #0d0815 85%); }
 .hz .hz__pool { inset: 0 -50%; will-change: transform; background:

@@ -36,7 +36,9 @@ export function createStage(root: HTMLElement, calm: boolean): Stage {
   };
   const watch = new ResizeObserver(() => { measure(); draw(); });
   watch.observe(root);
-  measure(); draw();
+  measure();
+  rays.draw({ x: 0, power: 1 }); // einmal ungesehen, damit die Flächen beim Aufgang schon auf der Grafikkarte liegen
+  draw();
   return {
     aim(to, seconds = 1) {
       Object.assign(goal, to); sec = seconds;

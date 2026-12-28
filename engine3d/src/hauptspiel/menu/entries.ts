@@ -34,6 +34,8 @@ export function entriesOf(view: View, offer: Offer): readonly Entry[] {
 export const backOf = (view: View): View | undefined => (view === "start" ? undefined : view === "ton" ? "einstellungen" : "start");
 /** Der Punkt, bei dem die Auswahl beginnt */
 export const firstOf = (entries: readonly Entry[], from?: Act): number => Math.max(0, entries.findIndex((e) => e.act === from));
+/** Wo die Auswahl in der nächsten Ansicht steht: vorwärts auf dem ersten Punkt, zurück auf dem, durch den man hineinging */
+export const landing = (next: View, from: View, entries: readonly Entry[]): number => (backOf(from) === next ? firstOf(entries, from) : 0);
 /** Was eine Taste tut: eine Ansicht zurück, zu einem Punkt oder ihn wählen */
 export type Answer = { back: View } | { to: number } | { run: number } | undefined;
 /** `lost`: Der Fokus liegt nicht im Menü, etwa nach einem Klick ins Leere. Dann wählt die Eingabetaste den Punkt, der im Licht steht. Beim Ton gehören die Pfeile dem Regler. */
