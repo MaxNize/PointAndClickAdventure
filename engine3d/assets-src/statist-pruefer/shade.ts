@@ -23,25 +23,31 @@ function softened({ position, index }: SourcePart, open: Float32Array): Float32A
   return Float32Array.from(at, (p) => now[p]!);
 }
 
+/** Die vordere Kante des Schoßes steht steil zum Licht und perlte im Foyer. Dort weniger Glanz, der Saum bleibt. */
+function frontEdge(part: SourcePart, out: Float32Array): void {
+  const { second } = part as Partial<FreshPart>;
+  if (second) for (let i = 0; i < out.length; i++) { const y = part.position[i * 3 + 1]!; if (y > 0.2 && y < 1.12) out[i]! *= 1 - 0.75 * Math.min(1, second[i * 2]! / 0.7); }
+}
+
 /**
  * Gerechnet wird in der Bindehaltung: Dort hängen die Arme frei. Im Spiel hält er sie fast immer waagerecht vor sich, unter Kopf, Hut und
  * Brust. Ohne diesen Abzug lägen die Unterarme im vollen Licht von oben und sähen neben dem Talar wie ein anderer Stoff aus.
  */
 export function clothShade(source: Source, plain: (s: Kept) => Float32Array): (s: Kept) => Float32Array {
   const forearm = new Set(source.bones.flatMap((b, i) => (/^(forearm|hand)_[lr]$/.test(b.name) ? [i] : []))), done = new Map<SourcePart, Float32Array>();
+  /** So viel eines Punktes hängt am Unterarm */
+  const bent = ({ joint, weight }: SourcePart, i: number): number => { let sum = 0; for (let k = i * 4; k < i * 4 + 4; k++) if (forearm.has(joint[k]!)) sum += weight[k]!; return sum; };
   const whole = (part: SourcePart): Float32Array => {
     const known = done.get(part);
     if (known) return known;
-    const { name, joint, weight, position } = part, least = CLOTH[name]!, all = plain({ part, keep: Uint32Array.from({ length: position.length / 3 }, (_, i) => i) });
+    const { name, position } = part, least = CLOTH[name]!, all = plain({ part, keep: Uint32Array.from({ length: position.length / 3 }, (_, i) => i) });
     const out = softened(part, all.map((a) => Math.max(a, least)));
-    if (ON_ARM.has(name)) for (let i = 0; i < out.length; i++) { let bent = 0; for (let k = i * 4; k < i * 4 + 4; k++) if (forearm.has(joint[k]!)) bent += weight[k]!; out[i]! *= 1 - UNDER_HEAD * bent; }
-    // Die vordere Kante des Schoßes steht steil zum Licht und perlte im Foyer. Dort weniger Glanz, der Saum bleibt.
-    const { second } = part as Partial<FreshPart>;
-    if (name === "robe" && second) for (let i = 0; i < out.length; i++) { const y = position[i * 3 + 1]!; if (y > 0.2 && y < 1.12) out[i]! *= 1 - 0.75 * Math.min(1, second[i * 2]! / 0.7); }
+    if (ON_ARM.has(name)) for (let i = 0; i < out.length; i++) out[i]! *= 1 - UNDER_HEAD * bent(part, i);
+    if (name === "robe") frontEdge(part, out);
     done.set(part, out);
     return out;
   };
   /** Ärmelfutter: Tief im Ärmel liegt es im Dunkeln. Gerechnet wird mit freiem Arm, sonst leuchtete sein Rand im Aufschlag. */
-  const inSleeve = ({ part, keep }: Kept): Float32Array => plain({ part, keep }).map((a, i) => { let bent = 0; for (let k = keep[i]! * 4; k < keep[i]! * 4 + 4; k++) if (forearm.has(part.joint[k]!)) bent += part.weight[k]!; return a * (1 - 0.95 * bent); });
+  const inSleeve = ({ part, keep }: Kept): Float32Array => plain({ part, keep }).map((a, i) => a * (1 - 0.95 * bent(part, keep[i]!)));
   return (s) => (s.part.name === "futter" ? inSleeve(s) : s.part.name in CLOTH ? Float32Array.from(s.keep, (v) => whole(s.part)[v]!) : plain(s));
 }
