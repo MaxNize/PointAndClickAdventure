@@ -14,7 +14,7 @@
         }
       ]
     },
-    "klang-platz": {
+    "klang-incendium": {
       "when": {
         "not": {
           "flag": "k1.s2.schwarz"
@@ -23,12 +23,33 @@
       "drives": [
         {
           "do": "sound",
-          "sound": "wind"
-        },
-        {
-          "do": "sound",
           "sound": "incendium"
-        },
+        }
+      ]
+    },
+    "klang-feuer": {
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "k1.s2.nacht"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "flag": "szene.platz-ankunft"
+                }
+              },
+              {
+                "flag": "szene.platz-ankunft.auf-dem-platz"
+              }
+            ]
+          }
+        ]
+      },
+      "drives": [
         {
           "do": "sound",
           "sound": "feuer-1"
@@ -46,12 +67,82 @@
           "sound": "feuer-6"
         }
       ]
+    },
+    "klang-tor": {
+      "when": {
+        "all": [
+          {
+            "flag": "szene.platz-ankunft"
+          },
+          {
+            "not": {
+              "flag": "szene.platz-ankunft.im-tor"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "draussen"
+        }
+      ]
+    },
+    "klang-wind": {
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "szene.platz-ankunft"
+            }
+          },
+          {
+            "not": {
+              "flag": "k1.s2.nacht"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "wind"
+        }
+      ]
+    },
+    "klang-nacht": {
+      "when": {
+        "all": [
+          {
+            "flag": "k1.s2.nacht"
+          },
+          {
+            "not": {
+              "flag": "k1.s2.schwarz"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "wind-nacht"
+        }
+      ]
     }
   },
   "sounds": {
     "wind": {
       "sound": "wind-weite",
       "gain": 0.75
+    },
+    "wind-nacht": {
+      "sound": "nacht-platz-a-nur-wind",
+      "gain": 1
+    },
+    "draussen": {
+      "sound": "tor-stille-a-bricht-ab",
+      "gain": 0.8
     },
     "incendium": {
       "sound": "glut-summt",

@@ -4,6 +4,10 @@
     "platz-ankunft": {
       "on": "cutscene",
       "ui": false,
+      "marks": {
+        "im-tor": 3,
+        "auf-dem-platz": 11
+      },
       "look": {
         "exposure": [
           [
