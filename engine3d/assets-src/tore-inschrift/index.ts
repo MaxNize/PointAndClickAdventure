@@ -36,6 +36,12 @@ function frost(kit: Kit): BufferGeometry {
   return own(kit.paint(kit.deform(g, (p) => { p.z += 0.0125 - 0.05 * Math.max(0, kit.noise(p.x * 6, p.y * 9, 2) - 0.55); }), { tone: 1 }));
 }
 
+/** Schimmer auf dem Reif. Er wächst mit dem Licht im Tor (`glow` an `tor-offen`), bei geschlossenem Tor ist er aus. */
+const shimmer = (kit: Kit): BufferGeometry => {
+  const g = kit.refine(kit.place(visible(text(kit, 0.1, 0.004, 0.001), (_, n) => n[2] > 0.5), { at: [0, FOOT, FACE - DEEP + 0.0155] }), 0.11);
+  return kit.deform(g, (p) => { p.z -= 0.05 * Math.max(0, kit.noise(p.x * 6, p.y * 9, 2) - 0.55); });
+};
+
 /** Zunehmende und abnehmende Sichel an den Enden, aus demselben Zinn wie die Monde am Rad */
 function crescent(kit: Kit, side: 1 | -1): BufferGeometry {
   const r = 0.115, n = 18, limb = Array.from({ length: n + 1 }, (_, i): V2 => { const a = (-90 + (180 * i) / n) * (Math.PI / 180); return [r * Math.cos(a), r * Math.sin(a)]; });
@@ -55,12 +61,13 @@ function clamps(kit: Kit): BufferGeometry {
 
 export default defineAsset({
   id: "tore-inschrift",
-  budget: { triangles: 20000, size: [W, 0.9, 0.17], tolerance: 0.05 },
+  budget: { triangles: 24000, size: [W, 0.9, 0.17], tolerance: 0.05 },
   build(kit) {
     kit.ambient({ distance: 0.1, ground: false, wall: false, growth: 0.1 });
     return kit.group(
       kit.mesh(own(kit.merge(stone(kit), ...frame(kit))), "putz"), kit.mesh(clamps(kit), "gusseisen"),
       kit.mesh(own(kit.merge(frost(kit), crescent(kit, -1), crescent(kit, 1))), "eisen-matt", { castShadow: false }),
+      kit.pivot("tore-inschrift-reif", [0, 0, 0], kit.mesh(shimmer(kit), "leuchten-eisen", { castShadow: false })),
       kit.hotspot("hotspot-inschrift", kit.place(kit.bevelBox(3.6, 0.42, 0.12, { bevel: 0 }), { at: [0, Y, 0.06] })),
     );
   },

@@ -12,10 +12,13 @@ const round = (x: number, r: number) => around(x, r, 0, 2 * Math.PI, 96).slice(0
 /** Kranz des Tors und des blinden Runds: Halbmesser außen, abwechselnd */
 const WREATH = [2.6, 2.7] as const, NICHE = [2.44, 2.5] as const;
 
+/** Steine der Laibung: so weit (m) stehen sie vor dem Kern, so viele rundum, so viele hintereinander */
+const REVEAL = { deep: 0.03, around: 28, rows: 3 } as const;
+
 /** Mauerkern mit dem Tor, davor eine Schale mit beiden Runden. Sie liegt hinter den Quadern und ist nur in den Fugen zu sehen. */
 export function core(kit: Kit): BufferGeometry[] {
   const outline: V2[] = [[-1, -SUNK], [W + 1, -SUNK], [W + 1, H], [-1, H]], solid = (holes: V2[][], depth: number, z: number) => kit.place(kit.extrude({ outline, holes }, { depth, bevel: 0, rim: 0 }), { at: [0, 0, z] });
-  return [solid([round(AXIS, GATE.r)], GATE.deep - BLIND.deep, -GATE.deep), solid([round(AXIS, GATE.r), round(BLIND.x, GATE.r)], BLIND.deep - 0.03, -BLIND.deep)].map((g) => own(kit.paint(kit.refine(g, 0.5), { tone: -1, dirt: 0.9 })));
+  return [solid([round(AXIS, GATE.r + REVEAL.deep)], GATE.deep - BLIND.deep, -GATE.deep), solid([round(AXIS, GATE.r + REVEAL.deep), round(BLIND.x, GATE.r)], BLIND.deep - 0.03, -BLIND.deep)].map((g) => own(kit.paint(kit.refine(g, 0.5), { tone: -1, dirt: 0.9 })));
 }
 
 type Block = { x0: number; x1: number; y0: number; y1: number };
@@ -74,4 +77,28 @@ export function pier(kit: Kit): BufferGeometry[] {
   block(w + 0.22, 0.24, deep + 0.42, [x, 5.55]);
   for (let q = -0.2; q < W; q += 0.94) block(0.935, 0.16, 0.17, [q + 0.47, 5.86]);
   return out;
+}
+
+/**
+ * Laibung des Tors: Bogensteine in drei Reihen, auf Lücke gesetzt. Ruhig und ohne Schmutz, sonst zeichnet das streifende Licht Flecken wie
+ * Tarnmuster. Zur Schwelle draußen hin werden sie heller: Dort liegt Reif, und von dort kommt das Licht.
+ */
+export function reveal(kit: Kit): BufferGeometry[] {
+  const roll = kit.rng("laibung"), { deep, around: n, rows } = REVEAL, front = -0.06, long = (GATE.deep + front) / rows;
+  return Array.from({ length: rows }, (_, row) => Array.from({ length: n }, (_, i) => {
+    const s = (row % 2) / 2, step = (2 * Math.PI) / n, a = (i + s + 0.012) * step, b = (i + s + 0.988) * step, tone = 0.22 * (roll() - 0.5);
+    if (GATE.y + GATE.r * Math.max(Math.sin(a), Math.sin(b)) < -0.1) return [];
+    const g = kit.place(kit.extrude([...around(AXIS, GATE.r + deep + 0.02, a, b, 4), ...around(AXIS, GATE.r + 0.004 * roll(), b, a, 4)], { depth: long - 0.01, bevel: 0.009, segments: 2, rim: 0 }), { at: [0, 0, -GATE.deep + row * long + 0.005] });
+    const fine = kit.uv(kit.refine(g, 0.2), "wall", { offset: [i * 0.7, row * 0.9] }), out = (z: number) => Math.min(1, Math.max(0, -z / GATE.deep));
+    kit.paint(fine, { tone: -0.62 + tone, wear: 0, dirt: 0 });
+    return [own(kit.paint(fine, { tone: 0.85, where: ([, , z]) => 0.8 * out(z) ** 2.2 }))];
+  }).flat()).flat();
+}
+
+/** Reif an der äußeren Kante der Laibung: ein dünner, ungleich breiter Saum, unten dichter als oben */
+export function rime(kit: Kit): BufferGeometry {
+  const at = (a: number): [number, number, number] => [AXIS + (GATE.r + 0.012) * Math.cos(a), GATE.y + (GATE.r + 0.012) * Math.sin(a), -GATE.deep + 0.015], from = -0.92, to = Math.PI + 0.92, m = 150;
+  const g = kit.tube(Array.from({ length: m + 1 }, (_, i) => at(from + ((to - from) * i) / m)), 0.02, { radial: 6 });
+  const centre = (x: number, y: number) => { const a = Math.atan2(y - GATE.y, x - AXIS); return at(a); };
+  return own(kit.paint(kit.deform(g, (p) => { const c = centre(p.x, p.y), k = 0.25 + 1.5 * kit.noise(p.x * 3.1, p.y * 3.1, 6) * (p.y < GATE.y ? 1.15 : 0.8); p.set(c[0] + (p.x - c[0]) * k, c[1] + (p.y - c[1]) * k, c[2] + (p.z - c[2]) * k * 2.4); }), { tone: 1 }));
 }

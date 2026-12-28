@@ -26,6 +26,13 @@
           "light": "himmel",
           "ms": 5000,
           "offMs": 7000
+        },
+        {
+          "do": "glow",
+          "node": "pivot:tore-inschrift-reif",
+          "on": 0.3,
+          "off": 0,
+          "ms": 7500
         }
       ]
     },
@@ -40,6 +47,18 @@
           "do": "light",
           "light": "laternenschein",
           "ms": 900
+        },
+        {
+          "do": "show",
+          "node": "part:laterne-an"
+        }
+      ]
+    },
+    "koffer-da": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:koffer-da"
         }
       ]
     }
