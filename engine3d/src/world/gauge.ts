@@ -1,4 +1,4 @@
-// Bewegung `gauge` (docs/vertrag/raum.md): Ein Knoten folgt einem Wert des Kerns, etwa der Balken einer Waage der Summe darauf.
+// Bewegung `gauge` (docs/vertrag/messwert.md): Ein Knoten folgt einem Wert des Kerns, etwa der Balken einer Waage der Summe darauf.
 // Ohne three und ohne Browser wie motions.ts.
 import type { WorldState } from "@engine/core/state/conditions.ts";
 import { createSpring } from "./flywheel.ts";
@@ -58,7 +58,7 @@ export const gaugesOf = (motions: Readonly<Record<string, Motion>>, calm: () => 
 
 /**
  * Liest die Werte aller `gauge` eines Raums und gibt sie an `set` weiter. Ohne `state` gilt der Spielstand vom letzten Abgleich.
- * Gelesen wird in jedem Bild: Ein Wert darf auch zwischen zwei Abgleichen laufen, etwa mit der Zeit.
+ * Gelesen wird in jedem Bild: Ein Wert darf auch zwischen zwei Abgleichen laufen, sobald `state` ihn mitbringt.
  */
 export function followGauges(motions: Readonly<Record<string, Motion>>, read: ReadGauge | undefined, set: (motion: string, value: number, t: number, snap: boolean) => void) {
   const all = Object.entries(motions).flatMap(([name, m]) => (m.type === "gauge" ? [{ name, from: m.read }] : []));

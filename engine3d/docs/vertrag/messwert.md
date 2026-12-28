@@ -15,7 +15,7 @@ Eine Klappe ist offen oder zu, dafür gibt es `pose` ([Raum](raum.md#zustände-u
 
 | Feld | Bedeutung |
 |---|---|
-| `read` | Name des Werts: `scale.<id>` ist die Summe auf der Waage, `counter.<id>` die letzte erreichte Station eines [Handlungszählers](../../../docs/architektur/asset-vertrag/handlungszaehler.md), 0 vor der ersten |
+| `read` | Name des Werts: `scale.<id>` ist die Summe auf der Waage |
 | `stops` | mindestens zwei Stufen `[Wert, Lage]`, die Werte wachsen. Die Lage hat dieselben Felder wie bei `pose`. Dazwischen geht es gerade, außerhalb gilt die letzte Stufe |
 | `hz`, `damping` | freiwillig, nur zusammen: Eigenfrequenz und Dämpfung der Feder (größer als 0, `damping` höchstens 1), mit der der Knoten nachschwingt. Ohne sie folgt er dem Wert direkt |
 
@@ -24,7 +24,7 @@ Eine Klappe ist offen oder zu, dafür gibt es `pose` ([Raum](raum.md#zustände-u
 - **Es federt die Lage, nicht der Wert.** Er schwingt deshalb auch über die äußerste Stufe hinaus. Lass dort am Modell etwas Luft.
 - **Hängendes bleibt senkrecht**, wenn seine Stufen die Drehung des Balkens mit umgekehrtem Vorzeichen nennen und `hz` und `damping` gleich sind.
 - **Bei „Bewegung verringern“** geht er weich ans Ziel, ohne nachzuschwingen.
-- **`scale` und `sy`** sind größer als 0. Soll etwas ganz verschwinden, nimm dazu `show`.
+- **`scale` und `sy`** sind größer als 0. Soll etwas ganz verschwinden, nimm dazu `show`. Nimm für beide keine Feder: Sie schwingt unter 0, und das Modell stülpt sich um.
 - **Im Betrachter** steht der Knoten in seiner Ruhelage, denn dort gibt es keinen Spielstand.
 
 ## Regeln
