@@ -32,7 +32,7 @@ function readBoth(game: GameDirs, root: string): ReturnType<typeof joinGame> & {
 /** Ordner ab `root` oder als voller Pfad, damit ein Testspiel auch im Temp-Ordner liegen kann */
 export function loadGame(game: GameDirs, root = ROOT): LoadedGame {
   const read = readBoth(game, root), files = withStandIns(read.files);
-  const { content, errors } = validateContent(files), world = readWorld(root, game), { rooms, issues } = composeRooms(world.files, world.origins);
+  const { content, errors } = validateContent(files, read.carried), world = readWorld(root, game), { rooms, issues } = composeRooms(world.files, world.origins);
   const extra = game.over === undefined ? [] : extraIssues(world.ownFiles, read.ownFiles);
   return { files, content, errors: [...read.errors, ...errors], world, rooms, worlds: new Map([...rooms].map(([id, r]) => [id, r.room])), own: world.own, issues: [...issues, ...extra], ...(read.layer && { layer: read.layer }) };
 }

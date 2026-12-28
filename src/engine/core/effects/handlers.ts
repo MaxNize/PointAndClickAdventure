@@ -4,6 +4,7 @@
 import { startDialog } from "../dialog/startDialog.ts";
 import { sayEffect } from "../speech/say.ts";
 import { evalCondition } from "../state/conditions.ts";
+import { advanceCounter, resetCounter } from "./counter/counter.ts";
 import { startCutscene } from "./cutscene/cutscene.ts";
 import { endGame } from "./ending/ending.ts";
 import { faceEffect } from "./figures/face.ts";
@@ -42,4 +43,7 @@ export const HANDLERS: EffectHandlers = {
   face: faceEffect,
   playAnimation: playAnimationEffect,
   startCutscene,
+  // Handlungszähler (FA-E-69)
+  advance: advanceCounter,
+  resetCounter,
 };

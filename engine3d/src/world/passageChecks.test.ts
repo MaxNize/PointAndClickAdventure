@@ -113,3 +113,17 @@ test("FA-E-31: Klicks, Lichtbahnen und Spiegelung kommen ohne Decke und Wände a
   assert.deepEqual([low.x < -900, low.y, low.z, high.x > 900, high.y > 900, high.z > 900], [true, 0, 0, true, true, true], "nur Boden und Rückwand sind nah");
   assert.ok([...dustBox({ frame } as never).max.toArray()].every(Number.isFinite));
 });
+
+test("FA-E-69: Ein Raumwechsel in „arrived“ eines Handlungszählers zählt ab dem Raum der Handlung, die ihn anstößt", () => {
+  const go = (room: string) => ({ type: "changeRoom", room, spawn: "x" }), advance = { type: "advance", counter: "runde" };
+  const room = (...use: object[]) => ({ def: { hotspots: { h: { verbs: { use } } } } });
+  const made = {
+    rooms: new Map([["a", room(advance, go("c"))], ["b", room()], ["c", room()], ["d", room({ type: "startCutscene", cutscene: "s" })]]),
+    cutscenes: new Map([["s", { steps: [advance] }]]), dialogs: new Map(), items: new Map(),
+    counters: new Map([["runde", { def: { id: "runde", stations: 3, arrived: [{ type: "resetCounter", counter: "runde" }, go("b")] } }]]),
+  } as unknown as ContentIndex;
+  // Vor der letzten Station bleibt sie im Raum, danach steht sie in b.
+  assert.deepEqual(roomChanges(made).map(({ from, to, where }) => `${from} ${to} ${where}`).sort(), [
+    "a b counters/runde.json", "a c rooms/a/room.json hotspots.h.verbs.use", "b c rooms/a/room.json hotspots.h.verbs.use", "d b counters/runde.json",
+  ]);
+});

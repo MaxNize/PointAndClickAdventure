@@ -5,6 +5,7 @@
     "rooms": ["foyer", "galerie", "werkstatt", "buehne", "maschinenraum"],
     "dialogs": ["hubert-werkstatt", "kolben-buehne", "kolben-foyer"],
     "cutscenes": ["applaus", "finale", "hubert-rundgang", "intro", "theaterstueck"],
+    "counters": ["haendewaschen"],
     "characters": ["lio", "kolben", "hubert"],
     "items": ["oelkanne", "zahnrad", "zahnrad-geoelt", "siegel", "splitter", "funkenpulver"]
   },

@@ -1,13 +1,16 @@
 // Prüfung „Gespräch ohne Ausweg“ (NF-V-01, FA-E-46, Asset-Vertrag: Dialog). `dialog.no-end` sieht nur den Knotengraphen.
 // Hier zählen auch `if` und `lockedIf`: Führen in einem Spielstand nur noch Antworten im Kreis, endet das Gespräch nie,
 // und Speichern bleibt gesperrt. Gespielt wird wie in dialog/session.ts: Ist an einem Knoten nichts wählbar, endet es.
-import type { Condition, Cutscene, Dialog, Effect } from "../schema/index.ts";
+import type { Condition, Counter, Cutscene, Dialog, Effect } from "../schema/index.ts";
 import { evalCondition, subConditions, type WorldState } from "../state/conditions.ts";
+import { counterFlag } from "../state/counters.ts";
+import { afterAdvance, afterReset } from "./counterFacts.ts";
 
 type Option = NonNullable<Dialog["nodes"][string]["options"]>[number];
 type Cutscenes = ReadonlyMap<string, Pick<Cutscene, "steps">>;
-/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen, die es startet, und Höchstmengen seiner Gegenstände */
-export type Around = { cutscenes: Cutscenes; items: ReadonlyMap<string, { def: { maxCount?: number } }> };
+type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<Counter, "stations" | "arrived"> }> };
+/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen und Handlungszähler, die es anstößt, und Höchstmengen seiner Gegenstände */
+export type Around = Lists & { items: ReadonlyMap<string, { def: { maxCount?: number } }> };
 
 /** So viele Flags und Gegenstände spielt die Prüfung in allen Kombinationen durch (2^n Spielstände). */
 export const MAX_FACTS = 10;
@@ -27,12 +30,17 @@ function alwaysEnds(d: Dialog): Set<string> {
   return safe;
 }
 
-/** Effekte samt Zwischensequenzen an ihrer Stelle. `open` bricht Sequenzen ab, die sich gegenseitig starten. */
-function inline(effects: readonly Effect[], cutscenes: Cutscenes, open: readonly string[] = []): Effect[] {
+/**
+ * Effekte samt Zwischensequenzen an ihrer Stelle, nach `advance` dazu „angekommen“, falls das Flag der letzten Station gilt.
+ * `open` bricht ab, was sich gegenseitig startet.
+ */
+function inline(effects: readonly Effect[], lists: Lists, open: readonly string[] = []): Effect[] {
+  const enter = (name: string, list: readonly Effect[] = []) => (open.includes(name) ? [] : inline(list, lists, [...open, name]));
   return effects.flatMap((e): Effect[] => {
-    if (e.type === "if") return [{ ...e, then: inline(e.then, cutscenes, open), else: inline(e.else ?? [], cutscenes, open) }];
-    if (e.type !== "startCutscene") return [e];
-    return open.includes(e.cutscene) ? [] : inline(cutscenes.get(e.cutscene)?.steps ?? [], cutscenes, [...open, e.cutscene]);
+    if (e.type === "if") return [{ ...e, then: inline(e.then, lists, open), else: inline(e.else ?? [], lists, open) }];
+    const counter = e.type === "advance" ? lists.counters.get(e.counter)?.def : undefined;
+    if (e.type === "advance" && counter?.arrived.length) return [e, { type: "if", cond: { flag: counterFlag(e.counter, counter.stations) }, then: enter(`counter ${e.counter}`, counter.arrived) }];
+    return e.type === "startCutscene" ? enter(`cutscene ${e.cutscene}`, lists.cutscenes.get(e.cutscene)?.steps) : [e];
   });
 }
 
@@ -69,6 +77,8 @@ function worlds(facts: readonly string[], items: Around["items"]) {
     if (e.type === "pickUp") return [mask | bits((f) => f === `item:${e.item}` || (f.startsWith("flag:item.") && f.endsWith(`.${e.item}.taken`)))];
     // Danach kann noch ein weiteres Stück im Inventar liegen, außer es gibt höchstens eines.
     if (e.type === "removeItem") return [...new Set([...(items.get(e.item)?.def.maxCount === 1 ? [] : [mask]), mask & ~bits((f) => f === `item:${e.item}`)])];
+    if (e.type === "advance") return afterAdvance(facts, e.counter, mask);
+    if (e.type === "resetCounter") return [afterReset(facts, e.counter, mask)];
     return [mask];
   }
 
@@ -92,7 +102,7 @@ function worlds(facts: readonly string[], items: Around["items"]) {
  * gibt es immer, weil der Knotengraph sonst gar kein Ende hätte (`dialog.no-end`).
  * Bei mehr als `MAX_FACTS` zählt jeder erreichte Knoten ohne Weg aus freien Antworten, dann ohne Spielstand.
  */
-export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { cutscenes, items }: Around): Map<string, string | undefined> {
+export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { items, ...lists }: Around): Map<string, string | undefined> {
   const safe = alwaysEnds(d);
   const risky = new Set([...reachable].filter((id) => !safe.has(id)));
   if (risky.size === 0) return new Map();
@@ -100,7 +110,7 @@ export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { cutsce
 
   const nodes = new Map([...reachable].map((id) => {
     const { effects = [], options = [] } = d.nodes[id]!;
-    return [id, { effects: inline(effects, cutscenes), options: options.map((o) => ({ ...o, effects: inline(o.effects ?? [], cutscenes) })) }];
+    return [id, { effects: inline(effects, lists), options: options.map((o) => ({ ...o, effects: inline(o.effects ?? [], lists) })) }];
   }));
   const conditions = [...nodes.values()].flatMap((n) => [
     ...effectConditions(n.effects),
