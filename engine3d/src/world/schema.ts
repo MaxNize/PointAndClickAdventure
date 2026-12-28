@@ -10,24 +10,17 @@ import { emitter } from "./emitterSchema.ts";
 import { floorArea, floorFinish, ring, type FloorFinish } from "./floorSchema.ts";
 import { greyList } from "./greySchema.ts";
 import { light, look, type Look } from "./lightSchema.ts";
+import { motion, phase } from "./motionSchema.ts";
+import { anyNode, movable, node } from "./nodeSchema.ts";
 import { open, passages, type Passage } from "./passageSchema.ts"; import { rest } from "./restSchema.ts";
 import { isConvex } from "./roomShape.ts"; import { give, scene } from "./sceneSchema.ts";
 import { strict } from "./strict.ts";
 import { walkDrive, walker } from "./walkerSchema.ts";
 
-export const NODE_KINDS = ["part", "hotspot", "pivot", "emit", "light", "anchor"] as const;
-type NodeKind = (typeof NODE_KINDS)[number];
-/** Knotenname mit Präfix, wie er in `userData.name` der GLB steht. */
-const node = (...kinds: NodeKind[]) => z.string().regex(new RegExp(`^(${kinds.join("|")}):[a-z0-9]+(-[a-z0-9]+)*$`),
-  `Knotenname beginnt mit ${kinds.map((k) => `„${k}:“`).join(" oder ")}, danach Kleinbuchstaben, Ziffern, Bindestrich`);
-const anyNode = node(...NODE_KINDS);
-const movable = node("part", "pivot");
-
 const number = z.number();
 const notNegative = number.min(0);
 export const share = number.min(0).max(1);
 const vec3 = z.tuple([number, number, number]);
-const ease = z.enum(["linear", "in", "out", "inOut"]);
 
 /**
  * Dauer von etwas, das kommt und geht. `offMs`: eigene Dauer für den Rückweg, Vorgabe `ms`. `forMs`: Geht so lange nach dem
@@ -98,32 +91,6 @@ export const figureEffects = {
   changes: z.record(id, strict(changeFields)).optional(),
 };
 
-/** Abweichung von der Ruhelage: x, y, z in Metern, rx, ry, rz in Grad, scale und sy (nur die Höhe) als Faktor. */
-const pose = strict({
-  x: number.optional(), y: number.optional(), z: number.optional(),
-  rx: number.optional(), ry: number.optional(), rz: number.optional(), scale: positive.optional(), sy: positive.optional(),
-});
-
-/** t = Anteil einer Umdrehung der Phase, v = Meter (x, y), Grad (rx, rz) oder Faktor der Höhe (sy). `ease` gilt für den Weg zu diesem Punkt hin. */
-const cycleKeys = z.array(z.union([z.tuple([share, number]), z.tuple([share, number, ease])],
-  { error: "Punkt ist [t, v] oder [t, v, ease] mit t von 0 bis 1 und ease linear, in, out oder inOut" })).min(2)
-  .refine((k) => k.every((p, i) => i === 0 || p[0] > k[i - 1]![0]), "t muss von Punkt zu Punkt wachsen")
-  .refine((k) => k[0]![0] === 0, "der erste Punkt liegt bei t = 0")
-  .refine((k) => k.at(-1)![1] === k[0]![1], "der letzte Wert muss gleich dem ersten sein, sonst springt die Bewegung");
-
-const motion = z.discriminatedUnion("type", [
-  strict({
-    type: z.literal("spin"), node: movable, rpm: number,
-    /** Pflicht ohne `phase`. Mit `phase` gelten deren Zeiten, `rpm` ist dann das Verhältnis zu deren Drehzahl. */
-    upSec: notNegative.optional(), downSec: notNegative.optional(), phase: id.optional(),
-  }).refine((m) => m.phase !== undefined || (m.upSec !== undefined && m.downSec !== undefined), "ohne „phase“ braucht spin „upSec“ und „downSec“"),
-  strict({ type: z.literal("geared"), node: movable, from: id, ratio: number, offsetDeg: number.optional() }),
-  strict({ type: z.literal("cycle"), node: movable, phase: id, channel: z.enum(["y", "x", "rz", "rx", "sy"]), keys: cycleKeys })
-    .refine((m) => m.channel !== "sy" || m.keys.every((k) => k[1] > 0), "„sy“ ist ein Faktor und größer als 0"),
-  strict({ type: z.literal("pose"), node: movable, a: pose, b: pose, hz: positive, damping: positive, delayMs: notNegative.optional() }),
-  strict({ type: z.literal("sway"), node: movable, deg: number, sec: positive }),
-]);
-
 /** Klangbaustein `sound` aus features/sound. Mit `phase` und `at` erklingt er je Umdrehung an diesen Stellen. */
 const sound = strict({
   sound: id, node: anyNode.optional(), gain: notNegative, loop: z.boolean().optional(), phase: id.optional(), at: z.array(share).min(1).optional(),
@@ -139,7 +106,6 @@ const camera = strict({
   position: vec3, target: vec3, fov: positive.max(120), focus: positive.optional(),
   follow: strict({ center: number, deadZone: notNegative, factor: share, ahead: strict({ from: number, factor: share, target: z.boolean().optional() }).optional() }).optional(),
 });
-const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, downSec: notNegative, /** Bei „Bewegung verringern“ stehen ihre Bewegungen und Lampen mit `rotate` auf dem Stand bei t = 0. Klänge, Effekte und Clips laufen weiter. */ calm: z.literal("still").optional() });
 
 const hotspotFields = { node: node("hotspot"), lookAt: anyNode.optional(), grip: node("anchor").optional(), closeup: id.optional() };
 
@@ -189,20 +155,16 @@ export const fragmentSchema = strict({ schemaVersion: z.literal(1), look: look.o
 export const baseSchema = strict({ schemaVersion: z.literal(1), id, frame, assets: z.array(asset).min(1), doors: z.record(id, door).optional(), passages, annex: z.record(id, annex).optional(), look: look.optional(), mood, floor: floorFinish.optional(), ...entries });
 
 export type Vec3 = z.infer<typeof vec3>;
-export type Ease = z.infer<typeof ease>;
-export type Pose = z.infer<typeof pose>;
 export type Drive = z.infer<typeof drive>;
 export type ClipDrive = Extract<Drive, { do: "clip" }>;
 export type ClipMode = ClipDrive["mode"];
-export type Motion = z.infer<typeof motion>;
-export type MotionOf<T extends Motion["type"]> = Extract<Motion, { type: T }>;
-export type Phase = z.infer<typeof phase>;
 export type { Emitter } from "./emitterSchema.ts";
 export type SoundDef = z.infer<typeof sound>;
 export type RoomCamera = z.infer<typeof camera>; export type DoorDef = z.infer<typeof door>;
 export type { Annex } from "./annexSchema.ts";
 export type { FloorArea, FloorFinish } from "./floorSchema.ts";
 export type { Light, Look } from "./lightSchema.ts";
+export type { Ease, Motion, MotionOf, Phase, Pose } from "./motionSchema.ts";
 /** Eine Flüssigkeit im Raum oder an einer Figur, dort mit `mesh` und dem Gelenk als `node` (src/world/liquids.ts) */
 export type LiquidDef = z.infer<typeof liquid> & { mesh?: string };
 export type FigureLiquid = NonNullable<z.infer<(typeof figureEffects)["liquids"]>>[number];
