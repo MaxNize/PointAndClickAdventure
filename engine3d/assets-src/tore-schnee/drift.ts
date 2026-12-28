@@ -30,7 +30,7 @@ export function smooth(points: readonly V3[], colors: readonly number[], index: 
 }
 /** Flacher Krümel aus wenigen Dreiecken, sein Rand steckt im Boden. */
 function crumb(b: Build, roll: () => number, x: number, z: number, r: number, thin: number): void {
-  const color = [0.75 - 0.6 * thin, 0, 0.7 + 0.3 * thin, 0.5 - 0.35 * thin];
+  const color = [0.75 - 0.6 * thin, 0, 0.55 - 0.1 * thin, 0.5 - 0.35 * thin];
   const n = 5, turn = roll() * 6, high = r * (0.25 + 0.2 * roll()), top = put(b, [x, high, z], [0, 1, 0], color), stretch = 1 + 0.9 * roll();
   const ring = Array.from({ length: n }, (_, i) => { const a = turn - (i * 2 * Math.PI) / n, q = r * (0.7 + 0.6 * roll()), [c, s] = [Math.cos(a) * q * stretch, Math.sin(a) * q]; return put(b, [x + c * 0.93 + s * 0.37, -0.004, z - c * 0.37 + s * 0.93], [Math.cos(a) * 0.5, 0.8, Math.sin(a) * 0.5], color); });
   ring.forEach((a, i) => b.index.push(top, a, ring[(i + 1) % n]!));
@@ -45,7 +45,7 @@ export function drift(kit: Kit, one: Drift): BufferGeometry {
     const [x, z] = at(i, k), y = heights[key]!, dx = (high(x + e, z) - high(x - e, z)) / (2 * e), dz = (high(x, z + e) - high(x, z - e)) / (2 * e), l = Math.hypot(dx, 1, dz), wide = 0.16;
     // Mulden liegen im Schatten, Kämme hell. Wo die Schicht dünn wird, schimmert das dunkle Eis durch: So läuft der Rand weich aus. Am Fuß der Mauern malt die Tönung die Verdeckung, die der Bau hier nicht rechnet.
     const hollow = (high(x + wide, z) + high(x - wide, z) + high(x, z + wide) + high(x, z - wide)) / 4 - y, foot = 1 - ease(0, 0.16, Math.min(z, x, 14 - x)), thin = 1 - ease(-0.012, 0.062, y + 0.03 * (kit.noise(x * 6, z * 6, 4, 3) - 0.5));
-    const made = put(b, [x, y, z], [-dx / l, 1 / l, -dz / l], [1 - 0.6 * foot - 0.7 * thin, 0.6 * ease(0.52, 0.72, kit.noise(x * 1.5, 2, z * 2.4, 3)) * ease(0.04, 0.12, y), 0.6 + 0.4 * thin + 0.2 * foot, 0.8 - 2.6 * hollow - 0.4 * foot - 0.42 * thin]);
+    const made = put(b, [x, y, z], [-dx / l, 1 / l, -dz / l], [1 - 0.6 * foot - 0.7 * thin, 0.6 * ease(0.52, 0.72, kit.noise(x * 1.5, 2, z * 2.4, 3)) * ease(0.04, 0.12, y), 0.6 - 0.2 * thin, 0.8 - 2.6 * hollow - 0.4 * foot - 0.42 * thin]);
     known.set(key, made);
     return made;
   };
