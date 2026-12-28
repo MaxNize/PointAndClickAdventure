@@ -8,10 +8,10 @@ import { FLOOR, OVAL, RIGHT, RIM } from "./masse.ts";
 
 const own = (g: BufferGeometry): BufferGeometry => Object.assign(g, { userData: { ...g.userData, painted: true } });
 type Tones = { dark: string; mid: string; light: string; dust: string };
-const RAW: Tones = { dark: "#4e3c10", mid: "#b8961c", light: "#ecd445", dust: "#d6c987" };
+export const RAW: Tones = { dark: "#4e3c10", mid: "#b8961c", light: "#ecd445", dust: "#d6c987" };
 const DEAD: Tones = { dark: "#1d1916", mid: "#625e5c", light: "#9a9692", dust: "#a7a29a" };
 /** Gemaltes Licht: oben und zur linken Seite hell, unten und am Schalenboden dunkel, dazu matter Staub */
-function painted(kit: Kit, g: BufferGeometry, { dark, mid, light, dust }: Tones, seed: number, floor = 0): BufferGeometry {
+export function painted(kit: Kit, g: BufferGeometry, { dark, mid, light, dust }: Tones, seed: number, floor = 0): BufferGeometry {
   const up = (y: number) => Math.min(1, Math.max(0.25, (y - floor - 0.004) / 0.045));
   kit.paintColor(g, dark, { occlusion: 1 });
   kit.paintColor(g, mid, { where: ([, y], [a, b, c]) => up(y) * (0.55 + 0.4 * b + 0.25 * c - 0.2 * a) });
@@ -19,7 +19,7 @@ function painted(kit: Kit, g: BufferGeometry, { dark, mid, light, dust }: Tones,
   return own(kit.paintColor(g, dust, { where: ([x, y, z], [, b]) => 0.55 * Math.max(0, b) * Math.max(0, kit.noise(x * 70, y * 70 + seed, z * 70) - 0.5) * 2 }));
 }
 /** Kantiger Brocken: ein Kristall mit wenigen Flächen, von Rauschen verbeult */
-function chunk(kit: Kit, [x, y, z]: V3, r: number, h: number, seed: number): BufferGeometry {
+export function chunk(kit: Kit, [x, y, z]: V3, r: number, h: number, seed: number): BufferGeometry {
   const g = kit.deform(kit.lathe([[0, -h], [r * 0.72, -h * 0.72], [r, 0.05 * h], [r * 0.66, h * 0.74], [0, h]], { segments: 6, bevel: 0, crease: 5 }), (p) => { p.multiplyScalar(0.72 + 0.6 * kit.noise(p.x * 26 + seed * 3, p.y * 26, p.z * 26)); });
   return kit.place(g, { at: [x, y, z], rotate: [seed * 47, seed * 71, seed * 29] });
 }
