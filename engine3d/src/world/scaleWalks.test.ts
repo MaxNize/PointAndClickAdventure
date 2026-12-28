@@ -41,3 +41,17 @@ test("FA-E-67: Abläufe einer Szene zeigen jeden möglichen Stand der Waage mit 
   const open = told(on("vier")).map((t) => t.split(", ").slice(2).join(", "));
   assert.deepEqual(open.sort(), ["", "set scale.w.equal, room b", "set scale.w.over", "set scale.w.over, set schwer"], "was schon darauf liegt, weiß niemand");
 });
+
+test("FA-E-67: im Gespräch wartet „balanced“ auf dessen Ende, „tooMuch“ nicht", () => {
+  const flag = (name: string) => ({ type: "setFlag", flag: name }), lists = { balanced: [flag("gleich")], tooMuch: [flag("schwer")] }, begin = { type: "startDialog", dialog: "d" };
+  const told = (on: "cutscene" | "dialog", steps: object[], effects: object[]) => {
+    const content = contentOf({}, lists, steps);
+    (content.dialogs as Map<string, unknown>).set("d", { start: "a", nodes: { a: { lines: [], options: [{ id: "o", text: "o", effects, next: "b" }] }, b: { lines: [], effects: [flag("letzter")] } } });
+    return flowsOf(content, on, on === "dialog" ? "d" : "s").map(({ events }) => events.filter(({ kind, name }) => kind === "room" || (kind === "set" && !name.startsWith("scale."))).map(({ name }) => name).join());
+  };
+  assert.deepEqual(told("cutscene", [begin, flag("danach")], [CLEAR, on("zehn")]), ["letzter,gleich,danach"]);
+  assert.deepEqual(told("dialog", [], [CLEAR, on("zehn")]), ["letzter"], "zur Szene des Gesprächs gehört es nicht mehr");
+  assert.deepEqual(told("cutscene", [begin], [CLEAR, on("zehn"), CLEAR]), ["letzter"], "der Gleichstand ist schon vorbei");
+  assert.deepEqual(told("cutscene", [begin], [CLEAR, on("sechs"), on("zehn")]), ["schwer,letzter"]);
+  assert.deepEqual(told("cutscene", [begin], [CLEAR, go("b"), on("zehn")]).map((t) => t.replace("b,b", "b").split(",letzter")[0]), ["b,gleich"], "ein Raumwechsel schließt es");
+});

@@ -7,13 +7,12 @@
       "flag": "tore.koffer"
     },
     {
-      "type": "walkTo",
-      "x": 1400,
-      "y": 260
-    },
-    {
       "type": "face",
       "facing": "back"
+    },
+    {
+      "type": "wait",
+      "ms": 900
     },
     {
       "type": "setFlag",
@@ -21,7 +20,7 @@
     },
     {
       "type": "wait",
-      "ms": 7900
+      "ms": 9200
     },
     {
       "type": "setFlag",
@@ -33,7 +32,15 @@
     },
     {
       "type": "wait",
-      "ms": 8000
+      "ms": 9600
+    },
+    {
+      "type": "setFlag",
+      "flag": "tore.schwarz"
+    },
+    {
+      "type": "wait",
+      "ms": 2000
     },
     {
       "type": "clearFlag",
@@ -45,7 +52,7 @@
     },
     {
       "type": "wait",
-      "ms": 5200
+      "ms": 3200
     }
   ]
 }

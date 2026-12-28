@@ -3,6 +3,7 @@
 // erfüllter Bedingung an und wartet auf `choose`. Gesperrte (`lockedIf`, FA-E-46) stehen dabei, sind aber nicht wählbar. Die Option führt ihre Effekte aus und folgt `next` oder beendet bei
 // `end`. Nach außen ist der Dialog ein Blocker: Die Effektliste mit `startDialog` steht, bis der Dialog endet.
 // Der Dialog ist flüchtig und steht nicht im Spielstand. `state.dialog` sagt, ob einer offen ist (z. B. für `save.busy`).
+import { balancedAfterDialog } from "../effects/scale/scale.ts";
 import type { Blocker, EffectContext, SpawnRunner } from "../effects/types.ts";
 import type { CommandContext, CommandResult } from "../runtime/commands.ts";
 import type { Dialog, DialogNode, Effect } from "../schema/index.ts";
@@ -60,6 +61,8 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string, spawn
     if (choosers.get(state) === choose) choosers.delete(state);
     if (state.dialog === view) state.dialog = undefined;
     events.emit("dialogClosed", { dialog: def.id });
+    // Gleichstand einer Waage im Gespräch (FA-E-67): `balanced` läuft jetzt im inneren Läufer, nach allem, was dort noch ansteht.
+    for (const task of balancedAfterDialog(state)) sub.runTask(task);
   }
 
   /** Knoten betreten: Zeilen als Sprechtext, danach die Effekte des Knotens. Liest den Inhalt neu (FA-DEV-08). */
@@ -129,10 +132,10 @@ export function openDialog(ctx: EffectContext, def: Dialog, start: string, spawn
     // `skip` überspringt nur die laufende Zeile (FA-E-18), nicht den Dialog.
     skip: (line) => sub.skip(line),
     // Vorspulen einer Zwischensequenz (FA-E-20): Zeilen und Effekte enden sofort, bis zur nächsten Auswahl oder zum
-    // Ende. Dort hält auch das Vorspulen an. Höchstens zwei Runden: Effekte der Option, dann der Knoten nach `next`.
-    // Auch nach dem Schließen (Raumwechsel an einer Option), solange der innere Läufer noch `onEnter` abarbeitet.
+    // Ende. Dort hält auch das Vorspulen an. Höchstens drei Runden: Effekte der Option, dann der Knoten nach `next`,
+    // dann `balanced` einer Waage. Auch nach dem Schließen (Raumwechsel an einer Option), solange der innere Läufer noch `onEnter` abarbeitet.
     finish() {
-      for (let round = 0; round < 2 && phase.kind !== "choosing" && (!closed || sub.busy); round++) {
+      for (let round = 0; round < 3 && phase.kind !== "choosing" && (!closed || sub.busy); round++) {
         sub.fastForward();
         if (!closed) settle();
       }
