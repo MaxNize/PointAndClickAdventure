@@ -93,7 +93,7 @@ Taste `T` öffnet im Titel und im Spiel ein kleines Fenster. Es gibt sie nur, we
 - **Neu laden:** Steht `szene` in der Adresse, beginnt die Seite wieder an dieser Szene. Ohne den Zusatz geht es mit deinem automatischen Stand weiter.
 - **Was gesichert wird,** steht über den Knöpfen. In einer Szene, im Gespräch, im Titel und nach dem Ende ist es der letzte automatische Stand.
 - **Eine Datei lädt nicht?** Das Fenster nennt den Grund und einen Code wie `stand.other-game` ([Liste](../vertrag/fehlercodes-betrieb.md)). Dein Stand bleibt, wie er ist.
-- **Woher die Szenen kommen:** Das Spiel spielt beim Öffnen seinen Lösungsweg im Stillen durch. Ändert sich der Inhalt, ändert sich die Liste mit, ein alter Link kann dann ins Leere führen. Der Titel sagt es, und es geht mit deinem Stand weiter.
+- **Woher die Szenen kommen:** Das Spiel spielt beim Öffnen seinen Lösungsweg im Stillen durch. Ändert sich der Inhalt, ändert sich die Liste mit, und ein alter Link kann an eine andere Stelle führen. Gibt es die Szene nicht mehr, sagt es der Titel, und es geht mit deinem Stand weiter.
 
 ## Direkt an eine Stelle springen
 
