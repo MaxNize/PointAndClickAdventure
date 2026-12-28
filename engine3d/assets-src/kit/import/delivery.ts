@@ -27,8 +27,9 @@ const changes = z.strictObject({
   cloth: z.array(z.strictObject({ chain: z.string().min(1), what: z.enum(["under", "over", "behind"]), clip: z.string().min(1), accept: z.number().positive(), why })).optional(),
   /** Stiel in der Hand, der im Boden steckt: Er darf höchstens so weit durch die Faust nach oben (props.ts). Schlüssel ist das Gelenk. */ props: z.record(z.string(), z.strictObject({ max: z.number().positive(), why })).optional(),
   /** Hand, mit der sie greift. Der Clip `reach` muss dieselbe vorstrecken. */ reach: z.enum(["l", "r"]).optional(),
-  /** Angaben für den Kern (`inhalt/`), die von der Lieferung abweichen: Name, Textfarbe, und ob ein Clip in Schleife läuft. */
-  character: z.strictObject({ name: why.optional(), textColor: hex.optional(), loop: z.record(z.string().min(1), z.boolean()).optional(), why }).optional(),
+  /** Angaben für den Kern (`inhalt/`), die von der Lieferung abweichen: Name, Ersatzname für Fremde, Textfarbe, und ob ein Clip in Schleife läuft.
+   * Die Bedingung `until` prüft erst der Inhalt des Spiels, dort stehen die Flags. */
+  character: z.strictObject({ name: why.optional(), unknown: z.strictObject({ name: why, until: z.record(z.string(), z.json()) }).optional(), textColor: hex.optional(), loop: z.record(z.string().min(1), z.boolean()).optional(), why }).optional(),
 });
 export type PartChange = Partial<z.infer<typeof partChange>> & { why: string };
 export type Changes = z.infer<typeof changes>;

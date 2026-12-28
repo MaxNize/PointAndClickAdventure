@@ -56,5 +56,6 @@ Meldet die Prüfung `room3d.figure-missing`, steht die Figur schon im Raum, aber
 ## Vom Platzhalter zum Echten
 
 - **Hülle:** Ersetz den Inhalt von `assets-src/<raum>-huelle/index.ts`, siehe [Hülle](10-raum-bauen.md#7-hülle).
-- **Figur:** Lösch `assets-src/<id>/` und `hauptspiel/world3d/figuren/<id>.json`, sonst lehnt der [Figuren-Import](../figuren-import.md) die Lieferung ab, oder die alten Maße gelten weiter. Danach `npm run spiel:figuren -- hauptspiel <id>`.
+- **Figur nur in Kapitel 1:** Ihre Angaben bleiben liegen, siehe [Platzhalter ersetzen](../figuren-import.md).
+- **Figur im Hauptspiel:** Lösch `assets-src/<id>/` und `hauptspiel/world3d/figuren/<id>.json`, sonst lehnt der [Figuren-Import](../figuren-import.md) die Lieferung ab, oder die alten Maße gelten weiter. Danach `npm run spiel:figuren -- hauptspiel <id>`.
 - **Gegenstand:** Bau `assets-src/<id>/`, siehe [Vertrag](../vertrag/gegenstand.md). Mehr ist nicht nötig.
