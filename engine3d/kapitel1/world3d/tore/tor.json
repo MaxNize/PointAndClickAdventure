@@ -83,6 +83,27 @@
           "mode": "once"
         }
       ]
+    },
+    "noch-nacht": {
+      "when": {
+        "not": {
+          "any": [
+            {
+              "flag": "tore.offen"
+            },
+            {
+              "flag": "tore.fort"
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:daemmerung",
+          "fadeMs": 8000
+        }
+      ]
     }
   }
 }

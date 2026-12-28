@@ -5,6 +5,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 **Das Tor geht auf wie der Mond:** Das Rad (`tore-rad`) rollt nach links vor ein blindes Rund. Tor und Rad sind beide rund, deshalb wächst das Licht rechts von selbst als Sichel bis zum vollen Kreis. Als Umriss, ganz ohne Texturen, liest man zwei Kreise, eine Sichel und einen kleinen Menschen.
 
 - **Die Mitte nicht verschieben:** Tor, Ring und Stein liegen nur von der Achse aus ineinander. Die Ferne (`tore-ferne`) ist für das Auge der Standardkamera gemalt (`onto` in `assets-src/tore-huelle/plan.ts`). Fahrten gehen deshalb gerade voraus, höchstens bis z 15,5. Weiter vorn fällt das offene Rad links aus dem Bild.
+- **Man sieht in einer Sekunde, dass man draußen steht:** Über der ganzen Mauer steht Himmel, neben dem Tor rund ein Fünftel der Bildhöhe (`CROWN` in `plan.ts`). Hinter der Mauer liegen verschneite Dächer der Akademie (`tore-dach`), auf der Krone liegt dicker Schnee. Ein Test rechnet den Himmel nach. Früher füllte die Mauer das Bild bis oben, und der Hof wirkte wie eine Halle, in der es schneit.
 - **Der Hof steht 200 m neben dem Platz am Incendium** (`frame.position`). Näher ragte dessen Kulisse in den Hof: Lädt der Platz im Hintergrund fertig, zeichnet das Spiel ihn einmal mit, und man sah ihn für ein Bild.
 - **Eine Rechnung für alles:** `assets-src/tore-rad/roll.ts` nennt Weg, Drehung, Anschlag (`HIT`) und Zähne (`teethAt`), dazu `openShare`, den freien Anteil des Runds. Clip und Tests lesen dort.
 
@@ -19,8 +20,8 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 
 - **Das Rad bekommt kein gebackenes Licht,** weil es sich bewegt. Plastisch machen es die Laterne im Streiflicht und seine Tiefe: Bohlen, Speichen und Ringe liegen bis zu 10 cm auseinander. Zieh die Laterne nicht näher an die Mauer.
 - **Hinter den Bohlen liegt ein dunkler Ring.** Ohne ihn fiel Licht durch jede Fuge, und das Tor war vor dem Öffnen schon hell.
-- **`morgen` schwach, der Boden glatt:** Sonst liegt bei offenem Tor ein breiter weißer Fleck vor Vita. Mit `polish` 0,92 läuft der Glanz schmal, und das Rund steht scharf im Eis. Hell wird das Bild durch den gespiegelten Himmel, nicht durch die Lampe. Häng sie nicht höher: Dann rückt der Fleck, den das Fenster des Rads auf den Boden wirft, an die Schwelle und verblasst.
-- **`hofschein` steht weit vorn und hoch** (z 14, Höhe 3,2), noch hinter dem unteren Bildrand. Auch eine gebackene Lampe glänzt im Eis und macht den Boden unter sich hell: Bei z 9,6 und Höhe 1,4 lag vorn ein lila-weißer Fleck, und der Prellstein daneben leuchtete rosa. Spiegelpunkt: z = 18 − (18 − Lampe z) · 1,75 / (1,75 + Lampe y).
+- **`morgen` hängt hoch und fällt steil:** Sein Kegel wirft das ganze Rund als Lichtfleck auf Stein und Schnee, von der Schwelle bis z 5. Rollt das Rad, wächst der Fleck als Sichel zum Kreis. Bei geschlossenem Tor bleibt davon das Fenster des Rads, es liegt vor Vitas Füßen. Hängt die Lampe tiefer, zieht sich der Fleck bis unter die Kamera und hat keine Form mehr.
+- **`hofschein` steht weit vorn und hoch** (z 14, Höhe 3,2), noch hinter dem unteren Bildrand. Weiter hinten machte er den Boden unter sich zu hell. Er bleibt so schwach, dass der Lichtfleck vor dem Tor heller ist als die Mauer.
 - **Quader ohne Seitenflächen:** In den Fugen glühten sonst helle Striche, denn `edgeGlow` legt den Saum auf jede Fläche, die vom Auge wegkippt.
 - **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich, und Blau macht Rot nur violett. Silbergrau wird er auf zwei Wegen zugleich: Die Tönung bleibt nahe −1, dort ist er am wenigsten rot (Unterschiede zwischen den Steinen macht `dirt`), und das Licht hat mehr Grün als im Lehrgang (`#a0d2ff`, Dämmerung `#72b0e6`). Kein `wear`: Abgewetzter Putz ist rosa.
 - **Die Laibung ist gemalt** (`reveal` in `masonry.ts`, Material `bild`). Man sieht sie nur bei offenem Tor, also immer im selben Licht. `putz` zeichnete dort im streifenden Licht Flecken wie Tarnfarbe. Nach draußen wird sie heller, links mehr als rechts, an der äußeren Kante liegt ein Saum aus Reif.
@@ -32,7 +33,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequenzen `tor-oeffnen` und `semester1-ende`. `src/world/toreSzenen.test.ts` rechnet beide mit `roll.ts` nach.
 
 - **Die Laterne geht aus, wenn das Licht Vita erreicht** (`tore.hell`). Mit demselben Flag läuft das Gefährt los (`gefaehrt.json`).
-- **Vor den Toren steht `gefaehrt-fern`** statt `gefaehrt`: derselbe Bau mit gröberen Rundungen, 179.000 statt 340.000 Dreiecke. Man sieht es nie näher als acht Meter, und das Eis zeichnet es ein zweites Mal. Umriss, Gelenke und Namen sind gleich, deshalb läuft es mit denselben Zahlen.
+- **Vor den Toren steht `gefaehrt-fern`** statt `gefaehrt`: derselbe Bau mit gröberen Rundungen, 179.000 statt 340.000 Dreiecke. Man sieht es nie näher als acht Meter. Umriss, Gelenke und Namen sind gleich, deshalb läuft es mit denselben Zahlen.
 - **Das Gefährt bleibt am linken Rand.** Der Stein bleibt frei, nur vor dem unteren Teil des Rings darf ein Bein stehen. Der letzte Punkt seines Wegs ist sein Platz in `base.json`, denn dort ist sein Licht gebacken.
 - **Hinter dem Fenster des Rads steht es nie.** Beim Öffnen kommt es erst, wenn das Fenster schon vor der Mauer ist. Beim Schließen verdeckt das Rad es ganz, bevor das Fenster vorbeikommt. In diesem Augenblick (Marke `gedeckt`) springt es an den Anfang seines Wegs zurück.
 - **Der Koffer wechselt beim ersten Schnitt.** `tore.koffer` nimmt ihn vom Boden und gibt ihn Vita in die Hände (`tore-koffer-hand`). Der erste Schnitt zeigt nur Cura, denn das Aufheben dauert 1,7 s.
@@ -55,14 +56,26 @@ Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequ
 - **Die Risse** kommen aus `assets-src/platz-huelle/cracks.ts`, dieselben Linien wie auf dem Vorplatz. Wer sie ändert, ändert beide Bilder.
 - **Der Ring** (`arcade.ts`) ist rechts gebrochen. Schnee liegt nur auf Krone und Gesimsen.
 
+## Himmel und Dächer
+
+- **Zwei Himmel hintereinander:** `part:daemmerung` (`tore-ferne/dusk.ts`) liegt vor dem Morgenhimmel, dunkel und mit Sternen. Er beginnt über dem Rand des Tors, durchs Rund sieht man ihn also nie. Rollt das Tor auf, blendet er in 8 s aus (`noch-nacht` in `tor.json`). Er kommt nicht wieder, wenn das Tor zugeht: Der Tag bleibt.
+- **Die Dächer enden knapp über der Mauer** (`BASE`). Tiefer sähe man sie in den Szenen durchs offene Tor, wo das Tal liegt.
+- **Schnee auf den Dächern ist gemalt** (`bild`). Hinter der Mauer gibt es keine Messpunkte, `wasser-schnee` bliebe dort schwarz.
+
+## Boden
+
+- **Pflaster aus rauem Naturstein** (`paving` in `ground.ts`), jeder Stein ein eigener Buckel, die Fugen 5 cm tief. Kein polierter Boden: Ein Hof ist nicht blank, und das Spiegelbild war der teuerste Posten im Raum.
+- **Die Schneedecke** (`tore-schnee/cover.ts`) ist eine Rechnung für Netz und Test: an den Mauern geschlossen, in der Gasse festgetreten bis in die Fugen, darin Fußspuren und eine Karrenspur zum Tor. Auf der Lauffläche liegt sie höchstens 1,6 cm hoch (`TROD`), sonst versinken Füße.
+- **Sie ist ein einziges Netz** und damit länger als die 2,5 m, die der [Vertrag](vertrag/material.md#schnee) nennt. Kürzere Stücke bekämen je eine eigene Farbe, und man sähe jede Naht. Der Preis: Sie hat überall dasselbe gebackene Licht. Laterne und Tor treffen sie in Echtzeit.
+- **Gefrorene Pfützen** (`PUDDLES`) sind klein, wellig und matt.
+
 ## Schnee
 
 Fallender Schnee steht in `effekte.json` ([Schneefall](vertrag/effekte.md#schneefall)), liegender im Asset `tore-schnee`.
 
 - **Eine Rechnung:** `assets-src/tore-schnee/heights.ts` nennt jede Wehe mit Fläche und Höhe, Netz und Test lesen dort. Der Wind kommt von links vorn: Die Wehen steigen flach an, lehnen sich an Mauerfüße und Ecken und laufen nach rechts in Zungen aus.
-- **Frei bleiben** die Lauffläche (`LANE`), die Rinne, in der das Rad läuft, und das Eis in der Mitte (`MIRROR`). Schnee hat kein Spiegelbild. Vor dem Pfeiler liegt er flach, denn dort sinkt das Gegengewicht bis auf 32 cm über den Boden. `src/world/toreSchnee.test.ts` wacht darüber.
+- **Frei von Wehen bleiben** die Lauffläche (`LANE`) und die Rinne, in der das Rad läuft. Vor dem Pfeiler liegt er flach, denn dort sinkt das Gegengewicht bis auf 32 cm über den Boden. `src/world/toreSchnee.test.ts` wacht darüber.
 - **Der Rand läuft flach aus** (`toe`) und taucht in den Boden ein (`SUNK`). Fasern im Höhenfeld und lose Krümel lösen ihn auf. Die Wehen vorn im Bild (`near`) haben dafür ein feineres Netz.
-- **Keine Reste in den Fugen:** Aus 14 m sind sie dünner als ein Bildpunkt und zerfallen in Striche.
 - **Die Farbe:** Das Licht im Hof ist eisblau, damit der rötliche Putz grau wirkt. Weißer Schnee sähe darin türkis aus. Deshalb trägt er Schmutz (Vertexfarbe B), der Grün und Blau schluckt. Dreh dafür nicht am Licht.
 - **Die Haube auf der Luke** (`roof.ts`) ist ein Stück, ungleich dick, und hängt über die Traufe.
 - **Die Tönung ist niedrig,** denn Schnee darf dem Stein draußen den Höhepunkt nicht nehmen. Bei geschlossenem Tor ahnt man ihn nur.

@@ -1,9 +1,5 @@
 {
   "schemaVersion": 1,
-  "floor": {
-    "polish": 0.92,
-    "reflect": "alles"
-  },
   "emitters": {
     "schnee-hof": {
       "effect": "snow",

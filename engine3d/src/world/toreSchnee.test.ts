@@ -2,11 +2,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createKit } from "../../assets-src/kit/index.ts";
-import { AXIS, EYE, GATE, GUTTER } from "../../assets-src/tore-huelle/plan.ts";
+import { AXIS, crownAt, CROWN, EYE, GATE, GUTTER, PUDDLES, YARD } from "../../assets-src/tore-huelle/plan.ts";
 import { WEDGE } from "../../assets-src/tore-rad/roll.ts";
 import { FALL, falling } from "../../assets-src/tore-schnee/fall.ts";
+import { coverAt, PRINTS, TROD } from "../../assets-src/tore-schnee/cover.ts";
 import { capAt } from "../../assets-src/tore-schnee/roof.ts";
-import { BOLLARD, DRIFTS, heightOf, LANE, MIRROR } from "../../assets-src/tore-schnee/heights.ts";
+import { BOLLARD, DRIFTS, heightOf, LANE } from "../../assets-src/tore-schnee/heights.ts";
 import { createRandom } from "../features/effects/emission.ts";
 import { fieldOf, flakeAt, flakeCount, LOOK, type Seed } from "../features/effects/snowField.ts";
 import { pixelAt } from "../features/effects/shading.ts";
@@ -57,20 +58,39 @@ function covered(one: (typeof DRIFTS)[number], step = 0.05): [number, number, nu
 }
 const inside = (x: number, z: number, poly: readonly (readonly [number, number])[]): boolean => poly.reduce((hit, a, i) => { const b = poly[(i + 1) % poly.length]!; return a[1] > z !== b[1] > z && x < a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0]) ? !hit : hit; }, false);
 
-test("FA-E-40: Jede Wehe an den Toren ist ein Netz von höchstens 2,5 m und lässt Gasse, Rinne und Spiegel frei", () => {
+test("FA-E-40: Jede Wehe an den Toren ist ein Netz von höchstens 2,5 m und lässt Gasse und Rinne frei", () => {
   for (const one of DRIFTS) {
     const spots = covered(one), xs = spots.map(([x]) => x), zs = spots.map(([, z]) => z), high = Math.max(...spots.map(([, , y]) => y));
-    assert.ok(high > 0.12 && high < 0.5, `${one.name}: ${high.toFixed(2)} m hoch`);
+    assert.ok(high > 0.12 && high < 0.66, `${one.name}: ${high.toFixed(2)} m hoch`);
     for (const list of [xs, zs]) assert.ok(Math.max(...list) - Math.min(...list) <= 2.5, `${one.name}: ${(Math.max(...list) - Math.min(...list)).toFixed(2)} m lang`);
     for (const [x, z] of spots) {
       assert.ok(!inside(x, z, LANE), `${one.name} liegt auf der Gasse: ${x.toFixed(2)}, ${z.toFixed(2)}`);
       assert.ok(z > GUTTER.front || x > 9.5, `${one.name} liegt in der Rinne: ${x.toFixed(2)}, ${z.toFixed(2)}`);
-      assert.ok(x < MIRROR[0] || x > MIRROR[1] || z < MIRROR[2] || z > MIRROR[3], `${one.name} verdeckt den Spiegel: ${x.toFixed(2)}, ${z.toFixed(2)}`);
     }
   }
 });
 
-test("FA-E-40: Die gefegte Gasse ist die Lauffläche des Raums, und die Haube sitzt auf dem Prellstein", () => {
+test("FA-E-40: Die Schneedecke an den Toren ist in der Gasse festgetreten, an den Mauern geschlossen und lässt die Rinne frei", () => {
+  const { kit } = createKit("tore-schnee"), high = (x: number, z: number) => coverAt(x, z, kit.noise), lane: number[] = [];
+  for (let x = 0.1; x < YARD.w; x += 0.1) for (let z = GUTTER.front + 0.02; z < 9; z += 0.1) if (inside(x, z, LANE)) lane.push(high(x, z));
+  assert.ok(Math.max(...lane) <= TROD, `Füße versinken: ${Math.max(...lane).toFixed(3)} m`);
+  const bare = lane.filter((y) => y < -0.004).length / lane.length;
+  assert.ok(bare > 0.3 && bare < 0.85, `Steine liegen auf ${(bare * 100).toFixed(0)} % der Gasse frei`);
+  for (const x of [0.4, 13.6]) for (let z = 1.2; z < 9; z += 0.4) assert.ok(high(x, z) > 0.02, `Loch an der Mauer: ${x}, ${z.toFixed(1)}`);
+  for (let x = 0; x < YARD.w; x += 0.25) assert.ok(high(x, GUTTER.front) < -0.03, `Schnee über der Rinne bei x ${x}`);
+  for (const [x, z] of PUDDLES) assert.ok(high(x, z) < -0.02, `Schnee auf der Pfütze bei ${x}, ${z}`);
+  assert.ok(PRINTS.length > 60);
+});
+
+test("FA-E-40: Über der ganzen Mauer an den Toren steht Himmel, und der Boden spiegelt nicht", () => {
+  assert.equal(world.floor, undefined, "ein Hof hat keinen polierten Boden");
+  const { fov, target } = world.cameras.standard!, top = Math.atan2(target[1] - EYE[1], EYE[2] - target[2]) + (fov * Math.PI) / 360, edge = EYE[1] + EYE[2] * Math.tan(top), whole = edge - EYE[1] + EYE[2] * Math.tan((fov * Math.PI) / 180 - top);
+  const sky = (x: number) => (edge - crownAt(x) - CROWN.cap) / whole;
+  assert.ok(sky(1) > 0.18 && sky(11) > 0.18, `neben dem Tor ${(sky(1) * 100).toFixed(0)} % der Bildhöhe`);
+  assert.ok(sky(AXIS) > 0.08, `über dem Tor ${(sky(AXIS) * 100).toFixed(0)} %`);
+});
+
+test("FA-E-40: Die festgetretene Gasse ist die Lauffläche des Raums, und die Haube sitzt auf dem Prellstein", () => {
   const { walkable } = roomOf("tore"), stone = world.assets.find((a) => a.id === "tore-poller")!;
   assert.deepEqual(LANE.map((p) => p.map((v) => Math.round(v * 200))), walkable.outer);
   assert.deepEqual(stone.at, [BOLLARD.x * 200, BOLLARD.z * 200]);

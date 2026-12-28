@@ -29,17 +29,17 @@
       "type": "spot",
       "position": [
         7,
-        5.6,
+        8.4,
         -11
       ],
       "target": [
         7,
         0,
-        3
+        3.2
       ],
       "angle": 40,
       "color": "#b8d2ff",
-      "intensity": 165,
+      "intensity": 2300,
       "range": 40,
       "shadow": "dynamic",
       "bake": "none"
@@ -79,9 +79,9 @@
     "daemmerung": {
       "type": "sun",
       "position": [
-        1.5,
+        4.5,
         11,
-        8
+        9
       ],
       "target": [
         7,
@@ -100,7 +100,7 @@
         14
       ],
       "color": "#a0d2ff",
-      "intensity": 580,
+      "intensity": 430,
       "range": 32,
       "bake": "full",
       "layer": "tag"

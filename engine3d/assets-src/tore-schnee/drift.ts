@@ -6,9 +6,9 @@ import { clamp, type Drift, ease, heightOf, offLane, SUNK } from "./heights.ts";
 /** Maschenweite und Versuche für Krümel, hinten und vorn im Bild */
 const fineness = ({ near }: Drift) => (near ? { step: 0.036, crumbs: 9000 } : { step: 0.05, crumbs: 4200 });
 const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
-type Build = { points: number[]; normals: number[]; colors: number[]; index: number[] };
+export type Build = { points: number[]; normals: number[]; colors: number[]; index: number[] };
 /** Vertexfarbe des Schnees: Verdeckung R, Harsch G, Schmutz B, Tönung A, als 0 bis 1 */
-const put = (b: Build, p: readonly number[], n: readonly number[], c: readonly number[]): number => { b.points.push(...p); b.normals.push(...n); b.colors.push(...c.map((v) => Math.round(255 * clamp(v)))); return b.points.length / 3 - 1; };
+export const put = (b: Build, p: readonly number[], n: readonly number[], c: readonly number[]): number => { b.points.push(...p); b.normals.push(...n); b.colors.push(...c.map((v) => Math.round(255 * clamp(v)))); return b.points.length / 3 - 1; };
 export function done({ points, normals, colors, index }: Build): BufferGeometry {
   const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(Float32Array.from(points), 3));
@@ -37,7 +37,7 @@ function crumb(b: Build, roll: () => number, x: number, z: number, r: number, th
 }
 
 export function drift(kit: Kit, one: Drift): BufferGeometry {
-  const [x0, x1, z0, z1] = one.area, { step, crumbs } = fineness(one), nx = Math.ceil((x1 - x0) / step), nz = Math.ceil((z1 - z0) / step), e = 0.02, high = (x: number, z: number) => heightOf(one, x, z, kit.noise);
+  const [x0, x1, z0, z1] = one.area, { warm } = one, { step, crumbs } = fineness(one), nx = Math.ceil((x1 - x0) / step), nz = Math.ceil((z1 - z0) / step), e = 0.02, high = (x: number, z: number) => heightOf(one, x, z, kit.noise);
   const b: Build = { points: [], normals: [], colors: [], index: [] }, at = (i: number, k: number) => [x0 + ((x1 - x0) * i) / nx, z0 + ((z1 - z0) * k) / nz] as const, heights = Array.from({ length: (nx + 1) * (nz + 1) }, (_, j) => high(...at(j % (nx + 1), Math.floor(j / (nx + 1))))), known = new Map<number, number>();
   const corner = (i: number, k: number): number => {
     const key = k * (nx + 1) + i, old = known.get(key);
@@ -45,7 +45,7 @@ export function drift(kit: Kit, one: Drift): BufferGeometry {
     const [x, z] = at(i, k), y = heights[key]!, dx = (high(x + e, z) - high(x - e, z)) / (2 * e), dz = (high(x, z + e) - high(x, z - e)) / (2 * e), l = Math.hypot(dx, 1, dz), wide = 0.16;
     // Mulden liegen im Schatten, Kämme hell. Wo die Schicht dünn wird, schimmert das dunkle Eis durch: So läuft der Rand weich aus. Am Fuß der Mauern malt die Tönung die Verdeckung, die der Bau hier nicht rechnet.
     const hollow = (high(x + wide, z) + high(x - wide, z) + high(x, z + wide) + high(x, z - wide)) / 4 - y, foot = 1 - ease(0, 0.16, Math.min(z, x, 14 - x)), thin = 1 - ease(-0.012, 0.062, y + 0.03 * (kit.noise(x * 6, z * 6, 4, 3) - 0.5));
-    const made = put(b, [x, y, z], [-dx / l, 1 / l, -dz / l], [1 - 0.6 * foot - 0.7 * thin, 0.6 * ease(0.52, 0.72, kit.noise(x * 1.5, 2, z * 2.4, 3)) * ease(0.04, 0.12, y), 0.6 - 0.2 * thin, 0.8 - 2.6 * hollow - 0.4 * foot - 0.42 * thin]);
+    const made = put(b, [x, y, z], [-dx / l, 1 / l, -dz / l], [1 - 0.6 * foot - 0.7 * thin, 0.6 * ease(0.52, 0.72, kit.noise(x * 1.5, 2, z * 2.4, 3)) * ease(0.04, 0.12, y), (warm ? 0.57 : 0.64) - 0.16 * thin, 0.8 - 2.6 * hollow - 0.4 * foot - 0.42 * thin]);
     known.set(key, made);
     return made;
   };

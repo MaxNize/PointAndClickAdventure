@@ -1,29 +1,56 @@
-// Boden der Tore: dunkle Platten unter dünnem Eis und davor die Rinne, in der das Rad läuft, mit Zahnstange, Eisenkanten und Prellbock.
-// Er bleibt ganz eben, denn das Spiegelbild rechnet mit einer Ebene. Matte Stellen sind Reif, blanke sind Eis.
-import type { BufferGeometry, Object3D } from "three";
-import type { Kit, V3 } from "../kit/index.ts";
+// Boden der Tore: Pflaster aus rauem Naturstein mit breiten Fugen, darin ein paar gefrorene Pfützen. Davor die Rinne, in der das Rad läuft,
+// mit Zahnstange, Eisenkanten und Prellbock. Der Schnee darüber gehört zu tore-schnee (cover.ts), er füllt die Fugen.
+import type { BufferGeometry } from "three";
+import type { Kit, V2, V3 } from "../kit/index.ts";
 import { finish } from "../kit/solid.ts";
 import { TEETH, WHEEL } from "../tore-rad/roll.ts";
-import { AXIS, GATE, GUTTER, YARD } from "./plan.ts";
+import { AXIS, GATE, GUTTER, PUDDLES, YARD } from "./plan.ts";
 
-const { w: W, d: D } = YARD, FLOOR = -GUTTER.deep + 0.05, near = (d: number, r: number) => Math.max(0, 1 - Math.abs(d) / r);
-type Area = readonly [x0: number, x1: number, z0: number, z1: number];
-function field([x0, x1, z0, z1]: Area, step: number): BufferGeometry {
-  const nx = Math.ceil((x1 - x0) / step), nz = Math.ceil((z1 - z0) / step), points: number[] = [], index: number[] = [], uv: [number, number][] = [];
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + ((x1 - x0) * i) / nx, z = z0 + ((z1 - z0) * j) / nz; points.push(x, 0, z); uv.push([x - AXIS + 0.4, z - GUTTER.front]); }
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; index.push(a, b, b + 1, a, b + 1, a + 1); }
+const { w: W, d: D } = YARD, FLOOR = -GUTTER.deep + 0.05, own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
+/** Gitter über einem Viereck: `at(u, v)` nennt den Ort zu 0 bis 1 */
+function grid(nx: number, nz: number, at: (u: number, v: number) => V3): BufferGeometry {
+  const points: number[] = [], index: number[] = [], uv: V2[] = [];
+  for (let k = 0; k <= nz; k++) for (let i = 0; i <= nx; i++) { const p = at(i / nx, k / nz); points.push(...p); uv.push([p[0], p[2]]); }
+  for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) { const a = k * (nx + 1) + i, b = a + nx + 1; index.push(a, b, b + 1, a, b + 1, a + 1); }
   return finish({ points, index, uv: index.flatMap((i) => uv[i]!) });
 }
-export function ice(kit: Kit): Object3D {
-  const { noise } = kit, g = kit.merge(field([-0.6, W + 0.6, -GATE.deep, GUTTER.back], 0.25), field([-0.6, W + 0.6, GUTTER.front, D + 1], 0.22));
-  kit.paint(g, { tone: -0.72 });
-  // Reif in Flecken und an den Mauern, in der Mitte vom Wind blank gefegt
-  kit.paint(g, { wear: 0.95, tone: -0.1, where: ([x, , z]) => Math.max(0, noise(x * 0.55, 4, z * 0.8, 4) - 0.46 + 0.25 * near(x, 2) + 0.25 * near(W - x, 2)) * 2.6 });
-  kit.paint(g, { dirt: 0.7, tone: -1, where: ([x, , z]) => Math.max(near(z - GUTTER.front, 0.25), near(x, 0.3), near(W - x, 0.3)) * 0.8 });
-  g.userData.painted = true;
-  const mesh = kit.mesh(g, "fliese", { castShadow: false });
-  mesh.userData.tile = 0.8;
-  return mesh;
+
+/** Grund unter den Fugen und die Schwelle im Tor */
+export const bed = (kit: Kit): BufferGeometry[] => [
+  own(kit.paint(grid(60, 44, (u, v) => [-0.6 + (W + 1.2) * u, -0.06, GUTTER.front + (D + 1 - GUTTER.front) * v]), { tone: -1, dirt: 0.9 })),
+  own(kit.paint(grid(60, 6, (u, v) => [-0.6 + (W + 1.2) * u, 0, -GATE.deep + (GUTTER.back + GATE.deep) * v]), { tone: -1, dirt: 0.5 })),
+];
+
+/** Pflastersteine in ungleichen Reihen quer zum Tor. Jeder ist oben rund getreten, ein wenig gekippt und anders getönt. */
+export function paving(kit: Kit): BufferGeometry[] {
+  const roll = kit.rng("pflaster"), out: BufferGeometry[] = [], { noise } = kit, gap = 0.012;
+  /** Reihen laufen krumm, und die Stöße dazwischen stehen schief. */
+  const bent = (x: number, z: number): V2 => [x + 0.09 * (noise(x * 2.1, z * 2.1, 1, 3) - 0.5), z + 0.13 * (noise(x * 0.9, z * 1.3, 5, 3) - 0.5) * Math.min(1, (z - GUTTER.front) * 3)];
+  for (let z = GUTTER.front + 0.03; z < D + 0.9;) {
+    const deep = 0.3 + 0.2 * roll();
+    for (let x = -0.3 - 0.5 * roll(); x < W + 0.1;) {
+      const wide = 0.36 + 0.42 * roll(), [x0, z0] = [x, z], c = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => bent(x0 + wide * u!, z0 + deep * v!)) as [V2, V2, V2, V2], lift = -0.004 + 0.009 * (roll() - 0.5), lean = 0.014 * (roll() - 0.5), pitch = 0.014 * (roll() - 0.5), seed = roll() * 50;
+      const n = Math.max(6, Math.round(wide / 0.075)), g = grid(n, 6, (u0, v0) => {
+        // Zum Rand hin liegen die Reihen dichter, dort ist die Rundung.
+        const [u, v] = [u0, v0].map((t) => 0.5 - 0.5 * Math.cos(Math.PI * t) * (0.72 + 0.28 * Math.abs(Math.cos(Math.PI * t)))) as [number, number], [px, pz] = [0, 1].map((k) => (c[0][k]! * (1 - u) + c[1][k]! * u) * (1 - v) + (c[3][k]! * (1 - u) + c[2][k]! * u) * v) as [number, number];
+        const edge = Math.min(u * wide, (1 - u) * wide, v * deep, (1 - v) * deep) - gap, round = edge <= 0 ? 1 : Math.max(0, 1 - edge / 0.075) ** 2.2, chip = noise(px * 9, pz * 9, seed, 3) - 0.5;
+        return [px, lift + lean * (u - 0.5) + pitch * (v - 0.5) + 0.016 * chip * (1 - round) - (0.05 + 0.03 * chip) * round, pz];
+      });
+      out.push(own(kit.paint(g, { tone: -1 + 0.18 * roll(), dirt: 0.1 + 0.8 * roll() })));
+      x += wide;
+    }
+    z += deep;
+  }
+  return out;
+}
+
+/** Gefrorene Pfützen in den Mulden: dunkel, mit ausgefranstem Rand und welliger Haut, die jeden Glanz bricht */
+export function frozen(kit: Kit): BufferGeometry {
+  const { noise } = kit;
+  return own(kit.paint(kit.merge(...PUDDLES.map(([x, z, rx, rz], k) => grid(40, 10, (u, v) => {
+    const a = -2 * Math.PI * u, far = v * (0.72 + 0.55 * noise(Math.cos(a) * 1.7 + 9 * k, Math.sin(a) * 1.7, 3, 4)), [px, pz] = [x + rx * far * Math.cos(a), z + rz * far * Math.sin(a)];
+    return [px, 0.007 - 0.03 * v ** 6 + 0.006 * (noise(px * 5, pz * 5, 2, 3) - 0.5), pz];
+  }))), { tone: -0.4, dirt: 0.35 }));
 }
 
 /** Trog der Rinne, seine Eisenkanten und die Zahnstange am Grund */
