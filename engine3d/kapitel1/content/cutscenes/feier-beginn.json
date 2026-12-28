@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "feier-beginn",
+  "steps": [
+    { "type": "wait", "ms": 11500 },
+    { "type": "say", "text": "Alle reden gleichzeitig. Es klingt wie Regen auf einem Dach." },
+    { "type": "wait", "ms": 1500 }
+  ]
+}

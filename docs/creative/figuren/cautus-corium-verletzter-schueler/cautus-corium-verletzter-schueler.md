@@ -10,6 +10,7 @@
 ## Was feststeht
 
 - **Der Unfall** ist nicht seine Schuld, sondern die von Semper Filum *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
+- **Ist Semper nicht gerettet,** sitzt Cautus in Kapitel 2 allein am Tisch. Semper sitzt zwei Tische weiter und lächelt *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 
 ## Charakter
 

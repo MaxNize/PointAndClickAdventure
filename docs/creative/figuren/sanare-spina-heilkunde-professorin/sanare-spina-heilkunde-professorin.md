@@ -43,6 +43,8 @@
 - (nach dem Heiltrank) „Gut gemacht, Vita. Zwei Tropfen mehr, und er wäre TOT. Möchtest du einen Tee?“
 - (über Schwermut) „Ruhe, Wärme, Suppe. Mehr kann ich nicht tun. Mehr hat noch NIE geholfen.“
 - (über Gutta) „Der Herr Professor leitet jetzt den Flügel. Wie schön. Die Bettpfannen leert er NICHT.“
+- (K2-R03, abgelenkt) „Meine Lieben, WER hat den Herd angelassen?“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
+- (K2-R08, leise) „Einen Bruder. Er hat einen Bruder.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
 

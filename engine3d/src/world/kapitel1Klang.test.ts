@@ -38,6 +38,15 @@ test("FA-E-36: Jedes falsche Regal nimmt dem Leuchtstein seinen obersten Ton, mi
   assert.deepEqual([sounding("magazin", "raumton", LICHT), sounding("magazin", "raumton")], [["raumton"], ["raumton-dunkel"]]);
 });
 
+test("FA-E-52: Bücherstapel knarren in jedem Gang gleich oft und gleich laut, aber nur bei Licht", () => {
+  const { sounds, phases } = roomOf("magazin"), piles = ["a", "g", "h"].map((aisle) => `stapel-gang-${aisle}`), { rpm } = phases["klang-regale"]!;
+  assert.deepEqual([sounding("magazin", "stapel-", LICHT), sounding("magazin", "stapel-")], [piles, []]);
+  assert.equal(new Set(piles.map((key) => { const { sound, gain, phase, at } = sounds[key]!; return JSON.stringify([sound, gain, phase, at!.length]); })).size, 1, "Ein Gang fällt auf");
+  // Sonst fielen zwei Geräusche der Regale zusammen und klängen wie eines.
+  const times = Object.values(sounds).filter((s) => s.phase === "klang-regale").flatMap((s) => s.at!).sort((x, y) => x - y);
+  for (const [i, t] of times.entries()) assert.ok((((times[i + 1] ?? times[0]! + 1) - t) * 60) / rpm > 10, `zu dicht nach ${t}`);
+});
+
 test("FA-E-36: Der Leuchtstein ist ein Ding: Sein Ton steht still und sinkt beim Verlöschen nicht ab", () => {
   for (const part of ["grund", "mitte", "hell"] as const) {
     // Ein Puls, ein Atem oder eine Schwebung hübe oder senkte eines der Achtel.

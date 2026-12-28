@@ -18,6 +18,7 @@
 - Glaubt nicht, dass ihr Bruder heilig geworden ist, weil er ihr zu nahe stand. *(Treffen, 2026-12-12)*
 - Bleibt in Kapitel 2, Woche 1 lange vor der Replika ihres Bruders stehen. *(Fabian, 2026-12-12)*
 - Bietet Vita im Fall des Bruders bei jedem Rätsel ihren Splitter an. Gerettet ist sie, wenn Vita 3 von 4 Rätseln ohne Splitter löst. *(Fabian, W-06)*
+- Nicht gerettet steht sie in Kapitel 3 als Goldstatue neben ihrem Bruder *(Fabian, 2026-12-11)*. Ihr Bett im Zimmer ist glatt gemacht, und niemand Neues zieht ein *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 - Findet mit Vita im Notizbuch des Bruders sein Lied *Exustus* (K2-R04). Sieht beim Verfolgen, wie der Hausmeister sich umdreht, Vita ansieht und weitergeht (K2-R07). *(Fabian, 2026-12-12)*
 - Gilt als Talent, als Schwester eines Top-Absolventen. Darum bekommt sie Splitter. *(Fabian, aus einem KI-Vorschlag, 2026-12-13, OP-16)*
 - Versteht im Werwolf-Fall mit Vita als Einzige, wer mit „nicht mehr sie selbst“ gemeint ist. *(Fabian)*

@@ -61,6 +61,6 @@
     "flags": ["k1.r08.abgelehnt", "k1.s2.heilkunde", "k1.s2.w5-vorbei", "zeit.s2w5"],
     "without": ["zeit.s2w3", "zeit.s2w1", "tag.abend", "rettung.fortuna", "alchemiebuch"],
     "items": ["pruefungspreis"],
-    "ended": true
+    "ended": false
   }
 }

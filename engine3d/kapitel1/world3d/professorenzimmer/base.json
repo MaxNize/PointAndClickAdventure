@@ -10,6 +10,27 @@
   "cameras": { "standard": { "position": [4.5, 1.9, 10.3], "target": [4.5, 1.2, 1], "fov": 34 } },
   "doors": { "hotspot-tuer-lehrgang": { "asset": "tuer-professorenzimmer", "leaf": -78, "how": "schnitt" } },
   "assets": [
+    { "id": "professorenzimmer-huelle", "at": [0, 0] },
+    { "id": "professor-fenster", "at": [0, 0] },
+    { "id": "professor-lager", "at": [0, 0] },
+    { "id": "professor-leuchter", "at": [900, 0], "elevation": 2 },
+    {
+      "id": "professor-wand",
+      "at": [0, 0],
+      "grey": [
+        { "box": [0.03, 0.06, 1.1], "at": [0.015, 1.95, 2.2], "color": "#4a3638" },
+        { "box": [0.03, 0.06, 1.1], "at": [8.985, 1.95, 3.6], "color": "#4a3638" }
+      ]
+    },
+    {
+      "id": "professor-voegel",
+      "at": [0, 0],
+      "grey": [
+        { "box": [0.3, 0.1, 0.12], "at": [1.8, 2.75, 1.5], "turn": 20, "color": "#8a7a6a" },
+        { "box": [0.3, 0.1, 0.12], "at": [2.35, 2.95, 2.1], "turn": -35, "color": "#8a7a6a" },
+        { "box": [0.3, 0.1, 0.12], "at": [7.3, 2.8, 1.7], "turn": 60, "color": "#8a7a6a" }
+      ]
+    },
     { "id": "tuer-professorenzimmer", "at": [1880, 230], "rotationY": 90 },
     {
       "id": "lagertuer",
@@ -64,7 +85,7 @@
     {
       "id": "professor-kiste",
       "at": [1330, 480],
-      "grey": [{ "box": [0.8, 0.36, 0.55], "at": [0, 0.18, 0], "color": "#6b4a35" }]
+      "grey": [{ "box": [0.8, 0.26, 0.55], "at": [0, 0.13, 0], "color": "#6b4a35" }]
     },
     {
       "id": "professor-teppich",

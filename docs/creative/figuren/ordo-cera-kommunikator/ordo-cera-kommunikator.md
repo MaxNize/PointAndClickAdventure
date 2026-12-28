@@ -15,7 +15,7 @@
 - Wer Talent sein will, meldet sich bei ihm und bekommt Splitter (Kapitel 1, Rettung 6). Vita gibt er nach der Prüfung in Semester 1, Woche 19, einen Splitter als Lob *(Fabian, OP-06, 2026-12-13, ersetzt „in Semester 2“)*.
 - In Kapitel 2 sammelt er die Akten der Schwermütigen für die Regierung (K2-R03). Eine Anhörung gibt es nicht mehr: Am Ende des Werwolf-Falls meldet Vita ihm ihr Ergebnis, Gutta wird hinausgeschickt *(Fabian, 2026-12-13, ersetzt OP-56)*. ~~Einen Schwermütigen setzt er selbst auf die Liste.~~ Gestrichen: Vita findet die Verdächtigen selbst *(Fabian, 2026-12-13, OP-89)*.
 - Er ist ein Beamter der Regierung, der aufsteigen will, nicht aus der Gründerfamilie. *(Fabian, aus einem KI-Vorschlag, 2026-12-13)*
-- Er hat ein Büro an der Akademie. Dort liegen seine Notizen über die Verdächtigen (K2-R08). Zu prüfen, seit Vita die Verdächtigen selbst findet (OP-89). *(Fabian, aus einem KI-Vorschlag)*
+- Er hat ein Büro an der Akademie. *(Fabian, aus einem KI-Vorschlag)* ~~Dort liegen seine Notizen über die Verdächtigen (K2-R08).~~ Gestrichen: Vita findet die Verdächtigen ohne ihn, K2-R08 ist ein anderes Rätsel. *(Fabian, 2026-12-13, OP-89)*
 
 ## Charakter
 
@@ -33,7 +33,7 @@
 
 - **+** Regierung. Gutta, aber nur gespielt *(Konzeptidee)*. Gemeinsam laden sie Vita zum Anwesen der Gründerfamilie ein *(Fabian, 2026-12-11)*.
 - **±** Vita: Hyperfokus, beobachtet sie, gibt ihr Splitter *(Fabian, OP-06)*. In Kapitel 3 ahnt er, dass sich etwas aufbaut, und meldet es *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-72)*.
-- **−** Fides Stannum (der neue Freund): Als der laut über die Bibliothekarin redet, fragt er ihn sehr freundlich, was er damit meint. Seitdem hat Fides Angst vor ihm *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
+- **−** Fides Stannum (der neue Freund): Als der laut über die Bibliothekarin redet, fragt er ihn sehr freundlich, was er damit meint, und wer noch so denkt (K2-R09, Fabian, aus einem KI-Vorschlag, 2026-12-27). Seitdem hat Fides Angst vor ihm *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
 - **−** Iuvare Sal (Professor für Alchemie), der Schüler vor ihm schützt *(KI-Vorschlag)*
 
 ## Was er weiß

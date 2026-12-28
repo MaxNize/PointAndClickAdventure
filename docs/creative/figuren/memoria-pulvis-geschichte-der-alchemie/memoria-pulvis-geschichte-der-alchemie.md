@@ -16,7 +16,7 @@
 
 ## Was die Figur weiß
 
-- Sie merkt, dass zu manchen Jahren die Quellen fehlen, und sagt dazu nur: „Das steht nicht im Lehrplan.“ Ein fairer Hinweis für den Spieler. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*
+- Sie merkt, dass zu manchen Jahren die Quellen fehlen, und sagt dazu nur: „Das steht nicht im Lehrplan.“ Ein fairer Hinweis für den Spieler. *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* Im Geschichtsbuch ist eine Seite herausgeschnitten (OP-09). *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Sprechproben
 
