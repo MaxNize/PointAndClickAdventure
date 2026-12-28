@@ -46,9 +46,9 @@ const core = (kit: Kit, { r, h }: Pick<Heap, "r" | "h">): BufferGeometry => kit.
 const glowing = (kit: Kit, g: BufferGeometry, material: MaterialName, glow: number): Object3D => { const mesh = kit.mesh(kit.paint(g, { tone: -1 }), material, { castShadow: false }); mesh.userData.glow = glow; return mesh; };
 const warm = (kit: Kit, g: BufferGeometry): Object3D => { kit.paint(g, { tone: 0.6, wear: 0, dirt: 0 }).userData.painted = true; return kit.mesh(g, "messing"); };
 const PILE: Heap = { seed: "gold", count: 120, r: 0.083, h: 0.1, spill: 0.2 };
-/** Wohin eine Münze gehört, reihum: 0 Messing, 1 tief, 2 satt, 3 hell. Kupferfarbenes Leuchten gibt mit dem weißen Glanz der Sonne tiefes Gold. */
-const SHARE = [1, 2, 0, 1, 2, 1, 1, 2, 1, 2, 0, 1, 3], LEVELS: [MaterialName, number][] = [["messing", 0], ["leuchten-kupfer", 0.5], ["leuchten-gold", 0.32], ["leuchten-gold", 0.8]];
-const pile = (kit: Kit): Object3D[] => LEVELS.map(([material, glow], level) => { const some = heap(kit, PILE, (i) => SHARE[i % SHARE.length] === level); return glow ? glowing(kit, some, material, glow) : warm(kit, some); });
+/** Wohin eine Münze gehört, reihum: 0 Messing, 1 matt, 2 satt, 3 hell */
+const SHARE = [1, 2, 0, 1, 2, 1, 0, 2, 1, 2, 0, 1, 3], LEVELS = [0, 0.16, 0.3, 0.75];
+const pile = (kit: Kit): Object3D[] => LEVELS.map((glow, level) => { const some = heap(kit, PILE, (i) => SHARE[i % SHARE.length] === level); return level ? glowing(kit, some, "leuchten-gold", glow) : warm(kit, some); });
 const metal = (kit: Kit, g: BufferGeometry, material: MaterialName) => kit.mesh(kit.paint(g, { tone: 0.6, wear: 0.4, dirt: 0.05 }), material);
 /** Gold, das über den Rand fiel, liegt auf dem Hocker und am Fuß der Waage */
 const fallen = (kit: Kit): BufferGeometry => { const random = rng("waage/gefallen"), one = heap(kit, { seed: "eins", count: 1, r: 0.001, h: 0.0001 }); return kit.merge(...Array.from({ length: 9 }, (_, i) => kit.place(one, { at: [0.095 + 0.05 * random() - (i > 5 ? 0.03 : 0), SEAT + 0.001 + (i % 3) * 0.0012, 0.03 + (i / 9) * 0.075 - (i % 2) * 0.05], rotate: [(random() - 0.5) * 14, random() * 360, (random() - 0.5) * 14] }))); };
