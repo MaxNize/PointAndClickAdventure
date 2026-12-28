@@ -614,11 +614,6 @@
         "Function 'CabinetDoor'": [14]
       }
     },
-    "engine3d/src/ui/toolbar/Toolbar.tsx": {
-      "complexity": {
-        "Arrow function": [11]
-      }
-    },
     "engine3d/src/ui/useKeys.ts": {
       "complexity": {
         "Arrow function": [25]
