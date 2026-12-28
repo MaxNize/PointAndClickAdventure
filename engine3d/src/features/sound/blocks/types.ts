@@ -14,6 +14,8 @@ export type Block = {
   seconds: number;
   /** Fassungen, die sich abwechseln, damit Wiederholtes nicht mechanisch klingt. Vorgabe 1 */
   variants?: number;
+  /** Nur für ein Geräusch, das ein Drive anschaltet: Es erklingt erst, wenn der Drive so viele Sekunden ohne Pause an ist. Vorgabe 0 */
+  after?: number;
   /** Lautstärke bei gain 1: Spitze bei `hit` und `floor`, Mittelwert (RMS) bei `loop` und `music` */
   level: number;
   /** Abtastrate, Vorgabe RATE. Musik kommt mit der halben aus. */
