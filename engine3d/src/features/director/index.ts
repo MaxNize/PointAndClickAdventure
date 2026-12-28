@@ -12,6 +12,7 @@ import { applySway, createSway } from "../../world/sway.ts";
 import { applyFov, lifted, type CameraGoal } from "../../world/viewCamera.ts";
 import { createBird } from "./bird.ts";
 import { createBustCamera } from "./bust.ts";
+import { createCatchUp } from "./catchUp.ts";
 import { createCompareCamera } from "./compareCamera.ts";
 import { createDesk, type Shot } from "./desk.ts";
 import { createDialogCamera } from "./dialog.ts";
@@ -43,7 +44,7 @@ const director: Feature = (ctx) => {
   const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
   let followed = start(), shown: CameraGoal = followed;
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
-  const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx);
+  const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx), catchUp = createCatchUp(ctx);
   const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed);
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
@@ -63,6 +64,8 @@ const director: Feature = (ctx) => {
   };
   /** Schneidet die Kamera, und sei es ein kurzes Stück? Mit eigener Ablage, `userData.cut` gehört der Bildkette. */
   const cut = createCutWatch(Object.create(camera, { userData: { value: {} } }) as typeof camera, { meters: 0.25, degrees: 4, zoom: 1.05 });
+  /** Zuletzt im Bild, nach allem, was Figuren bewegt, und mit seiner Kamera. `again`: Die Folgekamera ist gerade umgesprungen. */
+  const settle = (again = false) => { const jump = cut() || again; gives.update(jump); catchUp.update(jump); };
   const off = events.on("transit", ({ phase, passage }) => {
     if (phase === "threshold") { if (passage && calmMotion()) { followed = start(); arrival = player.arrival(); } return; }
     arrival = undefined;
@@ -84,8 +87,10 @@ const director: Feature = (ctx) => {
       fade.update(t.dt, camera.position, lio.position);
       if (riding) {
         if (arrival) { const { exposure } = view; show(arrival); view.exposure *= exposure; } // Die Blende läuft weiter.
-        gives.update(cut()); swing(t.dt); return;
+        settle(); swing(t.dt); return;
       }
+      const again = catchUp.again();
+      if (again) follow.snap();
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.
       followed = lifted(follow.update(t.dt, stage.active, lio.position), camera.aspect);
@@ -96,14 +101,14 @@ const director: Feature = (ctx) => {
       opening?.update(t.dt);
       const shot = shown = desk.update(t.dt);
       show(shot);
-      gives.update(cut()); // nach allem, was Figuren bewegt, und mit der Kamera dieses Bildes
+      settle(again);
       swing(t.dt); // vor `opening.draw` und den Effekten, alle sehen dieselbe Kamera
       camera.userData.shot = desk.owner;
       opening?.draw?.();
     },
     warmed(room) { player.warmed(room); gives.warmed(room); return undefined; },
     quiet: () => opening?.moving ?? false,
-    dispose() { off(); for (const s of scenes) s.dispose(); gives.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); opening?.dispose(); },
+    dispose() { off(); for (const s of scenes) s.dispose(); gives.dispose(); catchUp.dispose(); gallery.dispose(); look.dispose(); grab.dispose(); opening?.dispose(); },
   };
 };
 export default director;

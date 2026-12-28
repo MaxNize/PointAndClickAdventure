@@ -18,7 +18,7 @@ import type { FrameTime, SceneEvents, ViewState, WorldContext } from "../world/c
 import { startFeatures } from "../world/features.ts";
 import { clearHeight } from "../world/roomShape.ts";
 import { createRoomExit } from "../world/roomExit.ts";
-import { createStage } from "../world/stage.ts";
+import { createStage } from "../world/stage.ts"; import { createLeap } from "../world/leap.ts";
 import { createTravel } from "../world/travel.ts";
 import { createViewCamera, goalAt, lifted } from "../world/viewCamera.ts";
 import { createWarmup } from "../world/warmup.ts";
@@ -148,7 +148,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   highlight.update(1);
 
   const listeners = new Set<(t: FrameTime) => void>();
-  let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild, () => [graphics.values, player.value]);
+  const leap = createLeap(events); let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild, () => [graphics.values, player.value]);
   let shot: (() => void) | undefined;
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
@@ -167,7 +167,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     features.update(t);
     shot?.();
     camera.updateMatrixWorld();
-    [lightShafts, contactLight].forEach((follow) => follow(dtSec + transit.skipped));
+    const dt = dtSec + Math.max(transit.skipped, leap.take()); [lightShafts, contactLight].forEach((follow) => follow(dt));
     rest.next(); rest.draw(floorMirror);
     setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);

@@ -64,7 +64,9 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
   // Türen folgen einer Sonne mit Ständen, sonst stünden sie nach dem ersten im Dunkeln.
   const shareDoors: typeof share = (room, name, color) => { const r = lit.get(room); return r && sunOf(r.values, { name }) ? share(room, name, color) : undefined; };
   const attached = attachLights(stage, [], { level, share, shareDoors, main: mainLight, baked: (room) => baked.has(room) }), { figures, doors } = attached, probes = createProbeLight(), mirrors = createMirrors();
-  const leap = createLeap(events), off = events.on("transit", (e) => { for (const g of [figures, doors]) rideLight(g, e); mirrors.pause(e.phase !== "end"); });
+  /** In diesem Bild steht nach dem Überspringen alles am Ziel. Dann warten auch die Pegel nicht auf ihren Takt, sonst blitzte nach dem Schnitt das alte Licht. */
+  let caught = false;
+  const leap = createLeap(events), offs = [events.on("caughtUp", () => { caught = true; }), events.on("transit", (e) => { for (const g of [figures, doors]) rideLight(g, e); mirrors.pause(e.phase !== "end"); })];
   const capture = createCapture(renderer, () => pipeline.scenePass), bakedRooms: ProbeRoom[] = [], greeted = new WeakSet<Object3D>(), plain = bakedLight();
 
   /** Hat irgendein Raum eine Lichtdatei? Dann bekommen Figuren und Türen Messpunkte sofort, notfalls mit Gewicht 0: Sonst übersetzten sie neu, sobald der Raum kommt, und das Bild stünde Sekunden. */
@@ -119,14 +121,14 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
       greet();
       later(() => mirrors.leave(id));
       mirrors.enter({ values, drives, gliding: () => levels.gliding(), palette: () => palette.countOf(raw), shoot: createShoot({ scene, stage, room, values, capture, target, attached, before() { levels.update(0, true); bake?.mixer.update(); } }) });
-      return { update({ dt }) { levels.update(dt); carried.update(dt); turning.update(); } };
+      return { update({ dt }) { levels.update(dt, caught); carried.update(dt); turning.update(); } };
     }),
     warmed: (room) => mirrors.first(room),
     update({ dt }) {
       if (palette.update()) setEdgeColor(palette.edge);
-      figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id);
+      figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id); caught = false;
     },
-    dispose() { off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); setEdgeColor(); },
+    dispose() { for (const off of offs) off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); setEdgeColor(); },
   };
 };
 export default light;
