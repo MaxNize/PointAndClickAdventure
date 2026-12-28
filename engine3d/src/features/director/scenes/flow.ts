@@ -6,6 +6,7 @@ import type { Effect } from "@engine/core/schema/index.ts";
 import { speechDurationMs } from "@engine/core/speech/speech.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { counterFlags } from "@engine/core/state/counters.ts";
+import { equalFlag } from "@engine/core/state/scales.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
 import { mayHold, settled } from "./facts.ts";
 
@@ -19,6 +20,8 @@ export type Flow = {
   /** Ein Weg, eine Auswahl oder ein Buch: Wie lange es dauert, weiß niemand vorher. */ open: boolean;
   /** Ein Gespräch führt im Kreis, Sätze können sich wiederholen. */ loops: boolean;
   /** `endGame`, danach kommt nichts */ over: boolean;
+  /** Ein Gespräch ist offen. Bis es endet, wartet `balanced` einer Waage. */ talks: boolean;
+  /** Waagen, bei denen in diesem Gespräch Gleichstand entstand und noch gilt */ waits: readonly string[];
 };
 /** Mehr Zweige sieht sich die Prüfung nicht an. */
 export const MOST = 64;
@@ -52,9 +55,10 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   endGame: (_e, f) => [{ ...f, over: true }],
   // Ein Zweig, dem der Ablauf selbst schon widerspricht, kommt nicht vor.
   if: (e, f, walk) => [...(mayHold(e.cond, f.events) ? run(e.then, f, walk) : []), ...(mayHold(e.cond, f.events, false) ? run(e.else ?? [], f, walk) : [])],
-  changeRoom: (e, f, walk) => enter(`room ${e.room}`, note(f, "room", e.room), walk, (next) => run(walk.content.rooms.get(e.room)?.def.onEnter ?? [], note(f, "room", e.room), next)),
+  changeRoom: (e, f, walk) => enter(`room ${e.room}`, { ...note(f, "room", e.room), talks: false }, walk, (next) => run(walk.content.rooms.get(e.room)?.def.onEnter ?? [], { ...note(f, "room", e.room), talks: false }, next)),
   startCutscene: (e, f, walk) => enter(`cutscene ${e.cutscene}`, f, walk, (next) => run(walk.content.cutscenes.get(e.cutscene)?.steps ?? [], note(f, "run", e.cutscene), { ...next, clicks: walk.clicks === "none" ? "none" : "all" })),
-  startDialog: (e, f, walk) => enter(`dialog ${e.dialog}`, f, walk, (next) => node(e.dialog, walk.content.dialogs.get(e.dialog)?.start, note(f, "run", e.dialog), next, [])),
+  startDialog: (e, f, walk) => enter(`dialog ${e.dialog}`, f, walk, (next) => node(e.dialog, walk.content.dialogs.get(e.dialog)?.start, { ...note(f, "run", e.dialog), talks: true }, next, []))
+    .flatMap((after) => (f.talks ? [after] : hangUp({ ...after, talks: false }, walk))),
   advance: (e, f, walk) => countOn(e.counter, f, walk),
   resetCounter: (e, f, { content }) => [stationsOf(e.counter, content).reduce((flow, flag) => note(flow, "clear", flag), f)],
 };
@@ -94,9 +98,20 @@ function countOn(counter: string, f: Flow, walk: Walk): Flow[] {
 function weigh(e: ScaleEffect, f: Flow, walk: Walk): Flow[] {
   const { scales } = walk.content, known = settled(f.events), def = scales.get(e.scale)?.def;
   return scaleOutcomes(e, scales, { flag: (name) => known.get(`flag ${name}`), item: (id) => known.get(`item ${id}`) }).flatMap(({ changes, runs }) => {
-    const on = changes.reduce((flow, { kind, name, on: set }) => note(flow, kind === "flag" ? (set ? "set" : "clear") : (set ? "add" : "remove"), name), f);
+    // Ist der Gleichstand vorbei, wartet auch nichts mehr auf ihn.
+    const off = changes.some((c) => c.name === equalFlag(e.scale) && !c.on), before = off ? { ...f, waits: f.waits.filter((id) => id !== e.scale) } : f;
+    const on = changes.reduce((flow, { kind, name, on: set }) => note(flow, kind === "flag" ? (set ? "set" : "clear") : (set ? "add" : "remove"), name), before);
+    if (runs === "balanced" && f.talks) return [{ ...on, waits: [...on.waits, e.scale] }];
     return runs && def ? enter(`scale ${e.scale} ${runs}`, on, walk, (next) => run(def[runs], on, next)) : [on];
   });
+}
+
+/** Das Gespräch ist zu Ende. Jetzt läuft `balanced` der Waagen, die darin ins Gleichgewicht kamen, wenn sie es noch sind. */
+function hangUp(f: Flow, walk: Walk): Flow[] {
+  const [scale] = f.waits, def = scale === undefined ? undefined : walk.content.scales.get(scale)?.def;
+  if (f.over || !def) return [f];
+  const rest = { ...f, waits: f.waits.slice(1) };
+  return enter(`scale ${def.id} balanced`, rest, walk, (next) => run(def.balanced, rest, next)).flatMap((after) => hangUp(after, walk));
 }
 
 function node(dialog: string, id: string | undefined, f: Flow, walk: Walk, seen: readonly string[]): Flow[] {
@@ -112,7 +127,7 @@ function node(dialog: string, id: string | undefined, f: Flow, walk: Walk, seen:
 
 /** Alle Abläufe der Sequenz oder des Gesprächs `id` */
 export function flowsOf(content: FlowContent, on: Scene["on"], id: string): Flow[] {
-  const start: Flow = { t: 0, events: [], open: false, loops: false, over: false }, walk: Walk = { content, clicks: on === "cutscene" ? "none" : "line", inside: [`${on} ${id}`] };
+  const start: Flow = { t: 0, events: [], open: false, loops: false, over: false, talks: on === "dialog", waits: [] }, walk: Walk = { content, clicks: on === "cutscene" ? "none" : "line", inside: [`${on} ${id}`] };
   return on === "cutscene" ? run(content.cutscenes.get(id)?.steps ?? [], start, walk) : node(id, content.dialogs.get(id)?.start, start, walk, []);
 }
 

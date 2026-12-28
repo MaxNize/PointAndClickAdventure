@@ -5,6 +5,8 @@ import path from "node:path";
 import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
 import { playWalkthrough } from "../../../../tools/content/demoPlay.mjs";
 import { readContent } from "../../../../tools/content/readContent.mjs";
+import { loadContent } from "../content/load.ts";
+import { createRuntime } from "../runtime/runtime.ts";
 
 const FILES = readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files;
 const LEAVE = { do: "exit", target: "hotspot-ausgang" };
@@ -32,4 +34,15 @@ test("FA-E-67: im Testraum ist zu viel wieder herunterzunehmen, einzeln und alle
   assert.deepEqual(play(...all, ...choose("leim")), ["equal,on.kugel,on.trank", "leim,salbe"]);
   assert.deepEqual(play(...all, ...choose("alles")), ["", "kugel,leim,salbe,trank"]);
   assert.deepEqual(play(...all, ...choose("nichts")), ["on.kugel,on.leim,on.trank,over", "salbe"]);
+});
+
+test("FA-E-67: in der Demo sagt „Benutzen“ am Fass nur dann „nehme ich wieder“, wenn das Zahnrad ins Inventar passt", () => {
+  const { content } = loadContent(readContent(path.join(repoRoot(), "demo")).files), { use } = content.rooms.get("werkstatt").def.hotspots["hotspot-fass"].verbs;
+  for (const [more, said, onLid] of [[2, /nehme ich wieder an mich/, false], [3, /bleibt auf dem Deckel/, true]]) {
+    const rt = createRuntime(content, { room: "werkstatt", spawn: Object.keys(content.rooms.get("werkstatt").def.spawns)[0] }), texts = [], add = { type: "addItem", item: "zahnrad" };
+    rt.events.on("say", ({ text }) => texts.push(text));
+    rt.runEffects([add, { type: "putOn", scale: "fassdeckel", item: "zahnrad" }, ...Array(more).fill(add), ...use]);
+    assert.deepEqual([texts.length, rt.state.inventory.get("zahnrad"), rt.state.flags.has("scale.fassdeckel.on.zahnrad")], [1, 3, onLid]);
+    assert.match(texts[0], said);
+  }
 });

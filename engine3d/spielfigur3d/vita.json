@@ -1937,7 +1937,14 @@
               "cond": { "flag": "scale.fassdeckel.on.zahnrad" },
               "then": [
                 { "type": "takeOff", "scale": "fassdeckel", "item": "zahnrad" },
-                { "type": "say", "text": "Das Zahnrad nehme ich wieder an mich. Der Deckel atmet auf." }
+                {
+                  "type": "if",
+                  "cond": { "flag": "scale.fassdeckel.on.zahnrad" },
+                  "then": [
+                    { "type": "say", "text": "Drei Zahnräder habe ich schon dabei. Das hier bleibt auf dem Deckel." }
+                  ],
+                  "else": [{ "type": "say", "text": "Das Zahnrad nehme ich wieder an mich. Der Deckel atmet auf." }]
+                }
               ],
               "else": [
                 {

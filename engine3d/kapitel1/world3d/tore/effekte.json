@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "schnee-hof": {
+      "effect": "snow",
+      "node": "emit:schnee",
+      "rate": 4,
+      "area": [
+        [
+          40,
+          140
+        ],
+        [
+          2760,
+          2800
+        ]
+      ],
+      "top": 7,
+      "wind": [
+        0.08,
+        0
+      ]
+    },
+    "schnee-draussen": {
+      "effect": "snow",
+      "node": "emit:schnee",
+      "rate": 3,
+      "area": [
+        [
+          400,
+          -1800
+        ],
+        [
+          2400,
+          -260
+        ]
+      ],
+      "top": 7,
+      "wind": [
+        0.08,
+        0
+      ]
+    }
+  }
+}
