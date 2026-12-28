@@ -12,17 +12,18 @@ const { content } = validateContent(readContent(fileURLToPath(new URL("../../../
 Object.assign(globalThis, { CSS: { escape: (s: string) => s } });
 
 /** `keys`: Das Menü kam mit der Tastatur. */
-function play(keys: boolean) {
-  const host = createRuntimeHost(createRuntime(content, { room: "testraum", spawn: "start" })), { runtime } = host, focused: string[] = [], frames: (() => void)[] = [];
+function play(keys: boolean, room = "testraum") {
+  const host = createRuntimeHost(createRuntime(content, { room, spawn: Object.keys(content.rooms.get(room)!.def.spawns)[0]! })), { runtime } = host, focused: string[] = [], frames: (() => void)[] = [];
   const body = { matches: () => false }, entry = { matches: () => keys };
   const page = { body, activeElement: entry as object, querySelector: (selector: string) => ({ focus: () => focused.push(selector) }) };
   runtime.runEffects([{ type: "addItem", item: "heft" }]);
   bindBookFocus(host, page as never, (then) => frames.push(then));
   /** Nächstes Bild. Der Fokus liegt dann auf `on`. */
   const next = (on: object = body) => { page.activeElement = on; for (const then of frames.splice(0)) then(); };
-  const read = () => { page.activeElement = entry; assert.deepEqual(runtime.dispatch({ type: "read", item: "heft" }), { ok: true }); page.activeElement = body; };
+  const choose = (command: object) => { page.activeElement = entry; assert.deepEqual(runtime.dispatch(command), { ok: true }); page.activeElement = body; };
+  const read = () => choose({ type: "read", item: "heft" });
   const shut = () => assert.deepEqual(runtime.dispatch({ type: "closeBook" }), { ok: true });
-  return { runtime, focused, next, read, shut };
+  return { runtime, focused, next, choose, read, shut };
 }
 const HEFT = '[data-goal-item="heft"]';
 
@@ -45,4 +46,22 @@ test("FA-E-78: Mit der Maus, bei einem Buch aus dem Raum und wenn schon etwas an
   assert.deepEqual(focused, [], "der Fokus liegt schon woanders");
   runtime.runEffects([{ type: "openBook", book: "probe" }]); shut(); next();
   assert.deepEqual(focused, [], "das Regal gehört nicht zum Heft");
+});
+
+test("FA-E-78: Steht die Figur schon am Regal, liegt der Fokus nach dem Buch wieder auf dem Regal", () => {
+  const shelf = { type: "interact", target: "hotspot-regal", verb: "use" };
+  for (const [keys, back] of [[true, ['[data-goal="hotspot-regal"]']], [false, []]] as const) {
+    const { runtime, focused, next, choose, shut } = play(keys, "nebenraum"), open = () => runtime.state.book?.book;
+    choose(shelf);
+    assert.equal(open(), undefined, "erst geht sie hin");
+    for (let i = 0; i < 400 && !open(); i++) runtime.tick(50);
+    assert.equal(open(), "probe");
+    shut(); next();
+    assert.deepEqual(focused, [], "nach dem Weg führt der Browser den Fokus selbst zurück");
+    for (let i = 0; i < 400 && runtime.busy; i++) runtime.tick(50);
+    choose(shelf);
+    assert.equal(open(), "probe", "jetzt geht es sofort auf");
+    shut(); next();
+    assert.deepEqual(focused, back);
+  }
 });
