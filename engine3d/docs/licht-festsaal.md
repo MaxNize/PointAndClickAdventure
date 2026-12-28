@@ -32,4 +32,4 @@ Ergänzt [Licht und Bild](licht-und-bild.md). Farben und Stil folgen dem [Lehrsa
 - **Keinen spiegelnden Boden:** Er zeichnete alle Gäste des Fests ein zweites Mal.
 - **Keine Verdeckung im Festschmuck** (`kit.ambient(false)` in `festsaal-fest`): Tücher und Schnüre berühren sich überall, das gäbe dunkle Flecken.
 
-**Ankunft** (`festsaal-ankunft`): Die zweite Einstellung beginnt auf Vitas Lampe und senkt sich dem Licht nach auf ihren Namen am Tisch. Das Neigen bleibt unter 6° je Sekunde, deshalb dauert die Fahrt gut 7 s und die letzte Pause im Ablauf 5,2 s.
+**Ankunft** (`festsaal-ankunft`): Die zweite Einstellung beginnt auf Vitas Lampe und senkt sich dem Licht nach auf ihren Namen am Tisch. Das Neigen bleibt unter 6° je Sekunde, deshalb dauert die Fahrt gut 7 s und die letzte Pause im Ablauf 6 s.
