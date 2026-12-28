@@ -44,14 +44,14 @@ async function setup(t: TestContext, modules: Record<string, Feature>, first = F
   const on = events.on.bind(events) as (type: string, listener: unknown) => () => void;
   Object.assign(events, { on: (type: string, listener: unknown) => { heard.on++; const off = on(type, listener); return () => { heard.on--; off(); }; } });
   const stage = createStage({ scene, content, worlds, assets: assetsOf(first), rooms: [first], onHit() {} }), graphics = { values: { base: "hoch", heat: false, upscale: "native" }, listeners: new Set<() => void>(), subscribe(f: () => void) { graphics.listeners.add(f); return () => graphics.listeners.delete(f); } };
-  const settings = { values: { volume: 1, muted: false, music: true }, graphics, subscribe: () => () => {}, set() {} };
-  const ctx = { stage, scene, renderer, camera, events, settings, host: { runtime: newRuntime(first) }, view: { exposure: 1, light: 1 }, actor: () => undefined, pipeline: { sceneDepth: float(1), addOverlay: () => () => {}, setFloorEffects() {}, controls: { blur: { value: 0 } } } } as unknown as WorldContext;
+  const runtime = newRuntime(first), settings = { values: { volume: 1, muted: false, music: true }, graphics, subscribe: () => () => {}, set() {} };
+  const ctx = { stage, scene, renderer, camera, events, settings, host: { runtime }, view: { exposure: 1, light: 1 }, actor: () => undefined, pipeline: { sceneDepth: float(1), addOverlay: () => () => {}, setFloorEffects() {}, controls: { blur: { value: 0 } } } } as unknown as WorldContext;
   stage.show([first]);
   const all = runFeatures(ctx, modules), tick = () => all.update({ dt: 0.1, time: 1 });
   const come = (room: string, assets = assetsOf(room)) => { stage.add(room, assets); all.enter(room); stage.show([first, room], { all: true }); tick(); };
   const go = (room: string) => { stage.show([first]); all.leave(room); stage.remove(room); tick(); };
   const problems = () => errors.calls.map((c) => String(c.arguments[0])).filter((m) => m.startsWith("feature."));
-  return { ...browser, gpu, stage, come, go, tick, heard, problems, graphics, /** Node merkt sich zu jeder Meldung den Aufrufstapel, und der hält den Raum. */ forget: () => errors.resetCalls() };
+  return { ...browser, gpu, stage, runtime, events, come, go, tick, heard, problems, graphics, /** Node merkt sich zu jeder Meldung den Aufrufstapel, und der hält den Raum. */ forget: () => errors.resetCalls() };
 }
 /** Werkstatt mit einer Kette, an der die Physik etwas zu tun hat */
 function workshop() {
@@ -118,6 +118,22 @@ test("FA-E-36: Klang je Raum: Stimmen und Knoten des Raums gehen mit ihm, die de
     assert.deepEqual(counts, before, `Besuch ${i + 1}`);
   }
   assert.deepEqual(problems(), []);
+});
+
+test("FA-E-41: Nach dem Überspringen endet das Geräusch der Sequenz, und was am Ziel steht, schaltet nicht mehr hörbar", async (t) => {
+  const { counts, click, stage, runtime, events, tick } = await setup(t, { sound }), { state } = runtime;
+  await settle(); click();
+  for (let i = 0; i < 4; i++) { tick(); await settle(); }
+  const turn = (flag: string) => { state.flags.add(flag); stage.sync(state); tick(); return counts.playing; }, rest = counts.playing;
+  state.cutscenes.push("probe"); runtime.events.emit("cutsceneStarted", { cutscene: "probe" });
+  const open = turn("foyer.tor-offen");
+  assert.ok(open > rest, "Das Tor schwingt auf");
+  state.cutscenes.pop(); runtime.events.emit("cutsceneEnded", { cutscene: "probe", skipped: true });
+  assert.equal(turn("ohne-schnitt"), open, "Ohne Schnitt klingt es weiter");
+  events.emit("caughtUp", {});
+  assert.equal(turn("foyer.feuerwerk-gross"), open - 1, "Es verstummt, und das Feuerwerk beginnt nicht nach");
+  tick();
+  assert.equal(counts.playing, open - 1);
 });
 
 test("FA-E-36: Scheitert die Physik nach dem Start des Rechenfadens, endet er", async (t) => {
