@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 import { checkDelivery, recallDelivery } from "../../src/figurenraum/lieferung.ts";
 import { belongs, droppedFiles } from "../../src/figurenraum/lieferungDateien.ts";
 import { ADVICE, messageFor } from "../../src/figurenraum/lieferungTexte.ts";
+import { importedLine } from "../figuren/testProject.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { brokenFiles, inspect, messageOf } from "./inspect.ts";
 import { packagesOf, safePath, type Sent } from "./packages.ts";
@@ -162,13 +163,21 @@ after(() => { globalThis.fetch = realFetch; server.close(); });
 
 const filesOf = (sent: readonly Sent[]) => sent.map(({ path: full, bytes: data }) => Object.defineProperty(new File([data as Uint8Array<ArrayBuffer>], path.posix.basename(full)), "webkitRelativePath", { value: full }));
 
+/**
+ * Der Server prüft im echten Projekt. Dort darf die Figur kein eigenes Asset sein, sonst meldet der Import zu Recht `figure.own-asset`.
+ * Genommen wird die erste Figur, die noch genau so dasteht, wie der Import sie anlegt.
+ */
+const SERVED = [ID, ...fs.readdirSync(path.join(ROOT, "assets-src")).sort()].find((id) => fs.existsSync(path.join(ROOT, "assets-src", id, "quelle", "steckbrief.json")) && fs.readFileSync(path.join(ROOT, "assets-src", id, "index.ts"), "utf8") === importedLine(id))!;
+const served = Object.fromEntries(fs.readdirSync(path.join(ROOT, "assets-src", SERVED, "quelle")).filter((n) => n.endsWith(".json") || n === `${SERVED}.glb`).map((n) => [n, new Uint8Array(fs.readFileSync(path.join(ROOT, "assets-src", SERVED, "quelle", n)))]));
+const sentServed = (): Sent[] => Object.entries(served).map(([name, data]) => ({ path: `${SERVED}/${name}`, bytes: data }));
+
 test("FA-DEV-28: Eine Lieferung geht vom Browser zum Server und kommt als Figur mit Ampel zurück, im Projekt ändert sich nichts", async () => {
-  const quelle = () => fs.readdirSync(path.join(ROOT, "assets-src", ID), { recursive: true }).join(), was = quelle();
-  const first = checkDelivery(filesOf(sentIn(ID)));
+  const quelle = () => fs.readdirSync(path.join(ROOT, "assets-src", SERVED), { recursive: true }).join(), was = quelle();
+  const first = checkDelivery(filesOf(sentServed()));
   await new Promise((done) => setTimeout(done, 300));
-  assert.deepEqual((await checkDelivery(filesOf(sentIn(ID))))[0]!.messages[0]!.code, "delivery.busy");
+  assert.deepEqual((await checkDelivery(filesOf(sentServed())))[0]!.messages[0]!.code, "delivery.busy");
   const [one, ...more] = await first;
-  assert.deepEqual([one!.id, one!.name, one!.figure?.spec.id, more], [ID, (JSON.parse(text("steckbrief.json")) as { name: string }).name, ID, []]);
+  assert.deepEqual([one!.id, one!.name, one!.figure?.spec.id, more], [SERVED, (JSON.parse(new TextDecoder().decode(served["steckbrief.json"])) as { name: string }).name, SERVED, []]);
   assert.notEqual(one!.verdict, "rot", JSON.stringify(one!.messages));
   const glb = new Uint8Array(await (await fetch(one!.figure!.glb)).arrayBuffer());
   assert.equal(new TextDecoder().decode(glb.subarray(0, 4)), "glTF");
