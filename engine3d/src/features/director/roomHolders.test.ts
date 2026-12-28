@@ -100,8 +100,12 @@ test("FA-E-40: Regie je Raum: Vorplatz und Zimmer bekommen Kulisse, Box und Tür
   for (const room of seen) assert.ok(await gone(room), "Eine Szene hält ihren Raum fest");
 });
 
+/** So viele Schritte braucht jeder Teil der Kulisse mindestens, rund zwei Drittel des heutigen Stands. */
+const PARTS = { Wolken: 20, Bodenhöhe: 20, Spuren: 3, Krume: 15, Streiflicht: 8, Lage: 24, Weg: 20, Fels: 8, Risse: 50, Mauerwerk: 9, Netze: 6, Incendium: 4, Akademie: 10, Steine: 16, Ferne: 6, Stücke: 6 };
 test("FA-E-40: Regie je Raum: Die Kulisse des Vorplatzes rechnet in vielen kleinen Schritten, und wer mittendrin abbricht, hinterlässt nichts", (t) => {
-  const { content, worlds } = loadGame(GAMES.hauptspiel!), { ctx, stage, scene } = setup(t, { content, worlds, first: "korridor" });
+  const { content, worlds } = loadGame(GAMES.hauptspiel!);
+  for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
+  const { ctx, stage, scene } = setup(t, { content, worlds, first: "korridor" });
   stage.add("vorplatz", new Map());
   const room = stage.room("vorplatz"), scenery = createForecourt(ctx), now = () => [room.group.children.length, scene.onBeforeRender, scene.background, forecourt()], before = now();
   const broken = enteringAll(room, [scenery]);
@@ -109,12 +113,15 @@ test("FA-E-40: Regie je Raum: Die Kulisse des Vorplatzes rechnet in vielen klein
   assert.deepEqual(now(), before, "Vor dem letzten Schritt steht noch nichts in der Bühne");
   broken.return(undefined as never);
   assert.deepEqual(now(), before);
-  const steps = enteringAll(room, [scenery]);
-  let count = 0, step = steps.next();
-  while (!step.done) { count++; step = steps.next(); }
+  const steps = enteringAll(room, [scenery]), counts: Record<string, number> = {};
+  let step = steps.next();
+  for (; !step.done; step = steps.next()) {
+    counts[step.value] = (counts[step.value] ?? 0) + 1;
+    if (step.value !== "Regie") assert.deepEqual(now(), before, `Bei „${step.value}“ ${counts[step.value]} steht schon etwas in der Bühne`);
+  }
   assert.ok(forecourt() && room.group.children.length > (before[0] as number));
-  // Am Stück stand das Hauptmenü dafür 1,7 s. Gezählt statt gemessen, damit die Last des Rechners nichts ändert.
-  assert.ok(count > 200, `nur ${count} Schritte`);
+  // Am Stück stand das Hauptmenü dafür 1,7 s. Gezählt statt gemessen, damit die Last des Rechners nichts ändert, und je Teil, damit keiner wieder am Stück rechnet.
+  assert.deepEqual(Object.entries(PARTS).filter(([name, least]) => (counts[name] ?? 0) < least).map(([name, least]) => `${name}: ${counts[name] ?? 0} statt mindestens ${least} Schritte`), []);
   step.value.dispose();
   assert.deepEqual(now(), [before[0], before[1], scene.background, undefined]);
 });
