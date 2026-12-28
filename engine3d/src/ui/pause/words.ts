@@ -20,8 +20,8 @@ export function playedOf(ms: number): string {
 /** Rückfrage vor einem neuen Spiel. Ein sehr kurzes Spiel hebt niemand auf (SHORT_GAME_MS in app/saving/slots.ts), das sagt sie dann auch. */
 export const askFresh = (isShort: boolean): string => `Neu beginnen? ${isShort ? "Dein jetziger Stand ist noch kurz und wird dabei ersetzt." : "Dein jetziger Stand bleibt als „Vorheriges Spiel“ liegen."}`;
 const FATES: Record<Fate, string> = {
-  kept: "Dein jetziger Stand bleibt als „Vorheriges Spiel“ liegen.",
-  short: "Dein jetziger Stand ist noch kurz und wird beim Weiterspielen ersetzt.",
+  kept: "Lädst du einen anderen Stand, bleibt dein jetziger als „Vorheriges Spiel“ liegen.",
+  short: "Lädst du einen anderen Stand, ersetzt er deinen jetzigen. Der ist noch kurz und bleibt nicht liegen.",
   lost: "Dein jetziges Spiel ist nicht ganz gesichert. Was fehlt, geht beim Laden verloren.",
 };
 export const fateText = (fate: Fate | undefined): string => (fate ? FATES[fate] : "");

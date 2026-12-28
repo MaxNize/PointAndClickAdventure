@@ -32,9 +32,9 @@ test("FA-E-59: Esc öffnet die Pause erst, wenn sonst nichts offen ist: Fenster,
 function pageOf(opened: { now: boolean }) {
   const ways: Record<"down" | "up", ((e: KeyboardEvent) => void)[]> = { down: [], up: [] };
   const page = { addEventListener: (_: string, act: (e: KeyboardEvent) => void, { capture }: { capture?: boolean }) => void ways[capture ? "down" : "up"].push(act) };
-  let paused = 0;
+  let paused = 0, kept = 0;
   listenForPause(page as never, () => !opened.now, () => { paused++; }, new AbortController().signal);
-  return { press(over = {}, between = () => {}) { const e = { key: "Escape", repeat: false, defaultPrevented: false, ...over } as KeyboardEvent; for (const l of ways.down) l(e); between(); for (const l of ways.up) l(e); }, get paused() { return paused; } };
+  return { press(over = {}, between = () => {}) { const e = { key: "Escape", repeat: false, defaultPrevented: false, preventDefault: () => { kept++; }, ...over } as KeyboardEvent; for (const l of ways.down) l(e); between(); for (const l of ways.up) l(e); }, get paused() { return paused; }, get kept() { return kept; } };
 }
 test("FA-E-59: Schließt Esc gerade etwas, öffnet derselbe Druck nicht auch noch die Pause, der nächste schon", () => {
   const opened = { now: true }, page = pageOf(opened);
@@ -44,7 +44,7 @@ test("FA-E-59: Schließt Esc gerade etwas, öffnet derselbe Druck nicht auch noc
   page.press({ defaultPrevented: true });
   assert.equal(page.paused, 0, "gehalten oder schon vergeben zählt nicht");
   page.press();
-  assert.equal(page.paused, 1);
+  assert.deepEqual([page.paused, page.kept], [1, 1], "sonst schließt der Browser das neue Fenster mit derselben Taste");
   assert.deepEqual([isPauseKey({ key: "Escape", repeat: false, ctrlKey: true, altKey: false, metaKey: false })], [false]);
 });
 

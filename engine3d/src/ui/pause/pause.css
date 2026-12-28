@@ -3,8 +3,8 @@
 .pause { box-sizing: border-box; width: var(--area-w); height: var(--area-h); margin: 0; padding: 0; border: 0; overflow: hidden; color: #e9cfae; font-family: Georgia, "Times New Roman", serif; text-shadow: 0 0 8px #0d0815, 0 0 2px #0d0815;
   background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d081580, #150d2099 40%, #241630d9 74%, #0d0815f2 88%); animation: pause-come 0.3s ease-out; }
 .pause:is([data-view="speichern"], [data-view="laden"]) { background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d0815d9, #150d20e0 40%, #241630f0 74%, #0d0815f7 88%); }
-/* Vor dem Titel stünde sonst der Name des Spiels zwischen den Zeilen. */
-.pause[data-title] { background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d0815f2, #150d20f5 40%, #241630f7 74%, #0d0815fa 88%); }
+/* Vor dem Titel deckt es ganz, sonst stünden der Name und die Punkte des Hauptmenüs zwischen den Zeilen. */
+.pause[data-title] { background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d0815, #150d20 40%, #241630 74%, #0d0815 88%); }
 .pause::backdrop { background: none; }
 @keyframes pause-come { from { opacity: 0; } }
 .game3d:has(.pause[open]) :is(.toolbar, .help-button, .inventory, .recipe-book-button) { visibility: hidden; }

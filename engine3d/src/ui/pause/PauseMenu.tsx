@@ -5,7 +5,7 @@ import type { RuntimeHost } from "../../app/runtimeHost.ts";
 import type { Autosave } from "../../app/saving/autosave.ts";
 import type { Shelf } from "../../app/saving/shelf.ts";
 import { nextIndex } from "../useKeys.ts";
-import type { Entry } from "./entries.ts";
+import type { Entry, View } from "./entries.ts";
 import { listenForPause, mayPause, pauseMenu } from "./open.ts";
 import { StandList } from "./StandList.tsx";
 import { usePause } from "./usePause.ts";
@@ -32,8 +32,9 @@ function Row({ entries, run, Word }: { entries: readonly Entry[]; run(entry: Ent
   );
 }
 
-function Sheet({ host, shelf, started, Word = PlainWord }: Omit<Props, "autosave">) {
-  const box = useRef<HTMLDialogElement>(null), { view, entries, stands, said, ask, target, run, pick, back } = usePause(shelf, started);
+/** Hält die Uhr an, solange das Fenster steht, und legt nach jedem Wechsel den Fokus auf den Punkt, um den es geht. */
+function useDialog(host: RuntimeHost, view: View, target: string | undefined) {
+  const box = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = box.current!, release = host.hold("pause");
     dialog.showModal();
@@ -43,6 +44,12 @@ function Sheet({ host, shelf, started, Word = PlainWord }: Omit<Props, "autosave
     const buttons = [...box.current!.querySelectorAll<HTMLElement>("button:not(:disabled)")];
     (buttons.find((b) => b.dataset.key === target) ?? buttons[0])?.focus({ preventScroll: true });
   }, [view, target]);
+  return box;
+}
+const NAMES: Partial<Record<View, string>> = { speichern: "Speichern", laden: "Laden" };
+
+function Sheet({ host, shelf, started, Word = PlainWord }: Omit<Props, "autosave">) {
+  const { view, entries, stands, said, ask, target, run, pick, back } = usePause(shelf, started), box = useDialog(host, view, target);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") { e.preventDefault(); if (!e.repeat) back(); return; }
     const step = STEPS[e.key], buttons = [...box.current!.querySelectorAll<HTMLElement>("button:not(:disabled)")];
@@ -50,10 +57,10 @@ function Sheet({ host, shelf, started, Word = PlainWord }: Omit<Props, "autosave
     e.preventDefault();
     buttons[nextIndex(buttons.indexOf(document.activeElement as HTMLElement), step, buttons.length)]!.focus();
   };
-  const loads = view === "laden", lists = loads || view === "speichern";
+  const loads = view === "laden", title = NAMES[view];
   return (
-    <dialog ref={box} className="pause" data-testid="pause" data-view={view} data-title={!started() || undefined} aria-label={loads ? "Laden" : view === "speichern" ? "Speichern" : "Pause"} onKeyDown={onKey} onPointerOver={follow} onClose={() => { if (!box.current?.open) pauseMenu.set(undefined); }}>
-      {lists && <div className="pause__stands"><h2>{loads ? "Laden" : "Speichern"}</h2><StandList stands={stands} any={!loads} onPick={pick} /></div>}
+    <dialog ref={box} className="pause" data-testid="pause" data-view={view} data-title={!started() || undefined} aria-label={title ?? "Pause"} onKeyDown={onKey} onPointerOver={follow} onClose={() => { if (!box.current?.open) pauseMenu.set(undefined); }}>
+      {title && <div className="pause__stands"><h2>{title}</h2><StandList stands={stands} any={!loads} onPick={pick} /></div>}
       <div className="pause__line" aria-hidden />
       <div className="pause__foot">
         {ask && <p className="pause__ask" role="alert">{ask}</p>}

@@ -25,6 +25,7 @@ function Word({ saved }: { saved: SavedOffer }) {
   if ("problem" in saved) return <p className="menu__word" role="alert" data-testid="title-problem">{saved.problem}</p>;
   return saved.note ? <p className="menu__word" role="status" data-testid="title-changed">{saved.note}</p> : null;
 }
+const Ask = ({ saved }: Pick<Props, "saved">) => <p id="menu-ask" className="menu__ask">{askFresh(saved !== undefined && "resume" in saved && saved.isShort === true)}</p>;
 export function MenuFoot({ menu, active, shown, saved, sound }: Props) {
   const { view } = menu, asks = view === "neu";
   return (
@@ -32,7 +33,7 @@ export function MenuFoot({ menu, active, shown, saved, sound }: Props) {
       {view === "mitwirkende" && <Credits credits={named(CREDITS)} />}
       {view === "ton" && sound && <SoundPanel sound={sound} />}
       <div className="menu__foot" data-shown={shown || undefined} {...(asks && { role: "alertdialog", "aria-labelledby": "menu-ask" })}>
-        {asks && <p id="menu-ask" className="menu__ask">{askFresh(saved !== undefined && "resume" in saved && saved.isShort === true)}</p>}
+        {asks && <Ask saved={saved} />}
         <Row key={view} menu={menu} active={active} />
         {view === "start" && saved && <Word saved={saved} />}
       </div>

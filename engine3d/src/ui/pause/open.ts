@@ -33,6 +33,8 @@ export function listenForPause(page: Pick<Window, "addEventListener">, may: () =
   page.addEventListener("keydown", (e) => {
     if (!free || !isPauseKey(e) || e.defaultPrevented) return;
     free = false;
+    // Das Fenster steht schon, bevor der Browser die Taste auswertet. Ohne das schlösse er es mit demselben Druck wieder.
+    e.preventDefault();
     open();
   }, { signal });
 }

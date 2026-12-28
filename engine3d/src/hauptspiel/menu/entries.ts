@@ -22,6 +22,8 @@ function waysIn({ saved, chosen, failed }: Offer): readonly Entry[] {
   if (saved) return [{ act: "weiter", word: "FORTSETZEN", label: "Fortsetzen", testid: "title-resume", hint: [saved.chapter, saved.place].filter(Boolean).join(", ") }, { ...NEW, act: "neu" }];
   return chosen ? [{ act: "beginnen", word: "BEGINNEN", label: "Beginnen", testid: NEW.testid }] : [{ ...NEW, act: "beginnen" }];
 }
+/** Was neben dem Weg ins Spiel steht */
+const furtherOf = ({ load, credits }: Offer): readonly Entry[] => [...(load ? [LOAD] : []), MORE, ...(credits ? [CREW] : [])];
 export function entriesOf(view: View, offer: Offer): readonly Entry[] {
   // „Abbrechen“ steht vorn und hat den Fokus: Zweimal Eingabe soll nichts ersetzen.
   if (view === "neu") return [{ act: "start", word: "ABBRECHEN", label: "Abbrechen", testid: "fresh-cancel" }, { act: "frisch", word: "NEU BEGINNEN", label: "Neu beginnen", testid: "fresh-confirm" }];
@@ -29,7 +31,7 @@ export function entriesOf(view: View, offer: Offer): readonly Entry[] {
   if (view === "ton") return [{ ...BACK, act: "einstellungen" }];
   if (view === "mitwirkende") return [BACK];
   const ways = waysIn(offer);
-  return offer.failed || offer.chosen && !offer.saved ? ways : [...ways, ...(offer.load ? [LOAD] : []), MORE, ...(offer.credits ? [CREW] : [])];
+  return offer.failed || offer.chosen && !offer.saved ? ways : [...ways, ...furtherOf(offer)];
 }
 /** Wohin Esc führt, `undefined` auf der ersten Ansicht */
 export const backOf = (view: View): View | undefined => (view === "start" ? undefined : view === "ton" ? "einstellungen" : "start");
