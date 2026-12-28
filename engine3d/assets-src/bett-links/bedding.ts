@@ -33,13 +33,16 @@ export function across(s: number, hang: number): [y: number, z: number, over: nu
   return [TOP - r - down, FRONT, clamp(down / hang)];
 }
 
+/** Kuhle der Schläfer (m). Matratze und Decke sinken gleich weit ein, sonst stößt die Matratze durch den Stoff. */
+export const hollow = (x: number, z: number): number => 0.026 * Math.exp(-(((x - 0.05) / 0.42) ** 2) - ((z + 0.06) / 0.24) ** 2);
+
 /** Decke von x0 bis x1 mit Saumhöhe je Ort. Kleine Knitter laufen schräg, wo sie jemand glatt gestrichen hat. */
 export function blanket(kit: Kit, x0: number, x1: number, { hang = 0.27, lift = 0.012, seed = 1, nu = 150, nv = 84 } = {}): BufferGeometry {
   const total = 0.85 + 0.11 + hang, { noise } = kit;
   return cloth(nv, nu, (v, u) => {
     const skew = 0.018 * Math.sin(v * 5 + seed), x = x0 + (x1 - x0) * u + skew * v, s = v * total, [y, z, over] = across(s, hang);
     const crease = 1 - Math.abs(2 * noise(x * 5.2 + s * 3.1, s * 4.4 - x * 1.7, seed) - 1), fine = noise(x * 13, s * 11, seed + 4) - 0.5;
-    const nap = 0.024 * crease ** 4 + 0.007 * fine, dent = 0.026 * Math.exp(-(((x - 0.05) / 0.42) ** 2) - ((z + 0.06) / 0.24) ** 2);
+    const nap = 0.024 * crease ** 4 + 0.007 * fine, dent = hollow(x, z);
     const wide = x * 23 + 2.2 * noise(x * 3, seed, 2), fold = over * (0.036 * Math.sin(wide) + 0.016 * Math.sin(x * 51 + seed)) * (0.55 + 0.9 * noise(x * 2.4, 3, seed));
     const hem = over * 0.035 * (noise(x * 2.2, 8, seed) - 0.5), top = 1 - smooth(over * 3);
     return [x + over * 0.01 * Math.cos(wide), y + lift + (nap - dent) * top + hem, z + lift + over * 0.02 + fold + nap * (1 - top)];

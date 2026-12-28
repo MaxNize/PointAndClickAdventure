@@ -4,7 +4,7 @@ import type { BufferGeometry } from "three";
 import { defineAsset } from "../kit/index.ts";
 import { walnut } from "../kit/joinery.ts";
 import type { V3 } from "../kit/solid.ts";
-import { blanket, pillow, TOP } from "./bedding.ts";
+import { blanket, hollow, pillow, TOP } from "./bedding.ts";
 import { bedstead } from "./frame.ts";
 
 export default defineAsset({
@@ -13,7 +13,8 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.15, ground: true, wall: true });
     const wood = bedstead(kit);
-    const mattress = kit.paint(kit.place(kit.refine(kit.bevelBox(1.58, 0.17, 0.84, { bevel: 0.035, segments: 4 }), 0.12), { at: [0, TOP - 0.093, 0] }), { tone: -0.3, dirt: 0.85 });
+    const slab = kit.place(kit.refine(kit.bevelBox(1.58, 0.17, 0.84, { bevel: 0.035, segments: 4 }), 0.12), { at: [0, TOP - 0.093, 0] });
+    const mattress = kit.paint(kit.deform(slab, (p) => { if (p.y > TOP - 0.093) p.y -= hollow(p.x, p.z); }), { tone: -0.3, dirt: 0.85 });
     // Webstreifen quer über die Decke, dunkler Saum
     const wool = blanket(kit, -0.785, 0.4), stripe = (x: number) => [-0.62, -0.55, -0.33, 0.06, 0.27].some((at, i) => Math.abs(x - at) < (i === 1 ? 0.012 : 0.024));
     kit.paint(wool, { tone: 0.05 });
