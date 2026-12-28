@@ -16,6 +16,8 @@ const waySchema = z.strictObject({
   schemaVersion: z.literal(1),
   /** Spielstand am Anfang. `onEnter` des Raums läuft nicht, wie beim Laden. */
   from: z.preprocess((v) => (v && typeof v === "object" ? { flags: [], inventory: [], ...v } : v), savedState.omit({ schemaVersion: true })).optional(),
+  /** Überschrift in der Szenenauswahl für Tester (src/dev/marks.ts). Ohne sie liefert der Weg dort nichts. */
+  marks: z.string().min(1).optional(),
   steps: z.array(z.looseObject({ do: z.string() })).min(1),
   /** `flags`: gesetzt. `items`: im Inventar. `without`: weder als Flag gesetzt noch im Inventar. `ended`: Spielende erreicht oder nicht. */
   expect: z.strictObject({ flags: names, items: names, without: names, ended: z.boolean().optional() })

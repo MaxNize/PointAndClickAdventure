@@ -47,6 +47,7 @@ Der Prolog ist ausgestaltet, Kapitel 1 ist noch im Aufbau. **Graue Kästen mit S
 | `G` | Grafik einstellen |
 | `L` | Bilder je Sekunde anzeigen |
 | `M` | Ton aus und an |
+| `T` | [Hilfen für Tester](#hilfen-für-tester): Szene anspringen, Stand sichern und laden |
 | `V` | Zeichnung und 3D vergleichen. Gibt es nur in Spielen mit Zeichnungen, also in der Demo |
 
 **Es ruckelt?** Drück `G` und wähl eine kleinere Auflösung oder Voreinstellung. Schau vorher mit `L`, wie viele Bilder je Sekunde es sind. Ab 30 ist es in Ordnung.
@@ -77,6 +78,23 @@ Das Spiel sichert von selbst im Speicher deines Browsers, sobald gerade nichts l
 | „Dieser Browser lässt kein Speichern zu.“ | Der Browser sperrt den Speicher für die Seite, oft durch eine strenge Einstellung zu Cookies |
 | „Der Speicher ist voll, das Spiel sichert gerade nicht.“ | Es bleibt beim letzten Stand. Das Spiel versucht es von selbst wieder |
 
+## Hilfen für Tester
+
+Taste `T` öffnet im Titel und im Spiel ein kleines Fenster. Es gibt sie nur, wenn du das Spiel selbst startest (`npm run spiel` oder `npm run dev`), nicht auf der Webseite. **Die Liste verrät den Verlauf der Geschichte.**
+
+| Du willst | So geht es |
+|---|---|
+| an eine Szene springen | Eintrag anklicken, z. B. „Semester 1, Woche 2 · Lehrsaal · nach r02-beginn“. Die Seite lädt neu und beginnt dort |
+| jemandem die Stelle schicken | Nach dem Sprung steht sie in der Adresse: `?szene=r02-beginn`. Kopier die Adresse |
+| deinen Stand aufheben oder verschicken | „Stand sichern“ lädt eine Datei herunter, „Stand kopieren“ legt denselben Text in die Zwischenablage |
+| einen Stand aus einer Datei spielen | „Stand laden“ und die Datei wählen |
+
+- **Dein eigener Stand:** Ein Sprung oder eine Datei zählt wie ein neues Spiel. Sobald du dort etwas tust, wandert dein Stand nach „vorher“. Dort liegt immer nur einer. Ist er dir wichtig, sichere ihn vorher als Datei.
+- **Neu laden:** Steht `szene` in der Adresse, beginnt die Seite wieder an dieser Szene. Ohne den Zusatz geht es mit deinem automatischen Stand weiter.
+- **Was gesichert wird,** steht über den Knöpfen. In einer Szene, im Gespräch, im Titel und nach dem Ende ist es der letzte automatische Stand.
+- **Eine Datei lädt nicht?** Das Fenster nennt den Grund und einen Code wie `stand.other-game` ([Liste](../vertrag/fehlercodes-betrieb.md)). Dein Stand bleibt, wie er ist.
+- **Woher die Szenen kommen:** Das Spiel spielt beim Öffnen seinen Lösungsweg im Stillen durch. Ändert sich der Inhalt, ändert sich die Liste mit, ein alter Link kann dann ins Leere führen. Der Titel sagt es, und es geht mit deinem Stand weiter.
+
 ## Direkt an eine Stelle springen
 
 Häng Zusätze an die Adresse. Der erste beginnt mit `?`, jeder weitere mit `&`:
@@ -88,6 +106,7 @@ Häng Zusätze an die Adresse. Der erste beginnt mit `?`, jeder weitere mit `&`:
 | `room=korridor` | beginnt in diesem Raum. Hauptspiel: `vorplatz`, `zimmer`, `korridor`, `pruefungssaal`. Kapitel 1 zum Beispiel: `lehrgang`, `lehrsaal`. Demo: `foyer`, `werkstatt`, `galerie`, `buehne`, `maschinenraum` |
 | `flags=tag.abend` | so, als wäre das schon geschehen. Mehrere mit Komma |
 | `items=box-der-mutter` | mit diesem Gegenstand im Inventar. Mehrere mit Komma |
+| `szene=r02-beginn` | beginnt an dieser [Szene](#hilfen-für-tester), mit allem, was bis dahin geschah. Nicht zusammen mit `room`, `flags`, `items` oder `title=0` |
 | `title=0` | ohne Titel und Eröffnung |
 | `ruhig=1` | „Bewegung verringern“: Schnitte statt Fahrten, eine Blende statt der Türfahrt, Eröffnung in stehenden Bildern |
 | `figuren=farbig` | Figuren in den Farben der Vorlage, `dunkel` wie im Spiel |
@@ -113,7 +132,7 @@ Der Link in seiner Adresszeile merkt sich die ganze Ansicht. Schick ihn mit, wen
 
 ## Eine brauchbare Rückmeldung
 
-Die Entwicklung muss dieselbe Stelle sehen wie du. Fünf Angaben genügen:
+Die Entwicklung muss dieselbe Stelle sehen wie du. Fünf Angaben genügen, ein Spielstand hilft zusätzlich (Taste `T`, „Stand kopieren“):
 
 1. **Wo:** Raum und Adresse aus dem Browser.
 2. **Was vorher geschah:** die letzten zwei, drei Klicks.
@@ -130,6 +149,6 @@ Die Entwicklung muss dieselbe Stelle sehen wie du. Fünf Angaben genügen:
 
 Sag, **was man fühlen oder erkennen soll**, nicht welcher Regler falsch steht. Den Regler findet die Entwicklung, das Ziel kennst du.
 
-**Bevor du es meldest:** Lad die Seite neu und versuch es noch einmal. Das Spiel beginnt dann von vorn, einen Spielstand gibt es in 3D noch nicht. Kommt es wieder, ist das eine wichtige Angabe. Bleibt das Bild schwarz oder steht eine Fehlermeldung da, drück `F12`, öffne „Konsole“ und fotografier die roten Zeilen mit.
+**Bevor du es meldest:** Lad die Seite neu und versuch es noch einmal. „Fortsetzen“ bringt dich zum letzten Stand zurück. Kommt es wieder, ist das eine wichtige Angabe. Bleibt das Bild schwarz oder steht eine Fehlermeldung da, drück `F12`, öffne „Konsole“ und fotografier die roten Zeilen mit.
 
 **Wohin:** Fehler als Issue mit der Vorlage „Bug“. Eine Frage oder ein Eindruck geht auch als Nachricht an die Entwicklung.
