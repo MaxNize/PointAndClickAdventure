@@ -21,6 +21,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 - **`morgen` schwach, der Boden glatt:** Sonst liegt bei offenem Tor ein breiter weißer Fleck vor Vita. Mit `polish` 0,92 läuft der Glanz schmal, und das Rund steht scharf im Eis. Hell wird das Bild durch den gespiegelten Himmel, nicht durch die Lampe. Häng sie nicht höher: Dann rückt der Fleck, den das Fenster des Rads auf den Boden wirft, an die Schwelle und verblasst.
 - **Quader ohne Seitenflächen:** In den Fugen glühten sonst helle Striche, denn `edgeGlow` legt den Saum auf jede Fläche, die vom Auge wegkippt.
 - **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich. Silber wird er erst durch bläulicheres Licht (`#9cc4ff`).
+- **Die Laibung ist ohne Schmutz und Abnutzung gemalt** (`reveal` in `masonry.ts`). Beides folgt einem Muster mit harten Rändern, das im streifenden Licht wie Tarnfarbe aussah. Nach draußen wird sie heller, an der äußeren Kante liegt ein Saum aus Reif.
 - **Die Lampen stehen in Endfarbe,** ohne Rolle. `look.palette` nennt die Farbwelt, in der sie geschrieben sind.
 
 ## Szenen
@@ -30,14 +31,15 @@ Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequ
 - **Die Laterne geht aus, wenn das Licht Vita erreicht** (`tore.hell`). Mit demselben Flag läuft das Gefährt los (`gefaehrt.json`).
 - **Das Gefährt bleibt am linken Rand.** Der Stein bleibt frei, nur vor dem unteren Teil des Rings darf ein Bein stehen. Der letzte Punkt seines Wegs ist sein Platz in `base.json`, denn dort ist sein Licht gebacken.
 - **Hinter dem Fenster des Rads steht es nie.** Beim Öffnen kommt es erst, wenn das Fenster schon vor der Mauer ist. Beim Schließen verdeckt das Rad es ganz, bevor das Fenster vorbeikommt. In diesem Augenblick (Marke `gedeckt`) springt es an den Anfang seines Wegs zurück.
-- **Der Koffer wechselt beim ersten Schnitt.** `tore.koffer` nimmt ihn vom Boden und gibt ihn Vita in die Hände. Der erste Schnitt zeigt nur Cura, denn das Aufheben dauert 1,7 s.
+- **Der Koffer wechselt beim ersten Schnitt.** `tore.koffer` nimmt ihn vom Boden und gibt ihn Vita in die Hände (`tore-koffer-hand`). Der erste Schnitt zeigt nur Cura, denn das Aufheben dauert 1,7 s.
+- **Vita mit Koffer nie von hinten zeigen, solange sie geradeaus geht.** Eine Übergabe hält jeden Gegenstand mit beiden Händen vor dem Bauch. Bei 72 cm Breite stehen die Arme dabei weit auseinander. Von vorn verdeckt der Koffer das. Deshalb sieht der zweite Schnitt von draußen durchs Tor auf beide, und die Standardansicht kommt erst, wenn sie zum Gefährt abbiegt.
 - **Die Farbwelt wechselt erst im Schwarz:** `tore.schwarz` startet die Blende (1,6 s), 2 s später springt die Zeit ([Farbwelten](vertrag/farbwelten.md#wechsel)).
 
 ## Dinge im Hof
 
-- **Inschrift** (`tore-inschrift`): Die Zeilen sind in den Stein geschnitten, am Grund der Kerben sitzt Reif aus `eisen-matt`. Er nimmt das Licht vom Boden an, deshalb liest man den Satz erst bei offenem Tor gut. Den Wortlaut vergleicht ein Test mit `room.json`.
+- **Inschrift** (`tore-inschrift`): Die Zeilen sind in den Stein geschnitten, am Grund der Kerben sitzt Reif aus `eisen-matt`. Darüber liegt ein Hauch `leuchten-eisen` (`pivot:tore-inschrift-reif`), er wächst über `glow` mit dem Licht im Tor. Bei geschlossenem Tor ist er aus, und man liest den Satz kaum. Den Wortlaut vergleicht ein Test mit `room.json`.
 - **Laterne** (`tore-laterne`): dieselbe Bauform wie im Lehrgang, 1,28-mal so groß. Unter `laterne-an` liegen die Flamme und hinter den Scheiben leuchtende Eisblumen. Ohne sie wäre die Flamme aus 18 m nur ein Punkt.
 - **Glocke, Laterne und Luke** tragen Eiszapfen aus `glas` (`icicles` in `tore-laterne/bracket.ts`), Glocke und Laterne denselben geschmiedeten Arm (`bracket`). Schnee gehört nicht in diese Assets.
 - **Klickkörper** liegen genau dort, wo die Graukästen lagen (`tore-inschrift/dinge.test.ts`).
-- **Koffer** (`tore-koffer`): baut denselben Koffer wie `koffer`, steht aber unter eigener ID im Raum. So kann Vita später das Original tragen (`scene.give-twice`). Klickkörper und Modell liegen zusammen unter `koffer-da`.
+- **Koffer** (`tore-koffer`): baut denselben Koffer wie `koffer`, steht aber unter eigener ID im Raum. In Vitas Händen ist es `tore-koffer-hand` (`scene.give-twice`). Beide sind dunkler und weniger abgewetzt als das Original (`wintry`), denn helles Leder wirkt im blauen Licht lila. Klickkörper und Modell liegen zusammen unter `koffer-da`.
 - **Prellstein** (`tore-poller`): Seine Kette führt zur linken Mauer. Eine Schneehaube bringt er nicht mit.

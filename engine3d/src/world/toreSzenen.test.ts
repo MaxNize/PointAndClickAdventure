@@ -93,7 +93,7 @@ test("FA-E-41: Die Laterne geht aus, wenn das Licht Vita erreicht", () => {
 test("FA-E-41: Der Koffer ist in jedem Schritt genau einmal da, bis Vita fort ist", () => {
   const flags = new Set(["tore.betreten", "tore.offen", "tore.hell", "tore.cura", "tore.verabschiedet"]), state = { flags, inventory: new Map() }, give = world.gives.koffer!, many: number[] = [];
   const count = () => Number(evalCondition(roomOf("tore").parts!["koffer-da"]!.visibleIf!, state)) + Number(evalCondition(give.held!, state));
-  assert.deepEqual([give.asset, give.from, give.to], ["koffer", "player", undefined]);
+  assert.deepEqual([give.asset, give.from, give.to], ["tore-koffer-hand", "player", undefined]);
   many.push(count());
   for (const step of content.cutscenes.get(CLOSE)!.steps) { if (step.type === "setFlag") flags.add(step.flag); if (step.type === "clearFlag") flags.delete(step.flag); if (flags.has("tore.fort")) break; many.push(count()); }
   assert.ok(many.length > 3); assert.deepEqual([...new Set(many)], [1]);

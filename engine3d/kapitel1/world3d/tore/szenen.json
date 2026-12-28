@@ -279,36 +279,36 @@
             {
               "t": 0,
               "position": [
-                8.0,
-                0.6,
-                4.0
+                8.7,
+                1.25,
+                -3.6
               ],
               "target": [
-                6.9,
-                1.05,
-                -1
+                7.0,
+                1.0,
+                1.0
               ],
-              "fov": 34
+              "fov": 30
             },
             {
-              "t": 3,
+              "t": 4,
               "position": [
-                7.9,
-                0.6,
-                3.7
+                8.7,
+                1.25,
+                -3.9
               ],
               "target": [
-                6.9,
-                1.05,
-                -1
+                7.0,
+                1.0,
+                1.0
               ],
-              "fov": 34
+              "fov": 30
             }
           ]
         },
         {
           "mark": "geht",
-          "after": 3.8,
+          "after": 5.2,
           "how": "schnitt",
           "path": [
             {
@@ -326,7 +326,7 @@
               "fov": 26
             },
             {
-              "t": 17,
+              "t": 16,
               "position": [
                 7,
                 1.75,
@@ -419,7 +419,7 @@
   },
   "gives": {
     "koffer": {
-      "asset": "koffer",
+      "asset": "tore-koffer-hand",
       "from": "player",
       "hands": "beide",
       "held": {
