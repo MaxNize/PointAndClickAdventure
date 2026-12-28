@@ -190,6 +190,11 @@ test("FA-E-33: Springt die Kamera, vergisst die Kette ihren Verlauf, genau einma
   assert.equal(cutsAfter(() => camera.lookAt(9, 0, 0)), 2);
 });
 
+test("FA-E-40: Das erste gesehene Bild nach ungesehenen beginnt ohne deren unscharfen Verlauf, danach läuft er weiter", () => {
+  const { pipeline, state } = fixture(), cutsAfter = (all?: boolean) => { pipeline.render(all); return state.cuts; };
+  assert.deepEqual([cutsAfter(), cutsAfter(true), cutsAfter(true), cutsAfter(), cutsAfter(false)], [0, 0, 0, 1, 1]);
+});
+
 test("FA-E-33: Mittel baut mit WebGPU `fsr` ein, mit WebGL2 `traa` in voller Auflösung, denn hochrechnen kann es nicht", async () => {
   assert.deepEqual(fixture({ quality: QUALITY.mittel }).filters, ["fsr"]);
   const renderer = { backend: { isWebGLBackend: true }, toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace, setOpaqueSort() {} } as unknown as WebGPURenderer;

@@ -171,7 +171,8 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
     blur.value = 1;
     try { draw(version, true); } finally { blur.value = wanted; }
   };
-  let drawn = 0; const warms = (all = false) => drawn++ < WARM_FRAMES || all;
+  // Ungesehene Bilder sind ganz unscharf. Ihr Verlauf darf nicht in das erste laufen, das man wieder sieht.
+  let drawn = 0, unseen = false; const warms = (all = false) => drawn++ < WARM_FRAMES || all, leaps = (all = false) => { const back = unseen && !all; unseen = all; return jumped() || back; };
   /** Ins Leere gezeichnet: Alle Programme entstehen, zu sehen ist nichts. Der Hauptpass dieses Bildes steht schon und läuft nicht noch einmal. */
   const rehearse = (version: Pending) => {
     version.state = "prüft";
@@ -205,14 +206,13 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
     render(all) {
       order.begin();
       if (next?.state === "steht") {
-        const old = active, ready = next;
-        next = undefined;
+        const old = active, ready = next; next = undefined;
         active = ready;
         sceneDepth.value = ready.scenePass.getTexture("depth");
         free(old, ready.scenePass);
         ready.done(true);
       }
-      if (jumped()) { active.chain.cut(); next?.chain.cut(); }
+      if (leaps(all)) { active.chain.cut(); next?.chain.cut(); }
       if (warms(all)) drawAll(active); else draw(active);
       if (!smoothed) checkFilter();
       if (next?.state === "wartet" && calm()) rehearse(next);

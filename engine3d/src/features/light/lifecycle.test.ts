@@ -63,9 +63,12 @@ test("FA-E-34: Licht je Raum: kommt, geht, kommt wieder, ohne neue Programme, un
 test("FA-E-40: Beginnt das Spiel in einem Raum ohne eigenes Licht, übersetzen seine Figuren nicht neu, sobald der erste Raum mit Spiegelung kommt", async (t) => {
   const figure = new Group(), material = new RoomMaterial();
   figure.add(new Mesh(undefined, material));
-  const { come } = await setup(t, ROOMS.filter((r) => r.room !== FIRST), figure), { envNode, bakedNode, version } = material;
+  const { come, stage } = await setup(t, ROOMS.filter((r) => r.room !== FIRST), figure), { envNode, bakedNode, version } = material;
   assert.ok(envNode && bakedNode, "leere Spiegelung und Messpunkte sind von Anfang an da");
+  const doors = Object.values(worlds.get(FIRST)!.doors).flatMap((d) => stage.room(FIRST).asset(d.asset)?.root ?? []).flatMap((root) => { const all: RoomMaterial[] = []; root.traverse((o) => { const m = (o as Mesh).material; if (m instanceof RoomMaterial) all.push(m); }); return all; }), before = doors.map((m) => m.envNode);
+  assert.ok(doors.length && doors.every((m) => m.envNode && m.bakedNode), "Türen ebenso");
   await come(ROOM);
+  assert.ok(doors.every((m, i) => m.envNode === before[i]), "auch danach dieselbe Spiegelung"); // Die Testräume teilen sich Material mit den Türen, deshalb zählt hier nicht die Fassung.
   assert.deepEqual([material.envNode === envNode, material.bakedNode === bakedNode, material.version], [true, true, version]);
 });
 
