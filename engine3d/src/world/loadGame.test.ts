@@ -48,13 +48,13 @@ test("FA-E-39: eine eigene Datei des Spiels ersetzt die ganze Datei im Vorrat", 
 function inVite(env: Record<string, string>) {
   const code = `import { createServer } from "vite";
     const server = await createServer({ configFile: "vite.config.ts", logLevel: "error", cacheDir: "node_modules/.vite-tests/spielwahl", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
-    const { layerIssues, readWorldFiles, readFigureFiles, readNightLook, readEffectFiles } = await server.ssrLoadModule("/src/world/worldFiles.ts");
+    const { extraOrigins, layerIssues, readWorldFiles, readFigureFiles, readNightLook, readEffectFiles } = await server.ssrLoadModule("/src/world/worldFiles.ts");
     const { readGameFiles } = await server.ssrLoadModule("/src/app/gameFiles.ts"), { files: content, errors, ownFiles, layer } = readGameFiles();
-    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()), content, errors, layer, issues: layerIssues(ownFiles) }));
+    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()), content, errors, layer, issues: layerIssues(ownFiles), origins: [...extraOrigins].map(([room, own]) => [room, [...own]]) }));
     await server.close();`;
   const { status, stdout, stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", code], { cwd: ROOT, encoding: "utf8", env: { ...process.env, ...env } });
   assert.equal(status, 0, stderr);
-  return JSON.parse(stdout) as { files: Record<string, unknown>; figures: string[]; look: unknown; effects: string[]; content: Record<string, unknown>; errors: unknown[]; layer?: unknown; issues: unknown[] };
+  return JSON.parse(stdout) as { files: Record<string, unknown>; figures: string[]; look: unknown; effects: string[]; content: Record<string, unknown>; errors: unknown[]; layer?: unknown; issues: unknown[]; origins: [string, [string, string][]][] };
 }
 
 test("FA-E-39: der Browser bekommt dieselben Dateien wie Node, für die Demo und für ein anderes Spiel", (t) => {
@@ -78,5 +78,7 @@ test("FA-E-52: der Browser legt Kapitel 1 über den Prolog wie Node, Inhalt und 
   assert.deepEqual(browser.files, node.world.files);
   assert.deepEqual(withStandIns(browser.content), withoutWay(node.files));
   assert.deepEqual(browser.layer, node.layer);
+  assert.deepEqual(new Map(browser.origins.map(([room, own]) => [room, new Map(own)])), node.world.origins, "Meldungen nennen auch im Browser die Beigabe");
+  assert.equal(node.world.origins.get("zimmer")?.get("assets.waage"), "world3d/zimmer/beigabe.json");
   assert.ok(node.worlds.has("zimmer") && node.worlds.has("lehrgang") && !node.own.has("zimmer") && node.own.has("lehrgang"));
 });

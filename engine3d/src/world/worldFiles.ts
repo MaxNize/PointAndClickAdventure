@@ -4,6 +4,7 @@ import type { ContentFiles } from "@engine/core/content/load.ts";
 import { extraIssues } from "./extraChecks.ts";
 import type { Issue } from "./issues.ts";
 import { joinWorld } from "./layerWorld.ts";
+import type { ExtraOrigins } from "./room3d.ts";
 import { withStock } from "./stock.ts";
 
 /** Schlüssel von Vite, z. B. `/hauptspiel/world3d/zimmer/base.json` → `world3d/zimmer/base.json` */
@@ -19,6 +20,9 @@ const joined = __LAYER__ ? joinWorld(named(import.meta.glob("@baseWorld/*/*.json
 
 export const readWorldFiles = (): Record<string, unknown> => withStock(
   named(import.meta.glob("/world3d/{figuren,figurenlook,effekte}/*.json", { eager: true, import: "default" })), joined?.files ?? own);
+
+/** Was aus den Beigaben einer Schicht kommt, für `composeRooms` */
+export const extraOrigins: ExtraOrigins = joined?.origins ?? new Map();
 
 /** Was an den 3D-Dateien einer Schicht nicht stimmt. `content`: ihre Inhaltsdateien allein. Was in den Modellen einer Beigabe steckt, prüft nur `npm run check -- room3d`. */
 export const layerIssues = (content: ContentFiles): Issue[] =>

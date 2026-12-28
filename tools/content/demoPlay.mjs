@@ -8,14 +8,13 @@ import { loadContent } from "../../src/engine/core/content/load.ts";
 import { resolveStartRoom } from "../../src/engine/core/content/resolveRoom.ts";
 import { createRuntime } from "../../src/engine/core/runtime/runtime.ts";
 import { snapshotState } from "../../src/engine/core/runtime/state.ts";
+import { DEFAULTS, settle } from "../../src/engine/core/walkthrough/settle.ts";
 import { atRest, toCommand, WALKTHROUGH_FILE } from "../../src/engine/core/walkthrough/steps.ts";
 import { readContent } from "./readContent.mjs";
 
-/** Vorgaben: Tick in Millisekunden Spielzeit und Obergrenze je Schritt gegen Endlosschleifen. */
-export const DEFAULTS = Object.freeze({ tickMs: 50, maxStepMs: 300_000 });
-
-// Schritt → Befehl (`toCommand`) und Ruhe (`atRest`) liegen im Kern, der Rekorder (FA-DEV-11) nutzt sie im Browser.
-export { atRest, toCommand, WALKTHROUGH_FILE };
+// Schritt → Befehl (`toCommand`), Ruhe (`atRest`) und das Warten darauf (`settle`) liegen im Kern: Der Rekorder (FA-DEV-11) und die
+// Szenenauswahl der 3D-Fassung (FA-DEV-30) nutzen sie im Browser.
+export { atRest, DEFAULTS, settle, toCommand, WALKTHROUGH_FILE };
 
 const fail = (code, message, step) => ({ code, message, step });
 const show = (step) => JSON.stringify(step);
@@ -32,18 +31,6 @@ function restBlocker(rt) {
   if (state.player.path.length > 0) why.push(`Spielfigur läuft noch (bei ${Math.round(state.player.x)},${Math.round(state.player.y)})`);
   if (why.length === 0 && rt.busy) why.push("ein Effekt wartet (z. B. wait, walkTo einer Figur, playAnimation)");
   return why.join("; ");
-}
-
-/**
- * Tickt, bis die Laufzeit ruht. `untilBusy`: schon anhalten, sobald ein Skript läuft, damit ein folgender `skip`
- * etwas zu überspringen hat. Rückgabe: true bei Ruhe, false nach `maxStepMs` Spielzeit.
- */
-export function settle(rt, { tickMs, maxStepMs }, untilBusy = false) {
-  for (let t = 0; ; t += tickMs) {
-    if (atRest(rt) || (untilBusy && rt.busy)) return true;
-    if (t >= maxStepMs) return false;
-    rt.tick(tickMs);
-  }
 }
 
 /** Prüft die Hülle `{ schemaVersion: 1, steps: [...] }`. */

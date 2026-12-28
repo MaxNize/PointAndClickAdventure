@@ -85,8 +85,9 @@ Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `f
 - **Im gebauten Modell liegt jedes sichtbare Netz unter einem Knoten `part:…`**, und jeden dieser Knoten schaltet unter `parts` ein `show` (`room3d.extra-part`). Was sich nur bewegt oder leuchtet, ist ein `pivot:` darin. Klickkörper (`hotspot:…`) dürfen daneben liegen, sie sieht man nie.
 - **`parts` nennt nur Raumteile der Schicht.** Erlaubte Antriebe sind `show`, `pose`, `motion`, `clip`, `glow` und `sound`. Stimmungen, Verwandlungen und Flüssigkeiten stehen in `effekte.json`, Lampen und Funken gibt es nicht.
 - **Eine Beigabe ändert nur, was sie selbst mitbringt** (`room3d.extra-node`): Knoten und Clips ihrer Modelle, Bewegungen aus derselben Datei, Klänge aus `sounds.json` der Schicht. Sonst stünde im gebackenen Raum etwas anders als in seinem Licht. Phasen gibt es nicht, also auch kein `cycle`.
+- **`pose` kennt nur zwei Lagen**, `a` und `b`. Stufenloses wie der Ausschlag einer Waage oder der Stand einer Sanduhr braucht später einen weiteren Antrieb (FA-E-65, FA-E-67).
 - Nur in einer Schicht und nur zu einem Raum des Grundspiels (`room3d.extra-only`). In eigenen Räumen gehören Assets nach `base.json`.
-- **Beim Umzug** bleiben die Dinge geschaltete Teile. Das Backen lässt sie aus wie jeden Knoten mit `show`, sie nehmen ihr Licht also weiter von den Messpunkten. Offen ist dann noch, dass auch der Prolog ihre Modelle lädt.
+- **Beim Umzug** bleiben die Dinge geschaltete Teile. Das Backen lässt sie aus wie jeden Knoten mit `show`, sie nehmen ihr Licht also weiter von den Messpunkten. Ihre Modelle zählen dann aber zum Lichtschlüssel des Raums: Jede Änderung an einem Kapitelmodell macht sein gebackenes Licht veraltet, der Raum muss neu gebacken werden. Offen ist dann noch, dass auch der Prolog ihre Modelle lädt.
 
 ## Prüfen
 

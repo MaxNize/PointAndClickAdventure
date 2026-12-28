@@ -41,10 +41,10 @@ const stool = (loose = false) => defineAsset({
 });
 
 /** Zwei Spiele übereinander in einem Temp-Ordner, dazu das gebaute Modell */
-async function project(t: TestContext, loose = false) {
+async function project(t: TestContext, loose = false, files: Readonly<Record<string, unknown>> = FILES) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "beigabe-")), write = (file: string, data: string | Uint8Array) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), data); };
   t.after(() => fs.rmSync(root, { recursive: true }));
-  for (const [file, json] of Object.entries(FILES)) write(file, JSON.stringify(json));
+  for (const [file, json] of Object.entries(files)) write(file, JSON.stringify(json));
   const { glb, report } = await buildAsset(stool(loose));
   write("assets-out/probe-hocker.glb", glb);
   write("assets-out/probe-hocker.report.json", JSON.stringify(report));
@@ -55,6 +55,13 @@ const shownIn = (o: Object3D): boolean => o.visible && (!o.parent || shownIn(o.p
 test("FA-E-53: Der Prüfschritt `room3d` liest das Modell einer Beigabe und meldet ein Netz neben seinem Raumteil", async (t) => {
   const codes = async (loose: boolean) => room3d.run({ root: (await project(t, loose)).root }).errors.filter((e) => e.includes("beigabe.json")).map((e) => /\(([a-z0-9.-]+)\)$/.exec(e)?.[1]);
   assert.deepEqual([await codes(false), await codes(true)], [[], ["room3d.extra-part"]]);
+});
+
+test("FA-E-53: Ein Tippfehler im Knoten einer Beigabe steht im Prüfschritt `room3d` bei Kapitel 1 und nicht beim Prolog", async (t) => {
+  const wrong = { ...EXTRA, motions: { "hocker-kippt": { ...EXTRA.motions["hocker-kippt"], node: "pivot:hocker-sitzt" } } };
+  const { errors, warnings } = room3d.run({ root: (await project(t, false, { ...FILES, "kapitel1/world3d/stube/beigabe.json": wrong })).root }), found = [...errors, ...warnings].filter((e) => e.includes("room3d.node-missing"));
+  assert.equal(found.length, 1);
+  assert.ok(found[0]!.startsWith("kapitel1: world3d/stube/beigabe.json › motions.hocker-kippt.node: "), found[0]);
 });
 
 test("FA-E-53: Ein gebautes Modell folgt seinem Raumteil, vorher ist es unsichtbar", async (t) => {
