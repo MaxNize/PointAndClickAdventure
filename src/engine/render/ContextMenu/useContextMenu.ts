@@ -55,6 +55,7 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   useEffect(() => runtime?.events.on("roomEntered", close), [runtime, close]);
   useEffect(() => runtime?.events.on("gameEnded", close), [runtime, close]);
   useEffect(() => runtime?.events.on("dialogOpened", close), [runtime, close]);
+  useEffect(() => runtime?.events.on("bookOpened", close), [runtime, close]);
   useEffect(() => runtime?.events.on("cutsceneStarted", close), [runtime, close]);
 
   const open = useCallback(

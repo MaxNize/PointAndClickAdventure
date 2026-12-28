@@ -1,5 +1,5 @@
 // Inventar-Menü (FA-E-14, FA-E-15, Engine-Konzept: Eingabe, Rechtsklick auf Gegenstand im Inventar): „Ansehen“ schickt
-// `inspect`, „Kombinieren mit …“ zeigt im selben Menü die anderen Gegenstände, die Wahl schickt `combine`, „Benutzen
+// `inspect`, „Lesen“ `read` (FA-E-78), „Kombinieren mit …“ zeigt im selben Menü die anderen Gegenstände, die Wahl schickt `combine`, „Benutzen
 // mit …“ nimmt den Gegenstand in die Hand (`useHeldItem`). Einträge aus dem Kern (`inventoryMenu`, `itemPicks`).
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import type { Command } from "../../core/runtime/commands.ts";
@@ -27,7 +27,7 @@ function openMenu(runtime: Runtime, item: string, event: MouseEvent): OpenMenu |
 /** Befehl für einen Eintrag im Menü des Gegenstands `item`, `undefined` für Einträge ohne Befehl. */
 function commandFor(item: string, entry: MenuChoice): Command | undefined {
   if (entry.kind === "pick") return { type: "combine", a: item, b: entry.item };
-  if (entry.kind === "inventory" && entry.action === "inspect") return { type: "inspect", item };
+  if (entry.kind === "inventory" && (entry.action === "inspect" || entry.action === "read")) return { type: entry.action, item };
   return undefined;
 }
 
@@ -37,11 +37,12 @@ export function useItemActions(runtime: Runtime, hold: (item: string) => void): 
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  // Raumwechsel, Spielende, ein Dialog (FA-E-19) und eine Zwischensequenz (FA-E-20) schließen das Menü.
+  // Raumwechsel, Spielende, ein Dialog (FA-E-19), eine Zwischensequenz (FA-E-20) und ein Buch (FA-E-78) schließen das Menü.
   useEffect(() => runtime.events.on("roomEntered", close), [runtime, close]);
   useEffect(() => runtime.events.on("gameEnded", close), [runtime, close]);
   useEffect(() => runtime.events.on("dialogOpened", close), [runtime, close]);
   useEffect(() => runtime.events.on("cutsceneStarted", close), [runtime, close]);
+  useEffect(() => runtime.events.on("bookOpened", close), [runtime, close]);
 
   const open = useCallback(
     (item: string, event: MouseEvent) => {
