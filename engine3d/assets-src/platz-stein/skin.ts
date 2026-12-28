@@ -27,7 +27,7 @@ export function rock(p: Place): Tint {
   return add(c, HOT, 0.2 * shine(p));
 }
 /** Schmaler Streifen auf einem Grat: Dort ist der Stein abgerieben und fängt mehr Himmel. */
-export const ridge = (p: Place): Tint => rock({ ...p, sky: Math.min(0.95, p.sky * 1.15 + 0.075), own: 0.5 + 0.5 * p.own });
+export const ridge = (p: Place): Tint => rock({ ...p, sky: Math.min(0.95, p.sky * 1.12 + 0.045), own: 0.5 + 0.5 * p.own });
 /** Gebrochene Kante am Riss: vom Himmel kalt, zur Glut hin dunkelrot */
 export const chip = (p: Place): Tint => add(rock({ ...p, sky: p.sky * 0.8 }), HOT, 0.09 * shine(p) + 0.05 * smooth(CUT.chip, CUT.rim, p.spot.n) * Math.min(1, p.spot.w * 2));
 /** Bruchwand: oben schwarz, unten von der Glut beleuchtet */

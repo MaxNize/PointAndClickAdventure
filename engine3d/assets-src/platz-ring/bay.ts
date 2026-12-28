@@ -42,13 +42,23 @@ function lay(m: Masonry, f: Frame, b: BaySpec, roll: Roll, { s, inner, v0, v1, o
     m.block(f, [a + 0.006, c - 0.006], [v0, v1], { from: -b.deep, to: -0.035 * roll(), tone: toneOf(roll), dirt: 0.25 * roll() });
   }
 }
+/** Schließt, was zwischen den Lagen offen bliebe: Ohne beides blitzt der Himmel hell durch die Mauer. */
+function close(m: Masonry, f: Frame, b: BaySpec, { inner, gap, v0, v1 }: { inner: number; gap: number; v0: number; v1: number }): void {
+  const o = f(0, 0, 0), n = f(0, 0, 1), away: [number, number, number] = [n[0] - o[0], 0, n[2] - o[2]], low = v0 < b.spring && inner > gap;
+  for (const s of [-1, 1]) {
+    // Dunkler Grund in der Lagerfuge
+    const [u0, u1] = [s * (inner + 0.08), s * b.side];
+    if (b.top((u0 + u1) / 2) > v1 + 0.5) m.quad([f(u0, v1 - 0.02, -0.3), f(u1, v1 - 0.02, -0.3), f(u1, v1 + 0.032, -0.3), f(u0, v1 + 0.032, -0.3)], away, { tone: -1, dirt: 0.8 });
+    // Kämpferstein: Die Lage weicht den Keilsteinen aus, unter dem Bogenansatz bliebe sonst ein Zacken offen.
+    if (low && b.top(s * inner) >= b.spring + 0.3) m.block(f, s < 0 ? [-inner - 0.04, -b.half] : [b.half, inner + 0.04], [v0, b.spring + 0.03], { from: -b.deep, to: 0.02, tone: 0.1 });
+  }
+}
 function courses(m: Masonry, f: Frame, b: BaySpec, line: readonly V2[], roll: Roll): void {
   const many = Math.round((b.high - 0.55 - b.foot) / COURSE), tall = (b.high - 0.55 - b.foot) / many;
   for (let row = 0; row < many; row++) {
     const v0 = b.foot + row * tall, v1 = v0 + tall - 0.012, gap = v1 < b.low ? 0 : openAt(line, b.half, Math.max(v0, b.low)), inner = gap > 0 && v1 > b.spring ? gap + 0.16 : gap;
     for (const s of [-1, 1]) lay(m, f, b, roll, { s, inner, v0, v1, odd: row % 2 === 1 });
-    // Kämpferstein: Die Lage weicht den Keilsteinen aus, unter dem Bogenansatz bliebe sonst ein heller Zacken Himmel offen.
-    if (inner > gap && v0 < b.spring) for (const s of [-1, 1]) if (b.top(s * inner) >= b.spring + 0.3) m.block(f, s < 0 ? [-inner - 0.04, -b.half] : [b.half, inner + 0.04], [v0, b.spring + 0.03], { from: -b.deep, to: 0.02, tone: 0.1 });
+    close(m, f, b, { inner, gap, v0, v1 });
   }
 }
 /** Halbsäule zwischen zwei Jochen, aus Trommeln */
