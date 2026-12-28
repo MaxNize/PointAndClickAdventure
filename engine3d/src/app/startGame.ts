@@ -148,7 +148,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   highlight.update(1);
 
   const listeners = new Set<(t: FrameTime) => void>();
-  let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild, () => [graphics.values, player.value]);
+  let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild, () => [graphics.values, player.value, pipeline.composed]);
   let shot: (() => void) | undefined;
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
@@ -172,7 +172,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);
-    rest.draw(() => pipeline.render());
+    rest.draw(pipeline.render);
     rooms.turn(dtSec);
   };
   let meter: FrameMeter | undefined;

@@ -25,8 +25,8 @@ export function createRest({ covered, busy, signs }: Asks): () => boolean {
 }
 
 /** Für die Bildschleife: `next` einmal je Bild, `draw` für jeden Schritt, den hinter dem Titel niemand sieht */
-export function restBehindTitle(titled: boolean, rebuild: Pick<Rebuild, "state">, signs: Asks["signs"]): { next(): void; draw(step: () => void): void } {
-  const draws = createRest({ covered: () => covers(titled, titleGate.view.phase), busy: () => rebuild.state === "umbau", signs });
+export function restBehindTitle(titled: boolean, rebuild: Pick<Rebuild, "state">, signs: Asks["signs"]): { next(): void; /** `unseen`: Niemand sieht dieses Bild. Dann soll es auch übersetzen, was gerade nichts zu tun hat */ draw(step: (unseen: boolean) => void): void } {
+  const covered = () => covers(titled, titleGate.view.phase), draws = createRest({ covered, busy: () => rebuild.state === "umbau", signs });
   let seen = true;
-  return { next() { seen = draws(); }, draw(step) { if (seen) step(); } };
+  return { next() { seen = draws(); }, draw(step) { if (seen) step(covered()); } };
 }

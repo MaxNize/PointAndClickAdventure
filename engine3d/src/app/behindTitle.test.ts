@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { covers, createRest, LEAD } from "./behindTitle.ts";
+import { covers, createRest, LEAD, restBehindTitle } from "./behindTitle.ts";
 
 test("FA-E-40: Nur ein stehender Titel deckt die Welt, ohne Titel läuft sie immer", () => {
   assert.deepEqual((["loading", "ready", "opening", "gone", "failed"] as const).map((p) => covers(true, p)), [true, true, false, false, false]);
@@ -23,4 +23,9 @@ test("FA-E-40: Auch ein anderer Grafikwert oder eine andere Spielfigur wird hint
   graphics = {}; assert.equal(count(LEAD + 50), LEAD, "nur der Schalter „Samt“, ohne Umbau");
   player = "regina"; assert.equal(count(LEAD + 50), LEAD);
   assert.equal(count(50), 0);
+});
+
+test("FA-E-40: Wer hinter dem Titel zeichnet, erfährt es: Nur dort dürfen unnötige Teile der Bildkette mitlaufen", () => {
+  const drawn = (titled: boolean) => { const got: boolean[] = [], rest = restBehindTitle(titled, { state: "fertig" }, () => []); rest.next(); rest.draw((unseen) => got.push(unseen)); return got; };
+  assert.deepEqual([drawn(true), drawn(false)], [[true], [false]]);
 });
