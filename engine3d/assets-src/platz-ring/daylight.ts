@@ -47,7 +47,7 @@ function around(o: Vector3, n: Vector3, solid: Bvh, sum: Sum): void {
   }
 }
 /** Sonne, Feuer und Glut */
-function shine(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, ember: number): void {
+function shine(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, { ember = 1, hearts = HEARTS, reach = 7, key }: Skin): void {
   const d = new Vector3(...SUN), face = n.dot(d);
   if (face > 0) { const free = smooth(0.985, 1.012, passes(o, d)); if (free > 0 && !solid.hit(o.x, o.y, o.z, d.x, d.y, d.z, 60)) add(sum.tag, AIR.tag.sun, face * free); }
   const lamp = (at: V3, c: V3, power: (far: number) => number, reach: number) => {
@@ -56,18 +56,21 @@ function shine(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, ember: number): voi
     for (const hour of ["tag", "nacht"] as const) add(sum[hour], c, lit * power(far));
   };
   for (const at of FLAMES) lamp(at, FIRE, (far) => 0.5 / (0.6 + far * far) * smooth(6, 3, far), 6);
-  for (const at of HEARTS) lamp(at, EMBER, (far) => ember * Math.exp(-far / 7), 32);
+  for (const at of hearts) lamp(at, EMBER, (far) => ember * Math.exp(-far / reach), 32);
+  if (!key) return;
+  // Weicher Schatten aus drei nahen Richtungen
+  for (const by of [-0.09, 0, 0.09]) { d.set(key.way[0] + by, key.way[1], key.way[2] - by).normalize(); const lit = n.dot(d); if (lit > 0 && !solid.hit(o.x, o.y, o.z, d.x, d.y, d.z, 30)) for (const hour of ["tag", "nacht"] as const) add(sum[hour], key[hour], (lit * key.power(o.x, o.z)) / 3); }
 }
-export type Skin = { /** Rückstrahlung, linear */ albedo: V3; ember?: number; grain?: number };
+export type Skin = { /** Rückstrahlung, linear */ albedo: V3; ember?: number; grain?: number; /** eigene Orte der Glut */ hearts?: readonly V3[]; /** Nach so vielen Metern ist ihr Schein auf ein Drittel gefallen */ reach?: number; /** helle Stelle am Himmel, die Trümmern eine Lichtseite gibt */ key?: { way: V3; tag: V3; nacht: V3; power(x: number, z: number): number } };
 const byte = (v: number) => Math.round(255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
 
 /** Zwei Fassungen desselben Netzes mit fertigen Farben für `bild`. Abnutzung, Schmutz und Ton kommen aus der bisherigen Vertexfarbe. */
-export function lightUp(g: BufferGeometry, solid: Bvh, noise: (x: number, y: number, z: number) => number, { albedo, ember = 1, grain = 0.35 }: Skin): Record<Hour, BufferGeometry> {
-  const out = { tag: g, nacht: g.clone() }, p = g.attributes.position!, normal = g.attributes.normal!, own = Uint8Array.from(g.attributes.color!.array), o = new Vector3(), n = new Vector3();
+export function lightUp(g: BufferGeometry, solid: Bvh, noise: (x: number, y: number, z: number) => number, skin: Skin): Record<Hour, BufferGeometry> {
+  const { albedo, grain = 0.35 } = skin, out = { tag: g, nacht: g.clone() }, p = g.attributes.position!, normal = g.attributes.normal!, own = Uint8Array.from(g.attributes.color!.array), o = new Vector3(), n = new Vector3();
   for (let i = 0; i < p.count; i++) {
     const sum: Sum = { tag: [0, 0, 0], nacht: [0, 0, 0] }, [, wear, dirt, tone] = [0, 1, 2, 3].map((k) => own[i * 4 + k]! / 255) as [number, number, number, number];
     n.fromBufferAttribute(normal, i); o.fromBufferAttribute(p, i).addScaledVector(n, 0.03);
-    around(o, n, solid, sum); shine(o, n, solid, sum, ember);
+    around(o, n, solid, sum); shine(o, n, solid, sum, skin);
     const k = (1 + 0.7 * (tone * 2 - 1)) * (1 - 0.55 * dirt) * (1 + 0.6 * wear) * (1 - grain / 2 + grain * (0.6 * noise(o.x * 0.9, o.y * 0.9, o.z * 0.9) + 0.4 * noise(o.x * 3.1, o.y * 3.1, o.z * 3.1)));
     for (const hour of ["tag", "nacht"] as const) out[hour].attributes.color!.array.set([...sum[hour].map((v, c) => byte(v * albedo[c]! * k)), 0], i * 4);
   }

@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "covers": {
+    "fels": [
+      "part:fels-nacht",
+      "part:fels-tag"
+    ],
     "himmel": [
       "part:himmel-nacht",
       "part:himmel-tag"

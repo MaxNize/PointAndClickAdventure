@@ -11,14 +11,17 @@ const FACE: Slope = [0, 0, 1];
 
 export function veins(kit: Kit, lines: readonly (readonly Node[])[], near: (x: number, y: number) => Spot, height: (x: number, y: number) => number, put: Put): void {
   const roll = kit.rng("aeste");
-  const strip = (path: readonly { x: number; y: number }[], wide: number, warm: number) => path.forEach(({ x, y }, i) => {
+  const strip = (path: readonly { x: number; y: number }[], wide: number, warm: number, shown: boolean) => path.forEach(({ x, y }, i) => {
     const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l, t = i / (path.length - 1), half = (wide * (1 - t) ** 0.7 + 0.012) * (0.7 + 0.6 * roll());
+    if (!shown) return;
     // Fünf Spuren: außen schwarzer Bruch, in der Mitte Glut
     [-1, -0.45, 0, 0.45, 1].forEach((k, lane) => {
       const px = x + nx * half * k, py = y + ny * half * k, inner = Math.abs(k) < 0.9, c = inner ? heat(1 - (1 - t) * warm + (k ? 0.12 : 0)) : COLD;
       put([px, py, height(px, py) + (inner ? 0.075 : 0.07)], FACE, bytes(c, inner ? 0.1 : 0.5), i && lane ? [0, -6, -1, 0, -5, -6] : undefined);
     });
   });
+  /** Anfänge und Richtungen der gezeigten Äste. Zwei gleiche dicht nebeneinander sähen aus wie eine Gabel, der zweite fällt weg. */
+  const begun: (readonly [number, number, number])[] = [];
   const grow = (x: number, y: number, way: number, long: number, wide: number, warm: number, depth: number): void => {
     const path = [{ x, y }], many = Math.max(4, Math.round(long / 0.28));
     let turn = way, bend = 0;
@@ -32,7 +35,10 @@ export function veins(kit: Kit, lines: readonly (readonly Node[])[], near: (x: n
       path.push(next);
       if (depth && i > 2 && roll() < 0.1) { const at = path[path.length - 1], left = 1 - i / many; grow(at.x, at.y, turn + (roll() < 0.5 ? -1 : 1) * (0.5 + 0.6 * roll()), long * left * 0.7, wide * left * 0.75, warm * left, depth - 1); }
     }
-    if (path.length > 3) strip(path, wide, warm);
+    if (path.length < 4) return;
+    const end = path[Math.min(5, path.length - 1)], lead = Math.atan2(end.y - y, end.x - x), twin = begun.some(([a, b, c]) => Math.hypot(a - x, b - y) < 1.3 && Math.cos(c - lead) > 0.75);
+    if (!twin) begun.push([x, y, lead]);
+    strip(path, wide, warm, !twin);
   };
   for (const points of lines) {
     points.forEach((p, i) => {

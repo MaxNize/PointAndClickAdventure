@@ -7,10 +7,10 @@ const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow =
 
 export default defineAsset({
   id: "platz-stein",
-  budget: { triangles: 380000, size: [122, 72, 24], tolerance: 8 },
+  budget: { triangles: 490000, size: [122, 72, 24], tolerance: 8 },
   build(kit) {
     kit.ambient(false);
-    const far = { castShadow: false }, { rock, glow: cracks } = stone(kit);
-    return kit.group(kit.mesh(rock, "bild-fels", far), glow(kit.mesh(cracks, "leuchten-flamme", far), 0.8));
+    const far = { castShadow: false }, { top, day, night, glow: cracks } = stone(kit), rock = (g: typeof top) => kit.mesh(g, "bild-fels", far);
+    return kit.group(rock(top), kit.part("fels-tag", rock(day)), kit.part("fels-nacht", rock(night)), glow(kit.mesh(cracks, "leuchten-flamme", far), 0.8));
   },
 });

@@ -1,37 +1,26 @@
-// Die Mulde vor dem Stein: Der Platz bricht hinter der Brüstung ab, Schollen und Asche fallen in Stufen zum Fuß des Steins.
-import { type BufferGeometry } from "three";
-import { defineAsset, type V3 } from "../kit/index.ts";
-import type { Kit } from "../kit/types.ts";
-import { smooth } from "../platz-huelle/plan.ts";
-import { lightUp, solidOf } from "../platz-ring/daylight.ts";
-import { type Frame, Masonry } from "../platz-ring/masonry.ts";
+// Die Mulde vor dem Stein: Hinter der Brüstung ist der Platz eingeschlagen. Form in ground.ts, Trümmer in debris.ts. Das Licht rechnet der
+// Bau, je eine Fassung für Tag und Nacht. Der Schein der Risse ist in beiden gleich.
+import type { BufferGeometry } from "three";
+import { createKit, defineAsset } from "../kit/index.ts";
+import { MID, smooth } from "../platz-huelle/plan.ts";
+import { lightUp, type Skin, solidOf } from "../platz-ring/daylight.ts";
+import { footOf } from "../platz-stein/stone.ts";
+import { paving, relics, rubble, shards } from "./debris.ts";
+import { ground, lieOf } from "./ground.ts";
 
-const STEP = 0.9;
-export const low = (kit: Kit, x: number, z: number): number => -4.2 * smooth(-0.2, -8, z) + (kit.noise(x * 0.5, z * 0.5, 4) - 0.5) * 1.1 * smooth(-0.6, -4, z) + (kit.noise(x * 1.7, z * 1.7, 9) - 0.5) * 0.3 * smooth(-0.6, -2, z);
-
-function ground(kit: Kit): BufferGeometry {
-  const m = new Masonry(), at = (x: number, z: number): V3 => [x, low(kit, x, z), z], roll = kit.rng("asche");
-  for (let z = 0.3; z > -27; z -= STEP) for (let x = -8; x < 48; x += STEP) m.quad([at(x, z), at(x + STEP, z), at(x + STEP, z - STEP), at(x, z - STEP)], [0, 1, 0], { tone: -0.35 - 0.4 * roll(), dirt: 0.5 * smooth(-3, -16, z) });
-  return m.done();
-}
-function rubble(kit: Kit): BufferGeometry {
-  const m = new Masonry(), roll = kit.rng("schollen");
-  for (let i = 0; i < 230; i++) {
-    const deep = roll(), z = -1.2 - 21 * deep, x = 20 + (roll() - 0.5) * 32, size = (0.16 + 0.95 * roll() ** 3) * (1 - 0.35 * deep), turn = roll() * 3, lean = (roll() - 0.5) * 0.9, y = low(kit, x, z) - 0.25 * size;
-    const f: Frame = (u, v, w) => [x + Math.cos(turn) * u + Math.sin(turn) * w + lean * v, y + v + lean * u * 0.6, z - Math.sin(turn) * u + Math.cos(turn) * w];
-    // Als Platte liegend: Die gefaste Seite zeigt nach oben.
-    const flat: Frame = (u, v, w) => f(u, w, v), wide = size * (0.7 + 0.5 * roll());
-    m.prism(flat, [[-size, -wide], [size * (0.6 + 0.4 * roll()), -wide], [size, wide * roll()], [-size * roll(), wide]], { from: -0.3, to: size * (0.2 + 0.45 * roll()), edge: 0.03, tone: -0.5 + 0.6 * roll() - 0.3 * deep, dirt: 0.4 * deep });
-  }
-  return m.done();
-}
-
+/** Kühles Silber. Hell ist es am Rand hinter der Brüstung, zum Stein hin wird es dunkel und ruhig. */
+const SKIN: Skin = {
+  albedo: [0.2, 0.215, 0.25], grain: 0.3, ember: 2.4, reach: 1.25, hearts: [[MID - 7.4, -0.6, -22.4], [MID - 8.2, 1.4, -22.2], [MID - 10, -1.6, -21.6]],
+  key: { way: [-0.62, 0.66, 0.28], tag: [0.16, 0.19, 0.25], nacht: [0.075, 0.115, 0.24], power: (x, z) => (0.12 + 0.88 * smooth(-17, -3, z)) * (0.45 + 0.55 * smooth(17, 6, Math.abs(x - MID))) },
+};
 export default defineAsset({
   id: "platz-mulde",
-  budget: { triangles: 45000, size: [56, 7, 28], tolerance: 3 },
+  budget: { triangles: 210000, size: [58, 7, 31], tolerance: 4 },
   build(kit) {
     kit.ambient(false);
-    const all = [ground(kit), rubble(kit)], solid = solidOf(...all), veil = { castShadow: false }, lit = all.map((g) => lightUp(g, solid, kit.noise, { albedo: [0.15, 0.155, 0.18], ember: 2.2 }));
-    return kit.group(kit.part("mulde-tag", ...lit.map((g) => kit.mesh(g.tag, "bild", veil))), kit.part("mulde-nacht", ...lit.map((g) => kit.mesh(g.nacht, "bild", veil))));
+    const lie = lieOf(kit.noise, footOf(createKit("platz-stein").kit)), all = [ground(kit, lie), ...[paving, rubble, shards, relics].map((make) => make(kit, lie).done())], solid = solidOf(...all);
+    const lit = all.map((g) => { const rough = g.userData.rough as number[], two = lightUp(g, solid, kit.noise, SKIN); for (const one of [two.tag, two.nacht]) rough.forEach((v, i) => one.attributes.color!.setW(i, v)); return two; });
+    const mesh = (g: BufferGeometry) => kit.mesh(g, "bild-fels", { castShadow: false });
+    return kit.group(kit.part("mulde-tag", mesh(kit.merge(...lit.map((g) => g.tag)))), kit.part("mulde-nacht", mesh(kit.merge(...lit.map((g) => g.nacht)))));
   },
 });
