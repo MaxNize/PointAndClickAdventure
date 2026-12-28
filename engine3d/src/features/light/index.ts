@@ -67,17 +67,20 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
   const leap = createLeap(events), off = events.on("transit", (e) => { for (const g of [figures, doors]) rideLight(g, e); mirrors.pause(e.phase !== "end"); });
   const capture = createCapture(renderer, () => pipeline.scenePass), bakedRooms: ProbeRoom[] = [], greeted = new WeakSet<Object3D>(), plain = bakedLight();
 
+  /** Hat irgendein Raum eine Lichtdatei? Dann bekommen Figuren und Türen Messpunkte sofort, notfalls mit Gewicht 0: Sonst übersetzten sie neu, sobald der Raum kommt, und das Bild stünde Sekunden. */
+  const early = litRooms().some(({ room }) => stage.bakes(room));
   /** Figuren, Gegenstände und Türen nehmen als Ganzes die Messpunkte. Welche dazukamen, weiß nur die Szene. */
   const greet = () => {
     attached.greet();
-    if (bakedRooms.length) for (const { object, door } of attached.wanderers()) {
+    if (bakedRooms.length || early) for (const { object, door } of attached.wanderers()) {
       if (greeted.has(object)) continue;
       greeted.add(object);
       switchBaked(object, plain, false);
       probes.add(object, { rooms: bakedRooms, direct: door !== undefined, ...(door === undefined ? {} : { door }) });
     }
   };
-  const unlit = (id: string) => { if (litRooms().length) attached.blank(mirrorTarget(stage.seat(id), capture).texture); greet(); };
+  /** Ein Raum ohne eigenes Licht, vor dem ersten mit: Aus demselben Grund gibt es auch die Spiegelung schon, leer und mit Stärke 0. */
+  const unlit = (id: string) => { if (litRooms().length && !figures.environment) attached.blank(mirrorTarget(stage.seat(id), capture).texture); greet(); };
   return {
     // Scheitert der Raum mittendrin, darf nichts von ihm stehen bleiben: Figuren- und Türlicht fragten ihn sonst in jedem Bild.
     room: (room) => undoableSteps(function* (later) {

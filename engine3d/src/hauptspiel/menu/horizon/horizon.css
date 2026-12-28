@@ -33,3 +33,5 @@
 .hz__name, .hz__shadow { transition: opacity 0.7s; }
 .hz[data-view="mitwirkende"] .hz__name { opacity: 0.16; }
 .hz[data-view="mitwirkende"] .hz__shadow { opacity: 0.4; }
+/* Beginnt ein neues Spiel, geht der Name mit dem Licht unter. Sonst stünde er noch kurz im ersten Bild der Eröffnung. */
+.load[data-phase="opening"]:not([data-resumed]) :is(.hz__name, .hz__shadow, .hz__mirror) { opacity: 0; transition: opacity 0.8s ease-in; }

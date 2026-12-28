@@ -58,7 +58,7 @@ export type AttachedLight = {
   enter(values: RoomLight): void;
   /** Der Raum geht: Der Platz ist dunkel und behält seine Lampen, die einer freien Liste gehen mit. */
   leave(room: string): void;
-  /** Gibt allem, was seit dem letzten Mal dazukam, die Spiegelung der Figuren und Türen. Erst nach dem ersten `setMirror`. */
+  /** Gibt allem, was seit dem letzten Mal dazukam, die Spiegelung der Figuren und Türen. Erst nach dem ersten `setMirror` oder `blank`. */
   greet(): void;
   /** Der Raum hat kein eigenes Licht, ein späterer aber schon: Ohne diesen Platzhalter übersetzten alle Figuren und Türen neu, sobald der kommt, und das Bild stünde mehrere Sekunden. */
   blank(texture: Texture): void;

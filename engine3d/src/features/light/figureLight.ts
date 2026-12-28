@@ -50,7 +50,7 @@ function mix(out: SlotValues, a: SlotValues, b: SlotValues, power: number, k: nu
 export type FigureLights = {
   /** Alle Plätze, unveränderlich */
   readonly lights: readonly Light[];
-  /** Spiegelung für Materialien der Gruppe, erst nach dem ersten `setMirror`. Immer derselbe Knoten. */
+  /** Spiegelung für Materialien der Gruppe, erst nach dem ersten `setMirror` oder `blank`. Immer derselbe Knoten. */
   readonly environment: NodeMaterial["envNode"];
   /** Leere Spiegelung mit Stärke 0, solange kein Raum eine hat: Die Materialien stehen dann schon beim ersten Übersetzen fertig da */
   blank(texture: Texture): void;

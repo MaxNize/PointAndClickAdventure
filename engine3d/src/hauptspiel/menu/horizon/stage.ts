@@ -6,11 +6,11 @@ import { createRays } from "./rays.ts";
 
 export type Stage = { aim(to: Partial<Light>, sec?: number): void; dispose(): void };
 
-/** Die leuchtende Schrift des Ladens kühlt zu Gold ab und weicht dann dem Scherenschnitt. Beides kehrt nie um, auch wenn das Licht wieder sinkt. */
+/** Die leuchtende Schrift des Ladens kühlt zu Gold ab und weicht dann dem Scherenschnitt. Die Karte eines Kapitels geht gleich, sonst stünde sie im aufgehenden Namen. Beides kehrt nie um, auch wenn das Licht wieder sinkt. */
 function createFade(root: HTMLElement): (power: number) => void {
   const title = root.closest<HTMLElement>(".menu"), put = (what: string, share: number) => title?.querySelectorAll<HTMLElement>(what).forEach((e) => { e.style.opacity = share.toFixed(3); });
   let most = 0;
-  return (power) => { most = Math.max(most, power); put(".load__bright", 1 - cools(most)); put(".load__name, .load__card", 1 - fades(most)); };
+  return (power) => { most = Math.max(most, power); put(".load__bright, .load__card", 1 - cools(most)); put(".load__name", 1 - fades(most)); };
 }
 
 export function createStage(root: HTMLElement, calm: boolean): Stage {
