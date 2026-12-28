@@ -59,6 +59,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
 | [licht-korridor.md](docs/licht-korridor.md) | Licht im Korridor: Schichten, Aussicht und Buntglas in beiden Farbwelten |
 | [licht-bibliothek.md](docs/licht-bibliothek.md) | Licht in der Bibliothek: Abglanz des Buchs, Seite, Gitter zum Magazin |
+| [licht-festsaal.md](docs/licht-festsaal.md) | Licht im Festsaal: Namenslampen, Inseln aus Licht, Regen und Sommernacht |
 | [licht-professorenzimmer.md](docs/licht-professorenzimmer.md) | Licht im Professorenzimmer, Regeln für alles, was dort dazukommt |
 | [licht-vorplatz.md](docs/licht-vorplatz.md) | Licht am Vorplatz: Farben von Eröffnung und Abschied |
 | [licht-zimmer.md](docs/licht-zimmer.md) | Licht im Zimmer: Schichten, Abend und Aussicht in beiden Farbwelten |
@@ -72,6 +73,8 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
 | [szene-bauen.md](docs/szene-bauen.md) | eine Szene aus Textdateien bauen, mit Beispiel, auch für Creative |
 | [eroeffnung.md](docs/eroeffnung.md) | Eröffnung des Hauptspiels: Fahrt, Titel, Kulisse, Aufnahme |
+| [hauptmenue.md](docs/hauptmenue.md) | Hauptmenü von Hauptspiel und Kapitel 1: Ablauf, Licht, Punkte, Ton |
+| [ladebildschirm.md](docs/ladebildschirm.md) | Laden von Hauptspiel und Kapitel 1: Ablauf, Bilder aufnehmen, ohne Welt ansehen |
 | [raeume.md](docs/raeume.md) | wann Räume laden und gehen, Warten vor der Tür |
 | [zwischenspeicher.md](docs/zwischenspeicher.md) | was Bau und Prüfung lokal überspringen, gemeinsamer Vorrat, abschalten |
 | [bilder-und-messen.md](docs/bilder-und-messen.md) | Bildschirmfotos, Vergleichsbilder, Leistung messen |

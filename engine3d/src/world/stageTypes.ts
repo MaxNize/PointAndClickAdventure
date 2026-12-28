@@ -83,6 +83,8 @@ export type Stage = {
   library(group: LightGroup): Library;
   /** Platz einer Gruppe (seats.ts), für alles, was mit ihm stehen bleibt, wenn der Raum geht */
   seat(group: LightGroup): Seat;
+  /** Hat der Raum eine Lichtdatei? Das gilt auch, solange er nicht steht. */
+  bakes(room: string): boolean;
   /** Erreichte Marken der laufenden Szene. `sync` und die Clips der Figuren lesen sie mit. Wer sie ändert, gleicht danach nichts selbst ab, das tut startGame.ts. */
   readonly marks: SceneFlags;
   /** Türflügel, 0 zu bis 1 ganz offen. An immer offenen Türen vergeht der Lichtschleier. */

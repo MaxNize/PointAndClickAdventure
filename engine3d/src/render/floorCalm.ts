@@ -5,6 +5,7 @@
 // Wo sich etwas bewegt, gilt das neue Bild allein, sonst zöge eine Figur im Boden nach.
 import { HalfFloatType, LinearFilter, NodeMaterial, QuadMesh, RendererUtils, RenderTarget, Vector2, type Matrix4, type Node, type PerspectiveCamera, type TextureNode, type WebGPURenderer } from "three/webgpu";
 import { abs, float, Fn, int, ivec2, luminance, max, outputStruct, property, screenCoordinate, screenUV, select, texture, uniform, vec2, vec4 } from "three/tsl";
+import { isUnseen } from "./unseen.ts";
 
 type F = Node<"float">;
 type V2 = Node<"vec2">;
@@ -79,6 +80,7 @@ export class FloorCalm {
   /** Ergebnis: das Bild, das der Boden zeigt. `eye`: Projektion des gespiegelten Auges, `offset`: wie weit dessen Bild gegen den Hauptpass steht. `raw`: das eben gezeichnete, `motion`: seine Bewegung */
   update(renderer: WebGPURenderer, camera: PerspectiveCamera, eye: Matrix4, offset: Vector2, raw: RenderTarget, motion: RenderTarget["texture"], warm: boolean): RenderTarget["texture"] {
     this.shift.value.set(0, 0);
+    if (isUnseen()) return raw.texture;
     if (!this.rests(camera) && !warm) { this.forget(); return raw.texture; }
     const { width, height } = raw, [x, y] = [eye.elements[8]! / 2, eye.elements[9]! / 2];
     if (this.now.width !== width || this.now.height !== height) { this.now.setSize(width, height); this.before.setSize(width, height); this.forget(); }
