@@ -4,13 +4,14 @@ import type { Word } from "../brand/Wordmark.tsx";
 import type { View } from "./types.ts";
 
 /** `beginnen`: das Tor öffnen. `weiter`: mit dem Stand. `frisch`: von vorn, obwohl ein Stand da ist (`SavedOffer.fresh`) */
-export type Act = "beginnen" | "weiter" | "frisch" | "grafik" | View;
+export type Act = "beginnen" | "weiter" | "frisch" | "grafik" | "laden" | View;
 export type Entry = { act: Act; word: Word; label: string; hint?: string; testid?: string };
-/** Was es anzubieten gibt. `chosen`: „Neues Spiel“ ist schon bestätigt, `failed`: Der Start ist gescheitert, `sound`: Der Ton lässt sich stellen */
-export type Offer = { saved?: SavedOffer | undefined; chosen?: boolean | undefined; failed?: boolean; sound?: boolean; credits?: boolean };
+/** Was es anzubieten gibt. `chosen`: „Neues Spiel“ ist schon bestätigt, `failed`: Der Start ist gescheitert, `sound`: Der Ton lässt sich stellen, `load`: Es gibt weitere Stände */
+export type Offer = { saved?: SavedOffer | undefined; chosen?: boolean | undefined; failed?: boolean; sound?: boolean; load?: boolean; credits?: boolean };
 
 const BACK: Entry = { act: "start", word: "ZURÜCK", label: "Zurück", testid: "menu-back" };
 const NEW = { word: "NEUES SPIEL", label: "Neues Spiel", testid: "title-enter" } as const;
+const LOAD: Entry = { act: "laden", word: "LADEN", label: "Laden", testid: "title-load" };
 const MORE: Entry = { act: "einstellungen", word: "EINSTELLUNGEN", label: "Einstellungen", testid: "title-settings" };
 const CREW: Entry = { act: "mitwirkende", word: "MITWIRKENDE", label: "Mitwirkende" };
 
@@ -28,7 +29,7 @@ export function entriesOf(view: View, offer: Offer): readonly Entry[] {
   if (view === "ton") return [{ ...BACK, act: "einstellungen" }];
   if (view === "mitwirkende") return [BACK];
   const ways = waysIn(offer);
-  return offer.failed || offer.chosen && !offer.saved ? ways : [...ways, MORE, ...(offer.credits ? [CREW] : [])];
+  return offer.failed || offer.chosen && !offer.saved ? ways : [...ways, ...(offer.load ? [LOAD] : []), MORE, ...(offer.credits ? [CREW] : [])];
 }
 /** Wohin Esc führt, `undefined` auf der ersten Ansicht */
 export const backOf = (view: View): View | undefined => (view === "start" ? undefined : view === "ton" ? "einstellungen" : "start");

@@ -1,0 +1,46 @@
+/* Pausenmenü: dieselbe Dämmerung, Linie und Schrift wie im Hauptmenü (hauptspiel/menu/menu.css). `--vw` ist 1 % der Spielfläche (app/playArea.ts).
+   Die Linie liegt so hoch wie dort, darüber bleibt das Spiel zu sehen. */
+.pause { box-sizing: border-box; width: var(--area-w); height: var(--area-h); margin: 0; padding: 0; border: 0; overflow: hidden; color: #e9cfae; font-family: Georgia, "Times New Roman", serif; text-shadow: 0 0 8px #0d0815, 0 0 2px #0d0815;
+  background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d081580, #150d2099 40%, #241630d9 74%, #0d0815f2 88%); animation: pause-come 0.3s ease-out; }
+.pause:is([data-view="speichern"], [data-view="laden"]) { background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d0815d9, #150d20e0 40%, #241630f0 74%, #0d0815f7 88%); }
+/* Vor dem Titel stünde sonst der Name des Spiels zwischen den Zeilen. */
+.pause[data-title] { background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d0815f2, #150d20f5 40%, #241630f7 74%, #0d0815fa 88%); }
+.pause::backdrop { background: none; }
+@keyframes pause-come { from { opacity: 0; } }
+.game3d:has(.pause[open]) :is(.toolbar, .help-button, .inventory, .recipe-book-button) { visibility: hidden; }
+.pause__line { position: absolute; top: 74.5%; left: 12%; width: 76%; height: 2px; translate: 0 -50%; border-radius: 2px; background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent); box-shadow: 0 0 14px 1px #ffb45c88, 0 0 60px 6px #ff9c4a33; animation: pause-line 0.5s cubic-bezier(0.2, 0, 0, 1); }
+@keyframes pause-line { from { scale: 0.6 1; } }
+.pause__foot { position: absolute; top: 77.5%; left: 0; right: 0; display: grid; justify-items: center; gap: max(6px, calc(0.5 * var(--vw))); }
+.pause__ask, .pause__word { margin: 0; max-width: 70ch; text-align: center; line-height: 1.4; color: #f6e6cb; }
+.pause__ask { font-size: max(20px, calc(1.5 * var(--vw))); color: #fffaf0; }
+.pause__word { min-height: 1.4em; font-size: max(16px, calc(0.95 * var(--vw))); }
+.pause__ask + .pause__word:empty { display: none; }
+.pause__row { display: flex; justify-content: center; align-items: flex-start; gap: 0.6em; white-space: nowrap; font-size: max(12px, calc(1.12 * var(--vw))); }
+.pause button { background: none; border: 0; color: #e9cfae; font: inherit; text-shadow: inherit; cursor: var(--cursor-pointer); transition: color 0.35s; }
+.pause button:focus { outline: none; color: #fffaf0; }
+.pause__row button { display: grid; justify-items: center; gap: 0.7em; padding: 0.9em 1.7em; }
+/* Der Fokus ist das Licht über dem Wort und eine feine Linie darunter. */
+.pause button::after { content: ""; height: 1px; background: linear-gradient(90deg, transparent, currentColor, transparent); transform: scaleX(0); opacity: 0; transition: transform 0.45s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s; }
+.pause__row button::after { width: 100%; }
+.pause button:focus::after { transform: none; opacity: 0.9; }
+.pause button:focus-visible::after { height: 2px; opacity: 1; }
+.pause__row span { font-size: 1.35em; line-height: 0.75; letter-spacing: 0.08em; text-transform: uppercase; }
+.pause .lettering { display: block; width: auto; filter: drop-shadow(0 0 0.5em #0d0815cc) drop-shadow(0 0 0.15em #0d0815); }
+.pause button:focus .lettering { filter: drop-shadow(0 0 0.7em #ff9c4a99) drop-shadow(0 0 0.15em #0d0815); }
+.pause button[aria-disabled] { cursor: default; }
+.pause button[aria-disabled] > :first-child { opacity: 0.45; }
+.pause small { font-size: max(15px, calc(0.86 * var(--vw))); letter-spacing: 0.02em; color: #f6e6cb; }
+/* Die Liste steht auf der Linie, der letzte Platz ist ihr am nächsten. */
+.pause__stands { position: absolute; bottom: 28.5%; left: 50%; width: max(620px, calc(58 * var(--vw))); max-width: 94%; translate: -50% 0; }
+.pause h2 { margin: 0 0 0.7em; text-align: center; font-size: max(22px, calc(1.9 * var(--vw))); font-weight: 400; letter-spacing: 0.03em; color: #ffcf8a; }
+.stands { list-style: none; margin: 0; padding: 0; }
+.stands li + li { border-top: 1px solid #ffcf8a1f; }
+.pause .stand { position: relative; display: grid; grid-template-columns: 1.15fr 1.25fr 0.9fr; align-items: center; gap: 1em; width: 100%; height: max(50px, calc(3.7 * var(--vw))); padding: 0 1em; text-align: left; font-size: max(16px, calc(1.08 * var(--vw))); line-height: 1.25; }
+.pause .stand::after { position: absolute; bottom: 0; left: 0; right: 0; }
+.stand b { font-weight: 400; }
+.stand small { display: block; opacity: 0.8; }
+.stand__when { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.stand em { opacity: 0.7; }
+.pause .stand:focus { background: radial-gradient(60% 90% at 50% 100%, #e0744a47, transparent); }
+.pause .stand:disabled { color: #b89c93; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .pause, .pause__line { animation: none; } .pause button::after { transition-duration: 0.01s; } }

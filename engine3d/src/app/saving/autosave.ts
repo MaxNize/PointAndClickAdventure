@@ -37,7 +37,7 @@ type Deps = {
 };
 
 /** Alles außer dem Standort */
-const worldOf = ({ room, flags, inventory }: SavedState) => JSON.stringify([room, flags, inventory]);
+export const worldOf = ({ room, flags, inventory }: SavedState) => JSON.stringify([room, flags, inventory]);
 
 export function createAutosave({ host: { runtime, onCommand }, slots, wrap, from }: Deps): Autosave {
   const { state, events } = runtime, listeners = new Set<() => void>();

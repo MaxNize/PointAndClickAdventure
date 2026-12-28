@@ -6,6 +6,9 @@ import { readRecord, type RecordResult, type SaveRecord } from "./record.ts";
 /** `auto`: der laufende Stand. `vorher`: das Spiel davor. `raum`: der letzte Stand vor dem Raumwechsel. `1` bis `3`: Plätze des Spielers */
 export const SLOTS = ["auto", "vorher", "raum", "1", "2", "3"] as const;
 export type Slot = (typeof SLOTS)[number];
+/** Plätze, die nur der Spieler belegt. Von selbst schreibt dorthin niemand. */
+export const OWN = ["1", "2", "3"] as const satisfies readonly Slot[];
+export type OwnSlot = (typeof OWN)[number];
 export type SlotStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 /**
  * Unter dieser Spielzeit (ms) verdrängt ein Spiel in `vorher` kein längeres: Zweimal „Neues Spiel“ kostet sonst das lange davor. So viel
@@ -25,6 +28,10 @@ export type Slots = {
    * Lässt sich der bisherige nicht dorthin schreiben, bleibt alles, wie es ist: Er wäre sonst verloren.
    */
   save(record: SaveRecord, keep?: KeepAs): RuntimeError | undefined;
+  /** Belegt einen Platz des Spielers. Was dort lag, ist danach weg. Geht es nicht, bleibt es liegen. */
+  put(slot: OwnSlot, record: SaveRecord): RuntimeError | undefined;
+  /** Geht der Stand aus `auto` nach `vorher`, wenn ein anderes Spiel ihn ersetzt? */
+  keeps(): boolean;
   /** Liegt in `auto` etwas anderes, als diese Seite beim Öffnen fand oder zuletzt schrieb? */
   overtaken(): boolean;
 };
@@ -95,6 +102,13 @@ export function createSlots({ storage, game }: { storage: SlotStorage | undefine
     },
     save(record, keep) {
       try { replace(record, keep); return undefined; } catch (e) { return storageError(e); }
+    },
+    put(slot, record) {
+      try { set(slot, JSON.stringify(record)); return undefined; } catch (e) { return storageError(e); }
+    },
+    keeps() {
+      const old = peek("auto"), there = peek("vorher");
+      return old !== undefined && (there === undefined || !stays(there, old, "vorher"));
     },
     overtaken,
   };

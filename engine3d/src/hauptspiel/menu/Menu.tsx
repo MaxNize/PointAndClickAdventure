@@ -1,5 +1,6 @@
 // Was unter der Linie steht: die Punkte des Menüs, die Rückfrage vor einem neuen Spiel und Sätze zum Spielstand (docs/vertrag/spielstand.md).
 import type { SavedOffer, SoundStore } from "../../world/gameExtras.ts";
+import { askFresh } from "../../ui/pause/words.ts";
 import { Lettering } from "../brand/Wordmark.tsx";
 import { CREDITS, named } from "./credits.ts";
 import { Credits, SoundPanel } from "./panels.tsx";
@@ -31,7 +32,7 @@ export function MenuFoot({ menu, active, shown, saved, sound }: Props) {
       {view === "mitwirkende" && <Credits credits={named(CREDITS)} />}
       {view === "ton" && sound && <SoundPanel sound={sound} />}
       <div className="menu__foot" data-shown={shown || undefined} {...(asks && { role: "alertdialog", "aria-labelledby": "menu-ask" })}>
-        {asks && <p id="menu-ask" className="menu__ask">Neu beginnen? Das ersetzt deinen automatischen Stand.</p>}
+        {asks && <p id="menu-ask" className="menu__ask">{askFresh(saved !== undefined && "resume" in saved && saved.isShort === true)}</p>}
         <Row key={view} menu={menu} active={active} />
         {view === "start" && saved && <Word saved={saved} />}
       </div>
