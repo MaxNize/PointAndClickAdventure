@@ -15,7 +15,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Warnzeichen nach Splitterzahl (Bildschwanken) | EN-21 | kein eigenes Issue: Die Bildstimmung in 3D schwankt und verblasst schon nach Flags ([Effekte](../../../engine3d/docs/effekte.md#bildstimmung)) |
 | Figurvarianten nach Spielstand: SVG, Leuchtfarbe, Laufstil, Dialog. Einheitssilhouette, bis eine Bedingung erfüllt ist | EN-01, FG-12 | teilweise gebaut: Leuchtfarbe mit Augen, Gesichtslicht und Sprechblase nach Flags in 3D (`souls`, FA-E-76) |
 | Anzeigename nach Spielstand (Materialname, bis vorgestellt) | NA-10, FG-12 | gebaut: `unknown` in `character.json` (FA-E-48) |
-| Figur wird im Lauf eines Kapitels durch eine Homunkulus-Variante ersetzt, wenn ein Flag fehlt | ST-30 | Farbe und Augen: gebaut in 3D (`souls`, FA-E-76). Sätze und Plätze gehen mit Flags (FA-E-49) |
+| Figur wird im Lauf eines Kapitels durch eine Homunkulus-Variante ersetzt, wenn ein Flag fehlt | ST-30 | Leuchtfarbe samt Augen: gebaut in 3D (`souls`, FA-E-76), „kein Glanz“ ist offen. Sätze und Plätze gehen mit Flags (FA-E-49) |
 | Kapitel- bzw. Schuljahrstand mit anderer Raum- und Figurenbelegung | ZL-07, KA-01 | teilweise gebaut: Eine Figur darf je Raum mehrere Plätze haben, es gilt der erste, dessen Bedingung erfüllt ist (FA-E-49) |
 | Gegenstand, der sich erst gegen Ende öffnen lässt und einen Brief freigibt (Box) | ST-02, ST-07 | wartet |
 | Textkarte vor dem ersten Raum (Kapitelzitat aus JSON) | KA-05 | wartet |
