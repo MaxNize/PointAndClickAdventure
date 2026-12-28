@@ -10,7 +10,7 @@ const WAVES = 0.8, CRUMBS = 14;
  * Schatten, Licht und Harsch. Nie reines Weiß: Heller als der Himmel dahinter darf er nicht wirken. `DUSTED` ist ein Filter für den
  * Schmutz: Er nimmt vor allem Grün und Blau weg. So bleibt Schnee auch unter eisblauem Licht silbern, und die Wellen behalten ihre Zeichnung.
  */
-const SHADE = 0xaebdd8, BRIGHT = 0xe6ecf6, CRUST = 0xc3d2ea, DUSTED = 0xe4aa91;
+const SHADE = 0xaebdd8, BRIGHT = 0xe6ecf6, CRUST = 0xc3d2ea, DUSTED = 0xe4a391;
 
 export const snowCover = (s: Surface): HallLook => {
   const near = grainy(featureSize(CRUMBS)), wave = relief(place.mul(WAVES) as V3), crumb = grainWhere(CRUMBS, near);
