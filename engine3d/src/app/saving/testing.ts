@@ -21,4 +21,4 @@ export function memoryStorage(start: Record<string, string> = {}, limit = Infini
 }
 
 export const recordOf = (state: SavedState): SaveRecord =>
-  ({ format: FORMAT, game: "demo", figure: "lio", savedAt: "2026-12-27T20:00:00.000Z", build: "test", playedMs: 1000, label: { chapter: "Demo", place: "Werkstatt" }, state });
+  ({ format: FORMAT, game: "demo", run: "probe", figure: "lio", savedAt: "2026-12-27T20:00:00.000Z", build: "test", playedMs: 1000, label: { chapter: "Demo", place: "Werkstatt" }, state });

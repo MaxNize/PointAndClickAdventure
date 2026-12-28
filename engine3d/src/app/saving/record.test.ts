@@ -11,12 +11,14 @@ const spawn = Object.values(content.rooms.get("werkstatt")!.def.spawns)[0]!;
 const STATE: SavedState = { schemaVersion: 1, room: "werkstatt", player: { x: spawn.x, y: spawn.y, facing: "left" }, inventory: [], flags: ["a.b"] };
 const codeOf = (value: unknown) => { const read = readRecord(typeof value === "string" ? value : JSON.stringify(value), "demo"); return read.ok ? "ok" : read.error.code; };
 
-test("FA-E-58: Beschädigte, neuere und fremde Stände tragen je ihren Code", () => {
+test("FA-E-58: Beschädigte, ältere, neuere und fremde Stände tragen je ihren Code", () => {
   const good = recordOf(STATE);
   assert.equal(codeOf(good), "ok");
   for (const bad of ["", "{", "null", "[]", "3", { ...good, format: undefined }, { ...good, state: undefined }, { ...good, state: { ...STATE, room: 5 } }]) assert.equal(codeOf(bad), "stand.unreadable", JSON.stringify(bad));
   assert.equal(codeOf({ format: FORMAT + 1, ganzAnders: true }), "stand.newer");
   assert.equal(codeOf({ ...good, state: { ...STATE, schemaVersion: 2 } }), "stand.newer");
+  for (const old of [{ ...good, format: FORMAT - 1 }, { ...good, state: { ...STATE, schemaVersion: 0 } }]) assert.equal(codeOf(old), "stand.older", JSON.stringify(old));
+  assert.equal(codeOf({ ...good, format: FORMAT - 1, state: { ...STATE, schemaVersion: 2 } }), "stand.newer");
   assert.equal(codeOf({ ...good, game: "hauptspiel" }), "stand.other-game");
 });
 
@@ -26,7 +28,7 @@ test("FA-E-58: Unbekannte Felder bleiben erhalten, fehlende Anzeige macht keinen
   assert.deepEqual(more.record.neu, [1]);
   const bare = readRecord(JSON.stringify({ format: FORMAT, game: "demo", state: STATE, label: 3, playedMs: "lang" }), "demo");
   assert.ok(bare.ok);
-  assert.deepEqual([bare.record.label, bare.record.playedMs, bare.record.state], [{ chapter: "", place: "" }, 0, STATE]);
+  assert.deepEqual([bare.record.label, bare.record.playedMs, bare.record.run, bare.record.state], [{ chapter: "", place: "" }, 0, "", STATE]);
 });
 
 test("FA-E-58: Ein passender Stand bleibt, wie er ist, auch mit unbekanntem Flag", () => {
@@ -83,6 +85,8 @@ test("FA-E-56: Ein kurzes Spiel verdrängt in „vorher“ kein längeres, sonst
   assert.equal(after(short, "{kaputt"), short, "kurz gegen beschädigt");
   const newer = JSON.stringify({ format: FORMAT + 1 });
   assert.equal(after(short, newer), newer, "kurz gegen eine neuere Fassung");
+  const older = JSON.stringify({ format: FORMAT - 1 });
+  assert.deepEqual([after(short, older), after(older, long)], [older, older], "eine ältere Fassung ist nicht beschädigt");
   // Geladen aus `vorher`: Der lange Stand spielt in `auto` weiter und bleibt auch liegen, wie er war. Der kurze ist weg.
   assert.equal(after(short, long, { ...recordOf({ ...STATE, room: "buehne" }), playedMs: SHORT_GAME_MS + 1 }), long, "Tausch, kurz gegen lang");
   assert.equal(after(long, short, { ...recordOf(STATE), playedMs: SHORT_GAME_MS }), long, "Tausch, lang gegen kurz");
@@ -105,8 +109,51 @@ test("FA-E-56: Voller oder gesperrter Speicher meldet sich und verliert nichts",
   assert.equal(start(old, size).slots.save(same, "raum"), undefined);
 
   const denied = () => { throw new Error("gesperrt"); };
-  for (const storage of [undefined, { getItem: denied, setItem: denied }]) {
+  for (const storage of [undefined, { getItem: denied, setItem: denied, removeItem: denied }]) {
     const slots = createSlots({ storage, game: "demo" });
     assert.deepEqual([slots.read("auto"), slots.save(recordOf(STATE))?.message], [undefined, "Dieser Browser lässt kein Speichern zu."]);
+  }
+});
+
+const played = (minutes: number, run = "a", room = "foyer") => ({ ...recordOf({ ...STATE, room }), run, playedMs: minutes * 60_000 });
+
+test("FA-E-56: Was ein anderer Tab geschrieben hat, geht nach „vorher“, bevor dieser Tab es ersetzt, auch beim Raumwechsel", () => {
+  for (const keep of [undefined, "raum"] as const) {
+    const begun = JSON.stringify(played(10)), { storage, slots, at } = start({ auto: begun, vorher: JSON.stringify(played(90, "alt")) }), hour = JSON.stringify(played(70));
+    assert.equal(slots.overtaken(), false);
+    storage.setItem(slotKey("demo", "auto"), hour);
+    assert.equal(slots.overtaken(), true);
+    assert.equal(slots.save(played(11), keep), undefined);
+    assert.deepEqual([slots.overtaken(), at("vorher"), at("raum")], [false, hour, keep && begun], "in raum gehört nur der eigene Stand");
+  }
+  // Lässt er sich nicht aufheben, bleibt er in `auto`.
+  const auto = JSON.stringify(played(10)), hour = JSON.stringify(played(70)), full = start({ auto }, slotKey("demo", "auto").length + hour.length);
+  full.storage.setItem(slotKey("demo", "auto"), hour);
+  assert.deepEqual([full.slots.save(played(11))?.code, full.at("auto")], ["stand.storage", hour]);
+});
+
+test("FA-E-56: Zwei Tabs, die zugleich spielen, schreiben „vorher“ nicht bei jedem Sichern neu", () => {
+  const { storage, slots: a, at } = start({ auto: JSON.stringify(played(10)) }), b = createSlots({ storage, game: "demo" }), kept = new Set<string | undefined>();
+  for (let i = 1; i <= 20; i++) {
+    a.save(played(10 + i / 60));
+    b.save(played(70 + i / 60));
+    if (i > 1) kept.add(at("vorher"));
+  }
+  assert.equal(a.save(played(11)), undefined);
+  assert.deepEqual([kept.size, at("vorher")], [1, JSON.stringify(played(70 + 1 / 60))], "das weiteste Spiel, einmal kopiert");
+  // Erst wenn der andere Tab 5 Minuten weiter ist, lohnt eine neue Kopie. Ein anderer Durchgang ist immer eine wert.
+  b.save(played(76));
+  a.save(played(12));
+  assert.equal(at("vorher"), JSON.stringify(played(76)));
+  b.save(played(20, "b"));
+  a.save(played(13));
+  assert.equal(at("vorher"), JSON.stringify(played(20, "b")));
+});
+
+test("FA-E-56: Passt nach der Kopie in „raum“ der laufende Stand nicht mehr, sichert das Spiel ohne sie", () => {
+  const old = text("foyer"), next = { ...recordOf(STATE), extra: "x".repeat(100) }, size = slotKey("demo", "auto").length + JSON.stringify(next).length;
+  for (const raum of [undefined, "kurz"]) {
+    const g = start({ auto: old, ...(raum && { raum }) }, size + slotKey("demo", "raum").length + old.length - 1);
+    assert.deepEqual([g.slots.save(next, "raum"), g.at("auto"), g.at("raum")], [undefined, JSON.stringify(next), raum]);
   }
 });

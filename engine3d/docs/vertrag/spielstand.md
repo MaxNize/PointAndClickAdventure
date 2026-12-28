@@ -10,6 +10,7 @@ Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/archit
 {
   "format": 1,
   "game": "hauptspiel",
+  "run": "k3v9x0q2ma",
   "figure": "vita",
   "savedAt": "2026-12-27T20:14:05.000Z",
   "build": "d377c6ad",
@@ -23,12 +24,18 @@ Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/archit
 |---|---|
 | `format` | Fassung der Hülle. Steigt nur, wenn ein älteres Spiel den Stand sonst falsch verstünde |
 | `game`, `figure` | Spiel und gewählte Spielfigur. Texte und Flags passen nur zu ihr |
+| `run` | Nummer des Durchgangs. Sie entsteht zufällig mit jedem neuen Spiel und bleibt beim Fortsetzen gleich. So lässt sich erkennen, ob etwa `raum` noch zum Spiel davor gehört. Kein Bezug zu Person oder Gerät. Fehlt sie, lädt der Stand trotzdem und bekommt beim nächsten Sichern eine |
 | `savedAt`, `playedMs` | Zeitpunkt und gespielte Zeit |
 | `build` | Codestand, der geschrieben hat. Ein `+` heißt: mit Änderungen, die nicht eingecheckt waren |
 | `label` | Kapitel und Ort für die Anzeige. Beides steht auch dann noch da, wenn es den Raum nicht mehr gibt |
 | `state` | Zustand des Spielkerns |
 
-Beim Lesen zählt zuerst `format`. Unbekannte Felder bleiben erhalten. Fehlt etwas, das nur der Anzeige dient, lädt der Stand trotzdem.
+Beim Lesen zählen zuerst `format` und `state.schemaVersion`. Unbekannte Felder der Hülle bleiben erhalten. Fehlt etwas, das nur der Anzeige dient, lädt der Stand trotzdem.
+
+**Wer eine Fassung erhöht, liest die alten weiter.** `readRecord` in `record.ts` hebt sie dann auf die neue. Ohne das meldet das Spiel für jeden alten Stand `stand.older`. Er gilt nicht als beschädigt und behält seinen Schutz in `vorher`, lädt aber nicht.
+
+- **Hülle:** Ein neues Feld braucht keine neue Fassung, wenn es beim Lesen fehlen darf.
+- **`state`:** Der Kern lehnt unbekannte Felder ab. Jedes neue Feld dort braucht deshalb eine höhere `schemaVersion`.
 
 ## Plätze
 
@@ -45,6 +52,8 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 
 - Bevor ein anderes Spiel `auto` ersetzt, wandert der alte Text unverändert nach `vorher`. Klappt das nicht, bleibt `auto`, wie es ist, und das Spiel meldet `stand.storage`.
 - Ein beschädigter Stand verdrängt keinen brauchbaren aus `vorher` oder `raum`.
+- Liegt in `auto` beim Ersetzen etwas anderes, als die Seite beim Öffnen fand oder zuletzt schrieb, hat ein anderer Tab gesichert. Auch dieser Stand wandert zuerst nach `vorher`, siehe [Zwei Tabs](#zwei-tabs). Nach `raum` kommt nur, was die Seite selbst kennt.
+- `raum` ist eine Zugabe. Fehlt für beide der Platz, sichert das Spiel ohne diese Kopie.
 - `vorher` hält genau ein Spiel, und zwar das letzte. **Ausnahme:** Ein Spiel mit weniger als 5 Minuten Spielzeit (`playedMs`, `SHORT_GAME_MS` in `slots.ts`) verdrängt dort kein längeres. Zweimal „Neues Spiel“ kurz nacheinander kostet also nicht das lange Spiel davor.
 
 **Was dabei verloren geht:** Der kurze Stand. Er liegt in `auto`, bis das nächste Spiel zum ersten Mal sichert, danach gibt es ihn nicht mehr. Das gilt auch beim Laden aus `vorher`: Der lange Stand spielt in `auto` weiter und bleibt zugleich in `vorher` liegen, wie er war.
@@ -61,6 +70,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 | Raum unbekannt | lädt nicht | `stand.room-gone` |
 | kein JSON, falsches Schema | lädt nicht | `stand.unreadable` |
 | neuere Fassung | lädt nicht | `stand.newer` |
+| ältere Fassung, die das Spiel nicht mehr liest | lädt nicht | `stand.older` |
 | anderes Spiel | lädt nicht | `stand.other-game` |
 
 **Ein umbenanntes Flag erkennt niemand.** Der alte Name bleibt im Stand, der neue fehlt, und an dieser Stelle geht es vielleicht nicht weiter. Solange es keine Umbenennung je Flag gibt, behältst du Namen bei oder nimmst in Kauf, dass alte Stände dort hängen.
@@ -72,9 +82,15 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 - **Mitten in einer Szene nie.** Wer dort aufhört, erlebt sie beim Fortsetzen noch einmal ganz.
 - **Titel und Eröffnung** sichern nichts. Ersetzt ein Spiel einen anderen Stand in `auto`, wartet es damit, bis der Spieler darin etwas tut: gehen, ansehen, nehmen, antworten. Eine Szene am Anfang läuft von selbst und zählt nicht, einen Satz wegklicken auch nicht. Liegt in `auto` nichts, sichert es gleich.
 - **Nach dem Spielende** bleibt der Stand vor der letzten Szene.
-- **Zwei Tabs:** Der letzte Schreiber gewinnt.
 
 Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert hat. Geht das Sichern nicht, sagt es ein Satz, einmal je Sitzung.
+
+### Zwei Tabs
+
+- **Ein Tab stand im Titel, während im anderen gespielt wurde:** `resume()` vergleicht `auto` mit dem Text vom Öffnen. Weicht er ab, gibt es den Auftrag `auto` und lädt die Seite neu, höchstens einmal je Klick. Bis dahin sichert sie nichts mehr. Ist `auto` leer oder gesperrt, geht es ohne Neuladen weiter.
+- **Beide spielen:** In `auto` gewinnt der letzte Schreiber. Den Stand des anderen Tabs hebt er vorher in `vorher` auf, mit den Regeln von oben und einer dazu: Liegt dort schon ein Stand desselben Durchgangs (`run`), ersetzt ihn der andere erst, wenn er mindestens 5 Minuten Spielzeit weiter ist (`SHORT_GAME_MS`). Sonst schrieben beide `vorher` bei jedem Sichern neu.
+
+**Was das heißt:** Vom weitesten Stand eines Durchgangs fehlen in `vorher` höchstens 5 Minuten. Der Tab mit weniger Spielzeit hat keine eigene Kopie. Spielen die Tabs verschiedene Durchgänge, liegt in `vorher` immer der jeweils andere, dann wechselt der Inhalt mit jedem Wechsel des Tabs.
 
 ## Womit eine Seite beginnt
 
@@ -102,4 +118,7 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 
 ## Wenn Kapitel 1 ins Hauptspiel umzieht
 
-Räume, Flags und Gegenstände behalten ihre Namen, und `since` steht schon im Stand ([Schicht](schicht.md)). Ein Stand von `kapitel1` ist dann ein gültiger Stand des Hauptspiels. Der Umzug muss nur ergänzen, dass das Hauptspiel auch dessen Schlüssel und `game: "kapitel1"` annimmt.
+Räume, Flags und Gegenstände behalten ihre Namen, und `since` steht schon im Stand ([Schicht](schicht.md)). Ein Stand von `kapitel1` ist dann ein gültiger Stand des Hauptspiels. Der Umzug muss nur ergänzen, dass das Hauptspiel auch dessen Schlüssel und `game: "kapitel1"` annimmt. Zwei Dinge gehören dazu:
+
+- **Haben beide Spiele einen Stand in `auto`,** gilt der mit dem neuesten `savedAt`. Der andere geht nach `vorher`.
+- **`label.chapter` ist heute der Titel des Spiels.** Im Hauptspiel stimmt er für Kapitel 1 nicht mehr, der Umzug bestimmt ihn neu.

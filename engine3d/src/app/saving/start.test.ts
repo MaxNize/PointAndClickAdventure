@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { setMaxListeners } from "node:events";
 import test, { type TestContext } from "node:test";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import { createTitleGate } from "../../ui/title/gate.ts";
@@ -89,6 +90,7 @@ test("FA-E-58: Lädt der Inhalt nicht, bietet der Titel trotzdem „Neues Spiel�
 });
 
 const events = new EventTarget();
+setMaxListeners(0, events);
 /** Eine Sitzung mit laufendem Kern. `pass` rechnet Bilder zu 50 ms. */
 function playing(setup: Setup) {
   Object.assign(globalThis, { addEventListener: events.addEventListener.bind(events), document: Object.assign(new EventTarget(), { hidden: true }) });
@@ -96,7 +98,7 @@ function playing(setup: Setup) {
   const autosave = page.session.attach({ ctx: { host }, onFrame: (l: (t: { dt: number }) => void) => { frames.add(l); return () => {}; }, player: { value: "lio" } } as never)!;
   autosave.arm();
   const at = (slot: Slot) => page.storage.map.get(slotKey("demo", slot));
-  return { ...page, host, at, pass(seconds: number) { for (let i = 0; i < seconds * 20; i++) { host.frame(50); for (const l of frames) l({ dt: 0.05 }); } } };
+  return { ...page, get reloads() { return page.reloads; }, host, at, pass(seconds: number) { for (let i = 0; i < seconds * 20; i++) { host.frame(50); for (const l of frames) l({ dt: 0.05 }); } } };
 }
 
 test("FA-E-56: Nur ein unverändert fortgesetzter Stand macht in „auto“ weiter, jeder andere Anfang hebt ihn auf", (t) => {
@@ -119,4 +121,42 @@ test("FA-E-56: Beim Verlassen der Seite kommt der letzte Schritt noch in den Spe
   events.dispatchEvent(new Event("pagehide"));
   const { state, build, figure, label, playedMs } = JSON.parse(game.at("auto")!) as ReturnType<typeof recordOf>;
   assert.deepEqual([state.flags, build, figure, label, playedMs], [["probe.a"], "test", "lio", { chapter: "Demo", place: content.rooms.get("galerie")!.def.name }, 1500]);
+});
+
+test("FA-E-57: Hat ein anderer Tab weitergespielt, lädt „Fortsetzen“ dessen Stand, genau einmal, und die alte Seite sichert nichts mehr", () => {
+  const same = open({ slots: { auto: saved() } }), go = ({ session: { offer } }: ReturnType<typeof open>) => { assert.ok(offer && "resume" in offer); offer.resume(); };
+  go(same);
+  assert.deepEqual([same.reloads, same.tab.map.size], [0, 0]);
+
+  const old = playing({ slots: { auto: saved() } }), hour = saved({ flags: ["stunde.spaeter"] });
+  old.storage.map.set(slotKey("demo", "auto"), hour);
+  go(old);
+  old.host.runtime.setFlag("probe.a");
+  old.pass(2);
+  events.dispatchEvent(new Event("pagehide"));
+  assert.deepEqual([old.reloads, old.tab.map.get("kabinett3d.auftrag.demo"), old.at("auto"), old.at("vorher")], [1, "auto", hour, undefined]);
+  const next = open({ slots: { auto: hour }, order: "auto" });
+  go(next);
+  assert.deepEqual([next.session.state?.flags, next.session.start.chosen, next.reloads], [["stunde.spaeter"], true, 0]);
+
+  // Ein anderer Platz bleibt gewählt, und ohne Stand oder mit gesperrtem Speicher gibt es nichts neu zu laden.
+  const chosen = open({ slots: { auto: saved(), 1: saved() }, order: "1" }), gone = open({ slots: { auto: saved() } }), locked = open({ slots: { auto: saved() } });
+  chosen.storage.map.set(slotKey("demo", "auto"), hour);
+  gone.storage.map.clear();
+  locked.storage.getItem = () => { throw new Error("gesperrt"); };
+  for (const page of [chosen, gone, locked]) { go(page); assert.equal(page.reloads, 0); }
+});
+
+test("FA-E-56: Die Nummer des Durchgangs bleibt beim Fortsetzen gleich und ist bei jedem neuen Spiel eine andere", () => {
+  const runOf = (setup: Setup) => {
+    const game = playing(setup), { x, y } = game.host.runtime.state.player;
+    assert.ok(game.host.runtime.dispatch({ type: "walkTo", point: [x, y] }).ok);
+    game.host.runtime.setFlag("probe.a");
+    game.pass(2);
+    return (JSON.parse(game.at("auto")!) as ReturnType<typeof recordOf>).run;
+  };
+  assert.equal(runOf({ slots: { auto: saved() } }), "probe");
+  const fresh = [runOf({}), runOf({ slots: { auto: saved() }, order: "neu" }), runOf({ slots: { auto: saved({}, { run: undefined }) } })];
+  for (const run of fresh) assert.match(run, /^[a-z0-9]{6,}$/);
+  assert.equal(new Set([...fresh, "probe"]).size, 4);
 });
