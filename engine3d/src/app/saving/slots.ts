@@ -11,8 +11,9 @@ export const OWN = ["1", "2", "3"] as const satisfies readonly Slot[];
 export type OwnSlot = (typeof OWN)[number];
 export type SlotStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 /**
- * Unter dieser Spielzeit (ms) verdrängt ein Spiel in `vorher` kein längeres: Zweimal „Neues Spiel“ kostet sonst das lange davor. So viel
- * muss auch ein anderer Tab im selben Spiel weiter sein als der Stand in `vorher`, damit er ihn dort ersetzt.
+ * Unter dieser Spielzeit (ms) seit dem Laden verdrängt ein Spiel in `vorher` kein längeres: Zweimal „Neues Spiel“ oder ein Blick in zwei
+ * Plätze kostet sonst das lange davor. So viel muss auch ein anderer Tab im selben Spiel weiter sein als der Stand in `vorher`, damit er ihn
+ * dort ersetzt.
  */
 export const SHORT_GAME_MS = 5 * 60_000;
 /** So beginnt die Nummer (`run`) jedes Durchgangs, den ein Tester mit einer Szene oder Datei begonnen hat (src/dev). */
@@ -47,10 +48,13 @@ export function createSlots({ storage, game }: { storage: SlotStorage | undefine
   /** Was diese Seite in `auto` kennt: beim Öffnen gefunden oder zuletzt geschrieben */
   let mine = peek("auto");
   const overtaken = () => { const there = peek("auto"); return there !== undefined && there !== mine; };
-  /** Gespielte Zeit. Beschädigt zählt nichts. Was nur dieses Spiel nicht lesen kann, etwa eine neuere Fassung, gilt als lang. */
+  /**
+   * Zeit (ms), die nur in diesem Stand steckt: gespielt seit dem Laden, denn was davor war, liegt noch auf dem Platz. Ohne die Angabe zählt
+   * alles. Beschädigt zählt nichts. Was nur dieses Spiel nicht lesen kann, etwa eine neuere Fassung, gilt als lang.
+   */
   function playedIn(text: string): number {
     const read = readRecord(text, game);
-    if (read.ok) return read.record.playedMs;
+    if (read.ok) return read.record.sinceLoadMs ?? read.record.playedMs;
     return read.error.code === "stand.unreadable" ? -1 : Infinity;
   }
   function isTest(text: string): boolean {

@@ -15,6 +15,7 @@ Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/archit
   "savedAt": "2026-12-27T20:14:05.000Z",
   "build": "d377c6ad",
   "playedMs": 843000,
+  "sinceLoadMs": 843000,
   "label": { "chapter": "Prolog", "place": "Zimmer" },
   "state": { "schemaVersion": 1, "room": "zimmer", "player": { "x": 640, "y": 520, "facing": "left" }, "inventory": [], "flags": [] }
 }
@@ -26,6 +27,7 @@ Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/archit
 | `game`, `figure` | Spiel und gewählte Spielfigur. Texte und Flags passen nur zu ihr |
 | `run` | Nummer des Durchgangs. Sie entsteht zufällig mit jedem neuen Spiel und bleibt beim Fortsetzen gleich. So lässt sich erkennen, ob etwa `raum` noch zum Spiel davor gehört. Kein Bezug zu Person oder Gerät. Fehlt sie, lädt der Stand trotzdem und bekommt beim nächsten Sichern eine |
 | `savedAt`, `playedMs` | Zeitpunkt und gespielte Zeit |
+| `sinceLoadMs` | Teil von `playedMs`, der nur in diesem Stand steckt: gespielt seit dem Laden. „Fortsetzen“ zählt weiter. Lädt man einen anderen Platz oder beginnt neu, zählt es ab 0. Freiwillig: Fehlt es, gilt `playedMs` |
 | `build` | Codestand, der geschrieben hat. Ein `+` heißt: mit Änderungen, die nicht eingecheckt waren |
 | `label` | Kapitel und Ort für die Anzeige. `label.chapter` ist der Kapitelname, nicht der Name des Spiels (`chapter` in `tools/lib/games.mjs`, sonst dessen `title`). Beides steht auch dann noch da, wenn es den Raum nicht mehr gibt |
 | `state` | Zustand des Spielkerns |
@@ -54,7 +56,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 - Ein beschädigter Stand verdrängt keinen brauchbaren aus `vorher` oder `raum`.
 - Liegt in `auto` beim Ersetzen etwas anderes, als die Seite beim Öffnen fand oder zuletzt schrieb, hat ein anderer Tab gesichert. Auch dieser Stand wandert zuerst nach `vorher`, siehe [Zwei Tabs](#zwei-tabs). Nach `raum` kommt nur, was die Seite selbst kennt.
 - `raum` ist eine Zugabe. Fehlt für beide der Platz, sichert das Spiel ohne diese Kopie.
-- `vorher` hält genau ein Spiel, und zwar das letzte. **Ausnahme:** Ein Spiel mit weniger als 5 Minuten Spielzeit (`playedMs`, `SHORT_GAME_MS` in `slots.ts`) verdrängt dort kein längeres. Zweimal „Neues Spiel“ kurz nacheinander kostet also nicht das lange Spiel davor.
+- `vorher` hält genau ein Spiel, und zwar das letzte. **Ausnahme:** Ein Spiel mit weniger als 5 Minuten seit dem Laden (`sinceLoadMs`, `SHORT_GAME_MS` in `slots.ts`) verdrängt dort kein längeres. Zweimal „Neues Spiel“ kurz nacheinander oder ein kurzer Blick in zwei Plätze kostet also nicht das lange Spiel davor. Was ein geladener Stand schon vorher an Spielzeit hatte, zählt nicht: Es liegt noch auf seinem Platz.
 - Ein Stand, dessen `run` mit `test-` beginnt, verdrängt nie einen anderen aus `vorher`: So beginnt die Nummer, wenn ein Tester an einer Szene oder mit einer Datei anfängt ([Stand ohne Platz](#stand-ohne-platz)).
 
 **Was dabei verloren geht:** Der kurze Stand. Er liegt in `auto`, bis das nächste Spiel zum ersten Mal sichert, danach gibt es ihn nicht mehr. Das gilt auch beim Laden aus `vorher`: Der lange Stand spielt in `auto` weiter und bleibt zugleich in `vorher` liegen, wie er war.

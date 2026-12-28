@@ -52,6 +52,9 @@ function runOf(resumed: Start["resumed"]): string {
   return resumed.slot ? resumed.record.run || newRun() : TEST_RUN + newRun();
 }
 
+/** Zeit (ms) seit dem Laden: Nur „Fortsetzen“ zählt weiter. Ein anderer Platz beginnt bei 0, sein Stand liegt dort ja noch (`stays` in slots.ts). */
+const sinceLoad = (resumed: Start["resumed"]): number => (resumed?.slot === "auto" ? resumed.record.sinceLoadMs ?? resumed.record.playedMs : 0);
+
 function report({ resumed, problem, setback }: Start, content: ContentIndex | undefined): string | undefined {
   for (const e of [problem, setback]) if (e) console.warn(`${e.code}: ${e.message}`);
   if (!resumed) return undefined;
@@ -92,6 +95,7 @@ export function createSession(deps: Deps): Session {
   }
   const wrap: Session["wrap"] = ({ ctx: { host }, player }, state) => ({
     format: FORMAT, game: game.id, run, figure: player.value, savedAt: new Date().toISOString(), build, playedMs: Math.round((resumed?.record.playedMs ?? 0) + host.clock),
+    sinceLoadMs: Math.round(sinceLoad(resumed) + host.clock),
     label: { chapter: game.chapter, place: placeOf(state.room, host.runtime.content) }, state,
   });
   const latest = () => { const read = slots.read("auto"); return read?.ok && read.record.run === run ? read.record : undefined; };
