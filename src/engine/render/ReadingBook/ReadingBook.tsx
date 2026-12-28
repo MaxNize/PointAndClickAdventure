@@ -1,5 +1,5 @@
 // Lesbares Buch (FA-E-78): schlichte Doppelseite auf dem Papier des Rezeptbuchs, dessen Stylesheet sie mitbenutzt. Was offen ist,
-// sagt der Kern (`state.book`), hier entstehen nur Befehle. Anders als das Rezeptbuch hält dieses Buch die Uhr des Spiels nie an.
+// sagt der Kern (`state.book`), hier entstehen nur Befehle. Anders als das Rezeptbuch in 3D hält dieses Buch die Uhr des Spiels nie an.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from "react";
 import { readBook } from "../../core/books/book.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";

@@ -48,7 +48,8 @@ Beide Wege nennen dieselbe Datei, der Text kann nicht abweichen.
 ## Zur Laufzeit
 
 - `openBook` hält die Effektliste an, bis das Buch zu ist, wie ein Gespräch. Aus einer Antwort heraus geht es auch, die Antworten sind solange verdeckt.
-- **Die Zeit im Spiel läuft weiter.** Das Rezeptbuch hält sie an, ein lesbares Buch nicht.
+- **Die Zeit im Spiel läuft weiter.** Das gilt in 2D und 3D. Das Rezeptbuch hält sie nur in der 3D-Fassung an.
+- In der 3D-Fassung erscheint ein Buch nach einem Raumwechsel erst, wenn die Fahrt durch die Tür vorbei ist, wie die Antworten eines Gesprächs.
 - Befehle: `read(item)` öffnet das Buch aus dem Inventar, `turnPage(by)` blättert mit `1` oder `-1` eine Seite, `closeBook()` schließt es. Vor der ersten und nach der letzten Seite passiert beim Blättern nichts. `turnPage` und `closeBook` nimmt der Kern auch an, während ein Skript läuft.
 - **Der Kern schließt es selbst,** wenn der Spieler eine Zwischensequenz überspringt, und beim Abspielen eines [Lösungswegs](ablauf.md#lösungsweg): Dort liest niemand, der nächste Schritt soll folgen.
 - Offenes Buch und Seite sind flüchtig. Solange es offen ist, wird nicht gespeichert, nach dem Laden ist es zu. Das Format des Spielstands bleibt gleich.

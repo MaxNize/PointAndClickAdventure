@@ -29,3 +29,8 @@ test("FA-E-78: die Oberfläche gibt nur dem Rezeptbuch die Uhr zum Anhalten", ()
   const folder = new URL("../../../src/engine/render/ReadingBook/", import.meta.url);
   for (const file of fs.readdirSync(folder)) assert.doesNotMatch(fs.readFileSync(new URL(file, folder), "utf8"), /\bhold\b/, file);
 });
+
+test("FA-E-78: Nach einer Tür erscheint das Buch wie die Antworten erst, wenn die Fahrt vorbei ist", () => {
+  const app = fs.readFileSync(new URL("../App3D.tsx", import.meta.url), "utf8");
+  for (const part of ["ReadingBook", "DialogChoices"]) assert.match(app, new RegExp(`\\{!held && <${part} runtime=\\{runtime\\} />\\}`), part);
+});
