@@ -66,8 +66,8 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing): 
   start("sleeve");
   for (const side of ["r", "l"] as const) {
     const hand = (at: Surface): Surface => (side === "r" ? at : mirrored(at)), smoothArm = sleeveAt(arm, side), from = cloth.count;
-    // Saum: umgeschlagen, mit Steppnaht 2 cm darüber. Die letzten Zeilen laufen innen zurück.
-    const TURN = [[1, -0.0011, 0.0009], [0.996, -0.0024, 0], [0.955, -0.0026, 0], [0.88, -0.003, 0]] as const;
+    // Saum: umgeschlagen, mit Steppnaht 2 cm darüber. Die letzten Zeilen laufen innen zurück, dann beginnt das dunkle Futter und geht ohne Kante in den Boden über.
+    const TURN = [[1, -0.0011, 0.0009], [0.996, -0.0024, 0], [0.985, -0.0025, 0]] as const, LINED = [[0.99, -0.0022], [0.95, -0.0024], [0.9, -0.003]] as const;
     cloth.grid(COLS, ROWS + TURN.length, hand((u, v) => {
       const j = Math.round(v * (ROWS + TURN.length)), a = u * Math.PI * 2, w = Math.min(1, j / ROWS), t = (Math.max(0, w - TUCK) / (1 - TUCK)) * END;
       if (j > ROWS) { const [back, lift, down] = TURN[j - ROWS - 1]!; return around(arm, side, a, END * back + down, lift); }
@@ -79,6 +79,6 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing): 
     lining.grid(16, 4, hand((a, b) => { const u = mix(0.5, 1, a), v = mix(0, TUCK + 0.03, b), p = smoothArm(u, v); return p.addScaledVector(armhole(u).lerp(v3(0.085, 1.286, 0), 0.4).sub(p).normalize(), 0.0009); }), { flip: true });
     // Boden im Ärmel. Er endet erst im Inneren des Handgelenks: Dreht sich die Hand, bliebe sonst neben ihr ein Spalt, durch den man in den Raum sieht.
     const wrist = (u: number, t: number) => { const a = u * Math.PI * 2; return arm.at(t).addScaledVector(arm.x, Math.sin(a) * 0.0002).addScaledVector(arm.z(t), Math.cos(a) * 0.0002); };
-    lining.grid(24, 3, hand((u, v) => around(arm, side, u * Math.PI * 2, 1.73, -0.0032).lerp(wrist(u, 1.69), v)), { closed: true });
+    lining.grid(24, 5, hand((u, v) => { const j = Math.round(v * 5), row = LINED[j]; return row ? around(arm, side, u * Math.PI * 2, END * row[0], row[1]) : around(arm, side, u * Math.PI * 2, 1.73, -0.0032).lerp(wrist(u, 1.69), (j - 2) / 3); }), { closed: true, flip: false });
   }
 }
