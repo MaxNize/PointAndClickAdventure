@@ -39,14 +39,15 @@ function heap(kit: Kit, { seed, count, r, h, spill = 0 }: Heap, only: (i: number
 const core = (kit: Kit, { r, h }: Pick<Heap, "r" | "h">): BufferGeometry => kit.lathe([[0, 0], [r * 0.97, 0], [r * 0.5, h * 0.44], [0, h * 0.92]], { segments: 20, bevel: 0 });
 /**
  * Gold in kaltem Licht: Kapitel 1 leuchtet blau, und Blau auf dem gelben `gold` gibt Grün. Seinen Ton hält nur, was selbst leuchtet. Deshalb
- * glimmt der Haufen in vier Stufen, der Kern dunkel wie Kupfer, wenige Münzen hell. Dazwischen liegt rötliches `messing` und spiegelt den
+ * glimmt der Haufen in Stufen, der Kern dunkel wie Kupfer, wenige Münzen hell. `tone: -1` nimmt ihnen das weiße Sonnenlicht, sonst wird es
+ * blass. Dazwischen liegt rötliches `messing` und spiegelt den
  * Raum, ohne blanke Kanten, denn die wären wieder gelb.
  */
-const glowing = (kit: Kit, g: BufferGeometry, material: MaterialName, glow: number): Object3D => { const mesh = kit.mesh(g, material, { castShadow: false }); mesh.userData.glow = glow; return mesh; };
+const glowing = (kit: Kit, g: BufferGeometry, material: MaterialName, glow: number): Object3D => { const mesh = kit.mesh(kit.paint(g, { tone: -1 }), material, { castShadow: false }); mesh.userData.glow = glow; return mesh; };
 const warm = (kit: Kit, g: BufferGeometry): Object3D => { kit.paint(g, { tone: 0.6, wear: 0, dirt: 0 }).userData.painted = true; return kit.mesh(g, "messing"); };
 const PILE: Heap = { seed: "gold", count: 120, r: 0.083, h: 0.1, spill: 0.2 };
 /** Wohin eine Münze gehört, reihum: 0 Messing, 1 matt, 2 satt, 3 hell */
-const SHARE = [1, 2, 0, 1, 2, 1, 0, 2, 1, 2, 0, 1, 3], LEVELS = [0, 0.2, 0.4, 0.9];
+const SHARE = [1, 2, 0, 1, 2, 1, 0, 2, 1, 2, 0, 1, 3], LEVELS = [0, 0.16, 0.3, 0.75];
 const pile = (kit: Kit): Object3D[] => LEVELS.map((glow, level) => { const some = heap(kit, PILE, (i) => SHARE[i % SHARE.length] === level); return level ? glowing(kit, some, "leuchten-gold", glow) : warm(kit, some); });
 const metal = (kit: Kit, g: BufferGeometry, material: MaterialName) => kit.mesh(kit.paint(g, { tone: 0.6, wear: 0.4, dirt: 0.05 }), material);
 /** Gold, das über den Rand fiel, liegt auf dem Hocker und am Fuß der Waage */
@@ -66,7 +67,7 @@ export function dinge(kit: Kit): Object3D[] {
     // Allein liegt die Spange auf der Schale, zusammen mit dem Buch obenauf (beigabe.json hebt sie)
     thing(kit, "spange", kit.group(set(haarspange(kit), [0, 0.003, 0.015], [8, -14, 0], [1, 1, 1]))),
     thing(kit, "silber", metal(kit, kit.merge(core(kit, { r: 0.066, h: 0.05 }), heap(kit, { seed: "silber", count: 62, r: 0.066, h: 0.05 })), "stahl-blank")),
-    thing(kit, "gold", kit.group(...pile(kit), glowing(kit, core(kit, PILE), "leuchten-kupfer", 0.45))),
+    thing(kit, "gold", kit.group(...pile(kit), glowing(kit, core(kit, PILE), "leuchten-kupfer", 0.3))),
   ];
 }
 /** Steht nicht auf der Schale, sondern am Boden des Modells */

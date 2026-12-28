@@ -41,7 +41,7 @@ function fabric(kit: Kit, columns: number, fine: number): BufferGeometry {
     keep.push(...v);
   }
   sheet.setIndex(keep);
-  return kit.paint(sheet, { tone: -1, where: ([, y, z]) => (y > 0.04 ? Math.max(...STRIPES.map((s, i) => 1 - Math.max(0, Math.abs(z - s) - (i ? 0.003 : 0.0085)) / 0.003), 0) : 0) });
+  return kit.paint(sheet, { tone: -1, where: ([, y, z]) => (y > 0.04 || y < 0.012 ? Math.max(...STRIPES.map((s, i) => 1 - Math.max(0, Math.abs(z - s) - (i ? 0.003 : 0.0085)) / 0.003), 0) : 0) });
 }
 const ragged = (a: number): number => 1 + 0.16 * Math.sin(a * 3 + 1) + 0.12 * Math.sin(a * 7 + 0.4);
 
@@ -74,7 +74,7 @@ function fringe(kit: Kit): BufferGeometry {
 
 /**
  * Fürs Inventar hängt es an der hinteren Kante: oben zusammengerafft, unten fällt es in weichen Falten auseinander. Flach wäre es auf
- * 64 Bildpunkten nur ein Rechteck wie das Buch.
+ * 64 Bildpunkten nur ein Rechteck wie das Buch. Es dreht sich dort, deshalb hat auch die Rückseite Fransen.
  */
 function hang(kit: Kit, flat: BufferGeometry): BufferGeometry {
   // `kit.deform` verlöre Webstreifen und gemalte Fäden
@@ -92,7 +92,7 @@ export function wolltuch(kit: Kit, fine = 44, hanging = false): Object3D {
   const own = (g: BufferGeometry) => { const out = hanging ? hang(kit, g) : g; out.userData.painted = true; return out; };
   return kit.group(
     kit.mesh(own(fabric(kit, Math.round(fine * 1.6), fine)), "papier"),
-    kit.mesh(own(kit.paint(kit.merge(fringe(kit), hole(kit)), { tone: 0.8 })), "papier"),
+    kit.mesh(own(kit.paint(kit.merge(fringe(kit), hole(kit), ...(hanging ? [kit.place(fringe(kit), { rotate: [0, 0, 180], at: [0, 4 * STEP, 0] })] : [])), { tone: 0.8 })), "papier"),
     kit.mesh(own(kit.paint(darn(kit), { tone: 0.85 })), "samt", { castShadow: false }),
   );
 }

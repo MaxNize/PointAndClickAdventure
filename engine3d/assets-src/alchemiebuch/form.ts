@@ -39,12 +39,12 @@ function spine(kit: Kit): { back: BufferGeometry; strip: BufferGeometry; thread:
   return { back: kit.paint(shell(0, 0.001, HIGH - 0.001, 0.002), { tone: -0.3 }), strip: own(patch), thread: own(kit.paint(kit.merge(...stitch), { tone: -0.8 })) };
 }
 
-/** Deckelbild: Kolben im Kreis, darüber drei Blasen. Leicht berieben. Dick genug für das Fach im Inventar, dort ist das Buch 64 Bildpunkte hoch. */
+/** Deckelbild: Kolben im Kreis, darüber drei Blasen. Matt: Messing blitzte in der Sonne grünlich auf. Dick genug für das Fach im Inventar, dort ist das Buch 64 Bildpunkte hoch. */
 function picture(kit: Kit, side: 1 | -1): BufferGeometry {
   const at = (x: number, y: number): V3 => [0.018 + x, 0.146 + y, side * (FACE + 0.0004 + 0.0055 * ((0.018 + x) / WIDE + 0.5) ** 3)], loop = (r: number, cx = 0, cy = 0, n = 36) => Array.from({ length: n }, (_, i): V3 => { const a = (i / n) * 2 * Math.PI; return at(cx + Math.cos(a) * r, cy + Math.sin(a) * r); });
   const flask: V2[] = [[-0.0075, 0.031], [-0.0075, 0.012], [-0.021, -0.006], [-0.0235, -0.017], [-0.016, -0.027], [0, -0.0295], [0.016, -0.027], [0.0235, -0.017], [0.021, -0.006], [0.0075, 0.012], [0.0075, 0.031]];
   const bar = (points: V3[], r: number, closed = false) => kit.tube(points, r, { radial: 4, closed, bend: 0.004 });
-  return own(kit.paint(kit.merge(bar(loop(0.062), 0.0042, true), bar(flask.map(([x, y]) => at(x * 1.15, y * 1.15)), 0.0036), bar([at(-0.014, 0.036), at(0.014, 0.036)], 0.0036), bar([at(-0.019, -0.0105), at(-0.006, -0.0085), at(0.007, -0.0125), at(0.0195, -0.0105)], 0.0015), ...([[-0.006, -0.02, 0.0028], [0.006, -0.0185, 0.0022], [0.001, 0.046, 0.0026]] as const).map(([x, y, r]) => bar(loop(r, x, y, 12), 0.0011, true))), { tone: 0.7, wear: 0.9 }));
+  return own(kit.paint(kit.merge(bar(loop(0.062), 0.0042, true), bar(flask.map(([x, y]) => at(x * 1.15, y * 1.15)), 0.0036), bar([at(-0.014, 0.036), at(0.014, 0.036)], 0.0036), bar([at(-0.019, -0.0105), at(-0.006, -0.0085), at(0.007, -0.0125), at(0.0195, -0.0105)], 0.0015), ...([[-0.006, -0.02, 0.0028], [0.006, -0.0185, 0.0022], [0.001, 0.046, 0.0026]] as const).map(([x, y, r]) => bar(loop(r, x, y, 12), 0.0011, true))), { tone: 1 }));
 }
 /** Der Buntstift, stumpf und angekaut */
 function pencil(kit: Kit): { paint: BufferGeometry; wood: BufferGeometry } {
@@ -57,6 +57,6 @@ export function alchemiebuch(kit: Kit, turning = false): Object3D {
   const { back, strip, thread } = spine(kit), pen = pencil(kit), flat = { castShadow: false };
   return kit.group(
     kit.mesh(own(kit.merge(board(kit, 1), board(kit, -1), back)), "gummi"), kit.mesh(pages(kit), "stein"), kit.mesh(strip, "papier"),
-    kit.mesh(thread, "stoff", flat), kit.mesh(turning ? own(kit.merge(picture(kit, 1), picture(kit, -1))) : picture(kit, 1), "messing", flat), kit.mesh(pen.paint, "lack-rot"), kit.mesh(own(kit.paint(pen.wood, { tone: 0.8 })), "papier", flat),
+    kit.mesh(thread, "stoff", flat), kit.mesh(turning ? own(kit.merge(picture(kit, 1), picture(kit, -1))) : picture(kit, 1), "papier", flat), kit.mesh(pen.paint, "lack-rot"), kit.mesh(own(kit.paint(pen.wood, { tone: 0.8 })), "papier", flat),
   );
 }
