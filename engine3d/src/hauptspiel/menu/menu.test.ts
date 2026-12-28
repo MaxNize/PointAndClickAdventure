@@ -27,6 +27,11 @@ test("FA-E-57: Ein neues Spiel fragt nach, wenn es einen Stand ersetzt, und der 
   assert.equal(firstOf(entriesOf("start", { saved: stand }), "neu"), 1, "nach „Abbrechen“ liegt der Fokus wieder auf „Neues Spiel“");
 });
 
+test("FA-E-59: „Laden“ steht im Hauptmenü, sobald es außer dem automatischen weitere Stände gibt, nie vor „Fortsetzen“", () => {
+  assert.deepEqual(words({ saved: stand, load: true }), ["Fortsetzen", "Neues Spiel", "Laden", "Einstellungen"]);
+  assert.deepEqual([words({ saved: broken, load: true }), words({ load: true })], [["Neues Spiel", "Laden", "Einstellungen"], ["Neues Spiel", "Laden", "Einstellungen"]], "ein kaputter Stand versperrt die anderen nicht");
+});
+
 test("FA-E-57: Ist das neue Spiel schon bestätigt, bleibt „Beginnen“. Nach einer Störung hilft mit einem Stand nur das neue Spiel", () => {
   assert.deepEqual(words({ chosen: true }), ["Beginnen"]);
   assert.deepEqual([words({ failed: true }), words({ failed: true, saved: stand }), words({ failed: true, saved: broken })], [[], ["Neues Spiel"], ["Neues Spiel"]]);

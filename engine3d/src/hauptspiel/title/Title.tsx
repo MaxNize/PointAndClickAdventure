@@ -91,10 +91,10 @@ const styleOf = (progress: number, hurried: boolean) => ({ ...WIDTHS, "--share":
 
 /** Titel eines Spiels, das mit diesem Anlass lädt */
 export function titleFor(occasion: Occasion): ComponentType<TitleProps> {
-  return function Title({ gate, saved, chosen, sound }: TitleProps) {
+  return function Title({ gate, saved, chosen, sound, load }: TitleProps) {
     const now = useSyncExternalStore(gate.subscribe, () => gate.view), { phase } = now, failed = phase === "failed", active = failed || phase === "ready";
     const { away, resume } = useResume(gate, saved), resumed = resumes(saved), { room, lit, shown } = lookOf({ phase, stage: useStage(leaves(phase)), resumes: resumed, away });
-    const menu = useMenu({ gate, saved, chosen, active, failed, sound, resume });
+    const menu = useMenu({ gate, saved, chosen, active, failed, sound, load, resume });
     if (phase === "gone" && !away) return null;
     return (
       <section className="dusk load menu" data-testid="title" {...marksOf(now, { resumed, away, lit, view: menu.view, room })} style={styleOf(now.progress, away || phase === "opening")} aria-label={NAME}>
