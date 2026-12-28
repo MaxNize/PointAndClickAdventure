@@ -99,7 +99,7 @@ So weit sind die Räume von Kapitel 1:
 
 - **Ausgestaltet:** Lehrgang (der Gang vor dem Lehrsaal) und Lehrsaal, beide in Silber.
 - **Vorläufig:** Am Platz am Incendium und an den Toren stehen erste Formen, die Feinarbeit folgt.
-- **Noch weitgehend grau:** Bibliothek, Magazin, Festsaal und Professorenzimmer.
+- **Noch weitgehend grau:** Bibliothek, Magazin und Professorenzimmer.
 
 ## 3. Wie alles zusammenhängt
 

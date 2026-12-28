@@ -27,7 +27,7 @@ function podium(kit: Kit): BufferGeometry[] {
   return out.map((g) => own(kit.paint(kit.paint(g, { tone: 0.5, wear: 0.45, where: walked }), { tone: -0.5, dirt: 0.45, where: ([, y]) => near(y, 0.16) })));
 }
 
-const BASE = { top: RAIL, floor: TOP, z: CLOTH, folds: 8, depth: 0.15, puddle: 0.05, rows: 13, segments: 8, fringe: 0, tone: -0.35, materials: { cloth: "samt", trim: "messing", ring: "gusseisen" } } as const;
+const BASE = { top: RAIL, floor: TOP, z: CLOTH, folds: 8, depth: 0.15, puddle: 0.05, rows: 13, segments: 8, fringe: 0, tone: -0.95, materials: { cloth: "samt", trim: "messing", ring: "gusseisen" } } as const;
 const CURTAINS: readonly DrapeSpec[] = [{ ...BASE, fixed: -3.4, lead: -2.02, tie: { y: 1.72, width: 0.46, below: 0.86 }, seed: "saal-links" }, { ...BASE, fixed: 3.4, lead: 2.02, tie: { y: 1.66, width: 0.5, below: 0.94 }, seed: "saal-rechts" }];
 function curtains(kit: Kit): { samt: BufferGeometry[]; messing: BufferGeometry[]; gusseisen: BufferGeometry[] } {
   const out = { samt: [] as BufferGeometry[], messing: [] as BufferGeometry[], gusseisen: [] as BufferGeometry[] };

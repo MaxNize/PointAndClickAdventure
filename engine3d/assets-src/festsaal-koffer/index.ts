@@ -42,12 +42,13 @@ export default defineAsset({
     // Offen steht der Deckel nach hinten, seine Innenseite zeigt zur Kamera
     const lining = kit.paint(kit.place(kit.bevelBox(W - 0.03, 0.004, D - 0.03, { bevel: 0 }), { at: [0, WALL + 0.003, 0] }), { tone: 0.25, dirt: 0.3 }), handle = kit.tube([[-0.07, 0, 0], [-0.06, 0.012, 0.022], [0.06, 0.012, 0.022], [0.07, 0, 0]], 0.008, { radial: 7, bend: 0.02 });
     const lidOpen = (g: BufferGeometry) => hinge(g), grip = hide(kit, kit.place(handle, { at: [0, H * 0.55, D / 2 + 0.003] }), -0.3);
-    const shirts = [...shirt(kit, [-0.17, 0.02, 0.01], 3, 0.5, 1), ...shirt(kit, [-0.16, 0.075, 0], -6, 0.15, 2), ...shirt(kit, [-0.18, 0.13, 0.015], 5, 0.65, 3), ...shirt(kit, [0.13, 0.02, 0], 92, 0.3, 4)];
-    const sleeve = own(kit.paint(kit.tube([[-0.24, 0.17, 0.08], [-0.235, 0.168, 0.19], [-0.23, 0.135, 0.222], [-0.225, 0.045, 0.226]], 0.026, { radial: 9, bend: 0.03, taper: (t) => 1 - 0.25 * t }), { tone: 0.55 }));
+    // Schuluniform, dunkel. Nur das Hemd dazwischen ist hell.
+    const shirts = [...shirt(kit, [-0.17, 0.02, 0.01], 3, 0.6, 1), ...shirt(kit, [-0.18, 0.13, 0.015], 5, 0.9, 3), ...shirt(kit, [0.13, 0.02, 0], 92, 0.7, 4)], pale = shirt(kit, [-0.16, 0.075, 0], -6, -0.9, 2);
+    const sleeve = own(kit.paint(kit.tube([[-0.24, 0.17, 0.08], [-0.235, 0.168, 0.19], [-0.23, 0.135, 0.222], [-0.225, 0.045, 0.226]], 0.026, { radial: 9, bend: 0.03, taper: (t) => 1 - 0.25 * t }), { tone: 0.8 }));
     return kit.group(
       kit.part("koffer-offen",
         kit.mesh(own(kit.merge(base.leather, lid.leather.map(lidOpen), straps(kit, H * 0.5, H * 0.95), grip)), "leder"), kit.mesh(kit.merge(base.brass, latch(kit, H - 0.03)), "messing", { castShadow: false }),
-        kit.mesh(own(kit.merge(shirts, sleeve, lidOpen(lining))), "papier"), kit.mesh(pot(kit, [0.17, 0.085, 0.03], -140), "gusseisen")),
+        kit.mesh(own(kit.merge(shirts, sleeve, lidOpen(lining))), "stoff"), kit.mesh(own(kit.merge(pale)), "papier"), kit.mesh(pot(kit, [0.17, 0.085, 0.03], -140), "gusseisen")),
       kit.part("koffer-zu",
         kit.mesh(own(kit.merge(shut.leather, tray(kit, LID, 0.12).leather.map(flip), straps(kit, (H + LID) / 2, H + LID - 0.01), grip.clone())), "leder"), kit.mesh(kit.merge(shut.brass, latch(kit, H)), "messing", { castShadow: false }),
         kit.mesh(pot(kit, [-0.47, 0, -0.03], 100), "gusseisen")),

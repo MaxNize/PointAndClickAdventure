@@ -15,11 +15,11 @@ const roofAt = (x: number) => SPRING + Math.sqrt(Math.max(0, R ** 2 - (Math.abs(
 
 function reveal(kit: Kit): BufferGeometry {
   const g = kit.refine(rim(opening(), [0.002, -0.14, Z, -DEEP]), 0.2);
-  return wall(kit.paint(g, { tone: -0.35, dirt: 0.25, where: ([, , z]) => Math.min(1, -z * 1.6) }));
+  return wall(kit.paint(g, { tone: -0.9, dirt: 0.25, where: ([, , z]) => Math.min(1, -z * 1.6) }));
 }
 /** Gewände aus Werksteinen, jeder anders lang, und die Fensterbank */
 function jamb(kit: Kit): BufferGeometry[] {
-  const random = kit.rng("gewaende-festsaal"), out: BufferGeometry[] = [], inner = opening(0.003), outer = opening(0.2), stone = (line: V2[], proud: number) => wall(kit.paint(kit.extrude(line, { depth: 0.04 + proud, bevel: 0.012, segments: 1, rim: 0 }), { tone: -0.25 + random() * 0.6, wear: 0.2 }));
+  const random = kit.rng("gewaende-festsaal"), out: BufferGeometry[] = [], inner = opening(0.003), outer = opening(0.2), stone = (line: V2[], proud: number) => wall(kit.paint(kit.extrude(line, { depth: 0.04 + proud, bevel: 0.012, segments: 1, rim: 0 }), { tone: -0.8 + random() * 0.45, wear: 0.12 }));
   for (const s of [-1, 1]) for (let i = 0, n = 6, h = (SPRING - LOW) / n; i < n; i++) { const a = s * (A + 0.003), b = s * (A + (i % 2 ? 0.27 : 0.17) + random() * 0.02), y = LOW + i * h, line: V2[] = [[a, y + 0.004], [b, y + 0.004], [b, y + h - 0.004], [a, y + h - 0.004]]; out.push(stone(s > 0 ? line : line.reverse(), random() * 0.02)); }
   for (let i = 2; i + 2 < inner.length; i += 2) out.push(stone([inner[i]!, outer[i]!, outer[i + 1]!, outer[i + 2]!, inner[i + 2]!, inner[i + 1]!], random() * 0.02));
   const bench = kit.paint(kit.refine(kit.bevelBox(2 * A + 0.62, 0.1, 0.62, { bevel: 0.018 }), 0.25), { wear: 0.6, where: ([x]) => Math.max(0, 1 - Math.abs(x) / 0.9) });
@@ -38,7 +38,7 @@ function tracery(kit: Kit): BufferGeometry[] {
     }
   }
   out.push(kit.tube(opening(-0.03).map(([x, y]): V3 => [x, y, Z]), 0.04, { radial: 6, closed: true, bend: 0 }));
-  return out.map((g) => wall(kit.paint(g, { tone: -0.2 })));
+  return out.map((g) => wall(kit.paint(g, { tone: -0.7 })));
 }
 /** Bleiruten, mindestens 24 mm breit: Dünner zerfallen sie in der Standardkamera in Punkte. Die mittlere Scheibenbahn läuft durch. */
 function leads(kit: Kit): BufferGeometry[] {

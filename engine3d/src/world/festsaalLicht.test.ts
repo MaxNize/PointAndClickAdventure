@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { evalCondition } from "@engine/core/state/conditions.ts";
-import { LAMPS } from "../../assets-src/festsaal-lampen/plan.ts";
+import { LAMPS, namePlace, TABLE } from "../../assets-src/festsaal-lampen/plan.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 
 type Drive = { do: string; node?: string; light?: string };
 type Signal = { when: Parameters<typeof evalCondition>[0]; drives: Drive[] };
-type Light = { color: string; layer?: string; bake?: string; position?: number[] };
+type V3 = [number, number, number];
+type Light = { color: string; layer?: string; bake?: string; position?: V3; target?: V3; angle?: number };
 const read = <T>(name: string) => JSON.parse(readFileSync(`${ROOT}kapitel1/world3d/festsaal/${name}.json`, "utf8")) as T;
 const own = read<{ signals: Record<string, Signal> }>("lampen").signals, scenes = read<{ signals: Record<string, Signal> }>("szenen").signals, { lights } = read<{ lights: Record<string, Light> }>("lights");
 const HELPED = Object.keys(scenes).filter((n) => n.startsWith("lampe-")).map((n) => n.slice(6)), FEST = "k1.s2.w20";
@@ -32,6 +33,19 @@ test("FA-E-34: Jede Lampe scheint auf den Tisch und auf den Balken, und wer sich
   }
 });
 
+test("FA-E-34: Jede Lampe hat ihre eigene Insel auf dem Tisch: Der eigene Name liegt darin, bis zur nächsten Reihe wird es dunkel", () => {
+  // Kreis, den der Kegel auf der Platte trifft: Mitte und Halbmesser
+  const pools = LAMPS.map((lamp) => {
+    const { position: [x, y, z], target: [tx, ty, tz], angle } = lights[`schein-${lamp.id}`] as Required<Light>, k = (y - TABLE.y) / (y - ty);
+    return { lamp, x: x + (tx - x) * k, z: z + (tz - z) * k, r: (y - TABLE.y) * Math.tan((angle * Math.PI) / 180) };
+  });
+  for (const { lamp, x, z, r } of pools) {
+    const [nx, nz] = namePlace(lamp);
+    assert.ok(Math.hypot(nx - x, nz - z) < 0.6 * r, `${lamp.id}: Name am Rand der Insel`);
+    for (const next of pools) if (Math.abs(next.z - z) > 0.1 && Math.abs(next.x - x) < 1.5) assert.ok(Math.abs(next.z - z) - next.r - r > 0.15, `${lamp.id} und ${next.lamp.id} fließen ineinander`);
+  }
+});
+
 test("FA-E-40: Der Festschmuck ist nur am Fest zu sehen, die Post nur davor", () => {
   const shown = (flags: string[]) => running(flags).filter((d) => d.do === "show" && /^part:(fest|kuchen|post)$/.test(d.node!)).map((d) => d.node!.slice(5)).sort();
   for (const flags of STATES) assert.deepEqual(shown(flags), flags.includes(FEST) ? ["fest", "kuchen"] : ["post"], flags.join(", "));
@@ -49,7 +63,7 @@ test("FA-E-34: Zu jeder Zeit ist genau eine der Schichten Regen und Sommernacht 
 test("FA-E-34: Warm sind nur Lampen und Kerzen, alles vom Fenster ist blauer als rot", () => {
   const red = (hex: string) => parseInt(hex.slice(1, 3), 16), blue = (hex: string) => parseInt(hex.slice(5, 7), 16);
   const warm = Object.entries(lights).filter(([, l]) => red(l.color) > blue(l.color)).map(([n]) => n);
-  assert.deepEqual(warm.filter((n) => !/^(schein-|balken-|tafel|kuchen|figuren-lampen)/.test(n)), []);
+  assert.deepEqual(warm.filter((n) => !/^(schein-|balken-|kuchen|figuren-lampen)/.test(n)), []);
   assert.deepEqual(Object.keys(lights).filter((n) => /^(fenster|himmel|dach|saum-fenster)/.test(n) && warm.includes(n)), []);
   assert.equal(warm.filter((n) => n.startsWith("schein-")).length, LAMPS.length);
 });

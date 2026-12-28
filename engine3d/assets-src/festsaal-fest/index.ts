@@ -16,7 +16,7 @@ function kerchief(kit: Kit, wide: number, long: number, tone: number, random: ()
   const tip = (random() - 0.5) * wide * 0.25, roll = random() * 2 + 1, g = kit.refine(kit.extrude([[-wide / 2, 0], [-wide / 2 + 0.01, -0.02], [tip - 0.006, -long], [tip + 0.006, -long], [wide / 2 - 0.01, -0.02], [wide / 2, 0]], { depth: 0.004, bevel: 0, rim: 0, center: true }), 0.13);
   return own(kit.paint(kit.paint(kit.deform(g, (p) => { const t = -p.y / long; p.z += 0.014 * Math.sin(p.x * 42 + roll) * (0.3 + t) + 0.03 * t * t * (roll - 1.6); }), { tone }), { tone: -0.35, where: ([, y]) => Math.max(0, 1 + y / 0.05) }));
 }
-const TONES: readonly [Cloth, number][] = [["papier", 0.75], ["samt", 0.45], ["papier", 0.2], ["stoff", 0.5], ["papier", 0.95], ["samt", 0]];
+const TONES: readonly [Cloth, number][] = [["papier", 0.75], ["samt", 0.45], ["stoff", 0.9], ["stoff", 0.5], ["papier", 0.95], ["samt", 0]];
 /** Schnur mit Tüchern zwischen zwei Haken, sie hängt in der Mitte um `sag` durch */
 function line(kit: Kit, into: Goods, a: V3, b: V3, sag: number, seed: number): void {
   const random = kit.rng(`tuecher-${seed}`), long = Math.hypot(b[0] - a[0], b[2] - a[2]), at = (t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], turn = (-Math.atan2(b[2] - a[2], b[0] - a[0]) * 180) / Math.PI;
@@ -40,7 +40,7 @@ function wreath(kit: Kit, at: V3, r: number, seed: number): { leaf: BufferGeomet
 function runner(kit: Kit, x: number, z: number, seed: number): BufferGeometry {
   const half = BOARD.w / 2 + 0.008, drop = 0.2, flat = kit.refine(kit.bevelBox(2 * (half + drop), 0.003, 0.36, { bevel: 0 }), 0.06);
   const g = kit.deform(flat, (p) => { const over = Math.abs(p.x) - half, s = Math.sign(p.x); if (over > 0) { p.y -= over; p.x = s * (half + 0.004 + 0.014 * Math.max(0, Math.sin(p.z * 38 + seed)) * (over / drop)); } else p.y += 0.0015 * kit.noise(p.x * 9, p.z * 9, seed); });
-  return own(kit.place(kit.paint(kit.paint(g, { tone: 0.55 }), { tone: -0.9, where: ([, , pz]) => (Math.abs(Math.abs(pz) - 0.14) < 0.02 ? 1 : 0) }), { at: [x, BOARD.top + 0.0025, z] }));
+  return own(kit.place(kit.paint(kit.paint(g, { tone: 0.1 }), { tone: 0.9, where: ([, , pz]) => (Math.abs(Math.abs(pz) - 0.14) < 0.02 ? 1 : 0) }), { at: [x, BOARD.top + 0.0025, z] }));
 }
 function jug(kit: Kit, at: V3, turn: number): BufferGeometry {
   const body = kit.lathe([[0, 0], [0.052, 0], [0.06, 0.01], [0.078, 0.07], [0.074, 0.12], [0.05, 0.175], [0.05, 0.205], [0.06, 0.225], [0.054, 0.224], [0.045, 0.2], [0.045, 0.17], [0, 0.15]], { segments: 20, bevel: 0 }), ear = kit.tube([[0.05, 0.2, 0], [0.1, 0.205, 0], [0.112, 0.15, 0], [0.076, 0.085, 0]], 0.007, { radial: 6, bend: 0.03 });
@@ -54,7 +54,7 @@ function hall(kit: Kit) {
   line(kit, cloth, [12.42, 3.55, 0.32], [15.85, 3.9, 0.4], 0.42, 20); line(kit, cloth, [0.15, 3.9, 0.4], [3.58, 3.55, 0.32], 0.42, 24);
   const rings = [wreath(kit, [3.7, 2.35, 0.3], 0.19, 1), wreath(kit, [12.3, 2.35, 0.3], 0.19, 2)];
   cloth.stoff.push(...rings.flatMap((w) => w.leaf)); cloth.samt.push(...rings.flatMap((w) => w.bow));
-  cloth.papier.push(...BOARD.x.flatMap((x, i) => [runner(kit, x, 5.7, i), runner(kit, x, 4.5, i + 3)]));
+  cloth.samt.push(...BOARD.x.flatMap((x, i) => [runner(kit, x, 5.7, i), runner(kit, x, 4.5, i + 3)]));
   const jugs = BOARD.x.flatMap((x, i) => [jug(kit, [x - 0.02, BOARD.top + 0.004, 5.71], 30 + i * 100), jug(kit, [x + 0.03, BOARD.top + 0.004, 4.47], 200 - i * 60)]);
   return { cloth, jugs, berries: rings.flatMap((w) => w.berry) };
 }
@@ -63,7 +63,8 @@ export default defineAsset({
   id: "festsaal-fest",
   budget: { triangles: 45000, size: [15.7, 5.07, 5.58], tolerance: 0.3 },
   build(kit) {
-    kit.ambient({ distance: 0.1, growth: 0.05, ground: false, wall: false });
+    // Tücher und Schnüre berühren sich überall, gerechnete Verdeckung macht daraus nur Flecken
+    kit.ambient(false);
     const { cloth, jugs, berries } = hall(kit), flat = { castShadow: false };
     return kit.group(
       kit.part("fest", ...(["papier", "samt", "stoff"] as const).map((m) => kit.mesh(own(kit.merge(cloth[m])), m, flat)), kit.mesh(own(kit.merge(jugs)), "eisen-matt", flat), kit.mesh(kit.merge(berries), "lack-rot", flat)),

@@ -22,20 +22,20 @@ const PATCHES: Record<Side, Patch[]> = {
   back: [{ at: [1.7, 3.4], r: [0.5, 0.3], seed: "saal-hinten-links" }, { at: [15.1, 4.3], r: [0.42, 0.3], seed: "saal-hinten-rechts" }],
   left: [{ at: [along("left", 1.6), 3], r: [0.32, 0.44], seed: "saal-links" }], right: [{ at: [1.9, 4.1], r: [0.4, 0.3], seed: "saal-rechts" }],
 };
-/** Alter Putz: große Flecken, Regenläufer von der Traufe, Ruß über Tafeln und Sockel, dunkle Ecken */
+/** Alter Putz, grau und kühl wie das Silber im Fenster: große Flecken, Regenläufer von der Traufe, Ruß über Tafeln und Sockel, dunkle Ecken */
 function weather(kit: Kit, g: BufferGeometry, long: number, seed: number): BufferGeometry {
   const { noise } = kit;
-  kit.paint(g, { tone: 0.7, where: ([x, y]) => Math.max(0, noise(x * 0.7 + seed, y * 0.8, 0.4) - 0.5) * 2.2 });
-  kit.paint(g, { tone: -0.9, where: ([x, y]) => Math.max(0, 0.52 - noise(x * 0.5, y * 0.6 + seed, 1.3)) * 2.2 });
-  kit.paint(g, { tone: 0.8, wear: 0.3, where: ([x, y]) => Math.max(0, Math.min(1, (noise(x * 1.5 + seed, y * 1.9, 8) - 0.67) * 14)) * 0.6 });
-  kit.paint(g, { tone: -0.8, dirt: 0.45, where: ([x, y]) => Math.max(0, noise(x * 4.6 + seed, y * 0.3, 3) - 0.56) * 3 * Math.min(1, Math.max(0, (y - 2) / 2)) });
-  return wall(kit.paint(g, { tone: -0.8, dirt: 0.4, where: ([x, y]) => Math.max(0, (y - 5) / 1.4, 0.7 - x / 0.8, 0.7 - (long - x) / 0.8, 0.5 - (y - DADO) / 0.7) * 0.8 }));
+  kit.paint(kit.paint(g, { tone: -0.7 }), { tone: -0.3, where: ([x, y]) => Math.max(0, noise(x * 0.7 + seed, y * 0.8, 0.4) - 0.5) * 2.2 });
+  kit.paint(g, { tone: -1, where: ([x, y]) => Math.max(0, 0.52 - noise(x * 0.5, y * 0.6 + seed, 1.3)) * 2.2 });
+  kit.paint(g, { tone: -0.2, wear: 0.15, where: ([x, y]) => Math.max(0, Math.min(1, (noise(x * 1.5 + seed, y * 1.9, 8) - 0.67) * 14)) * 0.6 });
+  kit.paint(g, { tone: -1, dirt: 0.45, where: ([x, y]) => Math.max(0, noise(x * 4.6 + seed, y * 0.3, 3) - 0.56) * 3 * Math.min(1, Math.max(0, (y - 2) / 2)) });
+  return wall(kit.paint(g, { tone: -1, dirt: 0.4, where: ([x, y]) => Math.max(0, (y - 5) / 1.4, 0.7 - x / 0.8, 0.7 - (long - x) / 0.8, 0.5 - (y - DADO) / 0.7) * 0.8 }));
 }
 type Parts = { plaster: BufferGeometry[]; bricks: BufferGeometry[]; stone: BufferGeometry[]; wood: BufferGeometry[] };
 /** Bogen aus Werksteinen um einen blinden Bogen, darunter eine Bank */
 function trim(kit: Kit, x: number, seed: number): BufferGeometry[] {
   const random = kit.rng(`blindbogen-${seed}`), inner = pointed({ ...BLIND }, 0, 5).slice(1), outer = pointed({ ...BLIND }, 0.15, 5).slice(1), out: BufferGeometry[] = [];
-  for (let i = 0; i + 1 < inner.length; i++) out.push(kit.paint(kit.extrude([inner[i]!, outer[i]!, outer[i + 1]!, inner[i + 1]!].map(([u, v]): V2 => [u + x, v]), { depth: 0.045 + random() * 0.012, bevel: 0.01, segments: 1, rim: 0 }), { tone: -0.25 + random() * 0.6, wear: 0.15 }));
+  for (let i = 0; i + 1 < inner.length; i++) out.push(kit.paint(kit.extrude([inner[i]!, outer[i]!, outer[i + 1]!, inner[i + 1]!].map(([u, v]): V2 => [u + x, v]), { depth: 0.045 + random() * 0.012, bevel: 0.01, segments: 1, rim: 0 }), { tone: -0.75 + random() * 0.4, wear: 0.1 }));
   return [...out, kit.place(kit.bevelBox(BLIND.half * 2 + 0.4, 0.09, 0.16, { bevel: 0.014, segments: 1, rim: 0 }), { at: [x, BLIND.low - 0.045, 0.03] })];
 }
 function oneWall(kit: Kit, side: Side, parts: Parts): void {
