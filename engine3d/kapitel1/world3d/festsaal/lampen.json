@@ -2,76 +2,101 @@
   "schemaVersion": 1,
   "signals": {
     "zeit-regen": {
-      "when": { "not": {"flag": "k1.s2.w20"} },
+      "when": {"not": {"flag": "k1.s2.w20"}},
       "drives": [
-        { "do": "show", "node": "part:aussicht-regen" },
-        { "do": "clip", "asset": "festsaal-aussicht", "clip": "regenfaeden-0", "mode": "loop" },
-        { "do": "clip", "asset": "festsaal-aussicht", "clip": "regenfaeden-1", "mode": "loop" },
-        { "do": "clip", "asset": "festsaal-aussicht", "clip": "regenfaeden-2", "mode": "loop" },
-        { "do": "light", "light": "fenster-regen" },
-        { "do": "light", "light": "himmel-regen" },
-        { "do": "light", "light": "dach-regen" }
+        {"do": "show", "node": "part:aussicht-regen"},
+        {"do": "show", "node": "part:post"},
+        {"do": "clip", "asset": "festsaal-aussicht", "clip": "regenfaeden-0", "mode": "loop"},
+        {"do": "clip", "asset": "festsaal-aussicht", "clip": "regenfaeden-1", "mode": "loop"},
+        {"do": "clip", "asset": "festsaal-aussicht", "clip": "regenfaeden-2", "mode": "loop"},
+        {"do": "light", "light": "fenster-regen"},
+        {"do": "light", "light": "himmel-regen"},
+        {"do": "light", "light": "dach-regen"}
       ]
     },
     "zeit-sommernacht": {
-      "when": { "flag": "k1.s2.w20" },
+      "when": {"flag": "k1.s2.w20"},
       "drives": [
-        { "do": "show", "node": "part:aussicht-sommernacht" },
-        { "do": "light", "light": "fenster-nacht" },
-        { "do": "light", "light": "himmel-nacht" },
-        { "do": "light", "light": "dach-nacht" },
-        { "do": "light", "light": "kuchen" }
-      ]
-    },
-    "lampen-alle": {
-      "when": { "not": {"flag": "k1.s2.w20"} },
-      "drives": [
-        { "do": "light", "light": "schein-honor" },
-        { "do": "light", "light": "schein-dominae" },
-        { "do": "light", "light": "schein-venia" },
-        { "do": "light", "light": "schein-salus" },
-        { "do": "light", "light": "schein-gloria" },
-        { "do": "light", "light": "schein-fortuna" },
-        { "do": "light", "light": "schein-semper" },
-        { "do": "light", "light": "schein-plus" },
-        { "do": "light", "light": "schein-placere" }
+        {"do": "show", "node": "part:aussicht-sommernacht"},
+        {"do": "show", "node": "part:fest"},
+        {"do": "show", "node": "part:kuchen"},
+        {"do": "light", "light": "fenster-nacht"},
+        {"do": "light", "light": "himmel-nacht"},
+        {"do": "light", "light": "dach-nacht"},
+        {"do": "light", "light": "kuchen"}
       ]
     },
     "name-honor": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.honor"}}]} },
-      "drives": [{"do": "show", "node": "part:name-honor"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.honor"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-honor"},
+        {"do": "light", "light": "schein-honor"},
+        {"do": "light", "light": "balken-honor"}
+      ]
     },
     "name-dominae": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.dominae"}}]} },
-      "drives": [{"do": "show", "node": "part:name-dominae"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.dominae"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-dominae"},
+        {"do": "light", "light": "schein-dominae"},
+        {"do": "light", "light": "balken-dominae"}
+      ]
     },
     "name-venia": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.venia"}}]} },
-      "drives": [{"do": "show", "node": "part:name-venia"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.venia"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-venia"},
+        {"do": "light", "light": "schein-venia"},
+        {"do": "light", "light": "balken-venia"}
+      ]
     },
     "name-salus": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.salus"}}]} },
-      "drives": [{"do": "show", "node": "part:name-salus"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.salus"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-salus"},
+        {"do": "light", "light": "schein-salus"},
+        {"do": "light", "light": "balken-salus"}
+      ]
     },
     "name-gloria": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.gloria"}}]} },
-      "drives": [{"do": "show", "node": "part:name-gloria"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.gloria"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-gloria"},
+        {"do": "light", "light": "schein-gloria"},
+        {"do": "light", "light": "balken-gloria"}
+      ]
     },
     "name-fortuna": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.fortuna"}}]} },
-      "drives": [{"do": "show", "node": "part:name-fortuna"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.fortuna"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-fortuna"},
+        {"do": "light", "light": "schein-fortuna"},
+        {"do": "light", "light": "balken-fortuna"}
+      ]
     },
     "name-semper": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.semper"}}]} },
-      "drives": [{"do": "show", "node": "part:name-semper"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.semper"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-semper"},
+        {"do": "light", "light": "schein-semper"},
+        {"do": "light", "light": "balken-semper"}
+      ]
     },
     "name-plus": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.plus"}}]} },
-      "drives": [{"do": "show", "node": "part:name-plus"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.plus"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-plus"},
+        {"do": "light", "light": "schein-plus"},
+        {"do": "light", "light": "balken-plus"}
+      ]
     },
     "name-placere": {
-      "when": { "not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.placere"}}]} },
-      "drives": [{"do": "show", "node": "part:name-placere"}]
+      "when": {"not": {"all": [{"flag": "k1.s2.w20"}, {"not": {"flag": "rettung.placere"}}]}},
+      "drives": [
+        {"do": "show", "node": "part:name-placere"},
+        {"do": "light", "light": "schein-placere"},
+        {"do": "light", "light": "balken-placere"}
+      ]
     }
   }
 }

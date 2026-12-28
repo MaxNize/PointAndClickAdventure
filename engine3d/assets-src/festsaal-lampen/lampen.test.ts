@@ -9,15 +9,18 @@ import { STONE, scaleAt } from "../aussicht-korridor/brush.ts";
 import { TURN } from "../festsaal-aussicht/index.ts";
 import { WINDOW } from "../festsaal-huelle/measures.ts";
 import { cutsOf, widthOf } from "./letters.ts";
+import { CUP, PLATE_R, PLATES } from "../festsaal-tische/plan.ts";
 import { AXIS, LAMPS, namePlace, PLATE, rowsOf, TABLE } from "./plan.ts";
 
 type Grey = { box: number[]; at: number[]; turn?: number };
-type Item = { id: string; at: [number, number]; grey?: Grey[] };
+type Item = { id: string; at: [number, number]; elevation?: number; grey?: Grey[] };
 const { assets } = JSON.parse(readFileSync(`${ROOT}kapitel1/world3d/festsaal/base.json`, "utf8")) as { assets: Item[] };
-const boxes = assets.filter((a) => /^festsaal-tisch-/.test(a.id)).flatMap(({ at, grey }) => grey!.map(({ box, at: [x, y, z] }) => ({ x: at[0] / 200 + x!, y: y!, z: at[1] / 200 + z!, w: box[0]!, h: box[1]!, d: box[2]! })));
+const boxes = assets.filter((a) => /^festsaal-(tische|koffer|topf)$/.test(a.id)).flatMap(({ at, elevation = 0, grey }) => grey!.map(({ box, at: [x, y, z] }) => ({ x: at[0] / 200 + x!, y: elevation + y!, z: at[1] / 200 + z!, w: box[0]!, h: box[1]!, d: box[2]! })));
+/** Teller und Becher stehen nur im Modell, mit denselben Maßen */
+const dishes = PLATES.flatMap(({ at: [x, y, z], cup }) => [{ x, y, z, w: 2 * PLATE_R, h: 0.02, d: 2 * PLATE_R }, ...(cup ? [{ x, y, z: z + cup * CUP, w: 0.075, h: 0.09, d: 0.075 }] : [])]);
 
 test("FA-E-40: Jeder Name liegt auf dem Tisch unter seiner Lampe, ganz auf dem Holz und unter keinem Gegenstand", () => {
-  const tops = boxes.filter((b) => b.d > 4 && b.w > 0.8), things = boxes.filter((b) => b.y - b.h / 2 > 0.76);
+  const tops = boxes.filter((b) => b.d > 4 && b.w > 0.8), things = [...boxes.filter((b) => b.y - b.h / 2 > 0.76), ...dishes];
   assert.ok(tops.length === 2 && things.length > 10);
   for (const lamp of LAMPS) {
     const [x, z] = namePlace(lamp), half = TABLE.most / 2, deep = 0.09;
