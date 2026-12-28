@@ -23,7 +23,7 @@ Jeder Punkt eines Modells trägt vier Werte. Sie sagen dem Material, wie die Ste
 | B | Schmutz: je Material Rost, Patina, Öl oder Staub | von Hand |
 | A | Tönung, von dunkler bis heller. Bei `stein`, `fliese`, `samt`, `pappe` und `nietenstahl-wand` wechselt die Farbe | von Hand |
 
-**Ausnahmen:** Bei `bild` und allen `figur-…` außer `figur-hell` sind R, G und B die sichtbare Farbe selbst. A ist dort die Verdeckung.
+**Ausnahmen:** Bei `bild`, `bild-fels` und allen `figur-…` außer `figur-hell` sind R, G und B die sichtbare Farbe selbst. A ist dort die Verdeckung, bei `bild-fels` die Rauheit der Stelle: 0 glatte Bruchfläche, 1 rauer Abschlag.
 
 ## UV
 
@@ -70,6 +70,7 @@ Name, Grundton, Metall, Rauheit und Besonderes kommen aus [`src/materials/names.
 | `wasser` | `#5ac8ff` | 0 | 0,05 | durchsichtig | Becken, Wasserstrahl. Schmutz wird Schaum |
 | `himmel` | `#f29a5e` | 0 | 1 | V senkrecht | Himmel hinter Fenstern, leuchtet selbst |
 | `bild` | `#e0a84f` | 0 | 1 | – | gemalte Flächen ohne Raumlicht. Vertexfarbe ist die Farbe selbst |
+| `bild-fels` | `#262d3c` | 0 | 1 | – | gemalter Fels, der das Bild füllt: wie `bild`, dazu Korn und Relief. A ist die Rauheit der Stelle |
 | `figur` | `#140e10` | 0 | 0,85 | – | dunkle Figur |
 | `figur-hell` | `#26191d` | 0 | 0,85 | – | hellere Teile der dunklen Figur |
 | `schnitt` | `#140e10` | 0 | 1 | – | Schnittkanten, unbeleuchtet |

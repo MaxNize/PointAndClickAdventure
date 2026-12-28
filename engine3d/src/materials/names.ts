@@ -68,6 +68,8 @@ const SURFACES = {
   himmel: spec(0xf29a5e, 0, 1, 0, { uv: "wall" }),
   // Gemalte Farbe ohne Raumlicht. COLOR_0 ist hier RGB in sRGB und A = Anteil der Umgebungsverdeckung (kit.paintColor)
   bild: spec(0xe0a84f, 0, 1, 0),
+  // Wie `bild`, mit Korn und Relief (recipes-fels.ts). A ist hier die Rauheit der Stelle, nicht die Verdeckung.
+  "bild-fels": spec(0x262d3c, 0, 1, 0),
   figur: spec(0x140e10, 0, 0.85, 0),
   "figur-hell": spec(0x26191d, 0, 0.85, 0),
   schnitt: spec(0x140e10, 0, 1, 0),

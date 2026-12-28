@@ -60,6 +60,20 @@ test("FA-E-32: bild: Farbe steht als sRGB-Byte in der Vertexfarbe, A ist die Ver
   assert.equal(fetches(material), 0);
 });
 
+test("FA-E-32: bild-fels: gemalt wie bild, ohne Raumlicht und Schatten, das Korn blendet nach Bildpunktgröße aus, bild selbst bleibt ohne Griff", () => {
+  const library = createLibrary(), material = library.get("bild-fels") as NodeMaterial & { isMeshBasicNodeMaterial?: boolean };
+  assert.equal(material.isMeshBasicNodeMaterial, true);
+  assert.equal(material.mrtNode?.has("occlusion"), true);
+  assert.equal(fetches(material), 2);
+  // Das Korn wird nur gelesen, wo es größer ist als ein Bildpunkt. Ohne diese Schwelle flimmerte es bei jeder Fahrt.
+  assert.equal(optional(material), 1);
+  assert.equal(fetches(library.get("bild")), 0);
+  const mesh = new Mesh(undefined, new MeshBasicNodeMaterial({ name: "mat:bild-fels" }));
+  library.apply(mesh);
+  assert.deepEqual([mesh.material, mesh.castShadow, mesh.receiveShadow], [material, false, false]);
+  assert.throws(() => library.changing("bild-fels"), /change\.stays/);
+});
+
 test("FA-E-32: Flüssigkeit: ein Griff ins Rauschen, ein Material je Farbe und Form, `leuchten-*` bleibt davon unberührt", () => {
   const library = createLibrary(), round = library.liquid("leuchten-gruen", "kugel"), cut = library.liquid("leuchten-gruen", "schnitt");
   assert.equal(fetches(round), 1);

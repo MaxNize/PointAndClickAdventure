@@ -60,6 +60,16 @@ Rezepte in `src/materials/recipes-halls.ts`. Proben an echten Formen: `npm run s
 - Für die Bildkette steht A im Ziel `occlusion` (`material.mrtNode`). Wer es auswertet, legt in `pipeline.ts` das Ziel mit Vorgabe 1 an. Bis dahin wirkt die Umgebungsverdeckung auf `bild` wie auf alles.
 - Helligkeit für den ganzen Raum: `library.params("bild").brightness.value`, bei 1 kommt genau die gemalte Farbe heraus. Danach folgen Belichtung, Vignette und Farbabbildung (`toneMap.ts`). Bis 0,62 linear, etwa `#cfcfcf`, bleibt der Ton dabei gleich. `himmel` hat denselben Regler.
 
+### `bild-fels`: gemalter Fels mit Korn
+
+Für Fels, der das Bild füllt und kein Raumlicht annehmen darf (Vorlage: `assets-src/platz-stein`). RGB ist die sichtbare Farbe wie bei `bild`. **A ist die Rauheit der Stelle,** 0 glatte Bruchfläche, 1 rauer Abschlag.
+
+- Licht, Schatten und große Flecken malst du in die Ecken, das feine Korn kommt aus dem Material. Male kein feines Rauschen: Auf großen Dreiecken wird es zu Schlieren.
+- Eine Farbe soll an einer Bruchkante springen? Gib jeder Fläche eigene Ecken.
+- Das Relief tut so, als käme das Licht von links oben. Male die großen Flächen passend.
+- Das Korn ist rund 5 cm groß und blendet aus, sobald es kleiner als ein Bildpunkt wird. Gemacht ist es für 30 bis 45 m Abstand.
+- Korn und Flecken bewegen sich nicht. Schatten, Messpunkte und Backen gelten wie bei `bild`.
+
 ### `glas-splitter`: Edelstein, in den man hineinsieht
 
 Nur für Splitter des Meteors, Regeln für das Netz im [Vertrag](vertrag/material.md#splitter). Vorlage: `assets-src/splitter`, `schliff.ts` baut den Körper aus einer Liste von Ebenen und bricht seine Kanten unregelmäßig.
