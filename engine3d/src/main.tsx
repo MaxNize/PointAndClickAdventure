@@ -16,8 +16,10 @@ import { startGame } from "./app/startGame.ts";
 import { deviceLoss } from "./render/deviceLoss.ts";
 import { installIcons } from "./ui/icons.ts";
 import { DeviceLost } from "./ui/loss/DeviceLost.tsx";
+import { pauseMenu } from "./ui/pause/open.ts";
 import { titleGate } from "./ui/title/gate.ts";
 import { Title } from "./ui/title/Title.tsx";
+import type { SoundStore } from "./world/gameExtras.ts";
 import "./ui/game3d.css";
 import "./ui/sceneText.css";
 
@@ -48,11 +50,10 @@ createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} saves={saves
 
 // Der Titel steht vor der Welt, damit beim Laden sofort etwas zu sehen ist.
 const { title } = __GAME__, Front = extras.Title ?? Title;
-if (options.title) {
-  const front = document.createElement("div");
-  document.body.append(front);
-  createRoot(front).render(<StrictMode><Front gate={titleGate} title={title} tagline={extras.tagline} player={player} faces={extras.players?.faces} saved={saves.offer} chosen={saves.start.chosen} /></StrictMode>);
-}
+const front = options.title ? createRoot(document.body.appendChild(document.createElement("div"))) : undefined;
+/** Gezeichnet wird zweimal: sofort und noch einmal, wenn mit der Welt auch ihr Ton da ist. */
+const showTitle = (sound?: SoundStore) => front?.render(<StrictMode><Front gate={titleGate} title={title} tagline={extras.tagline} player={player} faces={extras.players?.faces} saved={saves.offer} chosen={saves.start.chosen} sound={sound} load={saves.loadable ? () => pauseMenu.set("laden") : undefined} /></StrictMode>);
+showTitle();
 const NO_WEBGPU = "Dieser Browser bietet kein WebGPU, deshalb läuft das Spiel mit WebGL2.";
 
 // Schon im Dokument, damit die Welt gleich in der richtigen Größe entsteht. App3D übernimmt das Element.
@@ -69,8 +70,9 @@ game.then(
     const host = document.createElement("div"), note = g.info.backend === "webgl" ? NO_WEBGPU : undefined, autosave = saves.attach(g);
     host.style.height = "100%";
     root.replaceChildren(host);
-    createRoot(host).render(<StrictMode><App3D game={g} canvas={canvas} showUi={options.ui} note={note} drawings={drawings} autosave={autosave} fresh={saves.fresh} entered={options.title ? titleGate.entered : Promise.resolve()} /></StrictMode>);
+    createRoot(host).render(<StrictMode><App3D game={g} canvas={canvas} showUi={options.ui} note={note} drawings={drawings} autosave={autosave} shelf={saves.shelf(g)} Word={extras.MenuWord} fresh={saves.fresh} entered={options.title ? titleGate.entered : Promise.resolve()} /></StrictMode>);
     for (let i = 0; i < MOUNT_FRAMES; i++) await new Promise(requestAnimationFrame);
+    showTitle(g.ctx.settings);
     titleGate.ready(note);
     if (opensItself(saves.start, players.length) && await soundAllowed()) titleGate.enter();
   },

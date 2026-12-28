@@ -1,21 +1,30 @@
-// Wie der Titel den Raum des Ladebildschirms verlässt. Reine Rechnung, damit der Test sie ohne Browser prüft.
+// Vom Ladebildschirm ins Menü und von dort ins Spiel. Reine Rechnung, damit der Test sie ohne Browser prüft.
 import type { TitlePhase } from "../../ui/title/gate.ts";
-import { LEAVE, LEAVE_CHAPTER, type Stage } from "../loading/pace.ts";
+import type { Stage } from "../loading/pace.ts";
 
-export type Way = {
-  times: typeof LEAVE | typeof LEAVE_CHAPTER;
-  /** Ab hier zieht sich das Licht auf die Linie zurück */ leaves(phase: TitlePhase): boolean;
-  /** Die Knöpfe sind zu sehen */ shown(stage: Stage): boolean;
-  /** Es bewegt sich nichts, was ein stehendes Bild stören würde, siehe `data-open` in loading.css */ still(phase: TitlePhase, stage: Stage): boolean;
+/** Was der Titel gerade weiß. `resumes`: Es gibt einen Stand, mit dem es weitergeht. `away`: Die Seite lädt gleich neu */
+export type Scene = { phase: TitlePhase; stage: Stage; resumes: boolean; away: boolean };
+export type Look = {
+  /** Der Raum des Ladebildschirms */ room: Stage;
+  /** Hinter dem Namen steht das Licht des Horizonts */ lit: boolean;
+  /** Die Menüpunkte sind zu sehen */ shown: boolean;
 };
 
-export const WAYS: Readonly<Record<"start" | "chapter" | "resume", Way>> = {
-  /** Start des Spiels: Das Licht geht von selbst, dahinter steht der Titel mit der Linie der Eröffnung. */
-  start: { times: LEAVE, leaves: (phase) => phase === "ready" || phase === "opening", shown: (stage) => stage === "fading" || stage === "over", still: (_, stage) => stage === "over" },
-  /** Kapitel: Der Raum bleibt hell, bis man beginnt, dann geht das Licht. */
-  chapter: { times: LEAVE_CHAPTER, leaves: (phase) => phase === "opening", shown: () => true, still: (phase) => phase === "ready" },
-  /** Fortsetzen: Es folgt keine Eröffnung, also führt auch nichts auf ihre Linie. Der Raum bleibt hell, und der ganze Titel blendet ins Spiel aus. */
-  resume: { times: LEAVE_CHAPTER, leaves: () => false, shown: () => true, still: (phase) => phase === "ready" },
-};
+/** Sobald alles geladen ist, zieht sich das Licht des Raums auf die Linie zurück, und aus ihr geht der Horizont auf. */
+export const leaves = (phase: TitlePhase): boolean => phase === "ready" || phase === "opening";
+const horizon = (stage: Stage): boolean => stage === "fading" || stage === "over";
 
-export const wayOf = (chapter: boolean, resumes: boolean): Way => (resumes ? WAYS.resume : chapter ? WAYS.chapter : WAYS.start);
+/** Die Seite lädt gleich neu: Alles Licht geht aus. */
+const leaving = (stage: Stage): Look => ({ room: stage === "room" ? "closing" : stage, lit: false, shown: false });
+/** Vor `ready` steht nur der Raum, nach einer Störung bleibt der Weg zu einem neuen Spiel. */
+const still = (phase: TitlePhase, room: Stage): Look => ({ room, lit: false, shown: phase === "failed" });
+
+export function lookOf({ phase, stage, resumes, away }: Scene): Look {
+  if (away) return leaving(stage);
+  if (!leaves(phase)) return still(phase, stage);
+  // Wer weiterspielen will, wartet auf keinen Übergang, und danach blendet das ganze Bild ins Spiel aus, denn es folgt keine Eröffnung.
+  if (resumes) return { room: stage, lit: horizon(stage), shown: true };
+  // Ein neues Spiel beginnt mit der Linie allein. Auch der Raum geht dann sofort, statt noch hell zu stehen. Wählen lassen sich die Punkte ab `ready`.
+  if (phase === "opening") return leaving(stage);
+  return { room: stage, lit: horizon(stage), shown: horizon(stage) };
+}

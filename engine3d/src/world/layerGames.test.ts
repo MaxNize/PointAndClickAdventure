@@ -33,7 +33,8 @@ function probe(t: TestContext) {
     hotspots: { "hotspot-tuer-korridor": { verbs: { look: [say("Nicht jetzt.")] }, exit: { else: [say("Nicht jetzt.")] } }, "hotspot-waage": { name: "Waage", walkTo: { x: 850, y: 285 }, verbs: { look: [say("Eine Waage.")] } } },
   });
   write("world3d/probe-flur/base.json", { schemaVersion: 1, id: "probe-flur", frame: { position: [90, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "probe-kiste", grey: [{ box: [1, 1, 1], at: [0, 0.5, 0] }] }], cameras: { standard: { position: [3, 2, 8], target: [3, 1, 0], fov: 34 } } });
-  write("world3d/zimmer/beigabe.json", { schemaVersion: 1, assets: [{ id: "probe-waage", at: [850, 150], grey: [{ box: [0.36, 0.75, 0.36], at: [0, 0.375, 0], hotspot: "hotspot-waage", part: "waage" }] }], hotspots: { "hotspot-waage": { node: "hotspot:hotspot-waage" } } });
+  write("world3d/zimmer/beigabe.json", { schemaVersion: 1, assets: [{ id: "probe-waage", at: [850, 150], grey: [{ box: [0.36, 0.75, 0.36], at: [0, 0.375, 0], hotspot: "hotspot-waage", part: "waage" }] }], hotspots: { "hotspot-waage": { node: "hotspot:hotspot-waage" } },
+    motions: { "probe-kippt": { type: "pose", node: "pivot:probe-balken", a: {}, b: { rz: 9 }, hz: 1, damping: 0.3 } }, parts: { waage: { drives: [{ do: "show", node: "part:probe-waage" }, { do: "pose", motion: "probe-kippt" }] } } });
   return { write, dirs: { content: path.join(root, "content"), world: path.join(root, "world3d"), over: "hauptspiel" } };
 }
 
@@ -68,6 +69,7 @@ test("FA-E-52: Der Prolog spielt sich unter einer Schicht bis zum selben Endstan
 test("FA-E-53: Beigaben stehen im Raum und ändern den Lichtschlüssel nicht", (t) => {
   const before = lightKey("zimmer", { world: PROLOG.world }), { dirs, write } = probe(t), ids = () => loadGame(dirs).worlds.get("zimmer")!.assets.map((a) => a.id);
   assert.ok(ids().includes("probe-waage"));
+  assert.ok(loadGame(dirs).worlds.get("zimmer")!.motions["probe-kippt"], "auch ihre Bewegungen kommen an");
   assert.ok(!loadGame(PROLOG).worlds.get("zimmer")!.assets.some((a) => a.id === "probe-waage"));
   assert.equal(lightKey("zimmer", { world: PROLOG.world }), before);
   // Gegenprobe: Im Ordner des Prologs wäre dieselbe Datei Teil des Schlüssels.

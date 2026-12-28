@@ -6,10 +6,14 @@ import { readRecord, type RecordResult, type SaveRecord } from "./record.ts";
 /** `auto`: der laufende Stand. `vorher`: das Spiel davor. `raum`: der letzte Stand vor dem Raumwechsel. `1` bis `3`: Plätze des Spielers */
 export const SLOTS = ["auto", "vorher", "raum", "1", "2", "3"] as const;
 export type Slot = (typeof SLOTS)[number];
+/** Plätze, die nur der Spieler belegt. Von selbst schreibt dorthin niemand. */
+export const OWN = ["1", "2", "3"] as const satisfies readonly Slot[];
+export type OwnSlot = (typeof OWN)[number];
 export type SlotStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 /**
- * Unter dieser Spielzeit (ms) verdrängt ein Spiel in `vorher` kein längeres: Zweimal „Neues Spiel“ kostet sonst das lange davor. So viel
- * muss auch ein anderer Tab im selben Spiel weiter sein als der Stand in `vorher`, damit er ihn dort ersetzt.
+ * Unter dieser Spielzeit (ms) seit dem Laden verdrängt ein Spiel in `vorher` kein längeres: Zweimal „Neues Spiel“ oder ein Blick in zwei
+ * Plätze kostet sonst das lange davor. So viel muss auch ein anderer Tab im selben Spiel weiter sein als der Stand in `vorher`, damit er ihn
+ * dort ersetzt.
  */
 export const SHORT_GAME_MS = 5 * 60_000;
 /** So beginnt die Nummer (`run`) jedes Durchgangs, den ein Tester mit einer Szene oder Datei begonnen hat (src/dev). */
@@ -25,6 +29,12 @@ export type Slots = {
    * Lässt sich der bisherige nicht dorthin schreiben, bleibt alles, wie es ist: Er wäre sonst verloren.
    */
   save(record: SaveRecord, keep?: KeepAs): RuntimeError | undefined;
+  /** Belegt einen Platz des Spielers. Was dort lag, ist danach weg. Geht es nicht, bleibt es liegen. */
+  put(slot: OwnSlot, record: SaveRecord): RuntimeError | undefined;
+  /** Geht der Stand aus `auto` nach `vorher`, wenn ein anderes Spiel ihn ersetzt? */
+  keeps(): boolean;
+  /** Verdrängt er dabei einen anderen, der noch zu brauchen ist? */
+  replaces(): boolean;
   /** Liegt in `auto` etwas anderes, als diese Seite beim Öffnen fand oder zuletzt schrieb? */
   overtaken(): boolean;
 };
@@ -40,10 +50,13 @@ export function createSlots({ storage, game }: { storage: SlotStorage | undefine
   /** Was diese Seite in `auto` kennt: beim Öffnen gefunden oder zuletzt geschrieben */
   let mine = peek("auto");
   const overtaken = () => { const there = peek("auto"); return there !== undefined && there !== mine; };
-  /** Gespielte Zeit. Beschädigt zählt nichts. Was nur dieses Spiel nicht lesen kann, etwa eine neuere Fassung, gilt als lang. */
+  /**
+   * Zeit (ms), die nur in diesem Stand steckt: gespielt seit dem Laden, denn was davor war, liegt noch auf dem Platz. Ohne die Angabe zählt
+   * alles. Beschädigt zählt nichts. Was nur dieses Spiel nicht lesen kann, etwa eine neuere Fassung, gilt als lang.
+   */
   function playedIn(text: string): number {
     const read = readRecord(text, game);
-    if (read.ok) return read.record.playedMs;
+    if (read.ok) return read.record.sinceLoadMs ?? read.record.playedMs;
     return read.error.code === "stand.unreadable" ? -1 : Infinity;
   }
   function isTest(text: string): boolean {
@@ -88,6 +101,11 @@ export function createSlots({ storage, game }: { storage: SlotStorage | undefine
     } catch (e) { undoGame(); throw e; }
     mine = text;
   }
+  /** Was in `auto` liegt und was es in `vorher` ersetzte, `undefined`: Es käme nicht dorthin. */
+  function move(): { old: string; there: string | undefined } | undefined {
+    const old = peek("auto"), there = peek("vorher");
+    return old === undefined || (there !== undefined && stays(there, old, "vorher")) ? undefined : { old, there };
+  }
   return {
     read(slot) {
       const text = peek(slot);
@@ -96,6 +114,11 @@ export function createSlots({ storage, game }: { storage: SlotStorage | undefine
     save(record, keep) {
       try { replace(record, keep); return undefined; } catch (e) { return storageError(e); }
     },
+    put(slot, record) {
+      try { set(slot, JSON.stringify(record)); return undefined; } catch (e) { return storageError(e); }
+    },
+    keeps: () => move() !== undefined,
+    replaces() { const { old, there } = move() ?? {}; return there !== undefined && there !== old && playedIn(there) >= 0; },
     overtaken,
   };
 }

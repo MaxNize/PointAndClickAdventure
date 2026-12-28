@@ -12,6 +12,7 @@
           "if": { "hasItem": "pruefungspreis" },
           "effects": [
             { "type": "removeItem", "item": "pruefungspreis" },
+            { "type": "setFlag", "flag": "k1.r08.schale-medaille" },
             { "type": "setFlag", "flag": "k1.r08.gleich" }
           ],
           "next": "medaille"
@@ -20,21 +21,31 @@
           "id": "wolltuch",
           "text": "Das Wolltuch auflegen.",
           "if": { "hasItem": "wolltuch" },
-          "effects": [{ "type": "removeItem", "item": "wolltuch" }, { "type": "setFlag", "flag": "k1.r08.gleich" }],
+          "effects": [
+            { "type": "removeItem", "item": "wolltuch" },
+            { "type": "setFlag", "flag": "k1.r08.schale-tuch" },
+            { "type": "setFlag", "flag": "k1.r08.gleich" }
+          ],
           "next": "wolltuch"
         },
         {
           "id": "buch",
           "text": "Das Alchemiebuch auflegen.",
           "if": { "hasItem": "alchemiebuch" },
-          "effects": [{ "type": "removeItem", "item": "alchemiebuch" }],
+          "effects": [
+            { "type": "removeItem", "item": "alchemiebuch" },
+            { "type": "setFlag", "flag": "k1.r08.schale-buch" }
+          ],
           "next": "buch"
         },
         {
           "id": "spange",
           "text": "Die Haarspange auflegen.",
           "if": { "hasItem": "haarspange" },
-          "effects": [{ "type": "removeItem", "item": "haarspange" }],
+          "effects": [
+            { "type": "removeItem", "item": "haarspange" },
+            { "type": "setFlag", "flag": "k1.r08.schale-spange" }
+          ],
           "next": "spange"
         },
         {
@@ -65,7 +76,11 @@
         {
           "id": "zurueck",
           "text": "Wieder herunternehmen.",
-          "effects": [{ "type": "addItem", "item": "pruefungspreis" }, { "type": "clearFlag", "flag": "k1.r08.gleich" }],
+          "effects": [
+            { "type": "addItem", "item": "pruefungspreis" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-medaille" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
           "next": "start"
         }
       ]
@@ -89,7 +104,11 @@
         {
           "id": "zurueck",
           "text": "Wieder herunternehmen.",
-          "effects": [{ "type": "addItem", "item": "wolltuch" }, { "type": "clearFlag", "flag": "k1.r08.gleich" }],
+          "effects": [
+            { "type": "addItem", "item": "wolltuch" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-tuch" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
           "next": "start"
         }
       ]
@@ -101,13 +120,21 @@
           "id": "spange",
           "text": "Die Haarspange dazulegen.",
           "if": { "hasItem": "haarspange" },
-          "effects": [{ "type": "removeItem", "item": "haarspange" }, { "type": "setFlag", "flag": "k1.r08.gleich" }],
+          "effects": [
+            { "type": "removeItem", "item": "haarspange" },
+            { "type": "setFlag", "flag": "k1.r08.schale-spange" },
+            { "type": "setFlag", "flag": "k1.r08.gleich" }
+          ],
           "next": "beide"
         },
         {
           "id": "zurueck",
           "text": "Wieder herunternehmen.",
-          "effects": [{ "type": "addItem", "item": "alchemiebuch" }, { "type": "clearFlag", "flag": "k1.r08.gleich" }],
+          "effects": [
+            { "type": "addItem", "item": "alchemiebuch" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-buch" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
           "next": "start"
         }
       ]
@@ -121,13 +148,21 @@
           "id": "buch",
           "text": "Das Alchemiebuch dazulegen.",
           "if": { "hasItem": "alchemiebuch" },
-          "effects": [{ "type": "removeItem", "item": "alchemiebuch" }, { "type": "setFlag", "flag": "k1.r08.gleich" }],
+          "effects": [
+            { "type": "removeItem", "item": "alchemiebuch" },
+            { "type": "setFlag", "flag": "k1.r08.schale-buch" },
+            { "type": "setFlag", "flag": "k1.r08.gleich" }
+          ],
           "next": "beide"
         },
         {
           "id": "zurueck",
           "text": "Wieder herunternehmen.",
-          "effects": [{ "type": "addItem", "item": "haarspange" }, { "type": "clearFlag", "flag": "k1.r08.gleich" }],
+          "effects": [
+            { "type": "addItem", "item": "haarspange" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-spange" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
           "next": "start"
         }
       ]
@@ -152,6 +187,8 @@
           "effects": [
             { "type": "addItem", "item": "alchemiebuch" },
             { "type": "addItem", "item": "haarspange" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-buch" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-spange" },
             { "type": "clearFlag", "flag": "k1.r08.gleich" }
           ],
           "next": "start"

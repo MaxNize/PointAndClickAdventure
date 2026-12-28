@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { deliveryService } from "./tools/figurenraum/service.ts";
@@ -14,7 +15,9 @@ const layer = BASE ? { content: folder(BASE.content), world: folder(BASE.world),
 
 const names = namesOf(GAME);
 /** Der Titel im Tab steht schon in der Seite, die der Server schickt, nicht erst nach dem Laden. Andere Seiten haben ihren eigenen. */
-const pageTitle = (html: string) => html.replace("<title></title>", `<title>${names.page}</title>`);
+/** Als Daten in der Seite, damit das Symbol unter jedem Unterpfad stimmt. */
+const icon = "icon" in GAME ? `data:image/svg+xml;base64,${fs.readFileSync(new URL(GAME.icon as string, import.meta.url)).toString("base64")}` : "data:,";
+const pageTitle = (html: string) => html.replace("<title></title>", `<title>${names.page}</title>`).replace('href="data:,"', `href="${icon}"`);
 
 export default defineConfig({
   root: ROOT,
