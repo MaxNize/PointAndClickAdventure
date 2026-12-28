@@ -19,6 +19,7 @@ import { checkPalettes, coarsePalettes } from "../../../src/world/paletteChecks.
 import { composePalettes } from "../../../src/world/palettes.ts";
 import { formatIssue, suggest } from "../../../src/world/issues.ts";
 import { loadGame } from "../../../src/world/loadGame.ts";
+import { checkGauges } from "../../../src/world/motionChecks.ts";
 import { checkPassages } from "../../../src/world/passageChecks.ts";
 import { checkRests } from "../../../src/world/restChecks.ts";
 import { checkRoom } from "../../../src/world/roomChecks.ts";
@@ -51,7 +52,7 @@ function checkGame(root, game, { content, world, rooms, own, issues }, reports, 
   const all = [...world.issues, ...issues, ...effectIssues, ...palettes.issues, ...extraModelIssues(world.ownFiles, world.files, { nodes: reports.nodes, tree: (id) => readAssetTree(root, id) })];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
-    if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes), ...checkRests(composed, def), ...checkPalettes(composed, palettes, effects, painted));
+    if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes), ...checkRests(composed, def), ...checkGauges(composed, content), ...checkPalettes(composed, palettes, effects, painted));
     else if (!issues.length) all.push({ level: "error", code: "room3d.base-missing", file: `world3d/${id}/base.json`, message: "fehlt oder ist ungültig" });
   }
   for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in ${game.content} nicht. ${suggest(id, content.rooms.keys())}` });

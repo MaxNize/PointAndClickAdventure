@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "fassdeckel",
+  "target": 3,
+  "values": { "zahnrad": 1, "oelkanne": 2, "siegel": 3 },
+  "balanced": [
+    {
+      "type": "say",
+      "text": "Der Deckel liegt genau waagerecht. Schnell alles wieder einpacken, bevor es jemand ausstellt."
+    },
+    { "type": "clearScale", "scale": "fassdeckel" }
+  ],
+  "tooMuch": [
+    { "type": "say", "text": "Zu viel. Der Deckel kippt, und ich fange alles auf. Fast alles davon absichtlich." },
+    { "type": "clearScale", "scale": "fassdeckel" }
+  ]
+}

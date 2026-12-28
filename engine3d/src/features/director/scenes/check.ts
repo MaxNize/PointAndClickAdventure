@@ -11,7 +11,7 @@ import { checkCalm } from "./checkCalm.ts";
 import { checkDoors, type Next } from "./checkDoors.ts";
 import { checkGives } from "./checkGives.ts";
 import { checkNever, type Self } from "./checkNever.ts";
-import { checkEnds, checkLength, effectLists, type Add } from "./checkTimes.ts";
+import { checkEnds, checkLength, effectLists, effectSources, type Add } from "./checkTimes.ts";
 import { flowsOf, type Flow } from "./flow.ts";
 
 type Rooms = ReadonlyMap<string, ComposedRoom>;
@@ -138,7 +138,7 @@ function markFlags(value: unknown, path = ""): { flag: string; path: string }[] 
 
 export function checkScenes(rooms: Rooms, content: ContentIndex, options: SceneCheckOptions = {}): Issue[] {
   const issues: Issue[] = [], all = [...rooms.values()].flatMap(({ room }) => Object.entries(room.scenes)), scenes = new Set(all.map(([id]) => id));
-  const flags = all.flatMap(([id, s]) => Object.keys(s.marks ?? {}).map((m) => markFlag(id, m))), lists = effectLists([...[...content.rooms.values()].map((r) => r.def), ...content.dialogs.values(), ...content.cutscenes.values(), ...[...content.items.values()].map((i) => i.def)]);
+  const flags = all.flatMap(([id, s]) => Object.keys(s.marks ?? {}).map((m) => markFlag(id, m))), lists = effectLists(effectSources(content));
   const graph = contentGraph(content);
   for (const [id, { room, origins }] of rooms) {
     const def = content.rooms.get(id)?.def, file = `world3d/${id}/szenen.json`;

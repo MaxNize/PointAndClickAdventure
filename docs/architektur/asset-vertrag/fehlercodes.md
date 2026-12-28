@@ -11,7 +11,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
 | `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
-| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.` oder `scale.` beginnt. Diese Flags führt nur die Engine (FA-E-69). Ausnahme: `start.flags` in `schicht.json` |
+| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.` oder `scale.` beginnt. Diese Flags führt nur die Engine (FA-E-69, FA-E-67). Ausnahme: `start.flags` in `schicht.json` |
 | `content.dir-missing` | Gate-Lauf: `demo/` fehlt oder ist leer, dann prüft `make ci` keine Inhalte (NF-V-01). `content/` darf fehlen, der Schritt meldet es als übersprungen |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
@@ -76,6 +76,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `counter.figure-twice` | Die Figur eines Handlungszählers hat an einer Station in zwei Räumen zugleich einen gültigen Platz. Meist fehlt dem alten Platz `not` mit dem Flag der Station, an der sie geht (FA-E-69) |
 | `counter.conditions-too-many` | Die Plätze der Figur eines Handlungszählers hängen an zu vielen Bedingungen, um alle Spielstände durchzuspielen. Bis zu 10 verschiedene Flags und Gegenstände je zwei Räume gehen immer (FA-E-69). Abhilfe: mehrere Bedingungen zu einem Flag zusammenfassen |
 | `counter.station-unreachable` | Die Figur eines Handlungszählers kommt nicht zu Fuß genau an ihren nächsten Platz, weil er oder der vorige außerhalb der begehbaren Fläche liegt oder kein Weg hinführt. Sie spränge (FA-E-69) |
+| `scale.unreachable` | Keine Auswahl aus den Gegenständen einer Waage ergibt genau ihren Zielwert (FA-E-67) |
+| `scale.item-unknown` | `putOn` oder `takeOff` mit einem Gegenstand, der in `values` der Waage keinen Wert hat. Zur Laufzeit bei `putOn`: Er bleibt im Inventar, die Liste läuft weiter (FA-E-67) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -114,6 +116,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.cutscene-unknown` | Laufzeit: `startCutscene` mit einer Sequenz, die es nicht gibt. Die Liste läuft weiter (FA-E-20) |
 | `effect.cutscene-recursive` | Laufzeit: `startCutscene` mit einer Sequenz, die schon läuft, direkt oder über andere Sequenzen. Sie startet nicht noch einmal, die Liste läuft weiter (FA-E-20) |
 | `effect.counter-missing` | Laufzeit: `advance` oder `resetCounter` mit einem Handlungszähler, den es nicht gibt. Die Liste läuft weiter (FA-E-69) |
+| `effect.scale-missing` | Laufzeit: `putOn`, `takeOff` oder `clearScale` mit einer Waage, die es nicht gibt. Die Liste läuft weiter (FA-E-67) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |

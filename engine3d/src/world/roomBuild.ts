@@ -12,6 +12,7 @@ import { createRoomDrives, type PhaseHit } from "./drives.ts";
 import type { ChangeLook } from "./effects.ts";
 import { freeTree } from "./freeRoom.ts";
 import { furnish, noFurnishings, pour, type Furnishings } from "./furnish.ts";
+import type { ReadGauge } from "./gauge.ts";
 import { createGreyLights } from "./greyLight.ts";
 import { buildGreyOutline } from "./greyOutline.ts";
 import { buildGrey, standAt } from "./greyRoom.ts";
@@ -26,7 +27,7 @@ import { createWalkers } from "./walkers.ts";
 const PLAIN = ["werkstatt", "maschinenraum"];
 
 export type BuiltRoom = Furnishings & { room: StageRoom; seat: Seat; /** Überträgt die Antriebe auf die Szene */ apply(dtSec: number): void; /** Gibt alles frei. Danach steht der Platz leer. */ free(): void };
-export type RoomBuildDeps = { between: Between; looks: ReadonlyMap<string, ChangeLook>; onHit(hit: PhaseHit): void; /** Wie oft ein Asset gebraucht wird: in Räumen, als Übergabe, als liegender Gegenstand */ usesOf(asset: string): number };
+export type RoomBuildDeps = { between: Between; looks: ReadonlyMap<string, ChangeLook>; onHit(hit: PhaseHit): void; /** Wert des Kerns für ein `gauge` */ read: ReadGauge; /** Wie oft ein Asset gebraucht wird: in Räumen, als Übergabe, als liegender Gegenstand */ usesOf(asset: string): number };
 
 /** Lampen für den Graukasten. Auf einem Platz für gebackene Räume bleiben die Lampen stehen, das Licht schreibt Werte hinein. */
 function light(seat: Seat, world: Room3D): void {
@@ -57,7 +58,7 @@ export function* buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAss
   return { ...site.things, seat, ...(yield* undoing(assemble(plan, assets, seat, deps, site), free)), free };
 }
 
-function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, onHit, usesOf }: RoomBuildDeps, { group, things, borrowed }: Site): Generator<string, Pick<BuiltRoom, "room" | "apply">> {
+function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, onHit, read, usesOf }: RoomBuildDeps, { group, things, borrowed }: Site): Generator<string, Pick<BuiltRoom, "room" | "apply">> {
   const placed = new Map<string, LoadedAsset>();
   light(seat, world);
   seat.root.position.copy(group.position); seat.root.rotation.copy(group.rotation);
@@ -87,7 +88,7 @@ function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMa
     if (!o) console.error(`stage.hotspot-missing: Klickkörper für „${h}“ fehlt in „${id}“`);
     return o ? [o] : [];
   });
-  const drives = createRoomDrives(world, def, onHit, (asset, clip) => placed.get(asset)?.clips.find((c) => c.name === clip)?.duration, calmMotion);
+  const drives = createRoomDrives(world, def, onHit, (asset, clip) => placed.get(asset)?.clips.find((c) => c.name === clip)?.duration, calmMotion, read);
   const move = createDriveTarget(drives, node, world.covers), play = createClipPlayer(drives.clips, (a) => placed.get(a));
   const material = (name: MaterialName, mesh: Mesh): Material => {
     const foreign = between.seatOf(mesh);

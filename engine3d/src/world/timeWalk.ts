@@ -2,9 +2,10 @@
 // dort beginnt (wie roomChanges.ts). Zwischen dem Löschen der alten und dem Setzen der neuen Zeit gälte eine falsche Farbwelt
 // (docs/vertrag/farbwelten.md, „Wechsel“). Bedingungen zählen nicht, jeder Zweig gilt als möglich.
 import type { ContentIndex } from "@engine/core/content/load.ts";
+import { isScaleEffect, scaleLists } from "@engine/core/content/scaleFacts.ts";
 import type { Counter, Effect } from "@engine/core/schema/index.ts";
 
-export type TimeContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters">;
+export type TimeContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales">;
 export type TimeWalk = {
   /** Sequenz → Räume, in denen sie beginnt oder endet. Wer fehlt, wird von keiner Aktion erreicht. */
   starts: ReadonlyMap<string, ReadonlySet<string>>;
@@ -23,7 +24,7 @@ const keyOf = ({ room, on, open }: Now) => `${room} ${on.join()} ${open}`;
 const distinct = (ways: Ways): Now[] => [...new Map(ways.map((w) => [keyOf(w), w])).values()];
 
 /** `named`: Zeitflags, nach denen die Regeln der Farbwelten fragen */
-export function timeWalk({ rooms, dialogs, cutscenes, items, counters }: TimeContent, named: ReadonlySet<string>): TimeWalk {
+export function timeWalk({ rooms, dialogs, cutscenes, items, counters, scales }: TimeContent, named: ReadonlySet<string>): TimeWalk {
   const starts = new Map<string, Set<string>>(), torn = new Set<string>(), seen = new Set<string>(), ends = new Map<string, Ways>();
   let grown = false;
 
@@ -40,6 +41,7 @@ export function timeWalk({ rooms, dialogs, cutscenes, items, counters }: TimeCon
     if (e.type === "changeRoom") return once(`rooms/${e.room} onEnter`, { ...now, room: e.room }, (to, at) => run(rooms.get(e.room)?.def.onEnter ?? [], [to], at));
     if (e.type === "startDialog") return talk(e.dialog, dialogs.get(e.dialog)?.start, now);
     if (e.type === "advance") return count(counters.get(e.counter)?.def, now, where);
+    if (isScaleEffect(e)) return [now, ...scaleLists(e, scales).flatMap(([name, list]) => once(`scales/${e.scale} ${name}`, now, (from, at) => run(list, [from], at)))];
     if (e.type !== "startCutscene") { if (SLOW.has(e.type)) pause(now, where, e.type); return [now]; }
     const after = once(`cutscenes/${e.cutscene}`, now, (from, at) => run(cutscenes.get(e.cutscene)?.steps ?? [], [from], at));
     for (const w of [now, ...after]) begins(e.cutscene, w);

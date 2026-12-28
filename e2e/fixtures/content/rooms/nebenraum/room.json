@@ -13,7 +13,10 @@
     "von-testraum": { "x": 400, "y": 900, "facing": "right" }
   },
   "parts": {
-    "licht": { "visibleIf": { "flag": "kiste-offen" } }
+    "licht": { "visibleIf": { "flag": "kiste-offen" } },
+    "waage-leicht": { "visibleIf": { "not": { "any": [{ "flag": "scale.probe.equal" }, { "flag": "scale.probe.over" }] } } },
+    "waage-gleich": { "visibleIf": { "flag": "scale.probe.equal" } },
+    "waage-schwer": { "visibleIf": { "flag": "scale.probe.over" } }
   },
   "hotspots": {
     "hotspot-ausgang": {
@@ -34,6 +37,21 @@
           { "type": "say", "text": "Sie läutet." },
           { "type": "advance", "counter": "rundgang" }
         ]
+      }
+    },
+    "hotspot-waage": {
+      "name": "Waage",
+      "walkTo": { "x": 700, "y": 800 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine Waage. Links liegt ein Gewicht." }],
+        "use": [{ "type": "startDialog", "dialog": "waage" }]
+      },
+      "useItem": {
+        "kugel": [{ "type": "putOn", "scale": "probe", "item": "kugel" }],
+        "trank": [{ "type": "putOn", "scale": "probe", "item": "trank" }],
+        "leim": [{ "type": "putOn", "scale": "probe", "item": "leim" }],
+        "salbe": [{ "type": "say", "text": "Die brauche ich noch." }]
       }
     }
   },

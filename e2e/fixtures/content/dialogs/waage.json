@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "waage",
+  "start": "auswahl",
+  "nodes": {
+    "auswahl": {
+      "lines": [{ "speaker": "player", "text": "Was nehme ich herunter?" }],
+      "options": [
+        {
+          "id": "kugel",
+          "text": "Die Kugel herunternehmen",
+          "if": { "flag": "scale.probe.on.kugel" },
+          "effects": [{ "type": "takeOff", "scale": "probe", "item": "kugel" }],
+          "end": true
+        },
+        {
+          "id": "trank",
+          "text": "Den Trank herunternehmen",
+          "if": { "flag": "scale.probe.on.trank" },
+          "effects": [{ "type": "takeOff", "scale": "probe", "item": "trank" }],
+          "end": true
+        },
+        {
+          "id": "leim",
+          "text": "Den Leim herunternehmen",
+          "if": { "flag": "scale.probe.on.leim" },
+          "effects": [{ "type": "takeOff", "scale": "probe", "item": "leim" }],
+          "end": true
+        },
+        { "id": "alles", "text": "Alles", "effects": [{ "type": "clearScale", "scale": "probe" }], "end": true },
+        { "id": "nichts", "text": "Nichts", "end": true }
+      ]
+    }
+  }
+}

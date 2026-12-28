@@ -64,7 +64,7 @@ test("FA-E-31: Schemafehler nennen Datei, Schlüssel, Erwartung und Fund", () =>
     `${FILE} › parts.glut.drives[0]: unbekannter Schlüssel „farbe“, erlaubt: do, node, on, off, ms, offMs, pulse, flicker (room3d.invalid)`,
     `${FILE} › parts.dampf-1: leere „drives“ sind nur mit „pair“ erlaubt (room3d.invalid)`,
     `${FILE} › motions.rad.rpm: erwartet Zahl, gefunden "5" (room3d.invalid)`,
-    `${FILE} › motions.welle.type: erwartet eins von „spin“, „geared“, „cycle“, „pose“, „sway“, gefunden "spinn" (room3d.invalid)`,
+    `${FILE} › motions.welle.type: erwartet eins von „spin“, „geared“, „cycle“, „pose“, „sway“, „gauge“, gefunden "spinn" (room3d.invalid)`,
     `${FILE} › motions.hebel.node: Knotenname beginnt mit „part:“ oder „pivot:“, danach Kleinbuchstaben, Ziffern, Bindestrich, gefunden "hebel" (room3d.invalid)`,
     `${FILE} › motions.hebel.damping: fehlt, erwartet Zahl (room3d.invalid)`,
     `${FILE} › motions.hub.keys: der letzte Wert muss gleich dem ersten sein, sonst springt die Bewegung (room3d.invalid)`,
