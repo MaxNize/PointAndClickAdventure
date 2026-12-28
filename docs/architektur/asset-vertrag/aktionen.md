@@ -66,6 +66,7 @@ Ohne `character` wirkt ein Effekt auf die Spielfigur.
 |---|---|
 | Jede referenzierte Raum-, Figur-, Gegenstands-, Dialog-, Sequenz- und Animations-ID existiert | `content.ref-missing` |
 | Jedes gelesene Flag wird irgendwo gesetzt (Ausnahme: `item.<raum-id>.<gegenstand-id>.taken`) | `content.flag-never-set` |
+| Kein Effekt setzt oder löscht ein Flag, das mit `counter.` oder `scale.` beginnt ([Handlungszähler](handlungszaehler.md)) | `content.flag-reserved` |
 
 ### Ablauf zur Laufzeit
 

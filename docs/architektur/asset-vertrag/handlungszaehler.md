@@ -42,3 +42,14 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `advance`
 - **Über mehrere Räume** zählt derselbe Zähler weiter. Weil sich die Flags ansammeln, gilt ein alter Platz auch später noch. Verlässt die Figur einen Raum an Station 2, braucht ihr letzter Platz dort deshalb zusätzlich `{ "not": { "flag": "counter.rundgang.2" } }`.
 - **Weniger Stationen:** Senkt eine neue Fassung `stations`, wirken überzählige Flags in alten Spielständen nicht mehr. Wer dort schon die neue letzte Station erreicht hat, löst `arrived` nicht mehr aus.
 - Einen Zähler, den es nicht gibt, meldet der Kern als `effect.counter-missing`, die Liste läuft weiter.
+
+| Prüfung | Fehlercode |
+|---|---|
+| Zähler, Figur und alle Ziele in `arrived` gibt es | `content.ref-missing` |
+| Jede gelesene Station gibt es, und irgendwo steht `advance` für den Zähler | `content.flag-never-set` |
+| Nur die Engine setzt und löscht Flags, die mit `counter.` oder `scale.` beginnen | `content.flag-reserved` |
+| `look` enthält kein `advance` | `counter.look-advances` |
+| An jeder Station hat die Figur in höchstens einem Raum einen gültigen Platz | `counter.figure-twice` |
+| Die Figur kommt zu Fuß genau an ihren nächsten Platz: Beide liegen in der begehbaren Fläche, und ein Weg führt hin | `counter.station-unreachable` |
+
+Zwei Räume meldet `counter.figure-twice` nur, wenn die Figur in jedem Spielstand auch im anderen steht, sobald sie im einen steht. Hängen die Plätze an Flags, die nichts miteinander zu tun haben, etwa an verschiedenen Tagen, sieht die Prüfung das nicht. `counter.station-unreachable` prüft nur Wege, die sie wirklich geht. Ein [Ruheplatz](raum.md) darf neben der Fläche liegen: Sie geht bis an den Rand und sitzt dann.

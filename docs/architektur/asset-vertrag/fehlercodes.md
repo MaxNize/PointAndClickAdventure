@@ -11,6 +11,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
 | `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
+| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.` oder `scale.` beginnt. Diese Flags führt nur die Engine (FA-E-69) |
 | `content.dir-missing` | Gate-Lauf: `demo/` fehlt oder ist leer, dann prüft `make ci` keine Inhalte (NF-V-01). `content/` darf fehlen, der Schritt meldet es als übersprungen |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
@@ -71,6 +72,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `recipe.unknown` | Laufzeit: `craft` mit einem Rezept, das es nicht gibt oder dessen Ergebnis kein Alchemiegegenstand ist. Nichts ändert sich (FA-G-01) |
 | `recipe.locked` | Laufzeit: `craft` mit einem Rezept, dessen Meilenstein nicht erreicht ist. Nichts ändert sich (FA-G-01) |
 | `inventory.quest-limit` | Laufzeit: Erhalt über der Höchstmenge abgelehnt (`addItem`, `pickUp`), gemeldet als Ereignis `error`. Der Bestand bleibt bei `maxCount` (FA-G-07) |
+| `counter.look-advances` | `advance` in einem `look`. Ansehen ist frei (FA-E-69) |
+| `counter.figure-twice` | Die Figur eines Handlungszählers hat an einer Station in zwei Räumen zugleich einen gültigen Platz. Meist fehlt dem alten Platz `not` mit dem Flag der Station, an der sie geht (FA-E-69) |
+| `counter.station-unreachable` | Die Figur eines Handlungszählers kommt nicht zu Fuß genau an ihren nächsten Platz, weil er oder der vorige außerhalb der begehbaren Fläche liegt oder kein Weg hinführt. Sie spränge (FA-E-69) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |

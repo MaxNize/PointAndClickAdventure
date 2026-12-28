@@ -156,3 +156,11 @@ test("FA-E-53: Jeder Kasten einer Beigabe hängt an einem Raumteil, das die Schi
 test("FA-E-53: Eine Schicht darf im gebackenen Raum genau die Dateien haben, die nicht zum Lichtschlüssel zählen", () => {
   assert.deepEqual([...LAYER_FILES].sort(), [...SILENT].sort());
 });
+
+test("FA-E-69: Handlungszähler von Grundspiel und Kapitel gelten beide, dieselbe Datei auf beiden Seiten nicht", () => {
+  const file = (id: string) => `content/counters/${id}.json`, counter = (id: string) => ({ schemaVersion: 1, id, stations: 2, arrived: [] });
+  const joinCounters = (...ids: string[]) => joinContent({ ...base(), [file("alt")]: counter("alt") }, { ...own(), ...Object.fromEntries(ids.map((id) => [file(id), counter(id)])) }, LAYER);
+  const { files, errors } = joinCounters("neu");
+  assert.deepEqual([files[file("alt")], files[file("neu")], errors], [counter("alt"), counter("neu"), []]);
+  assert.deepEqual(codes(joinCounters("alt").errors), ["layer.file-duplicate"]);
+});
