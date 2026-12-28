@@ -1,0 +1,17 @@
+/* Schlicht und lesbar, kein Teil des Spiels. */
+.testers { margin: auto; padding: 0; width: min(46rem, calc(94 * var(--vw))); max-height: calc(90 * var(--vh)); overflow: auto; border: 0; border-radius: 0.6rem; background: #f7efe0; color: #2b1510; font: 16px/1.4 var(--serif); }
+.testers::backdrop { background: rgb(14 7 8 / 0.66); }
+.testers__sheet { padding: 1.4rem 1.8rem; }
+.testers h2 { margin: 0 0 0.4rem; font-size: 1.6rem; color: var(--rust); }
+.testers h3 { margin: 1rem 0 0.3rem; font-size: 1.1rem; }
+.testers p { margin: 0.3rem 0; }
+.testers ul { margin: 0; padding: 0; list-style: none; }
+.testers li button { width: 100%; padding: 0.3rem 0.5rem; border: 0; border-radius: 0.3rem; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.testers li button:hover, .testers li button:focus-visible { background: #e6cf9f; }
+.testers__buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.5rem 0; }
+.testers .brass-button { font-size: 1rem; }
+.testers .brass-button:disabled { filter: grayscale(1); opacity: 0.6; cursor: default; }
+.testers .brass-button:focus-within { outline: 2px solid var(--rust); outline-offset: 2px; }
+/* Bleibt mit der Tastatur erreichbar, zu sehen ist nur die Beschriftung. */
+.testers input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.testers__close { margin-top: 1rem; }

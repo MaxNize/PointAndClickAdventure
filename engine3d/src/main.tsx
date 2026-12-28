@@ -34,15 +34,17 @@ let loaded: GameContent | undefined;
 const loading = Promise.try(() => (loaded = loadGameContent()));
 /** Schon der Zugriff wirft, wenn der Browser den Speicher sperrt. */
 const tab = () => { try { return sessionStorage; } catch { return undefined; } };
+// Hilfen für Tester, der Build lässt den ganzen Ordner weg.
+const testers = import.meta.env.DEV ? await (await import("./dev/index.tsx")).testerTools({ players, options, tab: tab(), content: loaded }) : undefined;
 // Vor der Welt: Mit einem Spielstand entsteht sie gleich in dessen Raum.
-const saves = createSession({ game: __GAME__, build: __BUILD__, players, options, contentOf: (figure) => loaded?.variants.get(figure), storage: browserStorage(), tab: tab(), gate: titleGate, reload: () => location.reload() });
+const saves = createSession({ game: __GAME__, build: __BUILD__, players, options, contentOf: (figure) => loaded?.variants.get(figure), storage: browserStorage(), tab: tab(), gate: titleGate, reload: () => location.reload(), given: testers?.given });
 const player = createPlayerStore({ players, storage: browserStorage(), address: saves.figure ?? options.player });
 installIcons(document.documentElement);
 
 // Vor allem anderen: Die Grafikkarte kann schon beim Laden verloren gehen, dann wird das Spiel nie fertig.
 const notice = document.createElement("div");
 document.body.append(notice);
-createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} saves={saves} /></StrictMode>);
+createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} saves={saves} after={testers?.afterLoss} /></StrictMode>);
 
 // Der Titel steht vor der Welt, damit beim Laden sofort etwas zu sehen ist.
 const { title } = __GAME__, Front = extras.Title ?? Title;
@@ -56,6 +58,7 @@ const NO_WEBGPU = "Dieser Browser bietet kein WebGPU, deshalb läuft das Spiel m
 // Schon im Dokument, damit die Welt gleich in der richtigen Größe entsteht. App3D übernimmt das Element.
 const game = loading.then(async (content) => { root.append(canvas); await new Promise(requestAnimationFrame); return startGame(canvas, content, { ...options, ...(saves.state && { saved: saves.state }) }, player, titleGate.progress); });
 exposeGame(game);
+testers?.install(saves, game);
 
 /** So lange braucht die Oberfläche, bis sie hängt und ihre Schichten in der Bildkette stehen. Das Bild steht dabei, „Eintreten“ gibt es erst danach. */
 const MOUNT_FRAMES = 3;
