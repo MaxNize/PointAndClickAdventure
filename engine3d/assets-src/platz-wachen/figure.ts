@@ -40,7 +40,8 @@ function hood(kit: Kit, seed: string): BufferGeometry[] {
   const cowl = (a: number, v: number): V3 => { const r = 0.096 + 0.022 * Math.sin(v * 2.6) + 0.004 * Math.sin(a * 7 + shift); return [Math.cos(a) * r, 1.515 + 0.165 * v, Math.sin(a) * (r + 0.008)]; };
   // Der Kopf darin läuft zum Kinn schmal zu, als Umriss ohne Züge.
   const head = kit.place(kit.lathe([[0, 1.49], [0.034, 1.495], [0.056, 1.53], [0.074, 1.58], [0.083, 1.64], [0.08, 1.69], [0, 1.7]], { segments: 22, bevel: 0 }), { at: [0, 0, 0.012] });
-  return [shell(scarf, 0, [48, 14], (a, v) => 0.1 + 0.4 * wrap(a, v) - 0.3 * v), shell(cowl, 0.72, [36, 8], (_, v) => -0.15 - 0.5 * v), kit.paint(head, { tone: -1, dirt: 0.7 })];
+  // `shell` läuft von oben nach unten, sonst zeigen die Dreiecke nach innen.
+  return [shell((a, v) => scarf(a, 1 - v), 0, [48, 14], (a, v) => 0.1 + 0.4 * wrap(a, 1 - v) - 0.3 * (1 - v)), shell((a, v) => cowl(a, 1 - v), 0.72, [36, 8], (_, v) => -0.15 - 0.5 * (1 - v)), kit.paint(head, { tone: -1, dirt: 0.7 })];
 }
 /** Hand im Handschuh, die Finger liegen um die Lanze */
 const fist = (kit: Kit, [x, y, z]: V3, from: V3): BufferGeometry[] => {
