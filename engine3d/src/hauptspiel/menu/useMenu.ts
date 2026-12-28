@@ -1,15 +1,17 @@
 // Zustand des Menüs: Ansicht, gewählter Punkt und wo das Licht darüber steht. Gezeichnet wird in Menu.tsx und horizon/.
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { graphicsMenu } from "../../ui/grafik/open.ts";
 import type { SoundStore, TitleProps } from "../../world/gameExtras.ts";
 import { CREDITS, named } from "./credits.ts";
-import { backOf, entriesOf, firstOf, stepOf, type Act, type Entry } from "./entries.ts";
+import { answerTo, entriesOf, firstOf, type Act, type Entry } from "./entries.ts";
 import { SPAN, type View } from "./types.ts";
 
 /** `resume`: statt `saved.resume()`, der Titel sieht dabei nach, ob die Seite neu lädt. `active`: Die Punkte lassen sich wählen */
 type Props = Pick<TitleProps, "gate" | "saved" | "chosen" | "sound"> & { active: boolean; failed: boolean; resume(): void };
-export type Menu = { view: View; entries: readonly Entry[]; at: number; /** Lage des Lichts auf der Linie */ x: number; row: RefObject<HTMLElement | null>; pick(at: number): void; run(entry: Entry): void; onKey(e: KeyboardEvent): void };
+export type Menu = { view: View; entries: readonly Entry[]; at: number; /** Lage des Lichts auf der Linie */ x: number; row: RefObject<HTMLElement | null>; pick(at: number): void; run(entry: Entry): void };
 
+/** Kürzel des Browsers und die Tasten eines offenen Fensters davor, etwa Grafik, gehören nicht dem Menü. */
+const ours = (e: KeyboardEvent): boolean => !(e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) && !document.querySelector("dialog[open]");
 const SILENT = { subscribe: () => () => {}, values: undefined };
 export function useMenu({ gate, saved, chosen, active, failed, sound, resume }: Props): Menu {
   const [view, setView] = useState<View>("start"), [at, setAt] = useState(0), [spot, setSpot] = useState(0), row = useRef<HTMLElement>(null);
@@ -29,14 +31,20 @@ export function useMenu({ gate, saved, chosen, active, failed, sound, resume }: 
   const acts: Partial<Record<Act, () => void>> = {
     beginnen: () => gate.enter(), weiter() { resume(); gate.enter(); }, frisch: () => saved?.fresh(), grafik: () => graphicsMenu.set(true),
   };
-  return {
-    view, entries, at, row, pick: setAt, x: view === "ton" && volume !== undefined ? volume - 0.5 : spot,
-    run({ act }) { const own = acts[act]; if (own) own(); else open(act as View, view); },
-    onKey(e) {
-      const back = backOf(view), next = view === "ton" ? undefined : stepOf(e.key, at, entries.length);
-      if (!active) return;
-      if (e.key === "Escape" && back) open(back, view);
-      else if (next !== undefined) { e.preventDefault(); setAt(next); }
-    },
-  };
+  const run = ({ act }: Entry) => { const own = acts[act]; if (own) own(); else open(act as View, view); };
+  // Am Fenster: Nach einem Klick ins Leere liegt der Fokus nicht mehr im Menü.
+  useEffect(() => {
+    if (!active) return;
+    const press = (e: KeyboardEvent) => {
+      const menu = row.current?.closest(".menu"), lost = !menu?.contains(document.activeElement), answer = ours(e) ? answerTo(e.key, { view, at, count: entries.length, lost }) : undefined;
+      if (!answer) return;
+      e.preventDefault();
+      if ("back" in answer) open(answer.back, view);
+      else if ("run" in answer) run(entries[answer.run]!);
+      else { setAt(answer.to); row.current?.querySelectorAll("button")[answer.to]?.focus({ preventScroll: true }); }
+    };
+    addEventListener("keydown", press);
+    return () => removeEventListener("keydown", press);
+  });
+  return { view, entries, at, row, pick: setAt, x: view === "ton" && volume !== undefined ? volume - 0.5 : spot, run };
 }

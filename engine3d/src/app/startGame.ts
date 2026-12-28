@@ -148,7 +148,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   highlight.update(1);
 
   const listeners = new Set<(t: FrameTime) => void>();
-  let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild);
+  let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild, () => [graphics.values, player.value]);
   let shot: (() => void) | undefined;
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();

@@ -1,10 +1,9 @@
 // Führt das Licht über die Linie. Rechnet nur, solange es sich bewegt. Es schreibt `transform` und `opacity`, dazu kommen die Bahnen im
 // Dunst (rays.ts).
 import { WORDMARK } from "../../brand/wordmark.ts";
-import { ease, shadowMatrix, shares, type Frame, type Light, type Side } from "./light.ts";
+import { advance, shadowMatrix, shares, type Frame, type Light, type Side } from "./light.ts";
 import { createRays } from "./rays.ts";
 
-const SETTLED = 0.0006;
 export type Stage = { aim(to: Partial<Light>, sec?: number): void; dispose(): void };
 
 export function createStage(root: HTMLElement, calm: boolean): Stage {
@@ -28,9 +27,7 @@ export function createStage(root: HTMLElement, calm: boolean): Stage {
   const step = (time: number) => {
     const dt = Math.min(0.05, (time - (last || time)) / 1000);
     last = time;
-    now.x = ease(now.x, goal.x, dt, sec); now.power = ease(now.power, goal.power, dt, sec * 1.6);
-    const resting = Math.abs(now.x - goal.x) < SETTLED && Math.abs(now.power - goal.power) < SETTLED;
-    if (resting) Object.assign(now, goal);
+    const resting = advance(now, goal, dt, sec, calm);
     draw();
     frame = resting ? 0 : requestAnimationFrame(step);
     if (resting) last = 0;
@@ -41,7 +38,7 @@ export function createStage(root: HTMLElement, calm: boolean): Stage {
   return {
     aim(to, seconds = 1) {
       Object.assign(goal, to); sec = seconds;
-      if (calm) { Object.assign(now, goal); draw(); } else if (!frame) frame = requestAnimationFrame(step);
+      if (!frame) frame = requestAnimationFrame(step);
     },
     dispose() { cancelAnimationFrame(frame); watch.disconnect(); },
   };

@@ -6,13 +6,17 @@ import type { Rebuild } from "./graphicsControl.ts";
 /** `titled`: Dieses Spiel hat einen Titel. Ohne ihn (`title=0`) steht das Tor zwar auch auf `ready`, aber nichts verdeckt das Bild. */
 export const covers = (titled: boolean, phase: TitlePhase): boolean => titled && (phase === "loading" || phase === "ready");
 
-/** So viele Bilder zeichnet die Engine noch, nachdem der Titel deckt oder ein Umbau der Bildkette fertig ist: Was neu ist, übersetzt sich dabei hier und nicht im ersten Bild der Eröffnung. */
+/** So viele Bilder zeichnet die Engine noch, nachdem der Titel deckt, sich ein Grafikwert oder die Spielfigur geändert hat oder ein Umbau der Bildkette fertig ist: Was neu ist, übersetzt sich dabei hier und nicht im ersten Bild der Eröffnung. */
 export const LEAD = 12;
 
-/** Fragt je Bild einmal: zeichnen? `busy`: Die Bildkette ändert sich gerade */
-export function createRest({ covered, busy }: { covered(): boolean; busy(): boolean }): () => boolean {
-  let left = LEAD;
+type Asks = { covered(): boolean; /** Die Bildkette ändert sich gerade */ busy(): boolean; /** Ist einer der Werte ein anderer als im Bild davor, gibt es Neues zu zeichnen */ signs(): readonly unknown[] };
+/** Fragt je Bild einmal: zeichnen? */
+export function createRest({ covered, busy, signs }: Asks): () => boolean {
+  let left = LEAD, seen = signs();
   return () => {
+    const now = signs(), changed = now.some((v, i) => v !== seen[i]);
+    seen = now;
+    if (changed) left = LEAD;
     if (!covered() || busy()) { left = LEAD; return true; }
     if (left === 0) return false;
     left--;
@@ -21,8 +25,8 @@ export function createRest({ covered, busy }: { covered(): boolean; busy(): bool
 }
 
 /** Für die Bildschleife: `next` einmal je Bild, `draw` für jeden Schritt, den hinter dem Titel niemand sieht */
-export function restBehindTitle(titled: boolean, rebuild: Pick<Rebuild, "state">): { next(): void; draw(step: () => void): void } {
-  const draws = createRest({ covered: () => covers(titled, titleGate.view.phase), busy: () => rebuild.state === "umbau" });
+export function restBehindTitle(titled: boolean, rebuild: Pick<Rebuild, "state">, signs: Asks["signs"]): { next(): void; draw(step: () => void): void } {
+  const draws = createRest({ covered: () => covers(titled, titleGate.view.phase), busy: () => rebuild.state === "umbau", signs });
   let seen = true;
   return { next() { seen = draws(); }, draw(step) { if (seen) step(); } };
 }

@@ -19,7 +19,7 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `figure.hand-busy` | In der Greifhand steckt eine Requisite (Warnung) |
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
-| `menu.no-canvas` | Das Hauptmenü bekommt vom Browser keine Zeichenfläche für die Lichtbahnen |
+| `menu.no-canvas` | Der Browser gibt keine Zeichenfläche für die Lichtbahnen her. Das Hauptmenü steht dann ohne Lichtbahnen (Warnung) |
 | `brand.letter-missing`, `brand.stale` | Schriftzug und Menüwörter (`tools/brand`): Den Buchstaben gibt es noch nicht, oder die erzeugten Dateien passen nicht mehr zu den Buchstaben |
 
 ## Gerüst

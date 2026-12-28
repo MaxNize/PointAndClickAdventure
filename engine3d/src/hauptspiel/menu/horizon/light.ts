@@ -36,5 +36,14 @@ export const SIDES = Object.keys(FACING) as Side[];
 /** Anteil 0 bis 1, den eine Flanke aus dieser Richtung bekommt */
 export const catches = (turn: number, side: Side): number => Math.max(0, Math.cos(((turn - FACING[side]) * Math.PI) / 180));
 
+/** So nah am Ziel steht das Licht (Anteil), vorher rechnet stage.ts weiter. */
+const SETTLED = 0.0006;
+/** Ein Bild weiter. `true`: angekommen. `calm`: „Bewegung verringern“, dann wandert das Licht nicht, es geht nur ruhig auf und unter. */
+export function advance(now: Light, goal: Readonly<Light>, dt: number, sec: number, calm: boolean): boolean {
+  now.x = calm ? goal.x : ease(now.x, goal.x, dt, sec); now.power = ease(now.power, goal.power, dt, sec * 1.6);
+  const resting = Math.abs(now.x - goal.x) < SETTLED && Math.abs(now.power - goal.power) < SETTLED;
+  if (resting) Object.assign(now, goal);
+  return resting;
+}
 /** Gedämpfte Bewegung ohne Überschwingen, unabhängig von der Bildrate */
 export const ease = (from: number, to: number, dt: number, sec: number): number => to + (from - to) * Math.exp((-3 * dt) / sec);

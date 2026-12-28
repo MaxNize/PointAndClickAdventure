@@ -34,6 +34,15 @@ export function entriesOf(view: View, offer: Offer): readonly Entry[] {
 export const backOf = (view: View): View | undefined => (view === "start" ? undefined : view === "ton" ? "einstellungen" : "start");
 /** Der Punkt, bei dem die Auswahl beginnt */
 export const firstOf = (entries: readonly Entry[], from?: Act): number => Math.max(0, entries.findIndex((e) => e.act === from));
+/** Was eine Taste tut: eine Ansicht zurück, zu einem Punkt oder ihn wählen */
+export type Answer = { back: View } | { to: number } | { run: number } | undefined;
+/** `lost`: Der Fokus liegt nicht im Menü, etwa nach einem Klick ins Leere. Dann wählt die Eingabetaste den Punkt, der im Licht steht. Beim Ton gehören die Pfeile dem Regler. */
+export function answerTo(key: string, { view, at, count, lost }: { view: View; at: number; count: number; lost: boolean }): Answer {
+  const back = backOf(view), to = view === "ton" ? undefined : stepOf(key, at, count);
+  if (key === "Escape" && back) return { back };
+  if (to !== undefined) return { to };
+  return lost && (key === "Enter" || key === " ") ? { run: at } : undefined;
+}
 /** Nächster Punkt für eine Taste, am Rand geht es vorn weiter. `undefined`: Die Taste gehört nicht dem Menü. */
 export function stepOf(key: string, at: number, count: number): number | undefined {
   const way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[key];

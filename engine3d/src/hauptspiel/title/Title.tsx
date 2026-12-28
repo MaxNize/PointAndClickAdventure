@@ -1,6 +1,6 @@
 // Titel, Laden und Hauptmenü in einem. Beim Laden steht ein Raum im Bild (loading/). Danach zieht sich sein Licht auf die Linie zurück, und
-// aus ihr geht der Horizont mit dem Menü auf (menu/). Beginnt ein Spiel, geht das Licht unter, bis nur die Linie bleibt: Auf ihr läuft in der
-// Eröffnung das Gefährt (opening/). Mit einem Stand folgt keine Eröffnung, dann blendet das ganze Bild ins Spiel aus (ways.ts).
+// aus ihr geht der Horizont mit dem Menü auf (menu/). Beginnt ein Spiel, geht das Licht unter, bis nur die Linie bleibt: Auf ihr beginnt die
+// Eröffnung (opening/). Mit einem Stand folgt keine Eröffnung, dann blendet das ganze Bild ins Spiel aus (ways.ts).
 import { useEffect, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from "react";
 import { calmMotion } from "../../app/motion.ts";
 import type { TitleGate, TitleView } from "../../ui/title/gate.ts";
@@ -93,7 +93,7 @@ export function titleFor(occasion: Occasion): ComponentType<TitleProps> {
     const menu = useMenu({ gate, saved, chosen, active, failed, sound, resume });
     if (phase === "gone" && !away) return null;
     return (
-      <section className="dusk load menu" data-testid="title" {...marksOf(now, { resumed, away, lit, view: menu.view, room })} style={styleOf(now.progress, away || phase === "opening")} aria-label={NAME} onKeyDown={menu.onKey}>
+      <section className="dusk load menu" data-testid="title" {...marksOf(now, { resumed, away, lit, view: menu.view, room })} style={styleOf(now.progress, away || phase === "opening")} aria-label={NAME}>
         <h1 className="menu__name">{NAME}</h1>
         <Picture occasion={occasion} now={now} room={room} lit={lit} menu={menu} />
         {phase !== "loading" && <MenuFoot menu={menu} active={active} shown={shown} saved={saved} sound={sound} />}

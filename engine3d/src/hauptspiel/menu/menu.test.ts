@@ -4,9 +4,9 @@ import { test } from "node:test";
 import { BLOCKS } from "../../features/sound/blocks/index.ts";
 import type { SavedOffer } from "../../world/gameExtras.ts";
 import { named } from "./credits.ts";
-import { backOf, entriesOf, firstOf, stepOf, type Offer } from "./entries.ts";
+import { answerTo, backOf, entriesOf, firstOf, stepOf, type Offer } from "./entries.ts";
 import { PROBE, SWITCHES } from "./sound.ts";
-import { shadowMatrix, shares } from "./horizon/light.ts";
+import { advance, shadowMatrix, shares } from "./horizon/light.ts";
 import { zooms } from "./horizon/rays.ts";
 
 const words = (offer: Offer = {}) => entriesOf("start", offer).map((e) => e.label), acts = (offer: Offer) => entriesOf("start", offer).map((e) => e.act);
@@ -66,4 +66,27 @@ test("FA-E-40: Die Lichtbahnen tragen bis zur vollen Reichweite, und jeder Durch
   const steps = zooms(7.5, 8).map(Math.log);
   assert.ok(Math.abs(steps.reduce((sum, v) => sum + v, 0) - Math.log(7.5)) < 1e-9);
   assert.ok(steps.slice(1).every((v, i) => Math.abs(v / steps[i]! - 2) < 1e-9));
+});
+
+test("FA-E-40: Nach einem Klick ins Leere gelten Pfeile, Esc und Eingabetaste weiter", () => {
+  const menu = { view: "einstellungen", at: 1, count: 3, lost: true } as const;
+  assert.deepEqual(["ArrowRight", "Escape", "Enter", " ", "a"].map((k) => answerTo(k, menu)), [{ to: 2 }, { back: "start" }, { run: 1 }, { run: 1 }, undefined]);
+  assert.equal(answerTo("Enter", { ...menu, lost: false }), undefined, "sonst drückt der Knopf mit dem Fokus sich selbst");
+  assert.equal(answerTo("ArrowLeft", { ...menu, view: "ton" }), undefined, "die Pfeile stellen die Lautstärke");
+});
+
+test("FA-E-40: Bei „Bewegung verringern“ wandert das Licht nicht, geht aber ruhig auf und unter", () => {
+  const now = { x: -0.3, power: 1 }, goal = { x: 0.2, power: 0 };
+  assert.equal(advance(now, goal, 1 / 60, 1, true), false);
+  assert.equal(now.x, 0.2);
+  assert.ok(now.power > 0.9 && now.power < 1, `nach einem Bild ${now.power}`);
+  let frames = 1; while (!advance(now, goal, 1 / 60, 1, true)) frames++;
+  assert.ok(frames > 60, `${frames} Bilder bis zur Nacht`);
+});
+
+test("FA-E-40: Bei „Bewegung verringern“ wachsen weder die Linie des Titels noch die unter den Punkten", () => {
+  const css = (file: string) => fs.readFileSync(new URL(file, import.meta.url), "utf8"), menu = css("./menu.css"), all = menu + css("./graphics.css") + css("./horizon/horizon.css") + css("./horizon/sky.css") + css("../loading/loading.css") + css("../loading/edge.css");
+  assert.ok(!/:is\([^)]*::/.test(all), "Pseudoelemente sind in :is() ungültig, die ganze Regel fiele weg");
+  const weight = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]/g) ?? []).length, still = /([^{}\n]*data-calm[^{}\n]*\.load__line) \{ transition-duration: 0\.01s/.exec(menu)?.[1] ?? "", grows = /([^{}\n]*\.load__line) \{[^}]*--grow/.exec(all)?.[1] ?? "";
+  assert.ok(still && grows && weight(still) > weight(grows), `„${still}“ gegen „${grows}“`);
 });

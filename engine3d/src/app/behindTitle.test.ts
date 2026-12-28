@@ -9,9 +9,18 @@ test("FA-E-40: Nur ein stehender Titel deckt die Welt, ohne Titel läuft sie imm
 
 test("FA-E-40: Hinter dem Titel ruht das Zeichnen nach ein paar Bildern, beim Beginn und nach einem Umbau läuft es sofort wieder", () => {
   let covered = true, busy = false;
-  const draws = createRest({ covered: () => covered, busy: () => busy }), count = (n: number) => Array.from({ length: n }, draws).filter(Boolean).length;
+  const draws = createRest({ covered: () => covered, busy: () => busy, signs: () => [] }), count = (n: number) => Array.from({ length: n }, draws).filter(Boolean).length;
   assert.deepEqual([count(LEAD + 50), count(5)], [LEAD, 0]);
   busy = true; assert.equal(count(3), 3);
   busy = false; assert.equal(count(LEAD + 50), LEAD, "der neue Aufbau übersetzt hinter dem Titel");
   covered = false; assert.equal(count(4), 4);
+});
+
+test("FA-E-40: Auch ein anderer Grafikwert oder eine andere Spielfigur wird hinter dem Titel gezeichnet, nicht erst im Übergang", () => {
+  let graphics = {}, player = "vita";
+  const draws = createRest({ covered: () => true, busy: () => false, signs: () => [graphics, player] }), count = (n: number) => Array.from({ length: n }, draws).filter(Boolean).length;
+  count(LEAD + 5);
+  graphics = {}; assert.equal(count(LEAD + 50), LEAD, "nur der Schalter „Samt“, ohne Umbau");
+  player = "regina"; assert.equal(count(LEAD + 50), LEAD);
+  assert.equal(count(50), 0);
 });

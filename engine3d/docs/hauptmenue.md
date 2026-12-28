@@ -18,12 +18,12 @@ Nach dem Laden zieht sich das Licht des Raums auf die Linie zurück ([Ladebildsc
 - **Mit Spielstand** steht „Fortsetzen“ vorn und gilt ab `ready`, auch mitten im Übergang. Danach blendet das Bild in 0,4 s ins Spiel aus, ohne Eröffnung. „Neues Spiel“ fragt nach, der Fokus liegt auf „Abbrechen“.
 - **Ohne Spielstand** geht nach „Neues Spiel“ das Licht unter, bis nur die Linie bleibt. Auf ihr beginnt die [Eröffnung](eroeffnung.md).
 - **Stand lädt nicht, oder der Start ist gescheitert:** Der Grund steht im Bild, dazu „Neues Spiel“, siehe [Spielstand](vertrag/spielstand.md#was-der-titel-bekommt).
-- **Bewegt werden nur `transform` und `opacity`.** Ausnahme sind die Lichtbahnen (`horizon/rays.ts`): eine kleine Zeichenfläche, die nur arbeitet, solange das Licht wandert, und nie beim Laden.
-- **Nichts verraten:** Das Menü deckt ganz und zeigt weder Vorplatz noch Gefährt, Incendium oder Bogenring.
+- **Bewegt werden nur `transform` und `opacity`.** Ausnahme sind die Lichtbahnen (`horizon/rays.ts`): eine kleine Zeichenfläche, die nur arbeitet, solange das Licht wandert, und nie beim Laden. Gibt der Browser keine her, steht das Menü ohne sie (`menu.no-canvas`).
+- **Nichts verraten:** Das Menü deckt ganz und zeigt nichts aus der Eröffnung.
 
 ## Die Engine hinter dem Menü
 
-Solange der Titel deckt, zeichnet die Engine nicht, und die Räume sind still (`src/app/behindTitle.ts`). Die übrigen Räume übersetzen weiter. Nach dem Laden und nach jedem Umbau der Grafik zeichnet sie noch 12 Bilder, damit nichts erst in der Eröffnung übersetzt. Mit dem Klick zeichnet sie sofort wieder, vor einem neuen Spiel also 0,9 s, bevor der Titel ausblendet.
+Solange der Titel deckt, zeichnet die Engine nicht, und die Räume sind still (`src/app/behindTitle.ts`). Die übrigen Räume übersetzen weiter. Nach dem Laden, nach jeder Änderung an der Grafik und nach einem Wechsel der Spielfigur zeichnet sie noch 12 Bilder, damit nichts erst in der Eröffnung übersetzt. Mit dem Klick zeichnet sie sofort wieder, vor einem neuen Spiel also 0,9 s, bevor der Titel ausblendet.
 
 **Ton:** Beim Loslassen des Reglers klingt ein vorhandener Ton aus dem Rezeptbuch (`trank-klar`). Einen Schalter „Musik“ gibt es erst, wenn ein Raum Musik hat, das prüft `menu.test.ts`.
 
