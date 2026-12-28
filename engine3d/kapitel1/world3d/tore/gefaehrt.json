@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "walkers": {
     "gefaehrt": {
-      "asset": "gefaehrt",
+      "asset": "gefaehrt-fern",
       "body": "pivot:gefaehrt-rumpf",
       "legs": {
         "gefaehrt-l1": 0.05,
@@ -76,6 +76,10 @@
           "do": "walk",
           "walker": "gefaehrt",
           "kneel": true
+        },
+        {
+          "do": "show",
+          "node": "pivot:gefaehrt-rumpf"
         }
       ]
     }
