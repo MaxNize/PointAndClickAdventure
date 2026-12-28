@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ComponentType, type PointerEvent } from "react";
 import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
+import { ReadingBook } from "@engine/render/ReadingBook/index.ts";
 import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
 import { BOOK } from "./app/afterBook.ts";
 import type { Autosave } from "./app/saving/autosave.ts";
@@ -82,6 +83,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
           {menu.menu && <MenuFrame><ContextMenu menu={menu.menu} onSelect={menu.select} onClose={menu.close} /></MenuFrame>}
           <ItemActions3D host={host} pickAt={pickAt} canvas={canvas} onHeldClick={hurry} onHand={hover.setHand} />
           <RecipeBook runtime={runtime} ready={bookReady} hold={holdForBook} stage={bookStage} />
+          <ReadingBook runtime={runtime} />
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />
           {!held && <DialogChoices runtime={runtime} />}

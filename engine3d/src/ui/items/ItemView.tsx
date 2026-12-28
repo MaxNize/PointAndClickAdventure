@@ -24,7 +24,7 @@ export function ItemView({ game }: { game: Game }) {
     studio.closeUp.open(slot);
     setShown({ item: command.item, name: entry.def.name, text });
   }), [game, host, runtime]);
-  useEffect(() => { const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted"] as const).map((type) => runtime.events.on(type, close)); return () => offs.forEach((off) => off()); }, [runtime, close]);
+  useEffect(() => { const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened"] as const).map((type) => runtime.events.on(type, close)); return () => offs.forEach((off) => off()); }, [runtime, close]);
 
   useEffect(() => {
     if (!shown) return;
