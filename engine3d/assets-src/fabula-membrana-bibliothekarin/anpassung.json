@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "character": {
+    "unknown": {
+      "name": "Pergament",
+      "until": {
+        "flag": "fabula.vorgestellt"
+      }
+    },
+    "textColor": "#e8d3a2",
+    "why": "Vita nennt Fremde nach ihrem Material. Die Textfarbe ist dieselbe wie ihre Seelenfarbe im Spiel."
+  },
+  "parts": {}
+}

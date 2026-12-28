@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { assetIds } from "../assets/build.mjs";
 import { ROOT } from "../lib/alias.mjs";
+import { GAMES } from "../lib/games.mjs";
 import { isOlder, missingLight, missingPackages, obstacle } from "./preflight.mjs";
 import { BENCHES, buildMissing } from "./start.mjs";
 
@@ -36,7 +37,7 @@ test("FA-DEV-28: Start baut nur Fehlendes, versucht einen Abbruch einmal neu und
 });
 
 test("FA-DEV-28: Kein Raum und keine Figur braucht ein ausgelassenes Asset", () => {
-  const all = assetIds(), light = path.join(ROOT, "assets-out/licht"), figures = fs.readdirSync(path.join(ROOT, "world3d/figuren")).map((f) => f.slice(0, -5));
+  const all = assetIds(), light = path.join(ROOT, "assets-out/licht"), figures = Object.values(GAMES).map(({ world }) => path.join(ROOT, world, "figuren")).filter((dir) => fs.existsSync(dir)).flatMap((dir) => fs.readdirSync(dir)).map((f) => f.slice(0, -5));
   const used = new Set([...figures, ...fs.readdirSync(light).filter((f) => f.endsWith(".json")).flatMap((f) => Object.keys(JSON.parse(fs.readFileSync(path.join(light, f), "utf8")).hashes))]);
   assert.deepEqual([BENCHES.filter((id) => !all.includes(id)), BENCHES.filter((id) => used.has(id))], [[], []]);
 });

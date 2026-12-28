@@ -12,6 +12,7 @@ import { adopt, isOwnAsset, refuseLostFine, type Adopted } from "../figuren/adop
 import { fineHint, fineOldHint, hintsOf } from "../figuren/hints.ts";
 import { fineOwner } from "../figuren/indexFile.ts";
 import { verdictOf, type Light } from "../figuren/report.ts";
+import { specFile } from "../figuren/specFile.ts";
 import { readSource } from "../figuren/stale.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { packagesOf, type Package } from "./packages.ts";
@@ -45,7 +46,7 @@ function nameIn(files: Files, id: string): string {
 
 /** Rolle der Figur aus dem Projekt. Die Lieferung kennt sie nicht, und ohne sie gälte die Grenze einer Nebenfigur. */
 function roleIn(root: string, id: string): { role?: unknown } {
-  const file = path.join(root, `world3d/figuren/${id}.json`), { role } = fs.existsSync(file) ? read<{ role?: unknown }>(file) : {};
+  const file = path.join(root, specFile(root, id)), { role } = fs.existsSync(file) ? read<{ role?: unknown }>(file) : {};
   return role === undefined ? {} : { role };
 }
 

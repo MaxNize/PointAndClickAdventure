@@ -1,4 +1,4 @@
-// Begleitdaten einer Figur aus ihrer Lieferung: Angaben für die Laufzeit (world3d/figuren) und für den Kern.
+// Begleitdaten einer Figur aus ihrer Lieferung: Angaben für die Laufzeit und für den Kern.
 import { isDeepStrictEqual } from "node:util";
 import type { Changes, Delivery } from "../../assets-src/kit/import/delivery.ts";
 import type { Imported } from "../../assets-src/kit/import/figure.ts";
@@ -21,7 +21,7 @@ async function widthOf({ glb, fine }: Pick<Delivery, "glb" | "fine">): Promise<n
   return Math.ceil((Math.max(widthAtRest(normal), other ? widthAtRest(other) : 0) + 0.002) * 100) / 100;
 }
 
-/** world3d/figuren/<id>.json, wie die Lieferung sie vorgibt. */
+/** Angaben für die Laufzeit (Ort: specFile.ts), wie die Lieferung sie vorgibt. */
 export const figureOf = async ({ glb, fine, figure, profile }: Delivery, { reach }: Changes): Promise<Json> => ({ ...figure, maxWidth: await widthOf({ glb, ...(fine ? { fine } : {}) }), acquaintance: { soul: profile.leuchtfarbe }, ...(reach ? { reach } : {}) });
 
 const soulOf = (figure?: Json) => (figure?.acquaintance as Json | undefined)?.soul;
@@ -67,8 +67,8 @@ export function animationsOf({ source, changes }: Pick<Origin, "source" | "chang
   return Object.fromEntries(source.clips.map(({ name, duration }) => [name, { loop: loop[name] ?? LOOPS.includes(name), duration: Math.round(duration * 1000) / 1000, views: {} }]));
 }
 
-/** character.json des Kerns: Größe und Tempo in seiner Einheit, ohne Drehpunkte der 2D-Zeichnung. Name und Textfarbe gehen in anpassung.json vor. */
+/** character.json des Kerns: Größe und Tempo in seiner Einheit, ohne Drehpunkte der 2D-Zeichnung. Name und Textfarbe gehen in anpassung.json vor, ein Ersatzname steht nur dort. */
 export function characterOf({ source, changes: { character }, delivery: { id, figure, profile } }: Origin): Json {
   const walk = source.clips.find((c) => c.name === "walk"), speed = walk ? (walk.userData.stride as number) / walk.duration : 1;
-  return { schemaVersion: 1, id, name: character?.name ?? profile.name, height: Math.round((figure.height as number) / UNIT), speed: Math.round(speed / UNIT), textColor: character?.textColor ?? profile.leuchtfarbe, pivots: { side: {}, front: {}, back: {} } };
+  return { schemaVersion: 1, id, name: character?.name ?? profile.name, ...(character?.unknown ? { unknown: character.unknown } : {}), height: Math.round((figure.height as number) / UNIT), speed: Math.round(speed / UNIT), textColor: character?.textColor ?? profile.leuchtfarbe, pivots: { side: {}, front: {}, back: {} } };
 }
