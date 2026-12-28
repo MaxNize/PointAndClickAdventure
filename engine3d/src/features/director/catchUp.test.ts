@@ -57,6 +57,23 @@ test("FA-E-41: Läuft eine Sequenz zu Ende, springt nichts, auch nicht mit dem S
   assert.equal(game.caught(), 0);
 });
 
+/** Letzte Szene des Spiels: Sie bleibt auf ihrem Bild stehen. */
+const last = { ...scene("schnitt", 1), back: "stay", shots: [{ how: "schnitt", path: [point(0, [1, 1.7, 7])] }, { how: "schnitt", after: 2, path: [point(0, [5, 1.7, 7])] }] } as Scene;
+const closing = { hof: { schluss: last }, cutscenes: { schluss: [wait(1), flag("an"), wait(2), { type: "endGame" }] } };
+test("FA-E-41: Endet mit der übersprungenen Sequenz das Spiel, steht auch im letzten Bild alles am Ziel", (t) => {
+  const game = play(t, closing);
+  game.start("schluss");
+  game.skip(); game.step();
+  assert.deepEqual([game.runtime.state.ended, game.glow(), game.caught()], [true, 1, 1]);
+});
+
+test("FA-E-41: Läuft die letzte Sequenz bis zum Ende, springt nichts", (t) => {
+  const game = play(t, closing);
+  game.start("schluss", 3.2);
+  assert.ok(game.runtime.state.ended && game.glow() > 0 && game.glow() < 1, `${game.glow()}`);
+  assert.equal(game.caught(), 0);
+});
+
 test("FA-E-41: Führt die Sequenz mit einer Blende in den nächsten Raum, bleibt der alte bis zur Schwelle, wie er ist, der neue steht am Ziel", (t) => {
   const game = play(t);
   game.start("fort");

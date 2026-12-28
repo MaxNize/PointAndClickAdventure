@@ -17,6 +17,8 @@ export function createCatchUp({ host, stage, events, camera }: Pick<WorldContext
   let skipped = false, riding = false, beyond = false, back = false;
   const offs = [
     core.on("cutsceneEnded", (e) => { skipped ||= e.skipped; }),
+    // Endet mit der Sequenz das Spiel, meldet der Kern ihr Ende nicht mehr. Lief sie bis zum Schluss, schneidet dann nichts.
+    core.on("gameEnded", () => { skipped = true; }),
     core.on("roomEntered", ({ room }) => { back = !riding && room === stage.active.id; }),
     events.on("transit", ({ phase, passage }) => { riding = phase !== "end"; beyond ||= phase === "threshold" && passage !== undefined; }),
   ];

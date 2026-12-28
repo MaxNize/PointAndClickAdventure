@@ -147,7 +147,7 @@ Wird eine Zwischensequenz übersprungen, steht der Spielstand sofort auf ihrem E
 | Geräusche, die ein Drive schaltet | Seit Beginn der Sequenz begonnene enden in 0,6 s, neue beginnen nicht. Was davor begann, klingt aus |
 | Teilchen aus `emit` | laufen weiter |
 
-- **Wann sie schneidet:** immer, wenn die Szene ein eigenes Bild hatte, außer die nächste schließt mit `gleiten` an oder die Kamera steht in diesem Augenblick schon dort, wo sie danach stehen soll. Beginnt eine Szene auf der Standardansicht, läuft nach frühem Überspringen also alles in Ruhe zu Ende. Eine Sequenz ohne eigenes Bild schneidet nicht, danach läuft etwa eine Tür in Ruhe zu Ende.
+- **Wann sie schneidet:** immer, wenn die Szene ein eigenes Bild hatte, außer die nächste schließt mit `gleiten` an oder die Kamera steht in diesem Augenblick schon dort, wo sie danach stehen soll. Beginnt eine Szene auf der Standardansicht, läuft nach frühem Überspringen also alles in Ruhe zu Ende. Eine Sequenz ohne eigenes Bild schneidet nicht, danach läuft etwa eine Tür in Ruhe zu Ende. Endet mit der Sequenz das Spiel (`endGame`), gilt dieselbe Regel für das letzte Bild.
 - **Führt die Sequenz in einen anderen Raum,** steht der alte in der Blende noch, wie er war. Am Ziel ist alles mit dem ersten Bild des neuen Raums. Geht es durch eine Tür, läuft alles weiter.
 - **Führt sie mit `changeRoom` in denselben Raum zurück,** schneidet die Kamera auf den neuen Platz der Spielfigur, auch ohne eigenes Bild.
 - **Was unmittelbar danach kommt,** steht ebenfalls sofort: Flags, die gleich hinter der Sequenz gesetzt werden, und was eine im selben Zug beginnende Sequenz als Erstes anstößt. Soll man es kommen sehen, setz ein kurzes `wait` davor.
