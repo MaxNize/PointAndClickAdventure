@@ -32,6 +32,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequenzen `tor-oeffnen` und `semester1-ende`. `src/world/toreSzenen.test.ts` rechnet beide mit `roll.ts` nach.
 
 - **Die Laterne geht aus, wenn das Licht Vita erreicht** (`tore.hell`). Mit demselben Flag läuft das Gefährt los (`gefaehrt.json`).
+- **Vor den Toren steht `gefaehrt-fern`** statt `gefaehrt`: derselbe Bau mit gröberen Rundungen, 179.000 statt 340.000 Dreiecke. Man sieht es nie näher als acht Meter, und das Eis zeichnet es ein zweites Mal. Umriss, Gelenke und Namen sind gleich, deshalb läuft es mit denselben Zahlen.
 - **Das Gefährt bleibt am linken Rand.** Der Stein bleibt frei, nur vor dem unteren Teil des Rings darf ein Bein stehen. Der letzte Punkt seines Wegs ist sein Platz in `base.json`, denn dort ist sein Licht gebacken.
 - **Hinter dem Fenster des Rads steht es nie.** Beim Öffnen kommt es erst, wenn das Fenster schon vor der Mauer ist. Beim Schließen verdeckt das Rad es ganz, bevor das Fenster vorbeikommt. In diesem Augenblick (Marke `gedeckt`) springt es an den Anfang seines Wegs zurück.
 - **Der Koffer wechselt beim ersten Schnitt.** `tore.koffer` nimmt ihn vom Boden und gibt ihn Vita in die Hände (`tore-koffer-hand`). Der erste Schnitt zeigt nur Cura, denn das Aufheben dauert 1,7 s.

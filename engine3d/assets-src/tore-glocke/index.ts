@@ -11,7 +11,7 @@ const Z = 0.42, LOW = 2.575, ARM = 3.06, ROPE = { x: 0.42, top: 3.0, low: 1.3 } 
 function bell(kit: Kit): BufferGeometry {
   const outer: V2[] = [[0.158, 0], [0.161, 0.012], [0.154, 0.034], [0.138, 0.062], [0.142, 0.068], [0.136, 0.076], [0.121, 0.115], [0.111, 0.165], [0.106, 0.215], [0.11, 0.222], [0.106, 0.23], [0.101, 0.262], [0.086, 0.293], [0.055, 0.31], [0.034, 0.314]];
   const inner: V2[] = [[0, 0.285], [0.07, 0.272], [0.092, 0.21], [0.108, 0.11], [0.136, 0.034], [0.146, 0]];
-  const body = kit.place(kit.lathe([[0, 0.314], ...inner.slice(0, 0), ...[...outer].reverse(), ...[...inner].reverse()], { segments: 44, bevel: 0, crease: 38 }), { at: [0, LOW, Z] });
+  const body = kit.place(kit.lathe([[0, 0.314], ...[...outer].reverse(), ...[...inner].reverse()], { segments: 44, bevel: 0, crease: 38 }), { at: [0, LOW, Z] });
   // Zwölf Blätter in einem Fries zwischen den Wülsten
   const leaves = Array.from({ length: 12 }, (_, i) => kit.place(kit.place(kit.extrude([[0, -0.024], [0.011, -0.004], [0, 0.026], [-0.011, -0.004]], { depth: 0.006, bevel: 0.002, segments: 1, rim: 0 }), { at: [0, LOW + 0.186, 0.104], rotate: [-8, 0, 0] }), { rotate: [0, i * 30, 0] })).map((g) => kit.place(g, { at: [0, 0, Z] }));
   const crown = [0, 90].map((a) => kit.place(kit.tube([[-0.03, 0, 0], [-0.034, 0.03, 0], [0, 0.052, 0], [0.034, 0.03, 0], [0.03, 0, 0]], 0.009, { bend: 0.02, radial: 8 }), { at: [0, LOW + 0.31, Z], rotate: [0, a, 0] }));
