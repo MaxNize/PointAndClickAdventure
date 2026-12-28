@@ -20,6 +20,9 @@ const cycleKeys = z.array(z.union([z.tuple([share, number]), z.tuple([share, num
   .refine((k) => k[0]![0] === 0, "der erste Punkt liegt bei t = 0")
   .refine((k) => k.at(-1)![1] === k[0]![1], "der letzte Wert muss gleich dem ersten sein, sonst springt die Bewegung");
 
+/** Lage des Knotens bei einem Wert des Kerns */
+const stop = z.tuple([number, pose], { error: "Stufe ist [Wert, Lage]" });
+
 export const motion = z.discriminatedUnion("type", [
   strict({
     type: z.literal("spin"), node: movable, rpm: number,
@@ -31,6 +34,9 @@ export const motion = z.discriminatedUnion("type", [
     .refine((m) => m.channel !== "sy" || m.keys.every((k) => k[1] > 0), "„sy“ ist ein Faktor und größer als 0"),
   strict({ type: z.literal("pose"), node: movable, a: pose, b: pose, hz: positive, damping: positive, delayMs: notNegative.optional() }),
   strict({ type: z.literal("sway"), node: movable, deg: number, sec: positive }),
+  /** Folgt einem Wert des Kerns (gauge.ts). Ob es ihn gibt und die Stufen wachsen, prüft motionChecks.ts mit eigenen Codes. */
+  strict({ type: z.literal("gauge"), node: movable, read: z.string(), stops: z.array(stop), hz: positive.optional(), damping: positive.max(1).optional() })
+    .refine((m) => (m.hz === undefined) === (m.damping === undefined), "„hz“ und „damping“ gibt es nur zusammen"),
 ]);
 
 export const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, downSec: notNegative, /** Bei „Bewegung verringern“ stehen ihre Bewegungen und Lampen mit `rotate` auf dem Stand bei t = 0. Klänge, Effekte und Clips laufen weiter. */ calm: z.literal("still").optional() });

@@ -83,9 +83,11 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.node-ambiguous` | Knoten gibt es in mehreren Assets des Raums. Auch Graukästen desselben Hotspots gehören in ein Asset |
 | `room3d.ref-missing` | Verweis ins Leere. Bei Licht, Effekt, Klang und Kamera offen |
 | `walk.node-missing`, `walk.kneel-missing`, `walk.path-empty` | Einem Bein im Modell fehlt ein Knoten, `kneel` fehlt am Laufwerk, oder der Weg hat keine Länge, siehe [laufwerk.md](laufwerk.md#regeln) |
-| `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt |
+| `room3d.drive-type` | Antrieb `motion` und `pose` verwechselt, oder ein Antrieb für `gauge`, das keinen braucht |
 | `room3d.spin-timing` | Anlauf oder Auslauf widerspricht der `phase` |
 | `room3d.gear-source`, `room3d.gear-cycle` | Zahnrad hängt an etwas, das sich nicht dreht, oder Zahnräder treiben sich im Kreis an |
+| `room3d.gauge-unknown` | `read` nennt eine Waage oder einen Handlungszähler, den es nicht gibt, oder eine unbekannte Art |
+| `room3d.gauge-stops` | Ein `gauge` hat weniger als zwei Stufen, oder ihre Werte wachsen nicht |
 | `room3d.flag-never` | Eine Bedingung oder eine Regel für alle Räume fragt ein Flag, das im Inhalt nichts setzt: Tippfehler, oder die Szene dazu fehlt noch (offen) |
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
