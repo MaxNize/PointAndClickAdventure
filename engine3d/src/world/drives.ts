@@ -6,6 +6,7 @@ import { evalCondition, type WorldState } from "@engine/core/state/conditions.ts
 import { createClipClock, type ClipClock } from "./clips.ts";
 import { glowLevel, pour, smooth, swing, type GlowDrive, type LiquidLevel } from "./driveLevels.ts";
 import { createFlywheel, type Flywheel } from "./flywheel.ts";
+import { followGauges, type ReadGauge } from "./gauge.ts";
 import { createMotions, flickerAt, seedOf, type MotionSystem, type NodeOffset } from "./motions.ts";
 import { allDrives, visibleParts } from "./roomChecks.ts";
 import type { ClipDrive, ClipMode, Drive, Room3D } from "./schema.ts";
@@ -62,7 +63,7 @@ const CHANNEL = { emit: "emitters", light: "lights", sound: "sounds" } as const;
 const LAMP_MS = 300;
 const pulseMs = (d: Drive) => (d.do === "mood" || d.do === "liquid" ? d.forMs : undefined);
 
-export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit) => void = () => {}, clipSeconds: ClipSeconds = () => undefined, calm?: () => boolean): RoomDrives {
+export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit) => void = () => {}, clipSeconds: ClipSeconds = () => undefined, calm?: () => boolean, read?: ReadGauge): RoomDrives {
   const motions = createMotions(room, calm);
   const entries: Entry[] = allDrives(room).map(({ drive, key }) => ({ drive, key, on: false }));
   /** Leuchten desselben Teils oder Signals, davon hat eine Lampe Rampe und Flackern */
@@ -78,7 +79,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
     if (e.drive.do === "light") { const { ms, offMs = ms } = e.drive.ms === undefined ? glowOf(e) ?? { ms: LAMP_MS } : { ms: e.drive.ms, offMs: e.drive.offMs }; ramps.set(e, createFlywheel(0, ms / 1000, offMs / 1000)); }
   }
   const clips = clipClocks(entries, clipSeconds);
-  const switchMotions = motionSwitches(room, entries, motions);
+  const switchMotions = motionSwitches(room, entries, motions), follow = followGauges(room.motions, read, motions.setGauge);
   const channels = new Map<string, Entry[]>();
   for (const e of entries) {
     const { drive } = e;
@@ -138,7 +139,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
         else if (!before) { ramp!.set(true, time); e.until = time + forMs / 1000; }
       }
       for (const c of clips) c.clock.set(c.entries.some((e) => e.on), snap);
-      switchMotions(parts, time, snap);
+      switchMotions(parts, time, snap); follow(time, state, snap);
       evaluate();
     },
     update(dtSec) {
@@ -146,6 +147,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
       time += dtSec;
       for (const [e, ramp] of ramps) if (e.until !== undefined && time >= e.until) { ramp.set(false, e.until); e.until = undefined; }
       for (const c of clips) c.clock.update(dtSec);
+      follow(time);
       evaluate();
       for (const m of marks) {
         // Gezählt wird, ob seit dem letzten Bild eine ganze Zahl + at überschritten ist: nie doppelt, nie ausgelassen.

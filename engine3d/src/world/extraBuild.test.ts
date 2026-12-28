@@ -79,3 +79,22 @@ test("FA-E-53: Ein gebautes Modell folgt seinem Raumteil, vorher ist es unsichtb
   assert.deepEqual(look(SINCE, "hocker.da", "hocker.schief"), [[true, true], 9]);
   assert.ok(meshes.every((m) => m.castShadow && m.receiveShadow));
 });
+
+test("FA-E-67: Auf der Bühne kippt das Modell einer Beigabe mit dem, was auf der Waage liegt, und `room3d` kennt ihren Wert", async (t) => {
+  noCanvas(t);
+  const tilt = (read: string) => ({ ...EXTRA, motions: { ...EXTRA.motions, "hocker-wiegt": { type: "gauge", node: "pivot:hocker-sitz", read, stops: [[0, { rz: 20 }], [10, {}]], hz: 1, damping: 0.2 } } });
+  const files = (read: string) => ({
+    ...FILES, "kapitel1/world3d/stube/beigabe.json": tilt(read), "kapitel1/content/items/kugel/item.json": { schemaVersion: 1, id: "kugel", name: "Kugel", description: "Rund.", type: "quest", maxCount: 1 },
+    "kapitel1/content/scales/probe.json": { schemaVersion: 1, id: "probe", target: 4, values: { kugel: 4 }, balanced: say, tooMuch: say },
+  });
+  const { root, glb } = await project(t, false, files("scale.probe")), { content, worlds } = loadGame(GAMES.kapitel1, root), faults = (dir: string) => room3d.run({ root: dir }).errors.filter((e) => e.includes("gauge"));
+  assert.deepEqual(faults(root), []);
+  assert.match(faults((await project(t, false, files("scale.prob"))).root).join(), /^kapitel1: world3d\/stube\/beigabe\.json › motions\.hocker-wiegt\.read: .*\(room3d\.gauge-unknown\)$/);
+  const loaded = await loadGlb("/probe-hocker.glb", { get: () => Promise.resolve(new Uint8Array(glb).buffer) }), stage = createStage({ scene: new Group() as never, content, worlds, assets: new Map([["probe-hocker", loaded]]), rooms: ["stube"], onHit() {} });
+  const runtime = createRuntime(content, { room: "stube", spawn: "start" }), seat = stage.room("stube").asset("probe-hocker")!.node("pivot:hocker-sitz")!, tilted = (sec: number) => { stage.update(sec, 0); return Math.round(seat.rotation.z * 180 / Math.PI); };
+  stage.show(["stube"]); stage.sync(runtime.state, { snap: true });
+  assert.equal(tilted(0), 20);
+  runtime.events.on("flagChanged", () => stage.sync(runtime.state));
+  runtime.runEffects([{ type: "addItem", item: "kugel" }, { type: "putOn", scale: "probe", item: "kugel" }]);
+  assert.deepEqual([tilted(0), tilted(60)], [20, 12]);
+});
