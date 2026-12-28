@@ -8,8 +8,9 @@ import type { GameOptions } from "../options.ts";
 import { createAutosave, type Autosave } from "./autosave.ts";
 import { unknownFlags } from "./fit.ts";
 import { FORMAT, type RecordResult, type SaveRecord } from "./record.ts";
-import { createSlots, TEST_RUN, type SlotStorage } from "./slots.ts";
-import { chooseStart, createOrders, type Start } from "./start.ts";
+import { createShelf, isLoadable, standsOf, type Kept, type Shelf } from "./shelf.ts";
+import { createSlots, TEST_RUN, type Slot, type SlotStorage } from "./slots.ts";
+import { attempt, chooseStart, createOrders, type Start } from "./start.ts";
 
 type Deps = {
   /** `chapter`: Kapitelname in der Beschriftung des Stands (tools/lib/games.mjs) */ game: { id: string; chapter: string };
@@ -31,6 +32,10 @@ export type Session = {
   /** Für den Titel */ readonly offer: SavedOffer | undefined;
   /** Beginnt von vorn. Der Stand bleibt, bis das neue Spiel zum ersten Mal sichert. */ fresh(): void;
   /** Gibt es einen Stand, mit dem es nach dem Neuladen weitergeht? */ canResume(): boolean;
+  /** Ist der automatische Stand zu kurz, um beim nächsten Spiel als „Vorheriges Spiel“ liegen zu bleiben? */ isShort(): boolean;
+  /** Bleibt er liegen und verdrängt dabei ein anderes „Vorheriges Spiel“? */ replaces(): boolean;
+  /** Gibt es außer dem automatischen einen Stand, der lädt? */ readonly loadable: boolean;
+  /** Stände laden und speichern in diesem Spiel. `undefined`, wenn die Adresse einen eigenen Anfang vorgibt. */ shelf(game: Pick<Game, "ctx" | "player">): Shelf | undefined;
   /** Packt den Zustand dieses Spiels in die Hülle. */ wrap(game: Pick<Game, "ctx" | "player">, state: SavedState): SaveRecord;
   /** Der automatische Stand, wenn er zu diesem Durchgang gehört */ readonly latest: SaveRecord | undefined;
   /** Sichert dieses Spiel, sobald `arm` gerufen ist. `undefined`, wenn die Adresse einen eigenen Anfang vorgibt. */ attach(game: Pick<Game, "ctx" | "onFrame" | "player">): Autosave | undefined;
@@ -47,6 +52,9 @@ function runOf(resumed: Start["resumed"]): string {
   if (!resumed) return newRun();
   return resumed.slot ? resumed.record.run || newRun() : TEST_RUN + newRun();
 }
+
+/** Zeit (ms) seit dem Laden: Nur „Fortsetzen“ zählt weiter. Ein anderer Platz beginnt bei 0, sein Stand liegt dort ja noch (`stays` in slots.ts). */
+const sinceLoad = (resumed: Start["resumed"]): number => (resumed?.slot === "auto" ? resumed.record.sinceLoadMs ?? resumed.record.playedMs : 0);
 
 function report({ resumed, problem, setback }: Start, content: ContentIndex | undefined): string | undefined {
   for (const e of [problem, setback]) if (e) console.warn(`${e.code}: ${e.message}`);
@@ -65,10 +73,12 @@ export function createSession(deps: Deps): Session {
   const order = orders.take(), start: Start = on ? chooseStart({ slots, order, given: deps.given, contentOf }) : { chosen: false }, { resumed, problem } = start;
   const placeOf = (room: string, content = contentOf(resumed?.record.figure ?? "")) => content?.rooms.get(room)?.def.name ?? "";
   const note = report(start, contentOf(resumed?.record.figure ?? ""));
+  const loads = (slot: Slot) => attempt({ slots, contentOf }, slot);
+  const isShort = () => slots.read("auto")?.ok === true && !slots.keeps(), replaces = () => slots.read("auto")?.ok === true && slots.replaces();
   const fresh = () => { orders.give("neu"); deps.reload(); };
   /** `leaving`: Diese Seite sichert nichts mehr. */
   const run = runOf(resumed);
-  let leaving = false;
+  let leaving = false, saving: Autosave | undefined;
   /** Die Welt steht schon auf dem Stand. Hat ein anderer Tab seither weitergespielt, gilt dessen Stand: Je Klick lädt die Seite einmal neu. */
   function resume() {
     if (resumed?.slot !== "auto" || !slots.overtaken()) return;
@@ -82,22 +92,30 @@ export function createSession(deps: Deps): Session {
     if (problem) return { problem: problem.message, fresh: () => { if (gate.view.phase === "ready") gate.enter(); else fresh(); } };
     if (!resumed) return undefined;
     const { chapter, place } = resumed.record.label;
-    return { chapter: chapter || game.chapter, place: place || placeOf(resumed.state.room), resume, fresh, ...(note !== undefined && { note }) };
+    return { chapter: chapter || game.chapter, place: place || placeOf(resumed.state.room), resume, fresh, ...(note !== undefined && { note }), ...(isShort() && { isShort: true }), ...(replaces() && { replaces: true }) };
   }
   const wrap: Session["wrap"] = ({ ctx: { host }, player }, state) => ({
     format: FORMAT, game: game.id, run, figure: player.value, savedAt: new Date().toISOString(), build, playedMs: Math.round((resumed?.record.playedMs ?? 0) + host.clock),
+    sinceLoadMs: Math.round(sinceLoad(resumed) + host.clock),
     label: { chapter: game.chapter, place: placeOf(state.room, host.runtime.content) }, state,
   });
+  const latest = () => { const read = slots.read("auto"); return read?.ok && read.record.run === run ? read.record : undefined; };
+  const kept = (): Kept => {
+    const { wrote = false, failed = false } = saving ?? {}, slot = resumed?.slot;
+    return wrote ? { state: latest()?.state, onSlot: false, failed } : { state: slot && resumed?.state, onSlot: slot !== undefined && slot !== "auto", failed };
+  };
   return {
-    start, fresh, wrap,
-    get latest() { const read = slots.read("auto"); return read?.ok && read.record.run === run ? read.record : undefined; },
+    start, fresh, wrap, isShort, replaces,
+    get latest() { return latest(); },
+    loadable: standsOf({ slots, loads }).some((stand) => stand.slot !== "auto" && isLoadable(stand)),
+    shelf: (game) => (on ? createShelf({ slots, loads, orders, reload: deps.reload, runtime: game.ctx.host.runtime, wrap: (state) => wrap(game, state), kept }) : undefined),
     figure: resumed && known(resumed.record.figure),
     state: resumed?.state,
     offer: offerOf(),
     canResume: () => on && slots.read("auto")?.ok === true,
     attach(played) {
       if (!on) return undefined;
-      const autosave = createAutosave({
+      const autosave = saving = createAutosave({
         host: played.ctx.host, slots,
         from: resumed && { state: resumed.state, continues: resumed.slot === "auto" && !resumed.lost.length },
         wrap: (state) => wrap(played, state),
