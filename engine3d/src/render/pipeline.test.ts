@@ -105,7 +105,7 @@ test("FA-E-33: Die ersten zwei Bilder und jede Probe laufen mit voller Tiefensch
   assert.equal(pipeline.controls.blur.value, 0);
 });
 
-test("FA-E-40: Hinter dem Titel läuft die volle Kette mit,", () => {
+test("FA-E-40: Hinter dem Titel läuft die volle Kette mit", () => {
   const { pipeline, blurs } = fixture();
   for (let i = 0; i < 3; i++) pipeline.render();
   pipeline.render(true); pipeline.render();
