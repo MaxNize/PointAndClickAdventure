@@ -31,7 +31,7 @@ export type Resumed = { /** `undefined`: ein mitgegebener Stand, der auf keinem 
 export type Start = {
   resumed?: Resumed;
   /** Der Stand ist da, lädt aber nicht. Die Welt beginnt von vorn. */ problem?: RuntimeError;
-  /** Der gewählte Stand lädt nicht, es gilt der automatische. Der Titel nennt den Grund. */ setback?: RuntimeError;
+  /** Der gewählte Stand fehlt oder lädt nicht, es gilt der automatische. Der Titel nennt den Grund. */ setback?: RuntimeError;
   /** Der Spieler hat seine Wahl schon vor dem Neuladen getroffen. */ chosen: boolean;
 };
 type Deps = {
@@ -42,7 +42,7 @@ type Deps = {
 
 type Outcome = Omit<Start, "chosen">;
 function resume({ contentOf }: Deps, slot: Slot | undefined, read: RecordResult | undefined): Outcome {
-  if (!read) return {};
+  if (!read) return slot === "auto" ? {} : { problem: { code: "stand.empty", message: "Auf dem gewählten Platz liegt kein Spielstand." } };
   if (!read.ok) return { problem: read.error };
   const { record } = read, content = contentOf(record.figure), fitted = content ? fitState(content, record.state) : { ok: true as const, state: record.state, lost: [] };
   return fitted.ok ? { resumed: { slot, record, state: fitted.state, lost: fitted.lost } } : { problem: fitted.error };
@@ -59,7 +59,7 @@ export function chooseStart(deps: Deps): Start {
   if (order === "auto" || (!order && !given)) return { ...attempt(deps, "auto"), chosen: order !== undefined };
   const wanted = order ? attempt(deps, order) : attempt(deps, undefined, given), { problem } = wanted;
   if (!problem) return { ...wanted, chosen: true };
-  // Der gewählte Stand lädt nicht: Mit dem automatischen geht es trotzdem weiter, aber nicht ungefragt.
+  // Der gewählte Stand lädt nicht oder sein Platz ist leer: Mit dem automatischen geht es trotzdem weiter, aber nicht ungefragt.
   const { resumed } = attempt(deps, "auto");
   return resumed ? { resumed, setback: problem, chosen: false } : { problem, chosen: true };
 }

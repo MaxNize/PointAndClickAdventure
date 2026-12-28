@@ -83,6 +83,19 @@ test("FA-E-58: Lädt der gewählte Stand nicht, geht es mit dem automatischen we
   }
 });
 
+test("FA-E-58: Ist der gewählte Platz leer, geht es ebenso weiter: `stand.empty`, der Titel wartet und nennt den Grund", (t) => {
+  quiet(t);
+  const { session, storage } = open({ slots: { auto: saved() }, order: "vorher" }), { offer, start } = session;
+  assert.ok(offer && "resume" in offer);
+  assert.equal(offer.note, "Auf dem gewählten Platz liegt kein Spielstand. Weiter geht es mit deinem automatischen Stand.");
+  assert.deepEqual([start.setback?.code, session.state, start.chosen, opensItself(start, 1), storage.writes], ["stand.empty", STATE, false, false, 0]);
+  const none = open({ order: "2" }).session;
+  assert.ok(none.offer && "problem" in none.offer);
+  assert.deepEqual([none.start.problem?.code, opensItself(none.start, 1)], ["stand.empty", false]);
+  // Der automatische Platz darf leer sein, dann beginnt das Spiel einfach.
+  assert.deepEqual([open({ order: "auto" }).session.offer, open().session.offer], [undefined, undefined]);
+});
+
 test("FA-DEV-30, FA-DEV-31: Ein mitgegebener Stand zählt wie ein neues Spiel, ein Auftrag geht ihm vor", (t) => {
   quiet(t);
   const auto = saved(), given = readRecord(saved({ flags: ["aus.datei"] }), "demo");

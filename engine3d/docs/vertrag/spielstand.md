@@ -101,7 +101,7 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 4. Sonst gilt `auto`. Die Welt entsteht gleich in dessen Raum, noch bevor man „Fortsetzen“ klickt.
 5. Ohne brauchbaren Stand beginnt das Spiel am Anfang.
 
-**Lädt der gewählte Stand nicht,** gilt `auto`. Der Titel nennt den Grund, bietet „Fortsetzen“ an und öffnet sich nicht von selbst (`setback` in `start.ts`). Ohne brauchbaren Stand in `auto` bleibt „Neues Spiel“.
+**Lädt der gewählte Stand nicht oder ist sein Platz leer** (`stand.empty`), gilt `auto`. Der Titel nennt den Grund, bietet „Fortsetzen“ an und öffnet sich nicht von selbst (`setback` in `start.ts`). Ohne brauchbaren Stand in `auto` bleibt „Neues Spiel“.
 
 **Laden heißt immer: Auftrag geben und die Seite neu laden.** So gibt es nur einen Weg, und nichts baut sich vor den Augen um. Der Kernbefehl `load` bleibt der 2D-Fassung.
 
