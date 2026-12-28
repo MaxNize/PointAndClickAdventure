@@ -136,6 +136,14 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 - **Kein Spiegelbild darauf.** Auf einem [polierten Boden](raum.md#polierter-boden) verdeckt er es, dort bleibt also Eis frei. Der Rand der Wehe liegt mindestens 1,5 cm über dem Boden oder taucht in ihn ein, sonst flackert er.
 - **Warum der Name:** Was mit `wasser` beginnt, übergeht das Backen. Unter eigenem Namen bräuchte Schnee eine gemessene Farbe, und die macht das fertige Licht aller Räume ungültig. Beim nächsten vollen Backen wird er umbenannt.
 
+## Gemalter Fels
+
+`bild-fels` ist für Fels, der das ganze Bild füllt und aus 30 bis 45 m Abstand zu sehen ist. Wie man ihn malt, steht in [Materialien](../assets-materialien.md).
+
+- **Wozu:** Bei `bild` kommt jede Einzelheit aus den Ecken des Netzes. Auf einer Wand von 60 m liegen sie zu weit auseinander, die Fläche wirkt glatt. `bild-fels` ergänzt Korn und Relief, ohne dass eine Lampe rechnet.
+- **Wann nicht:** bei allem, was Raumlicht oder Schatten annehmen soll, bei Fels zum Anfassen (dafür `putz` oder `stein`) und bei kleinen oder fernen Dingen. Dort blendet das Korn aus, und `bild` sieht gleich aus.
+- **Kosten:** zwei zusätzliche Griffe in die Rauschtextur je Bildpunkt gegenüber `bild`, ein eigenes Grafikprogramm. Backen und Messpunkte wie bei `bild`.
+
 ## Neues Material
 
 1. Zeig zuerst, warum Tönung, Abnutzung und Schmutz nicht reichen.
