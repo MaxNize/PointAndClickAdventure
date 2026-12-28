@@ -2,6 +2,7 @@
 // Befehle. Jeder Befehl wird mit Zod geprüft und läuft über einen Handler je Typ (Modulschnitt: Registry statt switch).
 // Neue Befehle: Schema in `command` ergänzen, Handler in `HANDLERS` eintragen.
 import { z } from "zod";
+import { closeBook, readItem, turnPage } from "../books/book.ts";
 import type { ContentIndex } from "../content/load.ts";
 import { chooseOption } from "../dialog/session.ts";
 import { exit } from "../effects/room/exit.ts";
@@ -43,6 +44,12 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("inspect"), item: z.string().min(1) }),
   /** Alchemiegegenstand aus einem freigeschalteten Rezept herstellen, ohne Anlaufweg (FA-G-01). */
   z.strictObject({ type: z.literal("craft"), recipe: z.string().min(1) }),
+  /** Buch aus dem Inventar aufschlagen (`book` in item.json, FA-E-78). */
+  z.strictObject({ type: z.literal("read"), item: z.string().min(1) }),
+  /** Im offenen Buch eine Seite weiter oder zurück (FA-E-78). Am Anfang und am Ende passiert nichts. */
+  z.strictObject({ type: z.literal("turnPage"), by: z.union([z.literal(1), z.literal(-1)]) }),
+  /** Schließt das offene Buch (FA-E-78). */
+  z.strictObject({ type: z.literal("closeBook") }),
   /** Spielstand in den Speicherplatz schreiben, nur im Ruhezustand, sonst `save.busy` (FA-E-21). */
   z.strictObject({ type: z.literal("save") }),
   /** Spielstand aus dem Speicherplatz laden, nur im Ruhezustand, sonst `load.busy` (NF-V-03). */
@@ -67,11 +74,12 @@ export type CommandContext = {
 };
 
 /**
- * Befehlstypen, die der Kern auch annimmt, während ein Skript läuft: `skip` (FA-E-18) und `choose` (FA-E-19).
+ * Befehlstypen, die der Kern auch annimmt, während ein Skript läuft: `skip` (FA-E-18), `choose` (FA-E-19), `turnPage` und
+ * `closeBook` (FA-E-78).
  * Alle anderen lehnt `runCommand` dann mit `command.busy` ab. Diese Befehle steuern das Skript und lassen eine
  * vorgemerkte Aktion (Anlaufweg) stehen.
  */
-export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose"];
+export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose", "turnPage", "closeBook"];
 
 /**
  * Befehlstypen, die den Ruhezustand selbst prüfen und mit eigenem Code ablehnen: `save` (`save.busy`, FA-E-21) und
@@ -105,6 +113,9 @@ const HANDLERS: Handlers = {
   combine,
   inspect,
   craft, // FA-G-01, interaction/items/craft.ts
+  read: readItem, // FA-E-78, books/book.ts
+  turnPage,
+  closeBook,
   save, // FA-E-21, save/commands.ts
   load, // NF-V-03, save/commands.ts
 };

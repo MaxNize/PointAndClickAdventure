@@ -22,6 +22,7 @@ Ein Ordner je Gegenstand. Begriffe und Anforderungen: [Gegenstände](../../creat
 | `type` | `alchemie`, `quest` oder `splitter` | ja | Alchemiegegenstand (herstellbar, unbegrenzt), Questgegenstand (nicht herstellbar, begrenzt) oder [Splitter](#splitter) |
 | `maxCount` | ganze Zahl ≥ 1 | bei `quest` und `splitter` ja, bei `alchemie` verboten | Höchstmenge im Inventar (FA-G-07) |
 | `combine` | Objekt `Gegenstand-ID → Effektliste` | nein | Erlaubte Kombinationen |
+| `book` | Buch-ID | nein | [Lesbares Buch](buch.md): Das Menü im Inventar zeigt „Lesen“ (FA-E-78) |
 
 **Kombinationen:** Eine Kombination steht nur bei einem der beiden Gegenstände. Die Engine findet sie in beiden Reihenfolgen (`combine(a, b)`, FA-E-15). Beide Gegenstände müssen im Inventar liegen und verschieden sein. Was mit ihnen passiert, legt die Effektliste fest. Steht dasselbe Paar bei beiden, meldet der Validator `item.combine-duplicate`. Jede nicht definierte Kombination lehnt die Engine ab: Alle Gegenstände bleiben unverändert, es erscheint `defaults.combine` (FA-G-04; Rückmeldung ist eine Annahme bis zur Antwort von Creative).
 

@@ -19,7 +19,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Kapitel- bzw. Schuljahrstand mit anderer Raum- und Figurenbelegung | ZL-07, KA-01 | teilweise gebaut: Eine Figur darf je Raum mehrere Plätze haben, es gilt der erste, dessen Bedingung erfüllt ist (FA-E-49) |
 | Gegenstand, der sich erst gegen Ende öffnen lässt und einen Brief freigibt (Box) | ST-02, ST-07 | wartet |
 | Textkarte vor dem ersten Raum (Kapitelzitat aus JSON) | KA-05 | wartet |
-| Lesbare Bücher in der Bibliothek, längerer Text aus JSON. Das Geschichtsbuch auch aus dem Inventar, während die Sanduhr läuft (K1-R05) | ME-03, K1-R05 | Story FA-E-78 vorgeschlagen |
+| Lesbare Bücher in der Bibliothek, längerer Text aus JSON. Das Geschichtsbuch auch aus dem Inventar, während die Sanduhr läuft (K1-R05) | ME-03, K1-R05 | gebaut: Bücher stehen in `content/books/`, aufgeschlagen am Regal oder aus dem Inventar (FA-E-78). Die Texte fehlen noch, und die Sanduhr gibt es noch nicht |
 | **Intro als Folge von Standbildern mit Text** | Konzeptidee Intro | **neu**, wartet |
 | Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold. Dazu eine Reihe von Silhouetten, je nach Rettung gefüllt, golden oder nur als Umriss | EN-16, EN-08 | Story FA-E-79 vorgeschlagen. Bedarf steht fest (Fabian, 2026-12-12 und 2026-12-27) |
 | Laufendes Gefährt mit Beinen (Prolog) | ST-01 | wartet, vermutlich mit Raumanimationen lösbar |

@@ -53,6 +53,8 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `useItem(item, target)` | Inventar-Gegenstand auf ein Interaktionsziel anwenden (bei Figuren: geben) |
 | `combine(a, b)` | Zwei Inventar-Gegenstände kombinieren |
 | `inspect(item)` | Inventar-Gegenstand ansehen: Die Spielfigur sagt seine Beschreibung |
+| `read(item)` | Buch aus dem Inventar aufschlagen (FA-E-78) |
+| `turnPage(by)` / `closeBook()` | im offenen Buch blättern, es schließen (FA-E-78) |
 | `craft(recipe)` | Alchemiegegenstand aus einem freigeschalteten Rezept herstellen (FA-G-01) |
 | `choose(option)` | Dialogoption wählen |
 | `skip(line?)` | Sprechtext oder Zwischensequenz überspringen. Mit `line: true` endet auch in einer Zwischensequenz nur der laufende Sprechtext |
@@ -100,7 +102,7 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 | Linksklick | irgendwo, während einer Zwischensequenz | `skip`: der Rest der Sequenz gilt sofort (FA-E-20). In der 3D-Darstellung beendet der Klick nur den Satz oder blendet ihn aus, übersprungen wird durch [Gedrückthalten](../../engine3d/docs/kamera.md#überspringen) |
 | Rechtsklick | Hotspot, Figur, Gegenstand im Raum | Kontextmenü, während eines Sprechtexts oder einer Zwischensequenz `skip`, solange sonst ein Skript läuft nichts (FA-E-19, FA-E-20) |
 | Linksklick | Option in der Dialogauswahl | `choose`: Option wählen (FA-E-19) |
-| Rechtsklick | Gegenstand im Inventar | Kontextmenü: Ansehen, Kombinieren mit …, Benutzen mit …, während eines Sprechtexts oder einer Zwischensequenz `skip`, solange sonst ein Skript läuft nichts (`render/input/rightClick.ts`) |
+| Rechtsklick | Gegenstand im Inventar | Kontextmenü: Ansehen, Lesen (nur Bücher), Kombinieren mit …, Benutzen mit …, während eines Sprechtexts oder einer Zwischensequenz `skip`, solange sonst ein Skript läuft nichts (`render/input/rightClick.ts`) |
 | Linksklick | Ziel im Raum, Gegenstand in der Hand („Benutzen mit …“) | `useItem` auf das Ziel, auch auf einen Ausgang (kein `exit`). Klick ins Leere, Escape, Rechtsklick, Raumwechsel, Dialog- oder Sequenzstart legen den Gegenstand zurück, die Figur läuft nicht. In Sprechtext oder Sequenz schickt der Klick `skip` (`leftClickAction`) |
 
 **Kontextmenü:** „Ansehen“ steht immer im Menü. Dazu kommen die Verben, die das Ziel im JSON definiert. „Gegenstand benutzen …“ (bei Figuren „Geben …“) steht immer im Menü, sobald das Inventar nicht leer ist. So verrät das Menü keine Lösung (P-02). Gibt es für eine Kombination keine Aktion, erscheint der Standardtext aus `game.json`. Vor jeder Aktion läuft die Spielfigur zum `walkTo`-Punkt des Ziels und dreht sich in die angegebene Richtung.
@@ -109,7 +111,7 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 
 **Gegenstände anwenden und kombinieren (FA-E-14, FA-E-15):** Die Befehle stehen in `core/interaction/items/`. `useItem` läuft über denselben Anlaufweg wie `interact` und startet dann den Eintrag des Einsatzorts (`useItem` am Hotspot, `give` an der Figur) oder den Standardtext. `combine` und `inspect` starten sofort. Die Menüs liefern reine Funktionen: `inventoryMenu` (Ansehen, Kombinieren mit … ab zwei Gegenständen, Benutzen mit …), `itemPicks` (Gegenstands-Auswahl in Inventar-Reihenfolge) und `heldClickCommand` (Klick mit Gegenstand in der Hand). „Gegenstand benutzen …“ und „Kombinieren mit …“ tauschen die Einträge im selben Menü gegen die Auswahl mit Icon. `render/ItemActions/` hält das Inventar-Menü und den Gegenstand in der Hand (`data-held` am Inventar-Eintrag).
 
-Solange ein Skript läuft (`runtime.busy`), lehnt der Kern jeden Befehl außer denen in `ALLOWED_WHILE_BUSY` (`skip`, `choose`) mit `command.busy` ab. Die Darstellung zeigt das nicht als Fehler an. `save` und `load` prüfen den Ruhezustand selbst (`CHECK_REST_THEMSELVES`) und melden `save.busy` bzw. `load.busy`, das zeigt die Darstellung an (FA-E-21, NF-V-03).
+Solange ein Skript läuft (`runtime.busy`), lehnt der Kern jeden Befehl außer denen in `ALLOWED_WHILE_BUSY` (`skip`, `choose`, `turnPage`, `closeBook`) mit `command.busy` ab. Die Darstellung zeigt das nicht als Fehler an. `save` und `load` prüfen den Ruhezustand selbst (`CHECK_REST_THEMSELVES`) und melden `save.busy` bzw. `load.busy`, das zeigt die Darstellung an (FA-E-21, NF-V-03).
 
 **Sprechtext (FA-E-18):** Der Effekt `say` (`core/speech/`) meldet `say { actor, character, text, durationMs, textColor }` und hält die Effektliste für max(`text.minMs`, Zeichenzahl × `text.msPerChar`) an. Eine Uhr: Nur der Blocker zählt die Restdauer herunter, daraus enden Liste, `talk` und Textblase im selben `tick` (`sayEnded { actor }`). `render/SpeechBubble/` zeigt die Blase über dem Kopf (Fußpunkt minus `height` mal Tiefenskalierung, `speechPoint` im Kern), ohne eigenen Timer. Ein Linksklick während des Texts schickt `skip`: Der Läufer ruft `Blocker.skip()` und macht sofort weiter.
 
@@ -181,6 +183,7 @@ Die Formate im Detail regelt der [Asset-Vertrag](asset-vertrag/README.md).
 | Rezept | `content/recipes/<id>.json` (erzeugter Alchemiegegenstand, freischaltendes Flag, Zutaten, Wirkung, Seite) | `bookSpreads` (`core/recipes/book.ts`) liefert die Seiten mit den freigeschalteten Rezepten, `craft` legt den Gegenstand ins Inventar (FA-G-01, FA-G-03) |
 | Handlungszähler | `content/counters/<id>.json` (Stationen, Figur, Effekte an der letzten Station) | Effekt `advance` am Ende einer zählenden Handlung (`core/effects/counter/`). Den Stand halten Flags `counter.<id>.<n>`, die der Kern setzt (`core/state/counters.ts`, FA-E-69) |
 | Waage | `content/scales/<id>.json` (Zielwert, Werte der Gegenstände, Effekte bei Gleichstand und bei zu viel) | Effekte `putOn`, `takeOff` und `clearScale` (`core/effects/scale/`). Den Stand halten Flags `scale.<id>.…`, die der Kern setzt (`core/state/scales.ts`, FA-E-67) |
+| Lesbares Buch | `content/books/<id>.json` (Titel, Startseite, Seiten mit Text), dazu `book` in `item.json` | Effekt `openBook`, Befehle `read`, `turnPage` und `closeBook` (`core/books/book.ts`, FA-E-78). Anzeige: `render/ReadingBook/` |
 | Animation | `animations.json` je Figur, mindestens `idle`, `walk`, `talk`. Keyframes wenden Rotation, Verschiebung, Skalierung und Deckkraft auf benannte Teile an. | GSAP spielt sie ab |
 | Dialog | `content/dialogs/<id>.json` | Effekt `startDialog` |
 | Zwischensequenz | `content/cutscenes/<id>.json` | Effekt `startCutscene` |
