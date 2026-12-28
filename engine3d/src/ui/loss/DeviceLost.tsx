@@ -8,7 +8,7 @@ import "./loss.css";
 type Saves = { canResume(): boolean; fresh(): void };
 
 /** `after` sagt, was das Neuladen kostet. Die Seiten neben dem Spiel verlieren nichts. Mit Stand geht es dort weiter, und wer genau dort nicht weiterkommt, beginnt neu. */
-export function DeviceLost({ loss, saves, after }: { loss: DeviceLoss; saves?: Saves; after?: string }) {
+export function DeviceLost({ loss, saves, after }: { loss: DeviceLoss; saves?: Saves; after?: string | undefined }) {
   const shown = useSyncExternalStore(loss.subscribe, () => loss.shown), box = useRef<HTMLDialogElement>(null);
   const resumes = shown && saves?.canResume() === true, cost = after ?? (resumes ? " Das Spiel geht danach beim letzten Spielstand weiter." : " Das Spiel beginnt dann von vorn.");
   useEffect(() => {

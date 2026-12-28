@@ -3,7 +3,7 @@
 // - `fsr` (im Spiel, bei jeder Hochskalierung): `@pmndrs/upscaler`, nach AMDs FSR 3 gebaut. Nur WebGPU.
 // - `traa` (Ersatz ohne WebGPU, siehe `usableFilter`): TRAA von three, 5 bis 30 % vom neuen Bild. Kann nicht hochskalieren, deshalb immer nativ (`usableScale`).
 import { Texture, type Camera, type Matrix4, type Node, type NodeFrame, type PassNode, type PerspectiveCamera, type TextureNode, type WebGPURenderer } from "three/webgpu";
-import { int, mix, passTexture, velocity as motion } from "three/tsl";
+import { int, mix, passTexture, screenUV, smoothstep, velocity as motion } from "three/tsl";
 import { traa } from "three/addons/tsl/display/TRAANode.js";
 import { upscale } from "@pmndrs/upscaler/three";
 import { improveFsr } from "./fsrProgram.ts";
@@ -72,9 +72,18 @@ function createFsr({ image, scenePass, velocity, camera, sharpness = 0 }: Option
   };
 }
 
+/**
+ * Staub und Schnee melden sich mit einer Maske in z der Bewegung (uncovered.ts). `traa` kennt sie nicht und mittelt schnelle Flocken fast weg. Deshalb kommen
+ * sie danach aus dem neuen Bild dazu. Eine Flocke hat 0,55 und kommt ganz.
+ * Ein Staubteilchen (höchstens 0,3) bleibt, wie es war: Es ist langsam genug. Masken addieren sich, deshalb können zwei helle Staubteilchen übereinander
+ * über die Schwelle kommen, dann stammt dieser Bildpunkt teilweise aus dem neuen Bild. Das gibt es nur ohne WebGPU.
+ */
+export const fleetingOver = (smooth: Node<"vec4">, now: Node<"vec4">, mask: Node<"float">): Node<"vec4"> => mix(smooth, now, smoothstep(0.3, 0.55, mask)) as unknown as Node<"vec4">;
+
 export function createSmoothing(kind: Antialias, options: Options): Smoothing {
   if (kind === "fsr") return createFsr(options);
   const { image, scenePass, velocity, camera } = options, node = traa(image, scenePass.getTextureNode("depth"), velocity, camera);
-  const picture = (node as unknown as { getTextureNode(): TextureNode }).getTextureNode();
-  return { image: picture, at: (uv) => picture.sample(uv).level(int(0)) as unknown as Node<"vec4">, cut() {}, ready: () => true, dispose: () => node.dispose() };
+  const picture = (node as unknown as { getTextureNode(): TextureNode }).getTextureNode(), moves = scenePass.getTextureNode("velocity") as TextureNode;
+  const at = (uv: Node<"vec2">) => fleetingOver(picture.sample(uv).level(int(0)) as unknown as Node<"vec4">, image.sample(uv).level(int(0)) as unknown as Node<"vec4">, moves.sample(uv).level(int(0)).z as Node<"float">);
+  return { image: at(screenUV as Node<"vec2">), at, cut() {}, ready: () => true, dispose: () => node.dispose() };
 }

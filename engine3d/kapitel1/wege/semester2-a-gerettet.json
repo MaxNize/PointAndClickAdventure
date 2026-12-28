@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "marks": "Semester 2, ab Woche 1",
   "from": {
     "room": "zimmer",
     "player": { "x": 470, "y": 350, "facing": "right" },
