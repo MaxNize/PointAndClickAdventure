@@ -13,7 +13,7 @@
     "gang-regen": { "contrast": 1.1 },
     "gang-fruehling": { "contrast": 1.04 },
     "gang-nacht": { "contrast": 1.12 },
-    "platz-nacht": { "tint": "#c6d0f4", "exposure": 0.95, "contrast": 1.12, "saturation": 0.85 }
+    "platz-nacht": { "exposure": 0.95, "contrast": 1.08 }
   },
   "rules": []
 }
