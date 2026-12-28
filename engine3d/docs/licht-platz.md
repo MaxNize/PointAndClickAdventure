@@ -1,0 +1,54 @@
+# Licht am Platz am Incendium
+
+Ergänzt [Licht und Bild](licht-und-bild.md) um den Platz aus Kapitel 1. **Der Stein macht seinen eigenen Abend:** Draußen ist heller, silberner Tag, aber der Stein steht vor der Sonne. Vor ihm ist es immer dämmrig und kalt, nur seine Risse glühen, und durch die Bögen des Rings leuchtet der Himmel.
+
+## Modelle
+
+Maße, Joche, Sonne und Mond stehen in `assets-src/platz-huelle/plan.ts`, alle anderen Modelle lesen sie dort.
+
+| Asset | Inhalt | Licht |
+|---|---|---|
+| `platz-huelle` | Boden, Klickkörper, Orte für Feuer und Atem | gebacken |
+| `platz-bruestung`, `platz-wachen` | Brüstung, Wachen, Feuerschalen | gebacken, die zwei fernen Wachen gemalt |
+| `platz-ring`, `platz-mulde` | Mauer aus einzelnen Quadern, Einschlagkrater mit Trümmern | gemalt, je eine Fassung für Tag und Nacht |
+| `platz-himmel` | Himmel als Rund und hinter jedem offenen Bogen der Flügel | gemalt, Tag und Nacht |
+| `platz-stein` | der Stein mit seinen Rissen | gemalt mit Korn (`bild-fels`). Fuß bis 13 m in zwei Fassungen, Glut und alles darüber nur **einmal** |
+| `platz-mondbogen` | Mauerstück mit zerbrochenem Bogen, nur für den Schatten | keins |
+
+- **Warum Ring, Mulde und Stein gemalt sind:** `npm run licht` legt Messpunkte im Abstand von 0,5 m über alles, was gebackenes Licht bekommt. Mit dem Stein wären das rund 1,7 Millionen, mit dem Ring 600.000. Ohne beide sind es 62.000, und der Entwurf dauert eine halbe Minute. **Gib dem Ring oder dem Stein deshalb nie ein Material, das Raumlicht annimmt.**
+- **Das Gemalte ist trotzdem gerechnet:** `platz-ring/daylight.ts` verfolgt beim Bau des Modells je Ecke 30 Strahlen und sammelt, was sie sieht: Himmel, Stein, Mauer, dazu Sonne, Feuer und Glut mit Schatten. Farben und Stärken stehen dort in `AIR`. Wer dort etwas ändert, baut nur das Modell neu.
+- **Der Stein rechnet sein Licht beim Bau** (`platz-stein/light.ts`): Ein Raster der Höhen sagt je Ecke, wie viel Himmel sie sieht, am meisten von links oben. Große Flächen und Kanten stehen im Netz, das feine Korn im Material. Male dort kein feines Rauschen in die Ecken, es wird zu Schlieren.
+- **Der Fels am Fuß ist nachts dunkler, die Glut nicht.** `rock(p, night)` in `platz-stein/skin.ts` nimmt nachts nur das Himmelslicht zurück. Der Schein der Risse kommt danach dazu und ist Tag und Nacht gleich (`mulde.test.ts`).
+- **Die Mulde ist ein Einschlagkrater** (`platz-mulde/`): `ground.ts` gibt die Form (Rand, Wand in Stufen, Asche, aufgeworfene Erde), `debris.ts` die Trümmer von groß nach fein, `body.ts` bricht sie aus Körpern. Alles kippt von `HIT` weg. Die Farbe kommt aus `lightUp` mit eigener heller Himmelsstelle (`key`) und kurzer Reichweite der Glut (`reach`), sonst wird die Asche braun.
+- **Fuß des Steins:** `platz-mulde/bank.ts` sagt, wie hoch die Erde am Fels steht. Mulde und Stein lesen dieselbe Linie, darüber wird der Fels dunkel. Wer sie ändert, baut beide Modelle neu.
+- **Nachts zählt nur die Mitte.** `hush` in `platz-mulde/index.ts` nimmt den Platten hinter der Brüstung zu den Seiten hin das Himmelslicht. Sonst zieht der helle Gürtel den Blick vom Mondfleck weg.
+- **Grate am Stein laufen in kurzen Knicken** (`bend` in `platz-stein/stone.ts`): Alle Netze des Steins verschieben sich seitlich um höchstens rund 40 cm, an den Rissen gar nicht. Ohne das sind die Ränder der Zellen schnurgerade und sehen aus wie Glasplatten.
+- **Feuer und Glut sind gelber als sonst** (`#ffb347`, `#ff9a3c`). Mit dem üblichen Orange wird der bläuliche Boden rosa.
+- **`putz` ist rötlich.** Unter blauem Licht wird er violett. Die kühlen Lampen am Platz gehen deshalb ins Türkis, erst zusammen mit dem Putz entsteht Silbergrau. Wer eine Lampe blauer stellt, bekommt das Violett zurück.
+- **Risse als Spalten** (`platz-stein/cracks.ts`): Das Netz ist genau an Kante, Rand, Fuß der Wand und Kern der Glut aufgeschnitten (`CUT`). Der Verlauf der großen Risse steht in `CRACKS` und passt zum Stein in der Ferne.
+- **Himmel hinter den Bögen:** Hinter den Flügeln läge im Durchblick der Stein. Eigene Himmelsflächen dicht hinter der Öffnung machen den Tag sichtbar. Mauer und Himmel lesen dieselben Maße (`platz-ring/opening.ts`).
+- **Unten geschlossene Mauer im Rücken der Klasse:** Hinter Gesichtern bleibt es dunkel, sonst sieht man beim Gebet den Atem nicht. Tageslicht zeigt dort nur die kleine Pforte am Ende des Tors.
+
+## Lampen
+
+Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`. Die Lampen stehen in Endfarbe, ohne Rolle.
+
+| Lampe | Schicht | Aufgabe |
+|---|---|---|
+| `himmel` | `tag` | kühles Licht über den linken Flügel, Hauptlicht mit Schatten |
+| `bogen-*`, `tagluft` | `tag` | Himmel durch die Bögen, Aufhellung |
+| `torlicht` | `tag` | Tageslicht auf dem Boden im Tor. Es endet schräg um z 18 an einer klaren Kante, dort beginnt der Schatten. Die Platten sind dort feiner geteilt (`platz-huelle/floor.ts`), sonst verliefe die Kante |
+| `nachtluft` | `nacht` | blaues Grundlicht, damit nichts ins Schwarze fällt |
+| `mond` | `mond` | löst `himmel` ab (`seat`) und scheint durch `platz-mondbogen` |
+| `glut`, `feuer-*`, `schein-*` | keine | warmer Schein, am Tag und in der Nacht gleich |
+
+- **Der Schatten auf der Mauer endet rund 8 m über dem Boden** (`SUN` in `plan.ts`). Tiefer läge eine helle Fläche hinter den Köpfen.
+- **Der Mondfleck:** Lampe, Bogen und Standort der Figur hängen zusammen. Wer eins davon verschiebt, prüft mit `src/world/platzLicht.test.ts`, ob sie noch ganz im Licht steht, ihr Schatten vor der Brüstung endet und die Kamera außerhalb des Strahls bleibt.
+- **Die Stimmung `platz-nacht` tönt nicht,** das Blau kommt aus `nachtluft`.
+
+## Beim Ändern
+
+- Farben des Gemalten (Ring, Mulde, Stein, Himmel): Modell neu bauen. Am gebackenen Licht ändert sich dabei nichts, die Datei gilt trotzdem als veraltet.
+- Lampen, Boden, Brüstung, Wachen: `npm run licht -- platz`, zum Ausprobieren mit `--entwurf`.
+- Nach jeder Änderung an Kamera, Mond, Bogen oder Atem: `src/world/platzLicht.test.ts` und `src/world/platz.test.ts`.
+- **Schärfe des Mondflecks:** Der Kegel von `mond` ist nur 4,8° weit, damit die Schattenkarte allein auf den Fleck kommt. Weiter gestellt, wird sein Rand zackig.

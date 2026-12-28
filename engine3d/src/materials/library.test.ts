@@ -36,6 +36,10 @@ function optional(material: NodeMaterial): number {
   return found.size;
 }
 
+const nodesIn = (root: Node, seen = new Set<Node>()): Node[] => { if (!seen.has(root)) { seen.add(root); for (const child of root.getChildren()) nodesIn(child as Node, seen); } return [...seen]; };
+/** Bedingungen vor den Griffen aus `optional` */
+const gates = (material: NodeMaterial): Node[] => nodesIn(material.colorNode as Node).flatMap((node) => { const { ifNode, condNode } = node as { ifNode?: Node & { isTextureNode?: boolean }; condNode?: Node }; return ifNode?.isTextureNode && condNode ? [condNode] : []; });
+
 test("FA-E-32: jedes Material greift höchstens zweimal ins Rauschen, auf großen Flächen das zweite Mal nur bei sichtbarem Korn", () => {
   const library = createLibrary();
   const counts = Object.fromEntries(MATERIAL_NAMES.map((name) => [name, fetches(library.get(name))]));
@@ -60,6 +64,21 @@ test("FA-E-32: bild: Farbe steht als sRGB-Byte in der Vertexfarbe, A ist die Ver
   assert.equal(material.isMeshBasicNodeMaterial, true);
   assert.equal(material.mrtNode?.has("occlusion"), true);
   assert.equal(fetches(material), 0);
+});
+
+test("FA-E-32: bild-fels: gemalt wie bild, ohne Raumlicht und Schatten, das Korn blendet nach Bildpunktgröße aus, bild selbst bleibt ohne Griff", () => {
+  const library = createLibrary(), material = library.get("bild-fels") as NodeMaterial & { isMeshBasicNodeMaterial?: boolean };
+  assert.equal(material.isMeshBasicNodeMaterial, true);
+  assert.equal(material.mrtNode?.has("occlusion"), true);
+  assert.equal(fetches(material), 2);
+  // Das Korn wird nur gelesen, wo es größer ist als ein Bildpunkt. Ohne diese Schwelle flimmerte es bei jeder Fahrt.
+  assert.equal(gates(material).length, 1);
+  assert.ok(gates(material).every((gate) => nodesIn(gate).some((node) => /^(fwidth|dFdx|dFdy)$/.test((node as unknown as { method?: string }).method ?? ""))));
+  assert.equal(fetches(library.get("bild")), 0);
+  const mesh = new Mesh(undefined, new MeshBasicNodeMaterial({ name: "mat:bild-fels" }));
+  library.apply(mesh);
+  assert.deepEqual([mesh.material, mesh.castShadow, mesh.receiveShadow], [material, false, false]);
+  assert.throws(() => library.changing("bild-fels"), /change\.stays/);
 });
 
 test("FA-E-32: Flüssigkeit: ein Griff ins Rauschen, ein Material je Farbe und Form, `leuchten-*` bleibt davon unberührt", () => {
