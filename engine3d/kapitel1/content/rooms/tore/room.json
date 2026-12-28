@@ -6,11 +6,11 @@
     "outer": [
       [
         980,
-        110
+        160
       ],
       [
         1820,
-        110
+        160
       ],
       [
         1820,
@@ -60,7 +60,7 @@
   },
   "depth": {
     "far": {
-      "y": 110,
+      "y": 160,
       "scale": 1
     },
     "near": {
@@ -245,8 +245,8 @@
     "hotspot-glocke": {
       "name": "Glocke",
       "walkTo": {
-        "x": 780,
-        "y": 500
+        "x": 2290,
+        "y": 520
       },
       "facing": "back",
       "verbs": {
@@ -302,7 +302,7 @@
     "hotspot-pfoertnerluke": {
       "name": "Pförtnerluke",
       "walkTo": {
-        "x": 560,
+        "x": 2230,
         "y": 500
       },
       "facing": "back",
@@ -318,7 +318,7 @@
     "hotspot-laterne": {
       "name": "Laterne",
       "walkTo": {
-        "x": 2080,
+        "x": 2030,
         "y": 500
       },
       "facing": "back",

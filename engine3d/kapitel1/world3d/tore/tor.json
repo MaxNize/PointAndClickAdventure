@@ -5,9 +5,34 @@
       "drives": [
         {
           "do": "clip",
-          "asset": "tore-fluegel",
+          "asset": "tore-rad",
           "clip": "oeffnen",
           "mode": "hold"
+        },
+        {
+          "do": "light",
+          "light": "hofschein",
+          "ms": 7500,
+          "offMs": 7500
+        },
+        {
+          "do": "light",
+          "light": "mauerschein",
+          "ms": 7500,
+          "offMs": 7500
+        },
+        {
+          "do": "light",
+          "light": "himmel",
+          "ms": 5000,
+          "offMs": 7000
+        },
+        {
+          "do": "glow",
+          "node": "pivot:tore-inschrift-reif",
+          "on": 0.75,
+          "off": 0,
+          "ms": 7500
         }
       ]
     },
@@ -15,7 +40,68 @@
       "drives": [
         {
           "do": "light",
-          "light": "laterne"
+          "light": "laterne",
+          "ms": 900
+        },
+        {
+          "do": "light",
+          "light": "laternenschein",
+          "ms": 900
+        },
+        {
+          "do": "show",
+          "node": "part:laterne-an"
+        }
+      ]
+    },
+    "koffer-da": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:koffer-da"
+        }
+      ]
+    }
+  },
+  "signals": {
+    "schnee-rieselt": {
+      "when": {
+        "any": [
+          {
+            "flag": "tore.offen"
+          },
+          {
+            "flag": "tore.fort"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "clip",
+          "asset": "tore-schnee",
+          "clip": "rieseln",
+          "mode": "once"
+        }
+      ]
+    },
+    "noch-nacht": {
+      "when": {
+        "not": {
+          "any": [
+            {
+              "flag": "tore.offen"
+            },
+            {
+              "flag": "tore.fort"
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:daemmerung",
+          "fadeMs": 8000
         }
       ]
     }

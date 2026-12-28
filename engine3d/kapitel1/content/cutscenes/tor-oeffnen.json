@@ -24,12 +24,16 @@
       "flag": "tore.offen"
     },
     {
+      "type": "wait",
+      "ms": 4500
+    },
+    {
       "type": "setFlag",
       "flag": "tore.hell"
     },
     {
       "type": "wait",
-      "ms": 8600
+      "ms": 4900
     },
     {
       "type": "say",
@@ -37,7 +41,7 @@
     },
     {
       "type": "wait",
-      "ms": 900
+      "ms": 2100
     },
     {
       "type": "setFlag",
