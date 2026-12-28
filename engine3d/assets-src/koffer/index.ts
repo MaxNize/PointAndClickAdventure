@@ -20,6 +20,8 @@ function trims(kit: Kit): BufferGeometry[] {
     const deep = sz > 0 ? D * 0.34 : D * 0.3, over = 0.003;
     out.push(kit.place(kit.refine(kit.bevelBox(r, r, deep, { bevel: 0.021, segments: 5 }), 0.03), { at: [sx * (W / 2 + over - r / 2), MID + sy * (H / 2 + over - r / 2), sz * (FACE + over - deep / 2)] }));
   }
+  // Die Spitzen der Ecken sind blank gestoßen, jede anders.
+  for (const g of out) kit.paint(g, { wear: 0.6, tone: 0.2, where: ([x, y, z]) => Math.max(0, 1 - Math.hypot(Math.abs(x) - W / 2, Math.abs(y - MID) - H / 2, Math.abs(z) - FACE) / 0.034) * 2.4 * kit.noise(x * 30, y * 30, z * 30) });
   for (const y of [-1, 1]) out.push(kit.place(kit.bevelBox(W - 0.03, 0.006, 0.014, { bevel: 0.002, segments: 1, rim: 0 }), { at: [0, MID + y * (H / 2 + 0.001), FACE - D * 0.34] }));
   const flat = kit.refine(kit.extrude(kit.roundCorners([[-0.055, -0.04], [0.05, -0.046], [0.058, 0.036], [-0.05, 0.044]], 0.01), { depth: 0.003, bevel: 0.001, segments: 1, rim: 0 }), 0.012);
   const patch = kit.deform(kit.place(flat, { at: PATCH, rotate: [0, 0, 7] }), (p) => { p.z += onSkin(kit, p.x, p.y) + 0.0015 * kit.noise(p.x * 40, p.y * 40, 5); });

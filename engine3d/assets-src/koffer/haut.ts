@@ -16,8 +16,8 @@ const near = (d: number, r: number) => { const t = clamp(1 - Math.abs(d) / r); r
 /** Dellen in den großen Seiten: Ort, halbe Breite und Höhe, Tiefe, Drehung in Grad. Vorn und hinten. */
 type Dent = readonly [x: number, y: number, rx: number, ry: number, depth: number, turn: number];
 const DENTS: Record<1 | -1, readonly Dent[]> = {
-  1: [[0.285, -0.055, 0.045, 0.075, 0.0085, -18], [-0.285, 0.075, 0.04, 0.065, 0.006, 24], [0.075, -0.125, 0.075, 0.035, 0.0065, 12], [-0.09, 0.11, 0.06, 0.03, 0.0035, -20]],
-  [-1]: [[-0.1, 0.05, 0.08, 0.06, 0.009, 15], [0.29, 0.09, 0.04, 0.06, 0.006, 0], [-0.29, -0.09, 0.04, 0.05, 0.007, -20]],
+  1: [[0.285, -0.055, 0.036, 0.062, 0.015, -18], [-0.285, 0.075, 0.032, 0.055, 0.011, 24], [0.075, -0.115, 0.062, 0.03, 0.013, 14], [-0.1, 0.115, 0.05, 0.022, 0.006, -20], [0.09, 0.04, 0.03, 0.045, 0.005, 35]],
+  [-1]: [[-0.1, 0.05, 0.075, 0.05, 0.014, 15], [0.29, 0.09, 0.034, 0.055, 0.011, 0], [-0.29, -0.09, 0.034, 0.045, 0.012, -20]],
 };
 /** Stöße auf die Kanten: Ort, Reichweite, Tiefe */
 const KNOCKS: readonly (readonly [at: V3, reach: number, depth: number])[] = [
@@ -37,7 +37,7 @@ function dented(x: number, y: number, side: 1 | -1): { deep: number; share: numb
 
 /** Wie weit die große Seite an dieser Stelle vor der ebenen Fläche steht. Was darauf sitzt, fragt hier nach. */
 export function swell(kit: Kit, x: number, y: number, side: 1 | -1 = 1): number {
-  const inside = clamp(1 - (x / (W / 2)) ** 4) * clamp(1 - (y / (H / 2)) ** 4), wave = 0.007 * (kit.noise(x * 6, y * 6, side + 3) - 0.5) + 0.0028 * (kit.noise(x * 17, y * 17, side + 20) - 0.5);
+  const inside = clamp(1 - (x / (W / 2)) ** 4) * clamp(1 - (y / (H / 2)) ** 4), wave = 0.008 * (kit.noise(x * 6, y * 6, side + 3) - 0.5) + 0.004 * (kit.noise(x * 15, y * 15, side + 20) - 0.5);
   const out = inside * (0.009 + wave - dented(x, y, side).deep), strap = Math.max(...STRAPS.map((at) => near(x - at, 0.045)));
   // Die Riemen drücken sich ein, sonst stäche das Leder hindurch.
   return out + (Math.min(out, 0.0075) - out) * Math.min(1, strap * 1.6);
@@ -66,13 +66,14 @@ function toEdge([x, y, z]: V3): number {
 
 function age(kit: Kit, g: BufferGeometry): BufferGeometry {
   const { noise } = kit, sideOf = (z: number) => (z > 0 ? 1 : -1);
-  kit.paintWear(kit.paint(g, { tone: 0.12 }), { amount: 0.9, dirt: 0.5, radius: 0.03 });
+  // Nur der Schmutz: Die Abnutzung aus der Krümmung liefe an der runden Kante als gerade Streifen entlang.
+  kit.paintWear(kit.paint(g, { tone: 0.12 }), { amount: 0, dirt: 0.5, radius: 0.03 });
   // Flecken von Jahren: Nässe, Handfett, Sonne
   kit.paint(g, { tone: 0.42, where: ([x, y, z]) => clamp((noise(x * 7, y * 7, z * 5 + 4) - 0.5) * 2.2) });
   kit.paint(g, { tone: -0.35, where: ([x, y, z]) => clamp((noise(x * 6, y * 8, z * 5 + 40) - 0.55) * 2.4) });
   // Abrieb: Kanten durchgehend, auf den Flächen Schrammen und was beim Tragen am Rock streift
   kit.paint(g, { wear: 0.5, where: ([x, y]) => clamp(noise(x * 26, y * 5, 7) - 0.62) * 2.4 });
-  kit.paint(g, { wear: 0.95, tone: 0.3, where: (p) => near(toEdge(p), 0.024) * clamp(0.35 + 1.1 * noise(p[0] * 13, p[1] * 13, p[2] * 13 + 6)) });
+  kit.paint(g, { wear: 0.78, tone: 0.2, where: (p) => near(toEdge(p), 0.019) * clamp(2.6 * noise(p[0] * 11, p[1] * 11, p[2] * 11 + 6) - 0.55) });
   // In den Dellen sammelt sich Schmutz, ihr Rand ist blank gerieben
   kit.paint(g, { dirt: 0.5, tone: -0.3, where: ([x, y, z]) => near(Math.abs(z) - FACE, 0.03) * clamp(dented(x, y, sideOf(z)).share * 1.4 - 0.6) });
   return kit.paint(g, { tone: -0.5, dirt: 0.5, where: ([x, y]) => clamp(1 - (y + H / 2) / 0.11) * (0.4 + 0.8 * noise(x * 9, y * 12, 2)) });
