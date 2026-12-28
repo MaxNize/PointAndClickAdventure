@@ -3,9 +3,11 @@ import { test } from "node:test";
 import { Mesh, MeshBasicNodeMaterial, type Node, type NodeMaterial } from "three/webgpu";
 import { bevelBox } from "../../assets-src/kit/geom.ts";
 import { paintColor } from "../../assets-src/kit/paint.ts";
+import { PASSES } from "../../tools/licht/albedo.ts";
 import { createLibrary } from "./library.ts";
 import { liquidState, readLiquid } from "./liquidState.ts";
 import { FIGURE_COLORS, MATERIAL_NAMES } from "./names.ts";
+import type { RoomMaterial } from "./roomMaterial.ts";
 
 /** Verschiedene Texturgriffe in allen Eingängen eines Materials. Derselbe Knoten zählt einmal, so übersetzt ihn auch three. */
 function fetches(material: NodeMaterial): number {
@@ -96,4 +98,17 @@ test("FA-E-32: leuchten-figur nimmt seine Farbe vom Netz: ein Material für alle
   assert.equal(colors.length, 1);
   const shown = (userData: object) => { colors[0]!.update({ object: { userData } }); return (colors[0]!.value as { getHexString(): string }).getHexString(); };
   assert.deepEqual([shown({ color: "#ffb48a" }), shown({}), shown({ color: "#8fd0d0" })], ["ffb48a", "ffcf6b", "8fd0d0"]);
+});
+
+test("FA-E-32: Liegender Schnee fängt Schatten und wirft keinen, alle anderen Materialien ohne Schatten fangen auch keinen", () => {
+  const library = createLibrary(), shadows = (name: string) => { const mesh = new Mesh(undefined, new MeshBasicNodeMaterial({ name: `mat:${name}` })); library.apply(mesh); return [mesh.castShadow, mesh.receiveShadow]; };
+  assert.deepEqual(shadows("wasser-schnee"), [false, true]);
+  assert.deepEqual([shadows("wasser"), shadows("glas-alt"), shadows("bild")], [[false, false], [false, false], [false, false]]);
+  assert.deepEqual([shadows("stein"), shadows("figur-gesicht")], [[true, true], [true, false]]);
+});
+
+test("FA-E-32: Liegender Schnee ist deckend und matt, leuchtet nicht von selbst und kommt ohne gemessene Farbe durchs Backen", () => {
+  const { transparent, opacityNode, emissiveNode } = createLibrary().get("wasser-schnee") as RoomMaterial;
+  assert.deepEqual([transparent, opacityNode, emissiveNode], [false, null, null]);
+  assert.match("wasser-schnee", PASSES);
 });

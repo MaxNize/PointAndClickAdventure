@@ -58,6 +58,8 @@ const SHADOWLESS = /^(glas|leuchten|schnitt|wasser|himmel|bild)/;
 
 /** Im Gesicht liegt kein Schlagschatten, sonst zeichnen Pony und Mütze harte Kanten hinein. */
 const UNSHADED = /^figur-(gesicht|glanz)$/;
+/** Liegender Schnee wirft keinen, fängt aber jeden: Sonst fehlten auf ihm die Schatten von Tor und Figuren. */
+const receives = (name: MaterialName) => name === "wasser-schnee" || (!SHADOWLESS.test(name) && !UNSHADED.test(name));
 /** Farbig wie bei Vita: eigene Antwort auf das Licht (figureMaterial.ts) */
 const FIGURE = new Set<string>(FIGURE_COLORS);
 
@@ -174,7 +176,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
         mesh.material = shape ? library.liquid(name as GlowName, shape) : entry(name).material;
         evenOut(mesh.geometry, name);
         mesh.castShadow = mesh.userData.castShadow !== false && !SHADOWLESS.test(name);
-        mesh.receiveShadow = !SHADOWLESS.test(name) && !UNSHADED.test(name);
+        mesh.receiveShadow = receives(name);
       });
     },
     dispose() { stop(); for (const { material } of made.values()) material.dispose(); for (const m of [...liquids.values(), ...changed.values(), ...faded.values()]) m.dispose(); for (const all of [made, liquids, changed, faded]) all.clear(); },

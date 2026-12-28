@@ -447,7 +447,7 @@
     "engine3d/src/features/effects/roomEffects.ts": {
       "complexity": {
         "Function 'createRoomEffects'": [19],
-        "Method 'update'": [20]
+        "Method 'update'": [19]
       }
     },
     "engine3d/src/features/effects/shells.ts": {
@@ -614,11 +614,6 @@
         "Function 'CabinetDoor'": [14]
       }
     },
-    "engine3d/src/ui/toolbar/Toolbar.tsx": {
-      "complexity": {
-        "Arrow function": [11]
-      }
-    },
     "engine3d/src/ui/useKeys.ts": {
       "complexity": {
         "Arrow function": [25]
@@ -746,7 +741,7 @@
       "max-lines": 220
     },
     "engine3d/src/world/schema.ts": {
-      "max-lines": 241
+      "max-lines": 230
     },
     "engine3d/src/world/testMeshes.ts": {
       "complexity": {

@@ -27,7 +27,7 @@ Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/archit
 | `run` | Nummer des Durchgangs. Sie entsteht zufällig mit jedem neuen Spiel und bleibt beim Fortsetzen gleich. So lässt sich erkennen, ob etwa `raum` noch zum Spiel davor gehört. Kein Bezug zu Person oder Gerät. Fehlt sie, lädt der Stand trotzdem und bekommt beim nächsten Sichern eine |
 | `savedAt`, `playedMs` | Zeitpunkt und gespielte Zeit |
 | `build` | Codestand, der geschrieben hat. Ein `+` heißt: mit Änderungen, die nicht eingecheckt waren |
-| `label` | Kapitel und Ort für die Anzeige. Beides steht auch dann noch da, wenn es den Raum nicht mehr gibt |
+| `label` | Kapitel und Ort für die Anzeige. `label.chapter` ist der Kapitelname, nicht der Name des Spiels (`chapter` in `tools/lib/games.mjs`, sonst dessen `title`). Beides steht auch dann noch da, wenn es den Raum nicht mehr gibt |
 | `state` | Zustand des Spielkerns |
 
 Beim Lesen zählen zuerst `format` und `state.schemaVersion`. Unbekannte Felder der Hülle bleiben erhalten. Fehlt etwas, das nur der Anzeige dient, lädt der Stand trotzdem.
@@ -126,11 +126,11 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 | kein Stand | `saved` fehlt | wie ohne Speichern |
 
 - „Neues Spiel“ ruft `fresh()`, nie `gate.enter()`. Auch die Ansicht nach einer Störung und das Fenster zur Grafikkarte bieten es an. Sonst säße man fest, wenn der Start gerade an diesem Stand scheitert.
-- `chosen` heißt, die Wahl fiel schon vor dem Neuladen. Der Titel zeigt nur noch „Beginnen“. Erlaubt der Browser den Ton ohne Klick, öffnet er sich von selbst. Er bleibt zu, wenn noch Spielfiguren zu wählen sind oder der gewählte Stand nicht lädt (`opensItself` in `start.ts`), sonst läse niemand den Grund.
+- `chosen` heißt, die Wahl fiel schon vor dem Neuladen. Der Titel zeigt nur noch „Beginnen“ (Demo: „Eintreten“). Erlaubt der Browser den Ton ohne Klick, öffnet er sich von selbst. Er bleibt zu, wenn noch Spielfiguren zu wählen sind oder der gewählte Stand nicht lädt (`opensItself` in `start.ts`), sonst läse niemand den Grund.
 
 ## Wenn Kapitel 1 ins Hauptspiel umzieht
 
 Räume, Flags und Gegenstände behalten ihre Namen, und `since` steht schon im Stand ([Schicht](schicht.md)). Ein Stand von `kapitel1` ist dann ein gültiger Stand des Hauptspiels. Der Umzug muss nur ergänzen, dass das Hauptspiel auch dessen Schlüssel und `game: "kapitel1"` annimmt. Zwei Dinge gehören dazu:
 
 - **Haben beide Spiele einen Stand in `auto`,** gilt der mit dem neuesten `savedAt`. Der andere geht nach `vorher`.
-- **`label.chapter` ist heute der Titel des Spiels.** Im Hauptspiel stimmt er für Kapitel 1 nicht mehr, der Umzug bestimmt ihn neu.
+- **`label.chapter` ist heute je Spiel fest.** Im Hauptspiel („Prolog“) stimmt er für Kapitel 1 nicht mehr, der Umzug bestimmt ihn neu.

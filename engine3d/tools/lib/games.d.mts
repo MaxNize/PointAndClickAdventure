@@ -7,5 +7,5 @@ export function layerText(game: GameDirs, root: string): string | undefined;
 export function gameOf(env: Record<string, string | undefined>): Game;
 export function gameDirs(root: string): Game[];
 export function roomClashes(games: Iterable<[string, Iterable<string>]>): string[];
-export function namesOf(game: { id: string; title: string; page?: string; help?: string }): { id: string; title: string; page: string; help: string };
+export function namesOf(game: { id: string; title: string; page?: string; help?: string; chapter?: string }): { id: string; title: string; page: string; help: string; chapter: string };
 export function refuseDraft(game: { id: string; draft?: true }): void;
