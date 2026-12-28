@@ -43,6 +43,16 @@ test("FA-DEV-29: Die feine Fassung wird nie für das Modell gehalten, falsche Na
   assert.deepEqual([beside!.files[FINE], beside!.errors, beside!.hints.length], [undefined, [], 1]);
 });
 
+/**
+ * Die Ausnahmen der Figur, wie sie zur Lieferung gehören. Im Projekt ist sie ein eigenes Asset im neuen Stil, dort sinkt beim Winken keine Hand
+ * mehr in den Mantel, und der Eintrag dafür ist weg. Die Lieferung in `quelle/` hat die Schwäche noch, also bekommt das Abbild ihn zurück.
+ */
+function deliveredChanges(): Record<string, unknown> {
+  const own = JSON.parse(fs.readFileSync(path.join(QUELLE, "../anpassung.json"), "utf8")) as Record<string, unknown>;
+  const cloth = [{ chain: "schoss", what: "over", clip: "winken", accept: 0.02, why: "Beim Winken hängt die andere Hand am Mantel an und sinkt kurz ein. So ist die Haltung geliefert." }];
+  return { ...own, cloth };
+}
+
 type Place = { project: string; see(files: Record<string, Uint8Array>): Promise<Awaited<ReturnType<typeof inspect>> & { files: string[]; box: string }> };
 /** Ein Projekt, das von der Figur nur die Ausnahmen kennt, und je Lieferung ein eigener Ordner, danach ist alles weg. */
 async function inProject(run: (place: Place) => Promise<void>): Promise<void> {
@@ -50,7 +60,7 @@ async function inProject(run: (place: Place) => Promise<void>): Promise<void> {
   let count = 0;
   try {
     fs.mkdirSync(path.join(project, "assets-src", ID), { recursive: true });
-    fs.copyFileSync(path.join(QUELLE, "../anpassung.json"), path.join(project, "assets-src", ID, "anpassung.json"));
+    fs.writeFileSync(path.join(project, "assets-src", ID, "anpassung.json"), JSON.stringify(deliveredChanges(), null, 2));
     await run({ project, async see(files) {
       const box = path.join(home, String(count++)), folder = path.join(box, "lieferung", ID);
       fs.mkdirSync(folder, { recursive: true });

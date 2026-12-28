@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "unbekannte-person",
+  "role": "neben",
   "height": 1.628,
   "maxWidth": 0.42,
   "look": {
