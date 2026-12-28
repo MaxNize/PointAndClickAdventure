@@ -28,6 +28,9 @@ function build(kit: Kit, m: Masonry, all: readonly Bay[], name: string): void {
 function exit(m: Masonry, roll: () => number): void {
   const f: Frame = (u, v, w) => [EXIT.x + u, v, EXIT.z + w];
   bay(m, f, { low: 0, high: EXIT.tall + 0.4, foot: 0, half: EXIT.half, spring: 1.9, point: 1.3, side: EXIT.side, deep: 2.6, top: () => 99, blind: true }, roll);
+  // Links bricht seine Mauer in Stufen ab. Ohne diesen Rest blitzt bei der Ankunft der Himmel als weißer Schlitz neben dem Bogen.
+  const wall: Frame = (u, v, w) => f(-EXIT.side - 0.42 - u, v, w);
+  for (let row = 0; row < 8; row++) for (let u = 0, end = 1.9 - 0.16 * row - 0.3 * roll(); u < end; ) { const wide = Math.min(0.55 + 0.4 * roll(), end - u); m.block(wall, [u, u + wide - 0.008], [row * 0.52, row * 0.52 + 0.512], { from: -2.2, to: -0.12 - 0.03 * roll(), tone: 0.7 * (roll() - 0.7), dirt: 0.25 * roll() }); u += Math.max(0.06, wide); }
 }
 /** Gang im Tor. Am Ende steht eine zweite Mauer mit einer kleinen Pforte: So bleibt es hinter den Gesichtern dunkel, und ganz hinten sieht man den Tag. */
 function passage(m: Masonry, roll: () => number): void {
