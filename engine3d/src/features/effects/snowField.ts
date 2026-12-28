@@ -23,8 +23,11 @@ export const GUST = { sec: 17, share: 0.4 };
 export const SWAY = { from: 3, to: 6, reach: 0.02 };
 /** Auf diesen Strecken (m) läuft die Deckung zum Rand des Kastens auf 0: seitlich, oben, unten. Deshalb springt beim Umbruch nichts, und am Boden braucht es keinen Aufprall. */
 export const EDGE = { side: 0.3, top: 0.3, bottom: 0.12 };
-/** Höchste Deckung einer Flocke. Schmaler als `least` Bildpunkte der Innenauflösung wird keine, sonst flimmert sie, dafür wird sie blasser. */
-export const LOOK = { cover: 0.55, least: 2 };
+/**
+ * Höchste Deckung einer Flocke. Schmaler als `least` Bildpunkte der Innenauflösung wird keine, sonst flimmert sie, dafür wird sie blasser. Bei voller
+ * Tiefenschärfe ist es das `blurred`-Fache: Sie rechnet mit der Fläche dahinter und risse kleine Punkte vor unscharfem Grund in Fransen.
+ */
+export const LOOK = { cover: 0.55, least: 2, blurred: 2.5 };
 /** Vielfache der eigenen Zahl, daraus wird weiterer Zufall */
 export const MIX = { size: 37.7, fall: 91.3, period: 53.9, x: 17.3, z: 71.1 };
 
@@ -39,23 +42,23 @@ export function fieldOf({ area = [[0, 0], [0, 0]], top = 0, bottom = 0, wind = [
 export const flakeCount = ({ min, max }: Field, rate: number, amount: number): number =>
   Math.max(1, Math.round((max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2]) * rate * amount));
 
-/** Weg des Winds bis `t`, als Integral: Eine Flocke steht nach jeder Pause dort, wo sie hingehört. */
-export function driftAt(wind: readonly [number, number], t: number): [number, number] {
-  const way = t + (GUST.share * GUST.sec / TURN) * (1 - Math.cos((TURN * t) / GUST.sec));
+/** Weg des Winds bis `t`, als Integral: Eine Flocke steht nach jeder Pause dort, wo sie hingehört. `calm` 0 bis 1 nimmt die Böe heraus, der gleichmäßige Wind bleibt. */
+export function driftAt(wind: readonly [number, number], t: number, calm = 0): [number, number] {
+  const way = t + (GUST.share * GUST.sec / TURN) * (1 - (1 - calm) * Math.cos((TURN * t) / GUST.sec));
   return [wind[0] * way, wind[1] * way];
 }
 
 /** Weg einer Flocke seit Zeit 0, ohne Umbruch am Rand des Kastens */
-function wayAt(wind: Field["wind"], own: number, fall: number, t: number): V3 {
-  const [x, z] = driftAt(wind, t), period = SWAY.from + (SWAY.to - SWAY.from) * fract(own * MIX.period), turn = (TURN * t) / period, reach = SWAY.reach * period;
+function wayAt(wind: Field["wind"], own: number, fall: number, t: number, calm: number): V3 {
+  const [x, z] = driftAt(wind, t, calm), period = SWAY.from + (SWAY.to - SWAY.from) * fract(own * MIX.period), turn = (TURN * t) / period, reach = SWAY.reach * period * (1 - calm);
   return [x + reach * Math.sin(turn + TURN * fract(own * MIX.x)), -fall * t, z + reach * Math.sin(turn * 0.8 + TURN * fract(own * MIX.z))];
 }
 
-/** `cover`: Anteil der vollen Deckung, 0 am Rand des Kastens. `moved`: Weg seit `before`. */
-export function flakeAt({ min, max, wind }: Field, seed: Seed, t: number, before = t): { p: V3; size: number; fall: number; cover: number; moved: V3 } {
+/** `cover`: Anteil der vollen Deckung, 0 am Rand des Kastens. `moved`: Weg seit `before`. `calm`: „Bewegung verringern“ jetzt und zur Zeit `before`, bei 1 fällt die Flocke gerade. */
+export function flakeAt({ min, max, wind }: Field, seed: Seed, t: number, before = t, [calm, calmed]: readonly [number, number] = [0, 0]): { p: V3; size: number; fall: number; cover: number; moved: V3 } {
   const own = seed[3], kind = CLASSES.find((c) => own < c.to) ?? CLASSES[2], vary = (m: number) => 1 - SPREAD + 2 * SPREAD * fract(own * m);
   const size = kind.size[0] + (kind.size[1] - kind.size[0]) * fract(own * MIX.size), fall = kind.fall * vary(MIX.fall);
-  const way = wayAt(wind, own, fall, t), was = wayAt(wind, own, fall, before);
+  const way = wayAt(wind, own, fall, t, calm), was = wayAt(wind, own, fall, before, calmed);
   const at = [0, 1, 2].map((i) => fract(seed[i]! + way[i]! / (max[i]! - min[i]!)) * (max[i]! - min[i]!)) as V3, [w, h, d] = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
   const side = (v: number, long: number) => clamp(Math.min(v, long - v) / EDGE.side);
   return {

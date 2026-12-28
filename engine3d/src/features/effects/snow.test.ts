@@ -6,8 +6,9 @@ import { evalNode } from "../../../tools/lib/evalNode.ts";
 import { createFakeGpu } from "../../../tools/lib/fakeGpu.ts";
 import { createRandom } from "./emission.ts";
 import { createLightSample } from "./lightSample.ts";
-import { createShading } from "./shading.ts";
-import { flakeNode, snow, snowMask } from "./snow.ts";
+import { advance, CALM_SEC, createShading } from "./shading.ts";
+import { setup } from "./testRoom.ts";
+import { flakeNode, shownAt, snow, snowMask } from "./snow.ts";
 import { fieldOf, flakeAt, type Seed } from "./snowField.ts";
 
 const emitter = { effect: "snow" as const, node: "emit:schnee", rate: 1, area: [[0, 0], [800, 800]] as [[number, number], [number, number]], top: 3, wind: [0.2, 0.1] as [number, number] };
@@ -16,7 +17,8 @@ const make = () => snow({ name: "schnee", emitter, shading: createShading(textur
 test("FA-E-60: Das Programm rechnet Ort, Weg, Größe und Deckung jeder Flocke genau wie die Rechnung ohne Grafik", () => {
   const field = fieldOf(emitter), random = createRandom(3), box = { extent: uniform(new Vector3(4, 3, 4)), wind: uniform(new Vector2(...emitter.wind)) };
   for (let i = 0; i < 60; i++) {
-    const seed: Seed = [random(), random(), random(), random()], t = i * 1.7 + 0.1, n = flakeNode(uniform(new Vector4(...seed)) as never, box as never, uniform(t) as never, uniform(t - 1 / 30) as never), want = flakeAt(field, seed, t, t - 1 / 30);
+    const seed: Seed = [random(), random(), random(), random()], t = i * 1.7 + 0.1, calm = [(i % 4) / 3, (i % 3) / 2] as const;
+    const n = flakeNode(uniform(new Vector4(...seed)) as never, box as never, uniform(t) as never, uniform(t - 1 / 30) as never, uniform(new Vector2(...calm)) as never), want = flakeAt(field, seed, t, t - 1 / 30, calm);
     const got = [...evalNode(n.at), ...evalNode(n.moved), ...evalNode(n.size), ...evalNode(n.cover)];
     [...want.p, ...want.moved, want.size, want.cover].forEach((v, k) => assert.ok(Math.abs(v - got[k]!) < 1e-6, `Flocke ${i}, Wert ${k}: ${got[k]} statt ${v}`));
   }
@@ -64,4 +66,38 @@ test("FA-E-60: An der Stelle, die eine Flocke gerade verlassen hat, bleibt höch
   for (const light of [0.1, 0.5, 2]) for (const behind of [1, 2, 6]) assert.ok(kept(light, behind) <= 0.2, `Licht ${light}, Abstand ${behind}: ${kept(light, behind).toFixed(2)}`);
   assert.ok(kept(0.5, 0) > 0.35 && kept(0.5, 0) < 0.65, "auf der Flocke selbst hält der Verlauf mit, sonst flimmert sie");
   assert.equal(kept(0, 3), 1, "wo man keine Flocke sieht, bleibt die Wand geglättet");
+});
+
+test("FA-E-60: Schalten: nach 8 s fallen alle Flocken oder keine, dazwischen ein Teil, und nach dem Laden steht der Zustand sofort", () => {
+  const { world } = setup("maschinenraum", "nichts", []).room, before = world.emitters, { signals } = world;
+  Object.assign(world, { emitters: { schnee: { ...emitter, node: Object.values(before)[0]!.node } }, signals: { ...signals, schneit: { when: { flag: "probe.schnee" }, drives: [{ do: "emit", emitter: "schnee" }] } } });
+  try {
+    const level = (room: ReturnType<typeof setup>) => { let v = 0; room.group.traverse((o) => { if (o.name === "schnee") v = o.visible ? (o.userData.level as number) : 0; }); return v; };
+    for (const [on, off] of [[["probe.schnee"], []], [[], ["probe.schnee"]]] as const) {
+      const room = setup("maschinenraum", "snow", [...on]), full = on.length;
+      room.step(1 / 30);
+      assert.equal(level(room), full, "beim Laden sofort");
+      room.set([...off]);
+      for (let i = 0; i < 4 * 30; i++) room.step(1 / 30);
+      assert.ok(Math.abs(level(room) - 0.5) < 0.05, `nach 4 s ${level(room)}`);
+      for (let i = 0; i < 4 * 30 + 2; i++) room.step(1 / 30);
+      assert.equal(level(room), 1 - full, "nach 8 s ganz");
+    }
+  } finally { Object.assign(world, { emitters: before, signals }); }
+  for (let i = 0; i < 50; i++) for (const [level, want] of [[0, 0], [1, 1]] as const) assert.equal(evalNode(shownAt(float(level) as never, float(i / 50) as never))[0], want, `Stärke ${level}, Flocke ${i}`);
+});
+
+test("FA-E-60: „Bewegung verringern“ geht in 2 s weich hinein und hinaus, nach Laden und Pause gilt es sofort", () => {
+  const shading = createShading(texture(new DepthTexture(4, 4))), { value: calm } = shading.calm;
+  advance(shading, 0.5, true);
+  assert.deepEqual(calm.toArray(), [1, 1], "beim Laden sofort");
+  advance(shading, 10, true);
+  assert.equal(shading.before.value, 10);
+  let t = 10, steps = 0;
+  while (calm.x > 0 && steps++ < 1000) { const was = calm.x; advance(shading, t += 1 / 30, false); assert.equal(calm.y, was); assert.ok(was - calm.x < 0.02); }
+  assert.ok(Math.abs(steps / 30 - CALM_SEC) < 0.1, `${steps / 30} s`);
+  advance(shading, t, true);
+  assert.deepEqual(calm.toArray(), [0, 0], "steht die Zeit, ändert sich nichts");
+  advance(shading, t + 60, true);
+  assert.deepEqual(calm.toArray(), [1, 1], "nach einer Pause sofort");
 });

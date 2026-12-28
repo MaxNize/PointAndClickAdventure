@@ -49,8 +49,10 @@ Der Schnee fällt langsam in einem Kasten und nimmt jedes Licht des Raums mit se
 | `node` | irgendein `emit:` oder `anchor:` im Raum, seine Lage zählt nicht |
 
 - **Wände und Dächer kennt er nicht.** Endet eine Fläche vor der Wand, fällt nichts hindurch. Drinnen und draußen sind zwei Einträge, ein Vordach lässt man zwischen zwei Flächen aus.
-- `phase` und `burst` gibt es nicht. An und aus geht es mit `emit`, in 8 s werden es mehr oder weniger Flocken.
-- Im Spiegelbild des Bodens fehlen die Flocken.
+- `phase` und `burst` gibt es nicht. An und aus geht es mit `emit`, in 8 s werden es mehr oder weniger Flocken. Nach dem Laden steht der Zustand sofort.
+- **Stufen:** In Mittel sind es 40 % der Flocken, in Ultra 150 %.
+- **„Bewegung verringern“:** In 2 s hören Pendeln und Böen auf, der gerade, langsame Fall bleibt. Angehalten sähen die Punkte wie ein Fehler aus.
+- Im Spiegelbild des Bodens fehlen die Flocken. Liegender Schnee ist ein [Material](material.md#schnee).
 
 ## Stimmung, Verwandlung, Flüssigkeit
 
@@ -141,4 +143,4 @@ Erst im Spiel fällt auf, wenn das Netz für `kugel` nicht rund ist (`liquid.not
 
 ## „Bewegung verringern“
 
-Diese Einstellung gilt für alle Effekte: kein Schwanken, kein Flimmern, eine Verwandlung springt sofort um. Neue Effekte müssen sie auch beachten. Bewegungen aus `motions` laufen weiter, außer ihre Phase trägt [`"calm": "still"`](raum.md#zustände-und-bewegung).
+Diese Einstellung gilt für alle Effekte: kein Schwanken, kein Flimmern, eine Verwandlung springt sofort um. Schnee fällt gerade weiter. Neue Effekte müssen sie auch beachten. Bewegungen aus `motions` laufen weiter, außer ihre Phase trägt [`"calm": "still"`](raum.md#zustände-und-bewegung).

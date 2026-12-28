@@ -25,6 +25,15 @@ test("FA-E-60: Von Bild zu Bild springt keine sichtbare Flocke: höchstens 5 cm 
   }
 });
 
+test("FA-E-60: „Bewegung verringern“: Pendeln und Böe laufen aus, ohne dass eine Flocke springt, danach fällt jede gerade und gleichmäßig weiter", () => {
+  const dt = 1 / 30, calmAt = (t: number) => Math.min(1, Math.max(0, (t - 5) / 2));
+  for (const seed of SEEDS) {
+    for (let t = 5; t < 7.2; t += dt) assert.ok(Math.hypot(...flakeAt(YARD, seed, t, t - dt, [calmAt(t), calmAt(t - dt)]).moved) < 0.05);
+    const ways = [9, 13, 21].map((t) => flakeAt(YARD, seed, t, t - dt, [1, 1]));
+    for (const { moved, fall } of ways) [YARD.wind[0] * dt, -fall * dt, YARD.wind[1] * dt].forEach((v, i) => assert.ok(Math.abs(moved[i]! - v) < 1e-9));
+  }
+});
+
 test("FA-E-60: Der Weg des Winds ist das Integral seiner Stärke, und er weht nie rückwärts", () => {
   const wind = [0.3, -0.1] as const, dt = 0.001;
   for (let t = 0; t < 40; t += 0.5) {
