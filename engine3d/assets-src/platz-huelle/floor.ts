@@ -29,14 +29,14 @@ export function tracesOf(kit: Kit, [from, to]: readonly [number, number]): { cra
   const line = (x: number, z: number, way: number, long: number, wide: number) => {
     let [px, pz, turn] = [x, z, way];
     for (let i = 0, many = Math.round(long / 0.09); i < many; i++) {
-      if (roll() < 0.4) turn = way + (roll() - 0.5) * 1.6;
+      if (roll() < 0.6) turn = way + (roll() - 0.5) * 1.1;
       const s = 0.06 + 0.06 * roll(), qx = px + Math.cos(turn) * s, qz = pz + Math.sin(turn) * s, w = wide * (1 - i / many) * (0.6 + 0.8 * roll()) + 0.0012, nx = -Math.sin(turn) * w, nz = Math.cos(turn) * w, y = 0.0015;
       dark.poly([[px - nx, y, pz - nz], [px + nx, y, pz + nz], [qx + nx, y, qz + nz], [qx - nx, y, qz - nz]] as V3[], mix(rgb(0x0b0d13), rgb(0x1c212c), i / many));
       if (roll() < 0.05 && long > 0.5) line(qx, qz, turn + (roll() < 0.5 ? -0.8 : 0.8), long * 0.45, wide * 0.6);
       [px, pz] = [qx, qz];
     }
   };
-  for (let i = 0; i < 17; i++) line(from + 0.7 + (to - from - 1.4) * roll(), 10 + 11 * roll(), roll() * 7, 0.5 + 1.1 * roll(), 0.004 + 0.005 * roll());
+  for (let i = 0; i < 14; i++) line(from + 0.7 + (to - from - 1.4) * roll(), 10 + 11 * roll(), roll() * 7, 0.3 + 0.6 * roll(), 0.0025 + 0.003 * roll());
   // Büschel nur am Rand des Wegs: In der Mitte zertritt sie jeder.
   for (let i = 0; i < 46; i++) {
     const side = roll() < 0.5 ? -1 : 1, x = MID + side * (0.85 + (HALF - 0.95) * roll() ** 0.7), z = 0.35 + ROW * (8 + Math.floor(roll() * 9)) - 0.003, many = 3 + Math.floor(roll() * 5);
