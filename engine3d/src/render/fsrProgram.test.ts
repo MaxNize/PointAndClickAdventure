@@ -12,7 +12,8 @@ test("FA-E-33: das Sammelprogramm im Paket hat noch jede Stelle, die geändert w
   assert.ok(chunk, "Sammelprogramm nicht gefunden");
   const code = sharpenStill(chunk);
   assert.ok(code, "Eine Stelle fehlt: @pmndrs/upscaler hat sein Programm geändert, fsrProgram.ts anpassen und im Bild prüfen");
-  assert.match(code, /mix\(C\.maxAccumulation, 32\.0, still\)/);
+  assert.match(code, /mix\(C\.maxAccumulation, 32\.0, still \* \(1\.0 - short\)\)/);
+  assert.match(code, /let mark = fract\(C\.maxAccumulation\);/);
   assert.match(code, /let baseAlpha = mix\(.*, settled\);/);
 });
 

@@ -26,7 +26,7 @@ test("FA-E-60: Mit `traa` kommen Flocken nach ihrer Maske aus dem neuen Bild, oh
 test("FA-E-33: Solange Licht blendet, bekommt das Sammelprogramm 8,5 statt 8 Bilder Verlauf, danach wieder 8", () => {
   const camera = new PerspectiveCamera(), scenePass = pass(new Scene(), camera), upscaler = { settings: {} as Record<string, number> };
   scenePass.setMRT(mrt({ output, velocity }));
-  const smoothing = createSmoothing("fsr", { image: scenePass.getTextureNode("output"), scenePass, velocity: scenePass.getTextureNode("velocity"), camera });
+  const smoothing = createSmoothing("fsr", { image: scenePass.getTextureNode("output"), scenePass, velocity: scenePass.getTextureNode("velocity"), camera, history: "folgt" });
   smoothing.follow(true); // seinen Rechner legt das Paket erst beim Übersetzen an
   Object.defineProperty(smoothing.image, "upscaler", { value: upscaler });
   assert.deepEqual([false, true, false].map((light) => { smoothing.follow(light); return upscaler.settings.maxAccumulation; }), [8, 8.5, 8]);
