@@ -30,7 +30,7 @@ export function loadGameContent(): GameContent {
   const { files, errors, ownFiles, layer } = readGameFiles(), all = withStandIns(files), sources = extras.players?.files(all, (id) => built.includes(id) && figures.has(id)) ?? { [ownPlayer(all)]: all };
   const loaded = Object.entries(sources).map(([id, own]) => [id, validateContent(own)] as const), variants = new Map(loaded.map(([id, { content }]) => [id, content]));
   const { rooms, issues } = composeRooms(readWorldFiles());
-  const problems = [...[...errors, ...loaded.flatMap(([, own]) => own.errors)].map((e) => `${e.code} ${e.file}: ${e.message}`), ...[...issues, ...layerIssues(ownFiles, built)].filter((i) => i.level === "error").map(formatIssue)];
+  const problems = [...[...errors, ...loaded.flatMap(([, own]) => own.errors)].map((e) => `${e.code} ${e.file}: ${e.message}`), ...[...issues, ...layerIssues(ownFiles)].filter((i) => i.level === "error").map(formatIssue)];
   if (problems.length) throw new Error(`Inhalt ungültig:\n${problems.join("\n")}`);
   // Wie bei den Stimmungen nur melden: Mit einer fehlerhaften Farbwelt läuft das Spiel, `npm run check` ist rot.
   const effectFiles = readEffectFiles(), palettes = composePalettes(effectFiles), { content } = loaded[0]![1];

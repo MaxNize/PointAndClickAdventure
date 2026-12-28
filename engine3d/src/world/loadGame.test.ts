@@ -50,7 +50,7 @@ function inVite(env: Record<string, string>) {
     const server = await createServer({ configFile: "vite.config.ts", logLevel: "error", cacheDir: "node_modules/.vite-tests/spielwahl", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
     const { layerIssues, readWorldFiles, readFigureFiles, readNightLook, readEffectFiles } = await server.ssrLoadModule("/src/world/worldFiles.ts");
     const { readGameFiles } = await server.ssrLoadModule("/src/app/gameFiles.ts"), { files: content, errors, ownFiles, layer } = readGameFiles();
-    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()), content, errors, layer, issues: layerIssues(ownFiles, []) }));
+    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()), content, errors, layer, issues: layerIssues(ownFiles) }));
     await server.close();`;
   const { status, stdout, stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", code], { cwd: ROOT, encoding: "utf8", env: { ...process.env, ...env } });
   assert.equal(status, 0, stderr);

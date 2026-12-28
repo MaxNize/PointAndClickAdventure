@@ -1,3 +1,4 @@
+import type { GlbTree } from "../../src/world/extraChecks.ts";
 import type { Issue } from "../../src/world/issues.ts";
 
 export function duplicateKeys(text: string): Array<{ path: string; line: number }>;
@@ -8,4 +9,5 @@ export function readWorld(root: string, options?: { world?: string; over?: strin
   /** Raum des Grundspiels → Assets, die eine Beigabe hineinstellt */ extras: ReadonlyMap<string, ReadonlySet<string>>;
   /** Dateien aus dem Ordner des Spiels allein, ohne Vorrat und Grundspiel */ ownFiles: Record<string, unknown>;
 };
+export function readAssetTree(root: string, asset: string): GlbTree | undefined;
 export function readAssetNodes(root: string): { nodes: Map<string, string[]>; clips: Map<string, string[]>; materials: Map<string, string[]>; /** Asset → Teil → Farbwelten seiner Fassungen */ painted: Map<string, Record<string, string[]>>; issues: Issue[] };

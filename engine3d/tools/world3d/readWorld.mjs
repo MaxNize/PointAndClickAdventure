@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { joinWorld } from "../../src/world/layerWorld.ts";
 import { withStock } from "../../src/world/stock.ts";
+import { readGlb } from "../check/glb.mjs";
 import { baseOf } from "../lib/games.mjs";
 
 /** Doppelte Schlüssel eines gültigen JSON-Texts als [{ path, line }]. */
@@ -61,6 +62,12 @@ export function readWorld(root, { world = "world3d", over } = {}) {
   // Der Vorrat kommt erst nach dem Zusammenführen dazu, sonst gälte er als Datei beider Seiten.
   const stock = readFiles(world === "world3d" ? {} : Object.fromEntries(Object.entries(withStock(listJson(path.join(root, "world3d")), {})).filter(([file]) => !(file in named))));
   return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...below.issues, ...mine.issues, ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, ownFiles: mine.files };
+}
+
+/** Knotenbaum aus `assets-out/<asset>.glb`, `undefined`, wenn die Datei fehlt */
+export function readAssetTree(root, asset) {
+  const file = path.join(root, "assets-out", `${asset}.glb`);
+  return fs.existsSync(file) ? readGlb(fs.readFileSync(file)).json : undefined;
 }
 
 /** Ohne `palettes` prüfte niemand die gemalten Fassungen: Der Bericht muss jede nennen, die es als Knoten gibt. */

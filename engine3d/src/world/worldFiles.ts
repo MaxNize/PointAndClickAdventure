@@ -1,8 +1,9 @@
 // Browser-Adapter: alle world3d-Dateien des gewählten Spiels samt Vorrat (stock.ts), von Vite beim Bauen eingesammelt. Neue
 // Fragmente brauchen keine Codeänderung. `@world` zeigt auf den Ordner des Spiels (tools/lib/games.mjs).
 import type { ContentFiles } from "@engine/core/content/load.ts";
+import { extraIssues } from "./extraChecks.ts";
 import type { Issue } from "./issues.ts";
-import { builtExtras, extraIssues, joinWorld } from "./layerWorld.ts";
+import { joinWorld } from "./layerWorld.ts";
 import { withStock } from "./stock.ts";
 
 /** Schlüssel von Vite, z. B. `/hauptspiel/world3d/zimmer/base.json` → `world3d/zimmer/base.json` */
@@ -19,9 +20,9 @@ const joined = __LAYER__ ? joinWorld(named(import.meta.glob("@baseWorld/*/*.json
 export const readWorldFiles = (): Record<string, unknown> => withStock(
   named(import.meta.glob("/world3d/{figuren,figurenlook,effekte}/*.json", { eager: true, import: "default" })), joined?.files ?? own);
 
-/** Was an den 3D-Dateien einer Schicht nicht stimmt. `content`: ihre Inhaltsdateien allein, `built`: Assets mit GLB */
-export const layerIssues = (content: ContentFiles, built: readonly string[]): Issue[] =>
-  joined ? [...joined.issues, ...extraIssues(own, content), ...builtExtras(joined.extras, new Set(built))] : [];
+/** Was an den 3D-Dateien einer Schicht nicht stimmt. `content`: ihre Inhaltsdateien allein. Was in den Modellen einer Beigabe steckt, prüft nur `npm run check -- room3d`. */
+export const layerIssues = (content: ContentFiles): Issue[] =>
+  joined ? [...joined.issues, ...extraIssues(own, content)] : [];
 
 const inFolder = (folder: string) => Object.entries(readWorldFiles()).filter(([file]) => file.startsWith(`world3d/${folder}/`));
 

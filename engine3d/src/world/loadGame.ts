@@ -8,9 +8,9 @@ import { readContent } from "../../../tools/content/readContent.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { baseOf, layerText, type GameDirs } from "../../tools/lib/games.mjs";
 import { readWorld } from "../../tools/world3d/readWorld.mjs";
+import { extraIssues } from "./extraChecks.ts";
 import type { Issue } from "./issues.ts";
 import { joinGame, type Layer } from "./layer.ts";
-import { extraIssues } from "./layerWorld.ts";
 import { composeRooms, type ComposedRoom } from "./room3d.ts";
 import type { Room3D } from "./schema.ts";
 

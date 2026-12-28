@@ -30,7 +30,7 @@ Schritte `inhalt` und `room3d`, Regeln in [README.md](README.md#ein-ordner-je-sp
 | `pages.base-invalid` | `BASE_PATH` ist kein Pfad einer Webadresse. In Git Bash ohne Schrägstrich am Anfang schreiben |
 | `pages.files-missing`, `pages.content-invalid`, `pages.game-unsupported` | Die Auslieferung (`npm run auslieferung`) bricht ab: Modell oder Licht fehlt oder ist nur ein Verweis von Git LFS, der Inhalt hat Fehler, oder das Spiel hat eine Figurenwahl |
 | `game.folder-missing` | Das Spiel hat noch keinen Ordner für seinen Inhalt |
-| `game.layer-nested`, `layer.invalid`, `layer.file-duplicate`, `layer.shape-fixed`, `layer.verbs-differ`, `game.base-light`, `room3d.extra-only`, `room3d.extra-part` | Regeln der [Schicht](schicht.md) verletzt: über einer Schicht, `schicht.json` oder Startraum falsch, Datei oder Name doppelt, Form eines Raums oder Hotspots geändert, andere Verben, Datei zum gebackenen Licht. Oder eine [Beigabe](schicht.md#beigaben) steht außerhalb einer Schicht oder hängt an keinem Raumteil der Schicht |
+| `game.layer-nested`, `layer.invalid`, `layer.file-duplicate`, `layer.shape-fixed`, `layer.verbs-differ`, `game.base-light`, `room3d.extra-only`, `room3d.extra-part`, `room3d.extra-node` | Regeln der [Schicht](schicht.md) verletzt: über einer Schicht, `schicht.json` oder Startraum falsch, Datei oder Name doppelt, Form eines Raums oder Hotspots geändert, andere Verben, Datei zum gebackenen Licht. Oder eine [Beigabe](schicht.md#beigaben) steht außerhalb einer Schicht, hängt nicht ganz an Raumteilen der Schicht (`extra-part`) oder ändert etwas, das nicht zu ihr gehört (`extra-node`) |
 
 ## Prüfung: Asset
 
