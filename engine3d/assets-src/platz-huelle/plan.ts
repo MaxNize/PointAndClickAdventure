@@ -46,11 +46,11 @@ export const TORCH: V3 = [21.7, 2.5, 19.4];
 /** Richtung zur Sonne. Sie steht hinter dem Stein, 49° hoch: Sein Schatten endet auf der Mauer im Rücken der Klasse rund 8 m über dem Boden. */
 export const SUN: V3 = [0, 0.755, -0.656];
 /**
- * Der Mond der letzten Szene scheint rund 32° steil durch einen zerbrochenen Bogen (platz-mondbogen) und legt dessen Form auf den Boden.
+ * Nachtlicht auf dem Platz: Der Mond scheint rund 32° steil durch einen zerbrochenen Bogen (platz-mondbogen) und legt dessen Form auf den Boden.
  * Er steht links hinter der Kamera, sonst läge der Schatten der Figur unsichtbar hinter ihr. Mitte des Bogens, halbe Größe des Mauerstücks darum und Ort des Mondes.
  */
 export const MOON = { bow: [11.57, 10.15, 18] as V3, reach: 2.2, lamp: [4.64, 18.2, 30] as V3, target: [20.3, 0, 2.9] as V3 } as const;
-/** Wo der Atem der Frierenden steht: Mund von Fides, Audacia, Regina, Honor und Gutta. Vita hat keinen. */
+/** Wo der Atem der Frierenden steht: Mund von Fides, Audacia, Regina, Honor und Gutta. */
 export const BREATH = { fides: [16, 1.4, 1.87], audacia: [17.4, 1.4, 1.87], regina: [20.94, 1.33, 1.88], honor: [22.4, 1.4, 1.87], gutta: [24.4, 1.5, 2.6] } as const satisfies Record<string, V3>;
 /** Wohin er geht, wenn nicht zum Stein: Gutta steht quer, Regina wendet sich beim Gebet zu Vita. */
 export const BREATH_WAY: Partial<Record<keyof typeof BREATH, V3>> = { gutta: [-1, -0.2, 0], regina: [-0.55, -0.15, -0.85] };

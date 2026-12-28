@@ -12,6 +12,8 @@ import { bank } from "../platz-mulde/bank.ts";
 import { bytes, chip, molten, NIGHT_TOP, type Place, ridge, rock, type Slope, wall } from "./skin.ts";
 import { veins } from "./veins.ts";
 
+/** Farbe des dunklen Grunds hinter dem Netz */
+export const GROUND: readonly number[] = bytes([0.008, 0.01, 0.016], 0);
 const AREA = [-58, -9, 58, 62] as const;
 /** Kein Abschlag reicht tiefer als `DEEPEST`, sonst läge der Stein dort hinter der Sicht der Kamera. Grate bleiben, wo sie sind. */
 const DEEPEST = 7, held = (v: number) => (v < 0 ? DEEPEST * (Math.exp(v / DEEPEST) - 1) : v), share = (v: number) => (v < 0 ? Math.exp(v / DEEPEST) : 1);
@@ -57,7 +59,7 @@ class Net {
   readonly at: number[] = []; readonly color: number[] = []; readonly normal: number[] = []; readonly index: number[] = [];
   readonly night: number[] = [];
   put([x, y, z]: Slope, n: Slope, color: readonly number[], night = color): number { const [u, v] = this.place(x, y); this.at.push(MID + u, v, z); this.normal.push(...n); this.color.push(...color); this.night.push(...night); return this.at.length / 3 - 1; }
-  /** Nur die Dreiecke, deren höchste Ecke `keep` erfüllt, mit den Farben von Tag oder Nacht */
+  /** Nur die Dreiecke, deren höchste Ecke `keep` erfüllt, in derselben Reihenfolge, mit den Farben von Tag oder Nacht */
   done(keep: (top: number) => boolean = () => true, color = this.color): BufferGeometry {
     const g = new BufferGeometry(), known = new Map<number, number>(), old: number[] = [], index: number[] = [], { at } = this;
     for (let i = 0; i < this.index.length; i += 3) {
@@ -107,8 +109,12 @@ export function stone(kit: Kit): Record<"top" | "day" | "night" | "glow", Buffer
       (zone === 4 ? core : net).index.push(...t.map((k) => corner(k, zone)));
     }
   };
-  /** Dunkler Grund hinter dem Netz, tiefer als jede Glut: Durch Nähte von weniger als einem Bildpunkt sähe man sonst ins Leere. */
-  const back = (corners: readonly Dot[]) => corners.forEach(([x, y], i) => { const at = net.put([x, y, form.height(x, y) - 3], [0, 0, 1], bytes([0.008, 0.01, 0.016], 0)); if (i > 1) net.index.push(at - i, at - 1, at); });
+  /**
+   * Dunkler Grund hinter dem Netz, tiefer als jede Glut: Durch Nähte von weniger als einem Bildpunkt sähe man sonst ins Leere. Er kommt
+   * ganz ans Ende des Netzes. Zuerst gezeichnet, würde jeder Bildpunkt des Steins doppelt gerechnet.
+   */
+  const under: number[] = [];
+  const back = (corners: readonly Dot[]) => corners.forEach(([x, y], i) => { const at = net.put([x, y, form.height(x, y) - 3], [0, 0, 1], GROUND); if (i > 1) under.push(at - i, at - 1, at); });
   /** Abgeriebene Grate rund um eine Bruchfläche, mal breiter, mal unterbrochen. Kanten entlang der Achsen sind nur Nähte des Rasters. */
   const ridges = (corners: readonly Dot[], one: Flake, two: Flake, three?: Flake) => {
     const mid: Dot = [corners.reduce((s, p) => s + p[0], 0) / corners.length, corners.reduce((s, p) => s + p[1], 0) / corners.length], own = 0.68 * one.own + 0.32 * two.own;
@@ -133,6 +139,7 @@ export function stone(kit: Kit): Record<"top" | "day" | "night" | "glow", Buffer
     if (corners.some(([x, y]) => aside(x, y) < 4) && spread(corners).some(([x, y]) => form.broken(x, y) > 0)) for (const p of pieces(corners, tiny)) { surface(p.corners, one, two, p.flake); ridges(p.corners, one, two, p.flake); } else { surface(corners, one, two); ridges(corners, one, two); }
   }
   veins(kit, lines, near, (x, y) => form.height(x, y), (at, n, color, first) => { const k = net.put(at, n, color); if (first !== undefined) net.index.push(...first.map((i) => i + k)); });
+  for (const k of under) net.index.push(k);
   const low = (top: number) => top < NIGHT_TOP;
   return { top: net.done((top) => !low(top)), day: net.done(low), night: net.done(low, net.night), glow: core.done() };
 }

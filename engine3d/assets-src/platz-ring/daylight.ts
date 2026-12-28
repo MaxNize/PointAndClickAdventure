@@ -14,7 +14,7 @@ const AIR: Record<Hour, Air> = {
 };
 const FIRE: V3 = [1.5, 0.72, 0.26], EMBER: V3 = [0.95, 0.33, 0.1], FLAMES: readonly V3[] = [...POSTS.map((p) => p.fire), ...HEARTHS].map(([x, y, z]): V3 => [x, y + 1.35, z]).concat([TORCH]);
 /** Woher der Schein des Steins kommt: vom Fuß der beiden großen Risse */
-const HEARTS: readonly V3[] = [[13, 1, -26.5], [33, 6, -28]];
+const EMBERS: readonly V3[] = [[13, 1, -26.5], [33, 6, -28]];
 const RAYS = 30;
 /** Gleichmäßig verteilte Richtungen um +Z, dichter zur Mitte. Alle Ecken nehmen dieselben, so rauscht nichts. */
 const FAN: readonly V3[] = Array.from({ length: RAYS }, (_, i) => { const r = Math.sqrt((i + 0.5) / RAYS), a = i * 2.39996; return [r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - r * r)]; });
@@ -47,7 +47,7 @@ function around(o: Vector3, n: Vector3, solid: Bvh, sum: Sum): void {
   }
 }
 /** Sonne, Feuer und Glut */
-function shine(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, { ember = 1, hearts = HEARTS, reach = 7, key }: Skin): void {
+function shine(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, { ember = 1, embers = EMBERS, reach = 7, key }: Skin): void {
   const d = new Vector3(...SUN), face = n.dot(d);
   if (face > 0) { const free = smooth(0.985, 1.012, passes(o, d)); if (free > 0 && !solid.hit(o.x, o.y, o.z, d.x, d.y, d.z, 60)) add(sum.tag, AIR.tag.sun, face * free); }
   const lamp = (at: V3, c: V3, power: (far: number) => number, reach: number) => {
@@ -56,7 +56,7 @@ function shine(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, { ember = 1, hearts
     for (const hour of ["tag", "nacht"] as const) add(sum[hour], c, lit * power(far));
   };
   for (const at of FLAMES) lamp(at, FIRE, (far) => 0.5 / (0.6 + far * far) * smooth(6, 3, far), 6);
-  for (const at of hearts) lamp(at, EMBER, (far) => ember * Math.exp(-far / reach), 32);
+  for (const at of embers) lamp(at, EMBER, (far) => ember * Math.exp(-far / reach), 32);
   if (key) patch(o, n, solid, sum, key);
 }
 /** Die helle Stelle am Himmel, mit weichem Schatten aus drei nahen Richtungen */
@@ -64,7 +64,7 @@ function patch(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, key: NonNullable<Sk
   const d = new Vector3();
   for (const by of [-0.09, 0, 0.09]) { d.set(key.way[0] + by, key.way[1], key.way[2] - by).normalize(); const lit = n.dot(d); if (lit > 0 && !solid.hit(o.x, o.y, o.z, d.x, d.y, d.z, 30)) for (const hour of ["tag", "nacht"] as const) add(sum[hour], key[hour], (lit * key.power(o.x, o.z)) / 3); }
 }
-export type Skin = { /** Rückstrahlung, linear */ albedo: V3; ember?: number; grain?: number; /** eigene Orte der Glut */ hearts?: readonly V3[]; /** Nach so vielen Metern ist ihr Schein auf ein Drittel gefallen */ reach?: number; /** helle Stelle am Himmel, die Trümmern eine Lichtseite gibt */ key?: { way: V3; tag: V3; nacht: V3; power(x: number, z: number): number }; /** Anteil des Himmels in der Nacht, 0 bis 1 */ hush?(x: number, z: number): number };
+export type Skin = { /** Rückstrahlung, linear */ albedo: V3; ember?: number; grain?: number; /** eigene Orte der Glut */ embers?: readonly V3[]; /** Nach so vielen Metern ist ihr Schein auf ein Drittel gefallen */ reach?: number; /** helle Stelle am Himmel, die Trümmern eine Lichtseite gibt */ key?: { way: V3; tag: V3; nacht: V3; power(x: number, z: number): number }; /** Anteil des Himmels in der Nacht, 0 bis 1 */ hush?(x: number, z: number): number };
 const byte = (v: number) => Math.round(255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
 
 /** Zwei Fassungen desselben Netzes mit fertigen Farben für `bild`. Abnutzung, Schmutz und Ton kommen aus der bisherigen Vertexfarbe. */
