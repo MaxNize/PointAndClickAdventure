@@ -63,7 +63,11 @@ Du bist im Ordner `engine3d`. Wähl einen Befehl:
 | „Port 5301 is already in use“ | Es läuft schon ein Spiel. Beende es im anderen Terminal mit `Strg + C` |
 | Nach `git pull` geht etwas nicht mehr | Im Projektordner `npm ci`, dann in `engine3d` noch einmal `npm run assets` |
 
-Einen Spielstand speichert die 3D-Fassung noch nicht. Nach dem Neuladen beginnt das Spiel von vorn.
+### Aufhören und weiterspielen
+
+Das Spiel sichert von selbst, sobald gerade nichts läuft. Du kannst den Tab also jederzeit schließen. Beim nächsten Mal steht im Titel „Fortsetzen“ und bringt dich in denselben Raum zurück. Hörst du mitten in einer Szene auf, siehst du sie noch einmal ganz.
+
+Der Stand liegt nur in deinem Browser. In einem anderen Browser oder im privaten Fenster fängst du von vorn an. Mehr dazu, auch zu „Neues Spiel“: [Aufhören und weiterspielen](handbuch/02-spielen-und-pruefen.md#aufhören-und-weiterspielen).
 
 ## 2. Was die Engine kann
 

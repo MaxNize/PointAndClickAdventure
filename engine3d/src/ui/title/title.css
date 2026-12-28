@@ -30,6 +30,10 @@
 .title button:focus-visible { outline: max(2px, calc(var(--u) * 3)) solid #b9782f; outline-offset: max(3px, calc(var(--u) * 5)); }
 /* Neben „Eintreten“, ohne es aus der Mitte zu schieben */
 .title .title__more { position: absolute; right: calc(var(--u) * 58); bottom: calc(var(--u) * 58); padding: 0.3em 0.9em 0.38em; font-size: max(14px, calc(var(--u) * 23)); color: #6d2519; background: none; box-shadow: inset 0 0 0 var(--hair) #7c2f2288; cursor: var(--cursor-pointer); }
+.title__saved { margin: calc(var(--u) * 10) 0; font-size: max(14px, calc(var(--u) * 23)); font-style: italic; }
+.title .title__fresh { padding: 0.3em 0.9em 0.38em; font-size: max(14px, calc(var(--u) * 23)); color: #6d2519; background: none; box-shadow: inset 0 0 0 var(--hair) #7c2f2288; cursor: var(--cursor-pointer); }
+/* Solange die Rückfrage steht, ist für „Grafik“ kein Platz: Der Knopf läge auf ihrem Satz. */
+.title__foot:has(.fresh-game) .title__more { display: none; }
 .title__note { margin: calc(var(--u) * 10) 0 0; font-size: max(13px, calc(var(--u) * 18)); line-height: 1.35; color: #5d3526; }
 .title__failed strong { font-size: calc(var(--u) * 36); color: #7c2f22; }
 .title__failed p { margin: 0.4em 0 0; max-height: 9em; overflow: auto; font-size: max(13px, calc(var(--u) * 18)); white-space: pre-wrap; user-select: text; }

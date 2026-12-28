@@ -46,3 +46,15 @@ test("FA-E-31: Eine Datei, die hinter einer großen ansteht, läuft nicht ab, so
   const big = get("/gross.glb").finally(free);
   assert.deepEqual([(await get("/klein.glb")).byteLength, (await big).byteLength, calls], [2, 24, 1]);
 });
+
+test("FA-E-61: Unter einem Unterpfad fragt die Seite dort nach, die Meldung nennt weiter den inneren Namen", async () => {
+  const asked: string[] = [], get = (status: number) => createFetchFile({ delay: now, base: "/spiel/", get: (url) => { asked.push(url); return Promise.resolve(answer(status)); } });
+  await get(200)("/licht/saal.bin");
+  assert.deepEqual(asked, ["/spiel/licht/saal.bin"]);
+  await assert.rejects(get(404)("/pult.glb"), /^Error: \/pult\.glb antwortet mit 404$/);
+});
+
+test("FA-E-61: Kommt statt der Datei die Startseite mit Status 200, fehlt die Datei", async () => {
+  const page = () => Promise.resolve(new Response("<!doctype html>", { headers: { "content-type": "text/html; charset=utf-8" } }));
+  await assert.rejects(createFetchFile({ delay: now, get: page })("/pult.glb"), /^Error: \/pult\.glb gibt es nicht/);
+});
