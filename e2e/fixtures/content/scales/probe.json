@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "probe",
+  "target": 10,
+  "values": { "kugel": 6, "trank": 4, "leim": 7 },
+  "balanced": [{ "type": "say", "text": "Gleichstand." }],
+  "tooMuch": [{ "type": "say", "text": "Zu viel. Etwas muss wieder herunter." }]
+}

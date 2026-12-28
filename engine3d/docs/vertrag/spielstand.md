@@ -71,6 +71,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 | Gegenstand unbekannt oder über der Höchstmenge | fällt weg oder sinkt auf die Höchstmenge, der Titel nennt ihn. Der alte Stand geht nach `vorher` | `stand.changed` |
 | Flag, das niemand mehr setzt | bleibt stehen, Hinweis in der Konsole | keiner |
 | [Handlungszähler](../../../docs/architektur/asset-vertrag/handlungszaehler.md) mit weniger Stationen | wie ein Flag, das niemand mehr setzt. Der Zähler steht an seiner letzten Station | keiner |
+| [Waage](../../../docs/architektur/asset-vertrag/waage.md) mit anderen Werten | der Kern rechnet Gleichstand und zu viel neu, ohne Effekte auszulösen | keiner |
 | Raum unbekannt | lädt nicht | `stand.room-gone` |
 | kein JSON, falsches Schema | lädt nicht | `stand.unreadable` |
 | neuere Fassung | lädt nicht | `stand.newer` |

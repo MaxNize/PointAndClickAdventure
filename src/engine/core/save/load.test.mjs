@@ -31,6 +31,7 @@ function content() {
     items: new Map([item("trank", { type: "alchemie" }), item("kugel", { type: "quest", maxCount: 1 })]),
     dialogs: new Map([["hallo", dialog]]),
     cutscenes: new Map(),
+    scales: new Map(),
   };
 }
 

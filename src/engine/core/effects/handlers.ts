@@ -12,6 +12,7 @@ import { playAnimationEffect } from "./figures/playAnimation.ts";
 import { walkToEffect } from "./figures/walkTo.ts";
 import { pickUp } from "./items/pickUp.ts";
 import { changeRoom } from "./room/changeRoom.ts";
+import { clearScale, putOn, takeOff } from "./scale/scale.ts";
 import type { Blocker, EffectHandlers } from "./types.ts";
 
 /** Wartet `ms` Millisekunden Spielzeit und gibt die übrige Zeit an den nächsten Effekt weiter. */
@@ -46,4 +47,8 @@ export const HANDLERS: EffectHandlers = {
   // Handlungszähler (FA-E-69)
   advance: advanceCounter,
   resetCounter,
+  // Waage (FA-E-67)
+  putOn,
+  takeOff,
+  clearScale,
 };

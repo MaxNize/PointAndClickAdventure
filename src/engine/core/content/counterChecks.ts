@@ -21,7 +21,7 @@ type Tour = { def: Counter; file: string; figure: string; rooms: RoomEntry[]; un
 function reservedErrors({ flagsSet, flagsCleared }: Uses, carried: CarriedState | undefined, add: Add) {
   const isCarried = (file: string, where: string) => file === carried?.file && where.startsWith(`${carried.where}.`);
   for (const { flag, file, where, via } of [...flagsSet, ...flagsCleared])
-    if (via === undefined && RESERVED_FLAG.test(flag) && !isCarried(file, where)) add("content.flag-reserved", file, `${where}: Flag „${flag}“ setzt und löscht nur die Engine. Zähler rücken mit advance weiter und beginnen mit resetCounter neu`);
+    if (via === undefined && RESERVED_FLAG.test(flag) && !isCarried(file, where)) add("content.flag-reserved", file, `${where}: Flag „${flag}“ setzt und löscht nur die Engine. Zähler rücken mit advance weiter und beginnen mit resetCounter neu, Waagen ändern sich mit putOn, takeOff und clearScale`);
 }
 
 /** Ansehen ist frei (FA-E-69). */
