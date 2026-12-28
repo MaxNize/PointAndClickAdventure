@@ -61,7 +61,7 @@ const DAY: Running = {
   // Das Planetenwerk ist so laut, wie es sich dreht. Vor dem Unterricht steht es still.
   lehrsaal: { klang: ["kessel", "kessel-blubb", "ofen", "planetenwerk"], stimmung: [] },
   professorenzimmer: { klang: ["professor-leuchter-zischen", "raumton"], stimmung: [] },
-  bibliothek: { klang: ["fabula-blaettert", "holz-arbeitet", "raumton"], stimmung: [] },
+  bibliothek: { klang: ["fabula-blaettert", "holz-arbeitet", "raumton", "seite-fliegt"], stimmung: [] },
   // Ohne Leuchtstein in der Hand ist es dunkel.
   magazin: { klang: ["raumton-dunkel", "regale-arbeiten"], stimmung: ["stein-aus"] },
 };

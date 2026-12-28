@@ -1,7 +1,6 @@
 {
   "schemaVersion": 1,
   "phases": {
-    "klang-lesen": { "rpm": 1.25, "upSec": 0, "downSec": 0 },
     "klang-holz": { "rpm": 0.7, "upSec": 0, "downSec": 0 }
   },
   "signals": {
@@ -10,12 +9,19 @@
   "sounds": {
     "hall": { "sound": "hall-holzraum", "gain": 0.12 },
     "raumton": { "sound": "raumton-bibliothek", "gain": 0.8 },
+    "seite-fliegt": {
+      "sound": "seite-fliegt",
+      "node": "pivot:seite",
+      "gain": 1,
+      "phase": "lesen",
+      "at": [0.19, 0.52, 0.93]
+    },
     "fabula-blaettert": {
       "sound": "buch-blatt",
       "node": "hotspot:hotspot-pult",
       "gain": 0.7,
-      "phase": "klang-lesen",
-      "at": [0.19, 0.52, 0.93]
+      "phase": "lesen",
+      "at": [0.223, 0.553, 0.963]
     },
     "holz-arbeitet": {
       "sound": "balken-setzt-sich",
