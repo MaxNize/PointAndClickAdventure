@@ -11,9 +11,10 @@ function About({ about, problem }: Stand) {
 }
 export const StandList = ({ stands, any = false, onPick }: Props) => (
   <ul className="stands">
-    {stands.map((stand) => (
+    {stands.map((stand) => ({ stand, off: !any && !isLoadable(stand) })).map(({ stand, off }) => (
       <li key={stand.slot}>
-        <button type="button" className="stand" data-key={stand.slot} data-testid={`stand-${stand.slot}`} disabled={!any && !isLoadable(stand)} onClick={() => onPick(stand)}>
+        {/* Nicht `disabled`: So liest man auch mit der Tastatur, warum ein Stand nicht lädt. */}
+        <button type="button" className="stand" data-key={stand.slot} data-testid={`stand-${stand.slot}`} aria-disabled={off || undefined} onClick={() => { if (!off) onPick(stand); }}>
           <b>{stand.name}</b><About {...stand} />
         </button>
       </li>

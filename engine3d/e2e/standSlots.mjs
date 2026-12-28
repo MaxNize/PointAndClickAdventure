@@ -69,6 +69,20 @@ async function walking({ at, same }, { page, rest }, m) {
   await rest("weitergehen");
 }
 
+/** Ein Klick ins Leere lässt die Tasten im Fenster: Esc geht einen Schritt zurück, Q dreht nicht die Kamera dahinter. */
+async function focusStays({ at, same, expect }, page, m) {
+  const inside = () => page.evaluate(() => document.activeElement?.closest("[data-testid=pause]") !== null), turn = () => page.evaluate(() => window.__spiel.game.ctx.camera.quaternion.toArray());
+  await m.show(); await at(page, "pause-laden").click();
+  await page.mouse.click(60, 60);
+  const start = await turn();
+  await page.keyboard.down("q"); await page.waitForTimeout(700); await page.keyboard.up("q");
+  const end = await turn(), degrees = (2 * Math.acos(Math.min(1, Math.abs(start.reduce((sum, v, i) => sum + v * end[i], 0)))) * 180) / Math.PI;
+  expect("Nach einem Klick ins Leere bleibt der Fokus im Fenster und die Kamera stehen", await inside() && degrees < 2, `${degrees.toFixed(1)}° gedreht`);
+  await m.esc();
+  same("Esc geht von dort nur einen Schritt zurück", [await m.open(), await m.view()], [1, "pause"]);
+  await m.esc();
+}
+
 export async function ownSlots(stand, steps) {
   const { profile, ready, gone, at, same, expect, settled, step, slot, key, shoot, noErrors, standing } = stand;
   await profile([], async (open) => {
@@ -85,7 +99,14 @@ export async function ownSlots(stand, steps) {
     await walking(stand, tab, m);
     await keep("2");
     for (const s of steps.slice(3, 5)) await step(tab, s);
+    await settled(page); await m.show(); await at(page, "pause-speichern").click();
+    await page.evaluate((k) => localStorage.setItem(k, "{kaputt"), key("3"));
+    await at(page, "stand-3").click();
+    same("Hat ein anderer Tab den leeren Platz inzwischen belegt, fragt der Klick nach", [await m.view(), await slot(page, "3")], ["ersetzen", "{kaputt"]);
+    await page.evaluate((k) => localStorage.removeItem(k), key("3"));
+    await m.esc(); await m.esc(); await m.esc();
     await keep("3");
+    await focusStays(stand, page, m);
     const old = await slot(page, "1");
     await m.save("1");
     same("Ein belegter Platz fragt nach, der Fokus steht auf „Abbrechen“", [await m.view(), await m.focused()], ["ersetzen", "zurueck"]);
@@ -93,13 +114,16 @@ export async function ownSlots(stand, steps) {
     await m.esc();
     same("Abbrechen lässt ihn, wie er war, und kehrt zu ihm zurück", [await slot(page, "1") === old, await m.view(), await m.focused()], [true, "speichern", "1"]);
     await m.esc(); await at(page, "pause-laden").click();
-    same("Die Liste zeigt den Stand vor dem Raumwechsel", await page.locator(".stand").evaluateAll((all) => all.map((e) => [e.dataset.key, e.disabled])), [["auto", false], ["raum", false], ["vorher", true], ["1", false], ["2", false], ["3", false]]);
+    same("Die Liste zeigt den Stand vor dem Raumwechsel", await page.locator(".stand").evaluateAll((all) => all.map((e) => [e.dataset.key, e.getAttribute("aria-disabled") === "true"])), [["auto", false], ["raum", false], ["vorher", true], ["1", false], ["2", false], ["3", false]]);
     await shoot(page, "laden");
+    await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
+    same("Ein leerer Platz ist mit Tasten erreichbar, die Eingabe tut dort nichts", [await m.focused(), await m.view()], ["vorher", "laden"]);
     await m.esc(); await m.esc();
-    for (const name of ["1", "2", "3"]) {
+    for (const name of ["3", "2", "1"]) {
       await m.load(name);
       same(`Platz ${name}: Jedes Feld stimmt`, (await page.evaluate(standing)).state, states[name]);
     }
+    // Platz 1 ist geladen und unberührt, in `auto` liegt ein weiterer Stand: Nichts ist in Gefahr, also fragt auch niemand.
     await m.leave();
     await at(page, "title-load").click();
     await m.esc();
@@ -118,10 +142,10 @@ export async function ownSlots(stand, steps) {
 }
 
 /** Bilder jeder Ansicht im echten Spiel. `text`: Stand, mit dem es beginnt, `next`: Schritte danach */
-export async function pauseShots(stand, { text, next }) {
+export async function pauseShots(stand, { text, next, places }) {
   const { profile, ready, gone, at, key, shoot, noErrors, step } = stand, hour = 3_600_000;
   const like = (hours, place, more) => JSON.stringify({ ...JSON.parse(text), savedAt: new Date(Date.now() - hours * hour).toISOString(), ...more, label: { ...JSON.parse(text).label, place } });
-  const slots = { auto: like(1, "Zimmer", { run: "bild", playedMs: 0.7 * hour }), raum: like(1.1, "Korridor", { run: "bild", playedMs: 0.65 * hour }), vorher: like(26, "Vorplatz", { playedMs: 0.4 * hour }), 1: like(3, "Prüfungssaal", { playedMs: 0.5 * hour }) };
+  const slots = { auto: like(1, JSON.parse(text).label.place, { run: "bild", playedMs: 0.7 * hour }), raum: like(1.1, places[1], { run: "bild", playedMs: 0.65 * hour }), vorher: like(26, places[2], { playedMs: 0.4 * hour }), 1: like(3, places.at(-1), { playedMs: 0.5 * hour }) };
   await profile([[([all]) => { for (const [k, t] of all) if (!localStorage.getItem(k)) localStorage.setItem(k, t); }, [Object.entries(slots).map(([name, t]) => [key(name), t])]]], async (open) => {
     const tab = await open(), { page } = tab, m = menuOf(stand, page), shot = async (name) => { await page.waitForTimeout(900); await shoot(page, name); };
     await ready(page); await page.waitForTimeout(6000);

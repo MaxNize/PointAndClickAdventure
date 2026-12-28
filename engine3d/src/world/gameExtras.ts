@@ -45,9 +45,9 @@ export type GameBlocks = { specs: BlockSpecs; create: Readonly<Record<string, Cr
 /**
  * Was der Titel zum Speichern anbietet (app/saving/session.ts). Mit `chapter` und `place` gibt es einen Stand: `resume()` kehrt sofort zurück,
  * danach ruft der Titel `gate.enter()`. `note` sagt, was dem Stand fehlt, `isShort`, dass er zu kurz ist, um nach einem neuen Spiel als
- * „Vorheriges Spiel“ liegen zu bleiben. Mit `problem` lädt der Stand nicht. In beiden Fällen ruft „Neues Spiel“ `fresh()` statt `gate.enter()`, auch nach einer Störung: Sonst säße man mit einem Stand fest, an dem der Start scheitert.
+ * „Vorheriges Spiel“ liegen zu bleiben, `replaces`, dass er dort ein anderes ersetzt. Mit `problem` lädt der Stand nicht. In beiden Fällen ruft „Neues Spiel“ `fresh()` statt `gate.enter()`, auch nach einer Störung: Sonst säße man mit einem Stand fest, an dem der Start scheitert.
  */
-export type SavedOffer = { chapter: string; place: string; note?: string; isShort?: boolean; resume(): void; fresh(): void } | { problem: string; fresh(): void };
+export type SavedOffer = { chapter: string; place: string; note?: string; isShort?: boolean; replaces?: boolean; resume(): void; fresh(): void } | { problem: string; fresh(): void };
 
 /** Der Ton des Spiels zum Stellen im Titel, `values` ändert sich mit jeder Meldung. Gemerkt wird er wie in der Tafel des Spiels (features/sound/store.ts). */
 export type SoundValues = Pick<SettingsValues, "volume" | "music" | "muted">;

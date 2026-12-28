@@ -25,7 +25,7 @@ function Word({ saved }: { saved: SavedOffer }) {
   if ("problem" in saved) return <p className="menu__word" role="alert" data-testid="title-problem">{saved.problem}</p>;
   return saved.note ? <p className="menu__word" role="status" data-testid="title-changed">{saved.note}</p> : null;
 }
-const Ask = ({ saved }: Pick<Props, "saved">) => <p id="menu-ask" className="menu__ask">{askFresh(saved !== undefined && "resume" in saved && saved.isShort === true)}</p>;
+const Ask = ({ saved }: Pick<Props, "saved">) => <p id="menu-ask" className="menu__ask">{askFresh(saved && "resume" in saved ? saved : {})}</p>;
 export function MenuFoot({ menu, active, shown, saved, sound }: Props) {
   const { view } = menu, asks = view === "neu";
   return (

@@ -33,6 +33,7 @@ export type Session = {
   /** Beginnt von vorn. Der Stand bleibt, bis das neue Spiel zum ersten Mal sichert. */ fresh(): void;
   /** Gibt es einen Stand, mit dem es nach dem Neuladen weitergeht? */ canResume(): boolean;
   /** Ist der automatische Stand zu kurz, um beim nächsten Spiel als „Vorheriges Spiel“ liegen zu bleiben? */ isShort(): boolean;
+  /** Bleibt er liegen und verdrängt dabei ein anderes „Vorheriges Spiel“? */ replaces(): boolean;
   /** Gibt es außer dem automatischen einen Stand, der lädt? */ readonly loadable: boolean;
   /** Stände laden und speichern in diesem Spiel. `undefined`, wenn die Adresse einen eigenen Anfang vorgibt. */ shelf(game: Pick<Game, "ctx" | "player">): Shelf | undefined;
   /** Packt den Zustand dieses Spiels in die Hülle. */ wrap(game: Pick<Game, "ctx" | "player">, state: SavedState): SaveRecord;
@@ -73,7 +74,7 @@ export function createSession(deps: Deps): Session {
   const placeOf = (room: string, content = contentOf(resumed?.record.figure ?? "")) => content?.rooms.get(room)?.def.name ?? "";
   const note = report(start, contentOf(resumed?.record.figure ?? ""));
   const loads = (slot: Slot) => attempt({ slots, contentOf }, slot);
-  const isShort = () => slots.read("auto")?.ok === true && !slots.keeps();
+  const isShort = () => slots.read("auto")?.ok === true && !slots.keeps(), replaces = () => slots.read("auto")?.ok === true && slots.replaces();
   const fresh = () => { orders.give("neu"); deps.reload(); };
   /** `leaving`: Diese Seite sichert nichts mehr. */
   const run = runOf(resumed);
@@ -91,7 +92,7 @@ export function createSession(deps: Deps): Session {
     if (problem) return { problem: problem.message, fresh: () => { if (gate.view.phase === "ready") gate.enter(); else fresh(); } };
     if (!resumed) return undefined;
     const { chapter, place } = resumed.record.label;
-    return { chapter: chapter || game.chapter, place: place || placeOf(resumed.state.room), resume, fresh, ...(note !== undefined && { note }), ...(isShort() && { isShort: true }) };
+    return { chapter: chapter || game.chapter, place: place || placeOf(resumed.state.room), resume, fresh, ...(note !== undefined && { note }), ...(isShort() && { isShort: true }), ...(replaces() && { replaces: true }) };
   }
   const wrap: Session["wrap"] = ({ ctx: { host }, player }, state) => ({
     format: FORMAT, game: game.id, run, figure: player.value, savedAt: new Date().toISOString(), build, playedMs: Math.round((resumed?.record.playedMs ?? 0) + host.clock),
@@ -104,7 +105,7 @@ export function createSession(deps: Deps): Session {
     return wrote ? { state: latest()?.state, onSlot: false, failed } : { state: slot && resumed?.state, onSlot: slot !== undefined && slot !== "auto", failed };
   };
   return {
-    start, fresh, wrap, isShort,
+    start, fresh, wrap, isShort, replaces,
     get latest() { return latest(); },
     loadable: standsOf({ slots, loads }).some((stand) => stand.slot !== "auto" && isLoadable(stand)),
     shelf: (game) => (on ? createShelf({ slots, loads, orders, reload: deps.reload, runtime: game.ctx.host.runtime, wrap: (state) => wrap(game, state), kept }) : undefined),

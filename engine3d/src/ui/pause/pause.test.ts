@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { WORDS } from "../../hauptspiel/brand/words.ts";
 import { backOf, entriesOf, type View } from "./entries.ts";
 import { BEFORE_PAUSE, isPauseKey, listenForPause, mayPause } from "./open.ts";
-import { askFresh, playedOf, whenOf } from "./words.ts";
+import { askFresh, fateText, playedOf, whenOf } from "./words.ts";
 
 const VIEWS: View[] = ["pause", "speichern", "laden", "ersetzen", "verlassen"], labels = (view: View, saves = true) => entriesOf(view, { saves }).map((e) => e.label);
 
@@ -60,6 +60,9 @@ test("FA-E-59: Zeiten lesen sich als Heute, Gestern oder mit Datum. Ohne brauchb
 });
 
 test("FA-E-59: Die Rückfrage vor einem neuen Spiel verspricht „Vorheriges Spiel“ nur, wenn der Stand dort auch hinkommt", () => {
-  assert.match(askFresh(false), /bleibt als „Vorheriges Spiel“ liegen/);
-  assert.doesNotMatch(askFresh(true), /Vorheriges Spiel/);
+  assert.match(askFresh({}), /bleibt als „Vorheriges Spiel“ liegen\.$/);
+  assert.match(askFresh({ replaces: true }), /bleibt als „Vorheriges Spiel“ liegen und ersetzt das dortige\.$/);
+  assert.match(askFresh({ isShort: true }), /unter 5 Minuten/);
+  assert.doesNotMatch(askFresh({ isShort: true }), /Vorheriges Spiel/);
+  assert.deepEqual((["kept", "replaces", "short", "lost"] as const).map((fate) => [/bleibt dein jetziger/.test(fateText(fate)), /ersetzt das dortige/.test(fateText(fate))]), [[true, false], [true, true], [false, false], [false, false]]);
 });

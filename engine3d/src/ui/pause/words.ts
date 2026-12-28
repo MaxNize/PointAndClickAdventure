@@ -17,11 +17,17 @@ export function playedOf(ms: number): string {
   return `${hours ? `${hours} Std. ` : ""}${minutes % 60} Min. gespielt`;
 }
 
+/** Was mit dem jetzigen Stand geschieht, wie in `SavedOffer` (world/gameExtras.ts) */
+export type Leaving = { isShort?: boolean | undefined; replaces?: boolean | undefined };
 /** Rückfrage vor einem neuen Spiel. Ein sehr kurzes Spiel hebt niemand auf (SHORT_GAME_MS in app/saving/slots.ts), das sagt sie dann auch. */
-export const askFresh = (isShort: boolean): string => `Neu beginnen? ${isShort ? "Dein jetziger Stand ist noch kurz und wird dabei ersetzt." : "Dein jetziger Stand bleibt als „Vorheriges Spiel“ liegen."}`;
+export function askFresh({ isShort, replaces }: Leaving): string {
+  if (isShort) return "Neu beginnen? In deinem jetzigen Stand stecken unter 5 Minuten neue Spielzeit. Er wird dabei ersetzt.";
+  return `Neu beginnen? Dein jetziger Stand bleibt als „Vorheriges Spiel“ liegen${replaces ? " und ersetzt das dortige" : ""}.`;
+}
 const FATES: Record<Fate, string> = {
   kept: "Lädst du einen anderen Stand, bleibt dein jetziger als „Vorheriges Spiel“ liegen.",
-  short: "Lädst du einen anderen Stand, ersetzt er deinen jetzigen. Der ist noch kurz und bleibt nicht liegen.",
+  replaces: "Lädst du einen anderen Stand, bleibt dein jetziger als „Vorheriges Spiel“ liegen und ersetzt das dortige.",
+  short: "Lädst du einen anderen Stand, ersetzt er deinen jetzigen. Darin stecken unter 5 Minuten neue Spielzeit, er bleibt nicht liegen.",
   lost: "Dein jetziges Spiel ist nicht ganz gesichert. Was fehlt, geht beim Laden verloren.",
 };
 export const fateText = (fate: Fate | undefined): string => (fate ? FATES[fate] : "");

@@ -17,7 +17,7 @@ type Props = { host: RuntimeHost; /** Fehlt, wenn dieses Spiel keine Stände ken
 const PlainWord = ({ text }: { text: string }) => <span aria-hidden>{text}</span>;
 const STEPS: Record<string, 1 | -1> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 /** Was die Knöpfe zeigen, gilt für Maus und Tasten zugleich: Der Fokus folgt der Maus, es leuchtet immer nur einer. */
-const follow = (e: { target: EventTarget }) => (e.target as Element).closest<HTMLElement>("button:not(:disabled)")?.focus({ preventScroll: true });
+const follow = (e: { target: EventTarget }) => (e.target as Element).closest<HTMLElement>("button")?.focus({ preventScroll: true });
 
 function Row({ entries, run, Word }: { entries: readonly Entry[]; run(entry: Entry): void; Word: ComponentType<{ text: string }> }) {
   return (
@@ -41,8 +41,8 @@ function useDialog(host: RuntimeHost, view: View, target: string | undefined) {
     return () => { dialog.close(); release(); };
   }, [host]);
   useEffect(() => {
-    const buttons = [...box.current!.querySelectorAll<HTMLElement>("button:not(:disabled)")];
-    (buttons.find((b) => b.dataset.key === target) ?? buttons[0])?.focus({ preventScroll: true });
+    const buttons = [...box.current!.querySelectorAll<HTMLElement>("button")];
+    (buttons.find((b) => b.dataset.key === target) ?? buttons.find((b) => b.ariaDisabled !== "true"))?.focus({ preventScroll: true });
   }, [view, target]);
   return box;
 }
@@ -52,14 +52,15 @@ function Sheet({ host, shelf, started, Word = PlainWord }: Omit<Props, "autosave
   const { view, entries, stands, said, ask, target, run, pick, back } = usePause(shelf, started), box = useDialog(host, view, target);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") { e.preventDefault(); if (!e.repeat) back(); return; }
-    const step = STEPS[e.key], buttons = [...box.current!.querySelectorAll<HTMLElement>("button:not(:disabled)")];
+    const step = STEPS[e.key], buttons = [...box.current!.querySelectorAll<HTMLElement>("button")];
     if (!step || !buttons.length) return;
     e.preventDefault();
     buttons[nextIndex(buttons.indexOf(document.activeElement as HTMLElement), step, buttons.length)]!.focus();
   };
   const loads = view === "laden", title = NAMES[view];
+  // `tabIndex`: Ein Klick ins Leere lässt den Fokus im Fenster. Sonst schlösse Esc gleich alles, und Q und E drehten die Kamera dahinter.
   return (
-    <dialog ref={box} className="pause" data-testid="pause" data-view={view} data-title={!started() || undefined} aria-label={title ?? "Pause"} onKeyDown={onKey} onPointerOver={follow} onClose={() => { if (!box.current?.open) pauseMenu.set(undefined); }}>
+    <dialog ref={box} tabIndex={-1} className="pause" data-testid="pause" data-view={view} data-title={!started() || undefined} aria-label={title ?? "Pause"} onKeyDown={onKey} onPointerOver={follow} onClose={() => { if (!box.current?.open) pauseMenu.set(undefined); }}>
       {title && <div className="pause__stands"><h2>{title}</h2><StandList stands={stands} any={!loads} onPick={pick} /></div>}
       <div className="pause__line" aria-hidden />
       <div className="pause__foot">

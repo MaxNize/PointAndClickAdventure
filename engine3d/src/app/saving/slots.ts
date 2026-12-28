@@ -33,6 +33,8 @@ export type Slots = {
   put(slot: OwnSlot, record: SaveRecord): RuntimeError | undefined;
   /** Geht der Stand aus `auto` nach `vorher`, wenn ein anderes Spiel ihn ersetzt? */
   keeps(): boolean;
+  /** Verdrängt er dabei einen anderen, der noch zu brauchen ist? */
+  replaces(): boolean;
   /** Liegt in `auto` etwas anderes, als diese Seite beim Öffnen fand oder zuletzt schrieb? */
   overtaken(): boolean;
 };
@@ -99,6 +101,11 @@ export function createSlots({ storage, game }: { storage: SlotStorage | undefine
     } catch (e) { undoGame(); throw e; }
     mine = text;
   }
+  /** Was in `auto` liegt und was es in `vorher` ersetzte, `undefined`: Es käme nicht dorthin. */
+  function move(): { old: string; there: string | undefined } | undefined {
+    const old = peek("auto"), there = peek("vorher");
+    return old === undefined || (there !== undefined && stays(there, old, "vorher")) ? undefined : { old, there };
+  }
   return {
     read(slot) {
       const text = peek(slot);
@@ -110,10 +117,8 @@ export function createSlots({ storage, game }: { storage: SlotStorage | undefine
     put(slot, record) {
       try { set(slot, JSON.stringify(record)); return undefined; } catch (e) { return storageError(e); }
     },
-    keeps() {
-      const old = peek("auto"), there = peek("vorher");
-      return old !== undefined && (there === undefined || !stays(there, old, "vorher"));
-    },
+    keeps: () => move() !== undefined,
+    replaces() { const { old, there } = move() ?? {}; return there !== undefined && there !== old && playedIn(there) >= 0; },
     overtaken,
   };
 }

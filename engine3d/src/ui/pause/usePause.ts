@@ -23,11 +23,11 @@ export function usePause(shelf: Shelf | undefined, started: () => boolean) {
     setNow({ said: error?.message ?? `Auf Platz ${slot} gespeichert.`, target: slot, slot, writes: now.writes + 1 });
     pauseMenu.set("speichern");
   }
-  /** Ein Stand in der Liste. Ein belegter Platz fragt vorher nach, auch wenn dieses Spiel ihn nicht lesen kann. */
+  /** Ein Stand in der Liste. Ein belegter Platz fragt vorher nach, auch wenn dieses Spiel ihn nicht lesen kann oder ein anderer Tab ihn gerade erst belegt hat. */
   function pick(stand: Stand) {
     if (view === "laden") { shelf?.load(stand.slot); return; }
     if (!isOwn(stand)) return;
-    if (!stand.about && !stand.problem) { write(stand.slot); return; }
+    if (!shelf?.taken(stand.slot)) { write(stand.slot); return; }
     setNow({ ...now, said: "", target: undefined, slot: stand.slot });
     pauseMenu.set("ersetzen");
   }

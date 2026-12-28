@@ -38,6 +38,11 @@ test("FA-E-59: „Vor dem letzten Raumwechsel“ steht nur da, wenn er zum selbe
   assert.deepEqual([raum("a", "a"), raum("a", "b"), raum("", "")], [true, false, false]);
 });
 
+test("FA-E-59: „Vor dem letzten Raumwechsel“ fehlt, wenn seither ein früherer Stand geladen wurde: Er läge in der Zukunft", () => {
+  const shown = (auto: number, raum: number) => names({ slots: { auto: played("a", { playedMs: auto }), raum: played("a", { playedMs: raum }) } }).some(([slot]) => slot === "raum");
+  assert.deepEqual([shown(60_000, 50_000), shown(60_000, 60_000), shown(30_000, 50_000)], [true, true, false]);
+});
+
 test("FA-E-59: Speichern geht nur in Ruhe und sagt sonst kurz, warum nicht. Ein belegter Platz bleibt dann, wie er war", () => {
   const { shelf, host: { runtime }, at } = pausing({ slots: { auto: saved(), 1: played("a") } }), { state } = runtime, before = at("1");
   const now = (change: object) => whyNot({ busy: false, approaching: false, state: { ...state, ...change } as never });
@@ -58,7 +63,7 @@ test("FA-E-59: Was aus dem jetzigen Stand wird, sagt das Menü so, wie es kommt:
   quiet(t);
   const slots = { auto: played("a"), vorher: played("b") }, short = { ...slots, auto: saved({}, { run: "a" }) };
   const fates = [slots, short].map((s) => { const p = pausing({ slots: s }); return [p.shelf.fate(false), p.shelf.fate(true), p.session.isShort()]; });
-  assert.deepEqual(fates, [["kept", "kept", false], ["short", "short", true]]);
+  assert.deepEqual(fates, [["replaces", "replaces", false], ["short", "short", true]]);
   const page = pausing({ slots });
   page.host.runtime.state.flags.add("probe.neu");
   assert.deepEqual([page.shelf.fate(true), pausing({}).shelf.fate(true), pausing({}).shelf.fate(false)], ["lost", "lost", undefined]);

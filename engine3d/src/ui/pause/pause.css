@@ -1,6 +1,6 @@
 /* Pausenmenü: dieselbe Dämmerung, Linie und Schrift wie im Hauptmenü (hauptspiel/menu/menu.css). `--vw` ist 1 % der Spielfläche (app/playArea.ts).
    Die Linie liegt so hoch wie dort, darüber bleibt das Spiel zu sehen. */
-.pause { box-sizing: border-box; width: var(--area-w); height: var(--area-h); margin: 0; padding: 0; border: 0; overflow: hidden; color: #e9cfae; font-family: Georgia, "Times New Roman", serif; text-shadow: 0 0 8px #0d0815, 0 0 2px #0d0815;
+.pause { box-sizing: border-box; width: var(--area-w); height: var(--area-h); margin: 0; padding: 0; border: 0; outline: 0; overflow: hidden; color: #e9cfae; font-family: Georgia, "Times New Roman", serif; text-shadow: 0 0 8px #0d0815, 0 0 2px #0d0815;
   background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d081580, #150d2099 40%, #241630d9 74%, #0d0815f2 88%); animation: pause-come 0.3s ease-out; }
 .pause:is([data-view="speichern"], [data-view="laden"]) { background: radial-gradient(52% 34% at 50% 74.5%, #e0744a38, transparent), linear-gradient(#0d0815d9, #150d20e0 40%, #241630f0 74%, #0d0815f7 88%); }
 /* Vor dem Titel deckt es ganz, sonst stünden der Name und die Punkte des Hauptmenüs zwischen den Zeilen. */
@@ -28,7 +28,7 @@
 .pause .lettering { display: block; width: auto; filter: drop-shadow(0 0 0.5em #0d0815cc) drop-shadow(0 0 0.15em #0d0815); }
 .pause button:focus .lettering { filter: drop-shadow(0 0 0.7em #ff9c4a99) drop-shadow(0 0 0.15em #0d0815); }
 .pause button[aria-disabled] { cursor: default; }
-.pause button[aria-disabled] > :first-child { opacity: 0.45; }
+.pause__row button[aria-disabled] > :first-child { opacity: 0.45; }
 .pause small { font-size: max(15px, calc(0.86 * var(--vw))); letter-spacing: 0.02em; color: #f6e6cb; }
 /* Die Liste steht auf der Linie, der letzte Platz ist ihr am nächsten. */
 .pause__stands { position: absolute; bottom: 28.5%; left: 50%; width: max(620px, calc(58 * var(--vw))); max-width: 94%; translate: -50% 0; }
@@ -42,5 +42,5 @@
 .stand__when { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 .stand em { opacity: 0.7; }
 .pause .stand:focus { background: radial-gradient(60% 90% at 50% 100%, #e0744a47, transparent); }
-.pause .stand:disabled { color: #b89c93; cursor: default; }
+.pause .stand[aria-disabled] { color: #b89c93; }
 @media (prefers-reduced-motion: reduce) { .pause, .pause__line { animation: none; } .pause button::after { transition-duration: 0.01s; } }

@@ -25,14 +25,14 @@ Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/archit
 |---|---|
 | `format` | Fassung der Hülle. Steigt nur, wenn ein älteres Spiel den Stand sonst falsch verstünde |
 | `game`, `figure` | Spiel und gewählte Spielfigur. Texte und Flags passen nur zu ihr |
-| `run` | Nummer des Durchgangs. Sie entsteht zufällig mit jedem neuen Spiel und bleibt beim Fortsetzen gleich. So lässt sich erkennen, ob etwa `raum` noch zum Spiel davor gehört. Kein Bezug zu Person oder Gerät. Fehlt sie, lädt der Stand trotzdem und bekommt beim nächsten Sichern eine |
+| `run` | Nummer des Durchgangs. Sie entsteht zufällig mit jedem neuen Spiel und bleibt beim Fortsetzen gleich. Auch beim Laden eines Platzes bleibt sie gleich: Wer von demselben Platz zweimal losspielt, hat zwei verschiedene Verläufe mit derselben Nummer. Sie sagt also, ob ein Stand etwa in `raum` noch zum Spiel davor gehört, nicht aber, ob er weiter ist. Kein Bezug zu Person oder Gerät. Fehlt sie, lädt der Stand trotzdem und bekommt beim nächsten Sichern eine |
 | `savedAt`, `playedMs` | Zeitpunkt und gespielte Zeit |
 | `sinceLoadMs` | Teil von `playedMs`, der nur in diesem Stand steckt: gespielt seit dem Laden. „Fortsetzen“ zählt weiter. Lädt man einen anderen Platz oder beginnt neu, zählt es ab 0. Freiwillig: Fehlt es, gilt `playedMs` |
 | `build` | Codestand, der geschrieben hat. Ein `+` heißt: mit Änderungen, die nicht eingecheckt waren |
 | `label` | Kapitel und Ort für die Anzeige. `label.chapter` ist der Kapitelname, nicht der Name des Spiels (`chapter` in `tools/lib/games.mjs`, sonst dessen `title`). Beides steht auch dann noch da, wenn es den Raum nicht mehr gibt |
 | `state` | Zustand des Spielkerns |
 
-Beim Lesen zählen zuerst `format` und `state.schemaVersion`. Unbekannte Felder der Hülle bleiben erhalten. Fehlt etwas, das nur der Anzeige dient, lädt der Stand trotzdem.
+Beim Lesen zählen zuerst `format` und `state.schemaVersion`. Unbekannte Felder der Hülle stören nicht: Beim Lesen bleiben sie im Ergebnis, und ein Stand, der als Ganzes nach `vorher` oder `raum` wandert, behält sie. Sichert das Spiel danach selbst, schreibt es nur die Felder von oben (`wrap` in `session.ts`). Fehlt etwas, das nur der Anzeige dient, lädt der Stand trotzdem.
 
 **Wer eine Fassung erhöht, liest die alten weiter.** `readRecord` in `record.ts` hebt sie dann auf die neue. Ohne das meldet das Spiel für jeden alten Stand `stand.older`. Er gilt nicht als beschädigt und behält seinen Schutz in `vorher`, lädt aber nicht.
 
@@ -101,14 +101,14 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 
 | Punkt | Was geschieht |
 |---|---|
-| Speichern | schreibt genau den jetzigen Zustand auf einen der drei Plätze. Ein belegter fragt nach, auch wenn das Spiel ihn nicht lesen kann. Ohne Ruhe ist der Punkt grau und nennt den Grund (`whyNot`) |
-| Laden | gibt den Auftrag für den Platz und lädt die Seite neu. Die Liste zeigt `auto`, `raum`, `vorher` und die Plätze, leere als leer. Ein Stand, der nicht lädt, steht mit seinem Grund da und lässt sich nicht wählen |
+| Speichern | schreibt genau den jetzigen Zustand auf einen der drei Plätze. Ein belegter fragt nach, auch wenn das Spiel ihn nicht lesen kann oder ein anderer Tab ihn gerade erst belegt hat: Der Klick liest neu. Ohne Ruhe ist der Punkt grau und nennt den Grund (`whyNot`) |
+| Laden | gibt den Auftrag für den Platz und lädt die Seite neu. Die Liste zeigt `auto`, `raum`, `vorher` und die Plätze, leere als leer. Ein Stand, der nicht lädt, steht mit seinem Grund da und tut nichts. Mit der Tastatur bleibt er erreichbar (`aria-disabled`) |
 | Zum Hauptmenü | lädt die Seite ohne Auftrag neu. Ist nicht alles gesichert, etwa bei vollem Speicher, fragt das Menü nach |
 
-- **`raum` steht nur in der Liste, wenn er dieselbe `run` hat wie `auto`.** Sonst gehört er zum Spiel davor. Fehlt die Nummer, bleibt er weg.
+- **`raum` steht nur in der Liste, wenn er dieselbe `run` hat wie `auto`.** Sonst gehört er zum Spiel davor. Fehlt die Nummer, bleibt er weg. Er fehlt auch, wenn er mehr `playedMs` hat als `auto`: Dann wurde seither ein früherer Stand geladen, und `raum` stammt aus dem Verlauf danach.
 - **`Esc` öffnet die Pause erst, wenn sonst nichts offen ist.** Fenster, Kontextmenü, Tafel für den Ton, Rezeptbuch und der Gegenstand in der Hand gehen vor, die Liste steht in `BEFORE_PAUSE` (`src/ui/pause/open.ts`). Hält schon jemand die Uhr an, etwa auf dem Weg durch eine Tür, geht die Pause nicht auf. Eine neue Tafel, die `Esc` schließt, trägst du dort ein.
 - **Im Titel** öffnet „Laden“ dieselbe Liste. Den Punkt gibt es, sobald außer `auto` ein Stand da ist, der lädt.
-- **Was aus dem jetzigen Stand wird,** sagt das Menü vorher: Er bleibt als `vorher`, ist dafür zu kurz oder ist nicht ganz gesichert (`fate`). Nicht gesichert heißt: In Ruhe weicht die Welt vom gesicherten Stand ab, oder ohne Ruhe ist das letzte Sichern gescheitert. Nach dem Laden eines Platzes sagt das Menü nichts, bis das Spiel darin zum ersten Mal sichert: Der Stand liegt noch dort. Die Rückfrage vor „Neues Spiel“ unterscheidet ebenso (`isShort`).
+- **Was aus dem jetzigen Stand wird,** sagt das Menü vorher: Er bleibt als `vorher`, ersetzt dabei ein anderes Spiel, ist dafür zu kurz oder ist nicht ganz gesichert (`fate`). Nicht gesichert heißt: In Ruhe weicht die Welt vom gesicherten Stand ab, oder ohne Ruhe ist das letzte Sichern gescheitert. Nach dem Laden eines Platzes sagt das Menü nichts, bis das Spiel darin zum ersten Mal sichert: Der Stand liegt noch dort. Die Rückfrage vor „Neues Spiel“ unterscheidet ebenso (`isShort`, `replaces`).
 - **Eigene Schrift:** Ein Spiel kann die Wörter mit `MenuWord` (`src/world/gameExtras.ts`) selbst zeichnen. Hauptspiel und Kapitel 1 nehmen den Schriftzug des Hauptmenüs.
 
 ## Womit eine Seite beginnt
@@ -139,7 +139,7 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 
 | Fall | Felder | Was der Titel zeigt |
 |---|---|---|
-| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt, und `isShort`, wenn der Stand unter 5 Minuten Spielzeit hat und deshalb nicht nach `vorher` käme | „Fortsetzen“ mit Kapitel und Ort, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
+| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt, `isShort`, wenn der Stand unter 5 Minuten seit dem Laden hat und deshalb nicht nach `vorher` käme, und `replaces`, wenn er dort ein anderes Spiel ersetzt | „Fortsetzen“ mit Kapitel und Ort, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
 | Stand lädt nicht | `problem`, `fresh` | den Grund und „Neues Spiel“ |
 | kein Stand | `saved` fehlt | wie ohne Speichern |
 

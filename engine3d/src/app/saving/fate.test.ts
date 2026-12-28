@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { slotKey } from "./slots.ts";
 import { pausing, quiet, saved } from "./testSession.ts";
 
 const LONG = 40 * 60_000, played = (run: string, more = {}) => saved({}, { run, playedMs: LONG, ...more });
@@ -62,4 +63,24 @@ test("FA-E-59: Ein geladener Platz, auf dem noch nichts geschah, ist nicht in Ge
   }
   // Ein alter automatischer Stand ohne Nummer liegt genauso sicher.
   assert.equal(pausing({ slots: { auto: played("") } }).shelf.fate(true), "kept");
+});
+
+test("FA-E-59: Das Menü nennt es, wenn der jetzige Stand ein anderes „Vorheriges Spiel“ verdrängt", (t) => {
+  quiet(t);
+  const of = (vorher?: string, auto = played("a")) => {
+    const page = pausing({ slots: { auto, ...(vorher && { vorher }) } }), { offer } = page.session;
+    return [page.shelf.fate(false), page.session.replaces(), offer && "resume" in offer && offer.replaces === true];
+  };
+  assert.deepEqual([of(), of(played("b")), of("{kaputt"), of(played("a"))], [["kept", false, false], ["replaces", true, true], ["kept", false, false], ["kept", false, false]]);
+  assert.deepEqual(of(JSON.stringify({ format: 9 })), ["replaces", true, true], "eine neuere Fassung ist auch etwas wert");
+  assert.deepEqual(of(played("b"), saved({}, { run: "a" })), ["short", false, false]);
+});
+
+test("FA-E-59: Ein Platz, den ein anderer Tab seit dem Öffnen der Liste belegt hat, gilt beim Klick als belegt", () => {
+  const { shelf, storage } = pausing({ slots: { auto: played("a") } });
+  assert.deepEqual([shelf.list().find((s) => s.slot === "2")?.about, shelf.taken("2")], [undefined, false]);
+  storage.setItem(slotKey("demo", "2"), played("b"));
+  assert.equal(shelf.taken("2"), true);
+  storage.setItem(slotKey("demo", "2"), "{kaputt");
+  assert.equal(shelf.taken("2"), true, "auch wenn er sich nicht lesen lässt");
 });

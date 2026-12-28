@@ -20,14 +20,14 @@ function Ways({ gate, saved, load }: Pick<TitleProps, "gate" | "saved" | "load">
       <button type="button" autoFocus data-testid="title-resume" disabled={busy} onClick={() => { saved.resume(); gate.enter(); }}>Fortsetzen</button>
       <p className="title__saved">{saved.place}</p>
       {saved.note && <p className="title__saved" role="status" data-testid="title-changed">{saved.note}</p>}
-      <FreshGame fresh={saved.fresh} className="title__fresh" isShort={saved.isShort} disabled={busy} />
+      <FreshGame fresh={saved.fresh} className="title__fresh" isShort={saved.isShort} replaces={saved.replaces} disabled={busy} />
       {more}
     </>
   );
 }
 
 const Failed = ({ text, saved }: { text: string } & Pick<TitleProps, "saved">) => (
-  <div className="title__failed" role="alert"><strong>Heute geschlossen</strong><p>Das Spiel startet nicht: {text}</p>{saved && <FreshGame fresh={saved.fresh} ask={!("problem" in saved)} isShort={"problem" in saved ? false : saved.isShort} />}</div>
+  <div className="title__failed" role="alert"><strong>Heute geschlossen</strong><p>Das Spiel startet nicht: {text}</p>{saved && <FreshGame fresh={saved.fresh} ask={!("problem" in saved)} {...("problem" in saved ? {} : { isShort: saved.isShort, replaces: saved.replaces })} />}</div>
 );
 /** Ein Stand gehört zu seiner Spielfigur, dann gibt es nichts zu wählen. */
 const facesFor = ({ faces, saved }: Pick<TitleProps, "faces" | "saved">) => (saved && "resume" in saved ? [] : faces);
