@@ -7,6 +7,7 @@ import { describeCloth, limitOf, measureCloth, type ClothReport } from "./cloth.
 import { checkPromised, checkTimes, checkTwice } from "./figureClips.ts";
 import { report, type Findings, type Report } from "./figureFindings.ts";
 import { loadFigure, measureSteps, trianglesOf, widthAtRest, type Figure } from "./figure.ts";
+import { checkSouls } from "./figureSouls.ts";
 import { compare, originalSvg } from "./silhouette.ts";
 import { measureSkirt } from "./skirt.ts";
 import { smileFaults } from "./smileTracks.ts";
@@ -161,6 +162,7 @@ export async function measureFigure(glb: Uint8Array, spec: FigureSpec, animation
     checkTwice(animations, spec),
     checkTimes(figure),
     checkFabrics(figure),
+    checkSouls(figure, spec),
     report({ errors: smileFaults(figure) }),
     promised ? checkPromised(figure, promised) : report(),
     delivered ? checkDelivery(figure) : report(),

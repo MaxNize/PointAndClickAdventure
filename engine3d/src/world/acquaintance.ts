@@ -1,7 +1,7 @@
 // Wie bekannt eine Figur ist, zur Laufzeit: Augenpunkte, Seelenlicht und der Wandel von Stufe zu Stufe. Alles entsteht beim
 // Laden, der Wandel ändert nur Zahlen und Sichtbarkeit. Das Aussehen steht in world3d/figurenlook, der Shader in night.ts.
-import { BufferAttribute, Color, MathUtils, Mesh, MeshBasicMaterial, SkinnedMesh, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from "three/webgpu";
-import { FIGURE_GLOW, GLOW_COLORS, MATERIAL_PREFIX, type GlowColor } from "../materials/names.ts";
+import { BufferAttribute, MathUtils, Mesh, MeshBasicMaterial, SkinnedMesh, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from "three/webgpu";
+import { MATERIAL_PREFIX } from "../materials/names.ts";
 import { fabricFor, PLAIN_FABRIC } from "../materials/fabrics.ts";
 import type { FigureNight } from "../materials/night.ts";
 import { fullName } from "./assets.ts";
@@ -9,11 +9,15 @@ import { createBlink } from "./blink.ts";
 import { carried, eyeLight, rich } from "./figureLight.ts";
 import type { FigureLook, Look } from "./figureLook.ts";
 import type { Acquaintance, NightLook } from "./nightLook.ts";
+import { createSoulTint, soulLook } from "./soulTint.ts";
 
 export type Known = {
   /** 0 fremd, 1 angesprochen, 2 gut bekannt. Ohne `snap` läuft der Wandel, Schritt für Schritt. */
   set(stage: number, options?: { snap?: boolean }): void;
   readonly known: number;
+  /** Leuchtfarbe, die gerade gilt (`soulOf`). Ohne `snap` läuft sie weich hin. */
+  tint(soul: string, options?: { snap?: boolean }): void;
+  /** Farbe ihrer Sprechblase, wenn sie von `textColor` abweicht (soulTint.ts) */ readonly text: string | undefined;
   /** So hoch (m) ragt sie gerade auf, im Sitzen weniger. Danach richtet sich das Licht auf ihrer Kleidung. */
   tall(height: number): void;
   /** Farbig oder dunkel. Die Stufen sieht man nur dunkel. */
@@ -86,10 +90,6 @@ const LIT = 0.3;
 /** Bis hierhin schließen sich Punkte, die in eigenen Augenlichtern aufgehen, wie bei einem Lidschlag. Danach gehen die eigenen auf. */
 const BLINK = 0.07;
 
-/** Seelenfarbe als Farbe und als Material der Augenpunkte. Die eigene Farbe einer gelieferten Figur steht am Netz. */
-const soulLook = (soul: string): { color: Color; material: string; extras: { color?: string } } =>
-  soul.startsWith("#") ? { color: new Color(soul), material: FIGURE_GLOW, extras: { color: soul } } : { color: new Color(GLOW_COLORS[soul.slice("leuchten-".length) as GlowColor]), material: soul, extras: {} };
-
 /** Nennt ein Netz eine Stofffamilie (`extras.stoff`), trägt die ganze Figur den neuen Stoff. `plain`: Angabe für Netze, die erst hier entstehen */
 function clothe(meshes: readonly Mesh[]): { fresh: boolean; plain: { fabric?: object } } {
   if (!meshes.some((m) => m.userData.stoff !== undefined)) return { fresh: false, plain: {} };
@@ -98,7 +98,7 @@ function clothe(meshes: readonly Mesh[]): { fresh: boolean; plain: { fabric?: ob
 }
 
 /** Vor `stage.prepare` und nach `createFigureLook` aufrufen: Neue Netze tragen Platzhalter wie in der GLB. */
-export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, { wave, eyes, flash, tones }: NightLook, { height, look, watched = () => true }: { height: number; look?: FigureLook | undefined; /** Ist dieser Ort im Bild? Der Wandel wartet, bis man das Gesicht sieht. */ watched?: ((at: Vector3) => boolean) | undefined }): Known {
+export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, { wave, eyes, flash, tones }: NightLook, { height, look, textColor, watched = () => true }: { height: number; /** Eigene Farbe ihrer Sprechblase */ textColor?: string | undefined; look?: FigureLook | undefined; /** Ist dieser Ort im Bild? Der Wandel wartet, bis man das Gesicht sieht. */ watched?: ((at: Vector3) => boolean) | undefined }): Known {
   root.updateWorldMatrix(true, true);
   let head: Object3D | undefined, blick: Object3D | undefined;
   root.traverse((o) => { if (o.name === "head") head = o; if (fullName(o) === "anchor:blick") blick = o; });
@@ -125,7 +125,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     lights.push({ mesh, veil, glow, full: glow ?? 1, allowed: mesh.visible });
   }
 
-  const carry = carried(root, night, fresh), shine = eyeLight(root, night, fresh), blink = createBlink(root, lights.map(({ mesh }) => mesh as SkinnedMesh), fresh);
+  const carry = carried(root, night, fresh), blink = createBlink(root, lights.map(({ mesh }) => mesh as SkinnedMesh), fresh);
   let covered = false;
   const points: Mesh[] = [], lamps: Vector3[] = [];
   if (head && blick) {
@@ -148,6 +148,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
   // sie. Bei allen anderen bleiben sie und leuchten voll.
   const merge = covered || points.length > 0 && lights.some(({ mesh }) => holds(mesh as SkinnedMesh, points.map((p) => p.getWorldPosition(new Vector3()))));
 
+  const tint = createSoulTint(soul, [...lights.map(({ mesh }) => mesh), ...points], textColor), shine = eyeLight(root, night, fresh, tint.light);
   let target = 2, wait = 0, time = 0, dark = false;
   const show = (dt = 0) => {
     carry();
@@ -167,7 +168,8 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     });
   };
   return {
-    get known() { return night.known; },
+    get known() { return night.known; }, get text() { return tint.text; },
+    tint(next, { snap } = {}) { tint.to(next, snap); },
     tall(height) { night.height = height; },
     set(stage, { snap = false } = {}) {
       if (snap) { night.known = target = stage; wait = 0; show(); return; }
@@ -183,7 +185,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
       show();
     },
     update(dt) {
-      time += dt;
+      time += dt; tint.update(dt);
       blink(dark, night.known > 0);
       if (night.known !== target && watched(night.eyes[0])) {
         wait -= dt;

@@ -13,6 +13,8 @@ export type SpeechScene = {
   headAt(actor: string): { x: number; y: number } | undefined;
   /** Dasselbe für die Köpfe aller anderen Figuren im Bild. Die Blase hält sie frei. */
   headsBeside?(actor: string): { x: number; y: number }[];
+  /** Farbe des Akteurs, solange seine Leuchtfarbe nach dem Spielstand gewechselt hat. Fehlt sie, gilt `textColor`. */
+  textColorOf?(actor: string): string | undefined;
   onFrame(listener: () => void): () => void;
   /** Sätze, die jemand in einer Szene weggeklickt hat. Sie laufen im Kern weiter, ihre Blase kommt nicht wieder. */
   dismissed: Pick<Dismissed, "has" | "onChange">;
@@ -21,7 +23,6 @@ export type SpeechScene = {
 function showLine(bubble: HTMLElement, line: SpeechLine | undefined, name: string | undefined): void {
   bubble.hidden = !line;
   bubble.textContent = line?.text ?? "";
-  bubble.style.color = line?.textColor ?? "";
   if (line) {
     bubble.setAttribute("data-speech-actor", line.actor);
     bubble.setAttribute("data-speech-character", line.character);
@@ -35,7 +36,7 @@ function showLine(bubble: HTMLElement, line: SpeechLine | undefined, name: strin
 
 export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: SpeechScene): () => void {
   const { runtime } = host;
-  let line: SpeechLine | undefined, size = { width: 0, height: 0 }, sized = "", below: SpeechLine | undefined, blocks: Block[] = [], /** Im ersten Bild eines Satzes steht die Kamera beim Sprecher. Dann zeigt sich, ob die Blase über den Kopf passt, danach bricht sie nicht mehr um. */ fresh = false;
+  let line: SpeechLine | undefined, size = { width: 0, height: 0 }, sized = "", painted = "", below: SpeechLine | undefined, blocks: Block[] = [], /** Im ersten Bild eines Satzes steht die Kamera beim Sprecher. Dann zeigt sich, ob die Blase über den Kopf passt, danach bricht sie nicht mehr um. */ fresh = false;
   const measure = (maxWidth: number) => { bubble.style.maxWidth = `${maxWidth}px`; return (size = { width: bubble.offsetWidth, height: bubble.offsetHeight }); };
   const place = () => {
     if (!line || bubble.hidden) return;
@@ -59,7 +60,13 @@ export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: Spee
     bubble.style.setProperty("--tail", `${tail ?? 0}px`);
     if (tail === undefined) bubble.dataset.tail = "off"; else delete bubble.dataset.tail;
   };
+  // Die Farbe läuft mit der Figur, auch mitten im Satz.
+  const paint = () => {
+    const color = (line && scene.textColorOf?.(line.actor)) ?? line?.textColor ?? "";
+    if (color !== painted) bubble.style.color = painted = color;
+  };
   const frame = () => {
+    paint();
     place();
     const seen = fresh && line && !bubble.hidden && line !== below ? scene.headAt(line.actor) : undefined;
     fresh = false;
@@ -69,6 +76,7 @@ export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: Spee
   };
   const refresh = () => {
     showLine(bubble, host.held || (line && scene.dismissed.has(line)) ? undefined : line, line && displayName(runtime.content, line.character, runtime.state));
+    paint();
     sized = "";
     place();
   };
