@@ -9,6 +9,7 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `quality` | Voreinstellung `mittel`, `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst Hoch in 1440p mit FSR 0,57, bei WebGL2 Mittel in 1080p |
 | `gfx` | einzelne Einstellungen, z. B. `gfx=upscale:native,bloom:0,output:720p,fps:30`, siehe [Bildkette](bildkette.md#einstellungen). Vergleichsbilder immer mit `gfx=upscale:native` |
 | `backend` | `webgpu` (Vorgabe), `webgl` |
+| `szene` | Beginnt an einer Szene der Lösungswege, z. B. `?szene=korridor-abend`, nur im Entwicklungsserver ([Hilfen für Tester](handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |
 | `room`, `flags`, `items` | Startraum in Ruhe mit diesem Stand, z. B. `?room=maschinenraum&flags=maschinenraum.laeuft`. `onEnter` läuft dann nicht |
 | `ui=0` | ohne Oberfläche, für Bilder |
 | `muster` | nur zum Messen: `aus` nimmt allen Oberflächen das Muster, `aus:ziegel,dielen` nur diesen, `ohne-griffe` rechnet weiter, liest aber kein Rauschen, siehe [Leistung messen](bilder-und-messen.md#leistung-messen) |
