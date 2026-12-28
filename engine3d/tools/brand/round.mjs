@@ -22,6 +22,8 @@ function bowl(s, low, high, reach) {
 }
 
 export const round = {
+  /** Der untere Bauch ist größer und ragt weiter vor, sonst kippt der Buchstabe. */
+  B(s) { const waist = s.H * 0.53; return [stem(s, 0, s.thick, { foot: [s.flare, 0], head: [s.flare, 0] }), ...bowl(s, waist - s.thin / 2, s.H, s.H * 0.5), ...bowl(s, 0, waist + s.thin / 2, s.H * 0.58)]; },
   C(s) { const r = s.H / 2; return [arc(s, { x: 0, y: r, rx: r - s.thick / 2, ry: r + s.over - s.thin / 2, a: 47, b: 316, flare: [s.spur * 1.9, s.spur * 0.8] })]; },
   D(s) { return [stem(s, 0, s.thick, { foot: [s.flare, 0], head: [s.flare, 0] }), ...bowl(s, 0, s.H, s.H * 0.76)]; },
   /** Rundes E der alten Handschriften */

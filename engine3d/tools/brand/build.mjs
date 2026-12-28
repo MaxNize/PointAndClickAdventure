@@ -9,7 +9,7 @@ import { styles } from "./styles.mjs";
 import { curves, drawn, file, flank, gilded } from "./svg.mjs";
 
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src/hauptspiel/brand");
-const NAME = "MEMENTO AURI", WORDS = ["NEUES SPIEL", "FORTSETZEN", "EINSTELLUNGEN", "MITWIRKENDE", "GRAFIK", "TON", "ZURÜCK"];
+const NAME = "MEMENTO AURI", WORDS = ["NEUES SPIEL", "FORTSETZEN", "EINSTELLUNGEN", "MITWIRKENDE", "GRAFIK", "TON", "ZURÜCK", "BEGINNEN", "NEU BEGINNEN", "ABBRECHEN"];
 const HEAD = "// Erzeugt von tools/brand/build.mjs, nicht von Hand ändern.\n";
 
 /** Das Zeichen: das O des Namens allein, kräftiger, damit es auch 16 Bildpunkte trägt */

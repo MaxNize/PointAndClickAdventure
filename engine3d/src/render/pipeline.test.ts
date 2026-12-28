@@ -105,6 +105,13 @@ test("FA-E-33: Die ersten zwei Bilder und jede Probe laufen mit voller Tiefensch
   assert.equal(pipeline.controls.blur.value, 0);
 });
 
+test("FA-E-40: Hinter dem Titel läuft die volle Kette mit", () => {
+  const { pipeline, blurs } = fixture();
+  for (let i = 0; i < 3; i++) pipeline.render();
+  pipeline.render(true); pipeline.render();
+  assert.deepEqual(blurs, [1, 1, 0, 1, 0]);
+});
+
 test("FA-E-33: Während einer Fahrt wartet der Umbau, und ein neuer Wunsch überholt den alten", async () => {
   let calm = false;
   const { pipeline, log, state } = fixture({ calm: () => calm }), first = pipeline.apply({ ...QUALITY.hoch, bloom: null }), second = pipeline.apply({ ...QUALITY.hoch, ao: null });
@@ -181,6 +188,11 @@ test("FA-E-33: Springt die Kamera, vergisst die Kette ihren Verlauf, genau einma
   assert.equal(cutsAfter(() => camera.position.set(4, 0, 0)), 1);
   assert.equal(cutsAfter(() => {}), 1);
   assert.equal(cutsAfter(() => camera.lookAt(9, 0, 0)), 2);
+});
+
+test("FA-E-40: Das erste gesehene Bild nach ungesehenen beginnt ohne deren unscharfen Verlauf, danach läuft er weiter", () => {
+  const { pipeline, state } = fixture(), cutsAfter = (all?: boolean) => { pipeline.render(all); return state.cuts; };
+  assert.deepEqual([cutsAfter(), cutsAfter(true), cutsAfter(true), cutsAfter(), cutsAfter(false)], [0, 0, 0, 1, 1]);
 });
 
 test("FA-E-33: Mittel baut mit WebGPU `fsr` ein, mit WebGL2 `traa` in voller Auflösung, denn hochrechnen kann es nicht", async () => {
