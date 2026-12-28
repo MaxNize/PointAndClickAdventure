@@ -13,8 +13,10 @@ import { rain, rainClips } from "./rain.ts";
 /** Winkel, unter dem der Stein im Korridor neben der Mitte liegt */
 export const TURN = ((STONE[0] * scaleAt(DEPTH)) / DEPTH) * (180 / Math.PI);
 const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow = value; return o; };
-const framed = (g: BufferGeometry): BufferGeometry => visible(g, ([x, y, z]) => Math.abs(x) < 3 - 0.62 * z && y > -9 && y < 6 - 0.95 * z);
-const onAxis = (kit: Kit, g: BufferGeometry): BufferGeometry => framed(kit.place(g, { rotate: [0, TURN, 0] }));
+/** Die Kamera reicht 60 m weit und steht hier 15 m vor der Wand, weiter weg als im Korridor. Deshalb rückt alles um die Augenhöhe herum näher. */
+const NEAR = 0.86, EYES = 1.65, nearer = (kit: Kit, g: BufferGeometry): BufferGeometry => kit.place(g, { at: [0, EYES * (1 - NEAR), 0], scale: [NEAR, NEAR, NEAR] });
+const framed = (kit: Kit, g: BufferGeometry): BufferGeometry => visible(nearer(kit, g), ([x, y, z]) => Math.abs(x) < 3 - 0.62 * z && y > -9 && y < 6 - 0.95 * z);
+const onAxis = (kit: Kit, g: BufferGeometry): BufferGeometry => framed(kit, kit.place(g, { rotate: [0, TURN, 0] }));
 const land = (g: BufferGeometry): BufferGeometry => visible(g, ([x, , z]) => Math.hypot(x, z) < SKY - 1);
 /** Jede Farbe neu, nach Ort und bisheriger Farbe */
 function recolor(g: BufferGeometry, change: (tone: Tone, at: V3) => Tone): BufferGeometry {
@@ -44,17 +46,17 @@ const nightSky = (kit: Kit): BufferGeometry => sky((s, y) => mix(step(NIGHT, y -
 const rainSky = (kit: Kit): BufferGeometry => sky((s, y) => mix(step(CLOUD, y - BASE), rgb(0x4e607c), 0.75 * clamp((kit.noise(s * 0.06 + 3, y * 0.13, 5) * 0.7 + kit.noise(s * 0.2, y * 0.5, 2) * 0.3 - 0.42) * 3)));
 /** Im Regen verliert alles mit dem Abstand seine Farbe, vom Stein bleibt ein grauer Umriss. */
 const VEIL = rgb(0x93a4be);
-const soaked = (g: BufferGeometry): BufferGeometry => recolor(g, (tone, [x, , z]) => { const far = Math.hypot(x, z), grey = tone[0] * 0.3 + tone[1] * 0.55 + tone[2] * 0.15; return mix(mix(tone, [grey * 0.82, grey * 0.92, grey * 1.08], 0.8), VEIL, clamp(0.2 + (far / 45) ** 1.5 * 0.68)); });
+const soaked = (g: BufferGeometry): BufferGeometry => recolor(g, (tone, [x, , z]) => { const far = Math.hypot(x, z), grey = tone[0] * 0.3 + tone[1] * 0.55 + tone[2] * 0.15; return mix(mix(tone, [grey * 0.82, grey * 0.92, grey * 1.08], 0.8), VEIL, clamp(0.2 + (far / (SKY * NEAR)) ** 1.5 * 0.68)); });
 
 export default defineAsset({
   id: "festsaal-aussicht",
-  budget: { triangles: 60000, size: [60, 53, 45], tolerance: 14 },
+  budget: { triangles: 60000, size: [48, 47, 38], tolerance: 14 },
   build(kit) {
     kit.ambient(false);
     const far = { castShadow: false }, day = view(kit, "silber"), night = view(kit, "silbernacht");
     return kit.group(
-      kit.part("aussicht-regen", kit.mesh(framed(rainSky(kit)), "bild", far), kit.mesh(soaked(onAxis(kit, land(day.painting))), "bild", far), ...rain(kit)),
-      kit.part("aussicht-sommernacht", kit.mesh(framed(nightSky(kit)), "bild", far), kit.mesh(onAxis(kit, land(night.painting)), "bild", far), glow(kit.mesh(kit.place(kit.merge(night.cracks), { rotate: [0, TURN, 0] }), "leuchten-glut", far), 0.8)),
+      kit.part("aussicht-regen", kit.mesh(framed(kit, rainSky(kit)), "bild", far), kit.mesh(soaked(onAxis(kit, land(day.painting))), "bild", far), ...rain(kit)),
+      kit.part("aussicht-sommernacht", kit.mesh(framed(kit, nightSky(kit)), "bild", far), kit.mesh(onAxis(kit, land(night.painting)), "bild", far), glow(kit.mesh(nearer(kit, kit.place(kit.merge(night.cracks), { rotate: [0, TURN, 0] })), "leuchten-glut", far), 0.8)),
     );
   },
   clips: () => rainClips(),
