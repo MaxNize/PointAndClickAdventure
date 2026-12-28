@@ -5,19 +5,20 @@ import { animationErrors } from "./animationChecks.ts";
 import { counterErrors } from "./counterChecks.ts";
 import { dialogErrors } from "./dialogGraph.ts";
 import { itemErrors } from "./itemChecks.ts";
-import { loadContent, type ContentFiles, type LoadResult } from "./load.ts";
+import { loadContent, type CarriedState, type ContentFiles, type LoadResult } from "./load.ts";
 import { recipeErrors } from "./recipeChecks.ts";
 import { referenceErrors } from "./references.ts";
 import { svgErrors } from "./svgChecks.ts";
 
-export function validateContent(files: ContentFiles): LoadResult {
+/** `carried`: vom Werkzeug eingesetzter Endstand eines anderen Spiels, falls `files` einen enthält */
+export function validateContent(files: ContentFiles, carried?: CarriedState): LoadResult {
   const { content, errors } = loadContent(files);
   errors.push(...referenceErrors(content));
   errors.push(...svgErrors(content));
   errors.push(...animationErrors(content));
   errors.push(...itemErrors(content));
   errors.push(...recipeErrors(content));
-  errors.push(...counterErrors(content));
+  errors.push(...counterErrors(content, carried));
   for (const [id, d] of content.dialogs) errors.push(...dialogErrors(d, `content/dialogs/${id}.json`, content));
   return { content, errors };
 }

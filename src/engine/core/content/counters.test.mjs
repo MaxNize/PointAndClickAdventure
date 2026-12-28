@@ -78,6 +78,16 @@ test("FA-E-69: content.flag-reserved, wenn ein Inhalt Flags von Zähler oder Waa
   assert.deepEqual(found(setting({ type: "setFlag", flag: "counterfeit" }, { type: "setFlag", flag: "alt.counter.runde.2" })), []);
 });
 
+test("FA-E-69: nur an der Stelle des übernommenen Endstands darf ein setFlag den Stand eines Zählers enthalten", () => {
+  const START = { type: "if", cond: { flag: "kiste-offen" }, then: [{ type: "setFlag", flag: "counter.runde.1" }, { type: "setFlag", flag: "scale.probe.equal" }] };
+  const withStart = (...onEnter) => withCounter({ edit: (f) => { f[ROOM].onEnter = onEnter; } }), carried = { file: ROOM, where: "onEnter.0.then" };
+  const found = (files, at) => validateContent(files, at).errors.map((e) => `${e.code} ${e.message.split(":")[0]}`);
+  assert.deepEqual(found(withStart(START), carried), []);
+  assert.deepEqual(found(withStart(START)).length, 2, "ohne Angabe der Herkunft");
+  assert.deepEqual(found(withStart(START, ...START.then), carried), ["content.flag-reserved onEnter.1", "content.flag-reserved onEnter.2"], "daneben gilt die Regel");
+  assert.equal(found(withStart(START), { ...carried, file: NEXT }).length, 2, "in einer anderen Datei gilt sie auch");
+});
+
 test("FA-E-69: counter.look-advances bei advance im Ansehen, auch in einem Zweig. Zurücksetzen darf man dort", () => {
   const looking = (...look) => ({ edit: (f) => { f[ROOM].hotspots["hotspot-kiste"].verbs.look = look; } });
   assert.deepEqual(codes(looking(ADVANCE)), [`counter.look-advances ${ROOM}`]);
@@ -98,6 +108,20 @@ test("FA-E-69: counter.figure-twice auch hinter einer gemeinsamen Bedingung, nic
   const night = { flag: "testraum-betreten" }, day = { flag: "kiste-offen" };
   assert.deepEqual(codes({ here: [place(500, night)], there: [place(900, all(night, at(2)))] }), [`counter.figure-twice ${FILE}`]);
   assert.deepEqual(found({ here: [place(500, day)], there: [place(900, all(night, at(2)))] }), []);
+});
+
+test("FA-E-69: hängen die Plätze an zu vielen Bedingungen, meldet das counter.conditions-too-many statt eines Fehlers der Plätze", () => {
+  // `atLeast` fragt nach jedem Flag, 10 davon ergeben 2^10 Spielstände. Jedes setzt die Kiste, sonst fehlte es.
+  const flags = (n) => Array.from({ length: n }, (_, i) => `probe.${i}`), some = (n) => ({ atLeast: { count: 1, of: flags(n).map((flag) => ({ flag })) } });
+  const setAll = (f) => f[ROOM].hotspots["hotspot-kiste"].verbs.open.push(...flags(12).map((flag) => ({ type: "setFlag", flag })));
+  const apart = (n) => ({ here: [place(500, all(some(n), not(at(2))))], there: [place(900, all(some(n), at(2)))], edit: setAll });
+  assert.deepEqual(found(apart(10)), []);
+  const [message, ...more] = found(apart(11));
+  assert.match(message, /^counter\.conditions-too-many content\/counters\/runde\.json Die Plätze von „figur-c“ in „nebenraum“, „testraum“ .* Bis zu 10 /);
+  assert.deepEqual(more, [], "einmal je Zähler");
+  assert.deepEqual(codes({ here: [place(900, all(some(11), at(1))), place(500)], edit: setAll }), [`counter.conditions-too-many ${FILE}`], "auch in nur einem Raum");
+  assert.deepEqual(codes({ here: [place(500, some(10))], there: [place(900, some(10))], edit: setAll }), [`counter.figure-twice ${FILE}`], "bis zur Grenze wird geprüft");
+  assert.deepEqual(found({ here: [place(500, all(...flags(12).map((flag) => ({ flag })), not(at(2))))], there: [place(900, at(2))], edit: setAll }), [], "12 Flags hintereinander sind nur 13 Fälle");
 });
 
 test("FA-E-69: counter.station-unreachable, wenn ein Platz neben der Fläche liegt oder kein Weg hinführt", () => {

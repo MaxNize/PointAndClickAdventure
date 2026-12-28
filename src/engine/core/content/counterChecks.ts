@@ -4,19 +4,24 @@ import { isAt, placementOf } from "../scene/placement.ts";
 import type { CharacterPlacement, ContentError, Counter, Point, Room } from "../schema/index.ts";
 import type { WorldState } from "../state/conditions.ts";
 import { counterFlag, counterFlags, RESERVED_FLAG } from "../state/counters.ts";
-import type { ContentIndex, CounterEntry, RoomEntry } from "./load.ts";
+import type { CarriedState, ContentIndex, CounterEntry, RoomEntry } from "./load.ts";
+import { MAX_FACTS } from "./dialogExit.ts";
 import { flagFact, inEveryWorld } from "./possibleWorlds.ts";
 import { collectUses } from "./references.ts";
 import type { Uses } from "./uses.ts";
 
 type Add = (code: string, file: string, message: string) => void;
-/** Zähler mit seiner Figur und den Räumen, in denen sie Plätze hat */
-type Tour = { def: Counter; file: string; figure: string; rooms: RoomEntry[] };
+/** Zähler mit seiner Figur und den Räumen, in denen sie Plätze hat. `unclear`: Räume, deren Plätze an zu vielen Bedingungen hängen. */
+type Tour = { def: Counter; file: string; figure: string; rooms: RoomEntry[]; unclear: Set<string> };
 
-/** Den Stand von Zähler und Waage führt der Kern. Ein `setFlag` daneben ergäbe eine Station, zu der niemand gegangen ist. */
-function reservedErrors({ flagsSet, flagsCleared }: Uses, add: Add) {
+/**
+ * Den Stand von Zähler und Waage führt der Kern. Ein `setFlag` daneben ergäbe eine Station, zu der niemand gegangen ist.
+ * `carried` stellt dagegen einen Stand nach, den der Kern schon geführt hat.
+ */
+function reservedErrors({ flagsSet, flagsCleared }: Uses, carried: CarriedState | undefined, add: Add) {
+  const isCarried = (file: string, where: string) => file === carried?.file && where.startsWith(`${carried.where}.`);
   for (const { flag, file, where, via } of [...flagsSet, ...flagsCleared])
-    if (via === undefined && RESERVED_FLAG.test(flag)) add("content.flag-reserved", file, `${where}: Flag „${flag}“ setzt und löscht nur die Engine. Zähler rücken mit advance weiter und beginnen mit resetCounter neu`);
+    if (via === undefined && RESERVED_FLAG.test(flag) && !isCarried(file, where)) add("content.flag-reserved", file, `${where}: Flag „${flag}“ setzt und löscht nur die Engine. Zähler rücken mit advance weiter und beginnen mit resetCounter neu`);
 }
 
 /** Ansehen ist frei (FA-E-69). */
@@ -31,20 +36,33 @@ const atStation = (def: Counter, n: number) => new Map(counterFlags(def).map((fl
 /**
  * Steht die Figur in `a` und `b` zugleich? Nur wenn in jedem Spielstand, in dem sie im einen Raum steht, auch der andere gilt.
  * Hängen die Plätze an Flags, die nichts miteinander zu tun haben, weiß niemand, ob beide je zusammen gelten.
+ * `undefined`: zu viele Bedingungen
  */
-function standsTwice({ def, figure }: Tour, n: number, a: RoomEntry, b: RoomEntry): boolean {
+function standsTwice({ def, figure }: Tour, n: number, a: RoomEntry, b: RoomEntry): boolean | undefined {
   const stands = ({ def: room }: RoomEntry, world: WorldState) => placementOf(room, figure, world) !== undefined;
   const worlds = inEveryWorld(atStation(def, n), (world) => [stands(a, world), stands(b, world)] as const);
-  return worlds.some(([x, y]) => x && y) && (worlds.every(([x, y]) => !x || y) || worlds.every(([x, y]) => x || !y));
+  return worlds && worlds.some(([x, y]) => x && y) && (worlds.every(([x, y]) => !x || y) || worlds.every(([x, y]) => x || !y));
+}
+
+/** Erste Station, an der die Figur in beiden Räumen steht */
+function firstTwice(tour: Tour, a: RoomEntry, b: RoomEntry): number | undefined {
+  for (let n = 0; n <= tour.def.stations; n++) {
+    const twice = standsTwice(tour, n, a, b);
+    if (twice) return n;
+    if (twice === undefined) {
+      tour.unclear.add(a.def.id).add(b.def.id);
+      return undefined;
+    }
+  }
+  return undefined;
 }
 
 /** Gemeldet je Paar von Räumen, an der ersten Station, an der es vorkommt */
 function twiceErrors(tour: Tour, add: Add) {
   const { def, file, figure, rooms } = tour;
-  const stations = Array.from({ length: def.stations + 1 }, (_, n) => n);
   for (const [i, a] of rooms.entries())
     for (const b of rooms.slice(i + 1)) {
-      const n = stations.find((s) => standsTwice(tour, s, a, b));
+      const n = firstTwice(tour, a, b);
       if (n === undefined) continue;
       const hint = n === 0 ? "Einer der Plätze braucht eine Bedingung" : `Der Platz im alten Raum braucht zusätzlich { "not": { "flag": "${counterFlag(def.id, n)}" } }`;
       add("counter.figure-twice", file, `${n === 0 ? "Vor der ersten Handlung" : `An Station ${n}`} steht „${figure}“ zugleich in „${a.def.id}“ und „${b.def.id}“. ${hint}`);
@@ -54,13 +72,15 @@ function twiceErrors(tour: Tour, add: Add) {
 type Step = { from: CharacterPlacement; to: CharacterPlacement };
 
 /** Wege der Figur in diesem Raum, wenn der Zähler auf Station `n` rückt. Wer sitzt, geht nicht (effects/counter/counter.ts). */
-function stepsTo({ def, figure }: Tour, n: number, room: Room): Step[] {
+function stepsTo({ def, figure, unclear }: Tour, n: number, room: Room): Step[] {
   const before = atStation(def, n - 1), flag = counterFlag(def.id, n);
-  return inEveryWorld(before, (world): Step[] => {
+  const steps = inEveryWorld(before, (world): Step[] => {
     const next = { ...world, flags: { has: (f: string) => f === flag || world.flags.has(f) } } as unknown as WorldState;
     const from = placementOf(room, figure, world), to = placementOf(room, figure, next);
     return from && to && from.rest === undefined && !isAt(from, to) ? [{ from, to }] : [];
-  }).flat();
+  });
+  if (!steps) unclear.add(room.id);
+  return steps?.flat() ?? [];
 }
 
 const pointOf = ({ x, y }: CharacterPlacement): Point => [x, y];
@@ -85,22 +105,30 @@ function unreachableErrors(tour: Tour, add: Add) {
       }
 }
 
+/** Was die Prüfung nicht durchspielen kann, gilt weder als gut noch als Fehler der Plätze. Gemeldet einmal je Zähler. */
+function unclearErrors({ file, figure, unclear }: Tour, add: Add) {
+  if (unclear.size === 0) return;
+  const names = [...unclear].map((id) => `„${id}“`).join(", ");
+  add("counter.conditions-too-many", file, `Die Plätze von „${figure}“ in ${names} hängen an zu vielen Bedingungen, deshalb bleibt offen, ob sie zusammenpassen. Bis zu ${MAX_FACTS} verschiedene Flags und Gegenstände je zwei Räume gehen immer, die des Zählers zählen nicht mit`);
+}
+
 function tourOf(content: ContentIndex, { def, file }: CounterEntry): Tour | undefined {
   const { figure } = def;
   if (figure === undefined) return undefined;
-  return { def, file, figure, rooms: [...content.rooms.values()].filter((r) => r.def.characters?.some((p) => p.character === figure)) };
+  return { def, file, figure, unclear: new Set(), rooms: [...content.rooms.values()].filter((r) => r.def.characters?.some((p) => p.character === figure)) };
 }
 
-export function counterErrors(content: ContentIndex): ContentError[] {
+export function counterErrors(content: ContentIndex, carried?: CarriedState): ContentError[] {
   const errors: ContentError[] = [], uses = collectUses(content);
   const add: Add = (code, file, message) => errors.push({ code, file, message });
-  reservedErrors(uses, add);
+  reservedErrors(uses, carried, add);
   lookErrors(uses, add);
   for (const entry of content.counters.values()) {
     const tour = tourOf(content, entry);
     if (!tour) continue;
     twiceErrors(tour, add);
     unreachableErrors(tour, add);
+    unclearErrors(tour, add);
   }
   return errors;
 }

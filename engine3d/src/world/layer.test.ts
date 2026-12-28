@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { ContentFiles } from "@engine/core/content/load.ts";
+import { validateContent } from "@engine/core/content/validate.ts";
 import type { Condition, Effect, Room } from "@engine/core/schema/index.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { SILENT } from "../../tools/licht/key.mjs";
@@ -163,4 +164,16 @@ test("FA-E-69: Handlungszähler von Grundspiel und Kapitel gelten beide, dieselb
   const { files, errors } = joinCounters("neu");
   assert.deepEqual([files[file("alt")], files[file("neu")], errors], [counter("alt"), counter("neu"), []]);
   assert.deepEqual(codes(joinCounters("alt").errors), ["layer.file-duplicate"]);
+});
+
+test("FA-E-69: Der Anfang der Schicht darf den Stand eines Zählers aus dem Grundspiel enthalten, ihr Inhalt nicht", () => {
+  const counter = { schemaVersion: 1, id: "x", stations: 2, arrived: [] }, layer: Layer = { ...LAYER, start: { flags: ["counter.x.1", "scale.probe.equal"], inventory: [] } };
+  const reserved = (...onEnter: Effect[]) => {
+    const { files, carried, errors } = joinContent({ ...base(), "content/counters/x.json": counter }, { ...own(), [START]: { ...shell, id: "flur", onEnter }, "content/rooms/flur/room.svg": "<svg/>" }, layer);
+    assert.deepEqual(errors, []);
+    assert.ok((files[START] as Room).onEnter!.length === onEnter.length + 1, "der Anfang steht davor");
+    return validateContent(files, carried).errors.filter((e) => e.code === "content.flag-reserved").map((e) => e.message.split(":")[0]);
+  };
+  assert.deepEqual(reserved(say("Flur.")), []);
+  assert.deepEqual(reserved({ type: "setFlag", flag: "counter.x.1" }, { type: "clearFlag", flag: "counter.x.2" }), ["onEnter.1", "onEnter.2"], "dasselbe Flag im eigenen Inhalt bleibt ein Fehler");
 });
