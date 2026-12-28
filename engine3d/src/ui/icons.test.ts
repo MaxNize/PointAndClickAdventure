@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
+import { INVENTORY_LABELS } from "@engine/core/interaction/items/itemMenu.ts";
 import { cursorSize, cursorSvg, ICONS, iconMask, type IconName } from "./icons.ts";
 import { nextIndex } from "./useKeys.ts";
 
@@ -16,4 +18,9 @@ test("FA-E-38: Zeiger bleiben unter 64 Punkten, ihr Treffpunkt liegt im Bild", (
     assert.doesNotMatch(cursorSvg(name, 32), /undefined|NaN/);
     assert.match(iconMask(name), /^url\("data:image\/svg\+xml,/);
   }
+});
+
+test("FA-E-78: jeder Eintrag im Inventar-Menü hat ein eigenes Zeichen", () => {
+  const css = fs.readFileSync(new URL("./styles/menu.css", import.meta.url), "utf8");
+  for (const action of Object.keys(INVENTORY_LABELS)) assert.match(css, new RegExp(`\\[data-entry="${action}"\\][^{]*\\{ --glyph: var\\(--icon-`), action);
 });

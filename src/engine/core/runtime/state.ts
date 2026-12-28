@@ -1,5 +1,6 @@
 // Veränderlicher Spielzustand der Laufzeit (FA-E-07, Engine-Konzept: Zeitmodell). Nur der Kern ändert ihn, über
 // Befehle und `tick`. Er erfüllt `WorldState`, damit Bedingungen und Szenenaufbau ihn direkt lesen.
+import type { OpenBook } from "../books/book.ts";
 import type { ContentIndex } from "../content/load.ts";
 import type { OpenDialog } from "../dialog/session.ts";
 import type { Facing, Point } from "../schema/index.ts";
@@ -33,6 +34,8 @@ export type GameState = {
   speech?: SpeechLine | undefined;
   /** Offener Dialog (FA-E-19). Flüchtig, deshalb nicht in `StateSnapshot`. Gesetzt heißt: kein Ruhezustand (`save.busy`). */
   dialog?: OpenDialog | undefined;
+  /** Offenes Buch (FA-E-78). Flüchtig, deshalb nicht in `StateSnapshot`. Gesetzt heißt: kein Ruhezustand, die Zeit läuft weiter. */
+  book?: OpenBook | undefined;
   /** true nach dem Effekt `endGame` (FA-E-22). Danach lehnt der Kern Befehle ab. Nicht im Spielstand, nicht in `StateSnapshot`. */
   ended: boolean;
   /**

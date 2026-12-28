@@ -14,7 +14,7 @@ export function useHeldItem3D(host: RuntimeHost, pickAt: PickAt, canvas: HTMLCan
   const cancel = useCallback(() => setHeld(undefined), []);
 
   useEffect(() => {
-    const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted"] as const).map((type) => runtime.events.on(type, cancel));
+    const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened"] as const).map((type) => runtime.events.on(type, cancel));
     offs.push(runtime.events.on("inventoryChanged", (e) => { if (e.count === 0) setHeld((h) => (h === e.item ? undefined : h)); }));
     return () => offs.forEach((off) => off());
   }, [runtime, cancel]);

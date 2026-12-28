@@ -32,8 +32,8 @@ Vor dem Commit rechnest du das Licht ohne `--entwurf`, auch das des Nachbarraums
 | `figur <id> [--raum <raum>]` | die unbekannte Person unter neuem Namen, 1,63 m groß. Sie geht, spricht und lässt sich ansprechen |
 | `gegenstand <id> [--raum <raum>]` | ein einfacher roter Körper auf dem Boden, den man ansehen und nehmen kann |
 
-- **Kind:** `placeholderFigure("<id>", { size: 0.7 })` in `assets-src/<id>/index.ts` macht aus der Person ein Kind von 1,14 m, Schritte und Mantel passen mit. In `figuren/<id>.json` verkleinerst du `height`, `maxWidth`, `margin` und die Radien der Kapseln mit demselben Faktor, in `character.json` die Höhe. Beispiel: `kind-am-incendium` in Kapitel 1.
-- **Dunkler Umriss:** `placeholderFigure("<id>", { stoff: "umriss" })` macht den Platzhalter zur fast schwarzen Gestalt mit silberner Kante, auch wenn Vita die Figur gut kennt. Augen und Zeichen auf der Brust behalten ihre Farbe. Ohne `stoff` wird ein bekannter Platzhalter hellgrau. Beispiele: Audacia und Fides in Kapitel 1.
+- **Kind:** `placeholderFigure("<id>", { size: 0.7, stoff: "umriss" })` in `assets-src/<id>/index.ts` macht aus der Person ein Kind von 1,14 m, Schritte und Mantel passen mit. In `figuren/<id>.json` verkleinerst du `height`, `maxWidth`, `margin` und die Radien der Kapseln mit demselben Faktor, in `character.json` die Höhe. Beispiel: `kind-am-incendium` in Kapitel 1.
+- **Dunkler Umriss:** `placeholderFigure("<id>", { stoff: "umriss" })` macht den Platzhalter zur fast schwarzen Gestalt mit silberner Kante, auch wenn Vita die Figur gut kennt. So legt ihn `neu` an, und jeder Platzhalter im Repo trägt ihn. Augen und Zeichen auf der Brust behalten ihre Farbe. Ohne `stoff` ist ein fremder Platzhalter flach braun, ein bekannter hellgrau. Beispiele: die Lehrenden und Mitschüler in Kapitel 1.
 - Maße in Metern: Breite 4 bis 30, Tiefe 3 bis 30, Höhe 2,6 bis 12.
 - Alles landet im Hauptspiel. Ein anderes wählt `--spiel <spiel>`.
 - Gibt es die ID schon, bricht der Befehl ab und ändert nichts. Fehlercodes: [Gerüst](../vertrag/fehlercodes-betrieb.md#gerüst).
@@ -56,5 +56,6 @@ Meldet die Prüfung `room3d.figure-missing`, steht die Figur schon im Raum, aber
 ## Vom Platzhalter zum Echten
 
 - **Hülle:** Ersetz den Inhalt von `assets-src/<raum>-huelle/index.ts`, siehe [Hülle](10-raum-bauen.md#7-hülle).
-- **Figur:** Lösch `assets-src/<id>/` und `hauptspiel/world3d/figuren/<id>.json`, sonst lehnt der [Figuren-Import](../figuren-import.md) die Lieferung ab, oder die alten Maße gelten weiter. Danach `npm run spiel:figuren -- hauptspiel <id>`.
+- **Figur nur in Kapitel 1:** Ihre Angaben bleiben liegen, siehe [Platzhalter ersetzen](../figuren-import.md).
+- **Figur im Hauptspiel:** Lösch `assets-src/<id>/` und `hauptspiel/world3d/figuren/<id>.json`, sonst lehnt der [Figuren-Import](../figuren-import.md) die Lieferung ab, oder die alten Maße gelten weiter. Danach `npm run spiel:figuren -- hauptspiel <id>`.
 - **Gegenstand:** Bau `assets-src/<id>/`, siehe [Vertrag](../vertrag/gegenstand.md). Mehr ist nicht nötig.

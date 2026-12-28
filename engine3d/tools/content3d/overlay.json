@@ -7,6 +7,7 @@
     "cutscenes": ["applaus", "finale", "hubert-rundgang", "intro", "theaterstueck"],
     "counters": ["haendewaschen"],
     "scales": ["fassdeckel"],
+    "books": ["hausordnung"],
     "characters": ["lio", "kolben", "hubert"],
     "items": ["oelkanne", "zahnrad", "zahnrad-geoelt", "siegel", "splitter", "funkenpulver"]
   },

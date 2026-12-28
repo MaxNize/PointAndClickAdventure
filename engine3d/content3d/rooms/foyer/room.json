@@ -273,6 +273,10 @@
             "text": "„Die Rotunde. Jede Tür ist ein Hotspot mit Ausgang: Klick drauf, und die Engine lädt den nächsten Raum. Sie brauchen dafür nicht einmal Schuhe.“"
           }
         ],
+        "use": [
+          { "type": "say", "text": "Am Schild hängt an einer Kordel die Hausordnung." },
+          { "type": "openBook", "book": "hausordnung" }
+        ],
         "take": [
           { "type": "say", "text": "Das Schild bleibt hier. Ohne Schild wäre die Rotunde nur ein runder Flur." }
         ]

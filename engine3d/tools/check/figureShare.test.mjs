@@ -16,6 +16,6 @@ test("EP-01: Der Schritt figuren prÃ¼ft alle Figuren, mit `pick` nur die ausgewÃ
     for (const id of ["anna", "berta", "carl"]) fs.writeFileSync(path.join(root, `world3d/figuren/${id}.json`), "{}");
     const named = async (ctx) => [...new Set((await step.run({ root, ...ctx })).errors.map((e) => /figuren\/(\w+)\.json/.exec(e)?.[1]))].sort();
     assert.deepEqual(await named({}), ["anna", "berta", "carl"]);
-    assert.deepEqual(await named({ pick: (ids) => ids.filter((id) => id === "berta") }), ["berta"]);
+    assert.deepEqual(await named({ pick: (specs) => specs.filter((file) => file.endsWith("/berta.json")) }), ["berta"]);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
