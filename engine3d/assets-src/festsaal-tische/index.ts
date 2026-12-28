@@ -43,8 +43,8 @@ function bench(kit: Kit, x: number, i: number): BufferGeometry[] {
 /** Kerben und eine Strichliste von irgendwem, der sich gelangweilt hat. Dunkel, 1 mm über dem Holz. */
 function cuts(kit: Kit): BufferGeometry[] {
   const random = kit.rng("kerben"), cut = (x: number, z: number, long: number, turn: number) => visible(kit.place(kit.bevelBox(0.0022, 0.001, long, { bevel: 0 }), { at: [x, BOARD.top - 0.0008, z], rotate: [0, turn, 0] }), (_, n) => n[1] > 0.9);
-  const loose = BOARD.x.flatMap((x) => SEATS.flatMap((z) => Array.from({ length: 5 }, () => cut(x + (random() < 0.5 ? -1 : 1) * (0.05 + random() * 0.34), z + 0.16 + random() * 0.3, 0.03 + random() * 0.07, random() * 180))));
-  return [...loose, ...[0, 1, 2, 3].map((i) => cut(5.32 + i * 0.013, 7.71, 0.045, (random() - 0.5) * 9)), cut(5.34, 7.71, 0.07, 62), ...[0, 1, 2].map((i) => cut(10.74 + i * 0.013, 4.18, 0.04, (random() - 0.5) * 12))];
+  const loose = BOARD.x.flatMap((x) => SEATS.flatMap((z) => Array.from({ length: 5 }, () => cut(x + (random() < 0.5 ? -1 : 1) * (0.05 + random() * 0.34), z - 0.17 - random() * 0.24, 0.03 + random() * 0.07, random() * 180))));
+  return [...loose, ...[0, 1, 2, 3].map((i) => cut(5.32 + i * 0.013, 7.2, 0.045, (random() - 0.5) * 9)), cut(5.34, 7.2, 0.07, 62), ...[0, 1, 2].map((i) => cut(10.74 + i * 0.013, 4.18, 0.04, (random() - 0.5) * 12))];
 }
 function dishes(kit: Kit): { tin: BufferGeometry[]; wood: BufferGeometry[] } {
   const random = kit.rng("gedeck"), r = PLATE_R, tin: BufferGeometry[] = [], wood: BufferGeometry[] = [];

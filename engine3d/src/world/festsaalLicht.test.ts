@@ -53,3 +53,11 @@ test("FA-E-34: Warm sind nur Lampen und Kerzen, alles vom Fenster ist blauer als
   assert.deepEqual(Object.keys(lights).filter((n) => /^(fenster|himmel|dach|saum-fenster)/.test(n) && warm.includes(n)), []);
   assert.equal(warm.filter((n) => n.startsWith("schein-")).length, LAMPS.length);
 });
+
+test("FA-E-40: Der Koffer steht offen oder zu auf der Tafel, nie beides, und am Fest gar nicht", () => {
+  const { parts } = JSON.parse(readFileSync(`${ROOT}kapitel1/content/rooms/festsaal/room.json`, "utf8")) as { parts: Record<string, { visibleIf: Signal["when"] }> }, moved = read<{ parts: Record<string, { drives: Drive[] }> }>("moebel").parts;
+  const { nodes } = JSON.parse(readFileSync(`${ROOT}assets-out/festsaal-koffer.report.json`, "utf8")) as { nodes: string[] };
+  for (const id of ["koffer-offen", "koffer-zu"]) { assert.deepEqual(moved[id]!.drives, [{ do: "show", node: `part:${id}` }]); assert.ok(nodes.includes(`part:${id}`)); }
+  const shown = (flags: string[]) => Object.keys(moved).filter((id) => on(parts[id]!.visibleIf, flags));
+  assert.deepEqual([[], ["k1.r07.geloest", "rettung.salus"], [FEST], [FEST, "k1.r07.geloest", "rettung.salus"]].map(shown), [["koffer-offen"], ["koffer-zu"], [], []]);
+});
