@@ -6,6 +6,7 @@ import test from "node:test";
 import type { Effect } from "@engine/core/schema/index.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
+import { bubbleContrast, LEAST } from "../ui/testContrast.ts";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
 import { createRoomDrives } from "./drives.ts";
 import { greyName } from "./greyNames.ts";
@@ -67,17 +68,16 @@ test("FA-E-19: Der zweite Anlauf im Streit beginnt mit der ersten Frage", () => 
   assert.deepEqual(talk[0], { type: "startDialog", dialog: "r09-streit" });
 });
 
-/** Relative Leuchtdichte nach WCAG 2.2 */
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
 test("FA-E-48: Jede Figurenfarbe hat auf der Sprechblase mindestens 4,5:1 Kontrast", () => {
-  const css = fs.readFileSync(path.join(ROOT, "src/ui/styles/bubble.css"), "utf8"), [, top, bottom] = /\.speech-bubble \{[^}]*background: linear-gradient\((#\w{6}), (#\w{6})\)/.exec(css)!;
-  const ground = Math.max(luminance(top!), luminance(bottom!)), ratio = (hex: string) => (luminance(hex) + 0.05) / (ground + 0.05);
   assert.ok(content.characters.size >= 18);
-  assert.deepEqual([...content.characters].flatMap(([id, { def: { textColor } }]) => (ratio(textColor) < 4.5 ? [`${id} ${textColor}: ${ratio(textColor).toFixed(2)}`] : [])), []);
+  assert.deepEqual([...content.characters].flatMap(([id, { def: { textColor } }]) => (bubbleContrast(textColor) < LEAST ? [`${id} ${textColor}: ${bubbleContrast(textColor).toFixed(2)}`] : [])), []);
+});
+
+test("FA-E-76: Jede Farbe aus `souls` hat auf der Sprechblase mindestens 4,5:1 Kontrast, in jedem Spiel", () => {
+  const weak = (who: string, souls: readonly { soul: string }[] = []) => souls.flatMap(({ soul }) => (bubbleContrast(soul) < LEAST ? [`${who} ${soul}: ${bubbleContrast(soul).toFixed(2)}`] : []));
+  const files = ["world3d/figuren", "kapitel1/world3d/figuren"].flatMap((dir) => fs.readdirSync(path.join(ROOT, dir)).map((file) => path.join(ROOT, dir, file)));
+  assert.deepEqual(files.flatMap((file) => weak(path.basename(file), (JSON.parse(fs.readFileSync(file, "utf8")) as { acquaintance?: { souls?: { soul: string }[] } }).acquaintance?.souls)), []);
+  assert.deepEqual(weak("probe", [{ soul: "#7fb4ff" }, { soul: "#5a2030" }]).map((w) => w.slice(0, 13)), ["probe #5a2030"]);
 });
 
 test("FA-E-40: Graukästen ohne Hotspot tragen einen deutschen Namen, keine Kennung", () => {

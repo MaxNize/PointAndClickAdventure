@@ -2,9 +2,9 @@
 // dort beginnt (wie roomChanges.ts). Zwischen dem Löschen der alten und dem Setzen der neuen Zeit gälte eine falsche Farbwelt
 // (docs/vertrag/farbwelten.md, „Wechsel“). Bedingungen zählen nicht, jeder Zweig gilt als möglich.
 import type { ContentIndex } from "@engine/core/content/load.ts";
-import type { Effect } from "@engine/core/schema/index.ts";
+import type { Counter, Effect } from "@engine/core/schema/index.ts";
 
-export type TimeContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items">;
+export type TimeContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters">;
 export type TimeWalk = {
   /** Sequenz → Räume, in denen sie beginnt oder endet. Wer fehlt, wird von keiner Aktion erreicht. */
   starts: ReadonlyMap<string, ReadonlySet<string>>;
@@ -23,7 +23,7 @@ const keyOf = ({ room, on, open }: Now) => `${room} ${on.join()} ${open}`;
 const distinct = (ways: Ways): Now[] => [...new Map(ways.map((w) => [keyOf(w), w])).values()];
 
 /** `named`: Zeitflags, nach denen die Regeln der Farbwelten fragen */
-export function timeWalk({ rooms, dialogs, cutscenes, items }: TimeContent, named: ReadonlySet<string>): TimeWalk {
+export function timeWalk({ rooms, dialogs, cutscenes, items, counters }: TimeContent, named: ReadonlySet<string>): TimeWalk {
   const starts = new Map<string, Set<string>>(), torn = new Set<string>(), seen = new Set<string>(), ends = new Map<string, Ways>();
   let grown = false;
 
@@ -39,10 +39,16 @@ export function timeWalk({ rooms, dialogs, cutscenes, items }: TimeContent, name
   const enter = (e: Effect, now: Now, where: string): Ways => {
     if (e.type === "changeRoom") return once(`rooms/${e.room} onEnter`, { ...now, room: e.room }, (to, at) => run(rooms.get(e.room)?.def.onEnter ?? [], [to], at));
     if (e.type === "startDialog") return talk(e.dialog, dialogs.get(e.dialog)?.start, now);
+    if (e.type === "advance") return count(counters.get(e.counter)?.def, now, where);
     if (e.type !== "startCutscene") { if (SLOW.has(e.type)) pause(now, where, e.type); return [now]; }
     const after = once(`cutscenes/${e.cutscene}`, now, (from, at) => run(cutscenes.get(e.cutscene)?.steps ?? [], [from], at));
     for (const w of [now, ...after]) begins(e.cutscene, w);
     return after;
+  };
+  /** Ein Handlungszähler wartet nur auf seine Figur. „Angekommen“ läuft nur an der letzten Station. */
+  const count = (def: Counter | undefined, now: Now, where: string): Ways => {
+    if (def?.figure !== undefined) pause(now, where, "advance");
+    return def ? [now, ...once(`counters/${def.id}`, now, (from, at) => run(def.arrived, [from], at))] : [now];
   };
   const step = (e: Effect, now: Now, where: string): Ways => {
     if (e.type === "endGame") return [];

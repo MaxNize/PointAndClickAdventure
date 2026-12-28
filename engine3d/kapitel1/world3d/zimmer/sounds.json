@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-waage-gleich": {
+      "when": { "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.gleich" }, { "not": { "flag": "k1.r08.splitter" } }] },
+      "drives": [{ "do": "sound", "sound": "waage-gleich" }]
+    }
+  },
+  "sounds": {
+    "waage-legt-medaille": { "sound": "waage-legt-auf-a", "gain": 0.7 },
+    "waage-legt-tuch": { "sound": "waage-legt-auf-a", "gain": 0.7 },
+    "waage-legt-buch": { "sound": "waage-legt-auf-a", "gain": 0.7 },
+    "waage-legt-spange": { "sound": "waage-legt-auf-a", "gain": 0.7 },
+    "waage-gleich": { "sound": "waage-gleich-a", "gain": 0.7 }
+  }
+}

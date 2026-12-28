@@ -2,7 +2,7 @@
 import type { Condition, Effect } from "../schema/index.ts";
 import { subConditions } from "../state/conditions.ts";
 
-export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop";
+export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop" | "counter";
 
 /**
  * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp`, die
@@ -10,8 +10,8 @@ export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "p
  */
 export type ItemUse = "addItem" | "pickUp" | "placed" | "removeItem" | "hasItem" | "useItem" | "give" | "combine" | "craft";
 
-/** Fundstelle eines Flags: Datei und Ort darin. */
-export type FlagSite = { flag: string; file: string; where: string };
+/** Fundstelle eines Flags: Datei und Ort darin. `via: "counter"`: Ein Handlungszähler setzt oder löscht es dort selbst (FA-E-69). */
+export type FlagSite = { flag: string; file: string; where: string; via?: "counter" };
 
 export type Uses = {
   refs: Array<{ kind: RefKind; id: string; file: string; where: string; use?: ItemUse }>;
@@ -19,13 +19,15 @@ export type Uses = {
   /** `playAnimation`: `character` fehlt, wenn der Effekt auf die Spielfigur wirkt. */
   animations: Array<{ character?: string; animation: string; file: string; where: string }>;
   flagsRead: FlagSite[];
-  /** `setFlag`. Nur diese Stellen zählen für `content.flag-never-set`. */
+  /** Stellen mit `advance` und `resetCounter` */
+  counts: Array<{ type: "advance" | "resetCounter"; counter: string; file: string; where: string }>;
+  /** `setFlag`, dazu `advance` je Station des Zählers. Nur diese Stellen zählen für `content.flag-never-set`. */
   flagsSet: FlagSite[];
-  /** `clearFlag` */
+  /** `clearFlag`, dazu `resetCounter` je Station des Zählers */
   flagsCleared: FlagSite[];
 };
 
-export const emptyUses = (): Uses => ({ refs: [], spawns: [], animations: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
+export const emptyUses = (): Uses => ({ refs: [], spawns: [], animations: [], counts: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
 
 /** Ort in einer Datei, an dem gerade gesammelt wird, z. B. `hotspots.hotspot-kiste.verbs.look`. */
 export type At = { uses: Uses; file: string; where: string };
@@ -47,6 +49,11 @@ type Visitor<T extends Effect["type"]> = (e: Extract<Effect, { type: T }>, a: At
 const character = (e: { character?: string | undefined }, a: At) => ref(a, "character", e.character);
 const item = (use: ItemUse) => (e: { item: string }, a: At) => ref(a, "item", e.item, use);
 
+const count = (e: { type: "advance" | "resetCounter"; counter: string }, a: At) => {
+  ref(a, "counter", e.counter);
+  a.uses.counts.push({ type: e.type, counter: e.counter, file: a.file, where: a.where });
+};
+
 const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   say: (e, a) => ref(a, "character", e.speaker),
   setFlag: (e, a) => void a.uses.flagsSet.push(flagSite(e.flag, a)),
@@ -66,6 +73,8 @@ const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   },
   startDialog: (e, a) => ref(a, "dialog", e.dialog),
   startCutscene: (e, a) => ref(a, "cutscene", e.cutscene),
+  advance: count,
+  resetCounter: count,
   if: (e, a) => {
     walkCondition(e.cond, at(a, "cond"));
     walkEffects(e.then, at(a, "then"));

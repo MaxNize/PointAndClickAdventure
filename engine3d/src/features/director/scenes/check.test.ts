@@ -29,7 +29,7 @@ function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} a
     ...others.dialogs,
   };
   const def = { spawns: { start: { x: 400, y: 400, facing: "front" } }, characters: mother(others.places), onEnter: [{ type: "startCutscene", cutscene: "gruss" }, ...after] };
-  const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), recipes: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
+  const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), recipes: new Map(), counters: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
   const { rooms, issues } = composeRooms({
     "world3d/stube/base.json": { schemaVersion: 1, id: "stube", passages: { keller: { how: "schnitt" } }, frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "kiste" }, { id: "tuer" }], doors: { "hotspot-tuer": { asset: "tuer", leaf: 90 } }, cameras: { standard: { position: [2, 1.8, 7], target: [2, 1.2, 0], fov: 32 }, nah: { position: [2.2, 1.5, 5.6], target: [2, 1.2, 0], fov: 30 } }, ...more },
     "world3d/stube/szenen.json": { schemaVersion: 1, scenes, gives }, "world3d/stube/effekte.json": { schemaVersion: 1, ...effects },
@@ -311,4 +311,20 @@ test("FA-E-41: das Beispiel im Vertrag besteht die Prüfung am Vorplatz des Haup
   const { rooms, issues } = at({}), run = (ms: number) => checkScenes(rooms, { ...content, cutscenes: new Map([["box-geben", { schemaVersion: 1, id: "box-geben", steps: ms ? steps : ([say("cura-lana-adoptivmutter")] as never) }]]) }).map((i) => i.message);
   assert.deepEqual([issues, run(1)], [[], []]);
   assert.ok(run(0).length > 0, "zu kurz fällt auf");
+});
+
+test("FA-E-69: Abläufe sehen in „arrived“ eines Handlungszählers hinein, auch einen Raumwechsel darin", () => {
+  const count = { type: "advance", counter: "runde" }, reset = { type: "resetCounter", counter: "runde" };
+  const arrived = [say("mutter"), { type: "changeRoom", room: "flur", spawn: "start" }];
+  const flows = (steps: object[], more: object = {}) => flowsOf({
+    rooms: new Map(), characters: new Map(), dialogs: new Map(), cutscenes: new Map([["s", { steps }]]),
+    counters: new Map([["runde", { def: { id: "runde", stations: 3, arrived, ...more } }]]),
+  } as unknown as ContentIndex, "cutscene", "s");
+  const told = (steps: object[], more?: object) => flows(steps, more).map((f) => f.events.map((e) => `${e.kind} ${e.name}`).join(", "));
+  const last = "set counter.runde.3, say mutter, room flur, room flur", cleared = [1, 2, 3].map((n) => `clear counter.runde.${n}`).join(", ");
+  assert.deepEqual(told([count]).map((t) => t.replace(/(, room flur)+$/, "")), [last.replace(/(, room flur)+$/, ""), "set counter.runde.2", "set counter.runde.1", ""]);
+  assert.ok(flows([count])[0]!.events.some((e) => e.kind === "room" && e.name === "flur"), "der Wechsel steht im Ablauf");
+  assert.deepEqual(told([reset, count, count]), [`${cleared}, set counter.runde.1, set counter.runde.2`], "ab null steht jede Station fest");
+  assert.deepEqual([flows([count]), flows([count], { figure: "mutter" })].map((all) => all.at(-2)!.open), [false, true], "die Figur geht, wie lange, weiß niemand");
+  assert.ok(flows([reset, count, count, count], { arrived: [reset, count, count, count] })[0]!.loops, "ein Kreis endet");
 });
