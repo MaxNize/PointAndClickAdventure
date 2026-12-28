@@ -113,7 +113,7 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 
 - Er zählt als neues Spiel: eigene Nummer (`run`, beginnt mit `test-`), und der bisherige Stand geht vor dem ersten Sichern nach `vorher`, mit den Regeln für [Plätze](#plätze).
 - Eine **Datei** enthält genau die Hülle von oben. Das Fenster prüft sie, bevor die Seite neu lädt. Ist sie ungültig, ändert sich kein Stand. Der Text wartet in `sessionStorage` (`kabinett3d.datei.<spiel>`) auf genau ein Neuladen.
-- Eine **Szene** steht als `?szene=<id>` in der Adresse. Ihr Stand entsteht beim Laden aus dem Lösungsweg und den Wegen mit `marks`.
+- Eine **Szene** steht als `?szene=<id>` in der Adresse. Ihr Stand entsteht beim Laden aus dem Lösungsweg und den Wegen mit `marks`. Jedes Neuladen beginnt wieder dort, bis ein Auftrag den Zusatz aus der Adresse nimmt.
 
 ## Was der Titel bekommt
 

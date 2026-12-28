@@ -7,7 +7,7 @@ import type { Game } from "../app/game.ts";
 import type { GameOptions } from "../app/options.ts";
 import type { Session } from "../app/saving/session.ts";
 import { titleGate } from "../ui/title/gate.ts";
-import { takeGiven } from "./given.ts";
+import { afterLoss, takeGiven } from "./given.ts";
 import { marksOf, type Mark } from "./marks.ts";
 import { Testers } from "./Testers.tsx";
 import { createTools, watchGame } from "./tools.ts";
@@ -22,7 +22,8 @@ function download(name: string, text: string): void {
 }
 const page = {
   get search() { return location.search; },
-  open(search: string) { history.replaceState(null, "", `${location.pathname}${search}`); location.reload(); },
+  replace(search: string) { history.replaceState(null, "", `${location.pathname}${search}`); },
+  open(search: string) { page.replace(search); location.reload(); },
   download, copy: (text: string) => navigator.clipboard.writeText(text),
 };
 
@@ -32,9 +33,9 @@ export async function testerTools({ players, options, tab, content }: Deps) {
   let found: Promise<readonly Mark[]> | undefined;
   const marks = () => (found ??= readWays().then((ways) => (content ? marksOf(content.content, ways) : [])));
   // Scheitern die Hilfen selbst, beginnt das Spiel trotzdem.
-  const given = await takeGiven({ game: __GAME__, build: __BUILD__, figure: options.player ?? "", tab, search: location.search, marks }).catch((e: unknown) => void console.warn(`Die Hilfen für Tester fallen aus: ${String(e)}`));
+  const given = await takeGiven({ game: __GAME__, build: __BUILD__, figure: options.player ?? "", tab, search: page.search, replace: page.replace, marks }).catch((e: unknown) => void console.warn(`Die Hilfen für Tester fallen aus: ${String(e)}`));
   return {
-    given,
+    given, afterLoss: afterLoss(page.search, given),
     install(saves: Session, starting: Promise<Game>) {
       const tools = createTools({ game: __GAME__, players, saves, marks, contentOf, tab, running: watchGame(options, titleGate, starting), page }), host = document.createElement("div");
       document.body.append(host);

@@ -24,7 +24,7 @@ function open({ begun = true, latest = undefined as SavedState | undefined, tab 
   });
   return { tools, host, files, opened, copied, tab };
 }
-const begins = (tab: ReturnType<typeof memoryStorage> | undefined) => takeGiven({ game: { id: "demo", title: "Demo" }, build: "", figure: "", tab, search: "", marks: async () => [] });
+const begins = (tab: ReturnType<typeof memoryStorage> | undefined) => takeGiven({ game: { id: "demo", title: "Demo" }, build: "", figure: "", tab, search: "", replace: () => {}, marks: async () => [] });
 
 test("FA-DEV-31: Gesichert und geladen ist in jedem Feld derselbe Stand, und er gilt für genau ein Neuladen", async () => {
   const from = open({ begun: false, latest: STATE }), to = open();

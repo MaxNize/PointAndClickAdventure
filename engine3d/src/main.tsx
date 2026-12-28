@@ -44,7 +44,7 @@ installIcons(document.documentElement);
 // Vor allem anderen: Die Grafikkarte kann schon beim Laden verloren gehen, dann wird das Spiel nie fertig.
 const notice = document.createElement("div");
 document.body.append(notice);
-createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} saves={saves} /></StrictMode>);
+createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} saves={saves} after={testers?.afterLoss} /></StrictMode>);
 
 // Der Titel steht vor der Welt, damit beim Laden sofort etwas zu sehen ist.
 const { title } = __GAME__, Front = extras.Title ?? Title;

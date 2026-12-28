@@ -62,7 +62,7 @@ test("FA-DEV-30: Die Seite beginnt an jeder Marke mit genau diesem Stand", async
     for (const mark of marks) {
       const search = searchFor("?gfx=a%3Ab&room=foyer&flags=x.y&title=0&ui=0", { szene: mark.id }), options = readGameOptions(search.replace(/gfx=[^&]*&/, ""));
       assert.equal(search, `?gfx=a%3Ab&szene=${mark.id}`);
-      const given = await takeGiven({ game, build: "test", figure: "", tab: memoryStorage(), search, marks: async () => marks });
+      const given = await takeGiven({ game, build: "test", figure: "", tab: memoryStorage(), search, replace: () => {}, marks: async () => marks });
       const session = createSession({ game, build: "test", players: ["vita"], options, contentOf: () => content, storage: memoryStorage(), tab: memoryStorage(), gate: createTitleGate(0), reload: () => {}, given });
       assert.deepEqual([session.state, session.start.chosen], [mark.state, true], mark.id);
       assert.ok(session.offer && "resume" in session.offer && session.offer.place);
@@ -71,11 +71,11 @@ test("FA-DEV-30: Die Seite beginnt an jeder Marke mit genau diesem Stand", async
 });
 
 test("FA-DEV-30: Eine unbekannte Szene meldet `state.unknown` und nennt in der Konsole alle", async (t) => {
-  const warn = t.mock.method(console, "warn", () => {}), { marks } = games.demo, given = await takeGiven({ game: { id: "demo", title: "" }, build: "", figure: "", tab: undefined, search: "?szene=quatsch", marks: async () => marks });
+  const warn = t.mock.method(console, "warn", () => {}), { marks } = games.demo, given = await takeGiven({ game: { id: "demo", title: "" }, build: "", figure: "", tab: undefined, replace: () => {}, search: "?szene=quatsch", marks: async () => marks });
   assert.ok(given && !given.ok);
   assert.equal(given.error.code, "state.unknown");
   assert.match(String(warn.mock.calls[0]!.arguments[0]), /foyer, hubert-rundgang/);
-  assert.equal(await takeGiven({ game: { id: "demo", title: "" }, build: "", figure: "", tab: undefined, search: "?gfx=x", marks: () => { throw new Error("nicht nötig"); } }), undefined);
+  assert.equal(await takeGiven({ game: { id: "demo", title: "" }, build: "", figure: "", tab: undefined, replace: () => {}, search: "?gfx=x", marks: () => { throw new Error("nicht nötig"); } }), undefined);
 });
 
 test("FA-DEV-30: Ein Weg, der hängen bleibt, liefert die Marken bis dorthin", () => {

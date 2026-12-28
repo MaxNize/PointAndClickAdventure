@@ -91,7 +91,7 @@ Taste `T` öffnet im Titel und im Spiel ein kleines Fenster. Es gibt sie nur, we
 
 - **Dein eigener Stand:** Ein Sprung oder eine Datei zählt wie ein neues Spiel. Sobald du dort etwas tust, wandert dein Stand nach „vorher“. Was du an Szenen oder mit Dateien spielst, verdrängt ihn dort nicht, auch nicht nach einem Neuladen. Willst du so einen Versuch selbst behalten, sichere ihn als Datei.
 - **Zurück zum eigenen Stand:** „Vorheriges Spiel“ lässt sich erst mit dem Pausenmenü auswählen. Bis dahin drück `F12`, gib unter „Konsole“ `sessionStorage.setItem("kabinett3d.auftrag.kapitel1", "vorher")` ein und lad die Seite neu. Für den Prolog steht dort `hauptspiel` statt `kapitel1`, für die Demo `demo`.
-- **Neu laden:** Steht `szene` in der Adresse, beginnt die Seite wieder an dieser Szene. Ohne den Zusatz geht es mit deinem automatischen Stand weiter.
+- **Neu laden:** Steht `szene` in der Adresse, beginnt die Seite wieder an dieser Szene. „Neues Spiel“ nimmt den Zusatz heraus. Ohne den Zusatz geht es mit deinem automatischen Stand weiter.
 - **Was gesichert wird,** steht über den Knöpfen. In einer Szene, im Gespräch, im Titel und nach dem Ende ist es der letzte automatische Stand.
 - **Eine Datei lädt nicht?** Das Fenster nennt den Grund und einen Code wie `stand.other-game` ([Liste](../vertrag/fehlercodes-betrieb.md)). Dein Stand bleibt, wie er ist.
 - **Woher die Szenen kommen:** Das Spiel spielt beim Öffnen seinen Lösungsweg im Stillen durch. Ändert sich der Inhalt, ändert sich die Liste mit, und ein alter Link kann an eine andere Stelle führen. Gibt es die Szene nicht mehr, sagt es der Titel, und es geht mit deinem Stand weiter.
@@ -150,6 +150,6 @@ Die Entwicklung muss dieselbe Stelle sehen wie du. Fünf Angaben genügen, ein S
 
 Sag, **was man fühlen oder erkennen soll**, nicht welcher Regler falsch steht. Den Regler findet die Entwicklung, das Ziel kennst du.
 
-**Bevor du es meldest:** Lad die Seite neu und versuch es noch einmal. „Fortsetzen“ bringt dich zum letzten Stand zurück. Kommt es wieder, ist das eine wichtige Angabe. Bleibt das Bild schwarz oder steht eine Fehlermeldung da, drück `F12`, öffne „Konsole“ und fotografier die roten Zeilen mit.
+**Bevor du es meldest:** Lad die Seite neu und versuch es noch einmal. „Fortsetzen“ bringt dich zum letzten Stand zurück, mit `szene` in der Adresse beginnt die Seite dagegen wieder an dieser Szene. Kommt es wieder, ist das eine wichtige Angabe. Bleibt das Bild schwarz oder steht eine Fehlermeldung da, drück `F12`, öffne „Konsole“ und fotografier die roten Zeilen mit.
 
 **Wohin:** Fehler als Issue mit der Vorlage „Bug“. Eine Frage oder ein Eindruck geht auch als Nachricht an die Entwicklung.

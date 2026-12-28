@@ -9,18 +9,20 @@ import { SLOTS, type Slot, type Slots } from "./slots.ts";
 
 /** `neu`: von vorn, der Stand bleibt liegen. Ein Platz: diesen Stand laden */
 export type Order = "neu" | Slot;
-export type Orders = { /** Gibt den Auftrag und löscht ihn. */ take(): Order | undefined; give(order: Order): void };
+export type Orders = { /** Liegt einer bereit? Er bleibt liegen. */ waiting(): boolean; /** Gibt den Auftrag und löscht ihn. */ take(): Order | undefined; give(order: Order): void };
 type OrderStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 
 /** `storage`: gilt nur für diesen Tab (`sessionStorage`) */
 export function createOrders(storage: OrderStorage | undefined, game: string): Orders {
   const key = `kabinett3d.auftrag.${game}`;
+  const read = () => { const text = storage?.getItem(key); return (["neu", ...SLOTS] as const).find((order) => order === text); };
   return {
+    waiting() { try { return read() !== undefined; } catch { return false; } },
     take() {
       try {
-        const text = storage?.getItem(key);
+        const order = read();
         storage?.removeItem(key);
-        return (["neu", ...SLOTS] as const).find((order) => order === text);
+        return order;
       } catch { return undefined; }
     },
     give(order) { try { storage?.setItem(key, order); } catch { /* Dann beginnt die Seite wie ohne Auftrag */ } },

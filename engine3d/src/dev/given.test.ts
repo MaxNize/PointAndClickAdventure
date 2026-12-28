@@ -4,11 +4,11 @@ import { readRecord } from "../app/saving/record.ts";
 import { SHORT_GAME_MS, SLOTS, type Slot } from "../app/saving/slots.ts";
 import { playing, quiet, saved, STATE, type Setup } from "../app/saving/testSession.ts";
 import { memoryStorage, type recordOf } from "../app/saving/testing.ts";
-import { takeGiven } from "./given.ts";
+import { afterLoss, passFile, takeGiven } from "./given.ts";
 
 type Slots = Partial<Record<Slot, string>>;
 const HOUR = 3_600_000, own = saved({ flags: ["eigenes.spiel"] }, { run: "eigen", playedMs: HOUR });
-const scene = () => takeGiven({ game: { id: "demo", title: "Demo" }, build: "", figure: "lio", tab: memoryStorage(), search: "?szene=probe", marks: async () => [{ id: "probe", group: "", label: "", step: 0, state: STATE }] });
+const scene = (search = "?szene=probe", tab = memoryStorage(), replace = (_: string) => {}) => takeGiven({ game: { id: "demo", title: "Demo" }, build: "", figure: "lio", tab, search, replace, marks: async () => [{ id: "probe", group: "", label: "", step: 0, state: STATE }] });
 const runIn = (text: string | undefined) => (JSON.parse(text!) as ReturnType<typeof recordOf>).run;
 
 /** Öffnet die Seite, spielt länger als ein kurzes Spiel und gibt zurück, was danach auf den Plätzen liegt. */
@@ -49,4 +49,29 @@ test("FA-DEV-30, FA-E-56: Nach einem Test zählt das normale Spiel wieder wie im
   // War `vorher` leer, darf auch der Versuch dorthin. Das normale Spiel verdrängt ihn beim nächsten neuen.
   assert.equal(normal.vorher, tested.auto);
   assert.equal(play(normal, { given: await scene() }).vorher, normal.auto);
+});
+
+test("FA-DEV-30: Ein Auftrag nimmt die Szene aus der Adresse, ein einfaches Neuladen behält sie", async () => {
+  const key = "kabinett3d.auftrag.demo", address = "?gfx=x&szene=probe&figur=vita";
+  for (const order of ["neu", "vorher", "auto"]) {
+    const tab = memoryStorage({ [key]: order }), replaced: string[] = [];
+    assert.equal(await scene(address, tab, (s) => { replaced.push(s); }), undefined, order);
+    // Der Auftrag selbst bleibt für die Sitzung liegen.
+    assert.deepEqual([replaced, tab.map.get(key)], [["?gfx=x&figur=vita"], order]);
+  }
+  const never = () => assert.fail("Die Adresse bleibt");
+  assert.ok((await scene(address, memoryStorage(), never))?.ok);
+  assert.ok((await scene(address, memoryStorage({ [key]: "quatsch" }), never))?.ok);
+  assert.equal(await scene("?gfx=x", memoryStorage({ [key]: "neu" }), never), undefined);
+});
+
+test("FA-DEV-30: Nach dem Verlust der Grafikkarte verspricht die Meldung an einer Szene nicht den letzten Stand", async (t) => {
+  quiet(t);
+  const at = "?szene=probe", tab = memoryStorage();
+  assert.match(afterLoss(at, await scene(at)) ?? "", /wieder an der Szene/);
+  // Eine Szene, die es nicht gibt, führt zum automatischen Stand, eine Datei gilt nur für ein Neuladen.
+  assert.equal(afterLoss("?szene=quatsch", await scene("?szene=quatsch")), undefined);
+  passFile(tab, "demo", own);
+  assert.equal(afterLoss("", await scene("", tab)), undefined);
+  assert.equal(afterLoss("", undefined), undefined);
 });
