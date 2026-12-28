@@ -4,6 +4,7 @@ import { partVisibility } from "@engine/core/scene/parts.ts";
 import type { Condition, Room } from "@engine/core/schema/index.ts";
 import { evalCondition, subConditions } from "@engine/core/state/conditions.ts";
 import { suggest, type Issue } from "./issues.ts";
+import { driveMismatch } from "./motionChecks.ts";
 import { clashAt, type ComposedRoom, type Origins } from "./room3d.ts";
 import type { Drive, Room3D } from "./schema.ts";
 
@@ -114,9 +115,8 @@ function checkReferences({ room, def, file, add }: Ctx) {
     else if (drive.do === "sound") ref(key, `${path}.sound`, "sounds", drive.sound);
     else if (drive.do === "motion" || drive.do === "pose") {
       ref(key, `${path}.motion`, "motions", drive.motion);
-      const type = room.motions[drive.motion]?.type;
-      if (type && (type === "pose") !== (drive.do === "pose"))
-        add({ code: "room3d.drive-type", file: file(key), path, message: `„do“: „${drive.do}“ passt nicht zur Bewegung „${drive.motion}“ vom Typ „${type}“, erwartet „${type === "pose" ? "pose" : "motion"}“` });
+      const wrong = driveMismatch(drive.do, drive.motion, room.motions[drive.motion]?.type);
+      if (wrong) add({ code: "room3d.drive-type", file: file(key), path, message: wrong });
     }
   }
   for (const [name, m] of Object.entries(room.motions)) {
