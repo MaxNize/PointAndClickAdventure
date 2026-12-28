@@ -50,7 +50,7 @@ export const GRAPHICS = {
     await page.evaluate(() => window.__k3d.ready);
   }, { query: "room=foyer" }),
   "grafik-titel": Object.assign(async (page, shoot) => {
-    await page.locator("[data-testid=title-settings]").click(); await page.locator("[data-testid=title-graphics]").click(); await menu(page).waitFor({ timeout: 3000 }); await page.waitForTimeout(400); await shoot("grafik-titel");
+    await page.locator("[data-testid=title-graphics]").click(); await menu(page).waitFor({ timeout: 3000 }); await page.waitForTimeout(400); await shoot("grafik-titel");
     await pick(page, "upscale", "native");
     await page.keyboard.press("Escape"); await closed(page); await shoot("titel-grafik");
     await page.keyboard.press("g"); await menu(page).waitFor({ timeout: 3000 }); expect("im Titel wieder offen", await checked(page, "upscale"), "native"); await page.locator("[data-testid=graphics-close]").click();

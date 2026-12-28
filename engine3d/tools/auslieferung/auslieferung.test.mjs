@@ -69,6 +69,18 @@ test("FA-E-61: Kein Text und kein Name aus Kapitel 1 steht im Bündel", () => {
   assert.deepEqual([...foundIn(bundle, later)], []);
 });
 
+test("FA-DEV-30, FA-DEV-31: Die Hilfen für Tester und die Lösungswege stehen nicht im Build", () => {
+  const bundle = read(OUT, shipped.filter((f) => /\.(js|css|html)$/.test(f)));
+  // Texte und Namen, die auch verkleinert so dastünden. Gegenprobe: Jeder kommt in den Quellen vor, und ein Name aus dem Spielstand im Build.
+  const marks = ["Hilfen für Tester", "testers-scene", "testers__sheet", "kabinett3d.datei.", "state.unknown", "Szenen gibt es"], dir = path.join(ROOT, "src/dev"), source = `${read(dir, filesIn(dir).filter((f) => !f.includes(".test.")))}`;
+  assert.deepEqual(marks.filter((m) => !source.includes(m)), []);
+  assert.deepEqual([...marks, "walkthrough.json"].filter((m) => bundle.includes(m)), []);
+  assert.ok(bundle.includes("kabinett3d.auftrag."));
+  // Ein Lösungsweg stünde als Text im Bündel, mit und ohne Leerzeichen.
+  assert.doesNotMatch(bundle, /\\?"do\\?": ?\\?"(interact|exit|choose)/);
+  assert.match(fs.readFileSync(path.join(ROOT, "hauptspiel/content/walkthrough.json"), "utf8"), /\\?"do\\?": ?\\?"(interact|exit|choose)/);
+});
+
 test("FA-E-61: Unter dem Unterpfad kommt jede Datei an, eine fehlende ist ein 404 und nie die Startseite", async () => {
   const { url, missing, served, close } = await servePages({ dir: OUT, base: BASE });
   try {

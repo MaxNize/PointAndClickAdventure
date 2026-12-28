@@ -55,6 +55,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 - Liegt in `auto` beim Ersetzen etwas anderes, als die Seite beim Öffnen fand oder zuletzt schrieb, hat ein anderer Tab gesichert. Auch dieser Stand wandert zuerst nach `vorher`, siehe [Zwei Tabs](#zwei-tabs). Nach `raum` kommt nur, was die Seite selbst kennt.
 - `raum` ist eine Zugabe. Fehlt für beide der Platz, sichert das Spiel ohne diese Kopie.
 - `vorher` hält genau ein Spiel, und zwar das letzte. **Ausnahme:** Ein Spiel mit weniger als 5 Minuten Spielzeit (`playedMs`, `SHORT_GAME_MS` in `slots.ts`) verdrängt dort kein längeres. Zweimal „Neues Spiel“ kurz nacheinander kostet also nicht das lange Spiel davor.
+- Ein Stand, dessen `run` mit `test-` beginnt, verdrängt nie einen anderen aus `vorher`: So beginnt die Nummer, wenn ein Tester an einer Szene oder mit einer Datei anfängt ([Stand ohne Platz](#stand-ohne-platz)).
 
 **Was dabei verloren geht:** Der kurze Stand. Er liegt in `auto`, bis das nächste Spiel zum ersten Mal sichert, danach gibt es ihn nicht mehr. Das gilt auch beim Laden aus `vorher`: Der lange Stand spielt in `auto` weiter und bleibt zugleich in `vorher` liegen, wie er war.
 
@@ -96,12 +97,23 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 
 1. Mit `room`, `flags`, `items`, `title=0` oder `ui=0` in der Adresse liest und schreibt das Spiel keinen Stand. Bilder, Tests und Links überschreiben also nie einen echten.
 2. Liegt in `sessionStorage` ein Auftrag (`kabinett3d.auftrag.<spiel>`), gilt er genau einmal: `neu` beginnt von vorn, der Name eines Platzes lädt diesen Stand.
-3. Sonst gilt `auto`. Die Welt entsteht gleich in dessen Raum, noch bevor man „Fortsetzen“ klickt.
-4. Ohne brauchbaren Stand beginnt das Spiel am Anfang.
+3. Im Entwicklungsserver kann ein Tester eine Szene oder Datei gewählt haben, siehe [Stand ohne Platz](#stand-ohne-platz).
+4. Sonst gilt `auto`. Die Welt entsteht gleich in dessen Raum, noch bevor man „Fortsetzen“ klickt.
+5. Ohne brauchbaren Stand beginnt das Spiel am Anfang.
+
+**Lädt der gewählte Stand nicht oder ist sein Platz leer** (`stand.empty`), gilt `auto`. Der Titel nennt den Grund, bietet „Fortsetzen“ an und öffnet sich nicht von selbst (`setback` in `start.ts`). Ohne brauchbaren Stand in `auto` bleibt „Neues Spiel“.
 
 **Laden heißt immer: Auftrag geben und die Seite neu laden.** So gibt es nur einen Weg, und nichts baut sich vor den Augen um. Der Kernbefehl `load` bleibt der 2D-Fassung.
 
 Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht erst (`resumed` in `src/world/context.ts`). Eigene Bausteine eines Spiels müssen deshalb allein aus Raum und Flags richtig stehen. Nebenfiguren stehen an ihrem Platz, auch wenn eine Szene sie vorher weggeführt hat. `src/world/spielstand.test.ts` prüft das Fortsetzen an jeder Ruhestelle aller Wege und nennt die Figuren, für die das gilt. Die Spielfigur blickt nach links oder rechts, wie der Kern es speichert: Hatte sie sich beim Greifen schräg zu einem Ding gedreht, steht sie danach gerade.
+
+### Stand ohne Platz
+
+`createSession` nimmt mit `given` einen Stand entgegen, der auf keinem Platz liegt. Nur die [Hilfen für Tester](../handbuch/02-spielen-und-pruefen.md#hilfen-für-tester) (`src/dev/`) nutzen das, der Build enthält sie nicht.
+
+- Er zählt als neues Spiel: eigene Nummer (`run`, beginnt mit `test-`), und der bisherige Stand geht vor dem ersten Sichern nach `vorher`, mit den Regeln für [Plätze](#plätze).
+- Eine **Datei** enthält genau die Hülle von oben. Das Fenster prüft sie, bevor die Seite neu lädt. Ist sie ungültig, ändert sich kein Stand. Der Text wartet in `sessionStorage` (`kabinett3d.datei.<spiel>`) auf genau ein Neuladen.
+- Eine **Szene** steht als `?szene=<id>` in der Adresse. Ihr Stand entsteht beim Laden aus dem Lösungsweg und den Wegen mit `marks`. Jedes Neuladen beginnt wieder dort, bis ein Auftrag den Zusatz aus der Adresse nimmt.
 
 ## Was der Titel bekommt
 
