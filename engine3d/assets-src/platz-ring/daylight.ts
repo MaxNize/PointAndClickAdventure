@@ -64,7 +64,7 @@ function patch(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, key: NonNullable<Sk
   const d = new Vector3();
   for (const by of [-0.09, 0, 0.09]) { d.set(key.way[0] + by, key.way[1], key.way[2] - by).normalize(); const lit = n.dot(d); if (lit > 0 && !solid.hit(o.x, o.y, o.z, d.x, d.y, d.z, 30)) for (const hour of ["tag", "nacht"] as const) add(sum[hour], key[hour], (lit * key.power(o.x, o.z)) / 3); }
 }
-export type Skin = { /** Rückstrahlung, linear */ albedo: V3; ember?: number; grain?: number; /** eigene Orte der Glut */ hearts?: readonly V3[]; /** Nach so vielen Metern ist ihr Schein auf ein Drittel gefallen */ reach?: number; /** helle Stelle am Himmel, die Trümmern eine Lichtseite gibt */ key?: { way: V3; tag: V3; nacht: V3; power(x: number, z: number): number } };
+export type Skin = { /** Rückstrahlung, linear */ albedo: V3; ember?: number; grain?: number; /** eigene Orte der Glut */ hearts?: readonly V3[]; /** Nach so vielen Metern ist ihr Schein auf ein Drittel gefallen */ reach?: number; /** helle Stelle am Himmel, die Trümmern eine Lichtseite gibt */ key?: { way: V3; tag: V3; nacht: V3; power(x: number, z: number): number }; /** Anteil des Himmels in der Nacht, 0 bis 1 */ hush?(x: number, z: number): number };
 const byte = (v: number) => Math.round(255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
 
 /** Zwei Fassungen desselben Netzes mit fertigen Farben für `bild`. Abnutzung, Schmutz und Ton kommen aus der bisherigen Vertexfarbe. */
@@ -73,7 +73,10 @@ export function lightUp(g: BufferGeometry, solid: Bvh, noise: (x: number, y: num
   for (let i = 0; i < p.count; i++) {
     const sum: Sum = { tag: [0, 0, 0], nacht: [0, 0, 0] }, [, wear, dirt, tone] = [0, 1, 2, 3].map((k) => own[i * 4 + k]! / 255) as [number, number, number, number];
     n.fromBufferAttribute(normal, i); o.fromBufferAttribute(p, i).addScaledVector(n, 0.03);
-    around(o, n, solid, sum); shine(o, n, solid, sum, skin);
+    around(o, n, solid, sum);
+    const { key } = skin, calm = skin.hush?.(o.x, o.z) ?? 1, dim = (c: V3): [number, number, number] => [c[0] * calm, c[1] * calm, c[2] * calm];
+    sum.nacht = dim(sum.nacht);
+    shine(o, n, solid, sum, key ? { ...skin, key: { ...key, nacht: dim(key.nacht) } } : skin);
     const k = (1 + 0.7 * (tone * 2 - 1)) * (1 - 0.55 * dirt) * (1 + 0.6 * wear) * (1 - grain / 2 + grain * (0.6 * noise(o.x * 0.9, o.y * 0.9, o.z * 0.9) + 0.4 * noise(o.x * 3.1, o.y * 3.1, o.z * 3.1)));
     for (const hour of ["tag", "nacht"] as const) out[hour].attributes.color!.array.set([...sum[hour].map((v, c) => byte(v * albedo[c]! * k)), 0], i * 4);
   }

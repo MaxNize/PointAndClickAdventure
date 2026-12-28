@@ -94,7 +94,7 @@
       ],
       "angle": 40,
       "soft": 1,
-      "color": "#ff7c44",
+      "color": "#ff9a3c",
       "intensity": 52,
       "range": 24,
       "decay": 1.2,
@@ -109,7 +109,7 @@
         1.7,
         0.1
       ],
-      "color": "#ffa050",
+      "color": "#ffb347",
       "intensity": 5,
       "range": 3.6,
       "bake": "none"
@@ -121,7 +121,7 @@
         1.7,
         -0.9
       ],
-      "color": "#ffa050",
+      "color": "#ffb347",
       "intensity": 5,
       "range": 3.6,
       "bake": "none"
@@ -397,7 +397,7 @@
         1.7,
         12.6
       ],
-      "color": "#ffa050",
+      "color": "#ffb347",
       "intensity": 3.2,
       "range": 4.5,
       "bake": "full",
@@ -412,7 +412,7 @@
         1.7,
         12.6
       ],
-      "color": "#ffa050",
+      "color": "#ffb347",
       "intensity": 3.2,
       "range": 4.5,
       "bake": "full",
@@ -427,7 +427,7 @@
         1.7,
         11.9
       ],
-      "color": "#ffa050",
+      "color": "#ffb347",
       "intensity": 3.2,
       "range": 4.5,
       "bake": "full",
@@ -442,7 +442,7 @@
         1.7,
         11.9
       ],
-      "color": "#ffa050",
+      "color": "#ffb347",
       "intensity": 3.2,
       "range": 4.5,
       "bake": "full",
@@ -457,7 +457,7 @@
         2.6,
         19.4
       ],
-      "color": "#ffa050",
+      "color": "#ffb347",
       "intensity": 3.2,
       "range": 4.5,
       "bake": "full",

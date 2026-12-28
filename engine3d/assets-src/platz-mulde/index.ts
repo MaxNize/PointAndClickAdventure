@@ -8,10 +8,13 @@ import { footOf } from "../platz-stein/stone.ts";
 import { paving, relics, rubble, shards } from "./debris.ts";
 import { ground, lieOf } from "./ground.ts";
 
+/** Nachts liegt nur hinter dem Mondfleck noch Licht auf den Platten, zu den Seiten versinken sie. So bleibt der Blick in der Mitte. */
+const hush = (x: number) => 0.16 + 0.84 * smooth(9.5, 1.5, Math.abs(x - MID - 0.6)) ** 1.3;
 /** Kühles Silber. Hell ist es am Rand hinter der Brüstung, zum Stein hin wird es dunkel und ruhig. */
 const SKIN: Skin = {
   albedo: [0.2, 0.215, 0.25], grain: 0.3, ember: 2.4, reach: 1.25, hearts: [[MID - 7.4, -0.6, -22.4], [MID - 8.2, 1.4, -22.2], [MID - 10, -1.6, -21.6]],
   key: { way: [-0.62, 0.66, 0.28], tag: [0.03, 0.035, 0.05], nacht: [0.095, 0.145, 0.29], power: (x, z) => (0.12 + 0.88 * smooth(-17, -3, z)) * (0.45 + 0.55 * smooth(17, 6, Math.abs(x - MID))) },
+  hush,
 };
 export default defineAsset({
   id: "platz-mulde",

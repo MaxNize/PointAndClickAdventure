@@ -33,6 +33,15 @@ function cloak(kit: Kit, seed: string): BufferGeometry[] {
   const collar = (a: number, v: number): V3 => { const low = 0.24 * v, [x, z] = between(low), k = 1.09 + 0.05 * Math.sin(a * 8 + shift) * v ** 2 + 0.05 * v, y = tall * (1 - low) + 0.075; return [Math.cos(a) * x * k, y - 0.09 * Math.abs(Math.cos(a)) * smooth(0, 0.1, low) - 0.07 * v * Math.max(0, Math.sin(a)) ** 2, Math.sin(a) * z * k - 0.02]; };
   return [shell(body, 0.13, [120, 18], (a, v) => clamp(0.15 - 1.1 * fold(a, v) - 0.35 * smooth(0.85, 1, v) + (v > 0.965 ? 0.7 : 0), -1, 1)), shell(collar, 0.09, [80, 7], (_, v) => (v > 0.88 ? 0.75 : 0.3))];
 }
+/** Halstuch und Kapuze unter dem Helm. Zwischen Kragen und Krempe sieht man so Stoff, vorn darin nur den Schatten eines Gesichts. */
+function hood(kit: Kit, seed: string): BufferGeometry[] {
+  const shift = kit.rng(`${seed}-tuch`)() * 9, wrap = (a: number, v: number) => Math.sin(v * 13 + 2.4 * Math.cos(a + shift) + shift);
+  const scarf = (a: number, v: number): V3 => { const r = 0.132 - 0.034 * v + 0.009 * wrap(a, v), front = Math.max(0, Math.sin(a)); return [Math.cos(a) * r, 1.445 + 0.115 * v + 0.012 * Math.cos(a + shift), Math.sin(a) * (r + 0.012) + 0.008 + 0.014 * front]; };
+  const cowl = (a: number, v: number): V3 => { const r = 0.096 + 0.022 * Math.sin(v * 2.6) + 0.004 * Math.sin(a * 7 + shift); return [Math.cos(a) * r, 1.515 + 0.165 * v, Math.sin(a) * (r + 0.008)]; };
+  // Der Kopf darin läuft zum Kinn schmal zu, als Umriss ohne Züge.
+  const head = kit.place(kit.lathe([[0, 1.49], [0.034, 1.495], [0.056, 1.53], [0.074, 1.58], [0.083, 1.64], [0.08, 1.69], [0, 1.7]], { segments: 22, bevel: 0 }), { at: [0, 0, 0.012] });
+  return [shell(scarf, 0, [48, 14], (a, v) => 0.1 + 0.4 * wrap(a, v) - 0.3 * v), shell(cowl, 0.72, [36, 8], (_, v) => -0.15 - 0.5 * v), kit.paint(head, { tone: -1, dirt: 0.7 })];
+}
 /** Hand im Handschuh, die Finger liegen um die Lanze */
 const fist = (kit: Kit, [x, y, z]: V3, from: V3): BufferGeometry[] => {
   const way = new Vector3(x - from[0], y - from[1], z - from[2]).normalize();
@@ -44,9 +53,8 @@ export function guard(kit: Kit, { rests, side, seed }: Pose): Guard {
   const hands: [number, V3][] = rests ? [[1, at], [-1, [at[0], at[1] + 0.095, at[2]]]] : [[side, at]], nod = rests ? 9 : 0;
   const boots = [-1, 1].map((s) => kit.place(kit.bevelBox(0.1, 0.09, 0.27, { bevel: 0.035 }), { at: [s * 0.1, 0.045, 0.2], rotate: [0, s * 9, 0] }));
   return {
-    cloth: kit.merge(...cloak(kit, seed), ...hands.map(([s, h]) => arm(s, h)), kit.paint(kit.lathe([[0, 0.12], [0.22, 0.12], [0.18, 0.7], [0.15, 1.3], [0.08, 1.46], [0, 1.47]], { segments: 18, bevel: 0 }), { tone: -0.9 })),
+    cloth: kit.merge(...cloak(kit, seed), ...hood(kit, seed), ...hands.map(([s, h]) => arm(s, h)), kit.paint(kit.lathe([[0, 0.12], [0.22, 0.12], [0.18, 0.7], [0.15, 1.3], [0.08, 1.46], [0, 1.47]], { segments: 18, bevel: 0 }), { tone: -0.9 })),
     iron: kit.merge(lance, kit.place(kit.lathe(HELMET, { segments: 30, bevel: 0.002 }), { at: [0, -0.005, nod ? 0.012 : 0], rotate: [nod * 0.2, 0, 0] }), ...hands.flatMap(([s, h]) => fist(kit, h, [s * 0.36, 1.08, 0.1]))),
-    // Unter dem Helm ist nichts zu erkennen.
-    dark: kit.merge(kit.lathe([[0, 1.4], [0.075, 1.41], [0.068, 1.5], [0.088, 1.56], [0.098, 1.62], [0.1, 1.68], [0, 1.7]], { segments: 18, bevel: 0 }), ...boots),
+    dark: kit.merge(...boots),
   };
 }

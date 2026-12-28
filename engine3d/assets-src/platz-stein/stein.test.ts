@@ -5,6 +5,7 @@ import { createKit } from "../kit/index.ts";
 import { cracks, CUT, profile } from "./cracks.ts";
 import { contour, type Dot } from "./cut.ts";
 import { refine } from "./facets.ts";
+import { bend } from "./stone.ts";
 
 const LEVELS = [CUT.chip, CUT.rim, CUT.foot, CUT.core];
 const made = createKit("platz-stein"), kit = (made as unknown as { kit?: typeof made }).kit ?? made;
@@ -37,4 +38,16 @@ test("FA-E-40: Die Risse sind Spalten: Die Glut liegt tiefer als jede Kante, bre
 test("FA-E-40: Die Maschenweite wächst stetig, sonst teilt sich das Netz ohne Ende, und jeder Riss dünnt am Ende aus", () => {
   for (let i = 0; i < 4000; i++) { const x = -22 + (i % 80) * 0.6, y = -3 + Math.floor(i / 80) * 0.65, step = Math.abs(near(x, y).mesh - near(x + 0.1, y).mesh); assert.ok(step < 0.12, `${x}, ${y}: ${step}`); }
   for (const points of lines) assert.ok(points.at(-1)!.w < 0.2 * Math.max(...points.map((p) => p.w)));
+});
+
+test("FA-E-40: Grate laufen in Knicken, aber die Risse bleiben, wo sie sind, und keine Fläche klappt um", () => {
+  const move = bend(kit as never, near), e = 0.05;
+  let most = 0;
+  for (let x = -20; x < 24; x += 0.7) for (let y = -2; y < 28; y += 0.7) {
+    const [u, v] = move(x, y), [ux, vx] = move(x + e, y), [uy, vy] = move(x, y + e), turn = ((ux - u) * (vy - v) - (uy - u) * (vx - v)) / e ** 2;
+    most = Math.max(most, Math.hypot(u - x, v - y));
+    assert.ok(turn > 0.1, `${x.toFixed(1)}, ${y.toFixed(1)}: klappt um (${turn.toFixed(2)})`);
+  }
+  assert.ok(most > 0.25 && most < 0.7, `höchstens ${most.toFixed(2)} m`);
+  for (const line of lines) for (const { x, y } of line as readonly { x: number; y: number }[]) assert.deepEqual(move(x, y), [x, y]);
 });

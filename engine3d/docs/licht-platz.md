@@ -21,6 +21,9 @@ Maße, Joche, Sonne und Mond stehen in `assets-src/platz-huelle/plan.ts`, alle a
 - **Der Fels am Fuß ist nachts dunkler, die Glut nicht.** `rock(p, night)` in `platz-stein/skin.ts` nimmt nachts nur das Himmelslicht zurück. Der Schein der Risse kommt danach dazu und ist Tag und Nacht gleich (`mulde.test.ts`).
 - **Die Mulde ist ein Einschlagkrater** (`platz-mulde/`): `ground.ts` gibt die Form (Rand, Wand in Stufen, Asche, aufgeworfene Erde), `debris.ts` die Trümmer von groß nach fein, `body.ts` bricht sie aus Körpern. Alles kippt von `HIT` weg. Die Farbe kommt aus `lightUp` mit eigener heller Himmelsstelle (`key`) und kurzer Reichweite der Glut (`reach`), sonst wird die Asche braun.
 - **Fuß des Steins:** `platz-mulde/bank.ts` sagt, wie hoch die Erde am Fels steht. Mulde und Stein lesen dieselbe Linie, darüber wird der Fels dunkel. Wer sie ändert, baut beide Modelle neu.
+- **Nachts zählt nur die Mitte.** `hush` in `platz-mulde/index.ts` nimmt den Platten hinter der Brüstung zu den Seiten hin das Himmelslicht. Sonst zieht der helle Gürtel den Blick vom Mondfleck weg.
+- **Grate am Stein laufen in kurzen Knicken** (`bend` in `platz-stein/stone.ts`): Alle Netze des Steins verschieben sich seitlich um höchstens rund 40 cm, an den Rissen gar nicht. Ohne das sind die Ränder der Zellen schnurgerade und sehen aus wie Glasplatten.
+- **Feuer und Glut sind gelber als sonst** (`#ffb347`, `#ff9a3c`). Mit dem üblichen Orange wird der bläuliche Boden rosa.
 - **`putz` ist rötlich.** Unter blauem Licht wird er violett. Die kühlen Lampen am Platz gehen deshalb ins Türkis, erst zusammen mit dem Putz entsteht Silbergrau. Wer eine Lampe blauer stellt, bekommt das Violett zurück.
 - **Risse als Spalten** (`platz-stein/cracks.ts`): Das Netz ist genau an Kante, Rand, Fuß der Wand und Kern der Glut aufgeschnitten (`CUT`). Der Verlauf der großen Risse steht in `CRACKS` und passt zum Stein in der Ferne.
 - **Himmel hinter den Bögen:** Hinter den Flügeln läge im Durchblick der Stein. Eigene Himmelsflächen dicht hinter der Öffnung machen den Tag sichtbar. Mauer und Himmel lesen dieselben Maße (`platz-ring/opening.ts`).
@@ -39,7 +42,13 @@ Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`. Die Lampen stehe
 | `mond` | `mond` | löst `himmel` ab (`seat`) und scheint durch `platz-mondbogen` |
 | `glut`, `feuer-*`, `schein-*` | keine | warmer Schein, am Tag und in der Nacht gleich |
 
-- **Der Schatten auf der Mauer endet rund 6 m über dem Boden** (`SUN` in `plan.ts`). Tiefer läge eine helle Fläche hinter den Köpfen.
+- **Der Schatten auf der Mauer endet rund 8 m über dem Boden** (`SUN` in `plan.ts`). Tiefer läge eine helle Fläche hinter den Köpfen.
 - **Der Mondfleck:** Lampe, Bogen und Standort der Figur hängen zusammen. Wer eins davon verschiebt, prüft mit `src/world/platzLicht.test.ts`, ob sie noch ganz im Licht steht, ihr Schatten vor der Brüstung endet und die Kamera außerhalb des Strahls bleibt.
-- **Glut und Stein ändern sich mit der Tageszeit nicht.**
 - **Die Stimmung `platz-nacht` tönt nicht,** das Blau kommt aus `nachtluft`.
+
+## Beim Ändern
+
+- Farben des Gemalten (Ring, Mulde, Stein, Himmel): Modell neu bauen. Am gebackenen Licht ändert sich dabei nichts, die Datei gilt trotzdem als veraltet.
+- Lampen, Boden, Brüstung, Wachen: `npm run licht -- platz`, zum Ausprobieren mit `--entwurf`.
+- Nach jeder Änderung an Kamera, Mond, Bogen oder Atem: `src/world/platzLicht.test.ts` und `src/world/platz.test.ts`.
+- **Schärfe des Mondflecks:** Der Kegel von `mond` ist nur 4,8° weit, damit die Schattenkarte allein auf den Fleck kommt. Weiter gestellt, wird sein Rand zackig.

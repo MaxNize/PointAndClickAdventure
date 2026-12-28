@@ -1,5 +1,5 @@
 // Farben des Steins, linear gerechnet: Himmelslicht auf fast schwarzer Kruste, Schein der Risse, Bruchwand und Glut.
-// Alles ist fertig gemalt. Glut und Schein sind Tag und Nacht gleich, nur das Himmelslicht am Fuß ist nachts schwächer. Nichts pulsiert.
+// Alles ist fertig gemalt. Glut und Schein sind Tag und Nacht gleich, nur das Himmelslicht am Fuß ist nachts schwächer.
 import { clamp, smooth } from "../platz-huelle/plan.ts";
 import { CUT, type Spot } from "./cracks.ts";
 

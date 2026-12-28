@@ -43,7 +43,7 @@ export const HEARTHS: readonly V3[] = [[16.6, 0, 12.6], [23.4, 0, 12.6], [10.2, 
 export const GATEKEEPER: V3 = [17.4, 0, 13.1];
 /** Fackel tief im Tor, sie macht den Gang dahinter sichtbar */
 export const TORCH: V3 = [21.7, 2.5, 19.4];
-/** Richtung zur Sonne. Sie steht hinter dem Stein, 49° hoch: Sein Schatten endet auf der Mauer im Rücken der Klasse rund 6 m über dem Boden. */
+/** Richtung zur Sonne. Sie steht hinter dem Stein, 49° hoch: Sein Schatten endet auf der Mauer im Rücken der Klasse rund 8 m über dem Boden. */
 export const SUN: V3 = [0, 0.755, -0.656];
 /**
  * Der Mond der letzten Szene scheint rund 32° steil durch einen zerbrochenen Bogen (platz-mondbogen) und legt dessen Form auf den Boden.

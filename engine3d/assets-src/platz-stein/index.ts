@@ -1,4 +1,4 @@
-// Der Stein aus der Nähe, 66 m hoch. Größe und Ort stehen in platz-huelle/plan.ts, Form und Risse in stone.ts. Er ruht: Nichts pulsiert.
+// Der Stein aus der Nähe, 66 m hoch. Größe und Ort stehen in platz-huelle/plan.ts, Form und Risse in stone.ts.
 import type { Object3D } from "three";
 import { defineAsset } from "../kit/index.ts";
 import { stone } from "./stone.ts";

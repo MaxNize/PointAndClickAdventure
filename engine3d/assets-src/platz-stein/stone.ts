@@ -37,11 +37,26 @@ function shape(kit: Kit, big: Cells, small: Cells, tiny: Cells) {
   return { broken, height, normal, inside: (x: number, y: number) => (x / hx) ** 2 + ((y - cy) / hy) ** 2 < 0.97 };
 }
 
+/**
+ * Verschiebt eine Stelle seitlich um höchstens rund 40 cm. Grate zwischen zwei Zellen sind sonst schnurgerade, so laufen sie in kurzen
+ * Knicken. Das gilt für jedes Netz gleich, deshalb bleibt alles geschlossen. An den Rissen ist die Verschiebung null: Ihr Verlauf steht fest.
+ */
+export function bend(kit: Kit, near: (x: number, y: number) => { d: number; w: number }): (x: number, y: number) => Dot {
+  const off = (x: number, y: number, seed: number) => 0.8 * (kit.noise(x * 0.55, y * 0.55, seed) - 0.5) + 0.2 * (kit.noise(x * 1.6, y * 1.6, seed + 7) - 0.5);
+  return (x, y) => {
+    if (aside(x, y) > 4) return [x, y];
+    const { d, w } = near(x, y), k = smooth(0.2, 2.2, d - w) * smooth(4, 1, aside(x, y));
+    return k ? [x + k * off(x, y, 81), y + k * off(x, y, 91)] : [x, y];
+  };
+}
+
 /** Sammelt Ecken und Dreiecke eines Netzes */
 class Net {
+  readonly place: (x: number, y: number) => Dot;
+  constructor(place: (x: number, y: number) => Dot) { this.place = place; }
   readonly at: number[] = []; readonly color: number[] = []; readonly normal: number[] = []; readonly index: number[] = [];
   readonly night: number[] = [];
-  put([x, y, z]: Slope, n: Slope, color: readonly number[], night = color): number { this.at.push(MID + x, y, z); this.normal.push(...n); this.color.push(...color); this.night.push(...night); return this.at.length / 3 - 1; }
+  put([x, y, z]: Slope, n: Slope, color: readonly number[], night = color): number { const [u, v] = this.place(x, y); this.at.push(MID + u, v, z); this.normal.push(...n); this.color.push(...color); this.night.push(...night); return this.at.length / 3 - 1; }
   /** Nur die Dreiecke, deren höchste Ecke `keep` erfüllt, mit den Farben von Tag oder Nacht */
   done(keep: (top: number) => boolean = () => true, color = this.color): BufferGeometry {
     const g = new BufferGeometry(), known = new Map<number, number>(), old: number[] = [], index: number[] = [], { at } = this;
@@ -74,7 +89,7 @@ export function footOf(kit: Kit): (x: number) => number {
 /** `top` gilt immer, vom Fuß gibt es zwei Fassungen: Nachts bekommt er weniger Himmel. Die Glut ist nur einmal da. */
 export function stone(kit: Kit): Record<"top" | "day" | "night" | "glow", BufferGeometry> {
   const { lines, near, big, small, tiny, form } = layout(kit), crusts = cells(kit.rng("kruste"), AREA, 0.42, 0.3, 0.3, along(1, [1, 0], 1));
-  const sky = skyOver((x, y) => form.height(x, y), AREA), net = new Net(), core = new Net();
+  const sky = skyOver((x, y) => form.height(x, y), AREA), place = bend(kit, near), net = new Net(place), core = new Net(place);
   const mesh = (x: number, y: number) => near(x, y).mesh + aside(x, y) * 0.16;
   const surface = (corners: Dot[], one: Flake, two: Flake, three?: Flake) => {
     const { points, triangles } = refine(corners, mesh), spots = points.map(([x, y]) => near(x, y).n), cut = contour(points, spots, triangles, [CUT.chip, CUT.rim, CUT.foot, CUT.core]), known = new Map<string, number>(), own = three ? 0.35 * one.own + 0.3 * two.own + 0.35 * three.own : 0.68 * one.own + 0.32 * two.own;
