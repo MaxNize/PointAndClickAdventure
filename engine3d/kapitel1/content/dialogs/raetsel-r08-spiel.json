@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r08-spiel",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "player", "text": "Links die Schuld. Rechts nichts. Was davon kann ich hergeben?" }],
+      "options": [
+        {
+          "id": "medaille",
+          "text": "Die Medaille auflegen.",
+          "if": { "hasItem": "pruefungspreis" },
+          "effects": [
+            { "type": "removeItem", "item": "pruefungspreis" },
+            { "type": "setFlag", "flag": "k1.r08.schale-medaille" },
+            { "type": "setFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "medaille"
+        },
+        {
+          "id": "wolltuch",
+          "text": "Das Wolltuch auflegen.",
+          "if": { "hasItem": "wolltuch" },
+          "effects": [
+            { "type": "removeItem", "item": "wolltuch" },
+            { "type": "setFlag", "flag": "k1.r08.schale-tuch" },
+            { "type": "setFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "wolltuch"
+        },
+        {
+          "id": "buch",
+          "text": "Das Alchemiebuch auflegen.",
+          "if": { "hasItem": "alchemiebuch" },
+          "effects": [
+            { "type": "removeItem", "item": "alchemiebuch" },
+            { "type": "setFlag", "flag": "k1.r08.schale-buch" }
+          ],
+          "next": "buch"
+        },
+        {
+          "id": "spange",
+          "text": "Die Haarspange auflegen.",
+          "if": { "hasItem": "haarspange" },
+          "effects": [
+            { "type": "removeItem", "item": "haarspange" },
+            { "type": "setFlag", "flag": "k1.r08.schale-spange" }
+          ],
+          "next": "spange"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter daraufhalten.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k1.r08.splitter" }],
+          "end": true
+        },
+        { "id": "nichts", "text": "Nichts davon hergeben.", "next": "nichts" },
+        { "id": "umsehen", "text": "Mich noch einmal umsehen.", "end": true }
+      ]
+    },
+    "medaille": {
+      "lines": [
+        { "speaker": "player", "text": "Die Medaille. Mein Name steht hinten drauf. Die Schalen stehen gleich." }
+      ],
+      "options": [
+        {
+          "id": "geben",
+          "text": "Nimm es. Es wiegt genau so viel.",
+          "effects": [
+            { "type": "setFlag", "flag": "k1.r08.gab-medaille" },
+            { "type": "setFlag", "flag": "k1.r08.gegeben" }
+          ],
+          "end": true
+        },
+        {
+          "id": "zurueck",
+          "text": "Wieder herunternehmen.",
+          "effects": [
+            { "type": "addItem", "item": "pruefungspreis" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-medaille" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "start"
+        }
+      ]
+    },
+    "wolltuch": {
+      "lines": [
+        { "speaker": "player", "text": "Die Schale sinkt, als läge Blei darin." },
+        { "speaker": "fortuna-cuprum-schueler-mit-schulden", "text": "Das ist doch bloß Wolle!" },
+        { "speaker": "player", "text": "Mutters Wolle. Die Schalen stehen gleich." }
+      ],
+      "options": [
+        {
+          "id": "geben",
+          "text": "Nimm es. Es wiegt genau so viel.",
+          "effects": [
+            { "type": "setFlag", "flag": "k1.r08.gab-wolltuch" },
+            { "type": "setFlag", "flag": "k1.r08.gegeben" }
+          ],
+          "end": true
+        },
+        {
+          "id": "zurueck",
+          "text": "Wieder herunternehmen.",
+          "effects": [
+            { "type": "addItem", "item": "wolltuch" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-tuch" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "start"
+        }
+      ]
+    },
+    "buch": {
+      "lines": [{ "speaker": "player", "text": "Mein erstes Buch. Die Schale sinkt. Nicht weit genug." }],
+      "options": [
+        {
+          "id": "spange",
+          "text": "Die Haarspange dazulegen.",
+          "if": { "hasItem": "haarspange" },
+          "effects": [
+            { "type": "removeItem", "item": "haarspange" },
+            { "type": "setFlag", "flag": "k1.r08.schale-spange" },
+            { "type": "setFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "beide"
+        },
+        {
+          "id": "zurueck",
+          "text": "Wieder herunternehmen.",
+          "effects": [
+            { "type": "addItem", "item": "alchemiebuch" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-buch" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "start"
+        }
+      ]
+    },
+    "spange": {
+      "lines": [
+        { "speaker": "player", "text": "Echtes Silber, und die Schale sinkt kaum. So sehr hänge ich wohl nicht daran." }
+      ],
+      "options": [
+        {
+          "id": "buch",
+          "text": "Das Alchemiebuch dazulegen.",
+          "if": { "hasItem": "alchemiebuch" },
+          "effects": [
+            { "type": "removeItem", "item": "alchemiebuch" },
+            { "type": "setFlag", "flag": "k1.r08.schale-buch" },
+            { "type": "setFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "beide"
+        },
+        {
+          "id": "zurueck",
+          "text": "Wieder herunternehmen.",
+          "effects": [
+            { "type": "addItem", "item": "haarspange" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-spange" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "start"
+        }
+      ]
+    },
+    "beide": {
+      "lines": [
+        { "speaker": "player", "text": "Das Buch und die Spange. Zusammen reicht es. Die Schalen stehen gleich." }
+      ],
+      "options": [
+        {
+          "id": "geben",
+          "text": "Nimm es. Es wiegt genau so viel.",
+          "effects": [
+            { "type": "setFlag", "flag": "k1.r08.gab-buch-und-spange" },
+            { "type": "setFlag", "flag": "k1.r08.gegeben" }
+          ],
+          "end": true
+        },
+        {
+          "id": "zurueck",
+          "text": "Wieder herunternehmen.",
+          "effects": [
+            { "type": "addItem", "item": "alchemiebuch" },
+            { "type": "addItem", "item": "haarspange" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-buch" },
+            { "type": "clearFlag", "flag": "k1.r08.schale-spange" },
+            { "type": "clearFlag", "flag": "k1.r08.gleich" }
+          ],
+          "next": "start"
+        }
+      ]
+    },
+    "nichts": {
+      "lines": [{ "speaker": "fortuna-cuprum-schueler-mit-schulden", "text": "Schon gut. Ich hab ja nicht gefragt." }],
+      "options": [
+        {
+          "id": "bleibt",
+          "text": "Es tut mir leid. Ich kann nichts davon hergeben.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r08.abgelehnt" }],
+          "end": true
+        },
+        { "id": "warte", "text": "Warte. Ich sehe noch einmal nach.", "next": "start" }
+      ]
+    }
+  }
+}

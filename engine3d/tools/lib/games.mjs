@@ -3,11 +3,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume, `extras`: eigener Code des Spiels (src/world/gameExtras.ts), z. B. seine Eröffnung. Ohne ihn besteht ein Spiel nur aus Daten. `blocks`: eigene Bausteine der Szenen, reine Daten für die Prüfung (src/world/blockSpec.ts). `page`: Titel im Browser-Tab, sonst „<title> in 3D“. `help`: Überschrift der Hilfe, sonst „Hilfe“. `draft`: vorläufig, läuft nur im Entwicklungs-Server. Ein Build davon bricht ab (`refuseDraft`). `over`: Spiel, über dem dieses als Schicht liegt (docs/vertrag/schicht.md). */
+/** `content`: Inhalt für den Spielkern, `world`: 3D-Daten der Räume, `extras`: eigener Code des Spiels (src/world/gameExtras.ts), z. B. seine Eröffnung. Ohne ihn besteht ein Spiel nur aus Daten. `blocks`: eigene Bausteine der Szenen, reine Daten für die Prüfung (src/world/blockSpec.ts). `page`: Titel im Browser-Tab, sonst „<title> in 3D“. `chapter`: Kapitelname im Spielstand und unter „Fortsetzen“, sonst `title`. `icon`: Symbol im Browser-Tab als SVG, sonst keines. `help`: Überschrift der Hilfe, sonst „Hilfe“. `draft`: vorläufig, läuft nur im Entwicklungs-Server. Ein Build davon bricht ab (`refuseDraft`). `over`: Spiel, über dem dieses als Schicht liegt (docs/vertrag/schicht.md). */
 export const GAMES = {
   demo: { content: "content3d", world: "world3d", title: "Das Kabinett der Kunststücke", help: "Besucherordnung", extras: "src/demo/index.ts" },
-  hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Prolog", page: "Akademie der Alchemie", help: "Hausordnung", extras: "src/hauptspiel/index.ts", blocks: "src/hauptspiel/blocks.ts" },
-  kapitel1: { content: "kapitel1/content", world: "kapitel1/world3d", title: "Kapitel 1", help: "Hausordnung", over: "hauptspiel", extras: "src/kapitel1/index.ts", blocks: "src/hauptspiel/blocks.ts", draft: true },
+  hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Memento Auri", page: "Memento Auri", chapter: "Prolog", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", extras: "src/hauptspiel/index.ts", blocks: "src/hauptspiel/blocks.ts" },
+  kapitel1: { content: "kapitel1/content", world: "kapitel1/world3d", title: "Kapitel 1", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", over: "hauptspiel", extras: "src/kapitel1/index.ts", blocks: "src/hauptspiel/blocks.ts", draft: true },
 };
 
 export function gameNamed(id) {
@@ -35,8 +35,8 @@ export function gameOf(env) {
   return data.content === game.content && data.world === game.world ? { ...data, ...(over && { over }), ...(extras && { extras }), ...(extras && blocks && { blocks }) } : data;
 }
 
-/** Was die Oberfläche vom Spiel nennt: `title` auf dem Titelbild, `page` im Browser-Tab, `help` über der Hilfe */
-export const namesOf = ({ id, title, page = `${title} in 3D`, help = "Hilfe" }) => ({ id, title, page, help });
+/** Was die Oberfläche vom Spiel nennt: `title` auf dem Titelbild, `page` im Browser-Tab, `help` über der Hilfe, `chapter` im Spielstand */
+export const namesOf = ({ id, title, page = `${title} in 3D`, help = "Hilfe", chapter = title }) => ({ id, title, page, help, chapter });
 
 /** Ein vorläufiges Spiel kommt nie in eine ausgelieferte Seite. Ruft vite.config.ts vor jedem Build. */
 export function refuseDraft({ id, draft }) {

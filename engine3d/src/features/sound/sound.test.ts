@@ -95,10 +95,13 @@ test("FA-E-36: Lautstärke, Musik und Stummschaltung überleben einen Neustart",
   assert.deepEqual(readSaved("{kaputt"), {});
   disk.set(SOUND_STORE, "null");
   assert.doesNotThrow(() => keepSettings(createSettings(), storage));
+  // Gesperrt: Es gibt gar keinen Speicher (app/graphicsStore.ts, browserStorage), die Wahl gilt nur für diese Sitzung.
+  const locked = createSettings();
+  assert.doesNotThrow(() => { keepSettings(locked, undefined); locked.set({ muted: true }); });
 });
 
 test("FA-E-36: M schaltet stumm, aber nicht in Eingabefeldern oder mit Strg", () => {
   const key = { key: "m", ctrlKey: false, altKey: false, metaKey: false, repeat: false, target: { tagName: "BODY" } };
-  assert.ok(isMuteKey(key) && isMuteKey({ ...key, key: "M" }));
+  assert.ok(isMuteKey(key) && isMuteKey({ ...key, key: "M" }) && isMuteKey({ ...key, target: { tagName: "INPUT", type: "range" } }), "auch mit dem Fokus auf dem Lautstärkeregler");
   assert.ok(!isMuteKey({ ...key, ctrlKey: true }) && !isMuteKey({ ...key, target: { tagName: "INPUT" } }) && !isMuteKey({ ...key, repeat: true }));
 });

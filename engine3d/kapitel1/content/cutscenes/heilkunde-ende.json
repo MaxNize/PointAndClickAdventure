@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "heilkunde-ende",
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Und der Trank: Ringelblume und Honig. Schreibt es auf. Und WASCHT die Blume.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "setFlag", "flag": "k1.s2.heilkunde" },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.fortuna" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Wetten, der Honig überlebt die Stunde nicht?",
+          "speaker": "fortuna-cuprum-schueler-mit-schulden"
+        }
+      ],
+      "else": [{ "type": "say", "text": "Fortuna fehlt. Er hat jetzt andere Stunden, heißt es." }]
+    },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "Hilft das auch gegen Schwermut?", "speaker": "fides-stannum-neuer-freund" },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "say",
+      "text": "Ruhe, Wärme, Suppe. Mehr kann ich nicht tun. Mehr hat noch NIE geholfen.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "wait", "ms": 1600 },
+    { "type": "setFlag", "flag": "k1.s2.w5-vorbei" },
+    { "type": "wait", "ms": 2600 }
+  ]
+}

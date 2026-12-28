@@ -1,6 +1,91 @@
 {
   "schemaVersion": 1,
   "id": "zimmer",
+  "parts": {
+    "waage": { "visibleIf": { "flag": "zeit.s2w3" } },
+    "waage-schief": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "not": { "flag": "k1.r08.gleich" } },
+          { "not": { "flag": "k1.r08.splitter" } },
+          { "not": { "flag": "k1.r08.schale-buch" } },
+          { "not": { "flag": "k1.r08.schale-spange" } }
+        ]
+      }
+    },
+    "waage-halb-buch": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "flag": "k1.r08.schale-buch" },
+          { "not": { "flag": "k1.r08.schale-spange" } },
+          { "not": { "flag": "k1.r08.gleich" } }
+        ]
+      }
+    },
+    "waage-halb-spange": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "flag": "k1.r08.schale-spange" },
+          { "not": { "flag": "k1.r08.schale-buch" } },
+          { "not": { "flag": "k1.r08.gleich" } }
+        ]
+      }
+    },
+    "waage-gleich": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.gleich" }, { "not": { "flag": "k1.r08.splitter" } }]
+      }
+    },
+    "waage-medaille": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-medaille" }, { "not": { "flag": "k1.r08.gegeben" } }]
+      }
+    },
+    "waage-tuch": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-tuch" }, { "not": { "flag": "k1.r08.gegeben" } }]
+      }
+    },
+    "waage-buch": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-buch" }, { "not": { "flag": "k1.r08.gegeben" } }]
+      }
+    },
+    "waage-spange": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-spange" }, { "not": { "flag": "k1.r08.gegeben" } }]
+      }
+    },
+    "waage-spange-auf-buch": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-buch" }, { "flag": "k1.r08.schale-spange" }]
+      }
+    },
+    "waage-silber": { "visibleIf": { "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.gegeben" }] } },
+    "waage-gold": { "visibleIf": { "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.splitter" }] } },
+    "r08-wolltuch": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "wolltuch" } }, { "not": { "flag": "k1.r08.vorbei" } }]
+      }
+    },
+    "r08-alchemiebuch": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "not": { "hasItem": "alchemiebuch" } },
+          { "not": { "flag": "k1.r08.vorbei" } }
+        ]
+      }
+    },
+    "r08-haarspange": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "haarspange" } }, { "not": { "flag": "k1.r08.vorbei" } }]
+      }
+    }
+  },
   "hotspots": {
     "hotspot-tuer-korridor": {
       "verbs": {
@@ -14,8 +99,15 @@
         ]
       },
       "exit": {
-        "if": { "not": { "flag": "tag.abend" } },
-        "else": [{ "type": "say", "text": "Für heute bleibe ich hier." }]
+        "if": { "all": [{ "not": { "flag": "tag.abend" } }, { "not": { "flag": "zeit.s2w3" } }] },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s2w3" },
+            "then": [{ "type": "say", "text": "Fortuna steht noch hier. So lasse ich niemanden stehen." }],
+            "else": [{ "type": "say", "text": "Für heute bleibe ich hier." }]
+          }
+        ]
       }
     },
     "hotspot-schublade": {
@@ -23,6 +115,392 @@
       "verbs": {
         "look": [{ "type": "say", "text": "Mutters Box. Die Schublade klemmt ein bisschen. Mir ist das recht." }],
         "open": [{ "type": "say", "text": "Noch nicht. Ich hab’s versprochen." }]
+      }
+    },
+    "hotspot-waage": {
+      "name": "Waage",
+      "visibleIf": { "flag": "zeit.s2w3" },
+      "walkTo": { "x": 715, "y": 290 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Eine Waage aus Alchemie-Techniken. Links liegt etwas Schweres, rechts nichts." }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.r08.schulden" } },
+            "then": [{ "type": "say", "text": "Erst will ich wissen, was da liegt." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r08.stein" } },
+                "then": [
+                  { "type": "say", "text": "Ein Kiesel vom Hof. Vielleicht wird ja Silber daraus." },
+                  { "type": "wait", "ms": 900 },
+                  { "type": "say", "text": "Die Schale zuckt nicht einmal. So nicht." },
+                  { "type": "setFlag", "flag": "k1.r08.stein" }
+                ]
+              },
+              { "type": "startDialog", "dialog": "raetsel-r08-spiel" },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.gegeben" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-gegeben" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.splitter" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-splitter" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.abgelehnt" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-abgelehnt" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s2w5" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "wolltuch" },
+                    "then": [{ "type": "removeItem", "item": "wolltuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "alchemiebuch" },
+                    "then": [{ "type": "removeItem", "item": "alchemiebuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "haarspange" },
+                    "then": [{ "type": "removeItem", "item": "haarspange" }]
+                  },
+                  { "type": "changeRoom", "room": "lehrsaal", "spawn": "von-lehrgang" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "pruefungspreis": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.r08.schulden" } },
+            "then": [{ "type": "say", "text": "Erst will ich wissen, was da liegt." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r08.stein" } },
+                "then": [
+                  { "type": "say", "text": "Ein Kiesel vom Hof. Vielleicht wird ja Silber daraus." },
+                  { "type": "wait", "ms": 900 },
+                  { "type": "say", "text": "Die Schale zuckt nicht einmal. So nicht." },
+                  { "type": "setFlag", "flag": "k1.r08.stein" }
+                ]
+              },
+              { "type": "startDialog", "dialog": "raetsel-r08-spiel" },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.gegeben" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-gegeben" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.splitter" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-splitter" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.abgelehnt" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-abgelehnt" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s2w5" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "wolltuch" },
+                    "then": [{ "type": "removeItem", "item": "wolltuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "alchemiebuch" },
+                    "then": [{ "type": "removeItem", "item": "alchemiebuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "haarspange" },
+                    "then": [{ "type": "removeItem", "item": "haarspange" }]
+                  },
+                  { "type": "changeRoom", "room": "lehrsaal", "spawn": "von-lehrgang" }
+                ]
+              }
+            ]
+          }
+        ],
+        "wolltuch": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.r08.schulden" } },
+            "then": [{ "type": "say", "text": "Erst will ich wissen, was da liegt." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r08.stein" } },
+                "then": [
+                  { "type": "say", "text": "Ein Kiesel vom Hof. Vielleicht wird ja Silber daraus." },
+                  { "type": "wait", "ms": 900 },
+                  { "type": "say", "text": "Die Schale zuckt nicht einmal. So nicht." },
+                  { "type": "setFlag", "flag": "k1.r08.stein" }
+                ]
+              },
+              { "type": "startDialog", "dialog": "raetsel-r08-spiel" },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.gegeben" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-gegeben" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.splitter" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-splitter" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.abgelehnt" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-abgelehnt" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s2w5" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "wolltuch" },
+                    "then": [{ "type": "removeItem", "item": "wolltuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "alchemiebuch" },
+                    "then": [{ "type": "removeItem", "item": "alchemiebuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "haarspange" },
+                    "then": [{ "type": "removeItem", "item": "haarspange" }]
+                  },
+                  { "type": "changeRoom", "room": "lehrsaal", "spawn": "von-lehrgang" }
+                ]
+              }
+            ]
+          }
+        ],
+        "alchemiebuch": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.r08.schulden" } },
+            "then": [{ "type": "say", "text": "Erst will ich wissen, was da liegt." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r08.stein" } },
+                "then": [
+                  { "type": "say", "text": "Ein Kiesel vom Hof. Vielleicht wird ja Silber daraus." },
+                  { "type": "wait", "ms": 900 },
+                  { "type": "say", "text": "Die Schale zuckt nicht einmal. So nicht." },
+                  { "type": "setFlag", "flag": "k1.r08.stein" }
+                ]
+              },
+              { "type": "startDialog", "dialog": "raetsel-r08-spiel" },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.gegeben" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-gegeben" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.splitter" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-splitter" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.abgelehnt" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-abgelehnt" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s2w5" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "wolltuch" },
+                    "then": [{ "type": "removeItem", "item": "wolltuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "alchemiebuch" },
+                    "then": [{ "type": "removeItem", "item": "alchemiebuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "haarspange" },
+                    "then": [{ "type": "removeItem", "item": "haarspange" }]
+                  },
+                  { "type": "changeRoom", "room": "lehrsaal", "spawn": "von-lehrgang" }
+                ]
+              }
+            ]
+          }
+        ],
+        "haarspange": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.r08.schulden" } },
+            "then": [{ "type": "say", "text": "Erst will ich wissen, was da liegt." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k1.r08.stein" } },
+                "then": [
+                  { "type": "say", "text": "Ein Kiesel vom Hof. Vielleicht wird ja Silber daraus." },
+                  { "type": "wait", "ms": 900 },
+                  { "type": "say", "text": "Die Schale zuckt nicht einmal. So nicht." },
+                  { "type": "setFlag", "flag": "k1.r08.stein" }
+                ]
+              },
+              { "type": "startDialog", "dialog": "raetsel-r08-spiel" },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.gegeben" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-gegeben" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.splitter" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-splitter" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r08.abgelehnt" },
+                "then": [{ "type": "startCutscene", "cutscene": "r08-abgelehnt" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s2w5" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "wolltuch" },
+                    "then": [{ "type": "removeItem", "item": "wolltuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "alchemiebuch" },
+                    "then": [{ "type": "removeItem", "item": "alchemiebuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "haarspange" },
+                    "then": [{ "type": "removeItem", "item": "haarspange" }]
+                  },
+                  { "type": "changeRoom", "room": "lehrsaal", "spawn": "von-lehrgang" }
+                ]
+              }
+            ]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k1.r08.schulden" } },
+            "then": [{ "type": "say", "text": "Erst will ich wissen, was da liegt." }],
+            "else": [
+              { "type": "setFlag", "flag": "k1.r08.splitter" },
+              { "type": "startCutscene", "cutscene": "r08-splitter" },
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s2w5" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "wolltuch" },
+                    "then": [{ "type": "removeItem", "item": "wolltuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "alchemiebuch" },
+                    "then": [{ "type": "removeItem", "item": "alchemiebuch" }]
+                  },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "haarspange" },
+                    "then": [{ "type": "removeItem", "item": "haarspange" }]
+                  },
+                  { "type": "changeRoom", "room": "lehrsaal", "spawn": "von-lehrgang" }
+                ]
+              }
+            ]
+          }
+        ],
+        "bindeleim": [{ "type": "say", "text": "Das brauche ich noch." }],
+        "klaerwasser": [{ "type": "say", "text": "Das brauche ich noch." }],
+        "leuchtstein": [{ "type": "say", "text": "Das brauche ich noch." }],
+        "geschichtsbuch": [{ "type": "say", "text": "Das brauche ich noch." }],
+        "lagernotiz": [{ "type": "say", "text": "Das brauche ich noch." }],
+        "heilkraut": [{ "type": "say", "text": "Das brauche ich noch." }]
+      }
+    },
+    "hotspot-wolltuch": {
+      "name": "Wolltuch",
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "wolltuch" } }, { "not": { "flag": "k1.r08.vorbei" } }]
+      },
+      "walkTo": { "x": 385, "y": 290 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Mein Wolltuch. Mutter hat es gewebt." }],
+        "take": [
+          { "type": "say", "text": "Kratzig wie immer. Gut so." },
+          { "type": "addItem", "item": "wolltuch" }
+        ]
+      }
+    },
+    "hotspot-haarspange": {
+      "name": "Haarspange",
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "haarspange" } }, { "not": { "flag": "k1.r08.vorbei" } }]
+      },
+      "walkTo": { "x": 436, "y": 290 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die silberne Spange. Der Koffer hat sie ein bisschen verbogen." }],
+        "take": [
+          { "type": "say", "text": "Silber. Das müsste doch etwas wert sein." },
+          { "type": "addItem", "item": "haarspange" }
+        ]
+      }
+    },
+    "hotspot-alchemiebuch": {
+      "name": "Alchemiebuch",
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "not": { "hasItem": "alchemiebuch" } },
+          { "not": { "flag": "k1.r08.vorbei" } }
+        ]
+      },
+      "walkTo": { "x": 490, "y": 290 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Mein erstes Alchemiebuch. Die Ecken sind rund gelesen." }],
+        "take": [
+          { "type": "say", "text": "Leichter, als ich es in Erinnerung habe." },
+          { "type": "addItem", "item": "alchemiebuch" }
+        ]
       }
     }
   },
@@ -33,6 +511,7 @@
       "y": 220,
       "facing": "front",
       "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "not": { "flag": "zeit.s2w3" } },
       "verbs": {
         "look": [
           {
@@ -112,6 +591,123 @@
           }
         ]
       }
+    },
+    {
+      "character": "fortuna-cuprum-schueler-mit-schulden",
+      "x": 960,
+      "y": 240,
+      "facing": "left",
+      "walkTo": { "x": 770, "y": 350 },
+      "visibleIf": { "all": [{ "flag": "zeit.s2w3" }, { "not": { "flag": "k1.r08.gegangen" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kupfer. Er lächelt, und seine Hände suchen in leeren Taschen." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r08.schulden" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Wetten, du kriegst sie nie gerade?",
+                "speaker": "fortuna-cuprum-schueler-mit-schulden"
+              }
+            ],
+            "else": [{ "type": "startDialog", "dialog": "r08-fortuna" }]
+          }
+        ]
+      },
+      "give": {
+        "pruefungspreis": [
+          {
+            "type": "say",
+            "text": "Geschenkt nehm ich nichts. Höchstens gewogen.",
+            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+          }
+        ],
+        "wolltuch": [
+          {
+            "type": "say",
+            "text": "Geschenkt nehm ich nichts. Höchstens gewogen.",
+            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+          }
+        ],
+        "alchemiebuch": [
+          {
+            "type": "say",
+            "text": "Geschenkt nehm ich nichts. Höchstens gewogen.",
+            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+          }
+        ],
+        "haarspange": [
+          {
+            "type": "say",
+            "text": "Geschenkt nehm ich nichts. Höchstens gewogen.",
+            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+          }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 960,
+      "y": 240,
+      "facing": "left",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w14" }, { "flag": "k1.s2.feier-vorbei" }, { "not": { "flag": "k1.s2.honor-weg" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Blei. Er sitzt nicht. Das Bett ist frisch gemacht." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.honor" },
+            "then": [{ "type": "startDialog", "dialog": "nachklang" }],
+            "else": [{ "type": "startDialog", "dialog": "nachklang-ruhig" }]
+          }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s2w1" }, { "not": { "flag": "k1.s2.ferien" } }] },
+      "then": [
+        { "type": "startCutscene", "cutscene": "semester2-beginn" },
+        { "type": "walkTo", "x": 620, "y": 350 },
+        { "type": "face", "facing": "right" },
+        { "type": "startDialog", "dialog": "regina-ferien" },
+        { "type": "setFlag", "flag": "k1.s2.ferien" }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s2w1" }, { "flag": "k1.s2.incendiumkunde" }] },
+      "then": [{ "type": "startCutscene", "cutscene": "r08-beginn" }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "all": [{ "flag": "zeit.s2w14" }, { "flag": "k1.s2.feier-vorbei" }, { "not": { "flag": "k1.s2.nacht" } }]
+      },
+      "then": [
+        { "type": "walkTo", "x": 620, "y": 350 },
+        { "type": "face", "facing": "right" },
+        {
+          "type": "if",
+          "cond": { "flag": "rettung.honor" },
+          "then": [{ "type": "startDialog", "dialog": "nachklang" }],
+          "else": [{ "type": "startDialog", "dialog": "nachklang-ruhig" }]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r08.gab-wolltuch" },
+          "then": [{ "type": "startCutscene", "cutscene": "tuch-frage" }]
+        },
+        { "type": "startCutscene", "cutscene": "nachklang-ende" },
+        { "type": "changeRoom", "room": "platz", "spawn": "am-fenster" }
+      ]
     }
   ]
 }

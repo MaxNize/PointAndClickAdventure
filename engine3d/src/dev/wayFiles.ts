@@ -1,0 +1,18 @@
+// Lösungsweg und Wege des gewählten Spiels für den Browser. Erst beim Öffnen der Szenenauswahl geladen, sonst lüde jede Änderung an einem
+// Weg die Seite neu. Der übrige Inhalt kommt aus app/gameFiles.ts, dort fehlt der Lösungsweg mit Absicht.
+import type { NamedWay, Way } from "./marks.ts";
+
+const files = import.meta.glob<string>(["@content/walkthrough.json", "@content/../wege/*.json"], { query: "?raw", import: "default" });
+
+/** Der Lösungsweg zuerst, dann jeder Weg mit `marks`. Eine kaputte Datei fällt weg und steht in der Konsole. */
+export async function readWays(): Promise<NamedWay[]> {
+  const read = await Promise.all(Object.entries(files).map(async ([file, load]) => {
+    try { return pickWay(file, JSON.parse(await load()) as Way); } catch (e) { console.warn(`${file} liefert keine Szenen: ${String(e)}`); return []; }
+  }));
+  return read.flat().sort((a, b) => a.id.localeCompare(b.id));
+}
+
+function pickWay(file: string, way: Way): NamedWay[] {
+  if (file.endsWith("/walkthrough.json")) return [{ id: "", title: __GAME__.title, way }];
+  return way.marks ? [{ id: file.slice(file.lastIndexOf("/") + 1, -".json".length), title: way.marks, way }] : [];
+}

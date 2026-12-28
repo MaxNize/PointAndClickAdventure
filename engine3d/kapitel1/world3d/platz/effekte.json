@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "nacht": { "when": { "flag": "k1.s2.nacht" }, "drives": [{ "do": "mood", "mood": "platz-nacht", "ms": 0 }] }
+  }
+}

@@ -5,8 +5,9 @@ import type { ContentFiles } from "@engine/core/content/load.ts";
 import type { Condition, Effect, Room } from "@engine/core/schema/index.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { SILENT } from "../../tools/licht/key.mjs";
+import { extraIssues } from "./extraChecks.ts";
 import { joinContent, parseLayer, type Layer } from "./layer.ts";
-import { builtExtras, extraIssues, joinWorld, LAYER_FILES } from "./layerWorld.ts";
+import { joinWorld, LAYER_FILES } from "./layerWorld.ts";
 import { composeRooms } from "./room3d.ts";
 
 const say = (text: string): Effect => ({ type: "say", text }), at = { x: 10, y: 10 }, ROOM = "content/rooms/stube/room.json", START = "content/rooms/flur/room.json";
@@ -150,8 +151,6 @@ test("FA-E-53: Jeder Kasten einer Beigabe hängt an einem Raumteil, das die Schi
   assert.deepEqual(found(loose), ["room3d.extra-part assets.waage.grey[0].part"]);
   assert.deepEqual(found(extra("tag")), ["room3d.extra-part assets.waage.grey[0].part"], "ein Raumteil des Prologs gälte auch dort");
   assert.deepEqual(found(bare), ["room3d.extra-part assets.waage"]);
-  const { extras } = joinWorld(WORLD, { [EXTRA]: extra() }), built = (id: string) => builtExtras(extras, new Set([id])).map((i) => `${i.code} ${i.path}`);
-  assert.deepEqual([built("stube-huelle"), built("waage")], [[], ["room3d.extra-part assets.waage"]], "ein Modell hätte noch keine Bedingung");
 });
 
 test("FA-E-53: Eine Schicht darf im gebackenen Raum genau die Dateien haben, die nicht zum Lichtschlüssel zählen", () => {

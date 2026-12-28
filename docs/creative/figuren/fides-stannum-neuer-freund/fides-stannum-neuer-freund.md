@@ -16,6 +16,8 @@
 - **Kein öffentlicher Prozess:** Der Werwolf-Fall ist Vitas eigene Ermittlung, weil Regina nur ihr ihren Verdacht erzählt. Niemand klagt Fides an, nur Vita prüft ihn. Sie stößt selbst auf ihn, weil er im Freundeskreis plötzlich so still ist. *(Fabian, 2026-12-13, OP-86, OP-89, bekräftigt 2026-12-22)*
 - Angst hat er vor dem Kommunikator: Fides hat laut über die Bibliothekarin geredet, kurz danach fragte der ihn sehr freundlich, was er damit meint. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - Im Schatten der Tinktur redet er mit Vita und gibt ihr den ersten Hinweis auf die Bibliothekarin. Seine Angst ist zugleich der Beweis, dass er noch fühlt (K2-R09). *(Fabian, aus KI-Vorschlägen, OP-60, OP-95)*
+- **Das Treffen (K2-R09):** Er steckt Vita im Gang einen Zettel zu *(Fabian, 2026-12-27)*: „Heute Nacht. Bei dem, der nichts weitererzählt.“ Gemeint ist die goldene Statue von Reginas Bruder in der Halle. Hat er Angst, zittert er, und die Tinktur bröckelt von ihm ab. *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
+- **Nur bei vollem Vertrauen** erzählt er, dass der Kommunikator wissen wollte, wer noch so denkt. Er hat Vita nicht genannt. *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - Nennt Vita ihn dem Kommunikator, trifft es einen Unschuldigen: Akademieverweis auf Lebenszeit. Er will sich wieder „rein beten“ und wird dabei zum „Heiligen“. *(Fabian, 2026-12-11 und 2026-12-13, **Benedict mitsehen**)*
 
 ## Charakter
@@ -48,6 +50,8 @@
 - (Kapitel 1, erste Vorlesung) „Das glaubst du mir nie: Unser Professor steht seit zehn Minuten vor dem falschen Raum.“
 - (Kapitel 2, im Gang, aus K2-R09) „Nicht hier, sie sehen alles.“
 - (Kapitel 2, im Schatten) „Sie wusste genau, welches Buch ich hatte. Aber nicht mehr, dass wir darüber gelacht haben. Das glaubst du mir nie, oder?“
+- (K2-R09, bei vollem Vertrauen) „Er hat gefragt, wer noch so denkt. Ich habe gesagt: niemand. Dabei habe ich an dich gedacht. Das glaubst du mir nie, oder?“ Vita: „Doch.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
+- (K2-R09, wenn Vita den Splitter benutzt) „Woher weißt du das?“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
 

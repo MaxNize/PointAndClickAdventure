@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "heiltrank",
+  "name": "Heiltrank",
+  "result": "heiltrank",
+  "unlockedBy": "k1.s2.heilkunde",
+  "ingredients": ["Ringelblume", "Honig"],
+  "summary": "Heilt kleine Wunden.",
+  "page": 4,
+  "note": "Die Blume vorher waschen. WASCHEN."
+}

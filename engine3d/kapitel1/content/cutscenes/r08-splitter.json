@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-splitter",
+  "steps": [
+    { "type": "removeItem", "item": "splitter" },
+    { "type": "wait", "ms": 1200 },
+    { "type": "say", "text": "Nur ein kleiner Wunsch. Dass es reicht." },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Gold. Die Schale ist voll, bevor ich ausgeredet habe." },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "So einfach geht das? Wetten, ich krieg auch so einen?",
+      "speaker": "fortuna-cuprum-schueler-mit-schulden"
+    },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r08.gegangen" },
+    { "type": "say", "text": "Er nimmt zwei Stufen auf einmal. Man hört es bis hier." },
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k1.r08.vorbei" },
+    { "type": "wait", "ms": 1600 },
+    { "type": "clearFlag", "flag": "zeit.s2w3" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s2w5" },
+    { "type": "wait", "ms": 400 }
+  ]
+}

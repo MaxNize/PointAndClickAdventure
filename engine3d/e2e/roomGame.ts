@@ -71,7 +71,7 @@ export async function createRoomGame({ first, forceWebGL, keep = true }: { first
   runtime.events.on("roomEntered", ({ room }) => { const from = shown; shown = room; travel.start(from, room); });
   const features = startFeatures(ctx), exit = createRoomExit(stage, renderer, { features, actors, floorMirror, store });
   if (!keep) exit.keeper.keep = () => 0;
-  const draw = () => { nextFrame(renderer); pipeline.render(); }, previews = createPreviews({ stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); draw(); } });
+  const draw = () => { nextFrame(renderer); pipeline.render(); }, previews = createPreviews({ renderer, stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); draw(); } });
   const pass = warmPass(renderer, () => pipeline.scenePass);
 
   /** Ein Bild wie in der Schleife des Spiels */

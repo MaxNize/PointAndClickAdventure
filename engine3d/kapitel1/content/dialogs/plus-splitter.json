@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "plus-splitter",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Am Freitag ist mein Talent-Test." },
+        { "speaker": "plus-argentum-schulbully", "text": "Ich bitte dich ungern. Du verstehst sicher, wie ungern." }
+      ],
+      "options": [{ "id": "worum", "text": "Worum denn?", "next": "worum" }]
+    },
+    "worum": {
+      "lines": [
+        {
+          "speaker": "plus-argentum-schulbully",
+          "text": "Um deinen Splitter. Für einen Tag. Meiner ist aufgebraucht."
+        },
+        { "speaker": "placere-mel-schleimer", "text": "Aufgebraucht! Haha. … Ganz?" }
+      ],
+      "options": [
+        { "id": "ohne", "text": "Und wenn du ohne hingehst?", "next": "ohne" },
+        { "id": "behalten", "text": "Nein. Der bleibt bei mir.", "if": { "hasItem": "splitter" }, "next": "nein" },
+        { "id": "geben", "text": "Hier. Aber nur bis Freitag.", "if": { "hasItem": "splitter" }, "next": "ja" },
+        {
+          "id": "keinen",
+          "text": "Ich habe keinen mehr.",
+          "if": { "not": { "hasItem": "splitter" } },
+          "next": "keinen"
+        }
+      ]
+    },
+    "ohne": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Zu Hause steht für jedes Talent ein Teller auf dem Tisch." },
+        {
+          "speaker": "plus-argentum-schulbully",
+          "text": "Meiner steht schon da. Es wäre unhöflich, ihn wieder wegzuräumen."
+        }
+      ],
+      "options": [
+        { "id": "behalten", "text": "Nein. Der bleibt bei mir.", "if": { "hasItem": "splitter" }, "next": "nein" },
+        { "id": "geben", "text": "Hier. Aber nur bis Freitag.", "if": { "hasItem": "splitter" }, "next": "ja" },
+        {
+          "id": "keinen",
+          "text": "Ich habe keinen mehr.",
+          "if": { "not": { "hasItem": "splitter" } },
+          "next": "keinen"
+        }
+      ]
+    },
+    "nein": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Natürlich. Verzeih die Störung." },
+        { "speaker": "placere-mel-schleimer", "text": "Die Störung. Ha." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "rettung.plus" }]
+    },
+    "keinen": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Keinen. Du. Natürlich. Verzeih die Störung." },
+        { "speaker": "placere-mel-schleimer", "text": "Die Störung. Ha." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "rettung.plus" }]
+    },
+    "ja": {
+      "lines": [
+        { "speaker": "plus-argentum-schulbully", "text": "Das ist sehr freundlich. Ich vergesse so etwas nicht." }
+      ],
+      "effects": [{ "type": "removeItem", "item": "splitter" }, { "type": "setFlag", "flag": "k1.s2.verliehen" }]
+    }
+  }
+}

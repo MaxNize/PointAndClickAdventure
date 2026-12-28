@@ -152,6 +152,11 @@
               {
                 "type": "startCutscene",
                 "cutscene": "semester1-ende"
+              },
+              {
+                "type": "changeRoom",
+                "room": "zimmer",
+                "spawn": "start"
               }
             ],
             "else": [
@@ -186,6 +191,11 @@
               {
                 "type": "startCutscene",
                 "cutscene": "semester1-ende"
+              },
+              {
+                "type": "changeRoom",
+                "room": "zimmer",
+                "spawn": "start"
               }
             ],
             "else": [
@@ -481,6 +491,11 @@
               {
                 "type": "startCutscene",
                 "cutscene": "semester1-ende"
+              },
+              {
+                "type": "changeRoom",
+                "room": "zimmer",
+                "spawn": "start"
               }
             ],
             "else": [

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-abgelehnt",
+  "steps": [
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "say",
+      "text": "Ehrlich, kein Problem. Talente haben keine Schulden.",
+      "speaker": "fortuna-cuprum-schueler-mit-schulden"
+    },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Wetten, der Kommunikator hat heute noch Zeit?",
+      "speaker": "fortuna-cuprum-schueler-mit-schulden"
+    },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k1.r08.gegangen" },
+    { "type": "say", "text": "Er hat gelacht. Die linke Schale steht immer noch unten." },
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k1.r08.vorbei" },
+    { "type": "wait", "ms": 1600 },
+    { "type": "clearFlag", "flag": "zeit.s2w3" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s2w5" },
+    { "type": "wait", "ms": 400 }
+  ]
+}

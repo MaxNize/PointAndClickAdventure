@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "heilkunde",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Vita, nach vorn. Ein Knie, aufgeschlagen, voller Sand. Was zuerst?"
+        }
+      ],
+      "options": [
+        { "id": "leim", "text": "Mit Bindeleim schließen.", "next": "wunde-leim" },
+        { "id": "klaerwasser", "text": "Mit Klärwasser auswaschen.", "next": "puls" },
+        { "id": "verband", "text": "Einen Verband darum.", "next": "wunde-verband" }
+      ]
+    },
+    "wunde-leim": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Sehr gründlich. Und den Sand klebst du gleich MIT ein? Noch einmal, meine Liebe."
+        }
+      ],
+      "options": [
+        { "id": "klaerwasser", "text": "Mit Klärwasser auswaschen.", "next": "puls" },
+        { "id": "verband", "text": "Einen Verband darum.", "next": "wunde-verband" }
+      ]
+    },
+    "wunde-verband": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Ein hübscher Verband. Und darunter FAULT es. Noch einmal, meine Liebe."
+        }
+      ],
+      "options": [
+        { "id": "leim", "text": "Mit Bindeleim schließen.", "next": "wunde-leim" },
+        { "id": "klaerwasser", "text": "Mit Klärwasser auswaschen.", "next": "puls" }
+      ]
+    },
+    "puls": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Sauber. Sehr schön. Und jetzt rast der Puls. SCHNELL, was braucht er?"
+        }
+      ],
+      "options": [
+        { "id": "ruhe", "text": "Ruhe.", "next": "haut" },
+        { "id": "laufen", "text": "Bewegung, bis er müde ist.", "next": "puls-laufen" },
+        { "id": "mehr", "text": "Den doppelten Heiltrank.", "next": "puls-mehr" }
+      ]
+    },
+    "puls-laufen": {
+      "lines": [{ "speaker": "sanare-spina-heilkunde-professorin", "text": "Er ist ein Patient, Schatz. Kein HUND." }],
+      "options": [
+        { "id": "ruhe", "text": "Ruhe.", "next": "haut" },
+        { "id": "mehr", "text": "Den doppelten Heiltrank.", "next": "puls-mehr" }
+      ]
+    },
+    "puls-mehr": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Viel hilft viel. Dann ist er TOT. Aber lieb gemeint."
+        }
+      ],
+      "options": [
+        { "id": "ruhe", "text": "Ruhe.", "next": "haut" },
+        { "id": "laufen", "text": "Bewegung, bis er müde ist.", "next": "puls-laufen" }
+      ]
+    },
+    "haut": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Ruhe. Genau. Und seine Haut ist kalt und feucht. Nun?"
+        }
+      ],
+      "options": [
+        { "id": "wasser", "text": "Kaltes Wasser.", "next": "haut-wasser" },
+        { "id": "fenster", "text": "Ein Fenster öffnen.", "next": "haut-fenster" },
+        { "id": "decke", "text": "Eine Decke.", "next": "ende" }
+      ]
+    },
+    "haut-wasser": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Auf KALTE Haut? Setz dich kurz in den Schnee und denk nach, Liebes."
+        }
+      ],
+      "options": [
+        { "id": "fenster", "text": "Ein Fenster öffnen.", "next": "haut-fenster" },
+        { "id": "decke", "text": "Eine Decke.", "next": "ende" }
+      ]
+    },
+    "haut-fenster": {
+      "lines": [{ "speaker": "sanare-spina-heilkunde-professorin", "text": "Frische Luft, wie schön. ER FRIERT." }],
+      "options": [
+        { "id": "wasser", "text": "Kaltes Wasser.", "next": "haut-wasser" },
+        { "id": "decke", "text": "Eine Decke.", "next": "ende" }
+      ]
+    },
+    "ende": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Säubern, Ruhe, Wärme. Damit hältst du jeden fest, bis der Trank fertig ist. Gut, Vita."
+        }
+      ]
+    }
+  }
+}

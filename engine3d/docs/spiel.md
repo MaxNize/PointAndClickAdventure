@@ -9,6 +9,7 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `quality` | Voreinstellung `mittel`, `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst Hoch in 1440p mit FSR 0,57, bei WebGL2 Mittel in 1080p |
 | `gfx` | einzelne Einstellungen, z. B. `gfx=upscale:native,bloom:0,output:720p,fps:30`, siehe [Bildkette](bildkette.md#einstellungen). Vergleichsbilder immer mit `gfx=upscale:native` |
 | `backend` | `webgpu` (Vorgabe), `webgl` |
+| `szene` | Beginnt an einer Szene der Lösungswege, z. B. `?szene=korridor-abend`, nur im Entwicklungsserver ([Hilfen für Tester](handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |
 | `room`, `flags`, `items` | Startraum in Ruhe mit diesem Stand, z. B. `?room=maschinenraum&flags=maschinenraum.laeuft`. `onEnter` läuft dann nicht |
 | `ui=0` | ohne Oberfläche, für Bilder |
 | `muster` | nur zum Messen: `aus` nimmt allen Oberflächen das Muster, `aus:ziegel,dielen` nur diesen, `ohne-griffe` rechnet weiter, liest aber kein Rauschen, siehe [Leistung messen](bilder-und-messen.md#leistung-messen) |
@@ -19,8 +20,8 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `figuren` | `dunkel`, `farbig`: geht vor der gespeicherten Wahl |
 | `leistung` | `1` zeigt die Leistungsanzeige, `0` nicht: geht vor der gespeicherten Wahl |
 | `physics=0` | Zahnräder in der Glaskugel und Kette stehen still |
-| `figur=lio` oder `vita` | wen man spielt, geht vor der letzten Wahl vom Titel und wird nicht gespeichert. Ab „Eintreten“ steht die Figur fest |
-| `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel |
+| `figur=lio` oder `vita` | wen man spielt, geht vor der letzten Wahl vom Titel und wird nicht gespeichert. Mit einem Spielstand gilt dessen Figur. Ab „Eintreten“ steht die Figur fest |
+| `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel. Mit `title=0`, `ui=0`, `room`, `flags` oder `items` liest und schreibt das Spiel keinen [Spielstand](vertrag/spielstand.md) |
 
 Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, nur „Figurenmodelle“ gilt erst ab dem nächsten Start, siehe [Bildkette](bildkette.md#grafikmenü).
 
@@ -73,13 +74,13 @@ Ein Teil exportiert aus `src/features/<name>/index.ts` eine Funktion `Feature` (
 
 **Lio oder Vita:** Gewählt wird auf dem Titelschild (`src/ui/title/PlayerChoice.tsx`), gemerkt in `src/app/playerStore.ts`. Der Wechsel wirkt sofort, noch hinter dem Titel: `dressPlayer.ts` ruft `runtime.replaceContent` mit der Fassung aus `spielfigur3d/` und `actors.setPlayer`. Beide Körper stehen von Anfang an unter derselben Gruppe `ctx.actor("player").root` und wärmen gemeinsam vor, mit dem Kapitel verlässt der nicht gewählte die Szene. Deshalb stockt nichts, und Regie, Klang und Türfahrt merken nichts. Neue Szenen fragen nach `PLAYER`, nie nach `lio`. `stage.rooms[].def` bleibt Lios Fassung mit Vita als Gast, Texte und Figuren kommen aus `runtime.content`. Klicktest mit ihr: `npm run e2e -- --only haupt --figur vita`.
 
-**Titel und Übergang:** Der Titel (`src/ui/title`) zeigt den Ladestand, das Kapitel beginnt nach „Eintreten“. Ohne Zutun schwingen dann die Türen auf. Die Regie ersetzt den Übergang über `src/ui/title/gate.ts`. Der Kern steht, bis das Versprechen erfüllt ist:
+**Titel und Übergang:** Ein Spiel darf einen eigenen Titel mitbringen (`Title` in `src/world/gameExtras.ts`), das Hauptspiel zeigt dort sein [Hauptmenü](hauptmenue.md). Er bekommt den Ton des Spiels als `sound` (Lautstärke, Musik, stumm), sobald die Welt steht, vor `ready`. Solange ein Titel deckt, zeichnet die Engine nicht, und die Räume sind still (`src/app/behindTitle.ts`). Der Titel der Demo (`src/ui/title`) zeigt den Ladestand, das Kapitel beginnt nach „Eintreten“. Ohne Zutun schwingen dann die Türen auf. Die Regie ersetzt den Übergang über `src/ui/title/gate.ts`. Der Kern steht, bis das Versprechen erfüllt ist:
 
 ```ts
 const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); await auffaltung(); });
 ```
 
-**Grafikkarte weg:** Reißt die Verbindung ab, meldet `src/render/deviceLoss.ts` es allen, die zuhören. Die Bildschleife (`src/app/frameLoop.ts`) hält an, der Klang verstummt, und `src/ui/loss` legt ein Fenster mit „Neu laden“ über alles, auch beim Laden und im Titel. Figurenraum, Betrachter und Probeszene hängen dasselbe Fenster über `src/ui/loss/standalone.tsx` ein. Beim Verlassen der Seite bleibt es zu. Die 3D-Fassung speichert keinen Spielstand, deshalb sagt das Fenster, dass das Spiel von vorn beginnt. Kommt das Speichern dazu, gehört der Satz geändert. `npm run e2e:verlust` beendet dafür den Grafikprozess seines Browsers in WebGPU und WebGL2, mit `-- --spiel hauptspiel` im Hauptspiel.
+**Grafikkarte weg:** Reißt die Verbindung ab, meldet `src/render/deviceLoss.ts` es allen, die zuhören. Die Bildschleife (`src/app/frameLoop.ts`) hält an, der Klang verstummt, und `src/ui/loss` legt ein Fenster mit „Neu laden“ über alles, auch beim Laden und im Titel. Figurenraum, Betrachter und Probeszene hängen dasselbe Fenster über `src/ui/loss/standalone.tsx` ein. Beim Verlassen der Seite bleibt es zu. Gibt es einen [Spielstand](vertrag/spielstand.md), sagt das Fenster, dass es dort weitergeht, und bietet daneben „Neues Spiel“ an. Sonst beginnt das Spiel von vorn. `npm run e2e:verlust` beendet dafür den Grafikprozess seines Browsers in WebGPU und WebGL2, mit `-- --spiel hauptspiel` im Hauptspiel.
 
 **Aussehen:** `src/ui/styles` kleidet die Teile der Engine über `.game3d …` ein, die Engine bleibt unberührt. Farben und Maße stehen in `theme.css`, die Maße und was Seiten ohne Spiel davon brauchen in `tokens.css`: `--u` ist ein Bildpunkt bei 1920 × 1080, Schrift hat immer eine Untergrenze (`max(16px, …)`). Zeichen für Menü und Mauszeiger kommen aus `src/ui/icons.ts`.
 

@@ -57,7 +57,7 @@ Diese Punkte ändern Entscheidungen von Benedict. Er sollte zustimmen, bevor sie
 11. Das Angebot im Finale ist ewiges Leben mit unendlicher Macht durch Verbindung mit dem Meteor (statt Reichtum für Seele und Splitter, EN-15). *(Fabian, 2026-12-12, OP-36)*
 12. Das Wesen spricht im Finale nicht durch den Professor (statt „Das Wesen spricht durch ihn“, EN-15). Sonst spricht es weiter nur durch andere (KI-05). *(Fabian, 2026-12-12, OP-37)*
 13. Im Midas-Ende lebt Vita ewig als Hülle des Wesens in einer goldenen Welt (statt „so reich wie versprochen, in einer Welt ohne Menschen“, EN-06). *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-78)*
-14. Das Wesen meldet sich bei Vita als fremder Text und spricht in Kapitel 3 offen (statt „Spricht nie selbst, nur durch andere“, KI-05). *(Fabian, aus einem KI-Vorschlag, 2026-12-22, EN-23)*
+14. Das Wesen meldet sich bei Vita als fremder Text und spricht in Kapitel 3 offen (statt „Spricht nie selbst, nur durch andere“, KI-05). *(Fabian, aus einem KI-Vorschlag, 2026-12-22, EN-23)* Neu dazu: In Guttas Labor (K3-R01) spricht es als Stimme in Vitas Kopf und kann lügen, erkennbar am „wir“ *(Fabian, teils aus KI-Vorschlägen, 2026-12-27)*.
 15. Der Klassenclown *Dominae Feroces* ist die einzige Ausnahme von der Namensregel (NA-15). *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 
 ## Fabian mitsehen

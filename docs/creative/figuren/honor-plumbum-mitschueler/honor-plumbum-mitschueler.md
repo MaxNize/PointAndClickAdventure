@@ -20,7 +20,9 @@
 - **In K1-R01** sucht auch er nach dem Professor, wenn Vita den Schlüssel falsch geklebt hat *(Fabian, 2026-12-23)*.
 - **Wie er aufs Beten kommt:** Hilft Vita mit Splitter, sagt sie ihm nebenbei: „Ein Splitter ist ja nur ein Stück vom Incendium.“ Beim zweiten Durchspielen merkt man, dass sie ihn selbst darauf gebracht hat. *(Fabian, aus einem KI-Vorschlag, 2026-12-22, OP-17)*
 - Als Homunkulus ist er am Jahresende beim Nachklang im Zimmer dabei, freundlich wie immer, nur etwas fehlt. *(Fabian, aus einem KI-Vorschlag, 2026-12-22, ST-33)*
+- **In Kapitel 2 als Homunkulus:** Er lobt Vita im Vorbeigehen. Sie wartet auf die Punkte, es kommen keine. *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - Gerettet sagt er bei der Jahresabschlussfeier einen leisen Dankessatz. *(Fabian, ST-29)* Als Homunkulus sagt er auch etwas, nur der Ton ist anders. *(Fabian, 2026-12-10, OP-44)*
+- **In Kapitel 3 (K3-R03),** wenn gerettet: Beim Hinausschleichen hat er die Tür zum Keller vorbereitet *(Fabian, 2026-12-27)*. Hilft an dieser Station niemand, steht er dort als Homunkulus, lächelt und fragt: „Wohin gehst du?“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Charakter
 
@@ -53,6 +55,7 @@
 - (Kapitel 1, letzter Abend in Semester 1) „Meine Mutter hängt meine Noten an die Tür. Außen. Damit die Nachbarn sie sehen.“
 - (Jahresabschlussfeier, gerettet, leise) „Ich hab überlegt, heimlich öfter zum Incendium zu gehen. Jetzt kann ich es einfach selbst.“
 - (Jahresabschlussfeier, Homunkulus) „Danke für deine Hilfe damals. Sie war hilfreich.“
+- (K3-R03, gerettet) „Die Tür klemmt nicht mehr. Neun von zehn Punkten. Sie quietscht noch.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
 

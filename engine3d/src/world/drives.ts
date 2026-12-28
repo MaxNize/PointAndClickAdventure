@@ -62,8 +62,8 @@ const CHANNEL = { emit: "emitters", light: "lights", sound: "sounds" } as const;
 const LAMP_MS = 300;
 const pulseMs = (d: Drive) => (d.do === "mood" || d.do === "liquid" ? d.forMs : undefined);
 
-export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit) => void = () => {}, clipSeconds: ClipSeconds = () => undefined): RoomDrives {
-  const motions = createMotions(room);
+export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit) => void = () => {}, clipSeconds: ClipSeconds = () => undefined, calm?: () => boolean): RoomDrives {
+  const motions = createMotions(room, calm);
   const entries: Entry[] = allDrives(room).map(({ drive, key }) => ({ drive, key, on: false }));
   /** Leuchten desselben Teils oder Signals, davon hat eine Lampe Rampe und Flackern */
   const glowOf = ({ key }: Entry) => entries.find((e): e is Entry & { drive: GlowDrive } => e.key === key && e.drive.do === "glow")?.drive;

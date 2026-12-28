@@ -25,11 +25,12 @@ const LOOK: Record<Hour, Look> = {
 };
 const BASE = heightAt(HORIZON, SKY);
 
-export function skyTone(kit: Kit, hour: Hour, s: number, y: number): Tone {
+/** `drift`: andere Wolken, damit ein zweiter Raum nicht denselben Ausschnitt zeigt */
+export function skyTone(kit: Kit, hour: Hour, s: number, y: number, drift = 0): Tone {
   const stops = STOPS[hour], look = LOOK[hour], h = y - BASE, k = Math.max(1, stops.findIndex(([at]) => at > h)), [a, from] = stops[k - 1], [b, to] = stops[k];
   const tone = mix(rgb(from), rgb(to), (h - a) / (b - a)), [lx, ly] = isDay(hour) ? SUN : MOON, away = Math.hypot((s - lx * scaleAt(SKY)) * 0.8, y - heightAt(ly, SKY));
   // Lange Wolkenbänder, zur Lichtseite hin mit hellem Rand
-  const at = (q: number) => kit.noise(s * 0.1 + (isDay(hour) ? 4 : 11), q * 0.36, 2) * 0.72 + kit.noise(s * 0.34, q * 1.1, 6) * 0.28, cloud = clamp((at(h) - look.from) * look.hard) * clamp(h / 1.1) * clamp((26 - h) / 14);
+  const at = (q: number) => kit.noise((s + drift) * 0.1 + (isDay(hour) ? 4 : 11), q * 0.36, 2) * 0.72 + kit.noise((s + drift) * 0.34, q * 1.1, 6) * 0.28, cloud = clamp((at(h) - look.from) * look.hard) * clamp(h / 1.1) * clamp((26 - h) / 14);
   const edge = clamp((at(h) - at(h - 0.8)) * look.rim) * clamp(1.15 - away / 26);
   return mix(mix(tone, mix(mix(rgb(look.cloud), tone, clamp(h / 24)), rgb(look.lit), edge * look.gleam), cloud * look.cover), rgb(look.glow), Math.exp(-away * look.wide) * look.strong);
 }

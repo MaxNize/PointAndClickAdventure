@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "zimmer",
+    "player": { "x": 770, "y": 350, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "lehrgang.betreten",
+      "rezeptbuch.erhalten",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "honor.vorgestellt",
+      "vorlesung.kennengelernt",
+      "vorlesung.professor-da",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "gebet.gesprochen",
+      "k1.r01.geloest",
+      "k1.w2.begonnen",
+      "k1.w2.freunde",
+      "k1.r02.begonnen",
+      "k1.r02.vorbei",
+      "k1.r03.begonnen",
+      "k1.r03.vorbei",
+      "ordo.gesehen",
+      "k1.w2.vitrine",
+      "k1.w2.schlaf",
+      "k1.w4.leihzettel",
+      "k1.r09.begonnen",
+      "k1.r09.geloest",
+      "k1.r07.begonnen",
+      "k1.r07.geloest",
+      "festsaal.betreten",
+      "k1.w20.honor-weg",
+      "k1.w20.schlaf",
+      "k1.s2.ferien",
+      "k1.s2.w2",
+      "k1.s2.incendiumkunde",
+      "fortuna.vorgestellt",
+      "k1.r08.begonnen",
+      "zeit.s2w3",
+      "k1.r08.schulden",
+      "k1.r08.stein"
+    ],
+    "inventory": [
+      { "item": "splitter", "count": 1 },
+      { "item": "pruefungspreis", "count": 1 },
+      { "item": "bindeleim", "count": 1 }
+    ]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-alchemiebuch", "verb": "take" },
+    { "do": "interact", "target": "hotspot-haarspange", "verb": "take" },
+    { "do": "interact", "target": "hotspot-wolltuch", "verb": "take" },
+    { "do": "interact", "target": "hotspot-waage", "verb": "use" },
+    { "do": "choose", "option": "spange" },
+    { "do": "choose", "option": "zurueck" },
+    { "do": "choose", "option": "buch" },
+    { "do": "choose", "option": "spange" },
+    { "do": "choose", "option": "geben" },
+    { "do": "choose", "option": "klaerwasser" },
+    { "do": "choose", "option": "ruhe" },
+    { "do": "choose", "option": "decke" }
+  ],
+  "expect": {
+    "flags": ["rettung.fortuna", "k1.r08.gab-buch-und-spange", "k1.s2.heilkunde", "k1.s2.w5-vorbei", "zeit.s2w5"],
+    "without": ["zeit.s2w3", "zeit.s2w1", "tag.abend", "wolltuch", "alchemiebuch", "haarspange"],
+    "items": ["pruefungspreis", "splitter"],
+    "ended": false
+  }
+}

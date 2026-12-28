@@ -4,6 +4,7 @@ import { createInk, crown, type Ink } from "./foliage.ts";
 import { clamp, smooth, type V3 } from "./plan.ts";
 import { DISTANT, dress } from "./shapes.ts";
 import { dice } from "./soil/fields.ts";
+import { AFAR } from "./tones.ts";
 
 const RAD = Math.PI / 180;
 /** Azimut (Grad, von −z nach +x), den das Bild unter dem Zitat sieht, samt Rand */
@@ -16,12 +17,12 @@ const free = (azimuth: number) => Math.max(smooth(SHY.from, SHY.from - 16, azimu
 /** `wood`: Wipfel auf dem Kamm, Höhe in m */
 type Ridge = { r: number; tall: number; low: number; color: string; seed: number; wood: number };
 const RIDGES: readonly Ridge[] = [
-  { r: 290, tall: 4, low: -5.6, color: "#33201d", seed: 1, wood: 0 },
-  { r: 400, tall: 11, low: -4.6, color: "#432827", seed: 2, wood: 8 },
-  { r: 520, tall: 19, low: -4.2, color: "#52312d", seed: 5, wood: 9 },
-  { r: 660, tall: 29, low: -3.2, color: "#623b34", seed: 3, wood: 9 },
-  { r: 830, tall: 44, low: -8, color: "#6f443b", seed: 9, wood: 10 },
-  { r: 1040, tall: 64, low: -1, color: "#7d4e43", seed: 4, wood: 0 },
+  { r: 290, tall: 4, low: -5.6, color: AFAR.ridges[0], seed: 1, wood: 0 },
+  { r: 400, tall: 11, low: -4.6, color: AFAR.ridges[1], seed: 2, wood: 8 },
+  { r: 520, tall: 19, low: -4.2, color: AFAR.ridges[2], seed: 5, wood: 9 },
+  { r: 660, tall: 29, low: -3.2, color: AFAR.ridges[3], seed: 3, wood: 9 },
+  { r: 830, tall: 44, low: -8, color: AFAR.ridges[4], seed: 9, wood: 10 },
+  { r: 1040, tall: 64, low: -1, color: AFAR.ridges[5], seed: 4, wood: 0 },
 ];
 const crest = ({ tall, low, seed }: Ridge, azimuth: number): number => {
   const a = azimuth * 0.11 + seed * 7.3, side = free(azimuth), roll = 0.5 + 0.28 * Math.sin(a) + 0.15 * Math.sin(a * 2.7 + 1.3) + 0.05 * Math.sin(a * 7.9 + seed) + 0.018 * Math.sin(a * 19 + seed * 2);

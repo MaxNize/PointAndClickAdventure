@@ -26,6 +26,36 @@
       "target": [4.7, 1.38, 1.2],
       "fov": 32
     },
-    "gespraech-letzter-abend-knoten-start": { "position": [3.95, 1.3, 4.8], "target": [3.95, 1.1, 1.3], "fov": 34 }
+    "gespraech-letzter-abend-knoten-start": { "position": [3.95, 1.3, 4.8], "target": [3.95, 1.1, 1.3], "fov": 34 },
+    "gespraech-r08-fortuna-fortuna-cuprum-schueler-mit-schulden": {
+      "position": [3.7, 1.5, 3.1],
+      "target": [4.7, 1.38, 1.2],
+      "fov": 32
+    },
+    "gespraech-r08-fortuna-player": { "position": [5.1, 1.5, 3.1], "target": [3.85, 1.42, 1.75], "fov": 32 },
+    "gespraech-nachklang-regina-aurum-zimmerpartnerin": {
+      "position": [3.11, 1.5, 2.99],
+      "target": [3.71, 1.38, 1.23],
+      "fov": 32
+    },
+    "gespraech-nachklang-honor-plumbum-mitschueler": {
+      "position": [3.85, 1.5, 2.9],
+      "target": [4.7, 1.38, 1.2],
+      "fov": 32
+    },
+    "gespraech-nachklang-player": { "position": [4.4, 1.5, 2.75], "target": [3.2, 1.42, 1.65], "fov": 32 },
+    "gespraech-nachklang-knoten-start": { "position": [3.95, 1.3, 4.8], "target": [3.95, 1.1, 1.3], "fov": 34 },
+    "gespraech-nachklang-ruhig-regina-aurum-zimmerpartnerin": {
+      "position": [3.11, 1.5, 2.99],
+      "target": [3.71, 1.38, 1.23],
+      "fov": 32
+    },
+    "gespraech-nachklang-ruhig-honor-plumbum-mitschueler": {
+      "position": [3.85, 1.5, 2.9],
+      "target": [4.7, 1.38, 1.2],
+      "fov": 32
+    },
+    "gespraech-nachklang-ruhig-player": { "position": [4.4, 1.5, 2.75], "target": [3.2, 1.42, 1.65], "fov": 32 },
+    "gespraech-nachklang-ruhig-knoten-start": { "position": [3.95, 1.3, 4.8], "target": [3.95, 1.1, 1.3], "fov": 34 }
   }
 }

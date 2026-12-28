@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "semester2-woche10",
+  "steps": [
+    { "type": "wait", "ms": 6400 },
+    { "type": "say", "text": "Mein Buch liegt noch im Lehrsaal. Ohne das Buch bin ich nur jemand mit Tasche." }
+  ]
+}

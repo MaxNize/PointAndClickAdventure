@@ -53,7 +53,7 @@ test("FA-E-37: Im Professorenzimmer ist Vita in jedem Gespräch frei zu sehen, v
   const game = play(t), { cameras } = worlds.get(ROOM)!;
   game.enter(ROOM, SEARCH);
   const talks = talksOf(roomOf(ROOM));
-  assert.deepEqual([...new Set(talks.map((k) => k.dialog))].sort(), ["r01-tipps", "r01-tuer"]);
+  assert.deepEqual([...new Set(talks.map((k) => k.dialog))].sort(), ["r01-tipps", "r01-tuer", "r06-lager"]);
   assert.deepEqual([...new Set(talks.flatMap((k) => badShot(game, ROOM, k, "player")))], []);
   const { frame } = game.stage.active, eye = frame.toWorld([900 + 0.34 * 200, 0.1 * 200], 1.05);
   for (const { dialog } of talks.filter((k) => speakersOf(k.dialog).includes(CRETA))) {

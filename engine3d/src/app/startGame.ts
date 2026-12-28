@@ -25,7 +25,7 @@ import { createWarmup } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { visibleMeshes } from "../ui/hover/parts.ts";
 import { warmUp } from "../ui/warmUp.ts";
-import { createAfterBook } from "./afterBook.ts"; import { setBeginning } from "./beginning.ts"; import { watchCanvasSize } from "./canvasSize.ts";
+import { createAfterBook } from "./afterBook.ts"; import { restBehindTitle } from "./behindTitle.ts"; import { placeOfStart, setBeginning, startsAnew } from "./beginning.ts"; import { watchCanvasSize } from "./canvasSize.ts";
 import type { GameContent } from "./content.ts";
 import { keepDisplay } from "./displayStore.ts";
 import { keepPlayerDressed } from "./dressPlayer.ts";
@@ -53,12 +53,8 @@ export type { Game } from "./game.ts";
 const MAX_STEP = 0.1;
 
 export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, palettes, figures: specs, nightLook, looks, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
-  const { game } = content;
-  if (!game) throw new Error("content.game-missing: game.json fehlt");
-  const startRoom = options.room ?? game.startRoom;
-  if (!content.rooms.has(startRoom)) throw new Error(`Raum „${startRoom}“ gibt es nicht. Es gibt: ${[...content.rooms.keys()].join(", ")}`);
-  const spawn = startRoom === game.startRoom ? game.startSpawn : Object.keys(content.rooms.get(startRoom)!.def.spawns)[0]!;
-  const host = createRuntimeHost(createRuntime(variants.get(player.value)!, { room: startRoom, spawn }));
+  const startAt = placeOfStart(content, options), startRoom = startAt.room;
+  const host = createRuntimeHost(createRuntime(variants.get(player.value)!, startAt));
   const { runtime } = host;
   setBeginning(runtime, options, layer);
 
@@ -91,7 +87,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const transit = createTravel({ host, stage, actors, camera, view, events, ready: (room) => rooms.ready(room), look: viewState });
   const pipeline = createPipeline({ renderer, scene, camera, quality: qualityOf(graphics.values, options.antialias), noTemporal: options.antialias === "aus", ...(options.mood === "aus" && { grade: false }), calm: createCalm({ runtime, transit, camera }) });
   const lightShafts = createLightShafts(stage, pipeline), contactLight = createContactLight(stage, pipeline), floorMirror = createFloorMirror(stage, pipeline, actors.lagging), highlight = createHighlight({ renderer, camera, pipeline });
-  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, floors: floorMirror, held: createHeldPlaces(), baked };
+  const ctx: WorldContext = { host, stage, scene, camera, renderer, pipeline, settings, events, view: viewState, actor: actors.view, floors: floorMirror, held: createHeldPlaces(), baked, resumed: options.saved !== undefined };
   const interactions = trackInteractions(host, events, actors.faceTarget);
 
   await area.ready;
@@ -133,7 +129,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const features = startFeatures(ctx), exit = createRoomExit(stage, renderer, { features, actors, floorMirror, store: files.store });
   const rebuild = applyGraphics({ graphics, pipeline, lamps: stage.lamps, resize: () => { resized = true; }, antialias: options.antialias, newPass: exit.keeper.clear });
   // Bis zum Ende des Aufwärmens darf nichts zeichnen, sonst baut three die Programme nacheinander statt im Hintergrund.
-  const previews = createPreviews({ stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); pipeline.render(); } });
+  const previews = createPreviews({ renderer, stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); pipeline.render(); } });
   const turns: (() => void)[] = [];
   // Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und hier stört das niemanden.
   const surface = options.ui ? warmUp(ctx, { drawings }).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
@@ -152,7 +148,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   highlight.update(1);
 
   const listeners = new Set<(t: FrameTime) => void>();
-  let frozen = false, started = false;
+  let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild, () => [graphics.values, player.value]);
   let shot: (() => void) | undefined;
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
@@ -172,11 +168,11 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     shot?.();
     camera.updateMatrixWorld();
     [lightShafts, contactLight].forEach((follow) => follow(dtSec + transit.skipped));
-    floorMirror();
+    rest.next(); rest.draw(floorMirror);
     setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);
-    pipeline.render();
+    rest.draw(pipeline.render);
     rooms.turn(dtSec);
   };
   let meter: FrameMeter | undefined;
@@ -204,7 +200,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
       started = true;
       player.lock();
       actors.keepPlayer();
-      if (!options.room) runtime.start();
+      if (startsAnew(options)) runtime.start();
     },
     freeze(at) { frozen = at !== undefined; if (at !== undefined) frame(Math.max(0, at - time), 0); },
     step: (dtSec) => frame(dtSec, dtSec * 1000),

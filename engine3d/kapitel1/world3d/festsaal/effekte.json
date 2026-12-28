@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "covers": {
+    "aussicht": [ "part:aussicht-regen", "part:aussicht-sommernacht" ]
+  }
+}

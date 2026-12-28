@@ -6,16 +6,19 @@ import { BufferAttribute, BufferGeometry, Color, MathUtils } from "three/webgpu"
 type V3 = readonly [number, number, number];
 const LEFT = -2.1, RIGHT = 0.9, NEAR = -0.05, FAR = -9, TOP = 3.4, DADO = 1.02, SKIN = 0.55;
 const CANDLES: readonly V3[] = [...[-1.5, -3.6, -5.7, -7.8].map((z): V3 => [LEFT + 0.16, 1.78, z]), ...[-3.13, -5.1, -7.07].map((z): V3 => [RIGHT - 0.3, 2.08, z])];
-const FLAME = new Color("#ffb45a"), PLASTER = new Color("#8a4a3c"), WOOD = new Color("#3c2018"), FLOOR = new Color("#6a4634"), NIGHT = new Color("#3a2c62");
+const FLAME = new Color("#ffb45a"), PLASTER = new Color("#6c4668"), WOOD = new Color("#3c2018"), FLOOR = new Color("#6a4634"), NIGHT = new Color("#4c3078");
 
-/** Licht der Kerzen an einem Punkt, dazu ein Rest Violett, damit nichts ins Schwarze fällt. `n` zeigt in den Gang. */
+/** Wie im Korridor des Prologs: Die Kerzen sind kleine Inseln, dazwischen ist es violett. */
+const CANDLE = 0.6, DUSK = 0.75;
+
+/** Licht der Kerzen an einem Punkt, dazu das Violett des Gangs, damit nichts ins Schwarze fällt. `n` zeigt in den Gang. */
 export function litAt(p: V3, n: V3, tone: Color): Color {
   let sum = 0;
   for (const c of CANDLES) {
     const d = [c[0] - p[0], c[1] - p[1], c[2] - p[2]] as const, far = Math.hypot(...d);
     sum += (0.25 + 0.75 * Math.max(0, (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) / (far + 1e-6))) / (0.25 + far * far);
   }
-  return new Color(tone.r * (FLAME.r * sum + NIGHT.r * 0.5), tone.g * (FLAME.g * sum + NIGHT.g * 0.5), tone.b * (FLAME.b * sum + NIGHT.b * 0.5));
+  return new Color(tone.r * (FLAME.r * sum * CANDLE + NIGHT.r * DUSK), tone.g * (FLAME.g * sum * CANDLE + NIGHT.g * DUSK), tone.b * (FLAME.b * sum * CANDLE + NIGHT.b * DUSK));
 }
 
 /** Eine Fläche zwischen vier Ecken, fein genug geteilt für die Lichthöfe */

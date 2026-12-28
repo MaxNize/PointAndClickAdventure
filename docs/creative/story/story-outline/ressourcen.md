@@ -14,7 +14,7 @@ Was die Welt antreibt, was wertvoll ist und wie das zum Alchemiesystem im Spiel 
   - **Verwandlung:** Gegenstände und Hindernisse verwandelt er sofort. Ein goldener Schimmer bleibt.
   - **Wissen:** kommt als fremde Erinnerung des Wesens. Die Quelle ist immer ein Splitter oder Homunkulus in der Nähe, durch sie hört und sieht das Wesen.
   - **Schutz:** Muss Vita an einem Homunkulus vorbei, sieht er sie an und lässt sie gehen. Das Wesen schützt seinen Wirt *(Fabian, 2026-12-12)*.
-  - **Steigerung** wie bei den Hinweisen (EN-01): In Kapitel 1 glaubt Vita, sie hätte es selbst gewusst. In Kapitel 2 sagt sie: „Ich weiß es einfach. Nur nicht, woher.“ In Kapitel 3 spricht das Wesen offen.
+  - **Steigerung** wie bei den Hinweisen (EN-01): In Kapitel 1 glaubt Vita, sie hätte es selbst gewusst. In Kapitel 2 sagt sie: „Ich weiß es einfach. Nur nicht, woher.“ In Kapitel 3 spricht das Wesen offen, in K3-R01 sagt es nach dem Splitter: „Wir danken.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
   - Wirkung je Rätsel: Splitter-Felder in [raetsel/](../game/raetsel/README.md).
 - **Warnzeichen** erst kurz vor zu spät: graue Dialogoptionen ohne Erklärung, Schwindel nach dem Benutzen. *(Benedict, EN-21)*
 - **Menge:** etwa zwei pro Kapitel (Arbeitsannahme). *(Benedict, RS-09)*
@@ -54,4 +54,4 @@ Regeln für die Umsetzung:
 | RS-04, RS-05 | Womit läuft der Steampunk, wer baut die Maschinen? | – |
 | RS-06 | Was macht das Pilger-Gold mit der Wirtschaft? | Gebetssteuer, einmal pro Woche, Gold im Tresor statt im Umlauf |
 | RS-07 | Kommen Spielressourcen aus dem Meteor? | nur als Erzählung, ohne Spielfolge |
-| RS-08 | Welche Zutaten gibt es? | Für Prolog und Kapitel 1 entschieden: Harz, Nährschlamm, Quellwasser, Holzkohle, Schwerspat, Ringelblume, Honig *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*, siehe [Gegenstandsliste](../game/gegenstandsliste.md#rezepte). Offen: die Zutaten der Rezepte aus Kapitel 2. Nährschlamm ist auch der Körper der Homunkuli. |
+| RS-08 | Welche Zutaten gibt es? | Für Prolog und Kapitel 1 entschieden: Harz, Nährschlamm, Quellwasser, Holzkohle, Schwerspat, Ringelblume, Honig *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*, siehe [Gegenstandsliste](../game/gegenstandsliste.md#rezepte). Für Kapitel 2: Lampenruß, Harz, Eiklar, Glimmer *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. Nährschlamm ist auch der Körper der Homunkuli. |
