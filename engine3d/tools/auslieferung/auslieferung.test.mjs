@@ -35,7 +35,10 @@ test("FA-E-61: Der Build enthält nur die Spielseite, Modelle und Licht des Prol
   assert.equal(built.status, 0, built.stderr);
   assert.deepEqual(shipped.filter((f) => f.endsWith(".html")), ["index.html"]);
   assert.deepEqual(shipped.filter((f) => f.startsWith("licht/")).sort(), ["korridor", "pruefungssaal", "zimmer"].flatMap((r) => [`licht/${r}.bin`, `licht/${r}.json`]));
-  assert.deepEqual(shipped.filter((f) => !/^(index\.html|assets\/[\w-]+(\.worker-[\w-]+)?\.(js|css)|[\w-]+\.glb|licht\/[\w-]+\.(json|bin))$/.test(f)), []);
+  assert.deepEqual(shipped.filter((f) => !/^(index\.html|assets\/[\w-]+(\.worker-[\w-]+)?\.(js|css)|assets\/[\w-]+\.avif|[\w-]+\.glb|licht\/[\w-]+\.(json|bin))$/.test(f)), []);
+  // Bilder des Ladebildschirms: nur Räume des Prologs. Die von Kapitel 1 liegen im selben Ordner und verrieten, wohin es geht.
+  const pictures = shipped.filter((f) => f.endsWith(".avif")).map((f) => path.basename(f).split("-")[0]);
+  assert.deepEqual([...new Set(pictures)].sort(), ["korridor", "zimmer"]);
   for (const id of ["vita", "vita-fein", "rezeptbuch", "zimmer-huelle", "gefaehrt", "bindeleim"]) assert.ok(shipped.includes(`${id}.glb`), id);
   for (const id of ["foyer-huelle", "lehrsaal-huelle", "lio"]) assert.ok(SOURCES.includes(id) && !shipped.includes(`${id}.glb`), id);
 });
