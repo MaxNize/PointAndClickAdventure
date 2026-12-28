@@ -161,7 +161,8 @@
         { "do": "pose", "motion": "r05-weich-kommt" },
         { "do": "pose", "motion": "r05-weich-geht" },
         { "do": "pose", "motion": "r05-flamme-brennt" },
-        { "do": "glow", "node": "pivot:r05-flamme", "on": 0.7, "off": 0, "ms": 200, "flicker": { "hz": 7, "depth": 0.3 } }
+        { "do": "glow", "node": "pivot:r05-flamme", "on": 0.7, "off": 0, "ms": 200, "flicker": { "hz": 7, "depth": 0.3 } },
+        { "do": "sound", "sound": "schwefel-weich" }
       ]
     },
     "r05-truebe": {
