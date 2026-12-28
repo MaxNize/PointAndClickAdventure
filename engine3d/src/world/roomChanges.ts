@@ -1,16 +1,17 @@
-// Alle Raumwechsel, die der Inhalt kennt: Ausgänge und `changeRoom`, auch in Dialogen, Sequenzen und Handlungszählern, die jemand in einem
+// Alle Raumwechsel, die der Inhalt kennt: Ausgänge und `changeRoom`, auch in Dialogen, Sequenzen, Handlungszählern und Waagen, die jemand in einem
 // Raum beginnt. Verfolgt wird, in welchem Raum die Spielfigur dabei steht: Führt eine Sequenz erst nach B und dann nach C,
 // sind das A → B und B → C, nicht A → C. Bedingungen zählen nicht, jeder Zweig gilt als möglich.
 import type { ContentIndex } from "@engine/core/content/load.ts";
+import { isScaleEffect, scaleLists } from "@engine/core/content/scaleFacts.ts";
 import type { Effect } from "@engine/core/schema/index.ts";
 
 /** `where`: Datei und Ort des Wechsels, für die Meldung */
 export type RoomChange = { from: string; to: string; where: string };
-type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters">;
+type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales">;
 
 const isEffects = (v: unknown): v is Effect[] => Array.isArray(v) && v.length > 0 && v.every((e) => typeof (e as { type?: unknown } | null)?.type === "string");
 
-export function roomChanges({ rooms, dialogs, cutscenes, items, counters }: Content): RoomChange[] {
+export function roomChanges({ rooms, dialogs, cutscenes, items, counters, scales }: Content): RoomChange[] {
   const found = new Map<string, RoomChange>(), seen = new Set<string>();
   /** Räume am Ende jeder Datei, je Raum am Anfang */
   const ends = new Map<string, Set<string>>();
@@ -29,6 +30,8 @@ export function roomChanges({ rooms, dialogs, cutscenes, items, counters }: Cont
     if (e.type === "startCutscene") return once(`cutscenes/${e.cutscene}`, room, (at) => run(cutscenes.get(e.cutscene)?.steps ?? [], room, at));
     // „Angekommen“ läuft nur an der letzten Station, sonst bleibt sie im Raum.
     if (e.type === "advance") return [room, ...once(`counters/${e.counter}`, room, (at) => run(counters.get(e.counter)?.def.arrived ?? [], room, at))];
+    // Auch „Gleichstand“ und „zu viel“ laufen nur manchmal.
+    if (isScaleEffect(e)) return [room, ...scaleLists(e, scales).flatMap(([name, list]) => [...once(`scales/${e.scale} ${name}`, room, () => run(list, room, `scales/${e.scale}.json ${name}`))])];
     if (e.type === "startDialog") return once(`dialogs/${e.dialog}`, room, (at) => talk(e.dialog, dialogs.get(e.dialog)?.start, room, at));
     return [room];
   };

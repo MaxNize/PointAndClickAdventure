@@ -15,11 +15,11 @@ export type Site = { file: string; where: string };
  */
 export type ItemSite = Site & { use: ItemUse; implicit?: true };
 
-/** Setzstelle eines Flags. `via: "pickUp"`: `pickUp` in einer Raumdatei setzt `item.<raum>.<gegenstand>.taken` selbst, `"counter"`: `advance` die Flags seines Zählers (FA-E-69). */
-export type FlagSetSite = Site & { via?: "pickUp" | "counter"; implicit?: true };
-/** `set`: `setFlag`, `pickUp` und `advance`, `cleared`: `clearFlag` und `resetCounter`, `read`: Bedingungen (`flag`). */
+/** Setzstelle eines Flags. `via: "pickUp"`: `pickUp` in einer Raumdatei setzt `item.<raum>.<gegenstand>.taken` selbst, `"counter"`: `advance` die Flags seines Zählers (FA-E-69), `"scale"`: `putOn` und `takeOff` die der Waage (FA-E-67). */
+export type FlagSetSite = Site & { via?: "pickUp" | "counter" | "scale"; implicit?: true };
+/** `set`: `setFlag`, `pickUp`, `advance` und die Waage, `cleared`: `clearFlag`, `resetCounter` und die Waage, `read`: Bedingungen (`flag`). */
 export type FlagEntry = { set: FlagSetSite[]; cleared: Site[]; read: Site[] };
-/** `set`: `addItem`, `pickUp`, Platzierung im Raum, Rezept (`craft`). `read`: `hasItem`, `removeItem`, `useItem`, `give`, `combine`. */
+/** `set`: `addItem`, `pickUp`, Platzierung im Raum, Rezept (`craft`), `takeOff` und `clearScale`. `read`: `hasItem`, `removeItem`, `putOn`, `useItem`, `give`, `combine`. */
 export type ItemEntry = { set: ItemSite[]; read: ItemSite[] };
 /** `startedAt`: Stellen mit `startDialog`. */
 export type DialogEntry = DialogTransitions & { file: string; startedAt: Site[] };
@@ -37,7 +37,7 @@ export type ContentGraph = {
   pickUpRoomUnknown: Array<Site & { item: string }>;
 };
 
-const ITEM_SETS: ReadonlySet<ItemUse> = new Set(["addItem", "pickUp", "placed", "craft"]);
+const ITEM_SETS: ReadonlySet<ItemUse> = new Set(["addItem", "pickUp", "placed", "craft", "takeOff"]);
 const ROOM_FILE = /^content\/rooms\/([^/]+)\/room\.json$/;
 
 type Ref = Uses["refs"][number] & { implicit?: true };

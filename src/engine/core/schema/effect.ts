@@ -18,6 +18,10 @@ const wait = z.strictObject({ type: z.literal("wait"), ms: positive });
 /** Handlungszähler (FA-E-69): eine Station weiter, zurück an den Anfang */
 const advance = z.strictObject({ type: z.literal("advance"), counter: id });
 const resetCounter = z.strictObject({ type: z.literal("resetCounter"), counter: id });
+/** Waage (FA-E-67): einen Gegenstand auflegen, herunternehmen, alles herunternehmen */
+const putOn = z.strictObject({ type: z.literal("putOn"), scale: id, item: id });
+const takeOff = z.strictObject({ type: z.literal("takeOff"), scale: id, item: id });
+const clearScale = z.strictObject({ type: z.literal("clearScale"), scale: id });
 const endGame = z.strictObject({ type: z.literal("endGame") });
 
 /** Ziel ist entweder ein Punkt (`x`, `y`) oder ein Hotspot, nie beides. */
@@ -37,6 +41,7 @@ const walkTo = z
 const simpleEffects = [
   say, setFlag, clearFlag, addItem, removeItem, pickUp, walkTo, face,
   playAnimation, changeRoom, startDialog, startCutscene, wait, endGame, advance, resetCounter,
+  putOn, takeOff, clearScale,
 ] as const;
 
 type SimpleEffect = z.infer<(typeof simpleEffects)[number]>;

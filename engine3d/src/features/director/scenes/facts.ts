@@ -12,7 +12,7 @@ const MOST_OPEN = 10;
 export const factsOf = (c: Condition): Fact[] => ("flag" in c ? [`flag ${c.flag}`] : "hasItem" in c ? [`item ${c.hasItem}`] : subConditions(c).flatMap(factsOf));
 
 /** Stand nach diesen Ereignissen. Wer einen Gegenstand abgibt, kann noch einen haben, das bleibt offen. */
-function settled(events: readonly FlowEvent[]): Map<Fact, boolean> {
+export function settled(events: readonly FlowEvent[]): Map<Fact, boolean> {
   const known = new Map<Fact, boolean>();
   for (const { kind, name } of events) {
     if (kind === "set" || kind === "clear") known.set(`flag ${name}`, kind === "set");

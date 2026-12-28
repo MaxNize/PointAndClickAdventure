@@ -1,10 +1,12 @@
 // Spielstand laden (NF-V-03, Asset-Vertrag: Zustand). Erst prüfen, dann übernehmen: Ein abgelehnter Spielstand ändert
-// nichts. Übernommen werden Raum, Spielfigur, Flags und Inventar (in der gespeicherten Reihenfolge). Flüchtiges endet
-// wie beim Raumwechsel: kein Weg, niemand spricht, Nebenfiguren an ihrer Platzierung (über `roomEntered`). `onEnter`
-// läuft nicht, sonst wiche der Zustand vom gespeicherten ab. Die Inhaltsprüfung steht in checkState.ts (auch für `save`).
+// nichts. Übernommen werden Raum, Spielfigur, Flags und Inventar (in der gespeicherten Reihenfolge). Den Gleichstand der
+// Waagen rechnet der Kern dabei neu (FA-E-67). Flüchtiges endet wie beim Raumwechsel: kein Weg, niemand spricht,
+// Nebenfiguren an ihrer Platzierung (über `roomEntered`). `onEnter` läuft nicht, sonst wiche der Zustand vom gespeicherten ab. Die Inhaltsprüfung steht in checkState.ts (auch für `save`).
+import type { ContentIndex } from "../content/load.ts";
 import type { EngineEvents, EventBus, RuntimeError } from "../runtime/events.ts";
 import type { GameState } from "../runtime/state.ts";
 import { savedState, type SavedState } from "../schema/state.ts";
+import { reweighed } from "../state/scales.ts";
 
 export type Parsed = { ok: true; value: SavedState } | { ok: false; error: RuntimeError };
 
@@ -24,7 +26,7 @@ export function parseSavedState(text: string): Parsed {
   return { ok: false, error: error("state.schema", `Spielstand verletzt das Schema: ${issues.join("; ")}`) };
 }
 
-export type ApplyContext = { state: GameState; events: EventBus<EngineEvents> };
+export type ApplyContext = { content: Pick<ContentIndex, "scales">; state: GameState; events: EventBus<EngineEvents> };
 
 type World = { flags: ReadonlySet<string>; inventory: ReadonlyMap<string, number> };
 
@@ -33,13 +35,13 @@ type World = { flags: ReadonlySet<string>; inventory: ReadonlyMap<string, number
  * dessen Anzahl oder Platz sich ändert, und zuletzt `roomEntered`. Wie beim Raumwechsel (`changeRoom`) kein
  * `partVisibilityChanged`: Die Darstellung baut bei `roomEntered` den Raum nach dem Zustand neu auf, auch im selben Raum.
  */
-export function applySavedState({ state, events }: ApplyContext, s: SavedState): void {
+export function applySavedState({ content, state, events }: ApplyContext, s: SavedState): void {
   const before: World = { flags: new Set(state.flags), inventory: new Map(state.inventory) };
   state.room = s.room;
   Object.assign(state.player, { x: s.player.x, y: s.player.y, facing: s.player.facing, path: [] });
   state.speaking.clear();
   state.flags.clear();
-  for (const f of s.flags) state.flags.add(f);
+  for (const f of reweighed(content.scales, s.flags)) state.flags.add(f);
   state.inventory.clear();
   for (const { item, count } of s.inventory) state.inventory.set(item, count);
 

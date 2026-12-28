@@ -15,7 +15,8 @@ export type ContentFileKind =
   | "prop"
   | "propSvg"
   | "recipe"
-  | "counter";
+  | "counter"
+  | "scale";
 
 export type ClassifiedPath =
   /**
@@ -53,6 +54,7 @@ const RULES: ReadonlyArray<[RegExp, ContentFileKind | "later"]> = [
   [new RegExp(`^${PROP}/prop\\.svg$`), "propSvg"],
   [new RegExp(`^content/recipes/${SEG}\\.json$`), "recipe"],
   [new RegExp(`^content/counters/${SEG}\\.json$`), "counter"],
+  [new RegExp(`^content/scales/${SEG}\\.json$`), "scale"],
   [/^content\/walkthrough\.json$/, "later"],
   [/^content\/states\/(manual\/)?[^/]+\.json$/, "later"],
 ];
