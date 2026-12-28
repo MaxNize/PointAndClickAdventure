@@ -50,5 +50,6 @@ Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`. Die Lampen stehe
 
 - Farben des Gemalten (Ring, Mulde, Stein, Himmel): Modell neu bauen. Am gebackenen Licht ändert sich dabei nichts, die Datei gilt trotzdem als veraltet.
 - Lampen, Boden, Brüstung, Wachen: `npm run licht -- platz`, zum Ausprobieren mit `--entwurf`.
+- `torlicht` oder die Fahrt durch das Tor: Mit dem Tageslicht bricht auch der Klang von draußen ab ([Klang](partikel-physik-klang.md#klang-world3draumsoundsjson)), danach `src/world/platzLuftKlang.test.ts`.
 - Nach jeder Änderung an Kamera, Mond, Bogen oder Atem: `src/world/platzLicht.test.ts` und `src/world/platz.test.ts`.
 - **Schärfe des Mondflecks:** Der Kegel von `mond` ist nur 4,8° weit, damit die Schattenkarte allein auf den Fleck kommt. Weiter gestellt, wird sein Rand zackig.
