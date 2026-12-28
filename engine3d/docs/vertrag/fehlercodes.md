@@ -110,7 +110,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 
 ## Prüfung: Figur
 
-Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Codes gelten für gelieferte Figuren.
+Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Codes gelten für gelieferte Figuren, `figure.soul-…` für alle.
 
 | Code | Bedeutung |
 |---|---|
@@ -127,6 +127,8 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.color-frayed` | Nach dem Kürzen steht auf mehr als 1 % der Fläche eines Teils eine falsche Farbe, etwa eine ausgefranste Pupille. In `density.ts` der Figur mehr Dreiecke geben |
 | `figure.smile-light` | Lächelnde Augen: Das Teil mit den leuchtenden Augen hat keine Punkte, die ganz am Gelenk `eye_l` oder `eye_r` hängen |
 | `figure.smile-tracks` | Lächelnde Augen: Nur eines der Gelenke `smile_l` und `smile_r` ist da, oder einem Clip fehlen Spuren dafür. Das Auge bliebe dort offen (gilt für alle Figuren) |
+| `figure.soul-fixed` | Mit `souls` ist `soul` oder ein leuchtendes Netz eine Farbe der Palette. Sie kann nicht [wechseln](figur.md#leuchtfarbe-nach-spielstand) |
+| `figure.soul-shadowed` | Ein Eintrag in `souls` hat dieselbe Bedingung wie einer davor und gilt nie |
 | `figure.triangles` | Die Figur hat mehr Dreiecke, als ihre [Rolle](figur.md#dreiecke-und-rolle) erlaubt. Im neuen Stil bricht damit schon der Bau ab, gekürzt wird dort in `density.ts`, bei Vita in `detail.ts` |
 | `figure.fine-mismatch` | Die [feine Fassung](figur.md#normale-und-feine-fassung) passt nicht zur normalen, oder zu ihr gibt es keine Figur. Bei einer Lieferung meldet es schon `npm run figur` |
 | `figure.fine-missing` | Es gibt nur die normale Fassung. Nur zu wissen, steht bei den Werten und beim Import und macht nie rot oder gelb |

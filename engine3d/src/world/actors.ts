@@ -21,7 +21,7 @@ import { createFigureLook, type Look } from "./figureLook.ts";
 import { createFigure } from "./figures.ts";
 import { APART, clampTurn, createFollow, yawTo } from "./follow.ts";
 import { freeTree, holdGeometry } from "./freeRoom.ts";
-import { stageOf, type NightLook } from "./nightLook.ts";
+import { soulOf, stageOf, type NightLook } from "./nightLook.ts";
 import { createSeat } from "./seat.ts";
 import { finish, undoing } from "./steps.ts";
 import type { RoomPlan, Stage } from "./stage.ts";
@@ -102,7 +102,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     entry.sync!(true);
     if (room) {
       const { who, known } = body;
-      if (who && known) entry.meet = (snap) => known.set(fixed ?? stageOf(who, state), { snap });
+      if (who && known) entry.meet = (snap) => { known.tint(soulOf(who, state), { snap }); known.set(fixed ?? stageOf(who, state), { snap }); };
       entry.dress = () => { const now = actorState(state, stage.marks.names); model.setClips({ idle: actorClip(room.world, id, "idle", now), talk: actorClip(room.world, id, "talk", now) }); };
       entry.target = rest!.target;
     }

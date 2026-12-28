@@ -6,6 +6,7 @@ import { figureSchema } from "../../src/world/characterRig.ts";
 import { formatIssue, fromZod } from "../../src/world/issues.ts";
 import { fabricLookSchema } from "../../src/materials/fabrics.ts";
 import { nightLookSchema } from "../../src/world/nightLook.ts";
+import { soulIssues } from "../../src/world/soulIssues.ts";
 import { SHARED } from "../../src/world/stock.ts";
 
 const NIGHT = "world3d/figurenlook/stufen.json";
@@ -17,6 +18,7 @@ const wrong = (code, file, message, at) => ({ level: "error", code, file, messag
 export function readFigure(file, json) {
   const { data, issues } = parse(figureSchema, json, file), name = path.posix.basename(file, ".json");
   if (data && data.id !== name) issues.push(wrong("room3d.id-mismatch", file, `erwartet „${name}“ wie der Dateiname, gefunden „${data.id}“`, "id"));
+  if (data?.acquaintance) issues.push(...soulIssues(data.acquaintance, file));
   return { data: issues.length ? undefined : data, issues };
 }
 
