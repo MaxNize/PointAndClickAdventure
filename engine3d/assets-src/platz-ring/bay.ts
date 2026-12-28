@@ -47,6 +47,8 @@ function courses(m: Masonry, f: Frame, b: BaySpec, line: readonly V2[], roll: Ro
   for (let row = 0; row < many; row++) {
     const v0 = b.foot + row * tall, v1 = v0 + tall - 0.012, gap = v1 < b.low ? 0 : openAt(line, b.half, Math.max(v0, b.low)), inner = gap > 0 && v1 > b.spring ? gap + 0.16 : gap;
     for (const s of [-1, 1]) lay(m, f, b, roll, { s, inner, v0, v1, odd: row % 2 === 1 });
+    // Kämpferstein: Die Lage weicht den Keilsteinen aus, unter dem Bogenansatz bliebe sonst ein heller Zacken Himmel offen.
+    if (inner > gap && v0 < b.spring) for (const s of [-1, 1]) if (b.top(s * inner) >= b.spring + 0.3) m.block(f, s < 0 ? [-inner - 0.04, -b.half] : [b.half, inner + 0.04], [v0, b.spring + 0.03], { from: -b.deep, to: 0.02, tone: 0.1 });
   }
 }
 /** Halbsäule zwischen zwei Jochen, aus Trommeln */

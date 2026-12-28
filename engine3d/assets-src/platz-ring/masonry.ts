@@ -5,7 +5,7 @@ import type { V2, V3 } from "../kit/solid.ts";
 /** Rahmen: quer, Höhe, nach vorn */
 export type Frame = (u: number, v: number, w: number) => V3;
 export type Look = { tone?: number; dirt?: number; wear?: number };
-export type Shape = { from: number; to: number; edge?: number; /** auch die Rückseite */ back?: boolean } & Look;
+export type Shape = { from: number; to: number; edge?: number; /** auch die Rückseite */ back?: boolean; /** ohne die vordere Fläche, sie kommt aus feineren Maschen */ open?: boolean } & Look;
 const byte = (v: number) => Math.round(255 * Math.min(1, Math.max(0, v)));
 
 export class Masonry {
@@ -28,12 +28,19 @@ export class Masonry {
     this.index.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
 
+  /** Waagerechtes Viereck, jede Ecke mit eigenem Aussehen */
+  sheet(corners: readonly V3[], looks: readonly Look[]): void {
+    const k = this.at.length / 3;
+    corners.forEach((p, i) => { const { tone = 0, dirt = 0, wear = 0 } = looks[i]!; this.at.push(...p); this.out.push(0, 1, 0); this.color.push(255, byte(wear), byte(dirt), byte(tone * 0.5 + 0.502)); });
+    this.index.push(k, k + 2, k + 1, k, k + 3, k + 2);
+  }
+
   /** Vieleck in der Ebene (quer, Höhe), nach vorn gezogen, die vordere Kante gefast */
-  prism(f: Frame, face: readonly V2[], { from, to, edge = 0.035, back = false, ...look }: Shape): void {
+  prism(f: Frame, face: readonly V2[], { from, to, edge = 0.035, back = false, open = false, ...look }: Shape): void {
     const mid: V2 = [face.reduce((s, p) => s + p[0], 0) / face.length, face.reduce((s, p) => s + p[1], 0) / face.length], o = f(0, 0, 0), way = (u: number, v: number, w: number) => f(u, v, w).map((x, i) => x - o[i]!) as unknown as V3;
     const inner = face.map(([u, v]): V2 => { const du = mid[0] - u, dv = mid[1] - v; return [u + Math.sign(du) * Math.min(edge, Math.abs(du)), v + Math.sign(dv) * Math.min(edge, Math.abs(dv))]; });
     const put = ([u, v]: V2, w: number) => f(u, v, w);
-    if (inner.length === 4) this.quad(inner.map((p) => put(p, to)) as unknown as [V3, V3, V3, V3], way(0, 0, 1), look);
+    if (inner.length === 4 && !open) this.quad(inner.map((p) => put(p, to)) as unknown as [V3, V3, V3, V3], way(0, 0, 1), look);
     face.forEach((p, i) => {
       const j = (i + 1) % face.length, q = face[j]!, away = way((p[0] + q[0]) / 2 - mid[0], (p[1] + q[1]) / 2 - mid[1], 0), slant = away.map((x, k) => x / (Math.hypot(...away) || 1) + way(0, 0, 1)[k]!) as unknown as V3;
       this.quad([put(p, to - edge), put(q, to - edge), put(inner[j]!, to), put(inner[i]!, to)], slant, { ...look, wear: (look.wear ?? 0) + 0.35 });

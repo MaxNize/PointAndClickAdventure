@@ -4,12 +4,13 @@ import { STOREYS } from "../aussicht-korridor/arenaPlan.ts";
 import { mix, Painting, rgb, type Tone } from "../aussicht-korridor/brush.ts";
 import { defineAsset, type V3 } from "../kit/index.ts";
 import type { Kit } from "../kit/types.ts";
-import { type Bay, clamp, inBay, LEFT, MID, RIGHT } from "../platz-huelle/plan.ts";
+import { type Bay, clamp, inBay, LEFT, MID, RIGHT, smooth } from "../platz-huelle/plan.ts";
 import { opening, shows } from "../platz-ring/opening.ts";
 
 type Stop = readonly [height: number, tone: Tone];
 /** Unten am hellsten: So liest man die Bögen als Tag, und oben bleibt der Stein die größte Masse. */
-const DAY: readonly Stop[] = [[-4, rgb(0xf1f6fc)], [5, rgb(0xe6eef9)], [11, rgb(0xc3d2e8)], [18, rgb(0x93a9cb)], [46, rgb(0x5f789f)]];
+// Nur das fast reine Weiß unten überstrahlt in der Bildkette (Schwelle 0,95) und läuft um die Laibungen.
+const DAY: readonly Stop[] = [[-4, rgb(0xfdfeff)], [1.5, rgb(0xfafcff)], [5.5, rgb(0xd9e3f0)], [10, rgb(0xb4c4dc)], [18, rgb(0x8ea3c4)], [46, rgb(0x5f789f)]];
 const NIGHT: readonly Stop[] = [[-4, rgb(0x33457c)], [6, rgb(0x283766)], [14, rgb(0x1b264f)], [24, rgb(0x121a3a)], [46, rgb(0x0a0f26)]];
 function ramp(stops: readonly Stop[], y: number): Tone {
   const k = Math.max(1, stops.findIndex(([h]) => h > y)), [a, from] = stops[k - 1]!, [b, to] = stops[k]!;
@@ -17,8 +18,11 @@ function ramp(stops: readonly Stop[], y: number): Tone {
 }
 /** Lange Wolkenbänke, am Tag heller, nachts dunkler als der Grund */
 const sky = (kit: Kit, day: boolean) => ([x, y, z]: V3): Tone => {
-  const base = ramp(day ? DAY : NIGHT, y), a = Math.atan2(x - MID, 14 - z) * 9, bank = clamp((kit.noise(a, y * 0.3, 3) * 0.65 + kit.noise(a * 2.7, y * 0.9, 8) * 0.35 - 0.48) * 4);
-  return mix(base, day ? rgb(0xf6faff) : rgb(0x4a5c94), (day ? 0.55 : 0.28) * bank);
+  const base = ramp(day ? DAY : NIGHT, y), a = Math.atan2(x - MID, 14 - z) * 9, thick = (h: number) => clamp((kit.noise(a * 1.4, h * 0.42, 3) * 0.6 + kit.noise(a * 4.2, h * 1.3, 8) * 0.28 + kit.noise(a * 9, h * 2.6, 13) * 0.12 - 0.47) * 5), bank = thick(y);
+  if (!day) return mix(base, rgb(0x4a5c94), 0.28 * bank);
+  // Bauch der Wolke silbergrau, ihr oberer Rand hell: Wo darüber keine Wolke mehr ist, trifft das Licht sie.
+  const crest = clamp(bank - thick(y + 0.55) + 0.25);
+  return mix(base, mix(rgb(0xaebdd2), rgb(0xfdfeff), crest), 0.8 * bank * smooth(-1, 4, y));
 };
 function sheet(p: Painting, at: (s: number, y: number) => V3, [s0, s1]: readonly [number, number], [y0, y1]: readonly [number, number], step: number, paint: (v: V3) => Tone): void {
   const nx = Math.ceil((s1 - s0) / step), ny = Math.ceil((y1 - y0) / step), s = (i: number) => s0 + ((s1 - s0) * i) / nx, y = (j: number) => y0 + ((y1 - y0) * j) / ny;
@@ -33,7 +37,7 @@ function heaven(kit: Kit, day: boolean): Painting {
   const behind = (b: Bay) => STOREYS.forEach((st, k) => {
     if (!shows(b, k)) return;
     const o = opening(b, k), low = k ? st.low : -4.6, high = Math.min(st.high - 0.4, o.spring + o.half * (o.point + 0.3)), out = -(k ? 2 : 2.4);
-    sheet(p, (u, y) => inBay(b, u, y, out), [-o.half - 0.5, o.half + 0.5], [low, high], 0.8, paint);
+    sheet(p, (u, y) => inBay(b, u, y, out), [-o.half - 0.5, o.half + 0.5], [low, high], day ? 0.36 : 0.8, paint);
   });
   [...LEFT, ...RIGHT].forEach(behind);
   if (!day) stars(kit, p);
@@ -49,7 +53,7 @@ function stars(kit: Kit, p: Painting): void {
 
 export default defineAsset({
   id: "platz-himmel",
-  budget: { triangles: 26000, size: [88, 51, 80], tolerance: 4 },
+  budget: { triangles: 60000, size: [88, 51, 80], tolerance: 4 },
   build(kit) {
     kit.ambient(false);
     const veil = { castShadow: false };
