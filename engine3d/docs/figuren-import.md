@@ -12,7 +12,7 @@ Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt e
 
 | Entsteht | |
 |---|---|
-| `assets-src/<id>/quelle/` | die gelieferten Dateien unverändert, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen, auch die Zeilenenden. Brach ein Lauf ab, bevor die Summen dastanden, bringt der nächste mit derselben Lieferung sie in Ordnung |
+| `assets-src/<id>/quelle/` | die übernommenen Dateien, dazu `HERKUNFT.md` mit Datum und Summen. Passt eine Datei nicht zur Summe, bricht der Bau ab. Was du in `HERKUNFT.md` ergänzt, etwa wer die Figur gemacht hat, bleibt bei neuen Lieferungen stehen, auch die Zeilenenden. Brach ein Lauf ab, bevor die Summen dastanden, bringt der nächste mit derselben Lieferung sie in Ordnung |
 | `assets-src/<id>/index.ts` | eine Zeile. Steht schon eine da, bleibt sie, auch mit `extend` |
 | `assets-src/<id>-fein/index.ts` | nur mit feiner Fassung: eine Zeile, die sie aus derselben `quelle/` baut, mit demselben `extend`. Die schreibt jeder Lauf |
 | `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie. Jeder Lauf schreibt sie neu und nennt, was er überschreibt. Änderungen gehören in `anpassung.json` |
