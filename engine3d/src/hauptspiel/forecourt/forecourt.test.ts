@@ -5,6 +5,7 @@ import { PerspectiveCamera } from "three/webgpu";
 import { lookAt, RIDE } from "../opening/ride.ts";
 import { WALKER } from "../../world/walk/testWalker.ts";
 import { createWalker } from "../../world/walk/walker.ts";
+import { finish } from "../../world/steps.ts";
 import { distance } from "./distance.ts";
 import { createInk, DAMP, KINDS, plant, type Name } from "./foliage.ts";
 import { clamp, CLEAR, heightAt, smooth, STONE, type V3 } from "./plan.ts";
@@ -23,7 +24,7 @@ const edge = (eye: V3, [x, , z]: V3) => Math.max(...Array.from({ length: 40 }, (
 
 test("FA-E-40: Unter dem Zitat ragt außer dem Incendium und seinem Ring nichts über die Linie", () => {
   // Alle Ecken der Ferne, dazu die Laternen am Weg. Je Richtung zählt nur die höchste.
-  const all = distance().attributes.position!, corners = Array.from({ length: all.count }, (_, i): V3 => [all.getX(i), all.getY(i), all.getZ(i)]).concat(LAMPS);
+  const all = finish(distance()).attributes.position!, corners = Array.from({ length: all.count }, (_, i): V3 => [all.getX(i), all.getY(i), all.getZ(i)]).concat(LAMPS);
   for (const t of [0, RIDE.marks.ride / 2, RIDE.marks.ride]) {
     const { position, target, fov } = lookAt(t), yaw = Math.atan2(target[0] - position[0], position[2] - target[2]) / RAD, wide = Math.atan(Math.tan((fov * RAD) / 2) * (16 / 9)) / RAD + 0.5, tops = new Map<number, readonly [number, V3]>();
     for (const p of corners) {
@@ -77,9 +78,9 @@ test("FA-E-40: Jeder Schritt des Gefährts steht mit seiner Uhrzeit fest, danach
 
 test("FA-E-40: Streiflicht: ebener Boden 1, hinter einer Kuppe Schatten, davor heller", () => {
   const flat = field(40, 60, 0.01, false), ground = field(40, 60, 0.01, false);
-  assert.ok(raking(flat, 0.002).every((v) => Math.abs(v - 1) < 1e-6));
+  assert.ok(finish(raking(flat, 0.002)).every((v) => Math.abs(v - 1) < 1e-6));
   addDome(ground, 20, 20, 6, 0.03);
-  const light = raking(ground, 0.002), at = (x: number, z: number) => light[z * 40 + x]!;
+  const light = finish(raking(ground, 0.002)), at = (x: number, z: number) => light[z * 40 + x]!;
   assert.ok(at(20, 16) > 1.5 && at(20, 16) <= BRIGHT);
   assert.ok(at(21, 34) < 0.05);
   assert.ok(at(5, 34) > 0.99);

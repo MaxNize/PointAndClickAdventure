@@ -81,13 +81,16 @@ function behind(): Part[] {
   ]);
 }
 /** Fels unter den Mauern, Bogenweg mit Laternen vom Feld zum Tor */
-function ground(door: V3): Part[] {
-  const rocks = ([[-27, 7, 9, 10, 7], [-14, 8, 12, 9.4, 7], [-1, 9, 8, 7.6, 6], [14, 9, 14, 10, 7], [31, 7, 12, 8.6, 8], [-36, 3, 8, 6, 7], [43, 3, 11, 6.4, 8], [5, 12, 9, 5.4, 6]] as const).map(([x, z, w, h, d], i) => rock([w, h, d], [x, -0.6, z], STONE.rock, i + 1));
+function* ground(door: V3): Generator<string, Part[]> {
+  const rocks: Part[] = [], places = ([[-27, 7, 9, 10, 7], [-14, 8, 12, 9.4, 7], [-1, 9, 8, 7.6, 6], [14, 9, 14, 10, 7], [31, 7, 12, 8.6, 8], [-36, 3, 8, 6, 7], [43, 3, 11, 6.4, 8], [5, 12, 9, 5.4, 6]] as const);
+  for (const [i, [x, z, w, h, d]] of places.entries()) { rocks.push(rock([w, h, d], [x, -0.6, z], STONE.rock, i + 1)); yield "Akademie"; }
   const from: V3 = [-54, 5, 27], to: V3 = [door[0] - 1, HILL + 0.1, door[2] + 9.5], lamps = [0.12, 0.3, 0.48, 0.66, 0.84, 1].flatMap((k) => { const p = from.map((v, i) => v + (to[i]! - v) * k) as unknown as V3; return [made(new CylinderGeometry(0.09, 0.09, 2.2, 5).translate(p[0], p[1] + 1.1, p[2]), "#2b2022", "eisen", [0.56, 2.2], [p[0], p[1] + 2.3, p[2]]), made(new BoxGeometry(0.42, 0.55, 0.42).translate(p[0], p[1] + 2.3, p[2]), LIGHT.lamp, "glas", [1, 1])]; });
   return [block([72, HILL, 26], [3, HILL / 2 - 0.2, -4], STONE.keep), ...rocks, arches(from, to, -2, 6, 3, STONE.keep), ...lamps];
 }
 
-export function school(): Part {
+export function* school(): Generator<string, Part> {
   const star: V3 = [-14, 0, 0], round: V3 = [21, 0, 3], top = 27, door: V3 = [-2.5, 0, 4];
-  return join([...ground(door), ...behind(), ...starTower(star), ...alembic([8, 0, -5], [round[0], top + 4, round[2]]), ...keep(round, top), ...gate(door), ...works([33, 0, 2]), ...outpost([-28, 0, 2], -18.4)]).translate(-5, 0, 0).rotateY(-0.32).translate(...SCHOOL.at);
+  const parts = yield* ground(door), make = [behind, () => starTower(star), () => alembic([8, 0, -5], [round[0], top + 4, round[2]]), () => keep(round, top), () => gate(door), () => works([33, 0, 2]), () => outpost([-28, 0, 2], -18.4)];
+  for (const part of make) { parts.push(...part()); yield "Akademie"; }
+  return join(parts).translate(-5, 0, 0).rotateY(-0.32).translate(...SCHOOL.at);
 }

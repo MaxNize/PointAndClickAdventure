@@ -1,6 +1,35 @@
 {
   "schemaVersion": 1,
+  "covers": {
+    "fels": [
+      "part:fels-nacht",
+      "part:fels-tag"
+    ],
+    "himmel": [
+      "part:himmel-nacht",
+      "part:himmel-tag"
+    ],
+    "ring": [
+      "part:ring-nacht",
+      "part:ring-tag"
+    ],
+    "mulde": [
+      "part:mulde-nacht",
+      "part:mulde-tag"
+    ]
+  },
   "signals": {
-    "nacht": { "when": { "flag": "k1.s2.nacht" }, "drives": [{ "do": "mood", "mood": "platz-nacht", "ms": 0 }] }
+    "nacht": {
+      "when": {
+        "flag": "k1.s2.nacht"
+      },
+      "drives": [
+        {
+          "do": "mood",
+          "mood": "platz-nacht",
+          "ms": 0
+        }
+      ]
+    }
   }
 }

@@ -23,6 +23,11 @@ export function open({ slots = {}, search = "", order, known = true, given }: Se
   const session = createSession({ game: { id: "demo", chapter: "Demo" }, build: "test", players: ["lio", "vita"], options: readGameOptions(search), contentOf: () => (known ? content : undefined), storage, tab, gate, given, reload: () => { reloads++; } });
   return { session, storage, tab, gate, get reloads() { return reloads; } };
 }
+/** Eine laufende Sitzung mit dem, was das Pausenmenü sieht */
+export function pausing(setup: Setup) {
+  const page = playing(setup), shelf = page.session.shelf({ ctx: { host: page.host }, player: { value: "lio" } } as never)!;
+  return { ...page, get reloads() { return page.reloads; }, shelf };
+}
 export const quiet = (t: TestContext) => { for (const level of ["warn", "info"] as const) t.mock.method(console, level, () => {}); };
 
 export const events = new EventTarget();

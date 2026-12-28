@@ -70,7 +70,8 @@ export default defineAsset({
   id: "nachttisch",
   budget: { triangles: 64000, size: [0.36, 0.61, 0.375], tolerance: 0.03 },
   build(kit) {
-    kit.ambient({ distance: 0.2, growth: 0.05, detail: 0.1, ground: true, wall: true });
+    // Ohne Wand: Das Kit setzt sie bei z = 0, also mitten ins Möbel, und färbt alles dahinter schwarz. Sie steht 0,3 m hinter dem Ursprung.
+    kit.ambient({ distance: 0.2, growth: 0.05, detail: 0.1, ground: true, wall: false });
     const { wood, inside, brass, slit } = drawer(kit), { clay, spoon, mat } = cup(kit, TOP), shelf = stored(kit), small = { castShadow: false };
     const top = plate(kit), frame = carcass(kit).map((g) => walnut(kit, g, 0.05)), glow = kit.mesh(slit, "leuchten-gold", small);
     glow.userData.glow = 0;

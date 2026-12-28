@@ -72,7 +72,7 @@ Alle Maße in Metern, alle Winkel in Grad. Punkte sind `[x, y]` oder `[x, y, z]`
 |---|---|
 | `csg.cut(a, [b, c])`, `csg.union([…])`, `csg.common([…])`, `csg.hull([…])` | nur geschlossene Einzelformen, **vor** dem Malen (Farbe geht verloren). Geschnittene Kanten sind scharf: Bohrer mit Kragen benutzen oder einen Ring aufsetzen |
 | `place(g, { at, rotate, up, scale })`, `merge(…)` | Kopie an anderem Ort, zusammenfassen |
-| `deform(g, (p) => …)`, `refine(g, max)` | verbiegen, vorher fein genug teilen |
+| `deform(g, (p) => …)`, `refine(g, max)` | verbiegen, vorher fein genug teilen. `deform` gibt eine neue Form zurück, wer das Ergebnis nicht übernimmt, verliert die Verformung ohne Fehlermeldung |
 | `row`, `ring`, `rect`, `circle`, `curve`, `roundCorners` | Plätze und Umrisse |
 | `uv(g, "grain" \| "wall", { along, offset })` | Muster drehen oder verschieben |
 

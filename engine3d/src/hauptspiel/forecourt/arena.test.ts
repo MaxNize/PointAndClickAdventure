@@ -1,6 +1,7 @@
 // Ring um das Incendium ohne Grafik: Er umfasst den Stein lückenlos, macht ihn nicht klein, und alles steht auf festem Grund.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { finish } from "../../world/steps.ts";
 import { ARENA, POSTS, standing, STOREYS } from "../../../assets-src/aussicht-korridor/arenaPlan.ts";
 import { arena } from "./arena.ts";
 import { stone } from "./incendium.ts";
@@ -10,7 +11,7 @@ const TURN = Math.atan2(-STONE.at[0], -STONE.at[2]), STEP = (2 * Math.PI) / AREN
 type Spot = { a: number; r: number; y: number };
 /** Winkel ab der Seite zum Platz, Abstand von der Mitte, Höhe */
 const spots = (g: ReturnType<typeof arena>): Spot[] => { const p = g.attributes.position!; return Array.from({ length: p.count }, (_, i) => { const x = p.getX(i) - STONE.at[0], z = p.getZ(i) - STONE.at[2]; return { a: Math.atan2(x, z) - TURN, r: Math.hypot(x, z), y: p.getY(i) }; }); };
-const ring = spots(arena()), rock = spots(stone()), top = (all: readonly Spot[]) => all.reduce((n, { y }) => Math.max(n, y), -Infinity);
+const ring = spots(arena()), rock = spots(finish(stone())), top = (all: readonly Spot[]) => all.reduce((n, { y }) => Math.max(n, y), -Infinity);
 
 test("FA-E-40: Jede Ecke des Rings hat einen gültigen Ort", () => { assert.ok(ring.every(({ a, r, y }) => Number.isFinite(a + r + y))); });
 

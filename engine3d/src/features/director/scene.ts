@@ -10,9 +10,10 @@ export type SceneCamera = {
   /**
    * Wie `Feature.room`: Der Raum steht, `dispose` des Ergebnisses kommt, bevor er geht. Alles an seinen Netzen und Knoten entsteht
    * hier und nicht beim Start. Die Szenen kommen in ihrer Reihenfolge dran, ihre Figuren stehen schon. Fehlt es, hält die Szene
-   * keinen Raum fest, sondern fragt je Bild `stage.active`. Spielt sie nur in einem Raum: `inRoom`.
+   * keinen Raum fest, sondern fragt je Bild `stage.active`. Spielt sie nur in einem Raum: `inRoom`. Rechnet sie lange, baut sie in
+   * Schritten (Generator), dazwischen laufen Bilder. In die Bühne kommt dann alles erst mit dem letzten: Vorher kann jemand abbrechen.
    */
-  room?(room: StageRoom): RoomPart | undefined;
+  room?(room: StageRoom): RoomPart | Generator<string, RoomPart> | undefined;
   update(dt: number): void;
   /** Eine Türfahrt hat das Pult geräumt. */
   reset(): void;
@@ -20,11 +21,18 @@ export type SceneCamera = {
 };
 
 /** Szene, die nur in einem Raum spielt: Sie entsteht mit ihm, geht mit ihm und entsteht neu, wenn er wiederkommt. */
-export function inRoom(id: string, build: (room: StageRoom) => SceneCamera | undefined): SceneCamera {
+export function inRoom(id: string, build: (room: StageRoom) => SceneCamera | Generator<string, SceneCamera> | undefined): SceneCamera {
   let scene: SceneCamera | undefined;
   const dispose = () => { const last = scene; scene = undefined; last?.dispose(); };
+  const inSteps = function* (steps: Generator<string, SceneCamera>): Generator<string, RoomPart> { scene = yield* steps; return { dispose }; };
   return {
-    room(room) { if (room.id === id) scene = build(room); return room.id === id ? { dispose } : undefined; },
+    room(room) {
+      if (room.id !== id) return undefined;
+      const made = build(room);
+      if (made && "next" in made) return inSteps(made);
+      scene = made;
+      return { dispose };
+    },
     update(dt) { scene?.update(dt); },
     reset() { scene?.reset(); },
     dispose,

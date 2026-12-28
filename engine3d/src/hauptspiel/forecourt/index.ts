@@ -21,13 +21,15 @@ import { FAR, PATH_Z, SUN } from "./plan.ts";
 import { createShade, type Shade } from "./shade.ts";
 import { faceMap } from "./incendium.ts";
 import { createSpires } from "./spires.ts";
-import { createScenery } from "./scenery.ts";
+import { createPieces } from "./pieces.ts";
+import { scenery as cuts } from "./scenery.ts";
 import { dome } from "./shapes.ts";
 import { crumbMap } from "./soil/crumb.ts";
 import { createSoil } from "./soil/node.ts";
 import { printMap, stepsOf } from "./soil/prints.ts";
 import { yardMap } from "./soil/yard.ts";
 import { GROUND, HEAVEN, LAMPS as TONES } from "./tones.ts";
+import { tiles } from "./turf.ts";
 import { LAMPS } from "./wayside.ts";
 
 export const ROOM = "vorplatz", CART = "gefaehrt";
@@ -61,10 +63,14 @@ function tidy({ group, targets }: StageRoom) {
   group.traverse((o) => { if (o.name === "beschriftung") o.visible = false; });
 }
 
-function build(ctx: WorldContext, room: StageRoom): Forecourt {
-  const { camera, stage } = ctx, clouds = cloudMap(), ground = groundMap(), air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
-  const cart = room.walkers.all.get(CART), prints = printMap(cart ? stepsOf(cart) : [], cart?.arrival ?? 1), maps = { crumb: crumbMap(), yard: yardMap(LAMPS.slice(0, 2)), prints, ground, face: faceMap(), courses: courseMap() }, soil = createSoil(air, maps);
-  const material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), createCraft(air, soil, maps.courses), maps.face), grass = createGrass(air, shade, ground), scenery = createScenery(material), sky = new Mesh(dome(), material), spires = createSpires(material), meshes = [...scenery.meshes, sky, spires.mesh];
+/** Karten und Netze rechnen zusammen über eine Sekunde, deshalb in Schritten. Erst danach kommt etwas in die Bühne, alles in einem Zug: Wer vorher abbricht, hinterlässt nichts. */
+function* build(ctx: WorldContext, room: StageRoom): Generator<string, Forecourt> {
+  const cart = room.walkers.all.get(CART), clouds = yield* cloudMap(), ground = yield* groundMap(), steps = cart ? stepsOf(cart) : [];
+  yield "Spuren";
+  const maps = { crumb: yield* crumbMap(), yard: yield* yardMap(LAMPS.slice(0, 2)), prints: yield* printMap(steps, cart?.arrival ?? 1), ground, face: yield* faceMap(), courses: yield* courseMap() }, cut = yield* cuts(), turf = tiles(ground);
+  yield "Gras";
+  const { camera, stage } = ctx, air = createAir(clouds), shade = createShade((ctx.renderer as { backend?: { isWebGLBackend?: boolean } }).backend?.isWebGLBackend === true);
+  const soil = createSoil(air, maps), material = landMaterial(air, shade, soil, createWall(air, maps.courses, maps), createCraft(air, soil, maps.courses), maps.face), grass = createGrass(air, shade, ground, turf), scenery = createPieces(cut, material), sky = new Mesh(dome(), material), spires = createSpires(material), meshes = [...scenery.meshes, sky, spires.mesh];
   const light = lamps(ctx, shade), focus = new Vector3(), glow = room.node("light:gefaehrt-laterne"), lantern = room.node("pivot:gefaehrt-laterne"), dusk = new Color(), hull = room.node("pivot:gefaehrt-rumpf"), box = room.given.get("box");
   let time = 0, far = NEAR_FAR;
   sky.frustumCulled = false;
