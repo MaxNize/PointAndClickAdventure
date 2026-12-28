@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "motions": { "schuerze": { "type": "sway", "node": "pivot:schuerze", "deg": 0.8, "sec": 5.4 } }
+}

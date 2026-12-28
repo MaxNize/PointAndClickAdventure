@@ -28,7 +28,8 @@
       "when": { "flag": "k1.r04.licht" },
       "drives": [
         { "do": "light", "light": "strahl", "ms": 1100, "offMs": 1500 },
-        { "do": "light", "light": "schein", "ms": 1100, "offMs": 1500 }
+        { "do": "light", "light": "schein", "ms": 1100, "offMs": 1500 },
+        { "do": "light", "light": "steinlicht", "ms": 1100, "offMs": 1500 }
       ]
     }
   }

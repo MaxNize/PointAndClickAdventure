@@ -87,7 +87,7 @@ function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMa
     if (!o) console.error(`stage.hotspot-missing: Klickkörper für „${h}“ fehlt in „${id}“`);
     return o ? [o] : [];
   });
-  const drives = createRoomDrives(world, def, onHit, (asset, clip) => placed.get(asset)?.clips.find((c) => c.name === clip)?.duration);
+  const drives = createRoomDrives(world, def, onHit, (asset, clip) => placed.get(asset)?.clips.find((c) => c.name === clip)?.duration, calmMotion);
   const move = createDriveTarget(drives, node, world.covers), play = createClipPlayer(drives.clips, (a) => placed.get(a));
   const material = (name: MaterialName, mesh: Mesh): Material => {
     const foreign = between.seatOf(mesh);

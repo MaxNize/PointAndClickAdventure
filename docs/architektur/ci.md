@@ -21,6 +21,19 @@ Die CI verteilt dieselbe Schrittliste auf Jobs, die nebeneinander laufen. Jeder 
 
 **Nichts Gemerktes in der CI:** Lokal merken sich Bau, `figuren`, ESLint und tsc ihre Ergebnisse ([Nur Geändertes neu rechnen](../../engine3d/docs/zwischenspeicher.md)). Ist `CI` gesetzt, ist das alles aus.
 
+## Prolog online stellen
+
+[`pages.yml`](../../.github/workflows/pages.yml) ist ein eigener Workflow und gehört nicht zum Gate-Lauf. Er startet nur von Hand (`workflow_dispatch`) und nur auf `main` (FA-E-61). Bedienung, Einrichtung und Zurücknehmen: [Handbuch](../../engine3d/docs/handbuch/04-online-stellen.md).
+
+| Job | Aufgabe | Rechte |
+|---|---|---|
+| `pruefen` | Wort und Branch, vor dem Veröffentlichen auch `ci-status` dieses Commits | `checks: read` |
+| `bauen` | Dateiliste, nur das Licht des Prologs aus Git LFS, nur seine Modelle, Seite. Reicht sie nur beim Veröffentlichen weiter | `contents: read` |
+| `ersatzseite` | beim Zurücknehmen statt `bauen`: eine Seite „Zurzeit nicht verfügbar“ | keine |
+| `stellen` | prüft Wort und Branch noch einmal, dann GitHub Pages | `pages: write`, `id-token: write` |
+
+`tools/ci/pages.test.mjs` prüft alle Workflows: Schreibrechte hat nur `stellen`, jede Action ist auf einen Commit festgelegt. Die Schritte führt der Test aus, mit guten, leeren und falschen Eingaben. Modelle baut der Workflow immer neu, ohne Zwischenspeicher. Meldungen: `ci.pages_wrong_branch`, `ci.pages_wrong_word`, `ci.pages_not_green`, `ci.pages_list_empty`.
+
 ## Zeitlimit
 
 10 Minuten je Job, 15 für `engine3d-assets`, 5 für `ci-status`. Das Limit fängt hängende Läufe ab. Dauert ein PR regelmäßig über 5 Minuten, kommen Anteile dazu, das Limit steigt nicht.
