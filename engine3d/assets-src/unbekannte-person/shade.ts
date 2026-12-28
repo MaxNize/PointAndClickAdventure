@@ -26,14 +26,19 @@ function softened({ position, index }: SourcePart, open: Float32Array, rounds: n
   for (let r = 0; r < rounds; r++) now = now.map((v, p) => { let sum = 0; for (const q of near[p]!) sum += now[q]!; return near[p]!.size ? 0.5 * v + (0.5 * sum) / near[p]!.size : v; });
   return Float32Array.from(at, (p) => now[p]!);
 }
+/** Unten an den Seiten fängt der Schoß im Foyer viel Gegenlicht. Etwas mehr Verdeckung dämpft es, die Form bleibt. */
+function dampedHem({ position }: SourcePart, open: Float32Array): Float32Array {
+  return open.map((a, i) => { const y = position[i * 3 + 1]!, turn = Math.abs(Math.atan2(position[i * 3]!, position[i * 3 + 2]!)) / RAD; return a * (1 - 0.2 * smooth(0.9, 0.6, y) * smooth(22, 45, turn) * smooth(135, 105, turn)); });
+}
 export function softShade(plain: (s: Kept) => Float32Array): (s: Kept) => Float32Array {
   const done = new Map<SourcePart, Float32Array>();
   const whole = (part: SourcePart): Float32Array => {
     const { least, rounds } = SOFT[part.name]!, known = done.get(part);
     if (known) return known;
     const open = plain({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), all = softened(part, (part.name === "haar" ? lighterNape(part, open) : open).map((a) => Math.max(a, least)), rounds);
-    done.set(part, all);
-    return all;
+    const last = part.name === "mantel" ? dampedHem(part, all) : all;
+    done.set(part, last);
+    return last;
   };
   return (s) => (s.part.name in SOFT ? Float32Array.from(s.keep, (v) => whole(s.part)[v]!) : plain(s));
 }
