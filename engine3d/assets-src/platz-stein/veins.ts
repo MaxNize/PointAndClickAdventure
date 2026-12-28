@@ -16,7 +16,7 @@ export function veins(kit: Kit, lines: readonly (readonly Node[])[], near: (x: n
     // Fünf Spuren: außen schwarzer Bruch, in der Mitte Glut
     [-1, -0.45, 0, 0.45, 1].forEach((k, lane) => {
       const px = x + nx * half * k, py = y + ny * half * k, inner = Math.abs(k) < 0.9, c = inner ? heat(1 - (1 - t) * warm + (k ? 0.12 : 0)) : COLD;
-      put([px, py, height(px, py) + (inner ? 0.035 : 0.03)], FACE, bytes(c, inner ? 0.1 : 0.5), i && lane ? [0, -6, -1, 0, -5, -6] : undefined);
+      put([px, py, height(px, py) + (inner ? 0.075 : 0.07)], FACE, bytes(c, inner ? 0.1 : 0.5), i && lane ? [0, -6, -1, 0, -5, -6] : undefined);
     });
   });
   const grow = (x: number, y: number, way: number, long: number, wide: number, warm: number, depth: number): void => {
@@ -41,8 +41,7 @@ export function veins(kit: Kit, lines: readonly (readonly Node[])[], near: (x: n
       const side = roll() < 0.5 ? -1 : 1, way = Math.atan2(q.y - p.y, q.x - p.x) + side * (0.6 + 0.8 * roll()), from = p.w * 0.95, start = { x: p.x + Math.cos(way) * from, y: p.y + Math.sin(way) * from };
       if (near(start.x, start.y).n > 0.6) grow(start.x, start.y, way, 1.2 + 4 * roll() ** 2 + p.w, 0.035 + 0.06 * p.w + 0.03 * roll(), 0.55 + 0.45 * roll(), 2);
     });
-    // Wo ein Riss endet, läuft er als Haarriss weiter.
-    const end = points[points.length - 1], before = points[points.length - 3];
-    grow(end.x, end.y, Math.atan2(end.y - before.y, end.x - before.x), 3 + 2 * roll(), 0.09, 1, 2);
+    // Wo ein Riss ausläuft, geht er als Haarriss weiter.
+    for (const [end, before] of [[points[points.length - 1], points[points.length - 3]], [points[0], points[2]]]) if (end.w < 0.12) grow(end.x, end.y, Math.atan2(end.y - before.y, end.x - before.x), 3 + 2 * roll(), 0.09, 1, 2);
   }
 }
