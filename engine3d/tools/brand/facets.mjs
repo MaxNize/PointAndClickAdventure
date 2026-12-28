@@ -12,10 +12,14 @@ export const FINE = Math.PI / 45;
 /** Unter diesem Knick (Bogenmaß) gehören zwei Kanten zu einem Bogen, darüber ist es eine Ecke. */
 const CORNER = 0.3;
 const swing = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+/** Math.cos und `**` weichen je nach Node-Version in der letzten Stelle ab. Ungerundet kippte das Schwellen, und jeder Rechner zeichnete andere Flanken. */
+const even = ([x, y]) => [Math.round(x * 1e4) / 1e4, Math.round(y * 1e4) / 1e4];
+/** Knapp unter der Schwelle zählt als darauf */
+const NEAR = 1e-9;
 
 /** Äußerer Umriss ohne Überlappungen, Löcher laufen mit der Uhr */
 export function outline(shapes, tolerance = 0.25) {
-  const cut = new wasm.CrossSection(shapes.map((s) => flatten(s, tolerance)), "NonZero").simplify(0.1), polys = cut.toPolygons().map((p) => p.map(([x, y]) => [x, y]));
+  const cut = new wasm.CrossSection(shapes.map((s) => flatten(s, tolerance).map(even)), "NonZero").simplify(0.1), polys = cut.toPolygons().map((p) => p.map(even));
   cut.delete();
   return polys;
 }
@@ -46,7 +50,7 @@ export function facets(shapes, step = TURN) {
     const cut = ring.map((s) => { const r = depth(s, all); return { ...s, m: [s.p[0] + Math.cos(s.turn) * r, s.p[1] + Math.sin(s.turn) * r, r] }; });
     for (let i = 0; i < cut.length;) {
       let k = i + 1;
-      while (k < cut.length && Math.abs(swing(cut[k].turn - cut[i].turn)) < step) k++;
+      while (k < cut.length && Math.abs(swing(cut[k].turn - cut[i].turn)) < step - NEAR) k++;
       const last = Math.min(k, cut.length - 1), run = cut.slice(i, last + 1), mid = cut[Math.floor((i + k - 1) / 2)].turn;
       if (run.length > 1) out.push({ turn: mid, points: [...run.map((s) => [...s.p, 0]), ...run.map((s) => s.m).reverse()] });
       i = k;
