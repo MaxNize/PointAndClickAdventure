@@ -22,6 +22,7 @@ export function veins(kit: Kit, lines: readonly (readonly Node[])[], near: (x: n
   });
   /** Anfänge und Richtungen der gezeigten Äste. Zwei gleiche dicht nebeneinander sähen aus wie eine Gabel, der zweite fällt weg. */
   const begun: (readonly [number, number, number])[] = [];
+  const alone = (x: number, y: number, end: { x: number; y: number }): boolean => { const lead = Math.atan2(end.y - y, end.x - x), twin = begun.some(([a, b, c]) => Math.hypot(a - x, b - y) < 1.3 && Math.cos(c - lead) > 0.75); if (!twin) begun.push([x, y, lead]); return !twin; };
   const grow = (x: number, y: number, way: number, long: number, wide: number, warm: number, depth: number): void => {
     const path = [{ x, y }], many = Math.max(4, Math.round(long / 0.28));
     let turn = way, bend = 0;
@@ -36,9 +37,7 @@ export function veins(kit: Kit, lines: readonly (readonly Node[])[], near: (x: n
       if (depth && i > 2 && roll() < 0.1) { const at = path[path.length - 1], left = 1 - i / many; grow(at.x, at.y, turn + (roll() < 0.5 ? -1 : 1) * (0.5 + 0.6 * roll()), long * left * 0.7, wide * left * 0.75, warm * left, depth - 1); }
     }
     if (path.length < 4) return;
-    const end = path[Math.min(5, path.length - 1)], lead = Math.atan2(end.y - y, end.x - x), twin = begun.some(([a, b, c]) => Math.hypot(a - x, b - y) < 1.3 && Math.cos(c - lead) > 0.75);
-    if (!twin) begun.push([x, y, lead]);
-    strip(path, wide, warm, !twin);
+    strip(path, wide, warm, alone(x, y, path[Math.min(5, path.length - 1)]));
   };
   for (const points of lines) {
     points.forEach((p, i) => {

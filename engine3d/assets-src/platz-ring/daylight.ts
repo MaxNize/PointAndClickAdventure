@@ -57,8 +57,11 @@ function shine(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, { ember = 1, hearts
   };
   for (const at of FLAMES) lamp(at, FIRE, (far) => 0.5 / (0.6 + far * far) * smooth(6, 3, far), 6);
   for (const at of hearts) lamp(at, EMBER, (far) => ember * Math.exp(-far / reach), 32);
-  if (!key) return;
-  // Weicher Schatten aus drei nahen Richtungen
+  if (key) patch(o, n, solid, sum, key);
+}
+/** Die helle Stelle am Himmel, mit weichem Schatten aus drei nahen Richtungen */
+function patch(o: Vector3, n: Vector3, solid: Bvh, sum: Sum, key: NonNullable<Skin["key"]>): void {
+  const d = new Vector3();
   for (const by of [-0.09, 0, 0.09]) { d.set(key.way[0] + by, key.way[1], key.way[2] - by).normalize(); const lit = n.dot(d); if (lit > 0 && !solid.hit(o.x, o.y, o.z, d.x, d.y, d.z, 30)) for (const hour of ["tag", "nacht"] as const) add(sum[hour], key[hour], (lit * key.power(o.x, o.z)) / 3); }
 }
 export type Skin = { /** Rückstrahlung, linear */ albedo: V3; ember?: number; grain?: number; /** eigene Orte der Glut */ hearts?: readonly V3[]; /** Nach so vielen Metern ist ihr Schein auf ein Drittel gefallen */ reach?: number; /** helle Stelle am Himmel, die Trümmern eine Lichtseite gibt */ key?: { way: V3; tag: V3; nacht: V3; power(x: number, z: number): number } };

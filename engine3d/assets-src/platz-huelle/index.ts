@@ -21,7 +21,7 @@ export default defineAsset({
         // Neben der Brüstung ragt der Boden noch ein Stück über die Mulde, dort stehen Schalen und Wachen.
         const ends: [number, number][] = z < 0.3 ? [[x, Math.min(x + wide, RAIL.from)], [Math.max(x, RAIL.to), x + wide]] : [[x, x + wide]];
         for (const [a, b] of ends) {
-          const sunk = -0.014 * roll(), look = { tone: 0.5 * roll() - 0.95 + 0.3 * worn, dirt: 0.3 * roll() * (1 - worn), wear: 0.3 * worn }, near = z > 8.5 && b > 14 && a < 26;
+          const sunk = -0.014 * roll(), look = { tone: 0.5 * roll() - 0.95 + 0.3 * worn, dirt: 0.3 * roll() * (1 - worn), wear: 0.18 * worn }, near = z > 8.5 && b > 14 && a < 26;
           floor.block(up, [a + 0.012, b - 0.012], [-z - 1.19, -z - 0.005], { from: -0.14, to: sunk, edge: 0.016, rub: -0.1, open: near, ...look });
           if (near) slab(floor, kit.noise, [a + 0.028, z + 0.021, b - 0.028, z + 1.174], sunk, look);
         }

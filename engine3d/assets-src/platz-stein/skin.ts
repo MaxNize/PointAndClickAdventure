@@ -26,7 +26,7 @@ export function rock(p: Place, night = false): Tint {
   c = mix(c, HAZE, 0.5 * smooth(12, 46, p.y));
   // Am Fuß steht kühler Dunst aus der Mulde. Davor heben sich die dunklen Figuren an der Brüstung ab, ohne selbst heller zu werden.
   c = mix(c, MIST, 0.62 * smooth(6.5, -1, p.y));
-  if (night) c = mix(c, [c[0] * 0.2, c[1] * 0.25, c[2] * 0.36], smooth(NIGHT_TOP, NIGHT_TOP - 4, p.y));
+  if (night) c = mix(c, [c[0] * 0.13, c[1] * 0.24, c[2] * 0.4], smooth(NIGHT_TOP, NIGHT_TOP - 4, p.y));
   // In der Fuge zur Erde kommt kein Himmel mehr an.
   c = mix(c, SOOT, 0.88 * smooth(1.5, 0.1, p.above + 0.35 * p.own));
   return add(c, HOT, 0.2 * shine(p));

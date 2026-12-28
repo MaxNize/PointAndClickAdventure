@@ -11,7 +11,7 @@ import { ground, lieOf } from "./ground.ts";
 /** Kühles Silber. Hell ist es am Rand hinter der Brüstung, zum Stein hin wird es dunkel und ruhig. */
 const SKIN: Skin = {
   albedo: [0.2, 0.215, 0.25], grain: 0.3, ember: 2.4, reach: 1.25, hearts: [[MID - 7.4, -0.6, -22.4], [MID - 8.2, 1.4, -22.2], [MID - 10, -1.6, -21.6]],
-  key: { way: [-0.62, 0.66, 0.28], tag: [0.16, 0.19, 0.25], nacht: [0.075, 0.115, 0.24], power: (x, z) => (0.12 + 0.88 * smooth(-17, -3, z)) * (0.45 + 0.55 * smooth(17, 6, Math.abs(x - MID))) },
+  key: { way: [-0.62, 0.66, 0.28], tag: [0.03, 0.035, 0.05], nacht: [0.095, 0.145, 0.29], power: (x, z) => (0.12 + 0.88 * smooth(-17, -3, z)) * (0.45 + 0.55 * smooth(17, 6, Math.abs(x - MID))) },
 };
 export default defineAsset({
   id: "platz-mulde",
