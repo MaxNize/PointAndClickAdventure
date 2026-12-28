@@ -4,10 +4,10 @@ import { bandNoise, modes, puff, shape, thud, type Mode } from "../dsp.ts";
 import { click, hit, type Brush } from "./hits.ts";
 import type { BlockSet } from "./types.ts";
 
-/** Schwingungen des Balkens je Sekunde, Beginn der Bewegung nach dem Aufsetzen (s) */
-export const SWING = 0.9, TIPS_AT = 0.06;
 /** Vom Auflegen bis zum Aufsetzen: So lange sinkt das Ding auf die Schale (s). */
 export const LANDS_AT = 0.19;
+/** Schwingungen des Balkens je Sekunde, Beginn der Bewegung ab dem Aufsetzen (s): Er folgt dem Gewicht sofort, also schon vorher. */
+export const SWING = 0.9, TIPS_AT = -LANDS_AT;
 /** Vom Aufsetzen, bis der Balken ruht und der Zeiger antippt (s) */
 const RESTS_AFTER = 3.6;
 /** Sechs Ketten, jede mit eigenem Ton: Dieselben Ketten klirren immer wieder, nicht jedes Mal neue. */
@@ -29,7 +29,7 @@ function chains(b: Brush, counts: readonly number[], gain: number): void {
 }
 /** Die Schneide reibt im Lager, am lautesten, wenn der Balken am schnellsten ist. */
 const pivot = (b: Brush, band: [number, number], gain: number) =>
-  b.add(shape(bandNoise(Math.round(2.9 * b.r), b.r, b.rng, band), b.r, (s) => Math.sin(2 * Math.PI * SWING * s) ** 2 * Math.exp(-s / 0.75) * Math.min(1, (2.9 - s) / 0.2)), TIPS_AT, gain);
+  b.add(shape(bandNoise(Math.round(2.9 * b.r), b.r, b.rng, band), b.r, (s) => Math.sin(2 * Math.PI * SWING * (s - TIPS_AT)) ** 2 * Math.exp(-s / 0.75) * Math.min(1, (2.9 - s) / 0.2)), 0, gain);
 
 export const SCALES: BlockSet = {
   "waage-legt-auf-a": { ...hit("Waage: Ein Ding kommt auf die Schale, das Blech summt kurz, feine Ketten klirren, der Balken pendelt aus", 3.6, 0.12, (b) => {

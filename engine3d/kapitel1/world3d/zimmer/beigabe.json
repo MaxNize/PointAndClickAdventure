@@ -7,28 +7,11 @@
       "grey": [
         { "box": [0.34, 0.78, 0.32], "at": [0, 0.39, 0], "hotspot": "hotspot-waage", "part": "waage" },
         { "box": [0.03, 0.62, 0.03], "at": [0, 1.12, 0], "hotspot": "hotspot-waage", "part": "waage" },
-        { "box": [0.4, 0.02, 0.02], "at": [0, 1.42, 0], "part": "waage-schief" },
-        { "box": [0.18, 0.02, 0.18], "at": [-0.183, 1.054, 0], "part": "waage-schief" },
-        { "box": [0.1, 0.1, 0.1], "at": [-0.183, 1.114, 0], "part": "waage-schief" },
-        { "box": [0.18, 0.02, 0.18], "at": [0.183, 1.216, 0], "part": "waage-schief" },
-        { "box": [0.4, 0.02, 0.02], "at": [0, 1.42, 0], "part": "waage-halb-buch" },
-        { "box": [0.18, 0.02, 0.18], "at": [-0.195, 1.09, 0], "part": "waage-halb-buch" },
-        { "box": [0.1, 0.1, 0.1], "at": [-0.195, 1.15, 0], "part": "waage-halb-buch" },
-        { "box": [0.18, 0.02, 0.18], "at": [0.195, 1.18, 0], "part": "waage-halb-buch" },
-        { "box": [0.4, 0.02, 0.02], "at": [0, 1.42, 0], "part": "waage-halb-spange" },
-        { "box": [0.18, 0.02, 0.18], "at": [-0.188, 1.067, 0], "part": "waage-halb-spange" },
-        { "box": [0.1, 0.1, 0.1], "at": [-0.188, 1.127, 0], "part": "waage-halb-spange" },
-        { "box": [0.18, 0.02, 0.18], "at": [0.188, 1.203, 0], "part": "waage-halb-spange" },
-        { "box": [0.4, 0.02, 0.02], "at": [0, 1.42, 0], "part": "waage-gleich" },
-        { "box": [0.18, 0.02, 0.18], "at": [-0.2, 1.135, 0], "part": "waage-gleich" },
-        { "box": [0.1, 0.1, 0.1], "at": [-0.2, 1.195, 0], "part": "waage-gleich" },
-        { "box": [0.18, 0.02, 0.18], "at": [0.2, 1.135, 0], "part": "waage-gleich" },
-        { "box": [0.1, 0.06, 0.1], "at": [0.2, 1.175, 0], "part": "waage-gleich" },
-        { "box": [0.4, 0.02, 0.02], "at": [0, 1.42, 0], "part": "waage-gold" },
-        { "box": [0.18, 0.02, 0.18], "at": [-0.196, 1.177, 0], "part": "waage-gold" },
-        { "box": [0.1, 0.1, 0.1], "at": [-0.196, 1.237, 0], "part": "waage-gold" },
-        { "box": [0.18, 0.02, 0.18], "at": [0.196, 1.093, 0], "part": "waage-gold" },
-        { "box": [0.14, 0.1, 0.14], "at": [0.196, 1.153, 0], "part": "waage-gold" }
+        { "box": [0.4, 0.02, 0.02], "at": [0, 1.42, 0], "part": "waage" },
+        { "box": [0.18, 0.02, 0.18], "at": [-0.2, 1.135, 0], "part": "waage" },
+        { "box": [0.1, 0.1, 0.1], "at": [-0.2, 1.195, 0], "part": "waage" },
+        { "box": [0.18, 0.02, 0.18], "at": [0.2, 1.135, 0], "part": "waage" },
+        { "box": [0.14, 0.1, 0.14], "at": [0.2, 1.195, 0], "part": "waage-gold" }
       ]
     },
     {
@@ -114,114 +97,6 @@
       "hz": 0.75,
       "damping": 1
     },
-    "gold-balken": {
-      "type": "pose",
-      "node": "pivot:waage-balken",
-      "a": {},
-      "b": { "rz": -12 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "gold-schale-links": {
-      "type": "pose",
-      "node": "pivot:waage-schale-links",
-      "a": {},
-      "b": { "rz": 12 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "gold-schale-rechts": {
-      "type": "pose",
-      "node": "pivot:waage-schale-rechts",
-      "a": {},
-      "b": { "rz": 12 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "schief-balken": {
-      "type": "pose",
-      "node": "pivot:waage-balken",
-      "a": {},
-      "b": { "rz": 24 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "schief-schale-links": {
-      "type": "pose",
-      "node": "pivot:waage-schale-links",
-      "a": {},
-      "b": { "rz": -24 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "schief-schale-rechts": {
-      "type": "pose",
-      "node": "pivot:waage-schale-rechts",
-      "a": {},
-      "b": { "rz": -24 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "halb-buch-balken": {
-      "type": "pose",
-      "node": "pivot:waage-balken",
-      "a": {},
-      "b": { "rz": 13 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "halb-buch-schale-links": {
-      "type": "pose",
-      "node": "pivot:waage-schale-links",
-      "a": {},
-      "b": { "rz": -13 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "halb-buch-schale-rechts": {
-      "type": "pose",
-      "node": "pivot:waage-schale-rechts",
-      "a": {},
-      "b": { "rz": -13 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "halb-spange-balken": {
-      "type": "pose",
-      "node": "pivot:waage-balken",
-      "a": {},
-      "b": { "rz": 20 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "halb-spange-schale-links": {
-      "type": "pose",
-      "node": "pivot:waage-schale-links",
-      "a": {},
-      "b": { "rz": -20 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
-    "halb-spange-schale-rechts": {
-      "type": "pose",
-      "node": "pivot:waage-schale-rechts",
-      "a": {},
-      "b": { "rz": -20 },
-      "hz": 0.9,
-      "damping": 0.2,
-      "delayMs": 250
-    },
     "dinge-wolltuch-da": {
       "type": "pose",
       "node": "pivot:dinge-wolltuch",
@@ -245,6 +120,86 @@
       "b": {},
       "hz": 1.6,
       "damping": 1
+    },
+    "waage-balken": {
+      "type": "gauge",
+      "node": "pivot:waage-balken",
+      "read": "scale.schuld",
+      "stops": [
+        [0, { "rz": 15 }],
+        [4, { "rz": 12.5 }],
+        [6, { "rz": 8 }],
+        [10, {}],
+        [14, { "rz": -5 }],
+        [16, { "rz": -6.5 }],
+        [24, { "rz": -9 }]
+      ],
+      "hz": 0.9,
+      "damping": 0.35
+    },
+    "waage-schale-links": {
+      "type": "gauge",
+      "node": "pivot:waage-schale-links",
+      "read": "scale.schuld",
+      "stops": [
+        [0, { "rz": -15 }],
+        [4, { "rz": -12.5 }],
+        [6, { "rz": -8 }],
+        [10, {}],
+        [14, { "rz": 5 }],
+        [16, { "rz": 6.5 }],
+        [24, { "rz": 9 }]
+      ],
+      "hz": 0.9,
+      "damping": 0.35
+    },
+    "waage-schale-rechts": {
+      "type": "gauge",
+      "node": "pivot:waage-schale-rechts",
+      "read": "scale.schuld",
+      "stops": [
+        [0, { "rz": -15 }],
+        [4, { "rz": -12.5 }],
+        [6, { "rz": -8 }],
+        [10, {}],
+        [14, { "rz": 5 }],
+        [16, { "rz": 6.5 }],
+        [24, { "rz": 9 }]
+      ],
+      "hz": 0.9,
+      "damping": 0.35
+    },
+    "waage-buch-auf-tuch": {
+      "type": "pose",
+      "node": "pivot:waage-buch",
+      "a": {},
+      "b": { "y": 0.066 },
+      "hz": 1.6,
+      "damping": 1
+    },
+    "waage-spange-auf-tuch": {
+      "type": "pose",
+      "node": "pivot:waage-spange",
+      "a": {},
+      "b": { "y": 0.064 },
+      "hz": 1.6,
+      "damping": 1
+    },
+    "waage-medaille-auf-buch": {
+      "type": "pose",
+      "node": "pivot:waage-medaille",
+      "a": {},
+      "b": { "y": 0.047 },
+      "hz": 1.6,
+      "damping": 1
+    },
+    "waage-spange-vor-medaille": {
+      "type": "pose",
+      "node": "pivot:waage-spange",
+      "a": {},
+      "b": { "z": 0.055 },
+      "hz": 1.6,
+      "damping": 1
     }
   },
   "parts": {
@@ -253,21 +208,25 @@
       "drives": [
         { "do": "show", "node": "part:waage-medaille", "fadeMs": 450 },
         { "do": "pose", "motion": "waage-medaille-da" },
-        { "do": "sound", "sound": "waage-legt-medaille" }
+        { "do": "sound", "sound": "waage-legt-medaille" },
+        { "do": "pose", "motion": "waage-spange-vor-medaille" }
       ]
     },
     "waage-tuch": {
       "drives": [
         { "do": "show", "node": "part:waage-tuch", "fadeMs": 450 },
         { "do": "pose", "motion": "waage-tuch-da" },
-        { "do": "sound", "sound": "waage-legt-tuch" }
+        { "do": "sound", "sound": "waage-legt-tuch" },
+        { "do": "pose", "motion": "waage-buch-auf-tuch" },
+        { "do": "pose", "motion": "waage-spange-auf-tuch" }
       ]
     },
     "waage-buch": {
       "drives": [
         { "do": "show", "node": "part:waage-buch", "fadeMs": 450 },
         { "do": "pose", "motion": "waage-buch-da" },
-        { "do": "sound", "sound": "waage-legt-buch" }
+        { "do": "sound", "sound": "waage-legt-buch" },
+        { "do": "pose", "motion": "waage-medaille-auf-buch" }
       ]
     },
     "waage-spange": {
@@ -288,31 +247,7 @@
       "drives": [
         { "do": "show", "node": "part:waage-gold", "fadeMs": 450 },
         { "do": "pose", "motion": "waage-gold-da" },
-        { "do": "show", "node": "part:waage-gold-daneben", "fadeMs": 450 },
-        { "do": "pose", "motion": "gold-balken" },
-        { "do": "pose", "motion": "gold-schale-links" },
-        { "do": "pose", "motion": "gold-schale-rechts" }
-      ]
-    },
-    "waage-schief": {
-      "drives": [
-        { "do": "pose", "motion": "schief-balken" },
-        { "do": "pose", "motion": "schief-schale-links" },
-        { "do": "pose", "motion": "schief-schale-rechts" }
-      ]
-    },
-    "waage-halb-buch": {
-      "drives": [
-        { "do": "pose", "motion": "halb-buch-balken" },
-        { "do": "pose", "motion": "halb-buch-schale-links" },
-        { "do": "pose", "motion": "halb-buch-schale-rechts" }
-      ]
-    },
-    "waage-halb-spange": {
-      "drives": [
-        { "do": "pose", "motion": "halb-spange-balken" },
-        { "do": "pose", "motion": "halb-spange-schale-links" },
-        { "do": "pose", "motion": "halb-spange-schale-rechts" }
+        { "do": "show", "node": "part:waage-gold-daneben", "fadeMs": 450 }
       ]
     },
     "r08-wolltuch": {

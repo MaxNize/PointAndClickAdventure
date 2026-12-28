@@ -54,7 +54,6 @@
     { "do": "choose", "option": "waage" },
     { "do": "interact", "target": "hotspot-wolltuch", "verb": "take" },
     { "do": "useItem", "item": "wolltuch", "target": "hotspot-waage" },
-    { "do": "choose", "option": "wolltuch" },
     { "do": "choose", "option": "geben" },
     { "do": "choose", "option": "klaerwasser" },
     { "do": "choose", "option": "ruhe" },
