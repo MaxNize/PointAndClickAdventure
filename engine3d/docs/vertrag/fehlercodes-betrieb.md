@@ -19,6 +19,8 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `figure.hand-busy` | In der Greifhand steckt eine Requisite (Warnung) |
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
+| `menu.no-canvas` | Der Browser gibt keine Zeichenfläche für die Lichtbahnen her. Das Hauptmenü steht dann ohne Lichtbahnen (Warnung) |
+| `brand.letter-missing`, `brand.stale` | Schriftzug und Menüwörter (`tools/brand`): Den Buchstaben gibt es noch nicht, oder die erzeugten Dateien passen nicht mehr zu den Buchstaben |
 
 ## Gerüst
 
@@ -62,6 +64,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `stand.empty` | Auf dem ausgewählten Platz liegt kein [Spielstand](spielstand.md). Es geht mit dem automatischen weiter, falls es einen gibt, sonst bietet der Titel ein neues Spiel an |
 | `state.unknown` | Die Szene in `?szene=` gibt es nicht, nur im Entwicklungsserver. Die Konsole nennt alle ([Hilfen für Tester](../handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |
 | `stand.changed` | Der Spielstand ist älter als der Inhalt und kommt angepasst ins Spiel. Die Meldung nennt, was fehlt |
+| `save.busy` | Speichern auf einem [Platz](spielstand.md#pausenmenü-und-plätze) geht nur in Ruhe. Das Menü nennt den Grund, der Platz bleibt, wie er war |
 | `stand.storage` | Der Speicher des Browsers ist gesperrt oder voll. Das Spiel läuft weiter, sichert aber nicht |
 | `render.device-lost` | Der Browser hat die Grafikkarte verloren, etwa nach einem Neustart des Treibers oder dem Ruhezustand. Bild und Ton halten an, ein Fenster bietet „Neu laden“ an. Danach geht es beim letzten Spielstand weiter, ohne Stand von vorn ([Ablauf](../spiel.md)) |
 | `figure.joint-missing` | Angaben mit `mirrorDelay`, aber der GLB fehlt das Gelenk `spine` |

@@ -6,6 +6,7 @@ import { HalfFloatType, Matrix4, Node, NodeMaterial, NodeUpdateType, QuadMesh, R
 import { context, float, Fn, int, ivec2, luminance, max, passTexture, screenCoordinate, select, smoothstep, texture, uniform, vec2, vec4 } from "three/tsl";
 import { mirroredUv } from "./floorSeen.ts";
 import type { FloorMirrorNode } from "./floorMirror.ts";
+import { isUnseen } from "./unseen.ts";
 
 type F = Node<"float">;
 /** So hell muss das Spiegelbild neben den Fliesen sein, damit seine Bewegung gilt. Darunter zeichnen die Fugen, und die sollen scharf bleiben. */
@@ -66,6 +67,7 @@ export class FloorMotionNode extends Node<"vec4"> {
     const { renderer } = frame, run = (n: Node) => { (frame as unknown as { updateBeforeNode(n: Node): void }).updateBeforeNode(n); };
     if (!renderer) return;
     run(this.source); run(this.ground);
+    if (isUnseen()) return;
     // Ohne Spiegelbild gilt die Bewegung des Hauptpasses, ohne Umweg.
     const active = this.ground.on.value > 0 || this.warm;
     if (active) [this.target, this.before] = [this.before, this.target];

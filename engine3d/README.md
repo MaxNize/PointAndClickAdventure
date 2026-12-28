@@ -28,7 +28,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run e2e:figuren` | Lio läuft gerade, um Ecken, hält an und wendet. Rot, wenn ein aufgesetzter Fuß rutscht. `--shots <ordner>` speichert den Gang als Bildstreifen |
 | `npm run e2e:schatten` | vergleicht das Bild mit Ruhekarten und mit ganz gezeichneten Schatten: Werkstatt, Presse, Türfahrt, Maschinenraum. `--backend webgl`, dazu die Tiefe jeder Schattenkarte. `--gegenprobe` muss rot werden |
 | `npm run e2e:laden` | misst die Zeit bis zum Titel und bis alle Räume bereit sind, dazu den längsten Halt in den 12 s dahinter und wie schnell „Eintreten“ reagiert (beide unter 300 ms, auf ausgelastetem Rechner sind es mehr), dann ein Klick auf eine Tür, deren Saal noch lädt. Rot, wenn er zu früh zu sehen ist oder die Fahrt etwas neu übersetzt |
-| `npm run e2e:stand` | speichert, schließt den Tab, öffnet neu und setzt fort, im Testspiel bis zum Ende. Dazu neues Spiel, beschädigte Stände, gesperrter und voller Speicher. Mit `-- --spiel hauptspiel` vergleicht es Figuren, Bild und Helligkeit vor und nach dem Fortsetzen |
+| `npm run e2e:stand` | speichert, schließt den Tab, öffnet neu und setzt fort, im Testspiel bis zum Ende. Dazu neues Spiel, beschädigte Stände, gesperrter und voller Speicher, Pausenmenü und drei Plätze. Mit `-- --spiel hauptspiel` vergleicht es Figuren, Bild und Helligkeit vor und nach dem Fortsetzen, mit `--fall pausenbilder --bilder <ordner>` dazu zeigt es jede Ansicht des Pausenmenüs |
 | `npm run e2e:verlust` | nimmt dem Spiel die Grafikkarte weg, in WebGPU, WebGL2 und im Titel, dazu Figurenraum, Betrachter und Probeszene. Rot, wenn das Fenster mit „Neu laden“ fehlt oder beim Neuladen aufblitzt, oder wenn Bild und Ton weiterlaufen |
 | `npm run e2e:effekte` | Bildstimmung: neutral bildgleich, ohne neue Programme, Klick trifft beim Schwanken. `-- --backend webgl` prüft WebGL2 |
 | `npm run e2e:nachziehen` | schaltet Licht vor stehender Kamera. Rot, wenn FSR danach länger am alten Bild hängt als das unveränderte Paket oder im Stand nicht schärfer ist. Nur WebGPU |
@@ -59,6 +59,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
 | [licht-korridor.md](docs/licht-korridor.md) | Licht im Korridor: Schichten, Aussicht und Buntglas in beiden Farbwelten |
 | [licht-bibliothek.md](docs/licht-bibliothek.md) | Licht in der Bibliothek: Abglanz des Buchs, Seite, Gitter zum Magazin |
+| [licht-festsaal.md](docs/licht-festsaal.md) | Licht im Festsaal: Namenslampen, Inseln aus Licht, Regen und Sommernacht |
 | [licht-professorenzimmer.md](docs/licht-professorenzimmer.md) | Licht im Professorenzimmer, Regeln für alles, was dort dazukommt |
 | [licht-vorplatz.md](docs/licht-vorplatz.md) | Licht am Vorplatz: Farben von Eröffnung und Abschied |
 | [licht-zimmer.md](docs/licht-zimmer.md) | Licht im Zimmer: Schichten, Abend und Aussicht in beiden Farbwelten |
@@ -72,6 +73,8 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
 | [szene-bauen.md](docs/szene-bauen.md) | eine Szene aus Textdateien bauen, mit Beispiel, auch für Creative |
 | [eroeffnung.md](docs/eroeffnung.md) | Eröffnung des Hauptspiels: Fahrt, Titel, Kulisse, Aufnahme |
+| [hauptmenue.md](docs/hauptmenue.md) | Hauptmenü von Hauptspiel und Kapitel 1: Ablauf, Licht, Punkte, Ton |
+| [ladebildschirm.md](docs/ladebildschirm.md) | Laden von Hauptspiel und Kapitel 1: Ablauf, Bilder aufnehmen, ohne Welt ansehen |
 | [raeume.md](docs/raeume.md) | wann Räume laden und gehen, Warten vor der Tür |
 | [zwischenspeicher.md](docs/zwischenspeicher.md) | was Bau und Prüfung lokal überspringen, gemeinsamer Vorrat, abschalten |
 | [bilder-und-messen.md](docs/bilder-und-messen.md) | Bildschirmfotos, Vergleichsbilder, Leistung messen |

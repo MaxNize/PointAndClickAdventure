@@ -42,6 +42,8 @@ export type Effect = {
    * echten Lichtern und Schatten, nur für winzige Teilchen (Begründung in overlay.ts).
    */
   layer: "glow" | "scene";
+  /** Nur für „scene“: An dieser Stelle (raumlokal) misst der Raum das Licht ohne Richtung und reicht es als `light.ambient` weiter. */
+  air?: Vector3;
   /** So lange lebt ein Teilchen höchstens, in Sekunden. */
   memory: number;
   /** Sekunden, in denen die Stärke steigt und fällt */

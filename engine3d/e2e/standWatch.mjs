@@ -15,6 +15,7 @@ import { gameNamed } from "../tools/lib/games.mjs";
 export const CASES = {
   hauptspiel: { vorplatz: { way: "content/walkthrough.json", after: 0 }, zimmer: { way: "content/walkthrough.json", after: 15 }, pruefung: { way: "content/walkthrough.json", after: 9 } },
   kapitel1: { lehrsaal: { way: "wege/erste-vorlesung.json", after: 6 } },
+  demo: { kabinett: { way: "content3d/walkthrough.json", after: 8 } },
 };
 
 /** Der Stand nach den ersten `count` Schritten eines Wegs, in seiner Hülle, und die Schritte danach. `way`: ab dem Ordner des Spiels */
@@ -26,7 +27,7 @@ export function recordAt(id, way, count) {
   if (from) applySavedState(rt, { schemaVersion: 1, flags: [], inventory: [], ...from });
   for (const step of steps.slice(0, count)) { rt.dispatch(toCommand(step).command); settle(rt, DEFAULTS); }
   const state = toSavedState(rt.state);
-  return { text: JSON.stringify({ format: FORMAT, game: id, figure: "", savedAt: "", build: "", playedMs: 600_000, label: { chapter: game.title, place: content.rooms.get(state.room).def.name }, state }), next: steps.slice(count) };
+  return { text: JSON.stringify({ format: FORMAT, game: id, figure: "", savedAt: "", build: "", playedMs: 600_000, label: { chapter: game.chapter ?? game.title, place: content.rooms.get(state.room).def.name }, state }), next: steps.slice(count), places: [...content.rooms.values()].map(({ def }) => def.name) };
 }
 
 /**

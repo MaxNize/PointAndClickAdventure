@@ -80,7 +80,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
   return {
     scene, lamps, worlds, rooms, room, plan, add, adding, seat, seats, marks,
     setLights: (group, lights) => seat(group).setLights(lights), prepare: (root, group) => seat(group).prepare(root),
-    library: (group) => seat(group).library, lights: (group) => seat(group).lights,
+    bakes: (room) => kindOf(room) === "baked", library: (group) => seat(group).library, lights: (group) => seat(group).lights,
     get active() { return active; },
     setActive(id) { active = room(id); },
     checkFree,

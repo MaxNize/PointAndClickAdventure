@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "koffer-offen": { "drives": [{ "do": "show", "node": "part:koffer-offen" }] },
+    "koffer-zu": { "drives": [{ "do": "show", "node": "part:koffer-zu" }] }
+  }
+}
