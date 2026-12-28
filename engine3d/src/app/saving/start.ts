@@ -43,7 +43,7 @@ type Deps = {
 };
 
 type Outcome = Omit<Start, "chosen">;
-function resume({ contentOf }: Deps, slot: Slot | undefined, read: RecordResult | undefined): Outcome {
+function resume({ contentOf }: Pick<Deps, "contentOf">, slot: Slot | undefined, read: RecordResult | undefined): Outcome {
   if (!read) return slot === "auto" ? {} : { problem: { code: "stand.empty", message: "Auf dem gewählten Platz liegt kein Spielstand." } };
   if (!read.ok) return { problem: read.error };
   const { record } = read, content = contentOf(record.figure), fitted = content ? fitState(content, record.state) : { ok: true as const, state: record.state, lost: [] };
@@ -51,7 +51,7 @@ function resume({ contentOf }: Deps, slot: Slot | undefined, read: RecordResult 
 }
 
 /** Ein Stand, an dem das Anpassen selbst scheitert, darf die Seite nicht festhalten. */
-function attempt(deps: Deps, slot: Slot | undefined, read = slot && deps.slots.read(slot)): Outcome {
+export function attempt(deps: Pick<Deps, "slots" | "contentOf">, slot: Slot | undefined, read = slot && deps.slots.read(slot)): Outcome {
   try { return resume(deps, slot, read); } catch (e) { return { problem: { code: "stand.unreadable", message: `Der Spielstand lässt sich nicht laden: ${String(e)}` } }; }
 }
 

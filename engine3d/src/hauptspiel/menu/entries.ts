@@ -4,13 +4,14 @@ import type { Word } from "../brand/Wordmark.tsx";
 import type { View } from "./types.ts";
 
 /** `beginnen`: das Tor öffnen. `weiter`: mit dem Stand. `frisch`: von vorn, obwohl ein Stand da ist (`SavedOffer.fresh`) */
-export type Act = "beginnen" | "weiter" | "frisch" | "grafik" | View;
+export type Act = "beginnen" | "weiter" | "frisch" | "grafik" | "laden" | View;
 export type Entry = { act: Act; word: Word; label: string; hint?: string; testid?: string };
-/** Was es anzubieten gibt. `chosen`: „Neues Spiel“ ist schon bestätigt, `failed`: Der Start ist gescheitert, `sound`: Der Ton lässt sich stellen */
-export type Offer = { saved?: SavedOffer | undefined; chosen?: boolean | undefined; failed?: boolean; sound?: boolean; credits?: boolean };
+/** Was es anzubieten gibt. `chosen`: „Neues Spiel“ ist schon bestätigt, `failed`: Der Start ist gescheitert, `sound`: Der Ton lässt sich stellen, `load`: Es gibt weitere Stände */
+export type Offer = { saved?: SavedOffer | undefined; chosen?: boolean | undefined; failed?: boolean; sound?: boolean; load?: boolean; credits?: boolean };
 
 const BACK: Entry = { act: "start", word: "ZURÜCK", label: "Zurück", testid: "menu-back" };
 const NEW = { word: "NEUES SPIEL", label: "Neues Spiel", testid: "title-enter" } as const;
+const LOAD: Entry = { act: "laden", word: "LADEN", label: "Laden", testid: "title-load" };
 const MORE: Entry = { act: "einstellungen", word: "EINSTELLUNGEN", label: "Einstellungen", testid: "title-settings" };
 const CREW: Entry = { act: "mitwirkende", word: "MITWIRKENDE", label: "Mitwirkende" };
 
@@ -21,6 +22,8 @@ function waysIn({ saved, chosen, failed }: Offer): readonly Entry[] {
   if (saved) return [{ act: "weiter", word: "FORTSETZEN", label: "Fortsetzen", testid: "title-resume", hint: [saved.chapter, saved.place].filter(Boolean).join(", ") }, { ...NEW, act: "neu" }];
   return chosen ? [{ act: "beginnen", word: "BEGINNEN", label: "Beginnen", testid: NEW.testid }] : [{ ...NEW, act: "beginnen" }];
 }
+/** Was neben dem Weg ins Spiel steht */
+const furtherOf = ({ load, credits }: Offer): readonly Entry[] => [...(load ? [LOAD] : []), MORE, ...(credits ? [CREW] : [])];
 export function entriesOf(view: View, offer: Offer): readonly Entry[] {
   // „Abbrechen“ steht vorn und hat den Fokus: Zweimal Eingabe soll nichts ersetzen.
   if (view === "neu") return [{ act: "start", word: "ABBRECHEN", label: "Abbrechen", testid: "fresh-cancel" }, { act: "frisch", word: "NEU BEGINNEN", label: "Neu beginnen", testid: "fresh-confirm" }];
@@ -28,7 +31,7 @@ export function entriesOf(view: View, offer: Offer): readonly Entry[] {
   if (view === "ton") return [{ ...BACK, act: "einstellungen" }];
   if (view === "mitwirkende") return [BACK];
   const ways = waysIn(offer);
-  return offer.failed || offer.chosen && !offer.saved ? ways : [...ways, MORE, ...(offer.credits ? [CREW] : [])];
+  return offer.failed || offer.chosen && !offer.saved ? ways : [...ways, ...furtherOf(offer)];
 }
 /** Wohin Esc führt, `undefined` auf der ersten Ansicht */
 export const backOf = (view: View): View | undefined => (view === "start" ? undefined : view === "ton" ? "einstellungen" : "start");

@@ -5,7 +5,7 @@ const KEYS = [
   [["Leertaste"], "Hingehen, nächster Satz"],
   [["↑", "↓"], "Menü und Antwort wählen"],
   [["1", "bis", "9"], "Antwort geben"],
-  [["Esc"], "Schließen, weglegen"],
+  [["Esc"], "Schließen, sonst Pause"],
   [["Q", "E"], "Blick drehen"],
   [["+", "−"], "Näher heran und zurück"],
   [["V"], "Zeichnung vergleichen"],

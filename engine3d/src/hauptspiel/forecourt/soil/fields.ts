@@ -1,4 +1,5 @@
 // Höhenfelder für den Boden als reine Rechnung, ohne three: weiches Rauschen, Kuppen, Streiflicht. Zeile 0 liegt zur Sonne hin (−z).
+import { portions } from "../../../world/steps.ts";
 import { SUN } from "../plan.ts";
 
 export type Field = { readonly w: number; readonly h: number; /** Meter je Zelle */ readonly cell: number; readonly v: Float32Array; /** kachelbar */ readonly wrap: boolean };
@@ -43,12 +44,12 @@ export function addDome({ w, h, v, wrap }: Field, x: number, y: number, r: numbe
 /** Licht von ebenem Boden ist 1, was sich zur Sonne neigt, wird bis `BRIGHT` heller, im Schlagschatten steht 0. */
 export const BRIGHT = 4;
 /** Tiefe Sonne über einem Höhenfeld samt Schlagschatten. Die Sonne steht fest, deshalb genügt ein Gang vom hellen Rand zum dunklen. */
-export function raking({ w, h, cell, v, wrap }: Field, soft: number): Float32Array {
+export function* raking({ w, h, cell, v, wrap }: Field, soft: number): Generator<string, Float32Array> {
   const [sx, sy, sz] = SUN, drift = sx / sz, drop = (cell * sy) / -sz, out = new Float32Array(w * h), roof = Float32Array.from(v.subarray(0, w)), next = new Float32Array(w);
   const col = (i: number) => (wrap ? (i + w) % w : Math.min(w - 1, Math.max(0, i))), row = (j: number) => (wrap ? (j + h) % h : Math.min(h - 1, Math.max(0, j)));
   const back = Math.floor(-drift), part = -drift - back;
   // Kachelbar heißt: Der Schatten vom unteren Rand fällt oben wieder herein, dafür läuft der erste Gang ohne Ergebnis mit.
-  for (let pass = wrap ? 0 : 1; pass < 2; pass++) for (let j = 0; j < h; j++) {
+  for (let pass = wrap ? 0 : 1; pass < 2; pass++) yield* portions("Streiflicht", h, 256, (j) => {
     const line = j * w, before = row(j - 1) * w, after = row(j + 1) * w;
     for (let i = 0; i < w; i++) {
       const high = v[line + i]!, shade = roof[col(i + back)]! * (1 - part) + roof[col(i + back + 1)]! * part - drop, over = shade - high;
@@ -58,12 +59,12 @@ export function raking({ w, h, cell, v, wrap }: Field, soft: number): Float32Arr
       out[line + i] = Math.min(BRIGHT, Math.max(0, tilt)) * (1 - ease(Math.min(1, Math.max(0, over / soft))));
     }
     roof.set(next);
-  }
+  });
   return out;
 }
 
 /** Wie tief ein Punkt gegen seine Umgebung liegt: 0 Mulde, 0,5 eben, 1 Kuppe */
-export function relief({ w, h, v }: Field, reach: number, scale: number): Float32Array {
+export function* relief({ w, h, v }: Field, reach: number, scale: number): Generator<string, Float32Array> {
   const blur = Float32Array.from(v), line = new Float32Array(Math.max(w, h)), size = 2 * reach + 1;
   const run = (count: number, at: (i: number) => number) => {
     for (let i = 0; i < count; i++) line[i] = blur[at(i)]!;
@@ -71,7 +72,7 @@ export function relief({ w, h, v }: Field, reach: number, scale: number): Float3
     for (let i = -reach; i <= reach; i++) sum += line[(i + count) % count]!;
     for (let i = 0; i < count; i++) { blur[at(i)] = sum / size; sum += line[(i + reach + 1) % count]! - line[(i - reach + count) % count]!; }
   };
-  for (let j = 0; j < h; j++) run(w, (i) => j * w + i);
-  for (let i = 0; i < w; i++) run(h, (j) => j * w + i);
+  yield* portions("Lage", h, 256, (j) => run(w, (i) => j * w + i));
+  yield* portions("Lage", w, 256, (i) => run(h, (j) => j * w + i));
   return blur.map((b, i) => Math.min(1, Math.max(0, 0.5 + (v[i]! - b) / scale)));
 }
