@@ -21,7 +21,7 @@ export default defineAsset({
     kit.paint(wool, { tone: -0.95, where: ([x]) => (stripe(x) ? 1 : 0) });
     kit.paint(wool, { wear: 0.5, where: ([x, y, z]) => Math.max(0, 1 - Math.hypot((x - 0.1) / 0.5, (z - 0.4) / 0.12, (y - TOP) / 0.1)) });
     const sheet = kit.paint(blanket(kit, 0.36, 0.5, { hang: 0.2, lift: 0.021, seed: 3, nu: 20, nv: 70 }), { tone: 0.55 }), linen = pillow(kit, [0.52, TOP + 0.075, -0.01], 4);
-    const shawl = kit.paint(blanket(kit, -0.7, -0.3, { hang: 0.2, lift: 0.024, seed: 7, nu: 56, nv: 84 }), { tone: -0.25 });
+    const shawl = kit.paint(blanket(kit, -0.7, -0.3, { hang: 0.2, lift: 0.024, seed: 7, nu: 56, nv: 84, under: {} }), { tone: -0.25 });
     const own = (g: BufferGeometry) => { g.userData.painted = true; return g; }, at: V3 = [0, 0, 0];
     return kit.group(
       kit.mesh(kit.merge(wood.map((g) => walnut(kit, g, -0.1))), "holz-dunkel"),
@@ -30,7 +30,8 @@ export default defineAsset({
       // Eigene Knoten: Decke, Kissen und Laken liegen aufeinander und würden sich sonst schwarz verdecken.
       kit.pivot("decke", at, kit.mesh(own(wool), "samt")),
       kit.pivot("leinen", at, kit.mesh(own(kit.paint(kit.merge(sheet, linen), { tone: -0.2, dirt: 1 })), "stein")),
-      kit.part("wolltuch", kit.mesh(own(shawl), "papier")),
+      // Auch das Tuch braucht den eigenen Knoten: Als festes Teil gälte seine hintere Hälfte als Inneres der Wand bei z = 0.
+      kit.part("wolltuch", kit.pivot("tuch", at, kit.mesh(own(shawl), "papier"))),
     );
   },
 });
