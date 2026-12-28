@@ -40,7 +40,7 @@ async function setup(t: TestContext) {
   const assetsOf = (room: string) => new Map([`${room}-huelle`, ...worlds.get(room)!.assets.map((a) => a.id)].map((id) => [id, asset("holz-dunkel")] as const));
   const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), baked = new Map([[FIRST, lightOf(FIRST, ["ruhe"])]]);
   stage.show([FIRST]);
-  const ctx = { stage, scene, renderer, baked, pipeline: { scenePass: pass(scene, camera) as unknown as PassNode }, events: createEventBus<SceneEvents>(), held: createHeldPlaces() } as unknown as WorldContext;
+  const ctx = { stage, scene, renderer, baked, pipeline: { scenePass: pass(scene, camera) as unknown as PassNode, followLight() {} }, events: createEventBus<SceneEvents>(), held: createHeldPlaces() } as unknown as WorldContext;
   const all = runFeatures(ctx, { light }), exit = createRoomExit(stage, renderer, { features: all });
   const state = createRuntime(content, { room: ID, spawn: Object.keys(content.rooms.get(ID)!.def.spawns)[0]! }).state, at = (step: number) => ({ ...state, flags: new Set(["pruefung.begonnen", ...STEPS[step]!]) });
   const tick = (sec = 0) => { for (let left = sec; left >= 0; left -= 1 / 30) { stage.room(ID).drives.update(1 / 30); all.update({ dt: 1 / 30, time: 0 }); } };

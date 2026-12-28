@@ -13,6 +13,9 @@ test("FA-E-33: Die Bildkette fragt je Bild neu, was gilt, und die Teilchen verde
   depth = "zweite" as unknown as TextureNode;
   assert.equal(ask.floor(), floor);
   assert.deepEqual(ask.floorEffects(), { scene, busy: true, depth: "zweite" });
+  assert.equal(ask.blending(), false);
+  set.followLight(true); assert.equal(ask.blending(), true);
+  set.followLight(false); assert.equal(ask.blending(), false);
   set.setFloorEffects(undefined);
   assert.equal(ask.floorEffects(), undefined);
 });

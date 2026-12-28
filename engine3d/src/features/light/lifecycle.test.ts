@@ -29,7 +29,7 @@ async function setup(t: TestContext, rooms: readonly RoomLight[] = ROOMS, figure
   setLitRooms(rooms); if (figure) scene.add(figure);
   const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), baked = new Map([[FIRST, lightOf(FIRST)]]);
   stage.show([FIRST]);
-  const scenePass = pass(scene, camera) as unknown as PassNode, held = createHeldPlaces(), events = createEventBus<SceneEvents>(), ctx = { stage, held, scene, renderer, baked, pipeline: { scenePass }, events } as unknown as WorldContext;
+  const scenePass = pass(scene, camera) as unknown as PassNode, held = createHeldPlaces(), events = createEventBus<SceneEvents>(), ctx = { stage, held, scene, renderer, baked, pipeline: { scenePass, followLight() {} }, events } as unknown as WorldContext;
   const all = runFeatures(ctx, { light }), exit = createRoomExit(stage, renderer, { features: all }), tick = () => { all.update({ dt: 0.1, time: 0 }); gpu.draw(); };
   await gpu.compile(); tick();
   const come = async (room: string) => { baked.set(room, lightOf(room)); stage.add(room, assetsOf(room)); all.enter(room); stage.show([FIRST, room], { all: true }); await gpu.compile(); tick(); tick(); };

@@ -100,6 +100,7 @@ drives.offsets;                             // Knoten → Abweichung von der Ruh
 drives.shown; drives.glow;                  // Knoten → Sichtbarkeit 0…1, Leuchtstärke
 drives.clips;                               // { asset, clip, time }: Stelle im Clip in Sekunden, die Länge kommt aus der GLB
 drives.isOn("lights", "glut");              // Licht, Effekt, Klang
+drives.fading;                              // blendet gerade eine Lampe oder ein Leuchten auf oder ab?
 drives.phase("werk").level;                 // Anteil der vollen Drehzahl, z. B. für Dampf und Klang
 ```
 

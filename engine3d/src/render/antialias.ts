@@ -20,6 +20,8 @@ export type Smoothing = {
   at(uv: Node<"vec2">): Node<"vec4">;
   /** Verlauf vergessen, nach einem Schnitt. Nur `fsr` kann das. */
   cut(): void;
+  /** Je Bild: Blendet gerade Licht, darf der Verlauf im Stand nicht nachhinken (fsrProgram.ts). Nur `fsr` kann das. */
+  follow(light: boolean): void;
   /** Alle Programme stehen, und der Verlauf ist gefüllt. Vorher kommt das ungeglättete Bild durch. Wirft, wenn das Übersetzen scheitert. */
   ready(): boolean;
   dispose(): void;
@@ -31,6 +33,11 @@ type Options = { image: TextureNode; scenePass: PassNode; /** Bewegung je Bildpu
  * `exposure` ändert die Helligkeit nicht: Vor dem Mitteln staucht das Paket helle Werte, bei 1 verschwinden kleine Glanzlichter samt ihrem Leuchten.
  */
 const FSR = { maxAccumulation: 8, lockThinFeatures: false, autoExposure: false, exposure: 0.03 };
+/**
+ * Dasselbe, solange Licht blendet. Das Sammelprogramm liest den Bruchteil als Schalter, ein eigener Wert hieße ein Puffer mehr. Acht Bilder und ein halbes
+ * sind für das Paket dasselbe, und es liest seine Werte vor jedem Bild neu.
+ */
+const LIT = FSR.maxAccumulation + 0.5;
 
 const broken = new WeakSet<WebGPURenderer>();
 /** `fsr` rechnet nur mit WebGPU und nicht mehr, sobald sein Übersetzen einmal gescheitert ist. Dann gilt `traa`. */
@@ -68,6 +75,7 @@ function createFsr({ image, scenePass, velocity, camera, sharpness = 0 }: Option
     image: node,
     at: (uv) => mix(image.sample(uv).level(int(0)), picture.sample(uv).level(int(0)), node._readyUniform) as unknown as Node<"vec4">,
     cut() { node.upscaler?.resetHistory(); uncovered.forget(); },
+    follow(light) { if (node.upscaler) node.upscaler.settings.maxAccumulation = light ? LIT : FSR.maxAccumulation; },
     ready() { if (error) throw error; return frames >= FSR.maxAccumulation; },
     dispose() { gone = true; motion.setProjectionMatrix(null as never); node.dispose(); uncovered.dispose(); },
   };
@@ -86,5 +94,5 @@ export function createSmoothing(kind: Antialias, options: Options): Smoothing {
   const { image, scenePass, velocity, camera } = options, node = restUnseen(traa(image, scenePass.getTextureNode("depth"), velocity, camera));
   const picture = (node as unknown as { getTextureNode(): TextureNode }).getTextureNode(), moves = scenePass.getTextureNode("velocity") as TextureNode;
   const at = (uv: Node<"vec2">) => fleetingOver(picture.sample(uv).level(int(0)) as unknown as Node<"vec4">, image.sample(uv).level(int(0)) as unknown as Node<"vec4">, moves.sample(uv).level(int(0)).z as Node<"float">);
-  return { image: at(screenUV as Node<"vec2">), at, cut() {}, ready: () => true, dispose: () => node.dispose() };
+  return { image: at(screenUV as Node<"vec2">), at, cut() {}, follow() {}, ready: () => true, dispose: () => node.dispose() };
 }
