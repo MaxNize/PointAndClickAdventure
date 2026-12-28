@@ -11,7 +11,8 @@ export default defineAsset({
   id: "bett-links",
   budget: { triangles: 92000, size: [1.76, 1.02, 1.1], tolerance: 0.12 },
   build(kit) {
-    kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.15, ground: true, wall: true });
+    // Ohne Wand: Das Kit setzt sie bei z = 0, also mitten ins Möbel, und färbt alles dahinter schwarz. Sie steht 0,5 m hinter dem Ursprung.
+    kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.15, ground: true, wall: false });
     const wood = bedstead(kit);
     const slab = kit.place(kit.refine(kit.bevelBox(1.58, 0.17, 0.84, { bevel: 0.035, segments: 4 }), 0.12), { at: [0, TOP - 0.093, 0] });
     const mattress = kit.paint(kit.deform(slab, (p) => { if (p.y > TOP - 0.093) p.y -= hollow(p.x, p.z); }), { tone: -0.3, dirt: 0.85 });
