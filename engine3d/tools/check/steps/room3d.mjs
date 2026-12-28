@@ -14,10 +14,10 @@ import { checkFloor, checkWet } from "../../../src/world/floorChecks.ts";
 import { checkEffects, unchanged } from "../../../src/world/effectChecks.ts";
 import { checkWalkers } from "../../../src/world/walkerChecks.ts";
 import { composeEffects } from "../../../src/world/effects.ts";
+import { extraModelIssues } from "../../../src/world/extraChecks.ts";
 import { checkPalettes, coarsePalettes } from "../../../src/world/paletteChecks.ts";
 import { composePalettes } from "../../../src/world/palettes.ts";
 import { formatIssue, suggest } from "../../../src/world/issues.ts";
-import { builtExtras } from "../../../src/world/layerWorld.ts";
 import { loadGame } from "../../../src/world/loadGame.ts";
 import { checkPassages } from "../../../src/world/passageChecks.ts";
 import { checkRests } from "../../../src/world/restChecks.ts";
@@ -25,7 +25,7 @@ import { checkRoom } from "../../../src/world/roomChecks.ts";
 import { checkSources } from "../../../src/world/sourceChecks.ts";
 import { ROOT } from "../../lib/alias.mjs";
 import { GAMES, gameDirs, roomClashes } from "../../lib/games.mjs";
-import { readAssetNodes } from "../../world3d/readWorld.mjs";
+import { readAssetNodes, readAssetTree } from "../../world3d/readWorld.mjs";
 
 /** Vor Funden anderer Spiele als der Demo steht der Name, denn jede Datei heißt hier `world3d/…`. */
 const prefix = ({ id }) => (id === "demo" ? "" : `${id}: `);
@@ -48,7 +48,7 @@ const hasSource = (root) => (id) => [root, ROOT].some((dir) => fs.existsSync(pat
 function checkGame(root, game, { content, world, rooms, own, issues }, reports, known) {
   const palettes = composePalettes(world.files), painted = { painted: reports.painted, known };
   const { effects, issues: effectIssues } = composeEffects(world.files);
-  const all = [...world.issues, ...issues, ...effectIssues, ...palettes.issues, ...builtExtras(world.extras, reports.nodes)];
+  const all = [...world.issues, ...issues, ...effectIssues, ...palettes.issues, ...extraModelIssues(world.ownFiles, world.files, { nodes: reports.nodes, tree: (id) => readAssetTree(root, id) })];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
     if (composed) all.push(...roomIssues(composed, def, reports), ...checkEffects(composed, effects, reports.nodes), ...checkFloor(composed, reports.materials), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes), ...checkRests(composed, def), ...checkPalettes(composed, palettes, effects, painted));
