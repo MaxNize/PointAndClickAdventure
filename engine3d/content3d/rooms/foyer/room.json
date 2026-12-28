@@ -512,7 +512,10 @@
           { "type": "wait", "ms": 700 },
           { "type": "say", "text": "Der Brunnen plätschert zustimmend. Ich werte das als Ja." }
         ],
-        "use": [{ "type": "say", "text": "Ich wasche mir die Hände. Saubere Finger für saubere Klicks." }],
+        "use": [
+          { "type": "say", "text": "Ich wasche mir die Hände. Saubere Finger für saubere Klicks." },
+          { "type": "advance", "counter": "haendewaschen" }
+        ],
         "take": [
           { "type": "say", "text": "Wasser passt nicht ins Inventar. Es läuft immer zwischen den Feldern durch." }
         ]

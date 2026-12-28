@@ -13,9 +13,9 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Flag „ohne Splitter gelöst“ je Rätsel, Folgedialoge lesen es | ST-28, ST-29 | kein eigenes Issue: geht mit Flags, in Kapitel 1 schon so gebaut |
 | Bedingung „mindestens n von m Rätseln ohne Splitter gelöst“ (Rettung der Zimmerpartnerin) | Kapitel 2, W-06 | gebaut: Bedingung `atLeast` über eine Liste von Flags (FA-E-47) |
 | Warnzeichen nach Splitterzahl (Bildschwanken) | EN-21 | kein eigenes Issue: Die Bildstimmung in 3D schwankt und verblasst schon nach Flags ([Effekte](../../../engine3d/docs/effekte.md#bildstimmung)) |
-| Figurvarianten nach Spielstand: SVG, Leuchtfarbe, Laufstil, Dialog. Einheitssilhouette, bis eine Bedingung erfüllt ist | EN-01, FG-12 | Story FA-E-76 vorgeschlagen |
+| Figurvarianten nach Spielstand: SVG, Leuchtfarbe, Laufstil, Dialog. Einheitssilhouette, bis eine Bedingung erfüllt ist | EN-01, FG-12 | teilweise gebaut: Leuchtfarbe mit Augen, Gesichtslicht und Sprechblase nach Flags in 3D (`souls`, FA-E-76) |
 | Anzeigename nach Spielstand (Materialname, bis vorgestellt) | NA-10, FG-12 | gebaut: `unknown` in `character.json` (FA-E-48) |
-| Figur wird im Lauf eines Kapitels durch eine Homunkulus-Variante ersetzt, wenn ein Flag fehlt | ST-30 | Farbe und Augen: Story FA-E-76 vorgeschlagen. Sätze und Plätze gehen mit Flags (FA-E-49) |
+| Figur wird im Lauf eines Kapitels durch eine Homunkulus-Variante ersetzt, wenn ein Flag fehlt | ST-30 | Leuchtfarbe samt Augen: gebaut in 3D (`souls`, FA-E-76), „kein Glanz“ ist offen. Sätze und Plätze gehen mit Flags (FA-E-49) |
 | Kapitel- bzw. Schuljahrstand mit anderer Raum- und Figurenbelegung | ZL-07, KA-01 | teilweise gebaut: Eine Figur darf je Raum mehrere Plätze haben, es gilt der erste, dessen Bedingung erfüllt ist (FA-E-49) |
 | Gegenstand, der sich erst gegen Ende öffnen lässt und einen Brief freigibt (Box) | ST-02, ST-07 | wartet |
 | Textkarte vor dem ersten Raum (Kapitelzitat aus JSON) | KA-05 | wartet |
@@ -37,7 +37,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | **Minispiel Brauen: Hitze regeln und Zutaten im richtigen Moment hineingeben, Feuer ruhig oder flackernd je nach Flag, Schwierigkeit je nach Flag, Überkochen führt zum Neustart. Kann sich den Kessel mit dem Takt-Minispiel teilen (Vorschlag, KI)** | K1-R06, Fabian 2026-12-23 | Story FA-E-66 vorgeschlagen |
 | **Waage: Gegenstände auflegen und wieder wegnehmen, jeder hat einen Wert, die Waage zeigt den Stand. Bei Gleichstand Effekte. Werte aus JSON** | K1-R08, Fabian 2026-12-23 | Story FA-E-67 vorgeschlagen |
 | **Zuordnen: Sätze auf Ziele im Raum ziehen (Betten), prüfen, ob alles stimmt, dann Effekte. Sätze wiederholbar, Stimmen ohne Namen und Farbe** | K2-R02, Fabian 2026-12-27 | Story FA-E-68 vorgeschlagen |
-| **Handlungszähler: Jede Handlung des Spielers lässt eine Figur eine Station weiterrücken, an der letzten Station Effekte (Szene neu). Welche Befehle zählen, steht im JSON** | K2-R03, Fabian 2026-12-27 | Story FA-E-69 vorgeschlagen |
+| **Handlungszähler: Jede Handlung des Spielers lässt eine Figur eine Station weiterrücken, an der letzten Station Effekte (Szene neu). Welche Befehle zählen, steht im JSON** | K2-R03, Fabian 2026-12-27 | gebaut: Effekt `advance` mit Stationen in `content/counters/` (FA-E-69) |
 | **Ordnen: Zeichen auf verschiedenen Höhen in die Reihenfolge einer Melodie bringen. Die Melodie ist hörbar und als Linie sichtbar, Reihenfolge aus JSON** | K2-R04, Fabian 2026-12-27 | Story FA-E-70 vorgeschlagen |
 | **Wächter: Eine Figur verlässt nach einem Ereignis (Fackel aus) ihren Platz, stellt den alten Zustand wieder her und geht zurück. Entdeckt sie die Spielfigur, laufen Effekte (zurück zum Anfang)** | K2-R05, Fabian 2026-12-27 | Story FA-E-71 vorgeschlagen. Bedarf steht fest. In Schritten, mit dem Handlungszähler aus K2-R03 |
 | **Rundgang: Eine Figur geht eine feste Strecke ab, beseitigt Störungen auf ihrem Weg in fester Dauer und verhält sich an der letzten Station je nach Verspätung anders** | K2-R06, Fabian 2026-12-27 | Story FA-E-72 vorgeschlagen |

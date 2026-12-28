@@ -47,6 +47,12 @@ test("FA-E-52: Demo und Hauptspiel laden genau die Dateien ihrer Ordner", () => 
   assert.deepEqual([GAMES.demo.over, PROLOG.over], [undefined, undefined], "sie sind keine Schicht");
 });
 
+test("FA-E-69: Endet das Grundspiel mit einem Zähler, lädt die Schicht samt dessen Stand ohne Fehler", (t) => {
+  const { write, dirs } = probe(t);
+  write("schicht.json", { schemaVersion: 1, since: SINCE, start: { flags: ["prolog.ende", "counter.probe.1"], inventory: [] } });
+  assert.deepEqual(loadGame(dirs).errors, []);
+});
+
 test("FA-E-52: Eine Schicht über dem Hauptspiel lädt ohne Fehler, seine Räume bleiben seine", (t) => {
   const { dirs } = probe(t), game = loadGame(dirs), prolog = loadGame(PROLOG);
   assert.deepEqual([game.errors, game.issues, game.world.issues], [[], [], []]);

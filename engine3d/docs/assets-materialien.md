@@ -13,7 +13,7 @@ Namen und Grundwerte: `src/materials/names.ts`. Musterwand: `npm run sheet -- ma
 | B Schmutz | Anlauf (`messing`), Patina (`kupfer`, ab etwa 0,5), Rost (`nietenstahl`), Öl (`dielen`, ab etwa 0,5 spiegelnd), Belag auf Glas |
 | A Tönung | heller oder dunkler |
 
-`stahl-blank` und `nietenstahl` haben ihre Streifen entlang der lokalen X-Achse des Knotens, Rost läuft entlang Y. `leuchten-*` leuchtet je Objekt mit `userData.glow` (0 aus, 1 an, mehr überstrahlt). `leuchten-figur` nimmt auch die Farbe vom Netz (`extras.color`, `#rrggbb`), nur für gelieferte Figuren. Zur Laufzeit: `createLibrary({ lights }).apply(gltf.scene)`, eine Bibliothek je Raum.
+`stahl-blank` und `nietenstahl` haben ihre Streifen entlang der lokalen X-Achse des Knotens, Rost läuft entlang Y. `leuchten-*` leuchtet je Objekt mit `userData.glow` (0 aus, 1 an, mehr überstrahlt). `leuchten-figur` nimmt auch die Farbe vom Netz (`extras.color`, `#rrggbb`), nur für gelieferte Figuren. `userData.tint` geht vor, das setzt nur `world/soulTint.ts`. Zur Laufzeit: `createLibrary({ lights }).apply(gltf.scene)`, eine Bibliothek je Raum.
 
 **Kleines, das man groß ansieht:** Narben im `leder` und Fasern im `papier` haben überall dieselbe Größe in Metern. Auf einem Buch unter „Ansehen“ wirken sie wie Beulen. `finer(kit, name, 3, …)` aus `kit/finer.ts` macht das Muster dreimal so fein, die Maße bleiben. Vorlagen: `geschichtsbuch`, `leihzettel`, `koffer`. Das Relief wird dabei um denselben Faktor flacher. Punkte aus dem Netz sind dann erst nach `matrixWorld` Meter, auch in Tests.
 

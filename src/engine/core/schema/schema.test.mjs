@@ -17,6 +17,7 @@ const KIND_BY_HEADING = {
   "figur.md#animations.json": "animations",
   "aktionen.md#Dialog": "dialog",
   "aktionen.md#Zwischensequenz": "cutscene",
+  "handlungszaehler.md#Zähler": "counter",
   "gegenstand.md#Gegenstand": "item",
   "gegenstand.md#Rezept": "recipe",
   "prop.md#prop.json": "prop",

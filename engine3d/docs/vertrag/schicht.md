@@ -17,7 +17,7 @@ Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
   "start": { "flags": ["prolog.ende", "tag.abend"], "inventory": [{ "item": "bindeleim", "count": 1 }] } }
 ```
 
-`since` ist das Flag, ab dem die Schicht gilt. `start` ist der Spielstand, mit dem das Grundspiel endet. Startet man das Kapitel allein, setzt sein Startraum zuerst diesen Stand und dann `since`. Kommt man aus dem Grundspiel, muss `since` schon vor dem Raumwechsel gesetzt sein, sonst liegen dessen Gegenstände doppelt im Inventar. Der Startraum aus `game.json` gehört deshalb der Schicht (`layer.invalid`).
+`since` ist das Flag, ab dem die Schicht gilt. `start` ist der Spielstand, mit dem das Grundspiel endet. Startet man das Kapitel allein, setzt sein Startraum zuerst diesen Stand und dann `since`. Kommt man aus dem Grundspiel, muss `since` schon vor dem Raumwechsel gesetzt sein, sonst liegen dessen Gegenstände doppelt im Inventar. Zum Endstand gehört auch der Stand eines [Handlungszählers](../../../docs/architektur/asset-vertrag/handlungszaehler.md): Nur in `start.flags` darf ein Flag deshalb mit `counter.` oder `scale.` beginnen, ein `setFlag` im Inhalt der Schicht bleibt ein Fehler (`content.flag-reserved`). Der Startraum aus `game.json` gehört deshalb der Schicht (`layer.invalid`).
 
 ## Inhalt
 

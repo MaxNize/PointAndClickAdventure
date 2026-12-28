@@ -21,7 +21,7 @@ import { createFigureLook, type Look } from "./figureLook.ts";
 import { createFigure } from "./figures.ts";
 import { APART, clampTurn, createFollow, yawTo } from "./follow.ts";
 import { freeTree, holdGeometry } from "./freeRoom.ts";
-import { stageOf, type NightLook } from "./nightLook.ts";
+import { soulOf, stageOf, type NightLook } from "./nightLook.ts";
 import { createSeat } from "./seat.ts";
 import { finish, undoing } from "./steps.ts";
 import type { RoomPlan, Stage } from "./stage.ts";
@@ -49,7 +49,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   function bodyOf(key: string, id: string, assets: ReadonlyMap<string, LoadedAsset>): Body {
     const spec = figures.get(id), asset = assets.get(id), model = createFigure(id, { asset, spec });
     // Wie gut Vita jemanden kennt, steht in den Angaben der Figur. Sich selbst kennt die Spielfigur immer.
-    const who = asset && spec?.acquaintance, look = createFigureLook(model.root, stage.library("shared")), known = who && createKnown(model.root, who, nightLook, { height: spec.height, look, watched });
+    const who = asset && spec?.acquaintance, look = createFigureLook(model.root, stage.library("shared")), known = who && createKnown(model.root, who, nightLook, { height: spec.height, look, textColor: runtime.content.characters.get(id)?.def.textColor, watched });
     if (known) looks.add(known);
     stage.prepare(model.root, "shared");
     model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.getWorldPosition(new Vector3()) });
@@ -102,7 +102,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     entry.sync!(true);
     if (room) {
       const { who, known } = body;
-      if (who && known) entry.meet = (snap) => known.set(fixed ?? stageOf(who, state), { snap });
+      if (who && known) entry.meet = (snap) => { known.tint(soulOf(who, state), { snap }); known.set(fixed ?? stageOf(who, state), { snap }); };
       entry.dress = () => { const now = actorState(state, stage.marks.names); model.setClips({ idle: actorClip(room.world, id, "idle", now), talk: actorClip(room.world, id, "talk", now) }); };
       entry.target = rest!.target;
     }
@@ -192,7 +192,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   for (const id of stage.rooms.keys()) enter(id, assets);
 
   return {
-    view: find, refresh, reset, enter, entering, leave,
+    view: find, textColorOf: (key) => find(key)?.known?.text, refresh, reset, enter, entering, leave,
     headOf(key, room) {
       const e = find(key, room);
       return e && e.root.position.clone().add(new Vector3(0, e.bubble, 0));

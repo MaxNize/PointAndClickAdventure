@@ -7,7 +7,7 @@ import { eyeLight } from "./figureLight.ts";
 const FRAME = 1 / 60;
 function face(known = 2, fresh = true) {
   const root = new Group(), eyes = ["eye_l", "eye_r"].map((name) => { const o = new Group(); o.name = name; root.add(o); return o; });
-  const night: FigureNight = { known, soul: new Color(1, 0.5, 0.25), eyes: [new Vector3(), new Vector3()], height: 1.6 }, step = eyeLight(root, night, fresh);
+  const night: FigureNight = { known, soul: new Color(1, 0.5, 0.25), eyes: [new Vector3(), new Vector3()], height: 1.6 }, step = eyeLight(root, night, fresh, night.soul.clone());
   step(0, 1);
   /** Lider so lange so weit offen. Gibt die Stärke des Scheins je Bild zurück. */
   const hold = (open: number, seconds: number, own = 1) => Array.from({ length: Math.round(seconds / FRAME) }, () => { for (const e of eyes) e.scale.setScalar(open); step(FRAME, own); return night.soul.r; });
