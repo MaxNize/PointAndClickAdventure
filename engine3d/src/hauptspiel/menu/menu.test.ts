@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { BLOCKS } from "../../features/sound/blocks/index.ts";
+import { BLOCKS, renderBlock } from "../../features/sound/blocks/index.ts";
+import { peakOf } from "../../features/sound/dsp.ts";
+import { loudness } from "../../features/sound/store.ts";
 import type { SavedOffer } from "../../world/gameExtras.ts";
 import { named } from "./credits.ts";
 import { answerTo, backOf, entriesOf, firstOf, stepOf, type Offer } from "./entries.ts";
@@ -89,4 +91,12 @@ test("FA-E-40: Bei „Bewegung verringern“ wachsen weder die Linie des Titels 
   assert.ok(!/:is\([^)]*::/.test(all), "Pseudoelemente sind in :is() ungültig, die ganze Regel fiele weg");
   const weight = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]/g) ?? []).length, still = /([^{}\n]*data-calm[^{}\n]*\.load__line) \{ transition-duration: 0\.01s/.exec(menu)?.[1] ?? "", grows = /([^{}\n]*\.load__line) \{[^}]*--grow/.exec(all)?.[1] ?? "";
   assert.ok(still && grows && weight(still) > weight(grows), `„${still}“ gegen „${grows}“`);
+});
+
+test("FA-E-40: Der Probeton des Reglers ist so laut wie die Räume des Spiels und übersteuert nie", () => {
+  const { channels, rate } = renderBlock(PROBE.block), tone = channels[0]!, part = Math.round(rate * 0.4), at = (volume: number) => PROBE.gain * loudness({ muted: false, volume });
+  const loudest = Math.max(...Array.from({ length: Math.floor((tone.length - part) / 480) }, (_, i) => Math.sqrt(tone.subarray(i * 480, i * 480 + part).reduce((sum, v) => sum + v * v, 0) / part)));
+  const level = 20 * Math.log10(loudest * at(0.7));
+  assert.ok(level > -31 && level < -23, `${level.toFixed(1)} dB, die Räume liegen zwischen -30 und -23`);
+  assert.ok(peakOf(channels) * at(1) < 0.7, "unter der Begrenzung des Mischpults");
 });

@@ -25,7 +25,7 @@ Nach dem Laden zieht sich das Licht des Raums auf die Linie zurück ([Ladebildsc
 
 Solange der Titel deckt, zeichnet die Engine nicht, und die Räume sind still (`src/app/behindTitle.ts`). Die übrigen Räume übersetzen weiter. Nach dem Laden, nach jeder Änderung an der Grafik und nach einem Wechsel der Spielfigur zeichnet sie noch 12 Bilder, damit nichts erst in der Eröffnung übersetzt. Mit dem Klick zeichnet sie sofort wieder, vor einem neuen Spiel also 0,9 s, bevor der Titel ausblendet.
 
-**Ton:** Beim Loslassen des Reglers klingt ein vorhandener Ton aus dem Rezeptbuch (`trank-klar`). Einen Schalter „Musik“ gibt es erst, wenn ein Raum Musik hat, das prüft `menu.test.ts`.
+**Ton:** Beim Loslassen des Reglers klingt ein vorhandener Ton aus dem Rezeptbuch (`trank-klar`), so laut wie ein Raum des Spiels. Einen Schalter „Musik“ gibt es erst, wenn ein Raum Musik hat, das prüft `menu.test.ts`.
 
 ## Ansehen, ohne die Welt zu laden
 
