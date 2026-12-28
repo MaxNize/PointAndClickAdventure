@@ -4,6 +4,7 @@ import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
 import { BOOK } from "./app/afterBook.ts";
+import type { Autosave } from "./app/saving/autosave.ts";
 import type { Game } from "./app/startGame.ts";
 import { bindHold } from "./input/bindHold.ts";
 import { bindInput } from "./input/bindInput.ts";
@@ -24,17 +25,18 @@ import { studioOf } from "./ui/items/studio.ts";
 import { PerformanceMeter } from "./ui/leistung/PerformanceMeter.tsx";
 import { MenuFrame } from "./ui/MenuFrame.tsx";
 import { headsBeside } from "./ui/bubbleRoom.ts";
+import { SavedSign } from "./ui/saving/SavedSign.tsx";
 import { SpeechBubble3D } from "./ui/SpeechBubble3D.tsx";
 import { Toolbar } from "./ui/toolbar/Toolbar.tsx";
 import { useContextMenu3D } from "./ui/useContextMenu3D.ts";
 import { useKeys } from "./ui/useKeys.ts";
 
-type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; /** Hat das Spiel Zeichnungen, mit denen man vergleichen kann? */ drawings: boolean; note?: string | undefined };
+type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; /** Hat das Spiel Zeichnungen, mit denen man vergleichen kann? */ drawings: boolean; note?: string | undefined; /** Sichert das Spiel, sobald es begonnen hat */ autosave?: Autosave | undefined; /** Beginnt von vorn */ fresh(): void };
 
 /** Den Namen zeigt schon das Schildchen am Fach, der Hinweis des Browsers käme ein zweites Mal. */
 const noTooltip = (e: PointerEvent) => (e.target as Element).closest(".inventory__entry[title]")?.removeAttribute("title");
 
-export function App3D({ game, canvas, showUi, entered, drawings, note }: Props) {
+export function App3D({ game, canvas, showUi, entered, drawings, note, autosave, fresh }: Props) {
   const { ctx, transit, actors, player } = game, { host } = ctx, { runtime } = host;
   // Mit der Wahl auf dem Titel wechselt der Inhalt des Kerns, die Oberfläche hängt da schon.
   useSyncExternalStore(player.subscribe, () => player.value);
@@ -63,7 +65,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note }: Props) 
   useEffect(() => { if (showUi) studioOf(game); }, [game, showUi]);
   // Erst wenn alle Zuhörer hängen, sonst ginge der erste Satz verloren.
   const begun = useRef(false);
-  useEffect(() => { void entered.then(() => { begun.current = true; game.begin(); }); }, [game, entered]);
+  useEffect(() => { void entered.then(() => { begun.current = true; game.begin(); autosave?.arm(); }); }, [game, entered, autosave]);
   const started = useCallback(() => begun.current, []);
   useKeys(host, started, hurry);
   const bookReady = useCallback(() => begun.current && !host.held, [host]), holdForBook = useCallback(() => host.hold(BOOK), [host]);
@@ -87,7 +89,8 @@ export function App3D({ game, canvas, showUi, entered, drawings, note }: Props) 
           <PerformanceMeter game={game} />
           <GraphicsMenu game={game} />
           <DoorNotice game={game} />
-          <EndCard3D runtime={runtime} />
+          {autosave && <SavedSign autosave={autosave} runtime={runtime} />}
+          <EndCard3D runtime={runtime} fresh={fresh} />
         </>
       )}
     </main>

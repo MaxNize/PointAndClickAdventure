@@ -17,12 +17,12 @@ export function readSaved(text: string | null): Partial<Saved> {
   };
 }
 
-export function keepSettings(settings: Settings, storage: Storage): () => void {
-  // Ein gesperrter Speicher (privates Fenster) darf das Spiel nicht aufhalten.
-  try { settings.set(readSaved(storage.getItem(SOUND_STORE))); } catch { /* bleibt bei der Vorgabe */ }
+export function keepSettings(settings: Settings, storage: Storage | undefined): () => void {
+  // Ein gesperrter Speicher darf das Spiel nicht aufhalten.
+  try { settings.set(readSaved(storage?.getItem(SOUND_STORE) ?? null)); } catch { /* bleibt bei der Vorgabe */ }
   return settings.subscribe(() => {
     const { muted, volume, music } = settings.values;
-    try { storage.setItem(SOUND_STORE, JSON.stringify({ muted, volume, music } satisfies Saved)); } catch { /* gilt nur für diese Sitzung */ }
+    try { storage?.setItem(SOUND_STORE, JSON.stringify({ muted, volume, music } satisfies Saved)); } catch { /* gilt nur für diese Sitzung */ }
   });
 }
 

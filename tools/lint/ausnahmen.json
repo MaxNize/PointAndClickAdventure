@@ -356,9 +356,9 @@
     },
     "engine3d/src/app/startGame.ts": {
       "complexity": {
-        "Async function 'startGame'": [22]
+        "Async function 'startGame'": [18]
       },
-      "max-lines": 212
+      "max-lines": 208
     },
     "engine3d/src/features/director/dialog.test.ts": {
       "complexity": {
@@ -612,11 +612,6 @@
     "engine3d/src/ui/title/CabinetDoor.tsx": {
       "complexity": {
         "Function 'CabinetDoor'": [14]
-      }
-    },
-    "engine3d/src/ui/title/Title.tsx": {
-      "complexity": {
-        "Function 'Title'": [11]
       }
     },
     "engine3d/src/ui/toolbar/Toolbar.tsx": {

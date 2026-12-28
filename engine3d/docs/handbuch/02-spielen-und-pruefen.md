@@ -51,6 +51,32 @@ Der Prolog ist ausgestaltet, Kapitel 1 ist noch im Aufbau. **Graue Kästen mit S
 
 **Es ruckelt?** Drück `G` und wähl eine kleinere Auflösung oder Voreinstellung. Schau vorher mit `L`, wie viele Bilder je Sekunde es sind. Ab 30 ist es in Ordnung.
 
+## Aufhören und weiterspielen
+
+Das Spiel sichert von selbst im Speicher deines Browsers, sobald gerade nichts läuft: kein Gespräch, keine Szene, die Figur steht. Unten rechts leuchtet dann kurz eine Linie auf. Bist du nur ein Stück gegangen, sichert das Spiel auch, aber ohne die Linie. Einen Knopf zum Speichern brauchst du nicht.
+
+| Du willst | So geht es |
+|---|---|
+| weiterspielen | Seite öffnen, im Titel „Fortsetzen“ klicken. Darunter steht, wo du bist |
+| von vorn beginnen | „Neues Spiel“, dann „Neu beginnen“. Der alte Stand bleibt, bis du im neuen Spiel zum ersten Mal etwas tust |
+| etwas prüfen, ohne deinen Stand anzufassen | die Adresse mit `room`, `flags`, `items` oder `title=0` öffnen, siehe unten. Dort liest und schreibt das Spiel keinen Stand |
+
+**Gut zu wissen:**
+
+- Prolog, Kapitel 1 und Demo haben je einen eigenen Stand, auch wenn sie unter derselben Adresse laufen.
+- Mitten in einer Szene entsteht kein Stand. Hörst du dort auf, siehst du sie beim nächsten Mal noch einmal ganz.
+- Dein voriges Spiel hebt das Spiel einmal auf. Ein Versuch unter 5 Minuten verdrängt dabei kein längeres Spiel. Auswählen kannst du es im Titel noch nicht.
+- Löschst du die Browserdaten, ist auch der Stand weg. Ein privates Fenster vergisst ihn beim Schließen.
+- Hast du in einem anderen Tab weitergespielt, lädt „Fortsetzen“ die Seite einmal neu und nimmt den neueren Stand.
+- Spielst du in zwei Tabs zugleich, gilt, was zuletzt gesichert wurde. Den Stand des anderen Tabs hebt das Spiel als voriges Spiel auf. Ist es in beiden Tabs dasselbe Spiel, behält es den Stand mit mehr Spielzeit, auf 5 Minuten genau.
+
+**Nach einem `git pull` passt ein alter Stand manchmal nicht mehr.** Fehlt nur ein Gegenstand, nennt ihn der Titel, und du spielst weiter. Gibt es den Raum nicht mehr, sagt er das und bietet „Neues Spiel“ an. Geht es an einer Stelle nicht weiter, obwohl du alles getan hast, probier sie in einem neuen Spiel, bevor du sie meldest: Vielleicht liegt es am alten Stand.
+
+| Meldung unten rechts | Bedeutung |
+|---|---|
+| „Dieser Browser lässt kein Speichern zu.“ | Der Browser sperrt den Speicher für die Seite, oft durch eine strenge Einstellung zu Cookies |
+| „Der Speicher ist voll, das Spiel sichert gerade nicht.“ | Es bleibt beim letzten Stand. Das Spiel versucht es von selbst wieder |
+
 ## Direkt an eine Stelle springen
 
 Häng Zusätze an die Adresse. Der erste beginnt mit `?`, jeder weitere mit `&`:
