@@ -8,8 +8,6 @@ import type { Kit } from "../kit/types.ts";
 import { RUN } from "../treppe/stairs.ts";
 import { FRAME, HOLE } from "./measures.ts";
 
-/** Schein von unten, 0 schaltet ihn ganz ab */
-export const GLOW = 1;
 /**
  * Das Auge steht vor der Mitte, so weit weg wie die Standardkamera, aber höher als sie: Aus 1,9 m sähe man nur die obersten 12 cm der
  * Wand und keine einzige Stufe.
@@ -37,12 +35,11 @@ function flatten(g: BufferGeometry): BufferGeometry {
   return move(seen, ([x, y, z]) => [Math.min(X, Math.max(-X, x)), y, Math.min(Z[1], Math.max(Z[0], z))]);
 }
 /** Die Farben sind kühl und dunkler, als der Stein daneben ist: `bild` leuchtet am Abend so hell wie am Tag. */
-const COLD = { wall: "#392f49", tread: "#3f3653", edge: "#6d6283", riser: "#221b28", end: "#332b3a", deep: "#060409", warm: "#c8692c" } as const;
-/** Farbe nach der Tiefe: oben das Licht des Gangs, darunter Dunkel, links der warme Schein von unten */
+const COLD = { wall: "#392f49", tread: "#3f3653", edge: "#6d6283", riser: "#221b28", end: "#332b3a", deep: "#060409" } as const;
+/** Farbe nach der Tiefe: oben das Licht des Gangs, darunter Dunkel */
 function painted(kit: Kit, g: BufferGeometry, light: string, tone: number): BufferGeometry {
   kit.paintColor(g, COLD.deep, { occlusion: 0 });
-  kit.paintColor(g, light, { occlusion: 0, where: ([, y, z]) => tone * Math.exp(y / 0.17) * (0.75 + 0.25 * kit.noise(y * 30, z * 20, tone * 9)) });
-  return kit.paintColor(g, COLD.warm, { occlusion: 0, where: ([x, y]) => GLOW * 0.7 * tone * Math.exp(-(((x + 0.6) / 0.55) ** 2) - ((y + 0.46) / 0.2) ** 2) });
+  return kit.paintColor(g, light, { occlusion: 0, where: ([, y, z]) => tone * Math.exp(y / 0.17) * (0.75 + 0.25 * kit.noise(y * 30, z * 20, tone * 9)) });
 }
 const block = (kit: Kit, a: V3, b: V3, fine = 0.04): BufferGeometry =>
   kit.refine(kit.place(kit.bevelBox(b[0] - a[0], b[1] - a[1], b[2] - a[2], { bevel: 0 }), { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2] }), fine);
