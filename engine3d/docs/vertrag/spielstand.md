@@ -46,7 +46,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 | `auto` | der laufende Stand |
 | `vorher` | der automatische Stand des Spiels davor, mit der Ausnahme für kurze Spiele unten |
 | `raum` | der letzte Stand vor dem letzten Raumwechsel |
-| `1`, `2`, `3` | Plätze des Spielers, noch ohne Oberfläche |
+| `1`, `2`, `3` | Plätze des Spielers. Nur er belegt sie ([Pausenmenü](#pausenmenü-und-plätze)) |
 
 **Nichts geht verloren, was noch zu brauchen ist:**
 
@@ -93,6 +93,22 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 
 **Was das heißt:** Vom weitesten Stand eines Durchgangs fehlen in `vorher` höchstens 5 Minuten. Der Tab mit weniger Spielzeit hat keine eigene Kopie. Spielen die Tabs verschiedene Durchgänge, liegt in `vorher` immer der jeweils andere, dann wechselt der Inhalt mit jedem Wechsel des Tabs.
 
+## Pausenmenü und Plätze
+
+`src/app/saving/shelf.ts` sagt, was es zu laden gibt und was geht, `src/ui/pause/` zeichnet es. Solange das Menü offen ist, steht die Uhr des Kerns. Beim Öffnen sichert das Spiel noch einmal nach `auto`, falls es ruht.
+
+| Punkt | Was geschieht |
+|---|---|
+| Speichern | schreibt genau den jetzigen Zustand auf einen der drei Plätze. Ein belegter fragt nach, auch wenn das Spiel ihn nicht lesen kann. Ohne Ruhe ist der Punkt grau und nennt den Grund (`whyNot`) |
+| Laden | gibt den Auftrag für den Platz und lädt die Seite neu. Die Liste zeigt `auto`, `raum`, `vorher` und die Plätze, leere als leer. Ein Stand, der nicht lädt, steht mit seinem Grund da und lässt sich nicht wählen |
+| Zum Hauptmenü | lädt die Seite ohne Auftrag neu. Ist nicht alles gesichert, etwa bei vollem Speicher, fragt das Menü nach |
+
+- **`raum` steht nur in der Liste, wenn er dieselbe `run` hat wie `auto`.** Sonst gehört er zum Spiel davor. Fehlt die Nummer, bleibt er weg.
+- **`Esc` öffnet die Pause erst, wenn sonst nichts offen ist.** Fenster, Kontextmenü, Tafel für den Ton, Rezeptbuch und der Gegenstand in der Hand gehen vor, die Liste steht in `BEFORE_PAUSE` (`src/ui/pause/open.ts`). Hält schon jemand die Uhr an, etwa auf dem Weg durch eine Tür, geht die Pause nicht auf. Eine neue Tafel, die `Esc` schließt, trägst du dort ein.
+- **Im Titel** öffnet „Laden“ dieselbe Liste. Den Punkt gibt es, sobald außer `auto` ein Stand da ist, der lädt.
+- **Was aus dem jetzigen Stand wird,** sagt das Menü vorher: Er bleibt als `vorher`, ist dafür zu kurz oder ist nicht ganz gesichert (`fate`). Die Rückfrage vor „Neues Spiel“ unterscheidet ebenso (`isShort`).
+- **Eigene Schrift:** Ein Spiel kann die Wörter mit `MenuWord` (`src/world/gameExtras.ts`) selbst zeichnen. Hauptspiel und Kapitel 1 nehmen den Schriftzug des Hauptmenüs.
+
 ## Womit eine Seite beginnt
 
 1. Mit `room`, `flags`, `items`, `title=0` oder `ui=0` in der Adresse liest und schreibt das Spiel keinen Stand. Bilder, Tests und Links überschreiben also nie einen echten.
@@ -121,11 +137,12 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 
 | Fall | Felder | Was der Titel zeigt |
 |---|---|---|
-| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt | „Fortsetzen“ mit Kapitel und Ort, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
+| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt, und `isShort`, wenn der Stand unter 5 Minuten Spielzeit hat und deshalb nicht nach `vorher` käme | „Fortsetzen“ mit Kapitel und Ort, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
 | Stand lädt nicht | `problem`, `fresh` | den Grund und „Neues Spiel“ |
 | kein Stand | `saved` fehlt | wie ohne Speichern |
 
 - „Neues Spiel“ ruft `fresh()`, nie `gate.enter()`. Auch die Ansicht nach einer Störung und das Fenster zur Grafikkarte bieten es an. Sonst säße man fest, wenn der Start gerade an diesem Stand scheitert.
+- `load` öffnet die Liste zum Laden. Fehlt es, zeigt der Titel den Punkt nicht.
 - `chosen` heißt, die Wahl fiel schon vor dem Neuladen. Der Titel zeigt nur noch „Beginnen“ (Demo: „Eintreten“). Erlaubt der Browser den Ton ohne Klick, öffnet er sich von selbst. Er bleibt zu, wenn noch Spielfiguren zu wählen sind oder der gewählte Stand nicht lädt (`opensItself` in `start.ts`), sonst läse niemand den Grund.
 
 ## Wenn Kapitel 1 ins Hauptspiel umzieht

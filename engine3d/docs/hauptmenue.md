@@ -16,6 +16,7 @@ Nach dem Laden zieht sich das Licht des Raums auf die Linie zurück ([Ladebildsc
 ## Regeln
 
 - **Mit Spielstand** steht „Fortsetzen“ vorn und gilt ab `ready`, auch mitten im Übergang. Danach blendet das Bild in 0,4 s ins Spiel aus, ohne Eröffnung. „Neues Spiel“ fragt nach, der Fokus liegt auf „Abbrechen“.
+- **„Laden“** steht da, sobald es außer dem automatischen einen Stand gibt, der lädt. Es öffnet die Liste des [Pausenmenüs](vertrag/spielstand.md#pausenmenü-und-plätze), das dieselbe Linie und dieselbe Schrift hat.
 - **Ohne Spielstand** geht nach „Neues Spiel“ das Licht unter, bis nur die Linie bleibt. Auf ihr beginnt die [Eröffnung](eroeffnung.md).
 - **Stand lädt nicht, oder der Start ist gescheitert:** Der Grund steht im Bild, dazu „Neues Spiel“, siehe [Spielstand](vertrag/spielstand.md#was-der-titel-bekommt).
 - **Bewegt werden nur `transform` und `opacity`.** Ausnahme sind die Lichtbahnen (`horizon/rays.ts`): eine kleine Zeichenfläche, die nur arbeitet, solange das Licht wandert, und nie beim Laden. Gibt der Browser keine her, steht das Menü ohne sie (`menu.no-canvas`).
