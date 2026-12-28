@@ -1,0 +1,147 @@
+{
+  "gesicht": {
+    "color": "#f6d6c0",
+    "rough": 0.75,
+    "light": 1,
+    "game": "figur"
+  },
+  "haut": {
+    "color": "#f6d6c0",
+    "rough": 0.62,
+    "game": "figur"
+  },
+  "auge": {
+    "color": "#ffffff",
+    "rough": 0.35,
+    "light": 1
+  },
+  "iris": {
+    "color": "#6f8a7a",
+    "rough": 0.35,
+    "light": 1,
+    "eigen": 1
+  },
+  "glanz": {
+    "color": "#ffffff",
+    "rough": 0.4,
+    "glow": 0.9,
+    "light": 1
+  },
+  "strich": {
+    "color": "#645e58",
+    "rough": 0.8,
+    "light": 1
+  },
+  "lidfalte": {
+    "color": "#cf9782",
+    "rough": 0.8,
+    "light": 1
+  },
+  "braue": {
+    "color": "#a39a90",
+    "rough": 0.8,
+    "light": 1
+  },
+  "mund": {
+    "color": "#a8443c",
+    "rough": 0.6,
+    "light": 1
+  },
+  "augenlicht": {
+    "color": "#ffcf6b",
+    "rough": 0.5,
+    "light": 1,
+    "only": 1,
+    "game": "leuchten",
+    "leucht": "#f3e2b0",
+    "eigen": 1
+  },
+  "messing": {
+    "color": "#e6b04a",
+    "rough": 0.28,
+    "metal": 1,
+    "game": "figur-hell",
+    "linie": 1
+  },
+  "papier": {
+    "color": "#efe6cf",
+    "rough": 0.9,
+    "game": "leuchten",
+    "linie": 1,
+    "leucht": "#f3e2b0",
+    "eigen": 1
+  },
+  "dunkel": {
+    "color": "#2c1c18",
+    "rough": 0.7,
+    "game": "figur"
+  },
+  "kleid": {
+    "color": "#4f5e52",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "kragen_": {
+    "color": "#efe4c8",
+    "rough": 0.8,
+    "game": "figur-hell"
+  },
+  "saum": {
+    "color": "#c9b48a",
+    "rough": 0.8,
+    "game": "figur-hell"
+  },
+  "strick": {
+    "color": "#7a5a4a",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "strumpf": {
+    "color": "#4a423e",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "schuh": {
+    "color": "#3f2f28",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "sohle": {
+    "color": "#150d0a",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "einband": {
+    "color": "#8a3f36",
+    "rough": 0.8,
+    "game": "figur"
+  },
+  "feder": {
+    "color": "#f1e6cc",
+    "rough": 0.8,
+    "game": "leuchten",
+    "leucht": "#f3e2b0",
+    "eigen": 1
+  },
+  "plakette": {
+    "color": "#efe0b8",
+    "rough": 0.45,
+    "game": "figur-hell",
+    "linie": 1
+  },
+  "haar": {
+    "color": "#a39a90",
+    "rough": 0.5,
+    "game": "figur",
+    "linie": "haar"
+  },
+  "brillenrand": {
+    "color": "#e6b04a",
+    "rough": 0.28,
+    "metal": 1,
+    "game": "leuchten",
+    "linie": 1,
+    "leucht": "#f3e2b0",
+    "eigen": 1
+  }
+}

@@ -4,9 +4,10 @@ import fs from "node:fs";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { createCharacterRig, figureSchema } from "../../src/world/characterRig.ts";
 import { loadFigure } from "../check/figure.ts";
+import { specFile } from "../figuren/specFile.ts";
 
 const id = process.argv[2] ?? "lio", count = 3, dt = 1 / 60;
-const { root, clips } = await loadFigure(fs.readFileSync(`assets-out/${id}.glb`)), spec = figureSchema.parse(JSON.parse(fs.readFileSync(`world3d/figuren/${id}.json`, "utf8")));
+const { root, clips } = await loadFigure(fs.readFileSync(`assets-out/${id}.glb`)), spec = figureSchema.parse(JSON.parse(fs.readFileSync(specFile(".", id), "utf8")));
 const rigs = Array.from({ length: count }, () => { const own = clone(root), rig = createCharacterRig(own, clips, spec, { plant: true }); rig.play("walk", { fade: 0 }); rig.setSpeed(1.6); return { own, rig }; });
 const all: number[] = [], chains: number[] = [];
 for (let i = 0; i < 1260; i++) {

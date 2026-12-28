@@ -9,7 +9,8 @@ import type { FigureLiquids } from "../world/figureLiquids.ts";
 import type { ViewerAsset } from "./asset.ts";
 import type { LiquidMode, ViewerOptions } from "./options.ts";
 
-const specs = import.meta.glob("/world3d/figuren/*.json", { eager: true, import: "default" });
+/** Der Vorrat, im Entwicklungsserver auch die Figuren, die nur ein Spiel hat. Ein Build nennt sie nicht. Der Vorrat steht zuletzt und geht vor. */
+const specs = { ...(import.meta.env.DEV ? import.meta.glob("/*/world3d/figuren/*.json", { eager: true, import: "default" }) : {}), ...import.meta.glob("/world3d/figuren/*.json", { eager: true, import: "default" }) };
 const FRAME = 1 / 60, WARM = 1.6;
 
 /** Stellt die Flüssigkeiten einer Figur um. Die Netze tragen schon Oberflächen, `library.apply` lief vor dem Rig. */
@@ -21,7 +22,7 @@ export function liquidSwitch(liquids: FigureLiquids, library: Library): (mode: L
   };
 }
 
-/** `undefined`, wenn es für das Asset keine Angaben in world3d/figuren gibt. */
+/** `undefined`, wenn es für das Asset keine Angaben gibt. */
 export function createFigurePoser(asset: ViewerAsset, library: Library): ((o: ViewerOptions, seconds: number) => void) | undefined {
   const id = asset.root.children[0]?.name || asset.root.name, spec = Object.entries(specs).find(([path]) => path.endsWith(`/${id}.json`) || asset.names.includes(path.slice(path.lastIndexOf("/") + 1, -5)))?.[1];
   if (!spec) return undefined;
