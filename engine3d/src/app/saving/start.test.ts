@@ -1,30 +1,12 @@
 import assert from "node:assert/strict";
-import { setMaxListeners } from "node:events";
-import test, { type TestContext } from "node:test";
-import type { SavedState } from "@engine/core/schema/state.ts";
-import { createTitleGate } from "../../ui/title/gate.ts";
+import test from "node:test";
 import { content, newRuntime } from "../../world/testWorld.ts";
-import { readGameOptions } from "../options.ts";
 import { createRuntimeHost } from "../runtimeHost.ts";
-import { createSession } from "./session.ts";
-import { readRecord, type RecordResult } from "./record.ts";
-import { slotKey, type Slot } from "./slots.ts";
+import { readRecord } from "./record.ts";
+import { slotKey } from "./slots.ts";
 import { opensItself } from "./start.ts";
-import { memoryStorage, recordOf } from "./testing.ts";
-
-const spawn = Object.values(content.rooms.get("galerie")!.def.spawns)[0]!;
-const STATE: SavedState = { schemaVersion: 1, room: "galerie", player: { x: spawn.x, y: spawn.y, facing: "left" }, inventory: [], flags: [] };
-const saved = (state: Partial<SavedState> = {}, more = {}) => JSON.stringify({ ...recordOf({ ...STATE, ...state }), ...more });
-
-type Setup = { slots?: Partial<Record<Slot, string>>; search?: string; order?: string; known?: boolean; given?: RecordResult };
-function open({ slots = {}, search = "", order, known = true, given }: Setup = {}) {
-  const storage = memoryStorage(Object.fromEntries(Object.entries(slots).map(([slot, text]) => [slotKey("demo", slot as Slot), text])));
-  const tab = memoryStorage(order === undefined ? {} : { "kabinett3d.auftrag.demo": order }), gate = createTitleGate(0);
-  let reloads = 0;
-  const session = createSession({ game: { id: "demo", title: "Demo" }, build: "test", players: ["lio", "vita"], options: readGameOptions(search), contentOf: () => (known ? content : undefined), storage, tab, gate, given, reload: () => { reloads++; } });
-  return { session, storage, tab, gate, get reloads() { return reloads; } };
-}
-const quiet = (t: TestContext) => { for (const level of ["warn", "info"] as const) t.mock.method(console, level, () => {}); };
+import { events, open, playing, quiet, saved, STATE, type Setup } from "./testSession.ts";
+import type { recordOf } from "./testing.ts";
 
 test("FA-E-57: Ohne Stand beginnt alles wie bisher, mit Stand in dessen Raum und mit dessen Figur", () => {
   const none = open().session;
@@ -121,18 +103,6 @@ test("FA-E-58: Lädt der Inhalt nicht, bietet der Titel trotzdem „Neues Spiel�
   page.session.offer!.fresh();
   assert.deepEqual([page.reloads, page.storage.writes], [1, 0]);
 });
-
-const events = new EventTarget();
-setMaxListeners(0, events);
-/** Eine Sitzung mit laufendem Kern. `pass` rechnet Bilder zu 50 ms. */
-function playing(setup: Setup) {
-  Object.assign(globalThis, { addEventListener: events.addEventListener.bind(events), document: Object.assign(new EventTarget(), { hidden: true }) });
-  const page = open(setup), host = createRuntimeHost(newRuntime("galerie")), frames = new Set<(t: { dt: number }) => void>();
-  const autosave = page.session.attach({ ctx: { host }, onFrame: (l: (t: { dt: number }) => void) => { frames.add(l); return () => {}; }, player: { value: "lio" } } as never)!;
-  autosave.arm();
-  const at = (slot: Slot) => page.storage.map.get(slotKey("demo", slot));
-  return { ...page, get reloads() { return page.reloads; }, host, at, pass(seconds: number) { for (let i = 0; i < seconds * 20; i++) { host.frame(50); for (const l of frames) l({ dt: 0.05 }); } } };
-}
 
 test("FA-E-56: Nur ein unverändert fortgesetzter Stand macht in „auto“ weiter, jeder andere Anfang hebt ihn auf", (t) => {
   quiet(t);

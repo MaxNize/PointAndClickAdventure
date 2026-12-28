@@ -55,6 +55,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 - Liegt in `auto` beim Ersetzen etwas anderes, als die Seite beim Öffnen fand oder zuletzt schrieb, hat ein anderer Tab gesichert. Auch dieser Stand wandert zuerst nach `vorher`, siehe [Zwei Tabs](#zwei-tabs). Nach `raum` kommt nur, was die Seite selbst kennt.
 - `raum` ist eine Zugabe. Fehlt für beide der Platz, sichert das Spiel ohne diese Kopie.
 - `vorher` hält genau ein Spiel, und zwar das letzte. **Ausnahme:** Ein Spiel mit weniger als 5 Minuten Spielzeit (`playedMs`, `SHORT_GAME_MS` in `slots.ts`) verdrängt dort kein längeres. Zweimal „Neues Spiel“ kurz nacheinander kostet also nicht das lange Spiel davor.
+- Ein Stand, dessen `run` mit `test-` beginnt, verdrängt nie einen anderen aus `vorher`: So beginnt die Nummer, wenn ein Tester an einer Szene oder mit einer Datei anfängt ([Stand ohne Platz](#stand-ohne-platz)).
 
 **Was dabei verloren geht:** Der kurze Stand. Er liegt in `auto`, bis das nächste Spiel zum ersten Mal sichert, danach gibt es ihn nicht mehr. Das gilt auch beim Laden aus `vorher`: Der lange Stand spielt in `auto` weiter und bleibt zugleich in `vorher` liegen, wie er war.
 
@@ -110,7 +111,7 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 
 `createSession` nimmt mit `given` einen Stand entgegen, der auf keinem Platz liegt. Nur die [Hilfen für Tester](../handbuch/02-spielen-und-pruefen.md#hilfen-für-tester) (`src/dev/`) nutzen das, der Build enthält sie nicht.
 
-- Er zählt als neues Spiel: eigene Nummer (`run`), und der bisherige Stand geht vor dem ersten Sichern nach `vorher`, mit den Regeln für [Plätze](#plätze).
+- Er zählt als neues Spiel: eigene Nummer (`run`, beginnt mit `test-`), und der bisherige Stand geht vor dem ersten Sichern nach `vorher`, mit den Regeln für [Plätze](#plätze).
 - Eine **Datei** enthält genau die Hülle von oben. Das Fenster prüft sie, bevor die Seite neu lädt. Ist sie ungültig, ändert sich kein Stand. Der Text wartet in `sessionStorage` (`kabinett3d.datei.<spiel>`) auf genau ein Neuladen.
 - Eine **Szene** steht als `?szene=<id>` in der Adresse. Ihr Stand entsteht beim Laden aus dem Lösungsweg und den Wegen mit `marks`.
 

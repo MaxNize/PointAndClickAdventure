@@ -89,7 +89,8 @@ Taste `T` öffnet im Titel und im Spiel ein kleines Fenster. Es gibt sie nur, we
 | deinen Stand aufheben oder verschicken | „Stand sichern“ lädt eine Datei herunter, „Stand kopieren“ legt denselben Text in die Zwischenablage |
 | einen Stand aus einer Datei spielen | „Stand laden“ und die Datei wählen |
 
-- **Dein eigener Stand:** Ein Sprung oder eine Datei zählt wie ein neues Spiel. Sobald du dort etwas tust, wandert dein Stand nach „vorher“. Dort liegt immer nur einer. Ist er dir wichtig, sichere ihn vorher als Datei.
+- **Dein eigener Stand:** Ein Sprung oder eine Datei zählt wie ein neues Spiel. Sobald du dort etwas tust, wandert dein Stand nach „vorher“. Was du an Szenen oder mit Dateien spielst, verdrängt ihn dort nicht, auch nicht nach einem Neuladen. Willst du so einen Versuch selbst behalten, sichere ihn als Datei.
+- **Zurück zum eigenen Stand:** „Vorheriges Spiel“ lässt sich erst mit dem Pausenmenü auswählen. Bis dahin drück `F12`, gib unter „Konsole“ `sessionStorage.setItem("kabinett3d.auftrag.kapitel1", "vorher")` ein und lad die Seite neu. Für den Prolog steht dort `hauptspiel` statt `kapitel1`, für die Demo `demo`.
 - **Neu laden:** Steht `szene` in der Adresse, beginnt die Seite wieder an dieser Szene. Ohne den Zusatz geht es mit deinem automatischen Stand weiter.
 - **Was gesichert wird,** steht über den Knöpfen. In einer Szene, im Gespräch, im Titel und nach dem Ende ist es der letzte automatische Stand.
 - **Eine Datei lädt nicht?** Das Fenster nennt den Grund und einen Code wie `stand.other-game` ([Liste](../vertrag/fehlercodes-betrieb.md)). Dein Stand bleibt, wie er ist.
