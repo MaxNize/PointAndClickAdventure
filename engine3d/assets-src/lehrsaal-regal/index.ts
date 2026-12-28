@@ -12,7 +12,8 @@ export default defineAsset({
   id: "lehrsaal-regal",
   budget: { triangles: 47000, size: [1.42, 2.57, 0.5], tolerance: 0.06 },
   build(kit) {
-    kit.ambient({ distance: 0.26, growth: 0.03, wall: true, ground: true });
+    // Ohne Wand: Das Kit setzt sie bei z = 0, also mitten ins Regal, und färbt alles dahinter schwarz. Sie steht erst hinter der Rückwand.
+    kit.ambient({ distance: 0.26, growth: 0.03, wall: false, ground: true });
     const goods = stack(rack(kit, SHELF), stock(kit, SHELF, [
       { level: 0, books: 0.1, glass: 0.3, front: true, to: 0.2 }, { level: 1, books: 0.05, glass: 0.55 },
       { level: 2, books: 0.95, glass: 0, to: 0.34 }, { level: 3, books: 0.12, glass: 0.4, to: 0.42 },
