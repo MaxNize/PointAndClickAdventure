@@ -27,6 +27,8 @@ Schritte `inhalt` und `room3d`, Regeln in [README.md](README.md#ein-ordner-je-sp
 | `game.derived` | In die Demo kopiert man keine Figuren, ihr Inhalt entsteht mit `npm run content3d` |
 | `game.unknown` | Das Spiel gibt es nicht. Die Meldung nennt alle |
 | `game.draft` | Das Spiel ist vorläufig (`draft` in `games.mjs`) und wird nicht gebaut, nur im Entwicklungs-Server gespielt |
+| `pages.base-invalid` | `BASE_PATH` ist kein Pfad einer Webadresse. In Git Bash ohne Schrägstrich am Anfang schreiben |
+| `pages.files-missing`, `pages.content-invalid`, `pages.game-unsupported` | Die Auslieferung (`npm run auslieferung`) bricht ab: Modell oder Licht fehlt oder ist nur ein Verweis von Git LFS, der Inhalt hat Fehler, oder das Spiel hat eine Figurenwahl |
 | `game.folder-missing` | Das Spiel hat noch keinen Ordner für seinen Inhalt |
 | `game.layer-nested`, `layer.invalid`, `layer.file-duplicate`, `layer.shape-fixed`, `layer.verbs-differ`, `game.base-light`, `room3d.extra-only`, `room3d.extra-part` | Regeln der [Schicht](schicht.md) verletzt: über einer Schicht, `schicht.json` oder Startraum falsch, Datei oder Name doppelt, Form eines Raums oder Hotspots geändert, andere Verben, Datei zum gebackenen Licht. Oder eine [Beigabe](schicht.md#beigaben) steht außerhalb einer Schicht oder hängt an keinem Raumteil der Schicht |
 
@@ -136,7 +138,7 @@ Schritt `room3d`, Regeln in [effekte.md](effekte.md).
 | Code | Bedeutung |
 |---|---|
 | `effects.file-unknown` | Unbekannte Datei in `world3d/effekte/` |
-| `room3d.effects-only` | Eintrag gehört nicht in `effekte.json`, oder `covers` steht in einer anderen Datei |
+| `room3d.effects-only` | Eintrag gehört nicht in `effekte.json`, oder `covers` oder `snow` steht in einer anderen Datei |
 | `mood.unknown` | Stimmung gibt es nicht |
 | `change.look-unknown` | Stoff der Verwandlung gibt es nicht |
 | `change.node-missing` | Was sich verwandeln soll, gibt es nicht |

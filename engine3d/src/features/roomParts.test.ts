@@ -44,7 +44,7 @@ async function setup(t: TestContext, modules: Record<string, Feature>, first = F
   Object.assign(events, { on: (type: string, listener: unknown) => { heard.on++; const off = on(type, listener); return () => { heard.on--; off(); }; } });
   const stage = createStage({ scene, content, worlds, assets: assetsOf(first), rooms: [first], onHit() {} }), graphics = { values: { base: "hoch", heat: false, upscale: "native" }, listeners: new Set<() => void>(), subscribe(f: () => void) { graphics.listeners.add(f); return () => graphics.listeners.delete(f); } };
   const settings = { values: { volume: 1, muted: false, music: true }, graphics, subscribe: () => () => {}, set() {} };
-  const ctx = { stage, scene, renderer, camera, events, settings, host: { runtime: newRuntime(first) }, view: { exposure: 1, light: 1 }, actor: () => undefined, pipeline: { sceneDepth: float(1), addOverlay: () => () => {}, setFloorEffects() {} } } as unknown as WorldContext;
+  const ctx = { stage, scene, renderer, camera, events, settings, host: { runtime: newRuntime(first) }, view: { exposure: 1, light: 1 }, actor: () => undefined, pipeline: { sceneDepth: float(1), addOverlay: () => () => {}, setFloorEffects() {}, controls: { blur: { value: 0 } } } } as unknown as WorldContext;
   stage.show([first]);
   const all = runFeatures(ctx, modules), tick = () => all.update({ dt: 0.1, time: 1 });
   const come = (room: string, assets = assetsOf(room)) => { stage.add(room, assets); all.enter(room); stage.show([first, room], { all: true }); tick(); };

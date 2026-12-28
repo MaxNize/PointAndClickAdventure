@@ -6,7 +6,13 @@
   "signals": {
     "klang-stein": {
       "when": { "flag": "k1.r04.licht" },
-      "drives": [{ "do": "sound", "sound": "raumton" }, { "do": "sound", "sound": "stein-grund" }]
+      "drives": [
+        { "do": "sound", "sound": "raumton" },
+        { "do": "sound", "sound": "stein-grund" },
+        { "do": "sound", "sound": "stapel-gang-a" },
+        { "do": "sound", "sound": "stapel-gang-h" },
+        { "do": "sound", "sound": "stapel-gang-g" }
+      ]
     },
     "klang-stein-mitte": {
       "when": {
@@ -84,6 +90,27 @@
       "gain": 0.35,
       "phase": "klang-regale",
       "at": [0.41, 0.83]
+    },
+    "stapel-gang-a": {
+      "sound": "buecherstapel-knarrt",
+      "node": "hotspot:hotspot-gang-a",
+      "gain": 0.8,
+      "phase": "klang-regale",
+      "at": [0.2]
+    },
+    "stapel-gang-h": {
+      "sound": "buecherstapel-knarrt",
+      "node": "hotspot:hotspot-gang-h",
+      "gain": 0.8,
+      "phase": "klang-regale",
+      "at": [0.62]
+    },
+    "stapel-gang-g": {
+      "sound": "buecherstapel-knarrt",
+      "node": "hotspot:hotspot-gang-g",
+      "gain": 0.8,
+      "phase": "klang-regale",
+      "at": [0.03]
     },
     "boden": { "sound": "boden-stein", "gain": 0.42 },
     "tuer-auf": { "sound": "gitter-auf", "gain": 0.55 },
