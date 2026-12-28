@@ -10,7 +10,7 @@ import { loadGame } from "../../../world/loadGame.ts";
 import { composeRooms } from "../../../world/room3d.ts";
 import { give } from "../../../world/sceneSchema.ts";
 import { checkScenes, type SceneCheckOptions } from "./check.ts";
-import { liveShots } from "./checkCalm.ts";
+import { liveShots, paces } from "./checkCalm.ts";
 import { placeAt } from "./plays/walk.ts";
 import { flowsOf } from "./flow.ts";
 
@@ -233,6 +233,18 @@ test("FA-E-41: scene.too-long: Sätze zählen in Sequenzen voll, in Gesprächen 
   assert.deepEqual(check({ scenes: end }), [], "9,6 s genügen");
   only(check({ scenes: end, endWait: 8500 }), "scene.too-long", "scenes.ende.shots[0]", /mindestens 8\.5 s\. Sätze lassen sich wegklicken/);
   assert.deepEqual(check({ scenes: end, endWait: 4200 }).map((i) => [i.code, i.path]), [["scene.too-long", "scenes.ende.plays[0].at"], ["scene.too-long", "scenes.ende.shots[0]"]]);
+});
+
+test("FA-E-78: Wie lange jemand liest, weiß niemand, eine Szene mit Buch hat deshalb keine feste Dauer", () => {
+  const book = { type: "openBook", book: "chronik" }, moves = { look: { letterbox: [[0, 0], [8, 1]] } };
+  const scene = (...read: object[]) => check({ ...gruss(moves), steps: [wait(1000), ...read, wait(1000)] });
+  assert.deepEqual(scene().filter((i) => i.code === "scene.too-long").map((i) => i.path), ["scenes.gruss.look.letterbox", "scenes.gruss.shots[0]"], "ohne Buch dauert sie 2 s");
+  assert.deepEqual(scene(book).filter((i) => i.code === "scene.too-long"), []);
+  const content = { rooms: new Map(), characters: new Map(), dialogs: new Map(), cutscenes: new Map([["s", { steps: [wait(1000), book, wait(1000)] }], ["ohne", { steps: [wait(2000)] }]]) } as unknown as ContentIndex;
+  assert.deepEqual(["s", "ohne"].map((id) => flowsOf(content, "cutscene", id).map((f) => [f.t, f.open])), [[[2, true]], [[2, false]]]);
+  // Die Kamera rechnet dann mit jedem Klicktempo statt mit einer festen Zeit.
+  const camera = { on: "cutscene", shots: [near] } as unknown as Parameters<typeof paces>[0];
+  assert.deepEqual(["s", "ohne"].map((id) => paces(camera, flowsOf(content, "cutscene", id)).length > 1), [true, false]);
 });
 
 test("FA-E-41: Was ein Klick überspringt, ohne dass die Szene endet, zählt 0 s", () => {
