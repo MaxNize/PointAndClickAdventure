@@ -19,9 +19,9 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 - **Das Rad bekommt kein gebackenes Licht,** weil es sich bewegt. Plastisch machen es die Laterne im Streiflicht und seine Tiefe: Bohlen, Speichen und Ringe liegen bis zu 10 cm auseinander. Zieh die Laterne nicht näher an die Mauer.
 - **Hinter den Bohlen liegt ein dunkler Ring.** Ohne ihn fiel Licht durch jede Fuge, und das Tor war vor dem Öffnen schon hell.
 - **`morgen` schwach, der Boden glatt:** Sonst liegt bei offenem Tor ein breiter weißer Fleck vor Vita. Mit `polish` 0,92 läuft der Glanz schmal, und das Rund steht scharf im Eis. Hell wird das Bild durch den gespiegelten Himmel, nicht durch die Lampe. Häng sie nicht höher: Dann rückt der Fleck, den das Fenster des Rads auf den Boden wirft, an die Schwelle und verblasst.
-- **Auch gebackene Lampen glänzen im Eis.** `hofschein` steht deshalb weit vorn (z 9,6): Sein Spiegelpunkt liegt damit vor dem unteren Bildrand. Näher am Tor legte er einen weißen Fleck vor Vita, und der Dunst davor hellte ihren Rock auf. Spiegelpunkt: z = 18 − (18 − Lampe z) · 1,75 / (1,75 + Lampe y).
+- **`hofschein` steht weit vorn und hoch** (z 14, Höhe 3,2), noch hinter dem unteren Bildrand. Auch eine gebackene Lampe glänzt im Eis und macht den Boden unter sich hell: Bei z 9,6 und Höhe 1,4 lag vorn ein lila-weißer Fleck, und der Prellstein daneben leuchtete rosa. Spiegelpunkt: z = 18 − (18 − Lampe z) · 1,75 / (1,75 + Lampe y).
 - **Quader ohne Seitenflächen:** In den Fugen glühten sonst helle Striche, denn `edgeGlow` legt den Saum auf jede Fläche, die vom Auge wegkippt.
-- **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich. Silber wird er erst durch bläulicheres Licht (`#9cc4ff`).
+- **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich, und Blau macht Rot nur violett. Silbergrau wird er auf zwei Wegen zugleich: Die Tönung bleibt nahe −1, dort ist er am wenigsten rot (Unterschiede zwischen den Steinen macht `dirt`), und das Licht hat mehr Grün als im Lehrgang (`#a0d2ff`, Dämmerung `#72b0e6`). Kein `wear`: Abgewetzter Putz ist rosa.
 - **Die Laibung ist gemalt** (`reveal` in `masonry.ts`, Material `bild`). Man sieht sie nur bei offenem Tor, also immer im selben Licht. `putz` zeichnete dort im streifenden Licht Flecken wie Tarnfarbe. Nach draußen wird sie heller, links mehr als rechts, an der äußeren Kante liegt ein Saum aus Reif.
 - **Die Lampen stehen in Endfarbe,** ohne Rolle. `look.palette` nennt die Farbwelt, in der sie geschrieben sind.
 
@@ -43,4 +43,21 @@ Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequ
 - **Glocke, Laterne und Luke** tragen Eiszapfen aus `glas` (`icicles` in `tore-laterne/bracket.ts`), Glocke und Laterne denselben geschmiedeten Arm (`bracket`). Schnee gehört nicht in diese Assets.
 - **Klickkörper** liegen genau dort, wo die Graukästen lagen (`tore-inschrift/dinge.test.ts`).
 - **Koffer** (`tore-koffer`): baut denselben Koffer wie `koffer`, steht aber unter eigener ID im Raum. In Vitas Händen ist es `tore-koffer-hand` (`scene.give-twice`). Beide sind dunkler und weniger abgewetzt als das Original (`wintry`), denn helles Leder wirkt im blauen Licht lila. Klickkörper und Modell liegen zusammen unter `koffer-da`.
-- **Prellstein** (`tore-poller`): Seine Kette führt zur linken Mauer. Eine Schneehaube bringt er nicht mit.
+- **Prellstein** (`tore-poller`): Seine Kette führt zur linken Mauer. Die Schneehaube gehört zu `tore-schnee`.
+
+## Ferne
+
+- **Alles ist gemalt** (`assets-src/tore-ferne`), für das Auge der Standardkamera. Entfernung entsteht aus Dunst: Am Fuß des Rings ist er am dichtesten, der Hang davor ist klar und dunkler. Die Tannen am Hang geben den Maßstab. Ohne sie sah der Ring aus wie ein Modell.
+- **Der Stein** (`stone.ts`): große Schollen, darin kleinere Abschläge, jeder mit einer eigenen Farbe und scharfer Kante. Schnee liegt nur auf Flächen, die nach oben zeigen. Größe, Lage und Umriss sind abgenommen, nicht ändern.
+- **Die Risse** kommen aus `src/hauptspiel/forecourt/cracks.ts`, dieselben Linien wie auf dem Vorplatz. Wer sie ändert, ändert beide Bilder.
+- **Der Ring** (`arcade.ts`) ist rechts gebrochen. Schnee liegt nur auf Krone und Gesimsen.
+
+## Schnee
+
+Fallender Schnee steht in `effekte.json` ([Schneefall](vertrag/effekte.md#schneefall)), liegender im Asset `tore-schnee`.
+
+- **Eine Rechnung:** `assets-src/tore-schnee/heights.ts` nennt jede Wehe mit Fläche und Höhe, Netz und Test lesen dort. Der Wind kommt von links vorn: Die Wehen steigen flach an, lehnen sich an Mauerfüße und Ecken und laufen nach rechts in Zungen aus.
+- **Frei bleiben** die Lauffläche (`LANE`), die Rinne, in der das Rad läuft, und das Eis in der Mitte (`MIRROR`). Schnee hat kein Spiegelbild. Vor dem Pfeiler liegt er flach, denn dort sinkt das Gegengewicht bis auf 32 cm über den Boden. `src/world/toreSchnee.test.ts` wacht darüber.
+- **Der Rand taucht in den Boden ein** (`SUNK`). Weich wird er durch Fasern im Höhenfeld und lose Krümel davor.
+- **Die Tönung ist niedrig,** denn Schnee darf dem Stein draußen den Höhepunkt nicht nehmen. Bei geschlossenem Tor ahnt man ihn nur.
+- **Auf dem Rad** liegt Schnee, solange das Tor zu ist. Beim ersten Ruck bricht er ab (Clip `rieseln`, Zeiten aus `roll.ts`). Er hängt in `tor.json` an `tore.offen` oder `tore.fort`: Nach dem Abschied rollt das Rad zurück, und der Schnee darf nicht wieder darauf liegen.

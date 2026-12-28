@@ -30,7 +30,7 @@ export function boulder(kit: Kit, p: Painting): void {
   const paint = (x: number, y: number, mx: number, my: number, one: Flake, two: Flake, own: number): Tone => {
     const { q, a } = place(x, y), [ax, ay] = one.slope(0.6 * mx + 0.4 * x, 0.6 * my + 0.4 * y), [bx, by] = two.slope(0.75 * mx + 0.25 * x, 0.75 * my + 0.25 * y), gx = 0.9 * ax + 0.55 * bx, gy = 0.9 * ay + 0.55 * by, c = Math.cos(a), s = Math.sin(a), out = gx * c + gy * s, round = -gx * s + gy * c;
     normal.set(c * Math.sin(q) - out * c * Math.cos(q) + round * s, s * Math.sin(q) - out * s * Math.cos(q) - round * c, Math.cos(q) + out * Math.sin(q)).normalize();
-    const grain = kit.noise(mx * 14, my * 14, 3, 3) - 0.5, fine = kit.noise(x * 30, y * 30, 4, 5) - 0.5, sun = normal.dot(SUN), light = clamp(0.2 + 0.66 * sun + 0.12 * grain + 0.34 * (own - 0.5));
+    const grain = kit.noise(mx * 14, my * 14, 3, 3) - 0.5, fine = kit.noise(x * 30, y * 30, 4, 5) - 0.5, sun = normal.dot(SUN), light = clamp(0.25 + 0.66 * sun + 0.12 * grain + 0.34 * (own - 0.5));
     // Fels: Schatten blau, zur Sonne hin silbern, mit schrägen Schichten
     const band = Math.sin((x * 0.34 + y * 0.93) * 46 + 5 * grain) * 0.5 + 0.5, rock = mix(mix(DEEP, ROCK, 1.7 * light), PALE, ease(0.5, 0.98, light + 0.1 * fine) * (0.86 + 0.14 * band));
     const lies = ease(0.5, 0.6, normal.y + 0.3 * grain + 0.05 * fine + 0.2 * (own - 0.5) + 0.12 * ease(0.5, 1.3, y)), snow = mix(COLD, WHITE, ease(0.2, 0.86, sun + 0.16 * grain + 0.12 * (own - 0.5)));

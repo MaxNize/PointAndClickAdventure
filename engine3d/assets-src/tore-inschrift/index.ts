@@ -18,14 +18,14 @@ function stone(kit: Kit): BufferGeometry {
   const block = kit.place(kit.bevelBox(W - 0.06, H - 0.06, 0.12, { bevel: 0.01, segments: 1, rim: 0 }), { at: [0, Y, FACE - 0.06] });
   const g = kit.csg.cut(block, [kit.place(text(kit, 0.16, 0.06, 0), { at: [0, FOOT, FACE - DEEP] })]);
   const near = (z: number) => (z < FACE - 0.003 ? 1 : 0), fine = kit.uv(kit.refine(visible(g, (_, n) => n[2] > -0.5), 0.26), "wall");
-  kit.paint(fine, { tone: -0.35, dirt: 0.3 });
+  kit.paint(fine, { tone: -0.85, dirt: 0.2 });
   kit.paint(fine, { tone: -0.8, dirt: 0.75, where: ([x, y]) => Math.max(0, kit.noise(x * 1.7, y * 3.2, 5) - 0.42) * 2.2 });
   return own(kit.paint(fine, { tone: -1, dirt: 1, where: ([, , z]) => near(z) }));
 }
 
 /** Rahmen aus vier behauenen Leisten auf Stoß, die waagerechten laufen durch */
 function frame(kit: Kit): BufferGeometry[] {
-  const roll = kit.rng("rahmen"), bar = (w: number, h: number, at: V3) => own(kit.paint(kit.uv(kit.refine(kit.place(slab(kit, w, h, 0.16, { bevel: 0.018, rows: 1 }), { at }), 0.2), "wall", { offset: [at[0], at[1]] }), { tone: -0.5 + 0.45 * roll(), wear: 0.25, dirt: 0.35 }));
+  const roll = kit.rng("rahmen"), bar = (w: number, h: number, at: V3) => own(kit.paint(kit.uv(kit.refine(kit.place(slab(kit, w, h, 0.16, { bevel: 0.018, rows: 1 }), { at }), 0.2), "wall", { offset: [at[0], at[1]] }), { tone: -1 + 0.2 * roll(), wear: 0.06, dirt: 0.35 }));
   const third = W / 3, z = FACE + 0.035 - 0.08;
   return [-1, 1].flatMap((s) => [...[-1, 0, 1].map((i) => bar(third - 0.006, RIM, [i * third, Y + (s * (H - RIM)) / 2, z + 0.004 * roll()])), bar(RIM, H - 2 * RIM - 0.006, [(s * (W - RIM)) / 2, Y, z - 0.004])]);
 }

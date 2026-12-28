@@ -62,5 +62,27 @@
         }
       ]
     }
+  },
+  "signals": {
+    "schnee-rieselt": {
+      "when": {
+        "any": [
+          {
+            "flag": "tore.offen"
+          },
+          {
+            "flag": "tore.fort"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "clip",
+          "asset": "tore-schnee",
+          "clip": "rieseln",
+          "mode": "once"
+        }
+      ]
+    }
   }
 }

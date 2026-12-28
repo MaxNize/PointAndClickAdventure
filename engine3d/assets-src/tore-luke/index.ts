@@ -7,7 +7,8 @@ import { plankOf } from "../lehrsaal-huelle/slab.ts";
 import { icicles } from "../tore-laterne/bracket.ts";
 
 /** Lichte Öffnung wie der Klickkörper: Breite, Höhe, Mitte. `front` ist die Vorderseite des Rahmens. */
-const OPEN = { w: 0.7, h: 0.8, y: 1.5 } as const, POST = 0.085, FRONT = 0.17, BACK = 0.045, SILL = 1.06, HALF = OPEN.w / 2, LOW = OPEN.y - OPEN.h / 2, HIGH = OPEN.y + OPEN.h / 2;
+const OPEN = { w: 0.7, h: 0.8, y: 1.5 } as const, POST = 0.085, FRONT = 0.17, BACK = 0.045, SILL = 1.06, HALF = OPEN.w / 2, LOW = OPEN.y - OPEN.h / 2;
+export const HIGH = OPEN.y + OPEN.h / 2;
 const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
 
 /** Pfosten, Sturz mit Kerbschnitt und die Streben unter dem Dach */

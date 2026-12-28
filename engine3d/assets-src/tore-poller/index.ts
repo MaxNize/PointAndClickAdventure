@@ -21,9 +21,9 @@ function stone(kit: Kit): BufferGeometry {
     p.x *= s; p.z *= s;
   }, { crease: 30 });
   kit.uv(g, "wall");
-  kit.paint(g, { tone: -0.05, dirt: 0.2 });
+  kit.paint(g, { tone: -0.9, dirt: 0.15 });
   kit.paint(g, { tone: -1, dirt: 0.9, where: ([x, y, z]) => Math.max(near(y, 0.16), 2 * (noise(x * 7, y * 3, z * 7, 1) - 0.56)) });
-  kit.paint(g, { tone: 0.7, wear: 0.8, where: (p) => 1.3 * scar(p) });
+  kit.paint(g, { tone: -0.4, wear: 0.35, where: (p) => 1.3 * scar(p) });
   g.userData.painted = true;
   return g;
 }

@@ -1,12 +1,16 @@
 // Schnee an den Toren: Er darf den Blick durchs Rund nicht zustellen, und die Kantenglättung muss dort noch genug ruhiges Bild haben.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AXIS, EYE, GATE } from "../../assets-src/tore-huelle/plan.ts";
+import { createKit } from "../../assets-src/kit/index.ts";
+import { AXIS, EYE, GATE, GUTTER } from "../../assets-src/tore-huelle/plan.ts";
+import { WEDGE } from "../../assets-src/tore-rad/roll.ts";
+import { FALL, falling } from "../../assets-src/tore-schnee/fall.ts";
+import { BOLLARD, DRIFTS, heightOf, LANE, MIRROR } from "../../assets-src/tore-schnee/heights.ts";
 import { createRandom } from "../features/effects/emission.ts";
 import { fieldOf, flakeAt, flakeCount, LOOK, type Seed } from "../features/effects/snowField.ts";
 import { pixelAt } from "../features/effects/shading.ts";
 import { Vector2 } from "three/webgpu";
-import { worlds } from "./kapitel1Stage.ts";
+import { roomOf, worlds } from "./kapitel1Stage.ts";
 import { seedOf } from "./motions.ts";
 
 const world = worlds.get("tore")!, snow = Object.entries(world.emitters).filter(([, e]) => e.effect === "snow");
@@ -41,4 +45,41 @@ test("FA-E-60: An den Toren schneit es im Hof und draußen, aus der Standardkame
 
 test("FA-E-60: Durch die Torwand fällt kein Schnee, denn jede Fläche endet vor ihr", () => {
   for (const [name, emitter] of snow) { const { min, max } = fieldOf(emitter); assert.ok(min[2] > 0.56 || max[2] < -GATE.deep, `${name}: z ${min[2]} bis ${max[2]}`); }
+});
+
+/** Stellen einer Wehe, an denen Schnee über dem Boden liegt */
+function covered(one: (typeof DRIFTS)[number], step = 0.05): [number, number, number][] {
+  const { kit } = createKit("tore-schnee"), [x0, x1, z0, z1] = one.area, out: [number, number, number][] = [];
+  for (let x = x0; x <= x1; x += step) for (let z = z0; z <= z1; z += step) { const y = heightOf(one, x, z, kit.noise); if (y > 0) out.push([x, z, y]); }
+  return out;
+}
+const inside = (x: number, z: number, poly: readonly (readonly [number, number])[]): boolean => poly.reduce((hit, a, i) => { const b = poly[(i + 1) % poly.length]!; return a[1] > z !== b[1] > z && x < a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0]) ? !hit : hit; }, false);
+
+test("FA-E-40: Jede Wehe an den Toren ist ein Netz von höchstens 2,5 m und lässt Gasse, Rinne und Spiegel frei", () => {
+  for (const one of DRIFTS) {
+    const spots = covered(one), xs = spots.map(([x]) => x), zs = spots.map(([, z]) => z), high = Math.max(...spots.map(([, , y]) => y));
+    assert.ok(high > 0.12 && high < 0.5, `${one.name}: ${high.toFixed(2)} m hoch`);
+    for (const list of [xs, zs]) assert.ok(Math.max(...list) - Math.min(...list) <= 2.5, `${one.name}: ${(Math.max(...list) - Math.min(...list)).toFixed(2)} m lang`);
+    for (const [x, z] of spots) {
+      assert.ok(!inside(x, z, LANE), `${one.name} liegt auf der Gasse: ${x.toFixed(2)}, ${z.toFixed(2)}`);
+      assert.ok(z > GUTTER.front || x > 9.5, `${one.name} liegt in der Rinne: ${x.toFixed(2)}, ${z.toFixed(2)}`);
+      assert.ok(x < MIRROR[0] || x > MIRROR[1] || z < MIRROR[2] || z > MIRROR[3], `${one.name} verdeckt den Spiegel: ${x.toFixed(2)}, ${z.toFixed(2)}`);
+    }
+  }
+});
+
+test("FA-E-40: Die gefegte Gasse ist die Lauffläche des Raums, und die Haube sitzt auf dem Prellstein", () => {
+  const { walkable } = roomOf("tore"), stone = world.assets.find((a) => a.id === "tore-poller")!;
+  assert.deepEqual(LANE.map((p) => p.map((v) => Math.round(v * 200))), walkable.outer);
+  assert.deepEqual(stone.at, [BOLLARD.x * 200, BOLLARD.z * 200]);
+});
+
+test("FA-E-40: Der Schnee auf dem Rad löst sich erst beim Ruck und liegt am Ende unter dem Boden", () => {
+  const tracks = falling().tracks.filter((t) => t.name.endsWith(".position"));
+  assert.equal(tracks.length, FALL.pads + FALL.dust);
+  for (const { name, times, values } of tracks) {
+    const start = values[1]!, moved = times[Array.from(times).findIndex((_, i) => values[i * 3 + 1]! < start - 0.02)]!;
+    assert.ok(moved > WEDGE - 0.1 && moved < 2.2, `${name} fällt bei ${moved.toFixed(2)} s`);
+    assert.ok(values.at(-2)! < -0.2, `${name} endet bei y ${values.at(-2)!.toFixed(2)}`);
+  }
 });

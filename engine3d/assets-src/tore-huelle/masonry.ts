@@ -1,5 +1,6 @@
 // Mauer der Tore: Lagen aus großen Quadern, um beide Runde ausgeschnitten, ihre Kränze aus Keilsteinen, der Pfeiler mit dem Gegengewicht.
-// Aller Stein trägt dunklen `putz`: Die Adern von `stein` glühten im hellen Streiflicht.
+// Aller Stein trägt dunklen `putz`: Die Adern von `stein` glühten im hellen Streiflicht. Seine Tönung bleibt nahe −1, dort ist er am wenigsten
+// rot. Unterschiede zwischen den Steinen macht der Schmutz, der den Farbton lässt.
 import type { BufferGeometry } from "three";
 import type { Kit, V2 } from "../kit/index.ts";
 import { slab } from "../lehrsaal-huelle/slab.ts";
@@ -39,7 +40,7 @@ export function courses(kit: Kit): BufferGeometry[] {
       if (gone(b)) continue;
       const out3 = (low ? 0.02 : 0) + 0.022 * roll(), size = [b.x1 - b.x0, b.y1 - b.y0, 0.09] as const, at = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, out3 - 0.045] as const, cuts = drill.filter((_, i) => touches(b, [AXIS, BLIND.x][i]!));
       const g = cuts.length ? kit.csg.cut(kit.place(kit.bevelBox(...size, { bevel: 0.012, segments: 1, rim: 0 }), { at: [...at] }), cuts) : kit.place(slab(kit, ...size, { bevel: 0.013 + 0.01 * roll(), rows: 2, sides: false }), { at: [...at] });
-      out.push(own(kit.paint(kit.uv(kit.refine(g, 0.5), "wall", { offset: [x * 1.3, row * 0.7] }), { tone: -1 + 0.6 * roll(), wear: 0.1, dirt: 0.35 + 0.5 * roll() })));
+      out.push(own(kit.paint(kit.uv(kit.refine(g, 0.5), "wall", { offset: [x * 1.3, row * 0.7] }), { tone: -1 + 0.22 * roll(), wear: 0.03, dirt: 0.1 + 0.75 * roll() })));
     }
     y += h;
   }
@@ -50,9 +51,9 @@ export function courses(kit: Kit): BufferGeometry[] {
 function wedges(kit: Kit, x: number, radii: readonly [number, number], n: number, name: string, free: (at: V2) => boolean): BufferGeometry[] {
   const roll = kit.rng(name);
   return Array.from({ length: n }, (_, i) => {
-    const a = ((i + 0.02) * 2 * Math.PI) / n, b = ((i + 0.98) * 2 * Math.PI) / n, m = (a + b) / 2, depth = 0.1 + (i % 2 ? 0 : 0.018) + 0.008 * roll(), tone = -0.7 + 0.7 * roll();
+    const a = ((i + 0.02) * 2 * Math.PI) / n, b = ((i + 0.98) * 2 * Math.PI) / n, m = (a + b) / 2, depth = 0.1 + (i % 2 ? 0 : 0.018) + 0.008 * roll(), tone = -1 + 0.25 * roll();
     if (!free([x + 2.5 * Math.cos(m), GATE.y + 2.5 * Math.sin(m)])) return [];
-    return [own(kit.paint(kit.uv(kit.refine(kit.place(kit.extrude([...around(x, radii[i % 2]!, a, b, 4), ...around(x, GATE.r, b, a, 4)], { depth, bevel: 0.013, segments: 1, rim: 0 }), { at: [0, 0, -0.065] }), 0.3), "wall", { offset: [i * 0.7, 0] }), { tone, wear: 0.22, dirt: 0.3 }))];
+    return [own(kit.paint(kit.uv(kit.refine(kit.place(kit.extrude([...around(x, radii[i % 2]!, a, b, 4), ...around(x, GATE.r, b, a, 4)], { depth, bevel: 0.013, segments: 1, rim: 0 }), { at: [0, 0, -0.065] }), 0.3), "wall", { offset: [i * 0.7, 0] }), { tone, wear: 0.05, dirt: 0.5 * roll() }))];
   }).flat();
 }
 export const wreaths = (kit: Kit): BufferGeometry[] => [...wedges(kit, AXIS, WREATH, 28, "kranz", () => true), ...wedges(kit, BLIND.x, NICHE, 28, "kranz-blind", ([x, y]) => Math.hypot(x - AXIS, y - GATE.y) > 2.72)];
@@ -62,16 +63,16 @@ export function niche(kit: Kit): BufferGeometry[] {
   const roll = kit.rng("rund"), out: BufferGeometry[] = [];
   for (const [r0, r1, n] of [[0.42, 1.02, 7], [1.02, 1.62, 13], [1.62, 2.24, 20]] as const) for (let i = 0; i < n; i++) {
     const s = r0, a = ((i + s) * 2 * Math.PI) / n + 0.006 / r1, b = ((i + 1 + s) * 2 * Math.PI) / n - 0.006 / r1, k = Math.max(3, Math.round(((b - a) * r1) / 0.2));
-    out.push(own(kit.paint(kit.uv(kit.refine(kit.place(kit.extrude([...around(BLIND.x, r1 - 0.007, a, b, k), ...around(BLIND.x, r0 + 0.007, b, a, k)], { depth: 0.03 + 0.012 * roll(), bevel: 0.008, segments: 1, rim: 0 }), { at: [0, 0, -BLIND.deep - 0.012] }), 0.35), "wall", { offset: [i, r0] }), { tone: -0.75 + 0.5 * roll(), dirt: 0.4 + 0.3 * roll() })));
+    out.push(own(kit.paint(kit.uv(kit.refine(kit.place(kit.extrude([...around(BLIND.x, r1 - 0.007, a, b, k), ...around(BLIND.x, r0 + 0.007, b, a, k)], { depth: 0.03 + 0.012 * roll(), bevel: 0.008, segments: 1, rim: 0 }), { at: [0, 0, -BLIND.deep - 0.012] }), 0.35), "wall", { offset: [i, r0] }), { tone: -1 + 0.2 * roll(), dirt: 0.3 + 0.5 * roll() })));
   }
-  out.push(own(kit.paint(kit.place(kit.lathe([[0, 0], [0.413, 0], [0.413, 0.05], [0, 0.05]], { segments: 40, bevel: 0.01, bevelSegments: 1 }), { at: [BLIND.x, GATE.y, -BLIND.deep - 0.012], rotate: [90, 0, 0] }), { tone: -0.5, dirt: 0.4 })));
+  out.push(own(kit.paint(kit.place(kit.lathe([[0, 0], [0.413, 0], [0.413, 0.05], [0, 0.05]], { segments: 40, bevel: 0.01, bevelSegments: 1 }), { at: [BLIND.x, GATE.y, -BLIND.deep - 0.012], rotate: [90, 0, 0] }), { tone: -0.9, dirt: 0.4 })));
   return out;
 }
 
 /** Pfeiler rechts und das Gesims, unter dem das Seil des Gewichts verschwindet */
 export function pier(kit: Kit): BufferGeometry[] {
   const roll = kit.rng("pfeiler"), out: BufferGeometry[] = [], { x, w, deep } = PIER;
-  const block = (bw: number, h: number, d: number, at: V2) => out.push(own(kit.paint(kit.uv(kit.refine(kit.place(slab(kit, bw, h - 0.01, d, { bevel: 0.016, rows: 2 }), { at: [at[0], at[1] + h / 2, d / 2 - 0.02] }), 0.3), "wall", { offset: [at[1], bw] }), { tone: -0.85 + 0.6 * roll(), wear: 0.2, dirt: 0.4 })));
+  const block = (bw: number, h: number, d: number, at: V2) => out.push(own(kit.paint(kit.uv(kit.refine(kit.place(slab(kit, bw, h - 0.01, d, { bevel: 0.016, rows: 2 }), { at: [at[0], at[1] + h / 2, d / 2 - 0.02] }), 0.3), "wall", { offset: [at[1], bw] }), { tone: -1 + 0.2 * roll(), wear: 0.05, dirt: 0.15 + 0.5 * roll() })));
   block(w + 0.24, 0.4, deep + 0.14, [x, 0]);
   for (let y = 0.4, i = 0; y < 5.55; y += 0.515, i++) block(w - (i % 2) * 0.07, 0.515, deep, [x, y]);
   block(w + 0.22, 0.24, deep + 0.42, [x, 5.55]);
@@ -93,11 +94,11 @@ export function reveal(kit: Kit): BufferGeometry[] {
     if (GATE.y + GATE.r * Math.max(Math.sin(a), Math.sin(b)) < -0.1) return [];
     const g = kit.place(kit.extrude([...around(AXIS, GATE.r + deep + 0.02, a, b, 4), ...around(AXIS, GATE.r + 0.004 * roll(), b, a, 4)], { depth: long - 0.01, bevel: 0.009, segments: 2, rim: 0 }), { at: [0, 0, -GATE.deep + row * long + 0.005] });
     const fine = kit.refine(g, 0.15), grain = ([x, y, z]: readonly number[]) => kit.noise(x! * 14, y! * 14, z! * 14) - 0.5;
-    kit.paintColor(fine, "#2b2540");
-    kit.paintColor(fine, "#5d638c", { where: (p) => clamp((0.1 + own1 + 0.75 * out(p[2])) * (0.45 + 0.75 * sun(p[0], p[1])) + 0.18 * grain(p)) });
+    kit.paintColor(fine, "#212a42");
+    kit.paintColor(fine, "#5a6f94", { where: (p) => clamp((0.1 + own1 + 0.75 * out(p[2])) * (0.45 + 0.75 * sun(p[0], p[1])) + 0.18 * grain(p)) });
     kit.paintColor(fine, "#aebfe2", { where: (p) => clamp(1.25 * out(p[2]) ** 5 * (0.35 + 0.8 * sun(p[0], p[1])) + 0.1 * grain(p)) });
     // In den Fugen bleibt es dunkel.
-    return [own(kit.paintColor(fine, "#17132a", { where: (p) => (Math.hypot(p[0] - AXIS, p[1] - GATE.y) > GATE.r + 0.014 ? 0.85 : 0) }))];
+    return [own(kit.paintColor(fine, "#121a2a", { where: (p) => (Math.hypot(p[0] - AXIS, p[1] - GATE.y) > GATE.r + 0.014 ? 0.85 : 0) }))];
   }).flat()).flat();
 }
 
