@@ -1,4 +1,6 @@
 // Zeiten einer Szene gegen den Ablauf im Kern (FA-E-41): Endet sie, bevor alles gezeigt ist? Und steht jede Figur am Ende dort, wo der Kern sie hat?
+import type { ContentIndex } from "@engine/core/content/load.ts";
+import { isScaleEffect, scaleLists } from "@engine/core/content/scaleFacts.ts";
 import type { CharacterPlacement, Effect } from "@engine/core/schema/index.ts";
 import type { Room3D } from "../../../world/schema.ts";
 import { curveAt, type Curve, type Play, type PlayOf, type Scene } from "../../../world/sceneSchema.ts";
@@ -49,6 +51,20 @@ export function effectLists(value: unknown): Effect[][] {
   const inner = Object.values(value).flatMap(effectLists);
   return Array.isArray(value) && value.length > 0 && value.every((e) => typeof (e as { type?: unknown } | null)?.type === "string") ? [value as Effect[], ...inner] : inner;
 }
+/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler und Waagen */
+export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales">): unknown[] =>
+  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales].flatMap((files) => [...files.values()].map(({ def }) => def))];
+
+/** Was ein Effekt über einen Handlungszähler oder eine Waage auslösen kann, je Liste mit Namen. Im Gespräch gilt das für jeden Effekt darin. */
+function triggered(e: Effect, content: Pick<ContentIndex, "dialogs" | "counters" | "scales">): (readonly [name: string, list: readonly Effect[]])[] {
+  if (e.type === "advance") return [[`counter ${e.counter}`, content.counters.get(e.counter)?.def.arrived ?? []]];
+  if (e.type === "startDialog") return [[`dialog ${e.dialog}`, effectLists(content.dialogs.get(e.dialog)).flat().filter(isScaleEffect)]];
+  return isScaleEffect(e) ? scaleLists(e, content.scales).map(([name, list]) => [`scale ${e.scale} ${name}`, list] as const) : [];
+}
+/** Jeder Effekt darin, dazu was Handlungszähler und Waagen davon auslösen, jede Liste einmal */
+export function effectsIn(value: unknown, content: Parameters<typeof triggered>[1], seen = new Set<string>()): Effect[] {
+  return effectLists(value).flat().flatMap((e) => [e, ...triggered(e, content).flatMap(([name, list]) => (seen.has(name) ? [] : effectsIn(list, content, seen.add(name))))]);
+}
 const spot = ({ x, y }: { x: number; y: number }): Spot => [x * METER, y * METER];
 
 const entriesOf = (content: FlowContent, room: string, who: string) => content.rooms.get(room)!.def.characters?.filter((c) => c.character === who) ?? [];
@@ -67,7 +83,7 @@ export function spots(content: FlowContent, room: string, who: string, flows: re
   const def = content.rooms.get(room)!.def, placed = entriesOf(content, room, who), own = new Set(flows.flatMap((f) => f.events.flatMap(({ to }) => to ?? [])));
   const hotspots = (name?: string): Spot[] => Object.entries(def.hotspots ?? {}).flatMap(([h, { walkTo }]) => (walkTo && (name === undefined || h === name) ? [spot(walkTo)] : []));
   const target = ({ x, y, hotspot }: WalkTo): Spot[] => (x !== undefined && y !== undefined ? [spot({ x, y })] : hotspots(hotspot));
-  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values()].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
+  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values(), ...[content.counters, content.scales].flatMap((files) => [...files.values()].map((f) => f.def))].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
   const anywhere = who === "player" ? [...Object.values(def.spawns).map(spot), ...hotspots(), ...(def.characters ?? []).flatMap((c) => (c.walkTo ? [spot(c.walkTo)] : [])), ...earlier] : [];
   return (events) => {
     const last = events.findLastIndex((e) => e.kind === "walk" && e.name === who), goal = last < 0 ? undefined : target(events[last]!.to!);

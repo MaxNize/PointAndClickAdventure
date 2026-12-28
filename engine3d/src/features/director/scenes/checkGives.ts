@@ -2,7 +2,7 @@
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { markFlag, type Give, type Scene } from "../../../world/sceneSchema.ts";
 import { inRoom, type Ctx } from "./check.ts";
-import { effectLists, spots, type Spot } from "./checkTimes.ts";
+import { effectsIn, spots, type Spot } from "./checkTimes.ts";
 import { checkEver } from "./checkNever.ts";
 import { flowsOf, markTime, type Flow, type FlowEvent } from "./flow.ts";
 import { handsOf, meetingAt } from "./gives/pass.ts";
@@ -46,10 +46,10 @@ function apartIn(give: Passing, part: Part, ctx: Ctx): number | undefined {
   return all.length ? Math.min(...all) : undefined;
 }
 
-/** Sequenzen und Gespräche, die in diesem Raum spielen: seine Szenen und was er selbst startet. Startet etwas davon eine Szene, zählt nur diese. */
+/** Sequenzen und Gespräche, die in diesem Raum spielen: seine Szenen und was er selbst startet, auch über Handlungszähler und Waagen. Startet etwas davon eine Szene, zählt nur diese. */
 function partsOf({ room, content }: Ctx): Part[] {
   const scenes = Object.entries(room.scenes).map(([id, scene]): Part => ({ on: scene.on, id, scene }));
-  const started = effectLists(content.rooms.get(room.id)!.def).flat().flatMap((e): Part[] => (e.type === "startCutscene" ? [{ on: "cutscene", id: e.cutscene, scene: undefined }] : e.type === "startDialog" ? [{ on: "dialog", id: e.dialog, scene: undefined }] : []));
+  const started = effectsIn(content.rooms.get(room.id)!.def, content).flatMap((e): Part[] => (e.type === "startCutscene" ? [{ on: "cutscene", id: e.cutscene, scene: undefined }] : e.type === "startDialog" ? [{ on: "dialog", id: e.dialog, scene: undefined }] : []));
   const shows = ({ on, id }: Part) => room.scenes[id] !== undefined || flowsOf(content, on, id).some((f) => f.events.some((e) => e.kind === "run" && room.scenes[e.name]));
   return [...scenes, ...started.filter((p) => !shows(p))];
 }
