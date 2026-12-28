@@ -4,7 +4,7 @@ import type { ContentIndex } from "@engine/core/content/load.ts";
 import type { RuntimeError } from "@engine/core/runtime/events.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import { fitState } from "./fit.ts";
-import type { SaveRecord } from "./record.ts";
+import type { RecordResult, SaveRecord } from "./record.ts";
 import { SLOTS, type Slot, type Slots } from "./slots.ts";
 
 /** `neu`: von vorn, der Stand bleibt liegen. Ein Platz: diesen Stand laden */
@@ -27,30 +27,41 @@ export function createOrders(storage: OrderStorage | undefined, game: string): O
   };
 }
 
-export type Resumed = { slot: Slot; record: SaveRecord; /** an den heutigen Inhalt angepasst */ state: SavedState; /** was dabei wegfiel */ lost: string[] };
+export type Resumed = { /** `undefined`: ein mitgegebener Stand, der auf keinem Platz liegt */ slot: Slot | undefined; record: SaveRecord; /** an den heutigen Inhalt angepasst */ state: SavedState; /** was dabei wegfiel */ lost: string[] };
 export type Start = {
   resumed?: Resumed;
   /** Der Stand ist da, lädt aber nicht. Die Welt beginnt von vorn. */ problem?: RuntimeError;
+  /** Der gewählte Stand lädt nicht, es gilt der automatische. Der Titel nennt den Grund. */ setback?: RuntimeError;
   /** Der Spieler hat seine Wahl schon vor dem Neuladen getroffen. */ chosen: boolean;
 };
 type Deps = {
   slots: Pick<Slots, "read">; order: Order | undefined;
+  /** Ein Stand, der auf keinem Platz liegt, etwa aus einer Datei (src/dev). Ein Auftrag geht vor. */ given?: RecordResult | undefined;
   /** Inhalt für diese Spielfigur, `undefined`, wenn das Spiel gar nicht lädt */ contentOf(figure: string): ContentIndex | undefined;
 };
 
-function resume({ slots, contentOf }: Deps, slot: Slot): Omit<Start, "chosen"> {
-  const read = slots.read(slot);
+type Outcome = Omit<Start, "chosen">;
+function resume({ contentOf }: Deps, slot: Slot | undefined, read: RecordResult | undefined): Outcome {
   if (!read) return {};
   if (!read.ok) return { problem: read.error };
   const { record } = read, content = contentOf(record.figure), fitted = content ? fitState(content, record.state) : { ok: true as const, state: record.state, lost: [] };
   return fitted.ok ? { resumed: { slot, record, state: fitted.state, lost: fitted.lost } } : { problem: fitted.error };
 }
 
+/** Ein Stand, an dem das Anpassen selbst scheitert, darf die Seite nicht festhalten. */
+function attempt(deps: Deps, slot: Slot | undefined, read = slot && deps.slots.read(slot)): Outcome {
+  try { return resume(deps, slot, read); } catch (e) { return { problem: { code: "stand.unreadable", message: `Der Spielstand lässt sich nicht laden: ${String(e)}` } }; }
+}
+
 export function chooseStart(deps: Deps): Start {
-  const { order } = deps, chosen = order !== undefined;
-  if (order === "neu") return { chosen };
-  // Ein Stand, an dem das Anpassen selbst scheitert, darf die Seite nicht festhalten.
-  try { return { ...resume(deps, order ?? "auto"), chosen }; } catch (e) { return { problem: { code: "stand.unreadable", message: `Der Spielstand lässt sich nicht laden: ${String(e)}` }, chosen }; }
+  const { order, given } = deps;
+  if (order === "neu") return { chosen: true };
+  if (order === "auto" || (!order && !given)) return { ...attempt(deps, "auto"), chosen: order !== undefined };
+  const wanted = order ? attempt(deps, order) : attempt(deps, undefined, given), { problem } = wanted;
+  if (!problem) return { ...wanted, chosen: true };
+  // Der gewählte Stand lädt nicht: Mit dem automatischen geht es trotzdem weiter, aber nicht ungefragt.
+  const { resumed } = attempt(deps, "auto");
+  return resumed ? { resumed, setback: problem, chosen: false } : { problem, chosen: true };
 }
 
 /**

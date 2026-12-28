@@ -7,6 +7,7 @@ import { content, newRuntime } from "../../world/testWorld.ts";
 import { readGameOptions } from "../options.ts";
 import { createRuntimeHost } from "../runtimeHost.ts";
 import { createSession } from "./session.ts";
+import { readRecord, type RecordResult } from "./record.ts";
 import { slotKey, type Slot } from "./slots.ts";
 import { opensItself } from "./start.ts";
 import { memoryStorage, recordOf } from "./testing.ts";
@@ -15,12 +16,12 @@ const spawn = Object.values(content.rooms.get("galerie")!.def.spawns)[0]!;
 const STATE: SavedState = { schemaVersion: 1, room: "galerie", player: { x: spawn.x, y: spawn.y, facing: "left" }, inventory: [], flags: [] };
 const saved = (state: Partial<SavedState> = {}, more = {}) => JSON.stringify({ ...recordOf({ ...STATE, ...state }), ...more });
 
-type Setup = { slots?: Partial<Record<Slot, string>>; search?: string; order?: string; known?: boolean };
-function open({ slots = {}, search = "", order, known = true }: Setup = {}) {
+type Setup = { slots?: Partial<Record<Slot, string>>; search?: string; order?: string; known?: boolean; given?: RecordResult };
+function open({ slots = {}, search = "", order, known = true, given }: Setup = {}) {
   const storage = memoryStorage(Object.fromEntries(Object.entries(slots).map(([slot, text]) => [slotKey("demo", slot as Slot), text])));
   const tab = memoryStorage(order === undefined ? {} : { "kabinett3d.auftrag.demo": order }), gate = createTitleGate(0);
   let reloads = 0;
-  const session = createSession({ game: { id: "demo", title: "Demo" }, build: "test", players: ["lio", "vita"], options: readGameOptions(search), contentOf: () => (known ? content : undefined), storage, tab, gate, reload: () => { reloads++; } });
+  const session = createSession({ game: { id: "demo", title: "Demo" }, build: "test", players: ["lio", "vita"], options: readGameOptions(search), contentOf: () => (known ? content : undefined), storage, tab, gate, given, reload: () => { reloads++; } });
   return { session, storage, tab, gate, get reloads() { return reloads; } };
 }
 const quiet = (t: TestContext) => { for (const level of ["warn", "info"] as const) t.mock.method(console, level, () => {}); };
@@ -80,6 +81,38 @@ test("FA-E-58: Der Titel öffnet sich nach dem Neuladen von selbst, aber nie an 
   // Ohne Auftrag hat niemand gewählt, und ein neues Spiel mit mehreren Figuren fragt noch nach ihnen.
   assert.deepEqual([opens({ slots: { auto: saved() } }, 1), opens({}, 1), opens({ order: "neu" }, 2)], [false, false, false]);
   for (const text of ["{", saved({ room: "weg" }), saved({}, { format: 9 })]) assert.equal(opens({ slots: { vorher: text }, order: "vorher" }, 1), false, text.slice(0, 40));
+});
+
+test("FA-E-58: Lädt der gewählte Stand nicht, geht es mit dem automatischen weiter, der Titel wartet und nennt den Grund", (t) => {
+  quiet(t);
+  const broken = saved({ room: "weg" }), given = readRecord(broken, "demo");
+  for (const setup of [{ slots: { auto: saved(), 1: broken }, order: "1" }, { slots: { auto: saved(), vorher: "{" }, order: "vorher" }, { slots: { auto: saved() }, given }]) {
+    const { session, storage } = open(setup), { offer } = session;
+    assert.ok(offer && "resume" in offer);
+    assert.match(offer.note ?? "", /(gibt es nicht mehr|beschädigt)\. Weiter geht es mit deinem automatischen Stand\.$/);
+    assert.deepEqual([session.state, session.start.chosen, opensItself(session.start, 1), storage.writes], [STATE, false, false, 0]);
+  }
+  // Ohne brauchbaren automatischen Stand bleibt das neue Spiel, mit dem Grund des gewählten.
+  for (const slots of [{}, { auto: "{" }]) {
+    const { offer, start } = open({ slots, given }).session;
+    assert.ok(offer && "problem" in offer);
+    assert.match(offer.problem, /gibt es nicht mehr/);
+    assert.equal(opensItself(start, 1), false);
+  }
+});
+
+test("FA-DEV-30, FA-DEV-31: Ein mitgegebener Stand zählt wie ein neues Spiel, ein Auftrag geht ihm vor", (t) => {
+  quiet(t);
+  const auto = saved(), given = readRecord(saved({ flags: ["aus.datei"] }), "demo");
+  const game = playing({ slots: { auto }, given }), { x, y } = game.host.runtime.state.player;
+  assert.deepEqual([game.session.state?.flags, opensItself(game.session.start, 2), game.storage.writes, game.session.latest], [["aus.datei"], true, 0, undefined]);
+  assert.ok(game.host.runtime.dispatch({ type: "walkTo", point: [x, y] }).ok);
+  game.host.runtime.setFlag("probe.a");
+  game.pass(2);
+  assert.equal(game.at("vorher"), auto);
+  assert.notEqual(JSON.parse(game.at("auto")!).run, "probe");
+  assert.deepEqual(game.session.latest?.state.flags, ["probe.a"]);
+  assert.deepEqual([open({ slots: { auto }, given, order: "neu" }).session.state, open({ slots: { auto }, given, search: "?room=foyer" }).session.state], [undefined, undefined]);
 });
 
 test("FA-E-58: Lädt der Inhalt nicht, bietet der Titel trotzdem „Neues Spiel“ an", (t) => {
