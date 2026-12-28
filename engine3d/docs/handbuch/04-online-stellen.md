@@ -10,13 +10,13 @@ Das kann nur ein Verwalter des Repos, also der Product Owner. Die Reihenfolge z�
 
 1. **Umgebung anlegen:** Settings > Environments > New environment, Name genau `github-pages`. Gibt es sie schon, öffne sie und prüf die beiden nächsten Punkte.
 2. **Nur `main` zulassen:** in der Umgebung unter „Deployment branches and tags“ die Auswahl „Selected branches and tags“, dann als Regel `main`. Ohne diese Regel könnte jeder mit Schreibrecht den Workflow auf einem eigenen Branch ändern und von dort veröffentlichen.
-3. **Auf Wunsch eine Freigabe:** „Required reviewers“ einschalten. Dann wartet jede Veröffentlichung auf eine dieser Personen, das Zurücknehmen auch.
+3. **Auf Wunsch eine Freigabe:** „Required reviewers“ einschalten. Trag den Product Owner und den Architekten ein: Dann wartet jede Veröffentlichung auf eine dieser Personen, das Zurücknehmen auch.
 4. **Zuletzt Pages einschalten:** Settings > Pages > Source: „GitHub Actions“. Wähl dort weder einen Branch noch eine der Vorlagen von GitHub: Beides veröffentlicht bei jedem Push.
 5. **Generalprobe:** den Workflow mit `ZURUECKNEHMEN` starten, siehe unten. Das prüft Umgebung, Rechte und Notschalter, ohne den Prolog zu zeigen.
 
 ## Bauen und veröffentlichen
 
-Das kann jeder mit Schreibrecht: Actions > „Prolog online stellen“ > Run workflow, Branch `main`. Das Feld entscheidet, was geschieht:
+Das kann jeder mit Schreibrecht: Actions > „Prolog online stellen“ > Run workflow, Branch `main`. Das Feld entscheidet, was geschieht. Vor `VEROEFFENTLICHEN` bestätigt der Product Owner oder der Architekt, dass veröffentlicht werden darf, eine Bestätigung genügt.
 
 | Eingabe | Wirkung |
 |---|---|

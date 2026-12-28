@@ -5,10 +5,11 @@ import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { LIGHT } from "./academy/kit.ts";
 import { boulder } from "./boulder.ts";
 import { made } from "./craft.ts";
+import { portions } from "../../world/steps.ts";
 import { clamp, heightAt, type V3 } from "./plan.ts";
 import { BOULDER, dress, GROUND, join } from "./shapes.ts";
 import { dice } from "./soil/fields.ts";
-import { pebbles, WAY } from "./soil/yard.ts";
+import { pebbles, WAY, type Pebble } from "./soil/yard.ts";
 
 const WOOD = "#43382f", IRON = "#272122", ROCK = "#3a2d29", SLAB = "#6f5a4d";
 /** Punkt am Weg, `side` Meter rechts der Mitte, dazu die Richtung des Wegs um y */
@@ -84,9 +85,9 @@ function slabs(): BufferGeometry[] {
 
 /** Kiesel: Kugeln in zwei Feinheiten, einmal verschweißt: Je Stein genügt dann eine Kopie. */
 const balls = () => [0, 1].map((detail) => { const ball = new IcosahedronGeometry(1, detail); for (const name of ["uv", "normal"]) ball.deleteAttribute(name); return mergeVertices(ball); });
-function loose(): BufferGeometry[] {
+function* loose(): Generator<string, BufferGeometry[]> {
   const shapes = balls(), roll = dice(31), crack = dice(67), tones = ["#3b2c25", "#2e221f", "#463630", "#352927"];
-  return pebbles().map(({ x, z, r }, n) => {
+  const all = pebbles(), one = ({ x, z, r }: Pebble, n: number) => {
     const [a, b, c] = [roll(), roll(), roll()].map((v) => 0.75 + 0.5 * v) as [number, number, number], turn = roll() * 6.3, y = heightAt(x, z), k = 1 / r;
     // Größere Steine sind gebrochen, nicht rund geschliffen: Flache Seiten und Kanten nehmen dem Rund das Ei.
     if (r > 0.024) return bedded(boulder(r > 0.045 ? 14 : 9, 0.09, crack).scale(r * a, r * 0.66 * b, r * c).rotateY(turn).translate(x, y + r * 0.04, z), tones[n % 4]!, y, r * 0.35);
@@ -94,6 +95,14 @@ function loose(): BufferGeometry[] {
     for (let i = 0; i < p.count; i++) { const [px, py, pz] = [p.getX(i), p.getY(i), p.getZ(i)], bump = 1 + 0.08 * Math.sin(px * k * 2.1 + n) * Math.cos(pz * k * 1.7 + py * k) + 0.025 * Math.sin(px * k * 7 + pz * k * 6); p.setXYZ(i, px * a * bump, py * 0.62 * b * bump, pz * c * bump); }
     g.rotateY(turn).translate(x, y + r * 0.04, z).computeVertexNormals();
     return bedded(g, tones[n % 4]!, y, r * 0.35);
-  });
+  }, out: BufferGeometry[] = [];
+  yield* portions("Steine", all.length, 100, (n) => void out.push(one(all[n]!, n)));
+  return out;
 }
-export const wayside = () => join([...posts(), ...railing(), ...waystone(), ...slabs(), ...loose()]);
+export function* wayside(): Generator<string, BufferGeometry> {
+  const parts: BufferGeometry[] = [];
+  for (const make of [posts, railing, waystone, slabs]) parts.push(...make());
+  yield "Weg";
+  parts.push(...yield* loose());
+  return join(parts);
+}

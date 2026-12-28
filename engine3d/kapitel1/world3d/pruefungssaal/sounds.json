@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "sounds": {
+    "schwefel-weich": { "sound": "schwefel-koechelt-a", "node": "part:r05-weich", "gain": 0.55 }
+  }
+}

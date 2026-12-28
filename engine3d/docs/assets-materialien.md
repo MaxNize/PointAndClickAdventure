@@ -15,7 +15,7 @@ Namen und Grundwerte: `src/materials/names.ts`. Musterwand: `npm run sheet -- ma
 
 `stahl-blank` und `nietenstahl` haben ihre Streifen entlang der lokalen X-Achse des Knotens, Rost läuft entlang Y. `leuchten-*` leuchtet je Objekt mit `userData.glow` (0 aus, 1 an, mehr überstrahlt). `leuchten-figur` nimmt auch die Farbe vom Netz (`extras.color`, `#rrggbb`), nur für gelieferte Figuren. Zur Laufzeit: `createLibrary({ lights }).apply(gltf.scene)`, eine Bibliothek je Raum.
 
-**Kleines, das man groß ansieht:** Narben im `leder` und Fasern im `papier` haben überall dieselbe Größe in Metern. Auf einem Buch unter „Ansehen“ wirken sie wie Beulen. `finer(kit, name, 3, …)` aus `kit/finer.ts` macht das Muster dreimal so fein, die Maße bleiben. Vorlagen: `geschichtsbuch`, `leihzettel`.
+**Kleines, das man groß ansieht:** Narben im `leder` und Fasern im `papier` haben überall dieselbe Größe in Metern. Auf einem Buch unter „Ansehen“ wirken sie wie Beulen. `finer(kit, name, 3, …)` aus `kit/finer.ts` macht das Muster dreimal so fein, die Maße bleiben. Vorlagen: `geschichtsbuch`, `leihzettel`, `koffer`. Das Relief wird dabei um denselben Faktor flacher. Punkte aus dem Netz sind dann erst nach `matrixWorld` Meter, auch in Tests.
 
 ### Blechwand
 
@@ -59,6 +59,18 @@ Rezepte in `src/materials/recipes-halls.ts`. Proben an echten Formen: `npm run s
 - Kein Licht, kein Schatten auf dem Material und keiner davon, kein Rauschen. Jede Fläche zeigt unabhängig von ihrer Neigung denselben Ton. Gemischt wird linear.
 - Für die Bildkette steht A im Ziel `occlusion` (`material.mrtNode`). Wer es auswertet, legt in `pipeline.ts` das Ziel mit Vorgabe 1 an. Bis dahin wirkt die Umgebungsverdeckung auf `bild` wie auf alles.
 - Helligkeit für den ganzen Raum: `library.params("bild").brightness.value`, bei 1 kommt genau die gemalte Farbe heraus. Danach folgen Belichtung, Vignette und Farbabbildung (`toneMap.ts`). Bis 0,62 linear, etwa `#cfcfcf`, bleibt der Ton dabei gleich. `himmel` hat denselben Regler.
+
+### `bild-fels`: gemalter Fels mit Korn
+
+Für Fels, der das Bild füllt und kein Raumlicht annehmen darf (Vorlage: `assets-src/platz-stein`). RGB ist die sichtbare Farbe wie bei `bild`. **A ist die Rauheit der Stelle,** 0 glatte Bruchfläche, 1 rauer Abschlag.
+
+- Licht, Schatten und große Flecken malst du in die Ecken, das feine Korn kommt aus dem Material. Male kein feines Rauschen: Auf großen Dreiecken wird es zu Schlieren.
+- Eine Farbe soll an einer Bruchkante springen? Gib jeder Fläche eigene Ecken.
+- Malen mit `kit.paintColor(g, "#262d3c", { rough: 0.8, where })`. `rough` schreibt A, `occlusion` gehört zu `bild`. Beides zusammen ist ein Fehler, ohne Angabe ist A 1, also überall rau.
+- Das Relief tut so, als käme das Licht von links oben, **in den Achsen des Modells**. Male die großen Flächen passend, und drehe das Modell nicht: Sein Relief wäre falsch herum beleuchtet.
+- Das Korn ist rund 5 cm groß und blendet aus, sobald es kleiner als ein Bildpunkt wird. Gemacht ist es für 30 bis 45 m Abstand. Ab rund 12 m ist es brauchbar (`assets-src/platz-mulde`), näher sieht man, dass Licht und Tiefe fehlen. Auf Splitt von wenigen Zentimetern ist für das Korn kein Platz, dort zählt nur die gemalte Farbe.
+- Die Umgebungsverdeckung der Bildkette lässt sich hier nicht über A regeln, siehe [Vertrag](vertrag/material.md#gemalter-fels).
+- Korn und Flecken bewegen sich nicht. Schatten, Messpunkte und Backen gelten wie bei `bild`.
 
 ### `glas-splitter`: Edelstein, in den man hineinsieht
 

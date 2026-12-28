@@ -48,6 +48,7 @@
     "e2e:stand": "node e2e/stand.mjs",
     "e2e:szenen": "node e2e/szenen.mjs",
     "e2e:laden": "node e2e/loading.mjs",
+    "e2e:menue": "node e2e/menu.mjs",
     "e2e:oberflaeche": "node e2e/surface.mjs"
   },
   "dependencies": {

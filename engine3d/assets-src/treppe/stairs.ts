@@ -72,14 +72,23 @@ export const stairs = (kit: Kit): BufferGeometry[] => {
   return [...each.map((i) => tread(kit, i)), ...each.map((i) => riser(kit, i)), ...flank(kit), ...portal(kit), dark(kit)];
 };
 
-/** Geländer aus Eiche: Handlauf bis zum Pfeiler, zwei gedrechselte Stäbe je Stufe */
+/** Ein gedrechselter Stab, Fuß im Ursprung */
+export const rod = (kit: Kit, h: number): BufferGeometry => kit.lathe([[0, 0], [0.024, 0], [0.024, 0.05], [0.014, 0.062], [0.02, 0.09], [0.024, h * 0.32], [0.013, h * 0.72], [0.021, h - 0.1], [0.014, h - 0.085], [0.018, h], [0, h]], { segments: 7, bevel: 0, along: "y", crease: 40 });
+/** Handlauf mit gewölbter Krone, liegt entlang X. `rows` teilt die Krone in der Länge, daran hängt, wie fein sie bemalt wird. */
+export function handrail(kit: Kit, long: number, rows = 14): { rail: BufferGeometry; crown: BufferGeometry } {
+  return {
+    rail: lying(kit, plankOf(kit, 0.055, long, 0.085, { bevel: 0.016, rows: 8 }), [0, 0, 0]),
+    crown: kit.place(lying(kit, plankOf(kit, 0.085, long, 0.05, { bevel: 0.014, rows, tone: 0.1 }), [0, 0, 0]), { rotate: [-90, 0, 0] }),
+  };
+}
+/** Geländer aus Eiche: Handlauf bis zum Pfeiler, zwei gedrechselte Stäbe je Stufe. Oben im Korridor geht es weiter (treppe-lehrgang). */
 export function banister(kit: Kit): BufferGeometry[] {
-  const angle = (Math.atan2(rise, go) * 180) / Math.PI, a = 0.06, b = shaft + 0.02, long = Math.hypot(b - a, RAIL.at(b) - RAIL.at(a)), rail = kit.place(lying(kit, plankOf(kit, 0.055, long, 0.085, { bevel: 0.016, rows: 8 }), [0, 0, 0]), { rotate: [0, 0, angle], at: [(a + b) / 2, RAIL.at((a + b) / 2), RAIL.z] });
-  const top = kit.place(lying(kit, plankOf(kit, 0.085, long, 0.05, { bevel: 0.014, rows: 14, tone: 0.1 }), [0, 0, 0]), { rotate: [-90, 0, 0] });
-  const crown = kit.place(top, { rotate: [0, 0, angle], at: [(a + b) / 2 - 0.016, RAIL.at((a + b) / 2) + 0.022, RAIL.z] });
+  const angle = (Math.atan2(rise, go) * 180) / Math.PI, a = 0.06, b = shaft + 0.02, long = Math.hypot(b - a, RAIL.at(b) - RAIL.at(a)), wood = handrail(kit, long);
+  const rail = kit.place(wood.rail, { rotate: [0, 0, angle], at: [(a + b) / 2, RAIL.at((a + b) / 2), RAIL.z] });
+  const crown = kit.place(wood.crown, { rotate: [0, 0, angle], at: [(a + b) / 2 - 0.016, RAIL.at((a + b) / 2) + 0.022, RAIL.z] });
   const rods = Array.from({ length: 6 }, (_, i) => [0.085, 0.21].filter((x) => i || x > 0.1).map((x) => {
-    const at = i * go + x, foot = (i + 1) * rise - 0.004, h = RAIL.at(at) - foot, turned = kit.lathe([[0, 0], [0.024, 0], [0.024, 0.05], [0.014, 0.062], [0.02, 0.09], [0.024, h * 0.32], [0.013, h * 0.72], [0.021, h - 0.1], [0.014, h - 0.085], [0.018, h], [0, h]], { segments: 7, bevel: 0, along: "y", crease: 40 });
-    return kit.paint(kit.place(turned, { at: [at, foot, RAIL.z] }), { tone: -0.3 + 0.4 * kit.noise(i * 5, x * 9, 3) });
+    const at = i * go + x, foot = (i + 1) * rise - 0.004;
+    return kit.paint(kit.place(rod(kit, RAIL.at(at) - foot), { at: [at, foot, RAIL.z] }), { tone: -0.3 + 0.4 * kit.noise(i * 5, x * 9, 3) });
   })).flat();
   kit.paint(crown, { wear: 0.75, tone: 0.35 });
   return [rail, own(crown), ...rods];

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "mondbogen": {
+      "type": "pose",
+      "node": "pivot:mondbogen",
+      "a": {
+        "y": -20
+      },
+      "b": {},
+      "hz": 6,
+      "damping": 1
+    }
+  },
+  "signals": {
+    "nachtlicht": {
+      "when": {
+        "flag": "k1.s2.nacht"
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:himmel-nacht"
+        },
+        {
+          "do": "show",
+          "node": "part:ring-nacht"
+        },
+        {
+          "do": "show",
+          "node": "part:mulde-nacht"
+        },
+        {
+          "do": "show",
+          "node": "part:fels-nacht"
+        },
+        {
+          "do": "pose",
+          "motion": "mondbogen"
+        },
+        {
+          "do": "light",
+          "light": "mond",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "nachtluft",
+          "ms": 0,
+          "offMs": 0
+        }
+      ]
+    },
+    "taglicht": {
+      "when": {
+        "not": {
+          "flag": "k1.s2.nacht"
+        }
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:himmel-tag"
+        },
+        {
+          "do": "show",
+          "node": "part:ring-tag"
+        },
+        {
+          "do": "show",
+          "node": "part:mulde-tag"
+        },
+        {
+          "do": "show",
+          "node": "part:fels-tag"
+        },
+        {
+          "do": "light",
+          "light": "himmel",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "torlicht",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-links-1",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-rechts-1",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-links-2",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-links-hoch-2",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-rechts-2",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-rechts-hoch-2",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-links-3",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-rechts-3",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-links-4",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-links-hoch-4",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-rechts-4",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "bogen-rechts-hoch-4",
+          "ms": 0,
+          "offMs": 0
+        },
+        {
+          "do": "light",
+          "light": "tagluft",
+          "ms": 0,
+          "offMs": 0
+        }
+      ]
+    }
+  }
+}
