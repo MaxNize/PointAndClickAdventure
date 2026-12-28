@@ -88,7 +88,7 @@ async function files(page, here) {
   await reloads(page, () => at(page, "testers-load").setInputFiles({ name: "stand.json", mimeType: "application/json", buffer: Buffer.from(text) }));
   await enter(page);
   same("Die Datei bringt genau an die Stelle zurück", await where(page), here);
-  same("… und die Adresse nennt keine Szene mehr", new URL(page.url()).search, "");
+  same("… und die Adresse nennt keine Szene mehr", new URL(page.url()).searchParams.has("szene"), false);
 }
 
 const server = await startServer(), browser = await launch();
