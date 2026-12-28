@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-zu-viel",
+  "steps": [
+    { "type": "wait", "ms": 1300 },
+    { "type": "say", "text": "Zu viel. Etwas muss wieder herunter." }
+  ]
+}

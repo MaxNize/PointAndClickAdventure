@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-leicht-spange",
+  "steps": [
+    { "type": "wait", "ms": 1300 },
+    { "type": "say", "text": "Echtes Silber, und die Schale sinkt kaum. So sehr hänge ich wohl nicht daran." }
+  ]
+}

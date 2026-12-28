@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r08-gleich-wolltuch",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "player", "text": "Schwer, als läge Blei darin." },
+        { "speaker": "fortuna-cuprum-schueler-mit-schulden", "text": "Das ist doch bloß Wolle!" },
+        { "speaker": "player", "text": "Mutters Wolle. Die Schalen stehen gleich." }
+      ],
+      "options": [
+        {
+          "id": "geben",
+          "text": "Nimm es. Es wiegt genau so viel.",
+          "effects": [
+            { "type": "setFlag", "flag": "k1.r08.gab-wolltuch" },
+            { "type": "setFlag", "flag": "k1.r08.gegeben" }
+          ],
+          "end": true
+        },
+        {
+          "id": "zurueck",
+          "text": "Wieder herunternehmen.",
+          "effects": [
+            { "type": "clearScale", "scale": "schuld" },
+            { "type": "wait", "ms": 1500 }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

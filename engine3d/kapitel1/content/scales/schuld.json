@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "schuld",
+  "target": 10,
+  "values": { "pruefungspreis": 10, "wolltuch": 10, "alchemiebuch": 6, "haarspange": 4, "splitter": 24 },
+  "balanced": [
+    {
+      "type": "if",
+      "cond": { "flag": "scale.schuld.on.pruefungspreis" },
+      "then": [{ "type": "startDialog", "dialog": "raetsel-r08-gleich-medaille" }]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "scale.schuld.on.wolltuch" },
+      "then": [{ "type": "startDialog", "dialog": "raetsel-r08-gleich-wolltuch" }]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "scale.schuld.on.alchemiebuch" },
+      "then": [{ "type": "startDialog", "dialog": "raetsel-r08-gleich-beide" }]
+    }
+  ],
+  "tooMuch": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k1.r08.splitter" } },
+      "then": [{ "type": "startCutscene", "cutscene": "r08-zu-viel" }]
+    }
+  ]
+}
