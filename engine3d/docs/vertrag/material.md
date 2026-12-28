@@ -144,7 +144,7 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 - **Wann nicht:** bei allem, was Raumlicht oder Schatten annehmen soll, bei Fels zum Anfassen (dafür `putz` oder `stein`) und bei einzelnen kleinen oder sehr fernen Dingen: Dort bleibt vom Korn nichts übrig, und `bild` sieht gleich aus. Splitt und Brocken, die im selben Netz neben großem Fels liegen, dürfen mitlaufen.
 - **Relief:** Das Licht kommt immer von links oben, gerechnet in den Achsen des Modells (−X, +Y, dazu etwas +Z). Drehst du das Modell oder einen benannten Teil, dreht sich das Relief mit und ist dann falsch herum beleuchtet. Stell solchen Fels ungedreht auf.
 - **Umgebungsverdeckung:** A regelt sie hier nicht, das Material meldet immer den Anteil 0. Die Bildkette liest diesen Wert noch nicht, bis dahin wirkt ihre Verdeckung auf `bild-fels` wie auf alles.
-- **Kosten:** zwei zusätzliche Griffe in die Rauschtextur je Bildpunkt gegenüber `bild`, ein eigenes Grafikprogramm. Backen und Messpunkte wie bei `bild`.
+- **Kosten:** zwei zusätzliche Griffe in die Rauschtextur je Bildpunkt gegenüber `bild`, ein eigenes Grafikprogramm. Aus der Ferne liest das Korn die halb so feine Stufe der Textur: In voller Feinheit kostet dieser eine Griff am Platz rund 2 ms je Bild, zu sehen ist der Unterschied nicht. Backen und Messpunkte wie bei `bild`.
 
 ## Neues Material
 
