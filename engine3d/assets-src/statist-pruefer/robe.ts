@@ -12,8 +12,10 @@ const LOW = BELT.low + 0.006;
 /** Seitennaht von der Achsel bis unter den Gürtel */
 const sideSeam = (t: number) => v3(mix(PIT.x, 0.0995, t), mix(PIT.y, LOW, t), PIT.z);
 
-/** Am Armloch taucht der Rumpf unter die Kappnaht des Ärmels */
-const sunk = (d: number): number => -0.002 * smooth(0.012, 0.004, d);
+/** Am Armloch taucht der Rumpf unter die Kappnaht des Ärmels, oben tiefer als in der Achsel: Dort klaffte die Naht sonst beim Winken. */
+const sunk = (d: number, v: number): number => -mix(0.002, 0.0034, smooth(0.24, 0.1, v)) * smooth(0.012, 0.004, d);
+/** Die Schulternaht liegt glatt übereinander: Eine Rille stünde dort so steil, dass sie als schwarzer Schlitz läse. */
+const LAPPED = 0.01;
 /** Anteil der Bahn, der unter der Nachbarbahn liegt */
 const UNDER = 0.035;
 /** Vorderteil rechts: links die vordere Kante, rechts Armloch und Seitennaht, oben die Schulternaht */
@@ -25,7 +27,7 @@ const frontAt: Surface = (a, w) => {
   guide.z += bow * 0.024;
   const low = smooth(arm, arm + 0.07, v);
   guide.z -= 0.009 * over + 0.009 * beside * low; guide.x -= 0.004 * beside * (1 - low);
-  return dressed(guide, Math.min(v * 0.33, mix(1, (1 - u) * 0.09 + 0.004, low)), sunk((1 - u) * 0.09) * (1 - low) - 0.002 * smooth(0, 0.5, Math.max(over, beside * low)));
+  return dressed(guide, Math.min(v * 0.33 + LAPPED, mix(1, (1 - u) * 0.09 + 0.004, low)), sunk((1 - u) * 0.09, v) * (1 - low) - 0.0006 * smooth(0, 0.5, over) - 0.002 * smooth(0, 0.5, beside * low));
 };
 const backAt: Surface = (a, v) => {
   const u = eased(a), arm = 0.36, side = (sign: number) => { const p = v < arm ? armhole(0.25 + 0.5 * (v / arm)) : sideSeam((v - arm) / (1 - arm)); return p.setX(p.x * sign); };
@@ -34,7 +36,7 @@ const backAt: Surface = (a, v) => {
   const top = Math.abs(x) > 0.44 ? v3(x * TIP.x, mix(1.4895, TIP.y, (Math.abs(x) - 0.44) / 0.56), mix(-0.012, TIP.z, (Math.abs(x) - 0.44) / 0.56)) : v3(x * TIP.x, 1.4895, -0.012 - 0.036 * Math.sqrt(Math.max(0, 1 - (x / 0.44) ** 2)));
   guide.z -= 0.075 * (1 - x * x) * smooth(0, 0.35, v);
   const p = top.lerp(guide, smooth(0, 0.42, v));
-  return dressed(p, Math.min(v * 0.33, mix(1, (1 - Math.abs(x)) * 0.1, smooth(arm, arm + 0.07, v))), sunk((1 - Math.abs(x)) * 0.1) * smooth(arm + 0.07, arm, v));
+  return dressed(p, Math.min(v * 0.33 + LAPPED, mix(1, (1 - Math.abs(x)) * 0.1, smooth(arm, arm + 0.07, v))), sunk((1 - Math.abs(x)) * 0.1, v) * smooth(arm + 0.07, arm, v));
 };
 /** Legt einen Punkt auf den Rumpf und gibt ihm Falten. `seam`: Abstand zur nächsten Naht, `lift`: Meter nach außen */
 function dressed(guide: Vector3, seam: number, lift = 0): Vector3 {
@@ -84,7 +86,7 @@ export function buildRobe({ cloth, lining, start }: Sewing): void {
   for (const at of [frontAt, mirrored(frontAt)]) cloth.grid(30, 54, at);
   cloth.grid(64, 54, backAt);
   // Innenseite, so weit man von der Seite zwischen Hemd und Besatz und hinten in den Kragen sieht. Sonst schaute dort der Raum durch.
-  const inner = (at: Surface): Surface => (a, v) => { const p = at(a, v); return p.addScaledVector(outward(p), -INSIDE * smooth(0, 0.05, Math.min(a, v))); }, front = inner(frontAt);
+  const inner = (at: Surface): Surface => (a, v) => { const p = at(a, v); return p.addScaledVector(outward(p), -mix(0.0006, INSIDE, smooth(0, 0.05, Math.min(a, v)))); }, front = inner(frontAt);
   for (const at of [front, mirrored(front)]) lining.grid(14, 26, at, { flip: true });
   lining.grid(20, 8, (u, v) => inner(backAt)(u, v * 0.36), { flip: true });
   // Deckel im Armloch: Neben dem Kragen ginge der Blick sonst in den Ärmel und durch ihn hindurch
