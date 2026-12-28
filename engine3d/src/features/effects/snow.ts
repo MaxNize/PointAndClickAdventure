@@ -63,6 +63,20 @@ export function flakeNode(seed: Node<"vec4">, { extent, wind }: Box, time: F, be
   return { at, moved, size, cover: cover(at), covered: cover(at.sub(moved) as V3) };
 }
 
+type Flake = ReturnType<typeof flakeNode>;
+/**
+ * Das Viereck einer Flocke, vor der Kamera: Es reicht vom Ort im vorigen Bild bis hierher. Zu sehen ist die Flocke nur vorn, der Rest meldet der Kantenglättung,
+ * was sie gerade verlassen hat. `view` bringt einen Ort im Kasten vor die Kamera, `widen` macht aus dem Abstand die halbe Breite, `edge` ist die Ecke (−1 … 1).
+ * `place` in halben Breiten: x quer, y längs ab der Flocke, z Länge der Spur. `least`: Deckung, unter der auch die Spur leer ist.
+ */
+export function trailNode({ at, moved, cover, covered }: Flake, view: (p: V3) => V3, widen: (far: F) => F, edge: Node<"vec3">): { spot: V3; place: V3; far: F; wide: F; least: F } {
+  const head = view(at).toVar(), tail = view(at.sub(moved) as V3).toVar();
+  const flat = head.xy.sub(tail.xy).toVar(), long = flat.length().toVar(), along = select(long.greaterThan(1e-5), flat.div(long.max(1e-5)), vec2(0, -1)).toVar();
+  const far = head.z.negate(), wide = widen(far as F).toVar(), s = mix(wide.negate(), long.add(wide), edge.x.mul(0.5).add(0.5)).toVar(), d = edge.y.mul(wide).toVar();
+  const spot = vec3(tail.xy.add(along.mul(s)).add(vec2(along.y.negate(), along.x).mul(d)), head.z).toVar();
+  return { spot, place: vec3(d, long.sub(s), long).div(wide) as V3, far: far as F, wide, least: cover.max(covered) as F };
+}
+
 /** Beim Schalten werden es mehr oder weniger Flocken: Jede blendet für sich, wenn die Stärke ihre Nummer `turn` (0 bis 1) erreicht. */
 export const shownAt = (level: F, turn: F): F => level.mul(1.05).sub(turn).mul(20).clamp(0, 1) as F;
 
@@ -73,24 +87,19 @@ export const snow: EffectFactory = ({ emitter, shading, amount, seed }) => {
   geometry.setAttribute("aFlake", new InstancedBufferAttribute(Float32Array.from({ length: count * 4 }, random), 4));
   geometry.instanceCount = count;
   const flake = attribute<"vec4">("aFlake", "vec4"), corner = uniform(new Vector3(...min)), extent = uniform(new Vector3(...max).sub(new Vector3(...min))), blow = uniform(new Vector2(...wind)), level = uniform(1), air = uniform(new Color(0));
-  const { at, moved, cover, covered, size: real } = flakeNode(flake, { extent, wind: blow }, shading.time, shading.before, shading.calm), size = real.toVar();
+  const flying = flakeNode(flake, { extent, wind: blow }, shading.time, shading.before, shading.calm), { at, cover } = flying, size = flying.size.toVar();
 
-  // Das Viereck reicht vom Ort im vorigen Bild bis hierher. Zu sehen ist die Flocke nur vorn, der Rest meldet der Kantenglättung, was sie gerade verlassen hat.
-  const head = modelViewMatrix.mul(vec4(corner.add(at), 1)).xyz.toVar(), tail = modelViewMatrix.mul(vec4(corner.add(at).sub(moved), 1)).xyz.toVar();
-  const flat = head.xy.sub(tail.xy).toVar(), long = flat.length().toVar(), along = select(long.greaterThan(1e-5), flat.div(long.max(1e-5)), vec2(0, -1)).toVar();
-  const far = head.z.negate(), wide = size.max(far.mul(shading.pixel).mul(shading.blur.mul(LOOK.blurred - 1).add(1).mul(LOOK.least))).mul(0.5).toVar();
-  const s = mix(wide.negate(), long.add(wide), positionGeometry.x.mul(0.5).add(0.5)).toVar(), d = positionGeometry.y.mul(wide).toVar();
-  const spot = vec4(tail.xy.add(along.mul(s)).add(vec2(along.y.negate(), along.x).mul(d)), head.z, 1).toVar();
+  const widen = (far: F) => size.max(far.mul(shading.pixel).mul(shading.blur.mul(LOOK.blurred - 1).add(1).mul(LOOK.least))).mul(0.5) as F;
+  const trail = trailNode(flying, (p) => modelViewMatrix.mul(vec4(corner.add(p), 1)).xyz as V3, widen, positionGeometry), { spot, far, wide } = trail;
 
   const shown = size.mul(0.5).div(wide).pow(1.2).mul(smoothstep(1.2, 2.5, far)).mul(shownAt(level, flake.w.mul(23.1).fract() as F));
-  const strength = shown.mul(cover).toVarying(), least = shown.mul(cover.max(covered)).toVar(), felt = least.toVarying();
-  // In halben Breiten: x quer, y längs ab der Flocke, z Länge der Spur
-  const place = vec3(d, long.sub(s), long).div(wide).toVarying(), r = place.xy.length(), left = place.y.sub(place.y.clamp(0, place.z));
+  const strength = shown.mul(cover).toVarying(), least = shown.mul(trail.least).toVar(), felt = least.toVarying();
+  const place = trail.place.toVarying(), r = place.xy.length(), left = place.y.sub(place.y.clamp(0, place.z));
   const material = new SnowMaterial();
   Object.assign(material, { name: "schnee", transparent: true, depthWrite: false, lights: true, fog: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
   material.positionNode = corner.add(at);
   // Wer gerade nicht zu sehen ist, fällt auf einen Punkt zusammen und kostet keinen Bildpunkt.
-  material.vertexNode = select(least.greaterThan(0), cameraProjectionMatrix.mul(spot), vec4(0, 0, 0, 1));
+  material.vertexNode = select(least.greaterThan(0), cameraProjectionMatrix.mul(vec4(spot, 1)), vec4(0, 0, 0, 1));
   material.maskNode = vec2(place.x, left).length().lessThan(1);
   material.colorNode = vec3(1);
   (material as unknown as { emissiveNode: Node }).emissiveNode = air;

@@ -8,7 +8,7 @@ import { createRandom } from "./emission.ts";
 import { createLightSample } from "./lightSample.ts";
 import { advance, CALM_SEC, createShading } from "./shading.ts";
 import { setup } from "./testRoom.ts";
-import { flakeNode, shownAt, snow, snowMask } from "./snow.ts";
+import { flakeNode, shownAt, snow, snowMask, trailNode } from "./snow.ts";
 import { fieldOf, flakeAt, type Seed } from "./snowField.ts";
 
 const emitter = { effect: "snow" as const, node: "emit:schnee", rate: 1, area: [[0, 0], [800, 800]] as [[number, number], [number, number]], top: 3, wind: [0.2, 0.1] as [number, number] };
@@ -66,6 +66,27 @@ test("FA-E-60: An der Stelle, die eine Flocke gerade verlassen hat, bleibt höch
   for (const light of [0.1, 0.5, 2]) for (const behind of [1, 2, 6]) assert.ok(kept(light, behind) <= 0.2, `Licht ${light}, Abstand ${behind}: ${kept(light, behind).toFixed(2)}`);
   assert.ok(kept(0.5, 0) > 0.35 && kept(0.5, 0) < 0.65, "auf der Flocke selbst hält der Verlauf mit, sonst flimmert sie");
   assert.equal(kept(0, 3), 1, "wo man keine Flocke sieht, bleibt die Wand geglättet");
+});
+
+test("FA-E-60: Das Viereck jeder Flocke reicht bis zu ihrem Ort im vorigen Bild und bleibt dort, auch wenn sie jetzt schon unsichtbar ist", () => {
+  const field = fieldOf(emitter), random = createRandom(11), box = { extent: uniform(new Vector3(4, 3, 4)), wind: uniform(new Vector2(...emitter.wind)) }, half = 0.004, dt = 1 / 30;
+  for (let i = 0; i < 400; i++) {
+    const seed: Seed = [random(), random(), random(), random()], t = i * 0.9 + 1, calm = uniform(new Vector2()), now = flakeAt(field, seed, t, t - dt), was = flakeAt(field, seed, t - dt);
+    const flying = flakeNode(uniform(new Vector4(...seed)) as never, box as never, uniform(t) as never, uniform(t - dt) as never, calm as never);
+    // Die Kamera blickt entlang z, 10 m vor dem Kasten
+    const at = (x: number, y: number) => { const n = trailNode(flying, (p) => p.sub(uniform(new Vector3(0, 0, 10))) as never, () => float(half) as never, uniform(new Vector3(x, y, 0)) as never); return { spot: evalNode(n.spot), place: evalNode(n.place), least: evalNode(n.least)[0]! }; };
+    const [a, b, c] = [at(-1, -1), at(1, -1), at(-1, 1)], ends = [now.p, now.p.map((v, k) => v - now.moved[k]!)];
+    // Beide Orte liegen samt der halben Breite im Viereck: gemessen entlang seiner Kanten
+    for (const [name, end] of [["jetzt", ends[0]!], ["davor", ends[1]!]] as const) for (const other of [b, c]) {
+      const side = [0, 1].map((k) => other.spot[k]! - a.spot[k]!), long = Math.hypot(...side), along = [0, 1].reduce((sum, k) => sum + ((end[k]! - a.spot[k]!) * side[k]!) / long, 0);
+      assert.ok(along >= half - 1e-6 && along <= long - half + 1e-6, `Flocke ${i}, ${name}: ${along} von ${long}`);
+    }
+    const way = Math.hypot(now.moved[0], now.moved[1]);
+    assert.ok(Math.abs(a.place[1]! - (way / half + 1)) < 1e-4 && Math.abs(b.place[1]! + 1) < 1e-4, "von der Flocke aus gemessen, so findet die Maske die verlassene Stelle");
+    if (Math.hypot(...now.p.map((v, k) => v - was.p[k]! - now.moved[k]!)) < 1e-6) assert.ok(Math.abs(a.least - Math.max(now.cover, was.cover)) < 1e-6);
+  }
+  const edge = trailNode({ ...flakeNode(uniform(new Vector4()) as never, box as never, uniform(1) as never, uniform(1) as never, uniform(new Vector2()) as never), cover: float(0) as never, covered: float(0.4) as never }, (p) => p, () => float(half) as never, uniform(new Vector3()) as never);
+  assert.equal(evalNode(edge.least)[0], 0.4, "eben noch sichtbar: Die Spur bleibt ein Bild länger");
 });
 
 test("FA-E-60: Schalten: nach 8 s fallen alle Flocken oder keine, dazwischen ein Teil, und nach dem Laden steht der Zustand sofort", () => {

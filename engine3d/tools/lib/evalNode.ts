@@ -1,12 +1,12 @@
 // Rechnet einen TSL-Ausdruck auf dem Prozessor nach, damit Tests Zahlen prüfen können statt nur den Aufbau. Kennt nur, was
 // seine Tests brauchen: Zahlen, Farben, Uniforms, Grundrechenarten, `mix`, `smoothstep`, `pow`, `abs`, `exp`, `negate`, `oneMinus`, `clamp`,
-// `min`, `max`, `lessThan`, `not`, `select`, `sin`, `cos`, `fract`, Kanäle (`.x`, `.xyz`) und `vec3` aus Einzelwerten. Wahr ist 1, falsch 0. Anderes ist ein Fehler.
+// `min`, `max`, `lessThan`, `greaterThan`, `not`, `select`, `sin`, `cos`, `fract`, `length`, Kanäle (`.x`, `.xyz`) und `vec3` aus Einzelwerten. Wahr ist 1, falsch 0. Anderes ist ein Fehler.
 import { Color, Vector2, Vector3, Vector4, type Node } from "three/webgpu";
 
 type Any = { type: string; value?: unknown; node?: Any; op?: string; method?: string; aNode?: Any; bNode?: Any; cNode?: Any; condNode?: Any; ifNode?: Any; elseNode?: Any; components?: string; nodes?: Any[] };
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 type Call = (a: number, b: number, c: number) => number;
-const OPS: Record<string, Call> = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => a / b, "<": (a, b) => Number(a < b), "!": (a) => 1 - a };
+const OPS: Record<string, Call> = { "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => a / b, "<": (a, b) => Number(a < b), ">": (a, b) => Number(a > b), "!": (a) => 1 - a };
 const CALLS: Record<string, Call> = {
   exp: Math.exp, negate: (a) => -a, oneMinus: (a) => 1 - a, clamp: (x, low, high) => Math.min(high, Math.max(low, x)),
   mix: (a, b, t) => a + (b - a) * t, pow: (a, b) => a ** b, abs: Math.abs, min: (a, b) => Math.min(a, b), max: (a, b) => Math.max(a, b),
@@ -28,6 +28,7 @@ export function evalNode(node: Node): number[] {
   if (n.components) { const all = evalNode(n.node as unknown as Node); return [...n.components].map((c) => all["xyzw".indexOf(c)]!); }
   if (n.node && !n.aNode) return evalNode(n.node as unknown as Node);
   if (n.condNode) return evalNode((evalNode(n.condNode as unknown as Node)[0] ? n.ifNode : n.elseNode) as unknown as Node);
+  if (n.method === "length") return [Math.hypot(...evalNode(n.aNode as unknown as Node))];
   return perChannel(callOf(n), [n.aNode, n.bNode, n.cNode].map((p) => (p ? evalNode(p as unknown as Node) : [0])));
 }
 
