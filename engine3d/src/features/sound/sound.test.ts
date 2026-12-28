@@ -102,6 +102,6 @@ test("FA-E-36: Lautstärke, Musik und Stummschaltung überleben einen Neustart",
 
 test("FA-E-36: M schaltet stumm, aber nicht in Eingabefeldern oder mit Strg", () => {
   const key = { key: "m", ctrlKey: false, altKey: false, metaKey: false, repeat: false, target: { tagName: "BODY" } };
-  assert.ok(isMuteKey(key) && isMuteKey({ ...key, key: "M" }));
+  assert.ok(isMuteKey(key) && isMuteKey({ ...key, key: "M" }) && isMuteKey({ ...key, target: { tagName: "INPUT", type: "range" } }), "auch mit dem Fokus auf dem Lautstärkeregler");
   assert.ok(!isMuteKey({ ...key, ctrlKey: true }) && !isMuteKey({ ...key, target: { tagName: "INPUT" } }) && !isMuteKey({ ...key, repeat: true }));
 });

@@ -1,0 +1,17 @@
+/* Das Grafikfenster, solange das Menü steht: dieselbe Dämmerung und dieselbe Linie statt der Messingtafel des Spiels (ui/grafik/grafik.css). Im Titel
+   gibt es daneben nichts zu vergleichen, deshalb steht es in der Mitte, und der Horizont tritt zurück. */
+body:has(.menu[data-phase="ready"]) .grafik { margin: auto; color: #e9cfae; font-family: Georgia, "Times New Roman", serif; }
+body:has(.menu[data-phase="ready"]) .grafik::backdrop { background: #0d0815b8; }
+body:has(.menu[data-phase="ready"]) .grafik__sheet { border-radius: 0; background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent) 0 0 / 100% 2px no-repeat, radial-gradient(70% 60% at 50% 0%, #3a2338, #1b1128 60%, #130b1c); box-shadow: 0 0 60px #0d0815; }
+body:has(.menu[data-phase="ready"]) .grafik :is(h2, h3) { color: #ffcf8a; font-weight: 400; letter-spacing: 0.03em; }
+body:has(.menu[data-phase="ready"]) .grafik legend { font-weight: 400; color: #f6e6cb; }
+body:has(.menu[data-phase="ready"]) .grafik__note { color: #cbaa99; }
+body:has(.menu[data-phase="ready"]) .grafik :is(.grafik__row, .grafik__foot) { border-top-color: #ffcf8a26; }
+/* Auswahl wie im Menü: Das gewählte Wort steht im Licht, darunter die feine Linie. Keine Kacheln. */
+body:has(.menu[data-phase="ready"]) .grafik__choices { background: none; box-shadow: none; }
+body:has(.menu[data-phase="ready"]) .grafik label > span { border-radius: 0; color: #cbaa99; border-bottom: 1px solid transparent; }
+body:has(.menu[data-phase="ready"]) .grafik label:hover > span { background: none; color: #fffaf0; }
+body:has(.menu[data-phase="ready"]) .grafik input:checked + span { color: #fffaf0; background: radial-gradient(60% 90% at 50% 100%, #e0744a59, transparent); box-shadow: none; border-bottom-color: #ffcf8a; }
+body:has(.menu[data-phase="ready"]) .grafik input:focus-visible + span { outline: 1px solid #ffcf8a; }
+body:has(.menu[data-phase="ready"]) .grafik .brass-button { padding: 0.3em 1.2em; border: 0; border-bottom: 1px solid #ffcf8a; border-radius: 0; background: none; box-shadow: none; color: #fffaf0; font: inherit; text-shadow: none; }
+body:has(.menu[data-phase="ready"]) .grafik .brass-button:focus-visible { outline: 1px solid #ffcf8a; outline-offset: 3px; }

@@ -58,7 +58,7 @@ test("FA-DEV-30: Eine Marke nennt Zeit, Ort und Szene zum Lesen", () => {
 
 test("FA-DEV-30: Die Seite beginnt an jeder Marke mit genau diesem Stand", async () => {
   for (const id of GAMES) {
-    const { content, marks } = games[id], game = { id, title: id };
+    const { content, marks } = games[id], game = { id, title: id, chapter: id };
     for (const mark of marks) {
       const search = searchFor("?gfx=a%3Ab&room=foyer&flags=x.y&title=0&ui=0", { szene: mark.id }), options = readGameOptions(search.replace(/gfx=[^&]*&/, ""));
       assert.equal(search, `?gfx=a%3Ab&szene=${mark.id}`);
