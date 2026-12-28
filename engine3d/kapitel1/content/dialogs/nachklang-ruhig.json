@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "nachklang-ruhig",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Vor einem Jahr saß ich hier und habe geraten, wer durch die Tür kommt."
+        },
+        { "speaker": "honor-plumbum-mitschueler", "text": "Das war ein schönes Jahr. Danke, dass ich hier sein darf." }
+      ],
+      "options": [
+        { "id": "punkte", "text": "Wie viele Punkte gibst du ihm?", "next": "punkte" },
+        { "id": "drei", "text": "Drei in einem Zimmer für zwei.", "next": "drei" }
+      ]
+    },
+    "punkte": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Es war schön." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Keine Punkte? Du musst müde sein." }
+      ],
+      "options": [{ "id": "nacht", "text": "Es war ein langer Abend.", "next": "ende" }]
+    },
+    "drei": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Ja. Drei. Das ist schön." },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Was würde mein Bruder tun? Die Kekse holen. Es sind nur keine mehr da."
+        }
+      ],
+      "options": [{ "id": "nacht", "text": "Dann ist wohl Schlafenszeit.", "next": "ende" }]
+    },
+    "ende": {
+      "lines": [
+        { "speaker": "honor-plumbum-mitschueler", "text": "Gute Nacht. Es war ein schöner Abend. Gute Nacht." }
+      ]
+    }
+  }
+}

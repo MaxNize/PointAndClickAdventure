@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "semester2-beginn",
+  "steps": [
+    { "type": "wait", "ms": 6400 },
+    { "type": "say", "text": "Dieselbe Tür, dasselbe Zimmer. Nur die Luft ist wärmer." }
+  ]
+}

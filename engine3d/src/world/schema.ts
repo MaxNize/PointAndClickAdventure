@@ -3,9 +3,10 @@
 // Fragment nur Einträge. Zusammengesetzt wird in room3d.ts, Verweise prüft roomChecks.ts.
 import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
-import { color, id, point, positive } from "@engine/core/schema/common.ts";
+import { id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
 import { annex, type Annex } from "./annexSchema.ts";
+import { emitter } from "./emitterSchema.ts";
 import { floorArea, floorFinish, ring, type FloorFinish } from "./floorSchema.ts";
 import { greyList } from "./greySchema.ts";
 import { light, look, type Look } from "./lightSchema.ts";
@@ -123,18 +124,6 @@ const motion = z.discriminatedUnion("type", [
   strict({ type: z.literal("sway"), node: movable, deg: number, sec: positive }),
 ]);
 
-const emitter = strict({
-  effect: z.enum(["sparks", "steam", "embers", "flame", "candle", "dust", "drip", "squeak", "water", "firework", "heat", "breath"]), node: node("emit", "anchor"), rate: notNegative,
-  /** nur für `water` und `firework`, dort die Farbe von Strahl oder Blüte */
-  color: color.optional(),
-  /** nur für `heat`: Breite und Höhe der flimmernden Luft in m, raumlokaler Versatz vom Knoten, Anteil, der auch ohne Antrieb bleibt */
-  size: z.tuple([positive, positive]).optional(), offset: vec3.optional(), rest: share.optional(),
-  phase: id.optional(), burst: strict({ at: share, count: positive }).optional(),
-}).refine((e) => e.burst === undefined || (e.phase !== undefined && e.effect !== "breath"), "„burst“ braucht eine „phase“, für „breath“ gibt es ihn nicht")
-  .refine((e) => e.color === undefined || e.effect === "water" || e.effect === "firework", "„color“ gibt es nur für „water“ und „firework“")
-  .refine((e) => e.effect === "heat" || (e.size ?? e.offset ?? e.rest) === undefined, "„size“, „offset“ und „rest“ gibt es nur für „heat“")
-  .refine((e) => e.effect !== "heat" || e.size !== undefined, "„heat“ braucht „size“: [Breite, Höhe] in Metern");
-
 /** Klangbaustein `sound` aus features/sound. Mit `phase` und `at` erklingt er je Umdrehung an diesen Stellen. */
 const sound = strict({
   sound: id, node: anyNode.optional(), gain: notNegative, loop: z.boolean().optional(), phase: id.optional(), at: z.array(share).min(1).optional(),
@@ -150,7 +139,7 @@ const camera = strict({
   position: vec3, target: vec3, fov: positive.max(120), focus: positive.optional(),
   follow: strict({ center: number, deadZone: notNegative, factor: share, ahead: strict({ from: number, factor: share, target: z.boolean().optional() }).optional() }).optional(),
 });
-const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, downSec: notNegative });
+const phase = strict({ part: id.optional(), rpm: positive, upSec: notNegative, downSec: notNegative, /** Bei „Bewegung verringern“ stehen ihre Bewegungen und Lampen mit `rotate` auf dem Stand bei t = 0. Klänge, Effekte und Clips laufen weiter. */ calm: z.literal("still").optional() });
 
 const hotspotFields = { node: node("hotspot"), lookAt: anyNode.optional(), grip: node("anchor").optional(), closeup: id.optional() };
 
@@ -208,7 +197,7 @@ export type ClipMode = ClipDrive["mode"];
 export type Motion = z.infer<typeof motion>;
 export type MotionOf<T extends Motion["type"]> = Extract<Motion, { type: T }>;
 export type Phase = z.infer<typeof phase>;
-export type Emitter = z.infer<typeof emitter>;
+export type { Emitter } from "./emitterSchema.ts";
 export type SoundDef = z.infer<typeof sound>;
 export type RoomCamera = z.infer<typeof camera>; export type DoorDef = z.infer<typeof door>;
 export type { Annex } from "./annexSchema.ts";

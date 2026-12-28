@@ -1,0 +1,55 @@
+/* Titel und Laden: Name, Linie, Störung. Das Menü steht in menu/menu.css. Der Grund ist `.dusk` (title/title.css). Die Linie liegt auf derselben Höhe wie in der
+   Eröffnung (LINE in opening/ride.ts), die Karte eines Kapitels steht wie „NIGREDO“ (ui/sceneText.css). Bewegt wird nur über transform und
+   opacity, damit nichts stockt. */
+/* Solange `.dusk` ganz deckt, lässt der Browser die Leinwand der Welt darunter weg, und Laden und Abschied laufen in voller Bildrate. Bindet er sie zum
+   ersten Mal ein, steht das Bild rund eine Sekunde. `data-open` legt das gleich hinter das Laden, solange der Raum ruhig im Licht steht (`hold` in
+   loading/pace.ts), statt in den Aufgang des Horizonts oder in die Eröffnung. */
+.load[data-open] { opacity: 0.999; transition: none; }
+.load { user-select: none; color: #f8e6c8; --edge: 74.5%; }
+
+.load__line { position: absolute; top: var(--edge); left: 20%; width: 60%; height: 2px; margin-top: -1px; transform: scaleX(max(0.035, var(--share, 0))); transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1); will-change: transform; }
+/* Mit dem Horizont wächst sie auf die Breite des Namens. Beginnt ein Spiel, geht sie auf das Maß der Eröffnung zurück. */
+.load[data-lit] .load__line { transform: scaleX(var(--grow)); transition-duration: 2.2s; }
+.load__line i, .load__line b { position: absolute; inset: 0; border-radius: 2px; }
+.load__line i { background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent); box-shadow: 0 0 14px 1px #ffb45c88, 0 0 60px 6px #ff9c4a33; }
+/* Ein ruhiger Atem auf der Linie: Es lädt noch, auch wenn der Stand gerade steht. */
+.load__line b { inset: -5px 0; background: radial-gradient(closest-side, #ffe2ad, transparent); opacity: 0; animation: load-breath 4.2s ease-in-out infinite; }
+.load:not([data-phase="loading"]) .load__line b { animation: none; }
+.load[data-phase="failed"] .load__line { opacity: 0.35; }
+@keyframes load-breath { 50% { opacity: 0.5; } }
+
+/* Der Name steht mit der Grundlinie auf der Linie, so breit wie im Hauptmenü. Unbeleuchtet hat er die Farbe von Stein im Abendlicht und ist
+   schon zu lesen, mit der Linie leuchtet er auf. Darunter liegt ein weicher dunkler Hof, denn das Bild dahinter kann hell sein. */
+.load__name, .load__card { pointer-events: none; }
+.load__name { position: absolute; top: var(--edge); left: 12%; width: 76%; aspect-ratio: 7795 / 709; margin: 0; transform: translateY(-98.7%); animation: load-rise 1.4s both ease-out; }
+.load__name svg { position: absolute; top: 0; height: 100%; }
+.load__name .load__shade, .load__name .load__stone, .load__name .load__gold { left: 0; width: 100%; }
+.load__bright { position: absolute; inset: 0; }
+.load__name .load__shade { color: #0d0815; opacity: 0.85; filter: blur(calc(0.5 * var(--vw))); }
+.load__name .load__shade path { stroke: currentColor; stroke-width: 60; }
+.load__name .load__stone { color: #cbaa99; }
+.load__name .load__letter { opacity: 0; transition: opacity 1.4s ease-out; }
+.load__name .load__letter[data-lit] { opacity: 1; }
+.load[data-phase="failed"] .load__name .load__letter { opacity: 0; }
+/* Geht dahinter das Licht auf, wird aus der leuchtenden Schrift ein Scherenschnitt mit goldenen Flanken (menu/horizon/LitName.tsx). */
+/* Davor kühlt sie von Weiß zu Gold ab: Halb durchsichtiges Weiß über dem dunklen Namen wäre grau. Das Gold liegt unsichtbar unter ihr bereit. */
+.load__gold { opacity: 0; will-change: opacity; }
+.load[data-gone] .load__gold { opacity: 1; }
+/* Ihre Deckkraft folgt dem Licht selbst (menu/horizon/stage.ts): Steht das Bild kurz, bleibt der Name trotzdem zu lesen. */
+.load[data-gone] :is(.load__name, .load__card) { animation: none; }
+/* Beginnt mitten darin ein neues Spiel, bleibt nur die Linie. */
+.load[data-phase="opening"]:not([data-resumed]) :is(.load__name, .load__card) { opacity: 0 !important; transition: opacity 0.6s; }
+@keyframes load-rise { from { opacity: 0; } }
+
+.load__card { animation: load-rise 1.6s 0.25s both ease-out; }
+.load__card h2, .load__card p { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font-weight: 400; text-shadow: 0 0 0.2em rgb(8 5 14 / 0.9), 0 0 0.6em rgb(8 5 14 / 0.9), 0 0 1.4em rgb(8 5 14 / 0.8); }
+.load__card h2 { bottom: calc(25.5% + 0.35em); padding-left: 0.42em; font-size: max(26px, calc(3.1 * var(--vw))); letter-spacing: 0.42em; line-height: normal; }
+.load__card p { top: calc(var(--edge) + 0.55em); font-size: max(17px, calc(1.75 * var(--vw))); letter-spacing: 0.08em; }
+
+.load__failed, .load__note { position: absolute; left: 50%; transform: translateX(-50%); max-width: 70ch; text-align: center; }
+.load__failed { top: 36%; font-size: max(17px, calc(1.2 * var(--vw))); line-height: 1.45; user-select: text; }
+.load__failed strong { font-weight: 400; font-size: 1.5em; letter-spacing: 0.06em; }
+.load__failed p { margin: 0.3em 0 0; max-height: 5.8em; overflow: auto; }
+.load__note { bottom: 2%; margin: 0; text-shadow: 0 0 0.3em #0d0815, 0 0 0.9em #0d0815; font-size: max(16px, calc(0.8 * var(--vw))); color: #d9c3a4; opacity: 0; transition: opacity 0.9s; }
+.load__note[data-shown] { opacity: 1; }
+.load[data-calm] .load__line b { animation: none; }

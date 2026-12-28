@@ -6,6 +6,7 @@ import built from "virtual:built-assets";
 import type { BookStage } from "@engine/render/RecipeBook/index.ts";
 import { IMPATIENT_MS, type BookView } from "@engine/render/RecipeBook/bookControl.ts";
 import { BOOK } from "../../app/afterBook.ts";
+import { resultModels } from "../../app/gameModels.ts";
 import { calmMotion } from "../../app/motion.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Game } from "../../app/startGame.ts";
@@ -30,7 +31,7 @@ type Ready = { scene: BookScene; pages: Pages; spread: Spread };
 type Run = { kind: "auf" | "zu" | "still"; t: number; first: boolean; from: Stand };
 
 function createBookStage(game: Game): BookStage {
-  const { ctx } = game, { recipes } = ctx.host.runtime.content, turn = calmTurns(game), models = new Map<string, Object3D | undefined>();
+  const { ctx } = game, results = resultModels(ctx.host.runtime.content), turn = calmTurns(game), models = new Map<string, Object3D | undefined>();
   const sounds = createBookSounds();
   let ready: Ready | undefined, /** Das offene Fenster, auch wenn es gerade die Doppelseite zeigt */ asked: { dialog: HTMLElement; view: BookView } | undefined, dialog: HTMLElement | undefined, view: BookView | undefined, run: Run | undefined, stand: Stand = CLOSED, origin: Origin | undefined;
   let release: (() => void) | undefined, ink = 0, dirty = false, known = false;
@@ -47,12 +48,12 @@ function createBookStage(game: Game): BookStage {
     const picture = createPicture();
     ctx.pipeline.addOverlay(picture.overlay, { graded: false });
     sounds.ready();
-    for (const { def } of recipes.values()) model(def.result);
+    for (const item of results) model(item);
     const scene = await warmBook(game, picture, turn);
     ready = { scene, pages: createPages(model, () => { dirty = true; }), spread: createSpread(scene.body) };
   };
   // Ohne Rezepte gibt es kein Buch, dann kostet es auch nichts.
-  if (recipes.size && built.includes(BOOK_ASSET)) prepare().catch((e: unknown) => console.error(`book.stage-failed: Das Rezeptbuch bleibt die gezeichnete Doppelseite: ${String(e)}`));
+  if (results.length && built.includes(BOOK_ASSET)) prepare().catch((e: unknown) => console.error(`book.stage-failed: Das Rezeptbuch bleibt die gezeichnete Doppelseite: ${String(e)}`));
 
   const size = () => { const { width, height } = playArea.now; return { width, height }; };
   const wide = () => (view?.pages.length ?? 0) > 2;

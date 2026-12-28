@@ -2,7 +2,7 @@
 
 Ein späteres Kapitel benutzt Räume des Prologs, aber mit anderen Figuren, Sätzen und Dingen. Dafür liegt es als **Schicht** über dem Prolog: Das Spiel lädt beide und führt sie zusammen, bevor der Spielkern sie sieht. Bis zu einem Flag gelten die Einträge des Prologs, danach die der Schicht. Der Prolog bleibt dabei Datei für Datei gleich.
 
-**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerWorld.ts` und diese Seite. Beigaben stehen dann in `base.json`, die Räume werden dabei einmal neu gebacken.
+**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerWorld.ts`, `extraChecks.ts` und diese Seite. [Beigaben](#beigaben) stehen dann in den Dateien ihres Raums, die Räume werden dabei einmal neu gebacken. Das Hauptspiel nimmt dann auch Spielstände von Kapitel 1 an, also dessen Schlüssel und `game` ([Spielstand](spielstand.md#wenn-kapitel-1-ins-hauptspiel-umzieht)).
 
 Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
 
@@ -68,18 +68,27 @@ Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `f
 
 ### Beigaben
 
-`beigabe.json` stellt Dinge in einen gebackenen Raum. Sie kennt `assets`, `hotspots` und `passages` wie `base.json`.
+`beigabe.json` stellt Dinge in einen gebackenen Raum. Sie kennt `assets`, `hotspots`, `passages`, `motions` und `parts` wie [`base.json`](raum.md).
 
 ```json beigabe
 { "schemaVersion": 1,
   "assets": [{ "id": "waage", "at": [850, 150], "grey": [{ "box": [0.36, 0.75, 0.36], "at": [0, 0.375, 0], "hotspot": "hotspot-waage", "part": "waage" }] }],
-  "hotspots": { "hotspot-waage": { "node": "hotspot:hotspot-waage" } } }
+  "hotspots": { "hotspot-waage": { "node": "hotspot:hotspot-waage" } },
+  "motions": { "waage-kippt": { "type": "pose", "node": "pivot:waage-balken", "a": {}, "b": { "rz": 17 }, "hz": 0.9, "damping": 0.28 } },
+  "parts": {
+    "waage": { "drives": [{ "do": "show", "node": "part:waage" }] },
+    "waage-schief": { "drives": [{ "do": "pose", "motion": "waage-kippt" }] } } }
 ```
 
 - **Beigaben sind nie gebacken.** Sie nehmen ihr Licht von den Messpunkten des Raums und werfen keinen gebackenen Schatten. Nimm sie nur für kleine, freie Dinge, nie für Wände, Böden oder Lampen. Der Lichtschlüssel bleibt gleich.
-- **Jeder Kasten nennt ein `part`**, das die Schicht unter `parts` in ihrer Ergänzung anlegt, mit Bedingung (`room3d.extra-part`). Sonst stünde die Beigabe nach dem Umzug auch im Prolog. Ein gebautes Modell geht deshalb noch nicht: Es hätte keine Bedingung.
+- **Jeder Kasten nennt ein `part`**, das die Schicht unter `parts` in ihrer Ergänzung anlegt, mit Bedingung (`room3d.extra-part`). Sonst stünde die Beigabe auch vor dem Kapitel im Raum. Die Kästen bleiben, auch wenn es ein Modell gibt: Ohne GLB springen sie ein.
+- **Im gebauten Modell liegt jedes sichtbare Netz unter einem Knoten `part:…`**, und jeden dieser Knoten schaltet unter `parts` ein `show` (`room3d.extra-part`). Was sich nur bewegt oder leuchtet, ist ein `pivot:` darin. Klickkörper (`hotspot:…`) dürfen daneben liegen, sie sieht man nie.
+- **`parts` nennt nur Raumteile der Schicht.** Erlaubte Antriebe sind `show`, `pose`, `motion`, `clip`, `glow` und `sound`. Stimmungen, Verwandlungen und Flüssigkeiten stehen in `effekte.json`, Lampen und Funken gibt es nicht.
+- **Eine Beigabe ändert nur, was sie selbst mitbringt** (`room3d.extra-node`): Knoten und Clips ihrer Modelle, Bewegungen aus derselben Datei, Klänge aus `sounds.json` der Schicht. Sonst stünde im gebackenen Raum etwas anders als in seinem Licht. Phasen gibt es nicht, also auch kein `cycle`.
+- **`pose` kennt nur zwei Lagen**, `a` und `b`. Stufenloses wie der Ausschlag einer Waage oder der Stand einer Sanduhr braucht später einen weiteren Antrieb (FA-E-65, FA-E-67).
 - Nur in einer Schicht und nur zu einem Raum des Grundspiels (`room3d.extra-only`). In eigenen Räumen gehören Assets nach `base.json`.
+- **Beim Umzug** bleiben die Dinge geschaltete Teile. Das Backen lässt sie aus wie jeden Knoten mit `show`, sie nehmen ihr Licht also weiter von den Messpunkten. Ihre Modelle zählen dann aber zum Lichtschlüssel des Raums: Jede Änderung an einem Kapitelmodell macht sein gebackenes Licht veraltet, der Raum muss neu gebacken werden. Offen ist dann noch, dass auch der Prolog ihre Modelle lädt.
 
 ## Prüfen
 
-`inhalt` und `room3d` prüfen das zusammengeführte Spiel. `licht`, `npm run licht`, `schaerfe` und die Rundgänge nehmen aus einer Schicht nur deren eigene Räume und die Beigaben, denn die Räume des Grundspiels sind mit ihm dran.
+`inhalt` und `room3d` prüfen das zusammengeführte Spiel. Was im Modell einer Beigabe steckt, sieht nur `room3d`, denn dafür muss die GLB gebaut sein. `licht`, `npm run licht`, `schaerfe` und die Rundgänge nehmen aus einer Schicht nur deren eigene Räume und die Beigaben, denn die Räume des Grundspiels sind mit ihm dran.

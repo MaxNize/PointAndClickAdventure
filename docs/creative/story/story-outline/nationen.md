@@ -100,7 +100,7 @@ Offen (NA-05): Name der Religion, Priester, Symbole, Gebete.
 ## Widerstand
 
 - [Assentior Atramentum](../../figuren/assentior-atramentum-vitas-vater/assentior-atramentum-vitas-vater.md) (Vitas leiblicher Vater) ist der Anführer der Rebellion. *(Treffen: Fabian, Benedict, Mahmud, 2026-12-09)*
-- Dass er verfolgt wird und Gedichte schreibt: Idee von Fabian, IDEE-01 in [ideen.md](../../meta/ideen.md).
+- Er schreibt Gedichte. Eins davon hängt in Kapitel 2 ohne Namen auf Flugblättern an der Akademie *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. Dass er verfolgt wird, ist eine Idee von Fabian, IDEE-01 in [ideen.md](../../meta/ideen.md).
 - **Plan:** Der Widerstand will das Volk mit der Wahrheit wecken, damit niemand mehr betet, und im selben Zug, wie Gutta, die Regierung stürzen. *(Fabian, 2026-12-12, OP-65)* Der Unterschied: Gutta will dafür den Meteor und Vita nutzen *(Mahmud und Fabian, OP-32)*.
 - In Kapitel 3 sieht der Vater in Vita die Chance, die Regierung bloßzustellen und die Welt von den Plagen des Meteors zu befreien. *(Fabian, 2026-12-12)* Er hat ein Versteck in der Stadt um den Meteor *(Fabian, aus einem KI-Vorschlag, 2026-12-12, OP-69)*.
 - Gutta ist schon länger Mitglied des Widerstands, als Infospion. Darum weiß die Rebellion über die Story verteilt immer mehr. Er steht ganz auf ihrer Seite, verfolgt aber seinen eigenen Plan mit dem Meteor, gegen den Plan des Widerstands. Das ist wichtig für das Finale. *(Fabian, 2026-12-11, **Mahmud mitsehen**, **Benedict mitsehen**, OP-52)*

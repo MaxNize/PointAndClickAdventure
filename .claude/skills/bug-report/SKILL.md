@@ -11,7 +11,7 @@ Die Person kennt den Code oft nicht. Sprich Alltagssprache, frag nie nach Dateie
 
 ## Regeln
 
-- **Das Repo ist öffentlich.** Keine Rätsellösungen, keine Auflösungen der Handlung, keine echten Namen, Mailadressen oder Pfade vom eigenen Rechner. Braucht der Bericht eine Lösung zum Nachstellen, nenn nur die Rätselnummer (z. B. K1-R03).
+- **Das Repo ist öffentlich.** Keine Rätsellösungen, keine Auflösungen der Handlung, keine echten Namen, Mailadressen oder Pfade vom eigenen Rechner. Braucht der Bericht eine Lösung zum Nachstellen, nenn nur die Rätselnummer (z. B. K1-R03). Einzige Ausnahme sind Spielstand und Name der Szene, eingeklappt wie unten.
 - **Nichts erfinden.** Was die Person nicht weiß, steht als „unbekannt“ im Bericht. Vermutungen zur Ursache kennzeichnest du als Vermutung.
 - **Ein Fehler, ein Issue.** Bei einer Liste trennst du die Funde. Reine Textfehler desselben Raums oder Dialogs dürfen in ein gemeinsames Issue.
 - **Der Titel beginnt nie mit einer Anforderungsnummer.** Sonst hält EP-21 das Issue für die Anforderung selbst, und die Prüfungen aller Pull Requests werden rot. Die Nummer gehört ans Ende, in Klammern.
@@ -71,6 +71,8 @@ Lass die Person frei erzählen und zieh heraus, was schon da ist. Frag nur nach,
 
 Bei Bild und Leistung zusätzlich: Browser, Rechner oder Grafikkarte und die Grafikstufe (Taste `G`), bei Leistung auch die Zahlen der Anzeige (Taste `L`). Bei einem Textfehler reichen Ort und Satz. Sagt die Person „weiß ich nicht“, frag nicht noch einmal.
 
+**Spielstand:** Hängt das Spiel fest oder ist die Stelle schwer zu erreichen, bitte zusätzlich darum: Taste `T`, „Stand kopieren“, hier einfügen. Das geht nur, wenn die Person das Spiel selbst gestartet hat, nicht auf der Webseite. Kam sie über einen Sprung dorthin, genügt der Zusatz `szene=…` aus der Adresse. Der Name verrät den Verlauf: Er steht nur im eingeklappten Block „Spielstand (verrät den Verlauf)“, nie offen im Titel oder Text, auch nicht in einer Adresse.
+
 ### 2. Selbst nachsehen
 
 - **Version:** `git rev-parse --short HEAD`. Frag nach, falls die Person woanders gespielt hat, etwa auf der Webseite.
@@ -121,7 +123,18 @@ Wie oft: immer
 - Browser und Gerät: Chrome, Laptop mit Radeon-Grafik, Stufe Hoch
 - Stelle im Repo: `engine3d/kapitel1/world3d/lehrsaal/lights.json`
 - Vermutung: keine
+
+<details>
+<summary>Spielstand (verrät den Verlauf)</summary>
+
+~~~json
+{ "format": 1, "game": "kapitel1", … }
+~~~
+
+</details>
 ```
+
+Den Block fügst du nur an, wenn du einen Spielstand oder eine Szene hast. Bei einer Szene steht darin `szene=…` statt des JSON oder darüber. Der Spielstand kommt unverändert hinein, und der Block ist immer eingeklappt mit genau dieser Überschrift. Der Spielstand enthält Spiel, Ort, Merker, Gegenstände, Spielzeit und Uhrzeit, keine Namen und keine Pfade. Sieh ihn trotzdem kurz durch: Steht etwas anderes darin, lass ihn weg und sag es der Person.
 
 ### 4. Anlegen
 

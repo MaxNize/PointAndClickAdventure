@@ -14,8 +14,9 @@ const filesOf = (id: string) => readContent(`${ROOT}${gameNamed(id).content}`).f
 test("FA-E-39: Tab und Hilfe tragen die Namen des gewählten Spiels, ohne eigene Angabe einen aus dem Titel", () => {
   const names = (id: string) => { const { page, help } = namesOf(gameNamed(id)); return [page, help]; };
   assert.deepEqual(names("demo"), ["Das Kabinett der Kunststücke in 3D", "Besucherordnung"]);
-  assert.deepEqual(names("hauptspiel"), ["Akademie der Alchemie", "Hausordnung"]);
-  assert.deepEqual(namesOf({ id: "uebung", title: "Übung" }), { id: "uebung", title: "Übung", page: "Übung in 3D", help: "Hilfe" });
+  assert.deepEqual(names("hauptspiel"), ["Memento Auri", "Hausordnung"]);
+  assert.equal(namesOf(gameNamed("hauptspiel")).chapter, "Prolog", "unter „Fortsetzen“ steht das Kapitel, nicht das Spiel");
+  assert.deepEqual(namesOf({ id: "uebung", title: "Übung" }), { id: "uebung", title: "Übung", page: "Übung in 3D", help: "Hilfe", chapter: "Übung" });
 });
 
 test("FA-E-39: Der Titel steht schon in der Seite, bevor das Spiel lädt, und das Spiel ändert ihn nicht mehr", () => {

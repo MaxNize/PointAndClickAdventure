@@ -13,6 +13,39 @@
           "sound": "lied"
         }
       ]
+    },
+    "klang-platz": {
+      "when": {
+        "not": {
+          "flag": "k1.s2.schwarz"
+        }
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "wind"
+        },
+        {
+          "do": "sound",
+          "sound": "incendium"
+        },
+        {
+          "do": "sound",
+          "sound": "feuer-1"
+        },
+        {
+          "do": "sound",
+          "sound": "feuer-3"
+        },
+        {
+          "do": "sound",
+          "sound": "feuer-5"
+        },
+        {
+          "do": "sound",
+          "sound": "feuer-6"
+        }
+      ]
     }
   },
   "sounds": {

@@ -52,7 +52,8 @@ export type MotionSystem = {
   apply(t: number, out: Map<string, NodeOffset>): void;
 };
 
-export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "motions">): MotionSystem {
+/** `calm`: Ist „Bewegung verringern“ an? Wird jedes Bild gefragt, damit Umschalten sofort wirkt. */
+export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "motions">, calm: () => boolean = () => false): MotionSystem {
   const wheels = new Map<string, Flywheel>(Object.entries(phases).map(([n, p]) => [n, createFlywheel(p.rpm, p.upSec, p.downSec)]));
   const spins = new Map<string, Flywheel>();
   const springs = new Map<string, Spring>();
@@ -67,6 +68,8 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
     if (!w) throw new Error(`Phase „${name}“ gibt es nicht`);
     return w;
   };
+  /** Umdrehungen für alles, was sich bewegt. `phase()` unten bleibt echt, sonst verlören Klänge ihren Takt. */
+  const seenTurns = (name: string, t: number) => { const n = wheel(name).turns(t); return phases[name]!.calm === "still" && calm() ? 0 : n; };
   const get = (name: string) => {
     const m = motions[name];
     if (!m) throw new Error(`Bewegung „${name}“ gibt es nicht`);
@@ -80,7 +83,7 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
     const m = get(name);
     if (m.type === "geared") return turns(m.from, t) * m.ratio + (m.offsetDeg ?? 0) / 360;
     if (m.type !== "spin") return 0;
-    return m.phase === undefined ? spins.get(name)!.turns(t) : wheel(m.phase).turns(t) * (m.rpm / phases[m.phase]!.rpm);
+    return m.phase === undefined ? spins.get(name)!.turns(t) : seenTurns(m.phase, t) * (m.rpm / phases[m.phase]!.rpm);
   };
 
   function addTo(o: NodeOffset, name: string, m: Motion, t: number) {
@@ -92,7 +95,7 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
         break;
       }
       case "cycle": {
-        const n = wheel(m.phase).turns(t), value = sampleKeys(m.keys, n - Math.floor(n));
+        const n = seenTurns(m.phase, t), value = sampleKeys(m.keys, n - Math.floor(n));
         if (m.channel === "sy") o.sy *= value;
         else o[m.channel] += value * (m.channel === "x" || m.channel === "y" ? 1 : RAD);
         break;

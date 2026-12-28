@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 970, "y": 420, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "lehrgang.betreten",
+      "festsaal.betreten",
+      "platz.betreten",
+      "gebet.gesprochen",
+      "gebet.beginnt",
+      "vorlesung.vorbei",
+      "vorlesung.techniken-vorbei",
+      "k1.r01.geloest",
+      "k1.w2.freunde",
+      "k1.r02.vorbei",
+      "k1.r03.vorbei",
+      "audacia.vorgestellt",
+      "fides.vorgestellt",
+      "honor.vorgestellt",
+      "plus.vorgestellt",
+      "placere.vorgestellt",
+      "k1.s2.w10",
+      "zeit.s2w10",
+      "k1.r07.geloest",
+      "k1.r08.gab-wolltuch"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "choose", "option": "worum" },
+    { "do": "choose", "option": "keinen" },
+    { "do": "choose", "option": "spaeter" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-treppe-hinab" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-zimmer" },
+    { "do": "choose", "option": "drei" },
+    { "do": "choose", "option": "nacht" }
+  ],
+  "expect": { "flags": ["rettung.plus"], "without": ["rettung.placere", "k1.s2.verliehen"], "ended": true }
+}

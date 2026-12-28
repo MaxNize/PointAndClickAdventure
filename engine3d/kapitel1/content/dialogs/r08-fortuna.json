@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-fortuna",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "fortuna-cuprum-schueler-mit-schulden",
+          "text": "Links liegt, was wir zu Hause schuldig sind. Nur zum Gucken. Auf einer Waage sehen Schulden richtig handlich aus."
+        }
+      ],
+      "options": [
+        { "id": "schlimm", "text": "Wie schlimm ist es?", "next": "bis-freitag" },
+        { "id": "helfen", "text": "Lass mich helfen.", "next": "keine-hilfe" }
+      ]
+    },
+    "keine-hilfe": {
+      "lines": [
+        { "speaker": "fortuna-cuprum-schueler-mit-schulden", "text": "Hilfe nehm ich keine. Höchstens eine Wette." }
+      ],
+      "options": [{ "id": "ernst", "text": "Ich meine es ernst.", "next": "bis-freitag" }]
+    },
+    "bis-freitag": {
+      "lines": [
+        {
+          "speaker": "fortuna-cuprum-schueler-mit-schulden",
+          "text": "Wetten, ich hab das Geld bis Freitag? Der Kommunikator sagt, Talente haben keine Schulden."
+        }
+      ],
+      "options": [
+        { "id": "dafuer", "text": "Und was will er dafür?", "next": "frage" },
+        { "id": "waage", "text": "Rechts ist noch Platz auf der Waage.", "next": "wette" }
+      ]
+    },
+    "frage": {
+      "lines": [
+        {
+          "speaker": "fortuna-cuprum-schueler-mit-schulden",
+          "text": "Hat er nicht gesagt. Das ist doch das Gute daran. … Oder?"
+        }
+      ],
+      "options": [{ "id": "waage", "text": "Rechts ist noch Platz auf der Waage.", "next": "wette" }]
+    },
+    "wette": {
+      "lines": [
+        { "speaker": "fortuna-cuprum-schueler-mit-schulden", "text": "Wetten, du kriegst sie nie gerade?" },
+        { "speaker": "player", "text": "Mal sehen, was auf meinem Bett liegt." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k1.r08.schulden" }]
+    }
+  }
+}

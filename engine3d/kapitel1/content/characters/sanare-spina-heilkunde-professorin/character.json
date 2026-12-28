@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "sanare-spina-heilkunde-professorin",
+  "name": "Sanare Spina",
+  "unknown": { "name": "Dorn", "until": { "flag": "sanare.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#a9e08a",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

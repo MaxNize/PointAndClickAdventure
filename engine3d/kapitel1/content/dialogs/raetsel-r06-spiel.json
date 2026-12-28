@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r06-spiel",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "player", "text": "Zuerst das Feuer. Wie heiß soll es sein?" }],
+      "options": [
+        {
+          "id": "gross",
+          "text": "Eine große Flamme. Es muss schnell gehen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.zu-heiss" }],
+          "end": true
+        },
+        {
+          "id": "mittel",
+          "text": "Eine mittlere Flamme, bis es sprudelt.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.zu-heiss" }],
+          "end": true
+        },
+        {
+          "id": "klein",
+          "text": "Eine kleine Flamme, dass es nur zieht.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.hitze" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

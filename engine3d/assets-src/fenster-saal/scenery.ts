@@ -1,19 +1,32 @@
-// Die Landschaft hinter dem großen Fenster als echte Körper. Ihr Licht steht je Ecke fest, für jeden der Stände zwischen Tag und
+// Die Landschaft hinter dem großen Fenster als echte Körper. Ihr Licht steht je Ecke fest, je Farbwelt und Stand zwischen Tag und
 // Dämmerung ein Satz Farben. Alle Stände teilen sich dieselben Ecken, deshalb kostet ein Stand in der Datei nur seine Farben.
 import { BufferAttribute, BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
-import { bend, clamp, HOURS, mix, rgb, scaleAt, seen, type Tone } from "./painting.ts";
+import { bend, clamp, HOURS, mix, rgb, scaleAt, seen, SHOWN, type Tone, type World } from "./painting.ts";
 
-/** Farbe einer Ecke in einem Stand von 0 (Tag) bis `HOURS − 1` (Dämmerung) */
-export type Tint = (hour: number) => Tone;
-type Light = { haze: Tone; rim: Tone; sun: number; dim: Tone; lamp: Tone };
-const DAY: Light = { haze: rgb(0xf0a565), rim: rgb(0xffd08c), sun: 1, dim: [1, 1, 1], lamp: rgb(0xffe0a0) };
-const DUSK: Light = { haze: rgb(0x84404a), rim: rgb(0xd8705a), sun: 0.42, dim: [0.4, 0.38, 0.62], lamp: rgb(0xffc060) };
-export const LIGHT: readonly Light[] = Array.from({ length: HOURS }, (_, hour) => {
-  const t = hour / (HOURS - 1), at = (k: "haze" | "rim" | "dim" | "lamp") => mix(DAY[k], DUSK[k], t);
-  return { haze: at("haze"), rim: at("rim"), dim: at("dim"), lamp: at("lamp"), sun: DAY.sun + (DUSK.sun - DAY.sun) * t };
-});
+type Tones = { haze: Tone; rim: Tone; sun: number; dim: Tone; grey: number; lamp: Tone };
+/** Ein Stand in einer Farbwelt: `hour` von 0 (Tag) bis `HOURS − 1` (Dämmerung), `late` von 0 im ersten gezeigten Stand bis 1 */
+export type Light = Tones & { world: World; hour: number; late: number };
+/** Farbe einer Ecke in einem Stand */
+export type Tint = (l: Light) => Tone;
+/** Je Farbwelt Tag und Dämmerung, `dim` tönt die eigene Farbe der Dinge, `grey` nimmt ihr vorher das Rot. Farben wie in der Aussicht des Korridors (`PALETTE` in brush.ts) */
+const ENDS: Record<World, readonly [day: Tones, dusk: Tones]> = {
+  nigredo: [
+    { haze: rgb(0x742438), rim: rgb(0xe2542c), sun: 0.95, dim: [0.46, 0.4, 0.66], grey: 0, lamp: rgb(0xffae5c) },
+    { haze: rgb(0x2c2a72), rim: rgb(0x8a92dc), sun: 0.36, dim: [0.24, 0.4, 1.15], grey: 0, lamp: rgb(0xffc060) },
+  ],
+  albedo: [
+    { haze: rgb(0xb7c5d4), rim: rgb(0xe6eef6), sun: 0.7, dim: [1.85, 2.1, 2.5], grey: 0.85, lamp: rgb(0xffe2b4) },
+    { haze: rgb(0x5b6c90), rim: rgb(0xb4c6ee), sun: 0.42, dim: [0.77, 0.98, 1.5], grey: 0.85, lamp: rgb(0xffd49a) },
+  ],
+};
+export const lightOf = (world: World, hour: number): Light => {
+  const [day, dusk] = ENDS[world], first = SHOWN[world][0], late = (hour - first) / (HOURS - 1 - first), at = (k: "haze" | "rim" | "dim" | "lamp") => mix(day[k], dusk[k], late);
+  return { world, hour, late, haze: at("haze"), rim: at("rim"), dim: at("dim"), lamp: at("lamp"), sun: day.sun + (dusk.sun - day.sun) * late, grey: day.grey };
+};
+/** Eigene Farbe im Schatten dieses Stands */
+export const shade = (own: Tone, { dim, grey }: Light): Tone => { const y = own[0] * 0.3 + own[1] * 0.59 + own[2] * 0.11; return own.map((v, i) => (v + (y - v) * grey) * dim[i]) as unknown as Tone; };
 /** Richtung zur Sonne: tief, hinten rechts */
 const SUN: V3 = [0.42, 0.3, -0.86];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -21,14 +34,11 @@ const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** Fläche der Farbe `own` mit Außennormale `n`: Gegenlicht auf allem, was sich zur Sonne neigt, davor `fog` Dunst */
 export function lit(own: Tone, n: V3, fog: number, edge = 1): Tint {
   const sun = clamp(dot(n, SUN) * 1.5) * edge, sky = clamp(n[1]) * 0.12;
-  return (hour) => {
-    const l = LIGHT[hour], shade = own.map((v, i) => v * l.dim[i] * (1 + sky)) as unknown as Tone;
-    return mix(mix(shade, l.rim, sun * l.sun * 0.8), l.haze, fog);
-  };
+  return (l) => mix(mix(shade(own, l).map((v) => v * (1 + sky)) as unknown as Tone, l.rim, sun * l.sun * 0.8), l.haze, fog);
 }
 /** Fenster oder Laterne: brennt ab dem Stand `from`, davor eine dunkle Scheibe */
 export function lamp(from: number, power: number, fog: number, pane: Tone = [30, 18, 26]): Tint {
-  return (hour) => { const l = LIGHT[hour]; return mix(hour >= from ? mix(rgb(0xd0602c), l.lamp, power) : (pane.map((v, i) => v * l.dim[i]) as unknown as Tone), l.haze, hour >= from ? fog * 0.45 : fog); };
+  return (l) => mix(l.hour >= from ? mix(rgb(0xd0602c), l.lamp, power) : shade(pane, l), l.haze, l.hour >= from ? fog * 0.45 : fog);
 }
 /** Wann ein Fenster angeht: wenige brennen schon bei Sonne, die meisten nie */
 export const dawnOf = (u: number, share = 0.36): number => (u < 0.05 ? 0 : u < share ? 1 + Math.floor(((u - 0.05) / (share - 0.05)) * (HOURS - 1)) : HOURS);
@@ -77,12 +87,12 @@ export class Scenery {
   /** Vielecke direkt im Raum */
   sheet(corners: readonly V3[], tints: readonly Tint[]): void { const k = corners.map((p, i) => this.put(p, tints[i]))[0]; for (let i = 1; i < corners.length - 1; i++) this.index.push(k, k + i, k + i + 1); }
   /** Je Stand ein Netz. Ecken, Normalen und Reihenfolge sind dieselben Felder. */
-  hours(): BufferGeometry[] {
+  painted(stands: readonly Light[]): BufferGeometry[] {
     const n = this.tints.length, index = new BufferAttribute(Uint32Array.from(this.index), 1);
     const shared = { position: new BufferAttribute(Float32Array.from(this.points), 3), normal: new BufferAttribute(Float32Array.from({ length: n * 3 }, (_, i) => (i % 3 === 2 ? 1 : 0)), 3), uv: new BufferAttribute(new Float32Array(n * 2), 2) };
-    return Array.from({ length: HOURS }, (_, hour) => {
+    return stands.map((l) => {
       const g = new BufferGeometry(), colors = new Uint8Array(n * 4);
-      this.tints.forEach((tint, i) => colors.set(tint(hour).map((v) => Math.round(Math.min(255, v))), i * 4));
+      this.tints.forEach((tint, i) => colors.set(tint(l).map((v) => Math.round(Math.min(255, v))), i * 4));
       for (const [name, a] of Object.entries(shared)) g.setAttribute(name, a);
       g.setAttribute("color", new BufferAttribute(colors, 4, true));
       g.setIndex(index);

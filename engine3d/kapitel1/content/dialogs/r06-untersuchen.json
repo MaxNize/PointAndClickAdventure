@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-untersuchen",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "player", "text": "Die Wunde. Tief, voller Ruß und Glas." }],
+      "options": [
+        {
+          "id": "verband",
+          "text": "Einen Verband darum.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-wunde" }],
+          "next": "wunde-verband"
+        },
+        {
+          "id": "leim",
+          "text": "Mit Bindeleim schließen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-wunde" }],
+          "next": "wunde-leim"
+        },
+        { "id": "klaerwasser", "text": "Mit Klärwasser auswaschen.", "next": "wunde-sauber" }
+      ]
+    },
+    "wunde-verband": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Der Stoff ist sofort dunkel. Wieder herunter. Zuerst muss der Schmutz heraus."
+        },
+        { "speaker": "player", "text": "Und der Puls? Er rast." }
+      ],
+      "options": [
+        { "id": "ruhe", "text": "Ruhe. Hinlegen, nicht reden.", "next": "puls-ruhig" },
+        {
+          "id": "gehen",
+          "text": "Aufstehen und ein paar Schritte gehen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-puls" }],
+          "next": "puls-gehen"
+        },
+        {
+          "id": "trank",
+          "text": "Den doppelten Heiltrank.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-puls" }],
+          "next": "puls-trank"
+        }
+      ]
+    },
+    "wunde-leim": {
+      "lines": [
+        { "speaker": "player", "text": "Er zuckt zusammen. Nein. Der Schmutz klebt mit. Zuerst muss er heraus." },
+        { "speaker": "player", "text": "Und der Puls? Er rast." }
+      ],
+      "options": [
+        { "id": "ruhe", "text": "Ruhe. Hinlegen, nicht reden.", "next": "puls-ruhig" },
+        {
+          "id": "gehen",
+          "text": "Aufstehen und ein paar Schritte gehen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-puls" }],
+          "next": "puls-gehen"
+        },
+        {
+          "id": "trank",
+          "text": "Den doppelten Heiltrank.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-puls" }],
+          "next": "puls-trank"
+        }
+      ]
+    },
+    "wunde-sauber": {
+      "lines": [
+        { "speaker": "player", "text": "Das Wasser wird trüb, die Wunde wird sauber." },
+        { "speaker": "cautus-corium-verletzter-schueler", "text": "Ich hab „tropfenweise“ gesagt." },
+        { "speaker": "player", "text": "Ich weiß. Der Puls rast." }
+      ],
+      "options": [
+        { "id": "ruhe", "text": "Ruhe. Hinlegen, nicht reden.", "next": "puls-ruhig" },
+        {
+          "id": "gehen",
+          "text": "Aufstehen und ein paar Schritte gehen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-puls" }],
+          "next": "puls-gehen"
+        },
+        {
+          "id": "trank",
+          "text": "Den doppelten Heiltrank.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-puls" }],
+          "next": "puls-trank"
+        }
+      ]
+    },
+    "puls-gehen": {
+      "lines": [
+        { "speaker": "player", "text": "Er wird weiß wie Kreide. Zurück auf die Bank. Ganz langsam." },
+        { "speaker": "player", "text": "Seine Haut ist kalt und feucht." }
+      ],
+      "options": [
+        {
+          "id": "fenster",
+          "text": "Ein Fenster öffnen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-haut" }],
+          "next": "haut-fenster"
+        },
+        { "id": "decke", "text": "Eine Decke.", "next": "haut-warm" },
+        {
+          "id": "wasser",
+          "text": "Kaltes Wasser.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-haut" }],
+          "next": "haut-wasser"
+        }
+      ]
+    },
+    "puls-trank": {
+      "lines": [
+        { "speaker": "player", "text": "Er verschluckt sich. Zu viel auf einmal. Er braucht erst Ruhe." },
+        { "speaker": "player", "text": "Seine Haut ist kalt und feucht." }
+      ],
+      "options": [
+        {
+          "id": "fenster",
+          "text": "Ein Fenster öffnen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-haut" }],
+          "next": "haut-fenster"
+        },
+        { "id": "decke", "text": "Eine Decke.", "next": "haut-warm" },
+        {
+          "id": "wasser",
+          "text": "Kaltes Wasser.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-haut" }],
+          "next": "haut-wasser"
+        }
+      ]
+    },
+    "puls-ruhig": {
+      "lines": [
+        { "speaker": "player", "text": "Einatmen. Ausatmen. Noch einmal. Es wird langsamer." },
+        { "speaker": "player", "text": "Seine Haut ist kalt und feucht." }
+      ],
+      "options": [
+        {
+          "id": "fenster",
+          "text": "Ein Fenster öffnen.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-haut" }],
+          "next": "haut-fenster"
+        },
+        { "id": "decke", "text": "Eine Decke.", "next": "haut-warm" },
+        {
+          "id": "wasser",
+          "text": "Kaltes Wasser.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.fehler-haut" }],
+          "next": "haut-wasser"
+        }
+      ]
+    },
+    "haut-fenster": {
+      "lines": [{ "speaker": "player", "text": "Jetzt zittert er. Fenster zu, Decke darum." }],
+      "options": [{ "id": "weiter", "text": "Das hält ihn fest. Für eine Weile.", "next": "ende" }]
+    },
+    "haut-wasser": {
+      "lines": [{ "speaker": "player", "text": "Kalt auf kalt. Er zittert. Schnell die Decke." }],
+      "options": [{ "id": "weiter", "text": "Das hält ihn fest. Für eine Weile.", "next": "ende" }]
+    },
+    "haut-warm": {
+      "lines": [{ "speaker": "player", "text": "Die Decke aus Creare Cretas Schrank. Er hört auf zu zittern." }],
+      "options": [{ "id": "weiter", "text": "Das hält ihn fest. Für eine Weile.", "next": "ende" }]
+    },
+    "ende": {
+      "lines": [
+        { "speaker": "semper-filum-freund-des-verletzten", "text": "Und jetzt? Was machen wir jetzt?" },
+        { "speaker": "player", "text": "Der Heiltrank aus dem Buch ist für Schrammen. Hier ist er nur der Anfang." },
+        {
+          "speaker": "player",
+          "text": "Und das Kraut habe ich nur einmal. Es kommt erst hinein, wenn alles andere stimmt."
+        }
+      ],
+      "options": [
+        {
+          "id": "los",
+          "text": "Ich hole, was fehlt.",
+          "effects": [{ "type": "setFlag", "flag": "k1.r06.untersucht" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

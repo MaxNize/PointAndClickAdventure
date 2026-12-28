@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "fortuna-cuprum-schueler-mit-schulden",
+  "name": "Fortuna Cuprum",
+  "unknown": { "name": "Kupfer", "until": { "flag": "fortuna.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#f0a07a",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

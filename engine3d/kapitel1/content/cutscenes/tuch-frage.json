@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "tuch-frage",
+  "steps": [
+    { "type": "say", "text": "Wo ist eigentlich dein Tuch?", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "wait", "ms": 400 },
+    { "type": "say", "text": "Es wärmt gerade jemand anderen." },
+    { "type": "wait", "ms": 500 }
+  ]
+}

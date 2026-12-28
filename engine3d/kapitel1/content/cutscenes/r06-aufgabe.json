@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-aufgabe",
+  "steps": [
+    { "type": "wait", "ms": 1100 },
+    { "type": "setFlag", "flag": "k1.r06.aufgabe" },
+    { "type": "wait", "ms": 900 },
+    {
+      "type": "say",
+      "text": "Ganz gleichmäßig. Das können wir. Das kriegen wir hin.",
+      "speaker": "semper-filum-freund-des-verletzten"
+    },
+    { "type": "wait", "ms": 500 }
+  ]
+}

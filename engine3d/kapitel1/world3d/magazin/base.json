@@ -17,13 +17,16 @@
   },
   "doors": { "hotspot-gitter-bibliothek": { "asset": "tuer-magazin", "leaf": -78 } },
   "assets": [
+    { "id": "magazin-huelle", "at": [0, 0] },
     { "id": "tuer-magazin", "at": [-80, 980], "rotationY": -90 },
     { "id": "magazin-balken", "at": [0, 0] },
+    { "id": "magazin-stadt", "at": [0, 0] },
+    { "id": "magazin-hausmeister", "at": [0, 0] },
     {
       "id": "gangschild-a",
       "at": [380, 850],
       "grey": [
-        { "box": [0.62, 0.36, 0.05], "at": [0, 2.95, 0], "hotspot": "hotspot-gang-a", "color": "#a78a5e" },
+        { "box": [0.62, 0.36, 0.05], "at": [0, 2.95, 0], "hotspot": "hotspot-gang-a", "color": "#1c1a26" },
         { "box": [0.02, 1.1, 0.02], "at": [-0.26, 3.65, 0], "color": "#3f2d27" },
         { "box": [0.02, 1.1, 0.02], "at": [0.26, 3.65, 0], "color": "#3f2d27" }
       ]
@@ -145,7 +148,7 @@
       "id": "gangschild-h",
       "at": [1200, 850],
       "grey": [
-        { "box": [0.62, 0.36, 0.05], "at": [0, 2.95, 0], "hotspot": "hotspot-gang-h", "color": "#a78a5e" },
+        { "box": [0.62, 0.36, 0.05], "at": [0, 2.95, 0], "hotspot": "hotspot-gang-h", "color": "#1c1a26" },
         { "box": [0.02, 1.1, 0.02], "at": [-0.26, 3.65, 0], "color": "#3f2d27" },
         { "box": [0.02, 1.1, 0.02], "at": [0.26, 3.65, 0], "color": "#3f2d27" }
       ]
@@ -269,7 +272,7 @@
       "id": "gangschild-g",
       "at": [2020, 850],
       "grey": [
-        { "box": [0.62, 0.36, 0.05], "at": [0, 2.95, 0], "hotspot": "hotspot-gang-g", "color": "#a78a5e" },
+        { "box": [0.62, 0.36, 0.05], "at": [0, 2.95, 0], "hotspot": "hotspot-gang-g", "color": "#1c1a26" },
         { "box": [0.02, 1.1, 0.02], "at": [-0.26, 3.65, 0], "color": "#3f2d27" },
         { "box": [0.02, 1.1, 0.02], "at": [0.26, 3.65, 0], "color": "#3f2d27" }
       ]

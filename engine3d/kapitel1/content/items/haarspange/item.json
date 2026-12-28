@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "haarspange",
+  "name": "Haarspange",
+  "description": "Silber, ein wenig verbogen. Sie hält nie so lange, wie sie soll.",
+  "type": "quest",
+  "maxCount": 1
+}

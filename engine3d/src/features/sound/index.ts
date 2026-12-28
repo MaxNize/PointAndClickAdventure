@@ -4,6 +4,9 @@
 import { Vector3 } from "three/webgpu";
 import { isSplitter } from "@engine/core/interaction/items/held.ts";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { browserStorage } from "../../app/graphicsStore.ts";
+import { covers } from "../../app/behindTitle.ts";
+import { readGameOptions } from "../../app/options.ts";
 import { deviceLoss } from "../../render/deviceLoss.ts";
 import type { Feature } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
@@ -16,6 +19,7 @@ import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
 import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
+import { titleGate } from "../../ui/title/gate.ts";
 
 type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; /** Eingestellte Lautstärke je Dauerklang */ gains: Map<string, number>; turns: Map<string, number>; on: Map<string, boolean>; hall: boolean };
 /** Andere Figuren treten leiser auf als Lio */
@@ -41,10 +45,12 @@ const sound: Feature = (ctx) => {
     if (first) for (const c of [...sounds(first), ...(first.cues.music ? [first.cues.music] : []), ...rest.flatMap(sounds), ...rest.flatMap((r) => r.cues.music ?? [])]) void bank.want(c.def.sound);
   };
 
-  const hearing = createHearing(stage);
+  const hearing = createHearing(stage), titled = readGameOptions(location.search).title;
+  /** Hinter dem Titel sind die Räume still, nur die Oberfläche klingt. Mit der Blende ins Spiel blenden auch ihre Dauerklänge auf. */
+  const covered = () => covers(titled, titleGate.view.phase), heardIn = (r: RoomState): Hearing => (covered() ? "off" : hearing.of(r.room.id));
   /** Einmal abspielen. `at` geht vor dem Ort aus sounds.json. */
   const strike = (r: RoomState, cue: Cue | undefined, at?: Vector3, how?: How) => {
-    const heard = hearing.of(r.room.id);
+    const heard = heardIn(r);
     if (!mixer || !cue || heard === "off") return;
     const clips = bank.get(cue.def.sound);
     if (!clips) return;
@@ -83,7 +89,9 @@ const sound: Feature = (ctx) => {
 
   const offs = [
     deviceLoss.subscribe(onVisible),
-    keepSettings(settings, localStorage),
+    // Nach „Neues Spiel“ geht der Titel ohne Klick auf, wenn der Browser den Ton erlaubt (app/saving/soundAllowed.ts).
+    titleGate.subscribe(() => { if (titleGate.view.phase === "opening") start(); }),
+    keepSettings(settings, browserStorage()),
     settings.subscribe(() => { mixer?.setMaster(loudness(settings.values)); mixer?.setMusic(settings.values.music ? 1 : 0); }),
     events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors.filter((f) => r.room.drives.isOn("sounds", f.key)), world), world, { gain: actor === PLAYER ? 1 : OTHERS }); }),
     events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
@@ -172,7 +180,7 @@ const sound: Feature = (ctx) => {
         switches(r, heard === "open" || heard === "door");
         if (!mixer) continue;
         mixer.setHearing(r.room.id, heard, hearing.seconds);
-        loops(r, heard);
+        if (!covered()) loops(r, heard);
       }
       soundBoard.flush(mixer?.ctx.currentTime, called);
       fresh = full = false;

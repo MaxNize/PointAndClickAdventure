@@ -100,5 +100,5 @@ Vom Mitschüler aus Kapitel 1 bleibt sie getrennt: Er will zu viel, sie will nic
 | ID | Frage | Stand |
 |---|---|---|
 | KA-02 | Welche Art der Rettung pro Kapitel? | Kapitel 1 passiv oder direkt (Fabian). Ob „passiv“ dasselbe ist wie „unbewusst“, ist offen. Vorschlag: 2 Entlarven (Werwolf), 3 direkt (Zimmerpartnerin). Kapitel 2 hat nur zwei Rettungen: Zimmerpartnerin und Werwolf *(Fabian, 2026-12-11)*. Kapitel 3 hat keine neuen Rettungen *(Fabian, 2026-12-12, OP-70, **Benedict mitsehen**)*. |
-| KA-03 | Erfährt der Spieler, wen er gerettet hat? | In Kapitel 3: Gutta zählt im Gespräch auf, wer alles ein Homunkulus ist *(Fabian, 2026-12-12, OP-70)*. Ob der Epilog es noch einmal zeigt, ist offen. |
+| KA-03 | Erfährt der Spieler, wen er gerettet hat? | In Kapitel 3: Gutta zählt im Gespräch auf, wer alles ein Homunkulus ist *(Fabian, 2026-12-12, OP-70)*. Der Abspann zeigt es noch einmal als Reihe von Silhouetten *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*. |
 | KA-04 | Was verbindet die Kapitel? | Vorschläge: Box, Kommunikator, Gedichte des Vaters, graue Dialogoptionen |

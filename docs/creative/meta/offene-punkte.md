@@ -6,22 +6,17 @@ Präfix `OP-` für neue Punkte. Alte IDs (`W-05`, `ST-33` …) stammen aus dem a
 
 ## Die wichtigsten fünf
 
-Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Kapitel 2 ist nachgeschärft, das gute Ende neu gefasst *(Treffen, 2026-12-13)*. Das Finale steht *(Fabian, 2026-12-13)*. Die Enden stehen. Alle Figuren mit Rolle sind ausgearbeitet *(Fabian, 2026-12-23)*. Die fünf Fragen, die danach offen waren, sind beantwortet *(Fabian, 2026-12-23)*. Übrig sind die alten Weltfragen.
+Die Story von Kapitel 3 steht *(Fabian, 2026-12-12)*. Kapitel 2 ist nachgeschärft, das gute Ende neu gefasst *(Treffen, 2026-12-13)*. Das Finale steht *(Fabian, 2026-12-13)*. Die Enden stehen. Alle Figuren mit Rolle sind ausgearbeitet *(Fabian, 2026-12-23)*. Die fünf Fragen, die danach offen waren, sind beantwortet *(Fabian, 2026-12-23)*. Alle Rätsel vom Prolog bis Kapitel 3 sind bestätigt *(Fabian, 2026-12-27)*. Übrig sind die alten Weltfragen.
 
 1. **OP-24** Wie beten Menschen, die weit weg vom Meteor leben
-2. **OP-09** Warum niemand den Zusammenhang aufgeschrieben hat
-3. **OP-04** Was geschah zwischen 0 und 495 n. Ip
-4. **OP-11** Zu viele Figuren für ein kurzes Spiel
+2. **OP-04** Was geschah zwischen 0 und 495 n. Ip
+3. **OP-11** Zu viele Figuren für ein kurzes Spiel
 
 ## Welt und Geschichte
 
 ### OP-04 Was geschah zwischen 0 und 495 n. Ip?
 
 Offen laut Weltlore: Wann wurde aus der Religion ein Staat, wann wurde die Akademie gegründet? **Vorschlag:** Nur so viel festlegen, wie das Spiel zeigt: Die Akademie ist alt genug für berühmte Absolventen-Familien.
-
-### OP-09 Warum hat in 511 Jahren niemand den Zusammenhang aufgeschrieben?
-
-**Vorschlag:** Die Regierung kontrolliert Bücher. Die gesperrten Bände der Bibliothek („Band zwei ist für Erstjährige gesperrt“) enthalten Spuren.
 
 ### OP-24 Wie beten Menschen, die weit weg vom Meteor leben?
 

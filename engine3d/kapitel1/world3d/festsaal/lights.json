@@ -1,122 +1,60 @@
 {
   "schemaVersion": 1,
   "look": {
-    "ambient": {
-      "sky": "#6f6f9c",
-      "ground": "#5a3a34",
-      "intensity": 0.8
+    "palette": "albedo",
+    "ambient": { "sky": "#5c84c4", "ground": "#3c5c94", "intensity": 0.45 },
+    "baked": {
+      "ambient": { "sky": "#4876b6", "ground": "#365894", "intensity": 0.95 },
+      "open": 0.16,
+      "reach": 3,
+      "bounceTint": 0.3,
+      "bounceGain": 1.8
     },
-    "environment": {
-      "from": [
-        8,
-        1.6,
-        5
-      ],
-      "intensity": 0.4
-    },
-    "picture": {
-      "exposure": 1,
-      "bloom": 0.3,
-      "godrays": 0,
-      "haze": "#ff9a55",
-      "vignette": 0.4,
-      "occlusion": 0.85
-    }
+    "environment": { "from": [8, 2, 5.5], "intensity": 0.5 },
+    "picture": { "exposure": 1, "bloom": 0.26, "godrays": 0.6, "haze": "#98b8ec", "vignette": 0.42, "occlusion": 0.9 }
   },
   "lights": {
-    "lampen-links": {
-      "type": "spot",
-      "position": [
-        5.6,
-        4.7,
-        5.4
-      ],
-      "target": [
-        5.6,
-        0,
-        5.5
-      ],
-      "angle": 62,
-      "color": "#ffb56a",
-      "intensity": 78,
-      "range": 9,
-      "shadow": "dynamic",
-      "bake": "none"
-    },
-    "lampen-rechts": {
-      "type": "spot",
-      "position": [
-        10.4,
-        4.7,
-        5.4
-      ],
-      "target": [
-        10.4,
-        0,
-        5.5
-      ],
-      "angle": 62,
-      "color": "#ffb56a",
-      "intensity": 78,
-      "range": 9,
-      "shadow": "dynamic",
-      "bake": "none"
-    },
-    "lampen-post": {
-      "type": "point",
-      "position": [
-        8,
-        3.2,
-        3.7
-      ],
-      "color": "#ffbe7a",
-      "intensity": 13,
-      "range": 8,
-      "bake": "none"
-    },
-    "lampen-gang": {
-      "type": "point",
-      "position": [
-        8,
-        3.5,
-        7.4
-      ],
-      "color": "#ffb46c",
-      "intensity": 11,
-      "range": 8,
-      "bake": "none"
-    },
-    "saum-fenster": {
-      "type": "sun",
-      "position": [
-        8.5,
-        6,
-        -5
-      ],
-      "target": [
-        8,
-        1,
-        6
-      ],
-      "color": "#8fb0ff",
-      "intensity": 2.2,
-      "figures": true
-    },
-    "figuren-lampen": {
-      "type": "sun",
-      "position": [
-        6,
-        6,
-        14
-      ],
-      "target": [
-        8,
-        1.1,
-        5
-      ],
-      "color": "#ffbf86",
-      "intensity": 1.9,
-      "figures": true
-    }
+    "fenster-regen": {"type": "sun", "position": [8, 6.1, -3.9], "target": [8, 1, 4.5], "color": "#a4c6ea", "intensity": 13, "shadow": "static", "box": 9, "layer": "regen", "bakeGain": 0.5},
+    "fenster-nacht": {"type": "sun", "position": [8.48, 5.76, -3.2], "target": [7.85, 0.6, 4.6], "color": "#90b8ee", "intensity": 19, "with": "fenster-regen", "layer": "sommernacht", "bakeGain": 0.5},
+    "himmel-regen": {"type": "point", "bake": "full", "bakedOnly": true, "position": [8, 3.5, 0.9], "color": "#74aee4", "intensity": 30, "range": 17, "decay": 1.1, "radius": 1.1, "layer": "regen"},
+    "dach-regen": {"type": "point", "bake": "full", "bakedOnly": true, "position": [8, 7.4, 6], "color": "#4e86c8", "intensity": 20, "range": 16, "decay": 1.1, "radius": 1.6, "layer": "regen"},
+    "himmel-nacht": {"type": "point", "bake": "full", "bakedOnly": true, "position": [8, 3.5, 0.9], "color": "#548edc", "intensity": 23, "range": 17, "decay": 1.1, "radius": 1.1, "layer": "sommernacht"},
+    "dach-nacht": {"type": "point", "bake": "full", "bakedOnly": true, "position": [8, 7.4, 6], "color": "#4276c8", "intensity": 14, "range": 16, "decay": 1.1, "radius": 1.6, "layer": "sommernacht"},
+    "schein-regina": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [4.76, 3.39, 7.5], "color": "#ffb45e", "intensity": 76.6, "range": 4.6, "target": [4.98, 0.775, 7.5], "angle": 10.8, "decay": 1.4, "radius": 0.06, "soft": 0.45},
+    "schein-vita": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [6.02, 3.39, 7.5], "color": "#ffb45e", "intensity": 76.6, "range": 4.6, "target": [5.8, 0.775, 7.5], "angle": 10.8, "decay": 1.4, "radius": 0.06, "soft": 0.45},
+    "schein-fides": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [11.24, 3.39, 7.5], "color": "#ffb45e", "intensity": 76.6, "range": 4.6, "target": [11.02, 0.775, 7.5], "angle": 10.8, "decay": 1.4, "radius": 0.06, "soft": 0.45},
+    "schein-patiens": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [9.98, 3.1, 6.3], "color": "#ffb45e", "intensity": 59.7, "range": 4.6, "target": [10.2, 0.775, 6.3], "angle": 12.1, "decay": 1.4, "radius": 0.06, "soft": 0.45},
+    "schein-audacia": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [11.24, 3.1, 6.3], "color": "#ffb45e", "intensity": 59.7, "range": 4.6, "target": [11.02, 0.775, 6.3], "angle": 12.1, "decay": 1.4, "radius": 0.06, "soft": 0.45},
+    "schein-cautus": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [11.24, 2.81, 5.1], "color": "#ffb45e", "intensity": 46.8, "range": 4.6, "target": [11.02, 0.775, 5.1], "angle": 13.8, "decay": 1.4, "radius": 0.06, "soft": 0.45},
+    "schein-prudens": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [11.24, 2.52, 3.9], "color": "#ffb45e", "intensity": 36.4, "range": 4.6, "target": [11.02, 0.775, 3.9], "angle": 16.0, "decay": 1.4, "radius": 0.06, "soft": 0.45},
+    "schein-honor": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [9.98, 3.39, 7.5], "color": "#ffb45e", "intensity": 76.6, "range": 4.6, "target": [10.2, 0.775, 7.5], "angle": 10.8, "decay": 1.4, "radius": 0.06, "layer": "lampe-honor", "soft": 0.45},
+    "schein-dominae": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [4.76, 3.1, 6.3], "color": "#ffb45e", "intensity": 59.7, "range": 4.6, "target": [4.98, 0.775, 6.3], "angle": 12.1, "decay": 1.4, "radius": 0.06, "layer": "lampe-dominae", "soft": 0.45},
+    "schein-venia": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [6.02, 2.81, 5.1], "color": "#ffb45e", "intensity": 46.8, "range": 4.6, "target": [5.8, 0.775, 5.1], "angle": 13.8, "decay": 1.4, "radius": 0.06, "layer": "lampe-venia", "soft": 0.45},
+    "schein-salus": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [6.02, 3.1, 6.3], "color": "#ffb45e", "intensity": 59.7, "range": 4.6, "target": [5.8, 0.775, 6.3], "angle": 12.1, "decay": 1.4, "radius": 0.06, "layer": "lampe-salus", "soft": 0.45},
+    "schein-gloria": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [9.98, 2.52, 3.9], "color": "#ffb45e", "intensity": 36.4, "range": 4.6, "target": [10.2, 0.775, 3.9], "angle": 16.0, "decay": 1.4, "radius": 0.06, "layer": "lampe-gloria", "soft": 0.45},
+    "schein-fortuna": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [6.02, 2.52, 3.9], "color": "#ffb45e", "intensity": 36.4, "range": 4.6, "target": [5.8, 0.775, 3.9], "angle": 16.0, "decay": 1.4, "radius": 0.06, "layer": "lampe-fortuna", "soft": 0.45},
+    "schein-semper": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [9.98, 2.81, 5.1], "color": "#ffb45e", "intensity": 46.8, "range": 4.6, "target": [10.2, 0.775, 5.1], "angle": 13.8, "decay": 1.4, "radius": 0.06, "layer": "lampe-semper", "soft": 0.45},
+    "schein-plus": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [4.76, 2.52, 3.9], "color": "#ffb45e", "intensity": 36.4, "range": 4.6, "target": [4.98, 0.775, 3.9], "angle": 16.0, "decay": 1.4, "radius": 0.06, "layer": "lampe-plus", "soft": 0.45},
+    "schein-placere": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [4.76, 2.81, 5.1], "color": "#ffb45e", "intensity": 46.8, "range": 4.6, "target": [4.98, 0.775, 5.1], "angle": 13.8, "decay": 1.4, "radius": 0.06, "layer": "lampe-placere", "soft": 0.45},
+    "balken-regina": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [4.76, 4.29, 7.5], "target": [4.76, 9, 7.5], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "soft": 0.8},
+    "balken-vita": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [6.02, 4.29, 7.5], "target": [6.02, 9, 7.5], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "soft": 0.8},
+    "balken-fides": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [11.24, 4.29, 7.5], "target": [11.24, 9, 7.5], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "soft": 0.8},
+    "balken-patiens": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [9.98, 4.0, 6.3], "target": [9.98, 9, 6.3], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "soft": 0.8},
+    "balken-audacia": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [11.24, 4.0, 6.3], "target": [11.24, 9, 6.3], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "soft": 0.8},
+    "balken-cautus": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [11.24, 3.71, 5.1], "target": [11.24, 9, 5.1], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "soft": 0.8},
+    "balken-prudens": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [11.24, 3.42, 3.9], "target": [11.24, 9, 3.9], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "soft": 0.8},
+    "balken-honor": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [9.98, 4.29, 7.5], "target": [9.98, 9, 7.5], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-honor", "soft": 0.8},
+    "balken-dominae": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [4.76, 4.0, 6.3], "target": [4.76, 9, 6.3], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-dominae", "soft": 0.8},
+    "balken-venia": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [6.02, 3.71, 5.1], "target": [6.02, 9, 5.1], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-venia", "soft": 0.8},
+    "balken-salus": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [6.02, 4.0, 6.3], "target": [6.02, 9, 6.3], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-salus", "soft": 0.8},
+    "balken-gloria": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [9.98, 3.42, 3.9], "target": [9.98, 9, 3.9], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-gloria", "soft": 0.8},
+    "balken-fortuna": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [6.02, 3.42, 3.9], "target": [6.02, 9, 3.9], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-fortuna", "soft": 0.8},
+    "balken-semper": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [9.98, 3.71, 5.1], "target": [9.98, 9, 5.1], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-semper", "soft": 0.8},
+    "balken-plus": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [4.76, 3.42, 3.9], "target": [4.76, 9, 3.9], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-plus", "soft": 0.8},
+    "balken-placere": {"type": "spot", "bake": "full", "bakedOnly": true, "position": [4.76, 3.71, 5.1], "target": [4.76, 9, 5.1], "color": "#ffc078", "intensity": 7, "range": 5, "angle": 40, "decay": 1.4, "radius": 0.03, "layer": "lampe-placere", "soft": 0.8},
+    "gang-unten": {"type": "point", "bake": "full", "bakedOnly": true, "position": [13.6, -0.7, -1.9], "color": "#7aa8e0", "intensity": 7, "range": 4.5, "radius": 0.2},
+    "kuchen": {"type": "point", "position": [8, 1.4, 2.85], "color": "#ffc890", "intensity": 1.1, "range": 2, "bake": "none"},
+    "saum-fenster": {"type": "sun", "position": [8.5, 6, -5], "target": [8, 1, 6], "color": "#9cb8f4", "intensity": 8, "figures": true},
+    "figuren-lampen": {"type": "sun", "position": [7, 9, 9], "target": [8, 1.1, 5], "color": "#ffbf86", "intensity": 1.3, "figures": true}
   }
 }
