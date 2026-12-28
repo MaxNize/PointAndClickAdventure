@@ -1,0 +1,43 @@
+// Licht und Zeiten im Festsaal: Regen in Woche 6, Sommernacht am Ende des Jahres. Lampe und Name auf dem Tisch gehen immer zusammen.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { evalCondition } from "@engine/core/state/conditions.ts";
+import { LAMPS } from "../../assets-src/festsaal-lampen/plan.ts";
+import { ROOT } from "../../tools/lib/alias.mjs";
+
+type Drive = { do: string; node?: string; light?: string };
+type Signal = { when: Parameters<typeof evalCondition>[0]; drives: Drive[] };
+type Light = { color: string; layer?: string; bake?: string };
+const read = <T>(name: string) => JSON.parse(readFileSync(`${ROOT}kapitel1/world3d/festsaal/${name}.json`, "utf8")) as T;
+const own = read<{ signals: Record<string, Signal> }>("lampen").signals, scenes = read<{ signals: Record<string, Signal> }>("szenen").signals, { lights } = read<{ lights: Record<string, Light> }>("lights");
+const HELPED = Object.keys(scenes).filter((n) => n.startsWith("lampe-")).map((n) => n.slice(6)), FEST = "k1.s2.w20";
+const on = (when: Signal["when"], flags: string[]) => evalCondition(when, { flags: new Set(flags), inventory: new Map() });
+const running = (flags: string[]) => Object.values(own).filter(({ when }) => on(when, flags)).flatMap(({ drives }) => drives);
+const STATES = [[], [FEST], [FEST, ...HELPED.map((n) => `rettung.${n}`)], ...HELPED.map((n) => [FEST, `rettung.${n}`]), ...HELPED.map((n) => [`rettung.${n}`])];
+
+test("FA-E-40: Lampe und Name auf dem Tisch haben in jedem Spielstand denselben Zustand", () => {
+  assert.equal(HELPED.length, 9);
+  for (const flags of STATES) for (const { id } of LAMPS) {
+    const lamp = scenes[`lampe-${id}`], name = own[`name-${id}`];
+    assert.equal(lamp ? on(lamp.when, flags) : true, name ? on(name.when, flags) : true, `${id} bei ${flags.join(", ") || "keinem Flag"}`);
+  }
+  for (const id of HELPED) assert.deepEqual(own[`name-${id}`]!.drives, [{ do: "show", node: `part:name-${id}` }]);
+});
+
+test("FA-E-34: Zu jeder Zeit ist genau eine der Schichten Regen und Sommernacht an, und die Aussicht passt dazu", () => {
+  for (const flags of STATES) {
+    const drives = running(flags), layers = new Set<string | undefined>(drives.flatMap((d) => (d.do === "light" ? [lights[d.light!]!.layer] : [])).filter((l) => l === "regen" || l === "sommernacht"));
+    const view = drives.filter((d) => d.do === "show" && d.node!.startsWith("part:aussicht-")).map((d) => d.node!.slice("part:aussicht-".length));
+    assert.deepEqual([[...layers], view], [[flags.includes(FEST) ? "sommernacht" : "regen"], [...layers]]);
+    for (const [name, { layer }] of Object.entries(lights)) if (layer && layers.has(layer)) assert.ok(drives.some((d) => d.light === name), `${name} geht nicht mit seiner Schicht an`);
+  }
+});
+
+test("FA-E-34: Warm sind nur Lampen und Kerzen, alles vom Fenster ist blauer als rot", () => {
+  const red = (hex: string) => parseInt(hex.slice(1, 3), 16), blue = (hex: string) => parseInt(hex.slice(5, 7), 16);
+  const warm = Object.entries(lights).filter(([, l]) => red(l.color) > blue(l.color)).map(([n]) => n);
+  assert.deepEqual(warm.filter((n) => !/^(schein-|tafel|kuchen|figuren-lampen)/.test(n)), []);
+  assert.deepEqual(Object.keys(lights).filter((n) => /^(fenster|himmel|dach|saum-fenster)/.test(n) && warm.includes(n)), []);
+  assert.equal(warm.filter((n) => n.startsWith("schein-")).length, LAMPS.length);
+});
