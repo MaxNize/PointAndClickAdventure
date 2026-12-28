@@ -4,6 +4,7 @@
 import { CustomToneMapping, NodeMaterial, NoColorSpace, QuadMesh, RenderTarget, SRGBColorSpace, UnsignedByteType } from "three/webgpu";
 import { renderOutput, texture, uv, vec2, vec4 } from "three/tsl";
 import built from "virtual:built-assets";
+import { itemModels } from "../../app/gameModels.ts";
 import { calmMotion } from "../../app/motion.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Game } from "../../app/startGame.ts";
@@ -31,7 +32,7 @@ export type Studio = {
 };
 
 function createStudio(game: Game): Studio {
-  const { ctx } = game, { renderer } = ctx, items = [...ctx.host.runtime.content.items.keys()].filter((id) => built.includes(id));
+  const { ctx } = game, { renderer } = ctx, items = itemModels(ctx.host.runtime.content).filter((id) => built.includes(id));
   const showcase = createShowcase(renderer, Math.max(1, items.length)), loaded = new Set<number>();
   const flat = new RenderTarget(4, 4, { type: UnsignedByteType, colorSpace: NoColorSpace, depthBuffer: false, generateMipmaps: false });
   // Dieselbe Farbabbildung wie im Spiel. Ausgelesen kommt bei WebGL2 die unterste Zeile zuerst.
