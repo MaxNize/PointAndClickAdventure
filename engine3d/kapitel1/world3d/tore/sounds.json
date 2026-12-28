@@ -23,6 +23,26 @@
         }
       ]
     },
+    "klang-tor-zu": {
+      "when": {
+        "all": [
+          {
+            "flag": "tore.fort"
+          },
+          {
+            "not": {
+              "flag": "tore.offen"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "tor-zu"
+        }
+      ]
+    },
     "klang-schloss": {
       "when": {
         "flag": "tore.schloss"
@@ -49,8 +69,12 @@
       "gain": 0.8
     },
     "tor": {
-      "sound": "tor-auf",
-      "gain": 0.7
+      "sound": "tor-rollt",
+      "gain": 0.85
+    },
+    "tor-zu": {
+      "sound": "tor-rollt-zu",
+      "gain": 0.85
     },
     "schloss": {
       "sound": "tuer-zu",

@@ -58,6 +58,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [figuren-neuer-stil.md](docs/figuren-neuer-stil.md) | eine Figur im neuen Stil bauen: Bausteine, Stofffamilien, Grenzen. Dazu `npm run figurenvorschau` und `npm run figurenbilder` |
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
+| [licht-tore.md](docs/licht-tore.md) | Licht an den Toren: Das Tor geht auf wie der Mond |
 | [licht-korridor.md](docs/licht-korridor.md) | Licht im Korridor: Schichten, Aussicht und Buntglas in beiden Farbwelten |
 | [licht-bibliothek.md](docs/licht-bibliothek.md) | Licht in der Bibliothek: Abglanz des Buchs, Seite, Gitter zum Magazin |
 | [licht-festsaal.md](docs/licht-festsaal.md) | Licht im Festsaal: Namenslampen, Inseln aus Licht, Regen und Sommernacht |

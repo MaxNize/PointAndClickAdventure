@@ -2,6 +2,7 @@
 // schräge Schichten und Risse, in denen tief innen Glut steht. Sie ruht: kein Pulsieren, kein Gesicht.
 import { IcosahedronGeometry, Vector3, type BufferGeometry, type DataTexture } from "three/webgpu";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { cracks } from "../../../assets-src/platz-huelle/cracks.ts";
 import { portions } from "../../world/steps.ts";
 import { clamp, smooth, STONE } from "./plan.ts";
 import { dress, EMBER } from "./shapes.ts";
@@ -13,22 +14,9 @@ export const FACE = { x: -64, y: -8, width: 128, height: 64, radius: 50, w: 1024
 /** Schichten liegen schräg, wie der Stein einst aufschlug */
 const LAYER = new Vector3(0.34, 0.93, 0.12).normalize();
 
-type P = readonly [number, number];
-/** Risse: Linie und größte Breite (m). Kein Riss schließt eine Zelle, sonst sähe der Stein aus wie ein Panzer. */
-const CRACKS: readonly { line: readonly P[]; wide: number }[] = [
-  { line: [[-9, 46], [-14, 37], [-3, 30], [-13, 18], [-6, 9], [-10, -6]], wide: 1.05 }, { line: [[18, 41], [24, 33], [14, 26], [21, 16], [18, 11]], wide: 0.75 }, { line: [[-38, 22], [-29, 14], [-35, 5], [-31, -4]], wide: 0.5 },
-  { line: [[-3, 30], [5, 27], [7, 20]], wide: 0.26 }, { line: [[-13, 18], [-21, 16], [-24, 20]], wide: 0.24 }, { line: [[33, 15], [40, 9], [37, 0]], wide: 0.34 }, { line: [[-6, 9], [2, 5]], wide: 0.2 },
-];
-/** Teilt jede Strecke mehrmals und schiebt die Mitte zur Seite: So bricht Stein. */
-function shatter(line: readonly P[], roll: () => number, times = 4): P[] {
-  let points = [...line];
-  for (let n = 0; n < times; n++) points = points.flatMap((b, i) => { const a = points[i - 1]; if (!a) return [b]; const dx = b[0] - a[0], dy = b[1] - a[1], off = (roll() - 0.5) * 0.56; return [[(a[0] + b[0]) / 2 - dy * off, (a[1] + b[1]) / 2 + dx * off] as const, b]; });
-  return points;
-}
-
 /** Rot Glut, Grün Ton des Steins, Blau Bruchkante im Schatten */
 export function* faceMap(): Generator<string, DataTexture> {
-  const { w, h } = FACE, cell = FACE.width / w, glow = new Float32Array(w * h), edge = new Float32Array(w * h), tone = field(w, h, cell, false), data = new Uint8Array(w * h * 4), roll = dice(7);
+  const { w, h } = FACE, cell = FACE.width / w, glow = new Float32Array(w * h), edge = new Float32Array(w * h), tone = field(w, h, cell, false), data = new Uint8Array(w * h * 4);
   for (const [nx, ny, amount] of [[9, 5, 0.12], [26, 15, 0.12], [80, 44, 0.09], [240, 130, 0.07]] as const) { addNoise(tone, nx, ny, amount, nx + 2); yield "Fels"; }
   const stamp = (x: number, y: number, wide: number) => {
     const ci = (x - FACE.x) / cell, cj = (y - FACE.y) / cell, reach = Math.ceil((wide * 2 + 1.6) / cell);
@@ -39,10 +27,7 @@ export function* faceMap(): Generator<string, DataTexture> {
       edge[at] = Math.max(edge[at]!, Math.exp(-((d / (wide * 1.5)) ** 2)));
     }
   };
-  for (const { line, wide } of CRACKS) {
-    const points = shatter(line, roll);
-    yield* portions("Risse", points.length - 1, 4, (i) => { const b = points[i + 1]!, a = points[i]!, k = i / (points.length - 1), size = wide * (0.35 + 0.65 * Math.sin(Math.PI * clamp(0.12 + 0.8 * k))) * (0.7 + 0.6 * roll()), many = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3); for (let n = 0; n < many; n++) stamp(a[0] + ((b[0] - a[0]) * n) / many, a[1] + ((b[1] - a[1]) * n) / many, size); });
-  }
+  for (const { points, sizes } of cracks()) yield* portions("Risse", sizes.length, 4, (i) => { const a = points[i]!, b = points[i + 1]!, many = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3); for (let n = 0; n < many; n++) stamp(a[0] + ((b[0] - a[0]) * n) / many, a[1] + ((b[1] - a[1]) * n) / many, sizes[i]!); });
   yield* portions("Fels", h, 64, (j) => { for (let i = 0; i < w; i++) {
     const at = j * w + i, x = FACE.x + i * cell, y = FACE.y + j * cell, band = (x * LAYER.x + y * LAYER.y) * 0.42 + tone.v[at]! * 5, layer = Math.abs((band % 1) - 0.5) * 0.4 + 0.3 * Math.abs(((band * 2.7) % 1) - 0.5);
     data.set([Math.min(1, glow[at]!) * 255, clamp(0.35 + tone.v[at]! + layer) * 255, edge[at]! * 255, 255], at * 4);
