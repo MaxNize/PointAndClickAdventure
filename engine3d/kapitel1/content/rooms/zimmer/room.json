@@ -3,8 +3,69 @@
   "id": "zimmer",
   "parts": {
     "waage": { "visibleIf": { "flag": "zeit.s2w3" } },
-    "waage-schief": { "visibleIf": { "all": [{ "flag": "zeit.s2w3" }, { "not": { "flag": "k1.r08.gleich" } }] } },
-    "waage-gleich": { "visibleIf": { "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.gleich" }] } },
+    "waage-schief": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "not": { "flag": "k1.r08.gleich" } },
+          { "not": { "flag": "k1.r08.splitter" } },
+          { "not": { "flag": "k1.r08.schale-buch" } },
+          { "not": { "flag": "k1.r08.schale-spange" } }
+        ]
+      }
+    },
+    "waage-halb-buch": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "flag": "k1.r08.schale-buch" },
+          { "not": { "flag": "k1.r08.schale-spange" } },
+          { "not": { "flag": "k1.r08.gleich" } }
+        ]
+      }
+    },
+    "waage-halb-spange": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s2w3" },
+          { "flag": "k1.r08.schale-spange" },
+          { "not": { "flag": "k1.r08.schale-buch" } },
+          { "not": { "flag": "k1.r08.gleich" } }
+        ]
+      }
+    },
+    "waage-gleich": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.gleich" }, { "not": { "flag": "k1.r08.splitter" } }]
+      }
+    },
+    "waage-medaille": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-medaille" }, { "not": { "flag": "k1.r08.gegeben" } }]
+      }
+    },
+    "waage-tuch": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-tuch" }, { "not": { "flag": "k1.r08.gegeben" } }]
+      }
+    },
+    "waage-buch": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-buch" }, { "not": { "flag": "k1.r08.gegeben" } }]
+      }
+    },
+    "waage-spange": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-spange" }, { "not": { "flag": "k1.r08.gegeben" } }]
+      }
+    },
+    "waage-spange-auf-buch": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.schale-buch" }, { "flag": "k1.r08.schale-spange" }]
+      }
+    },
+    "waage-silber": { "visibleIf": { "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.gegeben" }] } },
+    "waage-gold": { "visibleIf": { "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.splitter" }] } },
     "r08-wolltuch": {
       "visibleIf": {
         "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "wolltuch" } }, { "not": { "flag": "k1.r08.vorbei" } }]
@@ -21,11 +82,7 @@
     },
     "r08-haarspange": {
       "visibleIf": {
-        "all": [
-          { "flag": "zeit.s2w3" },
-          { "not": { "hasItem": "haarspange" } },
-          { "not": { "flag": "k1.r08.vorbei" } }
-        ]
+        "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "haarspange" } }, { "not": { "flag": "k1.r08.vorbei" } }]
       }
     }
   },
@@ -406,17 +463,16 @@
       "facing": "back",
       "verbs": {
         "look": [{ "type": "say", "text": "Mein Wolltuch. Mutter hat es gewebt." }],
-        "take": [{ "type": "say", "text": "Kratzig wie immer. Gut so." }, { "type": "addItem", "item": "wolltuch" }]
+        "take": [
+          { "type": "say", "text": "Kratzig wie immer. Gut so." },
+          { "type": "addItem", "item": "wolltuch" }
+        ]
       }
     },
     "hotspot-haarspange": {
       "name": "Haarspange",
       "visibleIf": {
-        "all": [
-          { "flag": "zeit.s2w3" },
-          { "not": { "hasItem": "haarspange" } },
-          { "not": { "flag": "k1.r08.vorbei" } }
-        ]
+        "all": [{ "flag": "zeit.s2w3" }, { "not": { "hasItem": "haarspange" } }, { "not": { "flag": "k1.r08.vorbei" } }]
       },
       "walkTo": { "x": 436, "y": 290 },
       "facing": "back",

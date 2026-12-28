@@ -40,7 +40,7 @@ Ein Raum wird immer bereit, denn der Kern steht schon darin. Jede Datei hat drei
 
 ## Für Pakete
 
-- `room(room)` darf ein Generator sein (`src/world/context.ts`). Er gibt nach jedem Stück dessen Namen her, dazwischen laufen Bilder. Nötig ist das, sobald der Aufbau länger als ein paar Millisekunden dauert.
+- `room(room)` darf ein Generator sein (`src/world/context.ts`). Er gibt nach jedem Stück dessen Namen her, dazwischen laufen Bilder. Nötig ist das, sobald der Aufbau länger als ein paar Millisekunden dauert. Für eine Szene der Regie gilt dasselbe (`inRoom` in `src/features/director/scene.ts`). Lange Schleifen teilt `portions` (`src/world/steps.ts`), das Muster dazu ist die Kulisse des Vorplatzes.
 - Zwischen zwei Schritten läuft das `update` aller Pakete. Melde dort also nichts halb Fertiges an. `undoableSteps` (`src/world/undoable.ts`) räumt bei Fehler und Abbruch auf.
 - Zeichnest du in ein eigenes Ziel, übersetze dafür in `warmed` vor (Beispiel: `src/features/effects/overlay.ts`). Sonst entstehen die Programme beim ersten Zeigen des Raums, und das Bild steht 100 bis 500 ms. Zeichnet es innerhalb der Bildkette, übersetze mit `deeper` (`src/world/warmPass.ts`) auf derselben Ebene, sonst passen die Programme manchmal nicht.
 - Übersetze Netz für Netz und prüfe dazwischen, ob gerade eine Fahrt läuft. Was three einmal begonnen hat, hält es nicht mehr an (`src/world/warmup.ts`, `src/ui/items/showcase.ts`).

@@ -59,5 +59,6 @@
     }
   ],
   "hotspots": { "hotspot-treppe": { "node": "hotspot:hotspot-treppe" } },
-  "passages": { "lehrgang": { "how": "blende", "ms": 600 } }
+  "passages": { "lehrgang": { "how": "blende", "ms": 600 } },
+  "parts": { "treppe": { "drives": [{ "do": "show", "node": "part:treppe" }] } }
 }

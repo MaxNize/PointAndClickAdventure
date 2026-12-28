@@ -4,7 +4,7 @@ type P2 = readonly [x: number, y: number];
 export type Flake = { x: number; y: number; h: number; sx: number; sy: number; /** eigener Ton, 0 bis 1 */ own: number; slope(x: number, y: number): readonly [number, number] };
 /** Höhlung als quadratische Form: xx, xy, yy (1/m). Wo sie klein ist, laufen die Abschläge lang. */
 export type Hollow = readonly [number, number, number];
-export type Cells = { flakes: readonly Flake[]; box: readonly [number, number, number, number]; hollow: Hollow; /** Höhe an einer Stelle */ at(x: number, y: number): number; /** Zellen, deren Rand hier liegen kann */ close(x: number, y: number, r: number): readonly Flake[]; size: number };
+export type Cells = { flakes: readonly Flake[]; box: readonly [number, number, number, number]; hollow: Hollow; /** Höhe an einer Stelle */ at(x: number, y: number): number; /** Zellen, deren Rand hier liegen kann */ close(x: number, y: number, r: number): readonly Flake[]; /** Abstand zum nächsten Grat, gemessen als Höhe bis zur zweiten Zelle (m) */ gap(x: number, y: number): number; size: number };
 
 /** Höhlung `deep` quer zu einer Richtung, längs davon nur ein Teil */
 export const along = (deep: number, [dx, dy]: P2, share: number): Hollow => { const l = Math.hypot(dx, dy), [c, s] = [dx / l, dy / l], low = deep * share; return [low * c * c + deep * s * s, (low - deep) * c * s, low * s * s + deep * c * c]; };
@@ -24,7 +24,7 @@ export function cells(roll: () => number, box: Cells["box"], size: number, slope
     for (let j = Math.max(0, cj - n); j <= Math.min(tall - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(wide - 1, ci + n); i++) out.push(grid[j * wide + i]);
     return out;
   };
-  return { flakes: grid, box, hollow, size, close, at: (x, y) => { let low = Infinity; for (const f of close(x, y, 0)) low = Math.min(low, value(f, hollow, x, y)); return low; } };
+  return { flakes: grid, box, hollow, size, close, at: (x, y) => { let low = Infinity; for (const f of close(x, y, 0)) low = Math.min(low, value(f, hollow, x, y)); return low; }, gap: (x, y) => { let low = Infinity, next = Infinity; for (const f of close(x, y, 0)) { const v = value(f, hollow, x, y); if (v < low) { next = low; low = v; } else if (v < next) next = v; } return next - low; } };
 }
 
 /** Schneidet vom Vieleck ab, wo `other` tiefer liegt als `own`. Der Unterschied ist linear, weil sich das Quadrat aufhebt. */
@@ -40,14 +40,14 @@ function clip(corners: readonly P2[], own: Flake, other: Flake, k: Hollow): P2[]
 const middle = (c: readonly P2[]): P2 => [c.reduce((s, p) => s + p[0], 0) / c.length, c.reduce((s, p) => s + p[1], 0) / c.length];
 const span = (c: readonly P2[], [x, y]: P2) => Math.max(...c.map((p) => Math.hypot(p[0] - x, p[1] - y)));
 /** Zerlegt ein Vieleck in die Zellen, die es berühren */
-function split(corners: readonly P2[], all: Cells): { corners: P2[]; flake: Flake }[] {
+export function pieces(corners: readonly P2[], all: Cells): { corners: P2[]; flake: Flake }[] {
   const at = middle(corners), near = all.close(at[0], at[1], span(corners, at));
   return near.flatMap((flake) => { let c: P2[] = [...corners]; for (const other of near) if (other !== flake && c.length > 2) c = clip(c, flake, other, all.hollow); return c.length > 2 ? [{ corners: c, flake }] : []; });
 }
 /** Jede kleine Zelle in jeder großen: Vielecke mit geraden Kanten, auf denen beide Höhen glatt sind */
 export function overlay(big: Cells, small: Cells): { corners: P2[]; one: Flake; two: Flake }[] {
   const [x0, y0, x1, y1] = big.box, side = 8, out: { corners: P2[]; one: Flake; two: Flake }[] = [];
-  for (let y = y0; y < y1; y += side) for (let x = x0; x < x1; x += side) for (const a of split([[x, y], [x + side, y], [x + side, y + side], [x, y + side]], big)) for (const b of split(a.corners, small)) out.push({ corners: b.corners, one: a.flake, two: b.flake });
+  for (let y = y0; y < y1; y += side) for (let x = x0; x < x1; x += side) for (const a of pieces([[x, y], [x + side, y], [x + side, y + side], [x, y + side]], big)) for (const b of pieces(a.corners, small)) out.push({ corners: b.corners, one: a.flake, two: b.flake });
   return out;
 }
 
