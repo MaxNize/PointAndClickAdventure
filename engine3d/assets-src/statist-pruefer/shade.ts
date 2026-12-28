@@ -2,6 +2,7 @@
 // Fläche verteilt, nirgends ganz schwarz und am Unterarm so, wie er im Spiel wirklich steht.
 import type { Kept } from "../kit/import/occlusion.ts";
 import type { Source, SourcePart } from "../kit/import/read.ts";
+import type { FreshPart } from "../kit/figur/shape.ts";
 
 /** Weicher Stoff und seine dunkelste Stelle. Unter Knopf und Hutband liegt ein Punkt ganz im Dunkeln, nach dem Kürzen zöge er schwarze Zacken über die Fläche. */
 const CLOTH: Readonly<Record<string, number>> = { robe: 0, aufschlag: 0, manschette: 0, schaerpe: 0.3, hemd: 0.35, hut: 0.86 };
@@ -34,8 +35,13 @@ export function clothShade(source: Source, plain: (s: Kept) => Float32Array): (s
     const { name, joint, weight, position } = part, least = CLOTH[name]!, all = plain({ part, keep: Uint32Array.from({ length: position.length / 3 }, (_, i) => i) });
     const out = softened(part, all.map((a) => Math.max(a, least)));
     if (ON_ARM.has(name)) for (let i = 0; i < out.length; i++) { let bent = 0; for (let k = i * 4; k < i * 4 + 4; k++) if (forearm.has(joint[k]!)) bent += weight[k]!; out[i]! *= 1 - UNDER_HEAD * bent; }
+    // Die vordere Kante des Schoßes steht steil zum Licht und perlte im Foyer. Dort weniger Glanz, der Saum bleibt.
+    const { second } = part as Partial<FreshPart>;
+    if (name === "robe" && second) for (let i = 0; i < out.length; i++) { const y = position[i * 3 + 1]!; if (y > 0.2 && y < 1.12) out[i]! *= 1 - 0.75 * Math.min(1, second[i * 2]! / 0.7); }
     done.set(part, out);
     return out;
   };
-  return (s) => (s.part.name in CLOTH ? Float32Array.from(s.keep, (v) => whole(s.part)[v]!) : plain(s));
+  /** Ärmelfutter: Tief im Ärmel liegt es im Dunkeln. Gerechnet wird mit freiem Arm, sonst leuchtete sein Rand im Aufschlag. */
+  const inSleeve = ({ part, keep }: Kept): Float32Array => plain({ part, keep }).map((a, i) => { let bent = 0; for (let k = keep[i]! * 4; k < keep[i]! * 4 + 4; k++) if (forearm.has(part.joint[k]!)) bent += part.weight[k]!; return a * (1 - 0.95 * bent); });
+  return (s) => (s.part.name === "futter" ? inSleeve(s) : s.part.name in CLOTH ? Float32Array.from(s.keep, (v) => whole(s.part)[v]!) : plain(s));
 }

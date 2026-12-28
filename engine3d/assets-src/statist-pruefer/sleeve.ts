@@ -15,7 +15,7 @@ const HANGS: Readonly<Record<Side, number>> = { r: 3.95, l: 3.05 };
 const round = keyed([[0, 0.0435], [0.35, 0.0435], [0.7, 0.0425], [1, 0.0445], [1.3, 0.0455], [1.7, 0.0475], [1.95, 0.0485]]), hang = keyed([[1.0, 0], [1.35, 0.0055], [1.7, 0.013], [1.95, 0.019]]);
 export const CUFF = { from: 1.765, to: 1.905 } as const;
 /** Abstand des Futters vom Ärmel: Es liegt innen, bis der Ärmel endet, und schließt dann an die Innenseite des Aufschlags an */
-const INNER = keyed([[1.45, -0.0022], [1.892, -0.0022], [1.905, -0.0008], [1.909, 0.0003], [1.9165, 0.0014]]);
+const INNER = keyed([[1.45, -0.0022], [1.892, -0.0022], [1.905, -0.0008], [1.913, 0.0002]]);
 /** Bis hierher reicht die Hemdmanschette. Links liegt die Kante des Klemmbretts davor, dort ist sie 4 mm kürzer. */
 const WRIST: Readonly<Record<Side, number>> = { r: 1.955, l: 1.936 };
 
@@ -76,7 +76,7 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing, c
     cloth.grid(52, 84, hand(sleeveAt(arm, side)), { closed: true });
     evenWeave(cloth, from, 53);
     // Futter, so weit man in den Ärmel sieht. Am Ende steigt es in den Aufschlag hinein, sonst schaute zwischen beiden der Raum durch.
-    lining.grid(40, 12, hand((u, v) => { const t = mix(1.45, CUFF.to + 0.0115, 1 - (1 - v) ** 2); return around(arm, side, turned(u), t, INNER(t)); }), { closed: true, flip: true });
+    lining.grid(40, 12, hand((u, v) => { const t = mix(1.45, CUFF.to + 0.008, 1 - (1 - v) ** 2); return around(arm, side, turned(u), t, INNER(t)); }), { closed: true, flip: true });
     // Aufschlag: umgelegter Stoff mit runder Kante oben und unten
     cuff.cloth(60, 7, hand((u, v) => around(arm, side, turned(u), mix(CUFF.from, CUFF.to + 0.012, v), 0.0032 + 0.0012 * Math.sin(Math.PI * v) + groove(0.004 - Math.min(v, 1 - v) * 0.032) * 0.5)), { thick: 0.0024, closed: true, open: "ou" });
     // Hemdmanschette um das Handgelenk, vorn ein wenig zu sehen
