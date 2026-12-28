@@ -73,7 +73,7 @@ function age(kit: Kit, g: BufferGeometry): BufferGeometry {
   kit.paint(g, { tone: -0.35, where: ([x, y, z]) => clamp((noise(x * 6, y * 8, z * 5 + 40) - 0.55) * 2.4) });
   // Abrieb: Kanten durchgehend, auf den Flächen Schrammen und was beim Tragen am Rock streift
   kit.paint(g, { wear: 0.5, where: ([x, y]) => clamp(noise(x * 26, y * 5, 7) - 0.62) * 2.4 });
-  kit.paint(g, { wear: 0.78, tone: 0.2, where: (p) => near(toEdge(p), 0.019) * clamp(2.6 * noise(p[0] * 11, p[1] * 11, p[2] * 11 + 6) - 0.55) });
+  kit.paint(g, { wear: 0.85, tone: 0.25, where: (p) => near(toEdge(p), 0.019) * clamp(2.6 * noise(p[0] * 11, p[1] * 11, p[2] * 11 + 6) - 0.25) });
   // In den Dellen sammelt sich Schmutz, ihr Rand ist blank gerieben
   kit.paint(g, { dirt: 0.5, tone: -0.3, where: ([x, y, z]) => near(Math.abs(z) - FACE, 0.03) * clamp(dented(x, y, sideOf(z)).share * 1.4 - 0.6) });
   return kit.paint(g, { tone: -0.5, dirt: 0.5, where: ([x, y]) => clamp(1 - (y + H / 2) / 0.11) * (0.4 + 0.8 * noise(x * 9, y * 12, 2)) });
