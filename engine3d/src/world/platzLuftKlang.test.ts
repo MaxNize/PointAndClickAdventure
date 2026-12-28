@@ -1,4 +1,4 @@
-// Die Luft am Platz: Im Tor reißt alles von draußen mit dem Tageslicht ab, nachts bleibt nur ein wenig Wind, und am Tag setzt selten eine Wache ihre Lanze auf. Gespielt in der echten Regie.
+// Die Luft am Platz: Im Tor reißen draußen und das ferne Lied mit dem Tageslicht ab, nachts bleibt nur ein wenig Wind, und am Tag setzt selten eine Wache ihre Lanze auf. Gespielt in der echten Regie.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MID } from "../../assets-src/platz-huelle/plan.ts";
@@ -23,7 +23,7 @@ const loud = (key: string) => { const { gain, sound } = room.sounds[key]!; retur
 const NIGHT = ["platz.betreten", "gebet.beginnt", "gebet.gesprochen", "k1.s2.nacht"];
 const EXPECTED: [string, string[], string[]][] = [
   ["draußen vor dem Tor", [`szene.${SCENE}`], ["draussen", "incendium", "lied"]],
-  ["im Tor", [`szene.${SCENE}`, `szene.${SCENE}.im-tor`], ["incendium", "lied"]],
+  ["im Tor", [`szene.${SCENE}`, `szene.${SCENE}.im-tor`], ["incendium"]],
   ["der Blick hebt sich", [`szene.${SCENE}`, `szene.${SCENE}.im-tor`, `szene.${SCENE}.auf-dem-platz`], [...FIRES, "incendium", "lied"]],
   ["auf dem Platz", ["platz.betreten"], DAY],
   ["im Gebet", ["platz.betreten", "gebet.beginnt"], DAY.filter((k) => k !== "lied")],
@@ -81,23 +81,23 @@ function enter(t: { after(fn: () => void): void }, flags: readonly string[] = []
   run(10, () => stage.active.id === ROOM);
   return { game, run, heard, keys, playing: () => runtime.state.cutscenes.includes(SCENE), of: (key: string) => heard.filter((h) => h.key === key).map((h) => `${h.on ? "+" : "-"}${h.at.toFixed(1)}`) };
 }
-test("FA-E-36: Bei der Ankunft klingt es erst draußen, dann bricht es ab, und der Wind des Platzes kommt nach der Szene, alles genau einmal", (t) => {
+test("FA-E-36: Bei der Ankunft klingt es erst draußen, dann bricht es mit dem Lied ab, das Lied kommt mit dem Blick auf den Platz zurück und der Wind nach der Szene", (t) => {
   const { run, keys, playing, of, heard } = enter(t);
   run(60, () => !playing() && heard.some((h) => h.key === "wind"));
-  assert.deepEqual([of("draussen"), of("feuer-5"), of("incendium"), of("lied")], [["+0.0", `-${marks["im-tor"]!.toFixed(1)}`], [`+${marks["auf-dem-platz"]!.toFixed(1)}`], ["+0.0"], ["+0.0"]]);
+  assert.deepEqual([of("draussen"), of("feuer-5"), of("incendium"), of("lied")], [["+0.0", `-${marks["im-tor"]!.toFixed(1)}`], [`+${marks["auf-dem-platz"]!.toFixed(1)}`], ["+0.0"], ["+0.0", `-${marks["im-tor"]!.toFixed(1)}`, `+${marks["auf-dem-platz"]!.toFixed(1)}`]]);
   assert.equal(of("wind").length, 1);
   assert.ok(heard.find((h) => h.key === "wind")!.at > 20);
   assert.deepEqual(keys(), DAY);
 });
 test("FA-E-36: Wer die Ankunft überspringt, hört sofort den Platz und nichts mehr von draußen", (t) => {
-  for (const sec of [1, 5, 13]) {
+  for (const [sec, lied] of [[1, ["+0.0"]], [5, ["+0.0", "-3.0", "+5.0"]], [13, ["+0.0", "-3.0", "+11.0"]]] as const) {
     const { game, run, keys, playing, of } = enter(t);
     run(sec);
     assert.ok(playing(), `${sec} s`);
     game.skip();
     run(1);
     assert.ok(!playing());
-    assert.deepEqual([keys(), of("draussen").length, of("wind").length], [DAY, 2, 1], `${sec} s`);
+    assert.deepEqual([keys(), of("draussen").length, of("wind").length, of("lied")], [DAY, 2, 1, lied], `${sec} s`);
   }
 });
 test("FA-E-36: Wer mitten auf dem Platz lädt oder in den Raum zurückkehrt, hört ihn ohne die Ankunft", (t) => {

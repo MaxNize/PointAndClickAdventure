@@ -10,9 +10,25 @@
   "signals": {
     "klang-lied": {
       "when": {
-        "not": {
-          "flag": "gebet.beginnt"
-        }
+        "all": [
+          {
+            "not": {
+              "flag": "gebet.beginnt"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "flag": "szene.platz-ankunft.im-tor"
+                }
+              },
+              {
+                "flag": "szene.platz-ankunft.auf-dem-platz"
+              }
+            ]
+          }
+        ]
       },
       "drives": [
         {
