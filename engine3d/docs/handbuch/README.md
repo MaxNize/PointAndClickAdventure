@@ -59,6 +59,7 @@ Drei Dinge sind anders, als man es von 3D-Spielen kennt:
 |---|---|
 | das Spiel oder die Demo starten | [Spielen und prüfen](02-spielen-und-pruefen.md#starten) |
 | direkt in einen Raum springen | [Adresszusätze](02-spielen-und-pruefen.md#direkt-an-eine-stelle-springen) |
+| den Prolog online stellen oder zurücknehmen | [Online stellen](04-online-stellen.md) |
 | etwas melden, das nicht stimmt | [Rückmeldung geben](02-spielen-und-pruefen.md#eine-brauchbare-rückmeldung) |
 | wissen, was ein Begriff heißt | [Begriffe](01-ueberblick.md#begriffe) |
 | ein Bild für einen Raum liefern | [Vorlagen liefern](03-vorlagen-liefern.md#ein-raum) |
