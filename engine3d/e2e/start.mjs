@@ -131,7 +131,8 @@ async function walk(page) {
 async function skipOpening(page) {
   const runs = () => page.locator("[data-testid=opening]:not(.card--gone)").count();
   for (let i = 0; i < 4; i++) { await page.mouse.click(960, 540); await page.keyboard.press("Escape"); }
-  if ((await page.locator("[data-testid=hold] [role=status]").textContent({ timeout: 5000 })) !== "Halten zum Überspringen") throw new Error("Kurz gedrückt fehlt der Hinweis zum Überspringen");
+  // Das Feld steht schon da, während der Text noch einblendet: auf den Text warten, nicht auf das Feld.
+  await page.locator("[data-testid=hold] [role=status]", { hasText: /^Halten zum Überspringen$/ }).waitFor({ state: "attached", timeout: 5000 }).catch(() => { throw new Error("Kurz gedrückt fehlt der Hinweis zum Überspringen"); });
   await holdToSkip(page);
   await page.waitForTimeout(1000);
   if (!(await runs())) throw new Error("Einmal halten beendet die ganze Eröffnung statt nur das Zitat");

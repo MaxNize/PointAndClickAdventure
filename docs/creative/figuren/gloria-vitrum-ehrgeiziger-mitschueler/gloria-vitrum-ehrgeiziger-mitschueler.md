@@ -11,7 +11,7 @@
 ## Was feststeht
 
 - **Gerettet:** Vita löst die schwere Aufgabe rechtzeitig und glänzt, er wird nur Zweiter und nicht Talent *(Fabian, aus einem KI-Vorschlag, 2026-12-10)*.
-- **Nicht gerettet:** Vita nimmt die leichte Aufgabe, oder die Sanduhr läuft ab. Dann fällt er auf *(Fabian, 2026-12-23)*. Er wird Talent, scheitert, wird beim Beten zu Gold und gilt als „heilig geworden“ *(Treffen, 2026-12-12)*.
+- **Nicht gerettet:** Vita nimmt die leichte Aufgabe, oder die Sanduhr läuft ab. Dann fällt er auf *(Fabian, 2026-12-23)*. Er wird Talent, scheitert, wird beim Beten zu Gold und gilt als „heilig geworden“ *(Treffen, 2026-12-12)*. Danach entsteht nach einer Frage im Unterricht eine Pause, in der er sich sonst gemeldet hätte. Dann sagt jemand: „Der ist heilig geworden.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 - **Auf der Jahresabschlussfeier** sagt er Vita einen kurzen Satz, wenn er gerettet ist *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 - **In Kapitel 3 (K3-R03),** wenn gerettet: Beim Hinausschleichen hat er die Tür zum Keller vorbereitet *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 
@@ -43,7 +43,3 @@
 ## Offen
 
 *(keine offenen Fragen zur Figur)*
-
-## Ideen (KI-Vorschlag)
-
-- Nicht gerettet bleibt nach einer Frage im Unterricht eine Pause, in der er sich sonst gemeldet hätte.

@@ -11,7 +11,7 @@
 ## Was feststeht
 
 - **Gerettet:** Er bleibt an der Akademie und schenkt Vita zum Dank das Heilkraut für K1-R06 *(Fabian, aus einem KI-Vorschlag, 2026-12-11)*.
-- **Nicht gerettet:** Vita hat den Brief ganz gelesen. Er ist so verletzt, dass er ihn ungelesen einsteckt und ihr nicht glaubt. Vor der Abreise geht er zum Meteor und gibt dort in einem einzigen Gebet seine Seele für seine Mutter. Zu Hause kommt er nie an *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
+- **Nicht gerettet:** Vita hat den Brief ganz gelesen. Er ist so verletzt, dass er ihn ungelesen einsteckt und ihr nicht glaubt. Vor der Abreise geht er zum Meteor und gibt dort in einem einzigen Gebet seine Seele für seine Mutter. Zu Hause kommt er nie an *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*. In Kapitel 2 liegt noch ein Brief seiner Mutter an ihn in der Post, ungeöffnet *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 - **Der Brief** riecht nach Kräutern. Salus erkennt ihn am Kräuterzweig im Siegel und am Thymian (K1-R07) *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 - **Auf der Jahresabschlussfeier** sagt er Vita einen kurzen Satz, wenn er gerettet ist *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 - **In Kapitel 3 (K3-R03),** wenn gerettet: Beim Hinausschleichen zeigt er Vita am Ausgang den Weg, auf dem Waren gebracht werden *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
