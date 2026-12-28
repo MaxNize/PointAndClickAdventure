@@ -10,7 +10,7 @@ import { portal } from "../pruefungssaal-huelle/stone.ts";
 import { sheet } from "../werkstatt-huelle/masonry.ts";
 import { plate } from "../werkstatt-huelle/timber.ts";
 import { plaster, rim, type Patch } from "../zimmer-huelle/plaster.ts";
-import { DOOR, FRONT, LAP, ROOM, SUNK } from "./measures.ts";
+import { DOOR, FRONT, LAP, ROOM, SKIN, START, SUNK } from "./measures.ts";
 
 const { w: W, h: H } = ROOM;
 type Side = "back" | "left" | "right" | "front";
@@ -32,7 +32,7 @@ const besides = (a: number, b: number, y: number, gap?: Gap): V2[] => (gap && y 
 /** Eine Wand aus Quadern: Jeder steht ein wenig anders vor, unten nass und dunkel. `gap` bleibt frei. */
 function ashlar(kit: Kit, length: number, seed: string, gap?: Gap): BufferGeometry[] {
   const random = kit.rng(`quader-${seed}`), out: BufferGeometry[] = [];
-  for (let r = 0; r * COURSE < H; r++) for (let x = -LAP - (r % 2) * STONE * 0.5; x < length + LAP;) {
+  for (let r = 0; r * COURSE < H; r++) for (let x = START - (r % 2) * STONE * 0.5; x < length - START;) {
     const w = STONE * (0.75 + random() * 0.6), y = r * COURSE - SUNK * (r ? 0 : 1), h = COURSE + (r ? 0 : SUNK);
     for (const [a, b] of besides(x, x + w, y, gap)) if (b - a > 0.06) {
       const g = kit.place(slab(kit, b - a - 0.012, h - 0.012, 0.16, { bevel: 0.016, rows: 2 }), { at: [(a + b) / 2, y + h / 2, -0.06 + random() * 0.02], rotate: [(random() - 0.5) * 1.4, (random() - 0.5) * 1.4, 0] });
@@ -54,8 +54,10 @@ function canvas(kit: Kit): { putz: BufferGeometry[]; stein: BufferGeometry[] } {
 /** Steinplatten in Bahnen quer durch den Raum, der Hauptweg ist blank getreten */
 function floor(kit: Kit): BufferGeometry[] {
   const random = kit.rng("platten"), deep = 0.55, out: BufferGeometry[] = [];
-  for (let r = 0; r * deep < FRONT + 0.2; r++) for (let x = -LAP - random() * 0.5; x < W + LAP;) {
-    const w = 0.55 + random() * 0.5, g = kit.place(slab(kit, w - 0.012, deep - 0.012, 0.09, { bevel: 0.01, rows: 2 }), { at: [x + w / 2, -0.045 - random() * 0.005, (r + 0.5) * deep], rotate: [-90 + (random() - 0.5) * 0.5, (random() - 0.5) * 0.5, 0] });
+  for (let r = 0; r * deep < FRONT + 0.2; r++) for (let x = START - random() * 0.5; x < W - START;) {
+    const w = 0.55 + random() * 0.5, cut = Math.max(0, -LAP - x), stone = slab(kit, w - cut - 0.012, deep - 0.012, 0.09, { bevel: 0.01, rows: 2 });
+    // Abgeschnitten wird vor dem Drehen, so liegt der sichtbare Teil der Platte, wo er lag.
+    const g = kit.place(cut ? kit.place(stone, { at: [cut / 2, 0, 0] }) : stone, { at: [x + w / 2, -0.045 - random() * 0.005, (r + 0.5) * deep], rotate: [-90 + (random() - 0.5) * 0.5, (random() - 0.5) * 0.5, 0] });
     kit.paint(g, { tone: -0.35 + random() * 0.6, wear: 0.05, dirt: 0.15 });
     out.push(own(kit.paint(g, { tone: 0.5, wear: 0.3, where: ([, , z]) => Math.max(0, 1 - Math.abs(z - 5.3) / 1) * 0.7 })));
     x += w;
@@ -64,21 +66,24 @@ function floor(kit: Kit): BufferGeometry[] {
 }
 function ceiling(kit: Kit): BufferGeometry[] {
   const random = kit.rng("decke"), wide = 0.3, long = FRONT + 0.4, out: BufferGeometry[] = [];
-  for (let x = -LAP; x < W + LAP; x += wide) out.push(own(kit.place(plankOf(kit, wide - 0.006, long, 0.03, { bevel: 0.004, rows: 16, ends: false, tone: -0.4 + random() * 0.6 }), { at: [x + wide / 2, H + 0.015, long / 2 - 0.2], rotate: [90, 0, 0] })));
+  for (let x = START; x < W - START; x += wide) {
+    const from = Math.max(x, -LAP), to = Math.min(x + wide, W + LAP);
+    out.push(own(kit.place(plankOf(kit, to - from - 0.006, long, 0.03, { bevel: 0.004, rows: 16, ends: false, tone: -0.4 + random() * 0.6 }), { at: [(from + to) / 2, H + 0.015, long / 2 - 0.2], rotate: [90, 0, 0] })));
+  }
   return out;
 }
 /** Zweite Haut hinter allen Flächen: dicht, und in den Fugen dunkel. In der Türöffnung ist sie offen. */
 const skin = (kit: Kit): BufferGeometry[] => [
-  kit.place(plate(kit, W + 1.6, H + 0.6), { at: [W / 2, H / 2, -0.04] }),
+  kit.place(plate(kit, W + 2 * SKIN, H + 0.6), { at: [W / 2, H / 2, -0.04] }),
   kit.place(sheet(kit, box(-0.5, FRONT + 0.5, -0.3, H + 0.3), [hole().reverse()], 9), { at: [-0.1, 0, FRONT], rotate: [0, 90, 0] }),
   kit.place(plate(kit, FRONT + 1.6, H + 0.6), { at: [W + 0.1, H / 2, FRONT / 2], rotate: [0, -90, 0] }),
-  kit.place(plate(kit, W + 1.6, FRONT + 1.6), { at: [W / 2, -0.07, FRONT / 2], rotate: [-90, 0, 0] }),
-  kit.place(plate(kit, W + 1.6, FRONT + 1.6), { at: [W / 2, H + 0.05, FRONT / 2], rotate: [90, 0, 0] }),
+  kit.place(plate(kit, W + 2 * SKIN, FRONT + 1.6), { at: [W / 2, -0.07, FRONT / 2], rotate: [-90, 0, 0] }),
+  kit.place(plate(kit, W + 2 * SKIN, FRONT + 1.6), { at: [W / 2, H + 0.05, FRONT / 2], rotate: [90, 0, 0] }),
 ].map((g) => own(kit.paint(g, { tone: -1, dirt: 1 })));
 
 export default defineAsset({
   id: "magazin-huelle",
-  budget: { triangles: 70000, size: [14, 4.8, 11.3], tolerance: 0.2 },
+  budget: { triangles: 70000, size: [13.6, 4.8, 11.3], tolerance: 0.2 },
   build(kit) {
     kit.ambient({ distance: 0.4, growth: 0.04, detail: 0.2, ground: false, wall: false });
     const at = (side: Side) => (g: BufferGeometry) => kit.place(g, STAND[side]), { putz, stein } = canvas(kit);

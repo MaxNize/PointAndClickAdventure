@@ -3,8 +3,12 @@
 export const ROOM = { w: 10, d: 8, h: 5 } as const;
 /** Boden, Decke und Seitenwände laufen über den Grundriss hinaus, erst dahinter steht die Vorderwand (Drehen und Zoomen). */
 export const FRONT = ROOM.d + 1.8;
-/** So weit stecken Wände im Boden und laufen über die Ecken hinaus, damit kein Licht durch Fugen fällt */
-export const SUNK = 0.08, LAP = 0.4;
+/** So weit stecken Wände im Boden und laufen über die Ecken hinaus, damit kein Licht durch Fugen fällt. Weniger als die 40 cm der
+ *  Wände, in denen die Türen stehen: Dahinter liegen Lehrgang und Magazin, und was dort hineinragt, zeigt die Türfahrt als Strich.
+ *  Durch die Fugen der Quader im Magazin sieht man noch 10 cm tiefer, bis auf seine zweite Haut. */
+export const SUNK = 0.08, LAP = 0.25;
+/** So weit hinter den Seitenwänden endet die zweite Haut von Rückwand, Boden und Decke: hinter der Haut der Seitenwände (6 cm), aber in der Wand */
+export const SKIN = 0.15;
 /** Links die Tür zum Lehrgang, rechts das Gitter zum Magazin, beide auf gleicher Höhe */
 export const DOOR = { z: 1.15, half: 0.55, height: 2.35, deep: 0.4 } as const;
 /** Steinsockel aus zwei Lagen Quadern */

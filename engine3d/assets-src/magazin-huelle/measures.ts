@@ -5,8 +5,13 @@ export const ROOM = { w: 12, d: 7, h: 4.2 } as const;
 export const FRONT = ROOM.d + 1.8;
 /** Bis hier sieht die Kamera die Rückwand, darüber verdecken sie die Deckenbalken */
 export const TOP_LIMIT = 4.09;
-/** So weit stecken Wände im Boden und laufen über die Ecken hinaus, damit kein Licht durch Fugen fällt */
-export const SUNK = 0.08, LAP = 0.4;
+/** So weit stecken Wände im Boden und laufen über die Ecken hinaus, damit kein Licht durch Fugen fällt. Weniger als die 40 cm der
+ *  Wand zur Bibliothek: Was dort hineinragt, zeigt die Türfahrt als Strich. Bei 34 cm steht deren zweite Haut. */
+export const SUNK = 0.08, LAP = 0.3;
+/** So weit hinter den Seitenwänden endet die zweite Haut von Rückwand, Boden und Decke: hinter der Haut der Seitenwände (10 cm), aber in der Wand */
+export const SKIN = 0.15;
+/** Hier beginnt das Muster aus Quadern, Platten und Brettern. Platten und Bretter, die zur Bibliothek hin über `LAP` hinausliefen, sind abgeschnitten. */
+export const START = -0.4;
 /** Gitter zur Bibliothek in der linken Wand */
 export const DOOR = { z: 4.9, half: 0.55, height: 2.35, deep: 0.4 } as const;
 

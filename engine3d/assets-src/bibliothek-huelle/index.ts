@@ -6,12 +6,12 @@ import { defineAsset } from "../kit/index.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { slab } from "../lehrsaal-huelle/slab.ts";
-import { portal } from "../pruefungssaal-huelle/stone.ts";
+import { facing, portal } from "../pruefungssaal-huelle/stone.ts";
 import { sheet } from "../werkstatt-huelle/masonry.ts";
 import { plate } from "../werkstatt-huelle/timber.ts";
 import { plaster, rim, type Patch } from "../zimmer-huelle/plaster.ts";
 import { carpet } from "./carpet.ts";
-import { DOOR, FRONT, HATCH, LAP, PLINTH, RACK, ROOM, SUNK } from "./measures.ts";
+import { DOOR, FRONT, HATCH, LAP, PLINTH, RACK, ROOM, SKIN, SUNK } from "./measures.ts";
 import { ceiling, floor, frame, shaftTop } from "./timber.ts";
 
 const { w: W, h: H } = ROOM;
@@ -42,16 +42,17 @@ const PATCHES: Partial<Record<Side, Patch[]>> = {
   back: [{ at: [7.2, 3.5], r: [0.3, 0.34], seed: "plan" }, { at: [9.45, 2.7], r: [0.2, 0.42], seed: "schild" }, { at: [6.5, 1.0], r: [0.16, 0.2], seed: "sockel" }],
   right: [{ at: [2.1, 3.2], r: [0.24, 0.34], seed: "gitter" }], left: [{ at: [FRONT - 2.2, 3.4], r: [0.3, 0.3], seed: "tuer" }],
 };
-/** Sockel aus zwei Lagen Quadern, oben eine Deckplatte */
+/** Sockel aus zwei Lagen Quadern, oben eine Deckplatte. Hinten endet beides am Putz: Guttas Nische im Lehrgang ist von der anderen Seite 38 cm tief in dieselbe Wand gebaut. */
 function plinth(kit: Kit, from: number, to: number, seed: string): BufferGeometry[] {
   const random = kit.rng(`sockel-${seed}`), out: BufferGeometry[] = [], high = (PLINTH.high - 0.07) / 2;
   for (let r = 0; r < 2; r++) for (let x = from; x < to - 0.02;) {
     const w = Math.min(0.5 + random() * 0.35, to - x), rest = to - x - w < 0.2 ? to - x : w;
-    const g = kit.place(slab(kit, rest - 0.008, high - 0.008, 0.14, { bevel: 0.014, rows: 2 }), { at: [x + rest / 2, (r + 0.5) * high, PLINTH.deep - 0.07 + random() * 0.012], rotate: [0, (random() - 0.5) * 0.8, 0] });
+    const proud = PLINTH.deep + random() * 0.012, d = proud - 0.004;
+    const g = kit.place(slab(kit, rest - 0.008, high - 0.008, d, { bevel: 0.014, rows: 2 }), { at: [x + rest / 2, (r + 0.5) * high, proud - d / 2], rotate: [0, (random() - 0.5) * 0.8, 0] });
     out.push(own(kit.paint(kit.paint(g, { tone: -0.35 + random() * 0.55, wear: 0.15 }), { tone: -0.6, dirt: 0.4, where: ([, y]) => Math.max(0, 1 - y / 0.3) * 0.8 })));
     x += rest;
   }
-  out.push(own(kit.paint(kit.place(kit.bevelBox(to - from, 0.07, 0.17, { bevel: 0.014, segments: 1, rim: 0 }), { at: [(from + to) / 2, PLINTH.high - 0.035, 0.005] }), { tone: 0.1, wear: 0.3 })));
+  out.push(own(kit.paint(facing(kit.place(kit.bevelBox(to - from, 0.07, 0.103, { bevel: 0.014, segments: 1, rim: 0 }), { at: [(from + to) / 2, PLINTH.high - 0.035, 0.0385] }), [0, 0, 1], -0.5), { tone: 0.1, wear: 0.3 })));
   return out;
 }
 
@@ -71,18 +72,18 @@ function oneWall(kit: Kit, side: Side, parts: Parts): void {
 }
 /** Zweite Haut hinter allen Flächen: dicht, und in den Fugen dunkel. Offen sind nur die Türen und die Luke. */
 function skin(kit: Kit): BufferGeometry[] {
-  const { x, z, half: h } = HATCH;
+  const { x, z, half: h } = HATCH, w = W + 2 * SKIN;
   return [
-    kit.place(plate(kit, W + 1.6, H + 0.6), { at: [W / 2, H / 2, -0.06] }),
+    kit.place(plate(kit, w, H + 0.6), { at: [W / 2, H / 2, -0.06] }),
     ...(["left", "right"] as const).map((side) => kit.place(sheet(kit, box(-0.5, FRONT + 0.5, -0.3, H + 0.3), [hole(doorAt(side)).reverse()], 9), { at: side === "left" ? [-0.06, 0, FRONT] : [W + 0.06, 0, 0], rotate: STAND[side].rotate })),
-    kit.place(plate(kit, W + 1.6, FRONT + 1.6), { at: [W / 2, -0.09, FRONT / 2], rotate: [-90, 0, 0] }),
-    kit.place(sheet(kit, box(-0.8, W + 0.8, -0.8, FRONT + 0.8), [box(x - h, x + h, z - h, z + h).reverse()], 9), { at: [0, H + 0.05, 0], rotate: [90, 0, 0] }),
+    kit.place(plate(kit, w, FRONT + 1.6), { at: [W / 2, -0.09, FRONT / 2], rotate: [-90, 0, 0] }),
+    kit.place(sheet(kit, box(-SKIN, W + SKIN, -0.8, FRONT + 0.8), [box(x - h, x + h, z - h, z + h).reverse()], 9), { at: [0, H + 0.05, 0], rotate: [90, 0, 0] }),
   ].map((g) => own(kit.paint(g, { tone: -1, dirt: 1 })));
 }
 
 export default defineAsset({
   id: "bibliothek-huelle",
-  budget: { triangles: 130000, size: [12, 5.8, 11.6], tolerance: 0.5 },
+  budget: { triangles: 130000, size: [10.8, 5.8, 11.6], tolerance: 0.5 },
   build(kit) {
     kit.ambient({ distance: 0.4, growth: 0.04, detail: 0.2, ground: false, wall: false });
     const parts: Parts = { plaster: [], stone: [], bricks: [] };
