@@ -99,6 +99,23 @@ test("FA-E-69: gespeichert an Station 2, geladen und weitergezählt: „angekomm
   assert.deepEqual(second.log, ["figur-gast 1000", "+counter.runde.3", "kugel 1"], "sie geht von Station 2 los");
 });
 
+test("FA-E-69: ändert sich die Zahl der Stationen, läuft „angekommen“ in alten Ständen bei mehr ein zweites Mal, bei weniger gar nicht mehr", () => {
+  /** Wie oft „angekommen“ lief: vor dem Speichern mit 3 Stationen und nach dem Laden mit `stations` */
+  const reload = (steps, stations) => {
+    const store = memorySaveStore(), arrived = [{ type: "clearFlag", flag: "da" }, { type: "setFlag", flag: "da" }];
+    const old = play({ store, arrived }), game = play({ store, arrived, stations });
+    old.run(...Array(steps).fill(ADVANCE));
+    assert.deepEqual(old.rt.dispatch({ type: "save" }), { ok: true });
+    assert.deepEqual(game.rt.dispatch({ type: "load" }), { ok: true });
+    game.log.length = 0;
+    game.run(...Array(5).fill(ADVANCE));
+    return [old, game].map(({ log }) => log.filter((e) => e === "+da").length);
+  };
+  assert.deepEqual([reload(3, 3), reload(2, 3)], [[1, 0], [0, 1]], "gleich viele Stationen");
+  assert.deepEqual(reload(3, 4), [1, 1], "mehr");
+  assert.deepEqual(reload(2, 2), [0, 0], "weniger");
+});
+
 test("FA-E-69: resetCounter löscht nur die eigenen Flags, die Figur kehrt mit einem Sprung zurück, danach zählt es neu", () => {
   const game = play({ arrived: [RESET, { type: "addItem", item: "kugel" }] }), { rt } = game;
   game.run({ type: "setFlag", flag: "counter.runde-2.1" }, ADVANCE, ADVANCE);

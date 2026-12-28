@@ -27,8 +27,8 @@ export const playerIds = (): string[] => extras.players?.faces.map((f) => f.id) 
 
 export function loadGameContent(): GameContent {
   const figures = new Map(Object.entries(readFigureFiles()).map(([id, json]) => [id, figureSchema.parse(json)]));
-  const { files, errors, ownFiles, layer } = readGameFiles(), all = withStandIns(files), sources = extras.players?.files(all, (id) => built.includes(id) && figures.has(id)) ?? { [ownPlayer(all)]: all };
-  const loaded = Object.entries(sources).map(([id, own]) => [id, validateContent(own)] as const), variants = new Map(loaded.map(([id, { content }]) => [id, content]));
+  const { files, errors, ownFiles, layer, carried } = readGameFiles(), all = withStandIns(files), sources = extras.players?.files(all, (id) => built.includes(id) && figures.has(id)) ?? { [ownPlayer(all)]: all };
+  const loaded = Object.entries(sources).map(([id, own]) => [id, validateContent(own, carried)] as const), variants = new Map(loaded.map(([id, { content }]) => [id, content]));
   const { rooms, issues } = composeRooms(readWorldFiles(), extraOrigins);
   const problems = [...[...errors, ...loaded.flatMap(([, own]) => own.errors)].map((e) => `${e.code} ${e.file}: ${e.message}`), ...[...issues, ...layerIssues(ownFiles)].filter((i) => i.level === "error").map(formatIssue)];
   if (problems.length) throw new Error(`Inhalt ungültig:\n${problems.join("\n")}`);

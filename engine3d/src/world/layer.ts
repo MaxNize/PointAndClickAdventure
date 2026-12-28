@@ -2,7 +2,7 @@
 // Spiel. Vor dem Flag `since` gelten die Einträge des Grundspiels, danach die der Schicht. Die 3D-Seite steht in layerWorld.ts.
 // Baugerüst: Mit dem Umzug des Kapitels ins Hauptspiel entfallen diese Dateien. Regeln: docs/vertrag/schicht.md.
 import { z } from "zod";
-import type { ContentFiles } from "@engine/core/content/load.ts";
+import type { CarriedState, ContentFiles } from "@engine/core/content/load.ts";
 import { flag, id, positive } from "@engine/core/schema/common.ts";
 import { condition } from "@engine/core/schema/condition.ts";
 import { effectList } from "@engine/core/schema/effect.ts";
@@ -145,16 +145,21 @@ export function afterStart(opening: Opening | undefined, state: WorldState & { r
 }
 
 /** Beginnt die Schicht ohne das Grundspiel, setzt ihr Startraum zuerst dessen Endstand. Ist `since` schon gesetzt, geschieht nichts.
- *  Kommt man aus dem Grundspiel, muss `since` deshalb vor dem Raumwechsel gesetzt sein, sonst liegen dessen Gegenstände doppelt im Inventar. */
-function withStart(files: ContentFiles, base: ContentFiles, layer: Layer, errors: ContentError[]): ContentFiles {
+ *  Kommt man aus dem Grundspiel, muss `since` deshalb vor dem Raumwechsel gesetzt sein, sonst liegen dessen Gegenstände doppelt im Inventar.
+ *  `carried` nennt dem Kern die Stelle: Nur dort darf auch der Stand eines Handlungszählers stehen. */
+function withStart(files: ContentFiles, base: ContentFiles, layer: Layer, errors: ContentError[]): { files: ContentFiles; carried?: CarriedState } {
   const game = files[GAME_FILE], file = `content/rooms/${isRecord(game) ? String(game.startRoom) : ""}/room.json`, room = files[file];
   if (file in base) errors.push(fail("layer.invalid", GAME_FILE, "startRoom: gehört dem Grundspiel. Beginne in einem Raum der Schicht, sonst begänne sie schon, wenn man ihn im Grundspiel betritt"));
-  if (file in base || !isRecord(room) || !(room.onEnter === undefined || Array.isArray(room.onEnter))) return files;
-  return { ...files, [file]: { ...room, onEnter: [{ type: "if", cond: { not: { flag: layer.since } }, then: startEffects(layer) }, ...(room.onEnter ?? [])] } };
+  if (file in base || !isRecord(room) || !(room.onEnter === undefined || Array.isArray(room.onEnter))) return { files };
+  const onEnter = [{ type: "if", cond: { not: { flag: layer.since } }, then: startEffects(layer) }, ...(room.onEnter ?? [])];
+  return { files: { ...files, [file]: { ...room, onEnter } }, carried: { file, where: "onEnter.0.then" } };
 }
 
+/** `carried`: wo der Endstand des Grundspiels im Startraum steht, für `validateContent` */
+type Joined = { files: ContentFiles; errors: ContentError[]; carried?: CarriedState };
+
 /** Beide Inhalte als einer. `game.json` und der Lösungsweg kommen von der Schicht, sonst gehört jede Datei einer Seite. */
-export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer): { files: ContentFiles; errors: ContentError[] } {
+export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer): Joined {
   const files: ContentFiles = Object.fromEntries(Object.entries(base).filter(([file]) => !LAYER_ONLY.includes(file))), errors: ContentError[] = [], since: Condition = { flag: layer.since };
   for (const [file, json] of Object.entries(own)) {
     const room = file in files ? ROOM.exec(file)?.[1] : undefined;
@@ -166,15 +171,15 @@ export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer)
       if (parsed.ok) files[file] = joinRoom({ since, before: { not: since }, file, errors }, parsed.value, json);
     }
   }
-  return { files: withStart(files, base, layer, errors), errors };
+  return { ...withStart(files, base, layer, errors), errors };
 }
 
 /** Gelesene Dateien mit den Fehlern beim Lesen */
 type Read = { files: ContentFiles; errors: ContentError[] };
 /** Grundspiel und Schicht, wie Browser und Node sie gelesen haben. `text`: `schicht.json`. Ist sie ungültig, bleibt nur die Schicht, mit Fehler. */
-export function joinGame(base: Read, own: Read, text: string | undefined): Read & { layer?: Layer } {
+export function joinGame(base: Read, own: Read, text: string | undefined): Joined & { layer?: Layer } {
   const { layer, errors } = parseLayer(text);
   if (!layer) return { files: own.files, errors: [...own.errors, ...errors] };
   const joined = joinContent(base.files, own.files, layer);
-  return { layer, files: joined.files, errors: [...base.errors, ...own.errors, ...joined.errors] };
+  return { layer, ...joined, errors: [...base.errors, ...own.errors, ...joined.errors] };
 }

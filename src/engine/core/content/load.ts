@@ -8,6 +8,12 @@ import { classifyPath, type ContentFileKind } from "./paths.ts";
 /** Pfad (`content/…`) → Inhalt: JSON bereits geparst, SVG als Text. */
 export type ContentFiles = Record<string, unknown>;
 
+/**
+ * Effektliste, die kein Autor geschrieben hat: Sie stellt den Spielstand nach, mit dem ein anderes Spiel endet. `where`: Ort in der
+ * Datei. Nur hier darf ein `setFlag` auch Flags setzen, die sonst die Engine führt (FA-E-69).
+ */
+export type CarriedState = { file: string; where: string };
+
 export type RoomEntry = { def: Room; svg: string; file: string };
 export type CharacterEntry = { def: Character; svg?: string; animations?: Animations; file: string };
 /**

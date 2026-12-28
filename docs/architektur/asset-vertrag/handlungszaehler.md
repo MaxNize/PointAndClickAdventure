@@ -40,16 +40,23 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `advance`
 - **`advance`** lässt die Figur zuerst zu dem Platz gehen, der mit der nächsten Station gilt, und setzt danach das Flag. So springt sie nicht. Steht sie nicht im Raum, sitzt sie auf einem Ruheplatz oder ändert sich ihr Platz nicht, wird nur das Flag gesetzt. An der letzten Station läuft danach `arrived` an derselben Stelle der Liste. Jedes weitere `advance` tut nichts.
 - **`resetCounter`** löscht alle Flags des Zählers, die Figur steht sofort wieder an ihrem ersten Platz. „Die Szene beginnt neu“ heißt in `arrived`: `resetCounter`, eigene Flags löschen, dann `changeRoom` in denselben Raum.
 - **Über mehrere Räume** zählt derselbe Zähler weiter. Weil sich die Flags ansammeln, gilt ein alter Platz auch später noch. Verlässt die Figur einen Raum an Station 2, braucht ihr letzter Platz dort deshalb zusätzlich `{ "not": { "flag": "counter.rundgang.2" } }`.
-- **Weniger Stationen:** Senkt eine neue Fassung `stations`, wirken überzählige Flags in alten Spielständen nicht mehr. Wer dort schon die neue letzte Station erreicht hat, löst `arrived` nicht mehr aus.
+- **Kein Platz für die nächste Station im selben Raum:** Die Figur verschwindet vor den Augen des Spielers. Gib ihr dort einen letzten Platz am Rand oder an der Tür, oder lass sie in einer Zwischensequenz abgehen.
+- **Nach einer Veröffentlichung** bekommt der Zähler eine neue Kennung (`id` und Dateiname), wenn du `stations` änderst oder `arrived` um ein Flag ergänzt, das die Geschichte braucht. Er beginnt dann auch in alten Spielständen von vorn. Mit der alten Kennung gilt für Stände, die dort schon angekommen sind:
+  - Mehr Stationen: `arrived` läuft an der neuen letzten Station ein zweites Mal.
+  - Weniger Stationen: Wer die neue letzte Station schon erreicht hat, löst `arrived` gar nicht mehr aus.
+  - Neues Flag in `arrived`: Es fehlt in diesen Ständen für immer.
 - Einen Zähler, den es nicht gibt, meldet der Kern als `effect.counter-missing`, die Liste läuft weiter.
 
 | Prüfung | Fehlercode |
 |---|---|
 | Zähler, Figur und alle Ziele in `arrived` gibt es | `content.ref-missing` |
 | Jede gelesene Station gibt es, und irgendwo steht `advance` für den Zähler | `content.flag-never-set` |
-| Nur die Engine setzt und löscht Flags, die mit `counter.` oder `scale.` beginnen | `content.flag-reserved` |
+| Nur die Engine setzt und löscht Flags, die mit `counter.` oder `scale.` beginnen. Ausnahme: `start.flags` einer [Schicht](../../../engine3d/docs/vertrag/schicht.md), denn dort steht der Endstand des Spiels darunter | `content.flag-reserved` |
 | `look` enthält kein `advance` | `counter.look-advances` |
 | An jeder Station hat die Figur in höchstens einem Raum einen gültigen Platz | `counter.figure-twice` |
 | Die Figur kommt zu Fuß genau an ihren nächsten Platz: Beide liegen in der begehbaren Fläche, und ein Weg führt hin | `counter.station-unreachable` |
+| Die Plätze hängen an so wenigen Bedingungen, dass sich alle Spielstände durchspielen lassen | `counter.conditions-too-many` |
 
 Zwei Räume meldet `counter.figure-twice` nur, wenn die Figur in jedem Spielstand auch im anderen steht, sobald sie im einen steht. Hängen die Plätze an Flags, die nichts miteinander zu tun haben, etwa an verschiedenen Tagen, sieht die Prüfung das nicht. `counter.station-unreachable` prüft nur Wege, die sie wirklich geht. Ein [Ruheplatz](raum.md) darf neben der Fläche liegen: Sie geht bis an den Rand und sitzt dann.
+
+Für beide Prüfungen spielt der Validator die Bedingungen der Plätze durch, höchstens 1024 Spielstände. Bis zu 10 verschiedene Flags und Gegenstände je zwei Räume passen immer hinein, die Flags des Zählers zählen nicht mit. Darüber bleibt offen, ob die Plätze zusammenpassen: Der Validator meldet dann `counter.conditions-too-many` und keinen Fehler an einem bestimmten Platz. Abhilfe ist ein Flag, das mehrere Bedingungen zusammenfasst.
