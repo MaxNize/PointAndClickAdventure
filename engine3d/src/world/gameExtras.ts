@@ -44,17 +44,17 @@ export type GameBlocks = { specs: BlockSpecs; create: Readonly<Record<string, Cr
 
 /**
  * Was der Titel zum Speichern anbietet (app/saving/session.ts). Mit `chapter` und `place` gibt es einen Stand: `resume()` kehrt sofort zurück,
- * danach ruft der Titel `gate.enter()`. `note` sagt, was dem Stand fehlt. Mit `problem` lädt der Stand nicht. In beiden Fällen ruft „Neues
- * Spiel“ `fresh()` statt `gate.enter()`, auch nach einer Störung: Sonst säße man mit einem Stand fest, an dem der Start scheitert.
+ * danach ruft der Titel `gate.enter()`. `note` sagt, was dem Stand fehlt, `isShort`, dass er zu kurz ist, um nach einem neuen Spiel als
+ * „Vorheriges Spiel“ liegen zu bleiben, `replaces`, dass er dort ein anderes ersetzt. Mit `problem` lädt der Stand nicht. In beiden Fällen ruft „Neues Spiel“ `fresh()` statt `gate.enter()`, auch nach einer Störung: Sonst säße man mit einem Stand fest, an dem der Start scheitert.
  */
-export type SavedOffer = { chapter: string; place: string; note?: string; resume(): void; fresh(): void } | { problem: string; fresh(): void };
+export type SavedOffer = { chapter: string; place: string; note?: string; isShort?: boolean; replaces?: boolean; resume(): void; fresh(): void } | { problem: string; fresh(): void };
 
 /** Der Ton des Spiels zum Stellen im Titel, `values` ändert sich mit jeder Meldung. Gemerkt wird er wie in der Tafel des Spiels (features/sound/store.ts). */
 export type SoundValues = Pick<SettingsValues, "volume" | "music" | "muted">;
 export type SoundStore = { readonly values: Readonly<SoundValues>; subscribe(listener: () => void): () => void; set(change: Partial<SoundValues>): void };
 
 /** `sound` kommt mit dem fertigen Spiel, vor `ready`. Beim Laden und nach einer Störung fehlt es. */
-export type TitleProps = { gate: TitleGate; title: string; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined; saved?: SavedOffer | undefined; sound?: SoundStore | undefined; /** „Neues Spiel“ ist schon bestätigt: nur noch „Beginnen“ zeigen */ chosen?: boolean | undefined };
+export type TitleProps = { gate: TitleGate; title: string; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined; saved?: SavedOffer | undefined; sound?: SoundStore | undefined; /** Öffnet die Liste der Spielstände (ui/pause). Fehlt, wenn es außer dem automatischen keinen gibt. */ load?: (() => void) | undefined; /** „Neues Spiel“ ist schon bestätigt: nur noch „Beginnen“ zeigen */ chosen?: boolean | undefined };
 
 export type GameExtras = {
   /** Spielfiguren zur Wahl, die erste ist die Vorgabe. Ohne: genau eine, `player` aus game.json */
@@ -67,6 +67,8 @@ export type GameExtras = {
   tagline?: string;
   /** Eigener Titel statt des Kabinetts. Er zeigt `gate.view` (Ladestand, Störung) und ruft `gate.enter()`. */
   Title?: ComponentType<TitleProps>;
+  /** Schreibt die Wörter im Pausenmenü, z. B. im Schriftzug des Spiels. Ohne: die Schrift der Seite. Der Knopf trägt den Text schon als `aria-label`. */
+  MenuWord?: ComponentType<{ text: string }>;
   opening?: CreateOpening;
   /** Eigene Kameraszenen, z. B. zu den Zwischensequenzen des Spiels */
   scenes?: readonly CreateScene[];

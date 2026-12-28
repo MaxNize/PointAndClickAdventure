@@ -1,5 +1,5 @@
-// Knöpfe oben rechts neben der Hilfe: Ton, Vergleich mit der Zeichnung (nur wenn das Spiel welche hat) und Grafik.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+// Knöpfe oben rechts neben der Hilfe: Ton, Vergleich mit der Zeichnung (nur wenn das Spiel welche hat), Grafik und Pause.
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { Game } from "../../app/startGame.ts";
 import { graphicsMenu } from "../grafik/open.ts";
 import { panelKey } from "./panelKeys.ts";
@@ -8,7 +8,7 @@ import "./toolbar.css";
 /** Taste V. Solange ein Fenster offen ist oder jemand in ein Feld schreibt, gilt sie nicht. */
 const isCompareKey = (e: KeyboardEvent) => e.key.toLowerCase() === "v" && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !document.querySelector("dialog[open]");
 
-export function Toolbar({ game, drawings, started }: { game: Game; drawings: boolean; started: () => boolean }) {
+export function Toolbar({ game, drawings, started, children }: { game: Game; drawings: boolean; started: () => boolean; /** Weitere Knöpfe links davon */ children?: ReactNode }) {
   const { settings, host } = game.ctx, { runtime } = host;
   const { compare, volume, muted, music } = useSyncExternalStore(settings.subscribe, () => settings.values);
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null);
@@ -49,6 +49,7 @@ export function Toolbar({ game, drawings, started }: { game: Game; drawings: boo
       <button type="button" className="brass-button toolbar__button" data-testid="graphics-button" aria-label="Grafik" aria-haspopup="dialog" title="Grafik (G)" onClick={() => graphicsMenu.set(true)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.6h6.4M15.4 6.6H21M3 17.4h3.4M12.4 17.4H21" /><circle className="solid" cx="12.4" cy="6.6" r="2.5" /><circle className="solid" cx="9.4" cy="17.4" r="2.5" /></svg>
       </button>
+      {children}
       {open && (
         <div className="sound-panel" role="group" aria-label="Ton" data-testid="sound-panel">
           <label className="sound-panel__volume"><span>Lautstärke</span><output>{Math.round(volume * 100)} %</output>
