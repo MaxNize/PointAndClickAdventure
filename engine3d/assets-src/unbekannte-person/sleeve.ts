@@ -67,7 +67,7 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing): 
     }), { closed: true });
     evenWeave(cloth, from, COLS + 1);
     // Boden im Ärmel. Er endet erst im Inneren des Handgelenks: Dreht sich die Hand, bliebe sonst neben ihr ein Spalt, durch den man in den Raum sieht.
-    const wrist = (u: number, t: number) => { const a = u * Math.PI * 2; return arm.at(t).addScaledVector(arm.x, Math.sin(a) * 0.004).addScaledVector(arm.z(t), Math.cos(a) * 0.004); };
+    const wrist = (u: number, t: number) => { const a = u * Math.PI * 2; return arm.at(t).addScaledVector(arm.x, Math.sin(a) * 0.0002).addScaledVector(arm.z(t), Math.cos(a) * 0.0002); };
     lining.grid(24, 3, hand((u, v) => around(arm, side, u * Math.PI * 2, 1.73, -0.0032).lerp(wrist(u, 1.69), v)), { closed: true });
   }
 }
