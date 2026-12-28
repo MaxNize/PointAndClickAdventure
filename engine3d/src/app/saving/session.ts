@@ -12,7 +12,7 @@ import { createSlots, type SlotStorage } from "./slots.ts";
 import { chooseStart, createOrders, type Start } from "./start.ts";
 
 type Deps = {
-  game: { id: string; title: string };
+  /** `chapter`: Kapitelname in der Beschriftung des Stands (tools/lib/games.mjs) */ game: { id: string; chapter: string };
   build: string;
   /** Spielfiguren des Spiels, die erste ist die Vorgabe */ players: readonly string[];
   options: Pick<GameOptions, "title" | "flags" | "items">;
@@ -74,7 +74,7 @@ export function createSession(deps: Deps): Session {
     if (problem) return { problem: problem.message, fresh: () => { if (gate.view.phase === "ready") gate.enter(); else fresh(); } };
     if (!resumed) return undefined;
     const { chapter, place } = resumed.record.label;
-    return { chapter: chapter || game.title, place: place || placeOf(resumed.state.room), resume, fresh, ...(note !== undefined && { note }) };
+    return { chapter: chapter || game.chapter, place: place || placeOf(resumed.state.room), resume, fresh, ...(note !== undefined && { note }) };
   }
   return {
     start, fresh,
@@ -89,7 +89,7 @@ export function createSession(deps: Deps): Session {
         from: resumed && { state: resumed.state, continues: resumed.slot === "auto" && !resumed.lost.length },
         wrap: (state) => ({
           format: FORMAT, game: game.id, run, figure: player.value, savedAt: new Date().toISOString(), build, playedMs: Math.round((resumed?.record.playedMs ?? 0) + host.clock),
-          label: { chapter: game.title, place: placeOf(state.room, host.runtime.content) }, state,
+          label: { chapter: game.chapter, place: placeOf(state.room, host.runtime.content) }, state,
         }),
       });
       const flush = () => { if (!leaving) autosave.flush(); };

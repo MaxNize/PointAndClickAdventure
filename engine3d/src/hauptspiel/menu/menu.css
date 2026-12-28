@@ -1,15 +1,13 @@
-/* Hauptmenü. `--vw` ist 1 % der Spielfläche (app/playArea.ts). */
-.menu { position: fixed; inset: 0; z-index: 40; overflow: hidden; color: #f6e6cb; font-family: Georgia, "Times New Roman", serif; user-select: none; transition: opacity 1.5s 0.9s ease-in-out;
-  background: radial-gradient(60% 62% at 50% 78%, #3a2338 0%, #241630 42%, #150d20 78%, #0d0815 100%); }
-.menu[data-phase="opening"] { opacity: 0; pointer-events: none; }
+/* Hauptmenü über dem Titel (title/title.css, loading/loading.css). `--vw` ist 1 % der Spielfläche (app/playArea.ts). */
 .menu__name { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-/* Dieselbe Linie wie im Laden und in der Eröffnung. Sie wächst als Skalierung, damit nichts neu gezeichnet wird. */
-.menu__line { position: absolute; top: 74.5%; left: 20%; width: 60%; height: 2px; margin-top: -1px; border-radius: 2px; transform: scaleX(var(--share, 0)); transition: transform 0.7s cubic-bezier(0.3, 0, 0.2, 1), opacity 1.6s;
-  background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent); box-shadow: 0 0 14px 1px #ffb45c88, 0 0 60px 6px #ff9c4a33; }
-.menu[data-phase="ready"] .menu__line { transform: scaleX(var(--grow)); transition-duration: 2.2s; }
-.menu__row { position: absolute; top: 83%; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-start; gap: 0.6em; white-space: nowrap; font-size: max(12px, 1.12 * var(--vw, 1vw)); animation: menu-come 0.9s 0.35s both; }
+/* Alles unter der Linie steht untereinander in einem Fluss, damit Sätze nie an den Punkten kleben, auch bei 720 Zeilen. */
+.menu__foot { position: absolute; top: 81.5%; left: 0; right: 0; display: grid; justify-items: center; gap: max(8px, 0.7 * var(--vw)); opacity: 0; transition: opacity 0.9s; }
+.menu__foot[data-shown] { opacity: 1; }
+.menu__row { display: flex; justify-content: center; align-items: flex-start; gap: 0.6em; white-space: nowrap; font-size: max(12px, 1.12 * var(--vw)); animation: menu-come 0.9s 0.35s both; }
 @keyframes menu-come { from { opacity: 0; transform: translateY(0.5em); } }
-.menu[data-phase="opening"] .menu__row { opacity: 0; transition: opacity 0.6s; animation: none; }
+.menu[data-phase="opening"]:not([data-resumed]) .menu__foot { opacity: 0; transition: opacity 0.6s; }
+.menu__ask, .menu__word { margin: 0; max-width: 70ch; text-align: center; font-size: max(16px, 0.95 * var(--vw)); line-height: 1.4; color: #f6e6cb; text-shadow: 0 0 6px #0d0815, 0 0 2px #0d0815; }
+.menu__ask { font-size: max(17px, 1.15 * var(--vw)); }
 .menu button { display: grid; justify-items: center; gap: 0.7em; padding: 0.9em 1.7em; background: none; border: 0; color: #e9cfae; font: inherit; cursor: pointer; transition: color 0.35s; }
 .menu button[data-on] { color: #fffaf0; }
 .menu button:focus { outline: none; }
@@ -19,23 +17,21 @@
 .menu button:focus-visible::after { height: 2px; opacity: 1; }
 .lettering { display: block; width: auto; filter: drop-shadow(0 0 0.5em #0d0815cc) drop-shadow(0 0 0.15em #0d0815); }
 .menu button[data-on] .lettering { filter: drop-shadow(0 0 0.7em #ff9c4a99) drop-shadow(0 0 0.15em #0d0815); }
-.menu small { font-size: max(15px, 0.84 * var(--vw, 1vw)); font-style: italic; color: #e9cfae; text-shadow: 0 0 6px #0d0815, 0 0 2px #0d0815; }
+.menu small { font-size: max(15px, 0.84 * var(--vw)); font-style: italic; color: #e9cfae; text-shadow: 0 0 6px #0d0815, 0 0 2px #0d0815; }
 /* Ton: Der Regler liegt unsichtbar auf der Linie, zu sehen ist das Licht des Horizonts. */
 .menu__volume { position: absolute; top: 74.5%; left: var(--rest); width: var(--span); height: 64px; margin: -32px 0 0; opacity: 0; cursor: ew-resize; }
 .menu__volume:focus-visible ~ p output { text-decoration: underline; text-underline-offset: 0.3em; }
-.menu__sound { font-size: max(16px, 1.05 * var(--vw, 1vw)); text-shadow: 0 0 8px #0d0815, 0 0 2px #0d0815; }
+.menu__sound { font-size: max(16px, 1.05 * var(--vw)); text-shadow: 0 0 8px #0d0815, 0 0 2px #0d0815; }
 .menu__sound p, .menu__sound label { position: absolute; top: 82%; margin: 0; }
 .menu__sound p { left: 20%; } .menu__sound label { left: 46%; cursor: pointer; } .menu__sound label + label { left: 58%; }
 .menu__sound label input { position: absolute; opacity: 0; }
 .menu__sound label span::before { content: ""; display: inline-block; width: 0.62em; height: 0.62em; margin-right: 0.6em; border: 1.5px solid currentColor; border-radius: 50%; vertical-align: 0; }
 .menu__sound label input:checked + span::before { background: #ffcf8a; box-shadow: 0 0 10px #ffb45c; }
 .menu__sound label input:focus-visible + span { text-decoration: underline; text-underline-offset: 0.35em; }
-.menu[data-view="ton"] .menu__row { top: 88%; }
-.menu__crew { position: absolute; inset: 12% 14% auto; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2.4em 4em; text-align: center; font-size: max(16px, 1.15 * var(--vw, 1vw)); text-shadow: 0 0 10px #0d0815; animation: menu-come 0.9s 0.2s both; }
+.menu[data-view="ton"] .menu__foot { top: 88%; }
+.menu__crew { position: absolute; inset: 12% 14% auto; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2.4em 4em; text-align: center; font-size: max(16px, 1.15 * var(--vw)); text-shadow: 0 0 10px #0d0815; animation: menu-come 0.9s 0.2s both; }
 .menu__crew div { min-width: 12em; } .menu__crew dt { color: #ffcf8a; letter-spacing: 0.04em; margin-bottom: 0.4em; } .menu__crew dd { margin: 0; font-style: italic; opacity: 0.85; line-height: 1.7; }
-.menu__failed { position: absolute; top: 38%; left: 50%; translate: -50% 0; max-width: 60ch; text-align: center; font-size: max(17px, 1.3 * var(--vw, 1vw)); }
-.menu__failed p { margin: 0 0 0.5em; color: #e9cfae; } .menu__failed p:first-child { font-size: 1.45em; color: #f6e6cb; }
-.menu[data-phase="failed"] .menu__line { opacity: 0.25; }
-.menu__note { position: absolute; bottom: 2%; left: 50%; translate: -50% 0; margin: 0; font-size: max(15px, 0.78 * var(--vw, 1vw)); text-shadow: 0 0 6px #0d0815; }
 @media (max-width: 760px) { .menu__row { flex-wrap: wrap; gap: 0; } }
-@media (prefers-reduced-motion: reduce) { .menu, .menu * { animation: none !important; transition-duration: 0.01s !important; } }
+/* „Bewegung verringern“: Nichts wandert und wächst, Licht und Schrift blenden weiter ruhig auf und unter. */
+.menu[data-calm] :is(.menu__row, .menu__crew, .hz *) { animation: none; }
+.menu[data-calm] :is(.load__line, button::after) { transition-duration: 0.01s; }

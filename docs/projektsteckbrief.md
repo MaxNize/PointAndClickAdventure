@@ -4,7 +4,7 @@ Stand: 2026-11-17, Entwurf. Teil des Anforderungskatalogs laut [Vorgaben aus dem
 
 | Punkt | Inhalt |
 |---|---|
-| **Projektname** | Point-and-Click-Adventure (Arbeitstitel) |
+| **Projektname** | Memento Auri |
 | **Ausgangssituation / Problem** | Klassische Adventures brauchen meist eine Installation, und fehlerhafte Rätsel oder Sackgassen blockieren den Fortschritt. Für das Team kommt hinzu: Arbeiten sieben Personen und KI-Agenten gleichzeitig an Code und Inhalten, bleibt ein Spiel nur dann konsistent und lösbar, wenn das automatisch geprüft wird. |
 | **Ziel** | Am Semesterende steht ein kurzes Point-and-Click-Adventure, das im Desktop-Browser ohne Installation von Anfang bis Ende lösbar ist. Es läuft auf einer eigenen Engine, die neue Inhalte als SVG- und JSON-Dateien ohne Codeänderung aufnimmt. Jede zugesagte Anforderung wird von einem automatischen Gate geprüft. |
 | **Zielgruppe** | Gelegenheitsspieler, die kurz und ohne Installation spielen ([P-01](voranalyse/02-personas.md)), und Genre-Fans, die faire Rätsel ohne Sackgassen erwarten ([P-02](voranalyse/02-personas.md)). |

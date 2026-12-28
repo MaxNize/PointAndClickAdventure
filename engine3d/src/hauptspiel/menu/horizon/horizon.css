@@ -5,15 +5,6 @@
 .hz > .hz__sky { bottom: 25.5%; overflow: hidden; }
 .hz > .hz__ground { top: 74.5%; overflow: hidden; background: linear-gradient(#1a1024, #0d0815 85%); }
 .hz .hz__pool { inset: 0 -50%; will-change: transform; background:
-  radial-gradient(4.5% 34% at 50% 0%, #ffd596cc, #f08a4e80 44%, transparent),
-  radial-gradient(12% 78% at 50% 0%, #e07a4ab3, #96483f80 45%, transparent),
-  radial-gradient(29% 118% at 50% -4%, #8a4448c7, #5a2c3f94 45%, #2a162a00 100%); }
-.hz__grain { position: absolute; inset: 0; }
-.hz { overflow: hidden; }
-.hz [data-power] { opacity: 0; }
-.hz > .hz__sky { bottom: 25.5%; overflow: hidden; }
-.hz > .hz__ground { top: 74.5%; overflow: hidden; background: linear-gradient(#1a1024, #0d0815 85%); }
-.hz .hz__pool { inset: 0 -50%; will-change: transform; background:
   radial-gradient(16% 60% at 50% 0%, #f2a566b3, #b5665a66 45%, transparent),
   radial-gradient(52% 118% at 50% -4%, #9a4e44d9, #6a34409e 45%, #2a162a00 100%); }
 .hz__grain { opacity: 0.5; mix-blend-mode: overlay; transform-origin: 50% 0; transform: perspective(420px) rotateX(48deg) scale(2.2, 2.4);

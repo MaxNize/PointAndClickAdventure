@@ -1,14 +1,13 @@
 # Ladebildschirm „Die Kante“
 
-Solange das Hauptspiel oder Kapitel 1 lädt, füllt ein Raum das Bild. Seine Kante zwischen Wand und Boden liegt auf 74,5 % der Bildhöhe und ist zugleich die Ladelinie: Aus ihr geht das Licht auf. Dieselbe Linie trägt danach den Titel und in der [Eröffnung](eroeffnung.md) das Gefährt. Die Demo behält ihr Kabinett.
+Solange das Hauptspiel oder Kapitel 1 lädt, füllt ein Raum das Bild. Seine Kante zwischen Wand und Boden liegt auf 74,5 % der Bildhöhe und ist zugleich die Ladelinie: Aus ihr geht das Licht auf. Dieselbe Linie trägt danach das [Hauptmenü](hauptmenue.md) und in der [Eröffnung](eroeffnung.md) das Gefährt. Die Demo behält ihr Kabinett.
 
 | Datei in `src/hauptspiel/` | Inhalt |
 |---|---|
-| `title/Title.tsx` | Titel und Laden in einem. `titleFor(occasion)` macht daraus den Titel eines Spiels |
-| `title/Entrance.tsx` | „Beginnen“ oder „Fortsetzen“ und „Neues Spiel“, dazu „Grafik“, bis das Hauptmenü sie ersetzt |
-| `title/ways.ts` | wie der Titel den Raum verlässt: Start, Kapitel oder Fortsetzen |
+| `title/Title.tsx` | Laden und Menü in einem. `titleFor(occasion)` macht daraus den Titel eines Spiels |
+| `title/ways.ts` | wann der Raum geht und der Horizont aufgeht |
 | `loading/EdgeScreen.tsx`, `edge.css` | der Raum: dunkles Bild, helles Bild, Vordergrund, Staub, Blenden |
-| `loading/Name.tsx`, `loading.css` | Name auf der Linie oder Karte des Kapitels, Knöpfe, Störung, Hinweis |
+| `loading/Name.tsx`, `loading.css` | Name auf der Linie oder Karte des Kapitels, Störung, Hinweis |
 | `loading/pace.ts` | alle Zeiten, ohne Uhr rechenbar |
 | `loading/start.ts`, `../kapitel1/loading.ts` | welche Räume zu welchem Spiel gehören |
 
@@ -18,11 +17,11 @@ Solange das Hauptspiel oder Kapitel 1 lädt, füllt ein Raum das Bild. Seine Kan
 2. Der erste Raum erscheint, sobald seine Bilder entziffert sind, und wird in 5 s von selbst zu 62 % hell. Den Rest bringt der Ladestand.
 3. Die Linie wächst. Wo sie hinreicht, leuchtet der Buchstabe des Namens auf.
 4. Dauert es länger als 15 s, zieht sich das Licht auf die Linie zurück, und der nächste Raum geht auf, dann alle 13 s einer. Ab 88 % kommt keiner mehr. Seine Bilder werden erst 7 s vorher geholt.
-5. Fertig: Der Raum steht 0,9 s ganz im Licht, dann zieht es sich in 1,7 s zurück, und die Knöpfe erscheinen. Die Eingabetaste gilt schon vorher.
+5. Fertig: Der Raum steht 1,2 s ganz im Licht, dann zieht es sich in 1,7 s auf die Linie zurück. Während der Raum ausblendet, geht dahinter der Horizont auf, und aus der leuchtenden Schrift wird ein Scherenschnitt.
 
-**Kapitel 1** bleibt hell, bis man beginnt, und zeigt statt des Namens „ALBEDO / Stille Gesichter“, in der Form der Karte „NIGREDO / Der erste Schnitt“ am Ende des Abschieds. **„Bewegung verringern“** lässt Fahrt, Staub und Atem der Linie weg, das Licht geht weiter ruhig auf und unter.
+**Kapitel 1** zeigt statt des Namens „ALBEDO / Stille Gesichter“, in der Form der Karte „NIGREDO / Der erste Schnitt“ am Ende des Abschieds. **„Bewegung verringern“** lässt Fahrt, Staub und Atem der Linie weg, das Licht geht weiter ruhig auf und unter.
 
-**Leinwand der Welt:** Solange der Titel ganz deckt, lässt der Browser sie weg, und Laden und Abschied laufen in voller Bildrate. Beim ersten Einbinden steht das Bild rund eine Sekunde. `data-open` legt diesen Halt in den ruhigen Titel, nachdem die Knöpfe da sind. Vor einem Kapitel und beim Fortsetzen liegt er gleich nach dem Laden. Wer den Titel umbaut, behält beides bei: einen deckenden Grund und einen Augenblick ohne Bewegung.
+**Leinwand der Welt:** Solange der Titel ganz deckt, lässt der Browser sie weg. Beim ersten Einbinden steht das Bild rund eine Sekunde. `data-open` legt diesen Halt gleich hinter das Laden, solange der Raum ruhig im Licht steht. Wer den Titel umbaut, behält beides bei: einen deckenden Grund und einen Augenblick ohne Bewegung.
 
 **Regel: nur `transform` und `opacity` bewegen,** und das in langen Übergängen aus CSS statt in Schritten aus JavaScript. Das Laden der Welt belegt den Hauptfaden immer wieder, solche Übergänge laufen trotzdem weiter.
 
@@ -30,9 +29,9 @@ Solange das Hauptspiel oder Kapitel 1 lädt, füllt ein Raum das Bild. Seine Kan
 
 Was der Titel dann zeigt, steht in [Spielstand](vertrag/spielstand.md#was-der-titel-bekommt). Für den Ladebildschirm heißt das:
 
-- **Fortsetzen:** Es gibt keine Eröffnung, also zieht sich das Licht auch nicht auf ihre Linie zurück. Der Raum bleibt hell, „Fortsetzen“ steht gleich da, und danach blendet der ganze Titel in 0,4 s ins Spiel aus. Mit Kapitel 1 ebenso.
+- **Fortsetzen:** „Fortsetzen“ steht schon über dem hellen Raum und gilt ab `ready`. Wer wartet, sieht den Horizont aufgehen. Nach dem Klick blendet das ganze Bild in 0,4 s ins Spiel aus, was immer gerade zu sehen ist.
 - **Ein anderer Tab hat weitergespielt:** `resume()` lädt die Seite neu. Der Titel erkennt es an `beforeunload` und blendet nicht aus, sonst sähe man kurz den überholten Raum (`data-away`). Sein Licht geht aus, und der neue Ladebildschirm beginnt im Dunkeln.
-- **Der Stand lädt nicht, oder „Neues Spiel“ ist bestätigt:** Das Spiel beginnt von vorn, also mit dem Ablauf von oben.
+- **Das Spiel öffnet sich nach dem Neuladen von selbst:** Das Menü erscheint dann gar nicht.
 
 ## Ansehen, ohne die Welt zu laden
 

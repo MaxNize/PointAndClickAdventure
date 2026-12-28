@@ -1,0 +1,32 @@
+# Hauptmenü „Horizont“
+
+Nach dem Laden zieht sich das Licht des Raums auf die Linie zurück ([Ladebildschirm](ladebildschirm.md)), und aus ihr geht der Horizont auf. Der Name „Memento Auri“ steht als Scherenschnitt darauf, sein Schatten läuft auf den Betrachter zu. Das Licht wandert zum gewählten Punkt. Hauptspiel und Kapitel 1 zeigen dieses Menü, die Demo behält ihr Kabinett.
+
+| Datei in `src/hauptspiel/` | Inhalt |
+|---|---|
+| `title/Title.tsx`, `title/ways.ts` | Laden und Menü in einem Bauteil, dazu die Regeln, wann Raum, Licht und Punkte zu sehen sind |
+| `menu/entries.ts` | die Punkte je Ansicht |
+| `menu/useMenu.ts`, `menu/Menu.tsx` | Zustand und Darstellung unter der Linie, Rückfrage, Sätze zum Spielstand |
+| `menu/panels.tsx`, `menu/sound.ts` | Ton: Die Linie ist der Regler |
+| `menu/credits.ts` | Namen der Mitwirkenden. Ist die Liste leer, gibt es den Punkt nicht |
+| `menu/graphics.css` | Kleid des Grafikfensters, solange das Menü steht |
+| `menu/horizon/` | Himmel, Boden, Schatten und Lichtbahnen |
+| `brand/` | Schriftzug, Menüwörter und Zeichen. Neues Wort: `tools/brand/build.mjs` |
+
+## Regeln
+
+- **Mit Spielstand** steht „Fortsetzen“ vorn und gilt ab `ready`, auch mitten im Übergang. Danach blendet das Bild in 0,4 s ins Spiel aus, ohne Eröffnung. „Neues Spiel“ fragt nach, der Fokus liegt auf „Abbrechen“.
+- **Ohne Spielstand** geht nach „Neues Spiel“ das Licht unter, bis nur die Linie bleibt. Auf ihr beginnt die [Eröffnung](eroeffnung.md).
+- **Stand lädt nicht, oder der Start ist gescheitert:** Der Grund steht im Bild, dazu „Neues Spiel“, siehe [Spielstand](vertrag/spielstand.md#was-der-titel-bekommt).
+- **Bewegt werden nur `transform` und `opacity`.** Ausnahme sind die Lichtbahnen (`horizon/rays.ts`): eine kleine Zeichenfläche, die nur arbeitet, solange das Licht wandert, und nie beim Laden.
+- **Nichts verraten:** Das Menü deckt ganz und zeigt weder Vorplatz noch Gefährt, Incendium oder Bogenring.
+
+## Die Engine hinter dem Menü
+
+Solange der Titel deckt, zeichnet die Engine nicht, und die Räume sind still (`src/app/behindTitle.ts`). Die übrigen Räume übersetzen weiter. Nach dem Laden und nach jedem Umbau der Grafik zeichnet sie noch 12 Bilder, damit nichts erst in der Eröffnung übersetzt. Mit dem Klick zeichnet sie sofort wieder, vor einem neuen Spiel also 0,9 s, bevor der Titel ausblendet.
+
+**Ton:** Beim Loslassen des Reglers klingt ein vorhandener Ton aus dem Rezeptbuch (`trank-klar`). Einen Schalter „Musik“ gibt es erst, wenn ein Raum Musik hat, das prüft `menu.test.ts`.
+
+## Ansehen, ohne die Welt zu laden
+
+Dieselbe Seite wie beim Laden: `/entwurf/laden.html`, z. B. mit `stand=1&spielstand=da`. `bestaetigt=1` zeigt das schon bestätigte neue Spiel. „Neues Spiel“ führt in die ersten Sekunden der Eröffnung, ohne 3D.

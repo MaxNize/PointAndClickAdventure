@@ -6,10 +6,10 @@ export const PACE = { first: 15, next: 13, /** Licht zieht sich auf die Linie zu
 export const LAST_CALL = 0.88;
 /** So hell wird ein Raum von selbst. Den Rest bringt erst der Ladestand, sonst säße man bei langer Ladezeit im Dunkeln. */
 export const DAWN = 0.62;
-/** Nach dem Laden (ms): Der Raum steht einmal ganz im Licht, es zieht sich auf die Linie zurück, der Titel dahinter blendet auf und kommt zur Ruhe. */
-export const LEAVE = { hold: 900, close: 1700, fade: 1200 } as const;
-/** Ein Kapitel bleibt hell, bis man beginnt. Dann muss es schnell gehen: Licht zurück und Blende zusammen `DOORS_MS` aus ui/title/gate.ts. */
-export const LEAVE_CHAPTER = { hold: 0, close: 1000, fade: 800 } as const;
+/** Nach dem Laden (ms): Der Raum steht einmal ganz im Licht, es zieht sich auf die Linie zurück, und während der Raum ausblendet, geht dahinter der Horizont auf. In `hold` fällt der Halt beim ersten Einbinden der Leinwand (`data-open`, loading.css). */
+export const LEAVE = { hold: 1200, close: 1700, fade: 1700 } as const;
+/** So schnell geht das Licht des Raums, wenn man nicht auf ihn wartet: Man beginnt mitten im Übergang, oder die Seite lädt neu (ms). */
+export const AWAY_MS = 400;
 
 /** Helligkeit des Raums, 0 bis 1, sobald sein Bild da ist. Sie sinkt nie, solange der Ladestand nicht sinkt. */
 export const lightAt = (arrived: boolean, progress: number): number => (arrived ? Math.max(DAWN, progress) : 0);

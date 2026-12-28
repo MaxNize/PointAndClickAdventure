@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DOORS_MS } from "../../ui/title/gate.ts";
 import { WORDMARK } from "../brand/wordmark.ts";
-import { beatAt, DAWN, LEAVE, LEAVE_CHAPTER, lightAt, PACE, stageAt, type Beat } from "./pace.ts";
+import { beatAt, DAWN, LEAVE, lightAt, PACE, stageAt, type Beat } from "./pace.ts";
 import { litFrom } from "./reach.ts";
 
 /** Lässt den Ladebildschirm in Schritten von 0,1 s laufen */
@@ -38,10 +37,9 @@ test("FA-E-40: Ohne Bild bleibt es dunkel. Mit Bild wird der Raum von selbst hel
   assert.deepEqual([0, 0.5, 0.8, 1].map((p) => lightAt(true, p)), [DAWN, DAWN, 0.8, 1]);
 });
 
-test("FA-E-40: Nach dem Laden steht der Raum erst hell da, dann geht das Licht zurück, dann kommt der Titel", () => {
+test("FA-E-40: Nach dem Laden steht der Raum erst hell da, dann geht das Licht zurück, dann kommt der Horizont", () => {
   const at = (ms: number) => stageAt(ms, LEAVE);
   assert.deepEqual([0, LEAVE.hold, LEAVE.hold + LEAVE.close, LEAVE.hold + LEAVE.close + LEAVE.fade].map(at), ["room", "closing", "fading", "over"]);
-  assert.equal(LEAVE_CHAPTER.hold + LEAVE_CHAPTER.close + LEAVE_CHAPTER.fade, DOORS_MS, "sonst bricht die Blende vor dem Kapitel ab");
 });
 
 test("FA-E-40: Der Name leuchtet von der Mitte nach außen auf und steht vor dem Ende ganz im Licht", () => {

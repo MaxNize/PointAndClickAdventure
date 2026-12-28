@@ -20,7 +20,7 @@ function open({ slots = {}, search = "", order, known = true }: Setup = {}) {
   const storage = memoryStorage(Object.fromEntries(Object.entries(slots).map(([slot, text]) => [slotKey("demo", slot as Slot), text])));
   const tab = memoryStorage(order === undefined ? {} : { "kabinett3d.auftrag.demo": order }), gate = createTitleGate(0);
   let reloads = 0;
-  const session = createSession({ game: { id: "demo", title: "Demo" }, build: "test", players: ["lio", "vita"], options: readGameOptions(search), contentOf: () => (known ? content : undefined), storage, tab, gate, reload: () => { reloads++; } });
+  const session = createSession({ game: { id: "demo", chapter: "Demo" }, build: "test", players: ["lio", "vita"], options: readGameOptions(search), contentOf: () => (known ? content : undefined), storage, tab, gate, reload: () => { reloads++; } });
   return { session, storage, tab, gate, get reloads() { return reloads; } };
 }
 const quiet = (t: TestContext) => { for (const level of ["warn", "info"] as const) t.mock.method(console, level, () => {}); };

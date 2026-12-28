@@ -1,19 +1,37 @@
 // Die Punkte des Menüs je Ansicht. Reihenfolge ist Leserichtung.
+import type { SavedOffer } from "../../world/gameExtras.ts";
 import type { Word } from "../brand/Wordmark.tsx";
-import type { Saved, View } from "./types.ts";
+import type { View } from "./types.ts";
 
-export type Act = "neu" | "weiter" | "grafik" | View;
+/** `beginnen`: das Tor öffnen. `weiter`: mit dem Stand. `frisch`: von vorn, obwohl ein Stand da ist (`SavedOffer.fresh`) */
+export type Act = "beginnen" | "weiter" | "frisch" | "grafik" | View;
 export type Entry = { act: Act; word: Word; label: string; hint?: string; testid?: string };
-const BACK: Entry = { act: "start", word: "ZURÜCK", label: "Zurück" };
+/** Was es anzubieten gibt. `chosen`: „Neues Spiel“ ist schon bestätigt, `failed`: Der Start ist gescheitert, `sound`: Der Ton lässt sich stellen */
+export type Offer = { saved?: SavedOffer | undefined; chosen?: boolean | undefined; failed?: boolean; sound?: boolean; credits?: boolean };
 
-/** „Fortsetzen“ gibt es nur mit einem Spielstand und steht dann vorn, denn wer zurückkommt, will weiterspielen. */
-export function entriesOf(view: View, saved?: Saved): readonly Entry[] {
-  if (view === "einstellungen") return [{ act: "grafik", word: "GRAFIK", label: "Grafik", testid: "title-graphics" }, { act: "ton", word: "TON", label: "Ton" }, BACK];
+const BACK: Entry = { act: "start", word: "ZURÜCK", label: "Zurück", testid: "menu-back" };
+const NEW = { word: "NEUES SPIEL", label: "Neues Spiel", testid: "title-enter" } as const;
+const MORE: Entry = { act: "einstellungen", word: "EINSTELLUNGEN", label: "Einstellungen", testid: "title-settings" };
+const CREW: Entry = { act: "mitwirkende", word: "MITWIRKENDE", label: "Mitwirkende" };
+
+/** Der Weg ins Spiel. Wer zurückkommt, will weiterspielen: „Fortsetzen“ steht vorn. Lädt der Stand nicht, bleibt nur das neue Spiel, ohne Rückfrage. */
+function waysIn({ saved, chosen, failed }: Offer): readonly Entry[] {
+  if (saved && "problem" in saved) return [{ ...NEW, act: "frisch" }];
+  if (failed) return saved ? [{ ...NEW, act: "neu" }] : [];
+  if (saved) return [{ act: "weiter", word: "FORTSETZEN", label: "Fortsetzen", testid: "title-resume", hint: [saved.chapter, saved.place].filter(Boolean).join(", ") }, { ...NEW, act: "neu" }];
+  return chosen ? [{ act: "beginnen", word: "BEGINNEN", label: "Beginnen", testid: NEW.testid }] : [{ ...NEW, act: "beginnen" }];
+}
+export function entriesOf(view: View, offer: Offer): readonly Entry[] {
+  // „Abbrechen“ steht vorn und hat den Fokus: Zweimal Eingabe soll nichts ersetzen.
+  if (view === "neu") return [{ act: "start", word: "ABBRECHEN", label: "Abbrechen", testid: "fresh-cancel" }, { act: "frisch", word: "NEU BEGINNEN", label: "Neu beginnen", testid: "fresh-confirm" }];
+  if (view === "einstellungen") return [{ act: "grafik", word: "GRAFIK", label: "Grafik", testid: "title-graphics" }, ...(offer.sound ? [{ act: "ton", word: "TON", label: "Ton", testid: "title-sound" } as const] : []), BACK];
   if (view === "ton") return [{ ...BACK, act: "einstellungen" }];
   if (view === "mitwirkende") return [BACK];
-  const more: Entry[] = saved ? [{ act: "weiter", word: "FORTSETZEN", label: "Fortsetzen", hint: `${saved.chapter}, ${saved.place}` }] : [];
-  return [...more, { act: "neu", word: "NEUES SPIEL", label: "Neues Spiel", testid: "title-enter" }, { act: "einstellungen", word: "EINSTELLUNGEN", label: "Einstellungen" }, { act: "mitwirkende", word: "MITWIRKENDE", label: "Mitwirkende" }];
+  const ways = waysIn(offer);
+  return offer.failed || offer.chosen && !offer.saved ? ways : [...ways, MORE, ...(offer.credits ? [CREW] : [])];
 }
+/** Wohin Esc führt, `undefined` auf der ersten Ansicht */
+export const backOf = (view: View): View | undefined => (view === "start" ? undefined : view === "ton" ? "einstellungen" : "start");
 /** Der Punkt, bei dem die Auswahl beginnt */
 export const firstOf = (entries: readonly Entry[], from?: Act): number => Math.max(0, entries.findIndex((e) => e.act === from));
 /** Nächster Punkt für eine Taste, am Rand geht es vorn weiter. `undefined`: Die Taste gehört nicht dem Menü. */

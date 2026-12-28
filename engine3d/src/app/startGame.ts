@@ -25,7 +25,7 @@ import { createWarmup } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { visibleMeshes } from "../ui/hover/parts.ts";
 import { warmUp } from "../ui/warmUp.ts";
-import { createAfterBook } from "./afterBook.ts"; import { placeOfStart, setBeginning, startsAnew } from "./beginning.ts"; import { watchCanvasSize } from "./canvasSize.ts";
+import { createAfterBook } from "./afterBook.ts"; import { restBehindTitle } from "./behindTitle.ts"; import { placeOfStart, setBeginning, startsAnew } from "./beginning.ts"; import { watchCanvasSize } from "./canvasSize.ts";
 import type { GameContent } from "./content.ts";
 import { keepDisplay } from "./displayStore.ts";
 import { keepPlayerDressed } from "./dressPlayer.ts";
@@ -148,7 +148,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   highlight.update(1);
 
   const listeners = new Set<(t: FrameTime) => void>();
-  let frozen = false, started = false;
+  let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild);
   let shot: (() => void) | undefined;
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
@@ -168,11 +168,11 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     shot?.();
     camera.updateMatrixWorld();
     [lightShafts, contactLight].forEach((follow) => follow(dtSec + transit.skipped));
-    floorMirror();
+    rest.next(); rest.draw(floorMirror);
     setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);
-    pipeline.render();
+    rest.draw(() => pipeline.render());
     rooms.turn(dtSec);
   };
   let meter: FrameMeter | undefined;

@@ -1,0 +1,28 @@
+// Solange der Titel steht und deckt, sieht niemand die Welt: Dann zeichnet die Engine nicht, und ihre Räume sind still. Alles andere läuft
+// weiter, auch das Übersetzen der übrigen Räume. Mit dem Beginn (`opening`) kommt beides zurück, noch bevor der Titel ausblendet.
+import { titleGate, type TitlePhase } from "../ui/title/gate.ts";
+import type { Rebuild } from "./graphicsControl.ts";
+
+/** `titled`: Dieses Spiel hat einen Titel. Ohne ihn (`title=0`) steht das Tor zwar auch auf `ready`, aber nichts verdeckt das Bild. */
+export const covers = (titled: boolean, phase: TitlePhase): boolean => titled && (phase === "loading" || phase === "ready");
+
+/** So viele Bilder zeichnet die Engine noch, nachdem der Titel deckt oder ein Umbau der Bildkette fertig ist: Was neu ist, übersetzt sich dabei hier und nicht im ersten Bild der Eröffnung. */
+export const LEAD = 12;
+
+/** Fragt je Bild einmal: zeichnen? `busy`: Die Bildkette ändert sich gerade */
+export function createRest({ covered, busy }: { covered(): boolean; busy(): boolean }): () => boolean {
+  let left = LEAD;
+  return () => {
+    if (!covered() || busy()) { left = LEAD; return true; }
+    if (left === 0) return false;
+    left--;
+    return true;
+  };
+}
+
+/** Für die Bildschleife: `next` einmal je Bild, `draw` für jeden Schritt, den hinter dem Titel niemand sieht */
+export function restBehindTitle(titled: boolean, rebuild: Pick<Rebuild, "state">): { next(): void; draw(step: () => void): void } {
+  const draws = createRest({ covered: () => covers(titled, titleGate.view.phase), busy: () => rebuild.state === "umbau" });
+  let seen = true;
+  return { next() { seen = draws(); }, draw(step) { if (seen) step(); } };
+}
