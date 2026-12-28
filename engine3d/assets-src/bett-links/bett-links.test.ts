@@ -66,6 +66,11 @@ test("FA-E-40: Vorn ragt kein Holz des Gestells durch Decke oder Laken", () => {
   covers(cover, under(), FRONT, { least: 2500 });
 });
 
+test("FA-E-40: Das umgeschlagene Laken liegt überall über der Decke, oben und an der Seite", () => {
+  covers(under("pivot:leinen"), under("pivot:decke"), ABOVE, { least: 1500 });
+  covers(under("pivot:leinen"), under("pivot:decke"), FRONT, { least: 200 });
+});
+
 test("FA-E-40: Das Wolltuch liegt überall über der Decke, oben und an der Seite", () => {
   covers(shawl, cover, ABOVE, { least: 2500 });
   covers(shawl, cover, FRONT, { least: 700 });
