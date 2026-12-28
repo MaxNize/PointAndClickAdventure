@@ -10,7 +10,7 @@ export const HOLE: readonly V2[] = [[-0.47, -0.72], [0.12, -0.72], [0.16, -0.6],
 
 export default defineAsset({
   id: "platz-mondbogen",
-  budget: { triangles: 400, size: [3.2, 3.2, 0.1], tolerance: 0.2 },
+  budget: { triangles: 400, size: [4.4, 4.4, 0.1], tolerance: 0.2 },
   build(kit) {
     kit.ambient(false);
     const { bow: [x, y, z], reach } = MOON, points: number[] = [], index: number[] = [];
