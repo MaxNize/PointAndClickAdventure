@@ -1,10 +1,10 @@
 // Schnee auf dem Rad: Er liegt oben auf dem Reifen, solange das Tor zu ist. Wenn der Keil fällt, ruckt das Rad, und der Schnee bricht ab,
-// von der Mitte nach außen. Zeiten aus tore-rad/roll.ts. Danach liegt alles unter dem Boden und bleibt dort.
+// von der Mitte nach außen. Zeiten aus tore-rad/roll.ts. Danach liegt alles unter dem Boden und bleibt dort, die Wolken schrumpfen auf nichts.
 import { AnimationClip, type BufferGeometry, Group, type Object3D, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from "three";
 import type { Kit, V3 } from "../kit/index.ts";
 import { AXIS, GATE } from "../tore-huelle/plan.ts";
 import { WEDGE, WHEEL } from "../tore-rad/roll.ts";
-import { clamp } from "./heights.ts";
+import { clamp, ease } from "./heights.ts";
 
 export const FALL = { seconds: 3.4, pads: 13, dust: 18 } as const;
 const MID = (WHEEL.front + WHEEL.back) / 2, SPREAD = 0.62, G = 9.81, FPS = 30;
@@ -44,7 +44,7 @@ export function falling(): AnimationClip {
   });
   const dust = Array.from({ length: FALL.dust }, (_, i) => {
     const [x, y, z] = dustSeat(i), start = dustAt(i), at = (t: number): V3 => { const s = Math.max(0, t - start); return [x + 0.12 * s, Math.max(-0.6, y - 2.3 * s - 0.9 * s * s), z + 0.42 * clamp(s / 0.3)]; };
-    return [new VectorKeyframeTrack(`staub-${i}.position`, times, times.flatMap(at)), new VectorKeyframeTrack(`staub-${i}.scale`, times, times.flatMap((t) => { const s = t - start, k = s <= 0 ? 0.001 : 0.5 + 1.3 * clamp(s / 1.2); return [k, k * (1 + 1.4 * clamp(s)), k]; }))];
+    return [new VectorKeyframeTrack(`staub-${i}.position`, times, times.flatMap(at)), new VectorKeyframeTrack(`staub-${i}.scale`, times, times.flatMap((t) => { const s = t - start, k = s <= 0 ? 0.001 : Math.max(0.001, (0.5 + 1.3 * clamp(s / 1.2)) * (1 - ease(1.05, 1.5, s))); return [k, k * (1 + 1.4 * clamp(s)), k]; }))];
   });
   return new AnimationClip("rieseln", FALL.seconds, [...pads.flat(), ...dust.flat()]).optimize();
 }

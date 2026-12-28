@@ -82,4 +82,6 @@ test("FA-E-40: Der Schnee auf dem Rad löst sich erst beim Ruck und liegt am End
     assert.ok(moved > WEDGE - 0.1 && moved < 2.2, `${name} fällt bei ${moved.toFixed(2)} s`);
     assert.ok(values.at(-2)! < -0.2, `${name} endet bei y ${values.at(-2)!.toFixed(2)}`);
   }
+  // Eine Wolke ist über einen Meter hoch: Ohne Größe null hingen ihre obersten Körner bei offenem Tor in der Luft.
+  for (const { name, values } of falling().tracks.filter((t) => /^staub-\d+\.scale$/.test(t.name))) assert.ok(values.at(-1)! < 0.01, `${name} endet bei ${values.at(-1)}`);
 });
