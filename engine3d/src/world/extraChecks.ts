@@ -24,7 +24,7 @@ const parts = shape.parts.superRefine((all, ctx) => {
 });
 const motions = shape.motions.superRefine((all, ctx) => {
   for (const [name, m] of Object.entries(all ?? {})) if ("phase" in m && m.phase !== undefined)
-    ctx.addIssue({ code: "custom", path: [name, "phase"], message: "Phasen gibt es in einer Beigabe nicht, damit auch kein „cycle“. Nimm „pose“, „sway“ oder „spin“ mit „upSec“ und „downSec“" });
+    ctx.addIssue({ code: "custom", path: [name, "phase"], message: "Phasen gibt es in einer Beigabe nicht, damit auch kein „cycle“. Nimm „pose“, „gauge“, „sway“ oder „spin“ mit „upSec“ und „downSec“" });
 });
 export const extraSchema = strict({ schemaVersion: shape.schemaVersion, assets: shape.assets.optional(), hotspots: shape.hotspots, passages: shape.passages, motions, parts });
 

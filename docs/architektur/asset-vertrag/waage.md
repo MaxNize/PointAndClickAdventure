@@ -65,6 +65,8 @@ Aufgelegt wird mit „Benutzen mit …“ am Hotspot der Waage. Heruntergenommen
 - **Höchstmenge:** Hat der Spieler das Ding inzwischen wieder so oft, wie `maxCount` erlaubt, lehnt das Inventar die Rückgabe mit `inventory.quest-limit` ab. Es bleibt auf der Waage liegen.
 - Eine Waage, die es nicht gibt, meldet der Kern als `effect.scale-missing`, die Liste läuft weiter.
 
+**In 3D** folgt der Balken der Summe mit einer Bewegung `gauge` ([3D-Vertrag](../../../engine3d/docs/vertrag/messwert.md)), ohne ein Raumteil je Lage.
+
 **Nie doppelt zeigen:** Zeigt ein Raumteil oder ein Klickziel ein Ding, solange der Spieler es nicht hat, braucht seine Bedingung neben `{ "not": { "hasItem": "kugel" } }` auch `{ "not": { "flag": "scale.marktwaage.on.kugel" } }`. Sonst liegt es auf der Waage und zugleich an seinem alten Platz. Beim Wechsel zwischen Inventar und Waage gilt immer mindestens eines von beiden, dazwischen blitzt also nichts auf.
 
 **Nach einer Veröffentlichung** rechnet der Kern Gleichstand und zu viel beim Laden mit den heutigen Werten neu, ohne Effekte. `target` und `values` darfst du also ändern. Danach kann `equal` gelten, ohne dass `balanced` je lief. Hängt daran, dass die Handlung weitergeht, lies `equal` auch an einer Stelle, an die der Spieler immer kommt, zum Beispiel beim Benutzen der Waage. Nimmst du einen Gegenstand aus `values`, liegt er in alten Ständen noch auf der Waage und wiegt nichts mehr. Zurück gibt ihn dann nur `clearScale`, denn ein `takeOff` mit einem Gegenstand ohne Wert verbietet der Validator. Streichst du den Gegenstand ganz, verschwindet er beim Leeren. Die Kennung der Waage bleibt dagegen, wie sie ist: Mit einer neuen Kennung käme an das, was in alten Ständen auf der Waage liegt, niemand mehr heran.

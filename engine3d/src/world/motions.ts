@@ -1,6 +1,7 @@
 // Bewegungen eines Raums (world3d, `phases` und `motions`) ohne three und ohne Browser: Zeit hinein, Abweichung je Knoten
 // von seiner Ruhelage heraus. Alles Gekoppelte rechnet aus demselben Winkel, deshalb greifen Zähne in jedem Augenblick.
 import { createFlywheel, createSpring, type Flywheel, type Spring } from "./flywheel.ts";
+import { gaugesOf } from "./gauge.ts";
 import type { Ease, Motion, MotionOf, Pose, Room3D } from "./schema.ts";
 
 /** Abweichung von der Ruhelage: Verschiebung in Metern, Drehung in Bogenmaß (Reihenfolge XYZ), Faktor, dazu Faktor nur für die Höhe. */
@@ -45,6 +46,8 @@ export type MotionSystem = {
   setPhase(phase: string, on: boolean, t: number, snap?: boolean): void;
   /** spin ohne Phase, sway: läuft oder steht. pose: Ziel B oder A. Gekoppelte Bewegungen folgen ihrem Antrieb. */
   setMotion(motion: string, on: boolean, t: number, snap?: boolean): void;
+  /** Wert des Kerns für ein `gauge`, alle anderen Bewegungen kennen keinen */
+  setGauge(motion: string, value: number, t: number, snap?: boolean): void;
   phase(name: string, t: number): { turns: number; level: number };
   /** Umdrehungen von spin und geared, für Lichter und Klänge, die mitlaufen */
   turns(motion: string, t: number): number;
@@ -57,6 +60,7 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
   const wheels = new Map<string, Flywheel>(Object.entries(phases).map(([n, p]) => [n, createFlywheel(p.rpm, p.upSec, p.downSec)]));
   const spins = new Map<string, Flywheel>();
   const springs = new Map<string, Spring>();
+  const gauges = gaugesOf(motions, calm);
   for (const [name, m] of Object.entries(motions)) {
     if (m.type === "spin" && m.phase === undefined) spins.set(name, createFlywheel(m.rpm, m.upSec ?? 0, m.downSec ?? 0));
     else if (m.type === "pose") springs.set(name, createSpring(m.hz, m.damping, (m.delayMs ?? 0) / 1000));
@@ -102,6 +106,7 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
       }
       case "sway": o.rz += m.deg * RAD * springs.get(name)!.value(t) * Math.sin(2 * Math.PI * (t / m.sec + seedOf(name))); break;
       case "pose": addPose(o, m.a, m.b, springs.get(name)!.value(t)); break;
+      case "gauge": { const at = gauges.get(name)!.pose(t); addPose(o, at, at, 0); break; }
     }
   }
 
@@ -112,6 +117,7 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
       spins.get(name)?.set(on, t, snap);
       springs.get(name)?.set(on ? 1 : 0, t, snap);
     },
+    setGauge: (name, value, t, snap) => gauges.get(name)?.set(value, t, snap),
     phase: (name, t) => ({ turns: wheel(name).turns(t), level: wheel(name).level(t) }),
     apply(t, out) {
       for (const o of out.values()) Object.assign(o, REST);

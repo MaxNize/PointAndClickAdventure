@@ -2,6 +2,7 @@
 // entweder die GLB oder ihr Graukasten da, der Rest des Codes merkt den Unterschied nicht. `add` setzt einen Raum auf einen Platz
 // (seats.ts), `remove` gibt ihn wieder her. Wann das geschieht, regelt roomHost.ts.
 import { Group } from "three/webgpu";
+import { readGauge } from "@engine/core/state/gauges.ts";
 import { invalidateShadows } from "../render/shadowCache.ts";
 import { createBetween } from "./betweenRooms.ts";
 import { actorState } from "./clips.ts";
@@ -58,7 +59,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     const wanted = plan(id), at = seats.take(id, kindOf(id));
     let made: BuiltRoom | undefined;
     // Scheitert der Aufbau, hat `buildRoom` schon aufgeräumt. Der Platz wartet dann auf den nächsten Versuch.
-    try { made = yield* buildRoom(wanted, assets, at, { between, looks, onHit, usesOf }); } finally { if (!made) seats.give(id); }
+    try { made = yield* buildRoom(wanted, assets, at, { between, looks, onHit, usesOf, read: (name, state) => readGauge(content, state, name) }); } finally { if (!made) seats.give(id); }
     made.room.group.visible = false;
     lamps.add(at.root);
     scene.add(made.room.group);
