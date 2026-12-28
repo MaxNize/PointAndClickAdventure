@@ -15,9 +15,9 @@ export type Site = { file: string; where: string };
  */
 export type ItemSite = Site & { use: ItemUse; implicit?: true };
 
-/** Setzstelle eines Flags. `via: "pickUp"`: `pickUp` in einer Raumdatei setzt `item.<raum>.<gegenstand>.taken` selbst. */
-export type FlagSetSite = Site & { via?: "pickUp"; implicit?: true };
-/** `set`: `setFlag` und `pickUp`, `cleared`: `clearFlag`, `read`: Bedingungen (`flag`). */
+/** Setzstelle eines Flags. `via: "pickUp"`: `pickUp` in einer Raumdatei setzt `item.<raum>.<gegenstand>.taken` selbst, `"counter"`: `advance` die Flags seines Zählers (FA-E-69). */
+export type FlagSetSite = Site & { via?: "pickUp" | "counter"; implicit?: true };
+/** `set`: `setFlag`, `pickUp` und `advance`, `cleared`: `clearFlag` und `resetCounter`, `read`: Bedingungen (`flag`). */
 export type FlagEntry = { set: FlagSetSite[]; cleared: Site[]; read: Site[] };
 /** `set`: `addItem`, `pickUp`, Platzierung im Raum, Rezept (`craft`). `read`: `hasItem`, `removeItem`, `useItem`, `give`, `combine`. */
 export type ItemEntry = { set: ItemSite[]; read: ItemSite[] };
@@ -62,7 +62,7 @@ function entry<T>(map: Map<string, T>, key: string, make: () => T): T {
 
 /** `pickUp` in Raumdateien als Setzstelle des taken-Flags dieses Raums, die übrigen ohne festen Raum. */
 function pickUps(refs: Ref[]) {
-  const inRoom: Array<FlagSite & FlagSetSite> = [];
+  const inRoom: Array<{ flag: string } & FlagSetSite> = [];
   const unknown: ContentGraph["pickUpRoomUnknown"] = [];
   for (const r of refs) {
     if (r.kind !== "item" || r.use !== "pickUp") continue;
@@ -73,9 +73,9 @@ function pickUps(refs: Ref[]) {
   return { inRoom, unknown };
 }
 
-function flagEntries(uses: Uses, pickedUp: Array<FlagSite & FlagSetSite>): Record<string, FlagEntry> {
+function flagEntries(uses: Uses, pickedUp: Array<{ flag: string } & FlagSetSite>): Record<string, FlagEntry> {
   const flags = new Map<string, FlagEntry>();
-  const add = (list: Array<FlagSite & FlagSetSite>, role: keyof FlagEntry) => {
+  const add = (list: Array<{ flag: string } & FlagSetSite>, role: keyof FlagEntry) => {
     for (const { flag, ...s } of list) entry(flags, flag, () => ({ set: [], cleared: [], read: [] }))[role].push(s);
   };
   add(uses.flagsSet, "set");

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "haendewaschen",
+  "stations": 3,
+  "arrived": [
+    {
+      "type": "say",
+      "speaker": "kolben",
+      "text": "Dreimal Hände gewaschen. Ich zähle mit. Und jetzt fange ich wieder bei null an."
+    },
+    { "type": "resetCounter", "counter": "haendewaschen" }
+  ]
+}

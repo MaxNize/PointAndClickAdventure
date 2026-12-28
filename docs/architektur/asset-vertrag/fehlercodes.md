@@ -108,6 +108,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.animation-unknown` | Laufzeit: `playAnimation` mit einem Namen, den `animations.json` der Figur nicht hat. Die Liste läuft weiter (FA-E-20) |
 | `effect.cutscene-unknown` | Laufzeit: `startCutscene` mit einer Sequenz, die es nicht gibt. Die Liste läuft weiter (FA-E-20) |
 | `effect.cutscene-recursive` | Laufzeit: `startCutscene` mit einer Sequenz, die schon läuft, direkt oder über andere Sequenzen. Sie startet nicht noch einmal, die Liste läuft weiter (FA-E-20) |
+| `effect.counter-missing` | Laufzeit: `advance` oder `resetCounter` mit einem Handlungszähler, den es nicht gibt. Die Liste läuft weiter (FA-E-69) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |

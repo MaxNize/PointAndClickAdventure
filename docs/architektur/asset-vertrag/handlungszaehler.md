@@ -1,0 +1,44 @@
+# Asset-Vertrag: Handlungszähler
+
+Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `advance` und `resetCounter` stehen auch in der Liste der [Effekte](aktionen.md#effekte).
+
+## Zähler
+
+`content/counters/<id>.json` (FA-E-69). Ein Handlungszähler rückt mit jeder zählenden Handlung eine Station weiter. Auf Wunsch geht dabei eine Figur mit, etwa eine Aufsicht auf ihrem Rundgang. An der letzten Station geschieht etwas.
+
+| Feld | Typ | Pflicht | Bedeutung |
+|---|---|---|---|
+| `schemaVersion`, `id` | – | ja | – |
+| `stations` | ganze Zahl 1 bis 24 | ja | Zahl der Stationen |
+| `figure` | Figur-ID | nein | Sie geht zu ihrem nächsten Platz, wenn sie im aktuellen Raum steht. Ohne `figure` wird nur gezählt |
+| `arrived` | Effektliste | ja | läuft an der letzten Station, genau einmal |
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "rundgang",
+  "stations": 3,
+  "figure": "figur-b",
+  "arrived": [{ "type": "say", "speaker": "figur-b", "text": "Rundgang beendet." }]
+}
+```
+
+**Was zählt, sagt der Autor:** Er stellt `{ "type": "advance", "counter": "rundgang" }` ans Ende der Effektliste einer Handlung. So wirkt erst die Handlung, dann rückt die Figur weiter. Alles ohne `advance` ist frei, auch Ansehen.
+
+**Der Stand sind Flags,** die der Kern selbst setzt: `counter.rundgang.1`, `counter.rundgang.2` und so weiter. Sie sammeln sich an, `counter.rundgang.2` heißt also „mindestens zwei zählende Handlungen“. Bedingungen lesen sie wie jedes andere Flag, und sie stehen im Spielstand.
+
+**Stationen einer Figur** sind [mehrere Plätze](raum.md) im Raum, vom letzten zum ersten. Es gilt der erste, dessen Bedingung erfüllt ist:
+
+```text
+"characters": [
+  { "character": "figur-b", "x": 900, "y": 900, "visibleIf": { "flag": "counter.rundgang.2" }, … },
+  { "character": "figur-b", "x": 700, "y": 900, "visibleIf": { "flag": "counter.rundgang.1" }, … },
+  { "character": "figur-b", "x": 500, "y": 900, … }
+]
+```
+
+- **`advance`** lässt die Figur zuerst zu dem Platz gehen, der mit der nächsten Station gilt, und setzt danach das Flag. So springt sie nicht. Steht sie nicht im Raum, sitzt sie auf einem Ruheplatz oder ändert sich ihr Platz nicht, wird nur das Flag gesetzt. An der letzten Station läuft danach `arrived` an derselben Stelle der Liste. Jedes weitere `advance` tut nichts.
+- **`resetCounter`** löscht alle Flags des Zählers, die Figur steht sofort wieder an ihrem ersten Platz. „Die Szene beginnt neu“ heißt in `arrived`: `resetCounter`, eigene Flags löschen, dann `changeRoom` in denselben Raum.
+- **Über mehrere Räume** zählt derselbe Zähler weiter. Weil sich die Flags ansammeln, gilt ein alter Platz auch später noch. Verlässt die Figur einen Raum an Station 2, braucht ihr letzter Platz dort deshalb zusätzlich `{ "not": { "flag": "counter.rundgang.2" } }`.
+- **Weniger Stationen:** Senkt eine neue Fassung `stations`, wirken überzählige Flags in alten Spielständen nicht mehr. Wer dort schon die neue letzte Station erreicht hat, löst `arrived` nicht mehr aus.
+- Einen Zähler, den es nicht gibt, meldet der Kern als `effect.counter-missing`, die Liste läuft weiter.

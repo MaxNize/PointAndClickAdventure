@@ -1,7 +1,7 @@
 // Lädt alle Inhaltsdateien (FA-E-01, NF-W-01). Reiner Kern: Die Dateien liefert ein Adapter (Browser oder Node),
 // dieser Code kennt weder Dateisystem noch import.meta.glob.
 import { id as idFormat } from "../schema/common.ts";
-import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Item, Prop, Recipe, Room } from "../schema/index.ts";
+import type { Animations, Character, ContentError, ContentKind, ContentOf, Counter, Cutscene, Dialog, Game, Item, Prop, Recipe, Room } from "../schema/index.ts";
 import { parseContent } from "../schema/index.ts";
 import { classifyPath, type ContentFileKind } from "./paths.ts";
 
@@ -19,6 +19,8 @@ export type ItemEntry = { def: Item; worldSvg?: string; iconSvg?: string; file: 
 export type PropEntry = { def: Prop; svg?: string; category: string; file: string };
 /** Rezept (FA-G-01): geprüfte recipes/<id>.json. */
 export type RecipeEntry = { def: Recipe; file: string };
+/** Handlungszähler (FA-E-69): geprüfte counters/<id>.json. */
+export type CounterEntry = { def: Counter; file: string };
 
 export type ContentIndex = {
   game?: Game;
@@ -31,12 +33,13 @@ export type ContentIndex = {
   props: Map<string, PropEntry>;
   /** Rezepte in Dateireihenfolge, die Reihenfolge im Buch gibt `page` vor (recipes/book.ts) */
   recipes: Map<string, RecipeEntry>;
+  counters: Map<string, CounterEntry>;
 };
 
 /** Leerer Index. Wer einen Index von Hand baut, beginnt hier oder übernimmt einen vorhandenen per Spread. */
 export const emptyContentIndex = (): ContentIndex => ({
   rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(), props: new Map(),
-  recipes: new Map(),
+  recipes: new Map(), counters: new Map(),
 });
 
 export type LoadResult = { content: ContentIndex; errors: ContentError[] };
@@ -91,6 +94,13 @@ const siblingSvg = (ctx: Ctx, file: string, name: string) => {
   return typeof svg === "string" ? svg : undefined;
 };
 
+/** Art, die nur aus einer JSON-Datei besteht: `into` nennt ihren Platz im Index. Eine weitere Art ist eine Zeile unten. */
+const jsonOnly = <K extends ContentKind>(kind: K, into: (content: ContentIndex) => Map<string, { def: ContentOf<K>; file: string }>): Handler =>
+  (ctx, id, file) => {
+    const def = parse(ctx, kind, id, file);
+    if (def) into(ctx.content).set(id, { def, file });
+  };
+
 const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
   game: (ctx, _id, file) => {
     ctx.content.game = parse(ctx, "game", "", file);
@@ -136,10 +146,8 @@ const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
     if (svg === undefined) ctx.errors.push(err("prop.svg-missing", file, "prop.svg fehlt neben prop.json"));
     ctx.content.props.set(id, { def, svg, category, file });
   },
-  recipe: (ctx, id, file) => {
-    const def = parse(ctx, "recipe", id, file);
-    if (def) ctx.content.recipes.set(id, { def, file });
-  },
+  recipe: jsonOnly("recipe", (content) => content.recipes),
+  counter: jsonOnly("counter", (content) => content.counters),
   // SVGs und animations.json lädt der zugehörige JSON-Handler mit. Ohne gültige JSON-Datei gibt es den Eintrag nicht.
   roomSvg: undefined,
   characterSvg: undefined,
