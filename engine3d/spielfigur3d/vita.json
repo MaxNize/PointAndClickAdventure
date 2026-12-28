@@ -1929,11 +1929,52 @@
           ],
           "use": [
             {
-              "type": "say",
-              "text": "Mit der bloßen Hand darin rühren? Ich nehme lieber eine Prise. Ordentlich, mit „Nehmen“."
+              "type": "if",
+              "cond": { "flag": "scale.fassdeckel.on.zahnrad" },
+              "then": [
+                { "type": "takeOff", "scale": "fassdeckel", "item": "zahnrad" },
+                { "type": "say", "text": "Das Zahnrad nehme ich wieder an mich. Der Deckel atmet auf." }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "flag": "scale.fassdeckel.on.oelkanne" },
+                  "then": [
+                    { "type": "takeOff", "scale": "fassdeckel", "item": "oelkanne" },
+                    { "type": "say", "text": "Die Ölkanne nehme ich wieder an mich. Sie wird noch gebraucht." }
+                  ],
+                  "else": [
+                    {
+                      "type": "say",
+                      "text": "Mit der bloßen Hand darin rühren? Ich nehme lieber eine Prise. Ordentlich, mit „Nehmen“."
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "talk": [{ "type": "say", "text": "Ich flüstere „Bumm“. Das Fass knistert verständnisvoll zurück." }]
+        },
+        "useItem": {
+          "zahnrad": [
+            {
+              "type": "if",
+              "cond": { "flag": "scale.fassdeckel.on.zahnrad" },
+              "then": [{ "type": "say", "text": "Auf dem Deckel liegt schon eins. Zwei wären Angeberei." }],
+              "else": [
+                { "type": "say", "text": "Ich lege das Zahnrad auf den Fassdeckel. Er wippt wie eine Waage." },
+                { "type": "putOn", "scale": "fassdeckel", "item": "zahnrad" }
+              ]
+            }
+          ],
+          "oelkanne": [
+            { "type": "say", "text": "Die Ölkanne kommt auf den Fassdeckel. Er neigt sich höflich." },
+            { "type": "putOn", "scale": "fassdeckel", "item": "oelkanne" }
+          ],
+          "siegel": [
+            { "type": "say", "text": "Ein Siegel auf den Fassdeckel. Es wiegt mehr, als es aussieht." },
+            { "type": "putOn", "scale": "fassdeckel", "item": "siegel" }
+          ]
         }
       },
       "hotspot-siegelpresse": {

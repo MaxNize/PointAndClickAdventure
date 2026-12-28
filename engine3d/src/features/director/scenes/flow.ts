@@ -1,14 +1,15 @@
 // Was der Kern in einer Sequenz oder einem Gespräch der Reihe nach tut, und wann, ohne ihn laufen zu lassen (FA-E-41). Die Prüfung
 // der Szenen fragt hier, wann eine Marke erreicht ist und wie lange die Szene mindestens dauert. Jeder Zweig ist ein eigener Ablauf.
 import type { ContentIndex } from "@engine/core/content/load.ts";
+import { isScaleEffect, scaleOutcomes, type ScaleEffect } from "@engine/core/content/scaleFacts.ts";
 import type { Effect } from "@engine/core/schema/index.ts";
 import { speechDurationMs } from "@engine/core/speech/speech.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { counterFlags } from "@engine/core/state/counters.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
-import { mayHold } from "./facts.ts";
+import { mayHold, settled } from "./facts.ts";
 
-export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters">;
+export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales">;
 export type WalkTo = Extract<Effect, { type: "walkTo" }>;
 /** Bei `walk` ist `name` die Figur und `to` der Schritt mit ihrem Ziel. */
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room" | "walk"; name: string; to?: WalkTo };
@@ -62,6 +63,7 @@ const stationsOf = (counter: string, { counters }: FlowContent) => { const def =
 export const speaker = (id: string | undefined, { game }: FlowContent) => (id === undefined || id === game?.player ? "player" : id);
 
 function step(e: Effect, f: Flow, walk: Walk): Flow[] {
+  if (isScaleEffect(e)) return weigh(e, f, walk);
   if (e.type in INSTANT) return [note(f, INSTANT[e.type as keyof typeof INSTANT], "flag" in e ? e.flag : (e as { item: string }).item)];
   return (STEPS[e.type] as ((e: Effect, f: Flow, walk: Walk) => Flow[]) | undefined)?.(e, f, walk) ?? [f];
 }
@@ -83,6 +85,15 @@ function countOn(counter: string, f: Flow, walk: Walk): Flow[] {
     // Wie lange seine Figur geht, weiß auch niemand.
     const on = note({ ...f, open: f.open || def?.figure !== undefined }, "set", flags[i]!);
     return i === flags.length - 1 ? enter(`counter ${counter}`, on, walk, (next) => run(def?.arrived ?? [], on, next)) : [on];
+  });
+}
+
+/** Eine Waage. Was vor der Szene darauf liegt, weiß niemand: Jeder mögliche Stand danach ist ein eigener Ablauf. */
+function weigh(e: ScaleEffect, f: Flow, walk: Walk): Flow[] {
+  const { scales } = walk.content, known = settled(f.events), def = scales.get(e.scale)?.def;
+  return scaleOutcomes(e, scales, { flag: (name) => known.get(`flag ${name}`), item: (id) => known.get(`item ${id}`) }).flatMap(({ changes, runs }) => {
+    const on = changes.reduce((flow, { kind, name, on: set }) => note(flow, kind === "flag" ? (set ? "set" : "clear") : (set ? "add" : "remove"), name), f);
+    return runs && def ? enter(`scale ${e.scale} ${runs}`, on, walk, (next) => run(def[runs], on, next)) : [on];
   });
 }
 

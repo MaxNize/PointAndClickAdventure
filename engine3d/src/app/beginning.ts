@@ -15,7 +15,7 @@ export function placeOfStart({ rooms, game }: Pick<ContentIndex, "rooms" | "game
   return { room: start, spawn: start === game.startRoom ? game.startSpawn : Object.keys(found.def.spawns)[0]! };
 }
 
-export function setBeginning(runtime: Pick<Runtime, "runEffects" | "state" | "events">, { room, flags, items, saved }: Pick<GameOptions, "room" | "flags" | "items" | "saved">, layer: Layer | undefined): void {
+export function setBeginning(runtime: Pick<Runtime, "runEffects" | "state" | "events" | "content">, { room, flags, items, saved }: Pick<GameOptions, "room" | "flags" | "items" | "saved">, layer: Layer | undefined): void {
   if (saved) { applySavedState(runtime, saved); return; }
   runtime.runEffects([
     ...(room !== undefined && layer ? startEffects(layer) : []),

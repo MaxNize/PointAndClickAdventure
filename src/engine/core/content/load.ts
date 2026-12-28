@@ -1,7 +1,7 @@
 // Lädt alle Inhaltsdateien (FA-E-01, NF-W-01). Reiner Kern: Die Dateien liefert ein Adapter (Browser oder Node),
 // dieser Code kennt weder Dateisystem noch import.meta.glob.
 import { id as idFormat } from "../schema/common.ts";
-import type { Animations, Character, ContentError, ContentKind, ContentOf, Counter, Cutscene, Dialog, Game, Item, Prop, Recipe, Room } from "../schema/index.ts";
+import type { Animations, Character, ContentError, ContentKind, ContentOf, Counter, Cutscene, Dialog, Game, Item, Prop, Recipe, Room, Scale } from "../schema/index.ts";
 import { parseContent } from "../schema/index.ts";
 import { classifyPath, type ContentFileKind } from "./paths.ts";
 
@@ -27,6 +27,8 @@ export type PropEntry = { def: Prop; svg?: string; category: string; file: strin
 export type RecipeEntry = { def: Recipe; file: string };
 /** Handlungszähler (FA-E-69): geprüfte counters/<id>.json. */
 export type CounterEntry = { def: Counter; file: string };
+/** Waage (FA-E-67): geprüfte scales/<id>.json. */
+export type ScaleEntry = { def: Scale; file: string };
 
 export type ContentIndex = {
   game?: Game;
@@ -40,12 +42,13 @@ export type ContentIndex = {
   /** Rezepte in Dateireihenfolge, die Reihenfolge im Buch gibt `page` vor (recipes/book.ts) */
   recipes: Map<string, RecipeEntry>;
   counters: Map<string, CounterEntry>;
+  scales: Map<string, ScaleEntry>;
 };
 
 /** Leerer Index. Wer einen Index von Hand baut, beginnt hier oder übernimmt einen vorhandenen per Spread. */
 export const emptyContentIndex = (): ContentIndex => ({
   rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(), props: new Map(),
-  recipes: new Map(), counters: new Map(),
+  recipes: new Map(), counters: new Map(), scales: new Map(),
 });
 
 export type LoadResult = { content: ContentIndex; errors: ContentError[] };
@@ -154,6 +157,7 @@ const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
   },
   recipe: jsonOnly("recipe", (content) => content.recipes),
   counter: jsonOnly("counter", (content) => content.counters),
+  scale: jsonOnly("scale", (content) => content.scales),
   // SVGs und animations.json lädt der zugehörige JSON-Handler mit. Ohne gültige JSON-Datei gibt es den Eintrag nicht.
   roomSvg: undefined,
   characterSvg: undefined,

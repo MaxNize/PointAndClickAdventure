@@ -1,15 +1,16 @@
 // Prüfung „Gespräch ohne Ausweg“ (NF-V-01, FA-E-46, Asset-Vertrag: Dialog). `dialog.no-end` sieht nur den Knotengraphen.
 // Hier zählen auch `if` und `lockedIf`: Führen in einem Spielstand nur noch Antworten im Kreis, endet das Gespräch nie,
 // und Speichern bleibt gesperrt. Gespielt wird wie in dialog/session.ts: Ist an einem Knoten nichts wählbar, endet es.
-import type { Condition, Counter, Cutscene, Dialog, Effect } from "../schema/index.ts";
+import type { Condition, Counter, Cutscene, Dialog, Effect, Scale } from "../schema/index.ts";
 import { evalCondition, subConditions, type WorldState } from "../state/conditions.ts";
 import { counterFlag } from "../state/counters.ts";
 import { afterAdvance, afterReset } from "./counterFacts.ts";
+import { isScaleEffect, scaleMasks, withScaleLists } from "./scaleFacts.ts";
 
 type Option = NonNullable<Dialog["nodes"][string]["options"]>[number];
 type Cutscenes = ReadonlyMap<string, Pick<Cutscene, "steps">>;
-type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<Counter, "stations" | "arrived"> }> };
-/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen und Handlungszähler, die es anstößt, und Höchstmengen seiner Gegenstände */
+type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<Counter, "stations" | "arrived"> }>; scales: ReadonlyMap<string, { def: Scale }> };
+/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen, Handlungszähler und Waagen, die es anstößt, und Höchstmengen seiner Gegenstände */
 export type Around = Lists & { items: ReadonlyMap<string, { def: { maxCount?: number } }> };
 
 /** So viele Flags und Gegenstände spielt die Prüfung in allen Kombinationen durch (2^n Spielstände). */
@@ -32,16 +33,18 @@ function alwaysEnds(d: Dialog): Set<string> {
 
 /**
  * Effekte samt Zwischensequenzen an ihrer Stelle, nach `advance` dazu „angekommen“, falls das Flag der letzten Station gilt.
+ * Eine Waage bringt `balanced` und `tooMuch` mit.
  * `open` bricht ab, was sich gegenseitig startet.
  */
 function inline(effects: readonly Effect[], lists: Lists, open: readonly string[] = []): Effect[] {
   const enter = (name: string, list: readonly Effect[] = []) => (open.includes(name) ? [] : inline(list, lists, [...open, name]));
-  return effects.flatMap((e): Effect[] => {
+  const expand = (e: Effect): Effect[] => {
     if (e.type === "if") return [{ ...e, then: inline(e.then, lists, open), else: inline(e.else ?? [], lists, open) }];
     const counter = e.type === "advance" ? lists.counters.get(e.counter)?.def : undefined;
     if (e.type === "advance" && counter?.arrived.length) return [e, { type: "if", cond: { flag: counterFlag(e.counter, counter.stations) }, then: enter(`counter ${e.counter}`, counter.arrived) }];
     return e.type === "startCutscene" ? enter(`cutscene ${e.cutscene}`, lists.cutscenes.get(e.cutscene)?.steps) : [e];
-  });
+  };
+  return effects.flatMap((e) => (isScaleEffect(e) ? withScaleLists(e, lists.scales, (list, name) => enter(name, list)) : expand(e)));
 }
 
 /** Was die Bedingungen lesen, je Eintrag ein Bit des Spielstands: `flag:<name>` oder `item:<id>`. */
@@ -58,7 +61,7 @@ const effectConditions = (effects: readonly Effect[]): Condition[] =>
   effects.flatMap((e) => (e.type === "if" ? [e.cond, ...effectConditions(e.then), ...effectConditions(e.else ?? [])] : []));
 
 /** Spielstände als Bitmasken über `facts`. */
-function worlds(facts: readonly string[], items: Around["items"]) {
+function worlds(facts: readonly string[], { items, scales }: Pick<Around, "items" | "scales">) {
   const known = new Map<number, WorldState>();
   const world = (mask: number): WorldState => {
     const names = (kind: string) => facts.filter((f, i) => mask & (1 << i) && f.startsWith(kind)).map((f) => f.slice(kind.length));
@@ -81,6 +84,7 @@ function worlds(facts: readonly string[], items: Around["items"]) {
     if (e.type === "resetCounter") return [afterReset(facts, e.counter, mask)];
     return [mask];
   }
+  const weighed = scaleMasks(facts, scales, change);
 
   /** Spielstände nach den Effekten. `undefined`: Der Dialog ist zu (Raumwechsel oder Spielende). */
   function run(effects: readonly Effect[], mask: number): Array<number | undefined> {
@@ -88,16 +92,17 @@ function worlds(facts: readonly string[], items: Around["items"]) {
     if (!e) return [mask];
     if (e.type === "changeRoom" || e.type === "endGame") return [undefined];
     if (e.type === "if") return run([...(holds(e.cond, mask) ? e.then : (e.else ?? [])), ...rest], mask);
-    return change(e, mask).flatMap((m) => run(rest, m));
+    return (isScaleEffect(e) ? weighed.after(e, mask) : change(e, mask)).flatMap((m) => run(rest, m));
   }
   /** Spielstand in Worten, für die Meldung */
   const describe = (mask: number) => facts.map((f, i) => `${mask & (1 << i) ? "mit" : "ohne"} ${f.startsWith("flag:") ? "Flag" : "Gegenstand"} „${f.slice(5)}“`).join(", ");
-  return { holds, run, describe };
+  return { holds, run, describe, fits: weighed.fits };
 }
 
 /**
  * Knoten, an denen das Gespräch in mindestens einem Spielstand nie mehr endet, mit einem solchen Spielstand in Worten.
- * Am Start gilt jede Kombination der gelesenen Flags und Gegenstände als möglich, danach zählen die Effekte des Gesprächs
+ * Am Start gilt jede Kombination der gelesenen Flags und Gegenstände als möglich,
+ * außer eine Waage könnte so nicht stehen. Danach zählen die Effekte des Gesprächs
  * und seiner Zwischensequenzen. Genannt sind nur Knoten mit einer bedingten Antwort, dort lässt es sich beheben: Einen
  * gibt es immer, weil der Knotengraph sonst gar kein Ende hätte (`dialog.no-end`).
  * Bei mehr als `MAX_FACTS` zählt jeder erreichte Knoten ohne Weg aus freien Antworten, dann ohne Spielstand.
@@ -119,7 +124,7 @@ export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { items,
   const facts = [...readFacts(conditions)];
   if (facts.length > MAX_FACTS) return new Map([...risky].filter(conditional).map((id) => [id, undefined]));
 
-  const { holds, run, describe } = worlds(facts, items);
+  const { holds, run, describe, fits } = worlds(facts, { items, scales: lists.scales });
   const END = "";
   const enter = (id: string, mask: number): string[] => {
     const node = nodes.get(id);
@@ -135,7 +140,7 @@ export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { items,
   };
 
   const before = new Map<string, string[]>([[END, []]]);
-  const todo = Array.from({ length: 1 << facts.length }, (_, mask) => enter(d.start, mask)).flat();
+  const todo = Array.from({ length: 1 << facts.length }, (_, mask) => mask).filter(fits).flatMap((mask) => enter(d.start, mask));
   const seen = new Set([END]);
   for (let state = todo.pop(); state !== undefined; state = todo.pop()) {
     if (seen.has(state)) continue;
