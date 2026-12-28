@@ -34,8 +34,8 @@ export function drift(kit: Kit, one: Drift): BufferGeometry {
     if (old !== undefined) return old;
     const [x, z] = at(i, k), y = heights[key]!, dx = (high(x + e, z) - high(x - e, z)) / (2 * e), dz = (high(x, z + e) - high(x, z - e)) / (2 * e), l = Math.hypot(dx, 1, dz), wide = 0.16;
     // Mulden liegen im Schatten, Kämme hell. Wo die Schicht dünn wird, schimmert das dunkle Eis durch: So läuft der Rand weich aus. Am Fuß der Mauern malt die Tönung die Verdeckung, die der Bau hier nicht rechnet.
-    const hollow = (high(x + wide, z) + high(x - wide, z) + high(x, z + wide) + high(x, z - wide)) / 4 - y, foot = 1 - ease(0, 0.16, Math.min(z, x, 14 - x)), thin = 1 - ease(-0.012, 0.05, y + 0.03 * (kit.noise(x * 6, z * 6, 4, 3) - 0.5));
-    const made = put(b, [x, y, z], [-dx / l, 1 / l, -dz / l], [1 - 0.6 * foot - 0.55 * thin, 0.6 * ease(0.52, 0.72, kit.noise(x * 1.5, 2, z * 2.4, 3)) * ease(0.04, 0.12, y), 0.5 + 0.5 * thin + 0.25 * foot, 0.74 - 2.6 * hollow - 0.4 * foot - 0.3 * thin]);
+    const hollow = (high(x + wide, z) + high(x - wide, z) + high(x, z + wide) + high(x, z - wide)) / 4 - y, foot = 1 - ease(0, 0.16, Math.min(z, x, 14 - x)), thin = 1 - ease(-0.012, 0.062, y + 0.03 * (kit.noise(x * 6, z * 6, 4, 3) - 0.5));
+    const made = put(b, [x, y, z], [-dx / l, 1 / l, -dz / l], [1 - 0.6 * foot - 0.7 * thin, 0.6 * ease(0.52, 0.72, kit.noise(x * 1.5, 2, z * 2.4, 3)) * ease(0.04, 0.12, y), 0.6 + 0.4 * thin + 0.2 * foot, 0.8 - 2.6 * hollow - 0.4 * foot - 0.42 * thin]);
     known.set(key, made);
     return made;
   };
@@ -61,25 +61,15 @@ function slivers(b: Build, roll: () => number): Sliver {
     rows.slice(1).forEach((r, i) => { const p = rows[i]!; for (const k of [0, 1]) b.index.push(p[k]!, p[k + 1]!, r[k]!, p[k + 1]!, r[k + 1]!, r[k]!); });
   };
 }
-/** Besenstriche am Rand der Gasse: Bündel feiner Bögen, vom Weg weg gezogen */
-function broom(sliver: Sliver, roll: () => number, [x0, x1, z0, z1]: Area): void {
-  for (let n = 0; n < 70; n++) {
-    const x = x0 + (x1 - x0) * roll(), z = z0 + (z1 - z0) * roll(), away = offLane(x, z);
-    if (away < 0.02 || away > 0.4 || (x > 3.4 && x < 10.6 && z > 1.2)) continue;
-    const turn = Math.atan2(z - 4, (x - 7) * 1.6) + 0.5 * (roll() - 0.5);
-    for (let i = 0; i < 6; i++) if (roll() < 0.6) { const off = (i - 3) * 0.038 + 0.01 * roll(); sliver(x - Math.sin(turn) * off + 0.1 * roll(), z + Math.cos(turn) * off, 0.05 + 0.16 * roll() ** 2, 0.004 + 0.009 * roll(), turn + 0.07 * (i - 3) + 0.2 * (roll() - 0.5)); }
-  }
-}
 type Area = readonly [x0: number, x1: number, z0: number, z1: number];
 
-/** Reste in den Fugen der gefegten Gasse und Striche des Besens an ihrem Rand. Die Mitte bleibt blank. */
+/** Reste in den Fugen der gefegten Gasse. Die Mitte bleibt blank. */
 export function remains(kit: Kit, area: Area, joints: { x: number; z: number; size: number }): BufferGeometry {
   const [x0, x1, z0, z1] = area, b: Build = { points: [], normals: [], colors: [], index: [] }, roll = kit.rng(`fugen-${x0}-${z0}`), sliver = slivers(b, roll);
-  const calm = (x: number, z: number) => 1 - 0.93 * ease(3.1, 1.6, Math.abs(x - 7)) * ease(0.9, 1.5, z), dense = (x: number, z: number) => ease(0.46, 0.68, kit.noise(x * 1.3, 3, z * 1.3, 3)) * calm(x, z);
+  const calm = (x: number, z: number) => 1 - 0.93 * ease(3.1, 1.6, Math.abs(x - 7)) * ease(0.9, 1.5, z), dense = (x: number, z: number) => ease(0.42, 0.62, kit.noise(x * 1.3, 3, z * 1.3, 3)) * calm(x, z);
   const lines = (from: number, to: number, start: number) => Array.from({ length: 40 }, (_, i) => start + (i - 20) * joints.size).filter((v) => v > from && v < to);
-  const along = (from: number, to: number, turn: number, at: (q: number) => V2) => { for (let q = from + 0.1; q < to; q += 0.05 + 0.2 * roll()) { const [x, z] = at(q); if (roll() < 0.85 * dense(x, z)) sliver(x, z, 0.03 + 0.17 * roll() ** 2, 0.005 + 0.012 * roll(), turn + 0.05 * (roll() - 0.5)); } };
+  const along = (from: number, to: number, turn: number, at: (q: number) => V2) => { for (let q = from + 0.1; q < to; q += 0.05 + 0.2 * roll()) { const [x, z] = at(q); if (roll() < 0.85 * dense(x, z)) sliver(x, z, 0.03 + 0.17 * roll() ** 2, 0.006 + 0.015 * roll(), turn + 0.03 * (roll() - 0.5)); } };
   for (const x of lines(x0, x1, joints.x)) along(z0, z1, Math.PI / 2, (z) => [x, z]);
   for (const z of lines(z0, z1, joints.z)) along(x0, x1, 0, (x) => [x, z]);
-  broom(sliver, roll, area);
   return done(b);
 }

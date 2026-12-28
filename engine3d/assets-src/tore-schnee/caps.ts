@@ -17,7 +17,7 @@ function pillow(kit: Kit, { at, up, out, long, deep, thick }: Pillow): BufferGeo
       // Von der hinteren Unterkante über den Rücken zur vorderen
       const a = Math.PI * (1 - k / m), lip = 0.72 + 0.62 * kit.noise(c[0] * 4.5, c[1] * 4.5, 1, 3), q = (deep / 2) * Math.cos(a) * (Math.cos(a) > 0 ? lip : 1), h = high * Math.sin(a) ** 0.62 * (0.86 + 0.28 * kit.noise(c[0] * 6 + q * 9, c[1] * 6, q * 14, 5)) - 0.004;
       points.push([c[0] + u[0] * h + out[0] * q, c[1] + u[1] * h + out[1] * q, c[2] + u[2] * h + out[2] * q]);
-      colors.push(0.5 + 0.5 * Math.sin(a), 0, 0.55, 0.42 + 0.3 * Math.sin(a) ** 0.5 - 0.16 * Number(k > m - 2));
+      colors.push(0.5 + 0.5 * Math.sin(a), 0, 0.62, 0.46 + 0.3 * Math.sin(a) ** 0.5 - 0.16 * Number(k > m - 2));
     }
   }
   for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const p = i * (m + 1) + k; index.push(p, p + 1, p + m + 2, p, p + m + 2, p + m + 1); }
@@ -43,7 +43,7 @@ function bonnet(kit: Kit): BufferGeometry {
     // Unten rollt der Rand nach innen, sonst schwebte er über der Kappe.
     const bulge = t < 0.25 ? 0.86 + 0.14 * Math.sin((t / 0.25) * (Math.PI / 2)) : Math.cos(((t - 0.25) / 0.75) * (Math.PI / 2)), r = R * bulge * lump, h = t < 0.25 ? -low + low * (t / 0.25) : 0.1 * Math.sin(((t - 0.25) / 0.75) * (Math.PI / 2)) ** 0.9;
     points.push([x + c * r + 0.022 * t, top + h * (1 + 0.12 * c * t), z + s * r]);
-    colors.push(0.4 + 0.6 * ease(0, 0.35, t), 0, 0.55, 0.36 + 0.36 * ease(0, 0.4, t));
+    colors.push(0.4 + 0.6 * ease(0, 0.35, t), 0, 0.62, 0.4 + 0.36 * ease(0, 0.4, t));
   }
   for (let k = 0; k < m; k++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, p = k * n; index.push(p + i, p + j, p + n + j); if (k < m - 1) index.push(p + i, p + n + j, p + n + i); }
   return smooth(points, colors, index);

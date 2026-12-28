@@ -6,7 +6,8 @@ import { drift, remains } from "./drift.ts";
 import { falling, onWheel } from "./fall.ts";
 import { DRIFTS } from "./heights.ts";
 
-const JOINTS = { x: 6.6, z: 0.56, size: 0.8 } as const;
+/** Fugen der Fliesen in tore-huelle: alle 80 cm ab dem Ursprung */
+const JOINTS = { x: 0, z: 0, size: 0.8 } as const;
 const SWEPT = [["links", [2.4, 4.75, 0.7, 6.9]], ["mitte", [4.75, 9.2, 0.7, 6.9]], ["rechts", [9.2, 11.7, 0.7, 6.9]]] as const;
 
 export default defineAsset({
