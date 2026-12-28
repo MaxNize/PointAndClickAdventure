@@ -17,6 +17,7 @@ export type Known = {
   readonly known: number;
   /** Leuchtfarbe, die gerade gilt (`soulOf`). Ohne `snap` läuft sie weich hin. */
   tint(soul: string, options?: { snap?: boolean }): void;
+  /** Farbe ihrer Sprechblase, wenn sie von `textColor` abweicht (soulTint.ts) */ readonly text: string | undefined;
   /** So hoch (m) ragt sie gerade auf, im Sitzen weniger. Danach richtet sich das Licht auf ihrer Kleidung. */
   tall(height: number): void;
   /** Farbig oder dunkel. Die Stufen sieht man nur dunkel. */
@@ -97,7 +98,7 @@ function clothe(meshes: readonly Mesh[]): { fresh: boolean; plain: { fabric?: ob
 }
 
 /** Vor `stage.prepare` und nach `createFigureLook` aufrufen: Neue Netze tragen Platzhalter wie in der GLB. */
-export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, { wave, eyes, flash, tones }: NightLook, { height, look, watched = () => true }: { height: number; look?: FigureLook | undefined; /** Ist dieser Ort im Bild? Der Wandel wartet, bis man das Gesicht sieht. */ watched?: ((at: Vector3) => boolean) | undefined }): Known {
+export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, { wave, eyes, flash, tones }: NightLook, { height, look, textColor, watched = () => true }: { height: number; /** Eigene Farbe ihrer Sprechblase */ textColor?: string | undefined; look?: FigureLook | undefined; /** Ist dieser Ort im Bild? Der Wandel wartet, bis man das Gesicht sieht. */ watched?: ((at: Vector3) => boolean) | undefined }): Known {
   root.updateWorldMatrix(true, true);
   let head: Object3D | undefined, blick: Object3D | undefined;
   root.traverse((o) => { if (o.name === "head") head = o; if (fullName(o) === "anchor:blick") blick = o; });
@@ -147,7 +148,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
   // sie. Bei allen anderen bleiben sie und leuchten voll.
   const merge = covered || points.length > 0 && lights.some(({ mesh }) => holds(mesh as SkinnedMesh, points.map((p) => p.getWorldPosition(new Vector3()))));
 
-  const tint = createSoulTint(soul, [...lights.map(({ mesh }) => mesh), ...points]), shine = eyeLight(root, night, fresh, tint.light);
+  const tint = createSoulTint(soul, [...lights.map(({ mesh }) => mesh), ...points], textColor), shine = eyeLight(root, night, fresh, tint.light);
   let target = 2, wait = 0, time = 0, dark = false;
   const show = (dt = 0) => {
     carry();
@@ -167,7 +168,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
     });
   };
   return {
-    get known() { return night.known; },
+    get known() { return night.known; }, get text() { return tint.text; },
     tint(next, { snap } = {}) { tint.to(next, snap); },
     tall(height) { night.height = height; },
     set(stage, { snap = false } = {}) {

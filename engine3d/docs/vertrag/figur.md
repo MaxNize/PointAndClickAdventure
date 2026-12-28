@@ -114,10 +114,11 @@ Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world
 
 ## Leuchtfarbe nach Spielstand
 
-`souls` neben `soul` lässt eine Figur in einer anderen Farbe leuchten, sobald eine Bedingung gilt, etwa `"souls": [{ "if": { "flag": "laterne.blau" }, "soul": "#7fb4ff" }, { "if": { "flag": "laterne.an" }, "soul": "#ffe0a0" }]` (FA-E-76). Augen, leuchtende Netze und das Licht auf dem Gesicht wechseln zusammen, Umriss, Größe und Gang bleiben.
+`souls` neben `soul` lässt eine Figur in einer anderen Farbe leuchten, sobald eine Bedingung gilt, etwa `"souls": [{ "if": { "flag": "laterne.blau" }, "soul": "#7fb4ff" }, { "if": { "flag": "laterne.an" }, "soul": "#ffe0a0" }]` (FA-E-76). Augen, leuchtende Netze, das Licht auf dem Gesicht und die Schrift der Sprechblase wechseln zusammen, Umriss, Größe und Gang bleiben.
 - Der erste Eintrag mit erfüllter Bedingung gilt, sonst `soul`. Was vorgehen soll, steht oben. Dieselbe Bedingung zweimal: `figure.soul-shadowed`.
 - Beim Betreten des Raums steht die Farbe sofort. Wechselt sie im Bild, läuft sie in 2 s weich über. Gilt wieder `soul`, bekommt jedes Netz seine eigene Farbe zurück.
-- `soul` und die Netze brauchen eigene Farben (`#rrggbb`, `leuchten-figur`). Farben der Palette bleiben fest: `figure.soul-fixed`. Netze unter `keep` leuchten immer gleich. Die Farbe der Sprechblase ändert sich nicht, die Spielfigur wechselt nicht.
+- `soul` und die Netze brauchen eigene Farben (`#rrggbb`, `leuchten-figur`). Farben der Palette bleiben fest: `figure.soul-fixed`. Netze unter `keep` leuchten immer gleich. Die Spielfigur wechselt nicht.
+- Die Sprechblase zeigt die Farbe des Eintrags, der gilt, und läuft mit der Figur, auch mitten im Satz. Gilt keiner, bleibt es bei `textColor` aus `character.json`. Jede Farbe in `souls` braucht auf dem dunklen Grund der Blase mindestens 4,5:1 Kontrast, wie `textColor`. Das prüft ein Test über alle Figuren.
 
 ## Anker
 

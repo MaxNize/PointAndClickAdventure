@@ -68,6 +68,8 @@ export type Actors = {
   view(key: string, room?: string): ActorView | undefined;
   /** Punkt über dem Kopf, für die Sprechblase */
   headOf(key: string, room?: string): Vector3 | undefined;
+  /** Farbe der Sprechblase einer Figur im aktiven Raum, solange sie von `textColor` abweicht (`souls`) */
+  textColorOf(key: string): string | undefined;
   /** Eigene Haltungen im spiegelnden Boden, von allen Figuren, die man gerade sehen kann */
   lagging(): LagPose[];
   /** Klickkörper der sichtbaren Figuren und Gegenstände im aktiven Raum, ohne Lio */

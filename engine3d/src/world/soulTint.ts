@@ -13,6 +13,7 @@ export const soulLook = (soul: string): { color: Color; material: string; extras
 
 export type SoulTint = {
   /** Licht auf dem Gesicht in der Farbe, die gerade gilt */ readonly light: Color;
+  /** Farbe ihrer Sprechblase (#rrggbb), solange ein Eintrag aus `souls` gilt oder der Wechsel läuft. Sonst fehlt sie, dann gilt `textColor`. */ readonly text: string | undefined;
   /** Stellt die Farbe sofort (`snap`) oder lässt sie weich hinlaufen. Die geltende noch einmal zu nennen ändert nichts. */ to(soul: string, snap?: boolean): void;
   update(dtSec: number): void;
 };
@@ -21,10 +22,10 @@ export type SoulTint = {
 type Part = { own: Color; from: Color; goal: Color; now: Color };
 const partOf = (color: Color): Part => ({ own: color, from: color.clone(), goal: color.clone(), now: color.clone() });
 
-/** Nur Netze aus `leuchten-figur` wechseln, die Farben der Palette sind eigene Materialien. Ohne Wechsel bleibt jedes Netz unberührt. */
-export function createSoulTint(soul: string, meshes: readonly Mesh[]): SoulTint {
-  const light = partOf(rich(soulLook(soul).color)), glowing = meshes.filter((m) => (m.material as { name: string }).name.replace(MATERIAL_PREFIX, "") === FIGURE_GLOW);
-  const nets = glowing.map((mesh) => ({ mesh, ...partOf(new Color((mesh.userData.color as string | undefined) ?? MATERIALS[FIGURE_GLOW].color)) })), parts: readonly Part[] = [light, ...nets];
+/** Nur Netze aus `leuchten-figur` wechseln, die Farben der Palette sind eigene Materialien. Ohne Wechsel bleibt jedes Netz unberührt. `textColor`: eigene Farbe der Sprechblase */
+export function createSoulTint(soul: string, meshes: readonly Mesh[], textColor = "#ffffff"): SoulTint {
+  const words = partOf(new Color(textColor)), light = partOf(rich(soulLook(soul).color)), glowing = meshes.filter((m) => (m.material as { name: string }).name.replace(MATERIAL_PREFIX, "") === FIGURE_GLOW);
+  const nets = glowing.map((mesh) => ({ mesh, ...partOf(new Color((mesh.userData.color as string | undefined) ?? MATERIALS[FIGURE_GLOW].color)) })), parts: readonly Part[] = [light, words, ...nets];
   let target = soul, time = TINT_SECONDS;
   const show = () => {
     const t = Math.min(1, time / TINT_SECONDS), soft = t * t * (3 - 2 * t);
@@ -32,6 +33,7 @@ export function createSoulTint(soul: string, meshes: readonly Mesh[]): SoulTint 
   };
   return {
     light: light.now,
+    get text() { return target === soul && time >= TINT_SECONDS ? undefined : `#${words.now.getHexString()}`; },
     to(next, snap = false) {
       if (next !== target) {
         target = next; time = 0;
