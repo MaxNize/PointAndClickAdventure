@@ -3,6 +3,7 @@
 import { EXTRA, extraSchema } from "./extraChecks.ts";
 import { fromZod, type Issue } from "./issues.ts";
 import { PALETTE_FILE } from "./palettes.ts";
+import type { Origins } from "./room3d.ts";
 import { fragmentSchema } from "./schema.ts";
 import { SHARED } from "./stock.ts";
 
@@ -46,18 +47,19 @@ function joinFile(issues: Issue[], file: string, base: unknown, own: unknown): u
 /** Abschnitte mit benannten Einträgen, die eine Beigabe neben `assets` haben kann */
 const EXTRA_SECTIONS = ["hotspots", "passages", "motions", "parts"] as const;
 /** Hängt die Beigabe an die Basis im Speicher. Was dem Grundspiel gehört und was ihr, prüft extraChecks.ts vorher. */
-function addExtra(issues: Issue[], file: string, base: unknown, json: unknown): { base: unknown; ids: string[] } {
+function addExtra(issues: Issue[], file: string, base: unknown, json: unknown): { base: unknown; ids: string[]; origins: Origins } {
   const { data, error: broken } = extraSchema.safeParse(json);
-  if (!data) { issues.push(...broken.issues.map((i) => fromZod(i, json, file))); return { base, ids: [] }; }
-  if (!isRecord(base) || !Array.isArray(base.assets)) return { base, ids: [] };
+  if (!data) { issues.push(...broken.issues.map((i) => fromZod(i, json, file))); return { base, ids: [], origins: new Map() }; }
+  if (!isRecord(base) || !Array.isArray(base.assets)) return { base, ids: [], origins: new Map() };
   const known = new Set(base.assets.map((a: unknown) => (isRecord(a) ? a.id : undefined))), assets = data.assets ?? [];
   for (const a of assets) if (known.has(a.id)) issues.push(error("room3d.duplicate-key", file, "steht schon in der base.json des Grundspiels", `assets.${a.id}`));
-  const fresh = assets.filter((a) => !known.has(a.id)), section = (key: (typeof EXTRA_SECTIONS)[number]) => unite(issues, file, key, isRecord(base[key]) ? base[key] : {}, data[key] ?? {});
-  return { base: { ...base, assets: [...base.assets, ...fresh], ...Object.fromEntries(EXTRA_SECTIONS.map((key) => [key, section(key)])) }, ids: fresh.map((a) => a.id) };
+  const fresh = assets.filter((a) => !known.has(a.id)), below = (key: (typeof EXTRA_SECTIONS)[number]) => (isRecord(base[key]) ? base[key] : {});
+  const names = [...fresh.map((a) => `assets.${a.id}`), ...EXTRA_SECTIONS.flatMap((key) => Object.keys(data[key] ?? {}).filter((name) => !(name in below(key))).map((name) => `${key}.${name}`))];
+  return { base: { ...base, assets: [...base.assets, ...fresh], ...Object.fromEntries(EXTRA_SECTIONS.map((key) => [key, unite(issues, file, key, below(key), data[key] ?? {})])) }, ids: fresh.map((a) => a.id), origins: new Map(names.map((name) => [name, file])) };
 }
 
-/** `extras`: Raum → Assets, die eine Beigabe hineinstellt */
-export type JoinedWorld = { files: Record<string, unknown>; issues: Issue[]; extras: Map<string, ReadonlySet<string>> };
+/** `extras`: Raum → Assets, die eine Beigabe hineinstellt. `origins`: Raum → alles, was sie an die Basis hängt, für `composeRooms` */
+export type JoinedWorld = { files: Record<string, unknown>; issues: Issue[]; extras: Map<string, ReadonlySet<string>>; origins: Map<string, Origins> };
 
 /** Datei aus einem gemeinsamen Ordner (stock.ts), die es auf beiden Seiten gibt */
 function joinShared(issues: Issue[], file: string, base: unknown, own: unknown): unknown {
@@ -79,12 +81,13 @@ function litSections(file: string, name: string, json: unknown): Issue[] {
 }
 
 /** Datei zu einem Raum des Grundspiels */
-function intoRoom({ files, issues, extras }: JoinedWorld, folder: string, name: string, json: unknown): void {
+function intoRoom({ files, issues, extras, origins }: JoinedWorld, folder: string, name: string, json: unknown): void {
   const file = `world3d/${folder}/${name}`, home = `world3d/${folder}/base.json`;
   if (name === EXTRA) {
     const added = addExtra(issues, file, files[home], json);
     files[home] = added.base;
     extras.set(folder, new Set(added.ids));
+    origins.set(folder, added.origins);
   } else if (LAYER_FILES.includes(name)) {
     issues.push(...litSections(file, name, json));
     files[file] = file in files ? joinFile(issues, file, files[file], json) : json;
@@ -93,7 +96,7 @@ function intoRoom({ files, issues, extras }: JoinedWorld, folder: string, name: 
 
 /** Beide Seiten ohne den Vorrat (stock.ts), der kommt danach dazu. */
 export function joinWorld(base: Files, own: Files): JoinedWorld {
-  const joined: JoinedWorld = { files: { ...base }, issues: [], extras: new Map() };
+  const joined: JoinedWorld = { files: { ...base }, issues: [], extras: new Map(), origins: new Map() };
   for (const [file, json] of Object.entries(own)) {
     const [, folder = "", name = ""] = file.split("/");
     if (SHARED.includes(folder) && file in base) joined.files[file] = joinShared(joined.issues, file, base[file], json);
