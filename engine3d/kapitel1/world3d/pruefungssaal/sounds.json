@@ -1,6 +1,11 @@
 {
   "schemaVersion": 1,
+  "signals": {
+    "klang-sanduhr-leer": { "when": { "flag": "clock.schwefel.10" }, "drives": [{ "do": "sound", "sound": "sanduhr-leer" }] }
+  },
   "sounds": {
-    "schwefel-weich": { "sound": "schwefel-koechelt-a", "node": "part:r05-weich", "gain": 0.55 }
+    "schwefel-weich": { "sound": "schwefel-koechelt-a", "node": "part:r05-weich", "gain": 0.55 },
+    "sanduhr-rinnt": { "sound": "sanduhr-rinnt-a", "node": "part:sanduhr", "gain": 0.65 },
+    "sanduhr-leer": { "sound": "sanduhr-leer-a", "node": "part:sanduhr", "gain": 1 }
   }
 }

@@ -179,7 +179,12 @@
         { "do": "pose", "motion": "r05-sanduhr-senkt" }
       ]
     },
-    "r05-sand-rinnt": { "drives": [{ "do": "show", "node": "part:sand-strahl", "fadeMs": 200 }] },
+    "r05-sand-rinnt": {
+      "drives": [
+        { "do": "show", "node": "part:sand-strahl", "fadeMs": 200 },
+        { "do": "sound", "sound": "sanduhr-rinnt" }
+      ]
+    },
     "r05-kupfer": { "drives": [{ "do": "show", "node": "part:r05-kupfer" }] },
     "r05-kupfer-getrennt": {
       "drives": [
