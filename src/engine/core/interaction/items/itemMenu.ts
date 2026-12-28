@@ -7,7 +7,7 @@ import { findTarget, type TargetState } from "../targets.ts";
 import { isHeld, isSplitter, itemName } from "./held.ts";
 
 /** Beschriftung im Inventar-Menü (Engine-Konzept: Eingabe, Rechtsklick auf Gegenstand im Inventar). */
-export const INVENTORY_LABELS = { inspect: "Ansehen", combine: "Kombinieren mit …", hold: "Benutzen mit …" } as const;
+export const INVENTORY_LABELS = { inspect: "Ansehen", combine: "Kombinieren mit …", read: "Lesen", hold: "Benutzen mit …" } as const;
 export type InventoryAction = keyof typeof INVENTORY_LABELS;
 
 /** Eintrag im Inventar-Menü */
@@ -28,14 +28,15 @@ export function itemPicks(content: ContentIndex, state: Pick<TargetState, "inven
 }
 
 /**
- * Menü eines Inventar-Gegenstands: „Ansehen“ (`inspect`), „Kombinieren mit …“, sobald ein anderer Gegenstand im
+ * Menü eines Inventar-Gegenstands: „Ansehen“ (`inspect`), „Lesen“ bei einem Buch (`read`, FA-E-78), „Kombinieren mit …“, sobald ein anderer Gegenstand im
  * Inventar liegt (`combine`, nie beim Splitter), und „Benutzen mit …“ (Gegenstand in die Hand, der nächste Klick auf ein Ziel schickt
  * `useItem`). `undefined`, wenn der Gegenstand nicht im Inventar liegt.
  */
 export function inventoryMenu(content: ContentIndex, state: Pick<TargetState, "inventory">, item: string): InventoryMenu | undefined {
   if (!isHeld(state, item)) return undefined;
   const others = !isSplitter(content, item) && itemPicks(content, state, item).length > 0;
-  const actions: InventoryAction[] = others ? ["inspect", "combine", "hold"] : ["inspect", "hold"];
+  const readable = content.items.get(item)?.def.book !== undefined;
+  const actions: InventoryAction[] = ["inspect", ...(readable ? ["read" as const] : []), ...(others ? ["combine" as const] : []), "hold"];
   return { item, title: itemName(content, item), entries: actions.map((action) => ({ kind: "inventory", action, label: INVENTORY_LABELS[action] })) };
 }
 

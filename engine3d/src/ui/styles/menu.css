@@ -16,6 +16,7 @@
 .game3d .context-menu:hover button:focus-visible:not(:hover) { background: none; box-shadow: none; }
 .game3d .context-menu:hover button:focus-visible:not(:hover)::before { background: var(--gold); }
 .game3d .context-menu [data-entry="look"], .game3d .context-menu [data-entry="inspect"] { --glyph: var(--icon-look); }
+.game3d .context-menu [data-entry="read"] { --glyph: var(--icon-read); }
 .game3d .context-menu [data-entry="take"] { --glyph: var(--icon-take); }
 .game3d .context-menu [data-entry="use"] { --glyph: var(--icon-use); }
 .game3d .context-menu [data-entry="open"] { --glyph: var(--icon-open); }

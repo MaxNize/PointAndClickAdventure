@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "heft",
+  "name": "Probeheft",
+  "description": "Ein dünnes Heft. Man kann es lesen.",
+  "type": "quest",
+  "maxCount": 1,
+  "book": "probe"
+}

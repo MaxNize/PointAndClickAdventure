@@ -45,3 +45,15 @@ test("FA-E-37: In jeder Szene von Kapitel 1 ist der Sprecher im Bild, außer das
   assert.deepEqual([...found].filter((k) => !allowed.includes(k)), []);
   assert.deepEqual(allowed.filter((k) => !found.has(k)), [], "steht unnötig in der Liste");
 });
+
+test("FA-E-78: Ein offenes Buch hält die Prüfung der Sätze nicht auf, und ein Weg, der hängt, fällt auf", (t) => {
+  const start = roomOf(content.game!.startRoom), before = start.onEnter, pages = [{ label: "1", text: "Eins." }];
+  t.after(() => { start.onEnter = before; content.books.delete("probe"); });
+  content.books.set("probe", { def: { schemaVersion: 1, id: "probe", title: "Probe", start: "1", pages }, file: "" });
+  start.onEnter = [{ type: "openBook", book: "probe" }, ...(before ?? [])];
+  // Das Buch verschiebt alles danach um einen Tick, Kamera und Weg liegen dann um Millimeter anders.
+  const lines = (all: Said[]) => all.map(({ view: _view, people, ...said }) => ({ ...said, who: people.map((p) => p.id) }));
+  assert.deepEqual(lines(everythingSaid()), lines(ALL));
+  start.onEnter = [{ type: "wait", ms: 400_000 }, ...(before ?? [])];
+  assert.throws(() => everythingSaid(), /Nach dem Start hängt der Weg/);
+});

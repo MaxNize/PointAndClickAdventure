@@ -53,6 +53,23 @@
         "leim": [{ "type": "putOn", "scale": "probe", "item": "leim" }],
         "salbe": [{ "type": "say", "text": "Die brauche ich noch." }]
       }
+    },
+    "hotspot-regal": {
+      "name": "Regal",
+      "walkTo": { "x": 1200, "y": 790 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Regal mit einem dünnen Heft." }],
+        "use": [{ "type": "openBook", "book": "probe" }, { "type": "say", "text": "Ein kurzes Heft." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "heft" },
+            "then": [{ "type": "say", "text": "Eins reicht mir." }],
+            "else": [{ "type": "addItem", "item": "heft" }]
+          }
+        ]
+      }
     }
   },
   "characters": [

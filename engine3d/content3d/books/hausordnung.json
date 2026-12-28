@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "hausordnung",
+  "title": "Hausordnung des Kabinetts",
+  "start": "1",
+  "pages": [
+    {
+      "label": "1",
+      "text": "Willkommen im Kabinett der Kunststücke!\nBitte nichts anfassen, außer dem, was sich anfassen lässt. Das merkt man daran, dass es sich anfassen lässt.",
+      "note": "Hubert: Hände vorher waschen."
+    },
+    {
+      "label": "2",
+      "text": "Wer etwas mitnimmt, benutzt es auch. Wer etwas benutzt, wundert sich nicht.\nWer sich doch wundert, ist hier richtig."
+    },
+    {
+      "label": "3",
+      "text": "Der Ausgang befindet sich dort, wo der Eingang war.",
+      "note": "Seite 4 hat jemand mitgenommen."
+    }
+  ]
+}
