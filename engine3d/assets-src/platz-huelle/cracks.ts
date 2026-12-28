@@ -1,6 +1,6 @@
 // Die Risse des Incendiums als reine Rechnung: Der Vorplatz stempelt sie in seine Karte, die Ferne an den Toren malt dieselben Linien.
-import { clamp } from "./plan.ts";
 
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
 export type P = readonly [number, number];
 /** Risse: Linie und größte Breite (m), auf einem Stein vom Halbmesser 50. Kein Riss schließt eine Zelle, sonst sähe der Stein aus wie ein Panzer. */
 const CRACKS: readonly { line: readonly P[]; wide: number }[] = [
@@ -13,10 +13,13 @@ function shatter(line: readonly P[], roll: () => number, times = 4): P[] {
   for (let n = 0; n < times; n++) points = points.flatMap((b, i) => { const a = points[i - 1]; if (!a) return [b]; const dx = b[0] - a[0], dy = b[1] - a[1], off = (roll() - 0.5) * 0.56; return [[(a[0] + b[0]) / 2 - dy * off, (a[1] + b[1]) / 2 + dx * off] as const, b]; });
   return points;
 }
-/** Startwert des Zufalls, damit alle dieselben Risse sehen */
-export const CRACK_SEED = 7;
+/** Fester Zufall (mulberry32), damit alle dieselben Risse sehen */
+function dice(seed: number): () => number {
+  let a = seed;
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 /** Punkte je Riss und die Breite (m) der Strecke dahinter */
-export const cracks = (roll: () => number): { points: P[]; sizes: number[] }[] => CRACKS.map(({ line, wide }) => {
-  const points = shatter(line, roll);
-  return { points, sizes: points.slice(1).map((_, i) => wide * (0.35 + 0.65 * Math.sin(Math.PI * clamp(0.12 + 0.8 * (i / (points.length - 1))))) * (0.7 + 0.6 * roll())) };
-});
+export function cracks(): { points: P[]; sizes: number[] }[] {
+  const roll = dice(7);
+  return CRACKS.map(({ line, wide }) => { const points = shatter(line, roll); return { points, sizes: points.slice(1).map((_, i) => wide * (0.35 + 0.65 * Math.sin(Math.PI * clamp(0.12 + 0.8 * (i / (points.length - 1))))) * (0.7 + 0.6 * roll())) }; });
+}

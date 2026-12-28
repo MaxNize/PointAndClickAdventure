@@ -2,7 +2,7 @@
 // schräge Schichten und Risse, in denen tief innen Glut steht. Sie ruht: kein Pulsieren, kein Gesicht.
 import { IcosahedronGeometry, Vector3, type BufferGeometry, type DataTexture } from "three/webgpu";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { CRACK_SEED, cracks } from "./cracks.ts";
+import { cracks } from "../../../assets-src/platz-huelle/cracks.ts";
 import { clamp, smooth, STONE } from "./plan.ts";
 import { dress, EMBER } from "./shapes.ts";
 import { tiled } from "./soil/crumb.ts";
@@ -15,7 +15,7 @@ const LAYER = new Vector3(0.34, 0.93, 0.12).normalize();
 
 /** Rot Glut, Grün Ton des Steins, Blau Bruchkante im Schatten */
 export function faceMap(): DataTexture {
-  const { w, h } = FACE, cell = FACE.width / w, glow = new Float32Array(w * h), edge = new Float32Array(w * h), tone = field(w, h, cell, false), data = new Uint8Array(w * h * 4), roll = dice(CRACK_SEED);
+  const { w, h } = FACE, cell = FACE.width / w, glow = new Float32Array(w * h), edge = new Float32Array(w * h), tone = field(w, h, cell, false), data = new Uint8Array(w * h * 4);
   for (const [nx, ny, amount] of [[9, 5, 0.12], [26, 15, 0.12], [80, 44, 0.09], [240, 130, 0.07]] as const) addNoise(tone, nx, ny, amount, nx + 2);
   const stamp = (x: number, y: number, wide: number) => {
     const ci = (x - FACE.x) / cell, cj = (y - FACE.y) / cell, reach = Math.ceil((wide * 2 + 1.6) / cell);
@@ -26,7 +26,7 @@ export function faceMap(): DataTexture {
       edge[at] = Math.max(edge[at]!, Math.exp(-((d / (wide * 1.5)) ** 2)));
     }
   };
-  for (const { points, sizes } of cracks(roll)) sizes.forEach((size, i) => { const a = points[i]!, b = points[i + 1]!, many = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3); for (let n = 0; n < many; n++) stamp(a[0] + ((b[0] - a[0]) * n) / many, a[1] + ((b[1] - a[1]) * n) / many, size); });
+  for (const { points, sizes } of cracks()) sizes.forEach((size, i) => { const a = points[i]!, b = points[i + 1]!, many = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3); for (let n = 0; n < many; n++) stamp(a[0] + ((b[0] - a[0]) * n) / many, a[1] + ((b[1] - a[1]) * n) / many, size); });
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const at = j * w + i, x = FACE.x + i * cell, y = FACE.y + j * cell, band = (x * LAYER.x + y * LAYER.y) * 0.42 + tone.v[at]! * 5, layer = Math.abs((band % 1) - 0.5) * 0.4 + 0.3 * Math.abs(((band * 2.7) % 1) - 0.5);
     data.set([Math.min(1, glow[at]!) * 255, clamp(0.35 + tone.v[at]! + layer) * 255, edge[at]! * 255, 255], at * 4);

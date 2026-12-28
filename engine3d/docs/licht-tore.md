@@ -49,7 +49,7 @@ Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequ
 
 - **Alles ist gemalt** (`assets-src/tore-ferne`), für das Auge der Standardkamera. Entfernung entsteht aus Dunst: Am Fuß des Rings ist er am dichtesten, der Hang davor ist klar und dunkler. Die Tannen am Hang geben den Maßstab. Ohne sie sah der Ring aus wie ein Modell.
 - **Der Stein** (`stone.ts`): große Schollen, darin kleinere Abschläge, jeder mit einer eigenen Farbe und scharfer Kante. Schnee liegt nur auf Flächen, die nach oben zeigen. Größe, Lage und Umriss sind abgenommen, nicht ändern.
-- **Die Risse** kommen aus `src/hauptspiel/forecourt/cracks.ts`, dieselben Linien wie auf dem Vorplatz. Wer sie ändert, ändert beide Bilder.
+- **Die Risse** kommen aus `assets-src/platz-huelle/cracks.ts`, dieselben Linien wie auf dem Vorplatz. Wer sie ändert, ändert beide Bilder.
 - **Der Ring** (`arcade.ts`) ist rechts gebrochen. Schnee liegt nur auf Krone und Gesimsen.
 
 ## Schnee

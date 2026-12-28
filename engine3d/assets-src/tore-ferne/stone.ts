@@ -1,10 +1,9 @@
 // Der Stein in der Ferne, gemalt: aus einer Kugel gebrochen, große Schollen mit scharfen Graten, darin kleinere Abschläge. Schnee liegt nur auf
-// dem, was nach oben zeigt, darunter steht dunklerer Fels. Die Risse sind dieselben wie auf dem Vorplatz (forecourt/cracks.ts).
+// dem, was nach oben zeigt, darunter steht dunklerer Fels. Die Risse sind dieselben wie auf dem Vorplatz (platz-huelle/cracks.ts).
 import { Vector3 } from "three";
-import { CRACK_SEED, cracks } from "../../src/hauptspiel/forecourt/cracks.ts";
-import { dice } from "../../src/hauptspiel/forecourt/soil/fields.ts";
 import { clamp, mix, type Painting, rgb, type Tone } from "../aussicht-korridor/brush.ts";
 import type { Kit, V2 } from "../kit/index.ts";
+import { cracks } from "../platz-huelle/cracks.ts";
 import { along, cells, type Flake, overlay, refine } from "../platz-huelle/facets.ts";
 import { onto, RING, STONE } from "../tore-huelle/plan.ts";
 import { AIR, quad, SUN } from "./tones.ts";
@@ -54,8 +53,8 @@ export function boulder(kit: Kit, p: Painting): void {
 
 /** Risse: ein dunkler Spalt, seine untere linke Lippe fängt das Licht. In den breitesten ahnt man die Tiefe. */
 function fissures(p: Painting): void {
-  const roll = dice(CRACK_SEED), k = STONE / 50, z = -26.95;
-  for (const { points, sizes } of cracks(roll)) {
+  const k = STONE / 50, z = -26.95;
+  for (const { points, sizes } of cracks()) {
     // Der Vorplatz zeigt den Stein bis zum Boden, hier taucht er tiefer in den Dunst: Der große Riss läuft darin aus.
     const at = points.map(([x, y]): V2 => [x * k, y * k]), half = (i: number) => (0.3 * k * ((sizes[i - 1] ?? 0) + (sizes[i] ?? 0))) / 2 + 0.005, side = (i: number): V2 => { const a = at[Math.max(0, i - 1)]!, b = at[Math.min(at.length - 1, i + 1)]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
     const strip = (i: number, from: number, to: number, tone: Tone) => { const [a, b, s, t] = [at[i]!, at[i + 1]!, side(i), side(i + 1)], q = ([x, y]: V2, [nx, ny]: V2, o: number): V2 => [x + nx * o, y + ny * o], ring = [q(a, s, from * half(i)), q(b, t, from * half(i + 1)), q(b, t, to * half(i + 1)), q(a, s, to * half(i))]; const area = (ring[2]![0] - ring[0]![0]) * (ring[3]![1] - ring[1]![1]) - (ring[3]![0] - ring[1]![0]) * (ring[2]![1] - ring[0]![1]); quad(p, area > 0 ? ring : ring.reverse(), z + (from > 0.9 || to < -0.9 ? 0 : 0.03), tone); };
