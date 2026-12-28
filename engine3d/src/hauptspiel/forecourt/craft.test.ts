@@ -1,12 +1,13 @@
 // Zaun und Laternen ohne Grafik: Faser läuft der Stange nach, der Schein der Flamme endet am Schaft, die Scheibe kennt ihre Mitte.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { finish } from "../../world/steps.ts";
 import { STEP } from "./academy/skin.ts";
 import { CRAFT } from "./craft.ts";
 import { WALL } from "./shapes.ts";
 import { LAMPS, wayside } from "./wayside.ts";
 
-const { position, look } = wayside().attributes, near = (layer: number) => Array.from({ length: position!.count }, (_, i) => i).filter((i) => Math.abs(look!.getX(i) - WALL - STEP * layer) < STEP / 4);
+const { position, look } = finish(wayside()).attributes, near = (layer: number) => Array.from({ length: position!.count }, (_, i) => i).filter((i) => Math.abs(look!.getX(i) - WALL - STEP * layer) < STEP / 4);
 
 test("FA-E-40: Zaun aus Holz, Laternen aus Eisen und Glas, und die Faser läuft längs der Stangen", () => {
   const wood = near(CRAFT.holz);

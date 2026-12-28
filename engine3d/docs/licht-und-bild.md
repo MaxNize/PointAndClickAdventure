@@ -1,6 +1,6 @@
 # Licht und Bild
 
-Wie das Licht der Räume entsteht, wie man es einregelt und wie man es prüft. Alle fünf Räume haben gebackenes Licht. Alle fünf sind eingeregelt. Ein Raum ohne eigene Werte bekommt die Lampen des Graukastens (`src/world/greyLight.ts`). Der Korridor mit seinen zwei Farbwelten steht in [licht-korridor.md](licht-korridor.md), aus Kapitel 1 der Lehrsaal in [licht-lehrsaal.md](licht-lehrsaal.md), der Gang davor in [licht-lehrgang.md](licht-lehrgang.md), der Hof der Tore in [licht-tore.md](licht-tore.md), das Professorenzimmer in [licht-professorenzimmer.md](licht-professorenzimmer.md), die Bibliothek in [licht-bibliothek.md](licht-bibliothek.md) und der Festsaal in [licht-festsaal.md](licht-festsaal.md).
+Wie das Licht der Räume entsteht, wie man es einregelt und wie man es prüft. Alle fünf Räume haben gebackenes Licht. Alle fünf sind eingeregelt. Ein Raum ohne eigene Werte bekommt die Lampen des Graukastens (`src/world/greyLight.ts`). Der Korridor mit seinen zwei Farbwelten steht in [licht-korridor.md](licht-korridor.md), aus Kapitel 1 der Lehrsaal in [licht-lehrsaal.md](licht-lehrsaal.md), der Gang davor in [licht-lehrgang.md](licht-lehrgang.md), der Hof der Tore in [licht-tore.md](licht-tore.md), das Professorenzimmer in [licht-professorenzimmer.md](licht-professorenzimmer.md), die Bibliothek in [licht-bibliothek.md](licht-bibliothek.md), der Festsaal in [licht-festsaal.md](licht-festsaal.md) und der Platz am Incendium in [licht-platz.md](licht-platz.md).
 
 ## Licht backen
 

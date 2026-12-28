@@ -22,24 +22,25 @@ import sound from "./sound/index.ts";
 const FIRST = "foyer", ROOM = "werkstatt";
 
 /** Browser zum Zählen: Rechenfäden, Klangquellen, die noch laufen, und Knoten des Mischpults, die noch verbunden sind */
-function fakeBrowser(t: TestContext) {
+/** `search`: Adresse der Seite. Ohne Titel beginnt das Spiel sofort, mit ihm bleiben die Räume dahinter still (src/app/behindTitle.ts). */
+function fakeBrowser(t: TestContext, search: string) {
   const counts = { workers: 0, playing: 0, wired: 0 }, audio = { state: "suspended" }, keep = new Map<string, PropertyDescriptor | undefined>();
   class FakeWorker { onmessage?: (e: { data: unknown }) => void; constructor() { counts.workers++; } terminate() { counts.workers--; } postMessage(m: { id?: number }) { if (m.id !== undefined) queueMicrotask(() => this.onmessage?.({ data: { id: m.id, clip: { rate: 8000, channels: [new Float32Array(8)] } } })); } }
   const param = () => ({ value: 0, cancelScheduledValues() {}, setTargetAtTime() {} });
   const node = () => { let on = false; return { gain: param(), frequency: param(), playbackRate: param(), connect<T>(to: T) { if (!on) counts.wired++; on = true; return to; }, disconnect() { if (on) counts.wired--; on = false; } }; };
   const source = () => { const s = { ...node(), buffer: { duration: 1 }, onended: undefined as (() => void) | undefined, start() { counts.playing++; }, stop() { counts.playing--; s.onended?.(); } }; return s; };
   class FakeAudio { currentTime = 0; destination = {}; listener = { setPosition() {}, setOrientation() {} }; createGain = node; createBiquadFilter = node; createWaveShaper = node; createConvolver = node; createBufferSource = source; createBuffer = () => ({ duration: 1, copyToChannel() {} }); resume = async () => { audio.state = "running"; }; suspend = async () => { audio.state = "suspended"; }; close = async () => {}; }
-  const window = new EventTarget(), stub = { Worker: FakeWorker, AudioContext: FakeAudio, PannerNode: function () { return node(); }, window, document: Object.assign(new EventTarget(), { hidden: false }), location: { search: "" }, localStorage: { getItem: () => null, setItem() {} } };
+  const window = new EventTarget(), stub = { Worker: FakeWorker, AudioContext: FakeAudio, PannerNode: function () { return node(); }, window, document: Object.assign(new EventTarget(), { hidden: false }), location: { search }, localStorage: { getItem: () => null, setItem() {} } };
   for (const [name, value] of Object.entries(stub)) { keep.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }); }
   t.after(() => { for (const [name, before] of keep) if (before) Object.defineProperty(globalThis, name, before); else Reflect.deleteProperty(globalThis, name); });
   return { counts, audio, show: () => document.dispatchEvent(new Event("visibilitychange")), click: () => window.dispatchEvent(new Event("pointerdown")) };
 }
 
-async function setup(t: TestContext, modules: Record<string, Feature>, first = FIRST) {
+async function setup(t: TestContext, modules: Record<string, Feature>, first = FIRST, search = "?title=0") {
   noCanvas(t);
   const errors = t.mock.method(console, "error", () => {}).mock;
   t.mock.method(console, "warn", () => {});
-  const browser = fakeBrowser(t), gpu = await createFakeGpu(), { scene, renderer, camera } = gpu, heard = { on: 0 }, events = createEventBus<SceneEvents>();
+  const browser = fakeBrowser(t, search), gpu = await createFakeGpu(), { scene, renderer, camera } = gpu, heard = { on: 0 }, events = createEventBus<SceneEvents>();
   const on = events.on.bind(events) as (type: string, listener: unknown) => () => void;
   Object.assign(events, { on: (type: string, listener: unknown) => { heard.on++; const off = on(type, listener); return () => { heard.on--; off(); }; } });
   const stage = createStage({ scene, content, worlds, assets: assetsOf(first), rooms: [first], onHit() {} }), graphics = { values: { base: "hoch", heat: false, upscale: "native" }, listeners: new Set<() => void>(), subscribe(f: () => void) { graphics.listeners.add(f); return () => graphics.listeners.delete(f); } };
@@ -93,6 +94,12 @@ test("FA-E-36: Scheitern die Effekte nach dem Blitz, läuft das Spiel weiter, au
   const { lights } = stage.seat(ROOM);
   assert.ok(lights.every((l) => l.name !== "blitz" || l.intensity === 0));
   assert.doesNotThrow(() => { go(ROOM); tick(); });
+});
+
+test("FA-E-40: Hinter einem stehenden Titel bleibt der Raum still", async (t) => {
+  const { counts, click, tick } = await setup(t, { sound }, FIRST, "");
+  await settle(); click(); tick(); await settle(); tick();
+  assert.equal(counts.playing, 0);
 });
 
 test("FA-E-36: Klang je Raum: Stimmen und Knoten des Raums gehen mit ihm, die der anderen bleiben", async (t) => {

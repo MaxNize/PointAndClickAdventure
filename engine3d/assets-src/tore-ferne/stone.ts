@@ -4,7 +4,7 @@ import { Vector3 } from "three";
 import { clamp, mix, type Painting, rgb, type Tone } from "../aussicht-korridor/brush.ts";
 import type { Kit, V2 } from "../kit/index.ts";
 import { cracks } from "../platz-huelle/cracks.ts";
-import { along, cells, type Flake, overlay, refine } from "../platz-huelle/facets.ts";
+import { along, cells, type Flake, overlay, refine } from "../platz-stein/facets.ts";
 import { onto, RING, STONE } from "../tore-huelle/plan.ts";
 import { AIR, quad, SUN } from "./tones.ts";
 

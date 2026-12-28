@@ -70,8 +70,8 @@ function woods(ink: Ink, line: Ridge): void {
     if (free(from) > 0.9) for (let k = 0.08; k < 0.62; k += 0.026) crown(ink, roll, onRidge(line, from + slant * k, k), line.wood * (0.22 + 0.2 * roll()), leaf * 0.8, fogAt(k, 0));
   }
 }
-export function ridges(): BufferGeometry[] {
-  const ink = createInk();
-  for (const line of RIDGES) if (line.wood) woods(ink, line);
-  return [...RIDGES.map(ridge), ink.done()];
+export function* ridges(): Generator<string, BufferGeometry[]> {
+  const ink = createInk(), out: BufferGeometry[] = [];
+  for (const line of RIDGES) { if (line.wood) woods(ink, line); out.push(ridge(line)); yield "Ferne"; }
+  return [...out, ink.done()];
 }
