@@ -31,7 +31,7 @@
 .load__name .load__letter[data-lit] { opacity: 1; }
 .load[data-phase="failed"] .load__name .load__letter { opacity: 0; }
 /* Geht dahinter das Licht auf, wird aus der leuchtenden Schrift ein Scherenschnitt mit goldenen Flanken (menu/horizon/LitName.tsx). */
-.load[data-gone] :is(.load__name, .load__card) { opacity: 0; transition: opacity 1.6s ease-in-out; }
+.load[data-gone] :is(.load__name, .load__card) { opacity: 0; transition: opacity 1.6s 0.5s ease-in-out; }
 @keyframes load-rise { from { opacity: 0; } }
 
 .load__card { animation: load-rise 1.6s 0.25s both ease-out; }

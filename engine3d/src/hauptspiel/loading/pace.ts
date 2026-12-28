@@ -7,7 +7,7 @@ export const LAST_CALL = 0.88;
 /** So hell wird ein Raum von selbst. Den Rest bringt erst der Ladestand, sonst säße man bei langer Ladezeit im Dunkeln. */
 export const DAWN = 0.62;
 /** Nach dem Laden (ms): Der Raum steht einmal ganz im Licht, es zieht sich auf die Linie zurück, und während der Raum ausblendet, geht dahinter der Horizont auf. In `hold` fällt der Halt beim ersten Einbinden der Leinwand (`data-open`, loading.css). */
-export const LEAVE = { hold: 1200, close: 1700, fade: 1700 } as const;
+export const LEAVE = { hold: 1200, close: 1700, fade: 2200 } as const;
 /** So schnell geht das Licht des Raums, wenn man nicht auf ihn wartet: Man beginnt mitten im Übergang, oder die Seite lädt neu (ms). */
 export const AWAY_MS = 400;
 
