@@ -31,7 +31,7 @@ export function plate(net: Net, { outline, low, high, bevel, color = net.paint }
   const base = net.count, steps = outline.length, at = (i: number) => outline[(i + steps) % steps]!, side0 = (p: Point, q: Point): Point => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[1] - p[1]) / l, -(q[0] - p[0]) / l]; };
   for (const [inset, z, [side, up]] of rings) for (let i = 0; i < steps; i++) {
     const [x, y] = at(i), a = side0(at(i - 1), at(i)), b = side0(at(i), at(i + 1)), l = Math.hypot(a[0] + b[0], a[1] + b[1]) || 1, nx = (a[0] + b[0]) / l, ny = (a[1] + b[1]) / l;
-    const [px, py] = inset === 1 ? [0, y * 0.8] : [x - nx * inset, y - ny * inset], edge = side > 0.9 ? 0.6 : 0;
+    const [px, py] = inset === 1 ? [0, y * 0.8] : [x - nx * inset, y - ny * inset], edge = side > 0.9 ? 0.15 : 0;
     net.point(v3(px, py, z), v3(nx * side, ny * side, up).normalize(), side === 1 ? [x + y, z] : [px, py], [edge, 0.5], color);
   }
   for (let r = 0; r < rings.length - 1; r++) for (let i = 0; i < steps; i++) { const a = base + r * steps + i, b = base + r * steps + ((i + 1) % steps); net.index.push(a, a + steps, b, b, a + steps, b + steps); }

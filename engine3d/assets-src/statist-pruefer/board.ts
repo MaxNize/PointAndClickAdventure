@@ -37,7 +37,7 @@ export function buildQuill(paint: { shaft: RGB; vane: RGB }): Net {
   for (const side of [-1, 1]) for (const flip of [false, true]) net.grid(5, 40, (u, v) => {
     const k = flip === side > 0 ? 1 - u : u, y = mix(from, LONG + 0.004, v), notch = cuts.reduce((d, at) => Math.max(d, 0.42 * smooth(0.03, 0, Math.abs(v - at - (side > 0 ? 0.06 : 0)))), 0), out = width(v) * (side > 0 ? 1 : 0.72) * (1 - notch * smooth(0.35, 1, k));
     // Die Strahlen laufen schräg nach oben, die Fahne wölbt sich zur Rückseite
-    return v3(bend(y) + side * (0.0009 + k * out), y + k * out * 0.85, -0.0032 * k * k + (flip ? -0.0004 : 0.0004) + 0.0003 * Math.sin(v * 37) * k);
+    return v3(bend(y) + side * (mix(0.0009, 0.0002, v) + k * out), y + k * out * 0.85, -0.0032 * k * k + (flip ? -0.0004 : 0.0004) + 0.0003 * Math.sin(v * 37) * k);
   });
   return net;
 }
