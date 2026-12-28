@@ -361,5 +361,6 @@
     "hotspot-hof": {
       "node": "hotspot:hotspot-hof"
     }
-  }
+  },
+  "passages": { "zimmer": { "how": "schnitt" } }
 }

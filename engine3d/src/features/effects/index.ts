@@ -10,7 +10,7 @@ import { undoable } from "../../world/undoable.ts";
 import { createFlashes } from "./flashes.ts";
 import { createGlowPass } from "./overlay.ts";
 import { startRoomEffects, type RoomEffects } from "./roomEffects.ts";
-import { createShading, pixelAt } from "./shading.ts";
+import { advance, createShading, pixelAt } from "./shading.ts";
 
 const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view }) => {
   const only = new URLSearchParams(location.search).get("effects")?.split(",");
@@ -45,9 +45,8 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
     // Den Startraum zeichnet gleich das erste Bild hinter dem Ladebalken, dort stört kein Halt.
     warmed(id) { const made = [...rooms].find(([room]) => room.id === id)?.[1]; return made && stage.active.id !== id ? pass.compile(made.root) : undefined; },
     update({ time }) {
-      // Springt die Zeit (Pause, Test), hat sich nichts bewegt.
-      shading.before.value = Math.abs(time - shading.time.value) < 0.2 ? shading.time.value : time;
-      shading.time.value = time;
+      advance(shading, time, calmMotion());
+      shading.blur.value = pipeline.controls.blur.value;
       camera.updateMatrixWorld();
       let busy = false;
       for (const r of rooms.values()) busy = r.update(time) || busy;

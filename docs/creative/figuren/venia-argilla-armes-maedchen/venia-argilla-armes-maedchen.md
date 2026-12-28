@@ -13,6 +13,7 @@
 - **Getrennt vom Mitschüler:** Honor Plumbum will zu viel und kämpft um jede Note. Sie will nichts mehr und nimmt alles hin. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Gerettet:** Sie gehört zum Freundeskreis und sagt irgendwann zum ersten Mal Nein. *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*
 - **Nicht gerettet:** Sie wird leer und kommt in die Verliese *(Fabian, 2026-12-10)*. Ihr Platz ist einfach leer, und kein Lehrer liest ihren Namen mehr vor *(Fabian, aus einem KI-Vorschlag, 2026-12-22)*.
+- **In Kapitel 3 (K3-R03),** wenn gerettet: Beim Hinausschleichen zeigt sie Vita am Ausgang den Weg, auf dem Waren gebracht werden *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*.
 
 ## Charakter
 
@@ -40,6 +41,7 @@
 - (nach dem Mobbing, zu Vita) „Das macht nichts. Er meint es bestimmt nicht so. Entschuldige, dass du das sehen musstest.“
 - (Vita nimmt sie mit) „Zu deinen Freunden? Ich? Entschuldigung, meinst du wirklich mich?“
 - (gerettet, später zum Bully) „Nein. … Entschuldigung. Nein, doch nicht Entschuldigung. Nur Nein.“
+- (K3-R03, gerettet) „Entschuldigung, da lang. Nein. Keine Entschuldigung. Da lang.“ *(Fabian, aus einem KI-Vorschlag, 2026-12-27)*
 
 ## Darstellung
 

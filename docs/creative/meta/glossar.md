@@ -6,7 +6,7 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 |---|---|
 | **Incendium philosophorum** | Der Meteor. „Feuer der Weisen“. Scheint Wünsche zu erfüllen, verbrennt die, die zu abhängig werden. Kurz: das Incendium. |
 | **v. Ip / n. Ip** | vor / nach *Incendium philosophorum*. Zeitrechnung ab dem Einschlag. Die Story beginnt 511 n. Ip. |
-| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Hat keinen eigenen Namen, der Professor nennt es *Incendium*. Man sieht es nie direkt, bei Vita meldet es sich als fremder Text, der mit jedem Splitter lesbarer wird (Fabian, 2026-12-22, FG-11, EN-23). |
+| **Das Wesen** | Das fremde Wesen im Meteor. Nur Ausbreitungstrieb, keine Wünsche. Hat keinen eigenen Namen, der Professor nennt es *Incendium*. Man sieht es nie direkt, bei Vita meldet es sich als fremder Text, der mit jedem Splitter lesbarer wird (Fabian, 2026-12-22, FG-11, EN-23), in Kapitel 3 auch als Stimme im Kopf, die mit „wir“ lügt und nie „ich“ sagt (Fabian, 2026-12-27). |
 | **Beten** | Am Meteor einen Wunsch äußern, während man etwas in der Hand hält. Das Ding wird wertvoller, man zahlt mit Seele. |
 | **Transmutation** | Verwandlung eines Materials. Ohne Meteor nur Gleichwertiges in Gleichwertiges, mit Meteor mit Mehrwert. |
 | **Seele** | Eine Art Batterie in jedem Menschen. Unterschiedlich stark. Bezahlt jede Transmutation mit Mehrwert. |
@@ -57,8 +57,8 @@ Begriffe der Welt in einem Satz. Neue Begriffe hier eintragen, damit alle dassel
 | **Heilkunde** | Vorlesung von [Sanare Spina](../figuren/sanare-spina-heilkunde-professorin/sanare-spina-heilkunde-professorin.md) (Heilkunde-Professorin). Lehrt „Schwermut“ als Krankheit. |
 | **Plakettenkunde** | Vorlesung von [Legere Aes](../figuren/legere-aes-plakettenkunde/legere-aes-plakettenkunde.md) (Professor für Plakettenkunde) über Gebetsnamen: Urwunsch und Material auf der Plakette lesen. |
 | **Fortgeschrittene Alchemie** | Vorlesung ab Kapitel 2, Semester 3, beim Professor für Alchemie. Bringt Schattentinktur und Tarnlack. |
-| **Schattentinktur** | Rezept aus Kapitel 2: Wer sie aufträgt, verschwindet im Schatten. Licht hebt sie auf. |
-| **Tarnlack** | Rezept aus Kapitel 2: Ein Gegenstand, der stillliegt, wird unsichtbar. Klärwasser löst ihn. |
+| **Schattentinktur** | Rezept aus Kapitel 2: Wer sie aufträgt, verschwindet im Schatten, wirkt nur im Dunkeln. Licht hebt sie auf, und wer vor Angst zittert, von dem bröckelt sie ab (Fabian, 2026-12-27). |
+| **Tarnlack** | Rezept aus Kapitel 2: Macht einen Gegenstand unsichtbar, bis Klärwasser den Lack löst. Wirkt nicht auf Menschen, der Schatten bleibt zu sehen (Fabian, 2026-12-27). |
 | **Akademieverweis** | Strafe im Werwolf-Fall: Wer angeklagt wird, darf die Akademie auf Lebenszeit nicht mehr betreten, auch Erwachsene, die dort dann nicht mehr arbeiten dürfen. Ein unschuldig Verwiesener will sich wieder „rein beten“ und wird zum Heiligen (Fabian, 2026-12-13). |
 | **Gedenkstatue** | Goldene Statue des Bruders der Zimmerpartnerin, ab Kapitel 2, Semester 4 in der Akademie ausgestellt. Eine Replika der Heiligen, in Wahrheit ist sie er selbst. |
 | **Krankenflügel** | Gibt es an der Akademie schon immer, geleitet von der Heilkunde-Professorin, ab Kapitel 2, Semester 3, Woche 4 von Gutta. Sie arbeitet dann unter ihm weiter. |

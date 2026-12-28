@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "semper-filum-freund-des-verletzten",
+  "name": "Semper Filum",
+  "unknown": { "name": "Faden", "until": { "flag": "semper.vorgestellt" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#b7a6ff",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

@@ -1,6 +1,6 @@
 // Klänge von Bibliothek und Magazin: Papier, Buchrücken, die Gittertür und der Leuchtstein in Vitas Hand. Das Magazin lebt von
 // der Stille, deshalb ist fast alles hier leiser als ein Schritt. Wann etwas erklingt, steht in world3d/<raum>/sounds.json.
-import { bandNoise, between, clamp01, metal, mix, modes, puff, shape, squeal, thud, type Rng, type Take } from "../dsp.ts";
+import { bandNoise, between, clamp01, createRng, metal, mix, modes, puff, shape, squeal, thud, type Rng, type Take } from "../dsp.ts";
 import { clack, click, creak, hit, type Brush } from "./hits.ts";
 import { wide } from "./journey.ts";
 import { bed, loop } from "./loops.ts";
@@ -33,6 +33,39 @@ const spines = (b: Brush, at: number, count: number, gain: number) => {
   }
 };
 
+/** So lange ist die Seite in der Luft (s, Dauer des `cycle` an `pivot:seite`). Dann liegt sie. */
+export const PAGE_FLIGHT = 2.2;
+/** Zufall der angenommenen Hörprobe: ein eigener Startwert je Fassung. Ein anderer klänge anders als das, was angenommen ist. */
+const PAGE_SEED = 4711;
+/**
+ * Eine einzige Seite, die sich selbst umblättert: ein großer Vogel im Gleiten. Sie löst sich, trägt, sackt kurz durch, trägt wieder und legt
+ * sich ohne Schlag hin.
+ */
+function wingbeat({ r, t, add }: Brush): void {
+  const rng = createRng(PAGE_SEED + t.variant), pick = (a: number, b: number) => between(rng, a, b), end = PAGE_FLIGHT + 0.03, n = Math.round(end * r), top = pick(0.95, 1.1);
+  const arch = (s: number, w: number) => Math.exp(-(((s - top) / (s < top ? w : 1.4 * w)) ** 2)) * clamp01(s / 0.12) * clamp01((end - s) / 0.2);
+  const beat = (s: number) => 0.62 + 0.38 * Math.cos((2 * Math.PI * (s - top)) / 0.62);
+  for (let i = 0; i < 5; i++) add(puff(r, rng, 0.06, [900, pick(2600, 4200)], 0.005, 0.011), i * pick(0.03, 0.05), 0.09);
+  // Der Luftstoß ist tief und breit, darüber flattert der Rand des Papiers, erst schnell, dann langsamer.
+  add(shape(bandNoise(n, r, rng, [100, 440]), r, (s) => arch(s, 0.5) * beat(s)), 0, 1);
+  add(shape(bandNoise(n, r, rng, [440, 1400]), r, (s) => arch(s, 0.4) * beat(s)), 0, 0.4);
+  const flutter = pick(11, 13);
+  add(shape(bandNoise(n, r, rng, [1500, 4000]), r, (s) => arch(s, 0.6) * (0.5 + 0.5 * Math.sin(2 * Math.PI * flutter * (s - 0.1 * s * s))) ** 2), 0, 0.17);
+  add(puff(r, rng, 0.26, [170, 1100], 0.025, 0.04), PAGE_FLIGHT - 0.02, 0.24);
+}
+/** Ein Stapel gibt nach, wenn der Boden sich unter einem Schritt bewegt. Je Fassung etwas anderes: das Brett, das Leder, der ganze Stapel. */
+const YIELDS: readonly ((b: Brush) => void)[] = [
+  (b) => { creak(b, 0, 0.62, 262, 0.6, (x) => 0.026 + 0.05 * x); creak(b, 0.05, 0.6, 415, 0.2, (x) => 0.009 + 0.012 * x); creak(b, 0.72, 0.95, 228, 0.3, () => 0.045); },
+  (b) => {
+    creak(b, 0.04, 0.5, 540, 0.26, (x) => 0.011 + 0.012 * x); creak(b, 0.1, 0.58, 312, 0.4, (x) => 0.022 + 0.02 * x);
+    b.add(shape(bandNoise(Math.round(0.5 * b.r), b.r, b.rng, [350, 1500]), b.r, (s) => Math.sin((Math.PI * s) / 0.5) ** 1.5), 0.06, 0.34);
+  },
+  (b) => {
+    creak(b, 0, 0.4, 205, 0.55, (x) => 0.05 - 0.022 * x); creak(b, 0.06, 0.42, 360, 0.24, (x) => 0.018 - 0.008 * x);
+    b.add(thud(b.r, 150, 78, 0.034), 0.5, 0.7); b.add(puff(b.r, b.rng, 0.2, [220, 1400], 0.004, 0.032), 0.5, 0.4);
+    b.add(thud(b.r, 165, 92, 0.024), 0.64, 0.28); b.add(paper(b.r, b.rng), 0.66, 0.3);
+  },
+];
 export const STACKS: BlockSet = {
   "raumton-bibliothek": wide("Bibliothek: Bücher schlucken alles, ab und zu gibt irgendwo Papier nach", 29, 0.008, (t, out, right) => {
     bed(t, out, [48, 210], 1, 1, 0.35, right * 0.25); bed(t, out, [260, 720], 0.12, 2, 0.6, 0.3 - right * 0.2);
@@ -69,4 +102,7 @@ export const STACKS: BlockSet = {
   "gitter-zu": hit("Gittertür fällt in den Rahmen: Eisen auf Eisen, die Stäbe klirren aus", 1.7, 0.28, (b) => {
     b.add(thud(b.r, 150, 62, 0.08), 0, 0.9); clack(b, 0.004, 0.8, 330, 0.16); bars(b, 0.03, 0.2, 7); clack(b, 0.19, 0.4, 560, 0.05);
   }, 2),
+
+  "seite-fliegt": hit("Eine Seite blättert sich selbst um: ein großer, leiser Flügelschlag, dann liegt sie", 2.6, 0.092, wingbeat, 3),
+  "buecherstapel-knarrt": hit("Im Vorbeigehen gibt ein Bücherstapel nach: ein Brett, altes Leder oder der ganze Stapel", 1.25, 0.09, (b) => YIELDS[b.t.variant]!(b), YIELDS.length),
 };

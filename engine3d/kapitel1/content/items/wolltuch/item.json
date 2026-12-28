@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "wolltuch",
+  "name": "Wolltuch",
+  "description": "Von Mutter gewebt. Es kratzt, hat ein Loch und riecht nach zu Hause.",
+  "type": "quest",
+  "maxCount": 1
+}

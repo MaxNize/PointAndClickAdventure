@@ -37,3 +37,10 @@ test("FA-E-36: Der Staub schreibt seine Maske neben die Bewegung, und die der Fl
   assert.match(written ?? "", /^vec4<f32>\( 0\.0, 0\.0, .*[a-zA-Z].*, 1\.0 \)$/);
   assert.equal((object as Mesh).renderOrder, 10, "nach allem, was die Bewegung überschreibt");
 });
+
+test("FA-E-36: Schnee teilt sich die Maske mit dem Staub, dessen Werte bleiben: höchstens 0,3, die Hälfte bei Helligkeit 0,003, und kein Raumlicht", () => {
+  const mask = (light: number) => evalNode(fleeting(float(light)))[0]!;
+  assert.ok(Math.abs(mask(0.003) - 0.15) < 1e-9 && mask(1e6) <= 0.3 && mask(1e6) > 0.2999);
+  const effect = dust({ name: "staub", emitter: { effect: "dust", node: "emit:staub", rate: 1 }, shading: createShading(texture(new DepthTexture(4, 4))), amount: 1, seed: 0.5, room: { min: [0, 0, 0], max: [4, 3, 4] }, below: () => 0 });
+  assert.equal(effect.air, undefined);
+});

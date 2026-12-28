@@ -2,8 +2,9 @@
 // fast schwarz mit einem Saum aus Abendlicht dastehen. Umgestellt wird kurz vor dem Zeichnen, danach steht wieder der alte Wert.
 import { Color, Vector3, type DirectionalLight, type HemisphereLight, type Light } from "three/webgpu";
 import { SUN } from "./plan.ts";
+import { FIGURE } from "./tones.ts";
 
-const RIM = new Color(0xffa04e), SKY = new Color(0x6d4a78), GROUND = new Color(0x4a2616), BACK = new Vector3(...SUN);
+const RIM = new Color(FIGURE.rim), SKY = new Color(FIGURE.sky), GROUND = new Color(FIGURE.ground), BACK = new Vector3(...SUN);
 const RIM_POWER = 5.5, AMBIENT = 0.42;
 type Kept = { light: Light; intensity: number; color: Color; ground?: Color; position: Vector3 };
 

@@ -8,9 +8,9 @@ import { readContent } from "../../../tools/content/readContent.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { baseOf, layerText, type GameDirs } from "../../tools/lib/games.mjs";
 import { readWorld } from "../../tools/world3d/readWorld.mjs";
+import { extraIssues } from "./extraChecks.ts";
 import type { Issue } from "./issues.ts";
 import { joinGame, type Layer } from "./layer.ts";
-import { extraIssues } from "./layerWorld.ts";
 import { composeRooms, type ComposedRoom } from "./room3d.ts";
 import type { Room3D } from "./schema.ts";
 
@@ -32,7 +32,7 @@ function readBoth(game: GameDirs, root: string): ReturnType<typeof joinGame> & {
 /** Ordner ab `root` oder als voller Pfad, damit ein Testspiel auch im Temp-Ordner liegen kann */
 export function loadGame(game: GameDirs, root = ROOT): LoadedGame {
   const read = readBoth(game, root), files = withStandIns(read.files);
-  const { content, errors } = validateContent(files), world = readWorld(root, game), { rooms, issues } = composeRooms(world.files);
+  const { content, errors } = validateContent(files), world = readWorld(root, game), { rooms, issues } = composeRooms(world.files, world.origins);
   const extra = game.over === undefined ? [] : extraIssues(world.ownFiles, read.ownFiles);
   return { files, content, errors: [...read.errors, ...errors], world, rooms, worlds: new Map([...rooms].map(([id, r]) => [id, r.room])), own: world.own, issues: [...issues, ...extra], ...(read.layer && { layer: read.layer }) };
 }

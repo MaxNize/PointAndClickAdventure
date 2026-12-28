@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "plus-verliehen",
+  "steps": [
+    { "type": "wait", "ms": 2400 },
+    { "type": "setFlag", "flag": "k1.s2.plus-geht" },
+    { "type": "wait", "ms": 1800 },
+    { "type": "say", "text": "Und wenn er ihn nicht zurückbringt?", "speaker": "audacia-ferrum-neue-freundin" },
+    { "type": "say", "text": "Es ist nur bis Freitag." },
+    { "type": "say", "text": "Welcher Freitag, hat er nicht gesagt.", "speaker": "audacia-ferrum-neue-freundin" },
+    { "type": "wait", "ms": 500 },
+    { "type": "setFlag", "flag": "k1.s2.w10-vorbei" },
+    { "type": "wait", "ms": 1700 }
+  ]
+}

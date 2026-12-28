@@ -32,7 +32,7 @@ export function setup(id: string, only: string, flags: string[], build: (group: 
     return n;
   };
   return {
-    hits, set, group, alive, stage, effects, get time() { return time; },
+    hits, set, group, room, alive, stage, effects, get time() { return time; },
     flash: () => (lights.get(id as LightGroup) ?? []).find((l) => l.name === "blitz") as PointLight | undefined,
     step(dt: number) { time += dt; drives.update(dt); const busy = effects.update(time); flashes.update(); return busy; },
   };

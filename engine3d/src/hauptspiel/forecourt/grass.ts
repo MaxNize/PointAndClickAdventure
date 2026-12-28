@@ -3,8 +3,9 @@
 // breitere Halme, die über den Abstand stufenlos schrumpfen: Kein Halm springt, keiner wird dünner als ein Bildpunkt.
 import { BufferAttribute, Group, InstancedBufferGeometry, Box3, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type DataTexture, type PerspectiveCamera, type Node, type Texture } from "three/webgpu";
 import { cos, float, Fn, hash, instanceIndex, int, mix, positionGeometry, positionPrevious, pow, saturate, sin, smoothstep, texture, uint, uniform, uniformArray, varying, vec2, vec3 } from "three/tsl";
-import { as, tone, type Air, type F, type V2, type V3 } from "./air.ts";
+import { as, beam, tone, type Air, type F, type V2, type V3 } from "./air.ts";
 import { FIELD } from "./plan.ts";
+import { ON } from "./tones.ts";
 import type { Shade } from "./shade.ts";
 import { bladesOf, createLawn, FALL, FULL, LEAST, LEVELS, MOST, NEAR, TILE, tiles } from "./turf.ts";
 
@@ -70,8 +71,8 @@ function bladeMaterial(air: Air, shade: Shade, ground: Texture, slots: ReturnTyp
     const way = place.sub(air.eye).normalize().toVar(), toward = as<F>(saturate(way.dot(air.sun))).toVar(), h = mix(up, 0.62, quiet.mul(0.75)).mul(smoothstep(0.02, 0.4, high).mul(0.75).add(0.25)).toVar();
     // Gegenlicht scheint durch die Spitzen, unten steht das Gras in seinem eigenen Schatten.
     const through = pow(toward, 7).mul(0.42).add(pow(toward, 90).mul(0.75)).add(0.05).mul(pow(h, 2.4)).mul(lit).mul(own.mul(0.7).add(0.65)).mul(swell.mul(1.1).add(0.42));
-    const body = mix(dark, mix(leaf, dry, own.mul(0.6).add(ears.mul(0.4))), h.mul(0.6)).mul(vec3(0.62, 0.42, 0.44));
-    return air.veil(air.haze(as<V3>(body.add(mix(air.gold, air.amber, own.mul(0.6)).mul(vec3(1, 0.72, 0.36)).mul(through))), as<V3>(place)));
+    const body = mix(dark, mix(leaf, dry, own.mul(0.6).add(ears.mul(0.4))), h.mul(0.6)).mul(beam(ON.grass.sky));
+    return air.veil(air.haze(as<V3>(body.add(mix(air.gold, air.amber, own.mul(0.6)).mul(beam(ON.grass.through)).mul(through))), as<V3>(place)));
   })();
   return m;
 }

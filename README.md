@@ -1,4 +1,4 @@
-# Point-and-Click-Adventure
+# Memento Auri
 
 Ein Point-and-Click-Adventure als Web App. Teamprojekt im Modul Agile Software Engineering und Softwaretechnik.
 

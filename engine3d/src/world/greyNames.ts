@@ -1,7 +1,7 @@
 /** Schrift auf Graukästen ohne Hotspot. Die ID eines Assets ist für den Code, im Bild steht ein deutscher Name. */
 const NAMES: Record<string, string> = {
-  "bibliothek-leiter": "Leiter", "buecher-boden": "Bücher", fensterlicht: "Licht vom Fenster", gefaehrt: "Gefährt", "lehrsaal-fenster": "Fenster", mitschueler: "Mitschüler", "professor-regal": "Regal",
-  "professor-sessel": "Sessel", "professor-globus": "Globus", "professor-kiste": "Kiste", "professor-teppich": "Teppich", "r03-kesselinhalt": "Kesselinhalt", "r03-topf": "Topf", "bibliothek-regal": "Regal",
+  "bibliothek-leiter": "Leiter", "bibliothek-lesetisch": "Lesetisch", "buecher-boden": "Bücher", fensterlicht: "Licht vom Fenster", gefaehrt: "Gefährt", "lehrsaal-fenster": "Fenster", mitschueler: "Mitschüler", "professor-regal": "Regal",
+  "professor-sessel": "Sessel", "professor-globus": "Globus", "professor-kiste": "Kiste", "professor-teppich": "Teppich", "professor-wand": "Hakenleiste", "professor-voegel": "Vögel", "r03-kesselinhalt": "Kesselinhalt", "r03-topf": "Topf", "bibliothek-regal": "Regal",
   "saeule-blei": "Säule", "saeule-gold": "Säule", vorfuehrtisch: "Vorführtisch", "bank-links": "Bank", "bank-rechts": "Bank", "fenster-hoch": "Fenster",
 };
 
