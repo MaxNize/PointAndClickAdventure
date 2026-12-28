@@ -1,6 +1,7 @@
 // Verzeichnis aller Klangbausteine und ihre Berechnung. Neue Bausteine kommen in eine der Listen.
 import { createRng, peakOf, rmsOf, seedOf } from "../dsp.ts";
 import { BOOK } from "./buch.ts";
+import { GREAT_HALL } from "./festsaal.ts";
 import { FLOORS } from "./floors.ts";
 import { CORRIDOR } from "./gang.ts";
 import { HALLS } from "./halls.ts";
@@ -18,13 +19,15 @@ import { STUDY } from "./professorenzimmer.ts";
 import { EXAM } from "./pruefung.ts";
 import { ROOMS } from "./rooms.ts";
 import { SHOW } from "./show.ts";
+import { SULPHUR } from "./schwefel.ts";
 import { GATE } from "./tore.ts";
 import { ACCIDENT } from "./unfall.ts";
+import { SCALES } from "./waage.ts";
 import { WEEK2 } from "./woche2.ts";
 import type { Block, BlockSet } from "./types.ts";
 
 export type { Block, BlockKind } from "./types.ts";
-export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...WEEK2, ...STACKS, ...HALLWAY, ...STUDY, ...ACCIDENT, ...GATE, ...MUSIC };
+export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...WEEK2, ...STACKS, ...HALLWAY, ...STUDY, ...ACCIDENT, ...GREAT_HALL, ...SCALES, ...SULPHUR, ...GATE, ...MUSIC };
 /** Abtastrate aller Bausteine außer der Musik */
 export const RATE = 48000;
 const CREST = 7;
@@ -42,8 +45,8 @@ export function renderBlock(name: string, variant = 0): Clip {
   const block = blockOf(name), rate = block.rate ?? RATE, length = Math.round(block.seconds * rate);
   const channels = block.render({ rate, length, variant, rng: createRng(seedOf(`${name}/${variant}`)) }) as Float32Array<ArrayBuffer>[];
   const loop = isLooping(block), scale = block.level / Math.max(1e-9, (loop ? rmsOf : peakOf)(channels));
-  // Einzelne Knackser in Schleifen bleiben höchstens CREST über dem Mittelwert, weich begrenzt und ohne Naht.
-  const cap = CREST * block.level;
+  // Einzelne Knackser in Schleifen bleiben höchstens CREST (oder `crest` des Bausteins) über dem Mittelwert, weich begrenzt und ohne Naht.
+  const cap = (block.crest ?? CREST) * block.level;
   const fade = Math.round(0.012 * rate);
   for (const c of channels) for (let i = 0; i < c.length; i++) c[i] = loop ? cap * Math.tanh((c[i]! * scale) / cap) : c[i]! * scale * Math.min(1, (c.length - 1 - i) / fade);
   return { rate, channels };

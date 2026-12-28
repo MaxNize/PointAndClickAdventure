@@ -1,6 +1,100 @@
 {
   "schemaVersion": 1,
   "signals": {
+    "klang-regen": {
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "k1.s2.w20"
+            }
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "k1.r07.beim-falschen"
+                },
+                {
+                  "flag": "k1.r07.uebergeben"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "regen"
+        }
+      ]
+    },
+    "klang-regen-leise": {
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "k1.s2.w20"
+            }
+          },
+          {
+            "any": [
+              {
+                "flag": "k1.r07.beim-falschen"
+              },
+              {
+                "flag": "k1.r07.uebergeben"
+              }
+            ]
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "regen-leise"
+        }
+      ]
+    },
+    "klang-fest": {
+      "when": {
+        "all": [
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "not": {
+              "flag": "k1.s2.feier-gespraech"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "stimmen"
+        }
+      ]
+    },
+    "klang-fest-leise": {
+      "when": {
+        "all": [
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "flag": "k1.s2.feier-gespraech"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "stimmen-leise"
+        }
+      ]
+    },
     "klang-koffer": {
       "when": {
         "all": [
@@ -21,6 +115,22 @@
     }
   },
   "sounds": {
+    "regen": {
+      "sound": "regen-am-glas",
+      "gain": 0.7
+    },
+    "regen-leise": {
+      "sound": "regen-am-glas",
+      "gain": 0.2
+    },
+    "stimmen": {
+      "sound": "fest-stimmen",
+      "gain": 0.8
+    },
+    "stimmen-leise": {
+      "sound": "fest-stimmen",
+      "gain": 0.25
+    },
     "lampen": {
       "sound": "feuer",
       "node": "hotspot:hotspot-post",

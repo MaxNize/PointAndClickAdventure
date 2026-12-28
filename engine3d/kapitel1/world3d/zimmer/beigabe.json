@@ -252,25 +252,29 @@
     "waage-medaille": {
       "drives": [
         { "do": "show", "node": "part:waage-medaille", "fadeMs": 450 },
-        { "do": "pose", "motion": "waage-medaille-da" }
+        { "do": "pose", "motion": "waage-medaille-da" },
+        { "do": "sound", "sound": "waage-legt-medaille" }
       ]
     },
     "waage-tuch": {
       "drives": [
         { "do": "show", "node": "part:waage-tuch", "fadeMs": 450 },
-        { "do": "pose", "motion": "waage-tuch-da" }
+        { "do": "pose", "motion": "waage-tuch-da" },
+        { "do": "sound", "sound": "waage-legt-tuch" }
       ]
     },
     "waage-buch": {
       "drives": [
         { "do": "show", "node": "part:waage-buch", "fadeMs": 450 },
-        { "do": "pose", "motion": "waage-buch-da" }
+        { "do": "pose", "motion": "waage-buch-da" },
+        { "do": "sound", "sound": "waage-legt-buch" }
       ]
     },
     "waage-spange": {
       "drives": [
         { "do": "show", "node": "part:waage-spange", "fadeMs": 450 },
-        { "do": "pose", "motion": "waage-spange-da" }
+        { "do": "pose", "motion": "waage-spange-da" },
+        { "do": "sound", "sound": "waage-legt-spange" }
       ]
     },
     "waage-spange-auf-buch": { "drives": [{ "do": "pose", "motion": "waage-spange-hoch" }] },

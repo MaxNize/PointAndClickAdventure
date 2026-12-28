@@ -3,6 +3,7 @@
 // Dazu Plätze, die nie gelten (room.character-shadowed, FA-E-49).
 // `collectUses` und `neverSetFlags` nutzt auch der Inhaltsgraph (FA-DEV-12).
 import type { Character, ContentError, Item, Recipe, Room } from "../schema/index.ts";
+import { counterFlags } from "../state/counters.ts";
 import type { ContentIndex, RoomEntry } from "./load.ts";
 import { at, emptyUses, ref, walkCondition, walkEffects, walkTarget, type At, type FlagSite, type RefKind, type Uses } from "./uses.ts";
 
@@ -50,6 +51,22 @@ function walkRecipe(recipe: Recipe, a: At) {
 }
 
 /**
+ * Handlungszähler (FA-E-69): Seine Flags setzt und löscht der Kern an jeder Stelle mit `advance` bzw. `resetCounter`. So wissen es
+ * alle, die nach Flags fragen: Validator, Inhaltsgraph und das Anpassen alter Spielstände.
+ */
+function collectCounters(content: ContentIndex, uses: Uses, start: (file: string) => At) {
+  for (const { def, file } of content.counters.values()) {
+    ref(at(start(file), "figure"), "character", def.figure);
+    walkEffects(def.arrived, at(start(file), "arrived"));
+  }
+  for (const { type, counter, file, where } of uses.counts) {
+    const def = content.counters.get(counter)?.def;
+    const sites = type === "advance" ? uses.flagsSet : uses.flagsCleared;
+    if (def) sites.push(...counterFlags(def).map((flag): FlagSite => ({ flag, file, where, via: "counter" })));
+  }
+}
+
+/**
  * Es gilt der erste sichtbare Eintrag einer Figur (FA-E-49). Hinter einem Eintrag ohne `visibleIf` kommt deshalb kein
  * weiterer derselben Figur je an die Reihe. Gemeldet je verdecktem Eintrag.
  */
@@ -62,7 +79,7 @@ function shadowedErrors({ def, file }: RoomEntry): ContentError[] {
   });
 }
 
-/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept). */
+/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler). */
 export function collectUses(content: ContentIndex): Uses {
   const uses = emptyUses();
   const start = (file: string): At => ({ uses, file, where: "" });
@@ -84,10 +101,11 @@ export function collectUses(content: ContentIndex): Uses {
   for (const [id, c] of content.cutscenes) walkEffects(c.steps, at(start(`content/cutscenes/${id}.json`), "steps"));
   for (const [, i] of content.items) walkItem(i.def, at(start(i.file), "combine"));
   for (const [, r] of content.recipes) walkRecipe(r.def, start(r.file));
+  collectCounters(content, uses, start);
   return uses;
 }
 
-const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop" };
+const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler" };
 const TAKEN = /^item\.[^.]+\.[^.]+\.taken$/;
 
 /** Lesestellen von Flags, die kein `setFlag` setzt. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst. */
@@ -110,7 +128,7 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
   const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
     room: content.rooms, character: content.characters, item: content.items, dialog: content.dialogs, cutscene: content.cutscenes,
-    prop: content.props,
+    prop: content.props, counter: content.counters,
   };
   const errors: ContentError[] = [];
   const add = (code: string, file: string, message: string) => errors.push({ code, file, message });

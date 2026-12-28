@@ -13,9 +13,10 @@ import type { F, ParamNodes, Surface, V3 } from "./surface.ts";
 export const glowOf = () => uniform(1).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData.glow as number | undefined) ?? 1) as unknown as F;
 
 const PLAIN_GLOW = new Color(MATERIALS[FIGURE_GLOW].color), parsed = new Map<string, Color>();
-/** Leuchtfarbe je Objekt für `leuchten-figur`: `mesh.userData.color = "#rrggbb"`. */
+/** Leuchtfarbe je Objekt für `leuchten-figur`: `mesh.userData.color = "#rrggbb"`. `userData.tint` geht vor: die Farbe nach dem Spielstand (world/soulTint.ts). */
 const glowColorOf = () => uniform(new Color()).onObjectUpdate(({ object }: { object: Object3D | null }) => {
-  const hex = object?.userData.color as string | undefined;
+  const hex = object?.userData.color as string | undefined, tint = object?.userData.tint as Color | undefined;
+  if (tint) return tint;
   if (!hex) return PLAIN_GLOW;
   return parsed.get(hex) ?? parsed.set(hex, new Color(hex)).get(hex)!;
 }) as unknown as V3;
