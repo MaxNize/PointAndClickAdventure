@@ -12,11 +12,13 @@ Maße, Joche, Sonne und Mond stehen in `assets-src/platz-huelle/plan.ts`, alle a
 | `platz-bruestung`, `platz-wachen` | Brüstung, Wachen, Feuerschalen | gebacken, die zwei fernen Wachen gemalt |
 | `platz-ring`, `platz-mulde` | Mauer aus einzelnen Quadern, Mulde mit Schollen | gemalt, je eine Fassung für Tag und Nacht |
 | `platz-himmel` | Himmel als Rund und hinter jedem offenen Bogen der Flügel | gemalt, Tag und Nacht |
-| `platz-stein` | der Stein mit seinen Rissen | gemalt, **eine** Fassung für beide Zeiten |
+| `platz-stein` | der Stein mit seinen Rissen | gemalt mit Korn (`bild-fels`), **eine** Fassung für beide Zeiten |
 | `platz-mondbogen` | Mauerstück mit zerbrochenem Bogen, nur für den Schatten | keins |
 
 - **Warum Ring, Mulde und Stein gemalt sind:** `npm run licht` legt Messpunkte im Abstand von 0,5 m über alles, was gebackenes Licht bekommt. Mit dem Stein wären das rund 1,7 Millionen, mit dem Ring 600.000. Ohne beide sind es 62.000, und der Entwurf dauert eine halbe Minute. **Gib dem Ring oder dem Stein deshalb nie ein Material, das Raumlicht annimmt.**
 - **Das Gemalte ist trotzdem gerechnet:** `platz-ring/daylight.ts` verfolgt beim Bau des Modells je Ecke 30 Strahlen und sammelt, was sie sieht: Himmel, Stein, Mauer, dazu Sonne, Feuer und Glut mit Schatten. Farben und Stärken stehen dort in `AIR`. Wer dort etwas ändert, baut nur das Modell neu.
+- **Der Stein rechnet sein Licht beim Bau** (`platz-stein/light.ts`): Ein Raster der Höhen sagt je Ecke, wie viel Himmel sie sieht, am meisten von links oben. Große Flächen und Kanten stehen im Netz, das feine Korn im Material. Male dort kein feines Rauschen in die Ecken, es wird zu Schlieren.
+- **Risse als Spalten** (`platz-stein/cracks.ts`): Das Netz ist genau an Kante, Rand, Fuß der Wand und Kern der Glut aufgeschnitten (`CUT`). Der Verlauf der großen Risse steht in `CRACKS` und passt zum Stein in der Ferne.
 - **Himmel hinter den Bögen:** Hinter den Flügeln läge im Durchblick der Stein. Eigene Himmelsflächen dicht hinter der Öffnung machen den Tag sichtbar. Mauer und Himmel lesen dieselben Maße (`platz-ring/opening.ts`).
 - **Unten geschlossene Mauer im Rücken der Klasse:** Hinter Gesichtern bleibt es dunkel, sonst sieht man beim Gebet den Atem nicht. Tageslicht zeigt dort nur die kleine Pforte am Ende des Tors.
 
@@ -28,7 +30,7 @@ Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`. Die Lampen stehe
 |---|---|---|
 | `himmel` | `tag` | kühles Licht über den linken Flügel, Hauptlicht mit Schatten |
 | `bogen-*`, `tagluft` | `tag` | Himmel durch die Bögen, Aufhellung |
-| `torlicht` | `tag` | Tageslicht auf dem Boden im Tor. Es endet bei z 15, dort beginnt der Schatten |
+| `torlicht` | `tag` | Tageslicht auf dem Boden im Tor. Es endet schräg um z 18 an einer klaren Kante, dort beginnt der Schatten. Die Platten sind dort feiner geteilt (`platz-huelle/floor.ts`), sonst verliefe die Kante |
 | `nachtluft` | `nacht` | blaues Grundlicht, damit nichts ins Schwarze fällt |
 | `mond` | `mond` | löst `himmel` ab (`seat`) und scheint durch `platz-mondbogen` |
 | `glut`, `feuer-*`, `schein-*` | keine | warmer Schein, am Tag und in der Nacht gleich |

@@ -146,24 +146,24 @@
     "torlicht": {
       "type": "spot",
       "position": [
-        20,
-        5,
-        24.5
+        14,
+        17,
+        36
       ],
       "target": [
-        20,
+        20.4,
         0,
-        19.5
+        24.3
       ],
-      "color": "#c4e0ff",
-      "intensity": 420,
-      "range": 12,
+      "color": "#b4f4ff",
+      "intensity": 520,
+      "range": 60,
       "bake": "full",
       "bakedOnly": true,
-      "angle": 48,
-      "soft": 1,
-      "decay": 1.4,
-      "radius": 0.8,
+      "angle": 12,
+      "soft": 0.07,
+      "decay": 1,
+      "radius": 0.1,
       "layer": "tag"
     },
     "bogen-links-1": {
@@ -173,7 +173,7 @@
         5.5,
         -6.95
       ],
-      "color": "#a8c8fc",
+      "color": "#98cefa",
       "intensity": 62,
       "range": 22,
       "bake": "full",
@@ -189,7 +189,7 @@
         5.5,
         -6.95
       ],
-      "color": "#a8c8fc",
+      "color": "#98cefa",
       "intensity": 62,
       "range": 22,
       "bake": "full",
@@ -205,7 +205,7 @@
         5.5,
         -11.5
       ],
-      "color": "#a8c8fc",
+      "color": "#98cefa",
       "intensity": 62,
       "range": 22,
       "bake": "full",
@@ -221,7 +221,7 @@
         13.5,
         -11.5
       ],
-      "color": "#a9c4f4",
+      "color": "#9ccaf2",
       "intensity": 40,
       "range": 20,
       "bake": "full",
@@ -237,7 +237,7 @@
         5.5,
         -11.5
       ],
-      "color": "#a8c8fc",
+      "color": "#98cefa",
       "intensity": 62,
       "range": 22,
       "bake": "full",
@@ -253,7 +253,7 @@
         13.5,
         -11.5
       ],
-      "color": "#a9c4f4",
+      "color": "#9ccaf2",
       "intensity": 40,
       "range": 20,
       "bake": "full",
@@ -269,7 +269,7 @@
         5.5,
         -15.5
       ],
-      "color": "#a8c8fc",
+      "color": "#98cefa",
       "intensity": 62,
       "range": 22,
       "bake": "full",
@@ -285,7 +285,7 @@
         5.5,
         -15.5
       ],
-      "color": "#a8c8fc",
+      "color": "#98cefa",
       "intensity": 62,
       "range": 22,
       "bake": "full",
@@ -301,7 +301,7 @@
         5.5,
         -19.26
       ],
-      "color": "#a8c8fc",
+      "color": "#98cefa",
       "intensity": 62,
       "range": 22,
       "bake": "full",
@@ -317,7 +317,7 @@
         13.5,
         -19.26
       ],
-      "color": "#a9c4f4",
+      "color": "#9ccaf2",
       "intensity": 40,
       "range": 20,
       "bake": "full",
@@ -333,7 +333,7 @@
         5.5,
         -19.26
       ],
-      "color": "#a8c8fc",
+      "color": "#98cefa",
       "intensity": 62,
       "range": 22,
       "bake": "full",
@@ -349,7 +349,7 @@
         13.5,
         -19.26
       ],
-      "color": "#a9c4f4",
+      "color": "#9ccaf2",
       "intensity": 40,
       "range": 20,
       "bake": "full",
@@ -365,7 +365,7 @@
         20,
         6
       ],
-      "color": "#5f9cf0",
+      "color": "#56a8ea",
       "intensity": 34,
       "range": 50,
       "bake": "full",
