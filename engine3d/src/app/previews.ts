@@ -1,5 +1,7 @@
-// Zeigt Räume, die das Aufwärmen fertig übersetzt hat, für ein Bild durch die volle Bildkette, damit auch Effekte, Schatten und der
-// spiegelnde Boden ihre Programme bauen. Das Spiel übermalt das Bild sofort.
+// Zeichnet Räume, die das Aufwärmen fertig übersetzt hat, einmal durch die volle Bildkette, damit auch Effekte, Schatten und der
+// spiegelnde Boden ihre Programme bauen. Niemand sieht das: Das eigentliche Bild folgt sofort und rechnet alles neu (render/unseen.ts).
+import type { WebGPURenderer } from "three/webgpu";
+import { drawUnseen } from "../render/unseen.ts";
 import type { Stage } from "../world/stage.ts";
 import { timed } from "../world/steps.ts";
 
@@ -11,13 +13,13 @@ export type Previews = {
   run(): void;
 };
 
-/** `draw`: ein ganzes Bild. `refresh`: gleicht die Figuren an die gezeigten Räume an. */
-export function createPreviews({ stage, refresh, draw }: { stage: Pick<Stage, "rooms" | "show">; refresh(): void; draw(): void }): Previews {
+/** Einmal je Bild `run`, ganz am Anfang, bevor sich etwas bewegt. `draw`: ein ganzes Bild. `refresh`: gleicht die Figuren an die gezeigten Räume an. */
+export function createPreviews({ renderer, stage, refresh, draw }: { renderer: WebGPURenderer; stage: Pick<Stage, "rooms" | "show">; refresh(): void; draw(): void }): Previews {
   const wishes: Wish[] = [];
   const preview = (room: string) => {
     const shown = [...stage.rooms.values()].filter((r) => r.group.visible).map((r) => r.id);
     stage.show([...shown, room], { all: true });
-    try { refresh(); draw(); } finally { stage.show(shown); refresh(); }
+    try { refresh(); drawUnseen(renderer, draw); } finally { stage.show(shown); refresh(); }
   };
   return {
     reveal: (room) => new Promise((done, fail) => wishes.push({ room, done, fail })),

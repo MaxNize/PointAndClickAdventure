@@ -8,7 +8,7 @@ Beim Start steht nur der Raum, in dem das Spiel beginnt. Die übrigen lädt es i
 |---|---|---|
 | `loading` | GLB und Lichtdatei holen. Die Lichtdatei entpackt ein eigener Rechenfaden | `src/app/roomFiles.ts`, `src/render/baked/lightReader.ts` |
 | `building` | Bühne, Figuren und Gegenstände, dann die Pakete unter `src/features` | `src/app/roomWork.ts` |
-| `warming` | Programme übersetzen, Schatten zeichnen, Spiegelung aufnehmen, einmal unsichtbar zeigen | `src/world/warmup.ts` |
+| `warming` | Programme übersetzen, Schatten zeichnen, Spiegelung aufnehmen, einmal ungesehen durch die volle Bildkette zeichnen | `src/world/warmup.ts`, `src/app/previews.ts` |
 | `ready` | Der Raum steht unsichtbar bereit | |
 
 Von einer Figur mit feiner Fassung kommt immer nur eine der beiden Dateien. Lager und Räume kennen sie unter demselben Namen (`src/app/modelFiles.ts`).
@@ -44,6 +44,7 @@ Ein Raum wird immer bereit, denn der Kern steht schon darin. Jede Datei hat drei
 - Zwischen zwei Schritten läuft das `update` aller Pakete. Melde dort also nichts halb Fertiges an. `undoableSteps` (`src/world/undoable.ts`) räumt bei Fehler und Abbruch auf.
 - Zeichnest du in ein eigenes Ziel, übersetze dafür in `warmed` vor (Beispiel: `src/features/effects/overlay.ts`). Sonst entstehen die Programme beim ersten Zeigen des Raums, und das Bild steht 100 bis 500 ms. Zeichnet es innerhalb der Bildkette, übersetze mit `deeper` (`src/world/warmPass.ts`) auf derselben Ebene, sonst passen die Programme manchmal nicht.
 - Übersetze Netz für Netz und prüfe dazwischen, ob gerade eine Fahrt läuft. Was three einmal begonnen hat, hält es nicht mehr an (`src/world/warmup.ts`, `src/ui/items/showcase.ts`).
+- Mittelst du über mehrere Bilder, ruhe, solange `isUnseen()` gilt (`src/render/unseen.ts`). Dann steht ein Raum zum Vorzeigen neben dem sichtbaren in der Szene, und er schiene sonst in den nächsten Bildern durch. Das eigentliche Bild folgt gleich danach unter eigener Bildnummer. `unseen.test.ts` nennt jeden Durchgang, der ruhen muss.
 - Was neu in die Szene kommt, bleibt unsichtbar, bis der ganze Raum steht. Sonst zeichnet es das nächste Bild am falschen Ort und übersetzt dafür sofort.
 - Wie lange jedes Stück dauert, zeigen die Entwicklerwerkzeuge des Browsers unter „Timings“ (`raum <id>: …`).
 

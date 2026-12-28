@@ -6,12 +6,13 @@ import test from "node:test";
 import { Vector3 } from "three/webgpu";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
-import { LAMPS, PLATE } from "../../assets-src/festsaal-lampen/plan.ts";
+import { LAMPS, namePlace, PLATE, ROOF, rowsOf, TABLE } from "../../assets-src/festsaal-lampen/plan.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { nodeShotName, shotName, talksOf } from "../features/director/dialogShots.ts";
 import { badShot, blockedFloor, content, crowded, leavesPicture, play, roomOf, speakersOf, targetsOf, worlds } from "./kapitel1Stage.ts";
 import { standardGoal } from "./viewCamera.ts";
 
+type V3 = [number, number, number];
 const ROOM = "festsaal", HERE = "festsaal.betreten", DONE = [HERE, "k1.r07.begonnen", "k1.r07.klar", "k1.r07.geloest", "rettung.salus"];
 const room = roomOf(ROOM), world = worlds.get(ROOM)!, lampOf = (id: string) => `hotspot-lampe-${id}`;
 
@@ -30,7 +31,7 @@ test("FA-E-40: Im Festsaal trifft ein Klick aus der Standardkamera jedes Ziel, j
 });
 
 test("FA-E-40: Jede Lampe trägt ihren eigenen Namen und ist im Modell ein eigenes Teil, das sich einzeln schalten lässt", () => {
-  const plates = world.assets.find((a) => a.id === "festsaal-namen")!.grey!, { nodes } = JSON.parse(readFileSync(`${ROOT}assets-out/festsaal-lampen.report.json`, "utf8")) as { nodes: string[] };
+  const plates = world.assets.find((a) => a.id === "festsaal-lampen")!.grey!, { nodes } = JSON.parse(readFileSync(`${ROOT}assets-out/festsaal-lampen.report.json`, "utf8")) as { nodes: string[] };
   assert.equal(new Set(LAMPS.map((l) => l.name)).size, 16);
   assert.deepEqual(LAMPS.filter(({ id, name }) => room.hotspots![lampOf(id)]?.name !== name || !nodes.includes(`part:lampe-${id}`)).map((l) => l.id), []);
   for (const { id, at } of LAMPS) assert.ok(new Vector3(at[0], at[1] - PLATE.below, at[2]).distanceTo(new Vector3(...plates.find((p) => p.hotspot === lampOf(id))!.at)) < 0.01, id);
@@ -39,7 +40,7 @@ test("FA-E-40: Jede Lampe trägt ihren eigenen Namen und ist im Modell ein eigen
 
 test("FA-E-40: Aus der Standardkamera ist jeder Name in Full HD mindestens 16 Bildpunkte hoch und von keiner anderen Lampe verdeckt", () => {
   const { position: [ex, ey, ez], target: [, ty], fov } = world.cameras.standard!, scale = 540 / Math.tan((fov! * Math.PI) / 360), pitch = Math.atan2(ty - ey, ez);
-  const seen = LAMPS.map(({ id, at: [x, y, z] }) => { const d = ez - z, px = scale / d; return { id, d, x: (x - ex) * px, y: (y - PLATE.below - ey) * px, w: (PLATE.size[0] / 2) * px, h: (PLATE.size[1] / 2) * px, top: (PLATE.below + 0.2) * px, text: Math.min(0.12, PLATE.size[1] / 2) * px }; });
+  const seen = LAMPS.map(({ id, name, at: [x, y, z] }) => { const d = ez - z, px = scale / d; return { id, d, x: (x - ex) * px, y: (y - PLATE.below - ey) * px, w: (PLATE.size[0] / 2) * px, h: (PLATE.size[1] / 2) * px, top: (PLATE.size[1] / 2 + ROOF) * px, text: Math.min(...rowsOf(name).map((r) => r.size)) * px }; });
   assert.deepEqual(seen.filter((s) => s.text < 16 || Math.abs(s.x) + s.w > 960 || s.y + s.top > 540 + Math.tan(pitch) * scale).map((s) => `${s.id}: ${s.text.toFixed(0)} px`), []);
   assert.deepEqual(seen.flatMap((s) => seen.filter((o) => o.d < s.d && Math.abs(o.x - s.x) < o.w + s.w && Math.abs(o.y - s.y) < o.h + s.h).map((o) => `${o.id} vor ${s.id}`)), []);
 });
@@ -74,4 +75,17 @@ test("FA-E-41: Iuvares Rat zum Brief richtet sich danach, ob Vita ihn schon gele
     runtime.runEffects(talk);
     assert.deepEqual(said, [line], flags.join(", "));
   }
+});
+
+test("FA-E-41: Die Ankunft endet mit Vitas Namen: zuerst auf ihrer Lampe, dann auf ihrem Platz am Tisch, frei neben dem Koffer", () => {
+  type Point = { position: V3; target: V3; fov: number };
+  const path = world.scenes!["festsaal-ankunft"]!.shots.at(-1)!.path as Point[], vita = LAMPS.find((l) => l.id === "vita")!, [nx, nz] = namePlace(vita);
+  /** Lage im Bild, −1 bis 1 nach rechts und oben */
+  const seen = ({ position, target, fov }: Point, spot: Vector3) => {
+    const eye = new Vector3(...position), ahead = new Vector3(...target).sub(eye).normalize(), right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize(), way = spot.clone().sub(eye), scale = Math.tan((fov * Math.PI) / 360) * way.dot(ahead);
+    return [way.dot(right) / scale / (16 / 9), way.dot(right.cross(ahead)) / scale] as const;
+  };
+  const lamp = new Vector3(vita.at[0], vita.at[1] - PLATE.below, vita.at[2]), name = new Vector3(nx, TABLE.y, nz), inside = ([x, y]: readonly [number, number], most: number) => Math.abs(x) < most && Math.abs(y) < most;
+  assert.ok(inside(seen(path[0]!, lamp), 0.6) && !inside(seen(path[0]!, name), 1), "Anfang");
+  assert.ok(inside(seen(path.at(-1)!, name), 0.6), "Ende");
 });
