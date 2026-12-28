@@ -6,9 +6,11 @@ import test from "node:test";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { Box3, type Mesh, type Object3D, Vector3 } from "three";
 import { createKit } from "../../assets-src/kit/index.ts";
+import alchemiebuch from "../../assets-src/alchemiebuch/index.ts";
 import dinge from "../../assets-src/vitas-dinge/index.ts";
 import waage from "../../assets-src/waage/index.ts";
 import { STOP } from "../../assets-src/waage/masse.ts";
+import wolltuch from "../../assets-src/wolltuch/index.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
@@ -78,4 +80,26 @@ test("FA-E-40: Klickkörper decken ihre Graukästen", () => {
     if (!body.clone().expandByScalar(0.001).containsBox(grey)) out.push(`${g.hotspot} deckt ${g.box.join(" × ")} nicht`);
   }
   assert.deepEqual(out, []);
+});
+
+const materials = (root: Object3D): string[] => [...new Set(meshes(root).map((m) => (m.material as { name: string }).name.replace(/^mat:/, "")))].sort();
+test("FA-E-41: Das Gold auf der Schale ist warm: Gelbes Gold würde im blauen Licht des Kapitels grünlich", () => {
+  assert.deepEqual(materials(node("part:waage-gold")), ["leuchten-gold", "leuchten-kupfer", "messing"]);
+  assert.deepEqual(materials(node("part:waage-gold-daneben")), ["messing"]);
+  const share = meshes(node("part:waage-gold")).map((m) => [m, m.geometry.index!.count] as const), all = share.reduce((sum, [, n]) => sum + n, 0), own = share.reduce((sum, [m, n]) => sum + (m.userData.glow ? n : 0), 0);
+  assert.ok(own > 0.6 * all, "das meiste leuchtet selbst, nur so bleibt der Ton");
+  for (const m of meshes(node("part:waage-gold")).filter((m) => (m.material as { name: string }).name.endsWith("messing"))) {
+    const wear = m.geometry.attributes.color!, most = Math.max(...Array.from({ length: wear.count }, (_, i) => wear.getY(i)));
+    assert.ok(most < 0.05, "blanke Kanten von Messing sind gelb wie Gold");
+  }
+});
+
+test("FA-G-02: Im Inventar sind Tuch und Buch an Umriss und Farbe zu unterscheiden", async () => {
+  const cloth = await build(wolltuch), book = await build(alchemiebuch);
+  const widthAt = (root: Object3D, from: number, to: number) => { const box = new Box3().setFromObject(root), high = box.max.y - box.min.y, xs = points(meshes(root)).filter((p) => p.y >= box.min.y + high * from && p.y <= box.min.y + high * to).map((p) => p.x); return Math.max(...xs) - Math.min(...xs); };
+  assert.ok(widthAt(cloth, 0.85, 1) < 0.75 * widthAt(cloth, 0, 0.3), "das Tuch fällt oben gerafft, unten weit");
+  assert.ok(widthAt(book, 0.7, 0.85) > 0.95 * widthAt(book, 0.1, 0.3), "das Buch bleibt ein Rechteck");
+  assert.ok(materials(book).includes("gummi") && !materials(book).includes("pappe"), "dunkler Deckel, von jeder Seite gleich");
+  const tones = meshes(cloth).filter((m) => (m.material as { name: string }).name.endsWith("papier")).flatMap((m) => { const c = m.geometry.attributes.color!; return Array.from({ length: c.count }, (_, i) => c.getW(i)); });
+  assert.ok(Math.max(...tones) > 0.9 && Math.min(...tones) < 0.1, "heller Stoff mit dunklen Webstreifen");
 });

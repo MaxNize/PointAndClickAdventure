@@ -7,9 +7,9 @@ import type { Kit } from "../kit/types.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 
 export const SIZE = [0.38, 0.07, 0.3] as const;
-const [WIDE, , DEEP] = SIZE, STEP = 0.0155, THICK = 0.0095, BACK = -DEEP / 2 + 0.012, FRONT = DEEP / 2 - 0.012, END = 0.088;
+const [WIDE, , DEEP] = SIZE, STEP = 0.0155, THICK = 0.0095, BACK = -DEEP / 2 + 0.012, FRONT = DEEP / 2 - 0.012, END = 0.1;
 /** Loch in der obersten Lage: Mitte [x, z] und Halbmesser */
-const HOLE = { at: [0.078, -0.022], r: 0.021 } as const, DARN = { at: [-0.085, 0.012], half: 0.021 } as const, STRIPES = [0.052, 0.03];
+const HOLE = { at: [0.078, -0.022], r: 0.021 } as const, DARN = { at: [-0.085, 0.012], half: 0.021 } as const, STRIPES = [0.074, 0.046];
 
 /** Weg des Tuchs durch die vier Lagen, von oben nach unten: [z, y] mit Teilung je Stück. Oben und an der Faltkante ist es fein. */
 function path(fine: number): V2[] {
@@ -33,7 +33,7 @@ function fabric(kit: Kit, columns: number, fine: number): BufferGeometry {
     const x = (u - 0.5) * (WIDE - 0.012) + 0.005 * (kit.noise(z * 24, y * 60, 9) - 0.5) * Math.abs(u - 0.5) * 4;
     return [x, y + sag(kit, x, y, z), z + 0.007 * (kit.noise(x * 7, y * 70, 2) - 0.5) * (y > 0.03 ? 1 : 0.4)];
   };
-  const { outer, inner } = kit.cloth({ u: columns, v: rows, thick: THICK, at, skin: () => ({}), tone: (u, v) => ((Math.round(u * columns) + Math.round(v * rows)) % 2 ? 0.02 : -0.34) });
+  const { outer, inner } = kit.cloth({ u: columns, v: rows, thick: THICK, at, skin: () => ({}), tone: (u, v) => ((Math.round(u * columns) + Math.round(v * rows)) % 2 ? 0.95 : 0.6) });
   const sheet = kit.merge(outer, inner), p = sheet.getAttribute("position"), index = sheet.index!, keep: number[] = [];
   for (let i = 0; i < index.count; i += 3) {
     const v = [index.getX(i), index.getX(i + 1), index.getX(i + 2)], mean = (f: (k: number) => number) => v.reduce((sum, k) => sum + f(k), 0) / 3, x = mean((k) => p.getX(k)) - HOLE.at[0], z = mean((k) => p.getZ(k)) - HOLE.at[1];
@@ -41,7 +41,7 @@ function fabric(kit: Kit, columns: number, fine: number): BufferGeometry {
     keep.push(...v);
   }
   sheet.setIndex(keep);
-  return kit.paint(sheet, { tone: -0.85, where: ([, y, z]) => (y > 0.04 ? Math.max(...STRIPES.map((s, i) => 1 - Math.max(0, Math.abs(z - s) - (i ? 0.0015 : 0.0045)) / 0.003), 0) * 0.85 : 0) });
+  return kit.paint(sheet, { tone: -1, where: ([, y, z]) => (y > 0.04 ? Math.max(...STRIPES.map((s, i) => 1 - Math.max(0, Math.abs(z - s) - (i ? 0.003 : 0.0085)) / 0.003), 0) : 0) });
 }
 const ragged = (a: number): number => 1 + 0.16 * Math.sin(a * 3 + 1) + 0.12 * Math.sin(a * 7 + 0.4);
 
@@ -67,17 +67,32 @@ function darn(kit: Kit): BufferGeometry {
 function fringe(kit: Kit): BufferGeometry {
   const random = rng("wolltuch/fransen"), many = 34;
   return kit.merge(...Array.from({ length: many }, (_, i) => {
-    const x = ((i + 0.5) / many - 0.5) * (WIDE - 0.022), z = END, long = 0.034 + random() * 0.012, side = (random() - 0.5) * 0.011, top = above(kit, x, z), low = top[1] - STEP + 0.0015;
-    return kit.tube([[x, top[1] - 0.004, z - 0.004], [x + side * 0.2, top[1] - 0.005, z + 0.006], [x + side * 0.6, low, z + long * 0.6], [x + side, low - 0.0005, z + long]], 0.0026, { radial: 5, bend: 0, taper: (t) => 1.1 - 0.5 * t });
+    const x = ((i + 0.5) / many - 0.5) * (WIDE - 0.022), z = END, long = 0.044 + random() * 0.012, side = (random() - 0.5) * 0.011, top = above(kit, x, z), low = top[1] - STEP + 0.0015;
+    return kit.tube([[x, top[1] - 0.004, z - 0.004], [x + side * 0.2, top[1] - 0.005, z + 0.006], [x + side * 0.6, low, z + long * 0.6], [x + side, low - 0.004, z + long]], 0.0036, { radial: 5, bend: 0, taper: (t) => 1.1 - 0.5 * t });
   }));
 }
 
-/** `fine`: Reihen in der obersten Lage. 44 für die Hand, 24 fürs Bett und die Waage. Namenlose Netze, wer es dreht, legt es in eine Gruppe. */
-export function wolltuch(kit: Kit, fine = 44): Object3D {
-  const own = (g: BufferGeometry) => { g.userData.painted = true; return g; };
+/**
+ * Fürs Inventar hängt es an der hinteren Kante: oben zusammengerafft, unten fällt es in weichen Falten auseinander. Flach wäre es auf
+ * 64 Bildpunkten nur ein Rechteck wie das Buch.
+ */
+function hang(kit: Kit, flat: BufferGeometry): BufferGeometry {
+  // `kit.deform` verlöre Webstreifen und gemalte Fäden
+  const g = kit.merge(flat), p = g.getAttribute("position");
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], down = Math.min(1, Math.max(0, z / DEEP + 0.5)), side = x / (WIDE / 2);
+    p.setXYZ(i, x * (0.52 + 0.48 * Math.sqrt(down)), y + 0.02 * (1.25 - 0.75 * down) * Math.cos(side * 8.6 + 0.6), z + 0.03 * side * side * (1 - down) - 0.016 * down * Math.cos(side * 4.3));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/** `hanging`: siehe `hang`. `fine`: Reihen in der obersten Lage. 44 für die Hand, 24 fürs Bett und die Waage. Namenlose Netze, wer es dreht, legt es in eine Gruppe. */
+export function wolltuch(kit: Kit, fine = 44, hanging = false): Object3D {
+  const own = (g: BufferGeometry) => { const out = hanging ? hang(kit, g) : g; out.userData.painted = true; return out; };
   return kit.group(
     kit.mesh(own(fabric(kit, Math.round(fine * 1.6), fine)), "papier"),
-    kit.mesh(own(kit.paint(kit.merge(fringe(kit), hole(kit)), { tone: -0.12 })), "papier"),
+    kit.mesh(own(kit.paint(kit.merge(fringe(kit), hole(kit)), { tone: 0.8 })), "papier"),
     kit.mesh(own(kit.paint(darn(kit), { tone: 0.85 })), "samt", { castShadow: false }),
   );
 }

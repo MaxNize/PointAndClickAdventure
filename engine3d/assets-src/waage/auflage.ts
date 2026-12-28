@@ -3,7 +3,7 @@ import type { BufferGeometry, Object3D } from "three";
 import { alchemiebuch } from "../alchemiebuch/form.ts";
 import { haarspange } from "../haarspange/form.ts";
 import { rng } from "../kit/paint.ts";
-import type { V2, V3 } from "../kit/solid.ts";
+import type { V3 } from "../kit/solid.ts";
 import type { MaterialName } from "../../src/materials/names.ts";
 import type { Kit } from "../kit/types.ts";
 import preis from "../pruefungspreis/index.ts";
@@ -27,16 +27,27 @@ export function schuld(kit: Kit): Object3D[] {
 }
 
 type Heap = { seed: string; count: number; r: number; h: number; spill?: number };
-/** Münzen auf einem Kegel: Sie liegen dachziegelartig auf seinem Mantel, oben fast flach. Darunter ein Kern, damit man nicht hindurchsieht */
-function heap(kit: Kit, { seed, count, r, h, spill = 0 }: Heap): BufferGeometry {
+/** Münzen auf einem Kegel: Sie liegen dachziegelartig auf seinem Mantel, oben fast flach. Darunter gehört ein Kern (`core`), sonst sieht man hindurch */
+function heap(kit: Kit, { seed, count, r, h, spill = 0 }: Heap, only: (i: number) => boolean = () => true): BufferGeometry {
   const random = rng(`waage/${seed}`), coin = kit.lathe([[0, 0], [0.0125, 0], [0.013, 0.0008], [0.013, 0.0021], [0.0115, 0.0029], [0.0102, 0.0021], [0, 0.0021]], { segments: 14, bevel: 0 }), slope = (Math.atan2(h, r) * 180) / Math.PI;
   const coins = Array.from({ length: count }, (_, i) => {
     const k = Math.sqrt((i + 0.5) / count), a = i * 2.39996 + random() * 0.5, d = k * r, over = spill * Math.max(0, k - 0.8) * 5, y = h * (1 - k) + 0.002 + random() * 0.004 - over * 0.01, lean = slope * (0.4 + 0.6 * k) + (random() - 0.5) * 34;
     return kit.place(kit.place(coin, { rotate: [(random() - 0.5) * 20, 0, -lean] }), { at: [Math.cos(a) * d, y, Math.sin(a) * d], rotate: [0, (-a * 180) / Math.PI, 0] });
   });
-  const core: V2[] = [[0, 0], [r * 0.97, 0], [r * 0.5, h * 0.44], [0, h * 0.92]];
-  return kit.merge(kit.lathe(core, { segments: 20, bevel: 0 }), ...coins);
+  return kit.merge(...coins.filter((_, i) => only(i)));
 }
+const core = (kit: Kit, { r, h }: Pick<Heap, "r" | "h">): BufferGeometry => kit.lathe([[0, 0], [r * 0.97, 0], [r * 0.5, h * 0.44], [0, h * 0.92]], { segments: 20, bevel: 0 });
+/**
+ * Gold in kaltem Licht: Kapitel 1 leuchtet blau, und Blau auf dem gelben `gold` gibt Grün. Seinen Ton hält nur, was selbst leuchtet. Deshalb
+ * glimmt der Haufen in vier Stufen, der Kern dunkel wie Kupfer, wenige Münzen hell. Dazwischen liegt rötliches `messing` und spiegelt den
+ * Raum, ohne blanke Kanten, denn die wären wieder gelb.
+ */
+const glowing = (kit: Kit, g: BufferGeometry, material: MaterialName, glow: number): Object3D => { const mesh = kit.mesh(g, material, { castShadow: false }); mesh.userData.glow = glow; return mesh; };
+const warm = (kit: Kit, g: BufferGeometry): Object3D => { kit.paint(g, { tone: 0.6, wear: 0, dirt: 0 }).userData.painted = true; return kit.mesh(g, "messing"); };
+const PILE: Heap = { seed: "gold", count: 120, r: 0.083, h: 0.1, spill: 0.2 };
+/** Wohin eine Münze gehört, reihum: 0 Messing, 1 matt, 2 satt, 3 hell */
+const SHARE = [1, 2, 0, 1, 2, 1, 0, 2, 1, 2, 0, 1, 3], LEVELS = [0, 0.2, 0.4, 0.9];
+const pile = (kit: Kit): Object3D[] => LEVELS.map((glow, level) => { const some = heap(kit, PILE, (i) => SHARE[i % SHARE.length] === level); return level ? glowing(kit, some, "leuchten-gold", glow) : warm(kit, some); });
 const metal = (kit: Kit, g: BufferGeometry, material: MaterialName) => kit.mesh(kit.paint(g, { tone: 0.6, wear: 0.4, dirt: 0.05 }), material);
 /** Gold, das über den Rand fiel, liegt auf dem Hocker und am Fuß der Waage */
 const fallen = (kit: Kit): BufferGeometry => { const random = rng("waage/gefallen"), one = heap(kit, { seed: "eins", count: 1, r: 0.001, h: 0.0001 }); return kit.merge(...Array.from({ length: 9 }, (_, i) => kit.place(one, { at: [0.095 + 0.05 * random() - (i > 5 ? 0.03 : 0), SEAT + 0.001 + (i % 3) * 0.0012, 0.03 + (i / 9) * 0.075 - (i % 2) * 0.05], rotate: [(random() - 0.5) * 14, random() * 360, (random() - 0.5) * 14] }))); };
@@ -48,19 +59,17 @@ const set = (form: Object3D, at: V3, [x, y, z]: V3, scale: V3): Object3D => { fo
 export function dinge(kit: Kit): Object3D[] {
   const book = kit.group(set(alchemiebuch(kit), [0, 0.021, 0.118], [-90, 0, 0], [0.72, 0.8, 0.8]));
   const medal = kit.group(set(preis.build(kit) as Object3D, [0, 0.052, -0.012], [62, 180, 0], [1.1, 1.1, 1.1]));
-  const glow = kit.mesh(heap(kit, { seed: "glanz", count: 9, r: 0.045, h: 0.075 }), "leuchten-gold", { castShadow: false });
-  glow.userData.glow = 0.22;
   return [
     thing(kit, "medaille", medal),
     thing(kit, "tuch", kit.group(set(wolltuch(kit, 18), [0, 0.004, 0.012], [0, 0, 0], [0.42, 1.05, 0.66]))),
     thing(kit, "buch", book),
     // Allein liegt die Spange auf der Schale, zusammen mit dem Buch obenauf (beigabe.json hebt sie)
     thing(kit, "spange", kit.group(set(haarspange(kit), [0, 0.003, 0.015], [8, -14, 0], [1, 1, 1]))),
-    thing(kit, "silber", metal(kit, heap(kit, { seed: "silber", count: 62, r: 0.066, h: 0.05 }), "stahl-blank")),
-    thing(kit, "gold", kit.group(metal(kit, heap(kit, { seed: "gold", count: 120, r: 0.083, h: 0.1, spill: 0.2 }), "gold"), glow)),
+    thing(kit, "silber", metal(kit, kit.merge(core(kit, { r: 0.066, h: 0.05 }), heap(kit, { seed: "silber", count: 62, r: 0.066, h: 0.05 })), "stahl-blank")),
+    thing(kit, "gold", kit.group(...pile(kit), glowing(kit, core(kit, PILE), "leuchten-kupfer", 0.45))),
   ];
 }
 /** Steht nicht auf der Schale, sondern am Boden des Modells */
-export const danebengefallen = (kit: Kit): Object3D => kit.part("waage-gold-daneben", metal(kit, fallen(kit), "gold"));
+export const danebengefallen = (kit: Kit): Object3D => kit.part("waage-gold-daneben", warm(kit, fallen(kit)));
 /** Höhe der rechten Schalenfläche in der Waage */
 export const LEVEL = AXIS - HANG;
