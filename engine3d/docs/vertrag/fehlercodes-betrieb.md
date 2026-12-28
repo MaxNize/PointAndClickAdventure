@@ -64,6 +64,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `stand.empty` | Auf dem ausgewählten Platz liegt kein [Spielstand](spielstand.md). Es geht mit dem automatischen weiter, falls es einen gibt, sonst bietet der Titel ein neues Spiel an |
 | `state.unknown` | Die Szene in `?szene=` gibt es nicht, nur im Entwicklungsserver. Die Konsole nennt alle ([Hilfen für Tester](../handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |
 | `stand.changed` | Der Spielstand ist älter als der Inhalt und kommt angepasst ins Spiel. Die Meldung nennt, was fehlt |
+| `save.busy` | Speichern auf einem [Platz](spielstand.md#pausenmenü-und-plätze) geht nur in Ruhe. Das Menü nennt den Grund, der Platz bleibt, wie er war |
 | `stand.storage` | Der Speicher des Browsers ist gesperrt oder voll. Das Spiel läuft weiter, sichert aber nicht |
 | `render.device-lost` | Der Browser hat die Grafikkarte verloren, etwa nach einem Neustart des Treibers oder dem Ruhezustand. Bild und Ton halten an, ein Fenster bietet „Neu laden“ an. Danach geht es beim letzten Spielstand weiter, ohne Stand von vorn ([Ablauf](../spiel.md)) |
 | `figure.joint-missing` | Angaben mit `mirrorDelay`, aber der GLB fehlt das Gelenk `spine` |
