@@ -41,7 +41,7 @@ function trim(kit: Kit, x: number, seed: number): BufferGeometry[] {
 function oneWall(kit: Kit, side: Side, parts: Parts): void {
   const stand = (g: BufferGeometry) => Object.assign(kit.place(g, STAND[side]), { userData: { ...g.userData } }), long = side === "back" ? W : FINE, seed = ["back", "left", "right"].indexOf(side) * 7.3 + 2;
   const gable: V2[] = side === "back" ? [[-LAP, -SUNK], [W + LAP, -SUNK], [W + LAP, EAVES + 0.1], [W / 2, RIDGE + 0.2], [-LAP, EAVES + 0.1]] : box(-LAP, long + LAP, -SUNK, EAVES + 0.15);
-  const holes = side === "back" ? [shift(opening(), WINDOW.x)] : blinds(side), { face, edges, bricks } = plaster(kit, gable, holes, PATCHES[side], side === "back" ? 0.26 : 0.34);
+  const holes = side === "back" ? [shift(opening(), WINDOW.x), box(DOOR.x - DOOR.half - 0.01, DOOR.x + DOOR.half + 0.01, 0.001, DOOR.height + 0.02)] : blinds(side), { face, edges, bricks } = plaster(kit, gable, holes, PATCHES[side], side === "back" ? 0.26 : 0.34);
   parts.plaster.push(stand(weather(kit, face, long, seed)), ...edges.map((g) => stand(wall(g))));
   parts.bricks.push(...bricks.map((g) => stand(wall(kit.paint(g, { tone: -0.4, dirt: 0.25 })))));
   if (side !== "back") for (const [i, z] of BLIND.z.entries()) {
