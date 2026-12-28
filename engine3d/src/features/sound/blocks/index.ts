@@ -19,12 +19,14 @@ import { STUDY } from "./professorenzimmer.ts";
 import { EXAM } from "./pruefung.ts";
 import { ROOMS } from "./rooms.ts";
 import { SHOW } from "./show.ts";
+import { SULPHUR } from "./schwefel.ts";
 import { ACCIDENT } from "./unfall.ts";
+import { SCALES } from "./waage.ts";
 import { WEEK2 } from "./woche2.ts";
 import type { Block, BlockSet } from "./types.ts";
 
 export type { Block, BlockKind } from "./types.ts";
-export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...WEEK2, ...STACKS, ...HALLWAY, ...STUDY, ...ACCIDENT, ...GREAT_HALL, ...MUSIC };
+export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...WEEK2, ...STACKS, ...HALLWAY, ...STUDY, ...ACCIDENT, ...GREAT_HALL, ...SCALES, ...SULPHUR, ...MUSIC };
 /** Abtastrate aller Bausteine außer der Musik */
 export const RATE = 48000;
 const CREST = 7;

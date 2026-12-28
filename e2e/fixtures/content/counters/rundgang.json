@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "rundgang",
+  "stations": 3,
+  "figure": "figur-c",
+  "arrived": [
+    { "type": "say", "text": "Der Rundgang ist zu Ende." },
+    { "type": "setFlag", "flag": "rundgang-beendet" },
+    { "type": "resetCounter", "counter": "rundgang" }
+  ]
+}

@@ -15,6 +15,9 @@ const changeRoom = z.strictObject({ type: z.literal("changeRoom"), room: id, spa
 const startDialog = z.strictObject({ type: z.literal("startDialog"), dialog: id });
 const startCutscene = z.strictObject({ type: z.literal("startCutscene"), cutscene: id });
 const wait = z.strictObject({ type: z.literal("wait"), ms: positive });
+/** Handlungszähler (FA-E-69): eine Station weiter, zurück an den Anfang */
+const advance = z.strictObject({ type: z.literal("advance"), counter: id });
+const resetCounter = z.strictObject({ type: z.literal("resetCounter"), counter: id });
 const endGame = z.strictObject({ type: z.literal("endGame") });
 
 /** Ziel ist entweder ein Punkt (`x`, `y`) oder ein Hotspot, nie beides. */
@@ -33,7 +36,7 @@ const walkTo = z
 
 const simpleEffects = [
   say, setFlag, clearFlag, addItem, removeItem, pickUp, walkTo, face,
-  playAnimation, changeRoom, startDialog, startCutscene, wait, endGame,
+  playAnimation, changeRoom, startDialog, startCutscene, wait, endGame, advance, resetCounter,
 ] as const;
 
 type SimpleEffect = z.infer<(typeof simpleEffects)[number]>;

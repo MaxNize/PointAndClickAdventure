@@ -52,6 +52,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
   const speech = useMemo<SpeechScene>(() => ({
     headAt: (actor) => { const head = actors.headOf(actor); return head && game.toScreen(head); },
     headsBeside: (actor) => headsBeside(ctx, actors, actor).flatMap((head) => game.toScreen(head) ?? []),
+    textColorOf: actors.textColorOf,
     onFrame: game.onFrame,
     dismissed,
   }), [game, ctx, actors, dismissed]);

@@ -4,10 +4,11 @@ import type { ContentIndex } from "@engine/core/content/load.ts";
 import type { Effect } from "@engine/core/schema/index.ts";
 import { speechDurationMs } from "@engine/core/speech/speech.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
+import { counterFlags } from "@engine/core/state/counters.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
 import { mayHold } from "./facts.ts";
 
-export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game">;
+export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters">;
 export type WalkTo = Extract<Effect, { type: "walkTo" }>;
 /** Bei `walk` ist `name` die Figur und `to` der Schritt mit ihrem Ziel. */
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room" | "walk"; name: string; to?: WalkTo };
@@ -51,7 +52,11 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   changeRoom: (e, f, walk) => enter(`room ${e.room}`, note(f, "room", e.room), walk, (next) => run(walk.content.rooms.get(e.room)?.def.onEnter ?? [], note(f, "room", e.room), next)),
   startCutscene: (e, f, walk) => enter(`cutscene ${e.cutscene}`, f, walk, (next) => run(walk.content.cutscenes.get(e.cutscene)?.steps ?? [], note(f, "run", e.cutscene), { ...next, clicks: walk.clicks === "none" ? "none" : "all" })),
   startDialog: (e, f, walk) => enter(`dialog ${e.dialog}`, f, walk, (next) => node(e.dialog, walk.content.dialogs.get(e.dialog)?.start, note(f, "run", e.dialog), next, [])),
+  advance: (e, f, walk) => countOn(e.counter, f, walk),
+  resetCounter: (e, f, { content }) => [stationsOf(e.counter, content).reduce((flow, flag) => note(flow, "clear", flag), f)],
 };
+
+const stationsOf = (counter: string, { counters }: FlowContent) => { const def = counters.get(counter)?.def; return def ? counterFlags(def) : []; };
 
 /** `player` steht in der Szene für die Spielfigur, gleich wie der Inhalt sie nennt. */
 export const speaker = (id: string | undefined, { game }: FlowContent) => (id === undefined || id === game?.player ? "player" : id);
@@ -64,6 +69,22 @@ function step(e: Effect, f: Flow, walk: Walk): Flow[] {
 /** Ruft sich etwas selbst auf, endet die Suche dort. */
 const enter = (name: string, f: Flow, walk: Walk, visit: (next: Walk) => Flow[]): Flow[] =>
   (walk.inside.includes(name) ? [{ ...f, open: true, loops: true }] : visit({ ...walk, inside: [...walk.inside, name] }));
+
+/**
+ * Ein Handlungszähler rückt eine Station weiter. Wo er vor der Szene steht, weiß niemand: Jede Station ist ein eigener Ablauf, zuerst
+ * die letzte mit „angekommen“, zuletzt der, in dem er schon dort steht. Danach zählt er in diesem Ablauf fest weiter.
+ */
+function countOn(counter: string, f: Flow, walk: Walk): Flow[] {
+  const def = walk.content.counters.get(counter)?.def, flags = stationsOf(counter, walk.content);
+  const last = f.events.findLast(({ kind, name }) => (kind === "set" || kind === "clear") && flags.includes(name));
+  const from = last === undefined ? [...flags.keys()].reverse().concat(flags.length) : [last.kind === "set" ? flags.indexOf(last.name) + 1 : 0];
+  return from.flatMap((i) => {
+    if (i >= flags.length) return [f];
+    // Wie lange seine Figur geht, weiß auch niemand.
+    const on = note({ ...f, open: f.open || def?.figure !== undefined }, "set", flags[i]!);
+    return i === flags.length - 1 ? enter(`counter ${counter}`, on, walk, (next) => run(def?.arrived ?? [], on, next)) : [on];
+  });
+}
 
 function node(dialog: string, id: string | undefined, f: Flow, walk: Walk, seen: readonly string[]): Flow[] {
   const def = id === undefined ? undefined : walk.content.dialogs.get(dialog)?.nodes[id];

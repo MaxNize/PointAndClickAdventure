@@ -62,7 +62,7 @@ Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz ha
 | `look` | wie weit und wie schnell sie den Kopf dreht |
 | `role` | wie wichtig sie ist: `spielfigur`, `wichtig` oder `neben`. Ohne Angabe `neben`. Danach richtet sich, [wie viele Dreiecke](#dreiecke-und-rolle) sie haben darf |
 | `reach` | Greifhand, Vorgabe `r`. Hält sie rechts etwas, nimm `l` |
-| `acquaintance` | Seelenfarbe und wann man sie kennt |
+| `acquaintance` | Seelenfarbe und wann man sie kennt, dazu freiwillig [andere Farben nach dem Spielstand](#leuchtfarbe-nach-spielstand) |
 | `clips` | Länge der Clips, die nicht in `animations.json` stehen, in Sekunden |
 | `chains`, `capsules` | schwingender Stoff und Haar, und was beides vom Körper fernhält. `chains[].bend` ist freiwillig, über 0 bis 90 Grad: So weit biegt ein Glied höchstens gegen das davor ab. Alle Felder stehen in [Figuren bauen](../figuren-bauen.md) |
 | `mirrorDelay` | freiwillig, 0 bis 0,5: So viele Sekunden zeigt ihr Bild im [spiegelnden Boden](raum.md#polierter-boden) den Kopf später, zum Becken hin immer weniger. Ohne das Feld spiegelt sie sich genau. Nur ohne `met` und `known`, denn die Augenpunkte Fremder haben keinen Verzug |
@@ -111,6 +111,14 @@ Das Spiel lädt immer genau eine: in der Voreinstellung Ultra die feine, sonst d
 - `soul` ist eine Leuchtfarbe aus der [Liste](material.md#leuchtfarben) oder eine eigene Farbe als `#rrggbb`.
 
 Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world3d/figurenlook/stufen.json`.
+
+## Leuchtfarbe nach Spielstand
+
+`souls` neben `soul` lässt eine Figur in einer anderen Farbe leuchten, sobald eine Bedingung gilt, etwa `"souls": [{ "if": { "flag": "laterne.blau" }, "soul": "#7fb4ff" }, { "if": { "flag": "laterne.an" }, "soul": "#ffe0a0" }]` (FA-E-76). Augen, leuchtende Netze, das Licht auf dem Gesicht und die Schrift der Sprechblase wechseln zusammen, Umriss, Größe und Gang bleiben.
+- Der erste Eintrag mit erfüllter Bedingung gilt, sonst `soul`. Was vorgehen soll, steht oben. Dieselbe Bedingung zweimal: `figure.soul-shadowed`.
+- Beim Betreten des Raums steht die Farbe sofort. Wechselt sie im Bild, läuft sie in 2 s weich über. Gilt wieder `soul`, bekommt jedes Netz seine eigene Farbe zurück.
+- `soul` und die Netze brauchen eigene Farben (`#rrggbb`, `leuchten-figur`). Farben der Palette bleiben fest: `figure.soul-fixed`. Die Netze prüft der Schritt `figuren` nur in `world3d/figuren`, nicht bei Figuren eines Entwurfs. Netze unter `keep` leuchten immer gleich. Die Spielfigur wechselt nicht.
+- Die Sprechblase zeigt die Farbe des Eintrags, der gilt, und läuft mit der Figur, auch mitten im Satz. Gilt keiner, bleibt es bei `textColor` aus `character.json`. Jede Farbe in `souls` braucht auf dem dunklen Grund der Blase mindestens 4,5:1 Kontrast, wie `textColor`. Das prüft ein Test über alle Figuren.
 
 ## Anker
 
