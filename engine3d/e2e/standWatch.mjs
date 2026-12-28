@@ -26,7 +26,7 @@ export function recordAt(id, way, count) {
   if (from) applySavedState(rt, { schemaVersion: 1, flags: [], inventory: [], ...from });
   for (const step of steps.slice(0, count)) { rt.dispatch(toCommand(step).command); settle(rt, DEFAULTS); }
   const state = toSavedState(rt.state);
-  return { text: JSON.stringify({ format: FORMAT, game: id, figure: "", savedAt: "", build: "", playedMs: 600_000, label: { chapter: game.title, place: content.rooms.get(state.room).def.name }, state }), next: steps.slice(count) };
+  return { text: JSON.stringify({ format: FORMAT, game: id, figure: "", savedAt: "", build: "", playedMs: 600_000, label: { chapter: game.chapter ?? game.title, place: content.rooms.get(state.room).def.name }, state }), next: steps.slice(count) };
 }
 
 /**

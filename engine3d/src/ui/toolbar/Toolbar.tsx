@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { Game } from "../../app/startGame.ts";
 import { graphicsMenu } from "../grafik/open.ts";
+import { panelKey } from "./panelKeys.ts";
 import "./toolbar.css";
 
 /** Taste V. Solange ein Fenster offen ist oder jemand in ein Feld schreibt, gilt sie nicht. */
@@ -26,17 +27,16 @@ export function Toolbar({ game, drawings, started }: { game: Game; drawings: boo
     const outside = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     // Vor den Tasten des Spiels: Esc schließt nur die Tafel, Pfeile und Leertaste gehören ihren Reglern.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setOpen(false); box.current?.querySelector("button")?.focus(); }
-      // Die Taste M überhört ein Feld mit Fokus (features/sound).
-      else if (e.key.toLowerCase() === "m" && !e.repeat && document.activeElement?.matches(".sound-panel input")) settings.set({ muted: !settings.values.muted });
-      else if (!box.current?.contains(document.activeElement) || !/^(Arrow|Home|End| )/.test(e.key)) return;
+      const what = panelKey(e.key, box.current?.contains(document.activeElement) ?? false);
+      if (what === "pass") return;
+      if (what === "close") { setOpen(false); box.current?.querySelector("button")?.focus(); }
       e.stopPropagation();
     };
     window.addEventListener("pointerdown", outside, true);
     document.addEventListener("focusin", outside);
     window.addEventListener("keydown", onKey, true);
     return () => { window.removeEventListener("pointerdown", outside, true); document.removeEventListener("focusin", outside); window.removeEventListener("keydown", onKey, true); };
-  }, [open, settings]);
+  }, [open]);
   const silent = muted || volume === 0;
   return (
     <div className="toolbar" ref={box}>

@@ -1,0 +1,29 @@
+/* Himmel der Richtung „Horizont“, von hinten nach vorn */
+.hz__stars, .hz__sun, .hz__lit, .hz__lit > div, .hz__dust, .hz__rays { position: absolute; inset: 0; }
+.hz__stars { mask-image: linear-gradient(#000 20%, transparent 62%); }
+.hz__stars i { position: absolute; border-radius: 50%; background: #efe8ff; box-shadow: 0 0 3px #c9bcf5; }
+/* Was dem Licht folgt, ist doppelt so breit wie das Bild, sonst wandert sein Rand hinein. Breiten zählen darum halb. */
+.hz .hz__sun, .hz .hz__lit { inset: 0 -50%; }
+.hz__lit > .hz__held { left: 25%; right: 25%; }
+/* Der Schein: weit und rot, innen ein heller Kern knapp über der Linie */
+.hz__sun { will-change: transform; background:
+  radial-gradient(3.7% 14% at 50% 100%, #fff4d6, #ffc070b8 40%, #e0744a00 100%),
+  radial-gradient(13% 40% at 50% 101%, #c9603a94, #85383f6b 46%, #5c2c4000 100%),
+  radial-gradient(37% 96% at 50% 104%, #5f2a4a9e, #361d3c6b 55%, #1a102400 100%); }
+/* Der Dunst atmet kaum merklich, damit das Bild auch ohne Eingabe lebt. */
+.hz__rays { width: 100%; height: 100%; animation: hz-breath 11s ease-in-out infinite alternate; mask-image: linear-gradient(transparent 2%, #0009 34%, #000 78%); }
+.hz__lit { will-change: transform; mask-image: radial-gradient(25% 78% at 50% 100%, #000 12%, #0008 50%, transparent 100%); }
+.hz__held { will-change: transform; }
+.hz__cloud { position: absolute; left: -12%; width: 136%; background-size: 100% 100%; animation: hz-drift 150s linear infinite alternate; }
+/* Hohe Schleier, vom Licht rosig */
+.hz__cloud[data-layer="far"] { top: 6%; height: 74%; opacity: 0.42; animation-duration: 260s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1300' height='520'%3E%3Cfilter id='c' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0032 .0115' numOctaves='5' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .5 0 0 0 0 .44 3.6 0 0 0 -1.75'/%3E%3CfeGaussianBlur stdDeviation='2 1'/%3E%3C/filter%3E%3Crect width='1300' height='520' filter='url(%23c)'/%3E%3C/svg%3E"); }
+/* Dunkle Bänke dicht über dem Horizont, vor dem Schein */
+.hz__cloud[data-layer="near"] { top: 58%; height: 40%; opacity: 0.8; mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1500' height='300'%3E%3Cfilter id='c' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0036 .03' numOctaves='5' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .055 0 0 0 0 .13 5.2 0 0 0 -2.7'/%3E%3CfeGaussianBlur stdDeviation='3 1'/%3E%3C/filter%3E%3Crect width='1500' height='300' filter='url(%23c)'/%3E%3C/svg%3E"); }
+@keyframes hz-breath { from { opacity: 1; } to { opacity: 0.8; } }
+@keyframes hz-drift { from { transform: translateX(-4%); } to { transform: translateX(8%); } }
+.hz__dust { will-change: transform; }
+.hz__dust i { position: absolute; border-radius: 50%; background: #ffe0ab; opacity: 0; animation: hz-dust 20s linear infinite; }
+@keyframes hz-dust { 14% { opacity: 0.75; } 50% { opacity: 0.25; } 80% { opacity: 0.6; } to { opacity: 0; transform: translate(46px, -150px); } }
+@media (prefers-reduced-motion: reduce) { .hz__dust { display: none; } }

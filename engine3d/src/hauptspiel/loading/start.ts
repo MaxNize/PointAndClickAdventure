@@ -1,4 +1,4 @@
-// Start des Spiels: nur Räume des Prologs. Der Vorplatz fehlt mit Absicht, die Eröffnung soll ihn als Erste zeigen.
+// Start des Spiels: nur Räume des Prologs. Der erste fehlt mit Absicht, ihn zeigt die Eröffnung.
 import corridorDark from "./bilder/korridor-dunkel.avif";
 import corridorLit from "./bilder/korridor-hell.avif";
 import nightDark from "./bilder/korridor-nacht-dunkel.avif";

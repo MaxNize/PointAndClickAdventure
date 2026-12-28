@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import type { Group, Object3D } from "three/webgpu";
 import type { ContentFiles } from "@engine/core/content/load.ts";
 import type { PlayerStore } from "../app/playerStore.ts";
+import type { SettingsValues } from "../app/settings.ts";
 import type { Desk } from "../features/director/desk.ts";
 import type { SceneCamera } from "../features/director/scene.ts";
 import type { TitleGate } from "../ui/title/gate.ts";
@@ -48,7 +49,12 @@ export type GameBlocks = { specs: BlockSpecs; create: Readonly<Record<string, Cr
  */
 export type SavedOffer = { chapter: string; place: string; note?: string; resume(): void; fresh(): void } | { problem: string; fresh(): void };
 
-export type TitleProps = { gate: TitleGate; title: string; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined; saved?: SavedOffer | undefined; /** „Neues Spiel“ ist schon bestätigt: nur noch „Beginnen“ zeigen */ chosen?: boolean | undefined };
+/** Der Ton des Spiels zum Stellen im Titel, `values` ändert sich mit jeder Meldung. Gemerkt wird er wie in der Tafel des Spiels (features/sound/store.ts). */
+export type SoundValues = Pick<SettingsValues, "volume" | "music" | "muted">;
+export type SoundStore = { readonly values: Readonly<SoundValues>; subscribe(listener: () => void): () => void; set(change: Partial<SoundValues>): void };
+
+/** `sound` kommt mit dem fertigen Spiel, vor `ready`. Beim Laden und nach einer Störung fehlt es. */
+export type TitleProps = { gate: TitleGate; title: string; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined; saved?: SavedOffer | undefined; sound?: SoundStore | undefined; /** „Neues Spiel“ ist schon bestätigt: nur noch „Beginnen“ zeigen */ chosen?: boolean | undefined };
 
 export type GameExtras = {
   /** Spielfiguren zur Wahl, die erste ist die Vorgabe. Ohne: genau eine, `player` aus game.json */

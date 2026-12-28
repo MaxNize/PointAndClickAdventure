@@ -1,6 +1,6 @@
 # Eröffnung des Hauptspiels
 
-Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Der Vorplatz hat sein endgültiges Aussehen, siehe [Kulisse](#kulisse). Mit „Fortsetzen“ läuft sie nicht: Das Spiel steht dann schon hinter dem Titel ([Spielstand](vertrag/spielstand.md#womit-eine-seite-beginnt)).
+Vom Klick auf „Neues Spiel“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Der Vorplatz hat sein endgültiges Aussehen, siehe [Kulisse](#kulisse). Mit „Fortsetzen“ läuft sie nicht: Das Spiel steht dann schon hinter dem Titel ([Spielstand](vertrag/spielstand.md#womit-eine-seite-beginnt)).
 
 **Code:** `src/hauptspiel/`, geladen über `@game` ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)). Der Raum selbst besteht nur aus JSON: `hauptspiel/content/rooms/vorplatz` und `hauptspiel/world3d/vorplatz`.
 
@@ -13,7 +13,7 @@ Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, ei
 | `opening/card.ts` | Zitat, Linie, Ortsschild und Blende über dem Bild |
 | `opening/seated.ts` | Cura und Vita im Gefährt, Abzüge der echten Figuren. Sie behalten deren `userData`, sonst rechnet das Figurenlicht falsche Farben. Nur ihre Stufe (`known`) ist die mittlere: hinter der Scheibe fast schwarz. Ihr Lichtsaum (`EDGE`, `EDGES`) ist schmaler und dunkler als der Himmel, sonst sähen Gesicht, Hals und Bluse davor aus wie ein Loch. Umhang und Korb fehlen im Sitzen, gerafft lägen sie als heller Stoff im Schoß. Auch das Leuchtband am Schultertuch fehlt, es wäre bei dieser Belichtung weiß. Die Unterschenkel schrumpfen ins Knie, sonst hingen die Füße unter dem Rumpf |
 | `opening/tread.ts` | meldet dem Klang, wann und wo ein Fuß aufsetzt |
-| `title/`, `loading/` | Titel und Laden, siehe [Ladebildschirm](ladebildschirm.md) |
+| `title/`, `loading/`, `menu/` | Laden und Menü, siehe [Ladebildschirm](ladebildschirm.md) und [Hauptmenü](hauptmenue.md) |
 | `farewell/` | was vom Abschied Code bleibt, siehe unten |
 | `sound/` | Klang der Fahrt, des letzten Blicks und der Ankunft, siehe unten |
 | `forecourt/` | Kulisse: Gelände, Boden, Himmel, Gras, Weg, Incendium, Ferne, Akademie, Licht. Alle Farben des Abends stehen in `tones.ts`: [Licht am Vorplatz](licht-vorplatz.md). Was davon gezeichnet wird: [Dreiecke](#dreiecke) |
