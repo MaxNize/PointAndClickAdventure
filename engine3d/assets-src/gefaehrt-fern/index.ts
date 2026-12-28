@@ -27,7 +27,7 @@ export function coarse(kit: Kit): Kit {
 }
 
 export default defineAsset({
-  ...near, id: "gefaehrt-fern", budget: { ...near.budget, triangles: 170_000 },
+  ...near, id: "gefaehrt-fern", budget: { ...near.budget, triangles: 180_000 },
   build(fine) {
     const kit = coarse(fine);
     kit.ambient({ distance: 0.35, growth: 0.15 });
