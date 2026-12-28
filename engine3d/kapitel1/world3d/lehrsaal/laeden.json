@@ -80,6 +80,18 @@
           "motion": "gewicht-3"
         }
       ]
+    },
+    "laeden-offen-1": {
+      "pair": "laeden-zu-1",
+      "drives": []
+    },
+    "laeden-offen-2": {
+      "pair": "laeden-zu-2",
+      "drives": []
+    },
+    "laeden-offen-3": {
+      "pair": "laeden-zu-3",
+      "drives": []
     }
   }
 }
