@@ -2,14 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { whyNot } from "./shelf.ts";
 import { createSlots, slotKey, type Slot } from "./slots.ts";
-import { open, playing, quiet, saved, STATE, type Setup } from "./testSession.ts";
+import { open, pausing, playing, quiet, saved, STATE, type Setup } from "./testSession.ts";
 import { memoryStorage } from "./testing.ts";
 
 const LONG = { playedMs: 40 * 60_000 }, played = (run: string, more = {}) => saved({}, { run, ...LONG, ...more });
-function pausing(setup: Setup) {
-  const page = playing(setup), shelf = page.session.shelf({ ctx: { host: page.host }, player: { value: "lio" } } as never)!;
-  return { ...page, get reloads() { return page.reloads; }, shelf };
-}
 const names = (setup: Setup) => pausing(setup).shelf.list().map((s) => [s.slot, s.about ? "da" : "leer", s.problem !== undefined]);
 
 test("FA-E-59: Drei Plätze mit verschiedenen Ständen laden nach dem Neuladen in jedem Feld gleich", (t) => {

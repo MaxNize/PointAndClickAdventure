@@ -108,7 +108,7 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 - **`raum` steht nur in der Liste, wenn er dieselbe `run` hat wie `auto`.** Sonst gehört er zum Spiel davor. Fehlt die Nummer, bleibt er weg.
 - **`Esc` öffnet die Pause erst, wenn sonst nichts offen ist.** Fenster, Kontextmenü, Tafel für den Ton, Rezeptbuch und der Gegenstand in der Hand gehen vor, die Liste steht in `BEFORE_PAUSE` (`src/ui/pause/open.ts`). Hält schon jemand die Uhr an, etwa auf dem Weg durch eine Tür, geht die Pause nicht auf. Eine neue Tafel, die `Esc` schließt, trägst du dort ein.
 - **Im Titel** öffnet „Laden“ dieselbe Liste. Den Punkt gibt es, sobald außer `auto` ein Stand da ist, der lädt.
-- **Was aus dem jetzigen Stand wird,** sagt das Menü vorher: Er bleibt als `vorher`, ist dafür zu kurz oder ist nicht ganz gesichert (`fate`). Die Rückfrage vor „Neues Spiel“ unterscheidet ebenso (`isShort`).
+- **Was aus dem jetzigen Stand wird,** sagt das Menü vorher: Er bleibt als `vorher`, ist dafür zu kurz oder ist nicht ganz gesichert (`fate`). Nicht gesichert heißt: In Ruhe weicht die Welt vom gesicherten Stand ab, oder ohne Ruhe ist das letzte Sichern gescheitert. Nach dem Laden eines Platzes sagt das Menü nichts, bis das Spiel darin zum ersten Mal sichert: Der Stand liegt noch dort. Die Rückfrage vor „Neues Spiel“ unterscheidet ebenso (`isShort`).
 - **Eigene Schrift:** Ein Spiel kann die Wörter mit `MenuWord` (`src/world/gameExtras.ts`) selbst zeichnen. Hauptspiel und Kapitel 1 nehmen den Schriftzug des Hauptmenüs.
 
 ## Womit eine Seite beginnt

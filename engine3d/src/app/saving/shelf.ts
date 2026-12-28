@@ -19,8 +19,14 @@ export type Stand = {
   /** Kapitel und Ort, wann gesichert (ISO) und wie lange gespielt. Fehlt es, ist der Platz leer oder unlesbar. */ about?: { where: string; savedAt: string; playedMs: number };
   /** Warum er nicht lädt */ problem?: string;
 };
-/** Was beim Laden oder Neubeginnen mit dem jetzigen Stand geschieht: Er bleibt als `vorher`, ist dafür zu kurz oder gar nicht gesichert. */
+/** Was beim Laden mit dem jetzigen Stand geschieht: Er bleibt als `vorher`, ist dafür zu kurz oder gar nicht gesichert. */
 export type Fate = "kept" | "short" | "lost";
+/** Was von diesem Durchgang gesichert ist */
+export type Kept = {
+  /** der gesicherte Zustand, solange dieses Spiel nichts geschrieben hat, der auf seinem Platz */ state?: SavedState | undefined;
+  /** Er liegt noch unverändert auf dem Platz, von dem er kommt, nicht in `auto`. */ onSlot: boolean;
+  /** Der letzte Versuch zu sichern ist gescheitert. */ failed: boolean;
+};
 
 export type Shelf = {
   list(): readonly Stand[];
@@ -62,11 +68,14 @@ export const isLoadable = ({ about, problem }: Stand): boolean => about !== unde
 
 type Deps = Shown & {
   slots: Pick<Slots, "read" | "put" | "keeps">; orders: Pick<Orders, "give">; reload(): void;
-  runtime: Runtime; wrap(state: SavedState): SaveRecord; /** Der automatische Stand, wenn er zu diesem Durchgang gehört */ latest(): SaveRecord | undefined;
+  runtime: Runtime; wrap(state: SavedState): SaveRecord; kept(): Kept;
 };
-export function createShelf({ slots, loads, orders, reload, runtime, wrap, latest }: Deps): Shelf {
-  /** Steht alles, was sich in diesem Spiel sichern lässt, in `auto`? Mitten in einer Szene genügt der Stand davor. */
-  const isSafe = () => { const last = latest(); return last !== undefined && (whyNot(runtime) !== undefined || worldOf(last.state) === worldOf(toSavedState(runtime.state))); };
+export function createShelf({ slots, loads, orders, reload, runtime, wrap, kept }: Deps): Shelf {
+  /** Ist alles gesichert, was sich in diesem Spiel sichern lässt? Mitten in einer Szene genügt der Stand davor, wenn das Sichern zuletzt ging. */
+  function isSafe({ state, failed }: Kept): boolean {
+    if (!state) return false;
+    return whyNot(runtime) === undefined ? worldOf(state) === worldOf(toSavedState(runtime.state)) : !failed;
+  }
   return {
     list: () => standsOf({ slots, loads }),
     load(slot) { orders.give(slot); reload(); },
@@ -79,8 +88,10 @@ export function createShelf({ slots, loads, orders, reload, runtime, wrap, lates
       return wrong ? { code: wrong.code, message: wrong.message } : slots.put(slot, wrap(now));
     },
     fate(playing) {
-      if (playing && !isSafe()) return "lost";
-      if (!slots.read("auto")?.ok) return undefined;
+      const now = kept();
+      if (playing && !isSafe(now)) return "lost";
+      // Geladen und noch nichts getan: Der Stand liegt weiter auf seinem Platz.
+      if ((playing && now.onSlot) || !slots.read("auto")?.ok) return undefined;
       return slots.keeps() ? "kept" : "short";
     },
     leave: reload,

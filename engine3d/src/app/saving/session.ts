@@ -8,7 +8,7 @@ import type { GameOptions } from "../options.ts";
 import { createAutosave, type Autosave } from "./autosave.ts";
 import { unknownFlags } from "./fit.ts";
 import { FORMAT, type RecordResult, type SaveRecord } from "./record.ts";
-import { createShelf, isLoadable, standsOf, type Shelf } from "./shelf.ts";
+import { createShelf, isLoadable, standsOf, type Kept, type Shelf } from "./shelf.ts";
 import { createSlots, TEST_RUN, type Slot, type SlotStorage } from "./slots.ts";
 import { attempt, chooseStart, createOrders, type Start } from "./start.ts";
 
@@ -77,7 +77,7 @@ export function createSession(deps: Deps): Session {
   const fresh = () => { orders.give("neu"); deps.reload(); };
   /** `leaving`: Diese Seite sichert nichts mehr. */
   const run = runOf(resumed);
-  let leaving = false;
+  let leaving = false, saving: Autosave | undefined;
   /** Die Welt steht schon auf dem Stand. Hat ein anderer Tab seither weitergespielt, gilt dessen Stand: Je Klick lädt die Seite einmal neu. */
   function resume() {
     if (resumed?.slot !== "auto" || !slots.overtaken()) return;
@@ -99,18 +99,22 @@ export function createSession(deps: Deps): Session {
     label: { chapter: game.chapter, place: placeOf(state.room, host.runtime.content) }, state,
   });
   const latest = () => { const read = slots.read("auto"); return read?.ok && read.record.run === run ? read.record : undefined; };
+  const kept = (): Kept => {
+    const { wrote = false, failed = false } = saving ?? {}, slot = resumed?.slot;
+    return wrote ? { state: latest()?.state, onSlot: false, failed } : { state: slot && resumed?.state, onSlot: slot !== undefined && slot !== "auto", failed };
+  };
   return {
     start, fresh, wrap, isShort,
     get latest() { return latest(); },
     loadable: standsOf({ slots, loads }).some((stand) => stand.slot !== "auto" && isLoadable(stand)),
-    shelf: (game) => (on ? createShelf({ slots, loads, orders, reload: deps.reload, runtime: game.ctx.host.runtime, wrap: (state) => wrap(game, state), latest }) : undefined),
+    shelf: (game) => (on ? createShelf({ slots, loads, orders, reload: deps.reload, runtime: game.ctx.host.runtime, wrap: (state) => wrap(game, state), kept }) : undefined),
     figure: resumed && known(resumed.record.figure),
     state: resumed?.state,
     offer: offerOf(),
     canResume: () => on && slots.read("auto")?.ok === true,
     attach(played) {
       if (!on) return undefined;
-      const autosave = createAutosave({
+      const autosave = saving = createAutosave({
         host: played.ctx.host, slots,
         from: resumed && { state: resumed.state, continues: resumed.slot === "auto" && !resumed.lost.length },
         wrap: (state) => wrap(played, state),
