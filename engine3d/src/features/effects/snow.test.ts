@@ -87,7 +87,7 @@ test("FA-E-60: Schalten: nach 8 s fallen alle Flocken oder keine, dazwischen ein
   for (let i = 0; i < 50; i++) for (const [level, want] of [[0, 0], [1, 1]] as const) assert.equal(evalNode(shownAt(float(level) as never, float(i / 50) as never))[0], want, `Stärke ${level}, Flocke ${i}`);
 });
 
-test("FA-E-60: „Bewegung verringern“ geht in 2 s weich hinein und hinaus, nach Laden und Pause gilt es sofort", () => {
+test("FA-E-60: „Bewegung verringern“ geht in 2 s weich hinein und hinaus, nach einem Sprung der Zeit gilt es sofort", () => {
   const shading = createShading(texture(new DepthTexture(4, 4))), { value: calm } = shading.calm;
   advance(shading, 0.5, true);
   assert.deepEqual(calm.toArray(), [1, 1], "beim Laden sofort");
@@ -99,5 +99,17 @@ test("FA-E-60: „Bewegung verringern“ geht in 2 s weich hinein und hinaus, na
   advance(shading, t, true);
   assert.deepEqual(calm.toArray(), [0, 0], "steht die Zeit, ändert sich nichts");
   advance(shading, t + 60, true);
-  assert.deepEqual(calm.toArray(), [1, 1], "nach einer Pause sofort");
+  assert.deepEqual(calm.toArray(), [1, 1], "nach einem Sprung sofort");
+});
+
+test("FA-E-60: „Bewegung verringern“ gilt vom ersten Bild an, auch wenn die Zeit wie im Spiel in kleinen Schritten beginnt", () => {
+  for (const first of [0, 1 / 60, 0.1]) for (const still of [true, false]) {
+    const shading = createShading(texture(new DepthTexture(4, 4))), want = still ? [1, 1] : [0, 0];
+    for (let i = 0; i < 5; i++) {
+      const now = first + i / 60;
+      advance(shading, now, still);
+      assert.deepEqual(shading.calm.value.toArray(), want, `Beginn bei ${first} s, Bild ${i}`);
+      assert.equal(shading.before.value, i ? first + (i - 1) / 60 : now, "im ersten Bild hat sich nichts bewegt");
+    }
+  }
 });

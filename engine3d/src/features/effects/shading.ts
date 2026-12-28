@@ -8,6 +8,8 @@ export type Shading = {
   time: Node<"float"> & { value: number };
   /** Zeit des vorigen Bildes. Steht die Szene oder springt sie, gleich `time`. */
   before: Node<"float"> & { value: number };
+  /** Bis zum ersten Bild: Dann gibt es noch keine Zeit davor. */
+  fresh: boolean;
   /** „Bewegung verringern“, wechselt weich zwischen 0 und 1: x jetzt, y im vorigen Bild */
   calm: Node<"vec2"> & { value: Vector2 };
   /** Stärke der Tiefenschärfe, 0 bis 1 */
@@ -24,7 +26,7 @@ export function createShading(sceneDepth: TextureNode): Shading {
   // Über den Kehrwert der Projektion: Im Spiegelbild des Bodens liegt die Nahebene schräg (render/floorEye.ts).
   const sceneZ = () => (getViewPosition(screenUV, sceneDepth.sample(screenUV).r, cameraProjectionMatrixInverse) as unknown as Node<"vec3">).z;
   return {
-    time: uniform(0), before: uniform(0), calm: uniform(new Vector2()), blur: uniform(0), pixel: uniform(0.001), sceneZ,
+    fresh: true, time: uniform(0), before: uniform(0), calm: uniform(new Vector2()), blur: uniform(0), pixel: uniform(0.001), sceneZ,
     soft: (viewZ, range) => viewZ.sub(sceneZ()).div(range).clamp(0, 1),
   };
 }
@@ -83,9 +85,13 @@ export const pixelAt = (fovDeg: number, size: Vector2) => (2 * Math.tan((fovDeg 
 
 /** So lange (s) dauert der Wechsel zu „Bewegung verringern“ und zurück. */
 export const CALM_SEC = 2;
-/** Stellt Zeit und Ruhe für das nächste Bild. Springt die Zeit (Laden, Pause, Test), hat sich nichts bewegt, und die Ruhe gilt sofort ganz. */
-export function advance({ time, before, calm: { value: calm } }: Shading, now: number, still: boolean): void {
-  const dt = now - time.value, jump = Math.abs(dt) >= 0.2, goal = still ? 1 : 0, most = Math.max(0, dt) / CALM_SEC;
+/**
+ * Stellt Zeit und Ruhe für das nächste Bild. Im ersten Bild hat sich nichts bewegt, und die Ruhe gilt sofort ganz. Danach wächst die Zeit im Spiel je Bild
+ * um höchstens 0,1 s (`MAX_STEP` in startGame.ts), auch nach einer Pause. Größere Sprünge macht nur, wer die Zeit selbst stellt, sie zählen wie ein erstes Bild.
+ */
+export function advance(shading: Shading, now: number, still: boolean): void {
+  const { time, before, calm: { value: calm } } = shading, dt = now - time.value, jump = shading.fresh || Math.abs(dt) >= 0.2, goal = still ? 1 : 0, most = Math.max(0, dt) / CALM_SEC;
+  shading.fresh = false;
   before.value = jump ? now : time.value;
   time.value = now;
   const next = jump ? goal : calm.x + Math.min(Math.max(goal - calm.x, -most), most);
