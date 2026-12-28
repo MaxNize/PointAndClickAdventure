@@ -23,8 +23,49 @@
       "verbs": {
         "look": [{ "type": "say", "text": "Zurück in den Testraum." }]
       }
+    },
+    "hotspot-glocke": {
+      "name": "Glocke",
+      "walkTo": { "x": 1620, "y": 800 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine Glocke." }],
+        "use": [
+          { "type": "say", "text": "Sie läutet." },
+          { "type": "advance", "counter": "rundgang" }
+        ]
+      }
     }
   },
+  "characters": [
+    {
+      "character": "figur-c",
+      "x": 1550,
+      "y": 1000,
+      "facing": "right",
+      "walkTo": { "x": 1150, "y": 950 },
+      "visibleIf": { "all": [{ "flag": "counter.rundgang.2" }, { "not": { "flag": "kiste-offen" } }] },
+      "verbs": { "look": [{ "type": "say", "text": "Figur C auf ihrem Rundgang." }] }
+    },
+    {
+      "character": "figur-c",
+      "x": 1400,
+      "y": 1000,
+      "facing": "right",
+      "walkTo": { "x": 1150, "y": 950 },
+      "visibleIf": { "all": [{ "flag": "counter.rundgang.1" }, { "not": { "flag": "kiste-offen" } }] },
+      "verbs": { "look": [{ "type": "say", "text": "Figur C auf ihrem Rundgang." }] }
+    },
+    {
+      "character": "figur-c",
+      "x": 1250,
+      "y": 1000,
+      "facing": "right",
+      "walkTo": { "x": 1150, "y": 950 },
+      "visibleIf": { "not": { "flag": "kiste-offen" } },
+      "verbs": { "look": [{ "type": "say", "text": "Figur C auf ihrem Rundgang." }] }
+    }
+  ],
   "items": [
     {
       "item": "kugel",
