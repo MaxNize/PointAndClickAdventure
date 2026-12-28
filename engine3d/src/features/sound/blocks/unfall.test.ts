@@ -6,7 +6,9 @@ import { loadGame } from "../../../world/loadGame.ts";
 import { GAMES } from "../../../../tools/lib/games.mjs";
 import { planRoom } from "../cues.ts";
 import { filter, rmsOf } from "../dsp.ts";
-import { renderBlock } from "./index.ts";
+import { KNEE } from "../mixer.ts";
+import { loudness } from "../store.ts";
+import { BLOCKS, renderBlock } from "./index.ts";
 import { BANG, HUSH } from "./unfall.ts";
 
 const RATE = 48000, STEP = RATE / 20, db = (x: number) => 20 * Math.log10(x + 1e-9);
@@ -31,4 +33,12 @@ test("FA-E-36: Beim Unfall schweigt der Lehrsaal, vorher und nachher ist er zu h
   const heard = (...flags: string[]) => { const d = createRoomDrives(room, content.rooms.get("lehrsaal")!.def); d.sync({ flags: new Set(["zeit.s2w5", "k1.s2.w6", ...flags]), inventory: new Map() }, { snap: true }); return [...loops, ...timed, ...switched].map((c) => c.key).filter((k) => d.isOn("sounds", k)); };
   assert.deepEqual(heard("k1.r06.knall").filter((k) => !k.startsWith("laden")), ["unfall"]);
   for (const key of ["ofen", "planetenwerk", "kessel"]) assert.ok(heard().includes(key), `Gegenprobe: ${key}`);
+});
+
+test("FA-E-36: Der Knall ist das lauteste Geräusch im Lehrsaal und lässt der Mischung trotzdem Luft", () => {
+  const { sounds } = loadGame(GAMES.kapitel1!).worlds.get("lehrsaal")!, power = (key: string) => sounds[key]!.gain * BLOCKS[sounds[key]!.sound]!.level;
+  const others = Math.max(...Object.keys(sounds).filter((key) => key !== "unfall" && BLOCKS[sounds[key]!.sound]!.kind === "hit").map(power));
+  assert.ok(db(power("unfall") / others) > 5, `nur ${db(power("unfall") / others).toFixed(1)} dB über dem Nächsten`);
+  // Bei Lautstärke 0,7 bleibt gut ein Drittel bis zur Begrenzung für alles, was zugleich klingt. `npm run check -- klang` misst die ganze Mischung.
+  assert.ok(power("unfall") * loudness({ muted: false, volume: 0.7 }) < 0.65 * KNEE, `${power("unfall")}`);
 });

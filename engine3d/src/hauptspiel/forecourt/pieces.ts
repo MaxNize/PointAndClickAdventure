@@ -92,9 +92,9 @@ export function pieces(source: Source): Piece[] {
   return sorted(p, visible(source)).flatMap((used, cell) => (used.length ? [{ geometry: cut(geometry, used), hull: hullOf(p, used, cell < WEDGES ? (cell + 0.5 - WEDGES / 2) * WEDGE : undefined) }] : []));
 }
 
-/** Alle Stücke als Netze. `look` blendet aus, was ganz außerhalb des Bildes liegt. */
-export function createPieces(sources: readonly Source[], material: Material) {
-  const all = sources.flatMap(pieces).map(({ geometry, hull }) => { const mesh = new Mesh(geometry, material); mesh.name = "kulisse"; mesh.frustumCulled = false; return { mesh, hull }; });
+/** Die Stücke (`pieces`) als Netze. `look` blendet aus, was ganz außerhalb des Bildes liegt. */
+export function createPieces(cuts: readonly Piece[], material: Material) {
+  const all = cuts.map(({ geometry, hull }) => { const mesh = new Mesh(geometry, material); mesh.name = "kulisse"; mesh.frustumCulled = false; return { mesh, hull }; });
   const frustum = new Frustum(), matrix = new Matrix4();
   return {
     meshes: all.map(({ mesh }) => mesh),

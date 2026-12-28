@@ -5,8 +5,9 @@ import test from "node:test";
 import { BoxGeometry, Group, Mesh, MeshBasicNodeMaterial, PerspectiveCamera, Vector3, type BufferGeometry } from "three/webgpu";
 import { lookAt, RIDE } from "../opening/ride.ts";
 import { coarseShadow, layered } from "./cart.ts";
+import { finish } from "../../world/steps.ts";
 import { groundMap } from "./maps.ts";
-import { createPieces, EYES, surface, visible } from "./pieces.ts";
+import { createPieces, EYES, pieces, surface, visible } from "./pieces.ts";
 import { heightAt, type V3 } from "./plan.ts";
 import { sources } from "./scenery.ts";
 import { terrain } from "./shapes.ts";
@@ -24,7 +25,7 @@ const camera = new PerspectiveCamera(30, 16 / 9, 0.1, 1200);
 const aim = ({ position, target, fov }: Look) => { camera.position.set(...position); camera.lookAt(...target); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return camera; };
 const size = (g: BufferGeometry) => (g.index ?? g.attributes.position!).count / 3;
 
-const all = sources(), scenery = createPieces(Object.values(all), new MeshBasicNodeMaterial()), lawn = createLawn(tiles(groundMap()));
+const all = finish(sources()), scenery = createPieces(Object.values(all).flatMap(pieces), new MeshBasicNodeMaterial()), lawn = createLawn(tiles(finish(groundMap())));
 const count = (look: Look) => { scenery.look(aim(look)); const { seen } = lawn(camera); return { fest: scenery.meshes.reduce((n, m) => n + (m.visible ? size(m.geometry) : 0), 0), gras: seen.reduce((n, { level }) => n + bladesOf(LEVELS[level]!) * (LEVELS[level]!.segments * 2 - 1), 0) }; };
 
 test("FA-E-45: Jede Kamera des Vorplatzes steht in dem Kasten, für den gekürzt wurde", () => {

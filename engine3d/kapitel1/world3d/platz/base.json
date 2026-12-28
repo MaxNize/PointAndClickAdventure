@@ -201,6 +201,55 @@
           "color": "#4a333b"
         }
       ]
+    },
+    {
+      "id": "platz-ring",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "platz-himmel",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "platz-stein",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "platz-mulde",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "platz-bruestung",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "platz-wachen",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "platz-mondbogen",
+      "at": [
+        0,
+        0
+      ]
     }
   ],
   "hotspots": {

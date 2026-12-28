@@ -19,9 +19,10 @@ import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
 import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
+import { createSwitches } from "./switched.ts";
 import { titleGate } from "../../ui/title/gate.ts";
 
-type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; /** Eingestellte Lautstärke je Dauerklang */ gains: Map<string, number>; turns: Map<string, number>; on: Map<string, boolean>; hall: boolean };
+type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; /** Eingestellte Lautstärke je Dauerklang */ gains: Map<string, number>; turns: Map<string, number>; switched: ReturnType<typeof createSwitches>; hall: boolean };
 /** Andere Figuren treten leiser auf als Lio */
 const OTHERS = 0.6;
 /** Mitte zwischen Kamera und Lio: Was Lio erreicht, wird lauter, die Richtung bleibt die des Bildes. */
@@ -143,11 +144,8 @@ const sound: Feature = (ctx) => {
   }
   /** Was ein Drive gerade angeschaltet hat */
   function switches(r: RoomState, near: boolean) {
-    for (const cue of r.cues.switched) {
-      const now = r.room.drives.isOn("sounds", cue.key), before = r.on.get(cue.key) ?? now;
-      r.on.set(cue.key, now);
-      if (now && !before && !fresh && near) strike(r, cue);
-    }
+    const { drives } = r.room;
+    for (const cue of r.cues.switched) if (r.switched(cue.key, drives.isOn("sounds", cue.key), drives.time, { after: cue.block.after, fresh }) && near) strike(r, cue);
   }
 
   const ear = new Vector3(), look = new Vector3();
@@ -159,7 +157,7 @@ const sound: Feature = (ctx) => {
   }
   return {
     room(room) {
-      const state: RoomState = { room, cues: planRoom(room.world), voices: new Map(), gains: new Map(), turns: new Map(), on: new Map(), hall: false };
+      const state: RoomState = { room, cues: planRoom(room.world), voices: new Map(), gains: new Map(), turns: new Map(), switched: createSwitches(), hall: false };
       rooms.set(room.id, state);
       if (waiting.push(state) === 1) queueMicrotask(request);
       return {

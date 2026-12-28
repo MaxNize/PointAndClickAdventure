@@ -1,32 +1,39 @@
-// Hülle des Platzes am Incendium: Steinkranz mit Brüstung, Mulde, der Stein, zwei Flügel des Rings und die Mauer mit dem Tor.
-// Stand Graukasten: Licht und Form stehen, Oberflächen folgen. Nur Boden und Brüstung nehmen Licht und Schatten der Figuren an.
-import type { Object3D } from "three";
+// Hülle des Platzes am Incendium: der Boden aus großen Platten, die Klickkörper und alle Orte für Feuer, Funken und Atem.
+// Mauer, Himmel, Stein, Mulde, Brüstung und Wachen sind eigene Modelle (platz-*), die Maße dafür stehen in plan.ts.
 import { defineAsset, type V3 } from "../kit/index.ts";
-import { BREATH, BREATH_WAY, CHILD_BREATH, EXIT, HEARTHS, MID, POSTS, RAIL, RING_Z, TORCH, WIDTH } from "./plan.ts";
-import { ring } from "./ring.ts";
-import { stone } from "./stone.ts";
+import { type Frame, Masonry } from "../platz-ring/masonry.ts";
+import { slab, tracesOf } from "./floor.ts";
+import { BREATH, BREATH_WAY, CHILD_BREATH, EXIT, HEARTHS, MID, POSTS, RAIL, RING_Z, smooth, TORCH } from "./plan.ts";
 
-const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow = value; return o; };
+/** Der Boden reicht unter die Flügel. Im Tor läuft er als Gang weiter. */
+const FLOOR = { from: -9, to: 49, passage: [16.8, 23] } as const;
 
 export default defineAsset({
   id: "platz-huelle",
-  budget: { triangles: 280000, size: [122, 72, 87], tolerance: 6 },
+  budget: { triangles: 60000, size: [60, 0.2, 25], tolerance: 1 },
   build(kit) {
+    const roll = kit.rng("platten"), floor = new Masonry(), up: Frame = (u, v, w) => [u, w, -v];
+    // Platten in Reihen, jede Reihe versetzt und kaum merklich uneben. Zur Brüstung hin sind sie blank gelaufen.
+    for (let row = 0, z = 0.35 - 2 * 1.2; z < RING_Z + 7; row++, z += 1.2) {
+      const [from, to] = z > RING_Z ? FLOOR.passage : [FLOOR.from - (row % 2) * 0.8, FLOOR.to];
+      for (let x: number = from; x < to; ) {
+        const wide = 1.35 + 0.7 * roll(), worn = smooth(6, 1.4, z) * smooth(7.5, 3, Math.abs(x + wide / 2 - MID));
+        // Neben der Brüstung ragt der Boden noch ein Stück über die Mulde, dort stehen Schalen und Wachen.
+        const ends: [number, number][] = z < 0.3 ? [[x, Math.min(x + wide, RAIL.from)], [Math.max(x, RAIL.to), x + wide]] : [[x, x + wide]];
+        for (const [a, b] of ends) {
+          const sunk = -0.014 * roll(), look = { tone: 0.5 * roll() - 0.95 + 0.3 * worn, dirt: 0.3 * roll() * (1 - worn), wear: 0.18 * worn }, near = z > 8.5 && b > 14 && a < 26;
+          floor.block(up, [a + 0.012, b - 0.012], [-z - 1.19, -z - 0.005], { from: -0.14, to: sunk, edge: 0.016, rub: -0.1, open: near, ...look });
+          if (near) slab(floor, kit.noise, [a + 0.028, z + 0.021, b - 0.028, z + 1.174], sunk, look);
+        }
+        x += wide;
+      }
+    }
+    floor.quad([[FLOOR.from, -0.12, 0.3], [FLOOR.to, -0.12, 0.3], [FLOOR.to, -0.12, RING_Z + 7], [FLOOR.from, -0.12, RING_Z + 7]], [0, 1, 0], { tone: -1, dirt: 0.8 });
     kit.ambient(false);
-    const roll = kit.rng("platten"), far = { castShadow: false }, { rock, glow: cracks } = stone(kit);
-    const slab = (size: V3, at: V3, bevel = 0.012) => kit.place(kit.bevelBox(...size, { bevel }), { at });
-    // Platten in Reihen, jede Reihe versetzt, kaum merklich uneben
-    const plates = [];
-    for (let row = 0, z = 0.35; z < RING_Z + 7; row++, z += 1.2) for (let x = z > RING_Z ? 16.8 : -(row % 2) * 0.8; x < (z > RING_Z ? 23 : WIDTH); ) { const wide = 1.35 + 0.7 * roll(); plates.push(slab([wide - 0.025, 0.12, 1.175], [x + wide / 2, -0.06 - 0.012 * roll(), z + 0.6])); x += wide; }
-    const rail = [];
-    for (let x: number = RAIL.from; x < RAIL.to - 0.05; ) { const wide = Math.min(RAIL.to - x, 1.2 + 0.5 * roll()); rail.push(slab([wide - 0.02, RAIL.tall - 0.14, RAIL.deep - 0.08], [x + wide / 2, (RAIL.tall - 0.14) / 2, RAIL.z - RAIL.deep / 2], 0.02), slab([wide - 0.012, 0.14, RAIL.deep], [x + wide / 2, RAIL.tall - 0.07, RAIL.z - RAIL.deep / 2], 0.03)); x += wide; }
-    rail.push(slab([2.4, 0.42, 0.08], [MID - 0.7, 0.36, RAIL.z - 0.03], 0.015));
-    const body = (id: string, size: V3, at: V3) => kit.hotspot(id, slab(size, at, 0));
+    const traces = tracesOf(kit, FLOOR.passage);
+    const body = (id: string, size: V3, at: V3) => kit.hotspot(id, kit.place(kit.bevelBox(...size, { bevel: 0 }), { at }));
     return kit.group(
-      kit.mesh(kit.uv(kit.merge(...plates, slab([WIDTH, 0.1, RING_Z], [MID, -0.2, RING_Z / 2], 0)), "wall"), "stein"),
-      kit.mesh(kit.uv(kit.merge(...rail), "wall"), "stein"),
-      kit.mesh(ring(kit).done(), "bild", far), kit.mesh(rock, "bild", far),
-      glow(kit.mesh(kit.merge(...cracks), "leuchten-glut", far), 1.5),
+      kit.mesh(floor.done(), "putz"), kit.mesh(traces.cracks, "bild", { castShadow: false }), kit.mesh(traces.straw, "papier", { castShadow: false }),
       body("hotspot-incendium", [26, 24, 0.4], [MID, 14, -21]),
       body("hotspot-bruestung", [4, 0.3, RAIL.deep + 0.1], [MID - 0.8, 0.7, RAIL.z - RAIL.deep / 2]),
       body("hotspot-inschrift", [2.5, 0.46, 0.2], [MID - 0.7, 0.32, RAIL.z + 0.04]),

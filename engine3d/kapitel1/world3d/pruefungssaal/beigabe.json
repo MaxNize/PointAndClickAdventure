@@ -112,5 +112,87 @@
   },
   "passages": {
     "lehrsaal": { "how": "schnitt" }
+  },
+  "motions": {
+    "r05-schwefel-kommt": { "type": "pose", "node": "pivot:r05-schwefel", "a": { "scale": 0.04 }, "b": {}, "hz": 2.2, "damping": 1, "delayMs": 450 },
+    "r05-schwefel-geht": { "type": "pose", "node": "pivot:r05-schwefel", "a": { "scale": 0.04 }, "b": {}, "hz": 2.4, "damping": 1 },
+    "r05-klumpen-kommt": { "type": "pose", "node": "pivot:r05-klumpen", "a": { "scale": 0.04 }, "b": {}, "hz": 1.6, "damping": 1, "delayMs": 450 },
+    "r05-klumpen-geht": { "type": "pose", "node": "pivot:r05-klumpen", "a": { "scale": 0.04 }, "b": {}, "hz": 2.4, "damping": 1 },
+    "r05-weich-kommt": { "type": "pose", "node": "pivot:r05-weich", "a": { "scale": 0.04 }, "b": {}, "hz": 1.1, "damping": 1, "delayMs": 450 },
+    "r05-weich-geht": { "type": "pose", "node": "pivot:r05-weich", "a": { "scale": 0.04 }, "b": {}, "hz": 2.4, "damping": 1 },
+    "r05-truebe-kommt": { "type": "pose", "node": "pivot:r05-truebe", "a": { "scale": 0.04 }, "b": {}, "hz": 1.1, "damping": 1, "delayMs": 450 },
+    "r05-truebe-geht": { "type": "pose", "node": "pivot:r05-truebe", "a": { "scale": 0.04 }, "b": {}, "hz": 2.4, "damping": 1 },
+    "r05-rein-kommt": { "type": "pose", "node": "pivot:r05-rein", "a": { "scale": 0.04 }, "b": {}, "hz": 0.85, "damping": 1, "delayMs": 450 },
+    "r05-rein-geht": { "type": "pose", "node": "pivot:r05-rein", "a": { "scale": 0.04 }, "b": {}, "hz": 2.4, "damping": 1 },
+    "r05-flamme-brennt": { "type": "pose", "node": "pivot:r05-flamme", "a": { "scale": 0.04 }, "b": {}, "hz": 3, "damping": 1 },
+    "r05-schmutz-sinkt": { "type": "pose", "node": "pivot:r05-schmutz", "a": { "y": 0.02, "scale": 0.04 }, "b": {}, "hz": 1.4, "damping": 1 },
+    "r05-gold-rand": { "type": "pose", "node": "pivot:r05-goldrand", "a": { "scale": 0.72 }, "b": {}, "hz": 0.6, "damping": 1, "delayMs": 450 },
+    "r05-gold-adern": { "type": "pose", "node": "pivot:r05-goldadern", "a": { "scale": 0.04 }, "b": {}, "hz": 0.85, "damping": 1, "delayMs": 450 },
+    "r05-kupfer-weg": { "type": "pose", "node": "pivot:r05-kupfer-los", "a": { "x": 0.05 }, "b": {}, "hz": 1.2, "damping": 0.6 },
+    "r05-zinn-weg": { "type": "pose", "node": "pivot:r05-zinn-los", "a": { "x": -0.047 }, "b": {}, "hz": 1.2, "damping": 0.6 }
+  },
+  "parts": {
+    "r05-tisch": { "drives": [{ "do": "show", "node": "part:r05-tisch" }] },
+    "r05-kupfer": { "drives": [{ "do": "show", "node": "part:r05-kupfer" }] },
+    "r05-kupfer-getrennt": {
+      "drives": [
+        { "do": "show", "node": "part:r05-kupfer-getrennt" },
+        { "do": "pose", "motion": "r05-kupfer-weg" },
+        { "do": "pose", "motion": "r05-zinn-weg" }
+      ]
+    },
+    "r05-schwefel": {
+      "drives": [
+        { "do": "show", "node": "part:r05-schwefel", "fadeMs": 450 },
+        { "do": "pose", "motion": "r05-schwefel-kommt" },
+        { "do": "pose", "motion": "r05-schwefel-geht" }
+      ]
+    },
+    "r05-klumpen": {
+      "drives": [
+        { "do": "show", "node": "part:r05-klumpen", "fadeMs": 450 },
+        { "do": "pose", "motion": "r05-klumpen-kommt" },
+        { "do": "pose", "motion": "r05-klumpen-geht" }
+      ]
+    },
+    "r05-weich": {
+      "drives": [
+        { "do": "show", "node": "part:r05-weich", "fadeMs": 450 },
+        { "do": "pose", "motion": "r05-weich-kommt" },
+        { "do": "pose", "motion": "r05-weich-geht" },
+        { "do": "pose", "motion": "r05-flamme-brennt" },
+        { "do": "glow", "node": "pivot:r05-flamme", "on": 0.7, "off": 0, "ms": 200, "flicker": { "hz": 7, "depth": 0.3 } },
+        { "do": "sound", "sound": "schwefel-weich" }
+      ]
+    },
+    "r05-truebe": {
+      "drives": [
+        { "do": "show", "node": "part:r05-truebe", "fadeMs": 450 },
+        { "do": "pose", "motion": "r05-truebe-kommt" },
+        { "do": "pose", "motion": "r05-truebe-geht" }
+      ]
+    },
+    "r05-schmutz": {
+      "drives": [
+        { "do": "show", "node": "part:r05-schmutz", "fadeMs": 450 },
+        { "do": "pose", "motion": "r05-schmutz-sinkt" }
+      ]
+    },
+    "r05-rein": {
+      "drives": [
+        { "do": "show", "node": "part:r05-rein", "fadeMs": 450 },
+        { "do": "pose", "motion": "r05-rein-kommt" },
+        { "do": "pose", "motion": "r05-rein-geht" },
+        { "do": "glow", "node": "part:r05-rein", "on": 0.15, "off": 0, "ms": 1300 }
+      ]
+    },
+    "r05-gold": {
+      "drives": [
+        { "do": "show", "node": "part:r05-gold", "fadeMs": 450 },
+        { "do": "pose", "motion": "r05-gold-rand" },
+        { "do": "pose", "motion": "r05-gold-adern" },
+        { "do": "glow", "node": "pivot:r05-goldadern", "on": 0.26, "off": 0, "ms": 1500 }
+      ]
+    }
   }
 }

@@ -115,9 +115,14 @@ function write({ high, tone, open }: Sheet, data: Uint8Array): void {
     data[at * 4 + 2] = byte(0.5 + tone.v[at]! / 2); data[at * 4 + 3] = byte(open[at]!);
   }
 }
-export function courseMap(): DataArrayTexture {
+export function* courseMap(): Generator<string, DataArrayTexture> {
   const bytes = SIZE * SIZE * 4, sheets = { quader, ziegel, schiefer, kupfer, fels, holz, eisen }, names = Object.keys(LAYER) as (keyof typeof LAYER)[], data = new Uint8Array(bytes * names.length);
-  for (const name of names) write(sheets[name](), data.subarray(bytes * LAYER[name], bytes * (LAYER[name] + 1)));
+  for (const name of names) {
+    const sheet = sheets[name]();
+    yield "Mauerwerk";
+    write(sheet, data.subarray(bytes * LAYER[name], bytes * (LAYER[name] + 1)));
+    yield "Mauerwerk";
+  }
   const map = new DataArrayTexture(data, SIZE, SIZE, names.length);
   map.format = RGBAFormat;
   map.wrapS = map.wrapT = RepeatWrapping;

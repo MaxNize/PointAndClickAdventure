@@ -49,7 +49,7 @@
     "atem-regina": {
       "effect": "breath",
       "node": "emit:atem-regina",
-      "rate": 0.38
+      "rate": 0.5
     },
     "atem-honor": {
       "effect": "breath",
