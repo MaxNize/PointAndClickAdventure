@@ -43,7 +43,7 @@ export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part)
 let clips: AnimationClip[] = [];
 const stranger = (detail: Detail) => defineAsset({
   id: detail === "fein" ? fineOf(ID) : ID,
-  budget: { triangles: limitFor(PLAN.role, detail), size: [0.42, 1.63, 0.31] },
+  budget: { triangles: limitFor(PLAN.role, detail), size: [0.37, 1.63, 0.25] },
   async build(kit) {
     kit.ambient(false); // steht schon in A
     const slims = await thinParts(detail);
