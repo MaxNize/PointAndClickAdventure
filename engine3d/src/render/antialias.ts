@@ -9,6 +9,7 @@ import { upscale } from "@pmndrs/upscaler/three";
 import { improveFsr } from "./fsrProgram.ts";
 import type { UpscaleName } from "./quality.ts";
 import { UncoveredNode } from "./uncovered.ts";
+import { isUnseen, restUnseen } from "./unseen.ts";
 
 export const ANTIALIAS = ["fsr", "traa"] as const;
 export type Antialias = (typeof ANTIALIAS)[number];
@@ -46,7 +47,7 @@ function createFsr({ image, scenePass, velocity, camera, sharpness = 0 }: Option
   // deshalb trägt `fsr` seine je Bild neu ein. Sonst steckte sein Versatz in jeder Bewegung.
   const source = { velocity: motion, projectionMatrix: null as Matrix4 | null, beginFrame() { motion.setProjectionMatrix(this.projectionMatrix); } };
   const depth = scenePass.getTextureNode("depth");
-  const uncovered = new UncoveredNode(scenePass, camera as PerspectiveCamera);
+  const uncovered = restUnseen(new UncoveredNode(scenePass, camera as PerspectiveCamera));
   const node = upscale(image as never, depth as never, velocity as never, camera as never, { velocityNode: source as never, reactive: uncovered.getTextureNode() as never }) as unknown as UpscalerNode;
   const setup = node.setup.bind(node), dispatch = node.updateBefore.bind(node);
   // Das Paket legt diesen Knoten erst beim Übersetzen an. `at` braucht ihn vorher, das Bild dazu kommt in `setup`.
@@ -62,7 +63,7 @@ function createFsr({ image, scenePass, velocity, camera, sharpness = 0 }: Option
     }
     return out;
   };
-  node.updateBefore = (frame) => { if (node.upscaler?.isReady) frames++; dispatch(frame); };
+  node.updateBefore = (frame) => { if (isUnseen()) return; if (node.upscaler?.isReady) frames++; dispatch(frame); };
   return {
     image: node,
     at: (uv) => mix(image.sample(uv).level(int(0)), picture.sample(uv).level(int(0)), node._readyUniform) as unknown as Node<"vec4">,
@@ -82,7 +83,7 @@ export const fleetingOver = (smooth: Node<"vec4">, now: Node<"vec4">, mask: Node
 
 export function createSmoothing(kind: Antialias, options: Options): Smoothing {
   if (kind === "fsr") return createFsr(options);
-  const { image, scenePass, velocity, camera } = options, node = traa(image, scenePass.getTextureNode("depth"), velocity, camera);
+  const { image, scenePass, velocity, camera } = options, node = restUnseen(traa(image, scenePass.getTextureNode("depth"), velocity, camera));
   const picture = (node as unknown as { getTextureNode(): TextureNode }).getTextureNode(), moves = scenePass.getTextureNode("velocity") as TextureNode;
   const at = (uv: Node<"vec2">) => fleetingOver(picture.sample(uv).level(int(0)) as unknown as Node<"vec4">, image.sample(uv).level(int(0)) as unknown as Node<"vec4">, moves.sample(uv).level(int(0)).z as Node<"float">);
   return { image: at(screenUV as Node<"vec2">), at, cut() {}, ready: () => true, dispose: () => node.dispose() };
