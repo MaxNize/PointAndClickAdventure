@@ -49,7 +49,7 @@ import { setViewControls } from "./viewControls.ts";
 
 export type { Game } from "./game.ts";
 
-/** Nach einer Pause des Browsers (Tab im Hintergrund) rechnet die Darstellung höchstens so viel nach. Der Kern bekommt bis zu 10 s (runtimeHost.ts). */
+/** Nach einem langen Bild rechnet die Darstellung höchstens so viel nach. Der Kern bekommt bis zu 10 s (runtimeHost.ts). */
 const MAX_STEP = 0.1;
 
 export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, palettes, figures: specs, nightLook, looks, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {

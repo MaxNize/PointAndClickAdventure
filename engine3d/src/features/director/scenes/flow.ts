@@ -6,11 +6,12 @@ import type { Effect } from "@engine/core/schema/index.ts";
 import { speechDurationMs } from "@engine/core/speech/speech.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { counterFlags } from "@engine/core/state/counters.ts";
+import { onFlag, runsFlag, tenthFlags } from "@engine/core/state/clocks.ts";
 import { equalFlag } from "@engine/core/state/scales.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
 import { mayHold, settled } from "./facts.ts";
 
-export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales">;
+export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales" | "clocks">;
 export type WalkTo = Extract<Effect, { type: "walkTo" }>;
 /** Bei `walk` ist `name` die Figur und `to` der Schritt mit ihrem Ziel. */
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room" | "walk"; name: string; to?: WalkTo };
@@ -60,6 +61,9 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   startDialog: (e, f, walk) => enter(`dialog ${e.dialog}`, f, walk, (next) => node(e.dialog, walk.content.dialogs.get(e.dialog)?.start, { ...note(f, "run", e.dialog), talks: true }, next, []))
     .flatMap((after) => (f.talks ? [after] : hangUp({ ...after, talks: false }, walk))),
   advance: (e, f, walk) => countOn(e.counter, f, walk),
+  // Während einer Szene steht jede Sanduhr, „abgelaufen“ kommt also nie darin vor (FA-E-65).
+  startClock: (e, f) => [settled(f.events).get(`flag ${onFlag(e.clock)}`) ? f : note(tenthFlags(e.clock).reduce((flow, flag) => note(flow, "clear", flag), f), "set", onFlag(e.clock))],
+  stopClock: (e, f) => [[runsFlag(e.clock), onFlag(e.clock)].reduce((flow, flag) => note(flow, "clear", flag), f)],
   resetCounter: (e, f, { content }) => [stationsOf(e.counter, content).reduce((flow, flag) => note(flow, "clear", flag), f)],
 };
 

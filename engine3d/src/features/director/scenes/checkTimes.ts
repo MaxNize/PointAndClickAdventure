@@ -51,17 +51,22 @@ export function effectLists(value: unknown): Effect[][] {
   const inner = Object.values(value).flatMap(effectLists);
   return Array.isArray(value) && value.length > 0 && value.every((e) => typeof (e as { type?: unknown } | null)?.type === "string") ? [value as Effect[], ...inner] : inner;
 }
-/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler und Waagen */
-export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales">): unknown[] =>
-  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales].flatMap((files) => [...files.values()].map(({ def }) => def))];
+/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler, Waagen und Sanduhren */
+export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales" | "clocks">): unknown[] =>
+  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks].flatMap((files) => [...files.values()].map(({ def }) => def))];
 
-/** Was ein Effekt über einen Handlungszähler oder eine Waage auslösen kann, je Liste mit Namen. Im Gespräch gilt das für jeden Effekt darin. */
-function triggered(e: Effect, content: Pick<ContentIndex, "dialogs" | "counters" | "scales">): (readonly [name: string, list: readonly Effect[]])[] {
+/**
+ * Was ein Effekt über Handlungszähler, Waage oder Sanduhr auslösen kann, je Liste mit Namen. Aus einem Gespräch oder einer Sequenz zählt,
+ * was erst danach kommt: der Gleichstand einer Waage und der Ablauf einer Sanduhr.
+ */
+function triggered(e: Effect, content: Pick<ContentIndex, "dialogs" | "cutscenes" | "counters" | "scales" | "clocks">): (readonly [name: string, list: readonly Effect[]])[] {
   if (e.type === "advance") return [[`counter ${e.counter}`, content.counters.get(e.counter)?.def.arrived ?? []]];
-  if (e.type === "startDialog") return [[`dialog ${e.dialog}`, effectLists(content.dialogs.get(e.dialog)).flat().filter(isScaleEffect)]];
+  if (e.type === "startDialog") return [[`dialog ${e.dialog}`, effectLists(content.dialogs.get(e.dialog)).flat().filter((inner) => isScaleEffect(inner) || inner.type === "startClock")]];
+  if (e.type === "startCutscene") return [[`cutscene ${e.cutscene}`, effectLists(content.cutscenes.get(e.cutscene)).flat().filter((inner) => inner.type === "startClock")]];
+  if (e.type === "startClock") return [[`clock ${e.clock}`, content.clocks.get(e.clock)?.def.elapsed ?? []]];
   return isScaleEffect(e) ? scaleLists(e, content.scales).map(([name, list]) => [`scale ${e.scale} ${name}`, list] as const) : [];
 }
-/** Jeder Effekt darin, dazu was Handlungszähler und Waagen davon auslösen, jede Liste einmal */
+/** Jeder Effekt darin, dazu was Handlungszähler, Waagen und Sanduhren davon auslösen, jede Liste einmal */
 export function effectsIn(value: unknown, content: Parameters<typeof triggered>[1], seen = new Set<string>()): Effect[] {
   return effectLists(value).flat().flatMap((e) => [e, ...triggered(e, content).flatMap(([name, list]) => (seen.has(name) ? [] : effectsIn(list, content, seen.add(name))))]);
 }
@@ -83,7 +88,7 @@ export function spots(content: FlowContent, room: string, who: string, flows: re
   const def = content.rooms.get(room)!.def, placed = entriesOf(content, room, who), own = new Set(flows.flatMap((f) => f.events.flatMap(({ to }) => to ?? [])));
   const hotspots = (name?: string): Spot[] => Object.entries(def.hotspots ?? {}).flatMap(([h, { walkTo }]) => (walkTo && (name === undefined || h === name) ? [spot(walkTo)] : []));
   const target = ({ x, y, hotspot }: WalkTo): Spot[] => (x !== undefined && y !== undefined ? [spot({ x, y })] : hotspots(hotspot));
-  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values(), ...[content.counters, content.scales].flatMap((files) => [...files.values()].map((f) => f.def))].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
+  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values(), ...[content.counters, content.scales, content.clocks].flatMap((files) => [...files.values()].map((f) => f.def))].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
   const anywhere = who === "player" ? [...Object.values(def.spawns).map(spot), ...hotspots(), ...(def.characters ?? []).flatMap((c) => (c.walkTo ? [spot(c.walkTo)] : [])), ...earlier] : [];
   return (events) => {
     const last = events.findLastIndex((e) => e.kind === "walk" && e.name === who), goal = last < 0 ? undefined : target(events[last]!.to!);

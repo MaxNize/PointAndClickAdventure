@@ -11,7 +11,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
 | `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
-| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.` oder `scale.` beginnt. Diese Flags führt nur die Engine (FA-E-69, FA-E-67). Ausnahme: `start.flags` in `schicht.json` |
+| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.`, `scale.` oder `clock.` beginnt. Diese Flags führt nur die Engine (FA-E-69, FA-E-67, FA-E-65). Ausnahme: `start.flags` in `schicht.json` |
 | `content.dir-missing` | Gate-Lauf: `demo/` fehlt oder ist leer, dann prüft `make ci` keine Inhalte (NF-V-01). `content/` darf fehlen, der Schritt meldet es als übersprungen |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
@@ -81,6 +81,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `scale.item-unknown` | `putOn` oder `takeOff` mit einem Gegenstand, der in `values` der Waage keinen Wert hat. Zur Laufzeit bei `putOn`: Er bleibt im Inventar, die Liste läuft weiter (FA-E-67) |
 | `book.start-missing` | `start` eines lesbaren Buchs ist keine seiner Seiten (FA-E-78) |
 | `book.page-duplicate` | Eine Seitenzahl (`label`) kommt in einem lesbaren Buch mehrmals vor (FA-E-78) |
+| `clock.never-stopped` | Warnung: Eine Sanduhr wird gestartet, aber nirgends mit `stopClock` angehalten. Sie liefe immer ab. Zählt nicht als Fehler (FA-E-65) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -122,6 +123,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.counter-missing` | Laufzeit: `advance` oder `resetCounter` mit einem Handlungszähler, den es nicht gibt. Die Liste läuft weiter (FA-E-69) |
 | `effect.scale-missing` | Laufzeit: `putOn`, `takeOff` oder `clearScale` mit einer Waage, die es nicht gibt. Die Liste läuft weiter (FA-E-67) |
 | `effect.book-missing` | Laufzeit: `openBook` mit einem Buch, das es nicht gibt. Die Liste läuft weiter (FA-E-78) |
+| `effect.clock-missing` | Laufzeit: `startClock` oder `stopClock` mit einer Sanduhr, die es nicht gibt. Die Liste läuft weiter (FA-E-65) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |

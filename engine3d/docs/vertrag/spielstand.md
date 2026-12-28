@@ -72,6 +72,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 | Flag, das niemand mehr setzt | bleibt stehen, Hinweis in der Konsole | keiner |
 | [Handlungszähler](../../../docs/architektur/asset-vertrag/handlungszaehler.md) mit weniger Stationen | wie ein Flag, das niemand mehr setzt. Der Zähler steht an seiner letzten Station | keiner |
 | [Waage](../../../docs/architektur/asset-vertrag/waage.md) mit anderen Werten | der Kern rechnet Gleichstand und zu viel neu, ohne Effekte auszulösen | keiner |
+| [Sanduhr](../../../docs/architektur/asset-vertrag/sanduhr.md) mit anderer Zeit | der Kern rechnet den Rest aus den gespeicherten Zehnteln, der Anteil bleibt | keiner |
 | Raum unbekannt | lädt nicht | `stand.room-gone` |
 | kein JSON, falsches Schema | lädt nicht | `stand.unreadable` |
 | neuere Fassung | lädt nicht | `stand.newer` |

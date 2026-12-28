@@ -27,7 +27,7 @@ function runtime() {
     characters: new Map([["figur-a", { def: { id: "figur-a", speed: 300, height: 300, textColor: "#ffffff" }, file: "" }]]),
     items: new Map(),
     dialogs: new Map([["frage", DIALOG]]),
-    cutscenes: new Map([["intro", { schemaVersion: 1, id: "intro", steps }]]),
+    clocks: new Map(), cutscenes: new Map([["intro", { schemaVersion: 1, id: "intro", steps }]]),
   }, { room: "r", spawn: "start" });
 }
 

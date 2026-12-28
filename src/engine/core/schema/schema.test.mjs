@@ -20,6 +20,7 @@ const KIND_BY_HEADING = {
   "handlungszaehler.md#Zähler": "counter",
   "waage.md#Aufbau": "scale",
   "buch.md#Aufbau": "book",
+  "sanduhr.md#Aufbau": "clock",
   "gegenstand.md#Gegenstand": "item",
   "gegenstand.md#Rezept": "recipe",
   "prop.md#prop.json": "prop",

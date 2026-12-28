@@ -18,7 +18,7 @@ function runtime() {
     rooms: new Map([["r", { def, svg: "", file: "" }]]),
     characters: new Map([["figur-a", { def: { id: "figur-a", speed: 300, height: 300 }, file: "" }]]),
     items: new Map(), dialogs: new Map([["d", DIALOG]]),
-    cutscenes: new Map([["s", { schemaVersion: 1, id: "s", steps: [{ type: "wait", ms: 500 }, { type: "startDialog", dialog: "d" }] }]]),
+    clocks: new Map(), cutscenes: new Map([["s", { schemaVersion: 1, id: "s", steps: [{ type: "wait", ms: 500 }, { type: "startDialog", dialog: "d" }] }]]),
   }, { room: "r", spawn: "start" });
 }
 
