@@ -8,7 +8,8 @@ import type { SavedOffer } from "../../world/gameExtras.ts";
 import { named } from "./credits.ts";
 import { answerTo, backOf, entriesOf, firstOf, stepOf, type Offer } from "./entries.ts";
 import { PROBE, SWITCHES } from "./sound.ts";
-import { advance, shadowMatrix, shares } from "./horizon/light.ts";
+import { advance, ease, fades, shadowMatrix, shares } from "./horizon/light.ts";
+import { LEAVE } from "../loading/pace.ts";
 import { zooms } from "./horizon/rays.ts";
 
 const words = (offer: Offer = {}) => entriesOf("start", offer).map((e) => e.label), acts = (offer: Offer) => entriesOf("start", offer).map((e) => e.act);
@@ -99,4 +100,11 @@ test("FA-E-40: Der Probeton des Reglers ist so laut wie die Räume des Spiels un
   const level = 20 * Math.log10(loudest * at(0.7));
   assert.ok(level > -31 && level < -23, `${level.toFixed(1)} dB, die Räume liegen zwischen -30 und -23`);
   assert.ok(peakOf(channels) * at(1) < 0.7, "unter der Begrenzung des Mischpults");
+});
+
+test("FA-E-40: Der leuchtende Name weicht erst, wenn das Gold der Flanken da ist, und ist fort, bevor der Raum abgeräumt wird", () => {
+  assert.deepEqual([0, 0.2, 0.75, 1].map(fades), [0, 0, 1, 1]);
+  for (let p = 0; p <= 1; p += 0.01) assert.ok(1 - fades(p) + p > 0.72, `bei ${p.toFixed(2)} wäre der Name stumpf`);
+  const RISE = 2.6;
+  assert.equal(fades(ease(0, 1, LEAVE.fade / 1000, RISE * 1.6)), 1, "auch die langsamere Uhr des Lichts ist dann so weit");
 });

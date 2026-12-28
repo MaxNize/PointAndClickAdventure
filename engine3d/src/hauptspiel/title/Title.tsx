@@ -9,7 +9,7 @@ import { NAME } from "../brand/Wordmark.tsx";
 import { EdgeScreen } from "../loading/EdgeScreen.tsx";
 import { ChapterCard, Name } from "../loading/Name.tsx";
 import type { Occasion } from "../loading/occasion.ts";
-import { AWAY_MS, LEAVE, type Stage, stageAt } from "../loading/pace.ts";
+import { AWAY_MS, LEAVE, nextOf, type Stage } from "../loading/pace.ts";
 import { Horizon } from "../menu/horizon/Horizon.tsx";
 import { MenuFoot } from "../menu/Menu.tsx";
 import { SPAN } from "../menu/types.ts";
@@ -18,15 +18,19 @@ import { leaves, lookOf } from "./ways.ts";
 import "./title.css";
 import "../loading/loading.css";
 
-/** Ab `leaving` läuft der Abschied vom Raum ab, Schritt für Schritt */
+/**
+ * Ab `leaving` läuft der Abschied vom Raum ab. Jeder Abschnitt zählt erst, wenn der davor zu sehen war: Beim ersten Einbinden der Leinwand steht
+ * die Seite bis zu drei Sekunden, und Uhren ab dem Anfang wären dann alle zugleich fällig.
+ */
 function useStage(leaving: boolean): Stage {
   const [stage, setStage] = useState<Stage>("room");
   useEffect(() => {
-    if (!leaving) return;
-    const ends = [LEAVE.hold, LEAVE.hold + LEAVE.close, LEAVE.hold + LEAVE.close + LEAVE.fade];
-    const timers = ends.map((ms) => setTimeout(() => setStage(stageAt(ms, LEAVE)), ms));
-    return () => timers.forEach(clearTimeout);
-  }, [leaving]);
+    const step = leaving ? nextOf(stage) : undefined;
+    if (!step) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const frame = requestAnimationFrame(() => { timer = setTimeout(() => setStage(step.next), step.ms); });
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, [leaving, stage]);
   return stage;
 }
 

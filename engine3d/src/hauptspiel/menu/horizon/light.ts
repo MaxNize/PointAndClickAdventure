@@ -36,6 +36,8 @@ export const SIDES = Object.keys(FACING) as Side[];
 /** Anteil 0 bis 1, den eine Flanke aus dieser Richtung bekommt */
 export const catches = (turn: number, side: Side): number => Math.max(0, Math.cos(((turn - FACING[side]) * Math.PI) / 180));
 
+/** Wie weit die leuchtende Schrift des Ladens schon gewichen ist (0 bis 1): Sie geht erst, wenn das Gold der Flanken zu sehen ist. */
+export const fades = (power: number): number => { const k = Math.min(1, Math.max(0, (power - 0.25) / 0.5)); return k * k * (3 - 2 * k); };
 /** So nah am Ziel steht das Licht (Anteil), vorher rechnet stage.ts weiter. */
 const SETTLED = 0.0006;
 /** Ein Bild weiter. `true`: angekommen. `calm`: „Bewegung verringern“, dann wandert das Licht nicht, es geht nur ruhig auf und unter. */

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { WORDMARK } from "../brand/wordmark.ts";
-import { beatAt, DAWN, LEAVE, lightAt, PACE, stageAt, type Beat } from "./pace.ts";
+import { beatAt, DAWN, LEAVE, lightAt, PACE, nextOf, type Beat, type Stage } from "./pace.ts";
 import { litFrom } from "./reach.ts";
 
 /** Lässt den Ladebildschirm in Schritten von 0,1 s laufen */
@@ -38,8 +38,9 @@ test("FA-E-40: Ohne Bild bleibt es dunkel. Mit Bild wird der Raum von selbst hel
 });
 
 test("FA-E-40: Nach dem Laden steht der Raum erst hell da, dann geht das Licht zurück, dann kommt der Horizont", () => {
-  const at = (ms: number) => stageAt(ms, LEAVE);
-  assert.deepEqual([0, LEAVE.hold, LEAVE.hold + LEAVE.close, LEAVE.hold + LEAVE.close + LEAVE.fade].map(at), ["room", "closing", "fading", "over"]);
+  const seen: [Stage, number | undefined][] = [];
+  for (let stage: Stage | undefined = "room"; stage; stage = nextOf(stage)?.next) seen.push([stage, nextOf(stage)?.ms]);
+  assert.deepEqual(seen, [["room", LEAVE.hold], ["closing", LEAVE.close], ["fading", LEAVE.fade], ["over", undefined]]);
 });
 
 test("FA-E-40: Der Name leuchtet von der Mitte nach außen auf und steht vor dem Ende ganz im Licht", () => {

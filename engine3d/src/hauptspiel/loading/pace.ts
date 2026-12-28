@@ -7,7 +7,7 @@ export const LAST_CALL = 0.88;
 /** So hell wird ein Raum von selbst. Den Rest bringt erst der Ladestand, sonst säße man bei langer Ladezeit im Dunkeln. */
 export const DAWN = 0.62;
 /** Nach dem Laden (ms): Der Raum steht einmal ganz im Licht, es zieht sich auf die Linie zurück, und während der Raum ausblendet, geht dahinter der Horizont auf. In `hold` fällt der Halt beim ersten Einbinden der Leinwand (`data-open`, loading.css). */
-export const LEAVE = { hold: 1200, close: 1700, fade: 2200 } as const;
+export const LEAVE = { hold: 1200, close: 1700, fade: 3200 } as const;
 /** So schnell geht das Licht des Raums, wenn man nicht auf ihn wartet: Man beginnt mitten im Übergang, oder die Seite lädt neu (ms). */
 export const AWAY_MS = 400;
 
@@ -29,9 +29,10 @@ export function beatAt(before: Beat, t: number, progress: number, rooms: number)
 }
 
 export type Stage = "room" | "closing" | "fading" | "over";
-/** Was `ms` nach dem Beginn des Abschieds vom Raum zu sehen ist */
-export function stageAt(ms: number, { hold, close, fade }: Readonly<Record<keyof typeof LEAVE, number>>): Stage {
-  if (ms < hold) return "room";
-  if (ms < hold + close) return "closing";
-  return ms < hold + close + fade ? "fading" : "over";
+type Lengths = Readonly<Record<keyof typeof LEAVE, number>>;
+/** Was nach diesem Abschnitt kommt und wie lange er selbst dauert (ms). Steht das Bild einmal, verschiebt sich alles Weitere, und kein Abschnitt fällt aus. */
+export function nextOf(stage: Stage, { hold, close, fade }: Lengths = LEAVE): { next: Stage; ms: number } | undefined {
+  if (stage === "room") return { next: "closing", ms: hold };
+  if (stage === "closing") return { next: "fading", ms: close };
+  return stage === "fading" ? { next: "over", ms: fade } : undefined;
 }

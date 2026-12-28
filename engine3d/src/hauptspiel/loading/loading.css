@@ -31,7 +31,10 @@
 .load__name .load__letter[data-lit] { opacity: 1; }
 .load[data-phase="failed"] .load__name .load__letter { opacity: 0; }
 /* Geht dahinter das Licht auf, wird aus der leuchtenden Schrift ein Scherenschnitt mit goldenen Flanken (menu/horizon/LitName.tsx). */
-.load[data-gone] :is(.load__name, .load__card) { opacity: 0; transition: opacity 1.6s 0.5s ease-in-out; }
+/* Ihre Deckkraft folgt dem Licht selbst (menu/horizon/stage.ts): Steht das Bild kurz, bleibt der Name trotzdem zu lesen. */
+.load[data-gone] :is(.load__name, .load__card) { animation: none; }
+/* Beginnt mitten darin ein neues Spiel, bleibt nur die Linie. */
+.load[data-phase="opening"]:not([data-resumed]) :is(.load__name, .load__card) { opacity: 0 !important; transition: opacity 0.6s; }
 @keyframes load-rise { from { opacity: 0; } }
 
 .load__card { animation: load-rise 1.6s 0.25s both ease-out; }
