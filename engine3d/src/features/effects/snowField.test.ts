@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { METERS_PER_UNIT } from "../../world/roomShape.ts";
+import type { V3 } from "./ballistics.ts";
 import { createRandom } from "./emission.ts";
 import { driftAt, EDGE, fieldOf, flakeAt, flakeCount, type Field, type Seed } from "./snowField.ts";
 
@@ -31,6 +33,31 @@ test("FA-E-60: „Bewegung verringern“: Pendeln und Böe laufen aus, ohne dass
     for (let t = 5; t < 7.2; t += dt) assert.ok(Math.hypot(...flakeAt(YARD, seed, t, t - dt, [calmAt(t), calmAt(t - dt)]).moved) < 0.05);
     const ways = [9, 13, 21].map((t) => flakeAt(YARD, seed, t, t - dt, [1, 1]));
     for (const { moved, fall } of ways) [YARD.wind[0] * dt, -fall * dt, YARD.wind[1] * dt].forEach((v, i) => assert.ok(Math.abs(moved[i]! - v) < 1e-9));
+  }
+});
+
+/** Deckung einer Flocke, die gerade an diesem Ort fällt: Ihr Zufall wird so gewählt, dass sie dort ankommt. Außerhalb der Fläche fällt keine. */
+function coverAt(field: Field, place: V3, own: number, t: number): number {
+  if (place.some((v, i) => v < field.min[i]! || v > field.max[i]!)) return 0;
+  const start = flakeAt(field, [0, 0, 0, own], t).p, seed = place.map((v, i) => { const s = (v - start[i]!) / (field.max[i]! - field.min[i]!); return s - Math.floor(s); });
+  const flake = flakeAt(field, [seed[0]!, seed[1]!, seed[2]!, own], t);
+  assert.ok(flake.p.every((v, i) => Math.abs(v - place[i]!) < 1e-6), `${flake.p} statt ${place}`);
+  return flake.cover;
+}
+
+test("FA-E-60: Zwei Nachbarflächen, die sich um den Rand überlappen, ergeben an der Naht zusammen wieder die volle Deckung", () => {
+  const parts = (over: number, axis: 0 | 1): Field[] => [[0, 2000 + over], [2000, 4000]].map(([from, to]) => {
+    const corner = (v: number, w: number): [number, number] => (axis ? [w, v] : [v, w]);
+    return fieldOf({ area: [corner(from!, 0), corner(to!, 3000)], top: 12, wind: [0.08, 0] });
+  });
+  const seam = (over: number, axis: 0 | 1) => Array.from({ length: 41 }, (_, i) => {
+    const at = 9.8 + i * 0.0175 + 1e-4, place: V3 = axis ? [7, 6, at] : [at, 6, 7];
+    return parts(over, axis).reduce((sum, field) => sum + coverAt(field, place, 0.37, 21), 0);
+  });
+  for (const axis of [0, 1] as const) {
+    const sums = seam(EDGE.side / METERS_PER_UNIT, axis);
+    assert.ok(sums.every((v) => Math.abs(v - 1) < 1e-5), `${sums.map((v) => v.toFixed(2))}`);
+    assert.ok(Math.min(...seam(0, axis)) < 0.05, "ohne Überlappung bliebe ein Streifen ohne Schnee");
   }
 });
 

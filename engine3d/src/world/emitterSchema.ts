@@ -35,5 +35,5 @@ export const emitter = fields.refine((e) => e.burst === undefined || (e.phase !=
   .refine((e) => e.top === undefined || (e.bottom ?? 0) < e.top, "„bottom“ (Vorgabe 0) muss kleiner sein als „top“")
   .refine((e) => !e.wind || Math.hypot(...e.wind) <= SNOW.wind, `„wind“ ist höchstens ${SNOW.wind} m/s stark`)
   .refine((e) => e.effect !== "snow" || (e.rate > 0 && e.rate <= SNOW.rate), `„rate“ liegt bei „snow“ über 0 und bei höchstens ${SNOW.rate} je m³`)
-  .refine((e) => e.effect !== "snow" || !(volume(e) * e.rate > SNOW.count), `„rate“ mal Rauminhalt ergibt mehr als ${SNOW.count} Flocken`);
+  .refine((e) => e.effect !== "snow" || !(volume(e) * e.rate > SNOW.count), `„rate“ mal Rauminhalt ergibt mehr als ${SNOW.count} Flocken. Die Fläche in mehrere Einträge teilen, die sich an der Naht 0,3 m überlappen`);
 export type Emitter = z.infer<typeof emitter>;

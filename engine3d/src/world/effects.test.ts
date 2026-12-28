@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { holdKeys, lightKey } from "../../tools/licht/key.mjs";
+import { EDGE } from "../features/effects/snowField.ts";
 import { createRoomDrives } from "./drives.ts";
 import { checkEffects, unchanged } from "./effectChecks.ts";
 import { composeEffects } from "./effects.ts";
@@ -186,6 +187,8 @@ test("FA-E-60: Schnee steht nur in effekte.json, und jedes falsche Feld ist gena
     { area: undefined }, { top: undefined }, { area: [[2760, 140], [40, 2800]] }, { area: [[40, 140], [2760, 140]] }, { bottom: 7 }, { wind: [0.5, 0.5] }, { rate: 0 }, { rate: 13, area: [[0, 0], [200, 200]] }, { rate: 12, top: 20 },
     { phase: "takt" }, { effect: "dust" }, { effect: "heat", area: undefined, top: undefined, wind: undefined },
   ]) assert.deepEqual(issues(over, "effect" in over && over.effect === "dust" ? "world3d/foyer/emitters.json" : FILE).map(([code]) => code), ["room3d.invalid"], JSON.stringify(over));
+  const [tooMany] = compose({ emitters: { schnee: { ...SNOW, rate: 12, top: 20 } } }, FILE).issues;
+  assert.match(tooMany!.message, new RegExp(`mehrere Einträge teilen.* ${String(EDGE.side).replace(".", ",")} m überlappen`));
 });
 
 test("FA-E-60: Schnee ändert den Fingerabdruck des gerechneten Lichts nicht", (t) => {

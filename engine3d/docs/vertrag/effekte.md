@@ -42,13 +42,14 @@ Der Schnee fällt langsam in einem Kasten und nimmt jedes Licht des Raums mit se
 
 | Feld | Regel |
 |---|---|
-| `rate` | Flocken je m³ in der Stufe Hoch, über 0, höchstens 12. Mal Rauminhalt höchstens 20.000 |
+| `rate` | Flocken je m³ in der Stufe Hoch, über 0, höchstens 12. Mal Rauminhalt höchstens 20.000 je Eintrag, für mehr siehe „Große Flächen“ |
 | `area` | Pflicht: zwei gegenüberliegende Ecken im Grundriss (Einheiten), die erste in beiden Werten kleiner |
 | `top`, `bottom` | Höhe von oben bis unten in m. `top` ist Pflicht, `bottom` ohne Angabe 0 |
 | `wind` | freiwillig: m/s in x und z, zusammen höchstens 0,6 |
 | `node` | irgendein `emit:` oder `anchor:` im Raum, seine Lage zählt nicht |
 
 - **Wände und Dächer kennt er nicht.** Endet eine Fläche vor der Wand, fällt nichts hindurch. Drinnen und draußen sind zwei Einträge, ein Vordach lässt man zwischen zwei Flächen aus.
+- **Große Flächen** teilt man in mehrere Einträge mit gleichem `rate`, `top`, `bottom` und `wind`. 40 × 15 m bei 12 m Höhe und `rate` 4 wären 28.800 Flocken, also zwei Einträge. Nachbarn überlappen sich um **0,3 m (60 Einheiten)**: So weit blendet jede Fläche zum Rand hin aus, zusammen ergibt das an der Naht wieder volle Dichte. Ohne Überlappung bliebe dort ein Streifen ohne Schnee, mit mehr fiele er dichter. Zum Schalten bekommt jeder Eintrag seinen eigenen Antrieb `emit` im selben Signal.
 - `phase` und `burst` gibt es nicht. An und aus geht es mit `emit`, in 8 s werden es mehr oder weniger Flocken. Nach dem Laden steht der Zustand sofort.
 - **Stufen:** In Mittel sind es 40 % der Flocken, in Ultra 150 %.
 - **„Bewegung verringern“:** In 2 s hören Pendeln und Böen auf, der gerade, langsame Fall bleibt. Angehalten sähen die Punkte wie ein Fehler aus.
