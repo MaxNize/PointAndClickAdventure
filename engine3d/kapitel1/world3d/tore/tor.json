@@ -30,7 +30,7 @@
         {
           "do": "glow",
           "node": "pivot:tore-inschrift-reif",
-          "on": 0.5,
+          "on": 0.42,
           "off": 0,
           "ms": 7500
         }

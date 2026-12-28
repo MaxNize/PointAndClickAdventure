@@ -128,3 +128,25 @@ test("FA-E-34: Warm ist an den Toren nur die Laterne", () => {
   const warm = Object.entries(world.lights).flatMap(([name, { color }]) => (color && parseInt(color.slice(1, 3), 16) > parseInt(color.slice(5, 7), 16) ? [name] : []));
   assert.deepEqual(warm.sort(), ["laterne", "laternenschein"]);
 });
+
+test("FA-E-41: Solange Vita mit dem Koffer geradeaus geht, sieht die Kamera sie von der Seite, nicht von hinten", () => {
+  const scene = sceneOf(CLOSE), flow = flowOf(CLOSE), walk = scene.plays!.flatMap((p) => (p.do === "figure" && p.who === "player" ? [p] : []))[0]!, start = markTime(scene, walk.mark, flow)!;
+  const cuts = scene.shots.map((shot) => ({ from: shot.mark === undefined ? 0 : markTime(scene, shot.mark, flow)! + (shot.after ?? 0), eye: (shot.path as { position: number[] }[])[0]!.position })), out: string[] = [];
+  let seen = 0;
+  for (const t of span(when(flow, "set", "tore.koffer"), when(flow, "set", "tore.fort"))) {
+    const [x, z] = placeAt(walk, t - start), [nx, nz] = placeAt(walk, t - start + 0.1), { eye } = cuts.filter((c) => c.from <= t).at(-1)!;
+    if (cuts.filter((c) => c.from <= t).length === 1 || Math.hypot(nx - x, nz - z) < 0.05) continue;
+    const off = Math.abs(((Math.atan2(nx - x, nz - z) - Math.atan2(x - eye[0]!, z - eye[2]!)) * 180) / Math.PI) % 360, angle = Math.min(off, 360 - off);
+    seen++;
+    if (angle < 15) out.push(`${angle.toFixed(0)}° bei ${t.toFixed(1)} s`);
+  }
+  // Beim Abbiegen dreht sie sich einmal an der Blickrichtung vorbei. Dort liegt der Schnitt.
+  assert.ok(seen > 60); assert.ok(out.length <= 6, out.slice(0, 7).join(", "));
+});
+
+test("FA-E-40: Bei geschlossenem Tor leuchtet die Inschrift nicht, die Laterne nimmt ihre Flamme mit, und das Gefährt wird nicht gezeichnet", () => {
+  const drives = (part: string) => world.parts[part]!.drives!;
+  assert.ok(drives("tor-offen").some((d) => d.do === "glow" && d.node === "pivot:tore-inschrift-reif" && d.off === 0 && d.on > 0));
+  for (const part of ["laterne-an", "koffer-da"]) assert.ok(drives(part).some((d) => d.do === "show" && d.node === `part:${part}`), part);
+  assert.ok(world.signals["gefaehrt-kommt"]!.drives.some((d) => d.do === "show" && d.node === world.walkers.gefaehrt!.body));
+});

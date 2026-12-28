@@ -83,12 +83,13 @@ function arcade(kit: Kit, p: Painting, near: boolean, z: number) {
 
 export function distance(kit: Kit) {
   const p = new Painting(), hill = (seed: number, base: number, high: number, scale: number) => (u: number) => base + high * kit.noise(u * scale, seed, 1, 4);
-  sheet(p, [-46, 46], [-16, 34], [24, 60], -31.4, (_, v) => ramp(SKY, v));
+  // Nach links weiter: Dorthin schaut die Kamera, wenn beide zum Gefährt gehen.
+  sheet(p, [-68, 46], [-16, 34], [30, 60], -31.4, (_, v) => ramp(SKY, v));
   const back = hill(3, 0.25, 1.5, 0.32), front = hill(8, 0.05, 0.75, 0.55);
-  sheet(p, [-40, 40], [-1.2, 2], [200, 4], -30.9, (u, v) => mix(ramp(SKY, v), mix(SNOW, BLUE, 0.35 + 0.5 * kit.noise(u * 1.9, v * 1.4, 7, 3)), 0.28 + 0.3 * clamp(v / 1.6)), back);
-  sheet(p, [-40, 40], [-1.2, 1], [200, 3], -30.5, (u, v) => mix(ramp(SKY, v), mix(SNOW, BLUE, 0.8), 0.42 + 0.2 * kit.noise(u, v, 2, 3)), front);
+  sheet(p, [-66, 40], [-1.2, 2], [265, 4], -30.9, (u, v) => mix(ramp(SKY, v), mix(SNOW, BLUE, 0.35 + 0.5 * kit.noise(u * 1.9, v * 1.4, 7, 3)), 0.28 + 0.3 * clamp(v / 1.6)), back);
+  sheet(p, [-66, 40], [-1.2, 1], [265, 3], -30.5, (u, v) => mix(ramp(SKY, v), mix(SNOW, BLUE, 0.8), 0.42 + 0.2 * kit.noise(u, v, 2, 3)), front);
   // Tal unter Schnee, vorn heller. Die Straße läuft von der Terrasse auf den Ring zu.
-  sheet(p, [-40, 40], [-9, 0.12], [80, 26], -30.2, (u, v) => mix(mix(BLUE, SNOW, clamp(0.35 - v * 0.16 + 0.55 * (kit.noise(u * 0.45, v * 1.7, 4, 4) - 0.4))), AIR, clamp(0.5 + v * 0.2)));
+  sheet(p, [-66, 40], [-9, 0.12], [106, 26], -30.2, (u, v) => mix(mix(BLUE, SNOW, clamp(0.35 - v * 0.16 + 0.55 * (kit.noise(u * 0.45, v * 1.7, 4, 4) - 0.4))), AIR, clamp(0.5 + v * 0.2)));
   arcade(kit, p, false, -30);
   boulder(kit, p);
   // Schatten am Fuß des Rings, nach rechts hinten geworfen

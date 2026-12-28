@@ -4,7 +4,7 @@ import { distance, terrace } from "./far.ts";
 
 export default defineAsset({
   id: "tore-ferne",
-  budget: { triangles: 45000, size: [101, 56, 30.5], tolerance: 14 },
+  budget: { triangles: 45000, size: [125, 56, 30.5], tolerance: 14 },
   build(kit) {
     kit.ambient(false);
     return kit.group(...[distance(kit), terrace(kit)].map((g) => kit.mesh(g, "bild", { castShadow: false })));

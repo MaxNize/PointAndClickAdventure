@@ -21,7 +21,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 - **`morgen` schwach, der Boden glatt:** Sonst liegt bei offenem Tor ein breiter weißer Fleck vor Vita. Mit `polish` 0,92 läuft der Glanz schmal, und das Rund steht scharf im Eis. Hell wird das Bild durch den gespiegelten Himmel, nicht durch die Lampe. Häng sie nicht höher: Dann rückt der Fleck, den das Fenster des Rads auf den Boden wirft, an die Schwelle und verblasst.
 - **Quader ohne Seitenflächen:** In den Fugen glühten sonst helle Striche, denn `edgeGlow` legt den Saum auf jede Fläche, die vom Auge wegkippt.
 - **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich. Silber wird er erst durch bläulicheres Licht (`#9cc4ff`).
-- **Die Laibung ist ohne Schmutz und Abnutzung gemalt** (`reveal` in `masonry.ts`). Beides folgt einem Muster mit harten Rändern, das im streifenden Licht wie Tarnfarbe aussah. Nach draußen wird sie heller, an der äußeren Kante liegt ein Saum aus Reif.
+- **Die Laibung ist gemalt** (`reveal` in `masonry.ts`, Material `bild`). Man sieht sie nur bei offenem Tor, also immer im selben Licht. `putz` zeichnete dort im streifenden Licht Flecken wie Tarnfarbe. Nach draußen wird sie heller, links mehr als rechts, an der äußeren Kante liegt ein Saum aus Reif.
 - **Die Lampen stehen in Endfarbe,** ohne Rolle. `look.palette` nennt die Farbwelt, in der sie geschrieben sind.
 
 ## Szenen

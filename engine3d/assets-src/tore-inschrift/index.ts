@@ -36,11 +36,11 @@ function frost(kit: Kit): BufferGeometry {
   return own(kit.paint(kit.deform(g, (p) => { p.z += 0.0125 - 0.05 * Math.max(0, kit.noise(p.x * 6, p.y * 9, 2) - 0.55); }), { tone: 1 }));
 }
 
-/** Schimmer auf dem Reif. Er wächst mit dem Licht im Tor (`glow` an `tor-offen`), bei geschlossenem Tor ist er aus. */
-const shimmer = (kit: Kit): BufferGeometry => {
-  const g = kit.refine(kit.place(visible(text(kit, 0.125, 0.004, 0.001), (_, n) => n[2] > 0.5), { at: [0, FOOT, FACE - DEEP + 0.017] }), 0.11);
-  return kit.deform(g, (p) => { p.z -= 0.02 * Math.max(0, kit.noise(p.x * 6, p.y * 9, 2) - 0.55); });
-};
+/**
+ * Schimmer auf dem Reif. Er wächst mit dem Licht im Tor (`glow` an `tor-offen`), bei geschlossenem Tor ist er aus. Er liegt überall über dem
+ * Reif: Dellen wie dort ließen ganze Striche darin verschwinden.
+ */
+const shimmer = (kit: Kit): BufferGeometry => kit.place(visible(text(kit, 0.12, 0.004, 0.001), (_, n) => n[2] > 0.5), { at: [0, FOOT, FACE - DEEP + 0.0165] });
 
 /** Zunehmende und abnehmende Sichel an den Enden, aus demselben Zinn wie die Monde am Rad */
 function crescent(kit: Kit, side: 1 | -1): BufferGeometry {

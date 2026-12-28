@@ -80,18 +80,24 @@ export function pier(kit: Kit): BufferGeometry[] {
 }
 
 /**
- * Laibung des Tors: Bogensteine in drei Reihen, auf Lücke gesetzt. Ruhig und ohne Schmutz, sonst zeichnet das streifende Licht Flecken wie
- * Tarnmuster. Zur Schwelle draußen hin werden sie heller: Dort liegt Reif, und von dort kommt das Licht.
+ * Laibung des Tors: Bogensteine in drei Reihen, auf Lücke gesetzt. Man sieht sie nur, wenn das Tor offen ist, dann steht sie immer im selben
+ * Morgenlicht. Deshalb ist sie gemalt (`bild`): Im streifenden Licht zeichnete `putz` Flecken wie Tarnmuster. Hell ist sie zur Schwelle draußen
+ * hin, vor allem links, denn das Licht kommt von rechts. Dort liegt Reif.
  */
 export function reveal(kit: Kit): BufferGeometry[] {
-  const roll = kit.rng("laibung"), { deep, around: n, rows } = REVEAL, front = -0.06, long = (GATE.deep + front) / rows;
+  const roll = kit.rng("laibung"), { deep, around: n, rows } = REVEAL, front = -0.06, long = (GATE.deep + front) / rows, clamp = (v: number) => Math.min(1, Math.max(0, v));
+  /** Wie weit draußen, 0 bis 1, und wie sehr dem Licht zugewandt */
+  const out = (z: number) => clamp(-z / GATE.deep), sun = (x: number, y: number) => clamp(0.45 - 0.45 * ((x - AXIS) / GATE.r) - 0.2 * ((y - GATE.y) / GATE.r));
   return Array.from({ length: rows }, (_, row) => Array.from({ length: n }, (_, i) => {
-    const s = (row % 2) / 2, step = (2 * Math.PI) / n, a = (i + s + 0.012) * step, b = (i + s + 0.988) * step, tone = 0.22 * (roll() - 0.5);
+    const s = (row % 2) / 2, step = (2 * Math.PI) / n, a = (i + s + 0.012) * step, b = (i + s + 0.988) * step, own1 = 0.3 * roll();
     if (GATE.y + GATE.r * Math.max(Math.sin(a), Math.sin(b)) < -0.1) return [];
     const g = kit.place(kit.extrude([...around(AXIS, GATE.r + deep + 0.02, a, b, 4), ...around(AXIS, GATE.r + 0.004 * roll(), b, a, 4)], { depth: long - 0.01, bevel: 0.009, segments: 2, rim: 0 }), { at: [0, 0, -GATE.deep + row * long + 0.005] });
-    const fine = kit.uv(kit.refine(g, 0.2), "wall", { offset: [i * 0.7, row * 0.9] }), out = (z: number) => Math.min(1, Math.max(0, -z / GATE.deep));
-    kit.paint(fine, { tone: -0.62 + tone, wear: 0, dirt: 0 });
-    return [own(kit.paint(fine, { tone: 0.3, where: ([, , z]) => 0.7 * out(z) ** 2.2 }))];
+    const fine = kit.refine(g, 0.15), grain = ([x, y, z]: readonly number[]) => kit.noise(x! * 14, y! * 14, z! * 14) - 0.5;
+    kit.paintColor(fine, "#2b2540");
+    kit.paintColor(fine, "#5d638c", { where: (p) => clamp((0.1 + own1 + 0.75 * out(p[2])) * (0.45 + 0.75 * sun(p[0], p[1])) + 0.18 * grain(p)) });
+    kit.paintColor(fine, "#aebfe2", { where: (p) => clamp(1.25 * out(p[2]) ** 5 * (0.35 + 0.8 * sun(p[0], p[1])) + 0.1 * grain(p)) });
+    // In den Fugen bleibt es dunkel.
+    return [own(kit.paintColor(fine, "#17132a", { where: (p) => (Math.hypot(p[0] - AXIS, p[1] - GATE.y) > GATE.r + 0.014 ? 0.85 : 0) }))];
   }).flat()).flat();
 }
 

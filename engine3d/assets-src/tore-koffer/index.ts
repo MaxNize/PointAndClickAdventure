@@ -5,7 +5,7 @@ import { defineAsset } from "../kit/index.ts";
 import suitcase from "../koffer/index.ts";
 
 /** Im blauen Licht des Hofs wirkt abgewetztes Leder lila. Deshalb trägt er hier weniger helle Stellen und einen dunkleren Ton. */
-const WEAR = 0.3, DARKER = 38;
+const WEAR = 0.15, DARKER = 80;
 export function wintry(built: Object3D): Object3D {
   built.traverse((o) => {
     if (!(o instanceof Mesh) || o.material.name !== "mat:leder") return;
