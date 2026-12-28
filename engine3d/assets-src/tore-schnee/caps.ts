@@ -2,9 +2,9 @@
 import type { BufferGeometry } from "three";
 import type { Kit, V3 } from "../kit/index.ts";
 import { AXIS, GATE, PIER, YARD } from "../tore-huelle/plan.ts";
-import { HIGH } from "../tore-luke/index.ts";
-import { done } from "./drift.ts";
-import { BOLLARD, clamp, ease } from "./heights.ts";
+import { smooth } from "./drift.ts";
+import { BOLLARD, ease } from "./heights.ts";
+import { roofCap } from "./roof.ts";
 
 /** Polster längs einer Kante: `at(t)` ist die Mitte seiner Unterseite, `up` und `out` seine Achsen, `deep` die Tiefe, `thick` die Dicke */
 type Pillow = { at(t: number): V3; up(t: number): V3; out: V3; long: number; deep: number; thick(t: number): number };
@@ -22,15 +22,6 @@ function pillow(kit: Kit, { at, up, out, long, deep, thick }: Pillow): BufferGeo
   }
   for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const p = i * (m + 1) + k; index.push(p, p + 1, p + m + 2, p, p + m + 2, p + m + 1); }
   return smooth(points, colors, index);
-}
-/** Glatte Normalen aus den Flächen ringsum */
-function smooth(points: readonly V3[], colors: readonly number[], index: readonly number[]): BufferGeometry {
-  const normals = points.map((): [number, number, number] => [0, 0, 0]);
-  for (let i = 0; i < index.length; i += 3) {
-    const ids = index.slice(i, i + 3), [a, b, c] = ids.map((j) => points[j]!) as [V3, V3, V3], p = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as const, q = [c[0] - a[0], c[1] - a[1], c[2] - a[2]] as const, n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]] as const;
-    for (const j of ids) { const v = normals[j]!; v[0] += n[0]; v[1] += n[1]; v[2] += n[2]; }
-  }
-  return done({ points: points.flat(), normals: normals.flatMap(([x, y, z]) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; }), colors: colors.map((v) => Math.round(255 * clamp(v))), index: [...index] });
 }
 const FLAT: Pick<Pillow, "up" | "out"> = { up: () => [0, 1, 0], out: [0, 0, 1] };
 const shelf = (kit: Kit, x0: number, x1: number, y: number, z0: number, z1: number, high: number, seed: number): BufferGeometry => pillow(kit, { ...FLAT, long: x1 - x0, deep: z1 - z0, at: (t) => [x0 + (x1 - x0) * t, y, (z0 + z1) / 2], thick: (t) => high * (0.45 + 1.1 * kit.noise((x0 + (x1 - x0) * t) * 1.9, seed, 1, 4)) });
@@ -66,9 +57,7 @@ export function caps(kit: Kit): [string, BufferGeometry][] {
   long.forEach((w, i) => { const x1 = Math.min(YARD.w - 0.02, x + w); if (x1 - x > 0.4) out.push([`sims-${i + 1}`, shelf(kit, x, x1, 6.018, -0.02, 0.165, 0.05 + 0.035 * roll(), i)]); x = x1 + 0.02 + 0.16 * roll(); });
   out.push(["haube-pfeiler", kit.merge(shelf(kit, PIER.x - 0.555, PIER.x + 0.555, 5.788, 0.1, 0.92, 0.085, 11), shelf(kit, PIER.x - 0.55, PIER.x + 0.42, 0.398, 0.46, 0.64, 0.05, 12))]);
   out.push(["haube-inschrift-links", shelf(kit, 4.97, 6.7, 5.286, 0, 0.135, 0.045, 13)], ["haube-inschrift-rechts", shelf(kit, 6.86, 9.04, 5.286, 0, 0.135, 0.05, 14)]);
-  // Das Lukendach fällt nach vorn: Der Schnee liegt schräg darauf und ist unten am dicksten.
-  const slope = (38 * Math.PI) / 180, luke = (from: number, to: number, high: number) => pillow(kit, { at: (t) => [from + (to - from) * t, HIGH + 0.31 - 0.17 * Math.sin(slope) + 0.018, 0.035 + 0.17 * Math.cos(slope)], up: () => [0, Math.cos(slope), Math.sin(slope)], out: [0, -Math.sin(slope), Math.cos(slope)], long: to - from, deep: 0.36, thick: (t) => high * (0.6 + 0.8 * kit.noise(t * 4, from, 2, 5)) });
-  out.push(["haube-luke", kit.merge(luke(10.72, 11.3, 0.045), luke(11.33, 11.68, 0.032), shelf(kit, 10.77, 11.62, 1.1, 0.12, 0.25, 0.022, 15))]);
+  out.push(["haube-luke", kit.merge(roofCap(kit), shelf(kit, 10.77, 11.62, 1.1, 0.12, 0.25, 0.022, 15))]);
   out.push(["haube-prellstein", bonnet(kit)], ["kranz-links", kit.merge(...wreath(kit, 7, 13))], ["kranz-rechts", kit.merge(...wreath(kit, 1, 7))]);
   return out;
 }

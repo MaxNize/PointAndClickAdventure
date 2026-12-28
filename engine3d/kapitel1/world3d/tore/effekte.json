@@ -7,7 +7,7 @@
   "emitters": {
     "schnee-hof": {
       "effect": "snow",
-      "node": "emit:eisstaub",
+      "node": "emit:schnee",
       "rate": 4,
       "area": [
         [
@@ -27,7 +27,7 @@
     },
     "schnee-draussen": {
       "effect": "snow",
-      "node": "emit:eisstaub",
+      "node": "emit:schnee",
       "rate": 3,
       "area": [
         [

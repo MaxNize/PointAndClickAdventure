@@ -131,7 +131,7 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 - **Keine sichtbare Naht:** Zwei Netze, die sich berühren, haben verschiedene Farben, auch bei 1,7 m Länge sieht man die Kante. Jede Wehe ist deshalb ein Netz für sich und läuft vor der nächsten flach aus, oder die Naht liegt hinter einem Pfeiler.
 - **Licht:** Lampen in Echtzeit treffen ihn mit Schatten. Er selbst wirft keinen, und beim Backen gibt er kein Licht zurück. Wird es neben einer großen Fläche zu dunkel, hilft eine Lampe mit `"bake": "full"` im [Licht](licht.md).
 - **Verdeckung rechnet der Bau hier nicht.** Dunkle Kehlen malst du mit der Tönung.
-- **Vertexfarbe:** Tönung (A) von Schattenblau bis hell, Abnutzung (G) gibt verharschten, glatteren Schnee, Schmutz (B) zertretenen grauen.
+- **Vertexfarbe:** Tönung (A) von Schattenblau bis hell, Abnutzung (G) gibt verharschten, glatteren Schnee, Schmutz (B) nimmt Grün und Blau weg: zertretener Schnee, und unter eisblauem Licht bleibt er damit silbern statt türkis.
 - **Kein Spiegelbild darauf.** Auf einem [polierten Boden](raum.md#polierter-boden) verdeckt er es, dort bleibt also Eis frei. Der Rand der Wehe liegt mindestens 1,5 cm über dem Boden oder taucht in ihn ein, sonst flackert er.
 - **Warum der Name:** Was mit `wasser` beginnt, übergeht das Backen. Unter eigenem Namen bräuchte Schnee eine gemessene Farbe, und die macht das fertige Licht aller Räume ungültig. Beim nächsten vollen Backen wird er umbenannt.
 

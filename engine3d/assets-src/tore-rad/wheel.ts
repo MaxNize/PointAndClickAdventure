@@ -78,7 +78,9 @@ export function wheel(kit: Kit): Object3D {
   // Sprossen im Fenster: ein Stern aus sechs Strahlen um einen kleinen Ring, eine davon doppelt so breit
   iron.push(ring(kit, 0.13, 0.165, -0.02, 0.02, 32, 0.005), ...spokes.map((deg, i) => { const [x, y] = on((0.16 + OCULUS) / 2, deg + 30); return kit.place(kit.bevelBox(OCULUS - 0.14, i === 1 ? 0.05 : 0.026, 0.036, { bevel: 0.005, segments: 1, rim: 0 }), { at: [x, y, 0], rotate: [0, 0, deg + 30] }); }));
   const back = own(kit.paint(ring(kit, HUB - 0.1, TYRE + 0.05, -0.1, -0.05, 96), { tone: -1, dirt: 0.6 }));
-  const body = kit.group(kit.mesh(kit.merge(back, ...boards(kit), ...spokes.map((deg, i) => spoke(kit, deg, -0.1 + 0.18 * (i % 3))), plank), "holz"), kit.mesh(kit.merge(...iron), "gusseisen"), kit.mesh(kit.merge(...moons.flatMap((m) => m.moon), ...frost(kit)), "eisen-matt", { castShadow: false }));
+  const body = kit.group(kit.mesh(kit.merge(back, ...boards(kit), ...spokes.map((deg, i) => spoke(kit, deg, -0.1 + 0.18 * (i % 3))), plank), "holz"), kit.mesh(kit.merge(...iron), "gusseisen"), kit.mesh(kit.merge(...moons.flatMap((m) => m.moon)), "eisen-matt", { castShadow: false }),
+    // Derselbe Schnee wie im Hof: Auf grauem Eisen leuchtete er im offenen Tor türkis.
+    kit.mesh(own(kit.paint(kit.merge(...frost(kit)), { tone: 0.1, dirt: 0.6 })), "wasser-schnee", { castShadow: false }));
   body.name = "rad";
   return body;
 }

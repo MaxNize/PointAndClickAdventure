@@ -15,7 +15,7 @@ const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; 
 function frame(kit: Kit): BufferGeometry[] {
   const post = (s: number) => kit.place(plankOf(kit, POST, OPEN.h + 0.02, FRONT, { bevel: 0.012, rows: 5, hewn: 3 + s, tone: -0.1 }), { at: [s * (HALF + POST / 2), OPEN.y, FRONT / 2] });
   const lintel = kit.place(plankOf(kit, 0.1, OPEN.w + 2 * POST + 0.08, FRONT + 0.02, { bevel: 0.014, rows: 6, hewn: 8, tone: 0.1 }), { at: [0, HIGH + 0.05, FRONT / 2 + 0.01], rotate: [0, 0, -90] });
-  const strut = (s: number) => kit.place(kit.extrude([[0, 0], [0.05, 0], [0.105, 0.035], [0.14, 0.09], [0.15, 0.15], [0, 0.15]], { depth: 0.045, bevel: 0.007, segments: 1, rim: 0 }), { at: [s * 0.4 - 0.0225, HIGH + 0.02, FRONT + 0.005], rotate: [0, -90, 0] });
+  const strut = (s: number) => kit.place(kit.extrude([[0, 0], [0.05, 0], [0.1, 0.02], [0.135, 0.05], [0.14, 0.064], [0.035, 0.146], [0, 0.15]], { depth: 0.045, bevel: 0.007, segments: 1, rim: 0 }), { at: [s * 0.4 - 0.0225, HIGH + 0.02, FRONT + 0.005], rotate: [0, -90, 0] });
   return [post(-1), post(1), lintel, ...[-1, 1].map((s) => own(kit.paint(kit.uv(kit.place(strut(s), { at: [s < 0 ? 0 : 0.045, 0, 0] }), "grain", { along: "y" }), { tone: -0.2, wear: 0.25 }))) ].map((g) => own(kit.paint(g, { wear: 0.3, dirt: 0.25, where: ([x, y, z]) => kit.noise(x * 9, y * 4, z * 9, 2) })));
 }
 

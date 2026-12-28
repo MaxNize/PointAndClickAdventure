@@ -15,7 +15,7 @@ export default defineAsset({
     const wall = (...parts: Parameters<typeof kit.merge>) => { const g = kit.merge(...parts); g.userData.painted = true; return kit.mesh(g, "putz"); };
     return kit.group(
       wall(...core(kit), ...sides, ...stone.map((g) => kit.paint(g, { tone: -1, dirt: 0.8 }))), wall(...courses(kit)), wall(...wreaths(kit), ...niche(kit), ...pier(kit)), kit.mesh(kit.merge(...reveal(kit)), "bild", { castShadow: false }), kit.mesh(rime(kit), "eisen-matt", { castShadow: false }),
-      ice(kit), kit.mesh(kit.merge(...iron), "gusseisen"), kit.mesh(kit.merge(...wood), "holz-dunkel"), kit.marker("emit", "eisstaub", [W / 2, 2, 5]),
+      ice(kit), kit.mesh(kit.merge(...iron), "gusseisen"), kit.mesh(kit.merge(...wood), "holz-dunkel"), kit.marker("emit", "schnee", [W / 2, 2, 5]),
     );
   },
 });

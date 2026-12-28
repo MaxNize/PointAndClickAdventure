@@ -23,6 +23,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 - **Quader ohne Seitenflächen:** In den Fugen glühten sonst helle Striche, denn `edgeGlow` legt den Saum auf jede Fläche, die vom Auge wegkippt.
 - **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich, und Blau macht Rot nur violett. Silbergrau wird er auf zwei Wegen zugleich: Die Tönung bleibt nahe −1, dort ist er am wenigsten rot (Unterschiede zwischen den Steinen macht `dirt`), und das Licht hat mehr Grün als im Lehrgang (`#a0d2ff`, Dämmerung `#72b0e6`). Kein `wear`: Abgewetzter Putz ist rosa.
 - **Die Laibung ist gemalt** (`reveal` in `masonry.ts`, Material `bild`). Man sieht sie nur bei offenem Tor, also immer im selben Licht. `putz` zeichnete dort im streifenden Licht Flecken wie Tarnfarbe. Nach draußen wird sie heller, links mehr als rechts, an der äußeren Kante liegt ein Saum aus Reif.
+- **Das Gegengewicht ist im Modell winzig,** erst der Clip gibt ihm seine Größe. Das Backen rechnet mit der Ruhelage des Modells. Hing es dort in voller Größe, blieb sein Schatten als schwarzer Fleck am Pfeiler stehen, bei offenem Tor oben, sonst unten.
 - **Die Lampen stehen in Endfarbe,** ohne Rolle. `look.palette` nennt die Farbwelt, in der sie geschrieben sind.
 
 ## Szenen
@@ -33,7 +34,7 @@ Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequ
 - **Das Gefährt bleibt am linken Rand.** Der Stein bleibt frei, nur vor dem unteren Teil des Rings darf ein Bein stehen. Der letzte Punkt seines Wegs ist sein Platz in `base.json`, denn dort ist sein Licht gebacken.
 - **Hinter dem Fenster des Rads steht es nie.** Beim Öffnen kommt es erst, wenn das Fenster schon vor der Mauer ist. Beim Schließen verdeckt das Rad es ganz, bevor das Fenster vorbeikommt. In diesem Augenblick (Marke `gedeckt`) springt es an den Anfang seines Wegs zurück.
 - **Der Koffer wechselt beim ersten Schnitt.** `tore.koffer` nimmt ihn vom Boden und gibt ihn Vita in die Hände (`tore-koffer-hand`). Der erste Schnitt zeigt nur Cura, denn das Aufheben dauert 1,7 s.
-- **Vita mit Koffer nie von hinten zeigen, solange sie geradeaus geht.** Eine Übergabe hält jeden Gegenstand mit beiden Händen vor dem Bauch. Bei 72 cm Breite stehen die Arme dabei weit auseinander. Von der Seite sieht das natürlich aus. Deshalb steht die Kamera im zweiten Bild rechts von beiden im Hof, und die Standardansicht kommt erst, wenn Vita zum Gefährt abbiegt.
+- **Vita mit Koffer nie von hinten zeigen, solange sie geradeaus geht.** Eine Übergabe hält jeden Gegenstand mit beiden Händen vor dem Bauch. Bei 72 cm Breite stehen die Arme dabei weit auseinander. Von der Seite sieht das natürlich aus. Deshalb steht die Kamera im zweiten Bild rechts von beiden im Hof, und die Standardansicht kommt in dem Augenblick, in dem Vita zum Gefährt abbiegt. Wer den Weg ändert, ändert `after` des Schnitts mit.
 - **Die Farbwelt wechselt erst im Schwarz:** `tore.schwarz` startet die Blende (1,6 s), 2 s später springt die Zeit ([Farbwelten](vertrag/farbwelten.md#wechsel)).
 
 ## Dinge im Hof
@@ -58,6 +59,14 @@ Fallender Schnee steht in `effekte.json` ([Schneefall](vertrag/effekte.md#schnee
 
 - **Eine Rechnung:** `assets-src/tore-schnee/heights.ts` nennt jede Wehe mit Fläche und Höhe, Netz und Test lesen dort. Der Wind kommt von links vorn: Die Wehen steigen flach an, lehnen sich an Mauerfüße und Ecken und laufen nach rechts in Zungen aus.
 - **Frei bleiben** die Lauffläche (`LANE`), die Rinne, in der das Rad läuft, und das Eis in der Mitte (`MIRROR`). Schnee hat kein Spiegelbild. Vor dem Pfeiler liegt er flach, denn dort sinkt das Gegengewicht bis auf 32 cm über den Boden. `src/world/toreSchnee.test.ts` wacht darüber.
-- **Der Rand taucht in den Boden ein** (`SUNK`). Weich wird er durch Fasern im Höhenfeld und lose Krümel davor.
+- **Der Rand läuft flach aus** (`toe`) und taucht in den Boden ein (`SUNK`). Fasern im Höhenfeld und lose Krümel lösen ihn auf. Die Wehen vorn im Bild (`near`) haben dafür ein feineres Netz.
+- **Keine Reste in den Fugen:** Aus 14 m sind sie dünner als ein Bildpunkt und zerfallen in Striche.
+- **Die Farbe:** Das Licht im Hof ist eisblau, damit der rötliche Putz grau wirkt. Weißer Schnee sähe darin türkis aus. Deshalb trägt er Schmutz (Vertexfarbe B), der Grün und Blau schluckt. Dreh dafür nicht am Licht.
+- **Die Haube auf der Luke** (`roof.ts`) ist ein Stück, ungleich dick, und hängt über die Traufe.
 - **Die Tönung ist niedrig,** denn Schnee darf dem Stein draußen den Höhepunkt nicht nehmen. Bei geschlossenem Tor ahnt man ihn nur.
 - **Auf dem Rad** liegt Schnee, solange das Tor zu ist. Beim ersten Ruck bricht er ab (Clip `rieseln`, Zeiten aus `roll.ts`). Er hängt in `tor.json` an `tore.offen` oder `tore.fort`: Nach dem Abschied rollt das Rad zurück, und der Schnee darf nicht wieder darauf liegen.
+
+## Klang
+
+- **Heute:** Wind, Schritte, Glocke, Schloss und beim Öffnen `tor-auf` aus der Demo. Das Zurückrollen ist stumm.
+- **Der Klang des Rads** braucht einen Baustein in `src/features/sound/blocks/` und einen Eintrag in `sounds.json`. Zähne, Ruck und Anschlag liest er aus `roll.ts` (`teethAt`, `WEDGE`, `HIT`). Zurück läuft dieselbe Rechnung rückwärts, das Signal ist `tore.fort` ohne `tore.offen`.

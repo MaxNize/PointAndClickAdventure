@@ -5,6 +5,7 @@ import { createKit } from "../../assets-src/kit/index.ts";
 import { AXIS, EYE, GATE, GUTTER } from "../../assets-src/tore-huelle/plan.ts";
 import { WEDGE } from "../../assets-src/tore-rad/roll.ts";
 import { FALL, falling } from "../../assets-src/tore-schnee/fall.ts";
+import { capAt } from "../../assets-src/tore-schnee/roof.ts";
 import { BOLLARD, DRIFTS, heightOf, LANE, MIRROR } from "../../assets-src/tore-schnee/heights.ts";
 import { createRandom } from "../features/effects/emission.ts";
 import { fieldOf, flakeAt, flakeCount, LOOK, type Seed } from "../features/effects/snowField.ts";
@@ -36,6 +37,7 @@ function shares(t: number): { cover: number; mask: number } {
 
 test("FA-E-60: An den Toren schneit es im Hof und draußen, aus der Standardkamera bleibt der Blick durchs Rund frei", () => {
   assert.equal(snow.length, 2);
+  assert.equal(Object.keys(world.emitters).length, 2, "neben dem Schnee schwebt nichts im Hof");
   for (const t of [3, 47, 200]) {
     const { cover, mask } = shares(t);
     assert.ok(cover > 0.001 && cover <= 0.02, `Flocken decken ${(cover * 100).toFixed(2)} % des Runds`);
@@ -72,6 +74,12 @@ test("FA-E-40: Die gefegte Gasse ist die Lauffläche des Raums, und die Haube si
   const { walkable } = roomOf("tore"), stone = world.assets.find((a) => a.id === "tore-poller")!;
   assert.deepEqual(LANE.map((p) => p.map((v) => Math.round(v * 200))), walkable.outer);
   assert.deepEqual(stone.at, [BOLLARD.x * 200, BOLLARD.z * 200]);
+});
+
+test("FA-E-40: Die Haube auf der Luke ist ungleich dick und hängt überall über die Traufe", () => {
+  const { kit } = createKit("tore-schnee"), all = Array.from({ length: 33 }, (_, i) => capAt((i / 16 - 1) * 0.8, kit.noise)), thick = all.map((c) => c.thick), over = all.map((c) => c.over);
+  assert.ok(Math.max(...thick) / Math.min(...thick) > 1.3 && Math.min(...thick) > 0.04, `${Math.min(...thick).toFixed(3)} bis ${Math.max(...thick).toFixed(3)} m dick`);
+  assert.ok(Math.min(...over) > 0.015 && Math.max(...over) < 0.13, `hängt ${Math.min(...over).toFixed(3)} bis ${Math.max(...over).toFixed(3)} m über`);
 });
 
 test("FA-E-40: Der Schnee auf dem Rad löst sich erst beim Ruck und liegt am Ende unter dem Boden", () => {

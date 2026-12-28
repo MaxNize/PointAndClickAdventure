@@ -18,12 +18,19 @@ const named = (name: string, at: V3, node: Object3D): Object3D => { node.name = 
 const flap = (kit: Kit, i: number): Object3D => named(`klappe-${i}`, [-GATE.r + (i + 0.5) * SPAN, -0.012, GUTTER.front], kit.group(
   kit.mesh(kit.merge(kit.place(kit.bevelBox(SPAN - 0.012, 0.02, GUTTER.front - GUTTER.back - 0.01, { bevel: 0.004, segments: 1, rim: 0 }), { at: [0, 0, -(GUTTER.front - GUTTER.back) / 2] }), ...[-0.18, 0.18].map((x) => kit.place(kit.bevelBox(0.05, 0.012, 0.28, { bevel: 0.004, segments: 1, rim: 0 }), { at: [x, 0.012, -0.17] }))), "gusseisen")));
 
+const TINY = 0.001;
+/** Höhe der Öse nach `t` Sekunden */
+export const weightAt = (t: number): number => WEIGHT.top - WEIGHT.drop * rollAt(t);
 function weight(kit: Kit): Object3D[] {
-  const { x, z, top, rope } = WEIGHT, disc = (y: number, r: number, h: number) => kit.place(kit.lathe([[0, 0], [r, 0], [r, h], [0, h]], { segments: 28, bevel: 0.014, bevelSegments: 1 }), { at: [0, y, 0] });
+  const { x, z, rope } = WEIGHT, disc = (y: number, r: number, h: number) => kit.place(kit.lathe([[0, 0], [r, 0], [r, h], [0, h]], { segments: 28, bevel: 0.014, bevelSegments: 1 }), { at: [0, y, 0] });
   const body = kit.group(kit.mesh(kit.merge(disc(-0.95, 0.2, 0.2), disc(-0.74, 0.215, 0.2), disc(-0.53, 0.2, 0.2), disc(-0.32, 0.215, 0.2), disc(-0.11, 0.06, 0.12), kit.place(kit.tube([[-0.045, 0, 0], [-0.045, 0.07, 0], [0, 0.1, 0], [0.045, 0.07, 0], [0.045, 0, 0]], 0.014, { bend: 0.03, radial: 8 }), { at: [0, 0, 0] })), "gusseisen"));
   const line = kit.group(kit.mesh(kit.place(kit.bevelBox(0.026, 1, 0.026, { bevel: 0.004, segments: 1, rim: 0 }), { at: [0, -0.5, 0] }), "leder"));
-  line.scale.y = rope - top - 0.09;
-  return [named("gewicht", [x, top, z], body), named("seil", [x, rope, z], line)];
+  // Gebacken wird die Ruhelage des Modells. Ein Gewicht in voller Größe ließe seinen Schatten als schwarzen Fleck am Pfeiler, wo es längst
+  // nicht mehr hängt. Deshalb ist es dort winzig, und der Clip gibt ihm sofort seine Größe.
+  const high = weightAt(0);
+  body.scale.setScalar(TINY);
+  line.scale.set(TINY, rope - high - 0.09, TINY);
+  return [named("gewicht", [x, high, z], body), named("seil", [x, rope, z], line)];
 }
 
 /** Wann sich Klappe `i` hinter dem Rad hebt, 0 hängt, 1 liegt */
@@ -34,17 +41,16 @@ export function flapAt(i: number, t: number): number {
 const opening = (): AnimationClip => {
   const times = Array.from({ length: Math.round(WHEEL.seconds * FPS) + 1 }, (_, i) => i / FPS), q = new Quaternion(), X = new Vector3(1, 0, 0), Z = new Vector3(0, 0, 1);
   const turns = (name: string, axis: Vector3, angle: (t: number) => number) => new QuaternionKeyframeTrack(`${name}.quaternion`, times, times.flatMap((t) => q.setFromAxisAngle(axis, angle(t)).toArray())), moves = (name: string, at: (t: number) => V3) => new VectorKeyframeTrack(name, times, times.flatMap(at));
-  const y = (t: number) => WEIGHT.top - WEIGHT.drop * rollAt(t);
   return new AnimationClip("oeffnen", WHEEL.seconds, [
     turns("rad", Z, turnAt), moves("rad.position", (t) => [-rollAt(t), GATE.y - sagAt(t), MID]),
     ...Array.from({ length: FLAPS }, (_, i) => turns(`klappe-${i}`, X, (t) => (-Math.PI / 2) * (1 - flapAt(i, t)))),
-    moves("gewicht.position", (t) => [WEIGHT.x, y(t), WEIGHT.z]), moves("seil.scale", (t) => [1, WEIGHT.rope - y(t) - 0.09, 1]),
+    moves("gewicht.position", (t) => [WEIGHT.x, weightAt(t), WEIGHT.z]), moves("gewicht.scale", () => [1, 1, 1]), moves("seil.scale", (t) => [1, WEIGHT.rope - weightAt(t) - 0.09, 1]),
   ]).optimize();
 };
 
 export default defineAsset({
   id: "tore-rad",
-  budget: { triangles: 62000, size: [7.99, 6.3, 0.78], tolerance: 0.4 },
+  budget: { triangles: 62000, size: [7.75, 6.2, 0.42], tolerance: 0.2 },
   build(kit) {
     kit.ambient({ distance: 0.28, ground: false, wall: false });
     const rad = wheel(kit), flaps = Array.from({ length: FLAPS }, (_, i) => flap(kit, i)), body = (id: string, size: V3, at: V3) => kit.hotspot(id, kit.place(kit.bevelBox(...size, { bevel: 0 }), { at }));

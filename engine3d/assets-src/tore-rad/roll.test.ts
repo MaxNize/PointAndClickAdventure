@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Quaternion, type Interpolant } from "three";
-import asset from "./index.ts";
+import { createKit } from "../kit/index.ts";
+import asset, { weightAt } from "./index.ts";
 import { AXIS, BLIND, EYE, GATE, GUTTER } from "../tore-huelle/plan.ts";
 import { HIT, openShare, rollAt, SPEED, teethAt, WHEEL } from "./roll.ts";
 
@@ -14,6 +15,13 @@ const angle = (v: ArrayLike<number>) => { const q = new Quaternion().fromArray([
 test("FA-E-40: Das Rad der Tore rollt, ohne zu rutschen", () => {
   const at = track("rad.position"), turn = track("rad.quaternion");
   for (const t of STEPS) { const x = -at.evaluate(t)[0]!, a = angle(turn.evaluate(t)); assert.ok(Math.abs(a * WHEEL.r - x) < 0.005, `${t.toFixed(2)} s: ${x.toFixed(3)} m Weg, ${(a * WHEEL.r).toFixed(3)} m gedreht`); }
+});
+
+test("FA-E-34: Beim Backen ist das Gegengewicht winzig, sonst bliebe sein Schatten am Pfeiler stehen, im Spiel hat es seine Größe", async () => {
+  const { kit } = createKit("tore-rad"), root = await asset.build(kit), size = track("gewicht.scale"), rope = track("seil.scale");
+  for (const name of ["gewicht", "seil"]) assert.ok(root.getObjectByName(name)!.scale.x < 0.01, name);
+  for (const t of [0, 4, WHEEL.seconds]) assert.deepEqual([...Array.from(size.evaluate(t)), rope.evaluate(t)[0]], [1, 1, 1, 1]);
+  assert.ok(weightAt(0) - weightAt(WHEEL.seconds) > 3, "es sinkt nicht");
 });
 
 test("FA-E-40: Zu deckt das Rad das Rund ganz, offen gibt es das Rund ganz frei, von jedem Punkt der Fahrt aus", () => {
