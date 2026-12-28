@@ -35,6 +35,11 @@ test("FA-E-40: Bei „Bewegung verringern“ liegt die Seite auf dem Pult zu jed
   assert.ok(seconds.some((t) => lie(open, t, still).get(STRIPS[0]!)!.rz !== lying[0]), "Gegenprobe: ohne `calm` blättert sie weiter");
 });
 
+test("FA-E-40: Ein anderer Wert als „still“ ist ein Fehler im Raum", () => {
+  const pult = read("pult"), wrong = { ...pult, phases: { ...pult.phases, lesen: { ...pult.phases.lesen, calm: "slow" } } };
+  assert.deepEqual(composeRooms({ "world3d/bibliothek/base.json": read("base"), "world3d/bibliothek/pult.json": wrong }).issues.filter((i) => i.path === "phases.lesen.calm").map((i) => i.code), ["room3d.invalid"]);
+});
+
 test("FA-E-40: Der Klang der Seite bleibt im Takt, auch wenn sie still liegt", () => {
   const heard = (calm: () => boolean) => {
     const hits: string[] = [], drives = createRoomDrives(library, { hotspots: {} } as Room, ({ key }: PhaseHit) => void hits.push(`${key} ${drives.time.toFixed(1)}`), undefined, calm);
