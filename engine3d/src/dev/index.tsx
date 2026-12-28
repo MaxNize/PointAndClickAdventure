@@ -10,10 +10,10 @@ import { titleGate } from "../ui/title/gate.ts";
 import { takeGiven } from "./given.ts";
 import { marksOf, type Mark } from "./marks.ts";
 import { Testers } from "./Testers.tsx";
-import { createTools } from "./tools.ts";
+import { createTools, watchGame } from "./tools.ts";
 import { readWays } from "./wayFiles.ts";
 
-type Deps = { players: readonly string[]; options: Pick<GameOptions, "player">; tab: Storage | undefined; /** `undefined`, wenn der Inhalt nicht lädt */ content: GameContent | undefined };
+type Deps = { players: readonly string[]; options: Pick<GameOptions, "player" | "title">; tab: Storage | undefined; /** `undefined`, wenn der Inhalt nicht lädt */ content: GameContent | undefined };
 
 function download(name: string, text: string): void {
   const link = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -36,10 +36,7 @@ export async function testerTools({ players, options, tab, content }: Deps) {
   return {
     given,
     install(saves: Session, starting: Promise<Game>) {
-      let game: Game | undefined, begun = false;
-      starting.then((g) => { game = g; }, () => { /* Den Grund nennt der Titel. */ });
-      void titleGate.entered.then(() => { begun = true; });
-      const tools = createTools({ game: __GAME__, players, saves, marks, contentOf, tab, running: () => ({ game, begun }), page }), host = document.createElement("div");
+      const tools = createTools({ game: __GAME__, players, saves, marks, contentOf, tab, running: watchGame(options, titleGate, starting), page }), host = document.createElement("div");
       document.body.append(host);
       createRoot(host).render(<StrictMode><Testers tools={tools} /></StrictMode>);
     },

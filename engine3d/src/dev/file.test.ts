@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import type { Game } from "../app/game.ts";
+import { readGameOptions } from "../app/options.ts";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { memoryStorage, recordOf } from "../app/saving/testing.ts";
+import { createTitleGate } from "../ui/title/gate.ts";
 import { content, newRuntime } from "../world/testWorld.ts";
-import { fileName } from "./file.ts";
+import { currentRecord, fileName } from "./file.ts";
 import { takeGiven } from "./given.ts";
-import { createTools } from "./tools.ts";
+import { createTools, watchGame } from "./tools.ts";
 
 const spawn = Object.values(content.rooms.get("galerie")!.def.spawns)[0]!;
 const STATE: SavedState = { schemaVersion: 1, room: "galerie", player: { x: spawn.x, y: spawn.y, facing: "left" }, inventory: [{ item: [...content.items.keys()][0]!, count: 1 }], flags: ["a.b"] };
@@ -70,4 +72,19 @@ test("FA-DEV-30, FA-DEV-31: Der Sprung behält die Spielfigur, das Fenster hält
   release();
   assert.equal(host.held, false);
   assert.equal(fileName({ ...recordOf(STATE), savedAt: "" }), "stand-demo-galerie.json");
+});
+
+test("FA-DEV-31: Ohne Titel lässt sich der Stand sofort sichern, mit Titel erst nach „Eintreten“", async () => {
+  const game = { ctx: { host: createRuntimeHost(newRuntime("galerie")) }, player: { value: "lio" } } as unknown as Game;
+  for (const [search, begins] of [["?room=galerie", true], ["?room=galerie&flags=a.b", true], ["?title=0", true], ["?ui=0", true], ["", false], ["?szene=applaus", false]] as const) {
+    const gate = createTitleGate(0), running = watchGame(readGameOptions(search), gate, Promise.resolve(game)), found = () => { const { game: g, begun } = running(); return currentRecord({ wrap: (_, state) => recordOf(state), latest: undefined }, g, begun)?.now; };
+    assert.equal(found(), undefined, "Das Spiel steht noch nicht");
+    await Promise.resolve();
+    assert.equal(found(), begins || undefined, search);
+    gate.ready();
+    gate.enter();
+    await gate.entered;
+    await Promise.resolve();
+    assert.equal(found(), true, search);
+  }
 });
