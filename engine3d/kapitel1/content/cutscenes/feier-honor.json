@@ -3,6 +3,10 @@
   "id": "feier-honor",
   "steps": [
     {
+      "type": "setFlag",
+      "flag": "k1.s2.feier-gespraech"
+    },
+    {
       "type": "wait",
       "ms": 300
     },
@@ -33,6 +37,10 @@
     {
       "type": "wait",
       "ms": 300
+    },
+    {
+      "type": "clearFlag",
+      "flag": "k1.s2.feier-gespraech"
     }
   ]
 }

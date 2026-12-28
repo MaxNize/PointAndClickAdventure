@@ -223,7 +223,7 @@
     "hotspot-spaene-take": { "sound": "spaene-nehmen", "gain": 0.8 },
     "zinn": { "sound": "zinn-blank", "node": "hotspot:hotspot-blei", "gain": 1 },
     "splitter": { "sound": "splitter-klingt", "gain": 0.8 },
-    "unfall": { "sound": "kolben-birst", "gain": 1 }
+    "unfall": { "sound": "kolben-birst", "gain": 0.7 }
   },
   "phases": {
     "klang-kessel": { "rpm": 15, "upSec": 0, "downSec": 0 },
