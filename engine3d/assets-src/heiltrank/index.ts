@@ -1,5 +1,5 @@
 // Gegenstand „Heiltrank“ (Rezept der Heilkunde): kleine kugelige Flasche, bernsteinfarben wie Honig. Am Hals hängt eine getrocknete
-// Ringelblume, denn daraus und aus Honig ist er gebraut. Nicht Gold: Gold heißt in dieser Welt „leere Seele“. Ursprung: Mitte der Standfläche.
+// Ringelblume, denn daraus und aus Honig ist er gebraut. Ursprung: Mitte der Standfläche.
 import type { BufferGeometry } from "three";
 import { bottle, cork, type Vessel } from "../kit/bottle.ts";
 import { strand } from "../kit/cloth.ts";

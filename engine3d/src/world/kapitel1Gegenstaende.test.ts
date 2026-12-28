@@ -17,11 +17,9 @@ import { fitScale, measureItem } from "../ui/items/turntable.ts";
 const at = (path: string): URL => new URL(`../../${path}`, import.meta.url);
 const ITEMS = "kapitel1/content/items/";
 const quoted = (id: string): string => (JSON.parse(fs.readFileSync(at(`${ITEMS}${id}/item.json`), "utf8")) as { description: string }).description.match(/„(.+?)“/)![1]!;
-/** Vitas drei Dinge für die Waage (K1-R08) entstehen getrennt. Wer sie einbaut, streicht sie hier. */
-const OPEN = new Set(["wolltuch", "haarspange", "alchemiebuch"]);
 
 test("FA-G-02: Zu jedem Gegenstand von Kapitel 1 gibt es ein Modell", () => {
-  const missing = fs.readdirSync(at(ITEMS)).filter((id) => !OPEN.has(id) && !fs.existsSync(at(`assets-src/${id}/index.ts`)));
+  const missing = fs.readdirSync(at(ITEMS)).filter((id) => !fs.existsSync(at(`assets-src/${id}/index.ts`)));
   assert.deepEqual(missing, []);
 });
 
