@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { deliveryService } from "./tools/figurenraum/service.ts";
 import { ALIAS, BASE, CONTENT_DIR, GAME, ROOT, WORLD_DIR } from "./tools/lib/alias.mjs";
+import { basePath } from "./tools/lib/basePath.mjs";
 import { buildName, gitIn } from "./tools/lib/buildName.mjs";
 import { builtAssets } from "./tools/lib/builtAssets.mjs";
 import { layerText, namesOf, refuseDraft } from "./tools/lib/games.mjs";
@@ -17,6 +18,7 @@ const pageTitle = (html: string) => html.replace("<title></title>", `<title>${na
 
 export default defineConfig({
   root: ROOT,
+  base: basePath(process.env),
   plugins: [{ name: "vorlaeufig", apply: "build", buildStart: () => refuseDraft(GAME) }, { name: "seitentitel", transformIndexHtml: pageTitle }, react(), builtAssets(`${ROOT}assets-out`), deliveryService(ROOT)],
   resolve: { alias: ALIAS },
   publicDir: "assets-out",
