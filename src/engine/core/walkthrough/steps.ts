@@ -14,7 +14,7 @@ type StepFields = Record<string, unknown>;
 
 /**
  * `do` → Befehl. Wie in ablauf.md: `interact`, `exit`, `useItem`, `combine`, `choose`, `walkTo`, `craft`, dazu
- * `inspect` und `skip`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
+ * `inspect`, `read` und `skip`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
  */
 const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   interact: (s) => ({ type: "interact", target: s.target, verb: s.verb }),
@@ -24,13 +24,14 @@ const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   choose: (s) => ({ type: "choose", option: s.option }),
   walkTo: (s) => ({ type: "walkTo", point: [s.x, s.y] }),
   inspect: (s) => ({ type: "inspect", item: s.item }),
+  read: (s) => ({ type: "read", item: s.item }),
   craft: (s) => ({ type: "craft", recipe: s.recipe }),
   skip: () => ({ type: "skip" }),
 };
 
 /**
  * Befehl → Schritt, die Umkehrung von `COMMANDS`. Befehlstypen ohne Eintrag (z. B. `save`, `load`) haben keinen
- * Schritt: Der Rekorder zeichnet sie nicht auf. Neue Spielbefehle bekommen hier und in `COMMANDS` einen Eintrag.
+ * Schritt: Der Rekorder zeichnet sie nicht auf. `turnPage` und `closeBook` gehören dazu, der Abspieler schließt ein Buch selbst (settle.ts). Neue Spielbefehle bekommen hier und in `COMMANDS` einen Eintrag.
  */
 const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => WalkthroughStep } = {
   interact: (c) => ({ do: "interact", target: c.target, verb: c.verb }),
@@ -40,6 +41,7 @@ const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => Wa
   choose: (c) => ({ do: "choose", option: c.option }),
   walkTo: (c) => ({ do: "walkTo", x: c.point[0], y: c.point[1] }),
   inspect: (c) => ({ do: "inspect", item: c.item }),
+  read: (c) => ({ do: "read", item: c.item }),
   craft: (c) => ({ do: "craft", recipe: c.recipe }),
   skip: () => ({ do: "skip" }),
 };

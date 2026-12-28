@@ -19,6 +19,7 @@ const KIND_BY_HEADING = {
   "aktionen.md#Zwischensequenz": "cutscene",
   "handlungszaehler.md#Zähler": "counter",
   "waage.md#Aufbau": "scale",
+  "buch.md#Aufbau": "book",
   "gegenstand.md#Gegenstand": "item",
   "gegenstand.md#Rezept": "recipe",
   "prop.md#prop.json": "prop",

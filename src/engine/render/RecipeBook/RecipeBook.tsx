@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import type { BookControl, BookView } from "./bookControl.ts";
 import type { BookStage } from "./bookStage.ts";
+import { Corner, TURN_KEYS } from "./Corner.tsx";
 import { heldText, RecipePage } from "./RecipePage.tsx";
 import { Register } from "./Register.tsx";
 import { useBookControl } from "./useBookControl.ts";
@@ -47,20 +48,6 @@ function BookButton({ control, news }: { control: BookControl; news: readonly st
   );
 }
 
-/** Gezeichnete Ecke, die sich vom Blatt löst */
-function Corner({ by, control, hidden }: { by: 1 | -1; control: BookControl; hidden: boolean }) {
-  return (
-    <button type="button" className="recipe-book__turn" data-turn={by > 0 ? "on" : "back"} aria-label={by > 0 ? "Weiterblättern" : "Zurückblättern"} hidden={hidden} onClick={() => control.turn(by)}>
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <path className="recipe-book__under" d="M100 8 8 100h92z" /><path className="recipe-book__fold" d="M100 8C74 16 52 20 34 26c4 24 0 50-26 74 34-26 66-58 92-92z" />
-        <path className="recipe-book__crease" d="M92 18C66 50 44 72 18 92M84 20C70 24 58 27 48 30M76 30C66 33 58 35 51 37M66 42c-6 2-10 3-14 4" />
-      </svg>
-    </button>
-  );
-}
-
-const TURNS: Record<string, 1 | -1> = { ArrowRight: 1, ArrowLeft: -1 };
-
 function OpenBook({ control, view, stage }: { control: BookControl; view: BookView; stage?: BookStage | undefined }) {
   const { pages, first, span, crafted, byItself } = view, box = useRef<HTMLDialogElement>(null);
 
@@ -85,7 +72,7 @@ function OpenBook({ control, view, stage }: { control: BookControl; view: BookVi
     // Gehaltene Eingabetaste: einmal gedrückt, einmal hergestellt.
     if (e.key === "Enter" && e.repeat) e.preventDefault();
     stage?.skip(); // jede Taste kürzt ab, was gerade läuft
-    const by = TURNS[e.key];
+    const by = TURN_KEYS[e.key];
     if (!by) return;
     e.preventDefault();
     control.turn(by);
@@ -102,8 +89,8 @@ function OpenBook({ control, view, stage }: { control: BookControl; view: BookVi
           {pages.slice(first - 1, first - 1 + span).map((p) => (
             <RecipePage key={p.page} page={p} fresh={p.recipe !== undefined && view.fresh.has(p.recipe.id)} crafted={crafted && crafted.recipe === p.recipe?.id ? crafted.times : 0} onCraft={control.craft} />
           ))}
-          <Corner by={-1} control={control} hidden={first === 1} />
-          <Corner by={1} control={control} hidden={first + span > pages.length} />
+          <Corner by={-1} onTurn={control.turn} hidden={first === 1} />
+          <Corner by={1} onTurn={control.turn} hidden={first + span > pages.length} />
         </div>
         <Register control={control} view={view} />
       </div>

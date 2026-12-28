@@ -41,6 +41,12 @@ export type EngineEvents = {
   cutsceneStarted: { cutscene: string };
   /** Eine Zwischensequenz ist vorbei, abgelaufen oder mit `skip` vorgespult (`skipped`, FA-E-20). */
   cutsceneEnded: { cutscene: string; skipped: boolean };
+  /** Ein lesbares Buch ist aufgeschlagen (FA-E-78). `page`: Stelle in `pages`, ab 0. */
+  bookOpened: { book: string; page: number };
+  /** Im offenen Buch liegt eine andere Seite auf. */
+  pageTurned: { book: string; page: number };
+  /** Das Buch ist zu, durch `closeBook` oder den Kern selbst (Vorspulen, Lösungsweg). */
+  bookClosed: { book: string };
   /** Ein Start an einer Stelle im Inhalt ist eingereiht: Sequenz ab Schritt n (FA-DEV-14), Dialog am Knoten (FA-DEV-13). */
   startedAt: { start: string };
 };

@@ -17,7 +17,7 @@ export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "re
 export type Flow = {
   /** Kürzeste Dauer (s): Was sich in der Szene wegklicken oder überspringen lässt, zählt 0 */ t: number;
   events: readonly FlowEvent[];
-  /** Ein Weg oder eine Auswahl: Wie lange es dauert, weiß niemand vorher. */ open: boolean;
+  /** Ein Weg, eine Auswahl oder ein Buch: Wie lange es dauert, weiß niemand vorher. */ open: boolean;
   /** Ein Gespräch führt im Kreis, Sätze können sich wiederholen. */ loops: boolean;
   /** `endGame`, danach kommt nichts */ over: boolean;
   /** Ein Gespräch ist offen. Bis es endet, wartet `balanced` einer Waage. */ talks: boolean;
@@ -50,6 +50,8 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   wait: (e, f, walk) => [pause(f, e.ms / 1000, walk)],
   playAnimation: (e, f, walk) => [pause(f, walk.content.characters.get(e.character ?? walk.content.game?.player ?? "")?.animations?.[e.animation]?.duration ?? 0, walk)],
   walkTo: (e, f, { content }) => [{ ...f, open: true, events: [...f.events, { t: f.t, kind: "walk", name: speaker(e.character, content), to: e }] }],
+  // Wer liest, bestimmt selbst, wann es weitergeht (FA-E-78).
+  openBook: (_e, f) => [{ ...f, open: true }],
   endGame: (_e, f) => [{ ...f, over: true }],
   // Ein Zweig, dem der Ablauf selbst schon widerspricht, kommt nicht vor.
   if: (e, f, walk) => [...(mayHold(e.cond, f.events) ? run(e.then, f, walk) : []), ...(mayHold(e.cond, f.events, false) ? run(e.else ?? [], f, walk) : [])],
