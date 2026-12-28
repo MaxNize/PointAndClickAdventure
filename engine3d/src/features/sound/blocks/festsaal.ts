@@ -9,7 +9,7 @@ type Sides = [Float32Array, Float32Array];
 /** Genügt für alles hier und spart gegenüber 48 kHz ein Drittel Speicher */
 const RATE = 32000;
 /** Langsames An- und Abschwellen, um 0,5 herum. `a` und `b` sind ganze Schwingungen je Schleife, damit sie sich schließt. */
-const breath = (seconds: number, a: number, b: number, p: number) => (s: number) =>
+export const breath = (seconds: number, a: number, b: number, p: number) => (s: number) =>
   0.5 + 0.28 * Math.sin((2 * Math.PI * a * s) / seconds + p) + 0.22 * Math.sin((2 * Math.PI * b * s) / seconds + p * 1.7);
 
 /** Kamm mit weichem Rücklauf. Der zweite Durchgang beginnt mit dem Ausklang des ersten, so schließt sich auch der Nachhall. */
