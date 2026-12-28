@@ -74,7 +74,9 @@ function createFsr({ image, scenePass, velocity, camera, sharpness = 0 }: Option
 
 /**
  * Staub und Schnee melden sich mit einer Maske in z der Bewegung (uncovered.ts). `traa` kennt sie nicht und mittelt schnelle Flocken fast weg. Deshalb kommen
- * sie danach aus dem neuen Bild dazu. Staub (Maske bis 0,3) bleibt, wie er war: Er ist langsam genug. Eine Flocke hat 0,55 und kommt ganz.
+ * sie danach aus dem neuen Bild dazu. Eine Flocke hat 0,55 und kommt ganz.
+ * Ein Staubteilchen (höchstens 0,3) bleibt, wie es war: Es ist langsam genug. Masken addieren sich, deshalb können zwei helle Staubteilchen übereinander
+ * über die Schwelle kommen, dann stammt dieser Bildpunkt teilweise aus dem neuen Bild. Das gibt es nur ohne WebGPU.
  */
 export const fleetingOver = (smooth: Node<"vec4">, now: Node<"vec4">, mask: Node<"float">): Node<"vec4"> => mix(smooth, now, smoothstep(0.3, 0.55, mask)) as unknown as Node<"vec4">;
 
