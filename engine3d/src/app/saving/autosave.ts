@@ -13,7 +13,7 @@ import type { Slots } from "./slots.ts";
 export const EVERY = 1, RETRY = 10;
 
 export type AutosaveView = {
-  /** Zählt Sicherungen, die der Spieler sehen soll. Hat sich nur sein Standort geändert, wäre das Zeichen lästig. */ readonly saved: number;
+  /** Zählt Sicherungen, die der Spieler sehen soll. Ändern sich nur sein Standort oder der Sand einer Sanduhr, wäre das Zeichen lästig. */ readonly saved: number;
   /** Es geht gerade nicht. Kommt höchstens einmal je Sitzung. */ readonly problem?: RuntimeError;
 };
 export type Autosave = {
@@ -40,6 +40,10 @@ type Deps = {
 
 /** Alles außer dem Standort */
 export const worldOf = ({ room, flags, inventory }: SavedState) => JSON.stringify([room, flags, inventory]);
+/** Was eine laufende Sanduhr von selbst ändert: ihre Zehntel, und ob gerade Sand rinnt */
+const TICKING = /^clock\.[^.]+\.(\d+|runs)$/;
+/** Nur was der Spieler getan hat, ist ein Zeichen wert. Geschrieben und verglichen wird trotzdem alles. */
+const deedsOf = (state: SavedState) => worldOf({ ...state, flags: state.flags.filter((f) => !TICKING.test(f)) });
 
 export function createAutosave({ host: { runtime, onCommand }, slots, wrap, from }: Deps): Autosave {
   const { state, events } = runtime, listeners = new Set<() => void>();
@@ -76,7 +80,7 @@ export function createAutosave({ host: { runtime, onCommand }, slots, wrap, from
     last = now;
     continues = wrote = true;
     wait = EVERY;
-    if (!before || worldOf(before) !== worldOf(now)) show({ saved: view.saved + 1 });
+    if (!before || deedsOf(before) !== deedsOf(now)) show({ saved: view.saved + 1 });
   }
   return {
     get view() { return view; },
