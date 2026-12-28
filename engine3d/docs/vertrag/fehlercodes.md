@@ -138,7 +138,7 @@ Schritt `room3d`, Regeln in [effekte.md](effekte.md).
 | Code | Bedeutung |
 |---|---|
 | `effects.file-unknown` | Unbekannte Datei in `world3d/effekte/` |
-| `room3d.effects-only` | Eintrag gehört nicht in `effekte.json`, oder `covers` steht in einer anderen Datei |
+| `room3d.effects-only` | Eintrag gehört nicht in `effekte.json`, oder `covers` oder `snow` steht in einer anderen Datei |
 | `mood.unknown` | Stimmung gibt es nicht |
 | `change.look-unknown` | Stoff der Verwandlung gibt es nicht |
 | `change.node-missing` | Was sich verwandeln soll, gibt es nicht |

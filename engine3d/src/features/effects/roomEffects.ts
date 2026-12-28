@@ -1,7 +1,7 @@
 // Alle Effekte eines Raums: baut sie aus world3d/<raum>/emitters.json, sucht ihre Knoten und reicht ihnen je Bild Zeit,
 // Stärke, Stöße und Licht. Ist der Raum unsichtbar, rechnet hier nichts. Kommt er zurück, holt jeder Effekt nach, was
 // noch leben würde, der Dampf steht also schon in der Luft.
-import { Color, Group, Quaternion, Raycaster, Vector3, type Object3D } from "three/webgpu";
+import { Color, Group, Quaternion, Raycaster, Vector3, type Light, type Object3D } from "three/webgpu";
 import { createFlywheel } from "../../world/flywheel.ts";
 import { seedOf } from "../../world/motions.ts";
 import { METERS_PER_UNIT } from "../../world/roomFrame.ts";
@@ -39,6 +39,8 @@ type Options = {
   stage: Stage; room: StageRoom; shading: Shading; flashes: ReturnType<typeof createFlashes>; amount: number; wanted: (effect: string) => boolean;
   /** Je Bild gefragt: Zeigt der Schalter diesen Effekt gerade? */ allowed?: (effect: string) => boolean;
 };
+/** Licht ohne Ort und Richtung */
+const isAmbient = (l: Light) => (l as { isAmbientLight?: boolean }).isAmbientLight === true || (l as { isHemisphereLight?: boolean }).isHemisphereLight === true;
 const release = (running: readonly Running[]) => { for (const { effect } of running) { effect.object.removeFromParent(); effect.dispose(); } };
 
 /** Scheitert ein Effekt, sind auch die schon gebauten wieder weg. */
@@ -124,6 +126,14 @@ function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allo
     lamp.color.copy(tone.multiplyScalar(1 / sum));
   };
 
+  /** „glow“ schätzt alle Lampen am Knoten. Im Hauptpass rechnet ein Effekt sie selbst, mit Schatten, ihm fehlt nur das Raumlicht ohne Richtung. */
+  const lightFor = ({ layer, air }: Effect, lights: readonly Light[], origin: Vector3) => {
+    const at = layer === "glow" ? origin : air;
+    if (!at) return;
+    sampleLights(layer === "glow" ? lights : lights.filter(isAmbient), at, light);
+    addAir(room.group, at, light.ambient);
+  };
+
   let last: number | undefined;
   return {
     root,
@@ -148,7 +158,7 @@ function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allo
           r.turns = phase.turns;
         }
         locate(r.node, r.origin, r.direction);
-        if (effect.layer === "glow") { sampleLights(lights, r.origin, light); addAir(room.group, r.origin, light.ambient); }
+        lightFor(effect, lights, r.origin);
         effect.update({ time, since: last === undefined ? time - effect.memory : Math.max(last, time - effect.memory), level: r.wheel.level(time) * (phase?.level ?? 1), hits, origin: r.origin, direction: r.direction, light });
         if (!allowed(r.effectName)) effect.object.visible = false;
         if (r.flash && effect.flash) {
