@@ -21,22 +21,22 @@ const EVERYWHERE = new Vector2(-2, -1), dataOf = ({ object }: Frame) => (object?
 const amountOf = uniform(0).onObjectUpdate((frame: Frame) => dataOf(frame).snow ?? 0) as unknown as F;
 const fromOf = uniform(EVERYWHERE).onObjectUpdate((frame: Frame) => dataOf(frame).snowFrom ?? EVERYWHERE) as unknown as V2;
 
-/** Kacheln je Meter: Flecken von 2 bis 5 cm und lockere Krümel. Das Muster hängt an der Figur in Bindehaltung, es wandert beim Gehen nicht. */
-const PATCHES = 5, CRUMBS = 18;
+/** Kacheln je Meter: Flecken von 3 bis 8 cm und lockere Krümel. Das Muster hängt an der Figur in Bindehaltung, es wandert beim Gehen nicht. */
+const PATCHES = 3.5, CRUMBS = 18;
 /** So dick (m) liegt voller Schnee: auf dem festen Leder der Mütze mehr als auf den Falten des Stoffs, dort ergäbe es Zacken */
 const THICK = { leather: 0.014, cloth: 0.007 };
 /** Wo Schnee liegen kann: 1 waagerecht und frei, 0 steil oder verdeckt. `rest` ist die Neigung in Bindehaltung, `now` die im Bild. */
 export const bedOf = (rest: F, now: F, ao: F): F => smoothstep(0.3, 0.85, rest).mul(smoothstep(0.1, 0.6, now)).mul(smoothstep(0.3, 0.75, ao)) as F;
 /** Flecken und Krümel aus ihren Höhen im Rauschen (0 bis 1). `near`: 1, wo man Krümel noch sieht */
-export const grainOf = (patch: F, crumb: F, near: F): F => patch.sub(0.5).mul(1.5).add(crumb.sub(0.5).mul(near).mul(0.8)) as F;
+export const grainOf = (patch: F, crumb: F, near: F): F => patch.sub(0.5).mul(1.15).add(crumb.sub(0.5).mul(near).mul(0.8)) as F;
 /** Ort im Rauschen */
 export const patternAt = (tiles: number): V3 => place.mul(tiles) as V3;
-/** Höhe des Schnees über dem Rand des Flecks, darunter ist der Stoff frei. `grain`: Flecken und Krümel um 0. */
-export const heapOf = (bed: F, grain: F, amount: F): F => bed.mul(1.5).sub(2.25).add(amount.mul(1.76)).add(grain) as F;
+/** Höhe des Schnees über dem Rand des Flecks, darunter ist der Stoff frei. Die Form der Figur zählt mehr als das Muster: Oben liegt er zusammenhängend, zum Hang hin franst er aus. `grain`: Flecken und Krümel um 0. */
+export const heapOf = (bed: F, grain: F, amount: F): F => bed.mul(2.1).sub(2.85).add(amount.mul(1.76)).add(grain) as F;
 /** Rand von frei nach bedeckt, davor einzelne Krümel. Beim Anwachsen beginnt er aus dem Nichts, und ohne Platz (`bed` 0) liegt auch bei voller Menge keiner. */
 export const coverOf = (heap: F, bed: F, crumb: F, near: F, amount: F): F => {
   const loose = smoothstep(-0.6, 0, heap).mul(smoothstep(0.58, 0.8, crumb)).mul(near).mul(0.65);
-  return smoothstep(0, 0.16, heap).max(loose).mul(smoothstep(0, 0.25, bed)).mul(smoothstep(0, 0.08, amount)) as F;
+  return smoothstep(-0.1, 0.26, heap).max(loose).mul(smoothstep(0, 0.25, bed)).mul(smoothstep(0, 0.08, amount)) as F;
 };
 
 const steep = normalGeometry as unknown as V3, high = positionGeometry as unknown as V3;
