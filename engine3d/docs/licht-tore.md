@@ -83,5 +83,8 @@ Fallender Schnee steht in `effekte.json` ([Schneefall](vertrag/effekte.md#schnee
 
 ## Klang
 
-- **Heute:** Wind, Schritte, Glocke, Schloss und beim Öffnen `tor-auf` aus der Demo. Das Zurückrollen ist stumm.
-- **Der Klang des Rads** braucht einen Baustein in `src/features/sound/blocks/` und einen Eintrag in `sounds.json`. Zähne, Ruck und Anschlag liest er aus `roll.ts` (`teethAt`, `WEDGE`, `HIT`). Zurück läuft dieselbe Rechnung rückwärts, das Signal ist `tore.fort` ohne `tore.offen`.
+- **Das Rad hat zwei eigene Klänge** (`src/features/sound/blocks/tore.ts`): `tor-rollt` beim Öffnen, `tor-rollt-zu` beim Schließen. Schwer und tief: Keil, Ruck, Grollen, Zahn um Zahn, Anschlag. Dahinter wird der Wind mit der Öffnung lauter.
+- **Jeder Schlag sitzt auf der Bewegung:** Zähne, Tempo und Anschlag kommen aus `roll.ts`. Wer das Rad schneller macht, ändert den Klang mit.
+- **Zurück läuft dieselbe Rechnung in umgekehrter Folge,** denn auch der Clip läuft rückwärts. Der schwere Schlag kommt am Ende, wenn das Rad in seinen Sitz fällt. Das Signal ist `tore.fort` ohne `tore.offen`.
+- **Der Startwert des Zufalls steht fest** (`SEED`). Er gehört zur ausgesuchten Hörprobe, mit einem anderen klingt das Tor anders.
+- Dazu kommen Wind, Schritte, Glocke und Schloss.
