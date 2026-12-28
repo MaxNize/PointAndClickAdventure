@@ -6,7 +6,7 @@ import { CUT, type Spot } from "./cracks.ts";
 export type Tint = readonly [r: number, g: number, b: number];
 export type Slope = readonly [x: number, y: number, z: number];
 /** Rückstrahlung mal Himmel: kaltes Silber. Dazu Glut von hell nach dunkel */
-const COLD: Tint = [0.155, 0.2, 0.3], WARM: Tint = [0.185, 0.2, 0.265], HAZE: Tint = [0.016, 0.022, 0.038], MIST: Tint = [0.085, 0.1, 0.142];
+const COLD: Tint = [0.155, 0.2, 0.3], WARM: Tint = [0.185, 0.2, 0.265], HAZE: Tint = [0.016, 0.022, 0.038], MIST: Tint = [0.048, 0.058, 0.086];
 const WHITE: Tint = [1, 0.5, 0.09], HOT: Tint = [1, 0.27, 0.035], EMBER: Tint = [0.42, 0.045, 0.006], COAL: Tint = [0.05, 0.007, 0.004], SOOT: Tint = [0.006, 0.005, 0.007];
 const mix = (a: Tint, b: Tint, t: number): Tint => [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * clamp(t)) as unknown as Tint;
 const add = (a: Tint, b: Tint, t: number): Tint => [0, 1, 2].map((k) => a[k] + b[k] * t) as unknown as Tint;

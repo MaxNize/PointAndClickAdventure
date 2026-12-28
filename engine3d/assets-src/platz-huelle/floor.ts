@@ -15,7 +15,7 @@ const path = (x: number, z: number) => smooth(1.5 + 2.5 * smooth(RING_Z, 9, z), 
 
 /** Oberseite einer Platte, x0, z0, x1, z1. Im Tor so fein, dass die Lichtkante scharf bleibt. */
 export function slab(floor: Masonry, noise: Noise, [x0, z0, x1, z1]: readonly [number, number, number, number], y: number, { tone = 0, dirt = 0, wear = 0 }: Look): void {
-  const step = z1 > 17 && z0 < 21 ? 0.13 : 0.3, nx = Math.max(1, Math.round((x1 - x0) / step)), nz = Math.max(1, Math.round((z1 - z0) / step));
+  const step = z1 > 17 && z0 < 21 ? 0.08 : 0.3, nx = Math.max(1, Math.round((x1 - x0) / step)), nz = Math.max(1, Math.round((z1 - z0) / step));
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const a = x0 + ((x1 - x0) * i) / nx, b = x0 + ((x1 - x0) * (i + 1)) / nx, c = z0 + ((z1 - z0) * j) / nz, d = z0 + ((z1 - z0) * (j + 1)) / nz;
     const look = (x: number, z: number): Look => { const worn = path(x, z) * (0.75 + 0.5 * noise(x * 1.1, z * 0.5, 3)), dust = smooth(0.45, 0.75, noise(x * 1.6, z * 1.6, 7)) * (1 - path(x, z)); return { tone: clamp(tone + 0.4 * worn - 0.12, -1, 1), wear: clamp(wear + 0.3 * worn), dirt: clamp(dirt * (1 - worn) + 0.5 * dust) }; };

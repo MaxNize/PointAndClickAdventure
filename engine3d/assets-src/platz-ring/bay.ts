@@ -49,6 +49,9 @@ function close(m: Masonry, f: Frame, b: BaySpec, { inner, gap, v0, v1 }: { inner
     // Dunkler Grund in der Lagerfuge
     const [u0, u1] = [s * (inner + 0.08), s * b.side];
     if (b.top((u0 + u1) / 2) > v1 + 0.5) m.quad([f(u0, v1 - 0.02, -0.3), f(u1, v1 - 0.02, -0.3), f(u1, v1 + 0.032, -0.3), f(u0, v1 + 0.032, -0.3)], away, { tone: -1, dirt: 0.8 });
+    // Dasselbe in der Laibung, dort blickt man quer durch die Mauer.
+    const side = f(-s, 0, 0), at = s * (inner + 0.06), end = -b.deep + 0.02;
+    if (b.top(s * inner) > v1 + 0.5) m.quad([f(at, v1 - 0.02, end), f(at, v1 - 0.02, -0.04), f(at, v1 + 0.032, -0.04), f(at, v1 + 0.032, end)], [side[0] - o[0], 0, side[2] - o[2]], { tone: -1, dirt: 0.8 });
     // Kämpferstein: Die Lage weicht den Keilsteinen aus, unter dem Bogenansatz bliebe sonst ein Zacken offen.
     if (low && b.top(s * inner) >= b.spring + 0.3) m.block(f, s < 0 ? [-inner - 0.04, -b.half] : [b.half, inner + 0.04], [v0, b.spring + 0.03], { from: -b.deep, to: 0.02, tone: 0.1 });
   }

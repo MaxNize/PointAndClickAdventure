@@ -27,7 +27,7 @@ function shatter(line: readonly P[], roll: () => number, times: number): P[] {
 export type Spot = { /** Abstand zur Mitte in halben Breiten, am Rand 1 */ n: number; /** halbe Breite (m) */ w: number; /** Abstand zum Rand (m) */ d: number; /** Richtung zum Riss */ dx: number; dy: number; /** Maschenweite hier (m). Wächst stetig mit dem Abstand, sonst zerfällt das Netz in endlos dünne Dreiecke. */ mesh: number };
 type Node = { x: number; y: number; w: number };
 /** Grenzen im Querschnitt, in halben Breiten: Kern der Glut, Fuß der Wand, Rand, gebrochene Kante */
-export const CUT = { core: 0.12, foot: 0.5, rim: 1, chip: 1.55 } as const;
+export const CUT = { core: 0.06, foot: 0.5, rim: 1, chip: 1.55 } as const;
 /** Wie tief die Stelle unter der Oberfläche liegt (m). Die Wand ist steil, die Glut wölbt sich zur Mitte leicht auf. */
 export function profile(n: number, w: number): number {
   const chip = Math.min(0.32, 0.3 * w), deep = 0.35 + 1.5 * w;
@@ -60,7 +60,7 @@ export function cracks(kit: Kit, roll: () => number): { lines: Node[][]; near(x:
       if (far / w < best.n) Object.assign(best, { n: far / w, w });
       if (far - w < best.d) Object.assign(best, { d: far - w, dx: px / (far || 1), dy: py / (far || 1) });
     }
-    if (best.n < 4) best.n = Math.max(0, best.n + ragged(x, y) * smooth(0.12, 0.5, best.w) * smooth(0, 0.7, best.n));
+    if (best.n < 4) best.n = Math.max(0, best.n + ragged(x, y) * smooth(0.12, 0.5, best.w) * smooth(-0.4, 0.6, best.n));
     return best;
   };
   return { lines, near };

@@ -42,7 +42,7 @@ function passage(m: Masonry, roll: () => number): void {
 
 export default defineAsset({
   id: "platz-ring",
-  budget: { triangles: 150000, size: [58, 24, 41], tolerance: 6 },
+  budget: { triangles: 160000, size: [58, 24, 41], tolerance: 6 },
   build(kit) {
     kit.ambient(false);
     const flanks = new Masonry(), rear = new Masonry(), roll = kit.rng("tor");
