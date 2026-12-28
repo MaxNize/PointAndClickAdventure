@@ -47,6 +47,14 @@ function sleeveAt(arm: Arm, side: Side): Surface {
     return p.addScaledVector(p.clone().sub(v3(0.065, 1.267, -0.002)).normalize(), LAP * smooth(0.5, 0.15, k));
   };
 }
+/**
+ * Zwickel: ein kurzes Rohr innen im Ärmel, das ein Stück in den Rumpf reicht. Geht der Arm hoch, öffnet sich die Achsel, und dahinter liegt
+ * dann dunkler Stoff statt des Raums. `v` 0 im Rumpf, 1 im Ärmel.
+ */
+function gusset(at: Surface): Surface {
+  const middle = (v: number) => Array.from({ length: 12 }, (_, i) => at(i / 12, v)).reduce((sum, p) => sum.add(p), v3(0, 0, 0)).divideScalar(12), into = v3(-0.012, -0.004, 0);
+  return (u, v) => { const w = TUCK + 0.2 * Math.max(0, v - 0.25) / 0.75, p = at(u, w), c = middle(w); return p.addScaledVector(c.sub(p).normalize(), mix(0.0035, 0.0006, smooth(0, 0.8, -Math.sin(u * Math.PI * 2)))).addScaledVector(into, Math.max(0, 0.25 - v) / 0.25); };
+}
 /** Am Armloch sind die Fäden vorn, außen und in der Achsel verschieden lang. Jede Spalte misst deshalb ihre eigene Länge vom Saum her. */
 function evenWeave(net: Net, from: number, cols: number): void {
   const at = (i: number) => v3(net.position[i * 3]!, net.position[i * 3 + 1]!, net.position[i * 3 + 2]!), rows = (net.count - from) / cols;
@@ -66,6 +74,7 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing): 
       return t > 1.7 ? around(arm, side, a, t, (groove((END - t) * 0.212 - 0.021) + 0.0006 * smooth(0.0225, 0.0195, (END - t) * 0.212)) * 0.9) : smoothArm(u, w);
     }), { closed: true });
     evenWeave(cloth, from, COLS + 1);
+    lining.grid(24, 8, hand(gusset(smoothArm)), { closed: true });
     // Boden im Ärmel. Er endet erst im Inneren des Handgelenks: Dreht sich die Hand, bliebe sonst neben ihr ein Spalt, durch den man in den Raum sieht.
     const wrist = (u: number, t: number) => { const a = u * Math.PI * 2; return arm.at(t).addScaledVector(arm.x, Math.sin(a) * 0.0002).addScaledVector(arm.z(t), Math.cos(a) * 0.0002); };
     lining.grid(24, 3, hand((u, v) => around(arm, side, u * Math.PI * 2, 1.73, -0.0032).lerp(wrist(u, 1.69), v)), { closed: true });
