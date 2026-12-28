@@ -12,6 +12,8 @@ export type SlotStorage = { getItem(key: string): string | null; setItem(key: st
  * muss auch ein anderer Tab im selben Spiel weiter sein als der Stand in `vorher`, damit er ihn dort ersetzt.
  */
 export const SHORT_GAME_MS = 5 * 60_000;
+/** So beginnt die Nummer (`run`) jedes Durchgangs, den ein Tester mit einer Szene oder Datei begonnen hat (src/dev). */
+export const TEST_RUN = "test-";
 /** Wohin der bisherige automatische Stand geht, bevor ihn ein neuer ersetzt */
 export type KeepAs = "vorher" | "raum";
 
@@ -44,8 +46,16 @@ export function createSlots({ storage, game }: { storage: SlotStorage | undefine
     if (read.ok) return read.record.playedMs;
     return read.error.code === "stand.unreadable" ? -1 : Infinity;
   }
-  /** Bleibt am Platz liegen, was dort steht? Ein beschädigter Stand verdrängt keinen brauchbaren, ein kurzes Spiel in `vorher` kein längeres. */
+  function isTest(text: string): boolean {
+    const read = readRecord(text, game);
+    return read.ok && read.record.run.startsWith(TEST_RUN);
+  }
+  /**
+   * Bleibt am Platz liegen, was dort steht? Ein beschädigter Stand verdrängt keinen brauchbaren, in `vorher` ein kurzes Spiel kein längeres
+   * und der Versuch eines Testers gar keinen: Mit `?szene=` beginnt jedes Neuladen einen weiteren.
+   */
   function stays(there: string, old: string, keep: KeepAs): boolean {
+    if (keep === "vorher" && isTest(old)) return true;
     const played = playedIn(old);
     return played < (keep === "vorher" ? SHORT_GAME_MS : 0) && playedIn(there) > played;
   }
