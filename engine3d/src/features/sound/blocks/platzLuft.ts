@@ -1,6 +1,6 @@
-// Die Luft am Platz (Kapitel 1): draußen vor dem Tor und eine Nacht mit ein wenig Wind. Die Klangfarben sind nach
+// Die Luft am Platz (Kapitel 1): draußen vor dem Tor, eine Nacht mit ein wenig Wind, und fern setzt eine Lanze auf. Die Klangfarben sind nach
 // Hörproben angenommen. Wann etwas erklingt, steht in kapitel1/world3d/platz/sounds.json.
-import { bandNoise, between, filter, mix, shape, type Rng, type Take } from "../dsp.ts";
+import { bandNoise, between, createRng, filter, mix, modes, puff, shape, type Rng, type Take } from "../dsp.ts";
 import { breath } from "./festsaal.ts";
 import { murmur } from "./gang.ts";
 import type { Block, BlockSet } from "./types.ts";
@@ -57,6 +57,18 @@ const CROWS = [
   [0.7, 0.2, 0.16], [2.5, 0.75, 0.1], [4.35, 0.3, 0.2], [6.3, 0.7, 0.13], [8.2, 0.25, 0.17], [10.1, 0.6, 0.1], [12, 0.15, 0.18], [14.1, 0.8, 0.12], [16, 0.35, 0.2], [18.2, 0.65, 0.12],
 ] as const;
 
+/** Zwei Fassungen, die beiden Stöße der Hörprobe */
+function lance({ rate, length, variant }: Take): Float32Array[] {
+  // Genau diese zwei Stöße sind angenommen, deshalb ein fester Startwert.
+  const rng = createRng(91), sides: Sides = [new Float32Array(length), new Float32Array(length)], bangs = [0, 1].map(() => puff(rate, rng, 0.05, [600, 2600], 0.0006, 0.008));
+  const hit = new Float32Array(rate);
+  mix(hit, rate, modes(rate, [[212, 0.8, 0.05], [468, 0.5, 0.045], [1130, 0.28, 0.07], [2350, 0.1, 0.11]], 0.7), 0, 0.5);
+  mix(hit, rate, bangs[variant]!, 0, 0.5);
+  // Weit weg, die Mauern antworten zweimal. Jede Stufe wird aus der vorigen gefiltert.
+  for (const [hz, at, gain, place] of [[1700, 0, 0.5, 0.74], [900, 0.11, 0.17, 0.2], [600, 0.27, 0.1, 0.6]] as const) { filter(hit, rate, "high", hz); pan(sides, rate, hit, at, gain, place, false); }
+  return sides.map((x, right) => walls(x, rate, right, 0.5, 0.8, 1300, false));
+}
+
 const around = (about: string, seconds: number, level: number, render: (t: Take) => Float32Array[]): Block => ({ kind: "loop", about, seconds, level, rate: RATE, render });
 export const SQUARE_AIR: BlockSet = {
   // Die Krähen ragen weit heraus. Die übliche Grenze für Schleifen drückte sie platt.
@@ -80,4 +92,5 @@ export const SQUARE_AIR: BlockSet = {
       return walls(side, t.rate, right, 0.3, 0.6, 1500, true);
     });
   }),
+  "lanze-setzt-auf": { kind: "hit", about: "Der Schaft einer Lanze setzt auf Stein, weit weg, die Mauern antworten", seconds: 2.7, variants: 2, level: 0.3, rate: 44100, render: lance },
 };

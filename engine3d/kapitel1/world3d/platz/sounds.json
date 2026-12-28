@@ -1,5 +1,12 @@
 {
   "schemaVersion": 1,
+  "phases": {
+    "klang-wache": {
+      "rpm": 0.5,
+      "upSec": 0,
+      "downSec": 0
+    }
+  },
   "signals": {
     "klang-lied": {
       "when": {
@@ -129,6 +136,49 @@
           "sound": "wind-nacht"
         }
       ]
+    },
+    "klang-lanze": {
+      "when": {
+        "all": [
+          {
+            "not": {
+              "flag": "k1.s2.nacht"
+            }
+          },
+          {
+            "not": {
+              "flag": "szene.platz-ankunft"
+            }
+          },
+          {
+            "not": {
+              "flag": "szene.gebet"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "flag": "gebet.beginnt"
+                }
+              },
+              {
+                "flag": "gebet.gesprochen"
+              }
+            ]
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "lanze"
+        },
+        {
+          "do": "sound",
+          "sound": "lanze-wieder"
+        }
+      ]
     }
   },
   "sounds": {
@@ -176,6 +226,22 @@
     "boden": {
       "sound": "boden-stein",
       "gain": 0.5
+    },
+    "lanze": {
+      "sound": "lanze-setzt-auf",
+      "gain": 0.24,
+      "phase": "klang-wache",
+      "at": [
+        0.35
+      ]
+    },
+    "lanze-wieder": {
+      "sound": "lanze-setzt-auf",
+      "gain": 0.21,
+      "phase": "klang-wache",
+      "at": [
+        0.3725
+      ]
     }
   }
 }

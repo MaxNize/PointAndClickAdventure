@@ -1,18 +1,18 @@
-// Die Luft am Platz: Im Tor reißt alles von draußen mit dem Tageslicht ab, nachts bleibt nur ein wenig Wind. Gespielt in der echten Regie.
+// Die Luft am Platz: Im Tor reißt alles von draußen mit dem Tageslicht ab, nachts bleibt nur ein wenig Wind, und am Tag setzt selten eine Wache ihre Lanze auf. Gespielt in der echten Regie.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MID } from "../../assets-src/platz-huelle/plan.ts";
 import { direct } from "../features/director/scenes/testScenes.ts";
 import { lookOf, type Key } from "../features/director/track.ts";
 import { BLOCKS, renderBlock } from "../features/sound/blocks/index.ts";
-import { planRoom } from "../features/sound/cues.ts";
+import { passed, planRoom } from "../features/sound/cues.ts";
 import { filter, peakOf, rmsOf } from "../features/sound/dsp.ts";
 import { createRoomDrives } from "./drives.ts";
 import { content, roomOf, worlds } from "./kapitel1Stage.ts";
 import { playWorld } from "./testPassages.ts";
 
 type V3 = readonly [number, number, number];
-const ROOM = "platz", SCENE = "platz-ankunft", FIRES = ["feuer-1", "feuer-3", "feuer-5", "feuer-6"], DAY = [...FIRES, "incendium", "lied", "wind"], room = worlds.get(ROOM)!, { loops } = planRoom(room);
+const ROOM = "platz", SCENE = "platz-ankunft", FIRES = ["feuer-1", "feuer-3", "feuer-5", "feuer-6"], DAY = [...FIRES, "incendium", "lied", "wind"], room = worlds.get(ROOM)!, { loops, timed } = planRoom(room);
 const marks = room.scenes[SCENE]!.marks as Record<string, number>;
 /** So lange verklingt ein Dauerklang, dessen Drive ausgeht (`fade` in features/sound/index.ts) */
 const FADE = 0.6;
@@ -112,8 +112,8 @@ test("FA-E-36: Wer mitten auf dem Platz lädt oder in den Raum zurückkehrt, hö
 });
 
 /** Anteile je Oktave ab 60 Hz in dB, gemessen an den angenommenen Hörproben */
-const ACCEPTED = { "tor-stille-a-bricht-ab": [-37.4, -23.8, -14.5, -10.4, -8.2, -7.6, -17.6], "nacht-platz-a-nur-wind": [-10.7, -8, -8.8, -12.1, -17.6, -25.2, -34.1] };
-test("FA-E-36: Draußen vor dem Tor und die Nacht am Platz haben die Klangfarbe der angenommenen Hörproben", () => {
+const ACCEPTED = { "tor-stille-a-bricht-ab": [-37.4, -23.8, -14.5, -10.4, -8.2, -7.6, -17.6], "nacht-platz-a-nur-wind": [-10.7, -8, -8.8, -12.1, -17.6, -25.2, -34.1], "lanze-setzt-auf": [-45.5, -30.7, -22.3, -12.1, -7, -7.4, -17.5] };
+test("FA-E-36: Draußen vor dem Tor, die Nacht am Platz und die Lanze haben die Klangfarbe der angenommenen Hörproben", () => {
   const edges = [60, 125, 250, 500, 1000, 2000, 4000, 8000];
   for (const [name, wanted] of Object.entries(ACCEPTED)) {
     const { rate, channels } = renderBlock(name), all = rmsOf(channels);
@@ -128,4 +128,27 @@ test("FA-E-36: Draußen ragen die Krähen heraus und kommen oft genug, die Nacht
   // Die Schleife setzt irgendwo ein und läuft nur bis zum Abreißen.
   for (const [i, s] of loudAt.entries()) assert.ok((loudAt[i + 1] ?? loudAt[0]! + sec) - s < marks["im-tor"]!, `keine Krähe nach ${s} s`);
   assert.ok(loud("draussen") > loud("wind") + 3 && loud("wind-nacht") < loud("wind") - 6, `${loud("draussen")}, ${loud("wind")}, ${loud("wind-nacht")}`);
+});
+
+const LANCE = ["lanze", "lanze-wieder"];
+test("FA-E-36: Am Platz setzt alle zwei Minuten fern eine Lanze auf, zweimal kurz nacheinander, wie in der Hörprobe", () => {
+  assert.deepEqual(timed.map((c) => c.key), LANCE);
+  const drives = createRoomDrives(room, roomOf(ROOM)), times: { key: string; at: number }[] = [], turnsAt = () => drives.phase("klang-wache").turns;
+  drives.sync({ flags: new Set(["platz.betreten"]), inventory: new Map() }, { snap: true });
+  for (let i = 0, before = turnsAt(); i < 300 * 30; i++) {
+    drives.update(1 / 30);
+    const now = turnsAt();
+    for (const { key, def } of timed) if (drives.isOn("sounds", key) && def.at!.some((at) => passed(before, now, at))) times.push({ key, at: i / 30 });
+    before = now;
+  }
+  assert.deepEqual(times.map((x) => x.key), [...LANCE, ...LANCE, ...LANCE].slice(0, times.length));
+  assert.ok(times.length >= 4 && Math.abs(times[1]!.at - times[0]!.at - 2.7) < 0.1 && Math.abs(times[2]!.at - times[0]!.at - 120) < 0.1, JSON.stringify(times));
+});
+test("FA-E-36: In Ankunft, Gebet, Gespräch und Nacht bleibt die Lanze still, und was schon klingt, ist bald verklungen", () => {
+  const on = (...flags: string[]) => { const d = createRoomDrives(room, roomOf(ROOM)); d.sync({ flags: new Set(flags), inventory: new Map() }, { snap: true }); return LANCE.filter((k) => d.isOn("sounds", k)); };
+  for (const flags of [["platz.betreten"], ["platz.betreten", "gebet.beginnt", "gebet.vorbei", "gebet.gesprochen"]]) assert.deepEqual(on(...flags), LANCE);
+  for (const flags of [[`szene.${SCENE}`], ["szene.gebet"], ["szene.gebet", "gebet.beginnt", "gebet.vorbei", "gebet.gesprochen"], ["gebet.beginnt"], ["gebet.beginnt", "gebet.vorbei"], NIGHT]) assert.deepEqual(on(...flags), [], flags.join(", "));
+  for (const variant of [0, 1]) { const { rate, channels } = renderBlock("lanze-setzt-auf", variant), part = (from: number, to: number) => peakOf(channels.map((c) => c.subarray(from * rate, to * rate))); assert.ok(db(part(1, 2.7) / part(0, 1)) < -40, `Fassung ${variant}: ${db(part(1, 2.7) / part(0, 1)).toFixed(0)} dB`); }
+  // Weit weg: leiser als Vitas Schritte
+  assert.ok(loud("lanze") < loud("boden") - 3, `${loud("lanze")}, ${loud("boden")}`);
 });
