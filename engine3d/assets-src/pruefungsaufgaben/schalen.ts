@@ -32,7 +32,10 @@ function card(kit: Kit): Object3D[] {
   const w = 0.106, h = 0.066, lean = 17, put = (g: BufferGeometry) => kit.place(g, { at: [0.247, 0, 0.052], rotate: [0, 7, 0] }), front = (g: BufferGeometry) => kit.place(g, { rotate: [-lean, 0, 0], at: [0, 0.0008, 0.0195] }), back = (g: BufferGeometry) => kit.place(g, { rotate: [lean, 0, 0], at: [0, 0.0008, -0.0195] });
   const leaf = () => kit.place(kit.refine(kit.bevelBox(w, h, 0.0012, { bevel: 0 }), 0.02), { at: [0, h / 2, 0] });
   const words = [["Trennen", 0.0415], ["und verbinden.", 0.0195]].flatMap(([text, y], i) => script(text as string, [0, y as number], { size: 0.0071, align: "center", hand: 0.06, slant: 0.18, random: kit.rng(`zettel-${i}`) }).strokes.map((s) => kit.tube(s.map(([x, y]): V3 => [x, y, 0.0012]), 0.0008, { radial: 4, bend: 0 })));
-  return [kit.mesh(kit.paint(put(kit.merge(front(leaf()), back(leaf()))), { tone: 0.85, dirt: 0.05 }), "papier"), kit.mesh(put(front(kit.merge(...words))), "schnitt", { castShadow: false })];
+  // Gemalt in kühlem Grau: Als Papier wäre die Karte im Licht des Tranks kräftiger gelb als der Schwefel
+  const paper = kit.paintColor(kit.paintColor(put(kit.merge(front(leaf()), back(leaf()))), "#4b4654"), "#a7a09c", { where: ([x, y], [, , c]) => Math.max(0, c) * (0.86 + 0.14 * kit.noise(x * 40, y * 40, 3)) });
+  paper.userData.painted = true;
+  return [kit.mesh(paper, "bild"), kit.mesh(put(front(kit.merge(...words))), "schnitt", { castShadow: false })];
 }
 export const bowls = (kit: Kit): Object3D[] => [...pewter(kit), ...iron(kit), ...burner(kit), ...card(kit)];
 
@@ -40,7 +43,12 @@ export const bowls = (kit: Kit): Object3D[] => [...pewter(kit), ...iron(kit), ..
 export function copper(kit: Kit): Object3D {
   const turns = 4.5, r = 0.0225, wire = 0.0058, n = 90, at = (i: number): V3 => { const t = i / n, a = t * turns * 2 * Math.PI; return [(t - 0.5) * 0.058, r + wire + 0.0002 + Math.cos(a) * r, Math.sin(a) * r]; };
   const coil = kit.tube(Array.from({ length: n + 1 }, (_, i) => at(i)), wire, { radial: 9, bend: 0 });
-  return kit.mesh(kit.paint(kit.paintWear(coil, { amount: 0.5, dirt: 0.1 }), { wear: 0.7, tone: 0.35, where: ([, y]) => Math.max(0, y / 0.05 - 0.2) }), "kupfer");
+  // Gemalt: Neben dem grünen Trank spiegelte blankes Kupfer grün und wäre vom Zinn kaum zu unterscheiden
+  kit.paintColor(coil, "#4a2014");
+  kit.paintColor(coil, "#b0552b", { where: ([, y], [, b, c]) => 0.25 + 8 * y + 0.35 * b + 0.25 * c });
+  kit.paintColor(coil, "#f0a274", { where: (_, [a, b, c]) => Math.max(0, 0.95 * b - 0.3 * a + 0.2 * c - 0.42) });
+  coil.userData.painted = true;
+  return kit.mesh(coil, "bild");
 }
 export function tin(kit: Kit): Object3D {
   const bar = kit.extrude([[-0.0145, -0.012], [0.0145, -0.012], [0.0105, 0.0125], [-0.0105, 0.0125]], { depth: 0.084, bevel: 0.003, segments: 2, rim: 0, center: true });

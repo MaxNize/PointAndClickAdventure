@@ -1,5 +1,5 @@
 // Der Schwefel in jedem Stand der Aufgabe. Alles liegt um die Mitte der rechten Schale, `FLOOR` ist ihr Boden. Fest ist er gemalt (`bild`), damit er
-// im silbernen Licht gelb bleibt, weich und rein leuchtet er schwach. Je Form ein `pivot:` am Schalenboden: Dort schrumpft und wächst sie (beigabe.json).
+// im silbernen Licht gelb bleibt, ebenso weich. Nur das reine Stück leuchtet schwach. Je Form ein `pivot:` am Schalenboden: Dort schrumpft und wächst sie (beigabe.json).
 import type { BufferGeometry, Object3D } from "three";
 import { rng } from "../kit/paint.ts";
 import type { V3 } from "../kit/solid.ts";
@@ -8,7 +8,7 @@ import { FLOOR, OVAL, RIGHT, RIM } from "./masse.ts";
 
 const own = (g: BufferGeometry): BufferGeometry => Object.assign(g, { userData: { ...g.userData, painted: true } });
 type Tones = { dark: string; mid: string; light: string; dust: string };
-const RAW: Tones = { dark: "#4e3c10", mid: "#a3841f", light: "#d6be3f", dust: "#cdc07c" };
+const RAW: Tones = { dark: "#4e3c10", mid: "#b8961c", light: "#ecd445", dust: "#d6c987" };
 const DEAD: Tones = { dark: "#1d1916", mid: "#625e5c", light: "#9a9692", dust: "#a7a29a" };
 /** Gemaltes Licht: oben und zur linken Seite hell, unten und am Schalenboden dunkel, dazu matter Staub */
 function painted(kit: Kit, g: BufferGeometry, { dark, mid, light, dust }: Tones, seed: number, floor = 0): BufferGeometry {
@@ -38,7 +38,7 @@ export function lump(kit: Kit): Object3D {
   const g = kit.deform(ball, (p) => { const k = 0.84 + 0.36 * kit.noise(p.x * 15 + 5, p.y * 15, p.z * 15) - 0.1 * Math.max(0, 1 - crack(p.x, p.y, p.z) / 0.045); p.x *= k; p.z *= k * OVAL; p.y = Math.max(0.001, p.y * k); });
   painted(kit, g, DEAD, 8);
   kit.paintColor(g, "#7d6a22", { where: ([x, y, z]) => 0.35 * Math.max(0, 1 - crack(x, y, z) / 0.07) });
-  return kit.mesh(own(kit.paintColor(g, "#120e0c", { where: ([x, y, z]) => 1.1 * Math.max(0, 1 - crack(x, y, z) / 0.035) })), "bild");
+  return kit.mesh(own(kit.paintColor(g, "#120e0c", { where: ([x, y, z]) => 1.1 * Math.max(0, 1 - crack(x, y, z) / 0.055) })), "bild");
 }
 
 /** Weich: zäh wie Honig, mit Falten vom Rühren und zwei Blasen */
@@ -49,7 +49,12 @@ export function honey(kit: Kit): Object3D[] {
   // Dunklere Schlieren: am Rand, wo die Masse dünn ist, und in der Falte vom Rühren
   const streak = (points: V3[], thick: number) => kit.tube(points, thick, { radial: 6, bend: 0.01, taper: (t) => 0.35 + 1.3 * Math.sin(Math.PI * t) }), edge = kit.tube(kit.circle(0.0995, 60).map(([x, z]): V3 => [x, 0.026, z * OVAL]), 0.0027, { closed: true, radial: 7 });
   const swirl = streak(Array.from({ length: 34 }, (_, i): V3 => { const t = i / 33, a = 0.6 + t * 8.2, r = 0.012 + 0.066 * t; return [Math.cos(a) * r, 0.0345 + wave(Math.cos(a) * r, Math.sin(a) * r) - 0.004 * t, Math.sin(a) * r * OVAL]; }), 0.0019);
-  return [kit.mesh(body, "leuchten-flamme", { castShadow: false }), kit.mesh(kit.merge(edge, swirl), "leuchten-glut", { castShadow: false }), kit.mesh(kit.merge(bubble(-0.036, 0.02, 0.021), bubble(0.03, -0.03, 0.015)), "leuchten-gold", { castShadow: false })];
+  // Gemalt: Als Leuchtmaterial spiegelte die flache Masse aus der Dialogkamera das weiße Fenster statt gelb zu sein
+  const light = (g: BufferGeometry, [deep, warm, bright]: readonly [string, string, string]) => own(kit.paintColor(kit.paintColor(kit.paintColor(g, deep), warm, { where: ([x, , z]) => 1.25 - Math.hypot(x, z / OVAL) / 0.12 }), bright, { where: (_, [a, , c]) => Math.max(0, 0.12 - 3.4 * a + 1.2 * c) }));
+  return [
+    kit.mesh(light(body, ["#8f4c08", "#dd9317", "#ffd45c"]), "bild", { castShadow: false }), kit.mesh(light(kit.merge(edge, swirl), ["#7a3705", "#b4620c", "#d98a1e"]), "bild", { castShadow: false }),
+    kit.mesh(light(kit.merge(bubble(-0.036, 0.02, 0.021), bubble(0.03, -0.03, 0.015)), ["#a35a0a", "#eaa62c", "#ffe48a"]), "bild", { castShadow: false }),
+  ];
 }
 
 const flake = (kit: Kit, at: V3, r: number, turn: number) => kit.place(kit.deform(kit.lathe([[0, 0.0022], [r, 0], [0, -0.002]], { segments: 7, bevel: 0 }), (p) => { p.x *= 1 + 0.6 * kit.noise(turn, p.z * 90, 2); }), { at, rotate: [0, turn, 0] });
@@ -83,7 +88,10 @@ export function veins(kit: Kit): Object3D {
 export function brim(kit: Kit): Object3D {
   const at = (a: number, r: number, y: number): V3 => [Math.cos(a) * r, y, Math.sin(a) * r * OVAL], ring = kit.circle(1, 72).map(([x, z]) => at(Math.atan2(z, x), RIM.r - 0.002, RIM.y - FLOOR + 0.0004));
   const tongues = Array.from({ length: 15 }, (_, i) => { const a = i * 0.4189 + 0.2 * kit.noise(i, 4, 2), long = 0.012 + 0.024 * kit.noise(i * 3, 1, 7); return kit.tube([at(a, RIM.r - 0.004, RIM.y - FLOOR + 0.0002), at(a + 0.02, RIM.r - 0.017, RIM.y - FLOOR - 0.003), at(a + 0.04, RIM.r - 0.019 - long * 0.7, RIM.y - FLOOR - 0.003 - long * 0.72)], 0.0021, { radial: 5, bend: 0.004, taper: (t) => 1.2 - t }); });
-  return kit.mesh(kit.merge(kit.tube(ring, 0.0024, { closed: true, radial: 7 }), ...tongues), "leuchten-gold", { castShadow: false });
+  const gold = kit.paintColor(kit.merge(kit.tube(ring, 0.0024, { closed: true, radial: 7 }), ...tongues), "#8c4f0e");
+  // Gemalt aus demselben Grund wie die weiche Masse: Der Rand soll warm sein, nicht fensterblau
+  kit.paintColor(gold, "#e9a232", { where: (_, [, b, c]) => 0.35 + 0.6 * b + 0.4 * c });
+  return kit.mesh(own(kit.paintColor(gold, "#ffe0a0", { where: ([x, , z], [, b]) => Math.max(0, b - 0.55) * 1.6 * (0.35 + 0.65 * kit.noise(x * 60, 1, z * 60)) })), "bild", { castShadow: false });
 }
 
 /** Flamme des Brenners, um ihren Docht gebaut */

@@ -161,7 +161,6 @@
         { "do": "pose", "motion": "r05-weich-kommt" },
         { "do": "pose", "motion": "r05-weich-geht" },
         { "do": "pose", "motion": "r05-flamme-brennt" },
-        { "do": "glow", "node": "pivot:r05-weich", "on": 0.32, "off": 0, "ms": 900, "offMs": 300, "pulse": { "hz": 0.35, "depth": 0.25 } },
         { "do": "glow", "node": "pivot:r05-flamme", "on": 0.7, "off": 0, "ms": 200, "flicker": { "hz": 7, "depth": 0.3 } }
       ]
     },
@@ -183,7 +182,7 @@
         { "do": "show", "node": "part:r05-rein", "fadeMs": 450 },
         { "do": "pose", "motion": "r05-rein-kommt" },
         { "do": "pose", "motion": "r05-rein-geht" },
-        { "do": "glow", "node": "part:r05-rein", "on": 0.42, "off": 0, "ms": 1300 }
+        { "do": "glow", "node": "part:r05-rein", "on": 0.15, "off": 0, "ms": 1300 }
       ]
     },
     "r05-gold": {
@@ -191,7 +190,7 @@
         { "do": "show", "node": "part:r05-gold", "fadeMs": 450 },
         { "do": "pose", "motion": "r05-gold-rand" },
         { "do": "pose", "motion": "r05-gold-adern" },
-        { "do": "glow", "node": "part:r05-gold", "on": 0.5, "off": 0, "ms": 1500 }
+        { "do": "glow", "node": "pivot:r05-goldadern", "on": 0.26, "off": 0, "ms": 1500 }
       ]
     }
   }
