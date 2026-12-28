@@ -269,8 +269,93 @@
     "raetsel-r08-spiel": {
       "on": "dialog",
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 }] }
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 }]
+        }
       ]
+    },
+    "nachklang-ende": {
+      "on": "cutscene",
+      "ui": false,
+      "back": "stay",
+      "marks": { "fenster": { "when": { "flag": "k1.s2.fenster" } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.4, 1.45, 5.4], "target": [3, 1.05, 1], "fov": 38 },
+            { "t": 5, "position": [3.3, 1.45, 5.3], "target": [2.8, 1.05, 1], "fov": 38 }
+          ]
+        },
+        {
+          "after": 5.3,
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.76, 1.16, 2.68], "target": [3.64, 1, 0.38], "fov": 35, "blur": 0.35 },
+            { "t": 4, "position": [3.74, 1.14, 2.6], "target": [3.63, 0.99, 0.38], "fov": 35, "blur": 0.35 }
+          ]
+        },
+        {
+          "after": 5.7,
+          "sec": 5,
+          "path": [
+            { "t": 0, "position": [3.35, 1.3, 4.1], "target": [3.45, 1.05, 1], "fov": 33, "blur": 0.25 },
+            { "t": 11.7, "position": [3.35, 1.29, 3.8], "target": [3.42, 1.08, 1], "fov": 33, "blur": 0.25 }
+          ]
+        },
+        {
+          "mark": "fenster",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.95, 1.55, 4.4], "target": [3.95, 1.5, 0], "fov": 32 },
+            { "t": 9, "position": [3.95, 1.55, 3.9], "target": [3.95, 1.55, 0], "fov": 32 }
+          ]
+        }
+      ],
+      "look": { "exposure": [[4.3, 1], [5.2, 0.02], [5.5, 0.02], [6.5, 1]] },
+      "plays": [
+        {
+          "do": "figure",
+          "who": "honor-plumbum-mitschueler",
+          "points": [[4.8, 1.2], [4.4, 2.15], [2.2, 2.15], [0.9, 1]],
+          "speed": 1.1,
+          "go": [[0.3, 5.3]]
+        },
+        {
+          "do": "figure",
+          "who": "regina-aurum-zimmerpartnerin",
+          "points": [[3.86, 1.1], [3.89, 0.37]],
+          "speed": 0.8,
+          "go": [[6.6000000000000005, 7.7]],
+          "turn": [[7.3500000000000005, 0], [7.9, 75], [11.5, 75]],
+          "clips": [["lampe-loeschen", 7.7, 11.5]]
+        },
+        {
+          "do": "figure",
+          "who": "regina-aurum-zimmerpartnerin",
+          "points": [[3.89, 0.37], [4.4, 1.5], [5.3, 1.35]],
+          "speed": 0.6,
+          "go": [[12, 15.2]]
+        }
+      ]
+    },
+    "tuch-frage": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "vita": { "when": { "says": "player", "nth": 1 } } },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [3.11, 1.5, 2.99], "target": [3.71, 1.38, 1.23], "fov": 32 }]
+        },
+        {
+          "mark": "vita",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.4, 1.5, 2.75], "target": [3.2, 1.42, 1.65], "fov": 32 }]
+        }
+      ],
+      "back": 0
     }
   }
 }

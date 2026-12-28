@@ -5,7 +5,8 @@ Solange das Hauptspiel oder Kapitel 1 lädt, füllt ein Raum das Bild. Seine Kan
 | Datei in `src/hauptspiel/` | Inhalt |
 |---|---|
 | `title/Title.tsx` | Titel und Laden in einem. `titleFor(occasion)` macht daraus den Titel eines Spiels |
-| `title/Entrance.tsx` | „Beginnen“ und „Grafik“, bis das Hauptmenü sie ersetzt |
+| `title/Entrance.tsx` | „Beginnen“ oder „Fortsetzen“ und „Neues Spiel“, dazu „Grafik“, bis das Hauptmenü sie ersetzt |
+| `title/ways.ts` | wie der Titel den Raum verlässt: Start, Kapitel oder Fortsetzen |
 | `loading/EdgeScreen.tsx`, `edge.css` | der Raum: dunkles Bild, helles Bild, Vordergrund, Staub, Blenden |
 | `loading/Name.tsx`, `loading.css` | Name auf der Linie oder Karte des Kapitels, Knöpfe, Störung, Hinweis |
 | `loading/pace.ts` | alle Zeiten, ohne Uhr rechenbar |
@@ -21,13 +22,21 @@ Solange das Hauptspiel oder Kapitel 1 lädt, füllt ein Raum das Bild. Seine Kan
 
 **Kapitel 1** bleibt hell, bis man beginnt, und zeigt statt des Namens „ALBEDO / Stille Gesichter“, in der Form der Karte „NIGREDO / Der erste Schnitt“ am Ende des Abschieds. **„Bewegung verringern“** lässt Fahrt, Staub und Atem der Linie weg, das Licht geht weiter ruhig auf und unter.
 
-**Leinwand der Welt:** Solange der Titel ganz deckt, lässt der Browser sie weg, und Laden und Abschied laufen in voller Bildrate. Beim ersten Einbinden steht das Bild rund eine Sekunde. `data-open` legt diesen Halt in den ruhigen Titel, nachdem die Knöpfe da sind. Wer den Titel umbaut, behält beides bei: einen deckenden Grund und einen Augenblick ohne Bewegung.
+**Leinwand der Welt:** Solange der Titel ganz deckt, lässt der Browser sie weg, und Laden und Abschied laufen in voller Bildrate. Beim ersten Einbinden steht das Bild rund eine Sekunde. `data-open` legt diesen Halt in den ruhigen Titel, nachdem die Knöpfe da sind. Vor einem Kapitel und beim Fortsetzen liegt er gleich nach dem Laden. Wer den Titel umbaut, behält beides bei: einen deckenden Grund und einen Augenblick ohne Bewegung.
 
 **Regel: nur `transform` und `opacity` bewegen,** und das in langen Übergängen aus CSS statt in Schritten aus JavaScript. Das Laden der Welt belegt den Hauptfaden immer wieder, solche Übergänge laufen trotzdem weiter.
 
+## Mit einem Spielstand
+
+Was der Titel dann zeigt, steht in [Spielstand](vertrag/spielstand.md#was-der-titel-bekommt). Für den Ladebildschirm heißt das:
+
+- **Fortsetzen:** Es gibt keine Eröffnung, also zieht sich das Licht auch nicht auf ihre Linie zurück. Der Raum bleibt hell, „Fortsetzen“ steht gleich da, und danach blendet der ganze Titel in 0,4 s ins Spiel aus. Mit Kapitel 1 ebenso.
+- **Ein anderer Tab hat weitergespielt:** `resume()` lädt die Seite neu. Der Titel erkennt es an `beforeunload` und blendet nicht aus, sonst sähe man kurz den überholten Raum (`data-away`). Sein Licht geht aus, und der neue Ladebildschirm beginnt im Dunkeln.
+- **Der Stand lädt nicht, oder „Neues Spiel“ ist bestätigt:** Das Spiel beginnt von vorn, also mit dem Ablauf von oben.
+
 ## Ansehen, ohne die Welt zu laden
 
-`GAME=hauptspiel npm run dev`, dann `/entwurf/laden.html` mit: `dauer=12` (Sekunden), `stand=0.5` (Ladestand anhalten, 1 ist fertig), `anlass=kapitel1`, `stoerung=1`, `hinweis=1`.
+`GAME=hauptspiel npm run dev`, dann `/entwurf/laden.html` mit: `dauer=12` (Sekunden), `stand=0.5` (Ladestand anhalten, 1 ist fertig), `anlass=kapitel1`, `stoerung=1`, `hinweis=1`, `spielstand=da` (oder `alt`, `kaputt`, `tab`).
 
 ## Bilder
 

@@ -67,7 +67,6 @@
   "expect": {
     "flags": ["k1.r06.geloest", "zeit.s2w10", "rettung.semper", "k1.r06.aufgabe"],
     "items": ["lagernotiz"],
-    "without": ["zeit.s2w5", "starker-heiltrank", "k1.r06.semper-allein", "k1.r06.semper-weg"],
-    "ended": true
+    "without": ["zeit.s2w5", "starker-heiltrank", "k1.r06.semper-allein", "k1.r06.semper-weg"]
   }
 }

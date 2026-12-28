@@ -52,6 +52,7 @@ export type FrameTime = {
 
 export type WorldContext = {
   host: RuntimeHost;
+  /** Das Spiel beginnt mit einem Spielstand: Eine Eröffnung gibt es dann nicht. */ resumed?: boolean;
   stage: Stage;
   scene: Scene;
   camera: PerspectiveCamera;

@@ -96,19 +96,37 @@
   "parts": {
     "koffer-offen": {
       "visibleIf": {
-        "not": {
-          "flag": "k1.r07.geloest"
-        }
+        "all": [
+          {
+            "not": {
+              "flag": "k1.s2.w20"
+            }
+          },
+          {
+            "not": {
+              "flag": "k1.r07.geloest"
+            }
+          }
+        ]
       }
     },
     "koffer-zu": {
       "visibleIf": {
         "all": [
           {
-            "flag": "k1.r07.geloest"
+            "not": {
+              "flag": "k1.s2.w20"
+            }
           },
           {
-            "flag": "rettung.salus"
+            "all": [
+              {
+                "flag": "k1.r07.geloest"
+              },
+              {
+                "flag": "rettung.salus"
+              }
+            ]
           }
         ]
       }
@@ -132,6 +150,34 @@
           "cutscene": "festsaal-ankunft"
         }
       ]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          {
+            "flag": "zeit.s2w14"
+          },
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "not": {
+              "flag": "k1.s2.feier"
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "type": "setFlag",
+          "flag": "k1.s2.feier"
+        },
+        {
+          "type": "startCutscene",
+          "cutscene": "feier-beginn"
+        }
+      ]
     }
   ],
   "hotspots": {
@@ -145,8 +191,22 @@
       "verbs": {
         "look": [
           {
-            "type": "say",
-            "text": "Da geht es hinunter in den Gang. Von unten riecht es nach nassen Mänteln."
+            "type": "if",
+            "cond": {
+              "flag": "k1.s2.w20"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Da geht es hinunter. Die Musik kommt ein Stück mit."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Da geht es hinunter in den Gang. Von unten riecht es nach nassen Mänteln."
+              }
+            ]
           }
         ]
       },
@@ -154,19 +214,82 @@
         "room": "lehrgang",
         "spawn": "von-treppe",
         "if": {
-          "not": {
-            "flag": "k1.r07.geloest"
-          }
+          "all": [
+            {
+              "not": {
+                "flag": "k1.s2.w20"
+              }
+            },
+            {
+              "not": {
+                "flag": "k1.r07.geloest"
+              }
+            }
+          ]
         },
         "else": [
           {
-            "type": "startCutscene",
-            "cutscene": "zeit-s1w19"
-          },
-          {
-            "type": "changeRoom",
-            "room": "lehrgang",
-            "spawn": "von-treppe"
+            "type": "if",
+            "cond": {
+              "flag": "k1.s2.w20"
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    {
+                      "flag": "k1.s2.feier-regina"
+                    },
+                    {
+                      "flag": "k1.s2.feier-honor"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "type": "setFlag",
+                    "flag": "k1.s2.feier-vorbei"
+                  },
+                  {
+                    "type": "changeRoom",
+                    "room": "lehrgang",
+                    "spawn": "von-treppe"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "flag": "k1.s2.feier-regina"
+                    },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Noch nicht. Mit Honor habe ich noch gar nicht geredet."
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Noch nicht. Regina reißt mir den Kopf ab, wenn ich ohne ein Wort gehe."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "startCutscene",
+                "cutscene": "zeit-s1w19"
+              },
+              {
+                "type": "changeRoom",
+                "room": "lehrgang",
+                "spawn": "von-treppe"
+              }
+            ]
           }
         ]
       }
@@ -183,35 +306,63 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                {
-                  "flag": "k1.r07.begonnen"
-                },
-                {
-                  "not": {
-                    "flag": "k1.r07.geloest"
-                  }
-                }
-              ]
+              "flag": "k1.s2.w20"
             },
             "then": [
               {
                 "type": "say",
-                "text": "Briefe, Päckchen, eine Pfütze. Hier ist Platz, um einen Brief auszubreiten."
+                "text": "Heute liegt hier Kuchen statt Post. Beides ist nach zehn Minuten weg."
               }
             ],
             "else": [
               {
-                "type": "say",
-                "text": "Briefe und Päckchen, alle nass. Eins davon tickt."
+                "type": "if",
+                "cond": {
+                  "all": [
+                    {
+                      "flag": "k1.r07.begonnen"
+                    },
+                    {
+                      "not": {
+                        "flag": "k1.r07.geloest"
+                      }
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Briefe, Päckchen, eine Pfütze. Hier ist Platz, um einen Brief auszubreiten."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Briefe und Päckchen, alle nass. Eins davon tickt."
+                  }
+                ]
               }
             ]
           }
         ],
         "use": [
           {
-            "type": "say",
-            "text": "Die anderen haben alle einen Namen. Keiner davon ist meiner."
+            "type": "if",
+            "cond": {
+              "flag": "k1.s2.w20"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Ein Stück Kuchen. Süß, glaube ich."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Die anderen haben alle einen Namen. Keiner davon ist meiner."
+              }
+            ]
           }
         ]
       },
@@ -368,8 +519,22 @@
       "verbs": {
         "look": [
           {
-            "type": "say",
-            "text": "Hier oben steht am Ende des Jahres jemand und hält eine Rede. Hoffentlich nicht ich."
+            "type": "if",
+            "cond": {
+              "flag": "k1.s2.w20"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Die Rede war kurz. Und ich musste sie nicht halten."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Hier oben steht am Ende des Jahres jemand und hält eine Rede. Hoffentlich nicht ich."
+              }
+            ]
           }
         ]
       }
@@ -384,8 +549,22 @@
       "verbs": {
         "look": [
           {
-            "type": "say",
-            "text": "Es regnet seit drei Tagen. Man sieht es sogar an den Briefen."
+            "type": "if",
+            "cond": {
+              "flag": "k1.s2.w20"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Sommer. Der Himmel wird heute gar nicht richtig dunkel. Nur blau."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Es regnet seit drei Tagen. Man sieht es sogar an den Briefen."
+              }
+            ]
           }
         ]
       }
@@ -400,14 +579,42 @@
       "verbs": {
         "look": [
           {
-            "type": "say",
-            "text": "Rübensuppe. Der Löffel steht von allein."
+            "type": "if",
+            "cond": {
+              "flag": "k1.s2.w20"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Keine Rübensuppe. Man merkt, dass gefeiert wird."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Rübensuppe. Der Löffel steht von allein."
+              }
+            ]
           }
         ],
         "use": [
           {
-            "type": "say",
-            "text": "Danke. Ich merke gar nicht, ob ich Hunger habe."
+            "type": "if",
+            "cond": {
+              "flag": "k1.s2.w20"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Danke. Später vielleicht."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Danke. Ich merke gar nicht, ob ich Hunger habe."
+              }
+            ]
           }
         ]
       }
@@ -420,14 +627,23 @@
       },
       "facing": "left",
       "visibleIf": {
-        "any": [
+        "all": [
           {
             "not": {
-              "flag": "k1.r07.geloest"
+              "flag": "k1.s2.w20"
             }
           },
           {
-            "flag": "rettung.salus"
+            "any": [
+              {
+                "not": {
+                  "flag": "k1.r07.geloest"
+                }
+              },
+              {
+                "flag": "rettung.salus"
+              }
+            ]
           }
         ]
       },
@@ -820,6 +1036,11 @@
             "speaker": "iuvare-sal-professor-alchemie"
           }
         ]
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "k1.s2.w20"
+        }
       }
     },
     {
@@ -832,9 +1053,18 @@
         "y": 1380
       },
       "visibleIf": {
-        "not": {
-          "flag": "k1.r07.abgereist"
-        }
+        "all": [
+          {
+            "not": {
+              "flag": "k1.s2.w20"
+            }
+          },
+          {
+            "not": {
+              "flag": "k1.r07.abgereist"
+            }
+          }
+        ]
       },
       "verbs": {
         "look": [
@@ -1176,6 +1406,344 @@
                 ]
               }
             ]
+          }
+        ]
+      },
+      "visibleIf": {
+        "not": {
+          "flag": "k1.s2.w20"
+        }
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 1344,
+      "y": 1380,
+      "facing": "right",
+      "walkTo": {
+        "x": 1490,
+        "y": 1380
+      },
+      "visibleIf": {
+        "flag": "k1.s2.w20"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Blei. Er steht am Rand und sieht allen zu."
+          }
+        ],
+        "talk": [
+          {
+            "type": "startCutscene",
+            "cutscene": "feier-honor"
+          }
+        ]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 1856,
+      "y": 1200,
+      "facing": "left",
+      "walkTo": {
+        "x": 1710,
+        "y": 1200
+      },
+      "visibleIf": {
+        "flag": "k1.s2.w20"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Gold. Sie redet mit drei Leuten auf einmal, und alle drei nicken."
+          }
+        ],
+        "talk": [
+          {
+            "type": "startCutscene",
+            "cutscene": "feier-regina"
+          }
+        ]
+      }
+    },
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 1330,
+      "y": 585,
+      "facing": "right",
+      "walkTo": {
+        "x": 1510,
+        "y": 640
+      },
+      "visibleIf": {
+        "flag": "k1.s2.w20"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Eisen. Sie hat schon etwas verbogen. Eine Gabel, glaube ich."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Da steht ‚Nur für Professoren‘. Da steht aber nicht, welche Hälfte vom Kuchen.",
+            "speaker": "audacia-ferrum-neue-freundin"
+          }
+        ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 1870,
+      "y": 585,
+      "facing": "left",
+      "walkTo": {
+        "x": 1690,
+        "y": 640
+      },
+      "visibleIf": {
+        "flag": "k1.s2.w20"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Zinn. Er erzählt mit beiden Händen. Die Gabel fliegt fast mit."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Das glaubst du mir nie: Der Kuchen war doppelt so groß. Ehrlich.",
+            "speaker": "fides-stannum-neuer-freund"
+          }
+        ]
+      }
+    },
+    {
+      "character": "dominae-feroces-klassenclown",
+      "x": 1450,
+      "y": 1000,
+      "facing": "right",
+      "walkTo": {
+        "x": 1590,
+        "y": 1080
+      },
+      "visibleIf": {
+        "flag": "k1.s2.w20"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Wild. Er übt ein Gesicht und wartet, dass jemand hinsieht."
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "rettung.dominae"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Sheesh, Vita, du bist ja voll der Main Character. Kein Cap.",
+                "speaker": "dominae-feroces-klassenclown"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Das Wetter ist heute sehr Digga. Kein Cap auf dem Kopf.",
+                "speaker": "dominae-feroces-klassenclown"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "venia-argilla-armes-maedchen",
+      "x": 2000,
+      "y": 1650,
+      "facing": "left",
+      "walkTo": {
+        "x": 1760,
+        "y": 1560
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "flag": "rettung.venia"
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Ton. Sie hat sich einen Platz in der Mitte gesucht. Freiwillig."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Jemand wollte meinen Stuhl. Ich habe Nein gesagt. … Entschuldigung. Nein, doch nicht.",
+            "speaker": "venia-argilla-armes-maedchen"
+          }
+        ]
+      }
+    },
+    {
+      "character": "salus-herba-schueler-mit-kranker-mutter",
+      "x": 1100,
+      "y": 585,
+      "facing": "right",
+      "walkTo": {
+        "x": 1130,
+        "y": 650
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "flag": "rettung.salus"
+          },
+          {
+            "not": {
+              "flag": "k1.r07.abgereist"
+            }
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Kraut. Er schneidet Kuchen, bis jeder etwas auf dem Teller hat."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Hast du schon gegessen? Meine Mutter fragt das auch. In jedem Brief.",
+            "speaker": "salus-herba-schueler-mit-kranker-mutter"
+          }
+        ]
+      }
+    },
+    {
+      "character": "gloria-vitrum-ehrgeiziger-mitschueler",
+      "x": 2100,
+      "y": 585,
+      "facing": "left",
+      "walkTo": {
+        "x": 2070,
+        "y": 650
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "flag": "rettung.gloria"
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Glas. Er hat die Hand oben, dabei fragt hier niemand etwas."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Zweiter. Hinter dir. Nächstes Jahr drehen wir das um.",
+            "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+          }
+        ]
+      }
+    },
+    {
+      "character": "fortuna-cuprum-schueler-mit-schulden",
+      "x": 620,
+      "y": 400,
+      "facing": "right",
+      "walkTo": {
+        "x": 620,
+        "y": 520
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "flag": "rettung.fortuna"
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Kupfer. Er steht beim Kuchen und wettet auf das letzte Stück."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Wetten, ich zahl dir das zurück? Nächstes Jahr. Oder das danach.",
+            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+          }
+        ]
+      }
+    },
+    {
+      "character": "semper-filum-freund-des-verletzten",
+      "x": 2880,
+      "y": 520,
+      "facing": "left",
+      "walkTo": {
+        "x": 2760,
+        "y": 560
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "flag": "rettung.semper"
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Faden. Er hat zwei Teller. Einer ist für Cautus."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Wir bringen Cautus auch ein Stück. Wir haben extra gefragt, was drin ist.",
+            "speaker": "semper-filum-freund-des-verletzten"
           }
         ]
       }

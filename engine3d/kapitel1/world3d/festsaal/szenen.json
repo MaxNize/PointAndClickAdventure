@@ -545,6 +545,350 @@
           "until": 4.6
         }
       ]
+    },
+    "feier-beginn": {
+      "on": "cutscene",
+      "ui": false,
+      "look": {
+        "exposure": [
+          [
+            0,
+            0
+          ],
+          [
+            1.8,
+            1
+          ]
+        ]
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                8,
+                2.3,
+                11.4
+              ],
+              "target": [
+                8,
+                3.7,
+                4
+              ],
+              "fov": 42
+            },
+            {
+              "t": 2,
+              "position": [
+                8,
+                2.3,
+                11.4
+              ],
+              "target": [
+                8,
+                3.7,
+                4
+              ],
+              "fov": 42
+            },
+            {
+              "t": 11,
+              "position": [
+                8,
+                2.35,
+                14.2
+              ],
+              "target": [
+                8,
+                2.35,
+                0
+              ],
+              "fov": 38
+            }
+          ]
+        }
+      ]
+    },
+    "feier-honor": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                8.25,
+                1.55,
+                8.5
+              ],
+              "target": [
+                6.98,
+                1.28,
+                6.9
+              ],
+              "fov": 31
+            }
+          ]
+        }
+      ],
+      "back": 0
+    },
+    "feier-regina": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [
+                7.75,
+                1.55,
+                7.6
+              ],
+              "target": [
+                9.02,
+                1.28,
+                6
+              ],
+              "fov": 31
+            }
+          ]
+        }
+      ],
+      "back": 0
+    }
+  },
+  "signals": {
+    "lampe-honor": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.honor"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-honor",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
+    },
+    "lampe-dominae": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.dominae"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-dominae",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
+    },
+    "lampe-venia": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.venia"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-venia",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
+    },
+    "lampe-salus": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.salus"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-salus",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
+    },
+    "lampe-gloria": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.gloria"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-gloria",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
+    },
+    "lampe-fortuna": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.fortuna"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-fortuna",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
+    },
+    "lampe-semper": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.semper"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-semper",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
+    },
+    "lampe-plus": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.plus"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-plus",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
+    },
+    "lampe-placere": {
+      "when": {
+        "not": {
+          "all": [
+            {
+              "flag": "k1.s2.w20"
+            },
+            {
+              "not": {
+                "flag": "rettung.placere"
+              }
+            }
+          ]
+        }
+      },
+      "drives": [
+        {
+          "do": "glow",
+          "node": "part:lampe-placere",
+          "on": 1,
+          "off": 0,
+          "ms": 0
+        }
+      ]
     }
   }
 }

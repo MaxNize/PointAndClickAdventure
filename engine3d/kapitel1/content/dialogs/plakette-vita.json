@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "plakette-vita",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "legere-aes-plakettenkunde", "text": "Ah, … nur ein Wort. Wie selten. Lies vor." }],
+      "options": [
+        { "id": "lachen", "text": "„Vita.“ Das Material fehlt. Ich bin wohl nicht fertig geworden.", "next": "lachen" },
+        {
+          "id": "gut",
+          "text": "Erst zu ihm: „Gefallen“ ist ein guter Wunsch. Da will jemand nicht allein sein.",
+          "next": "gut"
+        },
+        { "id": "spaeter", "text": "Kann ich nächste Woche lesen?", "next": "spaeter" }
+      ]
+    },
+    "lachen": {
+      "lines": [
+        { "speaker": "legere-aes-plakettenkunde", "text": "Nicht fertig! Das hat mir noch keine Plakette erzählt." }
+      ],
+      "effects": [
+        { "type": "setFlag", "flag": "rettung.placere" },
+        { "type": "setFlag", "flag": "k1.s2.gelesen-lachen" }
+      ]
+    },
+    "gut": {
+      "lines": [
+        {
+          "speaker": "legere-aes-plakettenkunde",
+          "text": "Genau so liest man eine Plakette. Man sucht nicht das Wort. Man sucht das Kind."
+        }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "rettung.placere" }, { "type": "setFlag", "flag": "k1.s2.gelesen-gut" }]
+    },
+    "spaeter": {
+      "lines": [
+        { "speaker": "legere-aes-plakettenkunde", "text": "Nächste Woche. Gut. Die Plakette läuft nicht weg." }
+      ]
+    }
+  }
+}

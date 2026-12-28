@@ -13,7 +13,7 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 |---|---|---|---|---|---|---|
 | splitterkruemel | Splitterkrümel | quest | 1 | für die Stunde in Trends in Alchemie geliehen, unter Aufsicht | K1-R03 | Fabian, aus einem KI-Vorschlag |
 | leihzettel | Leihzettel mit Code aus Fach, Jahr und Regal | quest | 1 | [Memoria Pulvis](../../figuren/memoria-pulvis-geschichte-der-alchemie/memoria-pulvis-geschichte-der-alchemie.md) (Professorin für Geschichte der Alchemie), Woche 4 *(Fabian, aus einem KI-Vorschlag, 2026-12-23)* | K1-R04 | Fabian, aus einem KI-Vorschlag |
-| geschichtsbuch | Geschichtsbuch | quest | 1 | Bibliothek, ausleihen für Geschichte der Alchemie | K1-R04, K1-R05 (Hinweis), K2-R10 | Fabian |
+| geschichtsbuch | Geschichtsbuch, eine Seite ist herausgeschnitten (OP-09) | quest | 1 | Bibliothek, ausleihen für Geschichte der Alchemie | K1-R04, K1-R05 (Hinweis), K2-R10 | Fabian |
 | heiltrank | Heiltrank | alchemie | – | Rezept aus der Heilkunde | K1-R06, Grundlage für den `starker-heiltrank` | Fabian, aus einem KI-Vorschlag |
 | bindeleim | Bindeleim | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R01, K1-R02, K1-R05 | Fabian, aus einem KI-Vorschlag |
 | klaerwasser | Klärwasser | alchemie | – | Rezept ab dem Prolog *(Fabian, 2026-12-11)* | P-R01, K1-R02, K1-R05, K1-R06, K1-R07, K2-R01, K2-R03, K2-R04, K2-R05, K2-R08, K3-R01 | Fabian, aus einem KI-Vorschlag |
@@ -40,8 +40,8 @@ Alle Gegenstände und Rezepte, die im Spiel vorkommen, über alle Kapitel. Begri
 | holzkeil | Holzkeil | quest | 1 | Materiallager, mit der `lagernotiz` | K2-R06 | Fabian, aus einem KI-Vorschlag |
 | zettel-fides | Zettel mit einem Treffpunkt | quest | 1 (Vorschlag) | K2-R09, [Fides Stannum](../../figuren/fides-stannum-neuer-freund/fides-stannum-neuer-freund.md) (der neue Freund) steckt ihn Vita zu *(Fabian, 2026-12-27)* | K2-R09 | Fabian |
 | ~~notizen-kommunikator~~ | *Gestrichen (2026-12-13):* Vita findet die Verdächtigen ohne den Kommunikator, die Anhörung gibt es nicht mehr *(Fabian, OP-89, OP-86)* | – | – | – | – | Fabian |
-| plakette | Vitas Plakette mit ihrem Gebetsnamen | quest (Vorschlag) | 1 (Vorschlag) | trägt Vita seit ihrem ersten Gebet, alle haben eine | K3-R02 | Fabian, aus einem KI-Vorschlag |
-| brief-der-eltern | Brief der Adoptiveltern aus der Box | quest (Vorschlag) | 1 (Vorschlag) | Box von [Cura Lana](../../figuren/cura-lana-adoptivmutter/cura-lana-adoptivmutter.md) (Adoptivmutter), an Vitas 18. Geburtstag am Ende von Kapitel 2 | K3-R02 | Fabian, aus einem KI-Vorschlag |
+| plakette | Vitas Plakette mit ihrem Gebetsnamen | quest *(Fabian, 2026-12-27)* | 1 *(Fabian, 2026-12-27)* | trägt Vita seit ihrem ersten Gebet, alle haben eine | K3-R02 | Fabian, aus einem KI-Vorschlag |
+| brief-der-eltern | Brief der Adoptiveltern aus der Box | quest *(Fabian, 2026-12-27)* | 1 *(Fabian, 2026-12-27)* | Box von [Cura Lana](../../figuren/cura-lana-adoptivmutter/cura-lana-adoptivmutter.md) (Adoptivmutter), an Vitas 18. Geburtstag am Ende von Kapitel 2 | K3-R02 | Fabian, aus einem KI-Vorschlag |
 
 Typ und Höchstmenge der Gegenstände aus Kapitel 1 sind bestätigt *(Fabian, aus einem KI-Vorschlag, 2026-12-23)*.
 

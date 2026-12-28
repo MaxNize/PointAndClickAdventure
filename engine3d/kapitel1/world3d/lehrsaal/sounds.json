@@ -22,6 +22,7 @@
           "any": [
             { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
             { "flag": "k1.r03.still" },
+            { "flag": "k1.r06.knall" },
             { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
             { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] }
           ]
@@ -43,6 +44,7 @@
         "not": {
           "any": [
             { "flag": "k1.r03.still" },
+            { "flag": "k1.r06.knall" },
             { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] }
           ]
         }
@@ -63,6 +65,7 @@
           "any": [
             { "all": [{ "flag": "k1.r03.dominae-haelt" }, { "not": { "flag": "k1.r03.gekocht" } }] },
             { "flag": "k1.r03.still" },
+            { "flag": "k1.r06.knall" },
             { "all": [{ "flag": "k1.r03.gekocht" }, { "not": { "flag": "k1.r03.vorbei" } }] },
             { "all": [{ "flag": "zeit.s1w2" }, { "not": { "flag": "k1.w2.freunde" } }] },
             { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] }
@@ -141,7 +144,7 @@
     },
     "klang-unfall": {
       "when": { "flag": "k1.r06.knall" },
-      "drives": [{ "do": "sound", "sound": "unfall-schlag" }, { "do": "sound", "sound": "unfall-scherben" }]
+      "drives": [{ "do": "sound", "sound": "unfall" }]
     }
   },
   "sounds": {
@@ -220,8 +223,7 @@
     "hotspot-spaene-take": { "sound": "spaene-nehmen", "gain": 0.8 },
     "zinn": { "sound": "zinn-blank", "node": "hotspot:hotspot-blei", "gain": 1 },
     "splitter": { "sound": "splitter-klingt", "gain": 0.8 },
-    "unfall-schlag": { "sound": "kessel-schlag", "gain": 1 },
-    "unfall-scherben": { "sound": "gefaesse-knistern", "gain": 0.9 }
+    "unfall": { "sound": "kolben-birst", "gain": 1 }
   },
   "phases": {
     "klang-kessel": { "rpm": 15, "upSec": 0, "downSec": 0 },

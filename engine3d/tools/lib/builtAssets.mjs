@@ -23,11 +23,16 @@ export function listLights(dir) {
   }));
 }
 
+/** Das Modul selbst. `list` nennt Modelle und Licht erst, wenn jemand danach fragt. */
+export const listModule = (list) => ({
+  name: "built-assets",
+  resolveId: (id) => (id === ID ? RESOLVED : undefined),
+  load(id) { if (id !== RESOLVED) return undefined; const { models, lights } = list(); return `export default ${JSON.stringify(models)};\nexport const lights = ${JSON.stringify(lights)};`; },
+});
+
 export function builtAssets(dir) {
   return {
-    name: "built-assets",
-    resolveId: (id) => (id === ID ? RESOLVED : undefined),
-    load: (id) => (id === RESOLVED ? `export default ${JSON.stringify(listBuilt(dir))};\nexport const lights = ${JSON.stringify(listLights(dir))};` : undefined),
+    ...listModule(() => ({ models: listBuilt(dir), lights: listLights(dir) })),
     // Vite kopiert assets-out ganz. Geprüfte Lieferungen (npm run figur, Figurenraum) gehören nicht ins Spiel.
     writeBundle: ({ dir: dist }) => { if (dist) fs.rmSync(path.join(dist, "pruefung"), { recursive: true, force: true }); },
     configureServer(server) {

@@ -1,6 +1,6 @@
 # Eröffnung des Hauptspiels
 
-Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Der Vorplatz hat sein endgültiges Aussehen, siehe [Kulisse](#kulisse).
+Vom Klick auf „Beginnen“ bis zu dem Bild, in dem man spielt: 54 Sekunden, eine einzige Einstellung ohne Schnitt. Sie läuft in Echtzeit in der Engine, nie als Video. Der Vorplatz hat sein endgültiges Aussehen, siehe [Kulisse](#kulisse). Mit „Fortsetzen“ läuft sie nicht: Das Spiel steht dann schon hinter dem Titel ([Spielstand](vertrag/spielstand.md#womit-eine-seite-beginnt)).
 
 **Code:** `src/hauptspiel/`, geladen über `@game` ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)). Der Raum selbst besteht nur aus JSON: `hauptspiel/content/rooms/vorplatz` und `hauptspiel/world3d/vorplatz`.
 

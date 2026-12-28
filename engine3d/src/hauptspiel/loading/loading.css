@@ -40,10 +40,17 @@
 .load button:hover { color: #fff; }
 .load button:focus-visible { outline: 1px solid #ffcf8a; outline-offset: 2px; border-radius: 3px; }
 .load button.load__more { font-size: max(16px, calc(0.9 * var(--vw))); color: #d9c3a4; }
+/* Mit einem Stand stehen bis zu vier Zeilen unter der Linie. Fragt „Neues Spiel“ nach, machen die anderen ihr Platz. */
+.load__menu[data-saved] { gap: 0.25rem; }
+.load__card ~ .load__menu[data-saved] { top: 81.5%; }
+.load__menu:has(.fresh-game) :is(.dusk__saved, [data-testid="title-graphics"]) { display: none; }
+.dusk__saved { margin: 0; max-width: 70ch; text-align: center; font-size: max(16px, calc(0.95 * var(--vw))); color: #d9c3a4; }
+.load :is(.dusk__saved, .fresh-game p) { text-shadow: 0 0 0.3em #0d0815, 0 0 0.9em #0d0815; }
 .load__failed, .load__note { position: absolute; left: 50%; transform: translateX(-50%); max-width: 70ch; text-align: center; }
 .load__failed { top: calc(var(--edge) + 1.2rem); font-size: 1.15rem; line-height: 1.45; user-select: text; }
 .load__failed strong { font-weight: 400; font-size: 1.5em; letter-spacing: 0.06em; }
 .load__failed p { margin: 0.3em 0 0; max-height: 5.8em; overflow: auto; }
 .load__note { bottom: 2.4%; margin: 0; font-size: max(16px, calc(0.8 * var(--vw))); color: #d9c3a4; opacity: 0; transition: opacity 0.9s; }
 .load__note[data-shown] { opacity: 1; }
+.load__menu[data-saved] ~ .load__note { top: 2.4%; bottom: auto; text-shadow: 0 0 0.3em #0d0815, 0 0 0.9em #0d0815; }
 .load[data-calm] .load__line b { animation: none; }

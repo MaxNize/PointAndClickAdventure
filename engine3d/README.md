@@ -7,6 +7,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm install` | Pakete laden (Node ab 22.18) |
 | `npm run dev` | Das Spiel auf `http://127.0.0.1:5301/`, anderer Port mit der Umgebungsvariable `PORT` |
 | `npm run spiel -- hauptspiel` | ein anderes Spiel als die Demo starten, siehe [ein Ordner je Spiel](docs/vertrag/README.md#ein-ordner-je-spiel) |
+| `npm run auslieferung` | den Prolog so bauen, wie er online steht, nach `dist/pages`. `npm run auslieferung:vorschau` startet ihn danach, siehe [Handbuch](docs/handbuch/02-spielen-und-pruefen.md#die-fertige-seite-ansehen) |
 | `npm run spiel:figuren -- hauptspiel <figur …>` | Name, Tempo und Clips von Figuren in den Inhalt eines Spiels kopieren, ohne Figuren: vorhandene nachziehen |
 | `npm run figurenraum` | alles bauen, was fehlt, und den Figurenraum öffnen, auch vom Wurzelordner aus. Für Creative: [Figur im Licht des Spiels ansehen](../docs/creative/guides/figur-im-licht-ansehen.md) |
 | `npm run assets` | geänderte Assets aus `assets-src` nach `assets-out` bauen, siehe [docs/assets-bauen.md](docs/assets-bauen.md) |
@@ -22,10 +23,12 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run vergleich` | Vorher-nachher-Bilder aller Räume, siehe [docs/bilder-und-messen.md](docs/bilder-und-messen.md#vergleichsbilder) |
 | `npm run content3d` | `content3d/` neu ableiten, siehe [docs/inhalt-und-raeume.md](docs/inhalt-und-raeume.md) |
 | `npm run e2e` | Kapitel mit echten Mausklicks durchspielen, siehe [docs/spiel.md](docs/spiel.md) |
+| `npm run e2e:unterpfad` | den fertigen Build des Prologs unter seinem Unterpfad bis zum Ende spielen. Rot bei jeder fehlenden Datei. Mit `-- --ohne-bau` ohne neuen Build, mit `-- --loeschen vita.glb` als Gegenprobe |
 | `npm run e2e:oberflaeche` | Bilder von Titel, Menü, Dialog, Saum, Inventar, Ansehen, Ton, Vergleich, Grafikmenü, Leistungsanzeige und Hilfe, dazu Schildchen und Menüs in allen fünf Räumen, prüft Ränder, Schriftgröße, den Weg nur mit Tasten und dass kein Wasser durch Figuren scheint |
 | `npm run e2e:figuren` | Lio läuft gerade, um Ecken, hält an und wendet. Rot, wenn ein aufgesetzter Fuß rutscht. `--shots <ordner>` speichert den Gang als Bildstreifen |
 | `npm run e2e:schatten` | vergleicht das Bild mit Ruhekarten und mit ganz gezeichneten Schatten: Werkstatt, Presse, Türfahrt, Maschinenraum. `--backend webgl`, dazu die Tiefe jeder Schattenkarte. `--gegenprobe` muss rot werden |
 | `npm run e2e:laden` | misst die Zeit bis zum Titel und bis alle Räume bereit sind, dazu den längsten Halt in den 12 s dahinter und wie schnell „Eintreten“ reagiert (beide unter 300 ms, auf ausgelastetem Rechner sind es mehr), dann ein Klick auf eine Tür, deren Saal noch lädt. Rot, wenn er zu früh zu sehen ist oder die Fahrt etwas neu übersetzt |
+| `npm run e2e:stand` | speichert, schließt den Tab, öffnet neu und setzt fort, im Testspiel bis zum Ende. Dazu neues Spiel, beschädigte Stände, gesperrter und voller Speicher. Mit `-- --spiel hauptspiel` vergleicht es Figuren, Bild und Helligkeit vor und nach dem Fortsetzen |
 | `npm run e2e:verlust` | nimmt dem Spiel die Grafikkarte weg, in WebGPU, WebGL2 und im Titel, dazu Figurenraum, Betrachter und Probeszene. Rot, wenn das Fenster mit „Neu laden“ fehlt oder beim Neuladen aufblitzt, oder wenn Bild und Ton weiterlaufen |
 | `npm run e2e:effekte` | Bildstimmung: neutral bildgleich, ohne neue Programme, Klick trifft beim Schwanken. `-- --backend webgl` prüft WebGL2 |
 | `npm run e2e:nachziehen` | schaltet Licht vor stehender Kamera. Rot, wenn FSR danach länger am alten Bild hängt als das unveränderte Paket oder im Stand nicht schärfer ist. Nur WebGPU |
@@ -58,6 +61,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-professorenzimmer.md](docs/licht-professorenzimmer.md) | Licht im Professorenzimmer, Regeln für alles, was dort dazukommt |
 | [licht-vorplatz.md](docs/licht-vorplatz.md) | Licht am Vorplatz: Farben von Eröffnung und Abschied |
 | [licht-zimmer.md](docs/licht-zimmer.md) | Licht im Zimmer: Schichten, Abend und Aussicht in beiden Farbwelten |
+| [licht-saal.md](docs/licht-saal.md) | Licht im Prüfungssaal: Schichten, Himmel und Landschaft in beiden Farbwelten |
 | [planetenwerk.md](docs/planetenwerk.md) | Planetenwerk im Lehrsaal: Getriebe, Bewegung, glimmende Kugeln, Schwanken |
 | [vorfuehrtisch-und-kessel.md](docs/vorfuehrtisch-und-kessel.md) | Lehrsaal: Vorführtisch, Kessel mit Sud und Blasen, Gefäße der Rätsel K1-R02 und K1-R03 |
 | [hoersaal-moebel.md](docs/hoersaal-moebel.md) | Bänke, Kreide und Handschrift, Seile zu den Läden |

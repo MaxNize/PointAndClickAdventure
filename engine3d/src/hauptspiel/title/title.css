@@ -7,6 +7,10 @@
 .dusk[data-phase="opening"] { opacity: 0; pointer-events: none; }
 /* Ohne eigene Eröffnung: erst zieht sich das Licht zurück, dann blendet der Titel aus. Zusammen DOORS_MS aus ui/title/gate.ts. */
 .dusk[data-opening="doors"] { transition: opacity 0.8s 1s ease-in; }
+/* Vor einem fortgesetzten Spiel gibt es keine Eröffnung, in die der Titel übergeht: so lange wie FADE_MS in features/director/opening.ts. */
+.dusk[data-resumed] { transition: opacity 0.4s ease-in-out; }
+/* Die Seite lädt gerade neu, weil ein anderer Tab weitergespielt hat: Der Titel deckt den überholten Raum, bis sie weg ist. */
+.dusk.load[data-away] { opacity: 1; pointer-events: none; }
 .card__line { position: absolute; top: 74.5%; left: 50%; width: 60%; height: 2px; translate: -50% -50%; border-radius: 2px;
   background: linear-gradient(90deg, transparent, #ffcf8a 12%, #fff0cf 50%, #ffcf8a 88%, transparent); box-shadow: 0 0 14px 1px #ffb45c88, 0 0 60px 6px #ff9c4a33; }
 
