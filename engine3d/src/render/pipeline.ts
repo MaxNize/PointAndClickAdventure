@@ -57,10 +57,7 @@ export type PipelineHooks = SourceHooks & {
 };
 
 export type Pipeline = PipelineHooks & SourceSetters & {
-  /** `all`: Niemand sieht das Bild. Dann laufen auch Tiefenschärfe und Lichtbahnen, damit ihre Programme jetzt entstehen und nicht beim ersten Auftritt */
-  render(all?: boolean): void;
-  /** Zählt, wie oft das Ende der Kette neu gebaut wurde, etwa für eine weitere Überlagerung. Danach entstehen alle Programme noch einmal. */
-  readonly composed: number;
+  /** `all`: Niemand sieht das Bild. Dann laufen auch Tiefenschärfe und Lichtbahnen, damit ihre Programme jetzt entstehen und nicht beim ersten Auftritt */ render(all?: boolean): void;
   /**
    * Stellt auf andere Güte um. Innenauflösung und Probenzahl gelten ab dem nächsten Bild, andere Teile nach dem Umbau.
    * `true`, sobald sie gilt. `false`, wenn der Umbau scheitert (`gfx.switch-failed`, die alte Kette bleibt) oder ein
@@ -136,13 +133,11 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
     now.copy(plain); inverse.copy(plain).invert();
     try { run(); } finally { now.copy(shifted); inverse.copy(shifted).invert(); }
   };
-  let composed = 0;
   const compose = ({ chain, post }: Version) => {
     const stack = (below: Node<"vec4">, graded: boolean) => overlays.filter((o) => o.graded === graded).reduce<Node<"vec4">>((under, { node }) => vec4(mix(under.rgb, node.rgb, node.a), 1), below);
     const scene = stack(chain.output, true);
     post.outputNode = stack(grade ? grade.node(scene) : scene, false);
     post.needsUpdate = true;
-    composed++;
   };
   const wantsFull = (q: Quality) => q.normals || needsNormals(q);
   const create = (quality: Quality, scenePass: PassNode, full: boolean): Version => {
@@ -176,7 +171,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
     blur.value = 1;
     try { draw(version, true); } finally { blur.value = wanted; }
   };
-  let drawn = 0;
+  let drawn = 0; const warms = (all = false) => drawn++ < WARM_FRAMES || all;
   /** Ins Leere gezeichnet: Alle Programme entstehen, zu sehen ist nichts. Der Hauptpass dieses Bildes steht schon und läuft nicht noch einmal. */
   const rehearse = (version: Pending) => {
     version.state = "prüft";
@@ -207,8 +202,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
     controls, sceneDepth, ...sources.set,
     get smoothed() { return smoothed; },
     get scenePass() { return active.scenePass; },
-    get composed() { return composed; },
-    render(all = false) {
+    render(all) {
       order.begin();
       if (next?.state === "steht") {
         const old = active, ready = next;
@@ -219,7 +213,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
         ready.done(true);
       }
       if (jumped()) { active.chain.cut(); next?.chain.cut(); }
-      if (drawn++ < WARM_FRAMES || all) drawAll(active); else draw(active);
+      if (warms(all)) drawAll(active); else draw(active);
       if (!smoothed) checkFilter();
       if (next?.state === "wartet" && calm()) rehearse(next);
     },

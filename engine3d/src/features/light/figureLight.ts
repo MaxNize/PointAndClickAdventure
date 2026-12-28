@@ -2,7 +2,7 @@
 // Die Lampen sind feste Plätze. Ein Raum beschreibt nur, was auf den Plätzen gilt, der Wechsel blendet Werte über. Käme
 // eine Lampe dazu oder fiele eine weg, müsste three alle Programme der Figuren neu bauen, und die Türfahrt stockte. Aus
 // demselben Grund bleiben `castShadow` und die Liste immer gleich, ein leerer Platz hat Stärke 0.
-import { MathUtils, Matrix4, type Color, type Light, type NodeMaterial, type Vector3 } from "three/webgpu";
+import { MathUtils, Matrix4, type Color, type Light, type NodeMaterial, type Texture, type Vector3 } from "three/webgpu";
 import { doorBetween } from "../../world/doors.ts";
 import type { Stage } from "../../world/stage.ts";
 import { BorrowedShadowNode, type ShadowLamp } from "./borrowedShadow.ts";
@@ -52,6 +52,8 @@ export type FigureLights = {
   readonly lights: readonly Light[];
   /** Spiegelung für Materialien der Gruppe, erst nach dem ersten `setMirror`. Immer derselbe Knoten. */
   readonly environment: NodeMaterial["envNode"];
+  /** Leere Spiegelung mit Stärke 0, solange kein Raum eine hat: Die Materialien stehen dann schon beim ersten Übersetzen fertig da */
+  blank(texture: Texture): void;
   /** Ein Raum steht: seine Werte. Bis dahin und nach `drop` gilt dort das Licht der Graukästen. Ist Lio dort, gelten sie sofort. */
   put(room: string, values: FigureLight): void;
   /** Der Raum ist gegangen. Nicht für den Raum mit Lio. */
@@ -130,6 +132,7 @@ export function createFigureLights(stage: Stage, plan: SlotPlan, values: Readonl
       // Ein leerer Schattenplatz behält sonst die Lampe des Raums davor.
       if (room !== home && k >= 1) { from = { slots: now.map(clone), shadows: to.shadows }; apply(); }
     },
+    blank(texture) { mirror ??= createDoorMirror(texture); },
     get environment() { return (mirror?.node ?? null) as NodeMaterial["envNode"]; },
     setMirror(room, value) {
       get(room).mirror = value;

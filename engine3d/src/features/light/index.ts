@@ -77,12 +77,13 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
       probes.add(object, { rooms: bakedRooms, direct: door !== undefined, ...(door === undefined ? {} : { door }) });
     }
   };
+  const unlit = (id: string) => { if (litRooms().length) attached.blank(mirrorTarget(stage.seat(id), capture).texture); greet(); };
   return {
     // Scheitert der Raum mittendrin, darf nichts von ihm stehen bleiben: Figuren- und Türlicht fragten ihn sonst in jedem Bild.
     room: (room) => undoableSteps(function* (later) {
       later(palette.followPainted(room.group));
       const raw = litRooms().find((r) => r.room === room.id);
-      if (!raw) { greet(); return {}; }
+      if (!raw) { unlit(room.id); return {}; }
       const { group, drives, node, id } = room, file = baked.get(id);
       if (file) checkFresh(id, file);
       const target = mirrorTarget(stage.seat(id), capture);
