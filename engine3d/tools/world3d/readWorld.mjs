@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { joinWorld } from "../../src/world/layerWorld.ts";
 import { withStock } from "../../src/world/stock.ts";
+import { readGlb } from "../check/glb.mjs";
 import { baseOf } from "../lib/games.mjs";
 
 /** Doppelte Schlüssel eines gültigen JSON-Texts als [{ path, line }]. */
@@ -53,14 +54,20 @@ const roomsIn = (files) => Object.keys(files).filter((f) => f.endsWith("/base.js
 
 /**
  * Alle 3D-Dateien eines Spiels samt Vorrat. `over`: das Grundspiel einer Schicht. `own`: Räume mit eigener `base.json`,
- * nicht die des Grundspiels. `extras`: Raum → Assets aus Beigaben. `ownFiles`: Dateien der Schicht allein.
+ * nicht die des Grundspiels. `extras`: Raum → Assets aus Beigaben. `origins`: Raum → Herkunft ihrer Einträge. `ownFiles`: Dateien der Schicht allein.
  */
 export function readWorld(root, { world = "world3d", over } = {}) {
   const list = listJson(path.resolve(root, world)), base = baseOf({ over }), under = base ? listJson(path.resolve(root, base.world)) : {}, named = { ...under, ...list };
-  const mine = readFiles(list), below = readFiles(under), joined = base ? joinWorld(below.files, mine.files) : { files: mine.files, issues: [], extras: new Map() };
+  const mine = readFiles(list), below = readFiles(under), joined = base ? joinWorld(below.files, mine.files) : { files: mine.files, issues: [], extras: new Map(), origins: new Map() };
   // Der Vorrat kommt erst nach dem Zusammenführen dazu, sonst gälte er als Datei beider Seiten.
   const stock = readFiles(world === "world3d" ? {} : Object.fromEntries(Object.entries(withStock(listJson(path.join(root, "world3d")), {})).filter(([file]) => !(file in named))));
-  return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...below.issues, ...mine.issues, ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, ownFiles: mine.files };
+  return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...below.issues, ...mine.issues, ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, origins: joined.origins, ownFiles: mine.files };
+}
+
+/** Knotenbaum aus `assets-out/<asset>.glb`, `undefined`, wenn die Datei fehlt */
+export function readAssetTree(root, asset) {
+  const file = path.join(root, "assets-out", `${asset}.glb`);
+  return fs.existsSync(file) ? readGlb(fs.readFileSync(file)).json : undefined;
 }
 
 /** Ohne `palettes` prüfte niemand die gemalten Fassungen: Der Bericht muss jede nennen, die es als Knoten gibt. */
