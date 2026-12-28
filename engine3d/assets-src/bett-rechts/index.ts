@@ -16,7 +16,8 @@ export default defineAsset({
   id: "bett-rechts",
   budget: { triangles: 165000, size: [1.76, 1.0, 1.1], tolerance: 0.12 },
   build(kit) {
-    kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.15, ground: true, wall: true });
+    // Ohne Wand: Das Kit setzt sie bei z = 0, also mitten ins Möbel, und färbt alles dahinter schwarz. Sie steht 0,5 m hinter dem Ursprung.
+    kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.15, ground: true, wall: false });
     const at: V3 = [0, 0, 0], linen = (g: BufferGeometry, tone = -0.2) => kit.paint(g, { tone, dirt: 1 }), stripe = (y: number) => (Math.abs(((y * 14) % 1) - 0.5) < 0.16 ? 1 : 0);
     const wood = bedstead(kit).map((g) => walnut(kit, kit.place(g, { rotate: [0, 180, 0] }), 0.12));
     const mattress = kit.paint(kit.place(kit.refine(kit.bevelBox(1.58, 0.17, 0.84, { bevel: 0.035, segments: 4 }), 0.12), { at: [0, TOP - 0.093, 0] }), { tone: -0.3, dirt: 0.85 });
