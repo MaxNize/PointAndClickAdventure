@@ -85,19 +85,27 @@ const talk = (effects, exit, def = scale(), when) => ({
     ] } } };
   },
 });
+const get = (item) => ({ type: "addItem", item });
 const TRAPPED = [`dialog.end-conditional ${TALK}`];
 
 test("FA-E-67: ein Gespräch, das erst bei Gleichstand endet, gilt als lösbar, wenn man dorthin kommt, sonst nicht", () => {
-  assert.deepEqual(found(talk([on("kugel"), on("trank"), CLEAR], flag("equal"))), []);
+  assert.deepEqual(found(talk([get("kugel"), get("trank"), on("kugel"), on("trank"), CLEAR], flag("equal"))), []);
   assert.deepEqual(codes(talk([on("leim"), CLEAR], flag("equal"))), TRAPPED, "7 allein reicht nicht");
   assert.deepEqual(codes(talk([CLEAR], flag("equal"))), TRAPPED);
 });
 
-test("FA-E-67: im Gespräch laufen „balanced“ und „tooMuch“ mit, aber nur beim Wechsel", () => {
+test("FA-E-67: auflegen lässt sich im Gespräch nur, was der Spieler hat oder dort bekommt, sonst fehlt der Ausweg", () => {
+  assert.deepEqual(codes(talk([on("kugel"), on("trank"), CLEAR], flag("equal"))), TRAPPED, "niemand hat die Kugel");
+  assert.deepEqual(codes(talk([get("kugel"), on("kugel"), on("trank"), CLEAR], flag("equal"))), TRAPPED, "der Trank fehlt noch");
+  assert.deepEqual(codes(talk([get("kugel"), on("kugel"), on("trank"), CLEAR], { any: [flag("equal"), { not: { hasItem: "trank" } }] })), [], "ohne Trank geht es hinaus, mit ihm zum Gleichstand");
+});
+
+test("FA-E-67: im Gespräch läuft „tooMuch“ mit, aber nur beim Wechsel. „balanced“ kommt erst danach und führt nicht hinaus", () => {
   const enough = [{ type: "setFlag", flag: "genug" }], done = { flag: "genug" };
-  assert.deepEqual(found(talk([on("kugel"), on("trank"), CLEAR], done, scale({ balanced: enough }))), []);
-  assert.deepEqual(found(talk([on("kugel"), on("leim"), CLEAR], done, scale({ tooMuch: enough }))), []);
+  assert.deepEqual(codes(talk([get("kugel"), get("trank"), on("kugel"), on("trank"), CLEAR], done, scale({ balanced: enough }))), TRAPPED);
+  assert.deepEqual(found(talk([get("kugel"), get("leim"), on("kugel"), on("leim"), CLEAR], done, scale({ tooMuch: enough }))), []);
   assert.deepEqual(codes(talk([CLEAR], done, scale({ balanced: enough, tooMuch: enough }))), TRAPPED, "clearScale löst nichts aus");
+  assert.deepEqual(codes(talk([get("trank"), on("trank")], { any: [done, { not: flag("over") }] }, scale({ tooMuch: enough }))), TRAPPED, "von zu viel auf zu viel ist kein Wechsel");
 });
 
 test("FA-E-67: Spielstände, in denen die Waage nie stehen kann, melden keine Falle", () => {

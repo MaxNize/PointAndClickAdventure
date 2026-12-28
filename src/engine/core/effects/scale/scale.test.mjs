@@ -135,6 +135,20 @@ test("FA-E-67: beim Laden rechnet der Kern den Gleichstand mit den heutigen Wert
   assert.deepEqual(loaded({ values: { zehn: 11 } }), [["on.zehn", "over"], [1, 0]]);
 });
 
+test("FA-E-67: ein Ding, das es nicht mehr gibt, kommt nicht ins Inventar zurück, und sichern geht weiter", () => {
+  for (const effect of [off("zehn"), CLEAR]) {
+    const first = play();
+    first.run(on("zehn"), on("vier"));
+    first.rt.dispatch({ type: "save" });
+    const game = play({ store: first.store, items: [], values: { sechs: 6, vier: 4 } });
+    game.rt.content.items.delete("zehn");
+    assert.deepEqual(game.rt.dispatch({ type: "load" }), { ok: true });
+    game.run(effect);
+    assert.deepEqual([flags(game), held(game)], effect === CLEAR ? [[], [0, 1, 1]] : [["on.vier"], [0, 1, 0]]);
+    assert.deepEqual(game.rt.dispatch({ type: "save" }), { ok: true });
+  }
+});
+
 test("FA-E-67: ein Ding, das „values“ nicht mehr kennt, kommt aus alten Ständen trotzdem zurück", () => {
   for (const effect of [off("zehn"), CLEAR]) {
     const first = play();

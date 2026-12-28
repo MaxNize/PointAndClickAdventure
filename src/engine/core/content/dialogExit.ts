@@ -5,7 +5,7 @@ import type { Condition, Counter, Cutscene, Dialog, Effect, Scale } from "../sch
 import { evalCondition, subConditions, type WorldState } from "../state/conditions.ts";
 import { counterFlag } from "../state/counters.ts";
 import { afterAdvance, afterReset } from "./counterFacts.ts";
-import { isScaleEffect, scaleMasks, withScaleLists } from "./scaleFacts.ts";
+import { isScaleEffect, putFacts, scaleMasks, withTooMuch } from "./scaleFacts.ts";
 
 type Option = NonNullable<Dialog["nodes"][string]["options"]>[number];
 type Cutscenes = ReadonlyMap<string, Pick<Cutscene, "steps">>;
@@ -33,7 +33,7 @@ function alwaysEnds(d: Dialog): Set<string> {
 
 /**
  * Effekte samt Zwischensequenzen an ihrer Stelle, nach `advance` dazu „angekommen“, falls das Flag der letzten Station gilt.
- * Eine Waage bringt `balanced` und `tooMuch` mit.
+ * Eine Waage bringt `tooMuch` mit, ihr `balanced` läuft erst nach dem Gespräch.
  * `open` bricht ab, was sich gegenseitig startet.
  */
 function inline(effects: readonly Effect[], lists: Lists, open: readonly string[] = []): Effect[] {
@@ -44,7 +44,7 @@ function inline(effects: readonly Effect[], lists: Lists, open: readonly string[
     if (e.type === "advance" && counter?.arrived.length) return [e, { type: "if", cond: { flag: counterFlag(e.counter, counter.stations) }, then: enter(`counter ${e.counter}`, counter.arrived) }];
     return e.type === "startCutscene" ? enter(`cutscene ${e.cutscene}`, lists.cutscenes.get(e.cutscene)?.steps) : [e];
   };
-  return effects.flatMap((e) => (isScaleEffect(e) ? withScaleLists(e, lists.scales, (list, name) => enter(name, list)) : expand(e)));
+  return effects.flatMap((e) => (isScaleEffect(e) ? withTooMuch(e, lists.scales, (list, name) => enter(name, list)) : expand(e)));
 }
 
 /** Was die Bedingungen lesen, je Eintrag ein Bit des Spielstands: `flag:<name>` oder `item:<id>`. */
@@ -102,7 +102,7 @@ function worlds(facts: readonly string[], { items, scales }: Pick<Around, "items
 /**
  * Knoten, an denen das Gespräch in mindestens einem Spielstand nie mehr endet, mit einem solchen Spielstand in Worten.
  * Am Start gilt jede Kombination der gelesenen Flags und Gegenstände als möglich,
- * außer eine Waage könnte so nicht stehen. Danach zählen die Effekte des Gesprächs
+ * außer eine Waage könnte so nicht stehen. Zu `putOn` gehört, ob das Ding da ist. Danach zählen die Effekte des Gesprächs
  * und seiner Zwischensequenzen. Genannt sind nur Knoten mit einer bedingten Antwort, dort lässt es sich beheben: Einen
  * gibt es immer, weil der Knotengraph sonst gar kein Ende hätte (`dialog.no-end`).
  * Bei mehr als `MAX_FACTS` zählt jeder erreichte Knoten ohne Weg aus freien Antworten, dann ohne Spielstand.
@@ -121,7 +121,8 @@ export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { items,
     ...effectConditions(n.effects),
     ...n.options.flatMap((o) => [...[o.if, o.lockedIf].filter((c) => c !== undefined), ...effectConditions(o.effects)]),
   ]);
-  const facts = [...readFacts(conditions)];
+  const read = readFacts(conditions), effectsAt = [...nodes.values()].flatMap((n) => [...n.effects, ...n.options.flatMap((o) => o.effects)]);
+  const facts = [...new Set([...read, ...putFacts(effectsAt, read)])];
   if (facts.length > MAX_FACTS) return new Map([...risky].filter(conditional).map((id) => [id, undefined]));
 
   const { holds, run, describe, fits } = worlds(facts, { items, scales: lists.scales });

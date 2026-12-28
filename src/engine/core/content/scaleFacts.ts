@@ -98,16 +98,21 @@ export function scaleMasks(facts: readonly string[], scales: Scales, change: (e:
 }
 
 /**
- * Der Effekt mit `balanced` und `tooMuch` an ihrer Stelle, geschrieben als `if`: Sie laufen nur, wenn der Stand wechselt.
- * `inline` setzt die Liste ein, eine leere Liste ergibt den Effekt allein.
+ * Der Effekt in einem offenen Gespräch, mit `tooMuch` an seiner Stelle, geschrieben als `if`: Es läuft nur, wenn zu viel neu ist.
+ * `balanced` fehlt, es wartet auf das Ende des Gesprächs. `inline` setzt die Liste ein, eine leere ergibt den Effekt allein.
  */
-export function withScaleLists(e: ScaleEffect, scales: Scales, inline: (list: readonly Effect[], name: string) => Effect[]): Effect[] {
-  const [balanced = [], tooMuch = []] = scaleLists(e, scales).map(([name, list]) => inline(list, `scale ${e.scale} ${name}`));
-  if (balanced.length + tooMuch.length === 0) return [e];
-  const equal: Condition = { flag: equalFlag(e.scale) }, over: Condition = { flag: overFlag(e.scale) };
-  const onOver: Effect = { type: "if", cond: over, then: tooMuch }, onEqual: Effect = { type: "if", cond: equal, then: balanced };
-  return [{
-    type: "if", cond: equal, then: [e, onOver],
-    else: [{ type: "if", cond: over, then: [e, onEqual], else: [e, { ...onEqual, else: [onOver] }] }],
-  }];
+export function withTooMuch(e: ScaleEffect, scales: Scales, inline: (list: readonly Effect[], name: string) => Effect[]): Effect[] {
+  const tooMuch = scaleLists(e, scales).flatMap(([name, list]) => (name === "tooMuch" ? inline(list, `scale ${e.scale} ${name}`) : []));
+  if (tooMuch.length === 0) return [e];
+  const over: Condition = { flag: overFlag(e.scale) };
+  return [{ type: "if", cond: over, then: [e], else: [e, { type: "if", cond: over, then: tooMuch }] }];
 }
+
+/**
+ * Wovon abhängt, ob ein `putOn` hier etwas bewirkt: Hat der Spieler das Ding, oder liegt es schon auf der Waage? Nur für Waagen, deren
+ * Flags in `facts` vorkommen, und geschrieben wie dort.
+ */
+export const putFacts = (effects: readonly Effect[], facts: ReadonlySet<string>): string[] => effects.flatMap((e) => {
+  if (e.type === "if") return putFacts([...e.then, ...(e.else ?? [])], facts);
+  return e.type === "putOn" && [...facts].some((f) => f.startsWith(`flag:scale.${e.scale}.`)) ? [`item:${e.item}`, `flag:${onScaleFlag(e.scale, e.item)}`] : [];
+});
