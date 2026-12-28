@@ -16,6 +16,8 @@ export type Block = {
   variants?: number;
   /** Lautstärke bei gain 1: Spitze bei `hit` und `floor`, Mittelwert (RMS) bei `loop` und `music` */
   level: number;
+  /** Nur Schleifen: wie weit einzelne Spitzen über den Mittelwert ragen dürfen, bevor sie weich begrenzt werden. Vorgabe 7 */
+  crest?: number;
   /** Abtastrate, Vorgabe RATE. Musik kommt mit der halben aus. */
   rate?: number;
   /** Ein oder zwei Kanäle */
