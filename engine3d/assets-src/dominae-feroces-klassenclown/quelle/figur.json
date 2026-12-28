@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "dominae-feroces-klassenclown",
+  "height": 1.652,
+  "maxWidth": 0.394,
+  "look": {
+    "yaw": 12,
+    "pitch": 5,
+    "seconds": 1.4,
+    "share": {
+      "chest": 0.14,
+      "neck": 0.3,
+      "head": 0.56
+    }
+  },
+  "chains": [],
+  "capsules": [
+    {
+      "from": "thigh_l",
+      "to": "shin_l",
+      "radius": 0.0394
+    },
+    {
+      "from": "shin_l",
+      "to": "foot_l",
+      "radius": 0.0355
+    },
+    {
+      "from": "thigh_r",
+      "to": "shin_r",
+      "radius": 0.0394
+    },
+    {
+      "from": "shin_r",
+      "to": "foot_r",
+      "radius": 0.0355
+    }
+  ]
+}
