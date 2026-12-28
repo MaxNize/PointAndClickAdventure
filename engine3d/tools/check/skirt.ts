@@ -6,6 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Vector3, type SkinnedMesh } from "three";
 import { createCharacterRig, figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
+import { specFile } from "../figuren/specFile.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { place } from "./cloth.ts";
 import { loadFigure, type Figure } from "./figure.ts";
@@ -73,6 +74,6 @@ export function measureSkirt(figure: Figure, spec: FigureSpec, name: string, fps
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [id, only] = process.argv.slice(2), figure = await loadFigure(fs.readFileSync(path.join(ROOT, `assets-out/${id}.glb`))), spec = figureSchema.parse(JSON.parse(fs.readFileSync(path.join(ROOT, `world3d/figuren/${id}.json`), "utf8")));
+  const [id, only] = process.argv.slice(2), figure = await loadFigure(fs.readFileSync(path.join(ROOT, `assets-out/${id}.glb`))), spec = figureSchema.parse(JSON.parse(fs.readFileSync(path.join(ROOT, specFile(ROOT, id!)), "utf8")));
   for (const clip of figure.clips) if (!only || clip.name === only) { const r = measureSkirt(figure, spec, clip.name); console.log(`${r.clip.padEnd(10)} tiefste Stelle ${(r.depth * 1000).toFixed(1)} mm bei ${r.at.toFixed(2)} s, ${(r.share * 100).toFixed(2)} % der Beinpunkte, Arm und Requisite ${(r.arm * 1000).toFixed(1)} mm bei ${r.armAt.toFixed(2)} s`); }
 }

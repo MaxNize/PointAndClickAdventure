@@ -16,11 +16,17 @@ Der Befehl liest die Lieferung nur und darf beliebig oft laufen. Je Figur sagt e
 | `assets-src/<id>/index.ts` | eine Zeile. Steht schon eine da, bleibt sie, auch mit `extend` |
 | `assets-src/<id>-fein/index.ts` | nur mit feiner Fassung: eine Zeile, die sie aus derselben `quelle/` baut, mit demselben `extend`. Die schreibt jeder Lauf |
 | `assets-src/<id>/inhalt/` | `character.json` und `animations.json` für den Kern: Größe, Tempo aus `stride`, Länge der Clips aus der GLB. Das ist die Quelle, das Spiel bekommt eine geprüfte Kopie. Jeder Lauf schreibt sie neu und nennt, was er überschreibt. Änderungen gehören in `anpassung.json` |
-| `world3d/figuren/<id>.json` | Angaben für die Laufzeit. `soul` ist die Leuchtfarbe, `maxWidth` ist nachgemessen |
+| `world3d/figuren/<id>.json`, bei einer Figur nur für Kapitel 1 `kapitel1/world3d/figuren/<id>.json` | Angaben für die Laufzeit. Der Lauf nennt den Ort ([Regel](vertrag/schicht.md#figuren-nur-für-das-kapitel)). `soul` ist die Leuchtfarbe, `maxWidth` ist nachgemessen |
+
+**Ersetzt die Lieferung einen Platzhalter in Kapitel 1:**
+
+1. Lösch `assets-src/<id>/`, sonst gilt der Platzhalter als eigenes Asset (`figure.own-asset`). `kapitel1/world3d/figuren/<id>.json` bleibt liegen: Daran erkennt der Lauf den Ort, und `met`, `known`, `souls`, `keep` und `role` bleiben darin stehen. Maße, Ketten, Kapseln und `soul` kommen aus der Lieferung.
+2. Schreib Name, Ersatznamen (`unknown`) und Textfarbe aus `kapitel1/content/characters/<id>/character.json` nach `assets-src/<id>/anpassung.json` unter `character`. Der letzte Schritt überschreibt die Datei im Inhalt.
+3. `npm run figur -- <ordner|zip> <id>`, dann `npm run spiel:figuren -- kapitel1 <id>`.
 
 **Von Hand ändern:** `world3d/figuren/<id>.json` darf man bearbeiten. Eine neue Lieferung lässt stehen, was dort anders ist als in der alten, und nennt es. Streicht sie ein Feld, entfällt es, außer du hast es geändert. Fehlt `quelle/`, ist Handarbeit nicht zu erkennen: Der Lauf überschreibt sie und nennt jede Angabe. `met` und `known` setzt der Inhalt. `reach` aus `anpassung.json` geht dort vor.
 
-**Name, Textfarbe und Schleife** eines Clips stehen in `assets-src/<id>/anpassung.json` unter `character`, Felder im [Vertrag](vertrag/figur.md#anpassungen-von-hand):
+**Name, Ersatzname für Fremde (`unknown`), Textfarbe und Schleife** eines Clips stehen in `assets-src/<id>/anpassung.json` unter `character`, Felder im [Vertrag](vertrag/figur.md#anpassungen-von-hand):
 
 ```json
 { "schemaVersion": 1, "character": { "name": "Prüferin", "textColor": "#ffffff", "loop": { "benoten": true }, "why": "Begründung" } }

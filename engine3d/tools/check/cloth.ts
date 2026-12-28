@@ -7,6 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Matrix4, Vector3, type AnimationClip, type Object3D, type SkinnedMesh } from "three";
 import { createCharacterRig, figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
+import { specFile } from "../figuren/specFile.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { loadFigure, type Figure } from "./figure.ts";
 import { firstHit, lastHit, layersOf, type Layers } from "./layers.ts";
@@ -127,7 +128,7 @@ const WHAT = { under: "Körper durch den Stoff", over: "Arm oder Requisite im St
 export const describeCloth = ({ chain, what, clip, depth, at, height }: ClothReport) => `Clip „${clip}“, ${chain}: ${WHAT[what]}, ${(depth * 1000).toFixed(0)} mm bei ${at.toFixed(2)} s in ${height.toFixed(2)} m Höhe`;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [id, only] = process.argv.slice(2), figure = await loadFigure(fs.readFileSync(path.join(ROOT, `assets-out/${id}.glb`))), spec = figureSchema.parse(JSON.parse(fs.readFileSync(path.join(ROOT, `world3d/figuren/${id}.json`), "utf8")));
+  const [id, only] = process.argv.slice(2), figure = await loadFigure(fs.readFileSync(path.join(ROOT, `assets-out/${id}.glb`))), spec = figureSchema.parse(JSON.parse(fs.readFileSync(path.join(ROOT, specFile(ROOT, id!)), "utf8")));
   const found = measureCloth(figure, spec, only);
   for (const r of found.filter((r) => r.depth > 0.001).sort((a, b) => b.depth - a.depth)) console.log(describeCloth(r));
   console.log(`${found.length} Messungen, drüber: ${found.filter((r) => r.depth > limitOf(r)).length}`);

@@ -9,6 +9,7 @@ import step from "../check/steps/figuren.mjs";
 import { ROOT } from "../lib/alias.mjs";
 import { adopt, write } from "./adopt.ts";
 import { mergeFigure } from "./derive.ts";
+import { specFile } from "./specFile.ts";
 import { staleImport } from "./stale.ts";
 
 const ID = "unbekannte-person", OWN = `assets-src/${ID}`, SPEC = `world3d/figuren/${ID}.json`;
@@ -63,7 +64,7 @@ test("FA-E-35: Die Figuren im Projekt entsprechen ihrer Quelle", async () => {
   const ids = fs.readdirSync(path.join(ROOT, "assets-src")).filter((id) => fs.existsSync(path.join(ROOT, "assets-src", id, "quelle/steckbrief.json")));
   assert.ok(ids.length >= 6);
   for (const id of ids) {
-    const { reach } = JSON.parse(fs.readFileSync(path.join(ROOT, `world3d/figuren/${id}.json`), "utf8")) as { reach?: string };
+    const { reach } = JSON.parse(fs.readFileSync(path.join(ROOT, specFile(ROOT, id)), "utf8")) as { reach?: string };
     assert.deepEqual(await staleImport(ROOT, id, reach), [], id);
   }
 });

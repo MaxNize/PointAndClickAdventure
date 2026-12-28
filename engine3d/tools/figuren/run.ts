@@ -37,6 +37,7 @@ function describe(adopted: Adopted): string {
   const { id, state, plan, changes, kept, replaced, removes, writes } = adopted, { source, nets } = plan;
   return [
     `${state.padEnd(8)} ${id}: ${source.parts.size} Teile → ${nets.length} Netze (${nets.map((n) => n.name).join(", ")}), ${source.bones.length} Gelenke, ${source.clips.length} Clips, ${writes.size} Dateien zu schreiben`,
+    `         Angaben: ${adopted.specFile}`,
     ...changes.map((c) => `         ${c}`),
     ...(kept.length ? [`         von Hand geändert und behalten: ${kept.join(", ")}`] : []),
     ...(replaced.length ? [`         überschrieben: ${replaced.join(", ")}`] : []),

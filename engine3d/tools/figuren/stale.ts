@@ -7,6 +7,7 @@ import { fail, readFigure } from "../../assets-src/kit/import/read.ts";
 import { fineOf } from "../../assets-src/kit/figur/limits.ts";
 import { animationsOf, characterOf } from "./derive.ts";
 import { fineIndexStale, readIf } from "./indexFile.ts";
+import { specFile } from "./specFile.ts";
 
 type Json = Record<string, unknown>;
 const isJson = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -36,10 +37,10 @@ async function compare(root: string, id: string, reach: string | undefined): Pro
     const off = differences(parsed(path.join(dir, "inhalt", name)), next);
     return off.length ? [`figure.import-stale: ${own}/inhalt/${name}: ${off.join(", ")}. Die Datei schreibt der Import, Abweichungen gehören in ${own}/${CHANGES_FILE}. Danach: ${again}`] : [];
   });
-  const hand = changes.reach && changes.reach !== reach ? [`figure.import-stale: world3d/figuren/${id}.json: reach ${shown(reach)} statt ${shown(changes.reach)} aus ${CHANGES_FILE}. Nachziehen: ${again}`] : [];
+  const hand = changes.reach && changes.reach !== reach ? [`figure.import-stale: ${specFile(root, id)}: reach ${shown(reach)} statt ${shown(changes.reach)} aus ${CHANGES_FILE}. Nachziehen: ${again}`] : [];
   const fine = delivery.fine && fineIndexStale(root, id) ? [`figure.import-stale: assets-src/${fineOf(id)}/index.ts fehlt oder bindet nicht dasselbe ein wie ${own}/index.ts. Nachziehen: ${again}`] : [];
   return [...content, ...hand, ...fine];
 }
 
-/** Meldungen für den Prüfschritt. `reach`: Greifhand aus world3d/figuren. Eine unlesbare Quelle ist auch eine Meldung, kein Abbruch. */
+/** Meldungen für den Prüfschritt. `reach`: Greifhand aus den Angaben. Eine unlesbare Quelle ist auch eine Meldung, kein Abbruch. */
 export const staleImport = (root: string, id: string, reach?: string): Promise<string[]> => compare(root, id, reach).catch((e: Error) => [e.message]);

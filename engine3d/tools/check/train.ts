@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Vector3, type SkinnedMesh } from "three";
 import { createCharacterRig, figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
+import { specFile } from "../figuren/specFile.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { loadFigure, type Figure } from "./figure.ts";
 
@@ -66,7 +67,7 @@ export function measureTrain(figure: Figure, spec: FigureSpec, name: string, { t
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [id, only] = process.argv.slice(2), figure = await loadFigure(fs.readFileSync(path.join(ROOT, `assets-out/${id}.glb`))), spec = figureSchema.parse(JSON.parse(fs.readFileSync(path.join(ROOT, `world3d/figuren/${id}.json`), "utf8")));
+  const [id, only] = process.argv.slice(2), figure = await loadFigure(fs.readFileSync(path.join(ROOT, `assets-out/${id}.glb`))), spec = figureSchema.parse(JSON.parse(fs.readFileSync(path.join(ROOT, specFile(ROOT, id!)), "utf8")));
   for (const { name } of figure.clips) if (!only || name === only) for (const turn of name === "idle" || name === "walk" ? [false, true] : [false]) {
     const r = measureTrain(figure, spec, name, { turn });
     console.log(`${r.clip.padEnd(14)} Rock ${(r.skirt * 1000).toFixed(1)} mm bei ${r.skirtAt.toFixed(2)} s, Bein ${(r.leg * 1000).toFixed(1)} mm bei ${r.legAt.toFixed(2)} s`);

@@ -2,7 +2,7 @@
 
 Ein späteres Kapitel benutzt Räume des Prologs, aber mit anderen Figuren, Sätzen und Dingen. Dafür liegt es als **Schicht** über dem Prolog: Das Spiel lädt beide und führt sie zusammen, bevor der Spielkern sie sieht. Bis zu einem Flag gelten die Einträge des Prologs, danach die der Schicht. Der Prolog bleibt dabei Datei für Datei gleich.
 
-**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerWorld.ts`, `extraChecks.ts` und diese Seite. [Beigaben](#beigaben) stehen dann in den Dateien ihres Raums, die Räume werden dabei einmal neu gebacken. Das Hauptspiel nimmt dann auch Spielstände von Kapitel 1 an, also dessen Schlüssel und `game` ([Spielstand](spielstand.md#wenn-kapitel-1-ins-hauptspiel-umzieht)).
+**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerWorld.ts`, `extraChecks.ts` und diese Seite. [Beigaben](#beigaben) stehen dann in den Dateien ihres Raums, die Räume werden dabei einmal neu gebacken. Die Angaben der [Figuren nur für das Kapitel](#figuren-nur-für-das-kapitel) wandern aus `kapitel1/world3d/figuren/` in den gemeinsamen Vorrat `world3d/figuren/`. `tools/figuren/specFile.ts` kennt dann nur noch den Vorrat. Das Hauptspiel nimmt dann auch Spielstände von Kapitel 1 an, also dessen Schlüssel und `game` ([Spielstand](spielstand.md#wenn-kapitel-1-ins-hauptspiel-umzieht)).
 
 Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
 
@@ -65,6 +65,16 @@ Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `exit.if`, `exit.
 ## 3D-Seite
 
 Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `figuren.json`, `effekte.json` und `szenen.json` haben. Sie zählen nicht zum gebackenen Licht. Gleichnamige Dateien wachsen Abschnitt für Abschnitt zusammen, denselben Schlüssel gibt es nur auf einer Seite (`room3d.duplicate-key`). Jede andere Datei dort, auch `base.json`, ist ein Fehler (`game.base-light`), ebenso in `sounds.json`, `cameras.json` und `figuren.json` jeder Abschnitt, der nicht dorthin gehört, etwa eine Lampe. 3D-Einträge beider Seiten gelten unabhängig von `since`: Was erst im Kapitel wirken soll, braucht eine eigene Bedingung. In `effekte/stimmungen.json` und `effekte/farbwelten.json` gelten die Einträge beider Seiten, die Regeln der Schicht folgen auf die des Grundspiels. Bei den [Farbwelten](farbwelten.md) gewinnt die letzte erfüllte Regel, also das Kapitel.
+
+### Figuren nur für das Kapitel
+
+Kennt der Prolog eine Figur nicht, stehen ihre Angaben in `world3d/figuren/<id>.json` im Ordner des Kapitels, nie im gemeinsamen Vorrat. Der geht ganz in den Build des Prologs und verriete sie. Das gilt für Platzhalter und gelieferte Figuren.
+
+- **`npm run figur` findet den Ort selbst** und nennt ihn. Eine vorhandene Datei bleibt, wo sie ist. Gibt es keine, zählt der Inhalt: Hat nur das Kapitel `characters/<id>/`, gehört sie dorthin, sonst in den Vorrat.
+- **Kommt die Figur später auch im Prolog vor,** zieht die Datei von Hand in den Vorrat um.
+- **Stofffamilien** stehen für alle in `world3d/figurenlook/stoffe.json`, auch im Prolog. Ihr Name sagt, wie der Stoff aussieht, nie, wer ihn trägt.
+- **Beim Umzug ins Hauptspiel** wandern alle diese Dateien in den Vorrat `world3d/figuren/`.
+- **Geprüft:** Der Schritt `figuren` vermisst gelieferte Figuren auch hier. Dass nichts von ihnen im Prolog landet, prüft `tools/auslieferung/auslieferung.test.mjs` am Build (FA-E-61).
 
 ### Beigaben
 

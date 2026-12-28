@@ -13,6 +13,7 @@ import { figureOf, mergeFigure } from "./derive.ts";
 import { extensionIn, fineIndexOf, fineOwner, indexOf, isOwnAsset, readIf } from "./indexFile.ts";
 import { refuseLinks } from "./oneFile.ts";
 import { firstOrigin, nextOrigin } from "./origin.ts";
+import { specFile } from "./specFile.ts";
 import { contentOf, differences } from "./stale.ts";
 
 export { isOwnAsset } from "./indexFile.ts";
@@ -21,7 +22,7 @@ export type Adopted = {
   /** Das Projekt hat eine feine Fassung, die Lieferung nicht: So lässt sie sich nicht schreiben (`refuseLostFine`) */ fineLost: boolean; /** Die feine Fassung baut das Projekt selbst */ fineOwn: boolean;
   /** Die normale GLB ist neu, die feine dieselbe wie in der letzten Lieferung */ fineOld: boolean;
   /** Was `--ohne-fein` entfernt, ab Projektordner, in dieser Reihenfolge */ removes: string[];
-  /** Angaben für die Laufzeit, wie sie im Projekt stünden */ spec: Record<string, unknown>; changes: string[]; /** Von Hand geändert und behalten */ kept: string[]; /** Stand im Projekt und wird überschrieben */ replaced: string[]; /** Datei (ab Projektordner) → Inhalt */ writes: Map<string, string | Uint8Array>;
+  /** Angaben für die Laufzeit, wie sie im Projekt stünden */ spec: Record<string, unknown>; /** Ihre Datei, ab Projektordner */ specFile: string; changes: string[]; /** Von Hand geändert und behalten */ kept: string[]; /** Stand im Projekt und wird überschrieben */ replaced: string[]; /** Datei (ab Projektordner) → Inhalt */ writes: Map<string, string | Uint8Array>;
 };
 
 /** Eigene Clips und Teile der Figur. Geladen wird nur Code aus dem Projekt, nie aus der Lieferung. */
@@ -109,15 +110,15 @@ export async function adopt(root: string, id: string, sent: Files, day: string, 
   refuseOwn(root, id, withoutFine || hasFine);
   for (const [name, data] of Object.entries(files)) if (name.endsWith(".glb")) refuseLinks(name, data);
   const delivery = readDelivery(id, files), before = readBefore(id, dir), changes: Changes = readChanges(readIf(path.join(dir, CHANGES_FILE))), versions = await planBoth(dir, delivery, changes), { plan } = versions, state = stateOf(id, files, before);
-  const specFile = `world3d/figuren/${id}.json`, { figure, kept, replaced } = await specOf(path.join(root, specFile), delivery, before, changes), content = contentOf(asDelivered(plan));
+  const target = specFile(root, id), { figure, kept, replaced } = await specOf(path.join(root, target), delivery, before, changes), content = contentOf(asDelivered(plan));
   const writes = new Map<string, string | Uint8Array>([
     ...indexWrites(id, dir, hasFine),
     ...Object.entries(content).map(([name, data]): [string, string] => [`assets-src/${id}/inhalt/${name}`, json(data)]),
-    [specFile, json(figure)],
+    [target, json(figure)],
     // Zuletzt: Bis dahin steht in quelle/ die alte Lieferung, und ein neuer Lauf erkennt, was von Hand geändert ist
     ...(state === "gleich" ? [] : sourceWrites(id, files, before, delivery, day)),
   ]);
-  return { id, state, ...versions, ...fineState(root, id, before, files, withoutFine), spec: figure, kept, replaced: [...replaced, ...contentLost(dir, content)], writes: onlyNew(root, writes), changes: state === "geändert" ? await changed(id, files, before!, plan) : [] };
+  return { id, state, ...versions, ...fineState(root, id, before, files, withoutFine), spec: figure, specFile: target, kept, replaced: [...replaced, ...contentLost(dir, content)], writes: onlyNew(root, writes), changes: state === "geändert" ? await changed(id, files, before!, plan) : [] };
 }
 
 /** Die alte feine Fassung passte nicht zur neuen normalen, und von selbst löscht der Import sie nicht. */
