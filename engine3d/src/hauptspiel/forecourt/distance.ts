@@ -34,4 +34,8 @@ function town(): BufferGeometry[] {
   const road = Array.from({ length: 34 }, (_, i) => { const k = i / 33, x = cx - 40 + 118 * k + 16 * Math.sin(k * 5), z = cz + ARENA.radius + 6 + 284 * k ** 1.15 + 5 * roll(); return dress(new IcosahedronGeometry(0.55 + 0.2 * roll(), 0).translate(x, heightAt(x, z) + 1.6, z), LIGHT.candle, SOLID, 2 + 0.9 * roll()); });
   return [...homes, ...road];
 }
-export const distance = () => join([...ridges(), countryside(), ...farms(), ...town()]);
+export function* distance(): Generator<string, BufferGeometry> {
+  const parts = yield* ridges();
+  for (const make of [() => [countryside()], farms, town]) { parts.push(...make()); yield "Ferne"; }
+  return join(parts);
+}

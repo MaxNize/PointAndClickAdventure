@@ -7,7 +7,7 @@ import { as, beam, tone, type Air, type F, type V2, type V3 } from "./air.ts";
 import { FIELD } from "./plan.ts";
 import { ON } from "./tones.ts";
 import type { Shade } from "./shade.ts";
-import { bladesOf, createLawn, FALL, FULL, LEAST, LEVELS, MOST, NEAR, TILE, tiles } from "./turf.ts";
+import { bladesOf, createLawn, FALL, FULL, LEAST, LEVELS, MOST, NEAR, TILE, type Tile } from "./turf.ts";
 
 function ribbon(segments: number): InstancedBufferGeometry {
   const points: number[] = [], index: number[] = [], g = new InstancedBufferGeometry();
@@ -77,8 +77,9 @@ function bladeMaterial(air: Air, shade: Shade, ground: Texture, slots: ReturnTyp
   return m;
 }
 
-export function createGrass(air: Air, shade: Shade, ground: DataTexture) {
-  const places = Array.from({ length: MOST }, () => new Vector4()), slots = uniformArray(places, "vec4"), zoom = uniform(1), group = new Group(), lawn = createLawn(tiles(ground));
+/** `tiles`: Stücke der Wiese (turf.ts, `tiles`) */
+export function createGrass(air: Air, shade: Shade, ground: DataTexture, tiles: readonly Tile[]) {
+  const places = Array.from({ length: MOST }, () => new Vector4()), slots = uniformArray(places, "vec4"), zoom = uniform(1), group = new Group(), lawn = createLawn(tiles);
   const material = bladeMaterial(air, shade, ground, slots, as<F>(zoom));
   const levels = LEVELS.map((level) => { const mesh = new Mesh(ribbon(level.segments), material); mesh.frustumCulled = false; mesh.name = `gras-${level.from}`; mesh.userData = { per: bladesOf(level), first: 0 }; group.add(mesh); return mesh; });
   return {

@@ -4,7 +4,8 @@ import type { BufferGeometry } from "three";
 import { bevelBox, extrude, lathe, tube } from "./geom.ts";
 import { csg, toManifold } from "./manifold.ts";
 import { paintAO } from "./ao.ts";
-import { paintWear } from "./paint.ts";
+import { createKit } from "./index.ts";
+import { paintColor, paintWear } from "./paint.ts";
 import { refine } from "./refine.ts";
 import { place } from "./solid.ts";
 import { text7 } from "./text7.ts";
@@ -92,4 +93,19 @@ test("FA-E-32: Verdeckung: Kehle dunkel, freie Fläche hell, Boden dunkelt den F
   assert.ok(baked.index!.count > g.index!.count, "keine Kante geteilt");
   sound(baked);
   sound(refine(bevelBox(0.4, 0.4, 0.4), 0.05));
+});
+
+test("FA-E-32: Gemalte Farbe: A ist ohne Angabe 1, mit occlusion die Verdeckung, mit rough die Rauheit der Stelle", () => {
+  const box = () => bevelBox(1, 1, 1, { bevel: 0 }), all = () => true, left = ([x]: readonly number[]) => (x! < 0 ? 1 : 0);
+  assert.equal(channel(paintColor(box(), "#262d3c"), 3, all), 255);
+  assert.equal(channel(paintColor(box(), "#262d3c", { occlusion: 0 }), 3, all), 0);
+  assert.equal(channel(paintColor(box(), "#262d3c", { rough: 0.2 }), 3, all), 51);
+  const two = paintColor(paintColor(box(), "#262d3c", { rough: 0 }), "#262d3c", { rough: 1, where: left });
+  assert.deepEqual([channel(two, 3, ([x]) => x! < 0), channel(two, 3, ([x]) => x! > 0), channel(two, 0, all)], [255, 0, 0x26]);
+  assert.throws(() => paintColor(box(), "#262d3c", { occlusion: 1, rough: 1 }), /nie beides/);
+});
+
+test("FA-E-32: Ohne Farbe bricht der Bau ab und nennt das Material, das sie braucht", () => {
+  const { kit } = createKit("probe");
+  for (const name of ["bild", "bild-fels"] as const) assert.throws(() => kit.mesh(bevelBox(1, 1, 1), name), new RegExp(`Material ${name} braucht seine Farbe`));
 });

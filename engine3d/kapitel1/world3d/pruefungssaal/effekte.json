@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "r05-hitze": {
+      "effect": "heat",
+      "node": "emit:r05-hitze",
+      "rate": 0.5,
+      "size": [0.24, 0.26],
+      "offset": [0, 0.08, 0],
+      "rest": 0.3
+    }
+  },
+  "signals": {
+    "r05-schwefel-heiss": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s1w19" },
+          { "flag": "k1.r05.warm" },
+          { "not": { "flag": "k1.r05.geloest" } },
+          { "not": { "flag": "k1.r05.fertig" } },
+          { "not": { "flag": "k1.r05.gold" } }
+        ]
+      },
+      "drives": [{ "do": "emit", "emitter": "r05-hitze" }]
+    }
+  }
+}
