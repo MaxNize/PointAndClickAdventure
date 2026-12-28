@@ -6,12 +6,13 @@ import test from "node:test";
 import { Vector3 } from "three/webgpu";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
-import { LAMPS, PLATE, ROOF, rowsOf } from "../../assets-src/festsaal-lampen/plan.ts";
+import { LAMPS, namePlace, PLATE, ROOF, rowsOf, TABLE } from "../../assets-src/festsaal-lampen/plan.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { nodeShotName, shotName, talksOf } from "../features/director/dialogShots.ts";
 import { badShot, blockedFloor, content, crowded, leavesPicture, play, roomOf, speakersOf, targetsOf, worlds } from "./kapitel1Stage.ts";
 import { standardGoal } from "./viewCamera.ts";
 
+type V3 = [number, number, number];
 const ROOM = "festsaal", HERE = "festsaal.betreten", DONE = [HERE, "k1.r07.begonnen", "k1.r07.klar", "k1.r07.geloest", "rettung.salus"];
 const room = roomOf(ROOM), world = worlds.get(ROOM)!, lampOf = (id: string) => `hotspot-lampe-${id}`;
 
@@ -74,4 +75,17 @@ test("FA-E-41: Iuvares Rat zum Brief richtet sich danach, ob Vita ihn schon gele
     runtime.runEffects(talk);
     assert.deepEqual(said, [line], flags.join(", "));
   }
+});
+
+test("FA-E-41: Die Ankunft endet mit Vitas Namen: zuerst auf ihrer Lampe, dann auf ihrem Platz am Tisch, frei neben dem Koffer", () => {
+  type Point = { position: V3; target: V3; fov: number };
+  const path = world.scenes!["festsaal-ankunft"]!.shots.at(-1)!.path as Point[], vita = LAMPS.find((l) => l.id === "vita")!, [nx, nz] = namePlace(vita);
+  /** Lage im Bild, −1 bis 1 nach rechts und oben */
+  const seen = ({ position, target, fov }: Point, spot: Vector3) => {
+    const eye = new Vector3(...position), ahead = new Vector3(...target).sub(eye).normalize(), right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize(), way = spot.clone().sub(eye), scale = Math.tan((fov * Math.PI) / 360) * way.dot(ahead);
+    return [way.dot(right) / scale / (16 / 9), way.dot(right.cross(ahead)) / scale] as const;
+  };
+  const lamp = new Vector3(vita.at[0], vita.at[1] - PLATE.below, vita.at[2]), name = new Vector3(nx, TABLE.y, nz), inside = ([x, y]: readonly [number, number], most: number) => Math.abs(x) < most && Math.abs(y) < most;
+  assert.ok(inside(seen(path[0]!, lamp), 0.6) && !inside(seen(path[0]!, name), 1), "Anfang");
+  assert.ok(inside(seen(path.at(-1)!, name), 0.6), "Ende");
 });
