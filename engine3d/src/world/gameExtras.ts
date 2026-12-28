@@ -41,7 +41,14 @@ export type CreateBlock = (room: BlockRoom) => Block;
 /** `specs`: dieselben Angaben wie in `blocks.ts` des Spiels, die Prüfung liest sie dort. `create`: je Baustein sein Code */
 export type GameBlocks = { specs: BlockSpecs; create: Readonly<Record<string, CreateBlock>> };
 
-export type TitleProps = { gate: TitleGate; title: string; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined };
+/**
+ * Was der Titel zum Speichern anbietet (app/saving/session.ts). Mit `chapter` und `place` gibt es einen Stand: `resume()` kehrt sofort zurück,
+ * danach ruft der Titel `gate.enter()`. `note` sagt, was dem Stand fehlt. Mit `problem` lädt der Stand nicht. In beiden Fällen ruft „Neues
+ * Spiel“ `fresh()` statt `gate.enter()`, auch nach einer Störung: Sonst säße man mit einem Stand fest, an dem der Start scheitert.
+ */
+export type SavedOffer = { chapter: string; place: string; note?: string; resume(): void; fresh(): void } | { problem: string; fresh(): void };
+
+export type TitleProps = { gate: TitleGate; title: string; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined; saved?: SavedOffer | undefined; /** „Neues Spiel“ ist schon bestätigt: nur noch „Beginnen“ zeigen */ chosen?: boolean | undefined };
 
 export type GameExtras = {
   /** Spielfiguren zur Wahl, die erste ist die Vorgabe. Ohne: genau eine, `player` aus game.json */
