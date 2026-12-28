@@ -21,11 +21,11 @@ const LAG = 0.12;
 
 /**
  * Der Schein der Augen folgt den Lidern, sonst läge bei geschlossenen Augen Licht ohne Quelle im Gesicht. Lächelt sie mit den Augen,
- * bleibt ein schwacher Schein. `own`: Anteil der eigenen Augen am Licht, 0 bis 1. Die Augenpunkte der Fremden haben keine Lider.
+ * bleibt ein schwacher Schein. `full` ist das volle Licht in der Farbe, die gerade gilt (soulTint.ts). `own`: Anteil der eigenen Augen am Licht, 0 bis 1. Die Augenpunkte der Fremden haben keine Lider.
  */
-export function eyeLight(root: Object3D, night: FigureNight, fresh: boolean): (dtSec: number, own: number) => void {
-  const light = fresh ? createShine(root) : undefined, full = night.soul.clone();
-  if (!light) return () => {};
+export function eyeLight(root: Object3D, night: FigureNight, fresh: boolean, full: Color): (dtSec: number, own: number) => void {
+  const light = fresh ? createShine(root) : undefined;
+  if (!light) return () => { night.soul.copy(full); };
   let open: number | undefined;
   return (dtSec, own) => {
     const now = light();
