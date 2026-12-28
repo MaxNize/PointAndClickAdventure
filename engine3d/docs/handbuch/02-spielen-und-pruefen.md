@@ -42,7 +42,7 @@ Der Prolog ist ausgestaltet, Kapitel 1 ist noch im Aufbau. **Graue Kästen mit S
 | Mausrad, `+` und `-` | näher heran und zurück |
 | `Tab`, dann `Eingabe` | von Ziel zu Ziel, Menü öffnen |
 | `1` bis `9` | Antwort wählen |
-| `Esc` | schließen, weglegen |
+| `Esc` | schließen, weglegen. Ist nichts offen: Pause |
 | `H` | Hilfe mit allen Tasten |
 | `G` | Grafik einstellen |
 | `L` | Bilder je Sekunde anzeigen |
@@ -54,19 +54,25 @@ Der Prolog ist ausgestaltet, Kapitel 1 ist noch im Aufbau. **Graue Kästen mit S
 
 ## Aufhören und weiterspielen
 
-Das Spiel sichert von selbst im Speicher deines Browsers, sobald gerade nichts läuft: kein Gespräch, keine Szene, die Figur steht. Unten rechts leuchtet dann kurz eine Linie auf. Bist du nur ein Stück gegangen, sichert das Spiel auch, aber ohne die Linie. Einen Knopf zum Speichern brauchst du nicht.
+Das Spiel sichert von selbst im Speicher deines Browsers, sobald gerade nichts läuft: kein Gespräch, keine Szene, die Figur steht. Unten rechts leuchtet dann kurz eine Linie auf. Bist du nur ein Stück gegangen, sichert das Spiel auch, aber ohne die Linie. Zusätzlich hast du drei eigene Plätze, zum Beispiel vor einer Entscheidung.
 
 | Du willst | So geht es |
 |---|---|
 | weiterspielen | Seite öffnen, im Titel „Fortsetzen“ klicken. Darunter steht, wo du bist |
-| von vorn beginnen | „Neues Spiel“, dann „Neu beginnen“. Der alte Stand bleibt, bis du im neuen Spiel zum ersten Mal etwas tust |
+| von vorn beginnen | „Neues Spiel“, dann „Neu beginnen“. Tust du darin zum ersten Mal etwas, wird der alte Stand zum „Vorherigen Spiel“ unter „Laden“ |
+| Pause machen | `Esc` oder der Knopf mit den zwei Strichen oben rechts. Das Spiel steht, bis du „Weiterspielen“ wählst |
+| selbst speichern | Pause, „Speichern“, einen der drei Plätze wählen. Ist er belegt, fragt das Spiel nach. Ist „Speichern“ grau, steht der Grund darunter: Warte ab, bis der Satz, das Gespräch oder die Szene vorbei ist und die Figur steht |
+| einen anderen Stand laden | Pause oder Hauptmenü, „Laden“. Bei jedem Stand stehen Kapitel, Ort und Zeit. Das Laden dauert so lange wie ein Spielstart |
+| nach einem Fehler festhängen | „Laden“, dann „Vor dem letzten Raumwechsel“ |
 | etwas prüfen, ohne deinen Stand anzufassen | die Adresse mit `room`, `flags`, `items` oder `title=0` öffnen, siehe unten. Dort liest und schreibt das Spiel keinen Stand |
 
 **Gut zu wissen:**
 
 - Prolog, Kapitel 1 und Demo haben je einen eigenen Stand, auch wenn sie unter derselben Adresse laufen.
 - Mitten in einer Szene entsteht kein Stand. Hörst du dort auf, siehst du sie beim nächsten Mal noch einmal ganz.
-- Dein voriges Spiel hebt das Spiel einmal auf. Ein Versuch unter 5 Minuten verdrängt dabei kein längeres Spiel. Auswählen kannst du es im Titel noch nicht.
+- Dein voriges Spiel hebt das Spiel einmal auf. Ein Versuch unter 5 Minuten verdrängt dabei kein längeres Spiel, auch wenn du dafür nur kurz einen anderen Stand geladen hast. Du findest es unter „Laden“ als „Vorheriges Spiel“. Auch beim Laden eines Platzes wandert dein bisheriges Spiel dorthin.
+- Die drei Plätze ändert nur, wer selbst darauf speichert.
+- „Laden“ steht im Hauptmenü, sobald es mehr als den automatischen Stand gibt.
 - Löschst du die Browserdaten, ist auch der Stand weg. Ein privates Fenster vergisst ihn beim Schließen.
 - Hast du in einem anderen Tab weitergespielt, lädt „Fortsetzen“ die Seite einmal neu und nimmt den neueren Stand.
 - Spielst du in zwei Tabs zugleich, gilt, was zuletzt gesichert wurde. Den Stand des anderen Tabs hebt das Spiel als voriges Spiel auf. Ist es in beiden Tabs dasselbe Spiel, behält es den Stand mit mehr Spielzeit, auf 5 Minuten genau.
@@ -90,7 +96,7 @@ Taste `T` öffnet im Titel und im Spiel ein kleines Fenster. Es gibt sie nur, we
 | einen Stand aus einer Datei spielen | „Stand laden“ und die Datei wählen |
 
 - **Dein eigener Stand:** Ein Sprung oder eine Datei zählt wie ein neues Spiel. Sobald du dort etwas tust, wandert dein Stand nach „vorher“. Was du an Szenen oder mit Dateien spielst, verdrängt ihn dort nicht, auch nicht nach einem Neuladen. Willst du so einen Versuch selbst behalten, sichere ihn als Datei.
-- **Zurück zum eigenen Stand:** „Vorheriges Spiel“ lässt sich erst mit dem Pausenmenü auswählen. Bis dahin drück `F12`, gib unter „Konsole“ `sessionStorage.setItem("kabinett3d.auftrag.kapitel1", "vorher")` ein und lad die Seite neu. Für den Prolog steht dort `hauptspiel` statt `kapitel1`, für die Demo `demo`.
+- **Zurück zum eigenen Stand:** Öffne mit `Esc` die Pause oder geh ins Hauptmenü, dann „Laden“ und „Vorheriges Spiel“.
 - **Neu laden:** Steht `szene` in der Adresse, beginnt die Seite wieder an dieser Szene. „Neues Spiel“ nimmt den Zusatz heraus. Ohne den Zusatz geht es mit deinem automatischen Stand weiter.
 - **Was gesichert wird,** steht über den Knöpfen. In einer Szene, im Gespräch, im Titel und nach dem Ende ist es der letzte automatische Stand.
 - **Eine Datei lädt nicht?** Das Fenster nennt den Grund und einen Code wie `stand.other-game` ([Liste](../vertrag/fehlercodes-betrieb.md)). Dein Stand bleibt, wie er ist.

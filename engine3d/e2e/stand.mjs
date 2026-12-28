@@ -1,19 +1,21 @@
-// Speichern, schließen, neu öffnen, „Fortsetzen“ (NF-V-03, FA-E-56, FA-E-57, FA-E-58):
+// Speichern, schließen, neu öffnen, „Fortsetzen“ (NF-V-03, FA-E-56, FA-E-57, FA-E-58, FA-E-59):
 //   npm run e2e:stand                       das Testspiel graukasten: fortsetzen bis zum Ende, neues Spiel, Stände und Speicher, die nicht gehen
-//   npm run e2e:stand -- --spiel hauptspiel --fall zimmer,vorplatz    im Testspiel heißen die Teile fortsetzen, kaputt, speicher
+//   npm run e2e:stand -- --spiel hauptspiel --fall zimmer,vorplatz    im Testspiel heißen die Teile fortsetzen, kaputt, speicher, plaetze
+//   npm run e2e:stand -- --spiel hauptspiel --fall pausenbilder --bilder <ordner>    jede Ansicht des Pausenmenüs als Bild
 // Im echten Spiel beginnt jeder Fall an einer Stelle des Lösungswegs. Ein Schritt mit der Maus führt an die Stelle, an der es danach weitergeht:
 // So steht dort, was gerade erst geschehen ist. Rot, wenn nach dem Fortsetzen ein Feld, eine Figur oder das Bild anders ist, wenn die Helligkeit
 // springt oder eine Eröffnung aufblitzt. `--bilder <ordner>` speichert Bilder, `--ohne-stand` löscht den Stand vor dem Öffnen und muss rot sein.
 import fs from "node:fs";
 import path from "node:path";
-import { isDeepStrictEqual, parseArgs } from "node:util";
+import { parseArgs } from "node:util";
+import { openStands } from "./standPage.mjs";
+import { ownSlots, pauseShots } from "./standSlots.mjs";
 
 const { spiel, fall, bilder, query, "ohne-stand": without } = parseArgs({ options: { spiel: { type: "string" }, fall: { type: "string" }, bilder: { type: "string" }, query: { type: "string", default: "" }, "ohne-stand": { type: "boolean", default: false } } }).values;
 const FIXTURE = "e2e/fixtures/graukasten", id = spiel ?? "hauptspiel";
-// Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
-Object.assign(process.env, { GAME: id, ...(!spiel && { CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` }) });
-const { launch, openPage, startServer } = await import("../tools/lib/browser.mjs");
-const { hands } = await import("./hands.mjs"), { biggestJump, CASES, recordAt, standing, watch, worstTile } = await import("./standWatch.mjs");
+const stand = await openStands({ id, fixture: spiel ? undefined : FIXTURE, bilder, query });
+const { key, failed, expect, same, at, title, slot, log, shoot, ready, gone, settled, profile, noErrors, savedState, step, standing } = stand;
+const { biggestJump, CASES, recordAt, worstTile } = await import("./standWatch.mjs");
 
 /** Figuren, die nach dem Fortsetzen an ihrem Platz stehen statt dort, wohin eine Szene sie geführt hat (src/world/spielstand.test.ts) */
 const MOVED = ["figur-cura-lana-adoptivmutter"];
@@ -21,33 +23,6 @@ const MOVED = ["figur-cura-lana-adoptivmutter"];
 const APART = 0.05, TURN = 12, PLAYER_TURN = 60;
 /** So viel heller oder dunkler darf ein Bild gegen das davor sein und so weit darf ein Zwölftel des Bildes vom alten abweichen, von 255 */
 const JUMP = 6, TILE = 24;
-
-const key = (slot) => `kabinett3d.stand.${id}.${slot}`, failed = [];
-const expect = (what, ok, found = "") => { console.log(`${ok ? "ok  " : "ROT "} ${what}${found === "" ? "" : `: ${found}`}`); if (!ok) failed.push(what); };
-const same = (what, found, wanted) => expect(what, isDeepStrictEqual(found, wanted), isDeepStrictEqual(found, wanted) ? "" : `${JSON.stringify(found)?.slice(0, 300)} statt ${JSON.stringify(wanted)?.slice(0, 300)}`);
-const title = (page) => page.locator("[data-testid=title]"), at = (page, name) => page.locator(`[data-testid=${name}]`);
-const slot = (page, name) => page.evaluate((k) => localStorage.getItem(k), key(name)), log = (page) => page.evaluate(() => window.__stand);
-const shoot = async (page, name) => { if (bilder) { fs.mkdirSync(bilder, { recursive: true }); await page.screenshot({ path: path.join(bilder, `${name}.png`) }); } };
-const ready = (page) => page.waitForFunction(() => document.querySelector("[data-testid=title]")?.dataset.phase === "ready", undefined, { timeout: 400_000 });
-const gone = (page) => page.waitForFunction(() => window.__spiel && !document.querySelector("[data-testid=title]"), undefined, { timeout: 30_000 });
-const settled = (page) => page.waitForTimeout(1500); // länger, als das Spiel zwischen zwei Sicherungen wartet
-
-const server = await startServer(), browser = await launch();
-/** Ein Profil des Browsers: Was darin gespeichert ist, überlebt das Schließen eines Tabs. */
-async function profile(prepare = [], work = async () => {}) {
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
-  await context.addInitScript(watch);
-  for (const [script, arg] of prepare) await context.addInitScript(script, arg);
-  const open = async () => {
-    const { page, errors } = await openPage({ newPage: () => context.newPage() }, `${server.base}index.html?${query}`, { timeout: 400_000 });
-    if (errors.length) throw new Error(errors[0]);
-    return { page, errors, ...hands(page) };
-  };
-  try { await work(open); } finally { await context.close(); }
-}
-const noErrors = async ({ page, errors }, where) => same(`${where}: keine Fehler`, [...errors, ...await page.evaluate(() => window.__spiel.errors)], []);
-const savedState = async (page, name = "auto") => { const { room, player, flags, inventory } = JSON.parse(await slot(page, name)).state; return { room, player, flags, inventory: inventory.map(({ item, count }) => [item, count]).sort() }; };
-async function step(tab, s) { await tab.does[s.do](s); await tab.rest(JSON.stringify(s)); }
 
 /** Öffnet neu, setzt fort und vergleicht mit dem, was vor dem Schließen da war. */
 async function resume(open, where, before) {
@@ -190,10 +165,10 @@ async function storage() {
   }
 }
 
-const PARTS = { fortsetzen: continues, kaputt: broken, speicher: storage };
+const PARTS = { fortsetzen: continues, kaputt: broken, speicher: storage, plaetze: () => ownSlots(stand, steps) };
 try {
   const names = fall?.split(",") ?? (spiel ? Object.keys(CASES[id]).slice(0, 2) : Object.keys(PARTS));
-  for (const name of names) await (spiel ? realGame(name) : PARTS[name]());
-} catch (e) { console.error(`FEHLER ${e.message}`); failed.push(e.message); } finally { await browser.close(); await server.close(); }
+  for (const name of names) await (name === "pausenbilder" ? pauseShots(stand, recordAt(id, ...Object.values(Object.values(CASES[id])[1] ?? Object.values(CASES[id])[0]))) : spiel ? realGame(name) : PARTS[name]());
+} catch (e) { console.error(`FEHLER ${e.message}`); failed.push(e.message); } finally { await stand.close(); }
 console.log(failed.length ? `e2e:stand: ${failed.length} rot` : "e2e:stand: grün");
 process.exitCode = failed.length ? 1 : 0;

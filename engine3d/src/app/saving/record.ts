@@ -25,6 +25,8 @@ const recordSchema = z.looseObject({
   build: text,
   /** Gespielte Zeit (ms) auf der Uhr des Kerns */
   playedMs: z.number().min(0).catch(0),
+  /** Davon gespielt, seit dieser Stand aus einem anderen Platz geladen wurde oder das Spiel neu begann. Fehlt in älteren Ständen. */
+  sinceLoadMs: z.number().min(0).optional().catch(undefined),
   /** Für die Anzeige, z. B. „Prolog“ und „Zimmer“. Steht hier, weil es den Raum später vielleicht nicht mehr gibt. */
   label: z.looseObject({ chapter: text, place: text }).catch({ chapter: "", place: "" }),
   state: savedState,

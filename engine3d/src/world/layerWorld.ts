@@ -1,25 +1,21 @@
 // Die 3D-Seite einer Schicht (layer.ts): Dateien beider Spiele als eines, dazu Beigaben (`beigabe.json`). Der Ordner des
 // Grundspiels bleibt, wie er ist, deshalb passt sein gebackenes Licht weiter (tools/licht/key.mjs). Regeln: docs/vertrag/schicht.md.
-import type { ContentFiles } from "@engine/core/content/load.ts";
+import { EXTRA, extraSchema } from "./extraChecks.ts";
 import { fromZod, type Issue } from "./issues.ts";
 import { PALETTE_FILE } from "./palettes.ts";
-import { baseSchema, fragmentSchema } from "./schema.ts";
+import type { Origins } from "./room3d.ts";
+import { fragmentSchema } from "./schema.ts";
 import { SHARED } from "./stock.ts";
-import { strict } from "./strict.ts";
 
 type Files = Readonly<Record<string, unknown>>;
 type Json = Record<string, unknown>;
 
-/** Dinge, die eine Schicht in einen fertigen Raum stellt */
-export const EXTRA = "beigabe.json";
 /** Gemeinsame Dateien, die auf beiden Seiten stehen dürfen. Die Regeln der Schicht folgen auf die des Grundspiels, die letzte gewinnt. */
 const JOINED = ["world3d/effekte/stimmungen.json", PALETTE_FILE];
 /** Diese Dateien ändern das gebackene Licht nicht (`SILENT` in tools/licht/key.mjs). Ein Test vergleicht beide Listen. */
 export const LAYER_FILES: readonly string[] = ["sounds.json", "cameras.json", "figuren.json", "effekte.json", "szenen.json"];
 /** Was die Schicht dort hineinschreiben darf. Alles andere kann zum gebackenen Licht zählen. effekte.json und szenen.json prüft fileRules.ts. */
 const SILENT_SECTIONS: Readonly<Record<string, readonly string[]>> = { "sounds.json": ["phases", "signals", "sounds"], "cameras.json": ["cameras"], "figuren.json": ["actors"] };
-const shape = baseSchema.shape;
-const extraSchema = strict({ schemaVersion: shape.schemaVersion, assets: shape.assets.optional(), hotspots: shape.hotspots, passages: shape.passages });
 
 const isRecord = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const error = (code: string, file: string, message: string, path?: string): Issue => ({ level: "error", code, file, message, ...(path && { path }) });
@@ -48,19 +44,22 @@ function joinFile(issues: Issue[], file: string, base: unknown, own: unknown): u
   return { ...own, ...base, ...Object.fromEntries(twice.map((key) => [key, joinSection(issues, file, key, base[key], own[key])])) };
 }
 
-/** Hängt die Beigabe an die Basis im Speicher. */
-function addExtra(issues: Issue[], file: string, base: unknown, json: unknown): { base: unknown; ids: string[] } {
+/** Abschnitte mit benannten Einträgen, die eine Beigabe neben `assets` haben kann */
+const EXTRA_SECTIONS = ["hotspots", "passages", "motions", "parts"] as const;
+/** Hängt die Beigabe an die Basis im Speicher. Was dem Grundspiel gehört und was ihr, prüft extraChecks.ts vorher. */
+function addExtra(issues: Issue[], file: string, base: unknown, json: unknown): { base: unknown; ids: string[]; origins: Origins } {
   const { data, error: broken } = extraSchema.safeParse(json);
-  if (!data) { issues.push(...broken.issues.map((i) => fromZod(i, json, file))); return { base, ids: [] }; }
-  if (!isRecord(base) || !Array.isArray(base.assets)) return { base, ids: [] };
+  if (!data) { issues.push(...broken.issues.map((i) => fromZod(i, json, file))); return { base, ids: [], origins: new Map() }; }
+  if (!isRecord(base) || !Array.isArray(base.assets)) return { base, ids: [], origins: new Map() };
   const known = new Set(base.assets.map((a: unknown) => (isRecord(a) ? a.id : undefined))), assets = data.assets ?? [];
   for (const a of assets) if (known.has(a.id)) issues.push(error("room3d.duplicate-key", file, "steht schon in der base.json des Grundspiels", `assets.${a.id}`));
-  const fresh = assets.filter((a) => !known.has(a.id)), section = (key: "hotspots" | "passages") => unite(issues, file, key, isRecord(base[key]) ? base[key] : {}, data[key] ?? {});
-  return { base: { ...base, assets: [...base.assets, ...fresh], hotspots: section("hotspots"), passages: section("passages") }, ids: fresh.map((a) => a.id) };
+  const fresh = assets.filter((a) => !known.has(a.id)), below = (key: (typeof EXTRA_SECTIONS)[number]) => (isRecord(base[key]) ? base[key] : {});
+  const names = [...fresh.map((a) => `assets.${a.id}`), ...EXTRA_SECTIONS.flatMap((key) => Object.keys(data[key] ?? {}).filter((name) => !(name in below(key))).map((name) => `${key}.${name}`))];
+  return { base: { ...base, assets: [...base.assets, ...fresh], ...Object.fromEntries(EXTRA_SECTIONS.map((key) => [key, unite(issues, file, key, below(key), data[key] ?? {})])) }, ids: fresh.map((a) => a.id), origins: new Map(names.map((name) => [name, file])) };
 }
 
-/** `extras`: Raum → Assets, die eine Beigabe hineinstellt */
-export type JoinedWorld = { files: Record<string, unknown>; issues: Issue[]; extras: Map<string, ReadonlySet<string>> };
+/** `extras`: Raum → Assets, die eine Beigabe hineinstellt. `origins`: Raum → alles, was sie an die Basis hängt, für `composeRooms` */
+export type JoinedWorld = { files: Record<string, unknown>; issues: Issue[]; extras: Map<string, ReadonlySet<string>>; origins: Map<string, Origins> };
 
 /** Datei aus einem gemeinsamen Ordner (stock.ts), die es auf beiden Seiten gibt */
 function joinShared(issues: Issue[], file: string, base: unknown, own: unknown): unknown {
@@ -82,12 +81,13 @@ function litSections(file: string, name: string, json: unknown): Issue[] {
 }
 
 /** Datei zu einem Raum des Grundspiels */
-function intoRoom({ files, issues, extras }: JoinedWorld, folder: string, name: string, json: unknown): void {
+function intoRoom({ files, issues, extras, origins }: JoinedWorld, folder: string, name: string, json: unknown): void {
   const file = `world3d/${folder}/${name}`, home = `world3d/${folder}/base.json`;
   if (name === EXTRA) {
     const added = addExtra(issues, file, files[home], json);
     files[home] = added.base;
     extras.set(folder, new Set(added.ids));
+    origins.set(folder, added.origins);
   } else if (LAYER_FILES.includes(name)) {
     issues.push(...litSections(file, name, json));
     files[file] = file in files ? joinFile(issues, file, files[file], json) : json;
@@ -96,7 +96,7 @@ function intoRoom({ files, issues, extras }: JoinedWorld, folder: string, name: 
 
 /** Beide Seiten ohne den Vorrat (stock.ts), der kommt danach dazu. */
 export function joinWorld(base: Files, own: Files): JoinedWorld {
-  const joined: JoinedWorld = { files: { ...base }, issues: [], extras: new Map() };
+  const joined: JoinedWorld = { files: { ...base }, issues: [], extras: new Map(), origins: new Map() };
   for (const [file, json] of Object.entries(own)) {
     const [, folder = "", name = ""] = file.split("/");
     if (SHARED.includes(folder) && file in base) joined.files[file] = joinShared(joined.issues, file, base[file], json);
@@ -105,24 +105,3 @@ export function joinWorld(base: Files, own: Files): JoinedWorld {
   }
   return joined;
 }
-
-const partsOf = (json: unknown): Json => (isRecord(json) && isRecord(json.parts) ? json.parts : {});
-
-/**
- * Jeder Kasten einer Beigabe hängt an einem Raumteil, das die Schicht in ihrer `room.json` anlegt. Das gilt erst ab `since`,
- * sonst stünde die Beigabe auch im Grundspiel. `world` und `content` sind die Dateien der Schicht allein.
- */
-export function extraIssues(world: Files, content: ContentFiles): Issue[] {
-  return Object.entries(world).filter(([file]) => file.endsWith(`/${EXTRA}`)).flatMap(([file, json]) => {
-    const { data } = extraSchema.safeParse(json), room = file.split("/")[1]!, own = Object.keys(partsOf(content[`content/rooms/${room}/room.json`]));
-    const wrong = (path: string, message: string) => error("room3d.extra-part", file, `${message}. Sonst stünde die Beigabe auch vor dem Kapitel im Raum`, path);
-    return (data?.assets ?? []).flatMap(({ id, grey }) => (grey ?? [undefined]).flatMap((g, i) => {
-      if (!g) return [wrong(`assets.${id}`, "braucht „grey“, und jeder Kasten ein „part“")];
-      return g.part !== undefined && own.includes(g.part) ? [] : [wrong(`assets.${id}.grey[${i}].part`, `${g.part === undefined ? "fehlt" : `„${g.part}“ legt die Schicht nicht an`}, erwartet ein Raumteil aus „parts“ in room.json der Schicht`)];
-    }));
-  });
-}
-
-/** Ein gebautes Modell lässt sich noch nicht an das Raumteil seiner Beigabe binden, es stünde auch im Grundspiel. `built`: Assets mit GLB */
-export const builtExtras = (extras: ReadonlyMap<string, ReadonlySet<string>>, built: { has(id: string): boolean }): Issue[] => [...extras].flatMap(([room, ids]) => [...ids].filter((id) => built.has(id)).map((id) =>
-  error("room3d.extra-part", `world3d/${room}/${EXTRA}`, "ist gebaut, das Modell stünde ohne Bedingung im Raum. Eine Beigabe besteht heute nur aus Graukästen", `assets.${id}`)));

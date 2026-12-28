@@ -5,7 +5,7 @@ import { FreshGame } from "../saving/FreshGame.tsx";
 import "./loss.css";
 
 /** Was das Spiel über seinen Stand weiß (app/saving/session.ts) */
-type Saves = { canResume(): boolean; fresh(): void };
+type Saves = { canResume(): boolean; isShort(): boolean; replaces(): boolean; fresh(): void };
 
 /** `after` sagt, was das Neuladen kostet. Die Seiten neben dem Spiel verlieren nichts. Mit Stand geht es dort weiter, und wer genau dort nicht weiterkommt, beginnt neu. */
 export function DeviceLost({ loss, saves, after }: { loss: DeviceLoss; saves?: Saves; after?: string | undefined }) {
@@ -25,7 +25,7 @@ export function DeviceLost({ loss, saves, after }: { loss: DeviceLoss; saves?: S
         <h2 id="device-lost-title">Die Verbindung zur Grafikkarte ist abgerissen.</h2>
         <p id="device-lost-text">Lade die Seite neu.{cost}</p>
         <button type="button" className="brass-button" data-testid="device-lost-reload" onClick={() => location.reload()}>Neu laden</button>
-        {resumes && <FreshGame fresh={saves.fresh} className="brass-button" testid="device-lost-fresh" />}
+        {resumes && <FreshGame fresh={saves.fresh} isShort={saves.isShort()} replaces={saves.replaces()} className="brass-button" testid="device-lost-fresh" />}
       </div>
     </dialog>
   );

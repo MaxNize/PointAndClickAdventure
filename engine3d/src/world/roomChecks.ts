@@ -4,7 +4,7 @@ import { partVisibility } from "@engine/core/scene/parts.ts";
 import type { Condition, Room } from "@engine/core/schema/index.ts";
 import { evalCondition, subConditions } from "@engine/core/state/conditions.ts";
 import { suggest, type Issue } from "./issues.ts";
-import type { ComposedRoom } from "./room3d.ts";
+import { clashAt, type ComposedRoom, type Origins } from "./room3d.ts";
 import type { Drive, Room3D } from "./schema.ts";
 
 /** Asset-ID → volle Knotennamen (`part:rad`) aus `<asset>.report.json`. Fehlt ein Asset, ist es noch nicht gebaut. */
@@ -14,7 +14,7 @@ export type AssetNodes = ReadonlyMap<string, readonly string[]>;
 export const partNames = (def: Pick<Room, "parts" | "animations">) =>
   [...new Set([...Object.keys(def.parts ?? {}), ...(def.animations ?? []).map((a) => a.part)])];
 
-type Ctx = { room: Room3D; def: Room; file(key: string): string; add(i: Omit<Issue, "level"> & { level?: Issue["level"] }): void };
+type Ctx = { room: Room3D; def: Room; origins: Origins; file(key: string): string; add(i: Omit<Issue, "level"> & { level?: Issue["level"] }): void };
 
 /** `hotspotAsset`: Asset, in dem der Klickkörper eines Hotspots sitzen muss (greybox.ts). */
 export type CheckOptions = { nodes?: AssetNodes; /** Asset- oder Figuren-ID → Namen der Clips aus dem Bericht */ clips?: AssetNodes; hotspotAsset?: (hotspot: string) => string | undefined };
@@ -23,7 +23,7 @@ export function checkRoom({ room, origins }: ComposedRoom, def: Room, { nodes = 
   const issues: Issue[] = [];
   const base = `world3d/${room.id}/base.json`;
   const ctx: Ctx = {
-    room, def,
+    room, def, origins,
     file: (key) => origins.get(key) ?? [...origins].find(([k]) => k.startsWith(`${key}.`))?.[1] ?? base,
     add: (i) => issues.push({ level: "error", ...i }),
   };
@@ -191,14 +191,14 @@ export function namedNodes(room: Room3D): Array<{ node: string; key: string; pat
   return out;
 }
 
-function checkNodes({ room, file, add }: Ctx, nodes: AssetNodes, hotspotAsset: CheckOptions["hotspotAsset"]) {
+function checkNodes({ room, origins, file, add }: Ctx, nodes: AssetNodes, hotspotAsset: CheckOptions["hotspotAsset"]) {
   const built = room.assets.map((a) => a.id).filter((id) => nodes.has(id));
   const pending = room.assets.map((a) => a.id).filter((id) => !nodes.has(id));
-  if (pending.length) add({ level: "open", code: "room3d.asset-missing", file: `world3d/${room.id}/base.json`, path: "assets", message: `${pending.length} von ${room.assets.length} Assets sind noch nicht gebaut: ${pending.join(", ")}` });
+  for (const [at, ids] of Map.groupBy(pending, (id) => file(`assets.${id}`))) add({ level: "open", code: "room3d.asset-missing", file: at, path: "assets", message: `${ids.length} von ${room.assets.filter((a) => file(`assets.${a.id}`) === at).length} Assets sind noch nicht gebaut: ${ids.join(", ")}` });
   if (!built.length) return;
   for (const { node, key, path } of namedNodes(room)) {
     const owners = built.filter((id) => nodes.get(id)!.includes(node));
-    if (owners.length > 1) add({ code: "room3d.node-ambiguous", file: file(key), path, message: `Knoten „${node}“ gibt es in mehreren Assets: ${owners.join(", ")}. Knotennamen sind je Raum eindeutig` });
+    if (owners.length > 1) add({ code: "room3d.node-ambiguous", ...clashAt(origins, owners, file(key), path), message: `Knoten „${node}“ gibt es in mehreren Assets: ${owners.join(", ")}. Knotennamen sind je Raum eindeutig` });
     if (owners.length) continue;
     const kind = `${node.split(":")[0]}:`;
     const same = built.flatMap((id) => nodes.get(id)!).filter((n) => n.startsWith(kind));
