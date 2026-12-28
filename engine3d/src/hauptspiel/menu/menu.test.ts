@@ -15,7 +15,7 @@ import { zooms } from "./horizon/rays.ts";
 const words = (offer: Offer = {}) => entriesOf("start", offer).map((e) => e.label), acts = (offer: Offer) => entriesOf("start", offer).map((e) => e.act);
 const stand: SavedOffer = { chapter: "Prolog", place: "Zimmer", resume() {}, fresh() {} }, broken: SavedOffer = { problem: "beschädigt", fresh() {} };
 
-test("FA-E-57: „Fortsetzen“ steht nur mit einem Spielstand im Menü, dann vorn mit Kapitel und Ort", () => {
+test("FA-E-57, FA-E-80: „Fortsetzen“ steht nur mit einem Spielstand im Menü, dann vorn mit Kapitel und Ort", () => {
   assert.deepEqual(words(), ["Neues Spiel", "Einstellungen"]);
   assert.deepEqual(words({ saved: stand }), ["Fortsetzen", "Neues Spiel", "Einstellungen"]);
   assert.equal(entriesOf("start", { saved: stand })[0]!.hint, "Prolog, Zimmer");
@@ -27,7 +27,7 @@ test("FA-E-57: Ein neues Spiel fragt nach, wenn es einen Stand ersetzt, und der 
   assert.equal(firstOf(entriesOf("start", { saved: stand }), "neu"), 1, "nach „Abbrechen“ liegt der Fokus wieder auf „Neues Spiel“");
 });
 
-test("FA-E-59: „Laden“ steht im Hauptmenü, sobald es außer dem automatischen weitere Stände gibt, nie vor „Fortsetzen“", () => {
+test("FA-E-59, FA-E-80: „Laden“ steht im Hauptmenü, sobald es außer dem automatischen weitere Stände gibt, nie vor „Fortsetzen“", () => {
   assert.deepEqual(words({ saved: stand, load: true }), ["Fortsetzen", "Neues Spiel", "Laden", "Einstellungen"]);
   assert.deepEqual([words({ saved: broken, load: true }), words({ load: true })], [["Neues Spiel", "Laden", "Einstellungen"], ["Neues Spiel", "Laden", "Einstellungen"]], "ein kaputter Stand versperrt die anderen nicht");
 });

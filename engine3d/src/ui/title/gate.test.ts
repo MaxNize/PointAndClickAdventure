@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createTitleGate } from "./gate.ts";
 
-test("FA-E-38: Eintreten geht erst, wenn alles geladen ist, und nur einmal", async () => {
+test("FA-E-38, FA-E-81: Eintreten geht erst, wenn alles geladen ist, und nur einmal", async () => {
   const gate = createTitleGate(0), phases: string[] = [];
   let opened = 0;
   gate.openWith(async () => { opened++; });
