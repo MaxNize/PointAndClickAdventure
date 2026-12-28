@@ -53,7 +53,7 @@ function sleeveAt(arm: Arm, side: Side): Surface {
  */
 function gusset(at: Surface): Surface {
   const middle = (v: number) => Array.from({ length: 12 }, (_, i) => at(i / 12, v)).reduce((sum, p) => sum.add(p), v3(0, 0, 0)).divideScalar(12), into = v3(-0.012, -0.004, 0);
-  return (u, v) => { const w = TUCK + 0.2 * Math.max(0, v - 0.25) / 0.75, p = at(u, w), c = middle(w); return p.addScaledVector(c.sub(p).normalize(), mix(0.0035, 0.0006, smooth(0, 0.8, -Math.sin(u * Math.PI * 2)))).addScaledVector(into, Math.max(0, 0.25 - v) / 0.25); };
+  return (u, v) => { const w = TUCK + 0.2 * Math.max(0, v - 0.25) / 0.75, p = at(u, w), c = middle(w); return p.addScaledVector(c.sub(p).normalize(), 0.0035).addScaledVector(into, Math.max(0, 0.25 - v) / 0.25); };
 }
 /** Am Armloch sind die Fäden vorn, außen und in der Achsel verschieden lang. Jede Spalte misst deshalb ihre eigene Länge vom Saum her. */
 function evenWeave(net: Net, from: number, cols: number): void {
@@ -75,6 +75,8 @@ export function buildSleeves(source: Source, { cloth, lining, start }: Sewing): 
     }), { closed: true });
     evenWeave(cloth, from, COLS + 1);
     lining.grid(24, 8, hand(gusset(smoothArm)), { closed: true });
+    // Beim Winken sieht man in der Achsel von hinten auf den untergeschlagenen Rand
+    lining.grid(16, 4, hand((a, b) => { const u = mix(0.5, 1, a), v = mix(0, TUCK + 0.03, b), p = smoothArm(u, v); return p.addScaledVector(armhole(u).lerp(v3(0.085, 1.286, 0), 0.4).sub(p).normalize(), 0.0009); }), { flip: true });
     // Boden im Ärmel. Er endet erst im Inneren des Handgelenks: Dreht sich die Hand, bliebe sonst neben ihr ein Spalt, durch den man in den Raum sieht.
     const wrist = (u: number, t: number) => { const a = u * Math.PI * 2; return arm.at(t).addScaledVector(arm.x, Math.sin(a) * 0.0002).addScaledVector(arm.z(t), Math.cos(a) * 0.0002); };
     lining.grid(24, 3, hand((u, v) => around(arm, side, u * Math.PI * 2, 1.73, -0.0032).lerp(wrist(u, 1.69), v)), { closed: true });

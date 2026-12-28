@@ -3,7 +3,7 @@ import type { Plan } from "../kit/figur/density.ts";
 import type { SourcePart } from "../kit/import/read.ts";
 
 /** Dreiecke je Teil. Mantel und Haar tragen die Figur. Das Gesicht ist im Dunkeln eine glatte Fläche, das Abzeichen bleibt ungekürzt, sonst franst sein Rand. Die Hose braucht auch oben Punkte: Dort misst das Spiel, wie dick der Schenkel auf der Bank liegt. */
-const SHARE: Readonly<Record<string, number>> = { gesicht: 4600, haut: 7200, haar: 24_000, mantel: 24_500, innen: 3200, hose: 4400, schuh: 3200, sohle: 1200, fassung: 1900, material: 900 };
+const SHARE: Readonly<Record<string, number>> = { gesicht: 4600, haut: 7200, haar: 24_000, mantel: 24_500, innen: 3400, hose: 4000, schuh: 3200, sohle: 1200, fassung: 1900, material: 900 };
 /** Nähte des Mantels bleiben zu, sonst stünden dort einzelne Dreiecke mit fremder Normale im Licht. */
 const SEAMED = new Set(["mantel"]);
 /** Schädel unter dem Haar und Hals im Kragen: dort sieht ihn niemand. */

@@ -28,6 +28,8 @@ function dressed(guide: Vector3, side: Side, seam: number, lift: number): Vector
 }
 /** Am Hals rollt die Kante nach innen und schließt unter der Kapuze an ihn an, statt als dünner Rand zu stehen. */
 const rolled = (p: Vector3, k: number): Vector3 => (k ? p.addScaledVector(v3(p.x, 0, p.z + 0.008).normalize(), -0.009 * k).setY(p.y - 0.0075 * k * k) : p);
+/** Die Schulternaht liegt glatt übereinander: Eine Rille stünde dort so steil, dass sie als schwarzer Schlitz läse. */
+const LAPPED = 0.01;
 /** Am Armloch taucht der Rumpf unter die Kappnaht des Ärmels */
 const sunk = (d: number): number => -0.0019 * smooth(0.011, 0.004, d);
 
@@ -52,7 +54,7 @@ const frontAt = (side: Side): Surface => (a, v) => {
     guide.z += 0.03 * Math.sin(Math.PI * u) * smooth(0, 0.35, w);
     joined(guide, hung, right, u, w);
     const x = onTrunk(guide).x;
-    return rolled(dressed(guide, side, w * 0.12, lay * smooth(0.055, 0.024, x) * smooth(0, 0.15, w) + stitch(x + past) * smooth(neck, 0.6, w) + sunk((1 - u) * 0.085)), smooth(0.097, 0, u) * smooth(neck, 0.8 * neck, w));
+    return rolled(dressed(guide, side, w * 0.12 + LAPPED, lay * smooth(0.055, 0.024, x) * smooth(0, 0.15, w) + stitch(x + past) * smooth(neck, 0.6, w) + sunk((1 - u) * 0.085)), smooth(0.097, 0, u) * smooth(neck, 0.8 * neck, w));
   }
   const y = highAt((v - ARM) / (1 - ARM)), start = from(y), turn = mix(start, Math.PI / 2, u), r = girth(turn, y), edge = (turn - start) * r;
   // Die Kante rollt weich nach innen, statt als Brett zu stehen
@@ -65,7 +67,7 @@ const backAt: Surface = (a, v) => {
   if (v < ARM) {
     const w = v / ARM, side = armhole(0.25 + 0.5 * w), k = NAPE.x / TIP.x, top = off > k ? NAPE.clone().lerp(TIP, (off - k) / (1 - k)) : v3(off * TIP.x, NAPE.y, NAPE.z - 0.032 * Math.sqrt(Math.max(0, 1 - (off / k) ** 2)));
     const guide = v3(side.x * off, side.y, side.z); guide.z -= 0.075 * (1 - off * off) * smooth(0, 0.4, w);
-    return mirror(rolled(dressed(joined(top.lerp(guide, smooth(0, 0.5, w)), hung, side, off, w), half, w * 0.12, sunk((1 - off) * 0.09)), smooth(0.028, 0, v) * smooth(1.15 * k, k, off)));
+    return mirror(rolled(dressed(joined(top.lerp(guide, smooth(0, 0.5, w)), hung, side, off, w), half, w * 0.12 + LAPPED, sunk((1 - off) * 0.09)), smooth(0.028, 0, v) * smooth(1.15 * k, k, off)));
   }
   const y = highAt((v - ARM) / (1 - ARM));
   return mirror(dressed(hung(y), half, (turn - Math.PI / 2) * girth(turn, y), sunk((1 - off) * 0.09) * smooth(PIT.y - 0.02, PIT.y, y)));
