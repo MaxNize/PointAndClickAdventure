@@ -63,11 +63,11 @@ function darn(kit: Kit): BufferGeometry {
     return above(kit, cx + (turn ? a : b) + 0.08 * (turn ? b : a), cz + (turn ? b : a), 0.0012 + over);
   }), 0.0017))));
 }
-/** Fransen am Ende: gedrehte Büschel, die über die Lage darunter fallen */
-function fringe(kit: Kit): BufferGeometry {
+/** Fransen am Ende: gedrehte Büschel, die um `drop` auf die Lage darunter fallen */
+function fringe(kit: Kit, drop = STEP - 0.0015): BufferGeometry {
   const random = rng("wolltuch/fransen"), many = 34;
   return kit.merge(...Array.from({ length: many }, (_, i) => {
-    const x = ((i + 0.5) / many - 0.5) * (WIDE - 0.022), z = END, long = 0.044 + random() * 0.012, side = (random() - 0.5) * 0.011, top = above(kit, x, z), low = top[1] - STEP + 0.0015;
+    const x = ((i + 0.5) / many - 0.5) * (WIDE - 0.022), z = END, long = 0.044 + random() * 0.012, side = (random() - 0.5) * 0.011, top = above(kit, x, z), low = top[1] - drop;
     return kit.tube([[x, top[1] - 0.004, z - 0.004], [x + side * 0.2, top[1] - 0.005, z + 0.006], [x + side * 0.6, low, z + long * 0.6], [x + side, low - 0.004, z + long]], 0.0036, { radial: 5, bend: 0, taper: (t) => 1.1 - 0.5 * t });
   }));
 }
@@ -92,7 +92,7 @@ export function wolltuch(kit: Kit, fine = 44, hanging = false): Object3D {
   const own = (g: BufferGeometry) => { const out = hanging ? hang(kit, g) : g; out.userData.painted = true; return out; };
   return kit.group(
     kit.mesh(own(fabric(kit, Math.round(fine * 1.6), fine)), "papier"),
-    kit.mesh(own(kit.paint(kit.merge(fringe(kit), hole(kit), ...(hanging ? [kit.place(fringe(kit), { rotate: [0, 0, 180], at: [0, 4 * STEP, 0] })] : [])), { tone: 0.8 })), "papier"),
+    kit.mesh(own(kit.paint(kit.merge(fringe(kit), hole(kit), ...(hanging ? [kit.place(fringe(kit, -0.002), { rotate: [0, 0, 180], at: [0, THICK + 3 * STEP, 0] })] : [])), { tone: 0.8 })), "papier"),
     kit.mesh(own(kit.paint(darn(kit), { tone: 0.85 })), "samt", { castShadow: false }),
   );
 }
