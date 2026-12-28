@@ -37,9 +37,11 @@
         0,
         3.2
       ],
-      "angle": 40,
+      "angle": 10.5,
+      "soft": 0.5,
+      "near": 8,
       "color": "#b8d2ff",
-      "intensity": 2300,
+      "intensity": 2500,
       "range": 40,
       "shadow": "dynamic",
       "bake": "none"
@@ -58,7 +60,7 @@
       ],
       "angle": 75,
       "near": 0.1,
-      "color": "#ffa850",
+      "color": "#ffb464",
       "intensity": 20,
       "range": 9,
       "shadow": "dynamic",
@@ -125,7 +127,7 @@
         2.45,
         0.75
       ],
-      "color": "#ffa850",
+      "color": "#ffb464",
       "intensity": 4,
       "range": 5,
       "bake": "full",

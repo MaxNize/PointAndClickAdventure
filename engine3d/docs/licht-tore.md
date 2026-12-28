@@ -21,6 +21,8 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 - **Das Rad bekommt kein gebackenes Licht,** weil es sich bewegt. Plastisch machen es die Laterne im Streiflicht und seine Tiefe: Bohlen, Speichen und Ringe liegen bis zu 10 cm auseinander. Zieh die Laterne nicht näher an die Mauer.
 - **Hinter den Bohlen liegt ein dunkler Ring.** Ohne ihn fiel Licht durch jede Fuge, und das Tor war vor dem Öffnen schon hell.
 - **`morgen` hängt hoch und fällt steil:** Sein Kegel wirft das ganze Rund als Lichtfleck auf Stein und Schnee, von der Schwelle bis z 5. Rollt das Rad, wächst der Fleck als Sichel zum Kreis. Bei geschlossenem Tor bleibt davon das Fenster des Rads, es liegt vor Vitas Füßen. Hängt die Lampe tiefer, zieht sich der Fleck bis unter die Kamera und hat keine Form mehr.
+- **Der Kegel von `morgen` ist kaum weiter als das Tor** (`angle` 10,5, `soft` 0,5). So wird das Licht zum Rand des Runds hin schwächer, und der Fleck läuft weich aus. Ein weiter Kegel zeichnet dort die harte Kante des Schattens.
+- **`near` 8 bei `morgen`:** Die Schattenkarte beginnt erst kurz vor der Mauer. Ohne die Angabe beginnt sie an der Lampe, 11 m hinter dem Tor, und die Schatten von Koffer und Füßen lösen sich ab.
 - **`hofschein` steht weit vorn und hoch** (z 14, Höhe 3,2), noch hinter dem unteren Bildrand. Weiter hinten machte er den Boden unter sich zu hell. Er bleibt so schwach, dass der Lichtfleck vor dem Tor heller ist als die Mauer.
 - **Quader ohne Seitenflächen:** In den Fugen glühten sonst helle Striche, denn `edgeGlow` legt den Saum auf jede Fläche, die vom Auge wegkippt.
 - **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich, und Blau macht Rot nur violett. Silbergrau wird er auf zwei Wegen zugleich: Die Tönung bleibt nahe −1, dort ist er am wenigsten rot (Unterschiede zwischen den Steinen macht `dirt`), und das Licht hat mehr Grün als im Lehrgang (`#a0d2ff`, Dämmerung `#72b0e6`). Kein `wear`: Abgewetzter Putz ist rosa.
@@ -66,7 +68,7 @@ Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequ
 
 - **Pflaster aus rauem Naturstein** (`paving` in `ground.ts`), jeder Stein ein eigener Buckel, die Fugen 5 cm tief. Kein polierter Boden: Ein Hof ist nicht blank, und das Spiegelbild war der teuerste Posten im Raum.
 - **Die Schneedecke** (`tore-schnee/cover.ts`) ist eine Rechnung für Netz und Test: an den Mauern geschlossen, in der Gasse festgetreten bis in die Fugen, darin Fußspuren und eine Karrenspur zum Tor. Auf der Lauffläche liegt sie höchstens 1,6 cm hoch (`TROD`), sonst versinken Füße.
-- **Sie ist ein einziges Netz** und damit länger als die 2,5 m, die der [Vertrag](vertrag/material.md#schnee) nennt. Kürzere Stücke bekämen je eine eigene Farbe, und man sähe jede Naht. Der Preis: Sie hat überall dasselbe gebackene Licht. Laterne und Tor treffen sie in Echtzeit.
+- **Sie ist ein einziges Netz** und damit länger als die 2,5 m, die der [Vertrag](vertrag/material.md#schnee) nennt. Kürzere Stücke bekämen je eine eigene Farbe, und man sähe jede Naht. Das ist eine Ausnahme nur für diese Decke. Der Preis: Sie hat überall dasselbe gebackene Licht. Laterne und Tor treffen sie in Echtzeit.
 - **Gefrorene Pfützen** (`PUDDLES`) sind klein, wellig und matt.
 
 ## Schnee
@@ -76,7 +78,7 @@ Fallender Schnee steht in `effekte.json` ([Schneefall](vertrag/effekte.md#schnee
 - **Eine Rechnung:** `assets-src/tore-schnee/heights.ts` nennt jede Wehe mit Fläche und Höhe, Netz und Test lesen dort. Der Wind kommt von links vorn: Die Wehen steigen flach an, lehnen sich an Mauerfüße und Ecken und laufen nach rechts in Zungen aus.
 - **Frei von Wehen bleiben** die Lauffläche (`LANE`) und die Rinne, in der das Rad läuft. Vor dem Pfeiler liegt er flach, denn dort sinkt das Gegengewicht bis auf 32 cm über den Boden. `src/world/toreSchnee.test.ts` wacht darüber.
 - **Der Rand läuft flach aus** (`toe`) und taucht in den Boden ein (`SUNK`). Fasern im Höhenfeld und lose Krümel lösen ihn auf. Die Wehen vorn im Bild (`near`) haben dafür ein feineres Netz.
-- **Die Farbe:** Das Licht im Hof ist eisblau, damit der rötliche Putz grau wirkt. Weißer Schnee sähe darin türkis aus. Deshalb trägt er Schmutz (Vertexfarbe B), der Grün und Blau schluckt. Dreh dafür nicht am Licht.
+- **Die Farbe:** Das Licht im Hof ist eisblau, damit der rötliche Putz grau wirkt. Weißer Schnee sähe darin türkis aus. Deshalb trägt er Schmutz (Vertexfarbe B), der Grün und Blau schluckt. Dreh dafür nicht am Licht. Im Schein der Laterne macht derselbe Schmutz ihn rosa. Dort (Haube der Luke, `warm` in `heights.ts`) liegt deshalb weniger, und die Laterne ist eher gelb als orange. Noch weniger Schmutz, und der Schnee wird am Tag türkis.
 - **Die Haube auf der Luke** (`roof.ts`) ist ein Stück, ungleich dick, und hängt über die Traufe.
 - **Die Tönung ist niedrig,** denn Schnee darf dem Stein draußen den Höhepunkt nicht nehmen. Bei geschlossenem Tor ahnt man ihn nur.
 - **Auf dem Rad** liegt Schnee, solange das Tor zu ist. Beim ersten Ruck bricht er ab (Clip `rieseln`, Zeiten aus `roll.ts`). Er hängt in `tor.json` an `tore.offen` oder `tore.fort`: Nach dem Abschied rollt das Rad zurück, und der Schnee darf nicht wieder darauf liegen.

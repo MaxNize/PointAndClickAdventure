@@ -45,7 +45,7 @@ export function drift(kit: Kit, one: Drift): BufferGeometry {
     const [x, z] = at(i, k), y = heights[key]!, dx = (high(x + e, z) - high(x - e, z)) / (2 * e), dz = (high(x, z + e) - high(x, z - e)) / (2 * e), l = Math.hypot(dx, 1, dz), wide = 0.16;
     // Mulden liegen im Schatten, Kämme hell. Wo die Schicht dünn wird, schimmert das dunkle Eis durch: So läuft der Rand weich aus. Am Fuß der Mauern malt die Tönung die Verdeckung, die der Bau hier nicht rechnet.
     const hollow = (high(x + wide, z) + high(x - wide, z) + high(x, z + wide) + high(x, z - wide)) / 4 - y, foot = 1 - ease(0, 0.16, Math.min(z, x, 14 - x)), thin = 1 - ease(-0.012, 0.062, y + 0.03 * (kit.noise(x * 6, z * 6, 4, 3) - 0.5));
-    const made = put(b, [x, y, z], [-dx / l, 1 / l, -dz / l], [1 - 0.6 * foot - 0.7 * thin, 0.6 * ease(0.52, 0.72, kit.noise(x * 1.5, 2, z * 2.4, 3)) * ease(0.04, 0.12, y), (warm ? 0.57 : 0.64) - 0.16 * thin, 0.8 - 2.6 * hollow - 0.4 * foot - 0.42 * thin]);
+    const made = put(b, [x, y, z], [-dx / l, 1 / l, -dz / l], [1 - 0.6 * foot - 0.7 * thin, 0.6 * ease(0.52, 0.72, kit.noise(x * 1.5, 2, z * 2.4, 3)) * ease(0.04, 0.12, y), (warm ? 0.54 : 0.64) - 0.16 * thin, 0.8 - 2.6 * hollow - 0.4 * foot - 0.42 * thin]);
     known.set(key, made);
     return made;
   };

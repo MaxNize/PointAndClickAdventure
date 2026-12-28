@@ -22,7 +22,7 @@ export function roofCap(kit: Kit): BufferGeometry {
   for (let i = 0; i <= ACROSS; i++) {
     const u = (2 * i) / ACROSS - 1, { thick, over } = capAt(u, noise), long = ROOF.long + over;
     /** `along` die Schräge hinab, `high` darüber. Was über die Traufe ragt, sackt durch. */
-    const put = (along: number, high: number, ao: number, tone: number) => { const x = ROOF.x + u * (ROOF.half + 0.03 * (noise(along * 6, u, 2, 5) - 0.7) + 0.1 * Math.min(0, along - 0.12)); const sag = 2.2 * Math.max(0, along - ROOF.long + 0.04) ** 2; points.push([x, ROOF.top - along * s + high * c - sag, ROOF.z + along * c + high * s]); colors.push(ao, 0, 0.57, tone); };
+    const put = (along: number, high: number, ao: number, tone: number) => { const x = ROOF.x + u * (ROOF.half + 0.03 * (noise(along * 6, u, 2, 5) - 0.7) + 0.1 * Math.min(0, along - 0.12)); const sag = 2.2 * Math.max(0, along - ROOF.long + 0.04) ** 2; points.push([x, ROOF.top - along * s + high * c - sag, ROOF.z + along * c + high * s]); colors.push(ao, 0, 0.42, tone); };
     const deep = (t: number) => thick * (0.62 + 0.38 * t + 0.34 * (noise(u * 3.5, t * 2.6, 4, 6) - 0.5)), end = deep(1);
     for (let k = 0; k <= DOWN; k++) { const t = k / DOWN, h = deep(t); put(t * (long - end / 2), h + 0.022 * Math.exp(-((t / 0.16) ** 2)), 1, 0.5 + 0.22 * ease(0.03, 0.1, h) + 0.2 * (noise(u * 4.5, t * 3, 7, 2) - 0.5)); }
     for (let k = 1; k <= LIP; k++) { const a = (Math.PI * k) / LIP; put(long - end / 2 + (end / 2) * Math.sin(a), end / 2 + (end / 2) * Math.cos(a), 0.9 - 0.55 * (k / LIP), 0.52 - 0.34 * (k / LIP)); }
