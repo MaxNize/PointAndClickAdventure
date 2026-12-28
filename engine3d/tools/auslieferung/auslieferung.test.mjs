@@ -35,7 +35,10 @@ test("FA-E-61: Der Build enthält nur die Spielseite, Modelle und Licht des Prol
   assert.equal(built.status, 0, built.stderr);
   assert.deepEqual(shipped.filter((f) => f.endsWith(".html")), ["index.html"]);
   assert.deepEqual(shipped.filter((f) => f.startsWith("licht/")).sort(), ["korridor", "pruefungssaal", "zimmer"].flatMap((r) => [`licht/${r}.bin`, `licht/${r}.json`]));
-  assert.deepEqual(shipped.filter((f) => !/^(index\.html|assets\/[\w-]+(\.worker-[\w-]+)?\.(js|css)|[\w-]+\.glb|licht\/[\w-]+\.(json|bin))$/.test(f)), []);
+  assert.deepEqual(shipped.filter((f) => !/^(index\.html|assets\/[\w-]+(\.worker-[\w-]+)?\.(js|css)|assets\/[\w-]+\.avif|[\w-]+\.glb|licht\/[\w-]+\.(json|bin))$/.test(f)), []);
+  // Bilder des Ladebildschirms: nur Räume des Prologs. Die von Kapitel 1 liegen im selben Ordner und verrieten, wohin es geht.
+  const pictures = shipped.filter((f) => f.endsWith(".avif")).map((f) => path.basename(f).split("-")[0]);
+  assert.deepEqual([...new Set(pictures)].sort(), ["korridor", "zimmer"]);
   for (const id of ["vita", "vita-fein", "rezeptbuch", "zimmer-huelle", "gefaehrt", "bindeleim"]) assert.ok(shipped.includes(`${id}.glb`), id);
   for (const id of ["foyer-huelle", "lehrsaal-huelle", "lio"]) assert.ok(SOURCES.includes(id) && !shipped.includes(`${id}.glb`), id);
 });
@@ -67,6 +70,18 @@ test("FA-E-61: Kein Text und kein Name aus Kapitel 1 steht im Bündel", () => {
   assert.deepEqual(prolog.filter((w) => !own.has(w)), []);
   assert.ok(later.length > 500, `nur ${later.length} Texte verglichen`);
   assert.deepEqual([...foundIn(bundle, later)], []);
+});
+
+test("FA-DEV-30, FA-DEV-31: Die Hilfen für Tester und die Lösungswege stehen nicht im Build", () => {
+  const bundle = read(OUT, shipped.filter((f) => /\.(js|css|html)$/.test(f)));
+  // Texte und Namen, die auch verkleinert so dastünden. Gegenprobe: Jeder kommt in den Quellen vor, und ein Name aus dem Spielstand im Build.
+  const marks = ["Hilfen für Tester", "testers-scene", "testers__sheet", "kabinett3d.datei.", "state.unknown", "Szenen gibt es"], dir = path.join(ROOT, "src/dev"), source = `${read(dir, filesIn(dir).filter((f) => !f.includes(".test.")))}`;
+  assert.deepEqual(marks.filter((m) => !source.includes(m)), []);
+  assert.deepEqual([...marks, "walkthrough.json"].filter((m) => bundle.includes(m)), []);
+  assert.ok(bundle.includes("kabinett3d.auftrag."));
+  // Ein Lösungsweg stünde als Text im Bündel, mit und ohne Leerzeichen.
+  assert.doesNotMatch(bundle, /\\?"do\\?": ?\\?"(interact|exit|choose)/);
+  assert.match(fs.readFileSync(path.join(ROOT, "hauptspiel/content/walkthrough.json"), "utf8"), /\\?"do\\?": ?\\?"(interact|exit|choose)/);
 });
 
 test("FA-E-61: Unter dem Unterpfad kommt jede Datei an, eine fehlende ist ein 404 und nie die Startseite", async () => {

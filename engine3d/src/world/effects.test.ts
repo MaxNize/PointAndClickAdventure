@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { holdKeys, lightKey } from "../../tools/licht/key.mjs";
+import { EDGE } from "../features/effects/snowField.ts";
 import { createRoomDrives } from "./drives.ts";
 import { checkEffects, unchanged } from "./effectChecks.ts";
 import { composeEffects } from "./effects.ts";
@@ -111,7 +112,7 @@ test("FA-E-31: effekte.json trägt nur, was das gerechnete Licht nicht ändert, 
   assert.deepEqual(compose(show).issues.map((i) => [i.code, i.path]), [["room3d.effects-only", "signals.probe.drives[1].do"]]);
   assert.deepEqual(compose({ parts: {} }).issues.map((i) => [i.code, i.path]), [["room3d.effects-only", "parts"]]);
   assert.deepEqual(compose(show, "world3d/foyer/tor.json").issues, []);
-  // Heiße Luft leuchtet nicht und darf deshalb hier stehen, andere Emitter nicht.
+  // Heiße Luft und Schnee leuchten nicht und dürfen deshalb hier stehen, andere Emitter nicht.
   const emit = (effect: string, emitter: string) => compose({ emitters: { luft: { effect, node: "emit:wunderkerze", rate: 1, ...(effect === "heat" ? { size: [1, 1] } : {}) } }, signals: { probe: { when: { flag: "an" }, drives: [{ do: "emit", emitter }] } } }).issues.map((i) => i.path);
   assert.deepEqual(emit("heat", "luft"), []);
   assert.deepEqual(emit("embers", "luft"), ["emitters.luft.effect"]);
@@ -174,4 +175,29 @@ test("FA-E-31: Verwandlung: Die Prüfung nennt, was an dem Asset bleibt, wie es 
   const { room } = compose({ changes: { putto: CHANGE } }).composed;
   assert.deepEqual(unchanged(room, new Map([["brunnen", ["stein", "glas", "gold", "kupfer", "leuchten-violett"]]])), ["foyer/putto verwandelt glas, gold, leuchten-violett nicht"]);
   assert.deepEqual(unchanged(room, new Map([["brunnen", ["stein"]]])), []);
+});
+
+const SNOW = { effect: "snow", node: "emit:schnee", rate: 2, area: [[40, 140], [2760, 2800]], top: 7, wind: [0.08, 0] };
+test("FA-E-60: Schnee steht nur in effekte.json, und jedes falsche Feld ist genau ein Fehler", () => {
+  const issues = (over: object, file = FILE) => compose({ emitters: { schnee: { ...SNOW, ...over } } }, file).issues.map((i) => [i.code, i.path]);
+  assert.deepEqual(issues({}), []);
+  assert.deepEqual(issues({ bottom: 1, wind: undefined }), []);
+  assert.deepEqual(issues({}, "world3d/foyer/emitters.json"), [["room3d.effects-only", "emitters.schnee.effect"]]);
+  for (const over of [
+    { area: undefined }, { top: undefined }, { area: [[2760, 140], [40, 2800]] }, { area: [[40, 140], [2760, 140]] }, { bottom: 7 }, { wind: [0.5, 0.5] }, { rate: 0 }, { rate: 13, area: [[0, 0], [200, 200]] }, { rate: 12, top: 20 },
+    { phase: "takt" }, { effect: "dust" }, { effect: "heat", area: undefined, top: undefined, wind: undefined },
+  ]) assert.deepEqual(issues(over, "effect" in over && over.effect === "dust" ? "world3d/foyer/emitters.json" : FILE).map(([code]) => code), ["room3d.invalid"], JSON.stringify(over));
+  const [tooMany] = compose({ emitters: { schnee: { ...SNOW, rate: 12, top: 20 } } }, FILE).issues;
+  assert.match(tooMany!.message, new RegExp(`mehrere Einträge teilen.* ${String(EDGE.side).replace(".", ",")} m überlappen`));
+});
+
+test("FA-E-60: Schnee ändert den Fingerabdruck des gerechneten Lichts nicht", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "licht-"));
+  t.after(() => fs.rmSync(root, { recursive: true }));
+  const write = (file: string, value: object | string = "") => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), typeof value === "string" ? value : JSON.stringify(value)); };
+  for (const f of ["src/render/baked/lightFile.ts", "src/render/baked/codec.ts", "src/features/light/values.ts", "tools/licht/bake.ts"]) write(f);
+  write("world3d/r/base.json", { assets: [] });
+  const before = lightKey("r", { root });
+  write("world3d/r/effekte.json", { emitters: { schnee: SNOW } });
+  assert.equal(lightKey("r", { root }), before);
 });

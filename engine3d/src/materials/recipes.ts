@@ -7,6 +7,7 @@ import type { GlassLook } from "./glass.ts";
 import { FELS_RECIPES } from "./recipes-fels.ts";
 import { FIGURE_RECIPES } from "./recipes-figur.ts";
 import { HALL_RECIPES } from "./recipes-halls.ts";
+import { snowCover } from "./recipes-schnee.ts";
 import { wallPlates } from "./recipes-wand.ts";
 import { blend, cavity, detail, featureSize, fiberWhere, grainy, hex, place, relief, sharp, tilt, tiltUv, visible, visibleAlong, type F, type ParamNodes, type Surface, type V2, type V3 } from "./surface.ts";
 
@@ -166,6 +167,7 @@ export const RECIPES: Record<Exclude<SurfaceName, "schnitt">, Recipe> = {
     const spots = detail(place.mul(4) as V3), fiber = relief(place.mul(vec3(9, 16, 9)) as V3), g = s.grime(spots.x as F), stain = smoothstep(0.62, 0.7, spots.y).mul(smoothstep(0.8, 0.7, spots.y)) as F;
     return { color: blend(hex(P.earth).mul(1.12) as V3, hex(P.wood), g.mul(0.7).add(stain.mul(0.25)) as F).mul(fiber.w.mul(0.2).add(0.9)).mul(cavity(s.ao, 0.35)) as V3, rough: f(0.95) as F, normal: tilt(fiber.xyz.mul(0.06).add(spots.xyz.sub(0.5).mul(0.12)) as V3) };
   },
+  "wasser-schnee": snowCover,
   ...HALL_RECIPES,
   ...FELS_RECIPES,
   ...FIGURE_RECIPES,

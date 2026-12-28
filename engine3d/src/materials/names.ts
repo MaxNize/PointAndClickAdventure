@@ -65,6 +65,9 @@ const SURFACES = {
   gold: spec(0xffcf6b, 1, 0.3, 0.6),
   pappe: spec(0x9a4e44, 0, 0.95, 0.5),
   wasser: spec(0x5ac8ff, 0, 0.05, 0, { transparent: true }),
+  // Liegender Schnee, deckend (recipes-schnee.ts). Heißt nach `wasser`, damit das Backen ihn übergeht: Unter eigenem Namen bräuchte er eine
+  // gemessene Farbe in tools/licht/albedo.json, und das machte das fertige Licht aller Räume ungültig.
+  "wasser-schnee": spec(0xdfe6f0, 0, 0.95, 0),
   himmel: spec(0xf29a5e, 0, 1, 0, { uv: "wall" }),
   // Gemalte Farbe ohne Raumlicht. COLOR_0 ist hier RGB in sRGB und A = Anteil der Umgebungsverdeckung (kit.paintColor)
   bild: spec(0xe0a84f, 0, 1, 0),

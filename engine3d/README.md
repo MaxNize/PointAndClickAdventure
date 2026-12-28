@@ -72,6 +72,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
 | [szene-bauen.md](docs/szene-bauen.md) | eine Szene aus Textdateien bauen, mit Beispiel, auch für Creative |
 | [eroeffnung.md](docs/eroeffnung.md) | Eröffnung des Hauptspiels: Fahrt, Titel, Kulisse, Aufnahme |
+| [ladebildschirm.md](docs/ladebildschirm.md) | Laden von Hauptspiel und Kapitel 1: Ablauf, Bilder aufnehmen, ohne Welt ansehen |
 | [raeume.md](docs/raeume.md) | wann Räume laden und gehen, Warten vor der Tür |
 | [zwischenspeicher.md](docs/zwischenspeicher.md) | was Bau und Prüfung lokal überspringen, gemeinsamer Vorrat, abschalten |
 | [bilder-und-messen.md](docs/bilder-und-messen.md) | Bildschirmfotos, Vergleichsbilder, Leistung messen |

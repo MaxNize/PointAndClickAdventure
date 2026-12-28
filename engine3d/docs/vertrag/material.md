@@ -68,6 +68,7 @@ Name, Grundton, Metall, Rauheit und Besonderes kommen aus [`src/materials/names.
 | `gold` | `#ffcf6b` | 1 | 0,3 | – | Bilderrahmen, Fransen |
 | `pappe` | `#9a4e44` | 0 | 0,95 | – | Kulissen. Bemalt ist die Seite nach +z |
 | `wasser` | `#5ac8ff` | 0 | 0,05 | durchsichtig | Becken, Wasserstrahl. Schmutz wird Schaum |
+| `wasser-schnee` | `#dfe6f0` | 0 | 0,95 | – | liegender Schnee, deckend. Regeln: [unten](#schnee) |
 | `himmel` | `#f29a5e` | 0 | 1 | V senkrecht | Himmel hinter Fenstern, leuchtet selbst |
 | `bild` | `#e0a84f` | 0 | 1 | – | gemalte Flächen ohne Raumlicht. Vertexfarbe ist die Farbe selbst |
 | `bild-fels` | `#262d3c` | 0 | 1 | – | gemalter Fels, der das Bild füllt: wie `bild`, dazu Korn und Relief. A ist die Rauheit der Stelle |
@@ -122,6 +123,18 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 - **Vertexfarbe:** Abnutzung (G) gibt Wachstumsriefen quer zu Y, Schmutz (B) macht die Stelle matt und dunkel.
 - **Leuchten:** stufenlos mit `userData.glow` und dem Antrieb `glow`, 1 wie gebaut. Von selbst bewegt sich nichts.
 - **Schatten:** wirft keinen und fängt keinen. Licht auf die Umgebung gibt eine eigene Lampe im [Licht](licht.md) des Raums.
+
+## Schnee
+
+`wasser-schnee` ist liegender Schnee: Wehen, Hauben auf Simsen, der Rand einer gefegten Gasse. Fallender Schnee ist ein [Effekt](effekte.md#schneefall).
+
+- **Kurze Netze:** höchstens 2,5 m lang, jedes in einem eigenen Knoten `part:`. Ohne ihn fasst der Bau alles aus demselben Material zu einem Netz zusammen. Schnee steht nicht in der Lichtdatei, jedes Netz bekommt das gebackene Licht nur an zwei Stellen, unten und oben. Eine lange Wehe läge ganz in einer Farbe.
+- **Keine sichtbare Naht:** Zwei Netze, die sich berühren, haben verschiedene Farben, auch bei 1,7 m Länge sieht man die Kante. Jede Wehe ist deshalb ein Netz für sich und läuft vor der nächsten flach aus, oder die Naht liegt hinter einem Pfeiler.
+- **Licht:** Lampen in Echtzeit treffen ihn mit Schatten. Er selbst wirft keinen, und beim Backen gibt er kein Licht zurück. Wird es neben einer großen Fläche zu dunkel, hilft eine Lampe mit `"bake": "full"` im [Licht](licht.md).
+- **Verdeckung rechnet der Bau hier nicht.** Dunkle Kehlen malst du mit der Tönung.
+- **Vertexfarbe:** Tönung (A) von Schattenblau bis hell, Abnutzung (G) gibt verharschten, glatteren Schnee, Schmutz (B) zertretenen grauen.
+- **Kein Spiegelbild darauf.** Auf einem [polierten Boden](raum.md#polierter-boden) verdeckt er es, dort bleibt also Eis frei. Der Rand der Wehe liegt mindestens 1,5 cm über dem Boden oder taucht in ihn ein, sonst flackert er.
+- **Warum der Name:** Was mit `wasser` beginnt, übergeht das Backen. Unter eigenem Namen bräuchte Schnee eine gemessene Farbe, und die macht das fertige Licht aller Räume ungültig. Beim nächsten vollen Backen wird er umbenannt.
 
 ## Neues Material
 

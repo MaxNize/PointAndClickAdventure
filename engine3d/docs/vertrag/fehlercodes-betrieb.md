@@ -19,6 +19,7 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `figure.hand-busy` | In der Greifhand steckt eine Requisite (Warnung) |
 | `bake.room-unknown`, `bake.asset-missing`, `bake.lamp-in-wall`, `bake.scene-empty`, `bake.albedo-missing` | Der Raum lässt sich so nicht backen: Raum, Asset oder Farbmessung fehlt, oder eine Lampe steckt in einer Wand |
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
+| `brand.letter-missing`, `brand.stale` | Schriftzug und Menüwörter (`tools/brand`): Den Buchstaben gibt es noch nicht, oder die erzeugten Dateien passen nicht mehr zu den Buchstaben |
 
 ## Gerüst
 
@@ -58,7 +59,9 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `stage.room-missing`, `stage.door-missing`, `stage.hotspot-missing`, `stage.rooms-overlap`, `transit.door-missing` | Raum, Tür oder Klickkörper fehlt, oder zwei Räume lägen übereinander |
 | `stage.room-twice`, `stage.room-in-use`, `stage.seat-missing`, `seats.taken`, `seats.empty` | Ein Raum kommt oder geht zur falschen Zeit: Er steht schon, ist noch zu sehen, oder sein Platz ist vergeben oder leer. Reihenfolge siehe `src/world/roomExit.ts` |
 | `stage.build-failed`, `stage.degraded`, `stage.failed` | Ein Raum kommt nicht, wie er soll. `build-failed`: Der Aufbau warf, es folgt ein zweiter Versuch, danach stehen Graukästen. `degraded`: Dateien fehlen, das Spiel holt sie später nach. `failed`: Auch die Graukästen scheitern, der Raum lässt sich nicht betreten |
-| `stand.unreadable`, `stand.newer`, `stand.older`, `stand.other-game`, `stand.room-gone` | Der [Spielstand](spielstand.md) lässt sich nicht laden: beschädigt, aus einer neueren Fassung, aus einer zu alten, von einem anderen Spiel, oder den Raum gibt es nicht mehr. Der Titel sagt es und bietet ein neues Spiel an, der Stand bleibt liegen |
+| `stand.unreadable`, `stand.newer`, `stand.older`, `stand.other-game`, `stand.room-gone` | Der [Spielstand](spielstand.md) lässt sich nicht laden: beschädigt, aus einer neueren Fassung, aus einer zu alten, von einem anderen Spiel, oder den Raum gibt es nicht mehr. Der Titel sagt es und bietet ein neues Spiel an, der Stand bleibt liegen. War er ausgewählt, geht es mit dem automatischen weiter, falls es einen gibt |
+| `stand.empty` | Auf dem ausgewählten Platz liegt kein [Spielstand](spielstand.md). Es geht mit dem automatischen weiter, falls es einen gibt, sonst bietet der Titel ein neues Spiel an |
+| `state.unknown` | Die Szene in `?szene=` gibt es nicht, nur im Entwicklungsserver. Die Konsole nennt alle ([Hilfen für Tester](../handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |
 | `stand.changed` | Der Spielstand ist älter als der Inhalt und kommt angepasst ins Spiel. Die Meldung nennt, was fehlt |
 | `stand.storage` | Der Speicher des Browsers ist gesperrt oder voll. Das Spiel läuft weiter, sichert aber nicht |
 | `render.device-lost` | Der Browser hat die Grafikkarte verloren, etwa nach einem Neustart des Treibers oder dem Ruhezustand. Bild und Ton halten an, ein Fenster bietet „Neu laden“ an. Danach geht es beim letzten Spielstand weiter, ohne Stand von vorn ([Ablauf](../spiel.md)) |
