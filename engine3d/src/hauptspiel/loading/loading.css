@@ -23,7 +23,8 @@
 .load__name, .load__card { pointer-events: none; }
 .load__name { position: absolute; top: var(--edge); left: 12%; width: 76%; aspect-ratio: 7795 / 709; margin: 0; transform: translateY(-98.7%); animation: load-rise 1.4s both ease-out; }
 .load__name svg { position: absolute; top: 0; height: 100%; }
-.load__name .load__shade, .load__name .load__stone { left: 0; width: 100%; }
+.load__name .load__shade, .load__name .load__stone, .load__name .load__gold { left: 0; width: 100%; }
+.load__bright { position: absolute; inset: 0; }
 .load__name .load__shade { color: #0d0815; opacity: 0.85; filter: blur(calc(0.5 * var(--vw))); }
 .load__name .load__shade path { stroke: currentColor; stroke-width: 60; }
 .load__name .load__stone { color: #cbaa99; }
@@ -31,6 +32,9 @@
 .load__name .load__letter[data-lit] { opacity: 1; }
 .load[data-phase="failed"] .load__name .load__letter { opacity: 0; }
 /* Geht dahinter das Licht auf, wird aus der leuchtenden Schrift ein Scherenschnitt mit goldenen Flanken (menu/horizon/LitName.tsx). */
+/* Davor kühlt sie von Weiß zu Gold ab: Halb durchsichtiges Weiß über dem dunklen Namen wäre grau. Das Gold liegt unsichtbar unter ihr bereit. */
+.load__gold { opacity: 0; will-change: opacity; }
+.load[data-gone] .load__gold { opacity: 1; }
 /* Ihre Deckkraft folgt dem Licht selbst (menu/horizon/stage.ts): Steht das Bild kurz, bleibt der Name trotzdem zu lesen. */
 .load[data-gone] :is(.load__name, .load__card) { animation: none; }
 /* Beginnt mitten darin ein neues Spiel, bleibt nur die Linie. */

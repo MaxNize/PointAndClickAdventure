@@ -8,7 +8,7 @@ import type { SavedOffer } from "../../world/gameExtras.ts";
 import { named } from "./credits.ts";
 import { answerTo, backOf, entriesOf, firstOf, landing, stepOf, type Offer } from "./entries.ts";
 import { PROBE, SWITCHES } from "./sound.ts";
-import { advance, ease, fades, shadowMatrix, shares } from "./horizon/light.ts";
+import { advance, cools, ease, fades, shadowMatrix, shares } from "./horizon/light.ts";
 import { LEAVE } from "../loading/pace.ts";
 import { zooms } from "./horizon/rays.ts";
 
@@ -103,8 +103,10 @@ test("FA-E-40: Der Probeton des Reglers ist so laut wie die Räume des Spiels un
 });
 
 test("FA-E-40: Der leuchtende Name weicht erst, wenn das Gold der Flanken da ist, und ist fort, bevor der Raum abgeräumt wird", () => {
-  assert.deepEqual([0, 0.2, 0.75, 1].map(fades), [0, 0, 1, 1]);
+  assert.deepEqual([0, 0.3, 0.8, 1].map(fades), [0, 0, 1, 1]);
   for (let p = 0; p <= 1; p += 0.01) assert.ok(1 - fades(p) + p > 0.72, `bei ${p.toFixed(2)} wäre der Name stumpf`);
+  assert.equal(cools(0), 0, "beim Laden leuchtet er weiß");
+  for (let p = 0; p <= 1; p += 0.01) assert.ok(fades(p) === 0 || cools(p) === 1, `bei ${p.toFixed(2)} wäre er grau statt golden`);
   const RISE = 2.6;
   assert.equal(fades(ease(0, 1, LEAVE.fade / 1000, RISE * 1.6)), 1, "auch die langsamere Uhr des Lichts ist dann so weit");
 });

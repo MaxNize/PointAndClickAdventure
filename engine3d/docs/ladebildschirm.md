@@ -17,7 +17,7 @@ Solange das Hauptspiel oder Kapitel 1 lädt, füllt ein Raum das Bild. Seine Kan
 2. Der erste Raum erscheint, sobald seine Bilder entziffert sind, und wird in 5 s von selbst zu 62 % hell. Den Rest bringt der Ladestand.
 3. Die Linie wächst. Wo sie hinreicht, leuchtet der Buchstabe des Namens auf.
 4. Dauert es länger als 15 s, zieht sich das Licht auf die Linie zurück, und der nächste Raum geht auf, dann alle 13 s einer. Ab 88 % kommt keiner mehr. Seine Bilder werden erst 7 s vorher geholt.
-5. Fertig: Der Raum steht 1,2 s ganz im Licht, dann zieht es sich in 1,7 s auf die Linie zurück. Während der Raum ausblendet, geht dahinter der Horizont auf, und aus der leuchtenden Schrift wird ein Scherenschnitt, so weit das Gold seiner Flanken schon da ist. Jeder Abschnitt beginnt erst, wenn der davor zu sehen war: Steht das Bild kurz, verschiebt sich alles, und nichts fällt aus.
+5. Fertig: Der Raum steht 1,2 s ganz im Licht, dann zieht es sich in 1,7 s auf die Linie zurück. Während der Raum ausblendet, geht dahinter der Horizont auf, und die weiße Schrift kühlt mit dem ersten Licht zu Gold ab (`cools` in `menu/horizon/light.ts`). Dann wird sie zum Scherenschnitt, so weit das Gold seiner Flanken schon da ist (`fades`). Jeder Abschnitt beginnt erst, wenn der davor zu sehen war: Steht das Bild kurz, verschiebt sich alles, und nichts fällt aus.
 
 **Kapitel 1** zeigt statt des Namens „ALBEDO / Stille Gesichter“, in der Form der Karte „NIGREDO / Der erste Schnitt“ am Ende des Abschieds. **„Bewegung verringern“** lässt Fahrt, Staub und Atem der Linie weg, das Licht geht weiter ruhig auf und unter.
 
