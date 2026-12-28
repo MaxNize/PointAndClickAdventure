@@ -7,6 +7,7 @@ import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
 import { readContent } from "../../../../tools/content/readContent.mjs";
 import { contentGraph } from "./graph.ts";
 import { validateContent } from "./validate.ts";
+import { withoutScale } from "./withoutScale.mjs";
 
 const FIXTURE = path.join(repoRoot(), "e2e", "fixtures", "content");
 const ROOM = "content/rooms/testraum/room.json";
@@ -16,9 +17,9 @@ const recipe = (id, extra = {}) => ({
   summary: "Löscht den Durst.", page: 1, ...extra,
 });
 
-/** Testraum ohne eigene Rezepte, mit zwei Alchemiegegenständen, einem Questgegenstand und `recipes`. Das Flag `kiste-offen` setzt die Kiste. */
+/** Testraum ohne eigene Rezepte und ohne Waage, mit zwei Alchemiegegenständen, einem Questgegenstand und `recipes`. Das Flag `kiste-offen` setzt die Kiste. */
 function withRecipes(...recipes) {
-  const { files } = readContent(FIXTURE);
+  const files = withoutScale(readContent(FIXTURE).files);
   for (const name of Object.keys(files)) if (/^content\/(recipes|items\/(leim|salbe))\//.test(name)) delete files[name];
   const icon = files["content/items/kugel/icon.svg"];
   for (const [id, type] of [["trank", { type: "alchemie" }], ["leim", { type: "alchemie" }], ["siegel", { type: "quest", maxCount: 1 }]]) {

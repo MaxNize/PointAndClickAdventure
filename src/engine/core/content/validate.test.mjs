@@ -8,6 +8,7 @@ import path from "node:path";
 import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
 import { readContent } from "../../../../tools/content/readContent.mjs";
 import { MAX_FACTS, trappedNodes } from "./dialogExit.ts";
+import { withoutScale } from "./withoutScale.mjs";
 import { validateContent } from "./validate.ts";
 
 const ROOT = repoRoot();
@@ -309,9 +310,9 @@ test("FA-G-11: platzierter Gegenstand ohne world.svg meldet item.world-missing, 
   const NEBENRAUM = "content/rooms/nebenraum/room.json";
   const inBoth = (line) => [NEBENRAUM, ROOM].map((room) => `${line[0]} ${room} ${line[1]}`);
   assert.deepEqual(found(noWorld), inBoth(["item.world-missing", "items.0: Gegenstand „kugel“ hat kein world.svg"]));
-  const noJson = fixture();
+  const noJson = withoutScale(fixture());
   delete noJson[KUGEL];
-  // Nur die Platzierung prüfen: Einsatzort und Kombination der Kugel (FA-E-14, FA-E-15) verweisen sonst auch auf sie.
+  // Nur die Platzierung prüfen: Einsatzort, Kombination und Waage (FA-E-14, FA-E-15, FA-E-67) verweisen sonst auch auf die Kugel.
   delete noJson[ROOM].hotspots["hotspot-kiste"].useItem;
   delete noJson["content/items/trank/item.json"].combine;
   assert.deepEqual(found(noJson), inBoth(["content.ref-missing", "items.0: Gegenstand „kugel“ gibt es nicht"]));
