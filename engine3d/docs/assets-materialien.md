@@ -66,8 +66,10 @@ Für Fels, der das Bild füllt und kein Raumlicht annehmen darf (Vorlage: `asset
 
 - Licht, Schatten und große Flecken malst du in die Ecken, das feine Korn kommt aus dem Material. Male kein feines Rauschen: Auf großen Dreiecken wird es zu Schlieren.
 - Eine Farbe soll an einer Bruchkante springen? Gib jeder Fläche eigene Ecken.
-- Das Relief tut so, als käme das Licht von links oben. Male die großen Flächen passend.
-- Das Korn ist rund 5 cm groß und blendet aus, sobald es kleiner als ein Bildpunkt wird. Gemacht ist es für 30 bis 45 m Abstand.
+- Malen mit `kit.paintColor(g, "#262d3c", { rough: 0.8, where })`. `rough` schreibt A, `occlusion` gehört zu `bild`. Beides zusammen ist ein Fehler, ohne Angabe ist A 1, also überall rau.
+- Das Relief tut so, als käme das Licht von links oben, **in den Achsen des Modells**. Male die großen Flächen passend, und drehe das Modell nicht: Sein Relief wäre falsch herum beleuchtet.
+- Das Korn ist rund 5 cm groß und blendet aus, sobald es kleiner als ein Bildpunkt wird. Gemacht ist es für 30 bis 45 m Abstand. Ab rund 12 m ist es brauchbar (`assets-src/platz-mulde`), näher sieht man, dass Licht und Tiefe fehlen. Auf Splitt von wenigen Zentimetern ist für das Korn kein Platz, dort zählt nur die gemalte Farbe.
+- Die Umgebungsverdeckung der Bildkette lässt sich hier nicht über A regeln, siehe [Vertrag](vertrag/material.md#gemalter-fels).
 - Korn und Flecken bewegen sich nicht. Schatten, Messpunkte und Backen gelten wie bei `bild`.
 
 ### `glas-splitter`: Edelstein, in den man hineinsieht

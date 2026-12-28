@@ -138,10 +138,12 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 
 ## Gemalter Fels
 
-`bild-fels` ist für Fels, der das ganze Bild füllt und aus 30 bis 45 m Abstand zu sehen ist. Wie man ihn malt, steht in [Materialien](../assets-materialien.md).
+`bild-fels` ist für Fels, der das ganze Bild füllt. Gemacht ist es für 30 bis 45 m Abstand, brauchbar ab rund 12 m. Wie man ihn malt, steht in [Materialien](../assets-materialien.md#bild-fels-gemalter-fels-mit-korn).
 
 - **Wozu:** Bei `bild` kommt jede Einzelheit aus den Ecken des Netzes. Auf einer Wand von 60 m liegen sie zu weit auseinander, die Fläche wirkt glatt. `bild-fels` ergänzt Korn und Relief, ohne dass eine Lampe rechnet.
-- **Wann nicht:** bei allem, was Raumlicht oder Schatten annehmen soll, bei Fels zum Anfassen (dafür `putz` oder `stein`) und bei kleinen oder fernen Dingen. Dort blendet das Korn aus, und `bild` sieht gleich aus.
+- **Wann nicht:** bei allem, was Raumlicht oder Schatten annehmen soll, bei Fels zum Anfassen (dafür `putz` oder `stein`) und bei einzelnen kleinen oder sehr fernen Dingen: Dort bleibt vom Korn nichts übrig, und `bild` sieht gleich aus. Splitt und Brocken, die im selben Netz neben großem Fels liegen, dürfen mitlaufen.
+- **Relief:** Das Licht kommt immer von links oben, gerechnet in den Achsen des Modells (−X, +Y, dazu etwas +Z). Drehst du das Modell oder einen benannten Teil, dreht sich das Relief mit und ist dann falsch herum beleuchtet. Stell solchen Fels ungedreht auf.
+- **Umgebungsverdeckung:** A regelt sie hier nicht, das Material meldet immer den Anteil 0. Die Bildkette liest diesen Wert noch nicht, bis dahin wirkt ihre Verdeckung auf `bild-fels` wie auf alles.
 - **Kosten:** zwei zusätzliche Griffe in die Rauschtextur je Bildpunkt gegenüber `bild`, ein eigenes Grafikprogramm. Backen und Messpunkte wie bei `bild`.
 
 ## Neues Material

@@ -58,7 +58,7 @@ export function createKit(id: string): KitSession {
   /** Was das Material braucht, aber nicht gesetzt ist: Wand-UV und Abnutzung. */
   const prepare = (geometry: Parameters<Kit["mesh"]>[0], name: MaterialName) => {
     const spec = MATERIALS[name];
-    if (name.startsWith("bild") && !geometry.attributes.color) throw new Error("Material bild braucht seine Farbe: vorher kit.paintColor(geometrie, \"#e0a84f\")");
+    if (name.startsWith("bild") && !geometry.attributes.color) throw new Error(`Material ${name} braucht seine Farbe: vorher kit.paintColor(geometrie, "#e0a84f")`);
     let g = geometry;
     if (spec?.uv === "wall" && !g.userData.uv) g = projectAgain(g, "wall");
     if (spec?.wear && !g.userData.painted) g = paintWear(g, { amount: spec.wear, seed: `${id}/${painted++}` });

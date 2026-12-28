@@ -111,14 +111,21 @@ export function paint(g: BufferGeometry, { wear, dirt, tone, where = () => 1 }: 
   return g;
 }
 
+/** Was in A steht, siehe `paintColor`. Ohne Angabe 1. */
+function alphaFor(occlusion?: number, rough?: number): number {
+  if (occlusion !== undefined && rough !== undefined) throw new Error("paintColor: occlusion gilt für bild, rough für bild-fels, nie beides");
+  return clamp(rough ?? occlusion ?? 1);
+}
+
 /**
- * Malt die sichtbare Farbe für das Material `bild`, z. B. "#e0a84f". Nur dafür: Alle anderen Materialien lesen aus den
- * Kanälen Verdeckung, Abnutzung und Schmutz. `occlusion` ist der Anteil der Umgebungsverdeckung, 0 oder 1.
+ * Malt die sichtbare Farbe für `bild` und `bild-fels`, z. B. "#e0a84f". Nur dafür: Alle anderen Materialien lesen aus den
+ * Kanälen Verdeckung, Abnutzung und Schmutz. A gehört bei `bild` der Umgebungsverdeckung (`occlusion`, 0 oder 1), bei `bild-fels`
+ * der Rauheit der Stelle (`rough`, 0 glatte Bruchfläche bis 1 rauer Abschlag). Nur eins von beiden angeben.
  */
-export function paintColor(g: BufferGeometry, hex: string, { occlusion = 1, where = () => 1 }: { occlusion?: number; where?: (p: V3, n: V3) => number } = {}): BufferGeometry {
+export function paintColor(g: BufferGeometry, hex: string, { occlusion, rough, where = () => 1 }: { occlusion?: number; rough?: number; where?: (p: V3, n: V3) => number } = {}): BufferGeometry {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`paintColor: „${hex}“ ist keine Farbe wie #e0a84f`);
   const color = colorOf(g), p = g.attributes.position, n = g.attributes.normal, a = color.array;
-  const to = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).concat(clamp(occlusion) * 255);
+  const to = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).concat(alphaFor(occlusion, rough) * 255);
   for (let i = 0; i < p.count; i++) {
     const k = clamp(where([p.getX(i), p.getY(i), p.getZ(i)], [n.getX(i), n.getY(i), n.getZ(i)]));
     for (let c = 0; k > 0 && c < 4; c++) a[i * 4 + c] = Math.round(a[i * 4 + c] + (to[c] - a[i * 4 + c]) * k);
