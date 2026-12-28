@@ -12,7 +12,7 @@ import { GAMES } from "../../../tools/lib/games.mjs";
 import { createRuntimeHost } from "../../app/runtimeHost.ts";
 import { createActors } from "../../world/actors.ts";
 import type { LoadedAsset } from "../../world/assets.ts";
-import type { SceneEvents, WorldContext } from "../../world/context.ts";
+import type { RoomPart, SceneEvents, WorldContext } from "../../world/context.ts";
 import { FIGURES } from "../../world/figures.ts";
 import { createHeldPlaces } from "../../world/held.ts";
 import { loadGame } from "../../world/loadGame.ts";
@@ -23,13 +23,13 @@ import type { Room3D } from "../../world/schema.ts";
 import { createStage, type StageRoom } from "../../world/stage.ts";
 import { assetsOf } from "../../world/testAssets.ts";
 import { content as demo, worlds as demoWorlds } from "../../world/testWorld.ts";
-import { enterAll } from "./roomHolders.ts";
+import { enterAll, enteringAll } from "./roomHolders.ts";
 import { inRoom, type SceneCamera } from "./scene.ts";
 
 // Stile kann Node nicht lesen.
 registerHooks({ resolve: (name, context, next) => name.endsWith(".css") ? { url: "data:text/javascript,", shortCircuit: true } : next(name === "@game" ? new URL("../../world/noExtras.ts", import.meta.url).href : name, context) });
 const { default: extras } = await import("@game"), { default: director } = await import("./index.ts");
-const { createForecourt } = await import("../../hauptspiel/forecourt/index.ts"), { createComes, placeOf } = await import("../../hauptspiel/farewell/comes.ts"), { createDoorLight } = await import("../../hauptspiel/farewell/doorLight.ts"), { default: specs } = await import("../../hauptspiel/blocks.ts");
+const { createForecourt, forecourt } = await import("../../hauptspiel/forecourt/index.ts"), { createComes, placeOf } = await import("../../hauptspiel/farewell/comes.ts"), { createDoorLight } = await import("../../hauptspiel/farewell/doorLight.ts"), { default: specs } = await import("../../hauptspiel/blocks.ts");
 const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 
 type Game = { content: ContentIndex; worlds: ReadonlyMap<string, Room3D>; first: string; assets?: (room: string) => Map<string, LoadedAsset>; scenes?: NonNullable<typeof extras.scenes>; blocks?: NonNullable<typeof extras.blocks> };
@@ -48,7 +48,7 @@ function setup(t: TestContext, { content, worlds, first, assets = () => new Map(
   t.after(() => { all.dispose(); Object.assign(globalThis, { window, location, matchMedia }); delete extras.scenes; delete extras.blocks; });
   stage.show([first]); actors.refresh(); tick();
   return {
-    stage, tick, scene, runtime: host.runtime, actor: actors.view, refresh: actors.refresh,
+    ctx, stage, tick, scene, runtime: host.runtime, actor: actors.view, refresh: actors.refresh,
     come(room: string) { stage.add(room, assets(room)); actors.enter(room, new Map()); all.enter(room); all.warmed(room); },
     go(room: string) { all.leave(room); actors.leave(room); stage.remove(room); tick(); },
     visit(room: string) { stage.setActive(room); stage.show([room]); tick(); tick(); },
@@ -100,6 +100,25 @@ test("FA-E-40: Regie je Raum: Vorplatz und Zimmer bekommen Kulisse, Box und Tür
   for (const room of seen) assert.ok(await gone(room), "Eine Szene hält ihren Raum fest");
 });
 
+test("FA-E-40: Regie je Raum: Die Kulisse des Vorplatzes rechnet in vielen kleinen Schritten, und wer mittendrin abbricht, hinterlässt nichts", (t) => {
+  const { content, worlds } = loadGame(GAMES.hauptspiel!), { ctx, stage, scene } = setup(t, { content, worlds, first: "korridor" });
+  stage.add("vorplatz", new Map());
+  const room = stage.room("vorplatz"), scenery = createForecourt(ctx), now = () => [room.group.children.length, scene.onBeforeRender, scene.background, forecourt()], before = now();
+  const broken = enteringAll(room, [scenery]);
+  for (let i = 0; i < 100; i++) assert.equal(broken.next().done, false);
+  assert.deepEqual(now(), before, "Vor dem letzten Schritt steht noch nichts in der Bühne");
+  broken.return(undefined as never);
+  assert.deepEqual(now(), before);
+  const steps = enteringAll(room, [scenery]);
+  let count = 0, step = steps.next();
+  while (!step.done) { count++; step = steps.next(); }
+  assert.ok(forecourt() && room.group.children.length > (before[0] as number));
+  // Am Stück stand das Hauptmenü dafür 1,7 s. Gezählt statt gemessen, damit die Last des Rechners nichts ändert.
+  assert.ok(count > 200, `nur ${count} Schritte`);
+  step.value.dispose();
+  assert.deepEqual(now(), [before[0], before[1], scene.background, undefined]);
+});
+
 test("FA-E-40: Regie je Raum: Kommt der Vorplatz nach dem Abschied wieder, ist die Box schon verstaut und Gutta schon da", (t) => {
   const { content, worlds } = loadGame(GAMES.hauptspiel!), BOX = "box-der-mutter", VORPLATZ = "vorplatz";
   for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.vita!;
@@ -128,7 +147,7 @@ test("FA-E-39: Regie je Raum: Eine Szene mit `inRoom` läuft nur, solange ihr Ra
   const roomOf = (id: string) => ({ id, group: new Group(), at: new Vector3() }) as unknown as StageRoom;
   scene.update(1); scene.reset();
   assert.equal(scene.room!(roomOf("b")), undefined);
-  for (let i = 0; i < 2; i++) { const part = scene.room!(roomOf("a"))!; scene.update(1); scene.reset(); part.dispose(); scene.update(1); }
+  for (let i = 0; i < 2; i++) { const part = scene.room!(roomOf("a")) as RoomPart; scene.update(1); scene.reset(); part.dispose(); scene.update(1); }
   scene.dispose();
   assert.deepEqual(log, ["bild", "reset", "weg", "bild", "reset", "weg"]);
   assert.notEqual(groups[0], groups[1]);
