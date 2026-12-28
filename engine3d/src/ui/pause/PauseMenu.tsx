@@ -58,9 +58,8 @@ function Sheet({ host, shelf, started, Word = PlainWord }: Omit<Props, "autosave
     buttons[nextIndex(buttons.indexOf(document.activeElement as HTMLElement), step, buttons.length)]!.focus();
   };
   const loads = view === "laden", title = NAMES[view];
-  // `tabIndex`: Ein Klick ins Leere lässt den Fokus im Fenster. Sonst schlösse Esc gleich alles, und Q und E drehten die Kamera dahinter.
   return (
-    <dialog ref={box} tabIndex={-1} className="pause" data-testid="pause" data-view={view} data-title={!started() || undefined} aria-label={title ?? "Pause"} onKeyDown={onKey} onPointerOver={follow} onClose={() => { if (!box.current?.open) pauseMenu.set(undefined); }}>
+    <dialog ref={box} className="pause" data-testid="pause" data-view={view} data-title={!started() || undefined} aria-label={title ?? "Pause"} onKeyDown={onKey} onPointerOver={follow} onClose={() => { if (!box.current?.open) pauseMenu.set(undefined); }}>
       {title && <div className="pause__stands"><h2>{title}</h2><StandList stands={stands} any={!loads} onPick={pick} /></div>}
       <div className="pause__line" aria-hidden />
       <div className="pause__foot">
