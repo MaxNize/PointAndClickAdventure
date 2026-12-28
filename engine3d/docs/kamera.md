@@ -178,7 +178,7 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 | Ende der Szene | Abgeräumt | Kamera |
 |---|---|---|
 | abgelaufen | im nächsten Bild | wartet 0,25 s auf eine nächste Szene, dann Rückfahrt |
-| übersprungen | im nächsten Bild | Schnitt, außer die nächste Szene schließt an |
+| übersprungen | im nächsten Bild | Schnitt, außer die nächste Szene schließt an. Mit ihm steht der Raum am Ziel (`catchUp.ts`) |
 | Raumwechsel ohne Tür | bei `threshold`, bis dahin steht das letzte Bild | führt `passage.ts` |
 | Raumwechsel durch eine Tür | bei `start` | führt `transit.ts` |
 | Spielende mit `back: "stay"` | nie | springt auf den Endstand und bleibt |
