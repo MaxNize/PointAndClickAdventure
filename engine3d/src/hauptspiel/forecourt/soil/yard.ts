@@ -1,5 +1,6 @@
 // Der Platz selbst: Weg zur Akademie, Wagenspuren, Trittflächen, Steine. Was hier steht, wiederholt sich nicht. Meter, wie plan.ts.
 import type { DataTexture } from "three/webgpu";
+import { portions } from "../../../world/steps.ts";
 import { clamp, smooth, type V3 } from "../plan.ts";
 import { tiled } from "./crumb.ts";
 import { addDome, addNoise, BRIGHT, dice, field, raking, relief, texel, type Field } from "./fields.ts";
@@ -87,17 +88,17 @@ function roll({ w, h, v }: Field, worn: Float32Array, line: Path, side: number, 
 }
 
 /** Gräbt Weg und Spuren in den Boden und gibt zurück, wie ausgetreten er ist. Zeile für Zeile, wie die Karte im Speicher liegt. */
-function carve({ w, h, v }: Field): Float32Array {
+function* carve({ w, h, v }: Field): Generator<string, Float32Array> {
   const worn = new Float32Array(w * h), columns = Array.from({ length: w }, (_, i) => { const x = YARD.x + ((i + 0.5) / w) * YARD.width; return { x, near: x > 0.5 && x < 14, aside: -(((x - 3.6) / 3.4) ** 2) }; });
-  for (let j = 0, at = 0; j < h; j++) {
+  yield* portions("Weg", h, 64, (j) => {
     const z = YARD.z + ((j + 0.5) / h) * YARD.depth, deep = ((z - 2.4) / 1.3) ** 2;
-    for (let i = 0; i < w; i++, at++) {
+    for (let i = 0, at = j * w; i < w; i++, at++) {
       const { x, near, aside } = columns[i]!, way = near ? wayAt(x, z) : 0;
       // Wo ausgestiegen, verabschiedet und gewartet wird
       v[at] = v[at]! * (1 - 0.6 * way) - 0.035 * way; worn[at] = Math.max(way, 0.7 * Math.exp(aside - deep));
     }
-  }
-  for (const { line, deep } of TRACKS) for (const side of [-GAUGE, GAUGE]) roll({ w, h, v, cell: YARD.width / w, wrap: false }, worn, line, side, deep);
+  });
+  for (const { line, deep } of TRACKS) for (const side of [-GAUGE, GAUGE]) { roll({ w, h, v, cell: YARD.width / w, wrap: false }, worn, line, side, deep); yield "Weg"; }
   return worn;
 }
 
@@ -111,18 +112,19 @@ function shoes(ground: Field): void {
 }
 
 /** Rot Licht (durch BRIGHT), Grün ausgetreten, Blau Lage, Alpha warmer Schein der Laternen am Weg */
-export function yardMap(lamps: readonly V3[]): DataTexture {
+export function* yardMap(lamps: readonly V3[]): Generator<string, DataTexture> {
   const { w, h } = YARD, ground = field(w, h, YARD.width / w, false), data = new Uint8Array(w * h * 4);
-  for (const [nx, ny, amount] of [[23, 9, 0.02], [61, 23, 0.013], [170, 64, 0.008], [420, 160, 0.005]] as const) addNoise(ground, nx, ny, amount, nx);
-  const worn = carve(ground);
+  for (const [nx, ny, amount] of [[23, 9, 0.02], [61, 23, 0.013], [170, 64, 0.008], [420, 160, 0.005]] as const) { addNoise(ground, nx, ny, amount, nx); yield "Weg"; }
+  const worn = yield* carve(ground);
   shoes(ground);
   for (const { x, z, r } of pebbles()) { const [i, j] = cellAt(x, z), cells = r / (YARD.width / w); addDome(ground, i, j, Math.max(cells, 0.8), r * 1.1); }
-  const light = raking(ground, 0.006), low = relief(ground, 5, 0.05);
-  for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i++) {
+  yield "Weg";
+  const light = yield* raking(ground, 0.006), low = yield* relief(ground, 5, 0.05);
+  yield* portions("Weg", h, 128, (j) => { for (let k = 0, i = j * w; k < w; k++, i++) {
     const x = YARD.x + ((k + 0.5) / w) * YARD.width, z = YARD.z + ((j + 0.5) / h) * YARD.depth;
     let glow = 0;
     for (const lamp of lamps) { const dx = x - lamp[0], dz = z - lamp[2]; glow += 0.16 / (0.16 + dx * dx + dz * dz); }
     texel(data, i, (light[i]! / BRIGHT) * 255, worn[i]! * 255, low[i]! * 255, Math.min(1, glow) * 255);
-  }
+  } });
   return tiled(data, w, h, false);
 }

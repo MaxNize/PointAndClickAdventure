@@ -4,13 +4,14 @@ import test from "node:test";
 import { Vector3 } from "three/webgpu";
 import { WALL } from "../shapes.ts";
 import { dice } from "../soil/fields.ts";
+import { finish } from "../../../world/steps.ts";
 import { courseMap, cuts, TILE } from "./courses.ts";
 import { school } from "./index.ts";
 import { block, pipe } from "./kit.ts";
 import { LAYER, SLIM, STEP, STONE } from "./skin.ts";
 
 test("FA-E-40: Quader, Schiefer und Blech sind an jedem Bauteil der Akademie gleich groß", () => {
-  const { position, look } = school().attributes, p = [0, 1, 2].map(() => new Vector3()), a = new Vector3(), b = new Vector3(), found = new Set<number>();
+  const { position, look } = finish(school()).attributes, p = [0, 1, 2].map(() => new Vector3()), a = new Vector3(), b = new Vector3(), found = new Set<number>();
   let all = 0, wrong = 0;
   for (let i = 0; i < position!.count; i += 3) {
     const kind = Math.round((look!.getX(i) - WALL) / STEP);
@@ -41,7 +42,7 @@ test("FA-E-40: Eine Reihe Steine füllt die Kachel genau", () => {
 });
 
 test("FA-E-40: Die Musterkarte schließt an allen Rändern so glatt an wie in der Mitte", () => {
-  const { data, width: n } = courseMap().image as { data: Uint8Array; width: number };
+  const { data, width: n } = finish(courseMap()).image as { data: Uint8Array; width: number };
   for (const [name, layer] of Object.entries(LAYER)) {
     const tone = (i: number, j: number) => data[(layer * n * n + (j % n) * n + (i % n)) * 4 + 2]!, step = (at: number, along: boolean) => { let sum = 0; for (let k = 0; k < n; k++) sum += Math.abs(along ? tone(at, k) - tone(at + 1, k) : tone(k, at) - tone(k, at + 1)); return sum / n; };
     for (const along of [true, false]) { const inside = Math.max(...Array.from({ length: n - 1 }, (_, i) => step(i, along))); assert.ok(step(n - 1, along) <= inside * 1.2, `${name}: Sprung am Rand ${step(n - 1, along).toFixed(1)}, innen höchstens ${inside.toFixed(1)}`); }

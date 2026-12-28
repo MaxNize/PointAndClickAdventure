@@ -23,7 +23,7 @@ Jeder Punkt eines Modells trägt vier Werte. Sie sagen dem Material, wie die Ste
 | B | Schmutz: je Material Rost, Patina, Öl oder Staub | von Hand |
 | A | Tönung, von dunkler bis heller. Bei `stein`, `fliese`, `samt`, `pappe` und `nietenstahl-wand` wechselt die Farbe | von Hand |
 
-**Ausnahmen:** Bei `bild` und allen `figur-…` außer `figur-hell` sind R, G und B die sichtbare Farbe selbst. A ist dort die Verdeckung.
+**Ausnahmen:** Bei `bild`, `bild-fels` und allen `figur-…` außer `figur-hell` sind R, G und B die sichtbare Farbe selbst. A ist dort die Verdeckung, bei `bild-fels` die Rauheit der Stelle: 0 glatte Bruchfläche, 1 rauer Abschlag.
 
 ## UV
 
@@ -71,6 +71,7 @@ Name, Grundton, Metall, Rauheit und Besonderes kommen aus [`src/materials/names.
 | `wasser-schnee` | `#dfe6f0` | 0 | 0,95 | – | liegender Schnee, deckend. Regeln: [unten](#schnee) |
 | `himmel` | `#f29a5e` | 0 | 1 | V senkrecht | Himmel hinter Fenstern, leuchtet selbst |
 | `bild` | `#e0a84f` | 0 | 1 | – | gemalte Flächen ohne Raumlicht. Vertexfarbe ist die Farbe selbst |
+| `bild-fels` | `#262d3c` | 0 | 1 | – | gemalter Fels, der das Bild füllt: wie `bild`, dazu Korn und Relief. A ist die Rauheit der Stelle |
 | `figur` | `#140e10` | 0 | 0,85 | – | dunkle Figur |
 | `figur-hell` | `#26191d` | 0 | 0,85 | – | hellere Teile der dunklen Figur |
 | `schnitt` | `#140e10` | 0 | 1 | – | Schnittkanten, unbeleuchtet |
@@ -134,6 +135,16 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 - **Vertexfarbe:** Tönung (A) von Schattenblau bis hell, Abnutzung (G) gibt verharschten, glatteren Schnee, Schmutz (B) zertretenen grauen.
 - **Kein Spiegelbild darauf.** Auf einem [polierten Boden](raum.md#polierter-boden) verdeckt er es, dort bleibt also Eis frei. Der Rand der Wehe liegt mindestens 1,5 cm über dem Boden oder taucht in ihn ein, sonst flackert er.
 - **Warum der Name:** Was mit `wasser` beginnt, übergeht das Backen. Unter eigenem Namen bräuchte Schnee eine gemessene Farbe, und die macht das fertige Licht aller Räume ungültig. Beim nächsten vollen Backen wird er umbenannt.
+
+## Gemalter Fels
+
+`bild-fels` ist für Fels, der das ganze Bild füllt. Gemacht ist es für 30 bis 45 m Abstand, brauchbar ab rund 12 m. Wie man ihn malt, steht in [Materialien](../assets-materialien.md#bild-fels-gemalter-fels-mit-korn).
+
+- **Wozu:** Bei `bild` kommt jede Einzelheit aus den Ecken des Netzes. Auf einer Wand von 60 m liegen sie zu weit auseinander, die Fläche wirkt glatt. `bild-fels` ergänzt Korn und Relief, ohne dass eine Lampe rechnet.
+- **Wann nicht:** bei allem, was Raumlicht oder Schatten annehmen soll, bei Fels zum Anfassen (dafür `putz` oder `stein`) und bei einzelnen kleinen oder sehr fernen Dingen: Dort bleibt vom Korn nichts übrig, und `bild` sieht gleich aus. Splitt und Brocken, die im selben Netz neben großem Fels liegen, dürfen mitlaufen.
+- **Relief:** Das Licht kommt immer von links oben, gerechnet in den Achsen des Modells (−X, +Y, dazu etwas +Z). Drehst du das Modell oder einen benannten Teil, dreht sich das Relief mit und ist dann falsch herum beleuchtet. Stell solchen Fels ungedreht auf.
+- **Umgebungsverdeckung:** A regelt sie hier nicht, das Material meldet immer den Anteil 0. Die Bildkette liest diesen Wert noch nicht, bis dahin wirkt ihre Verdeckung auf `bild-fels` wie auf alles.
+- **Kosten:** zwei zusätzliche Griffe in die Rauschtextur je Bildpunkt gegenüber `bild`, ein eigenes Grafikprogramm. Aus der Ferne liest das Korn die halb so feine Stufe der Textur: In voller Feinheit kostet dieser eine Griff am Platz rund 2 ms je Bild, zu sehen ist der Unterschied nicht. Backen und Messpunkte wie bei `bild`.
 
 ## Neues Material
 

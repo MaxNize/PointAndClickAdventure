@@ -19,9 +19,10 @@ export function stepsOf(cart: Pick<Walker, "time" | "arrival" | "legs" | "reset"
 }
 
 /** Rot Licht (durch BRIGHT), Grün Lage, Blau Uhrzeit (Anteil an `end`), Alpha Umriss */
-export function printMap(prints: readonly Print[], end: number): DataTexture {
+export function* printMap(prints: readonly Print[], end: number): Generator<string, DataTexture> {
   const { w, h, width } = LANE, cell = width / w, ground = field(w, h, cell, false), data = new Uint8Array(w * h * 4), clock = new Float32Array(w * h), edge = new Float32Array(w * h);
   addNoise(ground, 900, 56, 0.0025, 9);
+  yield "Spuren";
   for (const { x, z, at } of prints) {
     const i = (x - LANE.x) / cell, j = (z - LANE.z) / cell;
     if (i < -20 || i > w + 20) continue;
@@ -32,7 +33,8 @@ export function printMap(prints: readonly Print[], end: number): DataTexture {
       if (d < 1) { clock[b * w + a] = at; edge[b * w + a] = Math.min(1, (1 - d) * 3); }
     }
   }
-  const light = raking(ground, 0.003), low = relief(ground, 6, 0.045);
+  yield "Spuren";
+  const light = yield* raking(ground, 0.003), low = yield* relief(ground, 6, 0.045);
   for (let i = 0; i < w * h; i++) texel(data, i, (light[i]! / BRIGHT) * 255, low[i]! * 255, Math.min(1, clock[i]! / end) * 255, edge[i]! * 255);
   const map = tiled(data, w, h, false);
   return map;
