@@ -24,7 +24,8 @@ function fakeAssets() {
     fs.writeFileSync(path.join(ASSETS, "licht", `${path.dirname(file)}.bin`), "");
   }
 }
-const deliver = (...more) => spawnSync(process.execPath, [path.join(ROOT, "tools/auslieferung/run.mjs"), "--nach", OUT, "--assets", ASSETS, ...more], { encoding: "utf8", env: { ...process.env, GAME: "", CONTENT_DIR: "", WORLD_DIR: "", BASE_PATH: BASE } });
+const run = (more, env = {}) => spawnSync(process.execPath, [path.join(ROOT, "tools/auslieferung/run.mjs"), "--nach", OUT, "--assets", ASSETS, ...more], { encoding: "utf8", env: { ...process.env, GAME: "", CONTENT_DIR: "", WORLD_DIR: "", BASE_PATH: BASE, ...env } });
+const deliver = (...more) => run(more);
 
 fakeAssets();
 const built = deliver();
@@ -90,4 +91,14 @@ test("FA-E-61: Fehlt ein Modell oder ist das Licht nur ein Verweis von Git LFS, 
   assert.equal(status, 1);
   assert.match(stderr, /pages\.files-missing[^]*tuer-zimmer\.glb ist nicht gebaut[^]*licht\/zimmer\.bin ist nur der Verweis/);
   assert.deepEqual(planned.stdout.trim().split("\n").map((f) => f.trim()).sort(), shipped.filter((f) => /\.glb$|^licht\//.test(f)).sort());
+});
+
+test("FA-E-61: Ein Spiel mit Figurenwahl und fehlerhafter Inhalt gehen nicht online", () => {
+  const choice = deliver("--spiel", "demo", "--dateien"), broken = path.join(TMP, "content");
+  assert.deepEqual([choice.status, /pages\.game-unsupported: „demo“/.test(choice.stderr)], [1, true]);
+  fs.cpSync(path.join(ROOT, GAMES.hauptspiel.content), broken, { recursive: true });
+  fs.writeFileSync(path.join(broken, "rooms/zimmer/room.json"), "{");
+  const { status, stderr } = run(["--dateien"], { CONTENT_DIR: broken });
+  assert.equal(status, 1);
+  assert.match(stderr, /pages\.content-invalid[^]*rooms\/zimmer\/room\.json/);
 });

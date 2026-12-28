@@ -7,5 +7,5 @@ test("FA-E-61: Der Unterpfad kommt aus BASE_PATH, mit und ohne Schrägstriche, V
 });
 
 test("FA-E-61: Ein Pfad der Festplatte, eine ganze Adresse und ein Schritt nach oben sind Fehler", () => {
-  for (const given of ["C:/Program Files/Git/PointAndClickAdventure/", "https://beispiel.de/spiel/", "../spiel"]) assert.throws(() => basePath({ BASE_PATH: given }), /^Error: base\.invalid: /);
+  for (const given of ["C:/Program Files/Git/PointAndClickAdventure/", "https://beispiel.de/spiel/", "../spiel"]) assert.throws(() => basePath({ BASE_PATH: given }), /^Error: pages\.base-invalid: /);
 });
