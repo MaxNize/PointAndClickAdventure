@@ -60,6 +60,8 @@ Mehrere Uhren laufen unabhängig. Enden zwei zugleich, kommt die mit der alphabe
 
 **Laden:** Im Spielstand stehen nur die Flags. Nach dem Laden läuft die Uhr sofort weiter, und ein angebrochenes Zehntel gilt als unverbraucht. Bei 90 s schenkt das höchstens 9 s. `seconds` darfst du nach einer Veröffentlichung ändern: Ein laufender Rest behält seinen Anteil.
 
+**Im Lösungsweg** wartet der Schritt [`wait`](ablauf.md#lösungsweg) auf den Ablauf.
+
 **In 3D** folgt der Sand dem Rest mit einer Bewegung `gauge` auf `clock.<id>`, stufenlos von 1 (voll) bis 0 ([3D-Vertrag](../../../engine3d/docs/vertrag/messwert.md)).
 
 | Prüfung | Fehlercode |

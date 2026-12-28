@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "id": "schild",
-  "seconds": 60,
+  "seconds": 10,
   "elapsed": [{ "type": "say", "text": "Der Sand ist durch." }]
 }

@@ -2,7 +2,7 @@
 // Alles kommt aus den Daten des Spiels. Ein neuer Raum, ein neues Flag und eine neue Kamera zählen deshalb von selbst mit.
 import { createRuntime } from "../../../src/engine/core/runtime/runtime.ts";
 import { snapshotState } from "../../../src/engine/core/runtime/state.ts";
-import { DEFAULTS, settle, toCommand, WALKTHROUGH_FILE } from "../../../tools/content/demoPlay.mjs";
+import { DEFAULTS, playStep, settle, WALKTHROUGH_FILE } from "../../../tools/content/demoPlay.mjs";
 import { followed, viewAt } from "../../src/world/standardView.ts";
 
 /** @typedef {{ flags: string[], items: string[] }} State */
@@ -23,7 +23,7 @@ export function statesOf({ content, files, layer }) {
   note();
   runtime.start();
   settle(runtime, DEFAULTS);
-  steps.forEach((step, i) => { runtime.dispatch(toCommand(step).command); settle(runtime, DEFAULTS, steps[i + 1]?.do === "skip"); });
+  steps.forEach((step, i) => { playStep(runtime, step, DEFAULTS); settle(runtime, DEFAULTS, steps[i + 1]?.do === "skip"); });
   const aside = () => (layer ? { flags: [...layer.start.flags, layer.since], items: layer.start.inventory.map((i) => i.item) } : { flags: [], items: [] });
   for (const list of states.values()) if (!list.length) list.push(aside());
   return states;

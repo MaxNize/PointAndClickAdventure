@@ -88,11 +88,13 @@ test("FA-E-50: Ein Weg mit unbekanntem Flag in `expect` fällt auf", () => {
 test("FA-E-50: Ein Weg beginnt dort, wo `from` steht, und jede Abweichung hat einen Code", () => {
   const good = { from: { ...START, flags: ["vorlesung.vorbei"] }, expect: { flags: ["vorlesung.vorbei"], without: ["lehrgang.betreten"], ended: false } };
   assert.equal(failureOf(good), undefined);
+  assert.equal(failureOf({ ...good, steps: [STEP, { do: "wait", ms: 60_000 }] }), undefined);
   const bad: Array<[object, string]> = [
     [{ expect: {} }, "way.invalid"],
     [{ expect: { ended: false }, form: 1 }, "way.invalid"],
     [{ from: { ...START, room: "keller" }, expect: { ended: false } }, "way.from-invalid"],
     [{ from: { ...START, player: { x: 5, y: 5, facing: "left" } }, expect: { ended: false } }, "way.from-invalid"],
+    [{ steps: [{ do: "wait" }], expect: { ended: false } }, "way.step-invalid"],
     [{ steps: [{ do: "tanzen" }], expect: { ended: false } }, "way.step-invalid"],
     [{ steps: [{ do: "choose", option: "nie" }], expect: { ended: false } }, "way.step-invalid"],
     [{ expect: { ended: true } }, "way.unexpected"],

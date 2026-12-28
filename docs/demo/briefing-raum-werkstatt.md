@@ -116,7 +116,7 @@ Stand der `room.json`. Fläche und Loch stehen oben im Block. Tiefe far `y 760, 
 | Hotspot | Name | `walkTo`, Blick | Verben, Logik |
 |---|---|---|---|
 | `hotspot-tuer-foyer` | Zur Rotunde | (1670,790) back | `exit` foyer / `von-werkstatt`, `look` |
-| `hotspot-schild-dinge` | Museumsschild | (960,890) back | `look` |
+| `hotspot-schild-dinge` | Museumsschild | (960,890) back | `look`, `use` dreht eine kleine Sanduhr um (10 s) oder hält sie an |
 | `hotspot-spender` | Zahnrad-Spender | (150,800) right, links daneben, damit Lio ihn nicht verdeckt | `use`: `addItem zahnrad`, ab dem vierten meldet die Engine `inventory.quest-limit`. `useItem` zahnrad, zahnrad-geoelt |
 | `hotspot-fass` | Funkenpulver-Fass | (420,800) back | `take`: `addItem funkenpulver` (unbegrenzt), `use`, `talk` |
 | `hotspot-siegelpresse` | Siegelpresse | (1240,800) right | `look`, `use` mit `if` auf `werkstatt.presse-repariert`, `open`. `useItem.zahnrad-geoelt`: `removeItem`, `setFlag werkstatt.presse-repariert`, `wait 1200`, `addItem siegel`, `setFlag siegel.werkstatt`. `useItem` zahnrad, oelkanne, siegel: Hinweise |
