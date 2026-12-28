@@ -1,5 +1,6 @@
 // Platzhalter in anderer Größe: Netz, Skelett und Bindung schrumpfen gemeinsam, sonst zerreißt die Figur beim ersten Schritt.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
 import { Matrix4, Vector3 } from "three";
 import { createKit } from "../index.ts";
@@ -35,10 +36,10 @@ test("FA-E-35: Mit `stoff` nennt jedes Netz des Platzhalters die Familie, nur da
   assert.ok((await fabrics()).every(([, stoff]) => stoff === undefined), "ohne Angabe bleibt der Platzhalter, wie er war");
 });
 
-test("FA-E-35: Die Mitschüler, die in Kapitel 1 nah ins Bild kommen, sind dunkle Umrisse und nicht flach braun", async () => {
-  for (const id of ["audacia-ferrum-neue-freundin", "fides-stannum-neuer-freund", "plus-argentum-schulbully", "placere-mel-schleimer"]) {
-    const { default: def } = await import(`../../${id}/index.ts`) as { default: Awaited<ReturnType<typeof placeholderFigure>> }, plain: string[] = [];
-    (await def.build(createKit(id).kit)).traverse((o) => { if (o.userData.dark !== undefined && !o.userData.own && o.userData.stoff !== "umriss") plain.push(o.name); });
-    assert.deepEqual(plain, [], id);
-  }
+// Liest nur die Aufrufe: Jeden Platzhalter zu bauen, dauert Minuten. Was `stoff` am Modell bewirkt, prüft der Test darüber.
+test("FA-E-35: Kein Platzhalter bleibt flach braun, jeder Aufruf nennt die Familie des dunklen Umrisses", () => {
+  const root = new URL("../../", import.meta.url), read = (id: string) => new URL(`${id}/index.ts`, root);
+  const calls = fs.readdirSync(root).filter((id) => fs.existsSync(read(id))).flatMap((id) => (fs.readFileSync(read(id), "utf8").match(/^export default .*placeholderFigure\(.*$/gm) ?? []).map((line) => [id, line] as const));
+  assert.ok(calls.length > 0);
+  assert.deepEqual(calls.filter(([, line]) => !line.includes('stoff: "umriss"')).map(([id]) => id), []);
 });
