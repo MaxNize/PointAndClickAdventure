@@ -7,6 +7,7 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { buildAsset } from "../../assets-src/kit/export.ts";
 import { readChanges, readProfile } from "../../assets-src/kit/import/delivery.ts";
+import { readRecord } from "../../src/app/saving/record.ts";
 import { figureSchema } from "../../src/world/characterRig.ts";
 import { composeEffects } from "../../src/world/effects.ts";
 import { composePalettes, PALETTE_FILE } from "../../src/world/palettes.ts";
@@ -80,6 +81,8 @@ test("FA-E-31: die Beispiele bestehen ihr Schema", () => {
     steckbrief: (json) => readProfile(Buffer.from(JSON.stringify(json))),
     stimmungen: (json) => assert.deepEqual(composeEffects({ "world3d/effekte/stimmungen.json": json }).issues, []), "kommt-noch": () => {}, farbwelten: (json) => assert.deepEqual(composePalettes({ [PALETTE_FILE]: json }).issues, []),
     schicht: (json) => assert.deepEqual(parseLayer(JSON.stringify(json)).errors, []),
+    // Ein kaputtes Feld der Anzeige duldet das Lesen, im Beispiel soll es trotzdem stimmen.
+    spielstand: (json) => assert.deepEqual(readRecord(JSON.stringify(json), "hauptspiel"), { ok: true, record: json }),
     ergaenzung: (json) => assert.deepEqual(joinContent(readContent(`${ROOT}${GAMES.hauptspiel.content}`).files, { "content/rooms/zimmer/room.json": json }, { since: "kapitel", start: { flags: [], inventory: [] } }).errors, []),
     beigabe: (json) => assert.deepEqual(joinWorld({ "world3d/r/base.json": { assets: [] } }, { "world3d/r/beigabe.json": json }).issues, []),
   };

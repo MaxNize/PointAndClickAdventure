@@ -7,6 +7,9 @@ declare const __LAYER__: { readonly content: string; readonly world: string; rea
 /** Namen des gewählten Spiels, `namesOf` in tools/lib/games.mjs */
 declare const __GAME__: { readonly id: string; readonly title: string; readonly page: string; readonly help: string };
 
+/** Codestand, `buildName` in tools/lib/buildName.mjs */
+declare const __BUILD__: string;
+
 /** Namen aller GLB in assets-out (tools/lib/builtAssets.mjs) */
 declare module "virtual:built-assets" {
   const names: readonly string[];

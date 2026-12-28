@@ -67,7 +67,7 @@ export function readGraphicsAddress(q: URLSearchParams): GraphicsChange {
 }
 
 /** Schon der Zugriff wirft, wenn der Browser den Speicher sperrt. */
-export function browserStorage(): Storage | undefined {
+export function browserStorage(): globalThis.Storage | undefined {
   try { return localStorage; } catch { return undefined; }
 }
 

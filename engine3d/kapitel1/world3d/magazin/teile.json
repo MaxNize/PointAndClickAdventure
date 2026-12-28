@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "buch-409": { "drives": [{ "do": "show", "node": "part:buch-409" }] },
+    "regal-weiss": { "drives": [{ "do": "show", "node": "part:regal-weiss" }] }
+  }
+}

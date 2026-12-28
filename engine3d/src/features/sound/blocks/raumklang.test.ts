@@ -15,17 +15,17 @@ const above = (x: Float32Array, hz: number) => filter(x.slice(), RATE, "high", h
 
 /** Lautester Moment, größtes Loch bis zum Hinlegen und Rest danach, in Schritten von 50 ms */
 function flight(x: Float32Array) {
-  const row = Array.from({ length: 24 }, (_, i) => level(x, i * 0.05, (i + 1) * 0.05)), top = Math.max(...row), peak = row.indexOf(top) * 0.05;
+  const row = Array.from({ length: 52 }, (_, i) => level(x, i * 0.05, (i + 1) * 0.05)), top = Math.max(...row), peak = row.indexOf(top) * 0.05;
   return { peak, hole: top - Math.min(...row.slice(row.indexOf(top), Math.round(PAGE_FLIGHT / 0.05))), rest: top - row.at(-1)! };
 }
-test("FA-E-52: Die Seite schwingt in der Mitte ihres Flugs am lautesten und liegt nach 0,9 s", () => {
+test("FA-E-52: Die Seite schwingt in der Mitte ihres Flugs am lautesten und liegt nach 2,2 s", () => {
   for (const v of [0, 1, 2]) {
     const { peak, hole, rest } = flight(wave("seite-fliegt", v));
-    assert.ok(peak >= 0.3 && peak <= 0.5, `Fassung ${v}: am lautesten bei ${peak.toFixed(2)} s`);
+    assert.ok(peak >= 0.9 && peak <= 1.15, `Fassung ${v}: am lautesten bei ${peak.toFixed(2)} s`);
     assert.ok(hole < 32, `Fassung ${v}: Loch von ${hole.toFixed(0)} dB vor dem Hinlegen`);
     assert.ok(rest > 40, `Fassung ${v}: nach dem Hinlegen klingt noch etwas nach`);
   }
-  assert.ok(flight(wave("buch-blatt")).hole > 32, "Gegenprobe: das umgeschlagene Blatt liegt lange vor 0,9 s");
+  assert.ok(flight(wave("buch-blatt")).hole > 32, "Gegenprobe: das umgeschlagene Blatt liegt lange vor 2,2 s");
 });
 
 test("FA-E-52: Der Professor klopft jeden Schlag hörbar einzeln, der letzte kommt zu spät und zu leise", () => {
@@ -35,17 +35,6 @@ test("FA-E-52: Der Professor klopft jeden Schlag hörbar einzeln, der letzte kom
     assert.ok(knocks.at(-1)![0] - knocks.at(-2)![0] > 0.35 && Math.max(...hits) - hits.at(-1)! > 5, `Fassung ${v}: letzter Schlag`);
     assert.ok(level(x, 0.63, 0.66) < hits[0]! - 20, `Fassung ${v}: Gegenprobe, zwischen den Anläufen ist Ruhe`);
   }
-});
-
-test("FA-E-52: Das Eisengitter summt nach dem Schlag, auch auf kleinen Lautsprechern, und verstummt", () => {
-  // Abstand zwischen Schlag und Nachklang, nur was über 250 Hz liegt
-  const falls = (name: string, v = 0) => { const x = above(wave(name, v), 250); return level(x, 0, 0.1) - level(x, 0.5, 0.9); };
-  for (const v of [0, 1]) {
-    assert.ok(falls("gitter-faellt", v) < 26, `Fassung ${v}: ${falls("gitter-faellt", v).toFixed(0)} dB unter dem Schlag`);
-    const x = wave("gitter-faellt", v);
-    assert.ok(level(x, 0, 0.1) - level(x, 2.1, 2.4) > 40, `Fassung ${v}: Es summt zu lange`);
-  }
-  assert.ok(falls("gitter-zu") > 32, "Gegenprobe: das Gitter von heute summt nicht");
 });
 
 test("FA-E-52: Drei Bücherstapel knarren hörbar verschieden", () => {

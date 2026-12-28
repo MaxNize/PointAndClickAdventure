@@ -1,0 +1,195 @@
+# Stellt den Prolog auf GitHub Pages (FA-E-61), nur von Hand über Actions > „Prolog online stellen“ > Run workflow.
+# VOR DEM ERSTEN MAL muss #707 geklärt sein: wer Code, Grafiken und Namen zeigen darf. Veröffentlichtes lässt sich nicht
+# zurückholen, Kopien bei anderen bleiben. Einrichten, Ablauf und Zurücknehmen: engine3d/docs/handbuch/04-online-stellen.md
+#
+# Das Eingabefeld entscheidet: leer = nur bauen, VEROEFFENTLICHEN = bauen und stellen, ZURUECKNEHMEN = Ersatzseite stellen.
+# Alles andere bricht im ersten Schritt ab. Schreibrechte hat nur der Job `stellen`. Eingaben und Ausgaben stehen nie in `run:`,
+# nur in `env`. `tools/ci/pages.test.mjs` prüft das alles und führt die Schritte aus, auch gegen jeden anderen Workflow hier.
+name: Prolog online stellen
+
+on:
+  workflow_dispatch:
+    inputs:
+      bestaetigung:
+        description: 'Zum Veröffentlichen VEROEFFENTLICHEN eintippen, zum Abschalten ZURUECKNEHMEN. Leer lassen: nur bauen'
+        type: string
+        required: false
+        default: ''
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      checks: read
+    outputs:
+      modus: ${{ steps.eingabe.outputs.modus }}
+    steps:
+      - name: Eingabe und Branch prüfen
+        id: eingabe
+        env:
+          BESTAETIGUNG: ${{ inputs.bestaetigung }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF:-}" != refs/heads/main ]; then
+            echo "::error::ci.pages_wrong_branch Das geht nur auf dem Branch main."; exit 1
+          fi
+          case "${BESTAETIGUNG:-}" in
+            '') modus=bauen ;;
+            VEROEFFENTLICHEN) modus=stellen ;;
+            ZURUECKNEHMEN) modus=zuruecknehmen ;;
+            *) echo "::error::ci.pages_wrong_word Feld leer lassen oder genau VEROEFFENTLICHEN oder ZURUECKNEHMEN eintippen."; exit 1 ;;
+          esac
+          echo "modus=$modus" >> "$GITHUB_OUTPUT"
+      # Nicht beim Zurücknehmen: Abschalten geht auch, wenn die CI rot ist.
+      - name: Die CI muss für diesen Commit grün sein
+        if: steps.eingabe.outputs.modus == 'stellen'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # 15368 ist GitHub Actions. Ein Check gleichen Namens von anderswo zählt nicht.
+          stand="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=ci-status&filter=latest" \
+            --jq '[.check_runs[] | select(.app.id == 15368) | .conclusion // .status] | unique | join(",")')"
+          if [ "$stand" != success ]; then
+            echo "::error::ci.pages_not_green ci-status ist für diesen Commit nicht grün: ${stand:-kein Lauf}."; exit 1
+          fi
+
+  bauen:
+    needs: pruefen
+    if: needs.pruefen.outputs.modus == 'bauen' || needs.pruefen.outputs.modus == 'stellen'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      artefakt: ${{ steps.name.outputs.artefakt }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Pakete installieren
+        run: npm ci
+      - name: Liste der Modelle und Lichtdateien des Prologs
+        working-directory: engine3d
+        run: |
+          set -euo pipefail
+          node tools/auslieferung/run.mjs --dateien > "$RUNNER_TEMP/dateien.txt"
+          sed -n 's/\.glb$//p' "$RUNNER_TEMP/dateien.txt" > "$RUNNER_TEMP/modelle.txt"
+          sed -n 's|^licht/.*\.bin$|engine3d/assets-out/&|p' "$RUNNER_TEMP/dateien.txt" > "$RUNNER_TEMP/licht.txt"
+          if [ ! -s "$RUNNER_TEMP/modelle.txt" ] || [ ! -s "$RUNNER_TEMP/licht.txt" ]; then
+            echo "::error::ci.pages_list_empty Die Dateiliste nennt keine Modelle oder kein Licht."; exit 1
+          fi
+      # Rund 44 MB je Lauf, enthalten sind 10 GiB im Monat. Ohne --include käme das Licht aller Räume. Ohne `lfs install` meldet
+      # `lfs pull` Erfolg und lässt trotzdem nur die Verweise liegen.
+      - name: Nur das Licht des Prologs aus Git LFS
+        run: |
+          set -euo pipefail
+          licht="$(paste -sd, "$RUNNER_TEMP/licht.txt")"
+          if [ -z "$licht" ]; then echo "::error::ci.pages_list_empty Kein Licht genannt."; exit 1; fi
+          git lfs install --local --skip-repo
+          git lfs pull --include="$licht"
+      # Ohne Namen baute `npm run assets --` jedes Modell. Nichts aus dem Zwischenspeicher: Online geht nur, was hier entstanden ist.
+      - name: Nur die Modelle des Prologs bauen
+        working-directory: engine3d
+        run: |
+          set -euo pipefail
+          mapfile -t modelle < "$RUNNER_TEMP/modelle.txt"
+          if [ "${#modelle[@]}" -eq 0 ]; then echo "::error::ci.pages_list_empty Kein Modell genannt."; exit 1; fi
+          npm run assets -- "${modelle[@]}"
+      - name: Seite bauen
+        working-directory: engine3d
+        run: npm run auslieferung
+      - name: Dateizahl und Größe in die Zusammenfassung
+        working-directory: engine3d/dist/pages
+        env:
+          MODUS: ${{ needs.pruefen.outputs.modus }}
+        run: |
+          set -euo pipefail
+          test -s index.html
+          anzahl="$(find . -type f | wc -l)"
+          bytes="$(find . -type f -printf '%s\n' | awk '{ s += $1 } END { printf "%.0f", s }')"
+          {
+            echo "### Prolog gebaut"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Dateien: $((anzahl)), zusammen $((bytes / 1000000)) MB"
+            if [ "$MODUS" = stellen ]; then echo "- Wird jetzt veröffentlicht"; else echo "- Nur gebaut, nichts hochgeladen, nichts veröffentlicht"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      # Je Versuch ein eigener Name: Bei zwei gleichen im selben Lauf bricht deploy-pages ab, und ein alter Lauf wäre nicht wiederholbar.
+      - name: Name des Artefakts
+        id: name
+        if: needs.pruefen.outputs.modus == 'stellen'
+        run: echo "artefakt=prolog-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Seite an den Job stellen weitergeben
+        if: needs.pruefen.outputs.modus == 'stellen'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          name: ${{ steps.name.outputs.artefakt }}
+          path: engine3d/dist/pages
+          retention-days: 1
+
+  ersatzseite:
+    needs: pruefen
+    if: needs.pruefen.outputs.modus == 'zuruecknehmen'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      artefakt: ${{ steps.seite.outputs.artefakt }}
+    steps:
+      - name: Schlichte Seite schreiben
+        id: seite
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ersatz"
+          cat > "$RUNNER_TEMP/ersatz/index.html" <<'HTML'
+          <!doctype html>
+          <html lang="de">
+          <head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Zurzeit nicht verfügbar</title></head>
+          <body><p>Zurzeit nicht verfügbar</p></body>
+          </html>
+          HTML
+          cp "$RUNNER_TEMP/ersatz/index.html" "$RUNNER_TEMP/ersatz/404.html"
+          echo "artefakt=ersatzseite-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Seite an den Job stellen weitergeben
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          name: ${{ steps.seite.outputs.artefakt }}
+          path: ${{ runner.temp }}/ersatz
+          retention-days: 1
+
+  # Einer der beiden Jobs davor ist immer übersprungen. Ohne `!cancelled()` liefe dieser dann nie, deshalb fragt die Bedingung
+  # jedes Ergebnis einzeln ab. Wort und Branch prüft sie noch einmal selbst.
+  stellen:
+    needs: [pruefen, bauen, ersatzseite]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && needs.pruefen.result == 'success' &&
+      ((inputs.bestaetigung == 'VEROEFFENTLICHEN' && needs.bauen.result == 'success') ||
+      (inputs.bestaetigung == 'ZURUECKNEHMEN' && needs.ersatzseite.result == 'success'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.seite.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Auf GitHub Pages stellen
+        id: seite
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.bauen.outputs.artefakt || needs.ersatzseite.outputs.artefakt }}

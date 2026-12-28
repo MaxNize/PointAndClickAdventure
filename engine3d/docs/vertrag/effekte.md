@@ -118,4 +118,4 @@ Erst im Spiel fällt auf, wenn das Netz für `kugel` nicht rund ist (`liquid.not
 
 ## „Bewegung verringern“
 
-Diese Einstellung gilt für alle Effekte: kein Schwanken, kein Flimmern, eine Verwandlung springt sofort um. Neue Effekte müssen sie auch beachten.
+Diese Einstellung gilt für alle Effekte: kein Schwanken, kein Flimmern, eine Verwandlung springt sofort um. Neue Effekte müssen sie auch beachten. Bewegungen aus `motions` laufen weiter, außer ihre Phase trägt [`"calm": "still"`](raum.md#zustände-und-bewegung).

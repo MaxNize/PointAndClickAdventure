@@ -2,6 +2,7 @@
 import { ANTIALIAS, type Antialias } from "../render/antialias.ts";
 import { readPatterns, type Patterns } from "../materials/patterns.ts";
 import { STAGES, type StageName } from "../materials/night.ts";
+import type { SavedState } from "@engine/core/schema/state.ts";
 import type { Look } from "../world/figureLook.ts";
 import { readGraphicsAddress, type GraphicsChange } from "./graphicsStore.ts";
 import { readPlayerAddress } from "./playerStore.ts";
@@ -44,6 +45,8 @@ export type GameOptions = {
   stage?: StageName;
   flags: string[];
   items: string[];
+  /** Spielstand, mit dem es beginnt. Kommt nie aus der Adresse, sondern aus dem Speicher (saving/session.ts). */
+  saved?: SavedState;
 };
 
 const list = (v: string | null) => (v ?? "").split(",").filter(Boolean);
