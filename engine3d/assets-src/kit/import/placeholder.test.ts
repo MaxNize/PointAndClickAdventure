@@ -34,3 +34,11 @@ test("FA-E-35: Mit `stoff` nennt jedes Netz des Platzhalters die Familie, nur da
   assert.ok(dressed.length > 4);
   assert.ok((await fabrics()).every(([, stoff]) => stoff === undefined), "ohne Angabe bleibt der Platzhalter, wie er war");
 });
+
+test("FA-E-35: Die Mitschüler, die in Kapitel 1 nah ins Bild kommen, sind dunkle Umrisse und nicht flach braun", async () => {
+  for (const id of ["audacia-ferrum-neue-freundin", "fides-stannum-neuer-freund", "plus-argentum-schulbully", "placere-mel-schleimer"]) {
+    const { default: def } = await import(`../../${id}/index.ts`) as { default: Awaited<ReturnType<typeof placeholderFigure>> }, plain: string[] = [];
+    (await def.build(createKit(id).kit)).traverse((o) => { if (o.userData.dark !== undefined && !o.userData.own && o.userData.stoff !== "umriss") plain.push(o.name); });
+    assert.deepEqual(plain, [], id);
+  }
+});
