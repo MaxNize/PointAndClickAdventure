@@ -135,6 +135,8 @@ test("FA-E-61: Jede Action ist in jedem Workflow auf einen Commit festgelegt, di
     fassungen.set(action, commit);
   }
   assert.ok(fassungen.size >= 7);
+  // In geschweiften Klammern fände die Suche oben eine Action nicht. `pull_request_target` gäbe fremdem Code unsere Rechte.
+  for (const [name, text] of Object.entries(workflows)) assert.doesNotMatch(ohneKommentare(text), /\{\s*["']?uses|\{[^}\n]*,\s*["']?uses|pull_request_target/, name);
 });
 
 test("FA-E-61: Kein Befehl enthält einen Ausdruck, Zugangsdaten bleiben nicht im Klon, jeder Job hat eine Zeitgrenze", () => {
