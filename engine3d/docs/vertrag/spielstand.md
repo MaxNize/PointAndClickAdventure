@@ -83,7 +83,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 
 ## Wann das Spiel sichert
 
-- **Sobald es ruht:** kein Gespräch, keine Zwischensequenz, die Figur steht. Höchstens einmal je Sekunde und nur, wenn sich etwas geändert hat, auch der Standort.
+- **Sobald es ruht:** kein Gespräch, keine Zwischensequenz, die Figur steht. Höchstens einmal je Sekunde und nur, wenn sich etwas geändert hat, auch der Standort. Das Zeichen am Rand kommt nicht, wenn sich nur der Standort oder der Sand einer Sanduhr geändert hat.
 - **Beim Verlassen oder Verdecken der Seite** sofort, falls es gerade ruht.
 - **Mitten in einer Szene nie.** Wer dort aufhört, erlebt sie beim Fortsetzen noch einmal ganz.
 - **Titel und Eröffnung** sichern nichts. Ersetzt ein Spiel einen anderen Stand in `auto`, wartet es damit, bis der Spieler darin etwas tut: gehen, ansehen, nehmen, antworten. Eine Szene am Anfang läuft von selbst und zählt nicht, einen Satz wegklicken auch nicht. Liegt in `auto` nichts, sichert es gleich.
