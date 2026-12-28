@@ -91,7 +91,7 @@ export function reveal(kit: Kit): BufferGeometry[] {
     const g = kit.place(kit.extrude([...around(AXIS, GATE.r + deep + 0.02, a, b, 4), ...around(AXIS, GATE.r + 0.004 * roll(), b, a, 4)], { depth: long - 0.01, bevel: 0.009, segments: 2, rim: 0 }), { at: [0, 0, -GATE.deep + row * long + 0.005] });
     const fine = kit.uv(kit.refine(g, 0.2), "wall", { offset: [i * 0.7, row * 0.9] }), out = (z: number) => Math.min(1, Math.max(0, -z / GATE.deep));
     kit.paint(fine, { tone: -0.62 + tone, wear: 0, dirt: 0 });
-    return [own(kit.paint(fine, { tone: 0.85, where: ([, , z]) => 0.8 * out(z) ** 2.2 }))];
+    return [own(kit.paint(fine, { tone: 0.3, where: ([, , z]) => 0.7 * out(z) ** 2.2 }))];
   }).flat()).flat();
 }
 

@@ -32,7 +32,7 @@ Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequ
 - **Das Gefährt bleibt am linken Rand.** Der Stein bleibt frei, nur vor dem unteren Teil des Rings darf ein Bein stehen. Der letzte Punkt seines Wegs ist sein Platz in `base.json`, denn dort ist sein Licht gebacken.
 - **Hinter dem Fenster des Rads steht es nie.** Beim Öffnen kommt es erst, wenn das Fenster schon vor der Mauer ist. Beim Schließen verdeckt das Rad es ganz, bevor das Fenster vorbeikommt. In diesem Augenblick (Marke `gedeckt`) springt es an den Anfang seines Wegs zurück.
 - **Der Koffer wechselt beim ersten Schnitt.** `tore.koffer` nimmt ihn vom Boden und gibt ihn Vita in die Hände (`tore-koffer-hand`). Der erste Schnitt zeigt nur Cura, denn das Aufheben dauert 1,7 s.
-- **Vita mit Koffer nie von hinten zeigen, solange sie geradeaus geht.** Eine Übergabe hält jeden Gegenstand mit beiden Händen vor dem Bauch. Bei 72 cm Breite stehen die Arme dabei weit auseinander. Von vorn verdeckt der Koffer das. Deshalb sieht der zweite Schnitt von draußen durchs Tor auf beide, und die Standardansicht kommt erst, wenn sie zum Gefährt abbiegt.
+- **Vita mit Koffer nie von hinten zeigen, solange sie geradeaus geht.** Eine Übergabe hält jeden Gegenstand mit beiden Händen vor dem Bauch. Bei 72 cm Breite stehen die Arme dabei weit auseinander. Von der Seite sieht das natürlich aus. Deshalb steht die Kamera im zweiten Bild rechts von beiden im Hof, und die Standardansicht kommt erst, wenn Vita zum Gefährt abbiegt.
 - **Die Farbwelt wechselt erst im Schwarz:** `tore.schwarz` startet die Blende (1,6 s), 2 s später springt die Zeit ([Farbwelten](vertrag/farbwelten.md#wechsel)).
 
 ## Dinge im Hof
