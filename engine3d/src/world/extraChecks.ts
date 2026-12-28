@@ -100,7 +100,7 @@ function treeIssues({ file }: Extra, asset: string, { nodes = [], scenes = [] }:
   };
   for (const root of scenes[0]?.nodes ?? []) visit(root, false);
   return [
-    ...(loose.length ? [early(file, `assets.${asset}`, `${loose.length} Netze im Modell liegen unter keinem Knoten „part:…“ (${loose.slice(0, 3).join(", ")})`)] : []),
+    ...(loose.length ? [early(file, `assets.${asset}`, `im Modell liegen Netze unter keinem Knoten „part:…“: ${loose.slice(0, 3).join(", ")}${loose.length > 3 ? ` und ${loose.length - 3} weitere` : ""}`)] : []),
     ...still.map((name) => early(file, `assets.${asset}`, `den Knoten „${name}“ schaltet kein Raumteil, erwartet unter „parts“ ein { "do": "show", "node": "${name}" }`)),
   ];
 }
