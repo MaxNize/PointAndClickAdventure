@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { HOLE } from "../../assets-src/platz-mondbogen/index.ts";
-import { HEARTHS, MOON, POSTS, RAIL, GATEKEEPER } from "../../assets-src/platz-huelle/plan.ts";
+import { BREATH, HEARTHS, MOON, POSTS, RAIL, RING_Z, GATEKEEPER, STONE, SUN } from "../../assets-src/platz-huelle/plan.ts";
 import { roomOf, worlds } from "./kapitel1Stage.ts";
 
 type P = readonly [number, number, number];
@@ -44,4 +44,28 @@ test("FA-E-34: Warm leuchten nur Glut und Feuer, Tag und Nacht sind kühl und sc
   assert.deepEqual(taglicht!.when, { not: nachtlicht!.when });
   // Der Stein und seine Glut hängen an keiner Tageszeit.
   assert.ok([...taglicht!.drives, ...nachtlicht!.drives].every((d) => !/glut|stein/.test(`${d.light} ${d.node}`)));
+});
+
+/** Bis zu dieser Höhe liegt die Mauer im Rücken der Klasse ganz im Schatten des Steins, noch unter dem weichen Rand (`shine` in platz-ring/daylight.ts). */
+function shadowTop(): number {
+  const { at, half } = STONE, hits = (y: number) => {
+    const p = [MOON.target[0], y, RING_Z].map((v, i) => (v - at[i]!) / half[i]!), d = SUN.map((v, i) => v / half[i]!), dot = (a: number[], b: number[]) => a.reduce((s, v, i) => s + v * b[i]!, 0);
+    return dot(p, p) - dot(p, d) ** 2 / dot(d, d) <= 0.985 ** 2;
+  };
+  let y = 0;
+  while (hits(y) && y < 40) y += 0.05;
+  return y;
+}
+test("FA-E-41: Beim Gebet liegt hinter jeder Atemwolke im Bild der dunkle Teil der Mauer", () => {
+  const top = shadowTop(), seen = new Set<string>(), shots = (JSON.parse(JSON.stringify(world.scenes!.gebet!.shots)) as { path: { position: P; target: P; fov: number }[] }[]).slice(0, 3).flatMap((s) => s.path);
+  assert.ok(top > 6 && top < 10, `Der Schatten endet bei ${top.toFixed(1)} m`);
+  for (const { position: eye, target, fov } of shots) for (const [who, mouth] of Object.entries(BREATH)) {
+    const way = mouth.map((v, i) => v - eye[i]!), ahead = target.map((v, i) => v - eye[i]!), turn = Math.atan2(way[0]!, way[2]!) - Math.atan2(ahead[0]!, ahead[2]!);
+    if (way[2]! <= 0 || Math.abs(Math.tan(turn)) > Math.tan((fov * Math.PI) / 360) * (16 / 9)) continue;
+    seen.add(who);
+    // Eine Wolke steigt rund 40 cm auf, bevor sie vergeht.
+    const behind = eye[1] + ((way[1]! + 0.4) * (RING_Z - eye[2])) / way[2]!;
+    assert.ok(behind < top - 0.5, `${who}: Mauer in ${behind.toFixed(1)} m Höhe`);
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(BREATH).sort());
 });
