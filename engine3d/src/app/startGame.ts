@@ -172,7 +172,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     setViewControls(pipeline.controls, viewState, dtSec);
     for (const listener of listeners) listener(t);
     highlight.update(dtSec);
-    rest.draw(() => pipeline.render());
+    rest.draw(pipeline.render);
     rooms.turn(dtSec);
   };
   let meter: FrameMeter | undefined;

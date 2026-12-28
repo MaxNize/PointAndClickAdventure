@@ -60,6 +60,8 @@ export type AttachedLight = {
   leave(room: string): void;
   /** Gibt allem, was seit dem letzten Mal dazukam, die Spiegelung der Figuren und Türen. Erst nach dem ersten `setMirror`. */
   greet(): void;
+  /** Der Raum hat kein eigenes Licht, ein späterer aber schon: Ohne diesen Platzhalter übersetzten alle Figuren und Türen neu, sobald der kommt, und das Bild stünde mehrere Sekunden. */
+  blank(texture: Texture): void;
   /**
    * Spiegelung eines Raums, Stärke aus seinen Werten. Der erste Aufruf setzt Knoten in alle Materialien und gehört vor deren
    * erstes Programm, mit einer leeren Aufnahme und Stärke 0. Jeder weitere ändert nur Werte.
@@ -98,7 +100,7 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
 
   const doorRoots = () => new Map([...stage.rooms.values()].flatMap((r) => Object.values(r.world.doors).flatMap((d): [Object3D, string][] => { const door = r.asset(d.asset); return door ? [[door.root, d.asset]] : []; })));
   const outside = () => { const groups = new Set<Object3D>([...stage.rooms.values()].map((r) => r.group)); return stage.scene.children.filter((o) => !groups.has(o)); };
-  const greet = () => { if (mirrors.size) { reflect([...doorRoots().keys()], doors.environment); reflect(outside(), figures.environment); } };
+  const greet = () => { if (figures.environment) { reflect([...doorRoots().keys()], doors.environment); reflect(outside(), figures.environment); } };
   /** Auf einem Platz mit festen Lampen ändern sich nur Werte, sobald dort einmal ein Raum saß. */
   const rigOf = (v: RoomLight): RoomRig => {
     const seat = stage.seat(v.room);
@@ -120,6 +122,7 @@ export function attachLights(stage: Stage, rooms: readonly RoomLight[], { shadow
   rooms.forEach(enter);
   return {
     rigs, figures, doors, enter, greet,
+    blank(texture) { for (const g of [figures, doors]) g.blank(texture); },
     leave(room) {
       const rig = rigs.get(room);
       if (!rig) return;

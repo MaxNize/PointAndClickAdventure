@@ -6,7 +6,7 @@ import type { Rebuild } from "./graphicsControl.ts";
 /** `titled`: Dieses Spiel hat einen Titel. Ohne ihn (`title=0`) steht das Tor zwar auch auf `ready`, aber nichts verdeckt das Bild. */
 export const covers = (titled: boolean, phase: TitlePhase): boolean => titled && (phase === "loading" || phase === "ready");
 
-/** So viele Bilder zeichnet die Engine noch, nachdem der Titel deckt, sich ein Grafikwert oder die Spielfigur geändert hat oder ein Umbau der Bildkette fertig ist: Was neu ist, übersetzt sich dabei hier und nicht im ersten Bild der Eröffnung. */
+/** So viele Bilder zeichnet die Engine noch, nachdem der Titel deckt, die Oberfläche steht (`ready`: Ihre Schichten bauen das Ende der Bildkette neu), sich ein Grafikwert oder die Spielfigur geändert hat oder ein Umbau der Bildkette fertig ist: Was neu ist, übersetzt sich dabei hier und nicht im ersten Bild der Eröffnung. */
 export const LEAD = 12;
 
 type Asks = { covered(): boolean; /** Die Bildkette ändert sich gerade */ busy(): boolean; /** Ist einer der Werte ein anderer als im Bild davor, gibt es Neues zu zeichnen */ signs(): readonly unknown[] };
@@ -25,8 +25,8 @@ export function createRest({ covered, busy, signs }: Asks): () => boolean {
 }
 
 /** Für die Bildschleife: `next` einmal je Bild, `draw` für jeden Schritt, den hinter dem Titel niemand sieht */
-export function restBehindTitle(titled: boolean, rebuild: Pick<Rebuild, "state">, signs: Asks["signs"]): { next(): void; draw(step: () => void): void } {
-  const draws = createRest({ covered: () => covers(titled, titleGate.view.phase), busy: () => rebuild.state === "umbau", signs });
+export function restBehindTitle(titled: boolean, rebuild: Pick<Rebuild, "state">, signs: Asks["signs"]): { next(): void; /** `unseen`: Niemand sieht dieses Bild. Dann soll es auch übersetzen, was gerade nichts zu tun hat */ draw(step: (unseen: boolean) => void): void } {
+  const covered = () => covers(titled, titleGate.view.phase), draws = createRest({ covered, busy: () => rebuild.state === "umbau", signs: () => [...signs(), titleGate.view.phase] });
   let seen = true;
-  return { next() { seen = draws(); }, draw(step) { if (seen) step(); } };
+  return { next() { seen = draws(); }, draw(step) { if (seen) step(covered()); } };
 }

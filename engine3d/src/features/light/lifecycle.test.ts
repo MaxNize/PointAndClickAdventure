@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { Vector3, type Object3D, type PassNode } from "three/webgpu";
+import { Group, Mesh, MeshStandardNodeMaterial, Vector3, type Object3D, type PassNode } from "three/webgpu";
 import { pass } from "three/tsl";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createFakeGpu } from "../../../tools/lib/fakeGpu.ts";
@@ -21,11 +21,11 @@ import { ROOMS, WERKSTATT } from "./testRooms.ts";
 import type { LightSpec, RoomLight } from "./values.ts";
 
 const FIRST = "foyer", ROOM = "werkstatt", NEXT = "galerie", NOTHING = { pipelines: 0, modules: 0, nodes: 0 };
-async function setup(t: TestContext, rooms: readonly RoomLight[] = ROOMS) {
+async function setup(t: TestContext, rooms: readonly RoomLight[] = ROOMS, figure?: Object3D) {
   noCanvas(t);
   const warnings = t.mock.method(console, "warn", () => {}).mock;
   const errors = t.mock.method(console, "error", () => {}).mock, gpu = await createFakeGpu(), { scene, renderer, camera } = gpu;
-  setLitRooms(rooms);
+  setLitRooms(rooms); if (figure) scene.add(figure);
   const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), baked = new Map([[FIRST, lightOf(FIRST)]]);
   stage.show([FIRST]);
   const scenePass = pass(scene, camera) as unknown as PassNode, held = createHeldPlaces(), ctx = { stage, held, scene, renderer, baked, pipeline: { scenePass }, events: createEventBus<SceneEvents>() } as unknown as WorldContext;
@@ -57,6 +57,15 @@ test("FA-E-34: Licht je Raum: kommt, geht, kommt wieder, ohne neue Programme, un
     if (room === ROOM) assert.equal(gpu.live.texels, rest.texels);
   }
   assert.deepEqual(problems(), []);
+});
+
+test("FA-E-40: Beginnt das Spiel in einem Raum ohne eigenes Licht, übersetzen seine Figuren nicht neu, sobald der erste Raum mit Spiegelung kommt", async (t) => {
+  const figure = new Group(), material = new MeshStandardNodeMaterial();
+  figure.add(new Mesh(undefined, material));
+  const { come } = await setup(t, ROOMS.filter((r) => r.room !== FIRST), figure), { envNode, version } = material;
+  assert.ok(envNode, "die leere Spiegelung ist von Anfang an da");
+  await come(ROOM);
+  assert.deepEqual([material.envNode === envNode, material.version], [true, version]);
 });
 
 test("FA-E-34: Licht je Raum: Nach dem Gehen hält das Licht den Raum nicht fest", async (t) => {

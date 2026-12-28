@@ -105,6 +105,13 @@ test("FA-E-33: Die ersten zwei Bilder und jede Probe laufen mit voller Tiefensch
   assert.equal(pipeline.controls.blur.value, 0);
 });
 
+test("FA-E-40: Hinter dem Titel läuft die volle Kette mit,", () => {
+  const { pipeline, blurs } = fixture();
+  for (let i = 0; i < 3; i++) pipeline.render();
+  pipeline.render(true); pipeline.render();
+  assert.deepEqual(blurs, [1, 1, 0, 1, 0]);
+});
+
 test("FA-E-33: Während einer Fahrt wartet der Umbau, und ein neuer Wunsch überholt den alten", async () => {
   let calm = false;
   const { pipeline, log, state } = fixture({ calm: () => calm }), first = pipeline.apply({ ...QUALITY.hoch, bloom: null }), second = pipeline.apply({ ...QUALITY.hoch, ao: null });
