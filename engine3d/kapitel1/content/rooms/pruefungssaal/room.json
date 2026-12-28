@@ -61,6 +61,8 @@
       }
     },
     "r05-gold": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.gold" }] } },
+    "r05-sanduhr-umgedreht": { "visibleIf": { "flag": "k1.r05.umgedreht" } },
+    "r05-sand-rinnt": { "visibleIf": { "flag": "clock.schwefel.runs" } },
     "r05-sand-1": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-1" } }] } },
     "r05-sand-2": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-2" } }] } },
     "r05-sand-3": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-3" } }] } }
@@ -126,8 +128,8 @@
     },
     "hotspot-sanduhr": {
       "name": "Sanduhr",
-      "walkTo": { "x": 1120, "y": 650 },
-      "facing": "back",
+      "walkTo": { "x": 1235, "y": 570 },
+      "facing": "left",
       "visibleIf": { "flag": "zeit.s1w19" },
       "verbs": {
         "look": [

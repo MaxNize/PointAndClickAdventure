@@ -46,8 +46,8 @@
       ]
     },
     {
-      "id": "sanduhr",
-      "at": [1160, 520],
+      "id": "pruefungssanduhr",
+      "at": [1133, 532],
       "elevation": 0.85,
       "grey": [
         { "box": [0.2, 0.03, 0.2], "at": [0, 0.015, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#6b4a35" },
@@ -129,10 +129,57 @@
     "r05-gold-rand": { "type": "pose", "node": "pivot:r05-goldrand", "a": { "scale": 0.72 }, "b": {}, "hz": 0.6, "damping": 1, "delayMs": 450 },
     "r05-gold-adern": { "type": "pose", "node": "pivot:r05-goldadern", "a": { "scale": 0.04 }, "b": {}, "hz": 0.85, "damping": 1, "delayMs": 450 },
     "r05-kupfer-weg": { "type": "pose", "node": "pivot:r05-kupfer-los", "a": { "x": 0.05 }, "b": {}, "hz": 1.2, "damping": 0.6 },
-    "r05-zinn-weg": { "type": "pose", "node": "pivot:r05-zinn-los", "a": { "x": -0.047 }, "b": {}, "hz": 1.2, "damping": 0.6 }
+    "r05-zinn-weg": { "type": "pose", "node": "pivot:r05-zinn-los", "a": { "x": -0.047 }, "b": {}, "hz": 1.2, "damping": 0.6 },
+    "r05-sanduhr-hebt": { "type": "pose", "node": "pivot:sanduhr", "a": {}, "b": { "y": 0.03 }, "hz": 1.6, "damping": 1 },
+    "r05-sanduhr-kippt": { "type": "pose", "node": "pivot:sanduhr", "a": { "rz": 90 }, "b": {}, "hz": 0.7, "damping": 1, "delayMs": 350 },
+    "r05-sanduhr-dreht": { "type": "pose", "node": "pivot:sanduhr", "a": { "rz": 90 }, "b": {}, "hz": 0.7, "damping": 1, "delayMs": 800 },
+    "r05-sanduhr-senkt": { "type": "pose", "node": "pivot:sanduhr", "a": {}, "b": { "y": -0.03 }, "hz": 1, "damping": 1, "delayMs": 1900 },
+    "r05-sand-oben": {
+      "type": "gauge",
+      "node": "pivot:sand-oben",
+      "read": "clock.schwefel",
+      "stops": [
+        [0, { "scale": 0.02, "sy": 0.02 }],
+        [0.0015, { "scale": 0.197, "sy": 0.197 }],
+        [0.006, { "scale": 0.278, "sy": 0.278 }],
+        [0.02, { "scale": 0.376, "sy": 0.376 }],
+        [0.05, { "scale": 0.473, "sy": 0.473 }],
+        [0.11, { "scale": 0.576, "sy": 0.576 }],
+        [0.22, { "scale": 0.685, "sy": 0.685 }],
+        [0.4, { "scale": 0.795, "sy": 0.795 }],
+        [0.65, { "scale": 0.898, "sy": 0.898 }],
+        [1, { "scale": 1, "sy": 1 }]
+      ]
+    },
+    "r05-sand-unten": {
+      "type": "gauge",
+      "node": "pivot:sand-unten",
+      "read": "clock.schwefel",
+      "stops": [
+        [0, { "scale": 1 }],
+        [0.35, { "scale": 0.866 }],
+        [0.6, { "scale": 0.737 }],
+        [0.78, { "scale": 0.604 }],
+        [0.89, { "scale": 0.479 }],
+        [0.95, { "scale": 0.368 }],
+        [0.98, { "scale": 0.271 }],
+        [0.994, { "scale": 0.182 }],
+        [0.9985, { "scale": 0.114 }],
+        [1, { "scale": 0.004 }]
+      ]
+    }
   },
   "parts": {
-    "r05-tisch": { "drives": [{ "do": "show", "node": "part:r05-tisch" }] },
+    "r05-tisch": { "drives": [{ "do": "show", "node": "part:r05-tisch" }, { "do": "show", "node": "part:sanduhr" }] },
+    "r05-sanduhr-umgedreht": {
+      "drives": [
+        { "do": "pose", "motion": "r05-sanduhr-hebt" },
+        { "do": "pose", "motion": "r05-sanduhr-kippt" },
+        { "do": "pose", "motion": "r05-sanduhr-dreht" },
+        { "do": "pose", "motion": "r05-sanduhr-senkt" }
+      ]
+    },
+    "r05-sand-rinnt": { "drives": [{ "do": "show", "node": "part:sand-strahl", "fadeMs": 200 }] },
     "r05-kupfer": { "drives": [{ "do": "show", "node": "part:r05-kupfer" }] },
     "r05-kupfer-getrennt": {
       "drives": [

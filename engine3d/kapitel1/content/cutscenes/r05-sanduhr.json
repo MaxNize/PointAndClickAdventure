@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-sanduhr",
+  "steps": [
+    { "type": "walkTo", "hotspot": "hotspot-sanduhr" },
+    { "type": "face", "facing": "left" },
+    { "type": "setFlag", "flag": "k1.r05.umgedreht" },
+    { "type": "wait", "ms": 3000 },
+    { "type": "startClock", "clock": "schwefel" }
+  ]
+}
