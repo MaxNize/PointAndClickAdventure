@@ -9,7 +9,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md). Farben und Stil folgen dem [Lehrsa
 | `regen` | `fenster-regen` (Hauptlicht mit Schatten), `himmel-regen`, `dach-regen` | Woche 6 |
 | `sommernacht` | `fenster-nacht` (weiterer Stand derselben Sonne), `himmel-nacht`, `dach-nacht` | am Fest |
 | `ruhe` | `schein-*` und `balken-*` von sieben Lampen, `gang-unten` (Treppe) | immer |
-| `lampe-<id>` | je ein `schein` und ein `balken` | neun Lampen, sie hängen am Fest an ihrem Flag |
+| `lampe-<id>` | je ein `schein` und ein `balken` | neun Lampen, einzeln schaltbar |
 
 - **Inseln, die sich nicht berühren:** Jeder `schein` ist ein enger Kegel, der auf der Tischplatte einen Kreis von 50 cm Halbmesser trifft. Die Reihen sind 1,2 m auseinander, dazwischen bleibt es dunkel. Hinten hängen die Lampen tiefer, deshalb ist dort der Winkel größer und die Stärke kleiner. Ein Test wacht darüber.
 - **Leicht zur Tafel geneigt:** Die Lampen hängen über der Kante zwischen Tisch und Bank. Jeder Kegel zielt 22 cm weiter zur Tischmitte, so liegt der Name in der Insel und die Bank bekommt noch ihren Rand.
@@ -19,7 +19,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md). Farben und Stil folgen dem [Lehrsa
 
 ## Silber auf rötlichem Putz
 
-`putz` ist im Baukasten rötlich, blaues Licht wird darauf violett. Der Festsaal malt ihn deshalb in der dunklen, kühlen Hälfte seiner Tönung (`tone` um −0,7), und das Licht hat doppelt so viel Grün wie Rot. Dasselbe gilt für die Vorhänge aus `samt` (−0,95). Mehr Blau allein hilft nicht, es macht das Violett nur satter.
+`putz` ist im Baukasten rötlich, blaues Licht wird darauf violett. Der Festsaal malt ihn deshalb in der dunklen, kühlen Hälfte seiner Tönung (`tone` um −0,7), und das Licht hat deutlich mehr Grün als Rot. Dasselbe gilt für die Vorhänge aus `samt` (−0,95). Mehr Blau allein hilft nicht, es macht das Violett nur satter.
 
 ## Schrift
 
