@@ -4,6 +4,7 @@ import type { Weave } from "./fabricLight.ts";
 import { abs, float, floor, fract, hash, max, min, mix, normalView, normalWorld, positionViewDirection, select, sign, smoothstep, uv, vec2, vec3 } from "three/tsl";
 import { GLOW_COLORS, MATERIALS, type GlowColor, type SurfaceName } from "./names.ts";
 import type { GlassLook } from "./glass.ts";
+import { FELS_RECIPES } from "./recipes-fels.ts";
 import { FIGURE_RECIPES } from "./recipes-figur.ts";
 import { HALL_RECIPES } from "./recipes-halls.ts";
 import { snowCover } from "./recipes-schnee.ts";
@@ -168,6 +169,7 @@ export const RECIPES: Record<Exclude<SurfaceName, "schnitt">, Recipe> = {
   },
   "wasser-schnee": snowCover,
   ...HALL_RECIPES,
+  ...FELS_RECIPES,
   ...FIGURE_RECIPES,
 };
 

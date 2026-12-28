@@ -19,7 +19,7 @@ export default defineAsset({
       const ball = kit.lathe(Array.from({ length: 21 }, (_, k) => [Math.sin((k / 20) * Math.PI) * 0.075, -Math.cos((k / 20) * Math.PI) * 0.075] as const).map((p, k, all) => (k === 0 || k === all.length - 1 ? [0, p[1]] as const : p)), { segments: 40, bevel: 0 });
       const cube = kit.refine(kit.csg.cut(kit.bevelBox(0.13, 0.13, 0.13, { bevel: 0.006, segments: 4 }), bore, { along: "x" }), 0.045);
       kit.paint(kit.paintWear(cube, { amount: 1, seed: name }), { dirt: 1, where: (p) => (p[0] > 0.01 && p[1] < 0 ? Math.min(1, (p[0] - 0.01) * 14) * Math.min(1, -p[1] * 22) : 0) });
-      if (name === "bild") for (const g of [ball, cube]) kit.paintColor(g, "#e0a84f");
+      if (name.startsWith("bild")) for (const g of [ball, cube]) kit.paintColor(g, "#e0a84f");
       root.add(kit.mesh(kit.place(ball, { at: [x - 0.085, y, 0.085] }), name), kit.mesh(kit.place(cube, { at: [x + 0.085, y, 0.09], rotate: [14, -26, 0] }), name));
       labels.push(kit.place(kit.text7(name, { height: 0.017, depth: 0.002 }), { at: [x, y - 0.135, 0.004] }));
     });
