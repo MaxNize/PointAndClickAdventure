@@ -37,16 +37,23 @@ const glow = z.enum(Object.keys(GLOW_COLORS).map((c) => `leuchten-${c}`) as [Glo
 /** Bekanntschaft einer Figur. Ohne Bedingungen ist sie immer gut bekannt. */
 export const acquaintanceSchema = z.strictObject({
   /** Seelenfarbe: Augenpunkte und Licht auf dem Gesicht */ soul: z.union([glow, hex]),
-  /** Andere Leuchtfarbe nach dem Spielstand: Der erste Eintrag mit erfüllter Bedingung gilt, sonst `soul`. Geht nur, wenn `soul` eine eigene Farbe ist (soulIssues.ts). */
-  souls: z.array(z.strictObject({ if: condition, soul: hex })).min(1).optional(),
+  /** Andere Leuchtfarbe nach dem Spielstand: Der erste Eintrag mit erfüllter Bedingung gilt, sonst `soul`. Geht nur, wenn `soul` eine eigene Farbe ist (soulIssues.ts). `glint`: Glanz der Augen, 0 ist keiner, ohne Angabe 1. */
+  souls: z.array(z.strictObject({ if: condition, soul: hex, glint: share.optional() })).min(1).optional(),
   /** Angesprochen und gut bekannt, sobald die Bedingung gilt */ met: condition.optional(), known: condition.optional(),
   /** Leuchtende Netze, die auch bei Fremden zu sehen sind, weil das Spiel sie braucht */ keep: z.array(z.string()).optional(),
 });
 export type Acquaintance = z.infer<typeof acquaintanceSchema>;
 
+/** Der Eintrag, der gilt */
+const entryOf = (soul: string, souls: NonNullable<Acquaintance["souls"]>, state: WorldState) => (soul.startsWith("#") ? souls.find((s) => evalCondition(s.if, state)) : undefined);
 /** Leuchtfarbe, die in diesem Spielstand gilt. Farben der Palette sind eigene Materialien und bleiben fest. */
 export function soulOf({ soul, souls = [] }: Pick<Acquaintance, "soul" | "souls">, state: WorldState): string {
-  return (soul.startsWith("#") ? souls.find((s) => evalCondition(s.if, state))?.soul : undefined) ?? soul;
+  return entryOf(soul, souls, state)?.soul ?? soul;
+}
+
+/** Glanz der Augen in diesem Spielstand, 0 bis 1. Er steht im selben Eintrag wie die Farbe. */
+export function glintOf({ soul, souls = [] }: Pick<Acquaintance, "soul" | "souls">, state: WorldState): number {
+  return entryOf(soul, souls, state)?.glint ?? 1;
 }
 
 /** 0 fremd, 1 angesprochen, 2 gut bekannt */
