@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { filesOf, flag, post, RESET, STEP, start, task, walk } from "../effects/round/testRound.mjs";
+import { loadContent } from "./load.ts";
 import { validateContent } from "./validate.ts";
 
 const SAAL = "content/rooms/saal/room.json", BACK = { type: "changeRoom", room: "saal", spawn: "start" }, SAY = { type: "say", text: "Oh." };
@@ -149,4 +150,10 @@ test("FA-E-71: öffnet eine Aufgabe den Ausweg eines Gesprächs, endet es. Sperr
   only(loop([task("a")], { if: { all: [OPEN, { not: DONE }] } }), TRAPPED); // Ist sie erledigt, öffnet sie nicht wieder.
   only(loop([task("a")], { if: { any: [OPEN, { all: [OPEN, DONE] }] } }), TRAPPED);
   assert.deepEqual(loop([RESET, task("a")], { if: { all: [OPEN, { not: DONE }] } }), []);
+});
+
+test("FA-E-89: Der Platz an einer Aufgabe erbt lookFromAfar vom Ausgangsplatz", () => {
+  const { content } = loadContent(filesOf(post(), inRoom((room) => { room.characters[1].lookFromAfar = true; })));
+  const places = (who) => content.rooms.get("saal").def.characters.filter((c) => c.character === who).map((c) => c.lookFromAfar);
+  assert.deepEqual([places("links"), places("rechts")], [[true, true, true], [undefined, undefined, undefined]]);
 });
