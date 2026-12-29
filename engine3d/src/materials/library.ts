@@ -18,6 +18,7 @@ import { refract } from "./glass.ts";
 import { checkFacets } from "./facets.ts";
 import { RoomMaterial, VelvetMaterial } from "./roomMaterial.ts";
 import { screened } from "./screened.ts";
+import { isRaised, raised, settle, type SnowyName } from "./settled.ts";
 import { onSheen } from "./switches.ts";
 import { blend, cavity, createParams, edgeGlow, hex, readSurface, type F, type Params, type V3 } from "./surface.ts";
 
@@ -32,6 +33,8 @@ export type Library = {
   liquid(name: GlowName, shape: LiquidShape): NodeMaterial;
   /** Fassung von `name`, die sich verwandelt (change.ts). Nur für vorgemerkte Netze (src/world/changes.ts), alle anderen behalten `get(name)`. */
   changing(name: MaterialName): NodeMaterial;
+  /** Fassung von `name`, auf der Schnee liegt (settled.ts), wie viel sagt `userData.snow` am Netz. Ein eigenes Programm, das nur entsteht, wo sie ein Netz trägt. */
+  settled(name: SnowyName): NodeMaterial;
   /** Fassung zum Ausblenden (screened.ts). Für eigene Materialien immer dieselbe, für fremde jedes Mal eine neue. */
   screened(material: Material): NodeMaterial;
   /** Ersetzt Platzhalter, setzt Schatten nach `extras.castShadow`, nimmt für Flüssigkeiten (`userData.liquid`, src/world/liquids.ts) `liquid`. Klickkörper (`hotspot:`) bleiben unberührt. */
@@ -77,7 +80,7 @@ function flatten(look: HallLook, name: MaterialName, ao: F): HallLook {
 }
 
 export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library {
-  const made = new Map<MaterialName, { material: NodeMaterial; params: ReturnType<typeof createParams> }>(), liquids = new Map<string, NodeMaterial>(), changed = new Map<MaterialName, NodeMaterial>(), faded = new Map<Material, NodeMaterial>();
+  const made = new Map<MaterialName, { material: NodeMaterial; params: ReturnType<typeof createParams> }>(), liquids = new Map<string, NodeMaterial>(), changed = new Map<MaterialName, NodeMaterial>(), snowed = new Map<SnowyName, NodeMaterial>(), faded = new Map<Material, NodeMaterial>();
 
   function make(name: MaterialName, params = createParams(PLAIN.test(name) ? 0 : 0.1), changes = false, old?: NodeMaterial) {
     if (name === "schnitt") {
@@ -158,6 +161,14 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
       if (!m) changed.set(name, (m = keep(make(name, entry(name).params as ReturnType<typeof createParams>, true).material)));
       return m;
     },
+    settled(name) {
+      let m = snowed.get(name);
+      if (!m) {
+        const { material, params } = entry(name), { bakedNode, allBaked } = material as RoomMaterial, own = Object.assign(make(name, params).material as RoomMaterial, { bakedNode, allBaked }); // Wen das Licht schon kennt, den fragt es nicht noch einmal (features/light).
+        snowed.set(name, (m = keep(Object.assign(own, { name: `${name}-schnee`, top: (model: object) => settle(model, own.nightAo as F, name), ...(isRaised(name) ? { positionNode: raised(name) } : {}) }))));
+      }
+      return m;
+    },
     screened(material) {
       if (!isKept(material)) return screened(material);
       const known = faded.get(material) ?? keep(screened(material));
@@ -179,7 +190,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
         mesh.receiveShadow = receives(name);
       });
     },
-    dispose() { stop(); for (const { material } of made.values()) material.dispose(); for (const m of [...liquids.values(), ...changed.values(), ...faded.values()]) m.dispose(); for (const all of [made, liquids, changed, faded]) all.clear(); },
+    dispose() { stop(); for (const { material } of made.values()) material.dispose(); for (const m of [...liquids.values(), ...changed.values(), ...snowed.values(), ...faded.values()]) m.dispose(); for (const all of [made, liquids, changed, snowed, faded]) all.clear(); },
   };
   return library;
 }

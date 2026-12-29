@@ -21,6 +21,7 @@ const fields = strict({
   size: z.tuple([positive, positive]).optional(), offset: z.tuple([number, number, number]).optional(), rest: share.optional(),
   /** nur für `snow`: zwei gegenüberliegende Ecken im Grundriss (Einheiten), Höhe von `bottom` bis `top` (m), Wind in x und z (m/s) */
   area: z.tuple([point, point]).optional(), top: positive.optional(), bottom: number.optional(), wind: z.tuple([number, number]).optional(),
+  /** nur für `snow`: So viel bleibt nach einer Minute auf Figuren in `area` liegen (src/features/figureSnow), Vorgabe nichts */ figures: share.optional(),
   phase: id.optional(), burst: strict({ at: share, count: positive }).optional(),
 });
 
@@ -28,7 +29,7 @@ export const emitter = fields.refine((e) => e.burst === undefined || (e.phase !=
   .refine((e) => e.color === undefined || e.effect === "water" || e.effect === "firework", "„color“ gibt es nur für „water“ und „firework“")
   .refine((e) => e.effect === "heat" || (e.size ?? e.offset ?? e.rest) === undefined, "„size“, „offset“ und „rest“ gibt es nur für „heat“")
   .refine((e) => e.effect !== "heat" || e.size !== undefined, "„heat“ braucht „size“: [Breite, Höhe] in Metern")
-  .refine((e) => e.effect === "snow" || (e.area ?? e.top ?? e.bottom ?? e.wind) === undefined, "„area“, „top“, „bottom“ und „wind“ gibt es nur für „snow“")
+  .refine((e) => e.effect === "snow" || (e.area ?? e.top ?? e.bottom ?? e.wind ?? e.figures) === undefined, "„area“, „top“, „bottom“, „wind“ und „figures“ gibt es nur für „snow“")
   .refine((e) => e.effect !== "snow" || (e.area !== undefined && e.top !== undefined), "„snow“ braucht „area“ und „top“")
   .refine((e) => e.effect !== "snow" || (e.phase ?? e.burst) === undefined, "„phase“ und „burst“ gibt es für „snow“ nicht")
   .refine((e) => !e.area || (e.area[0][0] < e.area[1][0] && e.area[0][1] < e.area[1][1]), "die erste Ecke von „area“ muss in beiden Werten kleiner sein als die zweite")
