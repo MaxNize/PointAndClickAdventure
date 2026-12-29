@@ -72,6 +72,7 @@ content/
   scales/<waage-id>.json               (FA-E-67)
   books/<buch-id>.json                 (FA-E-78)
   clocks/<uhr-id>.json                 (FA-E-65)
+  boards/<brett-id>.json               (FA-E-68)
   walkthrough.json
   states/<checkpoint-id>.json
   states/manual/<id>.json

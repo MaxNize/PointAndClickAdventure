@@ -64,7 +64,7 @@ function shadowedErrors({ def, file }: RoomEntry): ContentError[] {
   });
 }
 
-/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler, Waage, Sanduhr). */
+/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler, Waage, Sanduhr, Brett). */
 export function collectUses(content: ContentIndex): Uses {
   const uses = emptyUses();
   const start = (file: string): At => ({ uses, file, where: "" });
@@ -90,7 +90,7 @@ export function collectUses(content: ContentIndex): Uses {
   return uses;
 }
 
-const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch", clock: "Sanduhr" };
+const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch", clock: "Sanduhr", board: "Brett" };
 const TAKEN = /^item\.[^.]+\.[^.]+\.taken$/;
 
 /** Lesestellen von Flags, die kein `setFlag` setzt. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst. */
@@ -113,7 +113,7 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
   const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
     room: content.rooms, character: content.characters, item: content.items, dialog: content.dialogs, cutscene: content.cutscenes,
-    prop: content.props, counter: content.counters, scale: content.scales, book: content.books, clock: content.clocks,
+    prop: content.props, counter: content.counters, scale: content.scales, book: content.books, clock: content.clocks, board: content.boards,
   };
   const errors: ContentError[] = [];
   const add = (code: string, file: string, message: string) => errors.push({ code, file, message });

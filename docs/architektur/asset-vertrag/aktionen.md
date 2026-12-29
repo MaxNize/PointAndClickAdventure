@@ -64,6 +64,8 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `openBook` | `book` | lesbares Buch aufschlagen, [Buch](buch.md) (FA-E-78) | ja, bis es zu ist |
 | `startClock` | `clock` | [Sanduhr](sanduhr.md) mit voller Zeit beginnen. Läuft sie schon, geschieht nichts (FA-E-65) | nein |
 | `stopClock` | `clock` | Sanduhr endgültig anhalten, der Rest bleibt sichtbar (FA-E-65) | nein |
+| `openBoard` | `board` | Brett `content/boards/<id>.json` öffnen: Stücke legen, dann bestätigen. Ein gelöstes öffnet nicht mehr, die Liste läuft gleich weiter (FA-E-68) | ja, bis es zu ist und seine Folgen fertig sind |
+| `resetBoard` | `board` | alles auf dem Brett zurück an den Anfang, auch Fehler und „gelöst“. Ein offenes schließt zuerst (FA-E-68) | nein |
 | `endGame` | – | Spielende: Endbildschirm mit dem Titel aus `game.json`, danach keine Eingaben und keine Effekte mehr (FA-E-22) | – |
 
 Ohne `character` wirkt ein Effekt auf die Spielfigur.

@@ -1,6 +1,6 @@
 // Inhaltsarten, die nur aus einer JSON-Datei bestehen (`content/<ordner>/<id>.json`). Eine weitere Art ist ein Eintrag in `JSON_KINDS`
 // und ihr Schema (schema/index.ts). Pfad (paths.ts), Laden und die Map im Index (load.ts) entstehen daraus.
-import type { Book, ClockDef, ContentOf, Counter, Recipe, Scale } from "../schema/index.ts";
+import type { Board, Book, ClockDef, ContentOf, Counter, Recipe, Scale } from "../schema/index.ts";
 
 /** Rezept (FA-G-01): geprüfte recipes/<id>.json. */
 export type RecipeEntry = { def: Recipe; file: string };
@@ -12,9 +12,11 @@ export type ScaleEntry = { def: Scale; file: string };
 export type BookEntry = { def: Book; file: string };
 /** Sanduhr (FA-E-65): geprüfte clocks/<id>.json. */
 export type ClockEntry = { def: ClockDef; file: string };
+/** Brett (FA-E-62, FA-E-68, FA-E-70): geprüfte boards/<id>.json. */
+export type BoardEntry = { def: Board; file: string };
 
 /** Art → Ordner unter content/. Die Map im `ContentIndex` heißt wie der Ordner. */
-export const JSON_KINDS = { recipe: "recipes", counter: "counters", scale: "scales", book: "books", clock: "clocks" } as const;
+export const JSON_KINDS = { recipe: "recipes", counter: "counters", scale: "scales", book: "books", clock: "clocks", board: "boards" } as const;
 
 export type JsonKind = keyof typeof JSON_KINDS;
 /** Je Ordner eine Map, Schlüssel ist die ID, in Dateireihenfolge. Die Reihenfolge der Rezepte im Buch gibt `page` vor (recipes/book.ts). */

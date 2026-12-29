@@ -2,7 +2,7 @@
 import type { Condition, Effect } from "../schema/index.ts";
 import { subConditions } from "../state/conditions.ts";
 
-export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop" | "counter" | "scale" | "book" | "clock";
+export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop" | "counter" | "scale" | "book" | "clock" | "board";
 
 /**
  * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp`, die
@@ -10,8 +10,8 @@ export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "p
  */
 export type ItemUse = "addItem" | "pickUp" | "placed" | "removeItem" | "hasItem" | "useItem" | "give" | "combine" | "craft" | "putOn" | "takeOff";
 
-/** Fundstelle eines Flags: Datei und Ort darin. `via: "counter"`: Ein Handlungszähler setzt oder löscht es dort selbst (FA-E-69), `"scale"`: eine Waage (FA-E-67), `"clock"`: eine Sanduhr (FA-E-65). */
-export type FlagSite = { flag: string; file: string; where: string; via?: "counter" | "scale" | "clock" };
+/** Fundstelle eines Flags: Datei und Ort darin. `via: "counter"`: Ein Handlungszähler setzt oder löscht es dort selbst (FA-E-69), `"scale"`: eine Waage (FA-E-67), `"clock"`: eine Sanduhr (FA-E-65), `"board"`: ein Brett (FA-E-68). */
+export type FlagSite = { flag: string; file: string; where: string; via?: "counter" | "scale" | "clock" | "board" };
 
 export type Uses = {
   refs: Array<{ kind: RefKind; id: string; file: string; where: string; use?: ItemUse }>;
@@ -25,13 +25,15 @@ export type Uses = {
   weighed: Array<{ type: "putOn" | "takeOff" | "clearScale"; scale: string; item?: string; file: string; where: string }>;
   /** Stellen mit `startClock` und `stopClock` */
   timed: Array<{ type: "startClock" | "stopClock"; clock: string; file: string; where: string }>;
-  /** `setFlag`, dazu `advance` je Station des Zählers, die Effekte der Waage und `startClock`. Nur diese Stellen zählen für `content.flag-never-set`. */
+  /** Stellen mit `openBoard` und `resetBoard` */
+  boards: Array<{ type: "openBoard" | "resetBoard"; board: string; file: string; where: string }>;
+  /** `setFlag`, dazu `advance` je Station des Zählers, die Effekte der Waage `startClock` und `openBoard`. Nur diese Stellen zählen für `content.flag-never-set`. */
   flagsSet: FlagSite[];
-  /** `clearFlag`, dazu `resetCounter` je Station des Zählers, die Effekte der Waage und der Sanduhr */
+  /** `clearFlag`, dazu `resetCounter` je Station des Zählers, die Effekte der Waage, der Sanduhr und des Bretts */
   flagsCleared: FlagSite[];
 };
 
-export const emptyUses = (): Uses => ({ refs: [], spawns: [], animations: [], counts: [], weighed: [], timed: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
+export const emptyUses = (): Uses => ({ refs: [], spawns: [], animations: [], counts: [], weighed: [], timed: [], boards: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
 
 /** Ort in einer Datei, an dem gerade gesammelt wird, z. B. `hotspots.hotspot-kiste.verbs.look`. */
 export type At = { uses: Uses; file: string; where: string };
@@ -71,6 +73,11 @@ const time = (e: { type: "startClock" | "stopClock"; clock: string }, a: At) => 
   a.uses.timed.push({ type: e.type, clock: e.clock, file: a.file, where: a.where });
 };
 
+const lay = (e: { type: "openBoard" | "resetBoard"; board: string }, a: At) => {
+  ref(a, "board", e.board);
+  a.uses.boards.push({ type: e.type, board: e.board, file: a.file, where: a.where });
+};
+
 const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   say: (e, a) => ref(a, "character", e.speaker),
   setFlag: (e, a) => void a.uses.flagsSet.push(flagSite(e.flag, a)),
@@ -98,6 +105,8 @@ const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   openBook: (e, a) => ref(a, "book", e.book),
   startClock: time,
   stopClock: time,
+  openBoard: lay,
+  resetBoard: lay,
   if: (e, a) => {
     walkCondition(e.cond, at(a, "cond"));
     walkEffects(e.then, at(a, "then"));

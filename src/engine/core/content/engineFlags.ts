@@ -1,10 +1,13 @@
-// Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
+// Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr, Brett), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
 // Effektlisten aus den Dateien dieser Arten. Aufgerufen am Ende von `collectUses` (references.ts), wenn alle Stellen bekannt sind.
+import type { Board } from "../schema/index.ts";
+import { boardFlags, layFlags, wrongFlags } from "../state/boards.ts";
 import { onFlag, runsFlag, tenthFlags } from "../state/clocks.ts";
 import { counterFlags } from "../state/counters.ts";
 import { equalFlag, onScaleFlag, overFlag } from "../state/scales.ts";
+import { boardLists } from "./laterLists.ts";
 import type { ContentIndex } from "./load.ts";
-import { at, ref, walkEffects, type At, type FlagSite, type Uses } from "./uses.ts";
+import { at, ref, walkCondition, walkEffects, type At, type FlagSite, type Uses } from "./uses.ts";
 
 type Start = (file: string) => At;
 
@@ -58,8 +61,27 @@ function collectClocks(content: ContentIndex, uses: Uses, start: Start) {
   }
 }
 
+/** Flags, die der Kern am offenen Brett (FA-E-68) oder mit `resetBoard` löschen kann. „Gelöst“ fällt nur mit `resetBoard`. */
+const clearedFlags = (type: Uses["boards"][number]["type"], def: Board): string[] =>
+  type === "resetBoard" ? boardFlags(def) : [...layFlags(def), ...(def.limit?.reset ? wrongFlags(def) : [])];
+
+/** Bretter (FA-E-68), nach demselben Muster: Was der Kern am offenen Brett setzt und löscht, zählt zu `openBoard`. */
+function collectBoards(content: ContentIndex, uses: Uses, start: Start) {
+  for (const { def, file } of content.boards.values()) {
+    walkCondition(def.needs?.if, at(start(file), "needs.if"));
+    for (const [where, list] of boardLists(def)) walkEffects(list, at(start(file), where));
+  }
+  for (const { type, board, file, where } of uses.boards) {
+    const def = content.boards.get(board)?.def, here = (flag: string): FlagSite => ({ flag, file, where, via: "board" });
+    if (!def) continue;
+    if (type === "openBoard") uses.flagsSet.push(...boardFlags(def).map(here));
+    uses.flagsCleared.push(...clearedFlags(type, def).map(here));
+  }
+}
+
 export function collectEngineFlags(content: ContentIndex, uses: Uses, start: Start) {
   collectCounters(content, uses, start);
   collectScales(content, uses, start);
   collectClocks(content, uses, start);
+  collectBoards(content, uses, start);
 }

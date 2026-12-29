@@ -6,7 +6,7 @@ import { parseContent } from "../schema/index.ts";
 import { emptyJsonMaps, JSON_KIND_NAMES, JSON_KINDS, type JsonKind, type JsonMaps } from "./jsonKinds.ts";
 import { classifyPath, type ContentFileKind } from "./paths.ts";
 
-export type { BookEntry, ClockEntry, CounterEntry, RecipeEntry, ScaleEntry } from "./jsonKinds.ts";
+export type { BoardEntry, BookEntry, ClockEntry, CounterEntry, RecipeEntry, ScaleEntry } from "./jsonKinds.ts";
 
 /** Pfad (`content/…`) → Inhalt: JSON bereits geparst, SVG als Text. */
 export type ContentFiles = Record<string, unknown>;
@@ -36,7 +36,7 @@ export type ContentIndex = {
   cutscenes: Map<string, Cutscene>;
   /** wiederverwendbare Deko, Schlüssel ist die Prop-ID (FA-E-25) */
   props: Map<string, PropEntry>;
-} & JsonMaps; // recipes, counters, scales, books, clocks (jsonKinds.ts)
+} & JsonMaps; // recipes, counters, scales, books, clocks, boards (jsonKinds.ts)
 
 /** Leerer Index. Wer einen Index von Hand baut, beginnt hier oder übernimmt einen vorhandenen per Spread. */
 export const emptyContentIndex = (): ContentIndex => ({

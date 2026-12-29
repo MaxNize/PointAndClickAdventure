@@ -1,5 +1,5 @@
 // Spielstand aus dem Spielzustand (FA-E-21, Asset-Vertrag: Zustand). Gespeichert wird nur im Ruhezustand: kein Skript
-// läuft, kein Dialog und kein Buch ist offen, keine Zwischensequenz läuft, die Spielfigur steht und keine Aktion ist vorgemerkt. Flüchtiges (Sprechtext,
+// läuft, kein Dialog, kein Buch und kein Brett ist offen, keine Zwischensequenz läuft, die Spielfigur steht und keine Aktion ist vorgemerkt. Flüchtiges (Sprechtext,
 // Nebenfiguren-Posen, Animationen, „beendet“) gehört nicht ins Format.
 import type { SavedState } from "../schema/state.ts";
 import type { GameState } from "../runtime/state.ts";
@@ -8,8 +8,8 @@ import type { GameState } from "../runtime/state.ts";
  * true im Ruhezustand. `busy` ist `runtime.busy` (ein Effekt wartet oder Effekte stehen an, FA-E-17), `pending` sagt,
  * ob eine Aktion auf dem Anlaufweg vorgemerkt ist (`approach.pending`, FA-E-06).
  */
-export function atRest(busy: boolean, state: Pick<GameState, "dialog" | "book" | "cutscenes" | "player">, pending = false): boolean {
-  return !busy && !pending && state.dialog === undefined && state.book === undefined && state.cutscenes.length === 0 && state.player.path.length === 0;
+export function atRest(busy: boolean, state: Pick<GameState, "dialog" | "book" | "board" | "cutscenes" | "player">, pending = false): boolean {
+  return !busy && !pending && state.dialog === undefined && state.book === undefined && state.board === undefined && state.cutscenes.length === 0 && state.player.path.length === 0;
 }
 
 /** Zustandsformat des Spielstands. Inventar in Inventar-Reihenfolge (Einfügereihenfolge), Flags sortiert. */
