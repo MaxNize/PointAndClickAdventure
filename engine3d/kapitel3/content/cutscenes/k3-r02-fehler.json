@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-fehler",
+  "steps": [
+    { "type": "say", "text": "Er klappt ein Buch zu, das nicht da ist, und tippt sich an die Schläfe." },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r02.fehler-2" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Er hat es doch gesagt. Ich muss nur darauf antworten und nicht auf das, was ich habe."
+        },
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "k3.r02.zweifel-1" } },
+          "then": [{ "type": "say", "text": "Woher soll er wissen, dass ich atme? Jemand hat es aufgeschrieben." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "k3.r02.zweifel-2" } },
+              "then": [{ "type": "say", "text": "Ein Name. Ich trage meinen um den Hals, und die Hälfte fehlt." }],
+              "else": [
+                {
+                  "type": "say",
+                  "text": "Wer würde mich schicken? Die habe ich gesehen. Sie hat mir einen Stuhl angeboten."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r02.fehler-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r02.fehler-2" },
+            {
+              "type": "say",
+              "text": "Sie legen mir Papiere hin wie ein Beamter.",
+              "speaker": "assentior-atramentum"
+            }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k3.r02.fehler-1" },
+            {
+              "type": "say",
+              "text": "Das mag stimmen. Danach habe ich nicht gefragt.",
+              "speaker": "assentior-atramentum"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

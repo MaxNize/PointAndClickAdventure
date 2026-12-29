@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-frau-nach",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Hat die Regierung je mit Ihnen gesprochen? Nicht ihre Leute. Sie selbst.",
+      "speaker": "assentior-atramentum"
+    },
+    { "type": "startCutscene", "cutscene": "k3-r02-frau" },
+    {
+      "type": "say",
+      "text": "Mir hat sie damals die Hand gehalten. Und gesagt, dass beide tot sind.",
+      "speaker": "assentior-atramentum"
+    }
+  ]
+}

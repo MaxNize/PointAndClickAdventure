@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "druckerei",
+    "player": { "x": 600, "y": 760, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "k2.gedicht.gelesen",
+      "zeit.s5w1",
+      "k3.r02.begonnen",
+      "k3.r02.oben"
+    ],
+    "inventory": [{ "item": "brief-der-eltern", "count": 1 }, { "item": "plakette", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "assentior-atramentum", "verb": "talk" },
+    { "do": "choose", "option": "gebet" },
+    { "do": "choose", "option": "abschied" },
+    { "do": "choose", "option": "keller" },
+    { "do": "choose", "option": "a" },
+    { "do": "choose", "option": "a" },
+    { "do": "choose", "option": "a" },
+    { "do": "interact", "target": "assentior-atramentum", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer" }
+  ],
+  "expect": {
+    "flags": ["k3.r02.geloest", "k3.r02.frau", "k3.r02.beimnamen", "zeit.s5w10"],
+    "without": ["k3.r02.fehler-1", "k3.r02.splitter"],
+    "ended": false
+  }
+}
