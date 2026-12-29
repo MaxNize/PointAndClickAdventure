@@ -1,6 +1,8 @@
-// Bewegungsunschärfe nur für das, was sich selbst bewegt: Zahnräder, Besen, Arme, Haar. Fahrt und Drehung der Kamera verwischen nichts.
+// Bewegungsunschärfe nur für das, was sich selbst und auch im Bild bewegt: Zahnräder, Besen, Arme, Haar. Fahrt und Drehung der Kamera
+// verwischen nichts, und wer mit der Kamera geht, bleibt scharf.
 // Der Hauptpass schreibt je Bildpunkt die Bewegung seit dem vorigen Bild. Hier wird der Anteil der Kamera abgezogen: Die Tiefe sagt, wo der
 // Punkt im Raum liegt, die Matrizen des vorigen Bildes sagen, wo er damals gestanden hätte. Was übrig bleibt, hat sich selbst bewegt.
+// Verwischt wird der Weg im Bild, aber nie länger als dieser eigene Weg, und weniger, je mehr die Kamera davon auffängt.
 // Zwei winzige Durchgänge suchen je Kachel die größte Bewegung, auch in den Nachbarn. So reicht die Unschärfe über die Kante hinaus.
 // Das Verwischen selbst steckt im letzten Durchgang der Kette, hinter FSR: Wo sich nichts schnell bewegt, liest er nur die Kachel.
 import { HalfFloatType, Matrix4, NearestFilter, Node, NodeMaterial, NodeUpdateType, QuadMesh, RendererUtils, RenderTarget, Vector2, WebGLCoordinateSystem, type NodeBuilder, type NodeFrame, type PassNode, type PerspectiveCamera, type TextureNode } from "three/webgpu";
@@ -16,6 +18,19 @@ const TILES = 48;
 const JUMP = 0.25;
 /** Abstand der Griffe in Teilen der Bildhöhe, zwei Bildpunkte in 1440p, weiter auseinander sähe man helle Ränder als Kamm */
 const STEP = 0.0014, MOST = 25;
+
+/** Bleibt vom eigenen Weg im Bild nur dieser Anteil, weil die Kamera mitgeht, ist alles scharf. Der volle Weg gilt erst, wenn sie ihn gar nicht kürzt. */
+const FOLLOWED = 0.25;
+/**
+ * Der Weg, der verwischt: Richtung wie im Bild (`seen`), Länge höchstens die kürzere von `own` und `seen`. Steht der Punkt im Raum oder im
+ * Bild, ist er null, steht die Kamera, ist er die eigene Bewegung. Geht sie mit, nickt eine gehende Figur trotzdem noch: Dieser kleine Rest
+ * (FOLLOWED) verwischt nicht, sonst pulste die Schärfe des Gesichts mit jedem Schritt. Arme und Beine schwingen fast so weit, wie sie geht,
+ * ihr Weg bleibt. Alles ändert sich stetig. Wählte man den kürzeren der beiden Wege samt Richtung, kippte sie, wo beide gleich lang sind.
+ */
+export function blurWay(own: Node<"vec2">, seen: Node<"vec2">): Node<"vec2"> {
+  const mine = own.length(), shown = seen.length();
+  return seen.mul(mine.div(max(shown, 1e-6)).min(1)).mul(smoothstep(FOLLOWED, 1, shown.div(max(mine, 1e-6))));
+}
 
 /** Mal der Bewegung eines Bildes: der Weg bei offenem Verschluss. `calm`: „Bewegung verringern“ */
 export const shutterShare = (dt: number, calm: boolean): number => (calm || dt <= 0 ? 0 : SHUTTER / dt);
@@ -86,13 +101,14 @@ export class MotionBlurNode extends Node<"vec4"> {
     this.image = passTexture(this as unknown as PassNode, this.around.texture) as unknown as TextureNode;
   }
 
-  /** Eigene Bewegung an dieser Stelle bei offenem Verschluss, in Teilen der Bildhöhe (y nach oben), dahinter der Abstand in Metern */
+  /** Der Weg, der an dieser Stelle verwischt, bei offenem Verschluss, in Teilen der Bildhöhe (y nach oben), dahinter der Abstand in Metern */
   private moved(at: V2): Node<"vec3"> {
     const p = at.mul(this.size).floor().add(0.5).div(this.size).toVar(), depth = this.sceneDepth.sample(p).level(int(0)).r.toVar();
     const now = vec2(p.x, p.y.oneMinus()).mul(2).sub(1).toVar(), then = this.back.mul(vec4(now, depth, 1)).toVar();
-    const camera = now.sub(this.shift).sub(then.xy.div(then.w)), own = this.velocity.sample(p).level(int(0)).xy.sub(camera).mul(0.5).mul(vec2(this.size.x.div(this.size.y), 1)).toVar();
+    const camera = now.sub(this.shift).sub(then.xy.div(then.w)), toHeights = vec2(this.size.x.div(this.size.y), 1).mul(0.5);
+    const seen = this.velocity.sample(p).level(int(0)).xy.mul(toHeights).toVar(), own = seen.sub(camera.mul(toHeights)).toVar();
     // Hinter allem steht nichts, was sich bewegen könnte.
-    const real = depth.lessThan(1).and(own.length().lessThan(JUMP)).select(1, 0), way = own.mul(this.shutter).mul(real).toVar(), length = way.length().toVar();
+    const real = depth.lessThan(1).and(own.length().lessThan(JUMP)).select(1, 0), way = blurWay(own, seen).mul(this.shutter).mul(real).toVar(), length = way.length().toVar();
     const kept = smoothstep(SHARP_BELOW, FULL_FROM, length).mul(float(2 / TILES).div(max(length, 1e-6)).min(1));
     return vec3(way.mul(kept), float(1).div(depth.mul(this.range.x).add(this.range.y)));
   }

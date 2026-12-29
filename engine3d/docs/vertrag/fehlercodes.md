@@ -108,6 +108,10 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.annex-area` | Fläche des Anbaus überlappt den Raum oder einen anderen Anbau |
 | `room3d.annex-opening` | Öffnung liegt nicht auf Wand und Anbau, oder ihre Höhe passt nicht |
 | `room3d.annex-camera` | Kamera des Anbaus fehlt oder steht außerhalb |
+| `room3d.near-view` | `near` steht an einer Ansicht, die es nicht haben darf |
+| `room3d.near-overlap` | Zwei nahe Ansichten können zugleich gelten |
+| `room3d.near-jerky` | Die Fahrt zur nahen Ansicht, zurück oder direkt zu einer anderen nahen ist in 6 s nicht ruhig möglich. Die Meldung nennt die Dauer |
+| `room3d.near-target` | Ein Ziel aus `near.at` ist verdeckt, zu klein, nicht ganz im Bild oder ohne `grey`-Kasten |
 | `room3d.triangles` | Im Blickfeld liegen mehr Dreiecke als [erlaubt](leistung.md#dreiecke-im-blickfeld) |
 
 ## Prüfung: Figur

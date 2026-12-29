@@ -5,6 +5,7 @@ import { METERS_PER_UNIT, type RoomFrame } from "../../world/roomFrame.ts";
 import { annexAt } from "../../world/roomShape.ts";
 import { FOLLOW_SEC, viewAt, type StandardView, type Viewed } from "../../world/standardView.ts";
 import { standardGoal, type CameraGoal } from "../../world/viewCamera.ts";
+import { createNearView, type NearGoal, type NearNow } from "./nearView.ts";
 
 /** Grenzen für den Spieler: Drehung in Grad (seitlich, nach unten, nach oben), Abstand als Faktor. Seitlich 18 statt 20
  *  Grad: In der Galerie stünde die Kamera sonst in der Seitenwand. */
@@ -50,11 +51,27 @@ export type FollowRoom = { frame: RoomFrame; view: StandardView; world?: Viewed 
 export function createFollowCamera() {
   let base: CameraGoal | undefined, idle = Infinity, place: string | undefined, yawLimit: number = LIMITS.yaw;
   const turn: Turn = { ...REST }, wish: Turn = { ...REST }, focus = new Vector3();
+  const near = createNearView(), aim = new Vector3();
   const slide = (dt: number, sec: number) => 1 - Math.exp(-dt / sec);
+  /** In den Anbau `inside` oder zurück in den Raum. Eine nahe Ansicht gibt es nur im Raum. */
+  const crossTo = (inside: string | undefined, world: Viewed | undefined) => {
+    place = inside;
+    base = undefined;
+    if (inside !== undefined) near.snap();
+    yawLimit = (inside === undefined ? undefined : world!.annex![inside]!.yaw) ?? LIMITS.yaw;
+    for (const t of [wish, turn]) t.yaw = MathUtils.clamp(t.yaw, -yawLimit, yawLimit);
+  };
+  /** Bild vor der Drehung des Spielers und der Punkt, auf den er beim Heranzoomen zielt: in der nahen Ansicht deren Mitte */
+  const seenAt = (dt: number, standard: CameraGoal, now: NearNow | undefined): [CameraGoal, Vector3] => {
+    const { goal: { position, target, fov }, share, spot } = near.update(dt, standard, now);
+    return [{ position: position.clone(), target: target.clone(), fov }, spot ? aim.lerpVectors(focus, spot, share) : focus];
+  };
   return {
     turn: turn as Readonly<Turn>,
     /** Ansicht ohne die Drehung des Spielers */
     get base() { return base; },
+    /** Nahe Ansicht des Raums, siehe nearView.ts */
+    near: near as Pick<typeof near, "name" | "wanted">,
     /** Der Spieler dreht oder zoomt, Änderung in Grad und als Faktor. */
     steer({ yaw = 0, pitch = 0, zoom = 1 }: Partial<Turn>) {
       wish.yaw = MathUtils.clamp(wish.yaw + yaw, -yawLimit, yawLimit);
@@ -64,18 +81,13 @@ export function createFollowCamera() {
     },
     /** Der Spieler tut etwas, die gedrehte Ansicht bleibt. */
     touch() { idle = 0; },
-    /** Sofort zurück, ohne Übergang */
-    snap() { base = undefined; Object.assign(turn, REST); Object.assign(wish, REST); },
-    /** `body`: Fußpunkt von Lios Körper in der Welt, nicht der des Kerns, der 18 cm voraus ist */
-    update(dt: number, { frame, view, world }: FollowRoom, body: Vector3): CameraGoal {
+    /** Sofort zurück, ohne Übergang, auf die nahe Ansicht `to` oder ohne sie auf die Standardansicht */
+    snap(to?: NearGoal) { near.snap(to); base = undefined; Object.assign(turn, REST); Object.assign(wish, REST); },
+    /** `body`: Fußpunkt von Lios Körper in der Welt, nicht der des Kerns, der 18 cm voraus ist. `now`: Welche nahe Ansicht gelten soll, ohne Angabe bleibt es, wie es ist. */
+    update(dt: number, { frame, view, world }: FollowRoom, body: Vector3, now?: NearNow): CameraGoal {
       const at = frame.toPlan(body), inside = annexAt(world?.annex, at), goal = standardGoal(frame, inside === undefined ? view : viewAt(world!, at), at);
       // Zwischen Raum und Anbau liegt eine Wand: Hier gleitet nichts, die Ansicht wechselt mit einem Schnitt.
-      if (inside !== place) {
-        place = inside;
-        base = undefined;
-        yawLimit = (inside === undefined ? undefined : world!.annex![inside]!.yaw) ?? LIMITS.yaw;
-        for (const t of [wish, turn]) t.yaw = MathUtils.clamp(t.yaw, -yawLimit, yawLimit);
-      }
+      if (inside !== place) crossTo(inside, world);
       if (!base) base = goal;
       else {
         const k = slide(dt, FOLLOW_SEC / 2);
@@ -91,7 +103,8 @@ export function createFollowCamera() {
       }
       // Beim Zoomen zählt Lios Lage, geglättet, damit das Bild nicht mit ihm federt.
       focus.lerp(body.clone().setY(body.y + CHEST), focus.lengthSq() ? slide(dt, FOLLOW_SEC / 2) : 1);
-      return turned({ position: base.position.clone(), target: base.target.clone(), fov: base.fov }, turn, focus);
+      const [seen, centre] = seenAt(dt, base, inside === undefined ? now : undefined);
+      return turned(seen, turn, centre);
     },
   };
 }

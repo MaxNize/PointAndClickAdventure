@@ -51,6 +51,8 @@ export function createGlide(start: View | ((t: number) => View)) {
   const viewAt = (t: number) => layers.slice(1).reduce<View>((view, layer) => mix(view, layer.at(t - layer.born), share(layer, t)), layers[0]!.at(t - layers[0]!.born));
   return {
     viewAt,
+    /** Ist vom Bild am Anfang nichts mehr zu sehen? */
+    covered: (t: number) => share(layers.at(-1)!, t) === 1 && layers.length > 1,
     /** Ab `t` gilt `path`. Ohne `sec` richtet sich die Dauer nach Weg und Drehung, 0 ist ein Schnitt. Wer schneller weiterklickt als `APART`, überspringt Ansichten. Zurück kommen Beginn und Dauer des Übergangs. */
     go(t: number, path: Path, sec?: number): { born: number; sec: number } {
       const own = typeof path === "function" ? path : (at: number) => driftAt(path, at), first = own(0), yaw = viewAt(t).yaw, off = near(first, yaw).yaw - first.yaw;
