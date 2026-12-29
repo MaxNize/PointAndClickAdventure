@@ -137,9 +137,9 @@ Ein Schritt spielt das ganze offene Spiel, jeder Schlag, jeder Ruf und jede Zuta
 
 `{ "do": "calmTiming" }` geht dort in der ruhigen Fassung weiter, danach folgen `choose` und die übrigen Schritte. Ein offenes Zeitspiel gilt als Ruhe: Zwischen zwei Schritten vergeht keine Zeit, und nichts kocht von selbst über.
 
-**Beim Brauen** bleibt das Spiel nach `calmTiming` offen, ein weiterer Schritt `timing` spielt es zu Ende. `{ "do": "leaveTiming" }` tritt zurück. Schließt `leave` einer Runde das Spiel, ist der Schritt `timing` fertig, der nächste geht nach dem Wiederöffnen dort weiter. `boil` geht ohne Zeitdruck nur in Runden mit Zutat. Die Zutaten müssen im Inventar liegen.
+**Beim Brauen** bleibt das Spiel nach `calmTiming` offen, ein weiterer Schritt `timing` spielt es zu Ende. `{ "do": "leaveTiming" }` tritt zurück. Schließt `leave` einer Runde das Spiel, ist der Schritt `timing` fertig, der nächste geht nach dem Wiederöffnen dort weiter. `boil` geht ohne Zeitdruck nur in Runden mit Zutat. In einer Runde ohne Zutat kann es nach `easy.after` scheitern: Der Bereich ist dann weiter, und die Runde gelingt womöglich, bevor es überkocht. Die Zutaten müssen im Inventar liegen.
 
-Der Rekorder schreibt denselben Schritt, sobald das Spiel zu ist. Mit `restart: "all"` hält er fest, wie oft jede Runde überkochte, nicht in welcher Reihenfolge. Bleiben nach dem Zurücktreten vom Kessel Fehler stehen, meldet er sie in `untracked`, bis das Spiel sie löscht.
+Der Rekorder schreibt denselben Schritt, sobald das Spiel zu ist. Mit `restart: "all"` hält er fest, wie oft jede Runde überkochte, nicht in welcher Reihenfolge. Bleiben nach dem Zurücktreten vom Kessel Fehler stehen, meldet er sie in `untracked`, bis das Spiel sie löscht. Dort steht auch eine zu frühe Zutat, deren `early` mehr tut als sprechen und warten: Der Abspieler gibt nie etwas zu früh hinein.
 
 ## Prüfungen
 

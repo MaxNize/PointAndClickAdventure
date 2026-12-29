@@ -2,7 +2,7 @@
 // Schlag und jeden Ruf trifft. Am Kessel spielt playBrew.ts. Er tickt genau bis zum richtigen Zeitpunkt und schickt den Befehl dann mit `after: 0`.
 import type { Command } from "../runtime/commands.ts";
 import type { Timing } from "../schema/index.ts";
-import { timingSolvedFlag } from "../state/timings.ts";
+import { timingRoundFlag, timingSolvedFlag } from "../state/timings.ts";
 import type { OpenTiming, TimingJudged } from "../timing/types.ts";
 import { brewRound } from "./playBrew.ts";
 import type { Player, StepResult } from "./settle.ts";
@@ -80,10 +80,10 @@ function playRounds(rt: Player, open: OpenTiming, boil: number[], rounds: number
   }
 }
 
-/** Schloss es mit Absicht (FA-E-66)? Nach der letzten gespielten Runde darf ihr `leave` das, dann geht es mit dem nächsten Schritt `timing` weiter. */
-const leftOff = ({ content }: Player, { timing, round }: OpenTiming, rounds: number): boolean => {
+/** Schloss es mit Absicht (FA-E-66)? Ist die letzte gespielte Runde geschafft, darf ihr `leave` das, dann geht es mit dem nächsten Schritt `timing` weiter. */
+const leftOff = ({ content, state }: Player, { timing, round }: OpenTiming, rounds: number): boolean => {
   const def = content.timings.get(timing)?.def;
-  return def?.kind === "heat" && def.rounds[round]?.leave !== undefined && (rounds === Infinity || round + 1 >= rounds);
+  return def?.kind === "heat" && def.rounds[round]?.leave !== undefined && state.flags.has(timingRoundFlag(timing, round + 1)) && (rounds === Infinity || round + 1 >= rounds);
 };
 
 /** Das Spiel ist zu. Zurück kommt, was dabei fehlt. */

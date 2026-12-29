@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { playWalkthrough } from "../../../../tools/content/demoPlay.mjs";
 import { brew, ITEMS, pot, SWAY } from "../timing/testBrewing.mjs";
-import { FILES, OPEN, say, set } from "../timing/testTiming.mjs";
+import { FILES, OPEN, say, set, wait } from "../timing/testTiming.mjs";
 import { recordWalkthrough } from "./recorder.ts";
 import { DEFAULTS, playStep, settle } from "./settle.ts";
 
@@ -15,12 +15,13 @@ const own = (flags) => [...flags].filter((f) => f.startsWith("timing.")).map((f)
 const openKettle = (files, items = []) => { files["content/rooms/testraum/room.json"].hotspots["hotspot-kiste"].verbs.open = [...items.map((item) => ({ type: "addItem", item })), OPEN]; };
 
 /** Die Kiste gibt beim ersten Mal die Zutaten her und öffnet jedes Mal das Spiel. Ist es geschafft, endet das Spiel. */
-function walk(def, steps, { items = ITEMS, ...options } = {}) {
+function walk(def, steps, { items = ITEMS, edit = () => {}, ...options } = {}) {
   const files = { ...structuredClone(FILES), "content/timings/spiel.json": def };
   openKettle(files);
   const { open } = files["content/rooms/testraum/room.json"].hotspots["hotspot-kiste"].verbs;
   open.push({ type: "if", cond: { flag: "timing.spiel.solved" }, then: [{ type: "endGame" }] });
   open.unshift({ type: "if", cond: { not: { flag: "beutel" } }, then: [set("beutel"), ...items.map((item) => ({ type: "addItem", item }))] });
+  edit(files, open);
   return playWalkthrough(files, { schemaVersion: 1, steps: [CHEST, ...steps] }, options);
 }
 /** Der Weg führt zu `flags`. Ohne „solved“ fehlt nur das Spielende. */
@@ -41,6 +42,10 @@ test("FA-E-66: Reicht nur die höchste Stufe an den Bereich, dreht der Abspieler
   ends(brew({}, [{}, {}, {}, { from: 0.72, to: 0.95 }]), [play()], DONE);
 });
 
+test("FA-E-66: Liegt die zweithöchste Stufe genau auf der unteren Grenze, nimmt der Abspieler die höchste", () => {
+  ends(brew({}, [{}, { load: 0 }, { load: 0 }, { from: 0.6, to: 0.92 }]), [play()], DONE);
+});
+
 test("FA-E-66: „boil“ lässt jede Runde überkochen, danach beginnt die Runde oder alles neu", () => {
   for (const restart of ["round", "all"]) for (const round of [0, 1, 2, 3]) {
     const flags = ends(brew({ restart }, LISTS), [play({ boil: [...Array(round).fill(0), 1] })], ["boiled.1", ...DONE]);
@@ -58,6 +63,14 @@ test("FA-E-66: Schließt „leave“ den Kessel, ist der Schritt fertig. Ein Sch
   for (const step of [play(), play({ rounds: 2 })]) ends(def, [step, CHEST, play()], DONE);
   assert.match(walk(def, [play({ rounds: 3 })]).failure.message, /Es ging zu, bevor es geschafft war/);
   assert.match(walk(def, [play({ boil: [0, 0, 1] })]).failure.message, /Es ist zu, „boil“ verlangt aber noch Überkochen/);
+});
+
+test("FA-E-66: Schließt eine Sanduhr den Kessel, bevor eine Runde mit „leave“ geschafft ist, scheitert der Schritt", () => {
+  const edit = (files, open) => {
+    files["content/clocks/glas.json"] = { schemaVersion: 1, id: "glas", seconds: 30, elapsed: [set("abgelaufen")] };
+    open.splice(1, 0, { type: "startClock", clock: "glas" });
+  };
+  for (const step of [play(), play({ rounds: 2 })]) assert.match(walk(brew({}, [{}, { before: [wait(30_000)], leave: { flag: "beutel" } }]), [step], { edit }).failure.message, /Es ging zu, bevor es geschafft war/);
 });
 
 test("FA-E-85: Nach calmTiming bleibt der Kessel offen, „timing“ braut in jeder Runde bis zu denselben Flags weiter", () => {
@@ -117,6 +130,20 @@ test("FA-E-66: Fehler beim Zurücktreten stehen in untracked, bis das Spiel sie 
   check(brew(), slip, [play({ rounds: 1 }), BACK], [lost]);
   check(brew(), (g) => { slip(g); g.enter(); rest(g); }, [play({ rounds: 1 }), BACK, CHEST, play()]);
   check(brew(), (g) => { slip(g); g.enter(); g.spill(); settle(g.rt, DEFAULTS); g.send("leaveTiming"); }, [play({ rounds: 1 }), BACK, CHEST, play({ boil: [0, 1], rounds: 0 }), BACK]);
+});
+
+test("FA-E-66: Setzt „early“ etwas, steht die zu frühe Zutat einmal in untracked, reine Sätze und wirkungslose Versuche nicht", () => {
+  const def = (...early) => brew({ tray: [{ item: "kugel", early }, { item: "leim" }, { item: "salbe" }] }), changes = def(say("Zuletzt."), set("zu-frueh"));
+  const lost = "Zutat „kugel“ im Zeitspiel „spiel“ zu früh hineingegeben", twice = (g) => { g.round(); g.wrong(); g.wrong(); rest(g); };
+  check(changes, twice, [play()], [lost]);
+  check(def(say("Zuletzt.")), twice, [play()]);
+  // Beim Feuer wirkt keine Zutat, in ihrer eigenen Runde ist sie richtig, und ohne sie im Beutel geschieht nichts.
+  check(changes, (g) => { settle(g.rt, DEFAULTS); g.send("drop", { item: "kugel" }); rest(g); }, [play()]);
+  const g = pot(changes, { items: ["leim", "salbe"] }), recorder = recordWalkthrough(g.rt), before = recorder.recording().untracked;
+  g.win();
+  g.ready();
+  assert.equal(g.drop("kugel"), "item.not-in-inventory");
+  assert.deepEqual(recorder.recording().untracked, before);
 });
 
 test("FA-E-85: Der Rekorder schreibt calmTiming zwischen zwei Teile desselben Spiels, in jeder Phase und nur einmal", () => {

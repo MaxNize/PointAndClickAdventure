@@ -26,6 +26,8 @@ const moodOf = ({ harder, sway }: HeatTiming, { easy, calm, holds }: Around): Mo
 /** Runde `n` ab 0 */
 export function brewAttempt(def: HeatTiming, n: number, pot: Pot, around: Around): Attempt {
   const round = def.rounds[n]!, { item: wanted, holdMs, cools = 0, load = 0 } = round;
+  // Neuer Inhalt (FA-DEV-08) kann weniger Stufen haben, als eingestellt sind.
+  pot.heat = { ...pot.heat, flame: Math.min(pot.heat.flame, def.flames.length - 1) };
   /** `held`: so lange passt es schon am Stück, ohne Zutat. `pull`: was gerade zieht */
   let held = 0, pull: { readonly item: string; left: number } | undefined, done = false, last = 0, spare = 0;
 

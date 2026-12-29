@@ -8,6 +8,8 @@ import type { Player } from "./settle.ts";
 const LOOK_MS = 900;
 /** Drift je Blick, gemessen an der Höchsthitze: so schnell wird es von selbst besser, so schnell läuft sie davon */
 const RISES = 0.02, RUNS = 0.05;
+/** Eine Stufe genau am unteren Rand des Bereichs erreicht der Sud von unten praktisch nie, er nähert sich ihr nur. */
+const NEAR = 0.001;
 
 export type BrewRun = { /** soll überkochen */ wrong: boolean; inRun(): boolean; tickMs: number; maxMs: number };
 /** Was jetzt zu tun ist. Ein Text heißt: So geht es nicht. */
@@ -19,10 +21,10 @@ function turn(heat: number, drift: number, { from, to }: Band): number {
   return (outside && better < RISES) || (!outside && better < -RUNS) ? side : 0;
 }
 
-/** Die höchste Stufe kocht über. Sie ist nur dran, wenn die darunter mit der Last der Zutaten zu kalt bleibt. */
+/** Die höchste Stufe kocht über. Sie ist nur dran, wenn die darunter mit der Last der Zutaten zu kalt bleibt oder den Bereich nur streift. */
 function highestFlame({ flames, rounds }: HeatTiming, { calm, band }: OpenHeat): number {
   const below = flames.at(-2)! - Math.max(0, ...rounds.map(({ load = 0 }) => load));
-  return flames.length - (calm || below < band.from ? 1 : 2);
+  return flames.length - (calm || below <= band.from + NEAR ? 1 : 2);
 }
 
 function hands(rt: Player, open: OpenTiming, def: HeatTiming) {
