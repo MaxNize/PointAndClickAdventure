@@ -15,6 +15,8 @@ const DONE = ["round.1", "round.2", "round.3", "solved"];
 export async function brewing({ page, panel, inGame, press, fresh, talkOver, idle, verdicts, flags, same, want, shot }) {
   const status = panel.getByRole("status"), knob = (item) => panel.locator(`[data-call="${item}"]`), fire = (by) => panel.locator(`[data-fire="${by}"]`);
   const read = () => inGame(() => { const t = window.__spiel.game.ctx.host.runtime.state.timing; return t && { ...t.heat, round: t.round, phase: t.phase, run: t.run, faults: t.faults }; });
+  /** Die Leiste zeigt den Stand des Kerns erst ein Bild später. */
+  const drawn = () => inGame(() => new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(() => go()))));
   const click = () => page.mouse.click(700, 420), space = () => press("Space");
   /** Wartet, bis `ok(stand)` gilt, und tut dabei `act(stand)`. Ohne Spiel ist `stand` undefined. */
   const until = async (what, ok, act) => {
@@ -40,7 +42,7 @@ export async function brewing({ page, panel, inGame, press, fresh, talkOver, idl
   await press("Tab");
   same("Brauen: Tab führt zur Flamme", await inGame(() => document.activeElement.dataset.fire), "-1");
   await shot("7-brauen-kalt");
-  await status.filter({ hasText: /./ }).waitFor(); // Der Satz kommt erst ein Bild nach dem Beginn der Runde.
+  await drawn();
   same("Zu kalt", await status.textContent(), "Zu kalt.");
   await press("Escape"); await page.getByTestId("pause").waitFor();
   const paused = await read(); await page.waitForTimeout(800);
@@ -49,6 +51,7 @@ export async function brewing({ page, panel, inGame, press, fresh, talkOver, idl
   same("Danach läuft dieselbe Runde weiter", (await read()).run, paused.run);
   await cook("Feuer mit Tasten", 0, keys, byKey);
   await until("Zutat", (s) => s?.ready && s.fits, hold(keys));
+  await drawn();
   want("„Die Hitze passt.“", (await status.textContent()) === "Die Hitze passt.");
   await shot("8-brauen-passt");
   await cook("Trank mit Tasten", 2, keys, byKey); await idle();
@@ -63,7 +66,7 @@ export async function brewing({ page, panel, inGame, press, fresh, talkOver, idl
   same("Fehlendes ist blass", await Promise.all(TRAY.map((item) => knob(item).getAttribute("data-gone"))), [null, null, null, "true"]);
   await knob("oelkanne").click();
   await until("Fehler", (s) => s.faults === 1);
-  await shot("9-brauen-fehler");
+  await drawn(); await shot("9-brauen-fehler");
   same("Falsche Zutat: ein Fehler als Punkt", await panel.locator(".timing__faults [data-on]").count(), 1);
   await fire(1).click(); await until("zu heiß", (s) => s.heat > s.band.to, (s) => (s.flame < 2 ? mouse(1) : undefined));
   await page.waitForTimeout(100); await shot("10-brauen-heiss");
