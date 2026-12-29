@@ -25,15 +25,24 @@
     {
       "id": "kellerraum-becken",
       "at": [800, 400],
-      "grey": [{ "box": [1.8, 0.7, 0.9], "at": [0, 0.35, 0], "hotspot": "hotspot-becken", "color": "#5c5a58" }]
+      "grey": [
+        { "box": [1.8, 0.38, 0.08], "at": [0, 0.19, 0.41], "hotspot": "hotspot-becken", "color": "#5c5a58" },
+        { "box": [1.8, 0.8, 0.08], "at": [0, 0.4, -0.41], "hotspot": "hotspot-becken", "color": "#5c5a58" },
+        { "box": [0.08, 0.6, 0.74], "at": [-0.86, 0.3, 0], "color": "#5c5a58" },
+        { "box": [0.08, 0.6, 0.74], "at": [0.86, 0.3, 0], "color": "#5c5a58" },
+        { "box": [1.64, 0.36, 0.74], "at": [0, 0.18, 0], "part": "schlamm-voll", "color": "#6f6a60" },
+        { "box": [1.64, 0.28, 0.74], "at": [0, 0.14, 0], "part": "schlamm-hoch", "color": "#6f6a60" },
+        { "box": [1.64, 0.2, 0.74], "at": [0, 0.1, 0], "part": "schlamm-halb", "color": "#6f6a60" },
+        { "box": [1.64, 0.12, 0.74], "at": [0, 0.06, 0], "part": "schlamm-tief", "color": "#6f6a60" }
+      ]
     },
     {
       "id": "kellerraum-hefte",
-      "at": [1080, 440],
+      "at": [840, 390],
       "grey": [
         {
-          "box": [0.3, 0.75, 0.3],
-          "at": [0, 0.375, 0],
+          "box": [0.5, 0.14, 0.34],
+          "at": [0, 0.22, 0],
           "hotspot": "hotspot-hefte",
           "part": "hefte",
           "color": "#d9cba8"
@@ -70,10 +79,8 @@
     },
     {
       "id": "kellerraum-verschluesse",
-      "at": [640, 480],
-      "grey": [
-        { "box": [0.5, 0.35, 0.12], "at": [0, 0.45, 0], "hotspot": "hotspot-verschluesse", "color": "#8a7350" }
-      ]
+      "at": [800, 452],
+      "grey": [{ "box": [1.8, 0.06, 0.06], "at": [0, 0.41, 0], "hotspot": "hotspot-verschluesse", "color": "#8a7350" }]
     },
     {
       "id": "kellerraum-pult",
@@ -82,6 +89,69 @@
         { "box": [0.9, 0.85, 0.5], "at": [0, 0.425, 0], "color": "#5d4634" },
         { "box": [0.16, 0.18, 0.16], "at": [0, 0.94, 0.1], "hotspot": "hotspot-tasse", "color": "#c9b48a" }
       ]
+    },
+    {
+      "id": "kellerraum-silber",
+      "at": [725, 460],
+      "grey": [
+        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-silber", "color": "#c3c8d0" },
+        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#c3c8d0" }
+      ]
+    },
+    {
+      "id": "kellerraum-zinn",
+      "at": [755, 460],
+      "grey": [
+        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-zinn", "color": "#9a9fa3" },
+        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#9a9fa3" }
+      ]
+    },
+    {
+      "id": "kellerraum-messing",
+      "at": [785, 460],
+      "grey": [
+        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-messing", "color": "#b99a4a" },
+        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#b99a4a" }
+      ]
+    },
+    {
+      "id": "kellerraum-kupfer",
+      "at": [815, 460],
+      "grey": [
+        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-kupfer", "color": "#b4693f" },
+        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#b4693f" }
+      ]
+    },
+    {
+      "id": "kellerraum-eisen",
+      "at": [845, 460],
+      "grey": [
+        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-eisen", "color": "#4a4d52" },
+        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#4a4d52" }
+      ]
+    },
+    {
+      "id": "kellerraum-blei",
+      "at": [875, 460],
+      "grey": [
+        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-blei", "color": "#6d7480" },
+        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#6d7480" }
+      ]
+    },
+    {
+      "id": "kellerraum-tropfen",
+      "at": [520, 300],
+      "grey": [{ "box": [0.5, 0.04, 0.5], "at": [0, 0.02, 0], "hotspot": "hotspot-tropfen", "color": "#6f6a60" }]
+    },
+    {
+      "id": "kellerraum-zettel",
+      "at": [545, 60],
+      "grey": [{ "box": [0.26, 0.32, 0.06], "at": [0, 1.4, 0.1], "hotspot": "hotspot-zettel", "color": "#e2d6b4" }]
+    },
+    {
+      "id": "kellerraum-glaeser",
+      "at": [420, 85],
+      "grey": [{ "box": [1.2, 0.3, 0.14], "at": [0, 0.4, 0.05], "hotspot": "hotspot-glaeser", "color": "#8fa3a0" }]
     }
   ],
   "hotspots": {
@@ -92,10 +162,23 @@
     "hotspot-tuer": { "node": "hotspot:hotspot-tuer" },
     "hotspot-verschluesse": { "node": "hotspot:hotspot-verschluesse" },
     "hotspot-lampe": { "node": "hotspot:hotspot-lampe" },
-    "hotspot-tasse": { "node": "hotspot:hotspot-tasse" }
+    "hotspot-tasse": { "node": "hotspot:hotspot-tasse" },
+    "hotspot-tropfen": { "node": "hotspot:hotspot-tropfen" },
+    "hotspot-zettel": { "node": "hotspot:hotspot-zettel" },
+    "hotspot-glaeser": { "node": "hotspot:hotspot-glaeser" },
+    "hotspot-silber": { "node": "hotspot:hotspot-silber" },
+    "hotspot-zinn": { "node": "hotspot:hotspot-zinn" },
+    "hotspot-messing": { "node": "hotspot:hotspot-messing" },
+    "hotspot-kupfer": { "node": "hotspot:hotspot-kupfer" },
+    "hotspot-eisen": { "node": "hotspot:hotspot-eisen" },
+    "hotspot-blei": { "node": "hotspot:hotspot-blei" }
   },
   "parts": {
     "hefte": { "drives": [{ "do": "show", "node": "part:hefte" }] },
-    "licht": { "drives": [{ "do": "show", "node": "part:licht" }] }
+    "licht": { "drives": [{ "do": "show", "node": "part:licht" }] },
+    "schlamm-voll": { "drives": [{ "do": "show", "node": "part:schlamm-voll" }] },
+    "schlamm-hoch": { "drives": [{ "do": "show", "node": "part:schlamm-hoch" }] },
+    "schlamm-halb": { "drives": [{ "do": "show", "node": "part:schlamm-halb" }] },
+    "schlamm-tief": { "drives": [{ "do": "show", "node": "part:schlamm-tief" }] }
   }
 }
