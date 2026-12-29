@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s4w19",
+  "steps": [
+    { "type": "clearFlag", "flag": "zeit.s4w17" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s4w19" },
+    { "type": "say", "text": "Woche 19" }
+  ]
+}

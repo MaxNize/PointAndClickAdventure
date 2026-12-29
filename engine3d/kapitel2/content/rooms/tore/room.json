@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "tore",
+  "hotspots": {
+    "hotspot-tor": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Das Tor." }],
+        "use": [{ "type": "say", "text": "Das ist nicht für mich." }],
+        "open": [{ "type": "say", "text": "Das ist nicht für mich." }]
+      }
+    },
+    "hotspot-inschrift": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Inschrift. Von innen kann man sie nicht lesen." }] }
+    },
+    "hotspot-pfoertnerluke": { "verbs": { "look": [{ "type": "say", "text": "Die Luke ist zu." }] } },
+    "hotspot-laterne": { "verbs": { "look": [{ "type": "say", "text": "Die Laterne." }] } },
+    "hotspot-hof": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zurück in die Akademie." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w19.verweis" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s4w20" },
+              { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+            ],
+            "else": [{ "type": "say", "text": "Ich bleibe, bis es vorbei ist." }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 1130,
+      "y": 330,
+      "facing": "right",
+      "walkTo": { "x": 1250, "y": 420 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er hat ein Blatt dabei." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w19.verweis" },
+            "then": [{ "type": "say", "text": "Es steht alles hier.", "speaker": "ordo-cera-kommunikator" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.gemeldet.fabula" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Sie kommen nicht zurück, Fabula Membrana.",
+                    "speaker": "ordo-cera-kommunikator"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.gemeldet.redire" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Er ist nicht mehr er selbst. So steht es hier.",
+                        "speaker": "ordo-cera-kommunikator"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Das glaubst du mir nie: Ich war das nicht.",
+                        "speaker": "fides-stannum-neuer-freund"
+                      }
+                    ]
+                  }
+                ]
+              },
+              { "type": "setFlag", "flag": "k2.w19.verweis" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 1560,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1450, "y": 420 },
+      "visibleIf": { "flag": "k2.gemeldet.fabula" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Pergament. Sie trägt eine einzige Tasche." }],
+        "talk": [{ "type": "say", "text": "Ich finde kein Wort, das passt." }]
+      }
+    },
+    {
+      "character": "redire-cinis-der-kranke",
+      "x": 1560,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1450, "y": 420 },
+      "visibleIf": { "flag": "k2.gemeldet.redire" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Asche. Er sieht durch das Tor, die ganze Straße hinunter." }],
+        "talk": [{ "type": "say", "text": "Ich finde kein Wort, das passt." }]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 1560,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1450, "y": 420 },
+      "visibleIf": { "flag": "k2.gemeldet.fides" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zinn. Der Koffer ist größer als er." }],
+        "talk": [{ "type": "say", "text": "Ich finde kein Wort, das passt." }]
+      }
+    }
+  ]
+}

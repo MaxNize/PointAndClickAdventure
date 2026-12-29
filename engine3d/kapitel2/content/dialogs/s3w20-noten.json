@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-noten",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Vita. Eine Eins. Ich habe zweimal nachgesehen, weil ich mich so gern freue."
+        },
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Und du hast eine Einladung. Draußen wartet eine Kutsche."
+        }
+      ]
+    }
+  }
+}

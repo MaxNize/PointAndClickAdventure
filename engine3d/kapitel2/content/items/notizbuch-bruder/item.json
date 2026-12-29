@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "notizbuch-bruder",
+  "name": "Notizbuch",
+  "description": "Seine Schrift. Klein, schnell, nie gerade.",
+  "type": "quest",
+  "maxCount": 1
+}

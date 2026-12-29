@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "splitter-einsetzen",
+  "steps": [
+    { "type": "removeItem", "item": "splitter" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.splitter.zwei" },
+      "then": [{ "type": "say", "text": "Ich habe gar nicht mehr überlegt." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.splitter.eins" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.splitter.zwei" },
+            { "type": "say", "text": "Es geht schnell. Es geht jedes Mal schneller." }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.splitter.eins" },
+            { "type": "say", "text": "Er ist wärmer als beim letzten Mal." }
+          ]
+        }
+      ]
+    }
+  ]
+}

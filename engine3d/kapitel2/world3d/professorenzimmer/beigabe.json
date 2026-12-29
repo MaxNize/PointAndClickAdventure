@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "professorenzimmer-keil",
+      "at": [1010, 120],
+      "grey": [
+        {
+          "box": [0.2, 0.08, 0.1],
+          "at": [0, 0.04, 0],
+          "hotspot": "hotspot-keil",
+          "part": "s4w6-keil",
+          "color": "#a77b4a"
+        }
+      ]
+    }
+  ],
+  "hotspots": { "hotspot-keil": { "node": "hotspot:hotspot-keil" } }
+}

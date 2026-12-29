@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "kranke-person",
+  "name": "Kranke Person",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#9fb0a4",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

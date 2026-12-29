@@ -11,7 +11,7 @@ const temp = (t) => { const root = fs.mkdtempSync(path.join(os.tmpdir(), "spiele
 test("FA-E-39: ohne Angabe läuft die Demo, GAME wählt ein anderes Spiel, ein unbekanntes ist ein Fehler mit Liste", () => {
   assert.deepEqual([gameOf({}).id, gameOf({}).content, gameOf({}).world], ["demo", "content3d", "world3d"]);
   assert.deepEqual([gameOf({ GAME: "hauptspiel" }).content, gameOf({ GAME: "hauptspiel" }).world], ["hauptspiel/content", "hauptspiel/world3d"]);
-  for (const id of ["prolog", "toString"]) assert.throws(() => gameOf({ GAME: id }), { message: `game.unknown: Spiel „${id}“ gibt es nicht. Es gibt: demo, hauptspiel, kapitel1` });
+  for (const id of ["prolog", "toString"]) assert.throws(() => gameOf({ GAME: id }), { message: `game.unknown: Spiel „${id}“ gibt es nicht. Es gibt: demo, hauptspiel, kapitel1, kapitel2` });
 });
 
 test("FA-E-39: CONTENT_DIR und WORLD_DIR gehen vor, jede für sich", () => {
@@ -43,7 +43,7 @@ test("FA-E-39: dieselbe Raum-ID in zwei Spielen ist ein Fehler", () => {
 });
 
 test("FA-E-39: ein vorläufiges Spiel lässt sich spielen, aber nicht bauen, Demo und Hauptspiel schon", async () => {
-  assert.deepEqual(Object.keys(GAMES).filter((id) => GAMES[id].draft), ["kapitel1"]);
+  assert.deepEqual(Object.keys(GAMES).filter((id) => GAMES[id].draft), ["kapitel1", "kapitel2"]);
   for (const id of ["demo", "hauptspiel"]) assert.doesNotThrow(() => refuseDraft(gameOf({ GAME: id })));
   assert.throws(() => refuseDraft(gameOf({ GAME: "kapitel1" })), /^Error: game\.draft: „kapitel1“/);
   const { default: config } = await import("../../vite.config.ts"), plugin = config.plugins.flat().find((p) => p?.name === "vorlaeufig");
