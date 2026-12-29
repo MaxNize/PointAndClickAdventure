@@ -115,7 +115,7 @@ function Table({ runtime, spots, def }: Props & { def: BoardDef }) {
   );
   const all = Object.keys(def.pieces), count = all.length, free = all.filter((id) => laid[id]!.place === undefined);
   return (
-    <dialog ref={box} tabIndex={-1} className="board" data-testid="board" data-board={def.id} data-turns={turns > 1 || undefined} data-carry={hand?.carried || undefined} aria-label="Brett" onCancel={(e) => { e.preventDefault(); close(); }} onClose={onClose} onKeyDown={onKey} onWheel={onWheel} onClickCapture={onClickFirst} onClick={outside} onContextMenu={(e) => { e.preventDefault(); setHand(undefined); }}>
+    <dialog ref={box} tabIndex={-1} className="board" data-testid="board" data-board={def.id} data-turns={turns > 1 || undefined} data-carry={hand?.carried || undefined} aria-label="Brett" onCancel={(e) => { e.preventDefault(); close(); }} onClose={onClose} onKeyDown={onKey} onWheel={onWheel} onPointerDownCapture={drag.press} onClickCapture={onClickFirst} onClick={outside} onContextMenu={(e) => { e.preventDefault(); setHand(undefined); }}>
       <ol className="board__places" data-at-targets={atTargets || undefined}>
         {placesOf(runtime, def, laid).map(({ id, name, held }) => (
           <li key={id} className="board__place" data-place={id}>

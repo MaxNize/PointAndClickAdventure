@@ -11,6 +11,8 @@ export type Dragging = {
   handlers(piece: string): DragHandlers;
   /** Kommt dieser Klick vom Loslassen? Dann zählt er nicht. */
   isTail(): boolean;
+  /** Ein neuer Druck: Sein Klick zählt wieder. Eine Uhr allein genügte nicht, unter Last käme sie nach dem nächsten Klick. */
+  press(): void;
 };
 
 const under = ({ clientX, clientY }: PointerEvent) => document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("[data-place], [data-tray]") ?? undefined;
@@ -50,6 +52,7 @@ export function useDrag(use: Use): Dragging {
     };
     return {
       isTail: () => tail.current,
+      press: () => { tail.current = false; },
       handlers: (piece) => ({
         onPointerDown(e) {
           if (e.button !== 0 || drag.current) return;
