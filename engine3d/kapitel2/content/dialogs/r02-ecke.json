@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-ecke",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Bis hierher reicht die Lampe nicht. Ein Blick von ihr schon." }],
+      "options": [
+        {
+          "id": "tinktur",
+          "text": "Die Schattentinktur auftragen.",
+          "if": { "hasItem": "schattentinktur" },
+          "effects": [{ "type": "setFlag", "flag": "k2.r02.schatten" }],
+          "end": true
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k2.r02.splitter" }],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

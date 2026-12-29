@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-sackgasse",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "setFlag", "flag": "k2.r07.sackgasse" },
+    { "type": "wait", "ms": 1600 },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r07.falsch-2" },
+      "then": [{ "type": "say", "text": "Laut ist nah. Leise ist weit weg, oder es ist gar nicht da." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r07.falsch-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r07.falsch-2" },
+            { "type": "say", "text": "Hier war schon lange keiner mehr.", "speaker": "regina-aurum-zimmerpartnerin" }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r07.falsch-1" },
+            { "type": "say", "text": "Wasser. Kein Hausmeister. Zurück." }
+          ]
+        }
+      ]
+    },
+    { "type": "clearFlag", "flag": "k2.r07.sackgasse" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 500 }
+  ]
+}

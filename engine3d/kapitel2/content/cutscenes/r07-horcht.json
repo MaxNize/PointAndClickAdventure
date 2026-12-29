@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-horcht",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r07.kreuzung-4" },
+    { "type": "setFlag", "flag": "k2.r07.horcht" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "wait", "ms": 800 },
+    { "type": "say", "text": "Keine Schritte. Kein Schlüssel. Er steht einfach da." },
+    { "type": "say", "text": "Hier unten stehen überall Eimer. Soll ich?", "speaker": "regina-aurum-zimmerpartnerin" }
+  ]
+}

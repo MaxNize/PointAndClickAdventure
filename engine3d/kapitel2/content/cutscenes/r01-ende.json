@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-ende",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Eure Bücher. Sie sind zwei Seiten klüger als vorhin.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "setFlag", "flag": "k2.r01.geloest" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.r01.splitter" } },
+      "then": [
+        {
+          "type": "if",
+          "cond": {
+            "any": [
+              { "flag": "k2.r01.weg-staub" },
+              { "flag": "k2.r01.weg-ticken" },
+              { "flag": "k2.r01.weg-schatten" }
+            ]
+          },
+          "then": [
+            {
+              "type": "say",
+              "text": "Nächstes Mal nehm ich beide Schultern.",
+              "speaker": "audacia-ferrum-neue-freundin"
+            }
+          ],
+          "else": [
+            {
+              "type": "say",
+              "text": "Nichts! Ich hab alles angefasst und nichts gefunden!",
+              "speaker": "audacia-ferrum-neue-freundin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "say",
+      "text": "Setzt euch beim Essen zu uns. Ich hab noch vier Geschichten.",
+      "speaker": "fides-stannum-neuer-freund"
+    }
+  ]
+}

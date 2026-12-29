@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-falsch",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.r08.falsch" },
+    { "type": "say", "text": "Er dreht sich zur Wand." },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "k2.r08.fehler-2" }, { "flag": "k2.r08.plakette" }] },
+      "then": [{ "type": "say", "text": "Sein Name ist sein Wunsch. Den habe ich schon gelesen." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r08.fehler-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r08.fehler-2" },
+            { "type": "say", "text": "Zwei gleiche Pferde. Wer bekommt denn zweimal dasselbe?" }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r08.fehler-1" },
+            { "type": "say", "text": "Entschuldigung. Das war es nicht." }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-schluss",
+  "steps": [
+    { "type": "walkTo", "character": "ordo-cera-kommunikator", "x": 1600, "y": 760 },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.r03.lack" } },
+      "then": [
+        {
+          "type": "say",
+          "text": "Vita. Du stehst zwischen mir und dem Schreibtisch.",
+          "speaker": "ordo-cera-kommunikator"
+        },
+        { "type": "startCutscene", "cutscene": "r03-neu" }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "k2.r03.lampe" } },
+          "then": [
+            {
+              "type": "say",
+              "text": "Auf diesem Tisch liegt ein Schatten. Und nichts, was ihn wirft.",
+              "speaker": "ordo-cera-kommunikator"
+            },
+            { "type": "startCutscene", "cutscene": "r03-neu" }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "k2.r03.mappe-3" } },
+              "then": [
+                {
+                  "type": "say",
+                  "text": "Drei Mappen. Darunter Bett drei. Sehr schön.",
+                  "speaker": "ordo-cera-kommunikator"
+                },
+                { "type": "say", "text": "Er hat sie. Ich habe die falsche versteckt." },
+                { "type": "startCutscene", "cutscene": "r03-neu" }
+              ],
+              "else": [{ "type": "startCutscene", "cutscene": "r03-uebersehen" }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

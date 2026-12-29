@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-nische",
+  "steps": [
+    { "type": "say", "text": "Hier hinein." },
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 500 },
+    { "type": "setFlag", "flag": "k2.r07.in-nische" },
+    { "type": "walkTo", "x": 1600, "y": 900 },
+    { "type": "face", "facing": "left" },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Zu viel Mond. So sieht er uns noch." },
+    { "type": "startCutscene", "cutscene": "r07-handlung" }
+  ]
+}

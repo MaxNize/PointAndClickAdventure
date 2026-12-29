@@ -5,52 +5,27 @@
   "nodes": {
     "start": {
       "lines": [
-        { "speaker": "cognitio-gutta-professor", "text": "Sie holen die Akten. Alle. Der Herr ist schon im Haus." }
+        { "speaker": "cognitio-gutta-professor", "text": "Sie holen die Akten. Alle. Der Herr ist schon im Haus." },
+        { "speaker": "cognitio-gutta-professor", "text": "Eine brauche ich noch. Die von Fabula Membrana." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Es muss aussehen, als hätte er sie übersehen. Mich gibt es dabei nicht."
+        }
       ],
       "options": [
-        {
-          "id": "richtig",
-          "text": "Die Akte nehmen und die Lampe wieder hinstellen.",
-          "effects": [{ "type": "setFlag", "flag": "k2.r03.geloest" }],
-          "end": true
-        },
-        { "id": "falsch", "text": "Erst alle Akten durchsehen.", "next": "falsch" },
-        {
-          "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r03.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r03.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+        { "id": "warum", "text": "Warum gerade ihre?", "next": "warum" },
+        { "id": "merkt", "text": "Und wenn er es merkt?", "next": "merkt" }
       ]
     },
-    "falsch": {
-      "lines": [{ "speaker": "vita", "text": "Dafür reicht die Zeit nicht. Er ist schon beim zweiten Bett." }],
-      "options": [
+    "warum": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Weil sie noch versucht, zu Ende zu lesen." }]
+    },
+    "merkt": {
+      "lines": [
         {
-          "id": "richtig",
-          "text": "Die Akte nehmen und die Lampe wieder hinstellen.",
-          "effects": [{ "type": "setFlag", "flag": "k2.r03.geloest" }],
-          "end": true
-        },
-        { "id": "falsch", "text": "Erst alle Akten durchsehen.", "next": "falsch" },
-        {
-          "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r03.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r03.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+          "speaker": "cognitio-gutta-professor",
+          "text": "Dann bin ich eitel und du bist neugierig. Das glaubt uns jeder."
+        }
       ]
     }
   }
