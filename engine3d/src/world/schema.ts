@@ -91,9 +91,11 @@ export const figureEffects = {
   changes: z.record(id, strict(changeFields)).optional(),
 };
 
+/** Das Geräusch als Text im Bild (features/sound/captions), solange es klingt und `when` gilt. `loud`: 1 leise, 3 laut */
+const caption = strict({ text: z.string().max(60).regex(/^\S(.*\S)?$/, "leer oder mit Leerzeichen am Rand"), loud: z.union([z.literal(1), z.literal(2), z.literal(3)]), when: condition.optional() });
 /** Klangbaustein `sound` aus features/sound. Mit `phase` und `at` erklingt er je Umdrehung an diesen Stellen. */
 const sound = strict({
-  sound: id, node: anyNode.optional(), gain: notNegative, loop: z.boolean().optional(), phase: id.optional(), at: z.array(share).min(1).optional(),
+  sound: id, node: anyNode.optional(), gain: notNegative, loop: z.boolean().optional(), phase: id.optional(), at: z.array(share).min(1).optional(), caption: caption.optional(),
 }).refine((s) => s.at === undefined || s.phase !== undefined, "„at“ braucht eine „phase“");
 
 /**
