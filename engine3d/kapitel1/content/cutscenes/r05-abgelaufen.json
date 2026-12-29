@@ -2,7 +2,11 @@
   "schemaVersion": 1,
   "id": "r05-abgelaufen",
   "steps": [
-    { "type": "wait", "ms": 1500 },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Hände vom Tisch.", "speaker": "statist-pruefer" },
+    { "type": "walkTo", "hotspot": "hotspot-aufgabe" },
+    { "type": "face", "facing": "back" },
+    { "type": "wait", "ms": 700 },
     {
       "type": "say",
       "text": "Der Sand ist durch. Auch das ist ein Ergebnis. Bestanden, knapp.",

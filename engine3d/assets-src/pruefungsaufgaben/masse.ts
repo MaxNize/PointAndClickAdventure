@@ -8,5 +8,3 @@ export const FLOOR = 0.064, RIM = { r: 0.14, y: 0.105 } as const, OVAL = 0.84;
 export const DISH = 0.0085;
 /** So weit liegen Kupfer und Zinn vor dem Trennen von ihrem Platz weg (beigabe.json) */
 export const JOINED = { kupfer: 0.05, zinn: -0.047 } as const;
-/** Docht des Brenners */
-export const WICK = 0.0345;
