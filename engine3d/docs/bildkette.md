@@ -120,9 +120,12 @@ Filter, Innenauflösung, Umrisse bewegter Figuren, gepunktete Kanten im Stand un
 
 ## Bewegungsunschärfe
 
-`src/render/motionBlur.ts` verwischt, was sich selbst schnell bewegt: Arme, Haar, Besen, gehende Beine. Fahrt und Drehung der Kamera verwischen nichts.
+`src/render/motionBlur.ts` verwischt, was sich selbst und auch im Bild schnell bewegt: Arme, Haar, Besen, gehende Beine. Fahrt und Drehung der Kamera verwischen nichts. Geht die Kamera mit einer Figur mit, bleiben Gesicht und Körper scharf.
 
 - **Ohne Kamera:** `velocity` enthält beide Bewegungen. Aus der Tiefe folgt der Ort im Raum, aus den Matrizen des vorigen Bildes, wo er damals im Bild gelegen hätte. Dieser Teil wird abgezogen (`backProjection`). `MotionBlur` von three kann das nicht: Es verwischt entlang der ganzen Bewegung, ohne Tiefe und nicht über die Kante hinaus.
+- **Kamera geht mit:** Verwischt wird in der Richtung, in der sich der Punkt im Bild bewegt, höchstens so weit wie der kürzere der beiden Wege, der eigene oder der im Bild (`blurWay`). Steht die Kamera, sind beide gleich, dann ist es der ganze eigene Weg. Kommt sie dem Punkt entgegen, bleibt es bei seinem eigenen.
+- **Nicken beim Gehen:** Auch neben einer mitgehenden Kamera hebt und senkt sich der Kopf mit jedem Schritt. Fängt die Kamera mindestens drei Viertel des eigenen Wegs auf, verwischt der Rest gar nicht. Fängt sie weniger auf, setzt die Unschärfe weich ein (`FOLLOWED`). Sonst wäre das Gesicht im Takt der Schritte scharf und weich.
+- **Ohne Umschlag:** Weg und Richtung ändern sich stetig, während die Kamera eine Fahrt aufnimmt oder anhält. Den kürzeren Weg samt seiner Richtung zu nehmen, wäre einfacher, die Richtung kippte aber, wo beide gleich lang sind.
 - **Hinter FSR, vor dem Leuchten:** FSR setzt scharfe Messpunkte zusammen. Ein verwischtes Bild verschmierte es über den Verlauf ein zweites Mal. Tiefenschärfe und Lichtbahnen liegen davor und werden mit verwischt. Das Leuchten liest das scharfe Bild. Funken und Dampf liegen darüber und haben keine Bewegungsvektoren.
 - **Nach dem Hitzeflimmern:** Es verschiebt das Bild schon im Hauptpass, damit FSR es mitglättet, die Unschärfe kommt am Ende. Seine Bewegung steht zwar in `velocity`, bleibt aber unter der Grenze: Über dem laufenden Kessel verwischt kein Punkt.
 - **Ränder:** Zwei Durchgänge von rund 85 × 48 Punkten suchen je Kachel die größte Bewegung, auch in den acht Nachbarn. So reicht die Unschärfe über die Kante hinaus, höchstens eine Kachel weit. Je Griff entscheidet die Tiefe, ob die Fläche dort diese Stelle überstrichen hat. Stehendes davor bleibt scharf.
@@ -130,7 +133,7 @@ Filter, Innenauflösung, Umrisse bewegter Figuren, gepunktete Kanten im Stand un
 - **Verschluss:** `SHUTTER` ist 1/60 s, bei jeder Bildrate. `viewControls.ts` setzt je Bild `controls.shutter`. Im Bild eines Schnitts bleibt er zu: Was dort woanders steht, ist gesprungen und hat sich nicht bewegt. Unter rund 120 Bildpunkten je Sekunde (in 1440p) bleibt alles scharf, ab rund 360 gilt der volle Weg. Die Zahnräder der Räume drehen sich mit 50 bis 90 und bleiben deshalb scharf.
 - **Kein Rauschen:** Die Griffe liegen gleichmäßig, im Standbild steht kein Muster.
 - **Kosten:** Das Verwischen steckt im letzten Durchgang der Kette, ohne eigenen in Ausgabegröße. Wo nichts schnell ist, liest er nur die Kachel. Bei „Bewegung verringern“ und stehender Zeit entfallen auch die beiden kleinen Durchgänge.
-- **Prüfung:** `npm run e2e:bewegung`, mit `-- --webgl` in WebGL2.
+- **Prüfung:** `npm run e2e:bewegung` vergleicht dasselbe Bild mit offenem und geschlossenem Verschluss: Zahnräder und eine Figur vor stehender Kamera verwischen, bei Standbild, reiner Kamerafahrt und mitgehender Kamera ändert sich kein Punkt. Mit `-- --webgl` in WebGL2.
 
 ## Lichtbahnen
 
