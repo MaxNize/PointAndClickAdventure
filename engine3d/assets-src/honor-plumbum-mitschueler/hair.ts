@@ -6,7 +6,7 @@ import { rng } from "../kit/figur/random.ts";
 import { strand, THREAD, type Ring } from "../kit/figur/strands.ts";
 import { clamp, keyed, mix, smooth, v3, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 
-const MID = 1.385, HIGH = 0.1065, DEEP = -0.002;
+const MID = 1.385, HIGH = 0.1035, DEEP = -0.002;
 /** Hülle unter der Schläfe: Seite, hinten, vorn. Hinten folgt sie dem Schädel bis in den Nacken */
 const side = keyed([[1.295, 0.084], [1.315, 0.096], [1.335, 0.109], [1.36, 0.1212], [MID, 0.1228]]), back = keyed([[1.285, 0.044], [1.3, 0.0572], [1.315, 0.0735], [1.33, 0.0875], [1.345, 0.0992], [1.36, 0.1085], [MID, 0.1155]]), front = keyed([[1.35, 0.1], [MID, 0.1058]]);
 /** Wirbel am Hinterkopf, aus dem alles wächst */
@@ -117,18 +117,18 @@ function fringe({ add, between }: Hand): void {
 /** Oberkopf: kurze Strähnen liegen quer über den Bahnen und nehmen der Kuppel die Glätte */
 function crown({ add, between }: Hand): void {
   const COUNT = 26;
-  for (let i = 0; i < COUNT; i++) { const a = ((i + between(0.2, 0.8)) / COUNT) * 2 * Math.PI, wide = i % 3 === 0; add({ root: a - 0.34, fall: a, to: between(1.415, 1.452), width: wide ? between(0.02, 0.028) : between(0.009, 0.014), thick: 0.0052, layer: between(0.006, 0.0092), kick: between(0, 0.004), steps: wide ? 12 : 10, size: wide ? "wide" : "mid", start: between(0.02, 0.1), slim: 0.5 }); }
+  for (let i = 0; i < COUNT; i++) { const a = ((i + between(0.2, 0.8)) / COUNT) * 2 * Math.PI, wide = i % 3 === 0; add({ root: a - 0.34, fall: a, to: between(1.415, 1.452), width: wide ? between(0.02, 0.028) : between(0.009, 0.014), thick: 0.0052, layer: between(0.005, 0.008), kick: between(0, 0.004), steps: wide ? 12 : 10, size: wide ? "wide" : "mid", start: between(0.02, 0.1), slim: 0.5 }); }
 }
-/** Büschel am Wirbel, in Millimetern: Wurzel neben dem Wirbel (seitlich, vor), Spitze gegenüber dem Wirbel, Breite, Dicke. Alle neigen sich zur selben Seite */
-const TUFT = [[0, 0, -25, 31.5, -22, 13, 7.5], [-6, 8, -36, 25, -9, 11, 6.5], [7, -7, -9, 27, -34, 11, 6.5], [-8, -3, -38, 14, -27, 11, 6], [6, 4, -13, 31, -10, 8, 5]] as const;
+/** Büschel am Wirbel, in Millimetern: Wurzel neben dem Wirbel (seitlich, vor), Spitze gegenüber dem Wirbel, Breite, Dicke, wie hoch sich der Bogen hebt */
+const TUFT = [[0, 0, -40, 30, -14, 15, 8.5, 11], [-4, 9, -40, 20, 6, 12, 7, 11], [5, -8, -20, 32.5, -27, 12, 7, 7], [-9, -4, -45, 11, -29, 11, 6, 11], [8, 5, -12, 33.8, -8, 10, 6.5, 4]] as const;
 function whorl({ stick, between }: Hand): void {
-  const at = onDome(POLE, 0), rise = v3(0.002, 0.0085, -0.001);
-  for (const [side, fore, x, y, z, width, thick] of TUFT) {
-    const from = onDome(POLE.clone().add(v3(side, 0, fore).multiplyScalar(0.0095)).normalize(), -0.002), tip = at.clone().add(v3(x, y, z).multiplyScalar(0.001));
+  const at = onDome(POLE, 0);
+  for (const [side, fore, x, y, z, width, thick, arch] of TUFT) {
+    const rise = v3(0.002, arch * 0.001, -0.001), from = onDome(POLE.clone().add(v3(side, 0, fore).multiplyScalar(0.0095)).normalize(), -0.002), tip = at.clone().add(v3(x, y, z).multiplyScalar(0.001));
     stick({ from, tip, bend: rise, width: width * 0.001, thick: thick * 0.0005, size: "blade", steps: 11 });
     stick({ from, tip: from.clone().lerp(tip, between(0.7, 0.88)).add(v3(-0.004, between(-0.003, 0.004), between(-0.009, 0.009))), bend: rise.clone().multiplyScalar(1.25), width: width * 0.0005, thick: thick * 0.0003, size: "blade", steps: 9 });
   }
-  for (const [x, y, z] of [[-32, 28, -14], [-16, 30, -28], [-46, 13, -20]] as const) stick({ from: at, tip: at.clone().add(v3(x, y, z).multiplyScalar(0.001)), bend: rise, width: 0.0013, thick: 0.0009, size: "fine", steps: 8 });
+  for (const [x, y, z] of [[-32, 28, -14], [-16, 30, -28], [-46, 13, -20]] as const) stick({ from: at, tip: at.clone().add(v3(x, y, z).multiplyScalar(0.001)), bend: v3(0.002, 0.01, -0.001), width: 0.0013, thick: 0.0009, size: "fine", steps: 8 });
 }
 /** Alles sitzt am Kopf: kurz genug, dass es nicht schwingt */
 export function buildHair(paint: RGB, head: number): FreshPart {
