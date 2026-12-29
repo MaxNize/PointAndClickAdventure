@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "lehrsaal",
-  "parts": {
+  "parts": { "pruefspiel-zettel": { "visibleIf": { "flag": "pruefspiel.zettel" } } },
+  "inheritedParts": {
     "klasse": { "visibleIf": { "flag": "pruefspiel.klasse" } },
-    "tafel-grundlagen": { "visibleIf": { "not": { "flag": "pruefspiel.begonnen" } } },
-    "pruefspiel-zettel": { "visibleIf": { "flag": "pruefspiel.zettel" } }
+    "tafel-grundlagen": { "visibleIf": { "not": { "flag": "pruefspiel.begonnen" } } }
   },
   "hotspots": {
     "hotspot-tuer-gang": { "exit": { "if": { "flag": "pruefspiel.zettel" } } },

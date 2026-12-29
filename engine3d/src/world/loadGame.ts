@@ -34,6 +34,6 @@ function readLevels(game: GameDirs, root: string): Stacked {
 export function loadGame(game: GameDirs, root = ROOT): LoadedGame {
   const read = readLevels(game, root), files = withStandIns(read.files);
   const { content, errors } = validateContent(files, read.carried), world = readWorld(root, game), { rooms, issues } = composeRooms(world.files, world.origins);
-  const extra = game.over === undefined ? [] : extraIssues(world.ownFiles, read.ownFiles, read.below);
+  const extra = game.over === undefined ? [] : extraIssues(world.ownFiles, read.ownFiles);
   return { files, content, errors: [...read.errors, ...errors], world, rooms, worlds: new Map([...rooms].map(([id, r]) => [id, r.room])), own: world.own, issues: [...issues, ...extra], ...(read.layer && { layer: read.layer }) };
 }

@@ -24,7 +24,7 @@ Unten heißt **Grundspiel**, was unter der Schicht liegt. Für Kapitel 1 ist das
 Höchstens drei Spiele liegen übereinander, zum Beispiel ein Kapitel über `kapitel1` über `hauptspiel` (`game.layer-depth`). Sie werden von unten nach oben zusammengeführt, je zwei nach den Regeln dieser Seite. Was dabei herauskommt, ist für die nächste Schicht das Grundspiel.
 
 - **Es gilt immer genau eine Ebene:** vor dem ersten Flag das unterste Spiel, zwischen den Flags die mittlere Schicht, danach die obere. Ausgenommen ist, was die Tabelle unten „immer“ nennt.
-- **`start` der oberen Schicht nennt auch das `since` der mittleren.** Sonst gäbe deren Startraum ihren Anfang noch einmal, und Gegenstände lägen doppelt im Inventar. Flags mit `counter.` und `scale.` darf nur der `start` der obersten Schicht nennen.
+- **`start` der oberen Schicht nennt auch das `since` der mittleren.** Sonst gäbe deren Startraum ihren Anfang noch einmal, und Gegenstände lägen doppelt im Inventar. Fehlt es, meldet sich `layer.invalid` mit dem Namen des Flags. Flags mit `counter.` und `scale.` darf nur der `start` der obersten Schicht nennen.
 - **Ein Raum der mittleren Schicht zählt für die obere als Raum des Grundspiels:** Sie ergänzt ihn und stellt [Beigaben](#beigaben) hinein, `base.json` und Lampen bleiben, wie sie sind.
 - **Beigaben beider Schichten im selben Raum** wachsen zusammen. Denselben Schlüssel gibt es nur einmal (`room3d.duplicate-key`).
 - **Fehlt eine `schicht.json`,** nennt `layer.invalid` ihren Pfad, und das Spiel startet nicht. Liegen Spiele im Kreis übereinander, meldet sich `game.layer-loop`.
@@ -41,7 +41,7 @@ Höchstens drei Spiele liegen übereinander, zum Beispiel ein Kapitel über `kap
 
 **Ein Raum ohne Ergänzung bleibt auch im Kapitel der des Grundspiels**, mit Figuren, Sätzen und `onEnter`. Jeder Raum, in den das Kapitel führt, braucht deshalb eine, mindestens mit `schemaVersion`, `id` und einem Ausgang, zum Beispiel `"hotspots": { "hotspot-tuer-korridor": {} }`. Ein Test prüft das für Kapitel 1.
 
-Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`, `hotspots`, `characters`, `parts`, `onEnter`. `A` heißt: `since` ist gesetzt.
+Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`, `hotspots`, `characters`, `parts`, `inheritedParts`, `onEnter`. `A` heißt: `since` ist gesetzt.
 
 | Teil | Einträge des Grundspiels | Einträge der Schicht |
 |---|---|---|
@@ -49,22 +49,23 @@ Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`
 | `items` | nur ohne `A` | noch nicht möglich |
 | Hotspot nur auf einer Seite | nur ohne `A` | nur mit `A`, in voller Form |
 | `onEnter` | nur ohne `A` | nur mit `A` |
-| `parts` | immer, denn Licht hängt daran. Mit `A` anders, wenn die Schicht das Teil [neu setzt](#geerbte-raumteile) | neue Namen, nur mit `A` |
+| `parts` | immer, denn Licht hängt daran. Mit `A` anders, wenn die Schicht das Teil unter `inheritedParts` [neu setzt](#geerbte-raumteile) | neue Namen, nur mit `A` |
 | `spawns` | immer | neue Namen, immer |
 
 Merke: Ein fehlendes **Feld** bleibt, ein fehlender **Hotspot** verschwindet, auch eine Tür.
 
-Die eigene Bedingung eines Eintrags gilt dazu. Denselben Namen bei `spawns` gibt es nicht (`layer.file-duplicate`). Form und Zeichnung des Raums kommen vom Grundspiel: `name`, `walkable`, `depth`, `layers`, `animations`, `props` (`layer.shape-fixed`).
+Die eigene Bedingung eines Eintrags gilt dazu. Denselben Namen bei `spawns` und `parts` gibt es nicht (`layer.file-duplicate`). Form und Zeichnung des Raums kommen vom Grundspiel: `name`, `walkable`, `depth`, `layers`, `animations`, `props` (`layer.shape-fixed`).
 
 ### Geerbte Raumteile
 
-Ein Raumteil des Grundspiels gilt im Kapitel weiter. Wer nur verlangt, dass ein Flag fehlt, steht dort also immer. Soll es sich ändern, nennt die Ergänzung es unter `parts` noch einmal, mit neuer Bedingung:
+Ein Raumteil des Grundspiels gilt im Kapitel weiter. Wer nur verlangt, dass ein Flag fehlt, steht dort also immer. Soll es sich ändern, nennt die Ergänzung es unter `inheritedParts`, mit neuer Bedingung:
 
 ```json ergaenzung
 { "schemaVersion": 1, "id": "zimmer",
-  "parts": { "abend": { "visibleIf": { "flag": "zeit.abend" } }, "tag": { "visibleIf": { "not": { "flag": "kapitel1.begonnen" } } } } }
+  "inheritedParts": { "abend": { "visibleIf": { "flag": "zeit.abend" } }, "tag": { "visibleIf": { "not": { "flag": "kapitel1.begonnen" } } } } }
 ```
 
+- **`parts` legt an, `inheritedParts` ändert.** Unter `parts` stehen nur neue Namen (`layer.file-duplicate`), unter `inheritedParts` nur solche, die es im Grundspiel gibt (`layer.part-unknown`). So fällt ein Tippfehler auf, und ebenso, wenn das Grundspiel ein Teil umbenennt oder später eines mit demselben Namen bekommt.
 - **Ab `A` zählt nur die neue Bedingung,** davor nur die alte. Die Bedingungen werden nicht verknüpft.
 - **Soll das Teil ganz weg,** nimm das Gegenteil des eigenen `since` wie oben bei `tag`.
 - **Nur `visibleIf` lässt sich setzen.** Was das Teil in 3D bewegt oder zeigt, bleibt. Jedes andere Feld ist ein Fehler (`content.schema`), ebenso ein Kasten oder Antrieb einer Beigabe an einem geerbten Teil (`room3d.extra-part`).

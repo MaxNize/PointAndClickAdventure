@@ -21,7 +21,7 @@ const extra = ({ drives = [], motions = {}, parts = {} }: { drives?: object[]; m
   motions: { "waage-kippt": pose("pivot:balken"), ...motions }, parts: { waage: { drives: [show] }, schief: { drives: [{ do: "pose", motion: "waage-kippt" }, ...drives] }, ...parts },
 });
 const short = (issues: readonly { code: string; path?: string }[]) => issues.map((i) => `${i.code} ${i.path}`);
-const found = (json: unknown) => short(extraIssues({ [EXTRA]: json, ...OWN_SOUND }, CONTENT, {}));
+const found = (json: unknown) => short(extraIssues({ [EXTRA]: json, ...OWN_SOUND }, CONTENT));
 
 const NODES = new Map([["stube-huelle", ["part:himmel", "pivot:rad"]], ["waage", ["part:waage", "pivot:balken"]]]);
 /** Ein Fuß und ein Balken unter `part:waage`, daneben ein Klickkörper */

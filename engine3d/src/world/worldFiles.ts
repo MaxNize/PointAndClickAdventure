@@ -27,9 +27,9 @@ export const readWorldFiles = (): Record<string, unknown> => withStock(
 /** Was aus den Beigaben einer Schicht kommt, für `composeRooms` */
 export const extraOrigins: ExtraOrigins = joined?.origins ?? new Map();
 
-/** Was an den 3D-Dateien einer Schicht nicht stimmt. `content`: ihre Inhaltsdateien allein, `below`: die der Spiele darunter. Was in den Modellen einer Beigabe steckt, prüft nur `npm run check -- room3d`. */
-export const layerIssues = (content: ContentFiles, below: ContentFiles): Issue[] =>
-  joined ? [...joined.issues, ...extraIssues(own, content, below)] : [];
+/** Was an den 3D-Dateien einer Schicht nicht stimmt. `content`: ihre Inhaltsdateien allein. Was in den Modellen einer Beigabe steckt, prüft nur `npm run check -- room3d`. */
+export const layerIssues = (content: ContentFiles): Issue[] =>
+  joined ? [...joined.issues, ...extraIssues(own, content)] : [];
 
 const inFolder = (folder: string) => Object.entries(readWorldFiles()).filter(([file]) => file.startsWith(`world3d/${folder}/`));
 

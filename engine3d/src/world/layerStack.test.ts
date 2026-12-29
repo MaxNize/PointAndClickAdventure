@@ -15,8 +15,8 @@ const say = (text: string) => ({ type: "say", text }), hotspot = (text: string) 
 const person = (character: string) => ({ character, ...at, facing: "front", walkTo: at, verbs: { look: [say(character)] } });
 const shell = { schemaVersion: 1, name: "Stube", walkable: { outer: [[0, 0], [100, 0], [100, 100]] }, depth: { far: { y: 0, scale: 1 }, near: { y: 100, scale: 1 } }, spawns: { start: { ...at, facing: "front" } } };
 const own = (name: string, room: object = {}) => ({ schemaVersion: 1, id: "stube", characters: [person(name)], onEnter: [say(name)], hotspots: { [`hotspot-${name}`]: hotspot(name) }, ...room });
-const layerOf = (since: string, file: string) => ({ file, text: JSON.stringify({ schemaVersion: 1, since, start: { flags: [], inventory: [] } }) });
-const level = (name: string, room: object = {}): LevelFiles => ({ files: { "content/game.json": { startRoom: `flur-${name}` }, [`content/rooms/flur-${name}/room.json`]: { ...shell, id: `flur-${name}` }, [ROOM]: own(name, room) }, errors: [], layer: layerOf(`${name}.an`, `${name}/schicht.json`) });
+const layerOf = (since: string, file: string, flags: string[]) => ({ file, text: JSON.stringify({ schemaVersion: 1, since, start: { flags, inventory: [] } }) });
+const level = (name: string, room: object = {}, flags = name === "oben" ? ["mitte.an"] : []): LevelFiles => ({ files: { "content/game.json": { startRoom: `flur-${name}` }, [`content/rooms/flur-${name}/room.json`]: { ...shell, id: `flur-${name}` }, [ROOM]: own(name, room) }, errors: [], layer: layerOf(`${name}.an`, `${name}/schicht.json`, flags) });
 const bottom = (): LevelFiles => ({ files: { [ROOM]: { ...shell, ...own("unten"), parts: { licht: { visibleIf: { flag: "licht" } } } } }, errors: [] });
 
 const holds = (c: Condition | undefined, flags: readonly string[]) => c === undefined || evalCondition(c, { flags: new Set(flags), inventory: new Map() });
@@ -37,7 +37,7 @@ test("FA-E-52: Drei Ebenen mit je einem Eintrag im selben Raum: Vor, zwischen un
 test("FA-E-52: Zwei Ebenen ergeben genau, was `joinContent` und `joinWorld` ergeben, ein Spiel allein bleibt, wie es ist", () => {
   const [low, top] = [bottom(), level("mitte")], { layer } = parseLayer(top.layer!.text), { files, errors, carried } = joinStack(low, top), plain = joinContent(low.files, top.files, layer!);
   assert.equal(JSON.stringify([files, errors, carried]), JSON.stringify([plain.files, plain.errors, plain.carried]), "auch in derselben Reihenfolge");
-  assert.deepEqual(joinStack(low), { ...low, ownFiles: low.files, below: {} });
+  assert.deepEqual(joinStack(low), { ...low, ownFiles: low.files });
   assert.deepEqual(joinWorlds([WORLD, { [EXTRA]: extra("krug") }]), joinWorld(WORLD, { [EXTRA]: extra("krug") }));
   assert.deepEqual(joinWorlds([WORLD]).files, WORLD);
 });
@@ -58,7 +58,7 @@ test("FA-E-52: Fehler jeder Ebene kommen an, ihr Startraum gehört ihr selbst", 
 
 test("FA-E-52: Ein geerbtes Raumteil gilt vor der Ebene, die es neu setzt, wie vorher, ab ihrem Flag nur nach ihrer Bedingung", () => {
   const set = (flag: string) => ({ visibleIf: { flag } }), low = bottom(), mid = level("mitte", { parts: { tafel: set("tafel") } });
-  const under = roomOf(joinStack(low, mid)), { errors, ...stack } = joinStack(low, mid, level("oben", { parts: { tafel: set("neu"), licht: { visibleIf: { not: { flag: "oben.an" } } } } })), room = roomOf(stack);
+  const under = roomOf(joinStack(low, mid)), { errors, ...stack } = joinStack(low, mid, level("oben", { inheritedParts: { tafel: set("neu"), licht: { visibleIf: { not: { flag: "oben.an" } } } } })), room = roomOf(stack);
   assert.deepEqual(errors, []);
   for (const time of TIMES.slice(0, 2)) for (const flags of [[], ["tafel"], ["licht"], ["neu"], ["tafel", "neu"]]) for (const name of ["licht", "tafel"])
     assert.equal(part(room, name, [...time, ...flags]), part(under, name, [...time, ...flags]), `${name} bei ${[...time, ...flags].join(", ")}`);
@@ -68,10 +68,29 @@ test("FA-E-52: Ein geerbtes Raumteil gilt vor der Ebene, die es neu setzt, wie v
 });
 
 test("FA-E-52: An einem geerbten Raumteil ändert eine Ebene nur `visibleIf`, alles andere ist ein Fehler", () => {
-  const found = (licht: object) => joinStack(bottom(), level("mitte"), level("oben", { parts: { licht } })).errors.map((e) => `${e.code} ${e.message.split(":")[0]}`);
+  const found = (licht: object) => joinStack(bottom(), level("mitte"), level("oben", { inheritedParts: { licht } })).errors.map((e) => `${e.code} ${e.message.split(":")[0]}`);
   assert.deepEqual(found({ visibleIf: { flag: "x" } }), []);
-  assert.deepEqual(found({ visibleIf: { flag: "x" }, drives: [] }), ["content.schema parts.licht"]);
-  assert.deepEqual(found({}), ["content.schema parts.licht.visibleIf"]);
+  assert.deepEqual(found({ visibleIf: { flag: "x" }, drives: [] }), ["content.schema inheritedParts.licht"]);
+  assert.deepEqual(found({}), ["content.schema inheritedParts.licht.visibleIf"]);
+});
+
+test("FA-E-52: `parts` legt nur Neues an, `inheritedParts` ändert nur Vorhandenes, sonst meldet sich der Name", () => {
+  const as = { visibleIf: { flag: "x" } }, mid = level("mitte", { parts: { tafel: as } }), found = (room: object) => {
+    const { errors, ...stack } = joinStack(bottom(), mid, level("oben", room));
+    return [errors.map((e) => `${e.code} ${e.file} ${e.message.split(":")[0]}`), Object.keys(roomOf(stack).parts!).sort()];
+  };
+  assert.deepEqual(found({ parts: { neu: as }, inheritedParts: { tafel: as, licht: as } }), [[], ["licht", "neu", "tafel"]]);
+  assert.deepEqual(found({ parts: { tafel: as, licht: as } }), [[`layer.file-duplicate ${ROOM} parts.tafel`, `layer.file-duplicate ${ROOM} parts.licht`], ["licht", "tafel"]], "auch ein Name der mittleren Ebene");
+  assert.deepEqual(found({ inheritedParts: { tafl: as } }), [[`layer.part-unknown ${ROOM} inheritedParts.tafl`], ["licht", "tafel"]], "ein Tippfehler wird kein neues Teil");
+  assert.deepEqual(found({ parts: { neu: as }, inheritedParts: { neu: as } })[0], [`layer.part-unknown ${ROOM} inheritedParts.neu`], "das eigene Teil ist nicht geerbt");
+  assert.deepEqual(codes(joinStack(bottom(), level("mitte", { inheritedParts: { tafel: as } })).errors), ["layer.part-unknown"], "auch bei zwei Ebenen");
+});
+
+test("FA-E-52: Nennt der Anfang einer Schicht das `since` der Schicht darunter nicht, meldet es ihre schicht.json", () => {
+  const found = (...levels: LevelFiles[]) => joinStack(bottom(), ...levels).errors.map((e) => `${e.code} ${e.file} ${e.message.split(",")[0]}`);
+  assert.deepEqual(found(level("mitte"), level("oben", {}, ["unten.ende", "mitte.an"])), []);
+  assert.deepEqual(found(level("mitte"), level("oben", {}, ["unten.ende"])), ["layer.invalid oben/schicht.json „mitte.an“ fehlt in start.flags"]);
+  assert.deepEqual(found(level("mitte")), [], "unter der ersten Schicht liegt ein ganzes Spiel ohne „since“");
 });
 
 // ---- Die 3D-Seite ----
@@ -100,7 +119,7 @@ test("FA-E-53: Derselbe Schlüssel in den Beigaben zweier Ebenen ist ein Fehler,
 });
 
 test("FA-E-53: Auch wenn die Schicht ein geerbtes Raumteil neu setzt, hängt sie nichts daran", () => {
-  const mine: ContentFiles = { [ROOM]: own("oben", { parts: { krug: { visibleIf: { flag: "x" } } } }) }, found = (below: ContentFiles) => extraIssues({ [EXTRA]: extra("krug") }, mine, below).map((i) => `${i.code} ${i.path}`);
-  assert.deepEqual(found({}), []);
-  assert.deepEqual(found({ [ROOM]: { parts: { krug: {} } } }), ["room3d.extra-part assets.krug.grey[0].part", "room3d.extra-part parts.krug"], "sonst stünde es auch vor dem Kapitel im Raum");
+  const found = (key: string) => extraIssues({ [EXTRA]: extra("krug") }, { [ROOM]: own("oben", { [key]: { krug: { visibleIf: { flag: "x" } } } }) }).map((i) => `${i.code} ${i.path}`);
+  assert.deepEqual(found("parts"), []);
+  assert.deepEqual(found("inheritedParts"), ["room3d.extra-part assets.krug.grey[0].part", "room3d.extra-part parts.krug"], "sonst stünde es auch vor dem Kapitel im Raum");
 });

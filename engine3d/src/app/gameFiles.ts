@@ -14,7 +14,7 @@ const readLevel = (modules: Record<string, string>, { content, layer }: Level): 
 
 export function readGameFiles(): Stacked {
   const own = browserContentFiles(), levels = __LEVELS__;
-  if (!levels) return { ...own, ownFiles: own.files, below: {} };
+  if (!levels) return { ...own, ownFiles: own.files };
   const base = readLevel(below, levels.at(-2)!), top = { ...own, layer: levels.at(-1)!.layer };
   return levels.length > 2 ? joinStack(readLevel(bottom, levels.at(-3)!), base, top) : joinStack(base, top);
 }

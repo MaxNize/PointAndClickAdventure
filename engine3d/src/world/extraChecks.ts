@@ -72,12 +72,12 @@ function targetIssues(extra: Extra, sounds: readonly string[]): Issue[] {
 
 /**
  * Was sich ohne Modelle prüfen lässt: Alles hängt an Raumteilen, die die Schicht in ihrer `room.json` anlegt, denn die gelten erst
- * ab `since`, und die Antriebe zeigen nur auf Eigenes. `world` und `content` sind die Dateien der Schicht allein. `below`: Inhalt der
- * Spiele darunter. Ein geerbtes Raumteil darf die Schicht umschalten, aber nichts daran hängen: Vorher gälte es ja auch.
+ * ab `since`, und die Antriebe zeigen nur auf Eigenes. `world` und `content` sind die Dateien der Schicht allein.
+ * Ein geerbtes Raumteil (`inheritedParts`) zählt nicht dazu: Es gälte auch vor `since`.
  */
-export function extraIssues(world: Files, content: ContentFiles, below: ContentFiles): Issue[] {
+export function extraIssues(world: Files, content: ContentFiles): Issue[] {
   return extrasIn(world).flatMap((extra) => {
-    const { file, room, data } = extra, def = `content/rooms/${room}/room.json`, inherited = namesIn(below[def], "parts"), own = namesIn(content[def], "parts").filter((p) => !inherited.includes(p));
+    const { file, room, data } = extra, own = namesIn(content[`content/rooms/${room}/room.json`], "parts");
     const loose = Object.keys(data.parts ?? {}).filter((p) => !own.includes(p)).map((p) => early(file, `parts.${p}`, "legt die Schicht nicht an, erwartet ein Raumteil aus „parts“ in ihrer room.json"));
     return [...greyIssues(extra, own), ...loose, ...targetIssues(extra, namesIn(world[`world3d/${room}/sounds.json`], "sounds"))];
   });
