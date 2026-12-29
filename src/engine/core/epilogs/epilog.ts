@@ -8,7 +8,7 @@ import type { GameState } from "../runtime/state.ts";
 import type { Epilog, Shade } from "../schema/index.ts";
 import { evalCondition } from "../state/conditions.ts";
 
-/** Laufende Folge in `GameState.epilog`. `step`: Stelle in `steps`, ab 0. Jede Änderung ist ein neues Objekt. */
+/** Laufende Folge in `GameState.epilog`. `step`: Stelle in `steps`, ab 0, entfallene Schritte zählen mit. Jede Änderung ist ein neues Objekt. */
 export type OpenEpilog = { readonly epilog: string; readonly step: number };
 
 /** Schatten einer Figur, `own`: Sie zeigt kurz ihre eigene Farbe */
@@ -18,7 +18,7 @@ export type EpilogView = { def: Epilog; step: number; picture: string; text: str
 
 type Open = Pick<EffectContext, "state" | "events">;
 
-/** Bild und Text der laufenden Folge, `undefined` ohne. `step` liegt immer in der Folge, auch wenn neuer Inhalt kürzer ist (FA-DEV-08). */
+/** Bild und Text der laufenden Folge, `undefined` ohne. Das `if` des offenen Schritts zählt nicht mehr: Kein Bild verschwindet von selbst. `step` liegt immer in der Folge, auch wenn neuer Inhalt kürzer ist (FA-DEV-08). */
 export function readEpilog(content: ContentIndex, state: Pick<GameState, "epilog" | "flags" | "inventory">): EpilogView | undefined {
   const def = state.epilog && content.epilogs.get(state.epilog.epilog)?.def;
   if (!def) return undefined;
@@ -40,11 +40,18 @@ export function shutEpilog({ state, events }: Open): boolean {
   return true;
 }
 
+/** Zeigt den ersten Schritt ab `from`, dessen Bedingung jetzt gilt (FA-E-90). Kommt keiner mehr, endet die Folge. */
+function show(ctx: EffectContext, { id, steps }: Epilog, from: number): void {
+  const step = steps.findIndex((s, i) => i >= from && (s.if === undefined || evalCondition(s.if, ctx.state)));
+  if (step < 0) return void shutEpilog(ctx);
+  ctx.state.epilog = { epilog: id, step };
+  ctx.events.emit("epilogStep", ctx.state.epilog);
+}
+
 function next(ctx: EffectContext): void {
   const now = readEpilog(ctx.content, ctx.state);
-  if (!now || now.step + 1 >= now.def.steps.length) return void shutEpilog(ctx);
-  ctx.state.epilog = { epilog: now.def.id, step: now.step + 1 };
-  ctx.events.emit("epilogStep", ctx.state.epilog);
+  if (!now) return void shutEpilog(ctx);
+  show(ctx, now.def, now.step + 1);
 }
 
 const watching = (ctx: EffectContext): Blocker => ({
@@ -57,10 +64,10 @@ const watching = (ctx: EffectContext): Blocker => ({
 });
 
 /** Handler für `startEpilog`: das erste Bild, dann warten. Unbekannte Folge: `effect.epilog-missing`, die Liste läuft weiter. */
-export function startEpilog({ content, state, events }: EffectContext, { epilog }: EffectOf<"startEpilog">): Outcome {
-  if (!content.epilogs.has(epilog)) return { error: { code: "effect.epilog-missing", message: `Epilog „${epilog}“ gibt es nicht` } };
-  state.epilog = { epilog, step: 0 };
-  events.emit("epilogStep", state.epilog);
+export function startEpilog(ctx: EffectContext, { epilog }: EffectOf<"startEpilog">): Outcome {
+  const def = ctx.content.epilogs.get(epilog)?.def;
+  if (!def) return { error: { code: "effect.epilog-missing", message: `Epilog „${epilog}“ gibt es nicht` } };
+  show(ctx, def, 0);
   // `after` erst lesen, wenn es dran ist: Der Inhalt kann inzwischen neu sein.
-  return { next: [(ctx) => ({ wait: watching(ctx) }), (ctx) => ({ next: ctx.content.epilogs.get(epilog)?.def.after ?? [] })] };
+  return { next: [(now) => ({ wait: watching(now) }), (now) => ({ next: now.content.epilogs.get(epilog)?.def.after ?? [] })] };
 }
