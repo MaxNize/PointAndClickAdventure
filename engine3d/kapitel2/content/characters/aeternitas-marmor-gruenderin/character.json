@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "aeternitas-marmor-gruenderin",
+  "name": "Marmor",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#d6d8dc",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

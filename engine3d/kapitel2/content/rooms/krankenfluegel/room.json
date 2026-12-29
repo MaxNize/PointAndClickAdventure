@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "krankenfluegel",
+  "name": "Krankenflügel",
+  "walkable": { "outer": [[160, 430], [1740, 430], [1740, 1280], [160, 1280]] },
+  "depth": { "far": { "y": 430, "scale": 1 }, "near": { "y": 1280, "scale": 1 } },
+  "spawns": { "start": { "x": 1700, "y": 1000, "facing": "left" } },
+  "hotspots": {
+    "hotspot-ecke": {
+      "name": "Dunkle Ecke",
+      "walkTo": { "x": 180, "y": 880 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Bis hierher reicht die Lampe nicht." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "zeit.s3w4" } },
+            "then": [{ "type": "say", "text": "Nur eine Ecke." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r02.geloest" },
+                "then": [{ "type": "say", "text": "Ich habe genug gehört." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.w4.nacht" },
+                    "then": [
+                      { "type": "startDialog", "dialog": "raetsel-r02" },
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r02.geloest" },
+                        "then": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k2.splitter.jetzt" },
+                            "then": [
+                              { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                              { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                            ]
+                          },
+                          { "type": "addItem", "item": "krankenliste" }
+                        ]
+                      }
+                    ],
+                    "else": [{ "type": "say", "text": "Am Tag ist hier nichts zu hören." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-schreibtisch": {
+      "name": "Schreibtisch",
+      "walkTo": { "x": 1720, "y": 760 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sechs Akten, sechs Betten." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.r02.geloest" }] },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r03.geloest" },
+                "then": [{ "type": "say", "text": "Die Akte ist weg. Alles andere liegt wie vorher." }],
+                "else": [
+                  { "type": "startDialog", "dialog": "raetsel-r03" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r03.geloest" },
+                    "then": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.splitter.jetzt" },
+                        "then": [
+                          { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                          { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                        ]
+                      },
+                      { "type": "addItem", "item": "krankenakte" },
+                      { "type": "addItem", "item": "splitter" },
+                      {
+                        "type": "say",
+                        "text": "Du hast nichts gesehen. Und das hier hast du auch nicht.",
+                        "speaker": "cognitio-gutta-professor"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Das geht mich nichts an. Noch nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-tuer": {
+      "name": "Tür zur Treppe",
+      "walkTo": { "x": 1840, "y": 1130 },
+      "facing": "right",
+      "verbs": { "look": [{ "type": "say", "text": "Die Tür zur Treppe." }] },
+      "exit": {
+        "room": "zimmer",
+        "spawn": "von-korridor",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.r03.geloest" }] },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s3w17" },
+              { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s4w11" }, { "flag": "k2.r08.geloest" }] },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "zeit-s4w13" },
+                  { "type": "changeRoom", "room": "lehrgang", "spawn": "von-treppe" }
+                ],
+                "else": [{ "type": "say", "text": "Hier ist noch etwas zu tun." }]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "sanare-spina-heilkunde-professorin",
+      "x": 1220,
+      "y": 440,
+      "facing": "front",
+      "walkTo": { "x": 1220, "y": 560 },
+      "visibleIf": { "flag": "zeit.s3w4" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sanare Spina. Sie zählt Löffel." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w4.suppe" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.w4.nacht" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "SCHLAFEN, Liebes. Oder leise sein.",
+                    "speaker": "sanare-spina-heilkunde-professorin"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Es wird dunkel. Bleib ruhig, wenn du willst.",
+                    "speaker": "sanare-spina-heilkunde-professorin"
+                  },
+                  { "type": "setFlag", "flag": "k2.w4.nacht" }
+                ]
+              }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "s3w4-suppe" },
+              { "type": "setFlag", "flag": "k2.w4.suppe" },
+              { "type": "setFlag", "flag": "k2.w4.nacht" },
+              { "type": "say", "text": "Suppe für alle. Danach ist es Nacht." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1560,
+      "y": 560,
+      "facing": "left",
+      "walkTo": { "x": 1460, "y": 660 },
+      "visibleIf": { "flag": "zeit.s3w4" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Professor Gutta. Er hustet nicht." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r02.geloest" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Es muss aussehen, als hätte er sie übersehen. Mich gibt es dabei nicht.",
+                "speaker": "cognitio-gutta-professor"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Ich will wissen, was sie sagen. Und wer es sagt. Schreib mir die Namen auf.",
+                "speaker": "cognitio-gutta-professor"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 770,
+      "y": 440,
+      "facing": "front",
+      "walkTo": { "x": 770, "y": 560 },
+      "visibleIf": { "flag": "zeit.s3w4" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Pergament. Die Bibliothekarin, mit Fieber." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Bitte leise. Ich habe Kopfweh, Kindchen.",
+            "speaker": "fabula-membrana-bibliothekarin"
+          }
+        ]
+      }
+    },
+    {
+      "character": "redire-cinis-der-kranke",
+      "x": 1670,
+      "y": 440,
+      "facing": "front",
+      "walkTo": { "x": 1670, "y": 560 },
+      "visibleIf": { "any": [{ "flag": "zeit.s3w4" }, { "flag": "zeit.s4w11" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Asche. Er sieht zur Tür." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r08.geloest" },
+                "then": [{ "type": "say", "text": "Er weint noch. Ich setze mich dazu." }],
+                "else": [
+                  { "type": "startDialog", "dialog": "raetsel-r08" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r08.geloest" },
+                    "then": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.splitter.jetzt" },
+                        "then": [
+                          { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                          { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                        ]
+                      },
+                      { "type": "say", "text": "Er weint." }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Er sagt nichts." }]
+          }
+        ]
+      }
+    },
+    {
+      "character": "kranke-person",
+      "x": 170,
+      "y": 440,
+      "facing": "front",
+      "walkTo": { "x": 260, "y": 560 },
+      "visibleIf": { "flag": "zeit.s3w4" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Jemand mit Decke bis zur Nase." }],
+        "talk": [{ "type": "say", "text": "Die Suppe war besser als letzte Woche.", "speaker": "kranke-person" }]
+      }
+    },
+    {
+      "character": "zweite-kranke-person",
+      "x": 1070,
+      "y": 440,
+      "facing": "front",
+      "walkTo": { "x": 1140, "y": 600 },
+      "visibleIf": { "flag": "zeit.s3w4" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Noch ein Bett, noch ein Husten." }],
+        "talk": [{ "type": "say", "text": "Nachts erzählt man ihr alles.", "speaker": "zweite-kranke-person" }]
+      }
+    },
+    {
+      "character": "sanare-spina-heilkunde-professorin",
+      "x": 1220,
+      "y": 440,
+      "facing": "left",
+      "walkTo": { "x": 1220, "y": 560 },
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sanare Spina. Sie wringt ein Tuch aus." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Er isst, er schläft, er schaut zur Tür.",
+            "speaker": "sanare-spina-heilkunde-professorin"
+          }
+        ]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 470,
+      "y": 560,
+      "facing": "right",
+      "walkTo": { "x": 590, "y": 660 },
+      "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.r02.geloest" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er geht von Bett zu Bett." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Lassen Sie sich nicht stören. Ich gehe nur von Bett zu Bett.",
+            "speaker": "ordo-cera-kommunikator"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r07",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich sehe meine Hand nicht." },
+        { "speaker": "vita", "text": "Nimm meine." }
+      ],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Lauschen und den Schritten folgen.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r07.eigen" },
+            { "type": "setFlag", "flag": "k2.r07.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "falsch", "text": "Schneller gehen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r07.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r07.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "falsch": {
+      "lines": [{ "speaker": "vita", "text": "Schritte hinter uns. Zurück zur Kreuzung." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Lauschen und den Schritten folgen.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r07.eigen" },
+            { "type": "setFlag", "flag": "k2.r07.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "falsch", "text": "Schneller gehen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r07.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r07.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

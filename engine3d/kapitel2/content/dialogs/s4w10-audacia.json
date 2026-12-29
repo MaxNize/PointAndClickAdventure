@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w10-audacia",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "audacia-ferrum-neue-freundin",
+          "text": "Wenn du Fides suchst: Der steht da. Seit Tagen steht der nur da."
+        },
+        { "speaker": "vita", "text": "Ist dir sonst jemand aufgefallen?" },
+        {
+          "speaker": "audacia-ferrum-neue-freundin",
+          "text": "Der im Krankenflügel. Kein Wort, seit Monaten. Alle sagen, das ist er gar nicht mehr."
+        }
+      ]
+    }
+  }
+}

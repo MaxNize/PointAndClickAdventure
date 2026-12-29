@@ -8,7 +8,7 @@ Unten heißt **Grundspiel**, was unter der Schicht liegt. Für Kapitel 1 ist das
 
 ## Einrichten
 
-- `over: "hauptspiel"` am Eintrag des Kapitels in [`tools/lib/games.mjs`](../../tools/lib/games.mjs). Unter diesem Spiel darf noch eine Schicht liegen, mehr nicht.
+- `over: "hauptspiel"` am Eintrag des Kapitels in [`tools/lib/games.mjs`](../../tools/lib/games.mjs). Unter diesem Spiel dürfen noch zwei Schichten liegen, mehr nicht.
 - `schicht.json` neben dem Ordner `content/` des Kapitels:
 
 ```json schicht
@@ -21,14 +21,15 @@ Unten heißt **Grundspiel**, was unter der Schicht liegt. Für Kapitel 1 ist das
 
 ## Mehrere Schichten
 
-Höchstens drei Spiele liegen übereinander, zum Beispiel ein Kapitel über `kapitel1` über `hauptspiel` (`game.layer-depth`). Sie werden von unten nach oben zusammengeführt, je zwei nach den Regeln dieser Seite. Was dabei herauskommt, ist für die nächste Schicht das Grundspiel.
+Höchstens vier Spiele liegen übereinander, zum Beispiel zwei weitere Kapitel über `kapitel1` über `hauptspiel` (`game.layer-depth`). Sie werden von unten nach oben zusammengeführt, je zwei nach den Regeln dieser Seite. Was dabei herauskommt, ist für die nächste Schicht das Grundspiel.
 
-- **Es gilt immer genau eine Ebene:** vor dem ersten Flag das unterste Spiel, zwischen den Flags die mittlere Schicht, danach die obere. Ausgenommen ist, was die Tabelle unten „immer“ nennt.
-- **`start` der oberen Schicht nennt auch das `since` der mittleren.** Sonst gäbe deren Startraum ihren Anfang noch einmal, und Gegenstände lägen doppelt im Inventar. Fehlt es, meldet sich `layer.invalid` mit dem Namen des Flags. Flags mit `counter.` und `scale.` darf nur der `start` der obersten Schicht nennen.
-- **Ein Raum der mittleren Schicht zählt für die obere als Raum des Grundspiels:** Sie ergänzt ihn und stellt [Beigaben](#beigaben) hinein, `base.json` und Lampen bleiben, wie sie sind.
-- **Beigaben beider Schichten im selben Raum** wachsen zusammen. Denselben Schlüssel gibt es nur einmal (`room3d.duplicate-key`).
+- **Es gilt immer genau eine Ebene:** vor dem ersten Flag das unterste Spiel, danach die oberste Schicht, deren `since` gesetzt ist. Ausgenommen ist, was die Tabelle unten „immer“ nennt.
+- **`start` einer Schicht nennt das `since` jeder Schicht darunter,** nicht nur der nächsten. Sonst gäbe deren Startraum ihren Anfang noch einmal, und Gegenstände lägen doppelt im Inventar. Für jedes, das fehlt, meldet sich `layer.invalid` mit dem Namen des Flags. Flags mit `counter.` und `scale.` darf nur der `start` der obersten Schicht nennen.
+- **Ein Raum einer Schicht zählt für jede darüber als Raum des Grundspiels:** Sie ergänzt ihn und stellt [Beigaben](#beigaben) hinein, `base.json` und Lampen bleiben, wie sie sind.
+- **Beigaben mehrerer Schichten im selben Raum** wachsen zusammen. Denselben Schlüssel gibt es nur einmal (`room3d.duplicate-key`).
 - **Fehlt eine `schicht.json`,** nennt `layer.invalid` ihren Pfad, und das Spiel startet nicht. Liegen Spiele im Kreis übereinander, meldet sich `game.layer-loop`.
-- Zum Prüfen gibt es ein winziges drittes Spiel in `e2e/fixtures/pruefspiel/`. Nur Tests laden es.
+- Zum Prüfen gibt es zwei winzige Spiele als dritte und vierte Ebene, `pruefspiel/` und `pruefspiel-oben/` in `e2e/fixtures/`. Nur Tests laden sie.
+- **Der Browser hat für jede Ebene unter dem Spiel ein festes Paar von Aliasen** (`@base…`, `@bottom…`, `@ground…` in `tools/lib/alias.mjs`), denn Vite sammelt Dateien nur über feste Pfade ein. Wer die Grenze ändert, ergänzt auch dort, in `src/app/gameFiles.ts` und in `src/world/worldFiles.ts` ein Paar.
 
 ## Inhalt
 
@@ -89,7 +90,7 @@ Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `exit.if`, `exit.
 
 ## 3D-Seite
 
-Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `figuren.json`, `effekte.json` und `szenen.json` haben. Sie zählen nicht zum gebackenen Licht. Gleichnamige Dateien wachsen Abschnitt für Abschnitt zusammen, denselben Schlüssel gibt es nur auf einer Seite (`room3d.duplicate-key`). Jede andere Datei dort, auch `base.json`, ist ein Fehler (`game.base-light`), ebenso in `sounds.json`, `cameras.json` und `figuren.json` jeder Abschnitt, der nicht dorthin gehört, etwa eine Lampe. 3D-Einträge beider Seiten gelten unabhängig von `since`: Was erst im Kapitel wirken soll, braucht eine eigene Bedingung. In `effekte/stimmungen.json` und `effekte/farbwelten.json` gelten die Einträge beider Seiten, die Regeln der Schicht folgen auf die des Grundspiels. Bei den [Farbwelten](farbwelten.md) gewinnt die letzte erfüllte Regel, also das Kapitel.
+Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `figuren.json`, `effekte.json` und `szenen.json` haben. Sie zählen nicht zum gebackenen Licht. Gleichnamige Dateien wachsen Abschnitt für Abschnitt zusammen, denselben Schlüssel gibt es nur auf einer Seite (`room3d.duplicate-key`). Jede andere Datei dort, auch `base.json`, ist ein Fehler (`game.base-light`), ebenso in `sounds.json`, `cameras.json` und `figuren.json` jeder Abschnitt, der nicht dorthin gehört, etwa eine Lampe. 3D-Einträge beider Seiten gelten unabhängig von `since`: Was erst im Kapitel wirken soll, braucht eine eigene Bedingung. Schneefall des Grundspiels hört im Kapitel auf, wenn `effekte.json` der Schicht seinen Emitter mit `emit` schaltet, unter `when` mit dem Gegenteil von `since`. In `effekte/stimmungen.json` und `effekte/farbwelten.json` gelten die Einträge beider Seiten, die Regeln der Schicht folgen auf die des Grundspiels. Bei den [Farbwelten](farbwelten.md) gewinnt die letzte erfüllte Regel, also das Kapitel.
 
 ### Figuren nur für das Kapitel
 

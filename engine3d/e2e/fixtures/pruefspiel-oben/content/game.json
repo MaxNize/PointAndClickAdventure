@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "title": "Prüfspiel oben",
+  "startRoom": "pruefspiel-dachboden",
+  "startSpawn": "start",
+  "player": "vita",
+  "defaults": { "look": "Nichts.", "useItem": "Nein.", "give": "Nein.", "combine": "Nein." },
+  "text": { "minMs": 1500, "msPerChar": 70 }
+}

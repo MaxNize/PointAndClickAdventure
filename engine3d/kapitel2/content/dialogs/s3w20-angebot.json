@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-angebot",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "aeternitas-marmor-gruenderin",
+          "text": "Da ist sie ja. Setz dich, Kind. Wir haben mit dem Essen gewartet."
+        }
+      ]
+    }
+  }
+}
