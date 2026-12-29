@@ -74,7 +74,7 @@ test("FA-E-40: Beginnt das Spiel in einem Raum ohne eigenes Licht, übersetzen s
   assert.deepEqual([material.envNode === envNode, material.bakedNode === bakedNode, material.version], [true, true, version]);
 });
 
-test("FA-E-60: Die Fassung mit Schnee nimmt dasselbe gebackene Licht wie das gewöhnliche Material, auch wenn das Licht die Figur schon kennt, und umgekehrt", async (t) => {
+test("FA-E-82: Die Fassung mit Schnee nimmt dasselbe gebackene Licht wie das gewöhnliche Material, auch wenn das Licht die Figur schon kennt, und umgekehrt", async (t) => {
   const NAMES = ["figur-hell", "figur-stoff"] as const, library = createLibrary(), figure = new Group(), person = new Group(), skeleton = new Skeleton([new Bone()]);
   for (const name of NAMES) { const mesh = new SkinnedMesh(new BoxGeometry(), library.get(name)); mesh.bind(skeleton); mesh.visible = false; person.add(mesh); }
   figure.add(person);

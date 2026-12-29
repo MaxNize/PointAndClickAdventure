@@ -9,13 +9,13 @@ import figureSnow, { FALL_SEC, GROW_SEC } from "./index.ts";
 
 const GUEST = "figur-gast", MOST = 0.5, OUTSIDE = 9;
 const snow = () => { let amount = 0, clears = 0; return { get amount() { return amount; }, get clears() { return clears; }, set(n: number) { amount = n; }, clear() { amount = 0; clears++; }, prepare() {} }; };
-/** Hof mit zwei Flächen von x 0 bis 4: vorn liegt mehr als hinten */
-function yard({ resumed = false, figures = [MOST, 0.2] as (number | undefined)[] } = {}) {
+/** Hof mit zwei Flächen von x 0 bis 4: vorn (z 0 bis 4) liegt mehr als hinten (z 4 bis 8) */
+function yard({ resumed = false, figures = [MOST, 0.2] as (number | undefined)[], id = "hof" } = {}) {
   const events = createEventBus<SceneEvents>(), host = { clock: 0 }, drives = { on: true }, group = { visible: true };
   const people = new Map([PLAYER, GUEST].map((key) => [key, { root: new Object3D(), snow: snow() }]));
   const room = {
-    id: "hof", group, def: { characters: [{ character: "gast" }] }, drives: { isOn: () => drives.on }, frame: { toPlan: (v: Vector3) => [v.x, v.z] },
-    world: { emitters: Object.fromEntries(figures.map((most, i) => [`schnee-${i}`, { effect: "snow", area: [[0, i * 4], [4, 4]], ...(most === undefined ? {} : { figures: most }) }])) },
+    id, group, def: { characters: [{ character: "gast" }] }, drives: { isOn: () => drives.on }, frame: { toPlan: (v: Vector3) => [v.x, v.z] },
+    world: { emitters: Object.fromEntries(figures.map((most, i) => [`schnee-${i}`, { effect: "snow", area: [[0, i * 4], [4, i * 4 + 4]], ...(most === undefined ? {} : { figures: most }) }])) },
   }, stage = { active: room as { id: string } };
   const feature = figureSnow({ stage, events, host, resumed, actor: (key: string) => people.get(key) } as unknown as WorldContext), part = feature.room!(room as unknown as StageRoom) as { update(): void } | undefined;
   /** `play`: vergeht dabei Spielzeit? */
@@ -26,7 +26,26 @@ function yard({ resumed = false, figures = [MOST, 0.2] as (number | undefined)[]
 }
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a.toFixed(3)} statt ${b}`);
 
-test("FA-E-60: Schnee wächst im Freien in 60 s gleichmäßig bis zur vollen Menge, bei jeder Bildrate gleich", () => {
+// Das Kriterium selbst, mit seinen Zahlen. Den Raum kennt kein Code: Er besteht nur aus Daten.
+test("FA-E-82: 2 Flächen, Menge 0,5: nach 60 s liegt in jeder Fläche 0,5 und außerhalb 0, bei 30 und 120 Bildern je Sekunde", () => {
+  for (const fps of [30, 120]) for (const z of [2, 6]) {
+    const { me, guest, run } = yard({ figures: [0.5, 0.5], id: "weiterer-raum" });
+    me.root.position.z = z; guest.root.position.x = OUTSIDE;
+    run(60, { fps });
+    near(me.snow.amount, 0.5); assert.equal(guest.snow.amount, 0);
+  }
+});
+
+test("FA-E-82: Nach einem Raumwechsel trägt die Spielfigur nach höchstens 1,5 s nichts mehr, auch bei voller Menge", () => {
+  for (const fps of [30, 120]) for (const passage of [undefined, { how: "schnitt" }]) {
+    const { me, run, leave } = yard({ figures: [1] });
+    run(60, { fps }); near(me.snow.amount, 1);
+    leave(passage); run(1.5, { fps, play: false });
+    assert.equal(me.snow.amount, 0);
+  }
+});
+
+test("FA-E-82: Schnee wächst im Freien in 60 s gleichmäßig bis zur vollen Menge, bei jeder Bildrate gleich", () => {
   for (const fps of [30, 120]) {
     const { me, guest, run } = yard();
     run(GROW_SEC / 2, { fps }); near(me.snow.amount, MOST / 2); near(guest.snow.amount, MOST / 2);
@@ -34,13 +53,13 @@ test("FA-E-60: Schnee wächst im Freien in 60 s gleichmäßig bis zur vollen Men
   }
 });
 
-test("FA-E-60: Ohne Spielzeit (Menü, Titel, angehaltenes Bild) wächst nichts", () => {
+test("FA-E-82: Ohne Spielzeit (Menü, Titel, angehaltenes Bild) wächst nichts", () => {
   const { me, run } = yard();
   run(10); const { amount } = me.snow;
   run(GROW_SEC, { play: false }); assert.equal(me.snow.amount, amount);
 });
 
-test("FA-E-60: Schnee sammelt nur, wer in der Fläche steht und zu sehen ist. Wer hinausgeht, behält seinen, auch wenn es aufhört zu schneien", () => {
+test("FA-E-82: Schnee sammelt nur, wer in der Fläche steht und zu sehen ist. Wer hinausgeht, behält seinen, auch wenn es aufhört zu schneien", () => {
   const { me, guest, run, drives, group } = yard();
   guest.root.visible = false; me.root.position.x = OUTSIDE;
   run(10); assert.equal(me.snow.amount, 0); assert.equal(guest.snow.amount, 0);
@@ -50,14 +69,14 @@ test("FA-E-60: Schnee sammelt nur, wer in der Fläche steht und zu sehen ist. We
   drives.on = true; group.visible = false; run(10); assert.equal(me.snow.amount, 0.1);
 });
 
-test("FA-E-60: Nach dem Laden eines Spielstands trägt jeder draußen gleich die volle Menge, im neuen Spiel nicht", () => {
+test("FA-E-82: Nach dem Laden eines Spielstands trägt jeder draußen gleich die volle Menge, im neuen Spiel nicht", () => {
   const saved = yard({ resumed: true }), fresh = yard();
   for (const { run } of [saved, fresh]) run(1 / 30, { play: false });
   assert.deepEqual([saved.me.snow.amount, saved.guest.snow.amount, fresh.me.snow.amount], [MOST, MOST, 0]);
   saved.leave({ how: "schnitt" }); saved.stage.active = saved.room; saved.run(1); near(saved.me.snow.amount, MOST / GROW_SEC);
 });
 
-test("FA-E-60: Wer drinnen ankommt, trägt nichts: mit Schnitt oder Blende sofort, durch eine Tür fällt es ohne Sprung ab", () => {
+test("FA-E-82: Wer drinnen ankommt, trägt nichts: mit Schnitt oder Blende sofort, durch eine Tür fällt es ohne Sprung ab", () => {
   const cut = yard(), door = yard();
   for (const { run } of [cut, door]) run(GROW_SEC);
   cut.leave({ how: "schnitt" }); assert.equal(cut.me.snow.amount, 0); assert.equal(cut.me.snow.clears, 1);
@@ -69,13 +88,13 @@ test("FA-E-60: Wer drinnen ankommt, trägt nichts: mit Schnitt oder Blende sofor
   const same = yard(); same.run(10); same.events.emit("transit", { phase: "threshold", from: "hof", to: "hof", passage: { how: "schnitt" } }); assert.ok(same.me.snow.amount > 0);
 });
 
-test("FA-E-60: Der Schnee springt beim Anwachsen nie, auch nicht nach einem Schnitt der Kamera", () => {
+test("FA-E-82: Der Schnee springt beim Anwachsen nie, auch nicht nach einem Schnitt der Kamera", () => {
   const { me, run, events } = yard(), least = MOST / GROW_SEC / 30 + 1e-9;
   assert.ok(run(20) <= least); const { amount } = me.snow;
   events.emit("caughtUp", {}); assert.equal(me.snow.amount, amount); assert.ok(run(5) <= least);
 });
 
-test("FA-E-60: Steht nach dem Überspringen alles am Ziel, ist auch der Schnee in demselben Bild ab, der hinter der Tür noch fiel", () => {
+test("FA-E-82: Steht nach dem Überspringen alles am Ziel, ist auch der Schnee in demselben Bild ab, der hinter der Tür noch fiel", () => {
   const { me, guest, run, leave, events, feature } = yard();
   run(GROW_SEC); leave(); run(0.1, { play: false }); assert.ok(me.snow.amount > 0, "er fällt noch");
   events.emit("caughtUp", {}); assert.equal(me.snow.amount, 0); assert.equal(me.snow.clears, 1); assert.equal(guest.snow.amount, MOST);
@@ -84,4 +103,4 @@ test("FA-E-60: Steht nach dem Überspringen alles am Ziel, ist auch der Schnee i
   feature.dispose!();
 });
 
-test("FA-E-60: Ein Raum ohne „figures“ hat nichts zu tun", () => { assert.equal(yard({ figures: [undefined, 0] }).part, undefined); });
+test("FA-E-82: Ein Raum ohne „figures“ hat nichts zu tun", () => { assert.equal(yard({ figures: [undefined, 0] }).part, undefined); });

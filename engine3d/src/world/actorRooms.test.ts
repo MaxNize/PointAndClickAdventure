@@ -115,7 +115,7 @@ test("FA-E-35: Figuren je Raum: Nach dem Gehen hält niemand sie fest, und zweim
 /** Dieselbe Welt, in der Werkstatt schneit es */
 const snowing = new Map([...worlds].map(([id, w]) => [id, id === ROOM ? { ...w, emitters: { ...w.emitters, schnee: { effect: "snow" as const, node: "emit:x", rate: 1, figures: 0.5 } } } : w]));
 
-test("FA-E-60: Eine Figur kommt erst in die Szene, wenn feststeht, wo auf ihr Schnee liegen kann. Bricht der Raum davor ab, bleibt nichts von ihr", async (t) => {
+test("FA-E-82: Eine Figur kommt erst in die Szene, wenn feststeht, wo auf ihr Schnee liegen kann. Bricht der Raum davor ab, bleibt nichts von ihr", async (t) => {
   const { stage, actors, things, root } = await setup(t, snowing), { root: fresh, clips } = body(), before = root.children.length;
   let freed = 0;
   fresh.traverse((o) => { if ((o as Mesh).isMesh) { ((o as Mesh).material as Material).name = "mat:figur-stoff"; (o as Mesh).geometry.addEventListener("dispose", () => { freed++; }); } });
@@ -129,7 +129,7 @@ test("FA-E-60: Eine Figur kommt erst in die Szene, wenn feststeht, wo auf ihr Sc
   assert.ok(names.some((n) => n.startsWith("Schneefläche")) && root.children.length > before);
 });
 
-test("FA-E-60: Beim ersten Schnee übersetzt die Grafik nichts mehr: Der Gast trägt seine Fassung schon, die Spielfigur hält ihre bereit", async (t) => {
+test("FA-E-82: Beim ersten Schnee übersetzt die Grafik nichts mehr: Der Gast trägt seine Fassung schon, die Spielfigur hält ihre bereit", async (t) => {
   const plain = await setup(t); assert.equal(plain.actors.view("player")!.snow, undefined, "ohne solchen Raum gibt es keinen");
   const { gpu, stage, actors, come, root } = await setup(t, snowing), spare: Object3D[] = [];
   const names = () => { const all = new Set<string>(); root.traverse((o) => { const m = (o as Mesh).material as Material | undefined; if (m?.name.endsWith("-schnee")) all.add(m.name); }); return all.size; };
@@ -140,4 +140,16 @@ test("FA-E-60: Beim ersten Schnee übersetzt die Grafik nichts mehr: Der Gast tr
   // Wie das Aufwärmen: Ausgeblendetes einmal mitzeichnen
   for (const o of spare) o.visible = true; await gpu.compile(); gpu.draw(); for (const o of spare) o.visible = false;
   assert.deepEqual(await gpu.count(async () => { for (const key of ["player", `figur-${GUEST}`]) actors.view(key, ROOM)!.snow!.set(0.5); await gpu.compile(); gpu.draw(); }), NOTHING);
+});
+
+test("FA-E-82: Schneit es ohne `figures`, ändert sich an keiner Figur ein Material", async (t) => {
+  const bare = new Map([...snowing].map(([id, w]) => [id, id === ROOM ? { ...w, emitters: { ...w.emitters, schnee: { effect: "snow" as const, node: "emit:x", rate: 1 } } } : w]));
+  const { stage, actors, come, root } = await setup(t, bare);
+  const worn = () => { const all = new Map<Mesh, Material>(); root.traverse((o) => { const m = o as Mesh; if (m.isMesh) all.set(m, m.material as Material); }); return all; };
+  const before = worn();
+  await come(); stage.setActive(ROOM); actors.refresh(); actors.update(0.1);
+  for (const key of ["player", `figur-${GUEST}`]) assert.equal(actors.view(key, ROOM)!.snow, undefined, key);
+  const after = worn();
+  assert.equal([...before].filter(([mesh, material]) => after.get(mesh) !== material).length, 0);
+  assert.ok([...after].every(([mesh, material]) => !material.name.endsWith("-schnee") && !mesh.geometry.hasAttribute(SNOW_BED)));
 });
