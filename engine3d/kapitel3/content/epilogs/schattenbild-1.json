@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenbild-1",
+  "pictures": {
+    "weg": { "figures": [{ "figure": "frau", "shades": [{ "as": "filled" }] }] },
+    "bitte": { "figures": [{ "figure": "frau-kniet", "shades": [{ "as": "filled" }] }] },
+    "still": { "figures": [{ "figure": "frau-kniet", "shades": [{ "as": "golden" }] }] }
+  },
+  "steps": [
+    { "picture": "weg", "text": "Eine Frau geht jeden Morgen denselben Weg." },
+    { "picture": "bitte", "text": "Sie bittet um wenig. Sie bittet jeden Tag." },
+    { "picture": "bitte", "text": "„Nur noch einmal, Cognitio. Morgen geht es mir besser.“" },
+    { "picture": "still", "text": "Sie nannten sie schwermütig. Eines Morgens blieb sie knien, und es glänzte." }
+  ],
+  "after": []
+}
