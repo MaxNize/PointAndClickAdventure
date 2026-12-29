@@ -1,6 +1,7 @@
 // Was nach dem Bestätigen läuft (FA-E-68): Reihenfolge an der Grenze, Klicks in „gelöst“, Stände mit älterer Grenze, Szenen mit Brett.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { memorySaveStore } from "../save/saveStore.ts";
 import { board, OPEN, set, start } from "./testBoard.mjs";
 
 const say = (text) => ({ type: "say", text });
@@ -47,6 +48,58 @@ test("FA-E-68: Stand mit 3 oder 4 Fehlern, Grenze danach von 5 auf 3 gesenkt: Mi
     g.confirm();
     assert.deepEqual([g.wrong(), g.count("gescheitert")], [1, 1], "Danach zählt es wieder von vorn");
   }
+});
+
+/** Öffnet und bestätigt `times`-mal falsch. Rückgabe: wie oft „Hilfe“ und „falsch“ liefen */
+function fail(g, times) {
+  const before = [g.count("hilfe"), g.count("falsch")];
+  for (let i = 0; i < times; i++) {
+    if (!g.open()) g.rt.runEffects([OPEN]);
+    g.lay("z2", "z1", "z3");
+    assert.equal(g.confirm(), true);
+  }
+  return [g.count("hilfe") - before[0], g.count("falsch") - before[1]];
+}
+const again = (flag) => [{ type: "clearFlag", flag }, set(flag)];
+const helps = (count) => board({ wrong: again("falsch"), limit: { count, effects: again("hilfe") } });
+/** Stand nach `errors` Fehlern mit Grenze `from`, gesichert und mit Grenze `to` geladen */
+function reload(errors, from, to) {
+  const store = memorySaveStore(), g = start(helps(from), { store });
+  const ran = fail(g, errors)[0];
+  if (g.open()) g.send("closeBoard");
+  assert.equal(g.send("save"), true);
+  const h = start(helps(to), { store });
+  assert.equal(h.send("load"), true);
+  return { ran, h };
+}
+
+test("FA-E-70: Grenze ohne „reset“ gesenkt: Im alten Stand läuft „Hilfe“ beim nächsten Fehler, danach nie mehr", () => {
+  for (const errors of [3, 4]) {
+    const { ran, h } = reload(errors, 5, 3);
+    assert.deepEqual([ran, fail(h, 1), fail(h, 3)], [0, [1, 0], [0, 3]], `${errors} Fehler`);
+  }
+  const { ran, h } = reload(5, 5, 3);
+  assert.deepEqual([ran, fail(h, 3)], [1, [0, 3]], "Lief sie schon, läuft sie nicht noch einmal");
+});
+
+test("FA-E-70: Grenze ohne „reset“ erhöht: Lief „Hilfe“ schon, läuft sie nie wieder, sonst einmal an der neuen Grenze", () => {
+  const after = reload(3, 3, 5);
+  assert.deepEqual([after.ran, after.h.rt.state.flags.has("board.ablage.limit"), fail(after.h, 4)], [1, true, [0, 4]]);
+  const before = reload(2, 3, 5);
+  assert.deepEqual([before.ran, fail(before.h, 2), fail(before.h, 1), fail(before.h, 2)], [0, [0, 2], [1, 0], [0, 2]]);
+  after.h.send("closeBoard");
+  after.h.rt.runEffects([{ type: "resetBoard", board: "ablage" }]);
+  assert.deepEqual(fail(after.h, 5), [1, 4], "„resetBoard“ löscht auch das");
+});
+
+test("FA-E-68: „board.<id>.limit“ gilt schon, wenn die Folgen der Grenze laufen, mit „reset“ gibt es das Flag nie", () => {
+  const read = { type: "if", cond: { flag: "board.ablage.limit" }, then: [set("gilt")] };
+  const seen = [undefined, true].map((reset) => {
+    const g = start(board({ limit: { count: 1, ...(reset && { reset }), effects: [read] } }));
+    fail(g, 1);
+    return [g.count("gilt"), g.rt.state.flags.has("board.ablage.limit")];
+  });
+  assert.deepEqual(seen, [[1, true], [0, false]]);
 });
 
 test("FA-E-68: Wechselt eine Sequenz den Raum, auch über ein Gespräch, läuft dessen onEnter mitten in ihr. Ein Gespräch allein ist dann zu", () => {

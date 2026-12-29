@@ -57,6 +57,9 @@ test("FA-E-68: content.flag-never-set für einen Stand, den es auf diesem Brett 
   for (const flag of ["at.z1.p4", "wrong.1", "solved"]) assert.deepEqual(reads(flag), [], flag);
   for (const flag of ["at.z1.p9", "at.z9.p1", "turn.z1.1", "wrong.2"]) only(reads(flag), /^content\.flag-never-set \S+room\.json/);
   only(reads("solved", [RESET]), /^content\.flag-never-set/);
+  const atLimit = (limit) => found(board({ limit }), { effects: [OPEN, { type: "if", cond: { flag: "board.ablage.limit" }, then: [] }] });
+  assert.deepEqual(atLimit({ count: 2, effects: [] }), []);
+  for (const limit of [undefined, { count: 2, reset: true, effects: [] }]) only(atLimit(limit), /^content\.flag-never-set \S+room\.json/);
 });
 
 const talk = (effects, options) => (f) => {

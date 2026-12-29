@@ -5,7 +5,7 @@ import type { EffectContext, EffectOf, Outcome, SpawnRunner } from "../effects/t
 import type { CommandResult } from "../runtime/commands.ts";
 import type { GameState } from "../runtime/state.ts";
 import type { Board } from "../schema/index.ts";
-import { boardPrefix, changesTo, laidOf, mostWrong, solvedFlag, wrongCount, wrongFlag } from "../state/boards.ts";
+import { boardPrefix, changesTo, laidOf, limitFlag, mostWrong, solvedFlag, wrongCount, wrongFlag } from "../state/boards.ts";
 import { evalCondition } from "../state/conditions.ts";
 import { judge, keepPrefix, type Laid } from "./rules.ts";
 
@@ -53,10 +53,10 @@ function createSession(ctx: EffectContext, board: string, sub: ReturnType<SpawnR
   };
 
   /**
-   * Ist mit dem `n`-ten Fehler die Grenze erreicht? Mit `reset` steht die volle Zahl nur in Ständen aus Inhalt mit höherer Grenze,
-   * dann zählt auch mehr. Ohne `reset` könnten ihre Folgen schon gelaufen sein.
+   * Ist mit dem `n`-ten Fehler die Grenze erreicht? Mehr als `count` gibt es in Ständen aus Inhalt mit höherer Grenze. Ohne `reset`
+   * laufen die Folgen nur einmal, auch wenn neuer Inhalt die Grenze hebt oder senkt.
    */
-  const reached = ({ limit }: Board, n: number) => (limit && (limit.reset ? n >= limit.count : n === limit.count) ? limit : undefined);
+  const reached = ({ limit }: Board, n: number) => (limit && n >= limit.count && (limit.reset || !state.flags.has(limitFlag(board))) ? limit : undefined);
 
   /** Ein Fehler, egal wie viele Stücke falsch liegen. Über `limit.count` hinaus zählt keiner mehr, dann läuft wieder `wrong`. */
   function miss(now: Board): void {
@@ -64,6 +64,7 @@ function createSession(ctx: EffectContext, board: string, sub: ReturnType<SpawnR
     if (n <= mostWrong(now)) world.setFlag(wrongFlag(board, n));
     if (now.after === "prefix") lay((laid) => keepPrefix(now, laid));
     if (limit?.reset) wipe(ctx, board);
+    else if (limit) world.setFlag(limitFlag(board));
     if (limit || now.after === "end") shutBoard(ctx);
     sub.run(limit ? limit.effects : now.wrong);
   }

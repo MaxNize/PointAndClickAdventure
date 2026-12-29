@@ -27,7 +27,7 @@ export type Uses = {
   timed: Array<{ type: "startClock" | "stopClock"; clock: string; file: string; where: string }>;
   /** Stellen mit `openBoard` und `resetBoard` */
   boards: Array<{ type: "openBoard" | "resetBoard"; board: string; file: string; where: string }>;
-  /** `setFlag`, dazu `advance` je Station des Zählers, die Effekte der Waage `startClock` und `openBoard`. Nur diese Stellen zählen für `content.flag-never-set`. */
+  /** `setFlag`, dazu `advance` je Station des Zählers, die Effekte der Waage, `startClock` und `openBoard`. Nur diese Stellen zählen für `content.flag-never-set`. */
   flagsSet: FlagSite[];
   /** `clearFlag`, dazu `resetCounter` je Station des Zählers, die Effekte der Waage, der Sanduhr und des Bretts */
   flagsCleared: FlagSite[];
