@@ -1,5 +1,5 @@
 // Prüft die nahen Ansichten eines Raums (`near` in cameras.json, FA-E-41): Wo sie stehen dürfen, dass nie zwei zugleich gelten, dass die
-// Kamera ruhig hin und zurück kommt, und dass dort jedes Ziel zu sehen und groß genug ist. Regeln: docs/vertrag/kamera.md.
+// Kamera ruhig hin, zurück und von einer zur anderen kommt, und dass dort jedes Ziel zu sehen und groß genug ist. Regeln: docs/vertrag/kamera.md.
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 import type { Condition, Room } from "@engine/core/schema/index.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
@@ -80,19 +80,34 @@ function misplaced([name, { follow }]: Near, { annex = {} }: Room3D): string | u
   return follow && "die nahe Ansicht steht still, „follow“ gilt dort nicht";
 }
 
+const viewIn = ({ position, target, fov }: RoomCamera) => viewOf(position, target, fov);
+/** Die erste Fahrt, die nicht ruhig in `RIDE_MOST` zu schaffen ist: zur Standardansicht und zurück, dann zwischen zwei nahen Ansichten */
+function slowRide([, camera]: Near, others: readonly Near[], home: ReturnType<typeof numbersOf>): string | undefined {
+  const close = only(viewIn(camera)), ways = [["hin", STANDARD, close], ["zurück", close, STANDARD], ...others.flatMap(([name, other]) => {
+    const there = only(viewIn(other));
+    return [[`von „${name}“ hierher`, there, close], [`von hier zu „${name}“`, close, there]] as const;
+  })] as const;
+  for (const [way, from, to] of ways) {
+    const { calm, sec } = nearRide(resting(from), to, home);
+    if (!calm || sec > RIDE_MOST) return `die Fahrt ${way} bräuchte ${calm ? sec.toFixed(1) : "über 10"} s, um ruhig zu bleiben, erlaubt sind ${RIDE_MOST}. ${way === "hin" || way === "zurück" ? "Die Ansicht weiter weg stellen oder „fov“ näher an der Standardansicht wählen" : "Beide Ansichten näher zusammenlegen"}`;
+  }
+  return undefined;
+}
+
 export function checkNear({ room, origins }: ComposedRoom, def: Room): Issue[] {
   const issues: Issue[] = [], all = nearOf(room), boxes = room.assets.flatMap(boxesOf), known = Object.keys(def.hotspots ?? {});
-  const { position, target, fov } = standardView(room), home = numbersOf(viewOf(position, target, fov));
+  const home = numbersOf(viewIn(standardView(room)));
   for (const [i, near] of all.entries()) {
     const [name, camera] = near, { when, at = [] } = camera.near;
     const add = (code: string, path: string, message: string) => void issues.push({ level: "error", code, file: origins.get(`cameras.${name}`) ?? `world3d/${room.id}/cameras.json`, path: `cameras.${name}.near${path}`, message });
     const wrong = misplaced(near, room);
     if (wrong) { add("room3d.near-view", "", `${wrong}. „near“ braucht eine eigene Ansicht`); continue; }
+    const mark = atoms(when).find((n) => n.startsWith("f:szene."));
+    if (mark) add("room3d.invalid", ".when", `„${mark.slice(2)}“ gilt hier nie: Eine nahe Ansicht richtet sich nur nach dem Spielstand, Marken und laufende Szenen stehen nicht darin. Setz im Ablauf ein eigenes Flag`);
     const twin = all.slice(0, i).find((other) => meets(other[1].near.when, when) && shareSpot(other, near, def));
     if (twin) add("room3d.near-overlap", ".when", `kann zugleich mit „${twin[0]}“ gelten. Mit „not“ trennen oder andere Hotspots unter „at“ nennen`);
-    const close = only(viewOf(camera.position, camera.target, camera.fov)), rides = [["hin", nearRide(resting(STANDARD), close, home)], ["zurück", nearRide(resting(close), STANDARD, home)]] as const;
-    const slow = rides.find(([, r]) => !r.calm || r.sec > RIDE_MOST);
-    if (slow) add("room3d.near-jerky", "", `die Fahrt ${slow[0]} bräuchte ${slow[1].calm ? slow[1].sec.toFixed(1) : "über 10"} s, um ruhig zu bleiben, erlaubt sind ${RIDE_MOST}. Die Ansicht weiter weg stellen oder „fov“ näher an der Standardansicht wählen`);
+    const slow = slowRide(near, all.slice(0, i).filter((other) => !misplaced(other, room)), home);
+    if (slow) add("room3d.near-jerky", "", slow);
     at.forEach((hotspot, n) => {
       if (!known.includes(hotspot)) return add("room3d.hotspot-unknown", `.at[${n}]`, `Hotspot „${hotspot}“ gibt es im Raum nicht. ${suggest(hotspot, known)}`);
       const bad = wrongWith(hotspot, camera, boxes);

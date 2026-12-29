@@ -42,9 +42,9 @@ const director: Feature = (ctx) => {
   const { state } = ctx.host.runtime;
   let riding = false, /** Bild, auf dem ein Wechsel ohne Tür endet, wenn es nicht die Ansicht des Raums ist */ arrival: Shot | undefined;
   const follow = createFollowCamera();
-  /** Nahe Ansicht, die jetzt gelten soll */
+  /** Nahe Ansicht, die jetzt gelten soll. Lädt der Raum hinter einer Tür noch, steht die Figur im Kern schon dort: Bis er zu sehen ist, bleibt, was gilt. */
   const nearNow = (loaded = false): NearGoal | undefined => {
-    const { frame, view: standard, world, def } = stage.active, name = nearWanted(world, def, state, follow.near.wanted, loaded);
+    const { id, frame, view: standard, world, def } = stage.active, name = state.room === id ? nearWanted(world, def, state, follow.near.wanted, loaded) : follow.near.wanted;
     return name === undefined ? undefined : { name, goal: standardGoal(frame, { ...standard, ...world.cameras[name]!, follow: { center: 0, deadZone: 0, factor: 0 } }) };
   };
   /** Neu ansetzen, genau auf der Standardansicht, `near` gleich auf der nahen. Hier zählt der Ort im Kern: Dort endet auch die Türfahrt, außer der Raum hat eine `einfahrt`. */

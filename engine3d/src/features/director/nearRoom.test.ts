@@ -5,7 +5,8 @@ import { GAMES } from "../../../tools/lib/games.mjs";
 import { loadGame } from "../../world/loadGame.ts";
 import type { Room3D } from "../../world/schema.ts";
 import { playWorld } from "../../world/testPassages.ts";
-import { direct } from "./scenes/testScenes.ts";
+import { LIMITS, type Pose } from "./scenes/calm.ts";
+import { calmOfFrames, direct } from "./scenes/testScenes.ts";
 
 type Context = Parameters<typeof direct>[0];
 const { content, worlds } = loadGame(GAMES.kapitel1), ROOM = "pruefungssaal", SAAL = worlds.get(ROOM)!, TABLE = SAAL.cameras.pruefungstisch!;
@@ -57,6 +58,40 @@ test("FA-E-41: Aus der Nähe durch die Tür schneidet sie zuerst auf die Standar
   play.begin({ type: "changeRoom", room: "korridor", spawn: Object.keys(content.rooms.get("korridor")!.def.spawns)[0]! });
   play.step();
   assert.ok(play.log[0]?.startsWith("start") && play.wide(), `${play.log[0]}, z ${play.z()}, ${play.camera.fov}°`);
+});
+
+test("FA-E-41: Lädt der Raum hinter der Tür noch, bleibt das Bild, wie es ist: Der Ort im neuen Raum zählt im alten nicht", (t) => {
+  const [spawn, { x, y }] = Object.entries(content.rooms.get("korridor")!.def.spawns)[0]!, far = { x: 500, y: 760 };
+  // Dieselben Zahlen lägen im Prüfungssaal am Tisch (`spawn`) oder weit weg davon (`far`).
+  for (const [from, to] of [[AT_TABLE, far], [AT_TABLE, { x, y }], [far, { x, y }]] as const) {
+    const play = begin(t, HARD, from);
+    play.wait(0.5);
+    play.ready.length = 0;
+    play.begin({ type: "changeRoom", room: "korridor", spawn });
+    Object.assign(play.runtime.state.player, to);
+    play.wait(3, () => assert.ok(from === far ? play.camera.userData.shot === undefined : play.near(), `z ${play.z()}`));
+    assert.deepEqual([play.runtime.state.room, play.stage.active.id, play.log], ["korridor", ROOM, []]);
+    play.ready.push("korridor");
+    play.step(); play.step();
+    assert.ok(play.log[0]?.startsWith("start"), play.log[0]);
+    play.dispose();
+  }
+});
+
+test("FA-E-41: Hält mitten in der Fahrt etwas die Uhr an, etwa ein offenes Buch, bleibt sie danach ruhig und kommt an", (t) => {
+  for (const held of [0.5, 2, 6]) {
+    const play = begin(t, HARD), poses: Pose[] = [], film = (sec: number) => play.wait(sec, () => poses.push(play.pose()));
+    play.wait(0.5);
+    play.begin(...set("k1.r05.klumpen"));
+    film(2);
+    assert.ok(!play.near() && !play.wide(), "Sie ist unterwegs");
+    const go = play.host.hold("buch");
+    film(held); go(); film(6);
+    const calm = calmOfFrames(poses);
+    for (const kind of ["pull", "pan", "tilt", "twist"] as const) assert.ok(calm[kind] <= LIMITS[kind], `${held} s gehalten, ${kind} ${calm[kind]}`);
+    assert.ok(play.wide(), `z ${play.z()}`);
+    play.dispose();
+  }
 });
 
 test("FA-E-41: Wer durch die Tür kommt, sieht erst den Raum. Dann fährt sie heran", (t) => {

@@ -8,7 +8,7 @@ import type { Room3D } from "../../world/schema.ts";
 
 /** So weit (m) neben einem Laufziel aus `at` zählt ein Ziel oder Standort als dort */
 export const BESIDE = 0.45;
-/** So weit (m) darf die Spielfigur nach einem Klick auf den Boden vom Tisch weg sein, bevor die Kamera ihr folgt: Meist war es ein Fehlklick. */
+/** So weit (m) darf die Spielfigur nach einem Klick auf den Boden vom Tisch weg sein, bevor die Kamera ihr folgt. Nach einem Fehlklick bleibt so etwa 1 s, um zurückzuklicken. */
 export const AWAY = 1;
 /** So genau (m) endet der Weg am Laufziel, wenn etwas angeklickt wurde. Daneben war es der Boden. */
 const SAME = 0.02;

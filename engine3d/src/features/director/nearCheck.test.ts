@@ -32,6 +32,20 @@ test("FA-E-41: Eine Fahrt, die in 6 s nicht ruhig zu schaffen ist, fällt auf, a
   only(found({ tisch: { ...ROOM.cameras.standard!, follow: undefined, fov: 7, near: anywhere } as RoomCamera }), "room3d.near-jerky", /„fov“/);
 });
 
+test("FA-E-41: Auch die Fahrt von einer nahen Ansicht direkt zur anderen muss ruhig sein, in beide Richtungen (room3d.near-jerky)", () => {
+  const easy: Condition = { flag: "k1.r05.leicht" }, hard: Condition = { not: easy }, { position: [x, y, z], target: [u, v, w], fov, focus } = ROOM.cameras.standard!;
+  /** Von der Standardansicht aus `side` m zur Seite */
+  const aside = (side: number, when: Condition): RoomCamera => ({ position: [x + side, y, z], target: [u + side, v, w], fov, focus, near: { when } });
+  const pair = (side: number) => found({ links: aside(-side, easy), rechts: aside(side, hard) });
+  assert.deepEqual(pair(2), []);
+  only(pair(6), "room3d.near-jerky", /cameras\.rechts\.near.*Fahrt von „links“ hierher bräuchte/);
+});
+
+test("FA-E-41: near.when kennt nur den Spielstand, eine Marke oder laufende Szene ist ein Fehler (room3d.invalid)", () => {
+  for (const flag of ["szene.r05-sanduhr.voll", "szene.r05-sanduhr"]) for (const when of [{ flag }, { all: [NEAR.when, { not: { flag } }] }] as Condition[])
+    only(found({ tisch: { ...TABLE, near: { ...NEAR, when } } }), "room3d.invalid", /cameras\.tisch\.near\.when.*gilt hier nie/);
+});
+
 test("FA-E-41: Jedes Ziel aus at gibt es, es liegt im Bild, ist frei und mindestens 24 Bildpunkte groß (room3d.hotspot-unknown, room3d.near-target)", () => {
   const at = (...names: string[]) => ({ tisch: { ...TABLE, near: { ...NEAR, at: names } } });
   only(found(at("hotspot-schwefl")), "room3d.hotspot-unknown", /Meintest du „hotspot-schwefel“/);

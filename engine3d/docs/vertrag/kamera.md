@@ -48,7 +48,7 @@ Mit `near` löst eine Ansicht die Standardansicht ab, solange im freien Spiel et
 | `near.when` | Pflicht: Bedingung wie in `room.json` |
 | `near.at` | Hotspots, an denen sie gilt. Ohne `at` gilt sie im ganzen Raum |
 
-- Es zählt, wohin die Spielfigur geht, sonst wo sie steht: höchstens 45 cm neben einem Laufziel aus `at`. Ein Klick auf etwas anderes wirkt sofort. Nach einem Klick auf den Boden bleibt die Kamera nah, bis die Figur mehr als 1 m weg ist, denn oft war es ein Fehlklick.
+- Es zählt, wohin die Spielfigur geht, sonst wo sie steht: höchstens 45 cm neben einem Laufziel aus `at`. Ein Klick auf etwas anderes wirkt sofort. Nach einem Klick auf den Boden bleibt die Kamera nah, bis die Figur mehr als 1 m weg ist. Nach einem Fehlklick bleibt also etwa eine Sekunde, um zurückzuklicken, danach fährt sie zurück.
 - Zeig alles, was die Aufgabe braucht. Was daneben liegt, erreicht man erst nach der Rückfahrt: Lass `when` enden, sobald die Figur dorthin muss.
 - Gut geht es aus 4 bis 9 m Abstand mit kleinem `fov`. Von ganz nah kommt die Kamera nicht mehr ruhig zurück.
 - Ändert sich nur `near`, muss das Licht nicht neu gerechnet werden.
@@ -87,7 +87,8 @@ Andere Namen sind frei, etwa für eine nahe Ansicht oder für die Kamera eines A
 | Fahrten durch Türen stoßen nirgends an | Test `doorRide.test.ts` |
 | `near` steht nicht an `standard`, `einfahrt`, `gespraech-…`, an der Ansicht eines Anbaus oder neben `follow` | `room3d.near-view` |
 | Zwei nahe Ansichten gelten nie zugleich | `room3d.near-overlap` |
-| Die Fahrt dorthin und zurück dauert ruhig höchstens 6 s, auch der Bildwinkel ändert sich langsam | `room3d.near-jerky` |
+| `near.when` fragt nur den Spielstand, nie eine laufende Szene (`szene.<id>`) oder ihre Marke (`szene.<id>.<marke>`): Dort gälte sie nie. Setz dafür im Ablauf ein eigenes Flag | `room3d.invalid` |
+| Die Fahrt dorthin, zurück und von einer nahen Ansicht des Raums direkt zur anderen dauert ruhig höchstens 6 s, auch der Bildwinkel ändert sich langsam | `room3d.near-jerky` |
 | Hotspots in `at` gibt es | `room3d.hotspot-unknown` |
 | Jedes Ziel aus `at` liegt ganz im Bild, nichts steht davor, und es ist mindestens 24 Bildpunkte groß (bei 1920 × 1080, nach seinem `grey`-Kasten) | `room3d.near-target` |
 | Etwas im Inhalt setzt die Flags in `near.when` | `room3d.flag-never` (offen) |
