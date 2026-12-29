@@ -86,6 +86,16 @@ test("FA-E-53: Beigaben stehen im Raum und ändern den Lichtschlüssel nicht", (
   assert.notEqual(copy(), before);
 });
 
+test("FA-E-87: Ein neu gesetztes Signal ändert den Lichtschlüssel nicht, davor gilt es wie im Prolog", (t) => {
+  const { dirs, write } = probe(t), key = () => lightKey("zimmer", { world: PROLOG.world }), before = key(), evening = () => loadGame(dirs).worlds.get("zimmer")!.signals.abend!;
+  const old = evening();
+  write("world3d/zimmer/effekte.json", { schemaVersion: 1, inheritedSignals: { abend: { when: { flag: "probe.waage" } } } });
+  const game = loadGame(dirs), { when, drives } = evening(), on = (...flags: string[]) => evalCondition(when, { flags: new Set(flags), inventory: new Map() });
+  assert.deepEqual([game.errors, game.issues, game.world.issues, drives], [[], [], [], old.drives]);
+  assert.deepEqual([on(), on("tag.abend"), on(SINCE, "tag.abend"), on(SINCE, "probe.waage")], [false, true, false, true]);
+  assert.equal(key(), before);
+});
+
 test("FA-E-52: Ohne schicht.json lädt nur die Schicht, mit Fehler", (t) => {
   const { dirs } = probe(t);
   fs.rmSync(path.join(dirs.content, "../schicht.json"));

@@ -8,7 +8,7 @@ export function readWorld(root: string, options?: { content?: string; world?: st
   files: Record<string, unknown>; issues: Issue[];
   /** Räume mit eigener `base.json`, ohne die des Grundspiels */ own: ReadonlySet<string>;
   /** Raum des Grundspiels → Assets, die eine Beigabe hineinstellt */ extras: ReadonlyMap<string, ReadonlySet<string>>;
-  /** Raum → was dort aus einer Beigabe kommt, für `composeRooms` */ origins: ExtraOrigins;
+  /** Raum → was dort aus einer Beigabe kommt und welche Schicht ein Signal neu setzt, für `composeRooms` */ origins: ExtraOrigins;
   /** Dateien aus dem Ordner des Spiels allein, ohne Vorrat und Grundspiel */ ownFiles: Record<string, unknown>;
   /** Ab welchem Flag jede Schicht gilt, die unterste zuerst. `undefined` bei einer kaputten `schicht.json` */ sinces: (string | undefined)[];
 };
