@@ -1,4 +1,4 @@
-// Honors Hose: gebügeltes Schultuch mit scharfer Falte vorn und hinten. Vom Bund fällt sie schlicht und glatt, die Knie sind ein wenig ausgebeult, unten
+// Honors Hose: gebügeltes Schultuch mit schmaler Falte vorn und hinten. Vom Bund fällt sie schlicht und glatt, die Knie sind ein wenig ausgebeult, unten
 // staucht sich der Saum auf dem Schuh. Jedes Bein ist eine Bahn vom Bund bis zum Saum, oben ist ihr Querschnitt das halbe Becken.
 import type { Vector3 } from "three";
 import { Net } from "../kit/figur/mesh.ts";
@@ -14,30 +14,35 @@ const [thick, midX, midZ] = [1, 2, 3].map((k) => keyed(LEG.map((c) => [c[0], c[k
 const PELVIS = [[0.85, 0.0898, 0.0492, 0.0454], [0.88, 0.0876, 0.0502, 0.0464], [0.9, 0.0808, 0.0514, 0.0477], [0.92, 0.0728, 0.0524, 0.0489], [0.94, 0.0688, 0.053, 0.0493], [0.965, 0.0668, 0.05, 0.049]] as const;
 const [wide, rear, fore] = [1, 2, 3].map((k) => keyed(PELVIS.map((c) => [c[0], c[k]!] as const))) as [(y: number) => number, (y: number) => number, (y: number) => number];
 
+/** So weit greifen beide Hälften in der Körpermitte übereinander: Auch wenn die Hüfte schwingt, klafft dort nichts */
+const LAP = 0.002, /** Die Kante taucht dabei ein wenig ab, so treffen sich die Hälften in einer geraden Linie */ DIP = 0.0014;
 /** Weg von der Beinmitte bis zum Rand des halben Beckens in Richtung `a`. An der Körpermitte steht eine Wand */
 function halfPelvis(a: number, y: number): number {
   const cx = midX(y), cz = midZ(y), dx = Math.sin(a), dz = Math.cos(a), deep = cz > 0 || dz > 0 ? fore(y) : rear(y), p = (dx / wide(y)) ** 2 + (dz / deep) ** 2, q = (cx * dx) / wide(y) ** 2 + (cz * dz) / deep ** 2, r = (cx / wide(y)) ** 2 + (cz / deep) ** 2 - 1;
   const out = (-q + Math.sqrt(Math.max(0, q * q - p * r))) / p;
-  return dx < -1e-4 ? Math.min(out, cx / -dx) : out;
+  return dx < -1e-4 ? Math.min(out, (cx + LAP) / -dx) : out;
 }
 /** Richtung der Naht vorn und hinten in der Körpermitte: Dort liegt immer eine Spalte */
-const corner = (y: number, front: boolean): number => mix(front ? -0.86 : -2.28, Math.atan2(-midX(y), (front ? fore(y) : -rear(y)) - midZ(y)), smooth(0.85, 0.872, y));
+const corner = (y: number, front: boolean): number => mix(front ? -0.86 : -2.28, Math.atan2(-midX(y) - LAP, (front ? fore(y) : -rear(y)) - midZ(y)), smooth(0.826, 0.872, y));
 /** Spalten: ihr Winkel um das Bein. 0 vorn auf der Bügelfalte, π/2 außen */
 function angle(u: number, y: number): number {
   const nodes = [[0, 0], [0.5, Math.PI], [0.64, TAU + corner(y, false)], [0.86, TAU + corner(y, true)], [1, TAU]] as const, i = Math.max(0, nodes.findIndex((n) => n[0] >= u) - 1), [a, b] = [nodes[i]!, nodes[i + 1]!], k = (u - a[0]) / (b[0] - a[0]);
   // An den Bügelfalten dichter
-  return mix(a[1], b[1], i === 0 ? k + 0.05 * -Math.sin(k * TAU) : k);
+  return mix(a[1], b[1], [k + 0.1 * -Math.sin(k * TAU), k ** 1.5, k, 1 - (1 - k) ** 1.5][i]!);
 }
+/** Zugabe vorn und hinten in Millimetern: Damit fällt das Tuch vom Bund bis zum Oberschenkel in einer Linie */
+const fallFront = keyed([[0.81, 0], [0.82, 0.7], [0.83, 1.2], [0.84, 2.1], [0.85, 2.9], [0.86, 3], [0.87, 2.4], [0.88, 2.2], [0.89, 2.4], [0.9, 2.4], [0.91, 1.3], [0.92, 0.5], [0.93, 0]]);
+const fallBack = keyed([[0.62, 0], [0.7, 0.55], [0.76, 1.5], [0.8, 0.96], [0.82, 1.45], [0.84, 2.2], [0.85, 2.9], [0.86, 2.9], [0.87, 2.5], [0.88, 2.8], [0.89, 3.2], [0.9, 2.8], [0.91, 1.2], [0.92, 0.4], [0.93, 0]]);
 const HEM = 0.0875, WAIST = 0.955, BREAK = 0.1465;
 /** Falten und Nähte, `a` wie oben, `s` 1 für das Bein bei +x */
 function relief(a: number, y: number, s: number): number {
   const turn = wrap(a), front = Math.max(0, Math.cos(turn)), back = Math.max(0, -Math.cos(turn)), out = Math.max(0, Math.sin(turn)), inner = Math.max(0, -Math.sin(turn)), wild = noise3(Math.sin(turn) * 1.6 + s * 4, y * 15, Math.cos(turn) * 1.6), leg = smooth(0.9, 0.84, y);
-  // Bügelfalte: ein scharfer Grat, der am Oberschenkel ausläuft und am Knie weicher wird
-  const line = (at: number) => Math.exp(-Math.abs(wrap(turn - at)) / 0.13), worn = 1 - 0.45 * bell(y, 0.497, 0.035), press = 0.0058 * worn * (line(0) * smooth(0.915, 0.8, y) + 0.85 * line(Math.PI) * smooth(0.87, 0.76, y)) - 0.0011 * leg;
+  // Bügelfalte: schmal und weich, am Knie flacher. Über dem Oberschenkel läuft sie aus
+  const line = (at: number) => Math.exp((0.03 - Math.hypot(wrap(turn - at), 0.03)) / 0.085), worn = 1 - 0.45 * bell(y, 0.497, 0.035), press = 0.003 * worn * smooth(0.83, 0.62, y) * (line(0) + 0.85 * line(Math.PI)) - 0.0004 * leg;
   // Knie: vorn leicht ausgebeult, in der Kehle Querfalten
   const knee = 0.0042 * bell(y, 0.512, 0.03) * front ** 1.4 - 0.0016 * bell(y, 0.462, 0.02) * front, hollow = 0.0042 * bell(y, 0.482, 0.042) * fold(y * 118 + 0.9 * Math.sin(turn) * s + wild) * back ** 0.8 + 0.0016 * bell(y, 0.47, 0.05) * fold(y * 96 + turn * 1.3 + wild) * (1 - back);
   // Das Tuch fällt vom Bund gerade am Bein hinab, ohne Falte dazwischen
-  const plain = back * (0.0015 * bell(y, 0.76, 0.06) + 0.0045 * bell(y, 0.885, 0.022)) + 0.0034 * front * bell(y, 0.885, 0.026);
+  const plain = (front * fallFront(y) + back * fallBack(y)) / 1000;
   // Seitennaht bis zum Saum
   const side = -0.0009 * bell(turn, 1.62, 0.028) * smooth(0.9, 0.88, y);
   // Unten bricht die Falte über dem Schuh und der Saum staucht sich
@@ -47,10 +52,10 @@ function relief(a: number, y: number, s: number): number {
 }
 /** Punkt auf der Hose: `a` Winkel um das Bein, 0 vorn, π/2 außen */
 function clothAt(s: number, a: number, y: number, lift = 0): Vector3 {
-  const up = smooth(0.85, 0.88, y), near = Math.min(...[true, false].map((front) => Math.abs(wrap(a - corner(y, front))))), center = up * smooth(0.4, 0.04, near);
-  const r = mix(thick(y), halfPelvis(a, y), up) + relief(a, y, s) * (1 - smooth(0.88, 0.94, y) * 0.6) * (1 - center) + lift, x = midX(y) + Math.sin(a) * r, z = midZ(y) + Math.cos(a) * r;
+  const up = smooth(0.826, 0.882, y), near = Math.min(...[true, false].map((front) => Math.abs(wrap(a - corner(y, front))))), center = up * smooth(0.4, 0.04, near);
+  const r = mix(thick(y), halfPelvis(a, y), up) + relief(a, y, s) * (1 - smooth(0.88, 0.94, y) * 0.6) * (1 - center) + lift, x = midX(y) + Math.sin(a) * r, deep = midZ(y) + Math.cos(a) * r, z = deep - Math.sign(deep) * DIP * smooth(0.0012, -LAP, x) * smooth(0.012, 0.03, Math.abs(deep));
   // Der Saum liegt vorn auf dem Spann und reicht hinten tiefer
-  return v3(s * Math.max(x, 0), y + smooth(0.16, HEM, y) * (0.0085 * Math.cos(a) - 0.0015), z);
+  return v3(s * Math.max(x, -LAP), y + smooth(0.16, HEM, y) * (0.0085 * Math.cos(a) - 0.0015), z);
 }
 /** Bahn eines Beins: `u` 0 vorn, außen herum nach hinten, `v` 0 am Bund, 1 am Saum */
 const legAt = (s: number): Surface => (u, v) => { const y = rows(v); return clothAt(s, angle(u, y), y); };
@@ -61,28 +66,45 @@ function pocket(net: Net, s: number): void {
 }
 /** Reihen: an Schritt, Knie und Saum dicht */
 const rows = keyed([[0, WAIST], [0.06, 0.918], [0.24, 0.835], [0.4, 0.66], [0.52, 0.55], [0.7, 0.42], [0.82, 0.24], [0.9, 0.165], [1, HEM]]);
-/** Im Schritt gehören beide Hälften zur Hüfte: Sonst klafft die Naht, sobald ein Bein ausschreitet */
-function joinedSeat(part: FreshPart, hips: number): FreshPart {
+/** Jede Hälfte folgt nur dem eigenen Bein. Schreitet es aus, schiebt sie sich an der anderen vorbei, statt neben der Naht eine Wand aufzuspannen. Den Bund hält die Hüfte */
+function ownLeg(part: FreshPart, other: ReadonlyMap<number, number>, hips: number): FreshPart {
   for (let i = 0; i < part.position.length / 3; i++) {
-    const share = smooth(0.862, 0.876, part.position[i * 3 + 1]!) * smooth(0.02, 0.003, Math.abs(part.position[i * 3]!));
-    if (!share) continue;
-    const sum = new Map<number, number>([[hips, share]]);
-    for (let k = i * 4; k < i * 4 + 4; k++) sum.set(part.joint[k]!, (sum.get(part.joint[k]!) ?? 0) + part.weight[k]! * (1 - share));
-    const four = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 4), whole = four.reduce((s, [, w]) => s + w, 0);
-    for (let k = 0; k < 4; k++) { part.joint[i * 4 + k] = four[k]?.[0] ?? 0; part.weight[i * 4 + k] = (four[k]?.[1] ?? 0) / whole; }
+    const sum = new Map<number, number>();
+    for (let k = i * 4; k < i * 4 + 4; k++) { const j = other.get(part.joint[k]!) ?? part.joint[k]!; sum.set(j, (sum.get(j) ?? 0) + part.weight[k]!); }
+    const hold = Math.max(sum.get(hips) ?? 0, smooth(0.868, 0.926, part.position[i * 3 + 1]!)), all = [...sum].filter(([j, w]) => j !== hips && w > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), whole = all.reduce((n, [, w]) => n + w, 0);
+    const four: readonly (readonly [number, number])[] = whole ? [[hips, hold], ...all.map(([j, w]) => [j, (w / whole) * (1 - hold)] as const)] : [[hips, 1]];
+    for (let k = 0; k < 4; k++) { part.joint[i * 4 + k] = four[k]?.[0] ?? 0; part.weight[i * 4 + k] = four[k]?.[1] ?? 0; }
   }
   return part;
 }
-export function buildTrousers(paint: RGB, old: SourcePart, hips: number): FreshPart {
-  return joinedSeat(joined("hose", [1, -1].map((s) => {
+/** Spalten und Reihen der Bahn. Zwischen den beiden Ecken liegt die Innenseite, siehe `angle` */
+const COLS = 50, ROWS = 150, CORNERS = [32, 43] as const;
+/** Die Innenseite jeder Hälfte hat an den Ecken eigene Punkte, die zum anderen Bein zeigen. Sichtbar wird sie nur im Schritt und ist dann so dunkel wie das Bein. Vorn und hinten gehen beide Hälften glatt ineinander über */
+function innerSide(net: Net, s: number): void {
+  const at = (row: number, col: number) => row * (COLS + 1) + (s > 0 ? col : COLS - col), normal = (i: number) => v3(net.normal[i * 3]!, net.normal[i * 3 + 1]!, net.normal[i * 3 + 2]!), twin = new Map<number, number>();
+  for (let row = 0; row <= ROWS; row++) for (const [k, col] of CORNERS.entries()) {
+    const i = at(row, col), y = net.position[i * 3 + 1]!, own = normal(i), split = smooth(0.835, 0.862, y);
+    if (!split) continue;
+    twin.set(i, net.point(v3(net.position[i * 3]!, y, net.position[i * 3 + 2]!), own.clone().lerp(normal(at(row, col + (k ? -1 : 1))), split).normalize(), [net.uv[i * 2]!, net.uv[i * 2 + 1]!], [net.second[i * 2]!, net.second[i * 2 + 1]!]));
+    own.lerp(v3(0, own.y, own.z).normalize(), smooth(0.85, 0.872, y)).normalize().toArray(net.normal, i * 3);
+  }
+  // Neben der Naht wölbt sich das Tuch leicht nach außen: Von der Seite streift das Licht dort nicht über die ganze Fläche
+  for (let row = 0; row <= ROWS; row++) for (let col = 0; col <= COLS; col++) {
+    const i = at(row, col), y = net.position[i * 3 + 1]!, near = 0.32 * smooth(0.835, 0.866, y) * smooth(0.045, 0.012, Math.abs(net.position[i * 3]!)), own = normal(i);
+    if (near && (col <= CORNERS[0] || col >= CORNERS[1])) own.setX(own.x + s * near * Math.abs(own.z)).normalize().toArray(net.normal, i * 3);
+  }
+  const [from, to] = s > 0 ? CORNERS : [COLS - CORNERS[1], COLS - CORNERS[0]];
+  for (let t = 0; t < COLS * ROWS * 6; t++) { const cell = Math.floor(t / 6) % COLS, i = net.index[t]!; if (cell >= from && cell < to) net.index[t] = twin.get(i) ?? i; }
+}
+export function buildTrousers(paint: RGB, old: SourcePart, sides: ReadonlyMap<number, ReadonlyMap<number, number>>, hips: number): FreshPart {
+  return joined("hose", [1, -1].map((s) => {
     const net = new Net("hose", paint), at = legAt(s);
     // Von außen gesehen läuft u nach rechts: links gespiegelt
-    net.cloth(50, 150, (u, v) => at(s > 0 ? u : 1 - u, v), { thick: 0.0021, closed: true, open: "u", inside: new Net("weg", paint) });
+    net.cloth(COLS, ROWS, (u, v) => at(s > 0 ? u : 1 - u, v), { thick: 0.0021, closed: true, open: "u", inside: new Net("weg", paint) });
+    innerSide(net, s);
     net.grid(25, 5, (u, v) => { const p = at(s > 0 ? u : 1 - u, 1 - 0.075 * v), c = v3(s * midX(p.y), p.y, midZ(p.y)); return p.lerp(c, 0.0021 / 0.03); }, { closed: true, flip: true });
     pocket(net, s);
-    // In der Körpermitte gehen beide Hälften glatt ineinander über
-    for (let i = 0; i < net.count; i++) if (net.position[i * 3 + 1]! > 0.872 && Math.abs(net.position[i * 3]!) < 0.0015) { const n = v3(0, net.normal[i * 3 + 1]!, net.normal[i * 3 + 2]!).normalize(); n.toArray(net.normal, i * 3); }
     // Jedes Bein borgt nur vom eigenen, sonst klebten die Innenseiten aneinander
-    return net.part([only(old, (x, y) => x * s > (y > 0.885 ? -0.004 : 0.0004))]);
-  })), hips);
+    return ownLeg(net.part([only(old, (x, y) => x * s > (y > 0.885 ? -0.004 : 0.0004))]), sides.get(s)!, hips);
+  }));
 }

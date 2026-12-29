@@ -33,7 +33,7 @@ export function buildCollar(paint: RGB): Net {
     // Vorn am längsten, die Kante läuft schräg nach außen in eine Spitze, nach hinten wird das Blatt schmal
     const k = (v - LEAF) / (1 - LEAF), tip = Math.max(0, 1 - (side - GAP) / 0.82) ** 1.6, fall = mix(0.0192, 0.0375, tip), y = top - ROLL - (fall - ROLL) * k ** 1.06 + 0.0006 * wild * smooth(0, 0.3, k), swing = turn + Math.sign(Math.PI - turn) * 0.36 * tip * k;
     // Das Blatt legt sich auf Schulter und Brust, statt hineinzufallen
-    const hang = neck(swing, Math.max(y, 1.2), 0.0018 + 2 * ROLL + 0.0024 * k), rest = onBody(swing, y, 0.0052 - 0.0014 * tip * k + 0.0012 * bell(k, 0.5, 0.3) * tip);
+    const hang = neck(swing, Math.max(y, 1.2), 0.0018 + 2 * ROLL + 0.0024 * k), rest = onBody(swing, y, 0.0052 + 0.0009 * smooth(1.2, 1.9, side) - 0.0014 * tip * k + 0.0012 * bell(k, 0.5, 0.3) * tip);
     return hang.lerp(rest, smooth(0, 0.35, k) * smooth(-0.003, 0.003, Math.hypot(rest.x, rest.z) - Math.hypot(hang.x, hang.z))).setY(y);
   }, { thick: 0.0017, open: "us", anchor: 38 });
   return net;

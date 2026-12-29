@@ -53,6 +53,8 @@ function pathOf(l: Lock): (t: number, off?: number) => Vector3 {
     return v3(Math.sin(turn) * r, y, Math.cos(turn) * r + DEEP);
   };
 }
+/** Vor `ROOT` und nach `TIP` zeigt auch die Unterseite nach außen. Beim Kürzen rücken Ober- und Unterseite an den Enden zusammen, dazwischen entstünden schwarze Punkte */
+const ROOT = 0.2, TIP = 0.6;
 /** Anliegende Strähne: schmal am Wirbel, breit in der Mitte, spitz am Ende */
 function grow(net: Net, l: Lock): void {
   const path = pathOf(l);
@@ -62,7 +64,7 @@ function grow(net: Net, l: Lock): void {
     const upAt = (q: Vector3): Vector3 => { const out = v3(q.x, Math.max(0, q.y - MID) * 1.1, q.z - DEEP).normalize(); return out.addScaledVector(along, -out.dot(along)).normalize(); };
     const corner = (a: number, b: number) => {
       const q = path(t, a * half), up = upAt(q), across = new Vector3().crossVectors(up, along);
-      return [q.addScaledVector(up, b * high), b < 0 ? up.clone().negate() : up.clone().addScaledVector(across, a * (0.4 + (l.size === "wide" ? 0.85 : 0.6) * a * a)).normalize()] as const;
+      return [q.addScaledVector(up, b * high), b < 0 ? up.clone().multiplyScalar(t > TIP || t < ROOT ? 1 : -1) : up.clone().addScaledVector(across, a * (0.4 + (l.size === "wide" ? 0.85 : 0.6) * a * a)).normalize()] as const;
     };
     return { t, along: along.clone().addScaledVector(upAt(path(t)), l.glint).normalize(), half, corner };
   });
@@ -138,10 +140,10 @@ function fringe(hand: Hand): void {
 /** Oberkopf: kurze Strähnen liegen quer über den Büscheln und nehmen der Kuppel die Glätte */
 function crown({ add, between }: Hand): void {
   const COUNT = 20;
-  for (let i = 0; i < COUNT; i++) { const a = ((i + between(0.2, 0.8)) / COUNT) * 2 * Math.PI, wide = i % 3 === 0; add({ root: a - 0.34, fall: a, to: between(1.412, 1.455), width: wide ? between(0.021, 0.029) : between(0.0095, 0.015), thick: 0.0054, layer: between(0.005, 0.0085), kick: between(0.001, 0.005), bow: between(-0.12, 0.16), wave: between(0.0004, 0.0018), glint: between(-0.24, 0.24), steps: 12, size: wide ? "wide" : "mid", start: between(0.02, 0.1), slim: 0.46 }); }
+  for (let i = 0; i < COUNT; i++) { const a = ((i + between(0.2, 0.8)) / COUNT) * 2 * Math.PI, wide = i % 3 === 0; add({ root: a - 0.34, fall: a, to: between(1.412, 1.455), width: wide ? between(0.021, 0.029) : between(0.0095, 0.015), thick: 0.0054, layer: between(0.005, 0.0085), kick: between(0.0025, 0.0055), bow: between(-0.12, 0.16), wave: between(0.0004, 0.0018), glint: between(-0.24, 0.24), steps: 12, size: wide ? "wide" : "mid", start: between(0.02, 0.1), slim: 0.46 }); }
 }
 /** Lose Spitzen, die den Umriss brechen: Winkel, Höhe der Spitze, wie weit sie absteht, Breite, Bogen */
-const LOOSE = [[-0.95, 1.399, 13, 11, 0.1], [-1.5, 1.425, 9, 9, -0.12], [-1.72, 1.372, 12, 12, 0.14], [-2.15, 1.408, 10, 10, 0.1], [-2.45, 1.343, 12, 12, -0.12], [-2.9, 1.37, 11, 11, 0.12], [2.98, 1.424, 9, 10, 0.12], [2.7, 1.334, 13, 12, 0.1], [2.3, 1.394, 11, 11, -0.12], [1.86, 1.353, 12, 11, 0.12], [1.5, 1.418, 10, 10, 0.12], [1.02, 1.392, 12, 10, -0.08], [0.6, 1.452, 7, 9, 0.16], [-0.3, 1.458, 7, 9, 0.2]] as const;
+const LOOSE = [[-0.95, 1.399, 13, 11, 0.1], [-1.5, 1.425, 9, 9, -0.12], [-1.72, 1.372, 12, 12, 0.14], [-2.15, 1.408, 10, 10, 0.1], [-2.45, 1.343, 12, 12, -0.12], [-2.9, 1.37, 11, 11, 0.12], [2.98, 1.424, 9, 10, 0.12], [2.7, 1.334, 13, 12, 0.1], [2.3, 1.394, 11, 11, -0.12], [1.86, 1.353, 12, 11, 0.12], [1.5, 1.418, 10, 10, 0.12], [1.02, 1.392, 12, 10, -0.08], [0.6, 1.452, 7, 9, 0.16], [-0.3, 1.458, 1, 9, 0.2]] as const;
 function loose({ add, between }: Hand): void {
   for (const [at, to, kick, width, bow] of LOOSE) {
     add({ root: at - 0.2, fall: at, to, width: width * 0.001, thick: 0.0042, layer: 0.0066, kick: kick * 0.001, bow, hang: 0.45, steps: 14, size: "blade", start: between(0.12, 0.3), slim: 0.36, glint: between(-0.15, 0.15) });

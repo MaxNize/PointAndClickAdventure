@@ -4,6 +4,7 @@ import { defineAsset } from "../kit/index.ts";
 import { addData } from "../kit/figur/data.ts";
 import { counted, thinned } from "../kit/figur/density.ts";
 import { limitFor, type Detail } from "../kit/figur/limits.ts";
+import { smooth } from "../kit/figur/shape.ts";
 import { smileClips, withSmile } from "../kit/figur/smile.ts";
 import { assemble } from "../kit/import/assemble.ts";
 import { addAnchors, bindFigure, type NetLook } from "../kit/import/bind.ts";
@@ -14,6 +15,7 @@ import { withUv } from "../kit/import/uv.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
 import { withBooks } from "./carry.ts";
 import { PLAN } from "./density.ts";
+import { withFreeHand } from "./freehand.ts";
 import { freshParts } from "./parts.ts";
 
 const SOUL = "#8fa3c7", ID = "honor-plumbum-mitschueler";
@@ -39,12 +41,19 @@ const SMILES: readonly string[] = [];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes);
-const source = withBooks(withSmile(plan.source)), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
+const source = withFreeHand(withBooks(withSmile(plan.source))), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
 for (const name of ["haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, parts: net.parts.filter((name) => parts.has(name)), ...(net.parts.includes("gesicht") ? {} : { castShadow: false }), ...(net.darkOnly ? { color: SOUL } : {}) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), open = occlusion({ parts }, free);
 /** Wo eine Haarspitze in der Strähne darunter steckt, wäre sie sonst ein schwarzer Fleck. Tiefer als so dunkel wird das Haar nicht. */
-const HAIR_DARKEST = 0.66, shade: typeof open = (own) => (own.part.name === "haar" ? open(own).map((v) => Math.max(HAIR_DARKEST, v)) : open(own));
+const HAIR_DARKEST = 0.66;
+/** Unter dem Westensaum liegt die Leiste im Schatten: Dort fängt das Tuch auch im Schritt kein Streiflicht */
+const shaded = (x: number, y: number): number => 1 - 0.7 * smooth(0.795, 0.862, y) * smooth(0.066, 0.03, Math.abs(x));
+const shade: typeof open = (own) => {
+  const { part, keep } = own, light = open(own);
+  if (part.name === "haar") return light.map((v) => Math.max(HAIR_DARKEST, v));
+  return part.name === "hose" ? light.map((v, i) => v * shaded(part.position[keep[i]! * 3]!, part.position[keep[i]! * 3 + 1]!)) : light;
+};
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 let clips: AnimationClip[] = [];
