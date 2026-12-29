@@ -19,6 +19,18 @@ export const board = (extra = {}, n = 3, places = 4) => ({
   after: "keep", solved: [set("richtig")], wrong: [], ...extra,
 });
 
+/** Gerettet sind am Anfang drei der vier Figuren. */
+export const RESCUED = ["a", "b", "c"];
+/** Karte (FA-E-74) mit den Stationen `s1` bis `s3` und den Figuren `a` bis `d`: a und c passen auf s1, b auf s2, c und d auf s3. `own`: a hat für s3 einen eigenen Satz */
+export const plan = (extra = {}, own = true) => {
+  const lists = (name) => Object.fromEntries(["s1", "s2", "s3"].map((at) => [at, [set(`${name}.${at}`)]]));
+  const piece = (id, text) => ({ text, if: { flag: `gerettet.${id}` }, refused: `${id.toUpperCase()} kann das nicht.`, ...(own && id === "a" && { refusedAt: { s3: "A mag s3 nicht." } }) });
+  return {
+    schemaVersion: 1, id: "ablage", rule: "plan", pieces: { a: piece("a", "Zofe A"), b: piece("b", "Amme B"), c: piece("c", "Koch C"), d: piece("d", "Bote D") },
+    places: [{ id: "s1", accepts: ["a", "c"] }, { id: "s2", accepts: ["b"] }, { id: "s3", accepts: ["c", "d"] }], taken: lists("kurz"), empty: lists("umweg"), ...extra,
+  };
+};
+
 /** `edit` ändert die Dateien vor dem Laden. `count`: wie oft ein Flag gesetzt wurde, `log`: Ereignisse in ihrer Reihenfolge */
 export function start(def, { edit = () => {}, store } = {}) {
   const files = structuredClone(FILES);

@@ -1,12 +1,13 @@
-// Schlichte Ansicht eines Bretts (FA-E-62, FA-E-68, FA-E-70, Asset-Vertrag: Brett): Papierstreifen in einer Ablage, Plätze am Klickziel oder
-// als Reihe, dahinter bleibt der Raum zu sehen. Der Stand kommt aus dem Kern, hier entstehen nur Befehle. Nichts hier unterscheidet richtig
+// Schlichte Ansicht eines Bretts (FA-E-62, FA-E-68, FA-E-70, FA-E-74, Asset-Vertrag: Brett): Papierstreifen in einer Ablage, Plätze am
+// Klickziel oder als Reihe, dahinter bleibt der Raum zu sehen. Der Stand kommt aus dem Kern, hier entstehen nur Befehle. Nichts hier unterscheidet richtig
 // von falsch, auch nicht für Vorleser: Gefragt wird nur, ob noch etwas fehlt.
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type WheelEvent } from "react";
-import { judge, pieceAt, type Laid } from "../../core/board/rules.ts";
-import { findTarget } from "../../core/interaction/targets.ts";
+import { placeName } from "../../core/board/placeName.ts";
+import { confirmLabel, mayConfirm, refusedLine, shownBoard } from "../../core/board/plan.ts";
+import { pieceAt, type Laid } from "../../core/board/rules.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import type { Board as BoardDef } from "../../core/schema/index.ts";
-import { laidOf } from "../../core/state/boards.ts";
+import { laidOf, turnsIn } from "../../core/state/boards.ts";
 import { mayReturn, onDrop, onPiece, onPlace, onTray, wheelSteps, type Hand, type Move } from "./hand.ts";
 import { Piece } from "./Piece.tsx";
 import { useSpots, type Spots } from "./spots.ts";
@@ -21,15 +22,18 @@ export function Board({ runtime, spots }: { runtime?: Runtime | undefined; spots
   return runtime ? <Watcher runtime={runtime} spots={spots} /> : null;
 }
 
-const defOf = ({ content, state }: Runtime): BoardDef | undefined => state.board && content.boards.get(state.board.board)?.def;
+function defOf({ content, state }: Runtime): BoardDef | undefined {
+  const def = state.board && content.boards.get(state.board.board)?.def;
+  return def && shownBoard(def, state);
+}
 
 function Watcher({ runtime, spots }: Props) {
   const subscribe = useCallback((onChange: () => void) => {
-    const offs = (["boardOpened", "boardClosed", "flagChanged", "say", "sayEnded"] as const).map((type) => runtime.events.on(type, onChange));
+    const offs = (["boardOpened", "boardClosed", "flagChanged", "pieceRefused", "say", "sayEnded"] as const).map((type) => runtime.events.on(type, onChange));
     return () => offs.forEach((off) => off());
   }, [runtime]);
   // Der Kern ändert seinen Stand an Ort und Stelle, verglichen wird deshalb der Inhalt.
-  useSyncExternalStore(subscribe, () => { const def = defOf(runtime); return def && JSON.stringify([def.id, laidOf(def, runtime.state.flags), runtime.state.speech?.text]); });
+  useSyncExternalStore(subscribe, () => { const def = defOf(runtime); return def && JSON.stringify([def.id, laidOf(def, runtime.state.flags), runtime.state.speech?.text, runtime.state.board?.refused]); });
   const def = defOf(runtime);
   return def ? <Table key={def.id} runtime={runtime} spots={spots} def={def} /> : null;
 }
@@ -67,10 +71,7 @@ function useTurning(runtime: Runtime, turns: number, hand: Hand | undefined) {
   return { turn, onWheel, onKey };
 }
 
-/** Ein Platz heißt nach seinem Klickziel, sonst nach seiner Nummer. */
-const placesOf = ({ content, state }: Runtime, { places }: BoardDef, laid: Laid) => places.map(({ id, at }, i) => ({
-  id, name: (at !== undefined && findTarget(content, state, at)?.name) || `Platz ${i + 1}`, held: pieceAt(laid, id),
-}));
+const placesOf = (runtime: Runtime, def: BoardDef, laid: Laid) => def.places.map(({ id }, i) => ({ id, name: placeName(runtime, def, i), held: pieceAt(laid, id) }));
 
 function Buttons({ confirm, missing, turns, onConfirm, onAway }: { confirm: string; /** Es fehlt noch etwas */ missing: boolean; turns: number; onConfirm(): void; onAway(): void }) {
   return (
@@ -82,9 +83,14 @@ function Buttons({ confirm, missing, turns, onConfirm, onAway }: { confirm: stri
   );
 }
 
+/** Satz eines Stücks, das nicht auf den Platz passt (FA-E-74). Mit dem nächsten Stück in der Hand geht er weg: So hören Vorleser auch denselben zweimal. */
+const Refusal = ({ runtime, def, hand }: { runtime: Runtime; def: BoardDef; hand: Hand | undefined }) => (
+  <p className="board__refused" role="status">{hand?.carried ? undefined : refusedLine(def, runtime.state.board?.refused)}</p>
+);
+
 function Table({ runtime, spots, def }: Props & { def: BoardDef }) {
   const [hand, setHand] = useState<Hand>(), moved = useRef<string>(undefined);
-  const { state } = runtime, laid = laidOf(def, state.flags), turns = def.turns ?? 1, missing = judge(def, laid) === "incomplete", { turn, onWheel, onKey } = useTurning(runtime, turns, hand);
+  const { state } = runtime, laid = laidOf(def, state.flags), turns = turnsIn(def), missing = !mayConfirm(def, laid), { turn, onWheel, onKey } = useTurning(runtime, turns, hand);
   const close = () => void runtime.dispatch({ type: "closeBoard" }), { box, onClose } = useModal(close), atTargets = useSpots(box, def, spots);
 
   const act = ({ hand: next, lay }: Move) => {
@@ -125,11 +131,12 @@ function Table({ runtime, spots, def }: Props & { def: BoardDef }) {
         ))}
       </ol>
       <div className="board__tray" data-tray="" onClick={(e) => { if (!(e.target as Element).closest("button")) act(onTray(hand, laid)); }}>
+        {def.rule === "plan" && <Refusal runtime={runtime} def={def} hand={hand} />}
         <div className="board__pieces" data-many={count > 6 || undefined} style={{ "--count": count } as CSSProperties}>
           {free.map((id) => piece(id))}
           {mayReturn(hand, laid) && <button type="button" className="board__back" onClick={() => act(onTray(hand, laid))}>Zurück in die Ablage</button>}
         </div>
-        <Buttons confirm={def.confirm ?? "Bestätigen"} missing={missing} turns={turns} onConfirm={() => void runtime.dispatch({ type: "confirmBoard" })} onAway={close} />
+        <Buttons confirm={confirmLabel(def)} missing={missing} turns={turns} onConfirm={() => void runtime.dispatch({ type: "confirmBoard" })} onAway={close} />
       </div>
       {/* Die Sprechblase liegt hinter dem Fenster, Vorleser erreichen sie dort nicht. */}
       <p className="board__said" role="status">{state.speech?.text}</p>

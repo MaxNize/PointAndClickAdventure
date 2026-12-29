@@ -4,28 +4,74 @@
   "name": "Salon der Gründerfamilie",
   "walkable": {
     "outer": [[170, 240], [2240, 240], [2240, 1480], [170, 1480]],
-    "holes": [[[600, 560], [1780, 560], [1780, 940], [600, 940]]]
+    "holes": [[[500, 560], [1910, 560], [1910, 940], [500, 940]]]
   },
   "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1480, "scale": 1 } },
   "spawns": { "start": { "x": 320, "y": 1200, "facing": "right" } },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.anwesen.begruesst" } },
+      "then": [
+        { "type": "startCutscene", "cutscene": "s3w20-fassade" },
+        { "type": "walkTo", "x": 1640, "y": 985 },
+        { "type": "startDialog", "dialog": "s3w20-tisch" },
+        { "type": "setFlag", "flag": "k2.anwesen.begruesst" }
+      ]
+    }
+  ],
   "hotspots": {
     "hotspot-portraets": {
       "name": "Porträts",
       "walkTo": { "x": 1200, "y": 260 },
       "facing": "back",
-      "verbs": { "look": [{ "type": "say", "text": "Lauter Leute, die sehr gerade sitzen." }] }
+      "verbs": {
+        "look": [{ "type": "say", "text": "Lauter Ahnen. Ein Gesicht wie das andere. Das sagt bei mir aber nichts." }]
+      }
     },
     "hotspot-kronleuchter": {
       "name": "Kronleuchter",
       "walkTo": { "x": 1300, "y": 480 },
       "facing": "back",
-      "verbs": { "look": [{ "type": "say", "text": "So viele Kerzen. Keine tropft." }] }
+      "verbs": { "look": [{ "type": "say", "text": "Hundert Kerzen. Und keine einzige tropft." }] }
+    },
+    "hotspot-vorhaenge": {
+      "name": "Vorhänge",
+      "walkTo": { "x": 330, "y": 260 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Samt, bis auf den Boden. Man hört nicht einmal den Schnee." }] }
+    },
+    "hotspot-tisch": {
+      "name": "Gedeckter Tisch",
+      "walkTo": { "x": 1200, "y": 985 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Silber, Glas, Leinen. Kein Gold, nicht einmal am Rand." }] }
+    },
+    "hotspot-familie": {
+      "name": "Die Familie",
+      "walkTo": { "x": 1050, "y": 985 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Er hat mir zugenickt. Oder es war die Kerze." }],
+        "talk": [
+          { "type": "say", "text": "Guten Abend." },
+          { "type": "wait", "ms": 700 },
+          { "type": "say", "text": "Sie freuen sich sehr.", "speaker": "aeternitas-marmor-gruenderin" }
+        ]
+      }
+    },
+    "hotspot-stuhl": {
+      "name": "Leerer Stuhl",
+      "walkTo": { "x": 560, "y": 985 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "k2.anwesen.gutta-fort" }, { "not": { "flag": "k2.anwesen.gutta-da" } }] },
+      "verbs": { "look": [{ "type": "say", "text": "Sein Stuhl ist noch warm. Sein Teller ist leer gegessen." }] }
     },
     "hotspot-tuer": {
       "name": "Tür",
       "walkTo": { "x": 190, "y": 1200 },
       "facing": "left",
-      "verbs": { "look": [{ "type": "say", "text": "Draußen wartet die Kutsche." }] },
+      "verbs": { "look": [{ "type": "say", "text": "Man steht hier nicht einfach auf. Er schon." }] },
       "exit": {
         "room": "zimmer",
         "spawn": "von-korridor",
@@ -33,13 +79,14 @@
         "else": [
           {
             "type": "if",
-            "cond": { "flag": "k2.anwesen.angebot" },
+            "cond": { "flag": "k2.anwesen.gutta-da" },
             "then": [
+              { "type": "startCutscene", "cutscene": "s3w20-hinaus" },
               { "type": "startCutscene", "cutscene": "zeit-ferien" },
               { "type": "startCutscene", "cutscene": "zeit-s4w1" },
               { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
             ],
-            "else": [{ "type": "say", "text": "Aufstehen darf man hier erst, wenn sie es tut." }]
+            "else": [{ "type": "say", "text": "Man steht hier nicht einfach auf. Er schon." }]
           }
         ]
       }
@@ -48,27 +95,43 @@
   "characters": [
     {
       "character": "aeternitas-marmor-gruenderin",
-      "x": 1960,
+      "x": 1820,
       "y": 800,
       "facing": "left",
-      "walkTo": { "x": 1960, "y": 990 },
+      "rest": "kopfende",
+      "walkTo": { "x": 1640, "y": 985 },
       "verbs": {
         "look": [{ "type": "say", "text": "Marmor. Sie sitzt am Kopfende und lächelt." }],
         "talk": [
           {
             "type": "if",
-            "cond": { "flag": "k2.anwesen.angebot" },
+            "cond": { "flag": "k2.anwesen.gutta-da" },
             "then": [
               { "type": "say", "text": "Greif zu. Wir essen später.", "speaker": "aeternitas-marmor-gruenderin" }
             ],
             "else": [
-              { "type": "startDialog", "dialog": "s3w20-angebot" },
-              { "type": "setFlag", "flag": "k2.anwesen.angebot" },
-              { "type": "addItem", "item": "splitter" },
               {
-                "type": "say",
-                "text": "Nimm. Es ist nur eine Aufmerksamkeit.",
-                "speaker": "aeternitas-marmor-gruenderin"
+                "type": "if",
+                "cond": { "flag": "k2.anwesen.gutta-auf" },
+                "then": [
+                  { "type": "startDialog", "dialog": "s3w20-angebot" },
+                  { "type": "setFlag", "flag": "k2.anwesen.angebot" },
+                  { "type": "addItem", "item": "splitter" },
+                  { "type": "startDialog", "dialog": "s3w20-geschenk" },
+                  { "type": "startCutscene", "cutscene": "s3w20-gutta-kommt" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "not": { "flag": "k2.anwesen.begruesst" } },
+                    "then": [
+                      { "type": "startDialog", "dialog": "s3w20-tisch" },
+                      { "type": "setFlag", "flag": "k2.anwesen.begruesst" }
+                    ]
+                  },
+                  { "type": "startDialog", "dialog": "s3w20-fragen" },
+                  { "type": "startCutscene", "cutscene": "s3w20-gutta-geht" }
+                ]
               }
             ]
           }
@@ -77,11 +140,48 @@
     },
     {
       "character": "cognitio-gutta-professor",
-      "x": 420,
-      "y": 700,
+      "x": 400,
+      "y": 1090,
       "facing": "right",
-      "walkTo": { "x": 560, "y": 960 },
-      "visibleIf": { "not": { "flag": "k2.anwesen.angebot" } },
+      "walkTo": { "x": 560, "y": 1130 },
+      "visibleIf": { "flag": "k2.anwesen.gutta-da" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Professor Gutta. Er steht wie auf einem Bild." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Der Ausgang ist da drüben. Ich habe ihn persönlich gefunden.",
+            "speaker": "cognitio-gutta-professor"
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 520,
+      "y": 985,
+      "facing": "front",
+      "walkTo": { "x": 660, "y": 1010 },
+      "visibleIf": { "all": [{ "flag": "k2.anwesen.gutta-auf" }, { "not": { "flag": "k2.anwesen.gutta-fort" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Professor Gutta. Er steht wie auf einem Bild." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Mach alles so wie ich. … Nein. Mach es anders.",
+            "speaker": "cognitio-gutta-professor"
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 580,
+      "y": 800,
+      "facing": "right",
+      "rest": "fussende",
+      "walkTo": { "x": 720, "y": 985 },
+      "visibleIf": { "not": { "flag": "k2.anwesen.gutta-auf" } },
       "verbs": {
         "look": [{ "type": "say", "text": "Professor Gutta. Er steht wie auf einem Bild." }],
         "talk": [
@@ -95,18 +195,14 @@
     },
     {
       "character": "ordo-cera-kommunikator",
-      "x": 620,
+      "x": 900,
       "y": 480,
       "facing": "front",
-      "walkTo": { "x": 620, "y": 560 },
+      "walkTo": { "x": 900, "y": 545 },
       "verbs": {
         "look": [{ "type": "say", "text": "Ordo Cera. Er steht einen halben Schritt hinter allen." }],
         "talk": [
-          {
-            "type": "say",
-            "text": "Du sprichst, wenn man dich fragt. Man wird dich fragen.",
-            "speaker": "ordo-cera-kommunikator"
-          }
+          { "type": "say", "text": "Iss. Man merkt sich hier, was übrig bleibt.", "speaker": "ordo-cera-kommunikator" }
         ]
       }
     }

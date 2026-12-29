@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w4-schale-verteilt",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "k2.w4.schale-1" },
+          { "flag": "k2.w4.schale-3" },
+          { "flag": "k2.w4.schale-4" },
+          { "flag": "k2.w4.schale-6" },
+          { "not": { "flag": "k2.w4.suppe" } }
+        ]
+      },
+      "then": [{ "type": "startCutscene", "cutscene": "s3w4-nacht" }]
+    }
+  ]
+}

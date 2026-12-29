@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "s4w19-gutta-geht": {
+      "on": "cutscene",
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [5.3, 1.8, 4.6], "target": [1.8, 1.0, 2.7], "fov": 44 }] }
+      ],
+      "back": 0
+    }
+  }
+}

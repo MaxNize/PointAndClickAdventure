@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-gutta-geht",
+  "steps": [
+    { "type": "walkTo", "x": 200, "y": 790, "character": "cognitio-gutta-professor" },
+    { "type": "setFlag", "flag": "k2.w19.allein" },
+    { "type": "wait", "ms": 900 }
+  ]
+}

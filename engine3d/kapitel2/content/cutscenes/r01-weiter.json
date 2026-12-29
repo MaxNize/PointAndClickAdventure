@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-weiter",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "any": [{ "flag": "k2.r01.fund-staub" }, { "flag": "k2.r01.weg-staub" }] },
+          { "any": [{ "flag": "k2.r01.fund-ticken" }, { "flag": "k2.r01.weg-ticken" }] },
+          { "any": [{ "flag": "k2.r01.fund-schatten" }, { "flag": "k2.r01.weg-schatten" }] }
+        ]
+      },
+      "then": [{ "type": "startCutscene", "cutscene": "r01-dunkel" }]
+    }
+  ]
+}
