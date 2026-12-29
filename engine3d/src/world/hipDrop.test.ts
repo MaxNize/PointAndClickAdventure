@@ -1,34 +1,9 @@
 // Die Hüfte sinkt, wenn ein Bein sonst nicht zum Boden reicht. Sie darf dabei nie springen, auch wenn die Figur schneller geht als ihr Clip.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Vector3, type Object3D } from "three";
-import { createWalker } from "../figurenraum/walker.ts";
-import { indexNodes } from "./assets.ts";
-import { createFigure } from "./figures.ts";
+import { Vector3 } from "three";
 import { createHipDrop, MAX_DROP } from "./hipDrop.ts";
-import { body, spec } from "./testFigure.ts";
-
-/** Eine Figur auf ihrem Weg. `step` rechnet ein Bild und misst die Höhe der Hüfte und der tiefsten Sohle. */
-function walkingFigure(yaw = 0) {
-  const { root, clips } = body(), model = createFigure("neu", { asset: { root, clips, node: indexNodes(root) } as never, spec: spec() }), walker = createWalker();
-  const bones = new Map<string, Object3D>(), p = new Vector3();
-  model.root.updateMatrixWorld(true);
-  model.root.traverse((o) => { if ((o as { isBone?: boolean }).isBone) bones.set(o.name, o); });
-  const soles = ["l", "r"].flatMap((s) => { const foot = bones.get(`foot_${s}`)!, h = foot.getWorldPosition(p).y, toe = bones.get(`toe_${s}`)!.position.z; return [-0.75, 1].map((k) => ({ foot, at: new Vector3(0, -h, k * toe) })); });
-  const put = (at: Vector3) => { walker.put(at, yaw); model.setActivity("idle"); model.settle(); };
-  put(new Vector3());
-  return {
-    put,
-    go(path: [number, number][], speed: number) { walker.go(path.map(([x, z]) => new Vector3(x, 0, z)), speed); model.setActivity("walk"); },
-    step(dt: number) {
-      walker.update(dt, yaw);
-      if (!walker.walking) model.setActivity("idle");
-      model.root.position.copy(walker.position); model.root.rotation.y = walker.yaw;
-      model.update(dt, walker); model.root.updateMatrixWorld(true);
-      return { hips: bones.get("hips")!.getWorldPosition(p).y, low: Math.min(...soles.map((s) => s.foot.localToWorld(p.copy(s.at)).y)) };
-    },
-  };
-}
+import { walkingFigure } from "./testWalk.ts";
 
 /** Steht erst eine Sekunde mit `yaw`, geht dann den Weg. */
 function walk({ path, yaw, speed, fps }: { path: [number, number][]; yaw?: number; speed: number; fps: number }) {

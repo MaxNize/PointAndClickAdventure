@@ -5,7 +5,7 @@ import { createRequire, registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import v8 from "node:v8";
-import { baseOf, gameOf } from "./games.mjs";
+import { gameOf, stackOf } from "./games.mjs";
 
 /**
  * Neue Node-Fassungen rechnen `**` und `Math.pow` mit der Bibliothek des Betriebssystems, alte mit einer eigenen. Die letzte
@@ -27,9 +27,9 @@ export function packageDir(name) {
 
 /** Das gewählte Spiel (`GAME`). `CONTENT_DIR` und `WORLD_DIR` zeigen für Tests auf andere Ordner. */
 export const GAME = gameOf(process.env), CONTENT_DIR = GAME.content, WORLD_DIR = GAME.world;
-/** Das Grundspiel, wenn `GAME` eine Schicht ist (docs/vertrag/schicht.md) */
-export const BASE = baseOf(GAME);
-/** Ohne Schicht zeigen `@baseContent` und `@baseWorld` auf einen Ort, den es nicht gibt. Vite sammelt dort nichts ein. */
+/** Die Spiele unter einer Schicht (docs/vertrag/schicht.md): `@base…` ist das gleich darunter, `@bottom…` das unter diesem. */
+const [BASE, BOTTOM] = stackOf(GAME).reverse().slice(1);
+/** Fehlt eine Ebene, zeigen ihre Aliase auf einen Ort, den es nicht gibt. Vite sammelt dort nichts ein. */
 const NOWHERE = "ohne-schicht";
 
 export const ALIAS = {
@@ -38,6 +38,8 @@ export const ALIAS = {
   "@world": path.resolve(ROOT, WORLD_DIR),
   "@baseContent": path.resolve(ROOT, BASE?.content ?? `${NOWHERE}/content`),
   "@baseWorld": path.resolve(ROOT, BASE?.world ?? `${NOWHERE}/world3d`),
+  "@bottomContent": path.resolve(ROOT, BOTTOM?.content ?? `${NOWHERE}/content`),
+  "@bottomWorld": path.resolve(ROOT, BOTTOM?.world ?? `${NOWHERE}/world3d`),
   "@game": path.join(ROOT, GAME.extras ?? "src/world/noExtras.ts"),
 };
 

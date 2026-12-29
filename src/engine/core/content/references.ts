@@ -3,9 +3,7 @@
 // Dazu Plätze, die nie gelten (room.character-shadowed, FA-E-49).
 // `collectUses` und `neverSetFlags` nutzt auch der Inhaltsgraph (FA-DEV-12).
 import type { Character, ContentError, Item, Recipe, Room } from "../schema/index.ts";
-import { onFlag, runsFlag, tenthFlags } from "../state/clocks.ts";
-import { counterFlags } from "../state/counters.ts";
-import { equalFlag, onScaleFlag, overFlag } from "../state/scales.ts";
+import { collectEngineFlags } from "./engineFlags.ts";
 import type { ContentIndex, RoomEntry } from "./load.ts";
 import { at, emptyUses, ref, walkCondition, walkEffects, walkTarget, type At, type FlagSite, type RefKind, type Uses } from "./uses.ts";
 
@@ -54,56 +52,6 @@ function walkRecipe(recipe: Recipe, a: At) {
 }
 
 /**
- * Handlungszähler (FA-E-69): Seine Flags setzt und löscht der Kern an jeder Stelle mit `advance` bzw. `resetCounter`. So wissen es
- * alle, die nach Flags fragen: Validator, Inhaltsgraph und das Anpassen alter Spielstände.
- */
-function collectCounters(content: ContentIndex, uses: Uses, start: (file: string) => At) {
-  for (const { def, file } of content.counters.values()) {
-    ref(at(start(file), "figure"), "character", def.figure);
-    walkEffects(def.arrived, at(start(file), "arrived"));
-  }
-  for (const { type, counter, file, where } of uses.counts) {
-    const def = content.counters.get(counter)?.def;
-    const sites = type === "advance" ? uses.flagsSet : uses.flagsCleared;
-    if (def) sites.push(...counterFlags(def).map((flag): FlagSite => ({ flag, file, where, via: "counter" })));
-  }
-}
-
-/** Flags der Waage (FA-E-67), die der Kern an einer Stelle setzen oder löschen kann. Herunternehmen macht eine Waage nie zu schwer. */
-function weighedFlags({ type, scale, item }: Uses["weighed"][number], items: readonly string[]): { set: string[]; cleared: string[] } {
-  const on = (item === undefined ? items : [item]).map((i) => onScaleFlag(scale, i)), equal = equalFlag(scale), over = overFlag(scale);
-  if (type === "putOn") return { set: [...on, equal, over], cleared: [equal] };
-  return { set: type === "takeOff" ? [equal] : [], cleared: [...on, equal, over] };
-}
-
-/** Waagen (FA-E-67), nach demselben Muster wie die Zähler. `clearScale` gibt außerdem jeden Gegenstand der Waage zurück. */
-function collectScales(content: ContentIndex, uses: Uses, start: (file: string) => At) {
-  for (const { def, file } of content.scales.values()) {
-    for (const item of Object.keys(def.values)) ref(at(start(file), `values.${item}`), "item", item);
-    walkEffects(def.balanced, at(start(file), "balanced"));
-    walkEffects(def.tooMuch, at(start(file), "tooMuch"));
-  }
-  for (const site of uses.weighed) {
-    const { file, where } = site, items = Object.keys(content.scales.get(site.scale)?.def.values ?? {});
-    const { set, cleared } = weighedFlags(site, items), here = (flag: string): FlagSite => ({ flag, file, where, via: "scale" });
-    uses.flagsSet.push(...set.map(here));
-    uses.flagsCleared.push(...cleared.map(here));
-    if (site.type === "clearScale") for (const item of items) ref({ uses, file, where }, "item", item, "takeOff");
-  }
-}
-
-/** Sanduhren (FA-E-65), nach demselben Muster: Was der Kern zwischen Start und Ablauf setzt, zählt zu `startClock`. */
-function collectClocks(content: ContentIndex, uses: Uses, start: (file: string) => At) {
-  for (const { def, file } of content.clocks.values()) walkEffects(def.elapsed, at(start(file), "elapsed"));
-  for (const { type, clock, file, where } of uses.timed) {
-    if (!content.clocks.has(clock)) continue;
-    const here = (flag: string): FlagSite => ({ flag, file, where, via: "clock" }), running = [onFlag(clock), runsFlag(clock)], tenths = tenthFlags(clock);
-    if (type === "startClock") uses.flagsSet.push(...[...running, ...tenths].map(here));
-    uses.flagsCleared.push(...(type === "startClock" ? tenths : running).map(here));
-  }
-}
-
-/**
  * Es gilt der erste sichtbare Eintrag einer Figur (FA-E-49). Hinter einem Eintrag ohne `visibleIf` kommt deshalb kein
  * weiterer derselben Figur je an die Reihe. Gemeldet je verdecktem Eintrag.
  */
@@ -116,7 +64,7 @@ function shadowedErrors({ def, file }: RoomEntry): ContentError[] {
   });
 }
 
-/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler, Waage, Sanduhr). */
+/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler, Waage, Sanduhr, Brett). */
 export function collectUses(content: ContentIndex): Uses {
   const uses = emptyUses();
   const start = (file: string): At => ({ uses, file, where: "" });
@@ -138,13 +86,11 @@ export function collectUses(content: ContentIndex): Uses {
   for (const [id, c] of content.cutscenes) walkEffects(c.steps, at(start(`content/cutscenes/${id}.json`), "steps"));
   for (const [, i] of content.items) walkItem(i.def, at(start(i.file), "combine"));
   for (const [, r] of content.recipes) walkRecipe(r.def, start(r.file));
-  collectCounters(content, uses, start);
-  collectScales(content, uses, start);
-  collectClocks(content, uses, start);
+  collectEngineFlags(content, uses, start);
   return uses;
 }
 
-const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch", clock: "Sanduhr" };
+const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch", clock: "Sanduhr", board: "Brett" };
 const TAKEN = /^item\.[^.]+\.[^.]+\.taken$/;
 
 /** Lesestellen von Flags, die kein `setFlag` setzt. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst. */
@@ -167,7 +113,7 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
   const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
     room: content.rooms, character: content.characters, item: content.items, dialog: content.dialogs, cutscene: content.cutscenes,
-    prop: content.props, counter: content.counters, scale: content.scales, book: content.books, clock: content.clocks,
+    prop: content.props, counter: content.counters, scale: content.scales, book: content.books, clock: content.clocks, board: content.boards,
   };
   const errors: ContentError[] = [];
   const add = (code: string, file: string, message: string) => errors.push({ code, file, message });

@@ -1,12 +1,12 @@
 // Lädt alle Inhaltsdateien (FA-E-01, NF-W-01). Reiner Kern: Die Dateien liefert ein Adapter (Browser oder Node),
 // dieser Code kennt weder Dateisystem noch import.meta.glob.
 import { id as idFormat } from "../schema/common.ts";
-import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Item, Prop, Room } from "../schema/index.ts";
+import type { Animations, Character, ContentError, ContentKind, ContentOf, Cutscene, Dialog, Game, Item, Prop, Room } from "../schema/index.ts";
 import { parseContent } from "../schema/index.ts";
-import { JSON_KINDS, type BookEntry, type ClockEntry, type CounterEntry, type JsonKind, type RecipeEntry, type ScaleEntry } from "./jsonKinds.ts";
+import { emptyJsonMaps, JSON_KIND_NAMES, JSON_KINDS, type JsonKind, type JsonMaps } from "./jsonKinds.ts";
 import { classifyPath, type ContentFileKind } from "./paths.ts";
 
-export type { BookEntry, ClockEntry, CounterEntry, RecipeEntry, ScaleEntry } from "./jsonKinds.ts";
+export type { BoardEntry, BookEntry, ClockEntry, CounterEntry, RecipeEntry, ScaleEntry } from "./jsonKinds.ts";
 
 /** Pfad (`content/…`) → Inhalt: JSON bereits geparst, SVG als Text. */
 export type ContentFiles = Record<string, unknown>;
@@ -36,18 +36,11 @@ export type ContentIndex = {
   cutscenes: Map<string, Cutscene>;
   /** wiederverwendbare Deko, Schlüssel ist die Prop-ID (FA-E-25) */
   props: Map<string, PropEntry>;
-  /** Rezepte in Dateireihenfolge, die Reihenfolge im Buch gibt `page` vor (recipes/book.ts) */
-  recipes: Map<string, RecipeEntry>;
-  counters: Map<string, CounterEntry>;
-  scales: Map<string, ScaleEntry>;
-  books: Map<string, BookEntry>;
-  clocks: Map<string, ClockEntry>;
-};
+} & JsonMaps; // recipes, counters, scales, books, clocks, boards (jsonKinds.ts)
 
 /** Leerer Index. Wer einen Index von Hand baut, beginnt hier oder übernimmt einen vorhandenen per Spread. */
 export const emptyContentIndex = (): ContentIndex => ({
-  rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(), props: new Map(),
-  recipes: new Map(), counters: new Map(), scales: new Map(), books: new Map(), clocks: new Map(),
+  rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(), props: new Map(), ...emptyJsonMaps(),
 });
 
 export type LoadResult = { content: ContentIndex; errors: ContentError[] };
@@ -105,7 +98,7 @@ const siblingSvg = (ctx: Ctx, file: string, name: string) => {
 /** Art, die nur aus einer JSON-Datei besteht (jsonKinds.ts) */
 const jsonOnly = <K extends JsonKind>(kind: K): Handler => (ctx, id, file) => {
   const def = parse(ctx, kind, id, file);
-  if (def) JSON_KINDS[kind](ctx.content).set(id, { def, file });
+  if (def) (ctx.content[JSON_KINDS[kind]] as Map<string, { def: ContentOf<K>; file: string }>).set(id, { def, file });
 };
 
 const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
@@ -153,11 +146,7 @@ const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
     if (svg === undefined) ctx.errors.push(err("prop.svg-missing", file, "prop.svg fehlt neben prop.json"));
     ctx.content.props.set(id, { def, svg, category, file });
   },
-  recipe: jsonOnly("recipe"),
-  counter: jsonOnly("counter"),
-  scale: jsonOnly("scale"),
-  book: jsonOnly("book"),
-  clock: jsonOnly("clock"),
+  ...(Object.fromEntries(JSON_KIND_NAMES.map((kind) => [kind, jsonOnly(kind)])) as Record<JsonKind, Handler>),
   // SVGs und animations.json lädt der zugehörige JSON-Handler mit. Ohne gültige JSON-Datei gibt es den Eintrag nicht.
   roomSvg: undefined,
   characterSvg: undefined,

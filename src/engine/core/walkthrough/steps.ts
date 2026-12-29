@@ -14,7 +14,7 @@ type StepFields = Record<string, unknown>;
 
 /**
  * `do` → Befehl. Wie in ablauf.md: `interact`, `exit`, `useItem`, `combine`, `choose`, `walkTo`, `craft`, dazu
- * `inspect`, `read` und `skip`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
+ * `inspect`, `read`, `skip` und am Brett (FA-E-68) `place`, `turnPiece`, `confirmBoard`, `closeBoard`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
  */
 const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   interact: (s) => ({ type: "interact", target: s.target, verb: s.verb }),
@@ -26,12 +26,17 @@ const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   inspect: (s) => ({ type: "inspect", item: s.item }),
   read: (s) => ({ type: "read", item: s.item }),
   craft: (s) => ({ type: "craft", recipe: s.recipe }),
+  place: (s) => ({ type: "place", piece: s.piece, place: s.place }),
+  turnPiece: (s) => ({ type: "turnPiece", piece: s.piece, by: s.by }),
+  confirmBoard: () => ({ type: "confirmBoard" }),
+  closeBoard: () => ({ type: "closeBoard" }),
   skip: () => ({ type: "skip" }),
 };
 
 /**
  * Befehl → Schritt, die Umkehrung von `COMMANDS`. Befehlstypen ohne Eintrag (z. B. `save`, `load`) haben keinen
- * Schritt: Der Rekorder zeichnet sie nicht auf. `turnPage` und `closeBook` gehören dazu, der Abspieler schließt ein Buch selbst (settle.ts). Neue Spielbefehle bekommen hier und in `COMMANDS` einen Eintrag.
+ * Schritt: Der Rekorder zeichnet sie nicht auf. `turnPage` und `closeBook` gehören dazu, der Abspieler schließt ein Buch selbst (settle.ts).
+ * Ein Brett schließt er nie: Weglegen ist ein Schritt. Neue Spielbefehle bekommen hier und in `COMMANDS` einen Eintrag.
  */
 const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => WalkthroughStep } = {
   interact: (c) => ({ do: "interact", target: c.target, verb: c.verb }),
@@ -43,6 +48,10 @@ const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => Wa
   inspect: (c) => ({ do: "inspect", item: c.item }),
   read: (c) => ({ do: "read", item: c.item }),
   craft: (c) => ({ do: "craft", recipe: c.recipe }),
+  place: (c) => ({ do: "place", piece: c.piece, place: c.place }),
+  turnPiece: (c) => ({ do: "turnPiece", piece: c.piece, by: c.by }),
+  confirmBoard: () => ({ do: "confirmBoard" }),
+  closeBoard: () => ({ do: "closeBoard" }),
   skip: () => ({ do: "skip" }),
 };
 
@@ -80,8 +89,9 @@ export function toStep(command: Command): WalkthroughStep | undefined {
   return map?.(command);
 }
 
-/** Ruhe: Spiel beendet, Dialog wartet auf `choose` oder kein Skript läuft und die Spielfigur steht. */
+/** Ruhe: Spiel beendet, Dialog wartet auf `choose`, ein offenes Brett wartet auf den Spieler (FA-E-68) oder kein Skript läuft und die Spielfigur steht. */
 export function atRest(rt: Pick<Runtime, "state" | "busy">): boolean {
   const { state } = rt;
-  return state.ended || (state.dialog?.options.length ?? 0) > 0 || (!rt.busy && state.player.path.length === 0);
+  const isWaiting = (state.dialog?.options.length ?? 0) > 0 || (state.board !== undefined && !state.board.running);
+  return state.ended || isWaiting || (!rt.busy && state.player.path.length === 0);
 }

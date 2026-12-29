@@ -1,0 +1,6 @@
+/* Geräusche als Text (FA-E-73): Schrift und Farbe wie .scene-text ohne Linie, mit demselben dunklen Hof für den Kontrast. Unter der
+   Sprechblase. Größe, Deckkraft und Lage setzt bind.ts. */
+.sound-captions { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.sound-captions span { --hof: rgb(8 5 14); position: absolute; left: 0; top: 0; width: max-content; max-width: calc(34 * var(--vw)); padding: 0.1em 0.3em; color: #f8e6c8; text-align: center; font-family: var(--serif); font-style: italic; line-height: 1.2; letter-spacing: 0.06em;
+  text-shadow: 0 0 0.15em var(--hof), 0 0 0.15em var(--hof), 0 0 0.15em var(--hof), 0 0 0.4em var(--hof), 0 0 0.4em var(--hof), 0 0 0.9em rgb(8 5 14 / 0.8); }
+.sound-captions__voice { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

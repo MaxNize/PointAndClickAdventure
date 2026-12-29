@@ -512,8 +512,7 @@
     },
     "engine3d/src/features/sound/index.ts": {
       "complexity": {
-        "Arrow function": [11],
-        "Function 'loops'": [19]
+        "Function 'loops'": [15]
       }
     },
     "engine3d/src/features/sound/mixer.ts": {
@@ -601,7 +600,7 @@
     },
     "engine3d/src/ui/hover/aim.ts": {
       "complexity": {
-        "Function 'aimAt'": [16]
+        "Function 'aimAt'": [15]
       }
     },
     "engine3d/src/ui/hover/hover.ts": {
@@ -694,7 +693,7 @@
     },
     "engine3d/src/world/feet.ts": {
       "complexity": {
-        "Method 'update'": [36]
+        "Method 'update'": [33]
       }
     },
     "engine3d/src/world/figures.ts": {
@@ -704,7 +703,7 @@
     },
     "engine3d/src/world/follow.ts": {
       "complexity": {
-        "Method 'update'": [13]
+        "Method 'update'": [12]
       }
     },
     "engine3d/src/world/greyAsset.ts": {

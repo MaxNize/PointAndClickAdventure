@@ -21,6 +21,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 | Licht je Kapitel färben | [farbwelten.md](farbwelten.md) |
 | eine Waage kippen oder einen Zeiger wandern lassen | [messwert.md](messwert.md) |
 | etwas auf Beinen laufen lassen | [laufwerk.md](laufwerk.md) |
+| Geräusche im Dunkeln als Text zeigen | [geraeuschtext.md](geraeuschtext.md) |
 | eine Zwischensequenz ins Bild setzen | [szene.md](szene.md) |
 | wissen, was ein Spielstand enthält und was alte Stände aushalten | [spielstand.md](spielstand.md) |
 | wissen, ob ein Raum zu teuer ist | [leistung.md](leistung.md) |

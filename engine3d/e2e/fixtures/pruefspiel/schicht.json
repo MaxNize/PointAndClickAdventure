@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "since": "pruefspiel.begonnen",
+  "start": { "flags": ["prolog.ende", "kapitel1.begonnen"], "inventory": [{ "item": "splitter", "count": 1 }] }
+}

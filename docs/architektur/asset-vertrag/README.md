@@ -19,6 +19,7 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | [handlungszaehler.md](handlungszaehler.md) | Handlungszähler: Stationen, die mit jeder zählenden Handlung weiterrücken |
 | [waage.md](waage.md) | Waage: Gegenstände auflegen, bis ihr Wert den Zielwert trifft |
 | [buch.md](buch.md) | Lesbares Buch: Text auf Seiten, im Raum oder aus dem Inventar |
+| [brett.md](brett.md) | Brett: Stücke auf Plätze legen, drehen, dann bestätigen |
 | [sanduhr.md](sanduhr.md) | Sanduhr: feste Zeit in Echtzeit, bei null laufen Effekte |
 | [ablauf.md](ablauf.md) | Lösungsweg, Zustand und Spielstand |
 | [fehlercodes.md](fehlercodes.md) | alle Fehlercodes |
@@ -72,6 +73,7 @@ content/
   scales/<waage-id>.json               (FA-E-67)
   books/<buch-id>.json                 (FA-E-78)
   clocks/<uhr-id>.json                 (FA-E-65)
+  boards/<brett-id>.json               (FA-E-68)
   walkthrough.json
   states/<checkpoint-id>.json
   states/manual/<id>.json

@@ -1,4 +1,4 @@
-// Lageplan des Magazins auf Pergament: drei Gänge, je vier Regale mit Nummern, zwei durchgestrichene Lampen. Er liegt genauso herum wie
+// Lageplan des Magazins auf Pergament: drei Gänge, je vier Regale mit Nummern, zwei Lampen. Er liegt genauso herum wie
 // der Raum: Rückwand oben, ungerade Regale links. Alle Regale und Gänge sind gleich gezeichnet. Ursprung: Wand, Boden, Mitte der Tafel.
 import type { BufferGeometry } from "three";
 import { drawn, loop, onto, own, parchment, ribbon, write } from "../bibliothek-huelle/pen.ts";
@@ -27,10 +27,10 @@ function aisle(kit: Kit, { sign, name, x: mid }: (typeof AISLES)[number]): Buffe
   }
   return [...out, letters(kit, sign, [mid, -0.165], 0.066, 0.16), ...write(kit, name, [mid, -0.2], { size: 0.016, align: "center", max: 0.2 })];
 }
-/** Lampe mit Strahlen, zweimal durchgestrichen */
+/** Lampe mit Strahlen, je eine zwischen zwei Gängen */
 function lamp(kit: Kit, x: number, y: number): BufferGeometry[] {
   const ray = (i: number) => { const a = (i * Math.PI) / 4; return ribbon([[x + Math.cos(a) * 0.022, y + Math.sin(a) * 0.022], [x + Math.cos(a) * 0.032, y + Math.sin(a) * 0.032]], 0.003); };
-  return [loop(kit, [x, y], 0.015, 0.0034, `lampe-${x}`), ...Array.from({ length: 8 }, (_, i) => ray(i)), drawn(kit, [x - 0.036, y - 0.028], [x + 0.036, y + 0.03], 0.0055, `strich-${x}`), drawn(kit, [x - 0.034, y + 0.03], [x + 0.037, y - 0.027], 0.0055, `kreuz-${x}`)];
+  return [loop(kit, [x, y], 0.015, 0.0034, `lampe-${x}`), ...Array.from({ length: 8 }, (_, i) => ray(i))];
 }
 function drawing(kit: Kit): BufferGeometry[] {
   const { x, top, foot } = FLOOR, wall = (a: V2, b: V2, seed: string) => [drawn(kit, a, b, 0.007, seed), drawn(kit, [a[0] * 1.03, a[1] * 1.03], [b[0] * 1.03, b[1] * 1.03], 0.0028, `${seed}-2`)];
