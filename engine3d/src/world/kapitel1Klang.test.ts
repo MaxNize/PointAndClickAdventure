@@ -87,7 +87,7 @@ test("FA-E-36: Der Kessel schlägt in jeder Runde den Takt, den Vita mitzählt",
     assert.equal(rhythm(now[0]!), wanted[i]);
     assert.ok(nodes[id]!.lines!.some((l) => l.text.toLowerCase().includes(wanted[i]!)), `${id}: Vita zählt einen anderen Takt`);
     // Jeder Weg in die nächste Runde stellt den Kessel um.
-    const next = ["runde-2", "runde-3", "fertig"][i]!, ways = Object.values(nodes).flatMap((n) => n.options ?? []).filter((o) => o.next === next);
+    const next = ["runde-2", "runde-3", undefined][i], ways = Object.values(nodes).flatMap((n) => n.options ?? []).filter((o) => o.next === next);
     assert.equal(ways.length, 3);
     if (i < 2) for (const o of ways) assert.ok(o.effects!.some((e) => e.type === "setFlag" && e.flag === `k1.r03.takt-${i + 2}`), `nach ${next} ohne neuen Takt`);
     flags.add(`k1.r03.takt-${i + 2}`);
