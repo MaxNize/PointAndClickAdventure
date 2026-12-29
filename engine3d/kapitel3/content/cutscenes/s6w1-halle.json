@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w1-halle",
+  "steps": [
+    { "type": "say", "text": "Abends wird. Abends.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Soll ich Ihnen helfen?" },
+    { "type": "say", "text": "Das sagt man so.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Komm zu uns. Ausbreiten.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "setFlag", "flag": "k3.w1.vorbei" },
+    { "type": "say", "text": "Das war nicht seine Stimme. Es hat mich gemeint." }
+  ]
+}

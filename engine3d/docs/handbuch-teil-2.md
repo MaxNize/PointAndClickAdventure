@@ -80,7 +80,7 @@ Was eine Grafikkarte braucht, läuft von Hand auf einem unserer Rechner, zum Bei
 | [`engine3d/README.md`](../README.md) | alle Befehle und alle Fachseiten |
 | [`engine3d/docs/handbuch/`](handbuch/README.md) | Anleitungen: spielen und prüfen, Vorlagen liefern, Räume bauen |
 | [`engine3d/docs/vertrag/`](vertrag/README.md) | jede Regel für Räume, Modelle, Figuren und Licht |
-| `engine3d/hauptspiel/`, `engine3d/kapitel1/`, `engine3d/kapitel2/` | Räume, Dialoge und Rätsel von Prolog, Kapitel 1 und Kapitel 2 |
+| `engine3d/hauptspiel/`, `engine3d/kapitel1/`, `engine3d/kapitel2/`, `engine3d/kapitel3/` | Räume, Dialoge und Rätsel von Prolog und Kapitel 1 bis 3 |
 | `engine3d/assets-src/` | Bauanleitungen aller 3D-Modelle |
 | `src/engine/core/` | der Spielkern |
 | [`docs/creative/`](../../docs/creative/README.md) | Geschichte, Figuren, Stil. Achtung: verrät die Handlung |

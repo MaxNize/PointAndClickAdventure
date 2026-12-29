@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "plakette",
+  "name": "Plakette",
+  "description": "„Vita.“ Darunter ist Platz.",
+  "type": "quest",
+  "maxCount": 1
+}

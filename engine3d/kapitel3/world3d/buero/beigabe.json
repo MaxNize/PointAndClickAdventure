@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "passages": { "halle": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "buero-foerderung",
+      "at": [600, 330],
+      "elevation": 0.78,
+      "grey": [{ "box": [0.08, 0.06, 0.06], "at": [0, 0.03, 0], "part": "k3-foerderung", "color": "#ffb43c" }]
+    }
+  ],
+  "hotspots": {},
+  "parts": { "k3-foerderung": { "drives": [{ "do": "show", "node": "part:k3-foerderung" }] } }
+}
