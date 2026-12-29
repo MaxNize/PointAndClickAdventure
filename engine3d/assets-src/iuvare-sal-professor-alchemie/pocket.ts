@@ -6,7 +6,7 @@ import { noise3 } from "../kit/figur/random.ts";
 import { keyed, mix, ridge, smooth, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 import type { Source } from "../kit/import/read.ts";
 import { bell, joined, within } from "./cloth.ts";
-import { coatAt, coatSkin, HAND } from "./coat.ts";
+import { coatAt, coatSkin, dent, HAND, rollAt } from "./coat.ts";
 
 /** Oberkante, Höhe und halbe Breite (Winkel) der Seitentaschen */
 export const RIM = 0.977, TALL = 0.176, HALF = 0.53;
@@ -22,7 +22,7 @@ export function pocketAt(s: 1 | -1, a: number, b: number, lift = 0): Vector3 {
   // Zugfalten von den Ecken zur Hand, unten ein Knick, wo der Beutel aufsitzt
   const drag = full ? 0.0042 * ridge((b - 0.1) * 0.17 - 0.035 * (a + 0.85), 0.006) * bell(a, -0.55, 0.32) + 0.0044 * ridge((b - 0.52) * 0.17 + 0.03 * (a - 0.1), 0.0075) * bell(a, 0.12, 0.5) + 0.0036 * ridge((b - 0.66) * 0.17 - 0.028 * (a + 0.1), 0.007) * bell(a, -0.1, 0.45) : 0.0036 * ridge((b - 0.38) * 0.17 + 0.02 * a, 0.0075) * (1 - a * a) + 0.003 * ridge((b - 0.86) * 0.17 - 0.012 * Math.cos(a * 3), 0.006) * (1 - a * a);
   const band = 0.0012 * smooth(0.135, 0.12, b) - 0.0013 * bell(b, 0.128, 0.007) + 0.0008 * bell(b, 0.02, 0.03), seam = -0.0012 * bell(edge, 0.0055, 0.0012) * smooth(0.02, 0.06, b) + 0.0007 * bell(edge, 0.0028, 0.0018);
-  return coatAt(turn, y, 0.0018 + (filled + drag) * sewn + band + seam + 0.0012 * wild * sewn + lift);
+  return coatAt(turn, y, 0.0018 + (filled + drag) * sewn + band + seam + 0.0012 * wild * sewn + dent(turn, y) + rollAt(s, turn, y) + lift);
 }
 /** Brusttasche im Bild links */
 function breastAt(u: number, v: number): Vector3 {

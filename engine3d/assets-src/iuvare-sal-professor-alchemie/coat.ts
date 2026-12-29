@@ -27,8 +27,10 @@ export const edgeOf = (s: 1 | -1, y: number): number => s * turnOfX(OPEN[s](y) +
 
 /** Mitte der Taschenhand als Winkel und Höhe, in der Ruhe der Hüfte */
 export const HAND = { turn: -1.5, y: 0.945 } as const;
+/** Unter der Hand gibt das Tuch zum Körper hin nach, sonst käme sie innen durchs Futter. Die Tasche darüber bleibt, wo sie ist (pocket.ts) */
+export const dent = (turn: number, y: number): number => 0.0225 * bell(turn, -1.57, 0.32) * bell(y, 0.95, 0.065);
 /** Wie weit die Hand das Tuch vom Körper abhebt. Auch die vordere Kante steht dort ab: Darunter hebt sich beim Gehen der Oberschenkel, und am Gürtel hängen die Röhrchen */
-const lifted = (turn: number, y: number): number => 0.017 * bell(turn, HAND.turn, 0.62) * (y > HAND.y ? bell(y, HAND.y, 0.085) : bell(y, HAND.y, 0.16)) + 0.012 * bell(turn, -0.96, 0.26) * within(0.8, 1.05, 0.06, y);
+const lifted = (turn: number, y: number): number => 0.017 * bell(turn, HAND.turn, 0.62) * (y > HAND.y ? bell(y, HAND.y, 0.085) : bell(y, HAND.y, 0.16)) + 0.012 * bell(turn, -0.96, 0.26) * smooth(-1.42, -1.12, turn) * within(0.8, 1.05, 0.06, y) - dent(turn, y);
 
 /** Grat mit rundem Rücken: Schräg über das Raster gelegt wird ein scharfer zur Säge */
 const swell = (off: number, width: number): number => 1.45 * ridge(Math.hypot(off, 0.45 * width), width);
@@ -88,6 +90,9 @@ const rowAt = keyed([[0, NECK], [0.12, 1.365], [0.27, 1.22], [0.48, 1.07], [0.73
 /** Kante, Umschlag und Steppnaht brauchen eng liegende Spalten: Weg der Spalte `i` von `n` quer über eine Bahn */
 const EDGE = [0, 0.0022, 0.0055, 0.0095, 0.0125, 0.0155, 0.02], LAST = EDGE.length - 1;
 const across = (i: number, n: number, width: number): number => (i <= LAST ? EDGE[i]! : i >= n - 2 ? width - (n - i) * 0.0028 : mix(EDGE[LAST]!, width - 0.0056, (i - LAST) / (n - 2 - LAST)));
+/** So weit rollt die vordere Kante nach außen, `d` Meter hinter ihr. Was auf dem Tuch sitzt, liegt dort mit an */
+const rolled = (s: 1 | -1, y: number, d: number): number => 0.009 * bell(d, 0, 0.022) * smooth(1.1, 0.75, y) * (0.55 + 0.45 * Math.sin(y * 13 + s * 1.3)) + 0.004 * bell(d, 0, 0.016);
+export const rollAt = (s: 1 | -1, turn: number, y: number): number => rolled(s, y, (Math.abs(turn) - Math.abs(edgeOf(s, y))) * ring(turn, y));
 /** Punkt einer Hälfte. `u` läuft bei beiden im Bild von links nach rechts um den Körper: auf +x von vorn nach hinten, auf −x von hinten nach vorn */
 function halfAt(s: 1 | -1, u: number, v: number): Vector3 {
   const y = rowAt(v), first = Math.abs(edgeOf(s, y)), i = Math.round((s > 0 ? u : 1 - u) * (COLS + TUCK)), slit = slitAt(y), extra = lapOf(s, y);
@@ -96,7 +101,7 @@ function halfAt(s: 1 | -1, u: number, v: number): Vector3 {
   else { const k = (i - COLS) / TUCK; r = back(y); arc = Math.PI + extra * k; }
   const d = (arc - first) * r, rest = (Math.PI + extra - arc) * back(y), turn = s * arc;
   // Vorn rollt die Kante ein wenig nach außen, unten schlägt der Saum um
-  const roll = 0.009 * bell(d, 0, 0.022) * smooth(1.1, 0.75, y) * (0.55 + 0.45 * Math.sin(y * 13 + s * 1.3)) + 0.004 * bell(d, 0, 0.016), hem = y - HEM;
+  const roll = rolled(s, y, d), hem = y - HEM;
   // Seine rechte Hälfte tritt über: Sie hebt sich vor der Mitte ab, die andere taucht darunter
   const near = smooth(Math.PI - 0.2, Math.PI - 0.02, arc), over = s < 0 ? 0.0034 * near * slit : -0.0042 * smooth(Math.PI - 0.12, Math.PI + 0.01, arc) - 0.0085 * smooth(Math.PI, Math.PI + 0.3, arc) * slit;
   return coatAt(turn, y, roll + stitch(d) + mix(s < 0 ? seam((Math.PI - arc) * r) : 0, stitch(rest), slit) + over - 0.0012 * bell(hem, 0.021, 0.0014) + 0.0009 * bell(hem, 0.009, 0.009));
