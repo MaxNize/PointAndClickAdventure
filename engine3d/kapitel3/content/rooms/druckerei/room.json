@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "id": "druckerei",
+  "name": "Versteck",
+  "walkable": { "outer": [[160, 220], [1460, 220], [1460, 1080], [160, 1080]] },
+  "depth": { "far": { "y": 220, "scale": 1 }, "near": { "y": 1080, "scale": 1 } },
+  "spawns": { "start": { "x": 320, "y": 860, "facing": "right" } },
+  "parts": { "brief": { "visibleIf": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.w4.bericht" }] } } },
+  "hotspots": {
+    "hotspot-presse": {
+      "name": "Druckpresse",
+      "walkTo": { "x": 640, "y": 560 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Eisen und Schwärze. Sie riecht wie er, nur lauter." }] }
+    },
+    "hotspot-wand": {
+      "name": "Wandzettel",
+      "walkTo": { "x": 1180, "y": 240 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Zettel über Zettel. Auf jedem ein Name. Und ein Datum." }] }
+    },
+    "hotspot-laterne": {
+      "name": "Laterne",
+      "walkTo": { "x": 1340, "y": 500 },
+      "facing": "right",
+      "verbs": { "look": [{ "type": "say", "text": "Eine Laterne mit einer Klappe. Zu heißt: Man wird gesucht." }] }
+    },
+    "hotspot-brief": {
+      "name": "Brief unter der Tür",
+      "walkTo": { "x": 320, "y": 600 },
+      "facing": "left",
+      "visibleIf": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.w4.bericht" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Es hat geklopft. Unter der Tür liegt Papier." }],
+        "use": [
+          { "type": "openBook", "book": "k3-brief" },
+          { "type": "setFlag", "flag": "k3.brief" },
+          { "type": "say", "text": "Diesmal hat er unterschrieben." }
+        ]
+      }
+    },
+    "hotspot-tuer": {
+      "name": "Tür",
+      "walkTo": { "x": 180, "y": 760 },
+      "facing": "left",
+      "exit": {
+        "room": "platz-abend",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s5w1" }, { "flag": "k3.r02.geloest" }] },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s5w10" },
+              { "type": "changeRoom", "room": "buero", "spawn": "start" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.brief" }] },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "zeit-s6w5" },
+                  { "type": "changeRoom", "room": "platz-abend", "spawn": "start" }
+                ],
+                "else": [{ "type": "say", "text": "Noch nicht. Dafür bin ich zu weit gekommen." }]
+              }
+            ]
+          }
+        ]
+      },
+      "verbs": { "look": [{ "type": "say", "text": "Dahinter ist die Straße." }] }
+    }
+  },
+  "characters": [
+    {
+      "character": "assentior-atramentum",
+      "x": 1000,
+      "y": 640,
+      "facing": "left",
+      "walkTo": { "x": 830, "y": 720 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Seine Hand schreibt mit, während er redet. Es ist kein Stift darin." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5w1" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r02.geloest" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Ein Name kann sterben. Ein Lied nicht.",
+                    "speaker": "assentior-atramentum"
+                  }
+                ],
+                "else": [
+                  { "type": "startDialog", "dialog": "k3-raetsel-r02" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r02.geloest" },
+                    "then": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k3.splitter.jetzt" },
+                        "then": [
+                          { "type": "clearFlag", "flag": "k3.splitter.jetzt" },
+                          { "type": "startCutscene", "cutscene": "k3-splitter-nehmen" },
+                          { "type": "startCutscene", "cutscene": "stufen" }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.w4.bericht" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Er weiß, wo wir sind. Er wusste es immer.",
+                    "speaker": "assentior-atramentum"
+                  }
+                ],
+                "else": [{ "type": "startDialog", "dialog": "s6w4-bericht" }]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s5w1" }, { "not": { "flag": "k3.r02.geloest" } }] },
+      "then": [
+        {
+          "type": "say",
+          "text": "Du bringst jemanden mit, Cognitio. Das war nicht abgemacht.",
+          "speaker": "assentior-atramentum"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "k3.brief" } }] },
+      "then": [{ "type": "say", "text": "Die Klappe an der Laterne ist offen. Er ist wach." }]
+    }
+  ]
+}

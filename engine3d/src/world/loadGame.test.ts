@@ -96,6 +96,7 @@ test("FA-E-52: der Browser legt auch drei und vier Ebenen übereinander wie Node
     assert.deepEqual(withStandIns(browser.content), withoutWay(node.files), id);
     assert.deepEqual(browser.layer, node.layer);
     assert.deepEqual(new Map(browser.origins.map(([room, own]) => [room, new Map(own)])), node.world.origins, id);
+    assert.ok(node.world.origins.get("lehrsaal")!.has("inheritedSignals.klang-saal.pruefspiel.begonnen"), "FA-E-87: Das Prüfspiel setzt ein Signal neu, sonst prüfte der Vergleich das nicht");
     assert.ok(things.every((thing) => node.world.origins.get("zimmer")!.has(`assets.${thing}`)), id);
   }
 });

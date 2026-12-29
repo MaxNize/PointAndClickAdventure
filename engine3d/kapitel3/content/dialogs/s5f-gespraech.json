@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-gespraech",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Heute bezahle ich. Frag." }],
+      "options": [
+        {
+          "id": "thema-1",
+          "text": "Was ist im Incendium?",
+          "if": { "not": { "flag": "k3.themen.1" } },
+          "next": "thema-1"
+        },
+        {
+          "id": "thema-2",
+          "text": "Was macht das Beten mit uns?",
+          "if": { "not": { "flag": "k3.themen.2" } },
+          "next": "thema-2"
+        },
+        {
+          "id": "thema-3",
+          "text": "Was tun Sie hier unten?",
+          "if": { "not": { "flag": "k3.themen.3" } },
+          "next": "thema-3"
+        },
+        {
+          "id": "thema-4",
+          "text": "Mit wem saß ich im Winter am Tisch?",
+          "if": { "not": { "flag": "k3.themen.4" } },
+          "next": "thema-4"
+        },
+        { "id": "thema-5", "text": "Woher komme ich?", "if": { "not": { "flag": "k3.themen.5" } }, "next": "thema-5" },
+        { "id": "thema-6", "text": "Und mein Vater?", "if": { "not": { "flag": "k3.themen.6" } }, "next": "thema-6" },
+        {
+          "id": "thema-7",
+          "text": "Wer weiß davon noch?",
+          "if": { "not": { "flag": "k3.themen.7" } },
+          "next": "thema-7"
+        },
+        {
+          "id": "ende",
+          "text": "Ist das alles?",
+          "if": {
+            "all": [
+              { "flag": "k3.themen.1" },
+              { "flag": "k3.themen.2" },
+              { "flag": "k3.themen.3" },
+              { "flag": "k3.themen.4" },
+              { "flag": "k3.themen.5" },
+              { "flag": "k3.themen.6" },
+              { "flag": "k3.themen.7" }
+            ]
+          },
+          "next": "ende"
+        },
+        { "id": "spaeter", "text": "Einen Moment.", "end": true }
+      ]
+    },
+    "thema-1": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Es ist kein Stein. Es ist nur sehr geduldig." }],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Weiter.",
+          "effects": [{ "type": "setFlag", "flag": "k3.themen.1" }],
+          "next": "start"
+        }
+      ]
+    },
+    "thema-2": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Du wünschst dir etwas, und das Incendium nimmt sich dafür ein Stück Seele."
+        }
+      ],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Weiter.",
+          "effects": [{ "type": "setFlag", "flag": "k3.themen.2" }, { "type": "setFlag", "flag": "k3.bild.1" }],
+          "end": true
+        }
+      ]
+    },
+    "thema-3": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Ich mache Menschen nach." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ich habe Listen geführt. Wer kurz davor war. Du hast ein Recht auf die Namen."
+        }
+      ],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Weiter.",
+          "effects": [{ "type": "setFlag", "flag": "k3.themen.3" }, { "type": "setFlag", "flag": "k3.bild.2" }],
+          "end": true
+        }
+      ]
+    },
+    "thema-4": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Mit den einzigen Leuten im Land, die nie beten." }],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Weiter.",
+          "effects": [{ "type": "setFlag", "flag": "k3.themen.4" }, { "type": "setFlag", "flag": "k3.bild.3" }],
+          "end": true
+        }
+      ]
+    },
+    "thema-5": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Setz dich. Nein. Ich setze mich." }],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Weiter.",
+          "effects": [{ "type": "setFlag", "flag": "k3.themen.5" }, { "type": "setFlag", "flag": "k3.bild.4" }],
+          "end": true
+        }
+      ]
+    },
+    "thema-6": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Lebt." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ich kann dich zu ihm bringen. In der ersten Woche haben alle frei."
+        }
+      ],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Weiter.",
+          "effects": [{ "type": "setFlag", "flag": "k3.themen.6" }],
+          "next": "start"
+        }
+      ]
+    },
+    "thema-7": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ein paar Leute, eine Druckpresse und sehr viel Papier. Sie nennen es Widerstand."
+        }
+      ],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Weiter.",
+          "effects": [{ "type": "setFlag", "flag": "k3.themen.7" }],
+          "next": "start"
+        }
+      ]
+    },
+    "ende": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Alles, was du heute tragen kannst." },
+        { "speaker": "cognitio-gutta-professor", "text": "Erste Woche, der freie Tag. Zieh etwas Graues an." }
+      ],
+      "options": [
+        { "id": "gehen", "text": "Gehen.", "effects": [{ "type": "setFlag", "flag": "k3.gespraech" }], "end": true }
+      ]
+    }
+  }
+}

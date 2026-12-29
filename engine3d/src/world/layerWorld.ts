@@ -2,6 +2,7 @@
 // Grundspiels bleibt, wie er ist, deshalb passt sein gebackenes Licht weiter (tools/licht/key.mjs). Regeln: docs/vertrag/schicht.md.
 import { EXTRA, extraSchema } from "./extraChecks.ts";
 import { fromZod, type Issue } from "./issues.ts";
+import { applyInherited, INHERITED_FILE, takeInherited, type LayerInfo } from "./layerSignals.ts";
 import { PALETTE_FILE } from "./palettes.ts";
 import type { Origins } from "./room3d.ts";
 import { fragmentSchema } from "./schema.ts";
@@ -80,6 +81,9 @@ function litSections(file: string, name: string, json: unknown): Issue[] {
   return [...sections, ...drives].map(wrong);
 }
 
+/** Trägt nach, woher Einträge eines Raums kommen. Was schon dasteht, bleibt. */
+const addOrigins = (origins: JoinedWorld["origins"], room: string, more: Origins) => void (more.size && origins.set(room, new Map([...(origins.get(room) ?? []), ...more])));
+
 /** Datei zu einem Raum des Grundspiels */
 function intoRoom({ files, issues, extras, origins }: JoinedWorld, folder: string, name: string, json: unknown): void {
   const file = `world3d/${folder}/${name}`, home = `world3d/${folder}/base.json`;
@@ -94,24 +98,37 @@ function intoRoom({ files, issues, extras, origins }: JoinedWorld, folder: strin
   } else issues.push(error("game.base-light", file, `der Raum gehört dem Grundspiel, sein Licht ist gebacken. Eine Schicht darf dort nur ${[...LAYER_FILES, EXTRA].join(", ")} haben`));
 }
 
-/** Alle Ebenen, die unterste zuerst: Was bis dahin zusammenkam, ist für die nächste das Grundspiel. Auch die Beigaben wachsen zusammen. */
-export function joinWorlds([bottom = {}, ...layers]: readonly Files[]): JoinedWorld {
-  return layers.reduce<JoinedWorld>((under, own) => {
-    const { files, issues, extras, origins } = joinWorld(under.files, own);
+/** Alle Ebenen, die unterste zuerst: Was bis dahin zusammenkam, ist für die nächste das Grundspiel. Auch die Beigaben wachsen zusammen.
+ *  `infos`: je Schicht über der untersten ab welchem Flag sie gilt, in derselben Reihenfolge */
+export function joinWorlds([bottom = {}, ...layers]: readonly Files[], infos: readonly LayerInfo[] = []): JoinedWorld {
+  return layers.reduce<JoinedWorld>((under, own, i) => {
+    const { files, issues, extras, origins } = joinWorld(under.files, own, infos[i]);
     for (const [room, ids] of under.extras) extras.set(room, new Set([...ids, ...(extras.get(room) ?? [])]));
     for (const [room, names] of under.origins) origins.set(room, new Map([...names, ...(origins.get(room) ?? [])]));
     return { files, issues: [...under.issues, ...issues], extras, origins };
   }, { files: { ...bottom }, issues: [], extras: new Map(), origins: new Map() });
 }
 
-/** Zwei Ebenen ohne den Vorrat (stock.ts), der kommt danach dazu. */
-export function joinWorld(base: Files, own: Files): JoinedWorld {
-  const joined: JoinedWorld = { files: { ...base }, issues: [], extras: new Map(), origins: new Map() };
+/** Zwei Ebenen ohne den Vorrat (stock.ts), der kommt danach dazu. Ohne `info` gilt keine neue Bedingung für geerbte Signale. */
+export function joinWorld(base: Files, own: Files, info: LayerInfo = {}): JoinedWorld {
+  const joined: JoinedWorld = { files: { ...base }, issues: [], extras: new Map(), origins: new Map() }, inherited = new Map<string, unknown>();
+  const withoutInherited = (room: string, name: string, json: unknown): unknown => {
+    const taken = name === INHERITED_FILE ? takeInherited(json) : { rest: json };
+    if ("inherited" in taken) inherited.set(room, taken.inherited);
+    return taken.rest;
+  };
   for (const [file, json] of Object.entries(own)) {
     const [, folder = "", name = ""] = file.split("/");
     if (SHARED.includes(folder) && file in base) joined.files[file] = joinShared(joined.issues, file, base[file], json);
-    else if (!SHARED.includes(folder) && `world3d/${folder}/base.json` in base) intoRoom(joined, folder, name, json);
+    else if (!SHARED.includes(folder) && `world3d/${folder}/base.json` in base) intoRoom(joined, folder, name, withoutInherited(folder, name, json));
     else joined.files[file] = json;
+  }
+  // Erst wenn alle Dateien da sind: Ein geerbtes Signal kann in jeder Datei des Raums stehen.
+  for (const [room, signals] of inherited) {
+    const { files, issues, origins } = applyInherited(room, signals, base, joined.files, info);
+    Object.assign(joined.files, files);
+    joined.issues.push(...issues);
+    addOrigins(joined.origins, room, origins);
   }
   return joined;
 }

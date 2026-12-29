@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "platz-abend",
+  "frame": {
+    "position": [400, 0, 200],
+    "rotationY": 0,
+    "height": 6,
+    "outline": [[0, 0], [2400, 0], [2400, 1680], [0, 1680]]
+  },
+  "cameras": {
+    "standard": {
+      "position": [6, 2.3, 12.5],
+      "target": [6, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 6, "deadZone": 1, "factor": 1 }
+    }
+  },
+  "passages": {},
+  "assets": [
+    {
+      "id": "platz-abend-stein",
+      "at": [1200, 650],
+      "grey": [{ "box": [1.3, 1.5, 1.1], "at": [0, 0.75, 0], "hotspot": "hotspot-stein", "color": "#b0452c" }]
+    },
+    {
+      "id": "platz-abend-stadt",
+      "at": [600, 30],
+      "grey": [{ "box": [4, 1.8, 0.2], "at": [0, 0.9, 0], "hotspot": "hotspot-stadt", "color": "#4a2f38" }]
+    }
+  ],
+  "hotspots": {
+    "hotspot-stein": { "node": "hotspot:hotspot-stein" },
+    "hotspot-stadt": { "node": "hotspot:hotspot-stadt" }
+  }
+}

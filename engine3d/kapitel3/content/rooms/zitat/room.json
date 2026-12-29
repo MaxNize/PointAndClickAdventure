@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "zitat",
+  "name": "Vorspann",
+  "walkable": { "outer": [[80, 240], [720, 240], [720, 680], [80, 680]] },
+  "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 680, "scale": 1 } },
+  "spawns": { "start": { "x": 400, "y": 500, "facing": "front" } },
+  "hotspots": {},
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "hasItem": "plakette" } },
+      "then": [{ "type": "addItem", "item": "plakette" }]
+    },
+    { "type": "startCutscene", "cutscene": "k3-vorspann" },
+    { "type": "startCutscene", "cutscene": "zeit-s5ferien" },
+    { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
+  ]
+}

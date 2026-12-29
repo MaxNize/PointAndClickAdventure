@@ -2,7 +2,8 @@
 // layer.ts. Was bis dahin zusammenkam, ist für die nächste Ebene das Grundspiel. Die 3D-Seite faltet `joinWorlds` in layerWorld.ts.
 import type { ContentFiles } from "@engine/core/content/load.ts";
 import type { ContentError } from "@engine/core/schema/index.ts";
-import { fail, joinContent, LAYER_FILE, parseLayer, type Joined, type Layer } from "./layer.ts";
+import { joinContent, LAYER_FILE, parseLayer, type Joined, type Layer } from "./layer.ts";
+import { fail } from "./layerRules.ts";
 
 /** Gelesene Dateien einer Ebene mit den Fehlern beim Lesen. `layer`: ihre `schicht.json` und wie eine Meldung sie nennt, ohne `text` fehlt sie */
 export type LevelFiles = { files: ContentFiles; errors: ContentError[]; layer?: { readonly file: string; readonly text?: string | undefined } | undefined };

@@ -197,6 +197,8 @@
     { "do": "choose", "option": "worum" },
     { "do": "choose", "option": "ohne" },
     { "do": "choose", "option": "behalten" },
+    { "do": "interact", "target": "rezeptbuch", "verb": "take" },
+    { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "choose", "option": "lachen" },
     { "do": "exit", "target": "hotspot-treppe" },
     { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
