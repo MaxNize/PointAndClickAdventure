@@ -41,7 +41,7 @@ Die Figuren stehen in der Reihenfolge des Bilds von links nach rechts, jede beko
 
 ## Im Spiel
 
-- **Kamera:** Aus dem freien Spiel fährt sie ruhig zur Ansicht und am Ende zurück. Aus einem Gespräch oder einer Szene schneidet sie, ebenso bei „Bewegung verringern“. Eine gerade Zufahrt wirkt am ruhigsten, deshalb liegt die Ansicht am besten vor der des Raums.
+- **Kamera:** Aus dem freien Spiel fährt sie ruhig zur Ansicht und am Ende zurück. Aus einem Gespräch oder einer Szene schneidet sie, ebenso bei „Bewegung verringern“. Startet ein Epilog gleich den nächsten an einer anderen Wand, fährt sie dorthin weiter, und ist sie noch unterwegs, schneidet sie. Eine gerade Zufahrt wirkt am ruhigsten, deshalb liegt die Ansicht am besten vor der des Raums.
 - **Bilder:** Das Licht auf der Wand geht weich an. Von Bild zu Bild wird überblendet, zwei gleiche Bilder hintereinander bleiben stehen. Goldene Figuren mit `own` zeigen nach gut einer Sekunde kurz ihre eigene Farbe.
 - **Bedienung:** Klick, Leertaste, Eingabe oder der Knopf „Weiter“ zeigen das nächste Bild. Gedrückt halten überspringt den Rest, wie in jeder Szene.
 - Endet das Spiel mit `endGame` in `after`, bleibt das letzte Bild an der Wand stehen.

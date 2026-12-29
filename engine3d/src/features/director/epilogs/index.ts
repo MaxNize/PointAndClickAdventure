@@ -24,20 +24,28 @@ function shotOf(room: StageRoom, name: string): Shot {
   return { position: toWorld(room, position), target: goal, focus: goal, fov };
 }
 
-/** Kamera zur Wand und zurück: aus dem freien Spiel eine ruhige Fahrt, aus einem Gespräch oder einer Szene ein Schnitt */
-function createRide(desk: Desk) {
-  let claim: Claim | undefined, back = 0;
+const secFor = (from: Shot, to: Shot) => MathUtils.clamp(from.position.distanceTo(to.position) / PACE, ...RIDE);
+
+/**
+ * Kamera zur Wand und zurück: aus dem freien Spiel eine ruhige Fahrt, aus einem Gespräch oder einer Szene ein Schnitt. Startet ein Epilog
+ * gleich den nächsten an einer anderen Wand, fährt sie weiter. Ist sie noch unterwegs, schneidet sie, sonst hielte sie mitten in der Fahrt.
+ */
+export function createRide(desk: Desk) {
+  let claim: Claim | undefined, back = 0, at: { epilog: string; shot: Shot } | undefined;
+  const cuts = () => calmMotion() || (claim ? !claim.arrived : desk.owner !== undefined);
   return {
-    begin(shot: Shot) {
-      if (claim) return;
-      const cut = desk.owner !== undefined || calmMotion();
-      claim = desk.claim("epilog", RANK);
-      const from = claim.under().position, sec = MathUtils.clamp(from.distanceTo(shot.position) / PACE, ...RIDE);
+    begin(epilog: string, shot: Shot) {
+      if (at?.epilog === epilog) return;
+      const cut = cuts(), first = !claim;
+      claim ??= desk.claim("epilog", RANK);
+      const sec = secFor(at?.shot ?? claim.under(), shot);
       if (cut) claim.cut(shot); else claim.move({ to: shot, sec, ease: smooth });
-      back = cut ? 0 : sec;
+      if (first) back = cut ? 0 : sec;
+      else if (back > 0) back = secFor(claim.goal(), shot);
+      at = { epilog, shot };
     },
-    end() { claim?.release(back); claim = undefined; },
-    forget() { claim = undefined; },
+    end() { claim?.release(back); claim = at = undefined; },
+    forget() { claim = at = undefined; },
   };
 }
 
@@ -59,7 +67,7 @@ export function createEpilogs({ host: { runtime }, stage }: Pick<SceneContext, "
     update(dt) {
       if (hung.size === 0) return;
       const view = now(), on = [...hung].find((h) => h.id === view?.id && h.room.id === stage.active.id);
-      if (on) ride.begin(shotOf(on.room, on.look.camera)); else ride.end();
+      if (on) ride.begin(on.id, shotOf(on.room, on.look.camera)); else ride.end();
       for (const h of hung) h.wall.update(dt, h === on ? view!.figures : undefined);
     },
     reset() { ride.forget(); },

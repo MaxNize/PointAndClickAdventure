@@ -1,6 +1,7 @@
 // Schattenbilder an der Wand (FA-E-79) ohne Browser: Ablauf der Blenden, Plätze, Prüfung der Daten, Druck und Halten.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { Vector3 } from "three";
 import type { ContentIndex } from "@engine/core/content/load.ts";
 import type { Shadow } from "@engine/core/epilogs/epilog.ts";
 import type { Epilog } from "@engine/core/schema/index.ts";
@@ -10,6 +11,8 @@ import { createDismissed } from "../../../input/dismissed.ts";
 import { sequenceHold } from "../../../input/sequence.ts";
 import { flowsOf } from "../scenes/flow.ts";
 import { checkEpilogs } from "./check.ts";
+import { createDesk, type Shot } from "../desk.ts";
+import { createRide } from "./index.ts";
 import { createBlend, OWN, TIMES } from "./blend.ts";
 import { placesOf, sizeOf } from "./draw.ts";
 
@@ -121,4 +124,50 @@ test("FA-E-79: In einer Szene weiß niemand, wie lange die Bilder stehen. Danach
   const steps = [{ type: "startEpilog", epilog: "probe" }, { type: "setFlag", flag: "rest" }], after = [{ type: "setFlag", flag: "danach" }];
   const content = { rooms: new Map(), characters: new Map(), dialogs: new Map(), epilogs: new Map([["probe", { def: { ...def, after } }]]), cutscenes: new Map([["s", { steps }]]) } as unknown as ContentIndex;
   assert.deepEqual(flowsOf(content, "cutscene", "s").map((f) => [f.open, f.events.map((e) => e.name)]), [[true, ["danach", "rest"]]]);
+});
+
+/** Pult mit Folgekamera bei x = 0. `run` lässt Bilder vergehen und liefert Ort und größtes Tempo der Kamera (m/s). */
+function camera() {
+  const at = (x: number): Shot => ({ position: new Vector3(x, 0, 0), target: new Vector3(x, 0, -1), fov: 30 }), desk = createDesk(() => at(0)), ride = createRide(desk);
+  let x = 0;
+  const run = (sec: number) => {
+    let fastest = 0;
+    for (let t = 0; t < sec; t += DT) { const now = desk.update(DT).position.x; fastest = Math.max(fastest, Math.abs(now - x) / DT); x = now; }
+    return { x: Math.round(x * 100) / 100, fastest };
+  };
+  run(DT);
+  return { at, desk, ride, run };
+}
+
+test("FA-E-79: Startet ein Epilog den nächsten an einer anderen Wand, fährt die Kamera ruhig weiter und am Ende zurück", () => {
+  const { at, desk, ride, run } = camera();
+  ride.begin("eins", at(4));
+  const first = run(6);
+  ride.begin("eins", at(4));
+  assert.deepEqual([first.x, run(1)], [4, { x: 4, fastest: 0 }]);
+  ride.begin("zwei", at(-2));
+  const second = run(6);
+  assert.equal(second.x, -2);
+  assert.ok(second.fastest > 0.5 && second.fastest < 3, `${second.fastest} m/s`);
+  ride.end();
+  const home = run(6);
+  assert.deepEqual([home.x, home.fastest < 3, desk.owner], [0, true, undefined]);
+});
+
+test("FA-E-79: Kommt der nächste Epilog, während die Kamera noch fährt, schneidet sie. Aus einem Gespräch geht es am Ende auch per Schnitt zurück", () => {
+  const { at, desk, ride, run } = camera();
+  ride.begin("eins", at(4));
+  assert.ok(run(1).x < 4);
+  ride.begin("zwei", at(-2));
+  assert.equal(run(DT).x, -2);
+  ride.end();
+  run(6);
+  desk.claim("dialog", 10).cut(at(1));
+  run(DT);
+  ride.begin("eins", at(4));
+  assert.equal(run(DT).x, 4);
+  ride.begin("zwei", at(-2));
+  run(6);
+  ride.end();
+  assert.equal(run(DT).x, 1);
 });
