@@ -34,6 +34,12 @@ test("FA-E-68: Lösungsweg mit Fehler, Drehen und Weglegen. Nach „falsch“ wa
   assert.deepEqual([left.failure, left.ended, left.state.flags.filter((f) => f.startsWith("board."))], [undefined, true, ["board.ablage.at.z2.p2"]]);
 });
 
+test("FA-E-68: Lösungsweg über die Grenze: Sie schließt das Brett, ihr Flag steht im Stand", () => {
+  const wrong = [lay("z2", "p1"), lay("z1", "p2"), lay("z3", "p3"), CONFIRM];
+  const r = play(board({ limit: { count: 1, effects: [] } }), CHEST, ...wrong);
+  assert.deepEqual([r.failure, r.ended, r.errors, r.state.flags.includes("board.ablage.limit")], [undefined, true, [], true]);
+});
+
 test("FA-E-68: ein Lösungsweg, der das Brett offen lässt, scheitert am nächsten Schritt mit command.busy", () => {
   const { failure, ended } = play(board(), CHEST, ...LAY, CHEST);
   assert.deepEqual([failure.code, failure.step, ended], ["walkthrough.step-invalid", 4, false]);
