@@ -164,7 +164,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
     settled(name) {
       let m = snowed.get(name);
       if (!m) {
-        const own = make(name, entry(name).params as ReturnType<typeof createParams>).material as RoomMaterial;
+        const { material, params } = entry(name), { bakedNode, allBaked } = material as RoomMaterial, own = Object.assign(make(name, params).material as RoomMaterial, { bakedNode, allBaked }); // Wen das Licht schon kennt, den fragt es nicht noch einmal (features/light).
         snowed.set(name, (m = keep(Object.assign(own, { name: `${name}-schnee`, top: (model: object) => settle(model, own.nightAo as F, name), ...(isRaised(name) ? { positionNode: raised(name) } : {}) }))));
       }
       return m;
