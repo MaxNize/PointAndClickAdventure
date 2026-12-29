@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-splitter-wissen",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r02.splitter" },
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    { "type": "say", "text": "Verschwommen, golden: ein Bett nach dem anderen, und zu jedem Mund ein Satz." },
+    { "type": "say", "text": "Ich war gar nicht nah genug." },
+    { "type": "say", "text": "Ich weiß es einfach. Nur nicht, woher." },
+    { "type": "startCutscene", "cutscene": "r02-gehoert" }
+  ]
+}

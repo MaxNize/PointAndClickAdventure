@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-runde",
+  "stations": 6,
+  "arrived": [
+    { "type": "say", "text": "Bett sechs. Kein Name. Das mag ich nicht.", "speaker": "ordo-cera-kommunikator" },
+    { "type": "startCutscene", "cutscene": "r03-schluss" }
+  ]
+}

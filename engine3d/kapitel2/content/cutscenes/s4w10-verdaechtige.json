@@ -14,7 +14,7 @@
       },
       "then": [
         { "type": "setFlag", "flag": "k2.verdaechtige" },
-        { "type": "say", "text": "Drei Namen." }
+        { "type": "say", "text": "Einer schweigt. Einer hat aufgehört zu reden. Und eine redet sehr viel." }
       ]
     }
   ]

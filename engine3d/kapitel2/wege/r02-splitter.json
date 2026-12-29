@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "krankenfluegel",
+    "player": { "x": 1700, "y": 1000, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "zeit.s3w4",
+      "k2.w4.ankunft",
+      "k2.w4.suppe",
+      "k2.w4.nacht",
+      "k2.w4.runde",
+      "k2.w4.gutta-weg"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-ecke", "verb": "use" },
+    { "do": "choose", "option": "splitter" },
+    { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" }
+  ],
+  "expect": {
+    "flags": ["k2.r02.geloest", "k2.r02.splitter", "k2.splitter.eins"],
+    "items": ["krankenliste"],
+    "without": ["splitter"]
+  }
+}

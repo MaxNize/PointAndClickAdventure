@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-sanare",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "sanare-spina-heilkunde-professorin", "text": "Hast du dir die Hände gewaschen? WARUM nicht?" }
+      ],
+      "options": [
+        { "id": "suppe", "text": "Die Suppe kocht über!", "next": "suppe" },
+        { "id": "husten", "text": "Da hinten hat jemand gehustet.", "next": "husten" },
+        { "id": "gut", "text": "Schon gut.", "end": true }
+      ]
+    },
+    "suppe": {
+      "lines": [
+        { "speaker": "sanare-spina-heilkunde-professorin", "text": "Meine Lieben, WER hat den Herd angelassen?" }
+      ],
+      "effects": [
+        { "type": "walkTo", "character": "sanare-spina-heilkunde-professorin", "x": 1720, "y": 1130 },
+        { "type": "setFlag", "flag": "k2.r03.sanare-weg" }
+      ]
+    },
+    "husten": {
+      "lines": [{ "speaker": "sanare-spina-heilkunde-professorin", "text": "Hier hustet IMMER jemand, Liebes." }]
+    }
+  }
+}

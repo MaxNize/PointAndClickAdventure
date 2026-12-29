@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-beginn",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r07.begonnen" },
+    { "type": "setFlag", "flag": "k2.r07.kreuzung-1" },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "Ich sehe meine Hand nicht.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Nimm meine." },
+    { "type": "say", "text": "Und er hat keine Lampe dabei.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Nein. Hör mal, wie schnell er geht." },
+    { "type": "say", "text": "Stehen bleiben. Nicht atmen. Woher kommt er?" }
+  ]
+}

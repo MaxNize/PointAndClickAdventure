@@ -4,51 +4,88 @@
   "start": "start",
   "nodes": {
     "start": {
-      "lines": [{ "speaker": "vita", "text": "Er isst, er schläft, er schaut zur Tür." }],
+      "lines": [{ "speaker": "vita", "text": "Du hast dir etwas gewünscht. Als du klein warst." }],
       "options": [
-        {
-          "id": "richtig",
-          "text": "Ihm das Holzpferd geben.",
-          "effects": [{ "type": "setFlag", "flag": "k2.r08.geloest" }],
-          "end": true
-        },
-        { "id": "falsch", "text": "Ihm die Robe zeigen.", "next": "falsch" },
+        { "id": "mutter", "text": "Deine Mutter …", "next": "mutter" },
+        { "id": "bruder", "text": "Dein Bruder …", "next": "bruder" },
+        { "id": "freund", "text": "Dein Freund …", "next": "freund" },
         {
           "id": "splitter",
           "text": "Den Splitter nehmen.",
           "if": { "hasItem": "splitter" },
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r08.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r08.geloest" }
-          ],
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.splitter" }],
           "end": true
         },
         { "id": "spaeter", "text": "Noch nicht.", "end": true }
       ]
     },
-    "falsch": {
-      "lines": [{ "speaker": "vita", "text": "Nichts. Er sieht weiter zur Tür." }],
+    "mutter": {
+      "lines": [{ "speaker": "vita", "text": "Deine Mutter …" }],
       "options": [
         {
-          "id": "richtig",
-          "text": "Ihm das Holzpferd geben.",
-          "effects": [{ "type": "setFlag", "flag": "k2.r08.geloest" }],
+          "id": "zurueck",
+          "text": "… sollte zurückkommen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.falsch" }],
           "end": true
         },
-        { "id": "falsch", "text": "Ihm die Robe zeigen.", "next": "falsch" },
         {
-          "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r08.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r08.geloest" }
-          ],
+          "id": "gesund",
+          "text": "… sollte gesund werden.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.falsch" }],
           "end": true
         },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+        {
+          "id": "verzeihen",
+          "text": "… sollte dir verzeihen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.falsch" }],
+          "end": true
+        }
+      ]
+    },
+    "bruder": {
+      "lines": [{ "speaker": "vita", "text": "Dein Bruder …" }],
+      "options": [
+        {
+          "id": "zurueck",
+          "text": "… sollte zurückkommen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.richtig" }],
+          "end": true
+        },
+        {
+          "id": "gesund",
+          "text": "… sollte gesund werden.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.falsch" }],
+          "end": true
+        },
+        {
+          "id": "verzeihen",
+          "text": "… sollte dir verzeihen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.falsch" }],
+          "end": true
+        }
+      ]
+    },
+    "freund": {
+      "lines": [{ "speaker": "vita", "text": "Dein Freund …" }],
+      "options": [
+        {
+          "id": "zurueck",
+          "text": "… sollte zurückkommen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.falsch" }],
+          "end": true
+        },
+        {
+          "id": "gesund",
+          "text": "… sollte gesund werden.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.falsch" }],
+          "end": true
+        },
+        {
+          "id": "verzeihen",
+          "text": "… sollte dir verzeihen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.falsch" }],
+          "end": true
+        }
       ]
     }
   }

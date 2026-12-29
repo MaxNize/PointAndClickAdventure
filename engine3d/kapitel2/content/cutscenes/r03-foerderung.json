@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-foerderung",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Hier. Eine Förderung. Frag nicht, woher sie kommt, sie kommt von mir.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "addItem", "item": "splitter" },
+    { "type": "say", "text": "Er liest die Seite zweimal. Es stehen nur vier Sätze darauf." },
+    { "type": "setFlag", "flag": "k2.r03.geloest" }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-daneben",
+  "steps": [
+    { "type": "removeItem", "item": "klaerwasser" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r01.daneben-2" },
+      "then": [
+        { "type": "say", "text": "Nass. Sonst nichts." },
+        {
+          "type": "say",
+          "text": "Alle drei leer? Super. Jetzt kennst du drei Stellen, an denen nichts ist.",
+          "speaker": "iuvare-sal-professor-alchemie"
+        },
+        { "type": "clearFlag", "flag": "k2.r01.weg-staub" },
+        { "type": "clearFlag", "flag": "k2.r01.weg-ticken" },
+        { "type": "clearFlag", "flag": "k2.r01.weg-schatten" },
+        { "type": "clearFlag", "flag": "k2.r01.daneben-1" },
+        { "type": "clearFlag", "flag": "k2.r01.daneben-2" },
+        { "type": "addItem", "item": "klaerwasser" },
+        { "type": "addItem", "item": "klaerwasser" },
+        { "type": "addItem", "item": "klaerwasser" },
+        {
+          "type": "say",
+          "text": "Neue Fläschchen, dieselben Spuren. Noch einmal.",
+          "speaker": "iuvare-sal-professor-alchemie"
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r01.daneben-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r01.daneben-2" },
+            { "type": "say", "text": "Jetzt ist das auch sauber. Mehr ist nicht passiert." },
+            { "type": "startCutscene", "cutscene": "r01-audacia-findet" },
+            {
+              "type": "say",
+              "text": "Und noch eins! Vita, meine Tasche ist die schwere.",
+              "speaker": "audacia-ferrum-neue-freundin"
+            },
+            { "type": "startCutscene", "cutscene": "r01-rest" }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r01.daneben-1" },
+            { "type": "say", "text": "Nass. Sonst nichts." },
+            { "type": "startCutscene", "cutscene": "r01-audacia-findet" },
+            {
+              "type": "say",
+              "text": "Gefunden! Mit der Schulter, aber gefunden!",
+              "speaker": "audacia-ferrum-neue-freundin"
+            },
+            { "type": "startCutscene", "cutscene": "r01-rest" }
+          ]
+        }
+      ]
+    }
+  ]
+}
