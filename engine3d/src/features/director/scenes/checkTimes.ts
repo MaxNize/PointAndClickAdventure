@@ -55,14 +55,21 @@ export function effectLists(value: unknown): Effect[][] {
 export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales" | "clocks">): unknown[] =>
   [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks].flatMap((files) => [...files.values()].map(({ def }) => def))];
 
+/** Sanduhren, die ein Gespräch oder eine Sequenz startet, auch in Gesprächen und Sequenzen darin */
+const clocksIn = (value: unknown, content: Pick<ContentIndex, "dialogs" | "cutscenes">, seen = new Set<unknown>()): Effect[] =>
+  effectLists(value).flat().flatMap((e) => {
+    if (e.type === "startClock") return [e];
+    const inner = e.type === "startDialog" ? content.dialogs.get(e.dialog) : e.type === "startCutscene" ? content.cutscenes.get(e.cutscene) : undefined;
+    return !inner || seen.has(inner) ? [] : clocksIn(inner, content, seen.add(inner));
+  });
 /**
  * Was ein Effekt über Handlungszähler, Waage oder Sanduhr auslösen kann, je Liste mit Namen. Aus einem Gespräch oder einer Sequenz zählt,
  * was erst danach kommt: der Gleichstand einer Waage und der Ablauf einer Sanduhr.
  */
 function triggered(e: Effect, content: Pick<ContentIndex, "dialogs" | "cutscenes" | "counters" | "scales" | "clocks">): (readonly [name: string, list: readonly Effect[]])[] {
   if (e.type === "advance") return [[`counter ${e.counter}`, content.counters.get(e.counter)?.def.arrived ?? []]];
-  if (e.type === "startDialog") return [[`dialog ${e.dialog}`, effectLists(content.dialogs.get(e.dialog)).flat().filter((inner) => isScaleEffect(inner) || inner.type === "startClock")]];
-  if (e.type === "startCutscene") return [[`cutscene ${e.cutscene}`, effectLists(content.cutscenes.get(e.cutscene)).flat().filter((inner) => inner.type === "startClock")]];
+  if (e.type === "startDialog") return [[`dialog ${e.dialog}`, [...effectLists(content.dialogs.get(e.dialog)).flat().filter(isScaleEffect), ...clocksIn(content.dialogs.get(e.dialog), content)]]];
+  if (e.type === "startCutscene") return [[`cutscene ${e.cutscene}`, clocksIn(content.cutscenes.get(e.cutscene), content)]];
   if (e.type === "startClock") return [[`clock ${e.clock}`, content.clocks.get(e.clock)?.def.elapsed ?? []]];
   return isScaleEffect(e) ? scaleLists(e, content.scales).map(([name, list]) => [`scale ${e.scale} ${name}`, list] as const) : [];
 }

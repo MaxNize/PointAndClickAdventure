@@ -368,6 +368,7 @@ for (const [name, others] of Object.entries(LISTS)) {
     only(passes(500, effect), "scene.give-far", "gives.box", /in „nah“ stehen/);
     // Was in einem Gespräch oder einer Szene beginnt und erst danach kommt, zählt auch.
     if (name === "elapsed") only(check({ gives, after: [cutscene("los")], others: { ...others([cutscene("nah")]), cutscenes: { los: { steps: [effect] }, nah: { steps: [{ type: "walkTo", x: 600, y: 500 }, wait(3000), flag("a"), wait(3000)] } } } }), "scene.give-far", "gives.box", /in „nah“ stehen/);
+    if (name === "elapsed") only(check({ gives, after: [cutscene("vor")], others: { ...others([cutscene("nah")]), cutscenes: { vor: { steps: [cutscene("los")] }, los: { steps: [effect] }, nah: { steps: [{ type: "walkTo", x: 600, y: 500 }, wait(3000), flag("a"), wait(3000)] } } } }), "scene.give-far", "gives.box", /in „nah“ stehen/);
     if (name === "balanced" || name === "elapsed") only(passes(500, { type: "startDialog", dialog: "wiegen" }), "scene.give-far", "gives.box", /in „nah“ stehen/);
   });
 }

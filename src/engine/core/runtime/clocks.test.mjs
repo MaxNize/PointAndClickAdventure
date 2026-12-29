@@ -112,13 +112,15 @@ test("FA-E-65: ein großer Tick, in dem eine Szene endet oder ein Satz beginnt, 
 
 test("FA-E-65: läuft sie beim Hingehen ab, geschieht die vorgemerkte Handlung nie, und die Figur steht", () => {
   const g = play({ seconds: 5 }), moved = [];
+  let dropped = 0;
+  g.rt.events.on("approachDropped", () => { dropped++; });
   g.rt.events.on("actorMoved", (e) => moved.push(e.moving));
   g.go("hotspot-weit");
   g.pass(6);
   const { x } = g.rt.state.player;
   assert.deepEqual([g.ends(), g.rt.approaching, moved.at(-1), g.rt.state.player.path], [1, false, false, []]);
   g.pass(30);
-  assert.deepEqual([g.rt.state.player.x, g.rt.state.flags.has("getan")], [x, false]);
+  assert.deepEqual([g.rt.state.player.x, g.rt.state.flags.has("getan"), dropped], [x, false, 1]);
 });
 
 test("FA-E-65: wer im letzten Tick ankommt und sie anhält, gewinnt", () => {

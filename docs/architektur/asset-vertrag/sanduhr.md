@@ -51,12 +51,12 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `startClo
 
 ## Wenn sie abläuft
 
-1. Ist der Sand durch, während die Spielfigur zu einem Ziel geht, geschieht die Handlung dort nicht mehr. Ein offenes Buch schließt sich.
+1. Ist der Sand durch, während die Spielfigur zu einem Ziel geht, geschieht die Handlung dort nicht mehr, der Kern meldet dafür `approachDropped`. Ein offenes Buch schließt sich.
 2. Was gerade geschieht, kommt zu Ende. Neue Befehle lehnt der Kern so lange mit `command.busy` ab.
 3. **Hält diese Handlung die Uhr noch an, gewinnt sie:** `elapsed` läuft dann nicht. So gibt es immer genau ein Ende.
 4. Sonst bleibt die Spielfigur stehen, `clock.<id>.10` gilt, `on` und `runs` nicht mehr, und `elapsed` läuft.
 
-Mehrere Uhren laufen unabhängig. Enden zwei zugleich, kommt die mit der alphabetisch ersten Kennung zuerst, und ihr `elapsed` darf die andere noch anhalten. `elapsed` darf auch dieselbe Uhr neu starten.
+Mehrere Uhren laufen unabhängig. Enden zwei zugleich, kommt die mit der alphabetisch ersten Kennung zuerst, und ihr `elapsed` darf die andere noch anhalten. `elapsed` darf auch dieselbe Uhr neu starten. Endet das Spiel in `elapsed`, liegt der letzte gesicherte Stand kurz vor dem Ablauf: Beim Laden bleibt dann höchstens ein Zehntel der Zeit.
 
 **Laden:** Im Spielstand stehen nur die Flags. Nach dem Laden läuft die Uhr sofort weiter, und ein angebrochenes Zehntel gilt als unverbraucht. Bei 90 s schenkt das höchstens 9 s. `seconds` darfst du nach einer Veröffentlichung ändern: Ein laufender Rest behält seinen Anteil.
 
