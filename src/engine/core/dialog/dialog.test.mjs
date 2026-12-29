@@ -69,7 +69,7 @@ function content() {
     characters: new Map([character("figur-a"), character("figur-b")]),
     items: new Map([["trank", { def: { id: "trank", name: "Trank", description: "", type: "alchemie" }, file: "" }]]),
     dialogs: new Map([[DIALOG.id, DIALOG], [EMPTY.id, EMPTY], [LOCKED.id, LOCKED], ...EXTRA]),
-    clocks: new Map(), cutscenes: new Map(),
+    clocks: new Map(), rounds: new Map(), cutscenes: new Map(),
   };
 }
 

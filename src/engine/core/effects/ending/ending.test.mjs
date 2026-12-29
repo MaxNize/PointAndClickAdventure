@@ -16,7 +16,7 @@ function content(speed = 300) {
     game: { player: "figur-a" },
     rooms: new Map([["r", { def, svg: "", file: "content/rooms/r/room.json" }]]),
     characters: new Map([["figur-a", { def: { id: "figur-a", speed }, file: "" }]]),
-    items: new Map(), dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
+    items: new Map(), dialogs: new Map(), clocks: new Map(), rounds: new Map(), cutscenes: new Map(),
   };
 }
 

@@ -45,10 +45,15 @@ classDiagram
         cutscenes: string[]
         clocks: Map Sanduhr zu ClockRun, flüchtig
         board?: OpenBoard, flüchtig (FA-E-68)
+        spotted?: Schrittrunde, flüchtig (FA-E-71)
     }
     class clocks {
         <<Funktion>>
         core/runtime/clocks.ts, Zeit und Ablauf der Sanduhren (FA-E-65)
+    }
+    class watch {
+        <<Funktion>>
+        core/runtime/watch.ts, Entdecken in der Schrittrunde (FA-E-71)
     }
     class OpenDialog {
         <<type>>
@@ -160,6 +165,7 @@ classDiagram
 
     Runtime *-- GameState
     Runtime ..> clocks : am Ende von tick
+    Runtime ..> watch : nach jeder Bewegung und Änderung
     Runtime *-- EventBus
     Runtime ..> ContentIndex : createRuntime liest
     Runtime ..> Command : dispatch prüft

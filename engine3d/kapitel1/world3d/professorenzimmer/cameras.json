@@ -4,6 +4,7 @@
     "einfahrt": { "position": [4.6, 1.9, 5.6], "target": [5.6, 1.2, 0.4], "fov": 40 },
     "lagertuer": { "position": [5.02, 1.12, 0.62], "target": [4.84, 1.05, 0.1], "fov": 20 },
     "werktisch": { "position": [4.5, 1.75, 5], "target": [4.5, 0.85, 3.1], "fov": 32 },
+    "werktisch-nah": { "position": [4.535, 2.18, 3.932], "target": [4.535, 0.81, 3.317], "fov": 14.6 },
     "gespraech-r01-tuer-creare-creta-professor-alchemie-techniken": {
       "position": [5.02, 1.12, 0.62],
       "target": [4.84, 1.05, 0.1],
