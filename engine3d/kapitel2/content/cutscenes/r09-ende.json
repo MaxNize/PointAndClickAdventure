@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-ende",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r09.nicht-behutsam" },
+      "then": [
+        { "type": "say", "text": "Sag ihr nicht, dass es von mir kommt.", "speaker": "fides-stannum-neuer-freund" },
+        { "type": "say", "text": "Dass was von wem kommt?", "speaker": "vita" },
+        { "type": "say", "text": "… Danke.", "speaker": "fides-stannum-neuer-freund" }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Er hat gefragt, wer noch so denkt. Ich habe gesagt: niemand. Dabei habe ich an dich gedacht.",
+          "speaker": "fides-stannum-neuer-freund"
+        },
+        { "type": "say", "text": "Das glaubst du mir nie, oder?", "speaker": "fides-stannum-neuer-freund" },
+        { "type": "wait", "ms": 500 },
+        { "type": "say", "text": "Doch.", "speaker": "vita" },
+        { "type": "setFlag", "flag": "k2.r09.vertrauen" }
+      ]
+    },
+    { "type": "say", "text": "Er hat gezittert, bis zum Schluss. So etwas übt man nicht." },
+    { "type": "setFlag", "flag": "k2.r09.geloest" },
+    { "type": "clearFlag", "flag": "k2.r09.dicht-1" },
+    { "type": "clearFlag", "flag": "k2.r09.dicht-2" },
+    { "type": "clearFlag", "flag": "k2.r09.hell-1" },
+    { "type": "clearFlag", "flag": "k2.r09.hell-2" }
+  ]
+}

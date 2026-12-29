@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-lagernotiz",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r06.lager-offen" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Creta. Ja. Wer die Notiz hat, darf hinein. Das sagt man so.",
+          "speaker": "domus-lignum-hausmeister"
+        }
+      ],
+      "else": [
+        { "type": "say", "text": "„Darf ins Lager. Creta.“ Das gilt noch.", "speaker": "vita" },
+        { "type": "wait", "ms": 500 },
+        {
+          "type": "say",
+          "text": "Creta. Ja. Wer die Notiz hat, darf hinein. Das sagt man so.",
+          "speaker": "domus-lignum-hausmeister"
+        },
+        { "type": "wait", "ms": 300 },
+        { "type": "setFlag", "flag": "k2.r06.lager-offen" }
+      ]
+    }
+  ]
+}

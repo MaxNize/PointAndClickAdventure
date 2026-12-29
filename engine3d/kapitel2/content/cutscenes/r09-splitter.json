@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-splitter",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+    { "type": "setFlag", "flag": "k2.r09.splitter" },
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    { "type": "clearFlag", "flag": "k2.r09.dicht-1" },
+    { "type": "clearFlag", "flag": "k2.r09.dicht-2" },
+    { "type": "clearFlag", "flag": "k2.r09.hell-1" },
+    { "type": "clearFlag", "flag": "k2.r09.hell-2" },
+    { "type": "say", "text": "Verschwommen, golden: das Pult in der Bibliothek. Fides lacht. Er lacht allein." },
+    { "type": "say", "text": "Sie wusste, welches Buch. Aber nicht mehr, dass ihr gelacht habt.", "speaker": "vita" },
+    { "type": "say", "text": "Woher weißt du das?", "speaker": "fides-stannum-neuer-freund" },
+    { "type": "say", "text": "Er geht rückwärts, bis er an der Treppe ist." },
+    { "type": "walkTo", "x": 2480, "y": 1100, "character": "fides-stannum-neuer-freund" },
+    { "type": "setFlag", "flag": "k2.r09.weg" },
+    { "type": "say", "text": "Ich weiß es einfach. Nur nicht, woher." },
+    { "type": "say", "text": "Wo er stand, liegt Ruß. Er hatte Angst. Am Ende auch vor mir." },
+    { "type": "setFlag", "flag": "k2.r09.geloest" }
+  ]
+}

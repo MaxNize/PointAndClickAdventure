@@ -9,11 +9,30 @@
           "speaker": "regina-aurum-zimmerpartnerin",
           "text": "Vita. Setz dich. Oder bleib stehen. Ich weiß nicht, wie man das macht."
         },
+        { "speaker": "vita", "text": "Ich setze mich." },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Der Brief im Winter. Mutter hat nicht geschrieben, dass es kalt ist."
+        },
         {
           "speaker": "regina-aurum-zimmerpartnerin",
           "text": "Mein Bruder ist heilig geworden. Im Herbst, beim Beten. So steht es da."
         }
+      ],
+      "options": [
+        { "id": "warum", "text": "Warum hast du nichts gesagt?", "next": "warum" },
+        { "id": "leid", "text": "Das tut mir leid.", "next": "leid" },
+        { "id": "glaubst-du", "text": "Glaubst du das?", "next": "glaubst-du" }
       ]
+    },
+    "warum": { "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Weil es dann stimmt." }] },
+    "leid": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Du bist die Erste. Alle anderen gratulieren." }
+      ]
+    },
+    "glaubst-du": {
+      "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Alle glauben es. Es steht ja da." }]
     }
   }
 }

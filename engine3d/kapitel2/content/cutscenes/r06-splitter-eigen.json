@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-splitter-eigen",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r06.runde" },
+      "then": [{ "type": "say", "text": "Nicht jetzt. Er ist gleich an der Tür." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": {
+            "all": [{ "flag": "zeit.s4w6" }, { "flag": "k2.r06.begonnen" }, { "not": { "flag": "k2.r06.geloest" } }]
+          },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r06.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "startCutscene", "cutscene": "r06-splitter" }
+          ],
+          "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "brief-der-eltern",
+  "title": "Brief",
+  "start": "1",
+  "pages": [
+    {
+      "label": "1",
+      "text": "Liebe Vita, hast du alles? Wenn du das liest, bist du achtzehn, und niemand darf dir mehr sagen, was du zu tun hast. Ich auch nicht."
+    },
+    {
+      "label": "2",
+      "text": "Ich habe dich nicht geboren. Du kamst zu uns, da warst du ein paar Tage alt, in einem Tuch aus Leinen, das nicht von mir war. Ein Kind vom Incendium, haben sie gesagt. Und dass du besonders bist. Mehr haben sie uns nicht gesagt, und wir haben zu wenig gefragt."
+    },
+    {
+      "label": "3",
+      "text": "Sie waren von der Regierung. Du solltest Alchemistin werden, dafür kamen das Haus, die Lehrer und dein erstes Buch. Den Buntstift hast du dir selbst genommen.\nWir haben Geld dafür genommen, dass du gehst. Wir hätten jeden Preis bezahlt, damit du bleibst."
+    },
+    {
+      "label": "4",
+      "text": "Zeig das hier niemandem. Wir dürfen es dir nicht sagen, und sie verzeihen so etwas nicht. Sei mir böse, so lange du willst. Danach gibt es Suppe.\nMutter"
+    },
+    {
+      "label": "5",
+      "text": "Deine Mutter hat das hier siebenmal neu geschrieben. Ich schreibe nur: Dein Zimmer bleibt, wie es ist."
+    }
+  ]
+}

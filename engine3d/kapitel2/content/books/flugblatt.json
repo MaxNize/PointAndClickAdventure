@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "flugblatt",
+  "title": "Flugblatt",
+  "start": "1",
+  "pages": [
+    {
+      "label": "1",
+      "text": "Ich schrieb ein Lied für ein Kind,\ndas keinen Atem fand.\nIch sing es gegen den Wind\nund halte noch seine Hand."
+    }
+  ]
+}

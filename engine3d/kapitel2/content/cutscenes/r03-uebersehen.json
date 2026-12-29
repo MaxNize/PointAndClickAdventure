@@ -10,6 +10,7 @@
       "speaker": "sanare-spina-heilkunde-professorin"
     },
     { "type": "startCutscene", "cutscene": "r03-ordo-geht" },
-    { "type": "say", "text": "Siegelwachs. Er hat mich nicht angesehen und trotzdem gegrüßt." }
+    { "type": "say", "text": "Siegelwachs. Er hat mich nicht angesehen und trotzdem gegrüßt." },
+    { "type": "startCutscene", "cutscene": "zeit-s3w4-morgen" }
   ]
 }

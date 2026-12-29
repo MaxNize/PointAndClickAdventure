@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "wachgang",
+    "player": { "x": 330, "y": 860, "facing": "right" },
+    "flags": [
+      "k2.r01.geloest",
+      "k2.r04.geloest",
+      "k2.r05.begonnen",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "tag.abend",
+      "vorlesung.vorbei",
+      "zeit.s4w4"
+    ],
+    "inventory": [{ "item": "notizbuch-bruder", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "craft", "recipe": "schattentinktur" },
+    { "do": "useItem", "item": "schattentinktur", "target": "hotspot-bogen-1" },
+    { "do": "craft", "recipe": "klaerwasser" },
+    { "do": "craft", "recipe": "klaerwasser" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-fackel-1" },
+    { "do": "interact", "target": "hotspot-bogen-3", "verb": "use" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-fackel-4" },
+    { "do": "interact", "target": "hotspot-luecke", "verb": "use" },
+    { "do": "choose", "option": "feld" },
+    { "do": "exit", "target": "hotspot-ausgang" }
+  ],
+  "expect": {
+    "flags": ["k2.r05.geloest", "k2.r05.eigen", "zeit.s4w6"],
+    "without": [
+      "k2.r05.splitter",
+      "k2.r05.schwarz",
+      "k2.r05.reden",
+      "k2.r05.falsch",
+      "round.r05-wache.seen",
+      "round.r05-wache.task.fackel-1",
+      "round.r05-wache.task.fackel-4",
+      "k2.r05.entdeckt-1"
+    ],
+    "items": ["splitter"]
+  }
+}
