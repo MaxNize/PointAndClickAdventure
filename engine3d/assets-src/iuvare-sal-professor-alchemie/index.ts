@@ -1,4 +1,3 @@
-// Platzhalter von „npm run neu“, bis es die echte Figur gibt: docs/handbuch/11-geruest.md.
-import { placeholderFigure } from "../kit/import/placeholder.ts";
+import { importedFigure } from "../kit/import/figure.ts";
 
-export default await placeholderFigure("iuvare-sal-professor-alchemie", { stoff: "umriss" });
+export default await importedFigure("iuvare-sal-professor-alchemie");

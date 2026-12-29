@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "character": {
+    "name": "Iuvare Sal",
+    "unknown": { "name": "Salz", "until": { "flag": "iuvare.vorgestellt" } },
+    "textColor": "#ffcf6b",
+    "why": "Vita nennt Fremde nach ihrem Material. Die Textfarbe ist die bisherige aus Kapitel 1."
+  },
+  "parts": {}
+}
