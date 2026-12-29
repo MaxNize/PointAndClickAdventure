@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "halle",
+    "player": { "x": 2450, "y": 1250, "facing": "front" },
+    "flags": [
+      "k2.w17.lampe",
+      "k2.w20.geburtstag",
+      "k3.aufgebrochen",
+      "k3.stufe.zwei",
+      "k3.zimmer.nacht",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "tag.abend",
+      "zeit.s5ferien"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-sockel", "verb": "look" },
+    { "do": "interact", "target": "hotspot-sockel", "verb": "look" },
+    { "do": "interact", "target": "hotspot-sockel", "verb": "use" },
+    { "do": "interact", "target": "hotspot-sockel", "verb": "talk" },
+    { "do": "interact", "target": "hotspot-statue", "verb": "look" },
+    { "do": "interact", "target": "hotspot-flugblatt", "verb": "look" },
+    { "do": "interact", "target": "hotspot-bueste", "verb": "look" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "interact", "target": "hotspot-kellertuer", "verb": "look" },
+    { "do": "exit", "target": "hotspot-kellertuer" }
+  ],
+  "expect": { "flags": ["k3.keller.nacht", "k3.halle.sockel"], "items": [], "without": ["k3.abschied"] }
+}
