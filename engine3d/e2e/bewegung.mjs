@@ -1,5 +1,6 @@
 // Prüft die Bewegungsunschärfe im Maschinenraum: `npm run e2e:bewegung`. Dasselbe Bild einmal mit offenem und einmal mit geschlossenem
-// Verschluss: Drehende Zahnräder verwischen, ein Standbild und eine reine Kamerafahrt bleiben Punkt für Punkt gleich.
+// Verschluss: Drehende Zahnräder und eine Figur, die vor stehender Kamera wandert, verwischen. Ein Standbild, eine reine Kamerafahrt und eine
+// Figur, mit der die Kamera mitgeht, bleiben Punkt für Punkt gleich.
 // `--shots <ordner>` speichert beide Bilder, `--webgl` prüft WebGL2.
 import fs from "node:fs";
 import path from "node:path";
@@ -34,14 +35,19 @@ const measure = async ({ kind, step }) => {
       game.setShot(undefined);
     }
     if (kind === "stand") await frames(4, 0);
-    if (kind === "fahrt") {
-      // Alles steht, nur die Kamera fährt und dreht sich, und der Verschluss bleibt trotzdem offen.
-      const own = Object.getOwnPropertyDescriptor(shutter, "value"), at = camera.position.clone(), turn = camera.rotation.y;
+    if (["fahrt", "geht", "mitfahrt"].includes(kind)) {
+      // Die Zeit steht, der Verschluss bleibt trotzdem offen. „fahrt“: Nur die Kamera fährt und dreht sich. „geht“: Nur die Figur wandert. „mitfahrt“: beide, gleich weit.
+      const body = game.ctx.actor("player").root, from = body.position.clone(), own = Object.getOwnPropertyDescriptor(shutter, "value"), at = camera.position.clone(), turn = camera.rotation.y;
       let n = 0, open = 1; Object.defineProperty(shutter, "value", { configurable: true, get: () => open, set: (v) => { if (v === 0 && game.__closing) open = 0; else if (game.__closing) open = 1; } });
-      game.setShot(() => { camera.position.set(at.x + 0.06 * n, at.y + 0.01 * n, at.z - 0.05 * n); camera.rotation.y = turn + 0.01 * n; });
+      game.__closing = false;
+      game.setShot(() => {
+        if (kind === "fahrt") { camera.position.set(at.x + 0.06 * n, at.y + 0.01 * n, at.z - 0.05 * n); camera.rotation.y = turn + 0.01 * n; return; }
+        body.position.set(from.x + 0.06 * n, from.y, from.z); body.updateMatrixWorld(true);
+        if (kind === "mitfahrt") camera.position.set(at.x + 0.06 * n, at.y, at.z);
+      });
       for (; n < 8; n++) await frame(0);
       game.__closing = true;
-      const on = grab(true).slice(), off = grab(false).slice(); game.setShot(undefined); Object.defineProperty(shutter, "value", { ...own, value: 0 });
+      const on = grab(true).slice(), off = grab(false).slice(); game.setShot(undefined); body.position.copy(from); Object.defineProperty(shutter, "value", { ...own, value: 0 });
       return { changed: count(on, off), W, H, on: await png(on), off: await png(off) };
     }
     const on = grab(true).slice(), off = grab(false).slice();
@@ -54,10 +60,11 @@ const server = await startServer(), browser = await launch(), problems = [];
 try {
   // Mit `kanten=aus` gäbe es keine Bewegung. Hoch auch bei WebGL2, dort ist der Effekt sonst aus.
   const { page, errors } = await openPage(browser, `${server.base}index.html?room=maschinenraum&quality=hoch${args.webgl ? "&backend=webgl" : ""}`, { width: 1280, height: 720, timeout: 180_000 });
-  for (const kind of errors.length ? [] : ["raeder", "stand", "fahrt"]) {
+  for (const kind of errors.length ? [] : ["raeder", "stand", "fahrt", "geht", "mitfahrt"]) {
     const { changed, W, H, on, off } = await page.evaluate(measure, { kind, step: STEP }), share = (100 * changed) / (W * H);
     console.log(`${kind}: ${share.toFixed(3)} % der Punkte anders`);
-    if (kind === "raeder" ? share < 0.3 : changed > 0) problems.push(kind === "raeder" ? "Drehende Zahnräder verwischen nicht" : `${kind}: ${changed} Punkte verwischt, obwohl sich kein Gegenstand bewegt`);
+    const least = { raeder: 0.3, geht: 0.05 }[kind];
+    if (least ? share < least : changed > 0) problems.push(least ? `${kind}: Was sich im Bild bewegt, verwischt nicht` : `${kind}: ${changed} Punkte verwischt, obwohl sich im Bild oder im Raum nichts selbst bewegt`);
     if (args.shots) { fs.mkdirSync(args.shots, { recursive: true }); for (const [name, data] of [["an", on], ["aus", off]]) fs.writeFileSync(path.join(args.shots, `${kind}-${name}.png`), Buffer.from(data, "base64")); }
   }
   problems.push(...errors);
