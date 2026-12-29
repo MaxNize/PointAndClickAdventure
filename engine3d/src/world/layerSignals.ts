@@ -5,7 +5,7 @@ import { id } from "@engine/core/schema/common.ts";
 import { condition } from "@engine/core/schema/condition.ts";
 import type { Condition } from "@engine/core/schema/index.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
-import { either } from "./layer.ts";
+import { either } from "./layerRules.ts";
 import type { Origins } from "./room3d.ts";
 import { inheritedKey } from "./signalHome.ts";
 import { strict } from "./strict.ts";
