@@ -1,5 +1,23 @@
 {
   "schemaVersion": 1,
+  "boards": {
+    "schluessel": {
+      "asset": "schluessel-stuecke",
+      "position": [4.535, 0.8094, 3.285],
+      "camera": "werktisch-nah",
+      "when": { "hasItem": "abgebrochener-schluessel" },
+      "mat": { "node": "part:unterlage", "size": [0.49, 0.32], "round": 0.03, "thick": 0.0095, "carries": ["part:schluessel-krumm"] },
+      "column": { "foot": 0.127, "empty": 0.046, "wide": 0.037 },
+      "pieces": {
+        "griff": { "node": "part:stueck-griff", "long": 0.074, "at": [-0.155, -0.085], "turned": 3, "outline": [[0, -0.0268, 0, -0.006, 0.0102], [0.0, 0.0195, 0.0, 0.0195, 0.018], [-0.0143, -0.0053, -0.0143, -0.0053, 0.018], [0.0143, -0.0053, 0.0143, -0.0053, 0.018]] },
+        "kerbe": { "node": "part:stueck-kerbe", "long": 0.046, "at": [0.13, -0.09], "turned": 2, "outline": [[0, -0.0128, 0, 0.0128, 0.0102]] },
+        "wulst": { "node": "part:stueck-wulst", "long": 0.046, "at": [-0.13, 0.095], "turned": 5, "outline": [[0, -0.0128, 0, 0.0128, 0.0102], [-0.003, 0, 0.003, 0, 0.0125]] },
+        "schaft": { "node": "part:stueck-schaft", "long": 0.046, "at": [0.17, 0.02], "turned": 7, "outline": [[0, -0.0128, 0, 0.0128, 0.0102]] },
+        "bart": { "node": "part:stueck-bart", "long": 0.046, "at": [0.13, 0.105], "turned": 6, "outline": [[0, -0.0128, 0, 0.0128, 0.0102], [0.012, 0, 0.023, 0, 0.0125]] }
+      },
+      "glue": { "seams": ["part:naht-1", "part:naht-2", "part:naht-3", "part:naht-4"] }
+    }
+  },
   "scenes": {
     "r01-hausmeister": {
       "on": "cutscene",

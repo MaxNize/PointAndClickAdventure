@@ -1,0 +1,17 @@
+/* Brett auf einem Tisch im Raum (FA-E-62): zwei Knöpfe, eine Zeile Text, ringsum dunkel. */
+.game3d.room-board-open :is(.dialog-choices, .speech-bubble, .inventory, .hover-label, .toolbar, .help-button) { visibility: hidden; }
+.room-board-dusk { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: radial-gradient(ellipse 58% 68% at 50% 45%, #fff 48%, #c4cbc6 62%, #7b8a84 76%, #4d5a57 90%, #38423f 100%); }
+.room-board-dusk[hidden], .room-board[hidden] { display: none; }
+.room-board { position: absolute; left: 50%; bottom: calc(var(--u) * 30); translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 14); z-index: 5; }
+.room-board div { display: flex; gap: calc(var(--u) * 22); }
+.room-board p { margin: 0; color: #cdbb98; font-size: max(13px, calc(var(--u) * 19)); text-shadow: 0 1px 3px #000, 0 0 8px #000; white-space: nowrap; transition: opacity 0.8s; }
+.room-board__help.known { opacity: 0; }
+.room-board__help[hidden] { display: none; }
+.room-board .room-board__said { color: #f3e6c8; font-size: max(16px, calc(var(--u) * 30)); }
+.room-board__said:empty { display: none; }
+.room-board .room-board__told { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.room-board button { min-width: 8em; padding: 0.45em 1.1em; border: 1px solid #6d4a1c; border-radius: 0.35em; background: linear-gradient(#d3a95c, #9a7030); color: #24140a; font: inherit; font-size: max(15px, calc(var(--u) * 24)); font-weight: 600; cursor: pointer; transition: background-color 0.25s, color 0.25s, box-shadow 0.25s; }
+.room-board button:hover:not(:disabled) { background: linear-gradient(#e4bd72, #ac7f3a); }
+.room-board button:focus-visible { outline: 3px solid #ffe2a8; outline-offset: 3px; }
+.room-board button:disabled { background: #17100c; border: 1px dashed #5b4a38; color: #8d7c66; font-weight: 400; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .room-board * { transition: none; } }

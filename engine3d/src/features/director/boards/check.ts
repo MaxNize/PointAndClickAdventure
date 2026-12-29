@@ -1,0 +1,45 @@
+// Prüft `boards` in szenen.json (FA-E-62): Passen Brett, Stücke, Ansicht, Knoten und Leim zusammen? Regeln: docs/vertrag/brett.md.
+import type { ContentIndex } from "@engine/core/content/load.ts";
+import type { Board, Effect } from "@engine/core/schema/index.ts";
+import type { BoardLook } from "../../../world/boardSchema.ts";
+import { suggest, type Issue } from "../../../world/issues.ts";
+import type { ComposedRoom } from "../../../world/room3d.ts";
+import type { AssetNodes } from "../../../world/roomChecks.ts";
+import { TIMES } from "./times.ts";
+
+type Found = { path: string; message: string };
+const waits = ([first]: readonly Effect[]) => (first?.type === "wait" ? first.ms : 0);
+
+/** Solange der Leim fest wird, wartet der Kern: Sonst zeigte der Raum das Ergebnis schon unter den Stücken. */
+function glueIssues({ places, solved, wrong, after }: Board, { glue }: BoardLook): Found[] {
+  if (!glue) return [];
+  const least = TIMES.end * 1000, lists = { solved, ...(after === "end" && { wrong }) };
+  return [
+    ...(glue.seams.length === places.length - 1 ? [] : [{ path: ".glue.seams", message: `${glue.seams.length} Fugen, zwischen ${places.length} Plätzen liegen ${places.length - 1}` }]),
+    ...Object.entries(lists).filter(([, list]) => waits(list) < least).map(([name]) => ({ path: ".glue", message: `„${name}“ des Bretts beginnt nicht mit „wait“ von mindestens ${least} ms, so lange wird der Leim fest` })),
+  ];
+}
+
+function pieceIssues({ pieces, turns = 1 }: Board, look: BoardLook): Found[] {
+  const has = Object.keys(look.pieces), wants = Object.keys(pieces);
+  return [
+    ...wants.filter((id) => !has.includes(id)).map((id) => ({ path: ".pieces", message: `Stück „${id}“ fehlt` })),
+    ...has.filter((id) => !wants.includes(id)).map((id) => ({ path: `.pieces.${id}`, message: `dieses Stück hat das Brett nicht. ${suggest(id, wants)}` })),
+    ...Object.entries(look.pieces).filter(([, { turned = 0 }]) => turned >= turns).map(([id]) => ({ path: `.pieces.${id}.turned`, message: `muss kleiner sein als „turns“ des Bretts (${turns})` })),
+  ];
+}
+
+function nodeIssues({ asset, mat, pieces, glue }: BoardLook, nodes: AssetNodes | undefined): Found[] {
+  const known = nodes?.get(asset);
+  if (!known) return [];
+  const named = [[".mat.node", mat.node], ...Object.entries(pieces).map(([id, p]) => [`.pieces.${id}.node`, p.node]), ...(glue?.seams ?? []).map((s, i) => [`.glue.seams[${i}]`, s])] as [string, string][];
+  return named.filter(([, node]) => !known.includes(node)).map(([path, node]) => ({ path, message: `„${asset}“ hat keinen Knoten „${node}“. ${suggest(node, known)}` }));
+}
+
+export function checkBoards({ room, origins }: ComposedRoom, { boards }: Pick<ContentIndex, "boards">, nodes?: AssetNodes): Issue[] {
+  return Object.entries(room.boards).flatMap(([name, look]) => {
+    const def = boards.get(name)?.def, found: Found[] = def ? [...pieceIssues(def, look), ...glueIssues(def, look)] : [{ path: "", message: `Brett „${name}“ gibt es nicht. ${suggest(name, [...boards.keys()])}` }];
+    if (!room.cameras[look.camera]) found.push({ path: ".camera", message: `Ansicht „${look.camera}“ gibt es nicht. ${suggest(look.camera, Object.keys(room.cameras))}` });
+    return [...found, ...nodeIssues(look, nodes)].map(({ path, message }): Issue => ({ level: "error", code: "room3d.board-look", file: origins.get(`boards.${name}`) ?? `world3d/${room.id}/szenen.json`, path: `boards.${name}${path}`, message }));
+  });
+}
