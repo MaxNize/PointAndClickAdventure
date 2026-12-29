@@ -6,6 +6,7 @@ import { book } from "./book.ts";
 import { clockDef } from "./clock.ts";
 import { counter } from "./counter.ts";
 import { cutscene, dialog } from "./dialog.ts";
+import { epilog } from "./epilog.ts";
 import { game } from "./game.ts";
 import { item } from "./item.ts";
 import { prop } from "./prop.ts";
@@ -15,7 +16,7 @@ import { round } from "./round.ts";
 import { scale } from "./scale.ts";
 import { timing } from "./timing.ts";
 
-export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop, recipe, counter, scale, book, clock: clockDef, board, round, timing } as const;
+export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop, recipe, counter, scale, book, clock: clockDef, board, round, epilog, timing } as const;
 
 export type ContentKind = keyof typeof contentSchemas;
 export type ContentOf<K extends ContentKind> = z.infer<(typeof contentSchemas)[K]>;
@@ -55,6 +56,7 @@ export type { Counter } from "./counter.ts";
 export type { Cutscene, Dialog, DialogNode } from "./dialog.ts";
 export type { Effect, IfEffect } from "./effect.ts";
 export { EFFECT_TYPES } from "./effect.ts";
+export type { Epilog, Shade } from "./epilog.ts";
 export type { Game } from "./game.ts";
 export type { Item, ItemType } from "./item.ts";
 export { ITEM_TYPES } from "./item.ts";

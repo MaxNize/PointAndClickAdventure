@@ -92,6 +92,8 @@ const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); aw
 
 **Brett** (FA-E-68): Papierstreifen in einer Holzablage (`src/engine/render/Board` im Hauptordner, eingekleidet von `src/ui/styles/board.css`). Plätze mit `at` liegen am Klickkörper und folgen der Kamera (`src/ui/boardSpots.ts`). Bedienung und Regeln: [Vertrag](../../docs/architektur/asset-vertrag/brett.md).
 
+**Epilog** (FA-E-79): Schattenbilder an der Wand (`src/features/director/epilogs/`), darunter der Text mit dem Knopf „Weiter“ (`src/engine/render/Epilog` im Hauptordner). Ein kurzer Druck geht ein Bild weiter, Gedrückthalten überspringt den Rest (`src/input/sequence.ts`). Daten und Bedienung: [Schattenbild](vertrag/schattenbild.md).
+
 **Zeitspiele** (FA-E-63, FA-E-64, FA-E-85): Leiste unten im Bild (`src/engine/render/Timing` im Hauptordner, eingekleidet von `src/ui/styles/timing.css`).
 
 - **Bedienung:** Im Takt schlägt ein Klick ins Bild, die Leertaste oder die Eingabe. Beim Rufen gibt es je Ruf einen Knopf, dazu die Ziffern, oder Pfeile und Eingabe. „Ohne Zeitdruck“ ist immer da, auch während eines Satzes, und leuchtet einmal auf, wenn das Spiel leichter wird. Gewertet wird das Drücken mit `event.timeStamp`, nicht das nächste Bild.

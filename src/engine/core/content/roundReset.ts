@@ -26,6 +26,7 @@ export function staysAfterReset({ id, spotted }: PostRound, content: ContentInde
     if (e.type === "resetRound") return e.round === id ? new Set([...at].map((p) => (p === "gone" ? p : "reset"))) : at;
     if (e.type === "if") return both(run(e.then, at, open), run(e.else ?? [], at, open));
     if (e.type === "startCutscene") return enter(`cutscenes/${e.cutscene}`, open, at, (now) => run(content.cutscenes.get(e.cutscene)?.steps ?? [], at, now));
+    if (e.type === "startEpilog") return enter(`epilogs/${e.epilog}`, open, at, (now) => run(content.epilogs.get(e.epilog)?.def.after ?? [], at, now));
     if (e.type === "startDialog") return enter(`dialogs/${e.dialog}`, open, at, (now) => talk(content.dialogs.get(e.dialog), at, now));
     return laterLists(e, content).filter(({ when }) => when === "now")
       .reduce((now, { name, list }) => both(now, enter(name, open, now, (inner) => run(list, now, inner))), at);

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ComponentType, type PointerEvent } from "react";
 import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
+import { Epilog } from "@engine/render/Epilog/index.ts";
 import { ReadingBook } from "@engine/render/ReadingBook/index.ts";
 import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
 import { Timing } from "@engine/render/Timing/index.ts";
@@ -93,6 +94,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
           {/* Wie die Antworten erst nach der Fahrt durch die Tür */}
           {!held && <ReadingBook runtime={runtime} />}
           {!held && <Board3D runtime={runtime} spots={spots} />}
+          {!held && <Epilog runtime={runtime} />}
           {!(held && host.heldBy("transit")) && <Timing runtime={runtime} after={game.pace.after} />}
           <Captions game={game} />
           <SpeechBubble3D host={host} scene={speech} />
