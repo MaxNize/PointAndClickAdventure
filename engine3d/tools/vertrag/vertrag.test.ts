@@ -84,6 +84,10 @@ test("FA-E-31: die Beispiele bestehen ihr Schema", () => {
     // Ein kaputtes Feld der Anzeige duldet das Lesen, im Beispiel soll es trotzdem stimmen.
     spielstand: (json) => assert.deepEqual(readRecord(JSON.stringify(json), "hauptspiel"), { ok: true, record: json }),
     ergaenzung: (json) => assert.deepEqual(joinContent(readContent(`${ROOT}${GAMES.hauptspiel.content}`).files, { "content/rooms/zimmer/room.json": json }, { since: "kapitel", start: { flags: [], inventory: [] } }).errors, []),
+    geerbt: (json: { inheritedSignals: object }) => {
+      const signals = Object.fromEntries(Object.keys(json.inheritedSignals).map((name) => [name, { when: { flag: "alt" }, drives: [{ do: "sound", sound: "wind" }] }]));
+      assert.deepEqual(joinWorld({ "world3d/r/base.json": {}, "world3d/r/sounds.json": { schemaVersion: 1, signals } }, { "world3d/r/effekte.json": json }, { since: "kapitel.begonnen" }).issues, []);
+    },
     beigabe: (json) => assert.deepEqual(joinWorld({ "world3d/r/base.json": { assets: [] } }, { "world3d/r/beigabe.json": json }).issues, []),
   };
   let count = 0;

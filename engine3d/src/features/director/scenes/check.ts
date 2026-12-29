@@ -8,6 +8,7 @@ import type { ComposedRoom } from "../../../world/room3d.ts";
 import type { AssetNodes } from "../../../world/roomChecks.ts";
 import { timingMarks } from "../../../world/timingChecks.ts";
 import { curveAt, markFlag, type Curve, type Play, type PlayOf, type Scene, type Trigger } from "../../../world/sceneSchema.ts";
+import { signalPlaces } from "../../../world/signalHome.ts";
 import { checkCalm } from "./checkCalm.ts";
 import { checkDoors, type Next } from "./checkDoors.ts";
 import { checkGives } from "./checkGives.ts";
@@ -137,6 +138,13 @@ function markFlags(value: unknown, path = ""): { flag: string; path: string }[] 
   return Object.entries(value).flatMap(([k, v]) => (k === "flag" && typeof v === "string" && /^szene\.[^.]+\./.test(v) ? [{ flag: v, path }] : markFlags(v, Array.isArray(value) ? `${path}[${k}]` : `${path}${path && "."}${k}`)));
 }
 
+/** Datei und Stelle zu einem Pfad im zusammengesetzten Raum. `origins` kennt „abschnitt.name“ und Einzelnes wie `floor`. */
+function homeOf({ room, origins }: ComposedRoom, path: string, file: string): { file: string; path: string } {
+  const [section, name] = path.split(/[.[]/, 2), signal = section === "signals" ? room.signals[name!] : undefined, own = { file: origins.get(`${section}.${name}`) ?? origins.get(section!) ?? file, path };
+  const place = signal && signalPlaces(origins, name!, signal.when, own.file).find(({ at }) => path.startsWith(at));
+  return place ? { file: place.file, path: place.path + path.slice(place.at.length) } : own;
+}
+
 export function checkScenes(rooms: Rooms, content: ContentIndex, options: SceneCheckOptions = {}): Issue[] {
   const issues: Issue[] = [], all = [...rooms.values()].flatMap(({ room }) => Object.entries(room.scenes)), scenes = new Set(all.map(([id]) => id));
   const flags = all.flatMap(([id, s]) => Object.keys(s.marks ?? {}).map((m) => markFlag(id, m))).concat([...rooms.values()].flatMap(({ room }) => timingMarks(room))), lists = effectLists(effectSources(content));
@@ -148,9 +156,7 @@ export function checkScenes(rooms: Rooms, content: ContentIndex, options: SceneC
     const ctx: Ctx = { ...options, room, content, graph, add: to("error"), open: to("open"), people: ["player", ...(def.characters ?? []).map((c) => c.character)] };
     for (const [name, scene] of Object.entries(room.scenes)) checkScene(name, scene, { ...ctx, add: to("error", `scenes.${name}`), open: to("open", `scenes.${name}`) }, scenes, lists);
     checkGives(ctx);
-    // `origins` kennt „abschnitt.name“ und Einzelnes wie `floor`.
-    const home = (path: string) => { const [section, name] = path.split(/[.[]/, 2); return origins.get(`${section}.${name}`) ?? origins.get(section!) ?? file; };
-    for (const { flag, path } of markFlags(room)) if (!flags.includes(flag)) issues.push({ level: "error", code: "scene.mark-missing", file: home(path), path, message: `die Marke zum Flag „${flag}“ gibt es in keiner Szene. ${suggest(flag, flags)}` });
+    for (const { flag, path } of markFlags(room)) if (!flags.includes(flag)) issues.push({ level: "error", code: "scene.mark-missing", ...homeOf({ room, origins }, path, file), message: `die Marke zum Flag „${flag}“ gibt es in keiner Szene. ${suggest(flag, flags)}` });
   }
   return issues;
 }

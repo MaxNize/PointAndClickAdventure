@@ -6,11 +6,12 @@ import { EXTRA } from "./extraChecks.ts";
 import { openIssues } from "./openIssues.ts";
 import { fromZod, suggest, type Issue } from "./issues.ts";
 import { baseSchema, fragmentSchema, SECTIONS, type FloorFinish, type Look, type Room3D, type Section } from "./schema.ts";
+import { isInheritedKey } from "./signalHome.ts";
 import { SHARED } from "./stock.ts";
 
 /** Aus welcher Datei ein Eintrag stammt, Schlüssel `abschnitt.name`, bei Hotspots `hotspots.name.feld`. */
 export type Origins = ReadonlyMap<string, string>;
-/** Raum → was an seiner Basis hängt, aber aus einer Beigabe kommt (layerWorld.ts), Schlüssel `abschnitt.name`, auch `assets.name` */
+/** Raum → was an seiner Basis hängt, aber aus einer Beigabe kommt (layerWorld.ts), Schlüssel `abschnitt.name`, auch `assets.name`. Dazu, welche Schicht ein Signal neu setzt (signalHome.ts) */
 export type ExtraOrigins = ReadonlyMap<string, Origins>;
 export type ComposedRoom = { room: Room3D; origins: Origins };
 export type Composed = { rooms: Map<string, ComposedRoom>; issues: Issue[] };
@@ -68,7 +69,7 @@ function composeRoom(id: string, paths: string[], files: Readonly<Record<string,
 
   const { schemaVersion, frame, assets, doors = {}, passages, annex } = base.data;
   const sections = Object.fromEntries(SECTIONS.map((s) => [s, {}])) as Record<Section, Record<string, Record<string, unknown>>>;
-  const origins = new Map([...extra].filter(([key]) => key.startsWith("assets.")));
+  const origins = new Map([...extra].filter(([key]) => key.startsWith("assets.") || isInheritedKey(key)));
   const single: Single = {};
   const takeSingle = <K extends keyof Single>(file: string, key: K, own: (typeof single)[K]) => {
     if (own === undefined) return;
