@@ -345,6 +345,7 @@
     { "do": "choose", "option": "a" },
     { "do": "exit", "target": "hotspot-tuer" },
     { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" },
+    { "do": "choose", "option": "alles" },
     { "do": "choose", "option": "a" }
   ],
   "expect": {

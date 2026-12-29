@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-placere-2",
+  "pictures": { "umriss": { "figures": [{ "figure": "placere", "shades": [{ "as": "outline" }] }] } },
+  "steps": [{ "picture": "umriss", "text": "…" }],
+  "after": []
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-placere",
+  "pictures": {
+    "arbeit": {
+      "figures": [
+        { "figure": "placere", "shades": [{ "as": "filled" }] },
+        { "figure": "ding", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [{ "picture": "arbeit", "text": "Placere Mel lacht. Diesmal war es lustig." }],
+  "after": []
+}

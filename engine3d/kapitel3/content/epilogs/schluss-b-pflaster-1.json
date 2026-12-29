@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-pflaster-1",
+  "pictures": {
+    "pflaster": {
+      "figures": [
+        { "figure": "handschuh-1", "shades": [{ "as": "filled" }] },
+        { "figure": "handschuh-2", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "picture": "pflaster",
+      "text": "Auf dem Pflaster liegen zwei Handschuhe. Sie sind schief, jeder auf seine Art."
+    }
+  ],
+  "after": []
+}

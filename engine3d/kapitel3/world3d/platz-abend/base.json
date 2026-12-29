@@ -13,23 +13,63 @@
       "target": [6, 1.2, 1],
       "fov": 34,
       "follow": { "center": 6, "deadZone": 1, "factor": 1 }
-    }
+    },
+    "schattenbild": { "position": [6, 3.3, 7], "target": [6, 3.3, 0], "fov": 30 }
   },
   "passages": {},
   "assets": [
     {
       "id": "platz-abend-stein",
       "at": [1200, 650],
-      "grey": [{ "box": [1.3, 1.5, 1.1], "at": [0, 0.75, 0], "hotspot": "hotspot-stein", "color": "#b0452c" }]
+      "grey": [
+        {
+          "box": [1.3, 1.5, 1.1],
+          "at": [0, 0.75, 0],
+          "part": "stein-1",
+          "hotspot": "hotspot-stein",
+          "color": "#b0452c"
+        },
+        { "box": [1.3, 1.5, 1.1], "at": [0, 0.75, 0], "part": "stein-2", "color": "#d99a1c" },
+        { "box": [1.3, 1.5, 1.1], "at": [0, 0.75, 0], "part": "stein-3", "color": "#2a2624" }
+      ]
+    },
+    {
+      "id": "platz-abend-mulde",
+      "at": [1200, 650],
+      "grey": [
+        { "box": [3, 0.1, 1.3], "at": [0, 0.05, 0], "hotspot": "hotspot-mulde", "color": "#5a4038" },
+        { "box": [3.6, 0.12, 1.9], "at": [0, 0.01, 0], "part": "stein-2", "color": "#d99a1c" }
+      ]
     },
     {
       "id": "platz-abend-stadt",
       "at": [600, 30],
-      "grey": [{ "box": [4, 1.8, 0.2], "at": [0, 0.9, 0], "hotspot": "hotspot-stadt", "color": "#4a2f38" }]
+      "grey": [
+        {
+          "box": [4, 1.8, 0.2],
+          "at": [0, 0.9, 0],
+          "part": "stadt-1",
+          "hotspot": "hotspot-stadt",
+          "color": "#4a2f38"
+        }
+      ]
+    },
+    {
+      "id": "platz-abend-bruestung",
+      "at": [1900, 120],
+      "grey": [{ "box": [4, 0.9, 0.2], "at": [0, 0.45, 0], "hotspot": "hotspot-bruestung", "color": "#6a5a54" }]
+    },
+    {
+      "id": "platz-abend-weg",
+      "at": [60, 500],
+      "grey": [{ "box": [0.2, 2.2, 1.4], "at": [0, 1.1, 0], "hotspot": "hotspot-zurueck", "color": "#3a3034" }]
     }
   ],
   "hotspots": {
     "hotspot-stein": { "node": "hotspot:hotspot-stein" },
-    "hotspot-stadt": { "node": "hotspot:hotspot-stadt" }
+    "hotspot-mulde": { "node": "hotspot:hotspot-mulde" },
+    "hotspot-bruestung": { "node": "hotspot:hotspot-bruestung" },
+    "hotspot-stadt": { "node": "hotspot:hotspot-stadt" },
+    "hotspot-zurueck": { "node": "hotspot:hotspot-zurueck" }
   }
 }
