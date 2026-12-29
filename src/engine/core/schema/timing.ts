@@ -1,15 +1,12 @@
-// content/timings/<id>.json (Asset-Vertrag: Zeitspiel, FA-E-63, FA-E-64). Die Regeln dazu stehen in timing/{beat,call}.ts. Was über
-// mehrere Dateien oder Listen geht (Ruf und Gespräch gibt es, erlaubte Effekte), prüft der Validator mit eigenen Codes. Zu eng ist hier
-// Absicht: Eine Grenze zu lockern bricht keine Datei, eine zu verschärfen schon.
+// content/timings/<id>.json (Asset-Vertrag: Zeitspiel, FA-E-63, FA-E-64). Die Regeln dazu stehen in timing/{beat,call}.ts, das Brauen
+// (FA-E-66) steht in timingHeat.ts. Was über mehrere Dateien oder Listen geht (Ruf und Gespräch gibt es, erlaubte Effekte), prüft der
+// Validator mit eigenen Codes. Zu eng ist hier Absicht: Eine Grenze zu lockern bricht keine Datei, eine zu verschärfen schon.
 import { z } from "zod";
-import { id, schemaVersion, text } from "./common.ts";
-import { effectList } from "./effect.ts";
+import { id, text } from "./common.ts";
+import { count, ms, roundLists, timingBase } from "./timingBase.ts";
 
 /** So viele ms nach dem letzten Bild kann ein Klick höchstens liegen. Früher darf in einer neuen Runde kein Ruf zählen. */
 const LATEST_MS = 300;
-const MOST_MS = 60_000;
-const count = z.number().int().min(1).max(9);
-const ms = z.number().int().min(0).max(MOST_MS);
 /** Kürzer trifft niemand. Zwei Klicks unter 150 ms zählen als einer (timing/beat.ts), benachbarte Schläge brauchen also mehr Abstand. */
 const slot = ms.min(200), window = ms.min(50), deadline = ms.min(500);
 /** Heißen schon Phasen und Wertungen. Bild und Klang bauen Namen aus beidem, `solved` wäre dort zweierlei. */
@@ -18,25 +15,13 @@ const TAKEN: readonly string[] = ["before", "play", "hit", "miss", "boiled", "so
 const round = {
   /** Knoten im Gespräch `calm`, an dem die ruhige Fassung dieser Runde beginnt */
   calm: id,
-  /** Vor dem ersten Versuch, nach dem Erfolg, nach jedem Überkochen */
-  before: effectList.optional(),
-  solved: effectList.optional(),
-  boiled: effectList.optional(),
+  ...roundLists,
 };
 
 const base = {
-  schemaVersion,
-  id,
-  /** Beim so vielten Fehler kocht es über */
-  foam: count,
+  ...timingBase,
   /** Gespräch, das dasselbe ohne Zeitdruck erzählt */
   calm: id,
-  /** Was nach dem Überkochen neu beginnt, ohne Angabe die Runde */
-  restart: z.enum(["round", "all"]).optional(),
-  /** Nach jedem Überkochen, vor der Liste der Runde */
-  boiled: effectList,
-  /** Am Ende, wenn das Spiel schon zu ist */
-  solved: effectList,
 };
 
 const beatRound = z.strictObject({
