@@ -40,7 +40,7 @@ const SMILES: readonly string[] = [];
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes);
 const source = withPocketHand(withSmile(plan.source)), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
-for (const name of ["haut", "weste", "hemd"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
+for (const name of ["haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, parts: net.parts.filter((name) => parts.has(name)), ...(net.parts.includes("gesicht") ? {} : { castShadow: false }), ...(net.darkOnly ? { color: SOUL } : {}) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), open = occlusion({ parts }, free);
 /** Wo eine Haarspitze in der Strähne darunter steckt, wäre sie sonst ein schwarzer Fleck. Tiefer als so dunkel wird das Haar nicht. */

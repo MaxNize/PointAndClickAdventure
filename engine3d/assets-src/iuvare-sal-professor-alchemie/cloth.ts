@@ -1,4 +1,5 @@
 // Werkzeug für Iuvares Kleidung: Bahnen mit neu gemessener UV, gemeinsame Normalen an Nähten, mehrere Stücke als ein Teil.
+import type { Vector3 } from "three";
 import type { Net } from "../kit/figur/mesh.ts";
 import { smooth, v3, type FreshPart, type Surface } from "../kit/figur/shape.ts";
 import type { SourcePart } from "../kit/import/read.ts";
@@ -46,3 +47,8 @@ export function only(part: SourcePart, keep: (x: number, y: number, z: number, i
 }
 /** Zwischen zwei Werten 1, an beiden Enden weich auslaufend */
 export const within = (a: number, b: number, soft: number, t: number): number => smooth(a - soft, a + soft, t) * smooth(b + soft, b - soft, t);
+/** Drehkörper um `axis` ab `base`: Profil aus [Radius, Höhe], von oben nach unten */
+export function turned(net: Net, base: Vector3, axis: Vector3, profile: readonly (readonly [number, number])[], sides: number): void {
+  const n = axis.clone().normalize(), c = (Math.abs(n.y) > 0.9 ? v3(0, 0, 1) : v3(0, 1, 0)).cross(n).cross(n).negate().normalize(), s = n.clone().cross(c);
+  net.grid(sides, profile.length - 1, (u, v) => { const [r, h] = profile[Math.round(v * (profile.length - 1))]!, a = u * TAU; return base.clone().addScaledVector(n, h).addScaledVector(s, Math.sin(a) * r).addScaledVector(c, Math.cos(a) * r); }, { closed: true });
+}
