@@ -76,6 +76,7 @@ content/
   clocks/<uhr-id>.json                 (FA-E-65)
   boards/<brett-id>.json               (FA-E-68)
   rounds/<runden-id>.json              (FA-E-71, FA-E-72)
+  timings/<zeitspiel-id>.json          (FA-E-63, FA-E-64)
   walkthrough.json
   states/<checkpoint-id>.json
   states/manual/<id>.json
