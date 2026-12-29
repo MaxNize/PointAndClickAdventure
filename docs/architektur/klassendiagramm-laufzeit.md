@@ -44,6 +44,7 @@ classDiagram
         animating: Map Akteur zu Animation
         cutscenes: string[]
         clocks: Map Sanduhr zu ClockRun, flüchtig
+        board?: OpenBoard, flüchtig (FA-E-68)
     }
     class clocks {
         <<Funktion>>
@@ -101,12 +102,13 @@ classDiagram
         dialogOpened, dialogOptions, dialogClosed
         cutsceneStarted, cutsceneEnded mit skipped
         approachDropped, bookOpened, pageTurned, bookClosed
+        boardOpened, boardClosed
         startedAt: start (FA-DEV-13, FA-DEV-14)
         error: RuntimeError
     }
     class Command {
         <<Zod>>
-        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, read, turnPage, closeBook, save, load
+        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, read, turnPage, closeBook, place, turnPiece, confirmBoard, closeBoard, save, load
         point: Point, bei interact target und verb, bei exit target, bei choose option
         useItem item und target, combine a ≠ b, inspect item, craft recipe
     }

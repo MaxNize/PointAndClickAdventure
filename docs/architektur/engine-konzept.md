@@ -55,6 +55,8 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `inspect(item)` | Inventar-Gegenstand ansehen: Die Spielfigur sagt seine Beschreibung |
 | `read(item)` | Buch aus dem Inventar aufschlagen (FA-E-78) |
 | `turnPage(by)` / `closeBook()` | im offenen Buch blättern, es schließen (FA-E-78) |
+| `place(piece, place)` / `turnPiece(piece, by)` | Stück auf dem offenen Brett legen (`null`: daneben), um einen Schritt drehen (FA-E-62, FA-E-68) |
+| `confirmBoard()` / `closeBoard()` | die Lage auf dem Brett werten, das Brett weglegen (FA-E-68) |
 | `craft(recipe)` | Alchemiegegenstand aus einem freigeschalteten Rezept herstellen (FA-G-01) |
 | `choose(option)` | Dialogoption wählen |
 | `skip(line?)` | Sprechtext oder Zwischensequenz überspringen. Mit `line: true` endet auch in einer Zwischensequenz nur der laufende Sprechtext |
@@ -186,6 +188,7 @@ Die Formate im Detail regelt der [Asset-Vertrag](asset-vertrag/README.md).
 | Handlungszähler | `content/counters/<id>.json` (Stationen, Figur, Effekte an der letzten Station) | Effekt `advance` am Ende einer zählenden Handlung (`core/effects/counter/`). Den Stand halten Flags `counter.<id>.<n>`, die der Kern setzt (`core/state/counters.ts`, FA-E-69) |
 | Waage | `content/scales/<id>.json` (Zielwert, Werte der Gegenstände, Effekte bei Gleichstand und bei zu viel) | Effekte `putOn`, `takeOff` und `clearScale` (`core/effects/scale/`). Den Stand halten Flags `scale.<id>.…`, die der Kern setzt (`core/state/scales.ts`, FA-E-67). Die Summe liest die Darstellung mit `readGauge` (`core/state/gauges.ts`) |
 | Lesbares Buch | `content/books/<id>.json` (Titel, Startseite, Seiten mit Text), dazu `book` in `item.json` | Effekt `openBook`, Befehle `read`, `turnPage` und `closeBook` (`core/books/book.ts`, FA-E-78). Anzeige: `render/ReadingBook/` |
+| Brett | `content/boards/<id>.json` (Stücke, Plätze, Lösung, Effekte für richtig, falsch und gescheitert) | Effekte `openBoard` und `resetBoard`, Befehle `place`, `turnPiece`, `confirmBoard` und `closeBoard` (`core/board/`, FA-E-62, FA-E-68, FA-E-70). Den Stand halten Flags `board.<id>.…`, die der Kern setzt (`core/state/boards.ts`). Anzeige: `render/Board/` |
 | Sanduhr | `content/clocks/<id>.json` (Zeit, Effekte beim Ablauf) | Effekte `startClock` und `stopClock` (`core/effects/clock/`), Zeit und Ablauf in `core/runtime/clocks.ts` (FA-E-65) |
 | Animation | `animations.json` je Figur, mindestens `idle`, `walk`, `talk`. Keyframes wenden Rotation, Verschiebung, Skalierung und Deckkraft auf benannte Teile an. | GSAP spielt sie ab |
 | Dialog | `content/dialogs/<id>.json` | Effekt `startDialog` |
