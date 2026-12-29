@@ -135,6 +135,11 @@
             "else": [{ "type": "say", "text": "Ein Scheinwerfer an der Traverse. Aus. Er spart sich für den großen Moment." }]
           }
         ],
+        "open": [
+          { "type": "say", "text": "Ich klappe den Scheinwerfer hinten auf. Drinnen geht ein Lämpchen an." },
+          { "type": "startEpilog", "epilog": "schattenspiel" },
+          { "type": "say", "text": "Und das alles ohne Souffleur." }
+        ],
         "use": [
           {
             "type": "if",
