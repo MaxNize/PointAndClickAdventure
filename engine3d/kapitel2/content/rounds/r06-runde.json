@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-runde",
+  "room": "halle",
+  "rule": "walk",
+  "figure": "domus-lignum-hausmeister",
+  "path": [
+    { "id": "treppe", "x": 2380, "y": 820, "facing": "left" },
+    { "id": "bueste", "x": 2050, "y": 410, "facing": "back" },
+    { "id": "eimer", "x": 1130, "y": 410, "facing": "back" },
+    { "id": "hahn", "x": 640, "y": 410, "facing": "back" },
+    { "id": "tuer", "x": 290, "y": 560, "facing": "left" }
+  ],
+  "tasks": {
+    "bueste": {
+      "at": "bueste",
+      "steps": 3,
+      "done": [
+        { "type": "say", "text": "Der steht schief. Der steht immer gerade.", "speaker": "domus-lignum-hausmeister" }
+      ]
+    },
+    "eimer": {
+      "at": "eimer",
+      "steps": 2,
+      "done": [
+        { "type": "say", "text": "Nicht auf den frisch gewischten Boden!", "speaker": "domus-lignum-hausmeister" }
+      ]
+    },
+    "hahn": {
+      "at": "hahn",
+      "steps": 1,
+      "done": [{ "type": "say", "text": "Das tropft. Das darf nicht tropfen.", "speaker": "domus-lignum-hausmeister" }]
+    }
+  },
+  "bell": { "after": 10, "effects": [{ "type": "say", "text": "Die Glocke schlägt. Der Hausmeister hebt den Kopf." }] },
+  "onTime": [{ "type": "startCutscene", "cutscene": "r06-puenktlich" }],
+  "late": [{ "type": "startCutscene", "cutscene": "r06-geloest" }]
+}

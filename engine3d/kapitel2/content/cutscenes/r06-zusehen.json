@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-zusehen",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r06.begonnen" },
+    { "type": "say", "text": "Da hinunter hat er es getragen.", "speaker": "regina-aurum-zimmerpartnerin" },
+    {
+      "type": "say",
+      "text": "Gestern hat er dreimal daran gerüttelt. Ich hab gezählt.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "setFlag", "flag": "k2.r06.tinte" },
+    { "type": "setFlag", "flag": "k2.r06.zusehen" },
+    { "type": "walkTo", "x": 1500, "y": 800, "character": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Jemand hat Tinte verschüttet. Der Hausmeister bleibt davor stehen." },
+    { "type": "say", "text": "Nicht auf den frisch gewischten Boden!", "speaker": "domus-lignum-hausmeister" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Er wischt. Von links nach rechts, bis nichts mehr da ist, und dann noch einmal." },
+    { "type": "clearFlag", "flag": "k2.r06.tinte" },
+    { "type": "wait", "ms": 900 },
+    { "type": "face", "facing": "left", "character": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Die Glocke schlägt. Er sieht kurz zur Tür und geht." },
+    { "type": "walkTo", "x": 2100, "y": 950, "character": "domus-lignum-hausmeister" },
+    { "type": "setFlag", "flag": "k2.r06.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r06.zusehen" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r06.schwarz" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Heute hat er nicht gerüttelt.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Nein. Heute nicht.", "speaker": "vita" },
+    { "type": "say", "text": "Aufbrechen?", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Dann weiß er es. Sie soll nur nicht ganz zufallen.", "speaker": "vita" },
+    { "type": "startCutscene", "cutscene": "zeit-s4w6-morgen" }
+  ]
+}

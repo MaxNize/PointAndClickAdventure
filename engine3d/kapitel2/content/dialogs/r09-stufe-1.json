@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-stufe-1",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Ich hab etwas erzählt. Und alle haben gelacht. Sogar Audacia."
+        }
+      ],
+      "options": [
+        {
+          "id": "draengend",
+          "text": "Was hast du erzählt? Ganz genau.",
+          "effects": [
+            { "type": "say", "text": "Ganz genau. So hat er auch gefragt.", "speaker": "fides-stannum-neuer-freund" },
+            { "type": "startCutscene", "cutscene": "r09-heller" }
+          ],
+          "end": true
+        },
+        {
+          "id": "behutsam",
+          "text": "Sogar Audacia?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Sie lacht immer. Aber sonst lache ich mit.",
+              "speaker": "fides-stannum-neuer-freund"
+            },
+            { "type": "startCutscene", "cutscene": "r09-dichter" }
+          ],
+          "end": true
+        },
+        {
+          "id": "ablenkend",
+          "text": "Nachts ist die Halle größer.",
+          "effects": [
+            { "type": "say", "text": "Ja. … Ja, ist sie.", "speaker": "fides-stannum-neuer-freund" },
+            { "type": "setFlag", "flag": "k2.r09.nicht-behutsam" },
+            { "type": "say", "text": "Der Schatten bleibt, wie er ist." }
+          ],
+          "end": true
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k2.splitter.jetzt" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

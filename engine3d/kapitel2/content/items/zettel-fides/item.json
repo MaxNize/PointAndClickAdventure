@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "zettel-fides",
   "name": "Zettel",
-  "description": "„Heute Nacht. Bei dem, der nichts weitererzählt.“",
+  "description": "Klein gefaltet und ganz weich. Er hatte ihn lange in der Hand.",
   "type": "quest",
-  "maxCount": 1
+  "maxCount": 1,
+  "book": "zettel-fides"
 }

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-stufe-4",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Und dann stand der Kommunikator neben mir. Er war so freundlich."
+        }
+      ],
+      "options": [
+        {
+          "id": "draengend",
+          "text": "Was hat er gesagt? Wort für Wort.",
+          "effects": [
+            { "type": "say", "text": "Jetzt klingst du wie er.", "speaker": "fides-stannum-neuer-freund" },
+            { "type": "startCutscene", "cutscene": "r09-heller" }
+          ],
+          "end": true
+        },
+        {
+          "id": "ablenkend",
+          "text": "Er riecht nach Siegelwachs.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Ja! Ich hab die ganze Zeit überlegt, was das ist.",
+              "speaker": "fides-stannum-neuer-freund"
+            },
+            { "type": "setFlag", "flag": "k2.r09.nicht-behutsam" },
+            { "type": "say", "text": "Der Schatten bleibt, wie er ist." }
+          ],
+          "end": true
+        },
+        {
+          "id": "behutsam",
+          "text": "Freundlich ist schlimmer?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Wenn einer lächelt und dabei mitschreibt? Ja.",
+              "speaker": "fides-stannum-neuer-freund"
+            },
+            { "type": "startCutscene", "cutscene": "r09-dichter" }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

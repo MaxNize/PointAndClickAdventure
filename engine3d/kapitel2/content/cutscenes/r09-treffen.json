@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-treffen",
+  "steps": [
+    { "type": "say", "text": "Er hat immer gesummt, sagt Regina. Jetzt sagt er gar nichts mehr." },
+    { "type": "wait", "ms": 500 },
+    { "type": "setFlag", "flag": "k2.r09.gefunden" },
+    { "type": "say", "text": "Hinter dir. Nicht umdrehen. Doch, umdrehen.", "speaker": "fides-stannum-neuer-freund" },
+    { "type": "wait", "ms": 300 },
+    { "type": "say", "text": "Mach das Licht aus. Ganz.", "speaker": "fides-stannum-neuer-freund" }
+  ]
+}

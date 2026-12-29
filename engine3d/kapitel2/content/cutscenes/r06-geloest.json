@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-geloest",
+  "steps": [
+    { "type": "say", "text": "Spät. Es ist schon spät.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "face", "facing": "left", "character": "domus-lignum-hausmeister" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Ein Blick zur Tür. Dann geht er." },
+    { "type": "walkTo", "x": 700, "y": 850, "character": "domus-lignum-hausmeister" },
+    { "type": "setFlag", "flag": "k2.r06.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r06.runde" },
+    { "type": "resetRound", "round": "r06-runde" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r06.schwarz" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Vita. Da ist ein Spalt. Da ist wirklich ein Spalt!",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Leise. Nächste Woche sehen wir, wohin er geht.", "speaker": "vita" },
+    { "type": "setFlag", "flag": "k2.r06.eigen" },
+    { "type": "setFlag", "flag": "k2.r06.geloest" }
+  ]
+}

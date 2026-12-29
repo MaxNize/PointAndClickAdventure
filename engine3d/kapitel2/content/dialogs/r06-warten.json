@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-warten",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich passe auf. Du machst Unordnung." }],
+      "options": [
+        {
+          "id": "warten",
+          "text": "Dann warten wir, bis er an der Tür ist.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r06.warten" }],
+          "end": true
+        },
+        { "id": "gleich", "text": "Bin schon dabei.", "end": true }
+      ]
+    }
+  }
+}
