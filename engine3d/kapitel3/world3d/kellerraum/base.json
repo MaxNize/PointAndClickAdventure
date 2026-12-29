@@ -26,14 +26,14 @@
       "id": "kellerraum-becken",
       "at": [800, 400],
       "grey": [
-        { "box": [1.8, 0.38, 0.08], "at": [0, 0.19, 0.41], "hotspot": "hotspot-becken", "color": "#5c5a58" },
         { "box": [1.8, 0.8, 0.08], "at": [0, 0.4, -0.41], "hotspot": "hotspot-becken", "color": "#5c5a58" },
+        { "box": [1.8, 0.1, 0.08], "at": [0, 0.05, 0.41], "hotspot": "hotspot-becken", "color": "#5c5a58" },
         { "box": [0.08, 0.6, 0.74], "at": [-0.86, 0.3, 0], "color": "#5c5a58" },
         { "box": [0.08, 0.6, 0.74], "at": [0.86, 0.3, 0], "color": "#5c5a58" },
-        { "box": [1.64, 0.36, 0.74], "at": [0, 0.18, 0], "part": "schlamm-voll", "color": "#3d382c" },
-        { "box": [1.64, 0.28, 0.74], "at": [0, 0.14, 0], "part": "schlamm-hoch", "color": "#3d382c" },
-        { "box": [1.64, 0.2, 0.74], "at": [0, 0.1, 0], "part": "schlamm-halb", "color": "#3d382c" },
-        { "box": [1.64, 0.12, 0.74], "at": [0, 0.06, 0], "part": "schlamm-tief", "color": "#3d382c" }
+        { "box": [1.64, 0.56, 0.74], "at": [0, 0.28, 0], "part": "schlamm-voll", "color": "#3d382c" },
+        { "box": [1.64, 0.42, 0.74], "at": [0, 0.21, 0], "part": "schlamm-hoch", "color": "#3d382c" },
+        { "box": [1.64, 0.28, 0.74], "at": [0, 0.14, 0], "part": "schlamm-halb", "color": "#3d382c" },
+        { "box": [1.64, 0.14, 0.74], "at": [0, 0.07, 0], "part": "schlamm-tief", "color": "#3d382c" }
       ]
     },
     {
@@ -41,8 +41,8 @@
       "at": [840, 390],
       "grey": [
         {
-          "box": [0.5, 0.14, 0.34],
-          "at": [0, 0.22, 0],
+          "box": [0.5, 0.3, 0.34],
+          "at": [0, 0.36, 0],
           "hotspot": "hotspot-hefte",
           "part": "hefte",
           "color": "#d9cba8"
@@ -80,7 +80,7 @@
     {
       "id": "kellerraum-verschluesse",
       "at": [800, 490],
-      "grey": [{ "box": [1.8, 0.06, 0.06], "at": [0, 0.41, 0], "hotspot": "hotspot-verschluesse", "color": "#8a7350" }]
+      "grey": [{ "box": [1.8, 0.06, 0.06], "at": [0, 0.37, 0], "hotspot": "hotspot-verschluesse", "color": "#8a7350" }]
     },
     {
       "id": "kellerraum-pult",
