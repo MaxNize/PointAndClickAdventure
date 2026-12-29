@@ -19,7 +19,7 @@ test("FA-E-41: Der Schwefel köchelt auf jedem Weg genau so lange, wie er warm u
   assert.ok(planRoom(room).loops.some((c) => c.key === KEY), "läuft durch, statt nur einmal zu erklingen");
   for (const { name, way } of ways) playWay(game, way, ({ flags }: { flags: string[] }, step: number) => {
     drives.sync({ flags: new Set(flags), inventory: new Map() }, { snap: true });
-    const seen = drives.shown.get("part:r05-weich")! > 0, melted = flags.includes("k1.r05.warm") && !["geloest", "fertig", "gold"].some((f) => flags.includes(`k1.r05.${f}`));
+    const seen = drives.shown.get("part:r05-weich")! > 0, melted = flags.includes("k1.r05.warm") && !["klumpen", "geloest", "fertig", "gold"].some((f) => flags.includes(`k1.r05.${f}`));
     assert.deepEqual([drives.isOn("sounds", KEY), seen], [melted, melted], `${name}, Schritt ${step + 1}`);
     count[melted ? "warm" : "still"]++;
   });

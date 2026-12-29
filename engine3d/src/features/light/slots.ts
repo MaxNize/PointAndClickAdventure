@@ -3,6 +3,7 @@
 import { Color, DirectionalLight, HemisphereLight, MathUtils, Matrix4, PointLight, SpotLight, Vector3, type Light, type ShadowNode } from "three/webgpu";
 import { Fn, positionWorld } from "three/tsl";
 import { GlassTint } from "../../render/glassLight.ts";
+import { live } from "./liveLamp.ts";
 import { ink } from "./palette.ts";
 import { seatLamps, type SlotPlan } from "./seats.ts";
 import type { LightSpec } from "./values.ts";
@@ -54,7 +55,7 @@ export type Slots = {
 
 /** `shadowOf` gibt jedem Schattenplatz seine Karte: eine eigene (slotShadow.ts) oder eine geliehene (borrowedShadow.ts). */
 export function createSlots(plan: SlotPlan, shadowOf: (light: SpotLight, index: number) => ShadowNode): Slots {
-  const named = <T extends Light>(count: number, name: (i: number) => string, make: () => T): T[] => Array.from({ length: count }, (_, i) => { const l = make(); l.name = name(i); l.intensity = 0; return l; });
+  const named = <T extends Light>(count: number, name: (i: number) => string, make: () => T): T[] => Array.from({ length: count }, (_, i) => { const l = live(make()); l.name = name(i); l.intensity = 0; return l; });
   const shadows = named(plan.shadows, (i) => ["haupt", "zweit"][i] ?? `schatten-${i + 1}`, () => new SpotLight());
   shadows.forEach((l, i) => {
     const node = shadowOf(l, i) as ShadowNode & { tint?: GlassTint };

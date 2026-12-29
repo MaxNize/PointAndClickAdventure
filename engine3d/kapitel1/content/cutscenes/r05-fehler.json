@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-fehler",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k1.r05.fehler" },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r05.fehler-2" },
+          "then": [{ "type": "say", "text": "Noch einmal zum Regal." }],
+          "else": [
+            { "type": "setFlag", "flag": "k1.r05.fehler-2" },
+            {
+              "type": "say",
+              "text": "Ich hab drei Viertel! Von der richtigen Hälfte!",
+              "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+            }
+          ]
+        }
+      ],
+      "else": [
+        { "type": "setFlag", "flag": "k1.r05.fehler" },
+        { "type": "say", "text": "Neues Material steht im Regal, ganz rechts.", "speaker": "statist-pruefer" },
+        {
+          "type": "say",
+          "text": "Ich hab schon die Hälfte! Glaube ich!",
+          "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+        }
+      ]
+    }
+  ]
+}

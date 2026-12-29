@@ -72,7 +72,7 @@ Mit `carried` hängt eine Lampe an einem Gegenstand, den jemand in der Hand häl
 - Sie geht nicht von selbst an. Schalte sie mit `{ "do": "light" }` unter `signals`.
 - Hält niemand den Gegenstand, wartet sie auf `position`. Wird er eingesteckt, solange sie leuchtet, bleibt sie am letzten Ort, bis sie aus ist.
 - `target` bleibt stehen, `near` ist ohne Angabe 0,2 m. Das Wippen beim Gehen ist geglättet, damit die Schatten an der Wand ruhig ziehen.
-- In den Spiegelungen fehlt sie. Sie belegt einen Lampenplatz und wird nie gebacken.
+- In den Spiegelungen fehlt sie, im Bild leuchtet sie auch weiter, während eine Aufnahme läuft (`src/features/light/liveLamp.ts`). Sie belegt einen Lampenplatz und wird nie gebacken.
 
 | Regel | Fehlercode |
 |---|---|

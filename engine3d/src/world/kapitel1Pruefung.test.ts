@@ -11,7 +11,7 @@ const PRUEFER = "statist-pruefer", GLORIA = "gloria-vitrum-ehrgeiziger-mitschuel
 const EXAM = ["zeit.s1w19", "k1.r05.begonnen"], NOTES = ["vorlesung.vorbei", "k1.r01.geloest", "zeit.s1w20", "rettung.salus"];
 /** Nach Ordos Lob: Die Prüfung ist vorbei, Vita kann sich umsehen */
 const DONE = [...EXAM, "k1.r05.geloest", "k1.r05.leer", "k1.r05.lob"];
-const THINGS = ["hotspot-aufgabe", "hotspot-sanduhr"];
+const THINGS = ["hotspot-aufgabe", "hotspot-brenner", "hotspot-sanduhr", "hotspot-vorrat"];
 const CLASS = [SAL, HONOR, GLORIA, "dominae-feroces-klassenclown", "venia-argilla-armes-maedchen", "salus-herba-schueler-mit-kranker-mutter", "plus-argentum-schulbully"];
 const textOf = (...ids: string[]) => JSON.stringify(ids.map((id) => content.dialogs.get(id) ?? content.cutscenes.get(id)));
 
@@ -78,23 +78,6 @@ test("FA-E-41: Vita hält die Medaille schon hoch, wenn das Bild auf ihre Hände
   assert.match(JSON.stringify(raise.when), /"flag":"szene\.r05-lob\.erhalten"/);
   assert.ok(steps.slice(got, said).reduce((sum, { ms = 0 }) => sum + ms, 0) >= raise.ms, "Der Schnitt kommt, bevor die Hand oben ist");
 });
-test("FA-G-02: Die Prüfung steckt in einem Dialog, den genau eine Stelle startet", () => {
-  const starts = [...content.rooms.values()].flatMap(({ def }) => JSON.stringify(def).match(/"dialog":"raetsel-r05-spiel"/g) ?? []);
-  assert.equal(starts.length, 1);
-  // Nichts läuft nach der Uhr: Im Spiel selbst wartet kein Schritt.
-  assert.doesNotMatch(textOf("raetsel-r05-spiel"), /"wait"/);
-});
-
-test("FA-G-02: Nach jedem Strich liegt neues Material da, ein Klumpen nur, wenn es gerade verklumpt ist", () => {
-  const strokes = Object.values(content.dialogs.get("raetsel-r05-spiel")!.nodes).flatMap(({ options = [] }) => options).filter(({ effects }) => /"flag":"k1.r05.strich-/.test(JSON.stringify(effects)));
-  assert.ok(strokes.length > 20);
-  const wrong = strokes.filter(({ id, effects = [] }) => {
-    const type = effects.flatMap((e) => ("flag" in e && e.flag === "k1.r05.klumpen" ? [e.type] : []));
-    return type.join() !== (id === "klaerwasser" ? "setFlag" : "clearFlag");
-  });
-  assert.deepEqual(wrong.map(({ id }) => id), []);
-});
-
 test("FA-E-40: Bei der Notenvergabe ist jede Person zu treffen, die Klasse vom Herbst ist weg", (t) => {
   const game = play(t);
   game.enter("lehrsaal", NOTES);
@@ -124,7 +107,7 @@ test("FA-E-41: Was Vita bei den Noten von der Tafel vorliest, steht auf dem Bild
 });
 
 test("FA-E-41: Fabians Sätze zur Prüfung stehen wörtlich da", () => {
-  const said = textOf("raetsel-r05-spiel", "r05-beginn", "r05-geschafft", "r05-lob");
+  const said = textOf("raetsel-r05-spiel", "r05-beginn", "r05-geschafft", "r05-lob") + JSON.stringify(content.books.get("geschichtsbuch"));
   for (const line of [
     "Ich weiß es! … Was war die Frage?", "Zweiter. Hinter dir. Nächstes Jahr drehen wir das um.", "Die schwere sehen sich die Herren von der Regierung an.",
     "Knapp. Und trotzdem interessant.", "Keine Sorge. Ich schreibe nur auf, was ohnehin geschieht.", "Die Regierung fördert Talente. Und Talente zeigen sich, früher oder später.",

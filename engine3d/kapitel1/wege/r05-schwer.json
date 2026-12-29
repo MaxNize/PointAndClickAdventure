@@ -58,11 +58,11 @@
     { "do": "choose", "option": "umsehen" },
     { "do": "interact", "target": "hotspot-aufgabe", "verb": "use" },
     { "do": "choose", "option": "zeigen" },
-    { "do": "choose", "option": "buch" },
-    { "do": "choose", "option": "erwaermen" },
-    { "do": "choose", "option": "klaerwasser" },
-    { "do": "choose", "option": "schmutz" },
-    { "do": "choose", "option": "bindeleim" },
+    { "do": "read", "item": "geschichtsbuch" },
+    { "do": "interact", "target": "hotspot-brenner", "verb": "use" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-schwefel" },
+    { "do": "interact", "target": "hotspot-schmutz", "verb": "take" },
+    { "do": "useItem", "item": "bindeleim", "target": "hotspot-schwefel" },
     { "do": "interact", "target": "statist-pruefer", "verb": "talk" },
     { "do": "interact", "target": "honor-plumbum-mitschueler", "verb": "talk" },
     { "do": "exit", "target": "hotspot-tuer-korridor" },
@@ -71,7 +71,7 @@
   ],
   "expect": {
     "flags": ["k1.r05.geloest", "rettung.gloria", "k1.w20.zeugnis", "zeit.s1w20"],
-    "without": ["zeit.s1w19", "k1.r05.strich-1", "k1.r05.leicht", "k1.r05.abgelaufen", "k1.r05.splitter"],
+    "without": ["zeit.s1w19", "k1.r05.fehler", "k1.r05.leicht", "k1.r05.abgelaufen", "k1.r05.splitter"],
     "items": ["pruefungspreis", "splitter"],
     "ended": false
   }

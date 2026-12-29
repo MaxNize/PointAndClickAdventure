@@ -6,18 +6,24 @@
       "at": [868, 510],
       "elevation": 0.85,
       "grey": [
-        { "box": [0.26, 0.03, 0.22], "at": [0, 0.015, 0], "hotspot": "hotspot-aufgabe", "part": "r05-tisch", "color": "#4a3638" },
+        {
+          "box": [0.26, 0.03, 0.22],
+          "at": [0, 0.015, 0],
+          "hotspot": "hotspot-aufgabe",
+          "part": "r05-tisch",
+          "color": "#4a3638"
+        },
         {
           "box": [0.08, 0.1, 0.08],
           "at": [-0.02, 0.08, 0],
-          "hotspot": "hotspot-aufgabe",
+          "hotspot": "hotspot-kupfer",
           "part": "r05-kupfer",
           "color": "#b5673a"
         },
         {
           "box": [0.08, 0.1, 0.08],
           "at": [0.045, 0.08, 0.01],
-          "hotspot": "hotspot-aufgabe",
+          "hotspot": "hotspot-kupfer",
           "part": "r05-kupfer",
           "color": "#aab2ba"
         },
@@ -31,27 +37,56 @@
           "color": "#2e2430"
         },
         {
-          "box": [0.16, 0.1, 0.14],
+          "box": [0.24, 0.1, 0.2],
           "at": [0.52, 0.1, 0],
-          "hotspot": "hotspot-aufgabe",
+          "hotspot": "hotspot-schwefel",
           "part": "r05-schwefel",
           "color": "#e2c93f"
         },
-        { "box": [0.07, 0.05, 0.07], "at": [0.61, 0.075, 0.06], "part": "r05-schwefel", "color": "#cdb233" },
-        { "box": [0.24, 0.16, 0.2], "at": [0.52, 0.13, 0], "part": "r05-klumpen", "color": "#8f7d2a" },
-        { "box": [0.22, 0.05, 0.18], "at": [0.52, 0.075, 0], "part": "r05-weich", "color": "#c9772b" },
-        { "box": [0.08, 0.03, 0.06], "at": [0.59, 0.115, 0.07], "part": "r05-schmutz", "color": "#3a3432" },
-        { "box": [0.15, 0.15, 0.13], "at": [0.52, 0.125, 0], "part": "r05-rein", "color": "#fff08a" },
+        {
+          "box": [0.24, 0.12, 0.2],
+          "at": [0.52, 0.11, 0],
+          "hotspot": "hotspot-schwefel",
+          "part": "r05-klumpen",
+          "color": "#8f7d2a"
+        },
+        {
+          "box": [0.22, 0.05, 0.18],
+          "at": [0.52, 0.075, 0],
+          "hotspot": "hotspot-schwefel",
+          "part": "r05-weich",
+          "color": "#c9772b"
+        },
+        {
+          "box": [0.08, 0.07, 0.06],
+          "at": [0.595, 0.085, 0.1],
+          "hotspot": "hotspot-schmutz",
+          "part": "r05-schmutz",
+          "color": "#3a3432"
+        },
+        { "box": [0.15, 0.12, 0.13], "at": [0.52, 0.11, 0], "part": "r05-rein", "color": "#fff08a" },
         { "box": [0.27, 0.02, 0.23], "at": [0.52, 0.06, 0], "part": "r05-gold", "color": "#ffb52e" }
       ]
     },
     {
-      "id": "sanduhr",
-      "at": [1160, 520],
+      "id": "pruefungssanduhr",
+      "at": [1133, 532],
       "elevation": 0.85,
       "grey": [
-        { "box": [0.2, 0.03, 0.2], "at": [0, 0.015, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#6b4a35" },
-        { "box": [0.2, 0.03, 0.2], "at": [0, 0.485, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#6b4a35" },
+        {
+          "box": [0.2, 0.03, 0.2],
+          "at": [0, 0.015, 0],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-tisch",
+          "color": "#6b4a35"
+        },
+        {
+          "box": [0.2, 0.03, 0.2],
+          "at": [0, 0.485, 0],
+          "hotspot": "hotspot-sanduhr",
+          "part": "r05-tisch",
+          "color": "#6b4a35"
+        },
         {
           "box": [0.02, 0.44, 0.02],
           "at": [-0.085, 0.25, -0.085],
@@ -80,35 +115,59 @@
           "part": "r05-tisch",
           "color": "#6b4a35"
         },
-        { "box": [0.04, 0.1, 0.04], "at": [0, 0.245, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#b9c4cc" },
         {
-          "box": [0.06, 0.055, 0.06],
-          "at": [0, 0.3225, 0],
+          "box": [0.04, 0.1, 0.04],
+          "at": [0, 0.245, 0],
           "hotspot": "hotspot-sanduhr",
-          "part": "r05-sand-3",
-          "color": "#f0d9a0"
+          "part": "r05-tisch",
+          "color": "#b9c4cc"
         },
         {
-          "box": [0.1, 0.055, 0.1],
-          "at": [0, 0.3775, 0],
+          "box": [0.12, 0.04, 0.12],
+          "at": [0, 0.05, 0],
           "hotspot": "hotspot-sanduhr",
-          "part": "r05-sand-2",
-          "color": "#f0d9a0"
-        },
+          "part": "r05-tisch",
+          "color": "#d8c08a"
+        }
+      ]
+    },
+    {
+      "id": "pruefungsbrenner",
+      "at": [1019, 510],
+      "elevation": 0.85,
+      "grey": [
         {
-          "box": [0.13, 0.045, 0.13],
-          "at": [0, 0.4275, 0],
-          "hotspot": "hotspot-sanduhr",
-          "part": "r05-sand-1",
-          "color": "#f0d9a0"
-        },
-        { "box": [0.12, 0.04, 0.12], "at": [0, 0.05, 0], "hotspot": "hotspot-sanduhr", "part": "r05-tisch", "color": "#d8c08a" }
+          "box": [0.14, 0.08, 0.08],
+          "at": [0, 0.04, 0],
+          "hotspot": "hotspot-brenner",
+          "part": "r05-tisch",
+          "color": "#a5803c"
+        }
+      ]
+    },
+    {
+      "id": "schwefelglas",
+      "at": [1621, 58],
+      "elevation": 1.28,
+      "grey": [
+        {
+          "box": [0.12, 0.17, 0.12],
+          "at": [0, 0.085, 0],
+          "hotspot": "hotspot-vorrat",
+          "part": "r05-tisch",
+          "color": "#d9c24a"
+        }
       ]
     }
   ],
   "hotspots": {
     "hotspot-aufgabe": { "node": "hotspot:hotspot-aufgabe" },
-    "hotspot-sanduhr": { "node": "hotspot:hotspot-sanduhr" }
+    "hotspot-kupfer": { "node": "hotspot:hotspot-kupfer" },
+    "hotspot-schwefel": { "node": "hotspot:hotspot-schwefel" },
+    "hotspot-schmutz": { "node": "hotspot:hotspot-schmutz" },
+    "hotspot-brenner": { "node": "hotspot:hotspot-brenner" },
+    "hotspot-sanduhr": { "node": "hotspot:hotspot-sanduhr" },
+    "hotspot-vorrat": { "node": "hotspot:hotspot-vorrat" }
   },
   "passages": {
     "lehrsaal": { "how": "schnitt" }
@@ -124,15 +183,73 @@
     "r05-truebe-geht": { "type": "pose", "node": "pivot:r05-truebe", "a": { "scale": 0.04 }, "b": {}, "hz": 2.4, "damping": 1 },
     "r05-rein-kommt": { "type": "pose", "node": "pivot:r05-rein", "a": { "scale": 0.04 }, "b": {}, "hz": 0.85, "damping": 1, "delayMs": 450 },
     "r05-rein-geht": { "type": "pose", "node": "pivot:r05-rein", "a": { "scale": 0.04 }, "b": {}, "hz": 2.4, "damping": 1 },
-    "r05-flamme-brennt": { "type": "pose", "node": "pivot:r05-flamme", "a": { "scale": 0.04 }, "b": {}, "hz": 3, "damping": 1 },
+    "r05-flamme-brennt": { "type": "pose", "node": "pivot:brenner-flamme", "a": { "scale": 0.04, "rz": -78 }, "b": { "scale": 1.6, "rz": -78 }, "hz": 3, "damping": 1 },
     "r05-schmutz-sinkt": { "type": "pose", "node": "pivot:r05-schmutz", "a": { "y": 0.02, "scale": 0.04 }, "b": {}, "hz": 1.4, "damping": 1 },
     "r05-gold-rand": { "type": "pose", "node": "pivot:r05-goldrand", "a": { "scale": 0.72 }, "b": {}, "hz": 0.6, "damping": 1, "delayMs": 450 },
     "r05-gold-adern": { "type": "pose", "node": "pivot:r05-goldadern", "a": { "scale": 0.04 }, "b": {}, "hz": 0.85, "damping": 1, "delayMs": 450 },
     "r05-kupfer-weg": { "type": "pose", "node": "pivot:r05-kupfer-los", "a": { "x": 0.05 }, "b": {}, "hz": 1.2, "damping": 0.6 },
-    "r05-zinn-weg": { "type": "pose", "node": "pivot:r05-zinn-los", "a": { "x": -0.047 }, "b": {}, "hz": 1.2, "damping": 0.6 }
+    "r05-zinn-weg": { "type": "pose", "node": "pivot:r05-zinn-los", "a": { "x": -0.047 }, "b": {}, "hz": 1.2, "damping": 0.6 },
+    "r05-sanduhr-hebt": { "type": "pose", "node": "pivot:sanduhr", "a": {}, "b": { "y": 0.03 }, "hz": 1.6, "damping": 1 },
+    "r05-sanduhr-kippt": { "type": "pose", "node": "pivot:sanduhr", "a": { "rz": 90 }, "b": {}, "hz": 0.7, "damping": 1, "delayMs": 350 },
+    "r05-sanduhr-dreht": { "type": "pose", "node": "pivot:sanduhr", "a": { "rz": 90 }, "b": {}, "hz": 0.7, "damping": 1, "delayMs": 800 },
+    "r05-sanduhr-senkt": { "type": "pose", "node": "pivot:sanduhr", "a": {}, "b": { "y": -0.03 }, "hz": 1, "damping": 1, "delayMs": 1900 },
+    "r05-sand-oben": {
+      "type": "gauge",
+      "node": "pivot:sand-oben",
+      "read": "clock.schwefel",
+      "stops": [
+        [0, { "scale": 0.02, "sy": 0.02 }],
+        [0.0015, { "scale": 0.197, "sy": 0.197 }],
+        [0.006, { "scale": 0.278, "sy": 0.278 }],
+        [0.02, { "scale": 0.376, "sy": 0.376 }],
+        [0.05, { "scale": 0.473, "sy": 0.473 }],
+        [0.11, { "scale": 0.576, "sy": 0.576 }],
+        [0.22, { "scale": 0.685, "sy": 0.685 }],
+        [0.4, { "scale": 0.795, "sy": 0.795 }],
+        [0.65, { "scale": 0.898, "sy": 0.898 }],
+        [1, { "scale": 1, "sy": 1 }]
+      ]
+    },
+    "r05-sand-unten": {
+      "type": "gauge",
+      "node": "pivot:sand-unten",
+      "read": "clock.schwefel",
+      "stops": [
+        [0, { "scale": 1 }],
+        [0.35, { "scale": 0.866 }],
+        [0.6, { "scale": 0.737 }],
+        [0.78, { "scale": 0.604 }],
+        [0.89, { "scale": 0.479 }],
+        [0.95, { "scale": 0.368 }],
+        [0.98, { "scale": 0.271 }],
+        [0.994, { "scale": 0.182 }],
+        [0.9985, { "scale": 0.114 }],
+        [1, { "scale": 0.004 }]
+      ]
+    }
   },
   "parts": {
-    "r05-tisch": { "drives": [{ "do": "show", "node": "part:r05-tisch" }] },
+    "r05-tisch": { "drives": [{ "do": "show", "node": "part:r05-tisch" }, { "do": "show", "node": "part:sanduhr" }, { "do": "show", "node": "part:brenner" }, { "do": "show", "node": "part:schwefelglas" }] },
+    "r05-brenner": {
+      "drives": [
+        { "do": "pose", "motion": "r05-flamme-brennt" },
+        { "do": "glow", "node": "pivot:brenner-flamme", "on": 3.2, "off": 0, "ms": 200, "flicker": { "hz": 7, "depth": 0.3 } }
+      ]
+    },
+    "r05-sanduhr-umgedreht": {
+      "drives": [
+        { "do": "pose", "motion": "r05-sanduhr-hebt" },
+        { "do": "pose", "motion": "r05-sanduhr-kippt" },
+        { "do": "pose", "motion": "r05-sanduhr-dreht" },
+        { "do": "pose", "motion": "r05-sanduhr-senkt" }
+      ]
+    },
+    "r05-sand-rinnt": {
+      "drives": [
+        { "do": "show", "node": "part:sand-strahl", "fadeMs": 200 },
+        { "do": "sound", "sound": "sanduhr-rinnt" }
+      ]
+    },
     "r05-kupfer": { "drives": [{ "do": "show", "node": "part:r05-kupfer" }] },
     "r05-kupfer-getrennt": {
       "drives": [
@@ -160,8 +277,6 @@
         { "do": "show", "node": "part:r05-weich", "fadeMs": 450 },
         { "do": "pose", "motion": "r05-weich-kommt" },
         { "do": "pose", "motion": "r05-weich-geht" },
-        { "do": "pose", "motion": "r05-flamme-brennt" },
-        { "do": "glow", "node": "pivot:r05-flamme", "on": 0.7, "off": 0, "ms": 200, "flicker": { "hz": 7, "depth": 0.3 } },
         { "do": "sound", "sound": "schwefel-weich" }
       ]
     },

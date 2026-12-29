@@ -49,10 +49,10 @@
     { "do": "choose", "option": "beide" },
     { "do": "interact", "target": "hotspot-aufgabe", "verb": "use" },
     { "do": "choose", "option": "zeigen" },
-    { "do": "choose", "option": "klaerwasser" },
-    { "do": "choose", "option": "bindeleim" },
-    { "do": "choose", "option": "erwaermen" },
-    { "do": "choose", "option": "erwaermen" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-schwefel" },
+    { "do": "interact", "target": "hotspot-vorrat", "verb": "take" },
+    { "do": "interact", "target": "hotspot-brenner", "verb": "use" },
+    { "do": "wait", "ms": 120000 },
     { "do": "exit", "target": "hotspot-tuer-korridor" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
@@ -60,7 +60,7 @@
     { "do": "exit", "target": "hotspot-tuer-gang" }
   ],
   "expect": {
-    "flags": ["k1.r05.geloest", "k1.r05.abgelaufen", "k1.r05.strich-3", "k1.w20.zeugnis", "zeit.s1w20"],
+    "flags": ["k1.r05.geloest", "k1.r05.abgelaufen", "k1.r05.fehler", "k1.r05.warm", "k1.w20.zeugnis", "zeit.s1w20"],
     "without": ["zeit.s1w19", "rettung.gloria"],
     "items": ["pruefungspreis", "splitter"],
     "ended": false
