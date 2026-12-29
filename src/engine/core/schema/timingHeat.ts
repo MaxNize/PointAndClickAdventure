@@ -7,6 +7,8 @@ import { effectList } from "./effect.ts";
 import { count, ms, roundLists, timingBase } from "./timingBase.ts";
 
 const heat = z.number().min(0), share = z.number().min(0).max(1), flames = z.array(heat).min(2).max(9);
+/** Schmaler wird kein Bereich, auch nicht durch Fehler (timing/heat.ts). */
+export const LEAST_BAND = 0.06;
 /** So träge folgt der Sud seiner Flamme */
 const slowness = ms.min(100);
 const rising = (list: readonly number[]) => list.every((h, i) => i === 0 || h > list[i - 1]!);
@@ -26,7 +28,7 @@ const heatRound = z.strictObject({
   load: z.number().optional(),
   /** Gilt das nach `solved`, schließt das Spiel ungelöst. */
   leave: condition.optional(),
-}).refine(({ from, to }) => from < to, { path: ["to"], message: "größer als from" })
+}).refine(({ from, to }) => to - from > LEAST_BAND - 1e-9, { path: ["to"], message: `mindestens ${LEAST_BAND} über from, schmaler wird kein Bereich` })
   .refine(({ item, cools, load }) => item !== undefined || (cools === undefined && load === undefined), { path: ["item"], message: "cools und load brauchen eine Zutat" });
 
 const shape = z.strictObject({

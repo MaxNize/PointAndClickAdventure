@@ -1,4 +1,6 @@
 // Regeln fürs Brauen (FA-E-66): Der Sud folgt träge seiner Flamme. Gerechnet wird in Millisekunden Spielzeit, das Ergebnis ist bei jeder Bildrate gleich.
+import { LEAST_BAND } from "../schema/timingHeat.ts";
+
 export type Band = { from: number; to: number };
 export type HeatRules = {
   /** Ab dieser Hitze kocht es über */ max: number;
@@ -13,8 +15,6 @@ export type Heat = { heat: number; flame: number; load: number };
 /** `restless`: Niemand hält das Feuer. `mistakes`: Fehler von vorher, sie machen es schwerer. */
 export type Mood = { easy: boolean; restless: boolean; mistakes: number };
 
-/** Schmaler wird kein Bereich. */
-const LEAST = 0.06;
 /** Längstes Stück (ms), mit dem gerechnet wird */
 const PIECE = 10;
 
@@ -37,7 +37,7 @@ export function stepHeat(h: Heat, atMs: number, dtMs: number, rules: HeatRules, 
 
 /** Der Bereich, der gerade gilt */
 export function bandOf({ from, to }: Band, { tighter, easy }: HeatRules, mood: Mood): Band {
-  const half = Math.max(LEAST, to - from - 2 * (mood.mistakes * tighter - (mood.easy ? easy.wider : 0))) / 2, middle = (from + to) / 2;
+  const half = Math.max(LEAST_BAND, to - from - 2 * (mood.mistakes * tighter - (mood.easy ? easy.wider : 0))) / 2, middle = (from + to) / 2;
   return { from: middle - half, to: middle + half };
 }
 /** Passt die Hitze zur Zutat? Die Grenzen zählen dazu. */
