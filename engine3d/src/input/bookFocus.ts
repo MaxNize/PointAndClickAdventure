@@ -1,4 +1,4 @@
-// Wer mit der Tastatur ein Buch aufschlägt ein Brett (FA-E-68) oder ein Zeitspiel öffnet (FA-E-63), steht nach dem Schließen wieder auf seinem Gegenstand oder Ziel im Raum (FA-E-78). Geht das
+// Wer mit der Tastatur ein Buch aufschlägt, ein Brett (FA-E-68) oder ein Zeitspiel öffnet (FA-E-63), steht nach dem Schließen wieder auf seinem Gegenstand oder Ziel im Raum (FA-E-78). Geht das
 // Buch sofort auf, kann der Browser das nicht: Das Menü mit dem Fokus verschwindet im selben Bild. Für „Ansehen“ tut es items/ItemView.tsx.
 import type { Command } from "@engine/core/runtime/commands.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
