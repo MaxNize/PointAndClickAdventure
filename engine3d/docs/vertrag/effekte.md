@@ -62,7 +62,7 @@ Mit `figures` bleibt Schnee auf Mütze, Haar und Schultern jeder Figur liegen, d
 
 - **Anwachsen:** in 60 s Spielzeit bis zur vollen Menge. Menü, Titel und Türfahrt halten es an, Zwischensequenzen nicht. Beginnt das Spiel mit einem Spielstand im Schnee, liegt gleich die volle Menge.
 - **Behalten:** Wer die Fläche verlässt, behält seinen Schnee. Hört es auf zu schneien (`emit`), bleibt er liegen. Überlappen sich zwei Flächen, zählt der größere Wert.
-- **Raumwechsel:** Die Spielfigur kommt im nächsten Raum ohne Schnee an, mit Schnitt oder Blende sofort, durch eine Tür fällt er in 1,5 s ab. Alle anderen bleiben, wo sie sind, und behalten ihren.
+- **Raumwechsel:** Die Spielfigur kommt im nächsten Raum ohne Schnee an, mit Schnitt oder Blende sofort, durch eine Tür fällt er in höchstens 1,5 s ab. Alle anderen bleiben, wo sie sind, und behalten ihren.
 - **Kosten:** Nur ein Raum mit `figures` übersetzt die Programme dafür, beim Laden und nicht beim ersten Schnee.
 
 ## Stimmung, Verwandlung, Flüssigkeit

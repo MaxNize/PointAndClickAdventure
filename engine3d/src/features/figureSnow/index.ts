@@ -5,7 +5,7 @@ import { castOf } from "@engine/core/scene/placement.ts";
 import type { Feature } from "../../world/context.ts";
 import type { Room3D } from "../../world/schema.ts";
 
-/** So lange (s) dauert es im Freien bis zur vollen Menge, und so lange fällt der Schnee ab, wenn man durch eine Tür hineingeht */
+/** So lange (s) dauert es im Freien bis zur vollen Menge, und so lange fällt eine Menge von 1 ab, wenn man durch eine Tür hineingeht, weniger entsprechend schneller */
 export const GROW_SEC = 60, FALL_SEC = 1.5;
 
 type Place = { emitter: string; most: number; from: readonly [number, number]; to: readonly [number, number] };
@@ -16,10 +16,11 @@ const placesOf = ({ emitters }: Pick<Room3D, "emitters">): Place[] =>
 const figureSnow: Feature = ({ stage, events, host, actor, resumed = false }) => {
   // Wer mit einem Spielstand im Schnee beginnt, steht dort schon länger.
   let full = resumed, clock = host.clock, falling = false;
-  const off = events.on("transit", ({ phase, from, to, passage }) => {
+  const clear = () => { actor(PLAYER)?.snow?.clear(); falling = false; };
+  const offs = [events.on("transit", ({ phase, from, to, passage }) => {
     if (phase !== "threshold" || from === to) return;
-    if (passage) actor(PLAYER)?.snow?.clear(); else falling = true;
-  });
+    if (passage) clear(); else falling = true;
+  }), events.on("caughtUp", () => { if (falling) clear(); })];
   return {
     room(room) {
       const places = placesOf(room.world), keys = [PLAYER, ...castOf(room.def).map((id) => `figur-${id}`)];
@@ -46,9 +47,9 @@ const figureSnow: Feature = ({ stage, events, host, actor, resumed = false }) =>
       clock = host.clock; full = false;
       if (!falling) return;
       const snow = actor(PLAYER)?.snow, left = (snow?.amount ?? 0) - dt / FALL_SEC;
-      if (left > 0) snow!.set(left); else { snow?.clear(); falling = false; }
+      if (left > 0) snow!.set(left); else clear();
     },
-    dispose: off,
+    dispose() { for (const off of offs) off(); },
   };
 };
 export default figureSnow;

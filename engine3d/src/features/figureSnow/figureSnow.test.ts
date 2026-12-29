@@ -72,7 +72,16 @@ test("FA-E-60: Wer drinnen ankommt, trägt nichts: mit Schnitt oder Blende sofor
 test("FA-E-60: Der Schnee springt beim Anwachsen nie, auch nicht nach einem Schnitt der Kamera", () => {
   const { me, run, events } = yard(), least = MOST / GROW_SEC / 30 + 1e-9;
   assert.ok(run(20) <= least); const { amount } = me.snow;
-  events.emit("caughtUp" as "introDone", {}); assert.equal(me.snow.amount, amount); assert.ok(run(5) <= least);
+  events.emit("caughtUp", {}); assert.equal(me.snow.amount, amount); assert.ok(run(5) <= least);
+});
+
+test("FA-E-60: Steht nach dem Überspringen alles am Ziel, ist auch der Schnee in demselben Bild ab, der hinter der Tür noch fiel", () => {
+  const { me, guest, run, leave, events, feature } = yard();
+  run(GROW_SEC); leave(); run(0.1, { play: false }); assert.ok(me.snow.amount > 0, "er fällt noch");
+  events.emit("caughtUp", {}); assert.equal(me.snow.amount, 0); assert.equal(me.snow.clears, 1); assert.equal(guest.snow.amount, MOST);
+  run(1, { play: false }); assert.equal(me.snow.clears, 1, "danach fällt nichts mehr");
+  const gone = yard(); gone.run(GROW_SEC); gone.leave(); gone.feature.dispose!(); gone.events.emit("caughtUp", {}); assert.equal(gone.me.snow.amount, MOST);
+  feature.dispose!();
 });
 
 test("FA-E-60: Ein Raum ohne „figures“ hat nichts zu tun", () => { assert.equal(yard({ figures: [undefined, 0] }).part, undefined); });
