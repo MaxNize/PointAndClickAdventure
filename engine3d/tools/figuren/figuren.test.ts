@@ -118,7 +118,7 @@ test("FA-E-35: Name, Textfarbe und Schleife aus anpassung.json gehen vor und üb
   try {
     write(root, await adopt(root, ID, files, "01.01.2027"));
     assert.deepEqual([content("character.json").name, content("character.json").textColor, content("animations.json").winken.loop], ["Unbekannte Person", "#ffcf6b", false]);
-    put({ character: { name: "Fremde", textColor: "#ffffff", loop: { winken: true, talk: false }, why: "Probe" } });
+    put({ character: { name: "Fremde", unknown: { name: "Eisen", until: { flag: "fremde.vorgestellt" } }, textColor: "#ffffff", loop: { winken: true, talk: false }, why: "Probe" } });
     // Ohne die Lieferung: Der Ordner der Figur im Projekt genügt
     const again = await adopt(root, ID, openInbox(path.join(root, "assets-src", ID)).get(ID)!(), "02.01.2027");
     assert.deepEqual([again.state, [...again.writes.keys()].sort()], ["gleich", [`assets-src/${ID}/inhalt/animations.json`, `assets-src/${ID}/inhalt/character.json`]]);
@@ -127,6 +127,7 @@ test("FA-E-35: Name, Textfarbe und Schleife aus anpassung.json gehen vor und üb
     write(root, await adopt(root, ID, next, "03.01.2027"));
     const { winken, talk, idle } = content("animations.json");
     assert.deepEqual([content("character.json").name, content("character.json").textColor, winken.loop, talk.loop, idle.loop], ["Fremde", "#ffffff", true, false, true]);
+    assert.deepEqual(content("character.json").unknown, { name: "Eisen", until: { flag: "fremde.vorgestellt" } }, "FA-E-48: Ersatzname");
     put({ character: { loop: { winke: true }, why: "Tippfehler" } });
     await assert.rejects(adopt(root, ID, next, "04.01.2027"), /figure\.override-unused: .*character\.loop winke/);
     put({ character: { name: "ohne Begründung" } });

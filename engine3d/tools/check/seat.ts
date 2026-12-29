@@ -8,6 +8,7 @@ import type { Object3D, SkinnedMesh, Vector3 } from "three";
 import { createCharacterRig, figureSchema, type FigureSpec } from "../../src/world/characterRig.ts";
 import { LISTENING, type Posture, type Rest } from "../../src/world/restPose.ts";
 import { benchFor, type Block } from "../../src/world/testBench.ts";
+import { checkedSpecs } from "../figuren/specFile.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { place } from "./cloth.ts";
 import { loadFigure, type Figure } from "./figure.ts";
@@ -53,12 +54,12 @@ export const describeSeat = ({ part, block, depth, clip, at }: SeatReport): stri
 
 /** Fertige Figur aus `assets-out`. Ein Platzhalter hat keine eigene Begleitdatei im Bestand und nimmt die der Person */
 export async function seatedFigure(id: string): Promise<{ figure: Figure; spec: FigureSpec }> {
-  const own = path.join(ROOT, `world3d/figuren/${id}.json`), file = fs.existsSync(own) ? own : path.join(ROOT, "world3d/figuren/unbekannte-person.json");
+  const file = path.join(ROOT, checkedSpecs(ROOT).find((f) => f.endsWith(`/${id}.json`)) ?? "world3d/figuren/unbekannte-person.json");
   return { figure: await loadFigure(fs.readFileSync(path.join(ROOT, `assets-out/${id}.glb`))), spec: figureSchema.parse(JSON.parse(fs.readFileSync(file, "utf8"))) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2), take = (name: string, or: number) => { const i = args.indexOf(name); return i < 0 ? or : Number(args.splice(i, 2)[1]); }, rest: Rest = { height: take("--sitz", 0.56), clear: 0.57, desk: { height: take("--platte", 0.79), edge: 0.23 }, turn: take("--drehung", 0) };
-  const all = fs.readdirSync(path.join(ROOT, "world3d/figuren")).map((f) => f.replace(".json", "")).filter((id) => fs.existsSync(path.join(ROOT, `assets-out/${id}.glb`)));
+  const all = checkedSpecs(ROOT).map((f) => path.basename(f, ".json")).filter((id) => fs.existsSync(path.join(ROOT, `assets-out/${id}.glb`)));
   for (const id of args.length ? args : all) { const { figure, spec } = await seatedFigure(id); console.log(`${id}\n  ${measureSeat(figure, spec, { rest }).filter((r) => r.depth > 0.001).map(describeSeat).join("\n  ") || "frei"}`); }
 }

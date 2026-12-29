@@ -4,7 +4,7 @@ import type { Runtime } from "../../core/runtime/runtime.ts";
 import { createBookControl, type BookControl, type BookGate, type BookView } from "./bookControl.ts";
 
 /** Darunter liegt nur eine Seite auf, sonst wäre die Schrift zu klein. */
-const NARROW = "(max-width: 1100px)";
+export const NARROW = "(max-width: 1100px)";
 
 /** Ein anderes Fenster ist offen. Das Kontextmenü gehört dazu: Es finge den ersten Klick im Buch ab. */
 const COVERED = "dialog[open], .context-menu";

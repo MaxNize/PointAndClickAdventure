@@ -12,7 +12,8 @@ const AIR: Record<Hour, Air> = {
   tag: { zenith: [0.3, 0.4, 0.62], horizon: [1.12, 1.22, 1.38], stone: [0.02, 0.022, 0.032], wall: [0.035, 0.042, 0.06], ground: [0.025, 0.028, 0.04], sun: [2.3, 2.4, 2.55] },
   nacht: { zenith: [0.022, 0.034, 0.1], horizon: [0.05, 0.075, 0.2], stone: [0.006, 0.006, 0.011], wall: [0.005, 0.007, 0.018], ground: [0.004, 0.006, 0.014], sun: [0, 0, 0] },
 };
-const FIRE: V3 = [1.5, 0.72, 0.26], EMBER: V3 = [0.95, 0.33, 0.1], FLAMES: readonly V3[] = [...POSTS.map((p) => p.fire), ...HEARTHS].map(([x, y, z]): V3 => [x, y + 1.35, z]).concat([TORCH]);
+/** Oranger als die Lampen `feuer-*` und `schein-*`: Die gemalte Mauer ist bläulich, der Boden rötlich. Im Bild sieht beides gleich warm aus. */
+const FIRE: V3 = [1.48, 0.76, 0.24], EMBER: V3 = [0.95, 0.33, 0.1], FLAMES: readonly V3[] = [...POSTS.map((p) => p.fire), ...HEARTHS].map(([x, y, z]): V3 => [x, y + 1.35, z]).concat([TORCH]);
 /** Woher der Schein des Steins kommt: vom Fuß der beiden großen Risse */
 const EMBERS: readonly V3[] = [[13, 1, -26.5], [33, 6, -28]];
 const RAYS = 30;

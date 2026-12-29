@@ -8,6 +8,7 @@ import path from "node:path";
 import test, { after } from "node:test";
 import { GAMES } from "../lib/games.mjs";
 import { ROOT } from "../lib/alias.mjs";
+import { FABRIC, isCheckCode, namedAfter, shippedText, withoutComments, wordsIn } from "./names.mjs";
 import { servePages } from "./serve.mjs";
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "auslieferung-")), ASSETS = path.join(TMP, "assets-out"), OUT = path.join(TMP, "pages"), BASE = "/unter/pfad/";
@@ -63,13 +64,49 @@ test("FA-E-61: Kein Text und kein Name aus Kapitel 1 steht im Bündel", () => {
   // Ohne das Programm von Rapier, das als langer Text ohne Leerzeichen im Worker steht.
   const bundle = read(OUT, shipped.filter((f) => /\.(js|css|html)$/.test(f))).replace(/[\w+/=]{2000,}/g, "");
   // Was der gemeinsame Code selbst nennt, gehört zu jedem Spiel: Vorrat der Klänge, Namen der Graukästen, Räume der Demo (features/compare).
-  const engine = ["src", "../src", "../demo/rooms"].map((d) => path.join(ROOT, d)).map((dir) => read(dir, filesIn(dir).filter((f) => /(\.tsx?|room\.json)$/.test(f) && !f.startsWith("kapitel1/") && !f.includes(".test.")))).join("\n");
+  const engine = ["src", "../src", "../demo/rooms"].map((d) => path.join(ROOT, d)).map((dir) => shippedText(dir, filesIn(dir).filter((f) => /(\.tsx?|room\.json)$/.test(f) && !f.startsWith("kapitel1/")))).join("\n");
   const prolog = [...wordsOf("hauptspiel")], all = [...wordsOf("kapitel1")], known = foundIn(`${engine}\n${prolog.join("\n")}`, all), later = all.filter((w) => !known.has(w));
   // Gegenprobe: Mit demselben Verfahren findet sich der Prolog ganz.
   const own = foundIn(bundle, prolog);
   assert.deepEqual(prolog.filter((w) => !own.has(w)), []);
   assert.ok(later.length > 500, `nur ${later.length} Texte verglichen`);
-  assert.deepEqual([...foundIn(bundle, later)], []);
+  // Ein roter Lauf ist öffentlich, die Meldung nennt deshalb nur die Anzahl. Mit KLARTEXT=1 zeigt sie lokal die Texte.
+  const hits = [...foundIn(bundle, later)];
+  assert.equal(hits.length, 0, process.env.KLARTEXT ? hits.join("\n") : "so viele Texte aus Kapitel 1 stehen im Bündel, lokal zeigt KLARTEXT=1 sie");
+});
+
+/** Figuren, die nur Kapitel 1 kennt: Kennung und Namen, klein geschrieben */
+function laterPeople() {
+  const people = (game) => fs.readdirSync(path.join(ROOT, GAMES[game].content, "characters")), known = people("hauptspiel");
+  return people("kapitel1").filter((id) => !known.includes(id)).map((id) => {
+    const { name, unknown } = JSON.parse(fs.readFileSync(path.join(ROOT, GAMES.kapitel1.content, "characters", id, "character.json"), "utf8"));
+    return { id, names: [id, name, ...(unknown ? [unknown.name] : [])].map((n) => n.toLowerCase()) };
+  });
+}
+test("FA-E-61: Von den Figuren, die es nur in Kapitel 1 gibt, steht weder Kennung noch Name noch Ersatzname im Build, auch kein Modell", () => {
+  const later = laterPeople(), code = (dirs) => dirs.map((d) => path.join(ROOT, d)).map((dir) => shippedText(dir, filesIn(dir).filter((f) => /\.(tsx?|json)$/.test(f) && !f.startsWith("kapitel1/")))).join("\n").toLowerCase();
+  const said = code(["hauptspiel", "src", "../src"]), bundle = read(OUT, shipped.filter((f) => /\.(js|css|html)$/.test(f))).replace(/[\w+/=]{2000,}/g, "").toLowerCase();
+  // Kennungen und volle Namen entschuldigt nichts. Nur ein einzelnes Wort dürfen Prolog, gemeinsamer Code oder ein Stoff selbst nennen.
+  const secret = later.map(({ names }) => names.filter((n) => /[\s-]/.test(n) || !(FABRIC.includes(n) || said.includes(n)))), count = secret.flat().length;
+  assert.ok(count > later.length, `nur ${count} Namen verglichen`);
+  // Die Meldung nennt nur die Nummer der Figur, in der Reihenfolge der Ordner. Ein roter Lauf ist öffentlich.
+  const numbers = (hit) => later.flatMap((person, i) => (hit(person, i) ? [i + 1] : []));
+  assert.deepEqual(numbers((_, i) => secret[i].some((n) => bundle.includes(n))), [], "Nummern der Figuren, deren Name im Bündel steht");
+  assert.deepEqual(numbers(({ id }) => shipped.some((f) => path.basename(f).startsWith(id))), [], "Nummern der Figuren, deren Modell im Build liegt");
+});
+
+test("FA-E-61: Keine Stofffamilie heißt nach einer Figur, die es nur in Kapitel 1 gibt", () => {
+  const families = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "world3d/figurenlook/stoffe.json"), "utf8")).fabrics), words = wordsIn(laterPeople().flatMap(({ names }) => names));
+  assert.deepEqual(namedAfter(families, words), [], "Nummern der Familien in stoffe.json");
+  // Gegenprobe: Jedes Wort fällt als Teil eines Familiennamens auf, auch wenn der Code es sonst benutzt.
+  assert.ok(words.length > 40, `nur ${words.length} Wörter verglichen`);
+  assert.equal(namedAfter(words.flatMap((w) => [w, `haar-${w}`, `${w}-kuehl`]), words).length, words.length * 3);
+});
+
+test("FA-E-61: Kommentare und Prüfcode zählen nicht als ausgelieferter Text", () => {
+  assert.equal(withoutComments('const a = "x // y"; // Rest\n/* weg\nweg */const b = `/*/*.json`;'), 'const a = "x // y"; \nconst b = `/*/*.json`;');
+  assert.deepEqual([["world/testWorld.ts", ""], ["a.test.ts", ""], ["world/stand.ts", 'import fs from "node:fs";'], ["world/ways.ts", 'import { a } from "../../tools/lib/a.mjs";']].map(([f, source]) => isCheckCode(f, source)), [true, true, true, true]);
+  assert.equal(isCheckCode("world/stage.ts", 'import { a } from "./a.ts";'), false);
 });
 
 test("FA-DEV-30, FA-DEV-31: Die Hilfen für Tester und die Lösungswege stehen nicht im Build", () => {

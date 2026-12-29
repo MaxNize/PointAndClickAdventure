@@ -25,7 +25,10 @@ assert.ok(adopted.length >= 6, "übernommene Figuren gefunden");
 for (const id of adopted) test(`FA-E-35: ${id}: Fuß rutscht im Gang höchstens 1 cm, Oberkörper und andere Clips unverändert`, async () => {
   const { delivery, changes } = read(id), { source, gait } = await planFigure(delivery, { ...changes, props: {} }), before = (await readFigure(delivery.glb)).clips, figure = await loadFigure(delivery.glb), walk = walkIn(source.clips), old = walkIn(before);
   const steps = (clip: AnimationClip) => { figure.clips.splice(figure.clips.findIndex((c) => c.name === "walk"), 1, clip); return measureSteps(figure, "walk", clip.duration, clip.userData.stride as number, 144, true); }, was = steps(old), now = steps(walk);
-  assert.ok(now.slip <= MAX_SLIP && now.slip < was.slip && now.sink <= Math.max(0.004, was.sink) && now.airborne === 0, JSON.stringify({ was, now }));
+  assert.ok(now.slip <= MAX_SLIP && now.sink <= Math.max(0.004, was.sink) && now.airborne === 0, JSON.stringify({ was, now }));
+  // Steht der Fuß schon in der Lieferung, bleibt ihr Gang Punkt für Punkt. Sonst muss die Korrektur ihn verbessern.
+  if (!gait!.timing) return assert.deepEqual(source.clips.map((c) => c.tracks.map((t) => [t.name, t.times, t.values])), before.map((c) => c.tracks.map((t) => [t.name, t.times, t.values])));
+  assert.ok(now.slip < was.slip, JSON.stringify({ was, now }));
   assert.ok(gait!.change!.shift <= 0.015 && gait!.change!.lift <= 0.015 && gait!.change!.turn < 5, JSON.stringify(gait!.change));
   assert.deepEqual([walk.duration, walk.userData, walk.tracks.map((t) => t.name)], [old.duration, old.userData, old.tracks.map((t) => t.name)]);
   walk.tracks.forEach((t, i) => { if (!LEGS.includes(t.name)) assert.deepEqual([t.times, t.values], [old.tracks[i].times, old.tracks[i].values], t.name); });

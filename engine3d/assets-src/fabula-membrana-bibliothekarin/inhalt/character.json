@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "fabula-membrana-bibliothekarin",
+  "name": "Fabula Membrana",
+  "unknown": {
+    "name": "Pergament",
+    "until": {
+      "flag": "fabula.vorgestellt"
+    }
+  },
+  "height": 319,
+  "speed": 145,
+  "textColor": "#e8d3a2",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

@@ -98,7 +98,7 @@ test("FA-DEV-09: Figur und Gegenstand gehen auch ohne Raum, jede Datei nennt die
   neu("gegenstand probe-ding");
   assert.deepEqual(await errors(), []);
   assert.deepEqual([`${GAME.content}/characters/probe-gast/character.json`, `${GAME.world}/figuren/probe-gast.json`, `${GAME.content}/items/probe-ding/item.json`].map((f) => json(f).id), ["probe-gast", "probe-gast", "probe-ding"]);
-  assert.match(text("assets-src/probe-gast/index.ts"), /placeholderFigure\("probe-gast"\)/);
+  assert.match(text("assets-src/probe-gast/index.ts"), /placeholderFigure\("probe-gast", \{ stoff: "umriss" \}\)/);
 });
 
 test("FA-DEV-09: was es schon gibt, bleibt unverändert (scaffold.exists)", (t) => {

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r08-gleich-medaille",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "player", "text": "Die Medaille. Mein Name steht hinten drauf. Die Schalen stehen gleich." }
+      ],
+      "options": [
+        {
+          "id": "geben",
+          "text": "Nimm es. Es wiegt genau so viel.",
+          "effects": [
+            { "type": "setFlag", "flag": "k1.r08.gab-medaille" },
+            { "type": "setFlag", "flag": "k1.r08.gegeben" }
+          ],
+          "end": true
+        },
+        {
+          "id": "zurueck",
+          "text": "Wieder herunternehmen.",
+          "effects": [
+            { "type": "clearScale", "scale": "schuld" },
+            { "type": "wait", "ms": 1500 }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

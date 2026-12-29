@@ -36,10 +36,11 @@ function walkRoom(room: Room, a: At) {
   });
 }
 
-/** Kombinationen (FA-G-11): Schlüssel ist eine Gegenstands-ID, dazu die Effekte. Der Besitzer liest mit. */
+/** Kombinationen (FA-G-11): Schlüssel ist eine Gegenstands-ID, dazu die Effekte. Der Besitzer liest mit. Dazu das Buch (FA-E-78). */
 function walkItem(item: Item, a: At) {
   for (const other of Object.keys(item.combine ?? {})) ref(at(a, other), "item", item.id, "combine");
   walkTarget({}, a, item.combine, "combine");
+  ref({ ...a, where: "book" }, "book", item.book);
 }
 
 /** Ersatzname (FA-E-48): Bis wann er gilt, ist eine gelesene Bedingung. */
@@ -130,7 +131,7 @@ export function collectUses(content: ContentIndex): Uses {
   return uses;
 }
 
-const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage" };
+const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch" };
 const TAKEN = /^item\.[^.]+\.[^.]+\.taken$/;
 
 /** Lesestellen von Flags, die kein `setFlag` setzt. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst. */
@@ -153,7 +154,7 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
   const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
     room: content.rooms, character: content.characters, item: content.items, dialog: content.dialogs, cutscene: content.cutscenes,
-    prop: content.props, counter: content.counters, scale: content.scales,
+    prop: content.props, counter: content.counters, scale: content.scales, book: content.books,
   };
   const errors: ContentError[] = [];
   const add = (code: string, file: string, message: string) => errors.push({ code, file, message });
