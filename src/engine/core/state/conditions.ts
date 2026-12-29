@@ -1,9 +1,12 @@
 // Spielzustand, soweit ihn die Darstellung braucht, und Auswertung von Bedingungen (Asset-Vertrag: Aktionen).
 import type { Condition } from "../schema/index.ts";
+import type { ClockRun } from "./clocks.ts";
 
 export type WorldState = {
   flags: ReadonlySet<string>;
   inventory: ReadonlyMap<string, number>;
+  /** Genauer Rest der Sanduhren (FA-E-65), nur für `readGauge`. Ohne ihn zählen die Zehntel in den Flags. */
+  clocks?: ReadonlyMap<string, ClockRun>;
 };
 
 export const initialState = (): WorldState => ({ flags: new Set(), inventory: new Map() });

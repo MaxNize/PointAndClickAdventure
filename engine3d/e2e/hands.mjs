@@ -72,6 +72,7 @@ export function hands(page) {
       if (JSON.stringify((await state()).inventory) === JSON.stringify(before)) throw new Error("„Herstellen“ legt nichts ins Inventar");
     },
     choose: (s) => page.locator(`[data-option="${s.option}"]`).click({ timeout: 5000 }),
+    wait: (s) => page.waitForTimeout(s.ms),
   };
   const calm = (s) => s.ended || s.dialog.length > 0 || !(s.busy || s.held || s.approaching || s.player.path.length);
   const inCutscene = () => page.evaluate(() => window.__spiel.inCutscene());

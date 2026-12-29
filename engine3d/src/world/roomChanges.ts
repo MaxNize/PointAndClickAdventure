@@ -1,4 +1,4 @@
-// Alle Raumwechsel, die der Inhalt kennt: Ausgänge und `changeRoom`, auch in Dialogen, Sequenzen, Handlungszählern und Waagen, die jemand in einem
+// Alle Raumwechsel, die der Inhalt kennt: Ausgänge und `changeRoom`, auch in Dialogen, Sequenzen, Handlungszählern, Waagen und Sanduhren, die jemand in einem
 // Raum beginnt. Verfolgt wird, in welchem Raum die Spielfigur dabei steht: Führt eine Sequenz erst nach B und dann nach C,
 // sind das A → B und B → C, nicht A → C. Bedingungen zählen nicht, jeder Zweig gilt als möglich.
 import type { ContentIndex } from "@engine/core/content/load.ts";
@@ -7,11 +7,11 @@ import type { Effect } from "@engine/core/schema/index.ts";
 
 /** `where`: Datei und Ort des Wechsels, für die Meldung */
 export type RoomChange = { from: string; to: string; where: string };
-type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales">;
+type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales" | "clocks">;
 
 const isEffects = (v: unknown): v is Effect[] => Array.isArray(v) && v.length > 0 && v.every((e) => typeof (e as { type?: unknown } | null)?.type === "string");
 
-export function roomChanges({ rooms, dialogs, cutscenes, items, counters, scales }: Content): RoomChange[] {
+export function roomChanges({ rooms, dialogs, cutscenes, items, counters, scales, clocks }: Content): RoomChange[] {
   const found = new Map<string, RoomChange>(), seen = new Set<string>();
   /** Räume am Ende jeder Datei, je Raum am Anfang */
   const ends = new Map<string, Set<string>>();
@@ -32,6 +32,8 @@ export function roomChanges({ rooms, dialogs, cutscenes, items, counters, scales
     if (e.type === "advance") return [room, ...once(`counters/${e.counter}`, room, (at) => run(counters.get(e.counter)?.def.arrived ?? [], room, at))];
     // Auch „Gleichstand“ und „zu viel“ laufen nur manchmal.
     if (isScaleEffect(e)) return [room, ...scaleLists(e, scales).flatMap(([name, list]) => [...once(`scales/${e.scale} ${name}`, room, () => run(list, room, `scales/${e.scale}.json ${name}`))])];
+    // Der Ablauf einer Sanduhr kommt später. Geprüft wird er in dem Raum, in dem sie beginnt, die Liste geht dort weiter.
+    if (e.type === "startClock") { once(`clocks/${e.clock}`, room, (at) => run(clocks.get(e.clock)?.def.elapsed ?? [], room, at)); return [room]; }
     if (e.type === "startDialog") return once(`dialogs/${e.dialog}`, room, (at) => talk(e.dialog, dialogs.get(e.dialog)?.start, room, at));
     return [room];
   };

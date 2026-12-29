@@ -125,12 +125,39 @@ Was jemand in der Hand hält, steht neben `scenes` unter `gives`. Es hängt an F
 - **Größe:** Eine Hand fasst Dinge bis etwa 12 cm Breite. Breitere, etwa eine Kiste oder einen großen Kolben, gibst du mit `beide`, sonst scheinen sie an der Hand zu kleben. Mit `beide` hält man Tiefes, etwa ein großes Buch, von selbst weiter von sich und fasst es näher an der Mitte.
 - **Licht daran:** Eine Lampe mit `carried` wandert mit dem Gegenstand, siehe [Licht](licht.md#getragenes-licht).
 - **Abstand:** Die beiden stehen 0,7 bis 0,8 m auseinander und sehen sich an. Weiter reichen Vitas Arme nicht: Bei 0,9 m greift eine Hand 4 bis 9 cm daneben, bei 1,1 m rund 25 cm. Über 0,85 m meldet die Prüfung `scene.give-far`, soweit beide Orte aus den Daten hervorgehen: aus `figure` in der Szene, sonst aus den Plätzen im Inhalt. In einem Gespräch genügt es, wenn der Weg irgendwo nah genug vorbeiführt.
-- **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und wenn nach einer übersprungenen Sequenz das Bild schneidet. Schneidet nichts, weil gleich eine Szene mit `gleiten` anschließt oder die Sequenz gar kein eigenes Bild hatte, läuft die Übergabe weiter. Im Menü ruht sie.
+- **Ohne Übergang** gilt der Stand beim Betreten des Raums, nach dem Laden und nach dem [Überspringen](#überspringen) einer Sequenz mit eigenem Bild. Im Menü ruht sie.
 - Hängt `given` an einer Marke, gilt es nur bis zum Ende der Szene. Was bleiben soll, braucht ein Flag im Ablauf.
 - Zu sehen ist er nur, solange man den sieht, der ihn hält. Trägt jemand ihn in den nächsten Raum, nennt ihn auch dessen `szenen.json` unter `gives`, mit demselben `asset`. Während der Türfahrt ist er nur einmal zu sehen.
 - Was der Geber oder Nehmer sonst in der Hand hat, weicht aus: links auf den Unterarm, rechts an den Gürtel. Links hängt ein Korb unter dem Arm, etwas Flaches wie Guttas Klemmbrett liegt darauf, die Schrift nach unten. Was flach ist, erkennt die Engine an der Form. Mit `offers` hängt der Nehmer es selbst mit der Hand ein, das dauert 1,6 s. Greift die Hand nichts, bleibt es, wo der Clip es hält.
 - Dasselbe Asset darf in einem anderen Raum unter `assets` stehen, wie die Box im Zimmer. Jeder Ort bekommt dann ein eigenes Exemplar mit dem Licht und den Materialien seines Raums, egal welcher Raum zuerst lädt.
 - Eine Figur darf in mehreren Übergaben vorkommen, auch zugleich, wenn jede eine andere Hand braucht. Brauchen zwei dieselbe Hand, greift sie nach dem, was zuletzt kam, und der andere Gegenstand schwebt. Das meldet niemand.
+
+## Überspringen
+
+Wird eine Zwischensequenz übersprungen, steht der Spielstand sofort auf ihrem Ende. Für das Bild gilt eine Regel, ohne dass du etwas angibst:
+
+> Hatte die Sequenz ein eigenes Bild, zeigt das nächste Bild den fertigen Raum: Alles steht am Ziel, und die Kamera schneidet auf die Endansicht. Steht sie schon dort, bleibt sie stehen.
+
+| Was | im nächsten Bild |
+|---|---|
+| Türen, Klappen, Räder, Zeiger, Verwandlungen, Flüssigkeiten | am Ziel. Ein Rad dreht gleich mit voller Drehzahl |
+| Clips mit `hold` und `once` | im Endbild |
+| Clips mit `loop`, Puls und Flackern | laufen weiter, wo sie gerade sind |
+| Lampen, Leuchten, Stimmungen | ganz an oder ganz aus. Abläufe mit `forMs` sind vorbei |
+| Geräusche, die ein Drive schaltet | Seit Beginn der Sequenz begonnene enden in 0,6 s, neue beginnen nicht. Was davor begann, klingt aus |
+| Teilchen aus `emit` | laufen weiter |
+| Gegenstände einer [Übergabe](#übergaben) | beim Richtigen |
+
+- **Ein eigenes Bild** hat eine Sequenz, wenn ihre Szene mindestens eine Einstellung außer `"standard"` hat. Es zählt auch, wenn die noch gar nicht dran war, und auch auf dem letzten Bild des Spiels (`endGame`).
+- **Die Endansicht** ist die normale Kamera am Platz der Spielfigur. Schließt gleich die nächste Szene an, ist es deren erstes Bild, auch mit `gleiten`. `exposure` und `letterbox` stehen dann auf dem letzten Wert der übersprungenen Szene, bis die nächste eine eigene Kurve hat.
+- **Ohne eigenes Bild** bleibt die Kamera, wo sie ist, und alles läuft in Ruhe zu Ende, etwa eine Tür.
+- **Führt die Sequenz mit Blende oder Schnitt in einen anderen Raum,** steht der alte bis dahin noch, wie er war. Am Ziel ist alles mit dem ersten Bild des neuen Raums. Geht es durch eine Tür, sieht man beide Räume, und beide stehen sofort am Ziel.
+- **Führt sie mit `changeRoom` in denselben Raum zurück,** schneidet die Kamera auf den neuen Platz der Spielfigur, auch ohne eigenes Bild.
+- **Was unmittelbar danach kommt,** steht ebenfalls sofort: Flags, die gleich hinter der Sequenz gesetzt werden, und was eine im selben Zug beginnende Sequenz als Erstes anstößt. Soll man es kommen sehen, setz ein kurzes `wait` davor.
+- **Wartet in der Sequenz ein Gespräch auf eine Antwort,** hält das Überspringen dort an. Am Ziel steht der Raum erst, wenn die Sequenz ganz zu Ende ist.
+- **Spiegelungen** nimmt die Engine danach nach und nach neu auf. Sie zeigen noch kurz das alte Licht.
+
+Wie es gebaut ist, steht unter [Kamera](../kamera.md#szenen-aus-szenenjson).
 
 ## Regeln
 

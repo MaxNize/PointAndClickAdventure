@@ -6,18 +6,19 @@ import type { Effect } from "@engine/core/schema/index.ts";
 import { speechDurationMs } from "@engine/core/speech/speech.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { counterFlags } from "@engine/core/state/counters.ts";
+import { onFlag, runsFlag, tenthFlags } from "@engine/core/state/clocks.ts";
 import { equalFlag } from "@engine/core/state/scales.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
 import { mayHold, settled } from "./facts.ts";
 
-export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales">;
+export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales" | "clocks">;
 export type WalkTo = Extract<Effect, { type: "walkTo" }>;
 /** Bei `walk` ist `name` die Figur und `to` der Schritt mit ihrem Ziel. */
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room" | "walk"; name: string; to?: WalkTo };
 export type Flow = {
   /** Kürzeste Dauer (s): Was sich in der Szene wegklicken oder überspringen lässt, zählt 0 */ t: number;
   events: readonly FlowEvent[];
-  /** Ein Weg oder eine Auswahl: Wie lange es dauert, weiß niemand vorher. */ open: boolean;
+  /** Ein Weg, eine Auswahl oder ein Buch: Wie lange es dauert, weiß niemand vorher. */ open: boolean;
   /** Ein Gespräch führt im Kreis, Sätze können sich wiederholen. */ loops: boolean;
   /** `endGame`, danach kommt nichts */ over: boolean;
   /** Ein Gespräch ist offen. Bis es endet, wartet `balanced` einer Waage. */ talks: boolean;
@@ -50,6 +51,8 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   wait: (e, f, walk) => [pause(f, e.ms / 1000, walk)],
   playAnimation: (e, f, walk) => [pause(f, walk.content.characters.get(e.character ?? walk.content.game?.player ?? "")?.animations?.[e.animation]?.duration ?? 0, walk)],
   walkTo: (e, f, { content }) => [{ ...f, open: true, events: [...f.events, { t: f.t, kind: "walk", name: speaker(e.character, content), to: e }] }],
+  // Wer liest, bestimmt selbst, wann es weitergeht (FA-E-78).
+  openBook: (_e, f) => [{ ...f, open: true }],
   endGame: (_e, f) => [{ ...f, over: true }],
   // Ein Zweig, dem der Ablauf selbst schon widerspricht, kommt nicht vor.
   if: (e, f, walk) => [...(mayHold(e.cond, f.events) ? run(e.then, f, walk) : []), ...(mayHold(e.cond, f.events, false) ? run(e.else ?? [], f, walk) : [])],
@@ -58,6 +61,9 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   startDialog: (e, f, walk) => enter(`dialog ${e.dialog}`, f, walk, (next) => node(e.dialog, walk.content.dialogs.get(e.dialog)?.start, { ...note(f, "run", e.dialog), talks: true }, next, []))
     .flatMap((after) => (f.talks ? [after] : hangUp({ ...after, talks: false }, walk))),
   advance: (e, f, walk) => countOn(e.counter, f, walk),
+  // Während einer Szene steht jede Sanduhr, „abgelaufen“ kommt also nie darin vor (FA-E-65).
+  startClock: (e, f) => [settled(f.events).get(`flag ${onFlag(e.clock)}`) ? f : note(tenthFlags(e.clock).reduce((flow, flag) => note(flow, "clear", flag), f), "set", onFlag(e.clock))],
+  stopClock: (e, f) => [[runsFlag(e.clock), onFlag(e.clock)].reduce((flow, flag) => note(flow, "clear", flag), f)],
   resetCounter: (e, f, { content }) => [stationsOf(e.counter, content).reduce((flow, flag) => note(flow, "clear", flag), f)],
 };
 

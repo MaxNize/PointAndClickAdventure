@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "probe",
+  "title": "Kleines Probeheft",
+  "start": "5",
+  "pages": [
+    {
+      "label": "4",
+      "text": "Das Probeheft gehört in den Testraum.\nEs schlägt nicht hier auf, sondern auf der nächsten Seite. Wer das hier liest, hat zurückgeblättert oder auf die linke Seite geschaut."
+    },
+    {
+      "label": "5",
+      "text": "Diese Seite ist so lang, wie eine Seite sein darf: 600 Zeichen mit Leerzeichen und Absätzen. Sie zeigt, ob die Schrift auch dann noch auf das Blatt passt, wenn jemand die Grenze ganz ausnutzt.\nIm zweiten Absatz steht nichts Wichtiges. Er ist nur da, damit man den Abstand zwischen zwei Absätzen sieht und weil ein Buch ohne zweiten Absatz ein wenig traurig aussieht.\nDer dritte Absatz füllt die Seite bis zum Rand. Wer bis hierher liest, hat gründlich geprüft und darf umblättern. Dahinter kommt nur noch eine kurze Seite, versprochen. Ganz ehrlich, wirklich nur noch eine kurze. Punkt, Punkt, Strich",
+      "note": "Am Rand hat jemand mitgezählt: genau 600."
+    },
+    {
+      "label": "8",
+      "text": "Nach der Fünf kommt die Acht. Die Seiten dazwischen fehlen, und das Heft hat damit kein Problem.\nHier ist es zu Ende.",
+      "note": "Weiter geht es nicht."
+    }
+  ]
+}

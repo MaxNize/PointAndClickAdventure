@@ -10,7 +10,7 @@ import { loadGame } from "../../../world/loadGame.ts";
 import { composeRooms } from "../../../world/room3d.ts";
 import { give } from "../../../world/sceneSchema.ts";
 import { checkScenes, type SceneCheckOptions } from "./check.ts";
-import { liveShots } from "./checkCalm.ts";
+import { liveShots, paces } from "./checkCalm.ts";
 import { placeAt } from "./plays/walk.ts";
 import { flowsOf } from "./flow.ts";
 
@@ -21,7 +21,7 @@ type Json = Record<string, unknown>;
 /** Einträge der Mutter in room.json, ohne Angabe ein einziger */
 const mother = (places: object[] = [{ x: 600, y: 300, visibleIf: { not: { flag: "mutter.weg" } } }]) => places.map((place) => ({ character: "mutter", walkTo: { x: 600, y: 450 }, ...place }));
 /** Eine Stube mit Mutter und Spielfigur. `gruss`: Sequenz von 6 s, `nebenbei`: setzt das Flag `a` und gibt die Brosche, `ende`: Gespräch, nach dem das Spiel endet, `frage`: Gespräch mit Auswahl */
-function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} as { cutscenes?: object; dialogs?: object; places?: object[]; counters?: object; scales?: object }, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
+function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} as { cutscenes?: object; dialogs?: object; places?: object[]; counters?: object; scales?: object; clocks?: object }, steps = [wait(3000), say("mutter"), wait(1500)] as object[], endWait = 9600, after = [] as object[], options = {} as SceneCheckOptions }) {
   const cutscenes = { gruss: { steps }, zweite: { steps: [{ type: "startDialog", dialog: "frage" }, wait(1000)] }, nebenbei: { steps: [flag("a"), { type: "addItem", item: "brosche" }] }, ...others.cutscenes };
   const dialogs = {
     ende: { start: "a", nodes: { a: { lines: [{ speaker: "mutter", text: "Mit Splittern schaffst du alles!" }], effects: [flag("prolog.ende"), wait(endWait), { type: "endGame" }] } } },
@@ -29,7 +29,7 @@ function check({ scenes = {}, gives = {}, more = {}, effects = {}, others = {} a
     ...others.dialogs,
   };
   const def = { spawns: { start: { x: 400, y: 400, facing: "front" } }, characters: mother(others.places), onEnter: [{ type: "startCutscene", cutscene: "gruss" }, ...after] };
-  const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), recipes: new Map(), counters: map({ ...others.counters }), scales: map({ ...others.scales }), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
+  const map = (o: object) => new Map(Object.entries(o)), content = { rooms: map({ stube: { def, file: "" } }), cutscenes: map(cutscenes), dialogs: map(dialogs), items: new Map(), recipes: new Map(), counters: map({ ...others.counters }), clocks: map({ ...others.clocks }), scales: map({ ...others.scales }), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } } } as unknown as ContentIndex;
   const { rooms, issues } = composeRooms({
     "world3d/stube/base.json": { schemaVersion: 1, id: "stube", passages: { keller: { how: "schnitt" } }, frame: { position: [0, 0, 0], rotationY: 0, height: 3 }, assets: [{ id: "kiste" }, { id: "tuer" }], doors: { "hotspot-tuer": { asset: "tuer", leaf: 90 } }, cameras: { standard: { position: [2, 1.8, 7], target: [2, 1.2, 0], fov: 32 }, nah: { position: [2.2, 1.5, 5.6], target: [2, 1.2, 0], fov: 30 } }, ...more },
     "world3d/stube/szenen.json": { schemaVersion: 1, scenes, gives }, "world3d/stube/effekte.json": { schemaVersion: 1, ...effects },
@@ -235,6 +235,18 @@ test("FA-E-41: scene.too-long: Sätze zählen in Sequenzen voll, in Gesprächen 
   assert.deepEqual(check({ scenes: end, endWait: 4200 }).map((i) => [i.code, i.path]), [["scene.too-long", "scenes.ende.plays[0].at"], ["scene.too-long", "scenes.ende.shots[0]"]]);
 });
 
+test("FA-E-78: Wie lange jemand liest, weiß niemand, eine Szene mit Buch hat deshalb keine feste Dauer", () => {
+  const book = { type: "openBook", book: "chronik" }, moves = { look: { letterbox: [[0, 0], [8, 1]] } };
+  const scene = (...read: object[]) => check({ ...gruss(moves), steps: [wait(1000), ...read, wait(1000)] });
+  assert.deepEqual(scene().filter((i) => i.code === "scene.too-long").map((i) => i.path), ["scenes.gruss.look.letterbox", "scenes.gruss.shots[0]"], "ohne Buch dauert sie 2 s");
+  assert.deepEqual(scene(book).filter((i) => i.code === "scene.too-long"), []);
+  const content = { rooms: new Map(), characters: new Map(), dialogs: new Map(), cutscenes: new Map([["s", { steps: [wait(1000), book, wait(1000)] }], ["ohne", { steps: [wait(2000)] }]]) } as unknown as ContentIndex;
+  assert.deepEqual(["s", "ohne"].map((id) => flowsOf(content, "cutscene", id).map((f) => [f.t, f.open])), [[[2, true]], [[2, false]]]);
+  // Die Kamera rechnet dann mit jedem Klicktempo statt mit einer festen Zeit.
+  const camera = { on: "cutscene", shots: [near] } as unknown as Parameters<typeof paces>[0];
+  assert.deepEqual(["s", "ohne"].map((id) => paces(camera, flowsOf(content, "cutscene", id)).length > 1), [true, false]);
+});
+
 test("FA-E-41: Was ein Klick überspringt, ohne dass die Szene endet, zählt 0 s", () => {
   const content = { rooms: new Map(), characters: new Map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } }, dialogs: new Map([["plausch", talk(7, wait(1000))], ["rahmen", talk(7, { type: "startCutscene", cutscene: "pause" }, wait(2000))]]), cutscenes: new Map([["s", { steps: [{ type: "startDialog", dialog: "plausch" }, wait(500)] }], ["pause", { steps: [say("mutter"), wait(4000)] }]]) } as unknown as ContentIndex;
   const long = (on: "cutscene" | "dialog", id: string) => flowsOf(content, on, id).map((f) => f.t);
@@ -329,16 +341,18 @@ test("FA-E-69: Abläufe sehen in „arrived“ eines Handlungszählers hinein, a
   assert.ok(flows([reset, count, count, count], { arrived: [reset, count, count, count] })[0]!.loops, "ein Kreis endet");
 });
 
-/** Dieselbe Liste als „angekommen“ eines Handlungszählers, als Gleichstand und als zu viel einer Waage */
+/** Dieselbe Liste als „angekommen“ eines Handlungszählers, als Gleichstand und als zu viel einer Waage und als „abgelaufen“ einer Sanduhr */
 const LISTS: Record<string, (list: object[]) => object> = {
   arrived: (arrived) => ({ counters: { runde: { def: { id: "runde", stations: 1, arrived } } } }),
   balanced: (balanced) => ({ scales: { w: { def: { id: "w", target: 10, values: { zehn: 10, vier: 4 }, balanced, tooMuch: [] } } } }),
   tooMuch: (tooMuch) => ({ scales: { w: { def: { id: "w", target: 3, values: { zehn: 10, drei: 3 }, balanced: [], tooMuch } } } }),
+  elapsed: (elapsed) => ({ clocks: { glas: { def: { id: "glas", seconds: 60, elapsed } } } }),
 };
+const CAUSES: Record<string, object> = { arrived: { type: "advance", counter: "runde" }, elapsed: { type: "startClock", clock: "glas" } };
 const JUMP = ["scene.end-jump", "scenes.gruss.plays[0].points"] as const;
 
 for (const [name, others] of Object.entries(LISTS)) {
-  test(`FA-E-67, FA-E-69: die Prüfung der Szenen liest „${name}“: was dort auf eine Szene folgt und wohin dort jemand geht`, () => {
+  test(`FA-E-65, FA-E-67, FA-E-69: die Prüfung der Szenen liest „${name}“: was dort auf eine Szene folgt und wohin dort jemand geht`, () => {
     const ends = (list: object[]) => check({ ...gruss({ plays: [walks([[1, 1.5], [2, 1.5]])] }), others: others(list) }), walk = (x: number) => ({ type: "walkTo", character: "mutter", x, y: 300 });
     only(ends([]), ...JUMP);
     assert.deepEqual(ends([{ type: "startCutscene", cutscene: "gruss" }, { type: "changeRoom", room: "keller", spawn: "x" }]), [], "danach wechselt der Raum");
@@ -346,11 +360,15 @@ for (const [name, others] of Object.entries(LISTS)) {
     only(ends([walk(500)]), ...JUMP);
   });
 
-  test(`FA-E-67, FA-E-69: scene.give-far auch bei einer Übergabe, die der Raum über „${name}“ startet`, () => {
-    const gives = { box: { asset: "box", from: "mutter", to: "player", hands: "links", given: { flag: "a" } } }, effect = name === "arrived" ? { type: "advance", counter: "runde" } : { type: "putOn", scale: "w", item: "zehn" };
+  test(`FA-E-65, FA-E-67, FA-E-69: scene.give-far auch bei einer Übergabe, die der Raum über „${name}“ startet`, () => {
+    const gives = { box: { asset: "box", from: "mutter", to: "player", hands: "links", given: { flag: "a" } } }, effect = CAUSES[name] ?? { type: "putOn", scale: "w", item: "zehn" };
     const passes = (y: number, ...after: object[]) => check({ gives, after, others: { ...others([{ type: "startCutscene", cutscene: "nah" }]), cutscenes: { nah: { steps: [{ type: "walkTo", x: 600, y }, wait(3000), flag("a"), wait(3000)] } }, dialogs: { wiegen: talk(1.4, effect) } } });
+    const cutscene = (id: string) => ({ type: "startCutscene", cutscene: id });
     assert.deepEqual([passes(450, effect), passes(500)], [[], []], "nah genug, und ohne Anlass startet sie nicht");
     only(passes(500, effect), "scene.give-far", "gives.box", /in „nah“ stehen/);
-    if (name === "balanced") only(passes(500, { type: "startDialog", dialog: "wiegen" }), "scene.give-far", "gives.box", /in „nah“ stehen/);
+    // Was in einem Gespräch oder einer Szene beginnt und erst danach kommt, zählt auch.
+    if (name === "elapsed") only(check({ gives, after: [cutscene("los")], others: { ...others([cutscene("nah")]), cutscenes: { los: { steps: [effect] }, nah: { steps: [{ type: "walkTo", x: 600, y: 500 }, wait(3000), flag("a"), wait(3000)] } } } }), "scene.give-far", "gives.box", /in „nah“ stehen/);
+    if (name === "elapsed") only(check({ gives, after: [cutscene("vor")], others: { ...others([cutscene("nah")]), cutscenes: { vor: { steps: [cutscene("los")] }, los: { steps: [effect] }, nah: { steps: [{ type: "walkTo", x: 600, y: 500 }, wait(3000), flag("a"), wait(3000)] } } } }), "scene.give-far", "gives.box", /in „nah“ stehen/);
+    if (name === "balanced" || name === "elapsed") only(passes(500, { type: "startDialog", dialog: "wiegen" }), "scene.give-far", "gives.box", /in „nah“ stehen/);
   });
 }

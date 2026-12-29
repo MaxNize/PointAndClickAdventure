@@ -34,7 +34,7 @@ Vita (`assets-src/vita/`) und Regina (`assets-src/regina-aurum-zimmerpartnerin/`
 | `capeMotion.ts` | sagt nur, was ihr Umhang ist: Fläche, Winkel der sechs Bahnen, ab welcher Höhe er mitgeht, was darunter steckt. Die Rechnung steht im Baustein `wrap.ts`, siehe [Umhang](#umhang) | Nur für Figuren mit Umhang: Fläche und Zahlen anpassen |
 | `density.test.ts` | hält die Grenze fest | Zahlen anpassen |
 
-`rock.ts`, `griff.ts` und `loeschen.ts` gehören zu Reginas eigener Bewegung und nicht zum Stil.
+`rock.ts`, `griff.ts` und `loeschen.ts` gehören zu Reginas eigener Bewegung und nicht zum Stil. Vita kommt aus einer eigenen Vorlage ohne Lieferordner. Bei ihr steht der Ablauf in `shape.ts`, die Dichte in `detail.ts` und der Griff um den Kolben in `flask.ts` und `regrip.ts`.
 
 Ein Netz in `NETS`:
 
@@ -42,7 +42,8 @@ Ein Netz in `NETS`:
 { name: "tuch", material: "figur-stoff", dark: "figur", parts: ["cape", "mieder", "rock", "rockfutter"], stoff: "tuch-blau" }
 ```
 
-Vita kommt aus einer eigenen Vorlage ohne Lieferordner. Bei ihr steht der Ablauf in `shape.ts`, die Dichte in `detail.ts` und der Griff um den Kolben in `flask.ts` und `regrip.ts`.
+**Nebenfigur mit kurzem Haar und Cape:** Fabula (`assets-src/fabula-membrana-bibliothekarin/`) kommt mit 75.000 Dreiecken aus. Ihr Kleid war in der Lieferung ein Teil, `dressParts` in `sculpt.ts` trennt es in Rock, Oberteil und Ärmel, denn der Umhang braucht die Ärmel für sich. Ihr Haar hängt ganz am Kopf und braucht keine Ketten. Neue Teile sind oft dicker als im Entwurf, bei ihr die Buchseiten: `withReadingHand` in `lesehand.ts` hebt den Unterarm, bis die Finger aufliegen.
+**Hand, die am Körper anliegt:** Dominaes linke Hand (`assets-src/dominae-feroces-klassenclown/`) liegt an der Hüfte. Seine Jacke ist weiter als im Entwurf, Daumen und kleiner Finger steckten deshalb bis zu 24 mm im Stoff, zu sehen erst von hinten. `withHipHand` in `huefthand.ts` rechnet die Drehung von Unterarm und Fingern einmal in der Ruhe und lässt sie auslaufen, je weiter die Hand weg ist. So passt sie in jedem Clip und jeder Überblendung. Nach einem Tausch gehören auch Nahaufnahmen in `szenen.json` geprüft: Die Hände der neuen Figur sind woanders als die des Platzhalters.
 
 ## Gemeinsame Bausteine
 
@@ -71,7 +72,7 @@ Alle unter `assets-src/kit/figur/`. Maße in Metern, gebaut wird in der Bindehal
 
 Bausteine nur ergänzen. Nach jeder Änderung Vita und Regina neu bauen und vergleichen.
 
-**Mit eigenem `index.ts` ist die Figur ein eigenes Asset.** `npm run figur` bricht dann mit `figure.own-asset` ab und überschreibt nichts, gebaut wird mit `npm run assets -- <id>`. Meldet die Prüfung `figure.import-stale`, trägst du den Sollwert aus der Meldung selbst in `inhalt/` oder `world3d/figuren/<id>.json` ein, denn der dort genannte Befehl läuft für sie nicht mehr. Danach `npm run spiel:figuren -- hauptspiel <id>`.
+**Mit eigenem `index.ts` ist die Figur ein eigenes Asset.** `npm run figur` bricht dann mit `figure.own-asset` ab und überschreibt nichts, gebaut wird mit `npm run assets -- <id>`. Meldet die Prüfung `figure.import-stale`, trägst du den Sollwert aus der Meldung selbst in `inhalt/` oder in ihre Angaben ein, denn der dort genannte Befehl läuft für sie nicht mehr. Kommt sie im Prolog vor, sind das `world3d/figuren/<id>.json` und danach `npm run spiel:figuren -- hauptspiel <id>`. Gibt es sie [nur in Kapitel 1](vertrag/schicht.md#figuren-nur-für-das-kapitel), sind es `kapitel1/world3d/figuren/<id>.json` und `npm run spiel:figuren -- kapitel1 <id>`.
 
 ## Stofffamilien
 
@@ -144,7 +145,7 @@ So bekommt es die nächste Figur mit Umhang:
 
 1. **Je Stoff ein eigenes Netz**, höchstens 20 je Figur. Feines und Schweres trennen: Bluse, Tuch, Strumpf.
 2. **UV in Metern**, ohne Verzerrung und ohne Rücksprung. Nähte liegen hinten, ihre Punkte doppelt. Sonst drängt sich das Gewebe zu einem hellen Streifen.
-3. **Haar:** U entlang der Strähne von der Wurzel zur Spitze, dieselbe Richtung als Tangente. Zweite UV: x von 0 (Wurzel) bis 1 (Spitze), y eine feste Zahl je Strähne.
+3. **Haar:** U entlang der Strähne von der Wurzel zur Spitze, dieselbe Richtung als Tangente. Auch Flächen aus `grid` brauchen sie, sonst verschiebt sie sich bei allem danach. Zweite UV: x von 0 (Wurzel) bis 1 (Spitze), y eine feste Zahl je Strähne.
 4. **Punktfarbe:** RGB ist die Farbe der farbigen Fassung, A die Verdeckung gegen die ganze Figur (1 frei).
 5. **Leuchtendes bleibt für sich**, seine Farbe steht nur an einer Stelle.
 6. **Haar in drei Größen:** wenige breite Strähnen, darauf mittlere, darauf wenige schmale. Gleich dünne Fäden wirken wie Bast.

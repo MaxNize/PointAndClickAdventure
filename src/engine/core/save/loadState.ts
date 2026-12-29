@@ -36,6 +36,7 @@ type World = { flags: ReadonlySet<string>; inventory: ReadonlyMap<string, number
  * `partVisibilityChanged`: Die Darstellung baut bei `roomEntered` den Raum nach dem Zustand neu auf, auch im selben Raum.
  */
 export function applySavedState({ content, state, events }: ApplyContext, s: SavedState): void {
+  state.clocks.clear(); // vor den Ereignissen: Der Rest kommt jetzt aus den gespeicherten Zehnteln (FA-E-65)
   const before: World = { flags: new Set(state.flags), inventory: new Map(state.inventory) };
   state.room = s.room;
   Object.assign(state.player, { x: s.player.x, y: s.player.y, facing: s.player.facing, path: [] });

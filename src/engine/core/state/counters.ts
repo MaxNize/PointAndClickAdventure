@@ -4,8 +4,8 @@
 import type { Counter } from "../schema/index.ts";
 import type { WorldState } from "./conditions.ts";
 
-/** Diese Flags setzt nur der Kern. `scale.` ist für die Waage (FA-E-67) vorgemerkt. */
-export const RESERVED_FLAG = /^(?:counter|scale)\./;
+/** Diese Flags setzt nur der Kern. `scale.` gehört zur Waage (FA-E-67), `clock.` zur Sanduhr (FA-E-65). */
+export const RESERVED_FLAG = /^(?:counter|scale|clock)\./;
 
 export const counterFlag = (counter: string, station: number): string => `counter.${counter}.${station}`;
 

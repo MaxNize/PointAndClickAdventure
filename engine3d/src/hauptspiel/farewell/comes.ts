@@ -11,8 +11,8 @@ import { ROOM } from "../forecourt/index.ts";
 import { heightAt } from "../forecourt/plan.ts";
 
 const GUTTA = "figur-cognitio-gutta-professor", LAST = "erster-schnitt", TOGETHER = "vorplatz.verabschiedet";
-/** Von der Akademie bis zu seinem Platz im Spielkern. `near`: So viele Meter davor wartet er. `late`: So viel schneller geht er, wenn alles gesagt ist und er noch fehlt. `soon`: So nah trifft ihn an, wer `gutta-kommt` überspringt */
-export const COMES = { points: [[10.66, -13.948], [5.05, 2.1]], speed: 1.35, near: 4.4, late: 1.6, soon: 2 } as const;
+/** Von der Akademie bis zu seinem Platz im Spielkern. `near`: So viele Meter davor wartet er. */
+export const COMES = { points: [[10.66, -13.948], [5.05, 2.1]], speed: 1.35, near: 4.4 } as const;
 const [[X0, Z0], [X1, Z1]] = COMES.points;
 export const WAY = Math.hypot(X1 - X0, Z1 - Z0);
 /** In diesen Teilen tritt er ganz heran. In `gutta-kommt` erst, wenn Vita die Box eingesteckt hat: Er soll sie nicht sehen. */
@@ -24,10 +24,14 @@ export const placeOf = (far: number) => stepAt({ points: COMES.points.map(([x, z
 type Stand = { part: string | undefined; together: boolean; /** Vita hat die Box eingesteckt. */ hidden: boolean };
 /** So nah (m) soll er jetzt sein. */
 const nearOf = ({ part, together, hidden }: Stand) => (together || (hidden && JOINS.has(part)) ? 0 : COMES.near);
-/** Wie weit es nach `dt` Sekunden noch ist. Wer schnell weiterklickt, trifft ihn näher an: Dort ist er noch nicht im Bild. In den Teilen danach fehlt ihm sonst nur etwas, wenn jemand `gutta-kommt` übersprang. */
+/**
+ * Wie weit es nach `dt` Sekunden noch ist. Wer schnell weiterklickt, trifft ihn in `gutta-kommt` näher an: Dort ist er noch nicht im Bild. In den
+ * Teilen danach fehlt ihm nur etwas, wenn jemand `gutta-kommt` übersprang. Dann steht er sofort da, wie alles nach dem Überspringen (catchUp.ts).
+ */
 function closer(far: number, dt: number, stand: Stand): number {
-  const near = nearOf(stand), from = near > 0 ? far : Math.min(far, stand.part === COMING ? COMES.near : COMES.soon);
-  return Math.max(near, from - COMES.speed * (stand.together ? COMES.late : 1) * dt);
+  const near = nearOf(stand);
+  if (near === 0 && stand.part !== COMING) return 0;
+  return Math.max(near, (near > 0 ? far : Math.min(far, COMES.near)) - COMES.speed * dt);
 }
 
 export const createComes = (ctx: WorldContext): SceneCamera => inRoom(ROOM, () => {
@@ -35,9 +39,9 @@ export const createComes = (ctx: WorldContext): SceneCamera => inRoom(ROOM, () =
   let far = WAY, first = true, placed = false, shown: ActorActivity | undefined;
   const move = (gutta: ActorView, stand: Stand, dt: number, snap: boolean) => {
     // Steht er schon da, wenn der Raum kommt, ist er längst angekommen.
-    const next = snap ? nearOf(stand) : closer(far, dt, stand), moving = !snap && next < far, now = moving ? "walk" : "idle";
+    const next = snap ? nearOf(stand) : closer(far, dt, stand), moving = !snap && next < far && next > 0, now = moving ? "walk" : "idle";
     // Trifft man ihn näher an, steht er gleich dort. Sonst liefe er neben dem Bild her und käme rennend herein.
-    const nearer = moving && far - next > 0.5;
+    const nearer = !snap && far - next > 0.5;
     far = next;
     const [x, z] = placeOf(far);
     gutta.place({ position: new Vector3(x, heightAt(x, z), z), yaw: far > 0 ? yawTo(X1 - X0, Z1 - Z0) : -Math.PI / 2, moving }, { snap: !placed || nearer });

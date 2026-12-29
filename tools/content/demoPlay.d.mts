@@ -12,5 +12,6 @@ export type PlayResult = {
 export declare function playWalkthrough(files: Record<string, unknown>, walkthrough: unknown, options?: Partial<typeof DEFAULTS>): PlayResult;
 export declare function playContentDir(dir: string, options?: Partial<typeof DEFAULTS>): PlayResult;
 export declare function toCommand(step: unknown): { ok: true; command: unknown } | { ok: false; message: string };
+export declare function playStep(rt: unknown, step: unknown, options: { tickMs: number }): { ok: true } | { ok: false; message: string; error?: { code: string; message: string } };
 export declare function atRest(rt: unknown): boolean;
 export declare function settle(rt: unknown, options: typeof DEFAULTS, untilBusy?: boolean): boolean;

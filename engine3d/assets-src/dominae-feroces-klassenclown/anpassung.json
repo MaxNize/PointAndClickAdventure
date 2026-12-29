@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "character": {
+    "unknown": {
+      "name": "Haut",
+      "until": {
+        "flag": "dominae.vorgestellt"
+      }
+    },
+    "textColor": "#ff9fb0",
+    "why": "Vita nennt Fremde nach ihrem Material. Die Textfarbe ist dieselbe wie seine Seelenfarbe im Spiel."
+  },
+  "parts": {}
+}

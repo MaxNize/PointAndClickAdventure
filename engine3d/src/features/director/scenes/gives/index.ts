@@ -17,23 +17,22 @@ type Standing = { room: StageRoom; items: Item[]; /** vorgewärmt, vorher bleibt
 export type Gives = {
   room(room: StageRoom): RoomPart | undefined;
   warmed(room: string): void;
-  /** Jedes Bild, nach allem, was Figuren bewegt, auch während einer Türfahrt. `cut`: In diesem Bild springt die Kamera. */
-  update(cut?: boolean): void;
+  /** Jedes Bild, nach allem, was Figuren bewegt, auch während einer Türfahrt. `caught`: Nach dem Überspringen steht in diesem Bild der ganze Raum am Ziel (catchUp.ts). */
+  update(caught?: boolean): void;
   /** Ort eines Gegenstands im aktiven Raum, in der Welt, solange man ihn sieht. Daran hängt etwa eine Lampe. */
   at(name: string): Vector3 | undefined;
   dispose(): void;
 };
 
 export function createGives({ host, stage, actor, held }: Pick<WorldContext, "host" | "stage" | "actor" | "held">): Gives {
-  const { state, events } = host.runtime, standing = new Map<string, Standing>(), carriers = new WeakMap<Object3D, Carrier>(), busy = new Set<Carrier>();
+  const { state } = host.runtime, standing = new Map<string, Standing>(), carriers = new WeakMap<Object3D, Carrier>(), busy = new Set<Carrier>();
   /** Je Körper einmal, solange er in Ruhe steht: Kommt der Raum später wieder, wäre die Spielfigur mitten in einer Bewegung. */
   const carrierOf = (root: Object3D): Carrier => { const carrier = carriers.get(root) ?? createCarrier(root); carriers.set(root, carrier); return carrier; };
   const player = actor(PLAYER);
   if (player) carrierOf(player.root);
   let clock = host.clock;
   const snapAll = () => { for (const s of standing.values()) s.snap = true; };
-  let jumped = false;
-  const offs = [events.on("cutsceneEnded", ({ skipped }) => { jumped ||= skipped; }), host.onCommand(({ type }, { ok }) => { if (type === "load" && ok) snapAll(); })];
+  const off = host.onCommand(({ type }, { ok }) => { if (type === "load" && ok) snapAll(); });
 
   const standOf = ({ give: { held, offers, given: when, stowed, raise }, since }: Item, holds: (when?: Condition) => boolean): Stand => {
     const given = holds(when);
@@ -68,12 +67,10 @@ export function createGives({ host, stage, actor, held }: Pick<WorldContext, "ho
       return { dispose() { standing.delete(room.id); held.leave(room.id); } };
     },
     warmed(room) { const s = standing.get(room); if (s) s.ready = true; },
-    update(cut = false) {
+    update(caught = false) {
       const dt = (host.clock - clock) / 1000;
       clock = host.clock;
-      // Schneidet das Bild nach dem Überspringen, gilt der Endstand. Läuft es ohne Schnitt weiter, läuft auch die Übergabe weiter.
-      if (jumped && cut) snapAll();
-      jumped = false;
+      if (caught) snapAll();
       for (const s of standing.values()) {
         if (!s.ready) continue;
         // Wer den Raum betritt, findet alles, wie es ist.
@@ -84,6 +81,6 @@ export function createGives({ host, stage, actor, held }: Pick<WorldContext, "ho
       once();
     },
     at: (name) => standing.get(stage.active.id)?.items.find((i) => i.name === name)?.pass.at,
-    dispose() { for (const off of offs) off(); for (const room of standing.keys()) held.leave(room); standing.clear(); },
+    dispose() { off(); for (const room of standing.keys()) held.leave(room); standing.clear(); },
   };
 }

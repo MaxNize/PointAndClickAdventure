@@ -15,6 +15,7 @@ function setup() {
     // Wie im Kern: Erst stimmt der Spielstand, dann kommt die Meldung (effects/cutscene/cutscene.ts).
     start(id: string) { cutscenes.push(id); core.emit("cutsceneStarted", { cutscene: id }); },
     end(id: string, skipped: boolean) { cutscenes.splice(cutscenes.lastIndexOf(id), 1); core.emit("cutsceneEnded", { cutscene: id, skipped }); },
+    over() { cutscenes.length = 0; core.emit("gameEnded", {}); },
     sound(name: string) { shots.add({ stop: (sec: number) => stops.push(`${name} ${sec}`) } as unknown as Voice); },
     caughtUp: () => events.emit("caughtUp", {}),
   };
@@ -43,6 +44,12 @@ test("FA-E-41: Eine Sequenz in der Sequenz fängt nicht neu an zu zählen", () =
   start("aussen"); sound("rollen"); start("innen"); sound("knarren"); end("innen", true); end("aussen", true);
   caughtUp();
   assert.deepEqual(stops, [`rollen ${HUSH_SEC}`, `knarren ${HUSH_SEC}`]);
+});
+
+test("FA-E-41: Endet mit der übersprungenen Sequenz das Spiel, verstummt sie auch", () => {
+  const { start, over, sound, caughtUp, stops } = setup();
+  start("schluss"); sound("fanfare"); over(); caughtUp();
+  assert.deepEqual(stops, [`fanfare ${HUSH_SEC}`]);
 });
 
 test("FA-E-41: Läuft eine Sequenz zu Ende, endet nichts, und nach `dispose` hört niemand mehr zu", () => {

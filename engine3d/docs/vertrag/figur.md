@@ -17,6 +17,8 @@ world3d/<raum>/figuren.json    welche Clips sie in diesem Raum zeigt, und worauf
 
 Pflicht sind die normale GLB und die Angaben. Einen grauen Körper als Ersatz haben heute nur `lio`, `vita`, `kolben` und `hubert`, denn seine Maße stehen im Code (`src/world/figures.ts`). Jeder anderen Figur fehlt er, und das Spiel bricht mit `figure.unknown` ab. Damit das nicht erst im Browser auffällt, verlangt der Schritt `room3d` für jede Figur in `room.json` Quelle und Angaben (`room3d.figure-missing`). **Kommt noch:** ein grauer Körper für jede Figur, mit den Maßen aus ihren Angaben.
 
+**Wo die Angaben stehen:** Der Vorrat `world3d/figuren/` geht ganz in jedes Spiel ein, auch in die Auslieferung des Prologs. Eine Figur, die nur ein Kapitel kennt, hat ihre Angaben deshalb in dessen Ordner, ob Platzhalter oder geliefert ([Schicht](schicht.md#figuren-nur-für-das-kapitel)). Es gelten dieselben Felder und Regeln. Wo unten `world3d/figuren/<id>.json` steht, ist die Datei am jeweiligen Ort gemeint.
+
 ## Skelett
 
 - **Pflichtgelenke:** `root`, `hips`, `spine`, `chest`, `neck`, `head`, `jaw`, und je Seite `shoulder_`, `upperarm_`, `forearm_`, `hand_`, `thigh_`, `shin_`, `foot_`, `toe_` mit `l` oder `r`. `_l` liegt bei −x.
@@ -117,7 +119,7 @@ Welche Werte zu den Stufen gehören, steht für alle Figuren gemeinsam in `world
 `souls` neben `soul` lässt eine Figur in einer anderen Farbe leuchten, sobald eine Bedingung gilt, etwa `"souls": [{ "if": { "flag": "laterne.blau" }, "soul": "#7fb4ff" }, { "if": { "flag": "laterne.an" }, "soul": "#ffe0a0" }]` (FA-E-76). Augen, leuchtende Netze, das Licht auf dem Gesicht und die Schrift der Sprechblase wechseln zusammen, Umriss, Größe und Gang bleiben.
 - Der erste Eintrag mit erfüllter Bedingung gilt, sonst `soul`. Was vorgehen soll, steht oben. Dieselbe Bedingung zweimal: `figure.soul-shadowed`.
 - Beim Betreten des Raums steht die Farbe sofort. Wechselt sie im Bild, läuft sie in 2 s weich über. Gilt wieder `soul`, bekommt jedes Netz seine eigene Farbe zurück.
-- `soul` und die Netze brauchen eigene Farben (`#rrggbb`, `leuchten-figur`). Farben der Palette bleiben fest: `figure.soul-fixed`. Die Netze prüft der Schritt `figuren` nur in `world3d/figuren`, nicht bei Figuren eines Entwurfs. Netze unter `keep` leuchten immer gleich. Die Spielfigur wechselt nicht.
+- `soul` und die Netze brauchen eigene Farben (`#rrggbb`, `leuchten-figur`). Farben der Palette bleiben fest: `figure.soul-fixed`. Die Netze prüft der Schritt `figuren` bei jeder Figur im Vorrat und bei jeder gelieferten eines Kapitels, nicht bei dessen Platzhaltern. Netze unter `keep` leuchten immer gleich. Die Spielfigur wechselt nicht.
 - Die Sprechblase zeigt die Farbe des Eintrags, der gilt, und läuft mit der Figur, auch mitten im Satz. Gilt keiner, bleibt es bei `textColor` aus `character.json`. Jede Farbe in `souls` braucht auf dem dunklen Grund der Blase mindestens 4,5:1 Kontrast, wie `textColor`. Das prüft ein Test über alle Figuren.
 
 ## Anker
@@ -188,7 +190,7 @@ Daran merkt die Prüfung, ob der GLB ein Clip fehlt (`figure.clip-missing`) oder
 
 | Feld | Bedeutung |
 |---|---|
-| `character` | Name, Textfarbe (`#rrggbb`, klein geschrieben) und Schleife je Clip für den Kern. Jede Angabe ist freiwillig. Ohne sie gelten Name und Leuchtfarbe der Lieferung, und nur `idle`, `walk` und `talk` laufen in Schleife |
+| `character` | Name, [Ersatzname](../../../docs/architektur/asset-vertrag/figur.md) (`unknown`, wie in `character.json`), Textfarbe (`#rrggbb`, klein geschrieben) und Schleife je Clip für den Kern. Jede Angabe ist freiwillig. Ohne sie gelten Name und Leuchtfarbe der Lieferung, und nur `idle`, `walk` und `talk` laufen in Schleife |
 | `reach` | Greifhand. Geht der Angabe in `world3d/figuren/<id>.json` vor |
 | `cloth` | nimmt hin, dass etwas zu tief im Stoff liegt: `under` Körper unter dem Stoff, `over` Arm oder Requisite darauf, `behind` Zopf vor dem Rumpf. Gilt nur für den genannten Clip samt Wendung und bis höchstens 2,5 cm (`figure.cloth-accept`). Beim Bein durch den offenen Mantelschoß (`schoss`, `under`) erlaubt schon die Regel so viel, dort hilft kein Eintrag |
 | `parts`, `gait`, `props` | Rollen, Gang und Requisiten, siehe [gelieferte Figur übernehmen](../figuren-import.md) |

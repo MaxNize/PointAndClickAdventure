@@ -29,6 +29,7 @@ function play(effects, { balanced = [COUNT], tooMuch = [], nodes, cutscene = [] 
   for (const id of ["zehn", "vier", "gleich"]) content.items.set(id, { def: { id, name: id, type: "quest" }, file: id });
   for (const entry of [ask("wiegen", effects, nodes), ask("danach", [])]) content.dialogs.set(...entry);
   content.cutscenes.set("rahmen", { schemaVersion: 1, id: "rahmen", steps: cutscene });
+  content.books.set("heft", { def: { schemaVersion: 1, id: "heft", title: "Heft", start: "1", pages: [{ label: "1", text: "Text" }] }, file: "heft" });
   content.scales.set("probe", { def: scaleSchema.parse({ schemaVersion: 1, id: "probe", target: 10, values: { zehn: 10, vier: 4 }, balanced: [], tooMuch: [] }), file: "probe" });
   const rt = createRuntime(content, { room: "saal", spawn: "start" }), log = [];
   rt.runEffects([{ type: "addItem", item: "zehn" }, { type: "addItem", item: "vier" }, on("zehn"), on("vier")]);
@@ -36,6 +37,7 @@ function play(effects, { balanced = [COUNT], tooMuch = [], nodes, cutscene = [] 
   for (const name of ["dialogOpened", "dialogClosed"]) rt.events.on(name, ({ dialog }) => log.push(`${dialog} ${name === "dialogOpened" ? "auf" : "zu"}`));
   rt.events.on("inventoryChanged", ({ item, count }) => item === "gleich" && log.push(`gleich ${count}`));
   rt.events.on("flagChanged", ({ flag }) => flag.startsWith("scale.") || log.push(flag));
+  for (const name of ["bookOpened", "bookClosed"]) rt.events.on(name, () => log.push(`heft ${name === "bookOpened" ? "auf" : "zu"}`));
   rt.events.on("error", ({ code }) => log.push(code));
   const read = () => rt.tick(200), choose = () => assert.deepEqual(rt.dispatch({ type: "choose", option: "tun" }), { ok: true });
   return { rt, log, read, choose };
@@ -91,4 +93,49 @@ test("FA-E-67: überspringt der Spieler die Sequenz, in der gewogen wird, ist au
   game.choose();
   assert.deepEqual(game.rt.dispatch({ type: "skip" }), { ok: true });
   assert.deepEqual([game.log, game.rt.state.player.x, game.rt.busy], [ORDER, 1700, false]);
+});
+
+const BOOK = { type: "openBook", book: "heft" }, READ = ["heft auf", "heft zu"];
+/** Schließt jedes Buch, das noch kommt. Danach ruht das Spiel, es ist nichts mehr offen und Sichern geht. */
+function closeBooks({ rt, read }) {
+  while (rt.state.book) { assert.deepEqual(rt.dispatch({ type: "closeBook" }), { ok: true }); read(); }
+  assert.deepEqual([rt.busy, rt.state.dialog, rt.dispatch({ type: "save" })], [false, undefined, { ok: true }]);
+}
+
+test("FA-E-78, FA-E-67: öffnet der Rest eines Gesprächs mit Gleichstand ein Buch, läuft „balanced“ nach dem Lesen genau 1-mal", () => {
+  const cases = [
+    ["Antwort", [off("vier"), BOOK], {}, ["wiegen auf", ...READ, "wiegen zu", "gleich 1", "fertig"]],
+    ["nächster Knoten", [off("vier")], { nodes: { b: { lines: [], effects: [BOOK] } } }, ["wiegen auf", ...READ, "wiegen zu", "gleich 1", "fertig"]],
+    ["nach einem Raumwechsel", [off("vier"), GO, BOOK, set("rest")], {}, ["wiegen auf", "wiegen zu", "im-flur", ...READ, "rest", "gleich 1", "fertig"]],
+  ];
+  for (const [name, effects, setup, log] of cases) {
+    const game = weigh(effects, setup);
+    assert.equal(game.rt.state.book?.book, "heft", name);
+    assert.ok(!game.log.includes("gleich 1"), `${name}: „balanced“ wartet`);
+    closeBooks(game);
+    assert.deepEqual(game.log, log, name);
+  }
+});
+
+test("FA-E-78, FA-E-67: „balanced“ und „tooMuch“ öffnen selbst ein Buch, nach einem Gespräch, darin und ohne", () => {
+  const equal = weigh([off("vier"), BOOK], { balanced: [COUNT, BOOK, set("gelesen")] });
+  closeBooks(equal);
+  assert.deepEqual(equal.log, ["wiegen auf", ...READ, "wiegen zu", "gleich 1", ...READ, "gelesen", "fertig"]);
+  const over = weigh([CLEAR, on("vier"), on("zehn"), set("weiter")], { tooMuch: [BOOK, set("gelesen")] });
+  closeBooks(over);
+  assert.deepEqual(over.log, ["wiegen auf", ...READ, "gelesen", "weiter", "wiegen zu", "fertig"]);
+  const alone = play([], { balanced: [BOOK, COUNT], tooMuch: [BOOK] });
+  alone.rt.runEffects([off("vier"), on("vier"), set("fertig")]);
+  closeBooks(alone);
+  assert.deepEqual(alone.log, [...READ, "gleich 1", ...READ, "fertig"]);
+});
+
+test("FA-E-78, FA-E-67: überspringt der Spieler die Sequenz, sind auch die Bücher zu und „balanced“ ist 1-mal gelaufen", () => {
+  const game = play([{ type: "wait", ms: 5000 }, off("vier"), BOOK], { balanced: [BOOK, COUNT], cutscene: [talk("wiegen"), set("fertig")] });
+  game.rt.runEffects([{ type: "startCutscene", cutscene: "rahmen" }]);
+  game.read();
+  game.choose();
+  assert.deepEqual(game.rt.dispatch({ type: "skip" }), { ok: true });
+  closeBooks(game);
+  assert.deepEqual(game.log, ["wiegen auf", ...READ, "wiegen zu", ...READ, "gleich 1", "fertig"]);
 });

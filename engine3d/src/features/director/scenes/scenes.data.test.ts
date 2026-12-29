@@ -5,7 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { BoxGeometry, Mesh, MeshBasicNodeMaterial, type Object3D } from "three/webgpu";
-import { toCommand, type Walkthrough } from "@engine/core/walkthrough/steps.ts";
+import { playStep } from "@engine/core/walkthrough/settle.ts";
+import type { Walkthrough } from "@engine/core/walkthrough/steps.ts";
 import { ROOT } from "../../../../tools/lib/alias.mjs";
 import { GAMES } from "../../../../tools/lib/games.mjs";
 import { checkDoors } from "../../../world/doorChecks.ts";
@@ -78,9 +79,10 @@ function playThrough(t: Context, pace: number) {
       if (runtime.state.dialog && i % Math.round(pace * 60) === 0) runtime.dispatch({ type: "skip" });
     }
   };
+  /** Beim Warten im Weg (`wait`) laufen auch Bild und Szene mit. */
+  const watched = { state: runtime.state, dispatch: runtime.dispatch, tick() { game.step(); look(); } };
   for (const step of steps) {
-    const mapped = toCommand(step);
-    assert.ok(mapped.ok && runtime.dispatch(mapped.command).ok, JSON.stringify(step));
+    assert.ok(playStep(watched, step, { tickMs: 1000 / 60 }).ok, JSON.stringify(step));
     rest();
   }
   return { ended: runtime.state.ended, failed, seen: [...seen], shown: [...shown], carried: [...carried], worst };

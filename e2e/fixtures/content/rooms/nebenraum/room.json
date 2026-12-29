@@ -13,6 +13,7 @@
     "von-testraum": { "x": 400, "y": 900, "facing": "right" }
   },
   "parts": {
+    "sand-unten": { "visibleIf": { "flag": "clock.glas.5" } },
     "licht": { "visibleIf": { "flag": "kiste-offen" } },
     "waage-leicht": { "visibleIf": { "not": { "any": [{ "flag": "scale.probe.equal" }, { "flag": "scale.probe.over" }] } } },
     "waage-gleich": { "visibleIf": { "flag": "scale.probe.equal" } },
@@ -52,6 +53,46 @@
         "trank": [{ "type": "putOn", "scale": "probe", "item": "trank" }],
         "leim": [{ "type": "putOn", "scale": "probe", "item": "leim" }],
         "salbe": [{ "type": "say", "text": "Die brauche ich noch." }]
+      }
+    },
+    "hotspot-regal": {
+      "name": "Regal",
+      "walkTo": { "x": 1200, "y": 790 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Regal mit einem dünnen Heft." }],
+        "use": [{ "type": "openBook", "book": "probe" }, { "type": "say", "text": "Ein kurzes Heft." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "heft" },
+            "then": [{ "type": "say", "text": "Eins reicht mir." }],
+            "else": [{ "type": "addItem", "item": "heft" }]
+          }
+        ]
+      }
+    },
+    "hotspot-sanduhr": {
+      "name": "Sanduhr",
+      "walkTo": { "x": 960, "y": 790 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "clock.glas.on" },
+            "then": [{ "type": "say", "text": "Der Sand rinnt." }],
+            "else": [{ "type": "say", "text": "Der Sand liegt still." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "clock.glas.on" },
+            "then": [{ "type": "stopClock", "clock": "glas" }],
+            "else": [{ "type": "startClock", "clock": "glas" }]
+          }
+        ]
       }
     }
   },

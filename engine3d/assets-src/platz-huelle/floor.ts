@@ -1,5 +1,5 @@
 // Der Boden aus der Nähe: Beim Betreten sieht man sechs Sekunden lang nur ihn. Die Platten im Tor und davor bekommen feine Maschen, damit
-// das Tageslicht an einer Kante aufhört, dazu Spuren von Jahrhunderten: blank gelaufene Mitte, feine Risse, Staub am Rand, Halme in den Fugen.
+// das Tageslicht an einer Kante aufhört, dazu Spuren von Jahrhunderten: blank gelaufene Mitte, feine Risse, Staub am Rand, vor dem Tor Halme in den Fugen.
 import type { BufferGeometry } from "three";
 import { mix, Painting, rgb } from "../aussicht-korridor/brush.ts";
 import type { V3 } from "../kit/solid.ts";
@@ -10,6 +10,8 @@ import { clamp, MID, RING_Z, smooth } from "./plan.ts";
 type Noise = (x: number, y: number, z: number) => number;
 /** Halbe Breite des Gangs, Fugen alle 1,2 m */
 const HALF = 2.3, ROW = 1.2;
+/** Ab hier wächst kein Halm mehr: Im hellen Tor sind sie schmaler als ein Bildpunkt und flimmern als weiße Punkte. */
+export const BARE = RING_Z - 1;
 /** Wo die meisten gehen: schmal im Tor, dahinter weiter */
 const path = (x: number, z: number) => smooth(1.5 + 2.5 * smooth(RING_Z, 9, z), 0.35, Math.abs(x - MID));
 
@@ -42,7 +44,8 @@ export function tracesOf(kit: Kit, [from, to]: readonly [number, number]): { cra
     const side = roll() < 0.5 ? -1 : 1, x = MID + side * (0.85 + (HALF - 0.95) * roll() ** 0.7), z = 0.35 + ROW * (8 + Math.floor(roll() * 9)) - 0.003, many = 3 + Math.floor(roll() * 5);
     for (let k = 0; k < many; k++) {
       const a = roll() * 7, lean = 0.3 + 0.9 * roll(), long = 0.05 + 0.11 * roll(), at = x + (roll() - 0.5) * 0.12, tip = (t: number): V3 => [at + Math.cos(a) * lean * long * t * t, -0.02 + long * t * (1 - 0.35 * lean * t), z + Math.sin(a) * lean * long * t * t];
-      straw.push(kit.paint(kit.tube([tip(0), tip(0.5), tip(1)], 0.0022, { radial: 3 }), { tone: -0.5 + roll() * 0.7 }));
+      const tone = -0.5 + roll() * 0.7;
+      if (z < BARE) straw.push(kit.paint(kit.tube([tip(0), tip(0.5), tip(1)], 0.0022, { radial: 3 }), { tone }));
     }
   }
   return { cracks: dark.done(), straw: kit.merge(straw) };

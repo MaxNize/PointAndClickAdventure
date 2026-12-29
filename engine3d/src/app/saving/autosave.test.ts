@@ -94,6 +94,24 @@ test("FA-E-56: Ein Weg sichert erst am Ziel, samt Standort und ohne Zeichen", ()
   assert.equal(g.text("vorher"), undefined, "fortgesetzt aus auto");
 });
 
+test("FA-E-65: Der Sand einer Sanduhr wird gesichert, zeigt aber kein Zeichen, eine Tat dazwischen schon", () => {
+  const g = game(), clock = "clock.probe.";
+  g.autosave.arm();
+  g.act();
+  g.runtime.setFlag(`${clock}on`);
+  g.pass(2);
+  const { saved } = g.autosave.view, { writes } = g.storage;
+  for (const flag of ["runs", "1", "2"]) { g.runtime.setFlag(clock + flag); g.pass(2); }
+  g.runtime.runEffects([{ type: "clearFlag", flag: `${clock}runs` }]);
+  g.pass(2);
+  assert.deepEqual([g.storage.writes, g.autosave.view.saved, g.saved()], [writes + 4, saved, g.now()]);
+  for (const flag of ["3", "probe.tat"]) g.runtime.setFlag(flag === "3" ? clock + flag : flag);
+  g.pass(2);
+  g.runtime.runEffects([{ type: "clearFlag", flag: `${clock}on` }]);
+  g.pass(2);
+  assert.equal(g.autosave.view.saved, saved + 2, "die Tat und das Ende der Uhr");
+});
+
 test("FA-E-56: Während Gespräch und Zwischensequenz entsteht kein Stand", () => {
   const dialog = game({ from: (state) => ({ state, continues: true }) });
   dialog.autosave.arm();

@@ -112,7 +112,7 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 
 ## Prüfung: Figur
 
-Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Codes gelten für gelieferte Figuren, `figure.soul-…` für alle. Die leuchtenden Netze liest der Schritt nur bei Figuren aus `world3d/figuren`, bei Figuren eines Entwurfs wie `kapitel1/` prüft er nur die Angaben.
+Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Codes gelten für gelieferte Figuren, `figure.soul-…` für alle. Der Schritt vermisst jede Figur aus `world3d/figuren` und jede gelieferte aus einem Kapitel wie `kapitel1/`. Von Platzhaltern eines Kapitels liest er kein Modell, ihre Angaben prüft der Schritt `inhalt`.
 
 | Code | Bedeutung |
 |---|---|

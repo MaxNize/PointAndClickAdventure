@@ -1,9 +1,11 @@
 // Veränderlicher Spielzustand der Laufzeit (FA-E-07, Engine-Konzept: Zeitmodell). Nur der Kern ändert ihn, über
 // Befehle und `tick`. Er erfüllt `WorldState`, damit Bedingungen und Szenenaufbau ihn direkt lesen.
+import type { OpenBook } from "../books/book.ts";
 import type { ContentIndex } from "../content/load.ts";
 import type { OpenDialog } from "../dialog/session.ts";
 import type { Facing, Point } from "../schema/index.ts";
 import type { SpeechLine } from "../speech/speech.ts";
+import type { ClockRun } from "../state/clocks.ts";
 import type { Speaking } from "./activity.ts";
 
 export type PlayerState = {
@@ -33,6 +35,8 @@ export type GameState = {
   speech?: SpeechLine | undefined;
   /** Offener Dialog (FA-E-19). Flüchtig, deshalb nicht in `StateSnapshot`. Gesetzt heißt: kein Ruhezustand (`save.busy`). */
   dialog?: OpenDialog | undefined;
+  /** Offenes Buch (FA-E-78). Flüchtig, deshalb nicht in `StateSnapshot`. Gesetzt heißt: kein Ruhezustand, die Zeit läuft weiter. */
+  book?: OpenBook | undefined;
   /** true nach dem Effekt `endGame` (FA-E-22). Danach lehnt der Kern Befehle ab. Nicht im Spielstand, nicht in `StateSnapshot`. */
   ended: boolean;
   /**
@@ -44,6 +48,8 @@ export type GameState = {
   animating: Map<string, string>;
   /** Laufende Zwischensequenzen, äußerste zuerst (FA-E-20). Flüchtig. */
   cutscenes: string[];
+  /** Sanduhr → genauer Rest (FA-E-65). Flüchtig: Im Spielstand stehen nur ihre Flags, daraus rechnet der Kern ihn neu. */
+  clocks: Map<string, ClockRun>;
 };
 
 /** Zustand als reines JSON, z. B. für den DEV-Testzugang und Vergleiche in Tests. */
@@ -59,7 +65,7 @@ export type StateSnapshot = {
 export function initialGameState(content: ContentIndex, room: string, spawn: string): GameState {
   const at = content.rooms.get(room)?.def.spawns[spawn] ?? { x: 0, y: 0, facing: "front" as const };
   return { room, player: { x: at.x, y: at.y, facing: at.facing, path: [] }, flags: new Set(), inventory: new Map(), speaking: new Map(), ended: false,
-    figures: new Map(), animating: new Map(), cutscenes: [] };
+    figures: new Map(), animating: new Map(), cutscenes: [], clocks: new Map() };
 }
 
 export function snapshotState(state: GameState): StateSnapshot {

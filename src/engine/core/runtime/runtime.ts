@@ -11,6 +11,7 @@ import { memorySaveStore, type SaveStore } from "../save/saveStore.ts";
 import type { ContentError, Effect, Facing } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
 import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
+import { createClocks } from "./clocks.ts";
 import { runCommand, type CommandResult } from "./commands.ts";
 import { createEventBus, type EngineEvents, type EventBus } from "./events.ts";
 import { advance } from "./movement.ts";
@@ -97,6 +98,11 @@ export function createRuntime(
     const { x, y } = state.player;
     events.emit("actorMoved", { actor: PLAYER, x, y, facing, moving: false });
   };
+  const halt = () => {
+    if (state.player.path.length === 0) return;
+    state.player.path = [];
+    face(state.player.facing);
+  };
   // Hinlaufen, dann handeln (FA-E-06).
   const approach = createApproach({ get content() { return content; }, state, face });
   // Ein leerer Weg gilt als Ankunft: Nach einem Raumwechsel darf keine Aktion aus dem alten Raum mehr feuern, nach dem
@@ -110,7 +116,9 @@ export function createRuntime(
   events.on("gameEnded", () => approach.cancel());
   // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
   const reported = new Map<string, ActorActivity>();
-  const syncActivities = () => {
+  const clocks = createClocks({ get content() { return content; }, state, world, events, effects, approach, halt });
+  const sync = () => {
+    clocks.settle(); // zuerst: Läuft eine Sanduhr ab, bleibt die Spielfigur stehen (FA-E-65)
     for (const actor of new Set([PLAYER, ...state.speaking.keys(), ...state.figures.keys(), ...state.animating.keys(), ...reported.keys()])) {
       const activity = actorActivity(state, actor);
       if (activity === (reported.get(actor) ?? "idle")) continue;
@@ -128,7 +136,7 @@ export function createRuntime(
     },
     runEffects(list) {
       effects.run(list);
-      syncActivities();
+      sync();
     },
     get busy() {
       return effects.busy;
@@ -140,11 +148,12 @@ export function createRuntime(
       const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list), saveStore, events };
       const result = refuseAfterEnd(state) ?? runCommand(ctx, command);
       if (!result.ok) events.emit("error", result.error);
-      syncActivities();
+      sync();
       return result;
     },
     tick(dtMs) {
       if (state.ended) return; // Nach dem Spielende steht die Zeit (FA-E-22).
+      const counting = clocks.counting();
       const room = content.rooms.get(state.room);
       if (room && advance(state.player, room.def, speed, dtMs)) {
         const { x, y, facing, path } = state.player;
@@ -156,20 +165,22 @@ export function createRuntime(
       // Abgleich, damit ein Effekt, der hier startet (z. B. `say`), im selben Tick gemeldet wird.
       effects.tick(dtMs);
       approach.arrive(); // nach den Effekten: Was hier startet, bekommt ab dem nächsten Tick Zeit (FA-E-06)
-      syncActivities();
+      clocks.pass(dtMs, counting);
+      sync();
     },
     speak(actor, durationMs) {
       startSpeaking(state.speaking, actor, durationMs);
-      syncActivities();
+      sync();
     },
     start() {
       events.emit("roomEntered", { room: state.room });
       effects.run(onEnterOf(content, state.room));
-      syncActivities();
+      sync();
     },
     setFlag: (flag, on) => world.setFlag(flag, on),
-    ...createStartAt({ content: () => content, state, effects, events, sync: syncActivities }),
+    ...createStartAt({ content: () => content, state, effects, events, sync }),
     replaceContent(next, nextErrors = []) {
+      clocks.drop(next);
       content = next; // `content` ist der Parameter von createRuntime, alle Methoden und die Effekte lesen ihn bei jedem Aufruf.
       loadErrors = nextErrors;
       speed = speedOf(next);

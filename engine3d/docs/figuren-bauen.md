@@ -176,7 +176,7 @@ Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.jso
 
 ## Prüfen
 
-`npm run check` misst jede Figur mit einer Datei in `world3d/figuren/` (Schritt `figuren`): Pflichtgelenke, Clips mit der Länge aus `animations.json`, `stride`, Fußgleiten höchstens 1 cm in jedem Clip, Sohle nicht im Boden, Breite in Ruhe höchstens `maxWidth`, Umriss. Clips ohne Vorbild im Original stehen mit ihrer Länge unter `clips` in `world3d/figuren/<id>.json`.
+`npm run check` misst jede Figur mit einer Datei in `world3d/figuren/` und jede gelieferte in `kapitel1/world3d/figuren/` (Schritt `figuren`): Pflichtgelenke, Clips mit der Länge aus `animations.json`, `stride`, Fußgleiten höchstens 1 cm in jedem Clip, Sohle nicht im Boden, Breite in Ruhe höchstens `maxWidth`, Umriss. Clips ohne Vorbild im Original stehen mit ihrer Länge unter `clips` in `world3d/figuren/<id>.json`.
 
 **Rock:** Hat die Figur eine Kette `skirt`, läuft jeder Clip mit Schwungketten durch. Kein Bein darf mehr als 1 cm durch den Rock stehen, kein Arm und keine Requisite mehr als 1 cm hineinragen. Einzeln je Clip: `node --import ./tools/lib/alias.mjs tools/check/skirt.ts kolben walk`.
 

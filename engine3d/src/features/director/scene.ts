@@ -7,6 +7,8 @@ import type { Claim, Desk, Shot } from "./desk.ts";
 /** Kommt dran, wenn die vorige Einstellung lief, seit ihr `after` Sekunden vergangen sind und `when` gilt. */
 export type Beat = { when?(): boolean; after?: number; go(claim: Claim): void };
 export type SceneCamera = {
+  /** Zwischensequenz, deren Bild diese Szene führt. Wird sie übersprungen, steht der Raum sofort am Ziel (catchUp.ts). */
+  cutscene?: string;
   /**
    * Wie `Feature.room`: Der Raum steht, `dispose` des Ergebnisses kommt, bevor er geht. Alles an seinen Netzen und Knoten entsteht
    * hier und nicht beim Start. Die Szenen kommen in ihrer Reihenfolge dran, ihre Figuren stehen schon. Fehlt es, hält die Szene
@@ -53,6 +55,7 @@ export function createScene({ host }: SceneContext, desk: Desk, { cutscene, beat
   let claim: Claim | undefined, next = 0, since = 0, skipped = false;
   const off = events.on("cutsceneEnded", (e) => { if (e.cutscene === cutscene) skipped = e.skipped; });
   return {
+    cutscene,
     update(dt) {
       if (!state.cutscenes.includes(cutscene)) {
         // Der letzte Befehl beendet das Spiel. Danach steht dieses Bild hinter dem Endbildschirm. Fehlen noch Einstellungen, wurde übersprungen.

@@ -13,7 +13,7 @@ const content = () => ({
   game: { player: "figur-a" },
   rooms: new Map([["r", { def: { id: "r", walkable: { outer: [[0, 0], [1000, 0], [1000, 1000], [0, 1000]] }, depth: { far: { y: 0, scale: 1 }, near: { y: 1000, scale: 1 } }, spawns: { start: { x: 500, y: 500, facing: "front" } } }, svg: "", file: "" }]]),
   characters: new Map([["figur-a", { def: { id: "figur-a", speed: 300 }, file: "" }]]),
-  items: new Map(), dialogs: new Map(), cutscenes: new Map(),
+  items: new Map(), dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
 });
 
 test("FA-E-21: der Adapter schreibt unter SAVE_KEY und liest denselben Text, ohne Eintrag undefined", () => {

@@ -84,6 +84,13 @@ test("FA-DEV-30: Ein Weg, der hängen bleibt, liefert die Marken bis dorthin", (
   assert.deepEqual(marksOf(content, [{ ...first!, way: { from: { room: "weg" }, steps } }]), []);
 });
 
+test("FA-E-65: Wartet ein Weg auf eine Sanduhr, gelten die Marken danach mit dem Stand nach dem Ablauf", () => {
+  const { content, ways } = games.demo, act = { do: "interact", target: "hotspot-schild-dinge", verb: "use" }, out = { do: "exit", target: "hotspot-tuer-foyer" };
+  const flags = (...more: { do: string }[]) => marksOf(content, [{ ...ways[0]!, way: { steps: [{ do: "exit", target: "hotspot-tuer-werkstatt" } as { do: string }, act, ...more, out] } }]).at(-1)!.state;
+  const after = flags({ do: "wait", ms: 11_000 } as { do: string }), before = flags();
+  assert.deepEqual([before, after].map((s) => [s.room, s.flags.includes("clock.schild.10")]), [["foyer", false], ["foyer", true]]);
+});
+
 const server = await createServer({ root: ROOT, configFile: `${ROOT}vite.config.ts`, logLevel: "error", appType: "custom", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
 after(() => server.close());
 test("FA-DEV-30: Im Browser kommt der Lösungsweg des gewählten Spiels an", async () => {

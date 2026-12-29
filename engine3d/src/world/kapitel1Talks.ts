@@ -6,11 +6,10 @@ import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { placementsOf } from "@engine/core/scene/placement.ts";
 import type { Condition } from "@engine/core/schema/index.ts";
 import { isVisible } from "@engine/core/state/conditions.ts";
-import { DEFAULTS, toCommand } from "../../../tools/content/demoPlay.mjs";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { readWays } from "../../tools/lib/ways.mjs";
 import { applySavedState } from "@engine/core/save/loadState.ts";
-import { atRest } from "@engine/core/walkthrough/steps.ts";
 import { nodeShotName, PLAYER_SPEAKER, shotName } from "../features/director/dialogShots.ts";
 import { content, roomOf, SEATED, worlds } from "./kapitel1Stage.ts";
 import { createRoomFrame, METERS_PER_UNIT as U } from "./roomFrame.ts";
@@ -82,7 +81,7 @@ function talkCamera(room: string, dialog: string, node: string, speaker: string)
   return (scenes as Record<string, unknown> | undefined)?.[dialog] ? undefined : [nodeShotName(dialog, node), shotName(dialog, speaker)].find((n) => cameras[n]);
 }
 
-/** Jeder Satz auf allen Wegen, je Stand der Figuren einmal */
+/** Jeder Satz auf allen Wegen, je Stand der Figuren einmal. Ein offenes Buch schließt `settle`. Hängt ein Weg, gibt es einen Fehler. */
 export function everythingSaid(): Said[] {
   const seen = new Map<string, Said>(), runs = readWays(path.join(ROOT, "kapitel1/wege")).map(({ way }) => way as unknown as { from?: object; steps: object[] });
   for (const { from, steps } of runs) {
@@ -105,10 +104,12 @@ export function everythingSaid(): Said[] {
       const name = dialog && talkCamera(room, dialog.dialog, dialog.node, speaker);
       if (name) put({ id: dialogId!, scene: false, nth: 0, camera: name, view: worlds.get(room)!.cameras[name]! });
     };
-    const rest = () => { for (let ms = 0; !atRest(rt) && ms < DEFAULTS.maxStepMs; ms += DEFAULTS.tickMs) { rt.tick(DEFAULTS.tickMs); leave(); clock?.step(rt, DEFAULTS.tickMs / 1000); const now = heard; heard = []; for (const h of now) note(h.actor === PLAYER_SPEAKER ? PLAYER_SPEAKER : h.character ?? h.actor); } };
-    rt.start(); rest();
+    const tick = (ms: number) => { rt.tick(ms); leave(); clock?.step(rt, ms / 1000); const now = heard; heard = []; for (const h of now) note(h.actor === PLAYER_SPEAKER ? PLAYER_SPEAKER : h.character ?? h.actor); };
+    const watched = Object.create(rt, { tick: { value: tick } }) as Runtime;
+    const rest = (after: string) => { if (!settle(watched, DEFAULTS)) throw new Error(`Nach ${after} hängt der Weg in „${state.room}“, die Sätze danach blieben ungeprüft`); };
+    rt.start(); rest("dem Start");
     if (from) applySavedState(rt, { schemaVersion: 1, flags: [], inventory: [], ...from } as never);
-    for (const step of steps) { const mapped = toCommand(step); if (mapped.ok) rt.dispatch(mapped.command as never); rest(); }
+    for (const step of steps) { playStep(watched, step, DEFAULTS); rest(JSON.stringify(step)); }
   }
   return [...seen.values()];
 }

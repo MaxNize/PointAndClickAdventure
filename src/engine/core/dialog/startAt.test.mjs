@@ -33,7 +33,7 @@ function setup(onEnter) {
     characters: new Map([character("figur-a"), character("figur-b")]),
     items: new Map(),
     dialogs: new Map([[DIALOG.id, DIALOG]]),
-    cutscenes: new Map(),
+    clocks: new Map(), cutscenes: new Map(),
   }, { room: "r", spawn: "start" });
   const log = [];
   rt.events.on("dialogOpened", (e) => log.push(`open ${e.dialog} ${e.node}`));

@@ -2,7 +2,7 @@
 // Raster 24 × 24, nur Striche mit runden Enden und Flächen, damit sie wie aus Blech geschnitten wirken.
 import { playArea } from "../app/playArea.ts";
 
-export type IconName = "look" | "take" | "use" | "open" | "talk" | "exit" | "walk" | "skip" | "wait" | "pointer" | "give" | "combine" | "lock";
+export type IconName = "look" | "take" | "use" | "open" | "talk" | "exit" | "walk" | "skip" | "wait" | "pointer" | "give" | "combine" | "lock" | "read";
 /** `lines`: [Pfad, Strichbreite]. `spot`: der Punkt des Zeigers, der trifft. */
 export type Icon = { lines?: readonly (readonly [string, number])[]; fills?: readonly string[]; spot: readonly [number, number] };
 
@@ -20,6 +20,7 @@ export const ICONS: Record<IconName, Icon> = {
   wait: { lines: [["M7,3.6H17M7,20.4H17", 2.4]], fills: ["M8,5H16C16,8.4 13.4,10 12.7,12C13.4,14 16,15.6 16,19H8C8,15.6 10.6,14 11.3,12C10.6,10 8,8.4 8,5Z"], spot: [12, 12] },
   pointer: { fills: ["M4,2.4L18.6,12.4L12.2,13.6L15.6,20.4L12.4,21.8L9.2,15L4.6,19.4Z"], spot: [4, 2.4] },
   give: { lines: [["M12,12.6V4M8.4,7.2L12,3.6L15.6,7.2", 2.4]], fills: ["M3.4,15C6,14.2 8,14.6 10,15.8H14.6C16.2,15.8 16.2,17.6 14.6,17.8H11.6L15.4,18L19.4,15.2C20.8,14.4 22,15.8 20.8,17L16.6,20.8H9L3.4,19.6Z"], spot: [12, 4] },
+  read: { lines: [["M12,7Q8,4.4 3,5.4V18.2Q8,17.2 12,19.8Q16,17.2 21,18.2V5.4Q16,4.4 12,7Z", 2.2], ["M12,7V19.4", 2]], spot: [12, 12] },
   combine: { lines: [[circle(8.6, 12, 5), 2.4], [circle(15.4, 12, 5), 2.4]], spot: [12, 12] },
   lock: { lines: [["M8,11V8A4,4 0 0 1 16,8V11", 2.4]], fills: ["M6.4,10.8H17.6C18.4,10.8 18.8,11.2 18.8,12V19C18.8,20 18.2,20.6 17.2,20.6H6.8C5.8,20.6 5.2,20 5.2,19V12C5.2,11.2 5.6,10.8 6.4,10.8Z"], spot: [12, 14] },
 };

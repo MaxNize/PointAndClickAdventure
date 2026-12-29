@@ -15,7 +15,7 @@ Eine Klappe ist offen oder zu, dafür gibt es `pose` ([Raum](raum.md#zustände-u
 
 | Feld | Bedeutung |
 |---|---|
-| `read` | Name des Werts: `scale.<id>` ist die Summe auf der Waage |
+| `read` | Name des Werts: `scale.<id>` ist die Summe auf der Waage, `clock.<id>` der Rest einer [Sanduhr](../../../docs/architektur/asset-vertrag/sanduhr.md) von 1 (voll, auch vor dem Start) bis 0 |
 | `stops` | mindestens zwei Stufen `[Wert, Lage]`, die Werte wachsen. Die Lage hat dieselben Felder wie bei `pose`. Dazwischen geht es gerade, außerhalb gilt die letzte Stufe |
 | `hz`, `damping` | freiwillig, nur zusammen: Eigenfrequenz und Dämpfung der Feder (größer als 0, `damping` höchstens 1), mit der der Knoten nachschwingt. Ohne sie folgt er dem Wert direkt |
 

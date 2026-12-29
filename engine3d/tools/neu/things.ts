@@ -27,7 +27,7 @@ export function planFigure(id: string, spot: Spot | undefined, site: Site): Plan
   const dir = `${site.content}/characters/${id}`, say = (text: string, speaker?: string) => [{ type: "say", text, ...(speaker && { speaker }) }];
   return {
     files: {
-      [`assets-src/${id}/index.ts`]: `// Platzhalter von „npm run neu“, bis es die echte Figur gibt: docs/handbuch/11-geruest.md.\nimport { placeholderFigure } from "../kit/import/placeholder.ts";\n\nexport default await placeholderFigure("${id}");\n`,
+      [`assets-src/${id}/index.ts`]: `// Platzhalter von „npm run neu“, bis es die echte Figur gibt: docs/handbuch/11-geruest.md.\nimport { placeholderFigure } from "../kit/import/placeholder.ts";\n\nexport default await placeholderFigure("${id}", { stoff: "umriss" });\n`,
       [`${dir}/character.json`]: { ...personFile(`assets-src/${PERSON}/inhalt/character.json`), id, name: titled(id) },
       [`${dir}/animations.json`]: personFile(`assets-src/${PERSON}/inhalt/animations.json`),
       [`${site.world}/figuren/${id}.json`]: { ...personFile(`world3d/figuren/${PERSON}.json`), id },

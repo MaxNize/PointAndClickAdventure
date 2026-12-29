@@ -15,6 +15,7 @@ export function createOneShots({ state, events: core }: Pick<Runtime, "state" | 
     // Eine Sequenz in einer Sequenz gehört zur äußeren.
     core.on("cutsceneStarted", () => { if (state.cutscenes.length === 1) now = []; }),
     core.on("cutsceneEnded", ({ skipped }) => { if (skipped) held = now; }),
+    core.on("gameEnded", () => { held = now; }), // das Ende der Sequenz meldet der Kern dann nicht mehr
     events.on("caughtUp", () => { for (const voice of held.splice(0)) voice.stop(HUSH_SEC); }),
   ];
   return {

@@ -2,12 +2,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ComponentType, type PointerEvent } from "react";
 import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
+import { ReadingBook } from "@engine/render/ReadingBook/index.ts";
 import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
 import { BOOK } from "./app/afterBook.ts";
 import type { Autosave } from "./app/saving/autosave.ts";
 import type { Shelf } from "./app/saving/shelf.ts";
 import type { Game } from "./app/startGame.ts";
 import { bindHold } from "./input/bindHold.ts";
+import { bindBookFocus } from "./input/bookFocus.ts";
 import { bindInput } from "./input/bindInput.ts";
 import { DoorNotice } from "./ui/DoorNotice.tsx";
 import { createDismissed } from "./input/dismissed.ts";
@@ -59,6 +61,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
 
   useLayoutEffect(() => { room.current?.replaceChildren(canvas); }, [canvas]);
   useEffect(() => bindHold(sequenceHold(ctx, dismissed)), [ctx, dismissed]);
+  useEffect(() => bindBookFocus(host), [host]);
   useEffect(() => bindInput(canvas, host, pickAt, hurry), [canvas, host, pickAt, hurry]);
   useEffect(() => {
     let shown = 0;
@@ -82,6 +85,8 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
           {menu.menu && <MenuFrame><ContextMenu menu={menu.menu} onSelect={menu.select} onClose={menu.close} /></MenuFrame>}
           <ItemActions3D host={host} pickAt={pickAt} canvas={canvas} onHeldClick={hurry} onHand={hover.setHand} />
           <RecipeBook runtime={runtime} ready={bookReady} hold={holdForBook} stage={bookStage} />
+          {/* Wie die Antworten erst nach der Fahrt durch die Tür */}
+          {!held && <ReadingBook runtime={runtime} />}
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />
           {!held && <DialogChoices runtime={runtime} />}

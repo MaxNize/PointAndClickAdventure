@@ -1,5 +1,5 @@
 // Merkt, wann Lio eine Aktion wirklich beginnt. Der Kern meldet nur Wege und Effekte, nicht die Ankunft. Hier fällt
-// `approaching` von true auf false, ohne dass ein anderer Befehl die Aktion ersetzt hat.
+// `approaching` von true auf false, ohne dass ein anderer Befehl die Aktion ersetzt oder eine Sanduhr sie verworfen hat (FA-E-65).
 import { ALLOWED_WHILE_BUSY, CHECK_REST_THEMSELVES, KEEPS_APPROACH, type Command, type CommandResult } from "@engine/core/runtime/commands.ts";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import type { RuntimeHost } from "./runtimeHost.ts";
@@ -38,7 +38,8 @@ export function trackInteractions(host: RuntimeHost, events: EventBus<SceneEvent
     if (runtime.approaching) pending = command;
     else fire(command);
   };
-  const offs = [host.onCommand(onCommand), runtime.events.on("roomEntered", () => { pending = undefined; }), runtime.events.on("gameEnded", () => { pending = undefined; })];
+  const drop = () => { pending = undefined; };
+  const offs = [host.onCommand(onCommand), ...(["roomEntered", "gameEnded", "approachDropped"] as const).map((name) => runtime.events.on(name, drop))];
   return {
     check() {
       if (!pending || runtime.approaching) return;

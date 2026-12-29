@@ -5,12 +5,12 @@ import type { Runtime } from "../runtime/runtime.ts";
 import type { WalkthroughStep } from "./steps.ts";
 
 /** Befehlstypen ohne Schritt, die den Spielzustand nicht ändern. Sie fehlen im Lösungsweg, ohne ihn zu verfälschen. */
-const STATE_NEUTRAL: readonly string[] = ["save"];
+const STATE_NEUTRAL: readonly string[] = ["save", "turnPage", "closeBook"];
 /**
- * Befehle, die beim Laufen nichts an der Figur ändern: `inspect` sagt nur die Beschreibung, `skip` gilt einem Skript von
+ * Befehle, die beim Laufen nichts an der Figur ändern: `inspect` sagt nur die Beschreibung, `read` öffnet nur ein Buch, `skip` gilt einem Skript von
  * unterwegs. `craft` steht vor dem laufenden Schritt, dessen Aktion den Gegenstand schon abfragen kann.
  */
-const SAFE_WHILE_WALKING: readonly string[] = ["inspect", "craft", "skip"];
+const SAFE_WHILE_WALKING: readonly string[] = ["inspect", "read", "craft", "skip"];
 
 /** `onTheWay`: Die Figur lief wegen eines aufgezeichneten Schritts, und der Befehl gab ihr keinen neuen Weg. */
 export function untrackedCommand(type: string, hasStep: boolean, onTheWay: boolean): string[] {

@@ -13,6 +13,7 @@ import { createRoomFrame } from "./roomFrame.ts";
 import type { Scene } from "./sceneSchema.ts";
 import { createWalkers } from "./walkers.ts";
 import type { LoadedAsset } from "./assets.ts";
+import { createRoomDrives } from "./drives.ts";
 
 const world = worlds.get("tore")!, OPEN = "tor-oeffnen", CLOSE = "semester1-ende", VITA_AT = 3.5, FRAME = 1 / 30;
 const sceneOf = (id: string): Scene => world.scenes[id]!, flowOf = (id: string): Flow => flowsOf(content, "cutscene", id)[0]!;
@@ -81,6 +82,20 @@ test("FA-E-41: Das Gefährt kniet, bevor Cura losgeht, und verschwindet erst, we
     }
   }
   assert.deepEqual([...out], []);
+});
+
+test("FA-E-41: Überspringt jemand das Öffnen nach 1 s, ist das Rad gerollt, der Hof hell und die Dämmerung weg, ohne dass etwas nachläuft", () => {
+  const drives = createRoomDrives(world, roomOf("tore"), undefined, () => WHEEL.seconds), state = (...flags: string[]) => ({ flags: new Set(["tore.betreten", "tore.gelaeutet", ...flags]), inventory: new Map<string, number>() });
+  const set = flowOf(OPEN).events.flatMap((e) => (e.kind === "set" ? [e.name] : []));
+  const now = () => ({ rad: drives.clips.find((c) => c.asset === "tore-rad")!.time, hof: drives.lightLevel("hofschein"), mauer: drives.lightLevel("mauerschein"), himmel: drives.lightLevel("himmel"), laterne: drives.lightLevel("laterne", true), daemmerung: drives.shown.get("part:daemmerung") });
+  drives.sync(state(), { snap: true });
+  drives.sync(state("tore.schloss", `szene.${OPEN}`)); drives.update(1);
+  assert.deepEqual(now(), { rad: 0, hof: 0, mauer: 0, himmel: 0, laterne: 1, daemmerung: 1 });
+  drives.sync(state(...set)); drives.sync(state(...set), { arrive: true });
+  const there = { rad: WHEEL.seconds, hof: 1, mauer: 1, himmel: 1, laterne: 0, daemmerung: 0 };
+  assert.deepEqual(now(), there);
+  drives.update(3);
+  assert.deepEqual(now(), there);
 });
 
 test("FA-E-41: Die Laterne geht aus, wenn das Licht Vita erreicht", () => {
