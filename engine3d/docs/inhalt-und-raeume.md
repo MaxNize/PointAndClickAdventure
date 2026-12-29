@@ -51,7 +51,7 @@ Woraus das Spiel besteht: `content3d/` sagt, was es gibt und was geschieht, `wor
 - `vita.json`: Man spielt Vita. `ohne-gast.json` streicht sie als Gast, `spielfigur-vita.json` setzt `player` und ihre Texte. `loadGameContent().variants.get("vita")` liefert den fertigen Inhalt für `runtime.replaceContent`.
 - `lio-ohne-gast.json`: Lios Spiel ohne Gast. Gilt von selbst, solange `assets-out/vita.glb` fehlt, sonst stünde ein grauer Körper in der Rotunde.
 
-Danach `npm run content3d` und `npm run check -- test`. Die Tests spielen zwei Lösungswege durch: `content3d/walkthrough.json` (der originale) und `tools/content3d/nebenweg.json` (ohne Funkenpulver, Presse zuletzt, kleines Feuerwerk). Sie prüfen auch Randabstände, alle Laufwege die Verdeckung aus der Standardkamera, die Größe jedes Ziels im Bild und ob jede Tür von überall zu sehen ist.
+Danach `npm run content3d` und `npm run check -- test`. Die Tests spielen zwei Lösungswege durch: `content3d/walkthrough.json` (der originale) und `tools/content3d/nebenweg.json` (ohne Funkenpulver, Presse zuletzt, kleines Feuerwerk, dazu die Sanduhr am Museumsschild der Werkstatt bis zum Ablauf). Sie prüfen auch Randabstände, alle Laufwege die Verdeckung aus der Standardkamera, die Größe jedes Ziels im Bild und ob jede Tür von überall zu sehen ist.
 
 ## Räume in 3D (`world3d/`)
 

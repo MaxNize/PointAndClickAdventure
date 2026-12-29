@@ -209,7 +209,7 @@ test("NF-V-01, FA-E-46: Spielende, gelöschtes Flag, Aufheben und Sequenzen, die
 
 test("NF-V-01, FA-E-46: abgegeben ist abgegeben, wenn es höchstens ein Stück gibt", () => {
   const d = { id: "d", start: "a", nodes: { a: { options: [{ id: "geben", next: "b", effects: [{ type: "removeItem", item: "ring" }] }] }, b: { options: [again({ next: "b" }), bye({ if: { not: { hasItem: "ring" } } })] } } };
-  const stuck = (maxCount) => [...trappedNodes(d, new Set(["a", "b"]), { cutscenes: new Map(), counters: new Map(), scales: new Map(), items: new Map([["ring", { def: { maxCount } }]]) })];
+  const stuck = (maxCount) => [...trappedNodes(d, new Set(["a", "b"]), { clocks: new Map(), cutscenes: new Map(), counters: new Map(), scales: new Map(), items: new Map([["ring", { def: { maxCount } }]]) })];
   assert.deepEqual(stuck(1), []);
   assert.deepEqual(stuck(2), [["b", "mit Gegenstand „ring“"]]);
 });

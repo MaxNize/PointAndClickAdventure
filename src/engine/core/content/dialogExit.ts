@@ -4,13 +4,14 @@
 import type { Condition, Counter, Cutscene, Dialog, Effect, Scale } from "../schema/index.ts";
 import { evalCondition, subConditions, type WorldState } from "../state/conditions.ts";
 import { counterFlag } from "../state/counters.ts";
+import { afterStart, afterStop, clockFits } from "./clockFacts.ts";
 import { afterAdvance, afterReset } from "./counterFacts.ts";
 import { isScaleEffect, putFacts, scaleMasks, withTooMuch } from "./scaleFacts.ts";
 
 type Option = NonNullable<Dialog["nodes"][string]["options"]>[number];
 type Cutscenes = ReadonlyMap<string, Pick<Cutscene, "steps">>;
-type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<Counter, "stations" | "arrived"> }>; scales: ReadonlyMap<string, { def: Scale }> };
-/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen, Handlungszähler und Waagen, die es anstößt, und Höchstmengen seiner Gegenstände */
+type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<Counter, "stations" | "arrived"> }>; scales: ReadonlyMap<string, { def: Scale }>; clocks: ReadonlyMap<string, unknown> };
+/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen, Handlungszähler, Waagen und Sanduhren, die es anstößt, und Höchstmengen seiner Gegenstände */
 export type Around = Lists & { items: ReadonlyMap<string, { def: { maxCount?: number } }> };
 
 /** So viele Flags und Gegenstände spielt die Prüfung in allen Kombinationen durch (2^n Spielstände). */
@@ -61,7 +62,7 @@ const effectConditions = (effects: readonly Effect[]): Condition[] =>
   effects.flatMap((e) => (e.type === "if" ? [e.cond, ...effectConditions(e.then), ...effectConditions(e.else ?? [])] : []));
 
 /** Spielstände als Bitmasken über `facts`. */
-function worlds(facts: readonly string[], { items, scales }: Pick<Around, "items" | "scales">) {
+function worlds(facts: readonly string[], { items, scales, clocks }: Pick<Around, "items" | "scales" | "clocks">) {
   const known = new Map<number, WorldState>();
   const world = (mask: number): WorldState => {
     const names = (kind: string) => facts.filter((f, i) => mask & (1 << i) && f.startsWith(kind)).map((f) => f.slice(kind.length));
@@ -72,18 +73,20 @@ function worlds(facts: readonly string[], { items, scales }: Pick<Around, "items
   const holds = (c: Condition, mask: number) => evalCondition(c, world(mask));
   const bits = (match: (fact: string) => boolean) => facts.reduce((sum, f, i) => (match(f) ? sum | (1 << i) : sum), 0);
 
-  /** Spielstände nach einem einfachen Effekt. */
-  function change(e: Effect, mask: number): number[] {
-    if (e.type === "setFlag") return [mask | bits((f) => f === `flag:${e.flag}`)];
-    if (e.type === "clearFlag") return [mask & ~bits((f) => f === `flag:${e.flag}`)];
-    if (e.type === "addItem") return [mask | bits((f) => f === `item:${e.item}`)];
-    if (e.type === "pickUp") return [mask | bits((f) => f === `item:${e.item}` || (f.startsWith("flag:item.") && f.endsWith(`.${e.item}.taken`)))];
+  /** Spielstände nach einem einfachen Effekt. Wer hier fehlt, ändert nichts, was die Prüfung sieht. */
+  const AFTER: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, mask: number) => number[] } = {
+    setFlag: (e, mask) => [mask | bits((f) => f === `flag:${e.flag}`)],
+    clearFlag: (e, mask) => [mask & ~bits((f) => f === `flag:${e.flag}`)],
+    addItem: (e, mask) => [mask | bits((f) => f === `item:${e.item}`)],
+    pickUp: (e, mask) => [mask | bits((f) => f === `item:${e.item}` || (f.startsWith("flag:item.") && f.endsWith(`.${e.item}.taken`)))],
     // Danach kann noch ein weiteres Stück im Inventar liegen, außer es gibt höchstens eines.
-    if (e.type === "removeItem") return [...new Set([...(items.get(e.item)?.def.maxCount === 1 ? [] : [mask]), mask & ~bits((f) => f === `item:${e.item}`)])];
-    if (e.type === "advance") return afterAdvance(facts, e.counter, mask);
-    if (e.type === "resetCounter") return [afterReset(facts, e.counter, mask)];
-    return [mask];
-  }
+    removeItem: (e, mask) => [...new Set([...(items.get(e.item)?.def.maxCount === 1 ? [] : [mask]), mask & ~bits((f) => f === `item:${e.item}`)])],
+    advance: (e, mask) => afterAdvance(facts, e.counter, mask),
+    resetCounter: (e, mask) => [afterReset(facts, e.counter, mask)],
+    startClock: (e, mask) => [afterStart(facts, e.clock, mask)],
+    stopClock: (e, mask) => [afterStop(facts, e.clock, mask)],
+  };
+  const change = (e: Effect, mask: number): number[] => (AFTER[e.type] as ((e: Effect, mask: number) => number[]) | undefined)?.(e, mask) ?? [mask];
   const weighed = scaleMasks(facts, scales, change);
 
   /** Spielstände nach den Effekten. `undefined`: Der Dialog ist zu (Raumwechsel oder Spielende). */
@@ -96,13 +99,13 @@ function worlds(facts: readonly string[], { items, scales }: Pick<Around, "items
   }
   /** Spielstand in Worten, für die Meldung */
   const describe = (mask: number) => facts.map((f, i) => `${mask & (1 << i) ? "mit" : "ohne"} ${f.startsWith("flag:") ? "Flag" : "Gegenstand"} „${f.slice(5)}“`).join(", ");
-  return { holds, run, describe, fits: weighed.fits };
+  return { holds, run, describe, fits: (mask: number) => weighed.fits(mask) && clockFits(facts, clocks.keys(), mask) };
 }
 
 /**
  * Knoten, an denen das Gespräch in mindestens einem Spielstand nie mehr endet, mit einem solchen Spielstand in Worten.
  * Am Start gilt jede Kombination der gelesenen Flags und Gegenstände als möglich,
- * außer eine Waage könnte so nicht stehen. Zu `putOn` gehört, ob das Ding da ist. Danach zählen die Effekte des Gesprächs
+ * außer eine Waage oder Sanduhr könnte so nicht stehen. Zu `putOn` gehört, ob das Ding da ist. Danach zählen die Effekte des Gesprächs
  * und seiner Zwischensequenzen. Genannt sind nur Knoten mit einer bedingten Antwort, dort lässt es sich beheben: Einen
  * gibt es immer, weil der Knotengraph sonst gar kein Ende hätte (`dialog.no-end`).
  * Bei mehr als `MAX_FACTS` zählt jeder erreichte Knoten ohne Weg aus freien Antworten, dann ohne Spielstand.
@@ -125,7 +128,7 @@ export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { items,
   const facts = [...new Set([...read, ...putFacts(effectsAt, read)])];
   if (facts.length > MAX_FACTS) return new Map([...risky].filter(conditional).map((id) => [id, undefined]));
 
-  const { holds, run, describe, fits } = worlds(facts, { items, scales: lists.scales });
+  const { holds, run, describe, fits } = worlds(facts, { items, scales: lists.scales, clocks: lists.clocks });
   const END = "";
   const enter = (id: string, mask: number): string[] => {
     const node = nodes.get(id);

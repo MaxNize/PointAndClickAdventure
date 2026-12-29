@@ -1844,6 +1844,20 @@
               "text": "„Werkstatt der Dinge. Nehmen, benutzen, geben, kombinieren. Jeder Gegenstand hier ist eine JSON-Datei mit Bild, keiner wurde programmiert.“"
             },
             { "type": "say", "text": "Darunter, kleiner: „Bitte nichts anfassen. Ausnahme: alles.“" }
+          ],
+          "use": [
+            {
+              "type": "if",
+              "cond": { "flag": "clock.schild.on" },
+              "then": [
+                { "type": "stopClock", "clock": "schild" },
+                { "type": "say", "text": "Rinnt einwandfrei. Ich lege sie wieder hin." }
+              ],
+              "else": [
+                { "type": "say", "text": "Unter dem Schild steht eine kleine Sanduhr. Ich drehe sie einmal um." },
+                { "type": "startClock", "clock": "schild" }
+              ]
+            }
           ]
         }
       },

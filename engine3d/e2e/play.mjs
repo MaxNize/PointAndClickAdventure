@@ -57,6 +57,7 @@ async function play(page, name, { steps, errors, seals }, shoot, { from, to }, s
     },
     async combine(s) { await item(s.a).click({ button: "right" }); await entry('[data-entry="combine"]'); await entry(`[data-item="${s.b}"]`); },
     choose: (s) => page.locator(`[data-option="${s.option}"]`).click({ timeout: 5000 }),
+    wait: (s) => page.waitForTimeout(s.ms),
   };
   /** Sprechtexte überspringt der Test wie ein Spieler mit Klicks auf leeren Boden, bis wieder etwas zu tun ist. */
   const rest = async (label) => {

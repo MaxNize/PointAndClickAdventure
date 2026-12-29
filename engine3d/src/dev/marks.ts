@@ -6,8 +6,7 @@ import { checkSavedState } from "@engine/core/save/checkState.ts";
 import { applySavedState } from "@engine/core/save/loadState.ts";
 import { atRest, toSavedState } from "@engine/core/save/saveState.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
-import { DEFAULTS, settle } from "@engine/core/walkthrough/settle.ts";
-import { toCommand } from "@engine/core/walkthrough/steps.ts";
+import { DEFAULTS, playStep, settle } from "@engine/core/walkthrough/settle.ts";
 
 /** `walkthrough.json` oder ein Weg aus `<spiel>/wege` (tools/lib/ways.mjs) */
 export type Way = { from?: Partial<SavedState>; steps: readonly { do: string }[]; /** Überschrift in der Szenenauswahl. Ohne sie liefert ein Weg keine Marken. */ marks?: string };
@@ -50,8 +49,7 @@ function begin(content: ContentIndex, { from }: Way): Runtime | undefined {
 }
 
 function runStep(rt: Runtime, steps: Way["steps"], i: number): boolean {
-  const mapped = toCommand(steps[i]);
-  return mapped.ok && rt.dispatch(mapped.command).ok && settle(rt, DEFAULTS, steps[i + 1]?.do === "skip");
+  return playStep(rt, steps[i], DEFAULTS).ok && settle(rt, DEFAULTS, steps[i + 1]?.do === "skip");
 }
 
 /** Spielt einen Weg. Kommt er nicht weiter, gelten die Marken bis dorthin: Den Fehler melden die Tests der Wege. */

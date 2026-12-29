@@ -24,6 +24,9 @@ const takeOff = z.strictObject({ type: z.literal("takeOff"), scale: id, item: id
 const clearScale = z.strictObject({ type: z.literal("clearScale"), scale: id });
 /** Lesbares Buch (FA-E-78) aufschlagen, wartet, bis es zu ist */
 const openBook = z.strictObject({ type: z.literal("openBook"), book: id });
+/** Sanduhr (FA-E-65): mit voller Zeit beginnen, endgültig anhalten */
+const startClock = z.strictObject({ type: z.literal("startClock"), clock: id });
+const stopClock = z.strictObject({ type: z.literal("stopClock"), clock: id });
 const endGame = z.strictObject({ type: z.literal("endGame") });
 
 /** Ziel ist entweder ein Punkt (`x`, `y`) oder ein Hotspot, nie beides. */
@@ -43,7 +46,7 @@ const walkTo = z
 const simpleEffects = [
   say, setFlag, clearFlag, addItem, removeItem, pickUp, walkTo, face,
   playAnimation, changeRoom, startDialog, startCutscene, wait, endGame, advance, resetCounter,
-  putOn, takeOff, clearScale, openBook,
+  putOn, takeOff, clearScale, openBook, startClock, stopClock,
 ] as const;
 
 type SimpleEffect = z.infer<(typeof simpleEffects)[number]>;

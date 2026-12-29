@@ -16,7 +16,7 @@ const content = () => ({
   game: { player: "a", text: { minMs: 1000, msPerChar: 10 } },
   rooms: new Map([["r", { def: { id: "r", walkable: { outer: [[0, 0], [100, 0], [100, 100], [0, 100]] }, depth: { far: { y: 0, scale: 1 }, near: { y: 100, scale: 1 } }, spawns: { start: { x: 50, y: 50, facing: "front" } } }, svg: "", file: "" }]]),
   characters: new Map([["a", { def: { id: "a", speed: 300, height: 300, textColor: "#ffffff" }, file: "" }]]), items: new Map(),
-  dialogs: new Map([["frage", DIALOG]]), cutscenes: new Map([["szene", { id: "szene", steps: STEPS }], ["wahl", { id: "wahl", steps: [{ type: "startDialog", dialog: "frage" }] }]]),
+  dialogs: new Map([["frage", DIALOG]]), clocks: new Map(), cutscenes: new Map([["szene", { id: "szene", steps: STEPS }], ["wahl", { id: "wahl", steps: [{ type: "startDialog", dialog: "frage" }] }]]),
 }) as unknown as ContentIndex;
 
 /** Knopf und Auswahl: Hier gilt der Klick dem Element. */

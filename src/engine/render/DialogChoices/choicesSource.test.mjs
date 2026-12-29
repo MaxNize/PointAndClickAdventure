@@ -21,7 +21,7 @@ function runtime() {
     game: { player: "figur-a", text: { minMs: 1000, msPerChar: 10 } },
     rooms: new Map([["r", { def, svg: "", file: "" }]]),
     characters: new Map([["figur-a", { def: { id: "figur-a", speed: 300, height: 300 }, file: "" }]]),
-    items: new Map(), dialogs: new Map([["d", DIALOG]]), cutscenes: new Map(),
+    items: new Map(), dialogs: new Map([["d", DIALOG]]), clocks: new Map(), cutscenes: new Map(),
   }, { room: "r", spawn: "start" });
 }
 

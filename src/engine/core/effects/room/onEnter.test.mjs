@@ -24,7 +24,7 @@ function content() {
       ["b", room("b", { "von-a": { x: 1700, y: 900, facing: "left" } }, [set("in-b"), { type: "wait", ms: 100 }, set("b-fertig")])],
     ]),
     characters: new Map([["figur-a", { def: { id: "figur-a", speed: 300 }, file: "" }]]),
-    items: new Map(), dialogs: new Map(), cutscenes: new Map(),
+    items: new Map(), dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
   };
 }
 

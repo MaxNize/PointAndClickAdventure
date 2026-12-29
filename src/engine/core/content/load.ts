@@ -1,9 +1,12 @@
 // Lädt alle Inhaltsdateien (FA-E-01, NF-W-01). Reiner Kern: Die Dateien liefert ein Adapter (Browser oder Node),
 // dieser Code kennt weder Dateisystem noch import.meta.glob.
 import { id as idFormat } from "../schema/common.ts";
-import type { Animations, Book, Character, ContentError, ContentKind, ContentOf, Counter, Cutscene, Dialog, Game, Item, Prop, Recipe, Room, Scale } from "../schema/index.ts";
+import type { Animations, Character, ContentError, ContentKind, Cutscene, Dialog, Game, Item, Prop, Room } from "../schema/index.ts";
 import { parseContent } from "../schema/index.ts";
+import { JSON_KINDS, type BookEntry, type ClockEntry, type CounterEntry, type JsonKind, type RecipeEntry, type ScaleEntry } from "./jsonKinds.ts";
 import { classifyPath, type ContentFileKind } from "./paths.ts";
+
+export type { BookEntry, ClockEntry, CounterEntry, RecipeEntry, ScaleEntry } from "./jsonKinds.ts";
 
 /** Pfad (`content/…`) → Inhalt: JSON bereits geparst, SVG als Text. */
 export type ContentFiles = Record<string, unknown>;
@@ -23,14 +26,6 @@ export type CharacterEntry = { def: Character; svg?: string; animations?: Animat
 export type ItemEntry = { def: Item; worldSvg?: string; iconSvg?: string; file: string };
 /** Prop (FA-E-25): geprüfte prop.json, dazu prop.svg, falls vorhanden, und die Kategorie aus dem Pfad. */
 export type PropEntry = { def: Prop; svg?: string; category: string; file: string };
-/** Rezept (FA-G-01): geprüfte recipes/<id>.json. */
-export type RecipeEntry = { def: Recipe; file: string };
-/** Handlungszähler (FA-E-69): geprüfte counters/<id>.json. */
-export type CounterEntry = { def: Counter; file: string };
-/** Waage (FA-E-67): geprüfte scales/<id>.json. */
-export type ScaleEntry = { def: Scale; file: string };
-/** Lesbares Buch (FA-E-78): geprüfte books/<id>.json. */
-export type BookEntry = { def: Book; file: string };
 
 export type ContentIndex = {
   game?: Game;
@@ -46,12 +41,13 @@ export type ContentIndex = {
   counters: Map<string, CounterEntry>;
   scales: Map<string, ScaleEntry>;
   books: Map<string, BookEntry>;
+  clocks: Map<string, ClockEntry>;
 };
 
 /** Leerer Index. Wer einen Index von Hand baut, beginnt hier oder übernimmt einen vorhandenen per Spread. */
 export const emptyContentIndex = (): ContentIndex => ({
   rooms: new Map(), characters: new Map(), items: new Map(), dialogs: new Map(), cutscenes: new Map(), props: new Map(),
-  recipes: new Map(), counters: new Map(), scales: new Map(), books: new Map(),
+  recipes: new Map(), counters: new Map(), scales: new Map(), books: new Map(), clocks: new Map(),
 });
 
 export type LoadResult = { content: ContentIndex; errors: ContentError[] };
@@ -106,12 +102,11 @@ const siblingSvg = (ctx: Ctx, file: string, name: string) => {
   return typeof svg === "string" ? svg : undefined;
 };
 
-/** Art, die nur aus einer JSON-Datei besteht: `into` nennt ihren Platz im Index. Eine weitere Art ist eine Zeile unten. */
-const jsonOnly = <K extends ContentKind>(kind: K, into: (content: ContentIndex) => Map<string, { def: ContentOf<K>; file: string }>): Handler =>
-  (ctx, id, file) => {
-    const def = parse(ctx, kind, id, file);
-    if (def) into(ctx.content).set(id, { def, file });
-  };
+/** Art, die nur aus einer JSON-Datei besteht (jsonKinds.ts) */
+const jsonOnly = <K extends JsonKind>(kind: K): Handler => (ctx, id, file) => {
+  const def = parse(ctx, kind, id, file);
+  if (def) JSON_KINDS[kind](ctx.content).set(id, { def, file });
+};
 
 const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
   game: (ctx, _id, file) => {
@@ -158,10 +153,11 @@ const HANDLERS: Record<ContentFileKind, Handler | undefined> = {
     if (svg === undefined) ctx.errors.push(err("prop.svg-missing", file, "prop.svg fehlt neben prop.json"));
     ctx.content.props.set(id, { def, svg, category, file });
   },
-  recipe: jsonOnly("recipe", (content) => content.recipes),
-  counter: jsonOnly("counter", (content) => content.counters),
-  scale: jsonOnly("scale", (content) => content.scales),
-  book: jsonOnly("book", (content) => content.books),
+  recipe: jsonOnly("recipe"),
+  counter: jsonOnly("counter"),
+  scale: jsonOnly("scale"),
+  book: jsonOnly("book"),
+  clock: jsonOnly("clock"),
   // SVGs und animations.json lädt der zugehörige JSON-Handler mit. Ohne gültige JSON-Datei gibt es den Eintrag nicht.
   roomSvg: undefined,
   characterSvg: undefined,
