@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-steht": { "when": { "flag": "k2.r07.steht" }, "drives": [{ "do": "sound", "sound": "schritt-letzter" }] },
+    "klang-kommt-1": {
+      "when": {
+        "all": [
+          { "flag": "k2.r07.kommt" },
+          { "not": { "flag": "k2.r07.schritt-1" } },
+          { "not": { "flag": "k2.r07.versteckt" } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "kommt-1" }]
+    },
+    "klang-kommt-2": {
+      "when": {
+        "all": [{ "flag": "k2.r07.kommt" }, { "flag": "k2.r07.schritt-1" }, { "not": { "flag": "k2.r07.versteckt" } }]
+      },
+      "drives": [{ "do": "sound", "sound": "kommt-2" }]
+    },
+    "klang-kommt-3": {
+      "when": {
+        "all": [
+          { "flag": "k2.r07.kommt" },
+          { "flag": "k2.r07.versteckt" },
+          { "not": { "flag": "k2.r07.hausmeister" } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "kommt-3" }]
+    },
+    "klang-vorbei": { "when": { "flag": "k2.r07.vorbei" }, "drives": [{ "do": "sound", "sound": "geht-weiter" }] },
+    "klang-streift": { "when": { "flag": "k2.r07.streift" }, "drives": [{ "do": "sound", "sound": "stoff" }] },
+    "klang-eimer-seite": {
+      "when": { "flag": "k2.r07.eimer-seite" },
+      "drives": [{ "do": "sound", "sound": "klonk-seite" }]
+    },
+    "klang-eimer-vorn": {
+      "when": { "flag": "k2.r07.eimer-vorn" },
+      "drives": [{ "do": "sound", "sound": "klonk-vorn" }]
+    },
+    "klang-eimer-nah": { "when": { "flag": "k2.r07.eimer-nah" }, "drives": [{ "do": "sound", "sound": "klonk-nah" }] },
+    "klang-eimer-auf": {
+      "when": { "flag": "k2.r07.eimer-auf" },
+      "drives": [{ "do": "sound", "sound": "eimer-aufgehoben" }]
+    },
+    "klang-sackgasse": {
+      "when": { "flag": "k2.r07.sackgasse" },
+      "drives": [{ "do": "sound", "sound": "sackgasse-tropfen" }]
+    },
+    "klang-splitter": { "when": { "flag": "k2.r07.glimmt" }, "drives": [{ "do": "sound", "sound": "splitter" }] },
+    "klang-tuer": { "when": { "flag": "k2.r07.tuer" }, "drives": [{ "do": "sound", "sound": "tuer-faellt" }] },
+    "klang-murmeln": {
+      "when": { "all": [{ "flag": "k2.r07.tuer" }, { "not": { "flag": "k2.r07.nah" } }] },
+      "drives": [{ "do": "sound", "sound": "murmeln" }]
+    }
+  },
+  "sounds": {
+    "hall": { "sound": "hall-gewoelbe", "gain": 0.35 },
+    "boden": {
+      "sound": "boden-stein",
+      "gain": 0.5,
+      "caption": {
+        "text": "tapp",
+        "loud": 3,
+        "when": { "any": [{ "flag": "k2.r07.hausmeister" }, { "flag": "k2.r07.horcht" }] }
+      }
+    },
+    "schritt-letzter": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.25,
+      "caption": { "text": "tapp.", "loud": 1 }
+    },
+    "kommt-1": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.25,
+      "phase": "klang-keller",
+      "at": [0.05, 0.25, 0.55, 0.75],
+      "caption": { "text": "tapp, tapp", "loud": 1 }
+    },
+    "kommt-2": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.55,
+      "phase": "klang-keller",
+      "at": [0.05, 0.25, 0.55, 0.75],
+      "caption": { "text": "tapp, tapp", "loud": 2 }
+    },
+    "kommt-3": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 1,
+      "phase": "klang-keller",
+      "at": [0.05, 0.25, 0.55, 0.75],
+      "caption": { "text": "tapp, tapp", "loud": 3 }
+    },
+    "geht-weiter": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-treppe",
+      "gain": 0.25,
+      "phase": "klang-keller",
+      "at": [0.1, 0.6],
+      "caption": { "text": "tapp … tapp", "loud": 1 }
+    },
+    "stoff": {
+      "sound": "aushang-raschelt",
+      "node": "hotspot:hotspot-nische",
+      "gain": 0.8,
+      "caption": { "text": "ratsch", "loud": 1 }
+    },
+    "klonk-seite": {
+      "sound": "metall-klopfen",
+      "node": "hotspot:hotspot-eimer-seite",
+      "gain": 1,
+      "caption": { "text": "klonk", "loud": 3 }
+    },
+    "klonk-vorn": {
+      "sound": "metall-klopfen",
+      "node": "hotspot:hotspot-eimer-vorn",
+      "gain": 0.55,
+      "caption": { "text": "klonk", "loud": 2 }
+    },
+    "klonk-nah": {
+      "sound": "metall-klopfen",
+      "node": "hotspot:hotspot-eimer-nah",
+      "gain": 1,
+      "caption": { "text": "KLONK", "loud": 3 }
+    },
+    "eimer-aufgehoben": {
+      "sound": "handrad-quietscht",
+      "node": "hotspot:hotspot-eimer-seite",
+      "gain": 0.45,
+      "caption": { "text": "quietsch", "loud": 2 }
+    },
+    "sackgasse-tropfen": {
+      "sound": "tropfen-eimer",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 1,
+      "phase": "klang-keller",
+      "at": [0.1, 0.3, 0.5, 0.75, 0.95],
+      "caption": { "text": "plitsch, plitsch, plitsch", "loud": 3 }
+    },
+    "splitter": {
+      "sound": "splitter-klingt",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.6,
+      "caption": { "text": "sirr", "loud": 1 }
+    },
+    "tuer-faellt": {
+      "sound": "tuer-zu",
+      "node": "hotspot:hotspot-tuer",
+      "gain": 0.6,
+      "caption": { "text": "klack", "loud": 2 }
+    },
+    "murmeln": {
+      "sound": "vorlesung-dumpf",
+      "node": "hotspot:hotspot-tuer",
+      "gain": 1,
+      "caption": { "text": "murmel, murmel", "loud": 1 }
+    }
+  }
+}

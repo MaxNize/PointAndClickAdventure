@@ -5,60 +5,25 @@
   "nodes": {
     "start": {
       "lines": [
-        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich sehe meine Hand nicht." },
-        { "speaker": "vita", "text": "Nimm meine." }
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Hier, meiner. Bitte. Ich will nicht noch einmal so angesehen werden."
+        }
       ],
       "options": [
-        {
-          "id": "richtig",
-          "text": "Lauschen und den Schritten folgen.",
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r07.eigen" },
-            { "type": "setFlag", "flag": "k2.r07.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "falsch", "text": "Schneller gehen.", "next": "falsch" },
+        { "id": "weiter", "text": "Steck ihn ein. Wir hören genauer hin.", "next": "weiter" },
         {
           "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
+          "text": "Gib her.",
           "effects": [
+            { "type": "addItem", "item": "splitter" },
             { "type": "setFlag", "flag": "k2.r07.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r07.geloest" }
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" }
           ],
           "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+        }
       ]
     },
-    "falsch": {
-      "lines": [{ "speaker": "vita", "text": "Schritte hinter uns. Zurück zur Kreuzung." }],
-      "options": [
-        {
-          "id": "richtig",
-          "text": "Lauschen und den Schritten folgen.",
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r07.eigen" },
-            { "type": "setFlag", "flag": "k2.r07.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "falsch", "text": "Schneller gehen.", "next": "falsch" },
-        {
-          "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r07.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r07.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
-      ]
-    }
+    "weiter": { "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "… Gut. Aber du gehst vorn." }] }
   }
 }

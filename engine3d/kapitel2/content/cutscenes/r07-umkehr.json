@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-umkehr",
+  "steps": [
+    { "type": "say", "text": "Das andere war nur die Wand. Weiter." },
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r07.kreuzung-3" },
+    { "type": "setFlag", "flag": "k2.r07.umkehr" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k2.r07.steht" },
+    { "type": "wait", "ms": 1800 },
+    { "type": "say", "text": "Er ist stehen geblieben.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "clearFlag", "flag": "k2.r07.steht" },
+    { "type": "setFlag", "flag": "k2.r07.kommt" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Nein. Er hat sich umgedreht." }
+  ]
+}
