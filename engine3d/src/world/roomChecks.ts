@@ -6,7 +6,7 @@ import { evalCondition, subConditions } from "@engine/core/state/conditions.ts";
 import { suggest, type Issue } from "./issues.ts";
 import { driveMismatch } from "./motionChecks.ts";
 import { clashAt, type ComposedRoom, type Origins } from "./room3d.ts";
-import type { Drive, Room3D } from "./schema.ts";
+import type { Drive, Room3D } from "./schema.ts"; import { timingNodes } from "./timingChecks.ts";
 
 /** Asset-ID → volle Knotennamen (`part:rad`) aus `<asset>.report.json`. Fehlt ein Asset, ist es noch nicht gebaut. */
 export type AssetNodes = ReadonlyMap<string, readonly string[]>;
@@ -188,7 +188,7 @@ export function namedNodes(room: Room3D): Array<{ node: string; key: string; pat
   for (const { drive, key, path } of allDrives(room)) if (drive.do === "show" || drive.do === "glow") add(drive.node, key, `${path}.node`);
   for (const [name, list] of Object.entries(room.covers)) list.forEach((node, i) => add(node, `covers.${name}`, `covers.${name}[${i}]`));
   for (const s of ["motions", "lights", "emitters", "sounds"] as const) for (const [name, e] of Object.entries(room[s])) add(e.node, `${s}.${name}`, `${s}.${name}.node`);
-  return out;
+  return [...out, ...timingNodes(room)];
 }
 
 function checkNodes({ room, origins, file, add }: Ctx, nodes: AssetNodes, hotspotAsset: CheckOptions["hotspotAsset"]) {

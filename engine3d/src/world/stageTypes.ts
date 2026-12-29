@@ -43,6 +43,8 @@ export type StageRoom = RoomPlan & {
   given: ReadonlyMap<string, Object3D>;
   /** Modelle der Bretter (`boards`) je Name, noch nicht im Raum. Fehlt eines, ist es nicht gebaut oder lädt nicht. */
   boards: ReadonlyMap<string, Object3D>;
+  /** Zeitspiele, deren Aussehen im Raum steht. Schreibt nur features/timing. Fehlt eines, kommt die schlichte Ansicht. */
+  ownTimings: Set<string>;
   /** Klickkörper der Hotspots, `userData.target` nennt die Ziel-ID */
   targets: readonly Object3D[];
 };

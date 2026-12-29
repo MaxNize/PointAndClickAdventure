@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenbild-3",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Die Herren sahen ihn dort knien. Sie standen auf und knieten nie wieder.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Den anderen sagten sie: Betet.", "speaker": "cognitio-gutta-professor" }
+  ]
+}

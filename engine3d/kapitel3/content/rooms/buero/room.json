@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "buero",
+  "parts": {
+    "k3-foerderung": { "visibleIf": { "all": [{ "flag": "zeit.s5w10" }, { "not": { "flag": "k3.ordo" } }] } }
+  },
+  "hotspots": {
+    "hotspot-pult": {
+      "verbs": { "look": [{ "type": "say", "text": "Siegelwachs. Frisch. Er hat gerade etwas zugemacht." }] }
+    },
+    "hotspot-regal": {},
+    "hotspot-wappen": {},
+    "hotspot-tuer": {
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.ordo" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s6ferien" },
+              { "type": "startCutscene", "cutscene": "zeit-s6w1" },
+              { "type": "changeRoom", "room": "halle", "spawn": "start" }
+            ],
+            "else": [{ "type": "say", "text": "Er ist noch nicht fertig mit mir." }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 600,
+      "y": 200,
+      "facing": "front",
+      "walkTo": { "x": 600, "y": 520 },
+      "visibleIf": { "flag": "zeit.s5w10" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er lächelt, bevor man etwas gesagt hat." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.ordo" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Ab morgen stehen nachts Wachen im Haus. Zu eurem Schutz. Schlaf gut.",
+                "speaker": "ordo-cera-kommunikator"
+              }
+            ],
+            "else": [{ "type": "startDialog", "dialog": "s5w10-buero" }]
+          }
+        ]
+      }
+    }
+  ]
+}

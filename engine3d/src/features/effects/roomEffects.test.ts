@@ -81,3 +81,13 @@ test("FA-E-36: am Brunnen spritzt es, solange der Strahl läuft", () => {
   for (let i = 0; i < 60; i++) s.step(1 / 60);
   assert.ok(s.alive() > 20, `${s.alive()} Tropfen`);
 });
+
+test("FA-E-63: Was ein Zeitspiel dünner stellt, dampft wirklich weniger und danach wieder wie vorher", () => {
+  const s = setup("maschinenraum", "steam", ["maschinenraum.laeuft"]), { drives, world } = s.room, run = () => { for (let i = 0; i < 300; i++) s.step(1 / 60); return s.alive(); };
+  const full = run(), names = Object.keys(world.emitters);
+  for (const name of names) drives.thin.set(name, 0.35);
+  const thin = run();
+  assert.ok(thin > 0 && thin < full * 0.55, `${thin} statt ${full}`);
+  drives.thin.clear();
+  assert.ok(run() > full * 0.8);
+});

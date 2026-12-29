@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenbild-2",
+  "steps": [
+    { "type": "say", "text": "Ein Mann wischt jeden Abend denselben Boden.", "speaker": "cognitio-gutta-professor" },
+    {
+      "type": "say",
+      "text": "Am Morgen wischte er wieder. Niemand hat etwas gemerkt.",
+      "speaker": "cognitio-gutta-professor"
+    }
+  ]
+}

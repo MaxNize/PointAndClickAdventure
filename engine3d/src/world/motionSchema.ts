@@ -14,7 +14,7 @@ const pose = strict({
 });
 
 /** t = Anteil einer Umdrehung der Phase, v = Meter (x, y), Grad (rx, rz) oder Faktor der Höhe (sy). `ease` gilt für den Weg zu diesem Punkt hin. */
-const cycleKeys = z.array(z.union([z.tuple([share, number]), z.tuple([share, number, ease])],
+export const cycleKeys = z.array(z.union([z.tuple([share, number]), z.tuple([share, number, ease])],
   { error: "Punkt ist [t, v] oder [t, v, ease] mit t von 0 bis 1 und ease linear, in, out oder inOut" })).min(2)
   .refine((k) => k.every((p, i) => i === 0 || p[0] > k[i - 1]![0]), "t muss von Punkt zu Punkt wachsen")
   .refine((k) => k[0]![0] === 0, "der erste Punkt liegt bei t = 0")

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "korridor",
+  "parts": { "k3-fackel": { "visibleIf": { "flag": "k3.w4.nacht" } } },
+  "hotspots": {
+    "hotspot-tuer-zimmer": {
+      "verbs": { "look": [{ "type": "say", "text": "Mein Zimmer." }] },
+      "exit": {
+        "if": { "flag": "zeit.s5ferien" },
+        "else": [{ "type": "say", "text": "Nicht zurück. Sonst gehe ich nicht mehr." }]
+      }
+    },
+    "hotspot-treppe": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinunter." }] },
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.w4.nacht" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k3.r03.geloest" } },
+                "then": [
+                  { "type": "startDialog", "dialog": "k3-raetsel-r03" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.splitter.jetzt" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "k3.splitter.jetzt" },
+                      { "type": "startCutscene", "cutscene": "k3-splitter-nehmen" },
+                      { "type": "startCutscene", "cutscene": "stufen" }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r03.geloest" },
+                "then": [{ "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }]
+              }
+            ],
+            "else": [{ "type": "changeRoom", "room": "halle", "spawn": "start" }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "wache-am-incendium",
+      "x": 1010,
+      "y": 120,
+      "facing": "right",
+      "walkTo": { "x": 1010, "y": 260 },
+      "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "not": { "flag": "k3.r03.geloest" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine Wache. Sie wird nicht müde." }],
+        "talk": [{ "type": "say", "text": "Ich gehe hier nur vorbei. Leise." }]
+      }
+    }
+  ]
+}
