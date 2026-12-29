@@ -29,6 +29,8 @@ Bausätze für Bänke, Kreide und Handschrift, zuerst im Lehrsaal benutzt. Allge
 
 **Kleine Schrift:** Unter 2 cm braucht `write` einen kleineren `step`, sonst werden die Bögen eckig. `narrow` macht die Schrift enger, `slant: 0` stellt sie auf. Fülltext schreibt `scrawl`, unleserlich und mit höchstens zwölf Dreiecken je Buchstabe.
 
+**Zweites Semester** (`tafel/semester2.ts`): Incendiumkunde bis Woche 3, Heilkunde in Woche 5, Plakettenkunde ab Woche 14. In den Alchemie-Techniken ab Woche 6 steht wieder `tafel-techniken` mit demselben Satz. Bekommt ein Zeitpunkt sein eigenes Bild, muss die Bedingung von `tafel-geschichte` ihn ausschließen: Der Leihzettel bleibt gesetzt. Neue Bilder ändern nur den Schlüssel der Lichtdatei, nicht das Licht: `npm run licht -- lehrsaal` muss trotzdem laufen.
+
 **Zeitleiste von Memoria Pulvis** (`tafel/geschichte.ts`, ab Woche 4 bis zu den Noten in Woche 20): Mit dem Lineal und im Maßstab, `yearX(jahr)` gibt den Ort. Leserlich sind nur Jahre, die sie in der Stunde selbst nennt, dazu das Jahr der Handlung. Alles andere bleibt Gekritzel, denn was in den Jahren dazwischen geschah, ist im Kanon offen. Der Test meldet jedes weitere Jahr. Im Rahmen steht der Rest von „TRENDS!“: `headline` ist in beiden Bildern der erste Strich und bekommt denselben Anfang (`HANDS` in `pictures.ts`), darum ist es Strich für Strich dieselbe Schrift.
 
 ## Seile zu den Läden
