@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-aussage",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Die Bibliothekarin, Vita. Alle freuen sich, dass sie wieder gesund ist.",
+      "speaker": "fides-stannum-neuer-freund"
+    },
+    {
+      "type": "say",
+      "text": "Sie wusste genau, welches Buch ich hatte. Aber nicht mehr, dass wir darüber gelacht haben.",
+      "speaker": "fides-stannum-neuer-freund"
+    }
+  ]
+}

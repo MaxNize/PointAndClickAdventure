@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-danach",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "any": [{ "flag": "round.r06-runde.task.hahn" }, { "flag": "round.r06-runde.done.hahn" }] },
+          { "any": [{ "flag": "round.r06-runde.task.eimer" }, { "flag": "round.r06-runde.done.eimer" }] },
+          { "any": [{ "flag": "round.r06-runde.task.bueste" }, { "flag": "round.r06-runde.done.bueste" }] }
+        ]
+      },
+      "then": [{ "type": "startCutscene", "cutscene": "r06-abwarten" }]
+    }
+  ]
+}

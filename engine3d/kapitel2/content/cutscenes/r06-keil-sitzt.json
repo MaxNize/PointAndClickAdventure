@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-keil-sitzt",
+  "steps": [
+    { "type": "removeItem", "item": "holzkeil-lackiert" },
+    { "type": "wait", "ms": 400 },
+    { "type": "say", "text": "Er sitzt. Die Tür fällt zu, aber nicht ganz." },
+    { "type": "setFlag", "flag": "k2.r06.runde" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Da kommt er. Immer am selben Ende zuerst." }
+  ]
+}
