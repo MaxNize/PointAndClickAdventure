@@ -20,8 +20,9 @@ export type RoomDrives = {
   /**
    * Gleicht alle Teile und Signale mit dem Spielstand ab. Nach `roomEntered` mit `snap`, dann steht alles sofort am
    * richtigen Platz. Nach `flagChanged` und `inventoryChanged` ohne, dann läuft es an. Mehrfach aufrufen schadet nicht.
+   * `arrive` (Szene übersprungen): wie `snap`, nur laufen Clips mit `loop` weiter, wo sie gerade sind.
    */
-  sync(state: WorldState, options?: { snap?: boolean }): void;
+  sync(state: WorldState, options?: { snap?: boolean; arrive?: boolean }): void;
   /** Lässt `dtSec` Sekunden vergehen und rechnet `nodes` neu. */
   update(dtSec: number): void;
   readonly time: number;
@@ -124,8 +125,8 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
     get time() { return time; }, get walks() { return walksOf(entries); },
     phase: (name) => motions.phase(name, time),
     turns: (motion) => motions.turns(motion, time),
-    sync(state, { snap = false } = {}) {
-      const parts = visibleParts(def, state);
+    sync(state, how = {}) {
+      const parts = visibleParts(def, state), snap = Boolean(how.snap || how.arrive);
       const on = (key: string) => {
         const [section, name] = [key.slice(0, key.indexOf(".")), key.slice(key.indexOf(".") + 1)];
         return section === "parts" ? (parts.get(name) ?? false) : evalCondition(room.signals[name]!.when, state);
@@ -138,7 +139,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
         if (snap || !e.on) { ramp!.set(false, time, snap); e.until = undefined; }
         else if (!before) { ramp!.set(true, time); e.until = time + forMs / 1000; }
       }
-      for (const c of clips) c.clock.set(c.entries.some((e) => e.on), snap);
+      for (const c of clips) c.sync(how);
       switchMotions(parts, time, snap); follow(time, state, snap);
       evaluate();
     },
@@ -165,7 +166,8 @@ function clipClocks(entries: Entry[], seconds: ClipSeconds) {
     const { asset, clip, mode } = list[0]!.drive, duration = seconds(asset, clip);
     if (!duration) return [];
     const clock: ClipClock = createClipClock(mode, duration);
-    return [{ asset, clip, mode, clock, entries: list, get time() { return clock.time; } }];
+    const sync = ({ snap = false, arrive = false }) => clock.set(list.some((e) => e.on), snap || (arrive && mode !== "loop"));
+    return [{ asset, clip, mode, clock, sync, get time() { return clock.time; } }];
   });
 }
 

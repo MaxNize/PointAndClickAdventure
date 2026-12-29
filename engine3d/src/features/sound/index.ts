@@ -17,6 +17,7 @@ import { cueFor, doorNames, interactionNames, passed, pickUpNames, planRoom, typ
 import { nextHall } from "./halls.ts";
 import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
+import { createOneShots } from "./oneShots.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
 import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
 import { createSwitches } from "./switched.ts";
@@ -33,7 +34,7 @@ const tuned = ({ def }: { def: Pick<Cue["def"], "gain"> }, n: number, { gain = 1
 
 const sound: Feature = (ctx) => {
   const { stage, settings, events, host } = ctx, { runtime } = host;
-  const bank = createBank(), floorAt = createFloorFinder();
+  const bank = createBank(), floorAt = createFloorFinder(), shots = createOneShots(runtime, events);
   const rooms = new Map<string, RoomState>(), waiting: RoomState[] = [];
   let mixer: Mixer | undefined, fresh = true, count = 0;
   /** In diesem Bild wurde ein Gegenstand abgelehnt, weil die Höchstmenge erreicht ist. */
@@ -105,8 +106,8 @@ const sound: Feature = (ctx) => {
     }),
     runtime.events.on("cutsceneStarted", ({ cutscene }) => { const r = active(); strike(r, cueFor(r.cues, cutscene)); }),
     runtime.events.on("actorActivityChanged", ({ actor, activity }) => { const r = active(); strike(r, cueFor(r.cues, activity), headOf(actor)); }),
-    // Ein neuer Raum steht sofort, wie er ist. Was dabei angeht, hat nicht gerade geschaltet.
-    runtime.events.on("roomEntered", () => { fresh = true; }),
+    // Ein neuer Raum steht sofort, wie er ist, ebenso alles nach dem Überspringen. Was dabei angeht, hat nicht gerade geschaltet.
+    runtime.events.on("roomEntered", () => { fresh = true; }), events.on("caughtUp", () => { fresh = true; }), shots.dispose,
   ];
   const bag = new Map(runtime.state.inventory);
 
@@ -145,7 +146,7 @@ const sound: Feature = (ctx) => {
   /** Was ein Drive gerade angeschaltet hat */
   function switches(r: RoomState, near: boolean) {
     const { drives } = r.room;
-    for (const cue of r.cues.switched) if (r.switched(cue.key, drives.isOn("sounds", cue.key), drives.time, { after: cue.block.after, fresh }) && near) strike(r, cue);
+    for (const cue of r.cues.switched) if (r.switched(cue.key, drives.isOn("sounds", cue.key), drives.time, { after: cue.block.after, fresh }) && near) shots.add(strike(r, cue));
   }
 
   const ear = new Vector3(), look = new Vector3();

@@ -91,6 +91,8 @@ export type Stage = {
   setDoor(asset: string, open: number): void;
   /** Gleicht alle Raumteile mit dem Spielstand ab, `snap` ohne Übergang. `arrive`: Was läuft, steht sofort am Ziel. */
   sync(state: GameState, options?: { snap?: boolean; arrive?: boolean; room?: string }): void;
+  /** Nach dem Überspringen: In allen Räumen steht noch in diesem Bild am Ziel, was unterwegs ist. Schleifen laufen weiter. Nach `update` aufrufen. */
+  catchUp(state: GameState): void;
   update(dtSec: number, time: number): void;
   /** Stellt einen Raum so hin, wie der Spielstand ihn will, auch wenn ihn niemand sieht. `update` lässt solche Räume liegen. */
   pose(room: string): void;

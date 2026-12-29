@@ -191,6 +191,15 @@ test("FA-E-31: was sonst überblendet, springt genau einmal je Wechsel ohne Tür
   assert.deepEqual([leap.take(), leap.take()], [SKIP_SEC, 0]);
 });
 
+test("FA-E-41: steht nach dem Überspringen alles am Ziel, springt auch, was dahinter noch einmal blendet, genau einmal", () => {
+  const events = createEventBus<SceneEvents>(), leap = createLeap(events);
+  events.emit("caughtUp", {});
+  assert.deepEqual([leap.take(), leap.take()], [SKIP_SEC, 0]);
+  leap.dispose();
+  events.emit("caughtUp", {});
+  assert.equal(leap.take(), 0);
+});
+
 test("FA-E-31: die Helligkeit der Blende läuft weich von 0 bis 1", () => {
   assert.deepEqual([brightness(-1), brightness(0), brightness(1), brightness(2)], [0, 0, 1, 1]);
   for (let x = 0; x < 1; x += 0.05) assert.ok(brightness(x + 0.05) > brightness(x));
