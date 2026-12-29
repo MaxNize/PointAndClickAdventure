@@ -13,6 +13,7 @@ import { occlusion } from "../kit/import/occlusion.ts";
 import { withUv } from "../kit/import/uv.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
 import { PLAN } from "./density.ts";
+import { foldLight, seamLight } from "./folds.ts";
 import { withFreeHand } from "./freehand.ts";
 import { freshParts } from "./parts.ts";
 import { withPocketHand } from "./pockethand.ts";
@@ -23,7 +24,8 @@ type Look = NetLook & { parts: readonly string[]; stoff?: string };
 const NETS: readonly Look[] = [
   { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar"], stoff: "haar-kreide" },
   { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut", "unterarm"], stoff: "hand-kreide" },
-  { name: "kittel", material: "figur-stoff", dark: "figur", parts: ["mantel", "innen", "revers", "tasche", "taschenfutter", "aermel", "umschlag"], stoff: "kittelleinen-kreide" },
+  { name: "kittel", material: "figur-stoff", dark: "figur", parts: ["mantel", "revers", "tasche", "aermel", "umschlag"], stoff: "kittelleinen-kreide" },
+  { name: "futter", material: "figur-stoff", dark: "figur", parts: ["innen", "taschenfutter"], stoff: "futter-kreide" },
   { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste"], stoff: "westentuch-kreide" },
   { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["hemd", "papier", "plakette"], stoff: "hemd-kreide" },
   { name: "halstuch", material: "figur-stoff", dark: "figur-hell", parts: ["schal"], stoff: "halstuch-kreide" },
@@ -35,8 +37,8 @@ const NETS: readonly Look[] = [
   { name: "glas", material: "glas", dark: "glas", castShadow: false, parts: ["glas"] },
 ];
 const GLOWS = ["salz", "salzkristall", "glas"];
-/** In diesen Clips lächelt er mit den Augen: noch in keinem */
-const SMILES: readonly string[] = [];
+/** In diesen Clips lächelt er mit den Augen */
+const SMILES = ["daumen-hoch", "winken"];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes);
@@ -46,7 +48,9 @@ const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" 
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), open = occlusion({ parts }, free);
 /** Wo eine Haarspitze in der Strähne darunter steckt, wäre sie sonst ein schwarzer Fleck. Tiefer als so dunkel wird das Haar nicht. */
 const HAIR_DARKEST = 0.62;
-const shade: typeof open = (own) => { const light = open(own); return own.part.name === "haar" ? light.map((v) => Math.max(HAIR_DARKEST, v)) : light; };
+/** Täler der Falten liegen tiefer im Schatten, als Strahlen allein es zeigen */
+const folds = new Map([...parts.values()].flatMap((part) => { const light = foldLight(part); return light ? [[part.name, light] as const] : []; }));
+const shade: typeof open = (own) => { const light = open(own), fold = folds.get(own.part.name); return own.part.name === "haar" ? light.map((v) => Math.max(HAIR_DARKEST, v)) : fold ? light.map((v, i) => seamLight(own.part, own.keep[i]!, v * fold[own.keep[i]!]!)) : light; };
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 let clips: AnimationClip[] = [];

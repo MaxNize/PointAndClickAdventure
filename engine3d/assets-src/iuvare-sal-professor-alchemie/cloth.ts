@@ -52,3 +52,21 @@ export function turned(net: Net, base: Vector3, axis: Vector3, profile: readonly
   const n = axis.clone().normalize(), c = (Math.abs(n.y) > 0.9 ? v3(0, 0, 1) : v3(0, 1, 0)).cross(n).cross(n).negate().normalize(), s = n.clone().cross(c);
   net.grid(sides, profile.length - 1, (u, v) => { const [r, h] = profile[Math.round(v * (profile.length - 1))]!, a = u * TAU; return base.clone().addScaledVector(n, h).addScaledVector(s, Math.sin(a) * r).addScaledVector(c, Math.cos(a) * r); }, { closed: true });
 }
+/** Punkte an derselben Stelle zählen als einer. `seat`: Nummer je Punkt des Teils, `near`: Nachbarn, `at`: Stellen */
+export function knots({ position, index }: Pick<SourcePart, "position" | "index">): { seat: Uint32Array; near: number[][]; at: Float64Array } {
+  const seat = new Uint32Array(position.length / 3), spots = new Map<string, number>(), at: number[] = [];
+  seat.forEach((_, i) => {
+    const p = Array.from(position.subarray(i * 3, i * 3 + 3)), key = p.map((v) => Math.round(v * 1e5)).join();
+    if (!spots.has(key)) { spots.set(key, spots.size); at.push(...p); }
+    seat[i] = spots.get(key)!;
+  });
+  const near = Array.from({ length: spots.size }, () => new Set<number>());
+  for (let t = 0; t < index.length; t += 3) for (let k = 0; k < 3; k++) { const a = seat[index[t + k]!]!, b = seat[index[t + ((k + 1) % 3)]!]!; if (a !== b) { near[a]!.add(b); near[b]!.add(a); } }
+  return { seat, near: near.map((ids) => [...ids]), at: Float64Array.from(at) };
+}
+/** Eine Runde: Jeder Punkt rückt um `share` zur Mitte seiner Nachbarn, bei negativem Wert von ihr weg */
+export function eased(at: Float64Array, near: readonly (readonly number[])[], share: (i: number) => number): Float64Array {
+  const next = at.slice();
+  near.forEach((ids, i) => { const step = ids.length ? share(i) : 0; if (step) for (let k = 0; k < 3; k++) { let sum = 0; for (const n of ids) sum += at[n * 3 + k]!; next[i * 3 + k]! += (sum / ids.length - at[i * 3 + k]!) * step; } });
+  return next;
+}

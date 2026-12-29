@@ -1,6 +1,7 @@
 // Iuvares Dreiecke: Verteilung je Teil. Die Grenze folgt aus seiner Rolle. Das Kürzen selbst: kit/figur/density.ts.
 import type { Plan } from "../kit/figur/density.ts";
 import type { SourcePart } from "../kit/import/read.ts";
+import { holeShare } from "./coat.ts";
 
 /** Dreiecke je Teil. Der Kittel ist seine größte Fläche und trägt mit dem Haar den Umriss. */
 const SHARE: Readonly<Record<string, number>> = {
@@ -14,6 +15,7 @@ const all = (test: At) => ({ position, index }: SourcePart) => (t: number): bool
 const HIDDEN: Readonly<Record<string, (part: SourcePart) => (t: number) => boolean>> = {
   gesicht: all((_, y, z) => y > 1.66 || (y > 1.62 && z < 0.03) || (y > 1.57 && z < -0.05) || y < 1.385),
   weste: all((x, y, z) => z < -0.02 || Math.abs(x) > 0.1 || y > 1.4), hemd: all((x, _, z) => z < 0.015 || Math.abs(x) > 0.055), hose: all((_, y, z) => y > 1.075 || (y > 0.9 && z < -0.02)), schuh: all((_, y) => y > 0.138),
+  mantel: all((x, y, z) => y > 1.35 && holeShare(Math.atan2(x, z), y) < 0.62),
 };
 /** Wie stark das Kürzen auf Kanten und Umbrüche achtet */
 const SHARP: Readonly<Record<string, number>> = { haar: 0.004, gesicht: 0.003, schuh: 0.004, hose: 0.005 };

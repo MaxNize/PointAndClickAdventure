@@ -10,7 +10,7 @@ import { buildTrousers } from "./legs.ts";
 import { buildPockets } from "./pocket.ts";
 import { buildLapels } from "./revers.ts";
 import { buildScarf } from "./scarf.ts";
-import { buildForearms, calmFace, hands } from "./sculpt.ts";
+import { buildForearms, calmFace, hands, softJaw } from "./sculpt.ts";
 import { buildRolls, buildSleeves } from "./sleeves.ts";
 import { buildVestParts } from "./vest.ts";
 import { buildBadge, buildVials } from "./vials.ts";
@@ -26,7 +26,7 @@ export function freshParts(source: Source): Map<string, FreshPart> {
   const add = (...made: readonly FreshPart[]) => { for (const part of made) parts.set(part.name, part); };
   for (const name of REPLACED) parts.delete(name);
   const skin = [...old("haut").color.subarray(0, 3)] as unknown as RGB;
-  add(calmFace(old("gesicht")), hands(source), buildForearms(source, skin));
+  add(calmFace(softJaw(old("gesicht"))), hands(source), buildForearms(source, skin));
   add(...buildHair({ hair: HAIR, light: LIGHT }, source.bones.findIndex((b) => b.name === "head")));
   add(buildTrousers(source, TROUSERS), ...buildBoots({ leather: BOOT, sole: SOLE }).map((net) => net.part([old("schuh"), old("sohle")])));
   const { parts: vest, metal } = buildVestParts(source, { vest: VEST, shirt: SHIRT, leather: LEATHER, metal: BRASS }), [scarf, pin] = buildScarf(source, { cloth: SCARF, glow: SALT }), vials = buildVials(source, { leather: LEATHER, glow: SALT, glass: SALT });

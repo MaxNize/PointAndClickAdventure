@@ -63,15 +63,20 @@ function relief(turn: number, y: number): number {
   pull += crease(turn, y, [-1.05, 0.985], [-0.72, 1.12], 0.0085, 0.0078) + crease(turn, y, [ELBOW, 0.98], [-2.35, 1.15], 0.0095, 0.0082) + crease(turn, y, [SIDE, 0.99], [-1.88, 1.13], 0.007, 0.005) + crease(turn, y, [-2.05, 0.85], [-2.5, 0.62], 0.012, 0.0085) + crease(turn, y, [-1.02, 0.83], [-0.86, 0.6], 0.011, 0.0075) + crease(turn, y, [-1.62, 0.8], [-1.75, 0.55], 0.012, 0.006);
   const blade = 0.004 * rear * bell(Math.abs(turn), 2.6, 0.32) * bell(y, 1.315, 0.05), spine = -0.0035 * rear ** 6 * within(1.18, 1.38, 0.04, y);
   const rough = 0.0028 * crumple(x, y, 5) * (0.35 + 0.65 * Math.max(waist, 0.45 * low, within(0.9, 1.05, 0.04, y) * 0.7));
-  return fall + second + slouch + pull + blade + spine + rough + 0.0022 * wild * smooth(1.42, 1.3, y) + lifted(turn, y);
+  return fall + second + slouch + pull + blade + spine + rough + 0.0022 * wild * smooth(1.42, 1.3, y) + lifted(turn, y) - 0.02 * smooth(0.84, 0.45, holeShare(turn, y)) * smooth(HOLE.y - 0.01, HOLE.y + 0.02, y);
 }
+/** Armloch als Schleife auf dem Kittel: `up` 1 oben auf der Schulter, −1 unter der Achsel, `front` 1 vorn. Winkel und Höhe */
+const HOLE = { y: 1.336, tall: 0.065, front: 0.47, back: 0.52 } as const;
+export const armholeAt = (s: 1 | -1, up: number, front: number): readonly [number, number] => [s * (Math.PI / 2 - front * (front > 0 ? HOLE.front : HOLE.back)), HOLE.y + up * HOLE.tall];
+/** 0 in der Mitte des Armlochs, 1 an seiner Naht. Unter der Achsel liegt der Kittel auch dahinter glatt weiter */
+export function holeShare(turn: number, y: number): number { const off = Math.PI / 2 - Math.abs(wrap(turn)); return Math.hypot(off / (off > 0 ? HOLE.front : HOLE.back), (y - HOLE.y) / HOLE.tall); }
 /** Saum: vorn hängt er tiefer, über der Taschenhand ist er hochgezogen, nirgends ganz gerade */
 const sag = (turn: number, y: number): number => smooth(0.95, HEM, y) * (0.013 * bell(turn, HAND.turn - 0.1, 0.55) - 0.009 * bell(Math.abs(turn), 0.72, 0.3) + 0.005 * noise3(Math.sin(turn) * 2.2, 3, Math.cos(turn) * 2.2) - 0.004 * Math.max(0, -Math.cos(turn)));
 /** Oberfläche des Kittels: Alles, was auf ihm sitzt, fragt hier. `lift` Meter darüber */
 export function coatAt(turn: number, y: number, lift = 0): Vector3 { const r = ring(turn, y) + relief(wrap(turn), y) + lift; return v3(r * Math.sin(turn), y + sag(wrap(turn), y), r * Math.cos(turn)); }
 
 /** Hier beginnt der Schlitz, so weit treten die Hälften unten übereinander (Winkel) */
-const SLIT = 0.79, LAP = 0.36;
+const SLIT = 0.715, LAP = 0.34;
 const slitAt = (y: number): number => smooth(SLIT + 0.004, SLIT - 0.045, y);
 /** Übertritt je Hälfte. Über dem Schlitz liegt nur eine Nahtzugabe der rechten unter der linken: Dort steht nie ein Spalt */
 const lapOf = (s: 1 | -1, y: number): number => mix(s > 0 ? 0.07 : 0.004, LAP, slitAt(y));
@@ -98,21 +103,22 @@ function halfAt(s: 1 | -1, u: number, v: number): Vector3 {
 }
 
 type Bones = (name: string) => number;
-/** Winkel der acht Schoßketten: 0 bis 3 auf +x von vorn nach hinten, 4 bis 7 auf −x zurück */
-const LANES = [1.211, 1.763, 2.313, 2.865] as const;
-const laneAt = (turn: number): number => { const a = Math.abs(wrap(turn)); let k = 0; while (k < 3 && a > LANES[k + 1]!) k++; return k + clamp((a - LANES[k]!) / ((k < 3 ? LANES[k + 1]! : TAU - LANES[3]) - LANES[k]!)); };
-/** So fest hält die Hand den Stoff an seinem Platz. Sie liegt in jeder Bewegung gleich an der Hüfte, also trägt ihn dort die Hüfte */
-export const heldAt = (turn: number, y: number): number => { const a = wrap(turn); return a > 0 ? 0 : within(-2.12, -0.9, 0.3, a) * smooth(0.6, 0.89, y); };
-/** Gewichte des Schoßes an einer Stelle. `half`: Hälfte am Schlitz, dort folgt jede mehr ihrer eigenen Kette */
+/** Winkel der acht Schoßketten, einmal um den Körper: 0 bis 3 auf +x von vorn nach hinten, 4 bis 7 auf −x zurück */
+const LANES = [1.211, 1.763, 2.313, 2.865, TAU - 2.865, TAU - 2.313, TAU - 1.763, TAU - 1.211] as const;
+/** So fest hält die Hand den Stoff an seinem Platz. Sie liegt in jeder Bewegung gleich an der Hüfte, also trägt ihn dort die Hüfte. Nach unten und zu den Seiten gibt er weich nach */
+export const heldAt = (turn: number, y: number): number => { const a = wrap(turn); return a > 0 ? 0 : within(-2.17, -0.85, 0.36, a) * smooth(0.68, 0.908, y); };
+/** Seitlich geht der Schoß mit dem Oberschenkel mit. Sonst schöbe das Bein nur die hintere Bahn, und zwischen beiden spannte sich eine Wand */
+const WITH_LEG = 0.3;
+/** Gewichte des Schoßes an einer Stelle. `half`: Hälfte am Schlitz. Beide folgen denselben Ketten und bleiben übereinander, erst unten zieht jede ein wenig zu ihrer Seite */
 export function skirtWeights(bone: Bones, turn: number, y: number, half: 1 | -1 | 0 = 0): (readonly [number, number])[] {
-  const a = wrap(turn), side = half || (a >= 0 ? 1 : -1), lane = laneAt(turn), hips = bone("hips"), low = [smooth(0.98, 0.77, y), smooth(0.77, 0.56, y)] as const, held = heldAt(turn, y), name = (k: number, s: number) => (s > 0 ? k : 7 - k), out: [number, number][] = [[hips, held]];
-  const add = (chain: number, w: number) => { for (const [k, share] of [[0, 1 - low[0]], [1, low[0] * (1 - low[1])], [2, low[0] * low[1]]] as const) out.push([bone(`schoss_${chain}_${k}`), share * w * (1 - held)]); };
-  const k = Math.min(3, Math.floor(lane)), t = lane - k;
-  if (k < 3) { add(name(k, a >= 0 ? 1 : -1), 1 - t); add(name(k + 1, a >= 0 ? 1 : -1), t); return out; }
-  // Über die Rückenmitte hinweg: unten gehört jede Hälfte überwiegend ihrer Seite
-  const own = (Math.sign(a) || 1) === side ? 1 - t * 0.5 : 0.5 - 0.5 * (1 - t), split = slitAt(y), most = mix(own, Math.max(own, 0.68), split);
-  add(name(3, side), most); add(name(3, -side), 1 - most);
-  return out;
+  const a = wrap(turn), side = half || (a >= 0 ? 1 : -1), arc = side * a < -Math.PI / 2 ? TAU - Math.abs(a) : Math.abs(a), held = heldAt(turn, y);
+  let k = 0; while (k < 6 && arc > LANES[k + 1]!) k++;
+  const t = clamp((arc - LANES[k]!) / (LANES[k + 1]! - LANES[k]!)), next = k === 3 ? mix(t, t / 2, 0.45 * smooth(0.64, HEM, y)) : t, down = smooth(0.98, 0.77, y) + smooth(0.77, 0.56, y), n = Math.min(1, Math.floor(down)), low = down - n;
+  // Auf der Taschenseite beginnt das Mitgehen erst unter der Hand: Hüfte und Bein ziehen nie an derselben Stelle
+  const leg = WITH_LEG * bell(arc, 1.72, 0.62) * (side > 0 ? smooth(0.94, 0.6, y) : smooth(0.68, 0.48, y)), rest = 1 - held - leg, joint = (chain: number, part: number) => bone(`schoss_${side > 0 ? chain : 7 - chain}_${part}`);
+  // Drei Gelenke statt vier je Feld aus zwei Ketten und zwei Gliedern: Mit Hüfte oder Bein bleiben es vier, mehr trägt kein Punkt. Fiele das schwächste weg, spränge das Tuch
+  const three = next + low <= 1 ? [[joint(k, n), 1 - next - low], [joint(k + 1, n), next], [joint(k, n + 1), low]] as const : [[joint(k + 1, n + 1), next + low - 1], [joint(k, n + 1), 1 - next], [joint(k + 1, n), 1 - low]] as const;
+  return [[bone("hips"), held], [bone(side > 0 ? "thigh_r" : "thigh_l"), leg], ...three.map(([j, w]) => [j, w * rest] as const)];
 }
 /** Gewichte für alles, was am Kittel sitzt: oben wie die Lieferung, unter der Hüfte an den Schoßketten */
 export function coatSkin(source: Source, net: Net, half: 1 | -1 | 0 = 0): Skin {

@@ -6,7 +6,7 @@ import { Net } from "../kit/figur/mesh.ts";
 import { keyed, mix, smooth, v3, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 import { borrow } from "../kit/figur/weights.ts";
 import type { Source, SourcePart } from "../kit/import/read.ts";
-import { joined, only, TAU } from "./cloth.ts";
+import { eased, joined, knots, only, TAU } from "./cloth.ts";
 import { armsOf, boneAt, round } from "./sleeves.ts";
 
 /** Seine Hände sind größer als Vitas */
@@ -45,6 +45,17 @@ export function buildForearms(source: Source, paint: RGB): FreshPart {
   }));
 }
 
+/** Kiefer und Kinn weich: In der Lieferung besteht die Linie vom Ohr zum Kinn aus geraden Stücken mit Ecken. Punkte rücken zur Mitte ihrer Nachbarn und fast ebenso weit zurück, so schrumpft nichts. Mund, Nase und Augen bleiben */
+export function softJaw(part: SourcePart): SourcePart {
+  const { seat, near, at } = knots(part), IN = 0.5, OUT = -0.5075, ROUNDS = 900;
+  const share = Float64Array.from(near, (_, i) => { const [x, y, z] = at.subarray(i * 3, i * 3 + 3) as unknown as [number, number, number]; return smooth(1.57, 1.52, y) * smooth(1.4, 1.412, y) * smooth(-0.075, -0.03, z) * Math.max(smooth(0.024, 0.044, Math.abs(x)), smooth(1.455, 1.445, y)); });
+  let now = at;
+  for (let round = 0; round < ROUNDS; round++) now = eased(now, near, (i) => share[i]! * (round % 2 ? OUT : IN));
+  // Das Kinn ist im Profil eine Ecke: Hier darf die Rundung ein wenig nehmen
+  const chin = share.map((_, i) => 0.5 * smooth(1.462, 1.442, at[i * 3 + 1]!) * smooth(0.02, 0.065, at[i * 3 + 2]!) * smooth(1.402, 1.415, at[i * 3 + 1]!));
+  for (let round = 0; round < 70; round++) now = eased(now, near, (i) => chin[i]!);
+  return { ...part, position: Float32Array.from({ length: part.position.length }, (_, i) => now[seat[Math.floor(i / 3)]! * 3 + (i % 3)]!) };
+}
 /** Gesicht: Die Normalen folgen überwiegend einer glatten Kugel. Dunkel zeichnen Nase und Mund so keine Züge, das Profil bleibt. */
 export function calmFace(part: SourcePart): SourcePart {
   const normal = part.normal.slice(), n = v3(0, 0, 0), ball = v3(0, 0, 0);
