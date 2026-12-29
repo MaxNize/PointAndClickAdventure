@@ -14,14 +14,15 @@ import { withUv } from "../kit/import/uv.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
 import { PLAN } from "./density.ts";
 import { freshParts } from "./parts.ts";
+import { withPocketHand } from "./pockethand.ts";
 
 const SOUL = "#d6f5ea", ID = "iuvare-sal-professor-alchemie";
 type Look = NetLook & { parts: readonly string[]; stoff?: string };
 /** Neue Netze: je Stofffamilie eines. Züge im Gesicht und Augen bleiben die Netze der Lieferung. */
 const NETS: readonly Look[] = [
   { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar"], stoff: "haar-salz" },
-  { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut"], stoff: "hand-salz" },
-  { name: "kittel", material: "figur-stoff", dark: "figur", parts: ["mantel", "innen"], stoff: "kittelleinen-salz" },
+  { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut", "unterarm"], stoff: "hand-salz" },
+  { name: "kittel", material: "figur-stoff", dark: "figur", parts: ["mantel", "innen", "revers", "tasche", "taschenfutter", "aermel", "umschlag"], stoff: "kittelleinen-salz" },
   { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste"], stoff: "westentuch-salz" },
   { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["hemd", "papier", "plakette"], stoff: "hemd-salz" },
   { name: "halstuch", material: "figur-stoff", dark: "figur-hell", parts: ["schal"], stoff: "halstuch-salz" },
@@ -30,7 +31,7 @@ const NETS: readonly Look[] = [
   { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["messing"], stoff: "messing-salz" },
   { name: "straehne-leuchtend", material: "figur-stoff", dark: FIGURE_GLOW, color: SOUL, own: true, castShadow: false, parts: ["salz"] },
   { name: "salz-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["salzkristall"] },
-  { name: "glas", material: "glas", dark: "glas", unshaded: true, castShadow: false, parts: ["glas"] },
+  { name: "glas", material: "glas", dark: "glas", castShadow: false, parts: ["glas"] },
 ];
 const GLOWS = ["salz", "salzkristall", "glas"];
 /** In diesen Clips lächelt er mit den Augen: noch in keinem */
@@ -38,7 +39,7 @@ const SMILES: readonly string[] = [];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes);
-const source = withSmile(plan.source), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
+const source = withPocketHand(withSmile(plan.source)), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
 for (const name of ["haut", "weste", "hemd"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, parts: net.parts.filter((name) => parts.has(name)), ...(net.parts.includes("gesicht") ? {} : { castShadow: false }), ...(net.darkOnly ? { color: SOUL } : {}) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);
