@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "zimmer",
+    "player": { "x": 300, "y": 350, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "k2.bruder.erzaehlt",
+      "k2.r04.begonnen",
+      "zeit.s4w2"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "craft", "recipe": "klaerwasser" },
+    { "do": "interact", "target": "hotspot-kiste", "verb": "take" },
+    { "do": "interact", "target": "hotspot-notizbuch", "verb": "use" },
+    { "do": "choose", "option": "letzte" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-notizbuch" },
+    { "do": "closeBoard" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "closeBoard" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "place", "piece": "waechter", "place": "platz-1" },
+    { "do": "closeBoard" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "place", "piece": "glauben", "place": "platz-2" },
+    { "do": "place", "piece": "allein", "place": "platz-3" },
+    { "do": "place", "piece": "nacht", "place": "platz-4" },
+    { "do": "place", "piece": "hin", "place": "platz-5" },
+    { "do": "place", "piece": "zurueck", "place": "platz-6" },
+    { "do": "confirmBoard" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" }
+  ],
+  "expect": {
+    "flags": ["k2.r04.eigen", "k2.r04.geloest", "zeit.s4w4", "k2.r04.tipp-1", "k2.r04.tipp-2"],
+    "items": ["notizbuch-bruder"],
+    "without": ["klaerwasser", "k2.r04.ton-1", "k2.r04.nimm"]
+  }
+}

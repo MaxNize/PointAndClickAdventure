@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "zimmer",
+    "player": { "x": 300, "y": 350, "facing": "right" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "k2.w17.lampe",
+      "k2.bruder.erzaehlt",
+      "k2.r04.geloest",
+      "k2.w20.noten",
+      "zeit.s4w20"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-schublade", "verb": "open" },
+    { "do": "interact", "target": "hotspot-karte", "verb": "look" },
+    { "do": "interact", "target": "hotspot-karte", "verb": "use" },
+    { "do": "interact", "target": "hotspot-schublade", "verb": "open" },
+    { "do": "interact", "target": "hotspot-brief", "verb": "take" }
+  ],
+  "expect": {
+    "flags": ["k2.w20.box", "k2.w20.zettel", "k2.ende"],
+    "items": ["brief-der-eltern"],
+    "ended": true
+  }
+}
