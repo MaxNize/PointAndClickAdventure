@@ -6,7 +6,7 @@ import type { SourcePart } from "../kit/import/read.ts";
 const SHARE: Readonly<Record<string, number>> = {
   haar: 13_600, salz: 800,
   gesicht: 5200, mund: 900, auge: 600, iris: 800, strich: 650, lidfalte: 160, braue: 160, glanz: 160,
-  haut: 3300, unterarm: 700, mantel: 14_000, innen: 1900, revers: 2200, tasche: 2400, taschenfutter: 300, aermel: 4600, umschlag: 2800, weste: 2600, hemd: 1300, schal: 3300, leder: 1100, messing: 900, hose: 3900, schuh: 3700, sohle: 900,
+  haut: 3200, unterarm: 900, mantel: 14_000, innen: 1900, revers: 2200, tasche: 2400, taschenfutter: 300, aermel: 4600, umschlag: 2800, weste: 2600, hemd: 1300, schal: 3300, leder: 1100, messing: 900, hose: 3900, schuh: 3700, sohle: 900,
 };
 /** Unter Haar, Weste und Kittel sieht man nichts */
 type At = (x: number, y: number, z: number) => boolean;

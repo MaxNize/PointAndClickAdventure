@@ -1,12 +1,11 @@
 // Iuvares Ärmel: weit, bis unter den Ellbogen hochgekrempelt. Das Leinen staucht sich in der Beuge, darunter liegen drei Umschläge übereinander,
-// keiner gerade, und zeigen die Innenseite des Stoffs. Gewichte folgen aus der Stelle am Arm: Er reißt beim Heben nicht aus der Schulter.
+// keiner gerade, und zeigen die Innenseite des Stoffs. Gewichte folgen aus der Stelle am Arm.
 import type { Vector3 } from "three";
 import { Net } from "../kit/figur/mesh.ts";
 import { noise3 } from "../kit/figur/random.ts";
 import { fold, keyed, mix, ridge, smooth, v3, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 import type { Source } from "../kit/import/read.ts";
 import { bell, joined, TAU } from "./cloth.ts";
-import { coatSkin } from "./coat.ts";
 
 export type Arm = { shoulder: Vector3; elbow: Vector3; wrist: Vector3; /** 1: Seite auf +x */ s: 1 | -1; k: "l" | "r" };
 export function armsOf(source: Source): Arm[] {
@@ -14,8 +13,10 @@ export function armsOf(source: Source): Arm[] {
   return ([["r", 1], ["l", -1]] as const).map(([k, s]) => ({ shoulder: at(`upperarm_${k}`), elbow: at(`forearm_${k}`), wrist: at(`hand_${k}`), s, k }));
 }
 /** Stelle am Arm: 0 Schulter, 1 Ellbogen, 2 Handgelenk */
-const FROM = -0.24, END = 1.32;
-const girth = keyed([[FROM, 0.034], [-0.12, 0.0425], [0, 0.0445], [0.15, 0.0438], [0.4, 0.0405], [0.7, 0.0385], [1, 0.0385], [1.2, 0.0372], [1.4, 0.0355]]);
+const FROM = -0.258, END = 1.32;
+const tube = keyed([[0, 0.0445], [0.15, 0.0438], [0.4, 0.0405], [0.7, 0.0385], [1, 0.0385], [1.2, 0.0372], [1.4, 0.0355]]);
+/** Oben endet der Ärmel als Kugel um das Schultergelenk, die im Kittel steckt: Wie auch immer der Arm sich hebt und dreht, dort reißt nichts auf */
+const girth = (t: number): number => tube(Math.max(0, t)) * (t < 0 ? Math.sqrt(Math.max(1e-4, 1 - (t / 0.26) ** 2)) : 1);
 /** Achse des Arms bei `t` und die beiden Richtungen quer dazu */
 export function boneAt({ shoulder, elbow, wrist, s }: Arm, t: number): readonly [Vector3, Vector3, Vector3] {
   const spot = (k: number) => (k < 0 ? shoulder.clone().addScaledVector(v3(-s * 0.86, 0.2, 0), -k * 0.17) : k < 1 ? shoulder.clone().lerp(elbow, k) : elbow.clone().lerp(wrist, k - 1)), soft = (k: number) => spot(k - 0.09).add(spot(k)).add(spot(k + 0.09)).divideScalar(3);
@@ -31,7 +32,7 @@ function sleeveAt(arm: Arm, turn: number, t: number): Vector3 {
   // Vom Schultergelenk zieht es schräg um den Oberarm
   const twist = 0.0052 * smooth(0.12, 0.4, t) * smooth(0.95, 0.6, t) * fold(turn * 1.5 + t * 4.4 * s + wild * 1.3 + 0.6), cap = 0.0034 * bell(t, 0.2, 0.12) * fold(turn * 3 + wild + 0.4) * outer - 0.0014 * bell(t, 0.055 + 0.03 * Math.cos(turn), 0.01) + 0.0008 * bell(t, 0.085 + 0.03 * Math.cos(turn), 0.018);
   const pushed = 0.0062 * smooth(1.05, 1.13, t) * fold((END - t) * 19 + 0.8 * Math.sin(turn + s) + wild * 0.9), under = 0.004 * bell(t, 0.3, 0.12) * ridge(Math.abs(Math.sin((turn + s * 1.9) / 2)) * 0.08 - 0.012, 0.009);
-  return round(arm, turn, t, girth(t) + bend + knob + twist + cap + pushed + under + 0.0018 * wild);
+  return round(arm, turn, t, girth(t) + bend + knob + twist + cap + pushed + under + 0.0018 * wild * smooth(FROM, 0, t));
 }
 const AROUND = 48, ALONG = 110;
 /** Reihen: in der Beuge dichter */
@@ -45,8 +46,7 @@ export function buildSleeves(source: Source, paint: RGB): FreshPart {
   return joined("aermel", armsOf(source).map((arm) => {
     const net = new Net("aermel", paint), at = (i: number) => row(Math.floor(i / (AROUND + 1)) / ALONG), own = armSkin(source, arm);
     net.grid(AROUND, ALONG, (u, v) => sleeveAt(arm, u * TAU + Math.PI, row(v)), { closed: true });
-    const body = coatSkin(source, net);
-    return net.part([], (p, i) => { const t = at(i), free = smooth(-0.16, 0.16, t); return [...(free < 1 ? body(p, i).map(([j, w]) => [j, w * (1 - free)] as const) : []), ...own(t).map(([j, w]) => [j, w * free] as const)]; });
+    return net.part([], (_, i) => own(at(i)));
   }));
 }
 /** Umschläge von oben nach unten: Anfang und Ende am Arm, Abstand von der Achse, Schräge, Richtung der Schräge */
