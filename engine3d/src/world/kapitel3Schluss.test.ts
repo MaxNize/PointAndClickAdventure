@@ -23,6 +23,7 @@ function watch(name: string, change = (flags: string[]) => flags) {
   if (way.from) applySavedState(rt, { schemaVersion: 1, inventory: [], ...way.from, flags: change(way.from.flags ?? []) } as never);
   rt.events.on("epilogStep", () => {
     const { def, figures } = readEpilog(rt.content, rt.state)!;
+    if (!def.id.startsWith("schluss-")) return; // die ganzen Wege zeigen vorher schon andere Epiloge
     seen.push({ id: def.id, texts: def.steps.map((s) => s.text), shades: figures!.map(({ figure, as, own }) => `${figure}:${as}${own ? "+" : ""}`) });
   });
   rt.events.on("say", ({ text }) => void said.push(text));
