@@ -11,7 +11,7 @@ type Effects = () => Omit<FloorEffects, "depth">;
 export type SourceHooks = {
   /** Teilchen mit eigenem Durchgang, die auch im Spiegelbild des Bodens stehen sollen. In jedem Bild neu gefragt. */
   setFloorEffects(effects: Effects | undefined): void;
-  /** Blendet gerade Licht? Dann hält die Kantenglättung im Stand nicht am alten Bild fest (`Smoothing.follow`). Gilt, bis es wieder jemand sagt. Setzt features/light. */
+  /** Blendet gerade Licht? Dann hält die Kantenglättung im Stand nicht am alten Bild fest (`Smoothing.follow`). Gilt nur für das nächste Bild: Steht die Zeit mitten in der Blende, sagt es niemand mehr, und das Bild wird wieder scharf. Setzt features/light. */
   followLight(on: boolean): void;
 };
 export type SourceSetters = SourceHooks & {
@@ -35,6 +35,6 @@ export function createSources(sun: DirectionalLight | undefined, depth: () => Te
       setFloorEffects(next) { effects = next; },
       followLight(on) { blending = on; },
     },
-    ask: { shafts: () => shafts, contact: () => contact, floor: () => floor, blending: () => blending, floorEffects: () => effects && { ...effects(), depth: depth() } },
+    ask: { shafts: () => shafts, contact: () => contact, floor: () => floor, blending: () => { const now = blending; blending = false; return now; }, floorEffects: () => effects && { ...effects(), depth: depth() } },
   };
 }

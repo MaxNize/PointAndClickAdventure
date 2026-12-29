@@ -127,7 +127,7 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
     warmed: (room) => mirrors.first(room),
     update({ dt }) {
       if (palette.update()) setEdgeColor(palette.edge);
-      pipeline.followLight(blends(stage.rooms.values()));
+      pipeline.followLight(dt > 0 && blends(stage.rooms.values()));
       figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id); caught = false;
     },
     dispose() { pipeline.followLight(false); for (const off of offs) off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); setEdgeColor(); },

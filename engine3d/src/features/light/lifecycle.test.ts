@@ -134,6 +134,8 @@ test("FA-E-33: Blendet eine Lampe, erfährt es die Bildkette in jedem Bild, und 
   assert.equal(step(), false);
   stage.sync(state);
   assert.deepEqual([step(), step()], [true, true]);
+  all.update({ dt: 0, time: 1 });
+  assert.equal(followed.at(-1), false, "Steht die Zeit, blendet nichts");
   stage.update(0.02, 1); stage.catchUp(state); events.emit("caughtUp", {}); all.update({ dt: 0.02, time: 1 });
   assert.equal(followed.at(-1), false);
 });
