@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "moods": {
-    "halle-abend": { "tint": "#ffe2bd", "exposure": 0.72, "contrast": 1.06 },
+    "halle-abend": { "tint": "#f4ece4", "exposure": 0.72, "contrast": 1.06 },
     "halle-nacht": { "tint": "#c3cdf0", "exposure": 0.5, "contrast": 1.05, "saturation": 0.7 },
     "halle-dicht-1": { "tint": "#c3cdf0", "exposure": 0.38, "contrast": 1.08, "saturation": 0.6 },
     "halle-dicht-2": { "tint": "#c3cdf0", "exposure": 0.28, "contrast": 1.1, "saturation": 0.5 },
