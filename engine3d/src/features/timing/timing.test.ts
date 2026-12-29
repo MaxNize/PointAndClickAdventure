@@ -61,7 +61,7 @@ test("FA-E-63: Die Runde beginnt auf einem vollen Durchgang, der Sprung dorthin 
   const flags = new Set(["zeit.s1w2", "k1.w2.freunde", "k1.r03.begonnen", "k1.r03.dominae-haelt"]);
   let clock = 0;
   drives.sync({ flags, inventory: new Map() }, { snap: true });
-  const beats = () => hits.filter((h) => "sounds.kessel-takt-1" === h.key).length;
+  const TAKT = "sounds.kessel-takt-1", beats = () => hits.filter((h) => h.key === TAKT).length;
   drives.update(0.4);
   drives.steer("klang-kessel", createPassage({ clock: () => clock, turnMs: 4000, from: drives.phase("klang-kessel").turns, now: () => src.open }), beatView.keys);
   let last = drives.phase("klang-kessel").turns;
