@@ -30,7 +30,7 @@ Ein Zeitspiel ist „im Takt rühren“ (FA-E-63) oder „zuschauen und rufen“
 | `quiet` | Freiwillig: Phasen, die schweigen, solange das Spiel offen ist |
 | `look`, `nodes` | Aussehen und seine Knoten. Bisher nur `kettle`: Haut und Schlieren des Suds, Schaum, und unter `paddleMaterial` der Name des Materials am Rührholz (es hat keinen eigenen Knoten) |
 | `rounds` | Nur im Takt: je Runde ihre Phase und je Schlag eines Durchgangs eine Blase |
-| `keys` | Freiwillig, nur im Takt: Bewegung vom Typ `cycle` und die Kurve, die statt ihrer eigenen gilt, solange das Spiel offen ist |
+| `keys` | Freiwillig, nur im Takt: Bewegung vom Typ `cycle` und die Kurve, die statt ihrer eigenen gilt, solange das Spiel offen ist. Ihre Phase steht unter `rounds` oder `quiet`, sonst wirkt die Kurve nie |
 | `stir` | Nur beim Zuschauen: Sekunden je Runde um den Kessel, zum Anziehen und für einen Löffeltausch |
 | `acts` | Nur beim Zuschauen: was bei jedem Fehler anders ist. Negatives `turnSec` rührt anders herum, `tool` nimmt einen anderen Löffel |
 
@@ -51,10 +51,11 @@ Einmalige Klänge stehen als Zuruf in `sounds.json`: `<zeitspiel>-hit`, `-miss`,
 | Regel | Code |
 |---|---|
 | Ansichten, Phasen, Emitter und Bewegungen gibt es im Raum | `room3d.ref-missing` |
+| Die Phase jeder Bewegung unter `keys` steht unter `rounds` oder `quiet` | `room3d.ref-missing` |
 | Die Fahrt an `view` bleibt in `sec` Sekunden ruhig, auch der Bildwinkel ändert sich langsam. `sec` 0 ist ein Schnitt | `room3d.timing-jerky` |
 | Figuren in `hide` stehen im Raum | `room3d.actor-unknown` |
 | Knoten gibt es in den Assets | `room3d.node-missing` |
-| Unter jedem Knoten liegt ein Netz, und neben der Haut eines mit dem Material aus `paddleMaterial`. Das meldet erst der Browser | `room3d.timing-node` |
+| Unter jedem Knoten liegt ein Netz, und neben der Haut eines mit dem Material aus `paddleMaterial`. Das meldet erst der Browser, und es erscheint die schlichte Ansicht | `room3d.timing-node` |
 | `timings` steht nur in `szenen.json` | `room3d.scenes-only` |
 | Das Zeitspiel gibt es | `room3d.timing-unknown` |
 | Runden, Blasen und Art passen zum Zeitspiel | `room3d.timing-rounds` |

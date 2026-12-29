@@ -20,14 +20,26 @@ export const timingMarks = ({ timings }: Pick<Room3D, "timings">) => Object.entr
 
 type Add = (code: string, path: string, message: string) => void;
 
+/** Bewegungen vom Typ `cycle` und ihre Phase */
+const cyclesOf = ({ motions }: Room3D) => new Map(Object.entries(motions).flatMap(([name, m]) => (m.type === "cycle" ? [[name, m.phase] as const] : [])));
+
+/** Kurven gelten nur in Phasen, die das Spiel führt (features/timing/view.ts, `enter`). Fehlt die Bewegung selbst, meldet das `checkRefs`. */
+function checkKeys(room: Room3D, { keys = {}, rounds = [], quiet = [] }: TimingView, add: Add) {
+  const cycles = cyclesOf(room), led = [...rounds.map((r) => r.phase), ...quiet];
+  for (const name of Object.keys(keys)) {
+    const phase = cycles.get(name);
+    if (phase !== undefined && !led.includes(phase)) add("room3d.ref-missing", `keys.${name}`, `die Kurve wirkt nie: Ihre Phase „${phase}“ steht weder unter „rounds“ noch unter „quiet“. ${suggest(phase, led)}`);
+  }
+}
+
 function checkRefs(room: Room3D, def: Pick<Room, "characters">, view: TimingView, add: Add) {
   const ref = (path: string, name: string, section: string, known: readonly string[], code = "room3d.ref-missing") => {
     if (!known.includes(name)) add(code, path, `„${name}“ steht nicht unter „${section}“. ${suggest(name, known)}`);
   };
-  const phases = Object.keys(room.phases), cycles = Object.entries(room.motions).filter(([, m]) => m.type === "cycle").map(([n]) => n);
+  const phases = Object.keys(room.phases), cycles = cyclesOf(room);
   ref("view", view.view, "cameras", Object.keys(room.cameras));
   for (const name of Object.keys(view.thin ?? {})) ref(`thin.${name}`, name, "emitters", Object.keys(room.emitters));
-  for (const name of Object.keys(view.keys ?? {})) ref(`keys.${name}`, name, "motions (cycle)", cycles);
+  for (const name of Object.keys(view.keys ?? {})) ref(`keys.${name}`, name, "motions (cycle)", [...cycles.keys()]);
   view.quiet?.forEach((p, i) => ref(`quiet[${i}]`, p, "phases", phases));
   view.rounds?.forEach((r, i) => ref(`rounds[${i}].phase`, r.phase, "phases", phases));
   view.hide?.forEach((who, i) => ref(`hide[${i}]`, who, "characters", ["player", ...(def.characters ?? []).map((c) => c.character)], "room3d.actor-unknown"));
@@ -53,6 +65,7 @@ export function checkTimings({ room, origins }: ComposedRoom, def: Pick<Room, "c
     const issues: Issue[] = [], key = `timings.${id}`;
     const add: Add = (code, path, message) => void issues.push({ level: "error", code, file: origins.get(key) ?? `world3d/${room.id}/szenen.json`, path: path ? `${key}.${path}` : key, message });
     checkRefs(room, def, view, add);
+    checkKeys(room, view, add);
     const timing = timings?.get(id)?.def;
     if (timing) checkRules(view, timing, add);
     else if (timings) add("room3d.timing-unknown", "", `das Zeitspiel gibt es nicht. ${suggest(id, [...timings.keys()])}`);

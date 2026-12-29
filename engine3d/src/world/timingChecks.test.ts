@@ -17,7 +17,7 @@ const RULES = {
   call: timing.parse({ ...PLAIN, kind: "call", deadlineMs: 4000, stayMs: 1000, againMs: 3000, easy: { after: 2, deadlineMs: 7000 }, calls: [{ id: "halt", text: "Halt!" }], rounds: [{ act: "schief", call: "halt", leadMs: 3000, showMs: 150, calm: "start" }] }),
 };
 function codes(view: object, rules?: Timing): string[] {
-  const { timings } = parse(view).data!, room = { id: "stube", timings, cameras: { nah: {} }, phases: { takt: {} }, emitters: { dampf: {} }, motions: { blase: { type: "cycle" }, rad: { type: "spin" } } };
+  const { timings } = parse(view).data!, room = { id: "stube", timings, cameras: { nah: {} }, phases: { takt: {} }, emitters: { dampf: {} }, motions: { blase: { type: "cycle", phase: "takt" }, fremd: { type: "cycle", phase: "pumpe" }, rad: { type: "spin" } } };
   return checkTimings({ room, origins: new Map() } as unknown as ComposedRoom, {}, rules && new Map([[rules.id, { def: rules }]])).map((i) => `${i.code} ${i.path}`);
 }
 
@@ -32,6 +32,13 @@ test("FA-E-63: Jeder Verweis in den Raum wird geprüft", () => {
     "room3d.ref-missing timings.spiel.quiet[0]", "room3d.ref-missing timings.spiel.rounds[0].phase", "room3d.actor-unknown timings.spiel.hide[0]",
   ]);
   assert.deepEqual(timingNodes({ timings: parse(BEAT).data!.timings! }).map((n) => n.node), ["pivot:a", "pivot:b", "part:c", "pivot:d"]);
+});
+
+test("FA-E-63: Eine Kurve, deren Phase das Spiel nicht führt, wirkt nie und wird gemeldet", () => {
+  const keys = { ...BEAT.keys, fremd: BEAT.keys.blase };
+  assert.deepEqual(codes({ ...BEAT, keys }), ["room3d.ref-missing timings.spiel.keys.fremd"]);
+  assert.deepEqual(codes({ ...CALL, keys: BEAT.keys }), ["room3d.ref-missing timings.spiel.keys.blase"]);
+  assert.deepEqual(codes({ ...CALL, keys: BEAT.keys, quiet: ["takt"] }), [], "eine schweigende Phase führt das Spiel auch");
 });
 
 test("FA-E-63, FA-E-64: Kennt der Kern die Zeitspiele, müssen Runden, Blasen und Fehler zusammenpassen", () => {
