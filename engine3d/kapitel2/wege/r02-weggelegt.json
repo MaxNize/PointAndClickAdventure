@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "krankenfluegel",
+    "player": { "x": 1700, "y": 1000, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "zeit.s3w4",
+      "k2.w4.ankunft",
+      "k2.w4.suppe",
+      "k2.w4.nacht",
+      "k2.w4.runde",
+      "k2.w4.gutta-weg"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "craft", "recipe": "schattentinktur" },
+    { "do": "interact", "target": "hotspot-ecke", "verb": "use" },
+    { "do": "choose", "option": "tinktur" },
+    { "do": "place", "piece": "satz-c", "place": "bett-1" },
+    { "do": "closeBoard" },
+    { "do": "interact", "target": "hotspot-ecke", "verb": "use" },
+    { "do": "place", "piece": "satz-a", "place": "bett-3" },
+    { "do": "place", "piece": "satz-b", "place": "bett-4" },
+    { "do": "confirmBoard" }
+  ],
+  "expect": { "flags": ["k2.r02.gehoert"], "items": ["krankenliste"], "without": ["k2.r02.lauscht", "k2.r02.geloest"] }
+}

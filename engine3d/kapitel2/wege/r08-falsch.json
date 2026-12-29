@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "krankenfluegel",
+    "player": { "x": 1700, "y": 1000, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "zeit.s4w11",
+      "k2.r08.begonnen",
+      "k2.r02.gehoert",
+      "k2.r02.geloest",
+      "k2.r03.geloest"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }, { "item": "krankenliste", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-robe", "verb": "use" },
+    { "do": "interact", "target": "hotspot-suppe", "verb": "use" },
+    { "do": "interact", "target": "hotspot-gebetbuch", "verb": "use" },
+    { "do": "interact", "target": "redire-cinis-der-kranke", "verb": "talk" },
+    { "do": "choose", "option": "spaeter" },
+    { "do": "interact", "target": "hotspot-schuh", "verb": "use" },
+    { "do": "interact", "target": "hotspot-pferde", "verb": "use" },
+    { "do": "interact", "target": "redire-cinis-der-kranke", "verb": "talk" },
+    { "do": "choose", "option": "mutter" },
+    { "do": "choose", "option": "gesund" },
+    { "do": "interact", "target": "redire-cinis-der-kranke", "verb": "talk" },
+    { "do": "choose", "option": "bruder" },
+    { "do": "choose", "option": "verzeihen" },
+    { "do": "craft", "recipe": "klaerwasser" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-plakette" },
+    { "do": "interact", "target": "redire-cinis-der-kranke", "verb": "talk" },
+    { "do": "choose", "option": "freund" },
+    { "do": "choose", "option": "zurueck" },
+    { "do": "interact", "target": "redire-cinis-der-kranke", "verb": "talk" },
+    { "do": "choose", "option": "bruder" },
+    { "do": "choose", "option": "zurueck" }
+  ],
+  "expect": {
+    "flags": ["k2.r08.geloest", "k2.r08.fehler-2"],
+    "items": ["splitter"],
+    "without": ["k2.r08.splitter", "k2.r08.falsch", "k2.r08.richtig"]
+  }
+}
