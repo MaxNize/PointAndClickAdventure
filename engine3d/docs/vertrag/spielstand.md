@@ -72,6 +72,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 | Flag, das niemand mehr setzt | bleibt stehen, Hinweis in der Konsole | keiner |
 | [Handlungszähler](../../../docs/architektur/asset-vertrag/handlungszaehler.md) mit weniger Stationen | wie ein Flag, das niemand mehr setzt. Der Zähler steht an seiner letzten Station | keiner |
 | [Waage](../../../docs/architektur/asset-vertrag/waage.md) mit anderen Werten | der Kern rechnet Gleichstand und zu viel neu, ohne Effekte auszulösen | keiner |
+| [Sanduhr](../../../docs/architektur/asset-vertrag/sanduhr.md) mit anderer Zeit | der Kern rechnet den Rest aus den gespeicherten Zehnteln, der Anteil bleibt | keiner |
 | Raum unbekannt | lädt nicht | `stand.room-gone` |
 | kein JSON, falsches Schema | lädt nicht | `stand.unreadable` |
 | neuere Fassung | lädt nicht | `stand.newer` |
@@ -82,7 +83,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 
 ## Wann das Spiel sichert
 
-- **Sobald es ruht:** kein Gespräch, keine Zwischensequenz, die Figur steht. Höchstens einmal je Sekunde und nur, wenn sich etwas geändert hat, auch der Standort.
+- **Sobald es ruht:** kein Gespräch, keine Zwischensequenz, die Figur steht. Höchstens einmal je Sekunde und nur, wenn sich etwas geändert hat, auch der Standort. Das Zeichen am Rand kommt nicht, wenn sich nur der Standort oder der Sand einer Sanduhr geändert hat.
 - **Beim Verlassen oder Verdecken der Seite** sofort, falls es gerade ruht.
 - **Mitten in einer Szene nie.** Wer dort aufhört, erlebt sie beim Fortsetzen noch einmal ganz.
 - **Titel und Eröffnung** sichern nichts. Ersetzt ein Spiel einen anderen Stand in `auto`, wartet es damit, bis der Spieler darin etwas tut: gehen, ansehen, nehmen, antworten. Eine Szene am Anfang läuft von selbst und zählt nicht, einen Satz wegklicken auch nicht. Liegt in `auto` nichts, sichert es gleich.

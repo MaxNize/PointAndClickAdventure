@@ -5,7 +5,7 @@ import type { ContentIndex } from "@engine/core/content/load.ts";
 import { isScaleEffect, scaleLists } from "@engine/core/content/scaleFacts.ts";
 import type { Counter, Effect } from "@engine/core/schema/index.ts";
 
-export type TimeContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales">;
+export type TimeContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales" | "clocks">;
 export type TimeWalk = {
   /** Sequenz → Räume, in denen sie beginnt oder endet. Wer fehlt, wird von keiner Aktion erreicht. */
   starts: ReadonlyMap<string, ReadonlySet<string>>;
@@ -24,7 +24,7 @@ const keyOf = ({ room, on, open }: Now) => `${room} ${on.join()} ${open}`;
 const distinct = (ways: Ways): Now[] => [...new Map(ways.map((w) => [keyOf(w), w])).values()];
 
 /** `named`: Zeitflags, nach denen die Regeln der Farbwelten fragen */
-export function timeWalk({ rooms, dialogs, cutscenes, items, counters, scales }: TimeContent, named: ReadonlySet<string>): TimeWalk {
+export function timeWalk({ rooms, dialogs, cutscenes, items, counters, scales, clocks }: TimeContent, named: ReadonlySet<string>): TimeWalk {
   const starts = new Map<string, Set<string>>(), torn = new Set<string>(), seen = new Set<string>(), ends = new Map<string, Ways>();
   let grown = false;
 
@@ -52,10 +52,19 @@ export function timeWalk({ rooms, dialogs, cutscenes, items, counters, scales }:
     if (def?.figure !== undefined) pause(now, where, "advance");
     return def ? [now, ...once(`counters/${def.id}`, now, (from, at) => run(def.arrived, [from], at))] : [now];
   };
+  /** Eine Sanduhr läuft später ab, als eigene Aktion. Geprüft wird in dem Raum, in dem sie beginnt. */
+  const elapse = (clock: string, { room }: Now) => {
+    once(`clocks/${clock}`, { room, on: [], open: false }, (from, at) => {
+      const after = run(clocks.get(clock)?.def.elapsed ?? [], [from], at);
+      for (const w of after) pause(w, at, "Ende der Aktion");
+      return after;
+    });
+  };
   const step = (e: Effect, now: Now, where: string): Ways => {
     if (e.type === "endGame") return [];
     if (e.type === "setFlag" || e.type === "clearFlag") return [flagged(now, e.flag, e.type === "setFlag")];
     if (e.type === "if") return [...run(e.then, [now], where), ...run(e.else ?? [], [now], where)];
+    if (e.type === "startClock") { elapse(e.clock, now); return [now]; }
     return enter(e, now, where);
   };
   /** Jede Datei einmal je Stand und Durchlauf. Ruft sie sich selbst auf, gilt, was der letzte Durchlauf schon weiß. */

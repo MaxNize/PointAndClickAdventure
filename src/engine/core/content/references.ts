@@ -3,6 +3,7 @@
 // Dazu Plätze, die nie gelten (room.character-shadowed, FA-E-49).
 // `collectUses` und `neverSetFlags` nutzt auch der Inhaltsgraph (FA-DEV-12).
 import type { Character, ContentError, Item, Recipe, Room } from "../schema/index.ts";
+import { onFlag, runsFlag, tenthFlags } from "../state/clocks.ts";
 import { counterFlags } from "../state/counters.ts";
 import { equalFlag, onScaleFlag, overFlag } from "../state/scales.ts";
 import type { ContentIndex, RoomEntry } from "./load.ts";
@@ -91,6 +92,17 @@ function collectScales(content: ContentIndex, uses: Uses, start: (file: string) 
   }
 }
 
+/** Sanduhren (FA-E-65), nach demselben Muster: Was der Kern zwischen Start und Ablauf setzt, zählt zu `startClock`. */
+function collectClocks(content: ContentIndex, uses: Uses, start: (file: string) => At) {
+  for (const { def, file } of content.clocks.values()) walkEffects(def.elapsed, at(start(file), "elapsed"));
+  for (const { type, clock, file, where } of uses.timed) {
+    if (!content.clocks.has(clock)) continue;
+    const here = (flag: string): FlagSite => ({ flag, file, where, via: "clock" }), running = [onFlag(clock), runsFlag(clock)], tenths = tenthFlags(clock);
+    if (type === "startClock") uses.flagsSet.push(...[...running, ...tenths].map(here));
+    uses.flagsCleared.push(...(type === "startClock" ? tenths : running).map(here));
+  }
+}
+
 /**
  * Es gilt der erste sichtbare Eintrag einer Figur (FA-E-49). Hinter einem Eintrag ohne `visibleIf` kommt deshalb kein
  * weiterer derselben Figur je an die Reihe. Gemeldet je verdecktem Eintrag.
@@ -104,7 +116,7 @@ function shadowedErrors({ def, file }: RoomEntry): ContentError[] {
   });
 }
 
-/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler, Waage). */
+/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler, Waage, Sanduhr). */
 export function collectUses(content: ContentIndex): Uses {
   const uses = emptyUses();
   const start = (file: string): At => ({ uses, file, where: "" });
@@ -128,10 +140,11 @@ export function collectUses(content: ContentIndex): Uses {
   for (const [, r] of content.recipes) walkRecipe(r.def, start(r.file));
   collectCounters(content, uses, start);
   collectScales(content, uses, start);
+  collectClocks(content, uses, start);
   return uses;
 }
 
-const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch" };
+const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch", clock: "Sanduhr" };
 const TAKEN = /^item\.[^.]+\.[^.]+\.taken$/;
 
 /** Lesestellen von Flags, die kein `setFlag` setzt. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst. */
@@ -154,7 +167,7 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
   const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
     room: content.rooms, character: content.characters, item: content.items, dialog: content.dialogs, cutscene: content.cutscenes,
-    prop: content.props, counter: content.counters, scale: content.scales, book: content.books,
+    prop: content.props, counter: content.counters, scale: content.scales, book: content.books, clock: content.clocks,
   };
   const errors: ContentError[] = [];
   const add = (code: string, file: string, message: string) => errors.push({ code, file, message });

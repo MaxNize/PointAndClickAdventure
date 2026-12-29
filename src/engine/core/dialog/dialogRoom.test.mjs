@@ -58,7 +58,7 @@ function content() {
       ["figur-a", { def: { id: "figur-a", speed: 300, height: 300 }, file: "" }],
       ["figur-x", { def: { id: "figur-x", speed: 300, height: 300 }, file: "" }],
     ]),
-    items: new Map(), dialogs: DIALOGS, cutscenes: new Map(),
+    items: new Map(), dialogs: DIALOGS, clocks: new Map(), cutscenes: new Map(),
   };
 }
 

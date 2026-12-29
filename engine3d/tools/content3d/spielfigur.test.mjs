@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { validateContent } from "@engine/core/content/validate.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { DEFAULTS, settle, toCommand } from "../../../tools/content/demoPlay.mjs";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
 import { readContent } from "../../../tools/content/readContent.mjs";
 import { playerFiles, withVariant } from "../../src/demo/variants.ts";
 import { ROOT } from "../lib/alias.mjs";
@@ -55,7 +55,7 @@ function start(content, flags) {
   rt.start();
   const rest = () => assert.ok(settle(rt, DEFAULTS), "kommt nicht zur Ruhe");
   rest();
-  return { rt, log, run(step) { const r = rt.dispatch(toCommand(step).command); if (r.ok) rest(); return r; } };
+  return { rt, log, run(step) { const r = playStep(rt, step, DEFAULTS); if (r.ok) rest(); return r; } };
 }
 const said = (log, text) => log.filter((l) => l.endsWith(`: ${text}`)).length;
 

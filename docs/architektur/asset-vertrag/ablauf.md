@@ -18,6 +18,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `inspect` | `item` (Ansehen im Inventar) |
 | `read` | `item` (Lesen im Inventar, FA-E-78). Blättern und Schließen sind keine Schritte, der Abspieler schließt das Buch selbst |
 | `skip` | – (überspringt Sprechtext oder spult eine laufende Zwischensequenz vor) |
+| `wait` | `ms`, ganze Zahl von 1 bis 3600000 (FA-E-65). So viel Spielzeit vergeht, ohne dass der Spieler etwas tut, z. B. bis eine [Sanduhr](sanduhr.md) abläuft |
+
+`wait` ist kein Befehl des Kerns. Zwischen zwei Schritten vergeht sonst nur so viel Zeit, wie Wege und Handlungen brauchen, Überlegen kostet nichts. In einem Gespräch oder einem Satz steht die Sanduhr auch hier.
 
 Jeder Schritt kann `"checkpoint": "<id>"` tragen. Nach diesem Schritt wird `content/states/<id>.json` erzeugt.
 
@@ -44,6 +47,7 @@ Der Abspieler `tools/content/demoPlay.mjs` spielt einen Lösungsweg ohne Browser
 | Fall im Spiel | Aufzeichnung |
 |---|---|
 | Befehl abgelehnt (`ok: false`), `skip` ohne laufendes Skript oder mit `line` | kein Schritt |
+| Der Spieler wartet nur | kein Schritt. Hängt der Weg davon ab, trag `wait` von Hand ein |
 | Befehl ohne Schritt: `save`, `turnPage`, `closeBook` | kein Schritt, ändert den Zustand nicht |
 | anderer Befehl ohne Schritt (z. B. `load`), `setFlag` oder `runEffects` über den DEV-Testzugang, geänderter Inhalt per Hot Reload, Start an einer Stelle im Inhalt (`?cutscene=<id>&step=<n>`, FA-DEV-14, `?dialog=<id>&node=<knoten>`, FA-DEV-13, auch vor dem Anhängen des Rekorders) | kein Schritt, Eintrag in `untracked`, Speichern abgelehnt (`walkthrough.untracked`) |
 | Befehl ohne eigenen Weg (z. B. `combine`), während die Figur noch läuft. Ausnahmen: `inspect`, das nur einen Text sagt, `read`, das nur ein Buch öffnet, `craft` und `skip` | Schritt und Eintrag in `untracked`, Speichern abgelehnt. Seine Effekte (`face`, `walkTo`, Dialog) treffen im Spiel die laufende Figur, beim Abspielen die stehende |

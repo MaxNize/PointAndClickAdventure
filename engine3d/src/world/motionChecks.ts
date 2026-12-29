@@ -19,7 +19,7 @@ function stopsFault({ stops }: MotionOf<"gauge">): string | undefined {
 }
 
 /** Jedes `gauge` liest etwas, das es gibt, und seine Stufen wachsen. */
-export function checkGauges({ room, origins }: ComposedRoom, content: Pick<ContentIndex, "counters" | "scales">): Issue[] {
+export function checkGauges({ room, origins }: ComposedRoom, content: Pick<ContentIndex, "clocks" | "scales">): Issue[] {
   const known = gaugeNames(content);
   return Object.entries(room.motions).flatMap(([name, m]) => {
     if (m.type !== "gauge") return [];

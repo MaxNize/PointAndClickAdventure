@@ -19,13 +19,14 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | [handlungszaehler.md](handlungszaehler.md) | Handlungszähler: Stationen, die mit jeder zählenden Handlung weiterrücken |
 | [waage.md](waage.md) | Waage: Gegenstände auflegen, bis ihr Wert den Zielwert trifft |
 | [buch.md](buch.md) | Lesbares Buch: Text auf Seiten, im Raum oder aus dem Inventar |
+| [sanduhr.md](sanduhr.md) | Sanduhr: feste Zeit in Echtzeit, bei null laufen Effekte |
 | [ablauf.md](ablauf.md) | Lösungsweg, Zustand und Spielstand |
 | [fehlercodes.md](fehlercodes.md) | alle Fehlercodes |
 
 ## Grundsätze
 
 - **Eine Regel, eine Prüfung.** Jede Regel hier hat eine Prüfung im Content-Validator mit Fehlercode `<bereich>.<grund>`. Eine Regel ohne Prüfung gehört nicht in diesen Vertrag. Prüfen: `npm run validate` für `content/`, `npm run validate -- <ordner>` für einen anderen Ordner. Dieselben Fehler zeigt das Spiel im Browser. Noch ohne Prüfung: begehbare Fläche (`room.walkable-invalid`, `room.point-outside-walkable`), `room.item-placed-twice`, Lösungsweg und Zustände.
-- **Zod ist die Quelle.** Die Zod-Schemas in [`src/engine/core/schema/`](../../../src/engine/core/schema/) sind maßgeblich. Dieses Dokument ist ihre lesbare Fassung und wird in derselben Änderung nachgezogen. Die JSON-Beispiele für Spiel, Raum, Figur, Animationen, Gegenstand, Rezept, Prop, Dialog, Zwischensequenz, Handlungszähler, Waage und lesbares Buch sind Testfälle: Besteht eines sein Schema nicht, ist `make ci` rot (NF-V-01).
+- **Zod ist die Quelle.** Die Zod-Schemas in [`src/engine/core/schema/`](../../../src/engine/core/schema/) sind maßgeblich. Dieses Dokument ist ihre lesbare Fassung und wird in derselben Änderung nachgezogen. Die JSON-Beispiele für Spiel, Raum, Figur, Animationen, Gegenstand, Rezept, Prop, Dialog, Zwischensequenz, Handlungszähler, Waage, lesbares Buch und Sanduhr sind Testfälle: Besteht eines sein Schema nicht, ist `make ci` rot (NF-V-01).
 - **SVG ist Grafik, JSON ist Spiel.** SVG-Dateien enthalten nur Grafik und Namen. Alles, was das Spiel tut, und alle Koordinaten, die Werkzeuge setzen, stehen im JSON. So bleiben die SVGs aus Claude Design unverändert.
 - **Version:** Jede JSON-Datei beginnt mit `"schemaVersion": 1`. Bricht eine Vertragsänderung bestehende Dateien, steigt die Version.
 - **Texte** stehen auf Deutsch direkt im JSON.
@@ -70,6 +71,7 @@ content/
   counters/<zähler-id>.json            (FA-E-69)
   scales/<waage-id>.json               (FA-E-67)
   books/<buch-id>.json                 (FA-E-78)
+  clocks/<uhr-id>.json                 (FA-E-65)
   walkthrough.json
   states/<checkpoint-id>.json
   states/manual/<id>.json

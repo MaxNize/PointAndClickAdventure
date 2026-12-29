@@ -17,7 +17,8 @@ export type ContentFileKind =
   | "recipe"
   | "counter"
   | "scale"
-  | "book";
+  | "book"
+  | "clock";
 
 export type ClassifiedPath =
   /**
@@ -57,6 +58,7 @@ const RULES: ReadonlyArray<[RegExp, ContentFileKind | "later"]> = [
   [new RegExp(`^content/counters/${SEG}\\.json$`), "counter"],
   [new RegExp(`^content/scales/${SEG}\\.json$`), "scale"],
   [new RegExp(`^content/books/${SEG}\\.json$`), "book"],
+  [new RegExp(`^content/clocks/${SEG}\\.json$`), "clock"],
   [/^content\/walkthrough\.json$/, "later"],
   [/^content\/states\/(manual\/)?[^/]+\.json$/, "later"],
 ];

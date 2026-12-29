@@ -52,7 +52,7 @@ function content() {
       item("kugel"), item("stein"), item("feder"),
       item("trank", { combine: { kugel: [remove("trank"), add("feder"), set("gemischt")] } }),
     ]),
-    dialogs: new Map(), cutscenes: new Map(),
+    dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
   };
 }
 

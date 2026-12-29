@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "glas",
+  "seconds": 30,
+  "elapsed": [{ "type": "say", "text": "Die Sanduhr ist leer." }]
+}
