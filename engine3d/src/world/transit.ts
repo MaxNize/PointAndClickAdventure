@@ -34,6 +34,8 @@ export type Transit = {
 export type DoorRide = Transit & {
   /** Der Raum, in dem man noch steht, solange die Schwelle nicht erreicht ist */
   readonly before: string | undefined;
+  /** So lange (s) fährt die Kamera noch, `undefined`, solange sie nicht fährt */
+  readonly left: number | undefined;
   /** Bricht vor der Schwelle ab: Die Tür ist zu, zu sehen ist nur der alte Raum. Den Wechsel übernimmt ein anderer. */
   drop(): void;
 };
@@ -115,14 +117,15 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     player.lookAt(undefined);
     events.emit("transit", { phase: "start", from, to });
   };
-  /** Zeit der Fahrt nach diesem Bild */
-  const ahead = ({ t, fast, route }: NonNullable<typeof run>, dt: number) => t + dt * (fast ? hurried(route.plan) : 1);
+  /** Sekunden der Fahrt je Sekunde */
+  const pace = ({ fast, route }: NonNullable<typeof run>) => (fast ? hurried(route.plan) : 1);
   const go = () => { const { from, to, speed, release } = wait!; wait = undefined; ride(from, to, speed, release); };
 
   return {
     get active() { return run !== undefined || wait !== undefined; },
     get waiting() { return wait !== undefined; },
     get before() { return wait?.from ?? (run?.passed === false ? run.from : undefined); },
+    get left() { return run && (run.route.plan.duration - run.t) / pace(run); },
     start(from, to) {
       const release = host.hold("transit"), door = doorBetween(stage.worlds, from, to);
       wait?.release();
@@ -135,7 +138,7 @@ export function createTransit({ host, stage, actors, camera, view, events, ready
     update(dt) {
       if (wait) { if (ready(wait.to)) go(); else wait.walk(dt * wait.speed); }
       if (!run) return;
-      const { from, to, door, route } = run, t = ahead(run, dt);
+      const { from, to, door, route } = run, t = run.t + dt * pace(run);
       route.check(run.t, t);
       run.t = t;
       const { plan } = route, { position, direction, moving } = plan.walker(t);
