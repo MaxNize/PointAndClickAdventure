@@ -24,6 +24,21 @@ test("FA-E-63: Am Kessel zählt genau der Schlag, den man hört und als Blase si
   }
 });
 
+test("FA-E-63: Jede Blase platzt genau auf ihrem Schlag: Dort steht sie am höchsten, und sofort danach ist sie weg", () => {
+  const view = room.timings["r03-ruehren"]!, seen: string[] = [];
+  for (const [i, { slots, slotMs }] of beat.rounds.entries()) {
+    const { phase, bubbles } = view.rounds![i]!, beats = [...slots].flatMap((s, n) => (s === "x" ? [n / slots.length] : []));
+    for (const [n, bubble] of bubbles.entries()) {
+      const [name] = Object.entries(room.motions).find(([, m]) => m.type === "cycle" && m.phase === phase && m.node === bubble) ?? assert.fail(`${bubble}: keine Bewegung in „${phase}“`);
+      const keys = view.keys![name] ?? assert.fail(`${name}: keine Kurve`), top = Math.max(...keys.map((k) => k[1])), at = keys.findLastIndex((k) => k[1] === top), gone = keys[at + 1]!;
+      assert.equal(keys[at]![0], beats[n], `${name}, Runde ${i + 1}`);
+      assert.ok(gone[1] === keys[0]![1] && (gone[0] - beats[n]!) * slots.length * slotMs <= 50, `${name} bleibt nach dem Schlag stehen`);
+      seen.push(name);
+    }
+  }
+  assert.deepEqual(seen.sort(), Object.keys(view.keys!).sort(), "jede Kurve gehört zu einer Blase");
+});
+
 test("FA-E-64: Kein Satz nennt einen Fehler, bevor man ihn sieht. Dominaes Spruch dazu kommt erst nach dem richtigen Ruf", () => {
   const nodes = content.dialogs.get(call.calm)!.nodes;
   for (const [i, { calm, before, solved }] of call.rounds.entries()) {
