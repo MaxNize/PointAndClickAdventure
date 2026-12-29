@@ -51,12 +51,15 @@ function walkRecipe(recipe: Recipe, a: At) {
   walkCondition({ flag: recipe.unlockedBy }, at(a, "unlockedBy"));
 }
 
+/** Der Raum aus der Datei. Die Flags der Plätze, die eine Schrittrunde ergänzt, sammelt engineFlags.ts. */
+const asWritten = ({ def, written = def }: RoomEntry): Room => written;
+
 /**
  * Es gilt der erste sichtbare Eintrag einer Figur (FA-E-49). Hinter einem Eintrag ohne `visibleIf` kommt deshalb kein
  * weiterer derselben Figur je an die Reihe. Gemeldet je verdecktem Eintrag.
  */
-function shadowedErrors({ def, file }: RoomEntry): ContentError[] {
-  const list = def.characters ?? [];
+function shadowedErrors(entry: RoomEntry): ContentError[] {
+  const { file } = entry, list = asWritten(entry).characters ?? [];
   return list.flatMap(({ character }, i) => {
     const before = list.findIndex((p) => p.character === character && p.visibleIf === undefined);
     if (before < 0 || before >= i) return [];
@@ -64,12 +67,12 @@ function shadowedErrors({ def, file }: RoomEntry): ContentError[] {
   });
 }
 
-/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler, Waage, Sanduhr, Brett). */
+/** Alle Verweise und Flag-Fundstellen der Inhalte, in fester Reihenfolge (Raum, Figur, Dialog, Sequenz, Gegenstand, Rezept, Zähler, Waage, Sanduhr, Brett, Schrittrunde). */
 export function collectUses(content: ContentIndex): Uses {
   const uses = emptyUses();
   const start = (file: string): At => ({ uses, file, where: "" });
   if (content.game) ref(at(start("content/game.json"), "player"), "character", content.game.player);
-  for (const [, r] of content.rooms) walkRoom(r.def, start(r.file));
+  for (const [, r] of content.rooms) walkRoom(asWritten(r), start(r.file));
   for (const [, c] of content.characters) walkCharacter(c.def, start(c.file));
   for (const [id, d] of content.dialogs) {
     const a = start(`content/dialogs/${id}.json`);
@@ -90,7 +93,7 @@ export function collectUses(content: ContentIndex): Uses {
   return uses;
 }
 
-const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch", clock: "Sanduhr", board: "Brett" };
+const NAMES: Record<RefKind, string> = { room: "Raum", character: "Figur", item: "Gegenstand", dialog: "Dialog", cutscene: "Zwischensequenz", prop: "Prop", counter: "Handlungszähler", scale: "Waage", book: "Buch", clock: "Sanduhr", board: "Brett", round: "Schrittrunde" };
 const TAKEN = /^item\.[^.]+\.[^.]+\.taken$/;
 
 /** Lesestellen von Flags, die kein `setFlag` setzt. `item.<raum>.<gegenstand>.taken` setzt `pickUp` selbst. */
@@ -113,7 +116,7 @@ export function referenceErrors(content: ContentIndex): ContentError[] {
   const uses = collectUses(content);
   const known: Record<RefKind, { has(id: string): boolean }> = {
     room: content.rooms, character: content.characters, item: content.items, dialog: content.dialogs, cutscene: content.cutscenes,
-    prop: content.props, counter: content.counters, scale: content.scales, book: content.books, clock: content.clocks, board: content.boards,
+    prop: content.props, counter: content.counters, scale: content.scales, book: content.books, clock: content.clocks, board: content.boards, round: content.rounds,
   };
   const errors: ContentError[] = [];
   const add = (code: string, file: string, message: string) => errors.push({ code, file, message });

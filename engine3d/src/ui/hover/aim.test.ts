@@ -15,7 +15,7 @@ test("FA-E-38: Zeiger je Ziel: gehen, ansehen, nehmen, benutzen, reden, Ausgang"
   const r = start();
   const kinds = [undefined, "oelkanne", "hotspot-spender", "hubert", "hotspot-tuer-foyer"].map((t) => aimAt(r, at(t)).cursor);
   assert.deepEqual(kinds, ["walk", "take", "use", "talk", "exit"]);
-  assert.equal(aimAt(start("maschinenraum"), at("hotspot-schild-logik")).cursor, "look");
+  assert.equal(aimAt(start("maschinenraum"), at("hotspot-lampen")).cursor, "look");
   assert.deepEqual(aimAt(r, at("hubert")), { cursor: "talk", target: "hubert", label: "Hubert", menu: true });
   assert.equal(aimAt(r, at(undefined, { overRoom: false })).cursor, "pointer");
 });

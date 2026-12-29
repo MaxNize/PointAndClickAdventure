@@ -55,7 +55,7 @@ function content(cutscenes = {}, onEnter = undefined) {
     characters: new Map([character("figur-a"), character("figur-b", { winken })]),
     items: new Map(),
     dialogs: new Map([["frage", FRAGE]]),
-    clocks: new Map(), cutscenes: new Map(Object.entries(all).map(([id, steps]) => [id, { schemaVersion: 1, id, steps }])),
+    clocks: new Map(), rounds: new Map(), cutscenes: new Map(Object.entries(all).map(([id, steps]) => [id, { schemaVersion: 1, id, steps }])),
   };
 }
 

@@ -70,6 +70,7 @@ Unten liegt eine Ablage mit den freien Stücken als Papierstreifen, dahinter ble
 - Der Knopf zum Bestätigen ist grau, solange ein Stück fehlt.
 - Spricht jemand, beendet ein Klick den Satz.
 - **Die Ansicht verrät nichts:** Weder Farbe noch Klang noch ein Text für Vorleser unterscheidet richtig von falsch. Das sagen nur die Effekte.
+- **In 3D** kann ein Brett auch als echte Dinge auf einem Tisch im Raum liegen, mit naher Kamera und eigener Bedienung ([Brett im Raum](../../../engine3d/docs/vertrag/brett.md)). Regeln, Befehle und Flags bleiben dieselben. Ohne Eintrag dort gilt die Ansicht mit den Papierstreifen.
 - Nach einer Tür erscheint das Brett in 3D erst, wenn die Fahrt vorbei ist.
 
 ## Prüfungen

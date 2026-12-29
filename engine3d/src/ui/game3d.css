@@ -9,6 +9,7 @@
 @import "./shards/shards.css";
 @import "./styles/book.css";
 @import "./styles/board.css";
+@import "./styles/roomBoard.css";
 @import "./styles/items.css";
 @import "./styles/end.css";
 @import "./styles/hold.css";

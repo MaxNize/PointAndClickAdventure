@@ -40,6 +40,8 @@ export type GameState = {
   book?: OpenBook | undefined;
   /** Offenes Brett (FA-E-68). Flüchtig, was darauf liegt, steht in Flags. Gesetzt heißt: kein Ruhezustand, die Zeit läuft weiter. */
   board?: OpenBoard | undefined;
+  /** Schrittrunde, deren Wächter die Spielfigur entdeckt hat, solange die Folgen noch warten (FA-E-71). Flüchtig. */
+  spotted?: string | undefined;
   /** true nach dem Effekt `endGame` (FA-E-22). Danach lehnt der Kern Befehle ab. Nicht im Spielstand, nicht in `StateSnapshot`. */
   ended: boolean;
   /**
