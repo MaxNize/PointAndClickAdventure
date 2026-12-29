@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { heldClickCommand } from "../../core/interaction/items/itemMenu.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import { leftClickAction } from "../input/rightClick.ts";
+import { onTakeOver } from "../input/takeOver.ts";
 import { targetAt } from "../input/targetAt.ts";
 
 export type HeldItem = {
@@ -35,13 +36,7 @@ export function useHeldItem(runtime: Runtime): HeldItem {
   const [held, setHeld] = useState<string>();
   const cancel = useCallback(() => setHeld(undefined), []);
 
-  useEffect(() => runtime.events.on("roomEntered", cancel), [runtime, cancel]);
-  useEffect(() => runtime.events.on("gameEnded", cancel), [runtime, cancel]);
-  useEffect(() => runtime.events.on("dialogOpened", cancel), [runtime, cancel]);
-  useEffect(() => runtime.events.on("bookOpened", cancel), [runtime, cancel]);
-  useEffect(() => runtime.events.on("boardOpened", cancel), [runtime, cancel]);
-  useEffect(() => runtime.events.on("timingOpened", cancel), [runtime, cancel]);
-  useEffect(() => runtime.events.on("cutsceneStarted", cancel), [runtime, cancel]);
+  useEffect(() => onTakeOver(runtime, cancel), [runtime, cancel]);
   useEffect(
     () => runtime.events.on("inventoryChanged", (e) => e.count === 0 && setHeld((h) => (h === e.item ? undefined : h))),
     [runtime],
