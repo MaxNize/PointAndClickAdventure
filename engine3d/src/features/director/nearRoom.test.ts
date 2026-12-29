@@ -61,9 +61,9 @@ test("FA-E-41: Aus der Nähe durch die Tür schneidet sie zuerst auf die Standar
 });
 
 test("FA-E-41: Lädt der Raum hinter der Tür noch, bleibt das Bild, wie es ist: Der Ort im neuen Raum zählt im alten nicht", (t) => {
-  const [spawn, { x, y }] = Object.entries(content.rooms.get("korridor")!.def.spawns)[0]!, far = { x: 500, y: 760 };
-  // Dieselben Zahlen lägen im Prüfungssaal am Tisch (`spawn`) oder weit weg davon (`far`).
-  for (const [from, to] of [[AT_TABLE, far], [AT_TABLE, { x, y }], [far, { x, y }]] as const) {
+  const spawn = Object.keys(content.rooms.get("korridor")!.def.spawns)[0]!, far = { x: 500, y: 760 };
+  // `to` ist ein Ort im Korridor. Im Prüfungssaal läge er weit weg vom Tisch oder genau davor.
+  for (const [from, to] of [[AT_TABLE, far], [far, AT_TABLE]] as const) {
     const play = begin(t, HARD, from);
     play.wait(0.5);
     play.ready.length = 0;
