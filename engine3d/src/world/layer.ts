@@ -62,7 +62,7 @@ const both = (a: Condition, b: Condition | undefined): Condition => (b === undef
 const only = <T extends { visibleIf?: Condition | undefined }>(when: Condition, entry: T): T => ({ ...entry, visibleIf: both(when, entry.visibleIf) });
 
 /** Vor dem Kapitel `old`, danach `now` */
-const either = ({ since, before }: Ctx, now: Condition, old: Condition | undefined): Condition => ({ any: [both(since, now), both(before, old)] });
+export const either = ({ since, before }: Pick<Ctx, "since" | "before">, now: Condition, old: Condition | undefined): Condition => ({ any: [both(since, now), both(before, old)] });
 const swap = ({ since }: Ctx, now: Effect[], old: Effect[] | undefined): Effect[] => [{ type: "if", cond: since, then: now, ...(old && { else: old }) }];
 
 /** Meldet, was die Schicht nicht ändern darf, und gibt den Rest zurück. */

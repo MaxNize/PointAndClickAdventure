@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "inheritedSignals": {
+    "klang-saal": { "when": { "flag": "pruefspiel.klasse" } }
+  }
+}
