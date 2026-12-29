@@ -14,10 +14,13 @@ export const openWalk = (def: WalkRules, stand: WalkStand, task: string): WalkSt
 const taskHere = ({ tasks }: WalkRules, { at, open }: WalkStand): string | undefined =>
   Object.keys(tasks).find((name) => tasks[name]!.at === at && open.includes(name));
 
-/** Zählt den Schritt und lässt die Glocke schlagen, wenn die Figur an seinem Ende noch nicht da ist */
+/**
+ * Zählt den Schritt und lässt die Glocke schlagen, wenn die Figur an seinem Ende noch nicht pünktlich da ist. Zu spät ohne Glocke
+ * kommt sie nur, wenn der Inhalt `after` seit dem Spielstand vorgezogen hat: Dann schlägt sie bei der Ankunft.
+ */
 function counted({ bell: { after } }: WalkRules, stand: WalkStand): { stand: WalkStand; bell: boolean } {
   const steps = Math.min(stand.steps + 1, after);
-  const bell = !stand.bell && !stand.arrived && steps === after;
+  const bell = !stand.bell && stand.arrived !== "onTime" && steps === after;
   return { stand: { ...stand, steps, bell: stand.bell || bell }, bell };
 }
 
@@ -32,7 +35,8 @@ function goStep(def: WalkRules, stand: WalkStand): WalkStep {
   const { path, bell } = def, last = path.length - 1;
   const next = Math.min(path.findIndex((p) => p.id === stand.at) + 1, last), move = path[next]!.id;
   if (next < last) return { ...counted(def, { ...stand, at: move }), move, done: [] };
-  const arrived: Arrival = stand.steps < bell.after ? "onTime" : "late";
+  // Schlug die Glocke schon, bleibt es dabei, auch wenn der Inhalt `after` seitdem nach hinten gelegt hat
+  const arrived: Arrival = !stand.bell && stand.steps < bell.after ? "onTime" : "late";
   return { ...counted(def, { ...stand, at: move, arrived }), move, done: [], arrived };
 }
 

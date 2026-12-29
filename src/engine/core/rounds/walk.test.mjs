@@ -1,6 +1,7 @@
 // Tests des Rundgangs (FA-E-72): Weg, Aufenthalt an Störungen und Glocke. Ohne Browser.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { walkFlags, walkStandOf } from "../state/rounds.ts";
 import { WALK_START, openWalk, stepWalk } from "./walk.ts";
 
 // Weg von 5 Handlungen, drei Störungen zu 1, 2 und 3 Handlungen, Glocke nach 10
@@ -81,6 +82,29 @@ test("FA-E-72: Zwei Störungen am selben Punkt kommen nacheinander, in der Reihe
 test("FA-E-72: Unbekanntes zählt nicht: eine fremde Störung bleibt zu, von einem fremden Punkt geht es zum ersten", () => {
   for (const task of ["fremd", "constructor"]) assert.deepEqual(openWalk(round, WALK_START, task), WALK_START);
   assert.equal(stepWalk(round, { ...WALK_START, at: "fremd" }).move, "p1");
+});
+
+/** Spielstand nach `count` Schritten mit allen drei Störungen, gelesen mit einem Inhalt, dessen Glocke nach `after` schlägt */
+const reread = (count, after) => {
+  const old = { ...round, id: "runde", rule: "walk", figure: "gast" }, def = { ...old, bell: { after } };
+  const flags = new Set(walkFlags(old, walk(open(["eins", "zwei", "drei"]), count, old).at(-1).stand));
+  return { def, stand: walkStandOf(def, flags) };
+};
+
+test("FA-E-72: Schlug die Glocke schon, kommt die Figur zu spät, auch wenn neuer Inhalt sie später legt", () => {
+  const { def, stand } = reread(10, 12), steps = walk(stand, 3, def);
+  assert.deepEqual([stand.bell, stand.steps], [true, 10]);
+  assert.deepEqual(arrival(steps), [1, "late"]);
+  assert.equal(steps.some((s) => s.bell), false, "kein zweiter Schlag");
+});
+
+test("FA-E-72: Legt neuer Inhalt die Glocke früher, schlägt sie im nächsten Schritt, auch wenn er die Ankunft ist", () => {
+  const def = { ...round, id: "runde", rule: "walk", figure: "gast" }, early = { ...def, bell: { after: 4 } };
+  const last = walkStandOf(early, new Set(walkFlags(def, walk(WALK_START, 4, def).at(-1).stand)));
+  assert.deepEqual([last.at, last.bell, last.steps], ["p4", false, 4]);
+  assert.deepEqual(walk(last, 2, early).map((s) => [s.arrived, s.bell]), [["late", true], [undefined, false]]);
+  const { def: soon, stand } = reread(8, 6); // noch bei der Arbeit
+  assert.deepEqual(walk(stand, 4, soon).map((s) => [s.arrived, s.bell]), [[undefined, true], [undefined, false], ["late", false], [undefined, false]]);
 });
 
 test("FA-E-72: Ein Schritt lässt den alten Stand unberührt", () => {

@@ -54,6 +54,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `startTas
 
 **Der Ausgangsplatz** ist der normale Eintrag der Figur in `characters` von `room.json`. Dort steht sie vor dem ersten Schritt, bei `post` ist er der Posten. Die Plätze an den Punkten ergänzt das Laden ([Raum](raum.md#roomjson)): gleiche `verbs`, gleiches `give`, und der `walkTo`-Punkt liegt so weit entfernt wie am Ausgangsplatz. Passt das an einem Punkt nicht, nennt er sein eigenes `walkTo`.
 
+**Eine Runde gilt für alle Einträge der Figur in diesem Raum,** auch für solche, die ihr `visibleIf` erst zu einer anderen Zeit sichtbar macht. Ohne `resetRound` stünde die Figur auch dann noch dort, wo die Runde sie gelassen hat. Deshalb gehört `resetRound` ans Ende: sobald die Runde vorbei ist und bevor ein anderer Eintrag der Figur gilt. Auch ein `rest` an einem dieser Einträge ist nicht erlaubt.
+
 ## Ein Schritt
 
 **Was zählt, sagt der Autor:** Er stellt `{ "type": "stepRound", "round": "abendgang" }` ans Ende einer zählenden Handlung. Erst wirkt sie, dann kommt der Schritt. Laufen und Ansehen zählen nie von selbst. `startTask` öffnet eine Aufgabe und bewegt niemanden.
@@ -64,7 +66,9 @@ In einem Schritt tut jede Figur genau eins, alle zugleich: Sie arbeitet an der o
 
 **Wächter:** Bei `steps: 1` ist der Posten zwei Schritte lang leer: hingehen, arbeiten, heimgehen. „Nächster“ meint den Fußweg vom Posten, nicht die Luftlinie. Ist keiner frei, wartet die Aufgabe offen. Aufgaben lassen sich beliebig oft öffnen.
 
-**Entdecken:** Ein Kreis wirkt, solange sein Wächter am Posten steht und dort zu sehen ist. Es zählt der ganze gelaufene Weg, auch quer durch den Kreis, und auch ein Wächter, der heimkehrt, während sie darin steht. In Gesprächen und Zwischensequenzen wird niemand entdeckt. Läuft gerade etwas anderes, wartet `spotted` darauf. Dann bleibt die Spielfigur stehen, und ihre vorgemerkte Handlung entfällt. Das geschieht einmal bis `resetRound`.
+**Entdecken:** Ein Kreis wirkt, solange sein Wächter am Posten steht und dort zu sehen ist. Es zählt der ganze gelaufene Weg, auch quer durch den Kreis, und auch ein Wächter, der heimkehrt, während sie darin steht. In Gesprächen und Zwischensequenzen wird niemand entdeckt. Läuft gerade etwas anderes, wartet `spotted` darauf. Dann bleibt die Spielfigur stehen, und ihre vorgemerkte Handlung entfällt. Das geschieht einmal bis `resetRound`: So lange macht `seen` alle Wächter der Runde blind, nicht nur den, der sie entdeckt hat.
+
+**Was dabei nicht zählt:** Startet eine Handlung ein Gespräch oder eine Zwischensequenz, während die Spielfigur läuft, prüft in dieser Zeit niemand die Kreise. Was sie dabei durchquert, zählt auch danach nicht, nur wo sie am Ende steht. Dasselbe gilt für das Überspringen einer Zwischensequenz.
 
 **„Zurück zum Anfang“** heißt in `spotted`: `resetRound`, dann `changeRoom` in denselben Raum. Ohne den Raumwechsel stünde sie noch im Kreis und wäre sofort wieder entdeckt.
 
@@ -83,7 +87,8 @@ In einem Schritt tut jede Figur genau eins, alle zugleich: Sie arbeitet an der o
 - `stepRound` hält die Effektliste an, bis alle Figuren da sind. Steht die Spielfigur in einem anderen Raum, geht niemand sichtbar, Flags und Folgen kommen wie sonst.
 - Findet eine Figur ihren Weg nicht, meldet der Kern `path.*`. Die Flags fallen trotzdem, sie steht dann am neuen Platz.
 - `resetRound` löscht alle Flags der Runde, auch solche aus älterem Inhalt.
-- **Nach einer Veröffentlichung:** Entfällt ein Punkt oder eine Aufgabe, steht eine Figur von dort wieder am Ausgangsplatz. Bekommt die Runde eine neue `id`, beginnt sie auch in alten Spielständen von vorn.
+- **Nach einer Veröffentlichung:** Entfällt ein Punkt oder eine Aufgabe, steht eine Figur von dort wieder am Ausgangsplatz. Bekommt die Runde eine neue `id`, beginnt sie auch in alten Spielständen von vorn. Kennungen von Runden, Figuren, Punkten und Aufgaben stecken in den Flags: Benenne sie und die Flags selbst danach nicht mehr um, ein alter Spielstand fände seinen Stand sonst nicht wieder.
+- **Ändert sich `bell.after`:** Schlug die Glocke in einem alten Spielstand schon, bleibt die Figur zu spät und die Glocke schlägt nicht noch einmal. Liegt `after` jetzt früher, schlägt sie im nächsten Schritt, spätestens mit der verspäteten Ankunft.
 
 ## Prüfungen
 
