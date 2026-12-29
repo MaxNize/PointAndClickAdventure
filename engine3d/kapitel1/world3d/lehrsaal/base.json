@@ -88,7 +88,14 @@
         { "box": [ 0.9, 0.35, 0.02 ], "at": [ 0.65, 1.75, 0.035 ], "part": "tafel-honor", "color": "#e8e4d8" },
         { "box": [ 1.1, 0.16, 0.02 ], "at": [ -0.55, 2.65, 0.035 ], "part": "tafel-trends", "color": "#e8e4d8" },
         { "box": [ 2.24, 0.02, 0.02 ], "at": [ 0, 2.09, 0.035 ], "part": "tafel-geschichte", "color": "#e8e4d8" },
-        { "box": [ 1.15, 0.38, 0.02 ], "at": [ -0.57, 2.63, 0.035 ], "part": "tafel-geschichte", "color": "#e8e4d8" }
+        { "box": [ 1.15, 0.38, 0.02 ], "at": [ -0.57, 2.63, 0.035 ], "part": "tafel-geschichte", "color": "#e8e4d8" },
+        { "box": [ 1.1, 0.08, 0.02 ], "at": [ -0.55, 2.7, 0.035 ], "part": "tafel-incendiumkunde", "color": "#e8e4d8" },
+        { "box": [ 0.6, 0.6, 0.02 ], "at": [ 0.42, 1.97, 0.035 ], "part": "tafel-incendiumkunde", "color": "#e8e4d8" },
+        { "box": [ 0.62, 0.08, 0.02 ], "at": [ -0.81, 2.7, 0.035 ], "part": "tafel-heilkunde", "color": "#e8e4d8" },
+        { "box": [ 0.65, 0.3, 0.02 ], "at": [ 0.74, 2.15, 0.035 ], "part": "tafel-heilkunde", "color": "#e8e4d8" },
+        { "box": [ 0.95, 0.08, 0.02 ], "at": [ -0.65, 2.7, 0.035 ], "part": "tafel-plakettenkunde", "color": "#e8e4d8" },
+        { "box": [ 0.54, 0.5, 0.02 ], "at": [ -0.68, 2.14, 0.035 ], "part": "tafel-plakettenkunde", "color": "#e8e4d8" },
+        { "box": [ 0.54, 0.5, 0.02 ], "at": [ 0.16, 2.14, 0.035 ], "part": "tafel-plakettenkunde", "color": "#e8e4d8" }
       ]
     },
     {

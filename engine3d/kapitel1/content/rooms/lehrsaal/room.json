@@ -36,9 +36,15 @@
     "tafel-grundlagen": { "visibleIf": { "not": { "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] } } },
     "tafel-techniken": {
       "visibleIf": {
-        "all": [
-          { "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] },
-          { "not": { "flag": "k1.w2.freunde" } }
+        "any": [
+          {
+            "all": [
+              { "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] },
+              { "not": { "flag": "k1.w2.freunde" } }
+            ]
+          },
+          { "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.s2.w6" }] },
+          { "flag": "zeit.s2w10" }
         ]
       }
     },
@@ -51,7 +57,27 @@
         ]
       }
     },
-    "tafel-geschichte": { "visibleIf": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] } },
+    "tafel-geschichte": {
+      "visibleIf": {
+        "all": [
+          { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] },
+          {
+            "not": {
+              "any": [
+                { "flag": "zeit.s2w1" },
+                { "flag": "zeit.s2w3" },
+                { "flag": "zeit.s2w5" },
+                { "flag": "zeit.s2w10" },
+                { "flag": "zeit.s2w14" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "tafel-incendiumkunde": { "visibleIf": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w3" }] } },
+    "tafel-heilkunde": { "visibleIf": { "all": [{ "flag": "zeit.s2w5" }, { "not": { "flag": "k1.s2.w6" } }] } },
+    "tafel-plakettenkunde": { "visibleIf": { "flag": "zeit.s2w14" } },
     "leuchtstein-an": { "visibleIf": { "flag": "lehrsaal.dunkel" } },
     "klasse": {
       "visibleIf": {
@@ -124,66 +150,109 @@
         "look": [
           {
             "type": "if",
-            "cond": { "flag": "zeit.s1w20" },
-            "then": [
-              { "type": "say", "text": "„Trends“ steht da immer noch. Der Rahmen auch." },
-              {
-                "type": "if",
-                "cond": { "flag": "k1.r01.schief" },
-                "then": [
-                  {
-                    "type": "say",
-                    "text": "Und Creare Creta bittet mich, keine Schlüssel mehr zu kleben. Zweimal schon."
-                  }
-                ],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r01.splitter" },
-                    "then": [
-                      {
-                        "type": "say",
-                        "text": "Creare Creta fragt immer noch herum, wer seinen Schlüssel so schön gemacht hat."
-                      }
-                    ],
-                    "else": [{ "type": "say", "text": "Creare Creta sagt, sein Schlüssel hält immer noch." }]
-                  }
-                ]
-              }
-            ],
+            "cond": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w3" }] },
+            "then": [{ "type": "say", "text": "„Das Geschenk“, mit Schleife. Eben war es noch ohne." }],
             "else": [
               {
                 "type": "if",
-                "cond": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] },
-                "then": [
-                  { "type": "say", "text": "511 Jahre, mit dem Lineal. Und um „Trends“ ein Rahmen: „Nicht von mir“." }
-                ],
+                "cond": { "all": [{ "flag": "zeit.s2w5" }, { "not": { "flag": "k1.s2.w6" } }] },
+                "then": [{ "type": "say", "text": "„Hände waschen!“ Dreimal unterstrichen." }],
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "k1.w2.freunde" },
-                    "then": [{ "type": "say", "text": "„Trends“, dick unterstrichen. Die Kurve geht nach oben." }],
+                    "cond": { "any": [{ "flag": "zeit.s2w5" }, { "flag": "zeit.s2w10" }] },
+                    "then": [
+                      { "type": "say", "text": "„Alchemie-Techniken“. Das Zeichen für Gold ist rot durchgestrichen." }
+                    ],
                     "else": [
                       {
                         "type": "if",
-                        "cond": { "flag": "zeit.s1w2" },
-                        "then": [
-                          { "type": "say", "text": "Unten rechts hat Honor gerechnet. Viermal durchgestrichen." }
-                        ],
+                        "cond": { "flag": "zeit.s2w14" },
+                        "then": [{ "type": "say", "text": "„3x lesen“. Er hält sich daran." }],
                         "else": [
                           {
                             "type": "if",
-                            "cond": { "flag": "k1.r01.geloest" },
+                            "cond": { "flag": "zeit.s1w20" },
                             "then": [
+                              { "type": "say", "text": "„Trends“ steht da immer noch. Der Rahmen auch." },
                               {
-                                "type": "say",
-                                "text": "„Alchemie-Techniken“. Das Zeichen für Gold ist rot durchgestrichen."
+                                "type": "if",
+                                "cond": { "flag": "k1.r01.schief" },
+                                "then": [
+                                  {
+                                    "type": "say",
+                                    "text": "Und Creare Creta bittet mich, keine Schlüssel mehr zu kleben. Zweimal schon."
+                                  }
+                                ],
+                                "else": [
+                                  {
+                                    "type": "if",
+                                    "cond": { "flag": "k1.r01.splitter" },
+                                    "then": [
+                                      {
+                                        "type": "say",
+                                        "text": "Creare Creta fragt immer noch herum, wer seinen Schlüssel so schön gemacht hat."
+                                      }
+                                    ],
+                                    "else": [
+                                      { "type": "say", "text": "Creare Creta sagt, sein Schlüssel hält immer noch." }
+                                    ]
+                                  }
+                                ]
                               }
                             ],
                             "else": [
                               {
-                                "type": "say",
-                                "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben."
+                                "type": "if",
+                                "cond": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] },
+                                "then": [
+                                  {
+                                    "type": "say",
+                                    "text": "511 Jahre, mit dem Lineal. Und um „Trends“ ein Rahmen: „Nicht von mir“."
+                                  }
+                                ],
+                                "else": [
+                                  {
+                                    "type": "if",
+                                    "cond": { "flag": "k1.w2.freunde" },
+                                    "then": [
+                                      {
+                                        "type": "say",
+                                        "text": "„Trends“, dick unterstrichen. Die Kurve geht nach oben."
+                                      }
+                                    ],
+                                    "else": [
+                                      {
+                                        "type": "if",
+                                        "cond": { "flag": "zeit.s1w2" },
+                                        "then": [
+                                          {
+                                            "type": "say",
+                                            "text": "Unten rechts hat Honor gerechnet. Viermal durchgestrichen."
+                                          }
+                                        ],
+                                        "else": [
+                                          {
+                                            "type": "if",
+                                            "cond": { "flag": "k1.r01.geloest" },
+                                            "then": [
+                                              {
+                                                "type": "say",
+                                                "text": "„Alchemie-Techniken“. Das Zeichen für Gold ist rot durchgestrichen."
+                                              }
+                                            ],
+                                            "else": [
+                                              {
+                                                "type": "say",
+                                                "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben."
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
                               }
                             ]
                           }
@@ -1752,7 +1821,7 @@
           { "type": "startCutscene", "cutscene": "r06-geheilt" },
           { "type": "startCutscene", "cutscene": "r06-ende" },
           { "type": "startCutscene", "cutscene": "zeit-s2w10" },
-          { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+          { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
         ],
         "splitter": [
           {
@@ -1768,7 +1837,7 @@
               { "type": "startCutscene", "cutscene": "r06-gold" },
               { "type": "startCutscene", "cutscene": "r06-ende" },
               { "type": "startCutscene", "cutscene": "zeit-s2w10" },
-              { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+              { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
             ],
             "else": [{ "type": "say", "text": "Erst will ich sehen, was ihm fehlt." }]
           }
@@ -2028,7 +2097,7 @@
         { "type": "startCutscene", "cutscene": "vorlesung-techniken" },
         { "type": "clearFlag", "flag": "zeit.s1w1-techniken" },
         { "type": "setFlag", "flag": "zeit.s1w2" },
-        { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+        { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
       ],
       "else": [
         {

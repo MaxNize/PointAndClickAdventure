@@ -1,13 +1,22 @@
-// Tasche nach dem Laden (FA-G-10): `npm run e2e:tasche [-- --items zahnrad,siegel]`, ein anderes Spiel mit `GAME=kapitel1`. Klickt sofort auf
+// Tasche nach dem Laden (FA-G-10): `npm run e2e:tasche [-- --items zahnrad,siegel]`, ein anderes Spiel mit `GAME=kapitel1`.
+// `--stand 113` lädt stattdessen den Spielstand nach so vielen Schritten des Lösungswegs und klickt auf „Fortsetzen“. Klickt sofort auf
 // „Eintreten“ und sieht gleich im ersten Augenblick ohne Titel nach, ob in jedem Fach das Modell steht. Danach kommt ein Gegenstand dazu, während die übrigen noch vorbereitet werden.
 import { launch, parseArgs, startServer } from "../tools/lib/browser.mjs";
 
-const { items = "zahnrad,siegel" } = parseArgs(process.argv.slice(2), { items: "wert" }), wanted = items.split(","), wait = { timeout: 90_000 };
+const { items = "zahnrad,siegel", stand } = parseArgs(process.argv.slice(2), { items: "wert", stand: "wert" }), wait = { timeout: 90_000 };
 /** So lange (ms) darf ein neuer Gegenstand auf sein Bildchen warten, auch auf einem Rechner unter Last */
 const NEW_MS = 6000;
+const saved = stand === undefined ? undefined : await savedAt(Number(stand)), wanted = saved ? saved.items : items.split(",");
 const server = await startServer(), browser = await launch();
 let failed = false;
 const check = (what, ok, value = "") => { console.log(`${ok ? "ok  " : "ROT "} ${what} ${value}`); if (!ok) failed = true; };
+
+/** Der Stand im Hauptweg des Spiels, das `GAME` nennt, und was dort in der Tasche liegt */
+async function savedAt(count) {
+  await import("../tools/lib/alias.mjs");
+  const { recordAt } = await import("./standWatch.mjs"), game = process.env.GAME, { text } = recordAt(game, "content/walkthrough.json", count);
+  return { key: `kabinett3d.stand.${game}.auto`, text, items: JSON.parse(text).state.inventory.map(({ item }) => item) };
+}
 
 /** Läuft in der Seite vor allem anderen: welche Fächer im ersten Bild da sind und in welchen das Modell steht */
 const watch = () => {
@@ -35,9 +44,10 @@ try {
   page.on("pageerror", (e) => check("Ausnahme", false, String(e).slice(0, 300)));
   page.on("console", (m) => { if (m.type() === "error") check("Konsole", false, m.text().slice(0, 300)); });
   await page.addInitScript(watch);
-  await page.goto(`${server.base}index.html?quality=mittel&items=${items}`);
+  if (saved) await page.addInitScript(({ key, text }) => localStorage.setItem(key, text), saved);
+  await page.goto(`${server.base}index.html?quality=mittel${saved ? "" : `&items=${items}`}`);
   await page.waitForFunction(() => document.querySelector("[data-testid=title]")?.dataset.phase === "ready", undefined, wait);
-  await page.locator("[data-testid=title-enter]").click({ timeout: 5000 });
+  await page.locator(`[data-testid=title-${saved ? "resume" : "enter"}]`).click({ timeout: 5000 });
   const first = await (await page.waitForFunction(() => window.__first, undefined, wait)).jsonValue();
   check("jeder Gegenstand liegt in einem Fach", wanted.every((id) => first.some(({ item }) => item === id)), first.map(({ item }) => item).join(", "));
   const bare = first.filter(({ drawn }) => !drawn).map(({ item }) => item);

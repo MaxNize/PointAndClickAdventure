@@ -49,16 +49,16 @@ function depthAt({ position, target, fov }: { position: readonly number[]; targe
   return dist && dist * way.dot(ahead);
 }
 test("FA-E-40: Der Stein steht 25 m vor der Klasse und füllt den oberen Bildrand in jeder Ansicht zu ihm hin, näher als die 60 m Sicht der Kamera", () => {
-  const { cameras } = worlds.get(ROOM)!, shots = (JSON.parse(JSON.stringify(worlds.get(ROOM)!.scenes?.["platz-ankunft"]?.shots ?? [])) as { path: { position: number[]; target: number[]; fov: number }[] }[]).flatMap((s) => s.path);
-  assert.ok(shots.length >= 4, "ohne die Fahrt der Ankunft prüft der Test nichts");
+  const { cameras } = worlds.get(ROOM)!, rides = (JSON.parse(JSON.stringify(worlds.get(ROOM)!.scenes?.["platz-ankunft"]?.shots ?? [])) as { path: { position: number[]; target: number[]; fov: number }[] }[]).map((s) => s.path), gate = rides[0]!, stone = rides[2]!;
+  assert.ok(rides.map((r) => r.length).join() === "3,2,3", "ohne die Fahrt der Ankunft prüft der Test nichts");
   const foot = reach(new Vector3(20, 0, 2), new Vector3(0, 0, -1))!;
   assert.ok(Math.abs(foot - 25) < 1, `${foot.toFixed(1)} m`);
   // Bei einer Blende stünde zuerst die normale Kamera im Bild, und der erste Blick wäre verschenkt. Deshalb Schnitt auf Schwarz.
   assert.equal(worlds.get("lehrgang")!.passages![ROOM]!.how, "schnitt");
   assert.match(JSON.stringify(worlds.get(ROOM)!.scenes!["platz-ankunft"]!.look), /"exposure":\[\[0,0\]/);
   // Im Tor sieht man nur den Boden: Auch der oberste Bildpunkt trifft ihn noch vor der Brüstung.
-  for (const shot of shots.slice(0, 2)) assert.ok(floorAt(shot) > 0.62, `Boden bis z ${floorAt(shot).toFixed(1)}`);
-  for (const [name, { position, target, fov }] of [["standard", cameras.standard!], ["einfahrt", cameras.einfahrt!], ...shots.slice(3).map((s, i) => [`Ankunft ${i + 3}`, s] as const)] as const) {
+  for (const shot of gate.slice(0, 2)) assert.ok(floorAt(shot) > 0.62, `Boden bis z ${floorAt(shot).toFixed(1)}`);
+  for (const [name, { position, target, fov }] of [["standard", cameras.standard!], ["einfahrt", cameras.einfahrt!], ...stone.slice(1).map((s, i) => [`Ankunft ${i + 1}`, s] as const)] as const) {
     for (const x of [-1, -0.5, 0, 0.5, 1]) {
       const far = depthAt({ position, target, fov: fov! }, x);
       assert.ok(far !== undefined && far < 60, `${name} bei ${x}: ${far?.toFixed(1) ?? "über den Rand hinaus"}`);
