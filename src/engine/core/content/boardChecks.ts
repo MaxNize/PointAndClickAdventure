@@ -42,24 +42,40 @@ function spotProblems({ places }: Board, { rooms }: ContentIndex): string[] {
 
 const DIALOG = "content/dialogs/", CUTSCENE = "content/cutscenes/";
 
+type Site = { file: string; where: string };
+type Follow = readonly [site: Site, list: string];
+
+/** Listen, die an einer Stelle gleich mitlaufen: „angekommen“ eines Zählers und die Listen einer Waage. `balanced` wartet nur in einem Gespräch auf dessen Ende. */
+const alongside = ({ counts, weighed }: Uses, cut: boolean): Follow[] => [
+  ...counts.flatMap((c): Follow[] => (c.type === "advance" ? [[c, `content/counters/${c.counter}.json arrived`]] : [])),
+  ...weighed.flatMap((w): Follow[] => (w.type === "putOn" ? [[w, `content/scales/${w.scale}.json tooMuch`]] : [])),
+  ...weighed.flatMap((w): Follow[] => (w.type !== "clearScale" && (cut || !w.file.startsWith(DIALOG)) ? [[w, `content/scales/${w.scale}.json balanced`]] : [])),
+];
+/** Was eine Zwischensequenz außerdem mitnimmt: `onEnter` der Räume, die sie betritt, und ihre Gespräche */
+const onTheWay = ({ spawns, refs }: Uses, rooms: ContentIndex["rooms"]): Follow[] => [
+  ...spawns.map((s): Follow => [s, `${rooms.get(s.room)?.file} onEnter`]),
+  ...refs.flatMap((r): Follow[] => (r.kind === "dialog" ? [[r, `${DIALOG}${r.id}.json nodes`]] : [])),
+];
+
 /**
- * Stellen, an denen ein Brett mitten in einem Gespräch oder einer Zwischensequenz aufginge: dort selbst oder in einer Liste, die dort
- * gleich mitläuft („angekommen“ eines Zählers, Listen einer Waage). `balanced` wartet nur in einem Gespräch auf dessen Ende.
+ * Sagt je Stelle, ob sie mitten in einer Szene läuft: dort selbst oder in einer Liste, die dort mitläuft. Mit `cut` zählen nur
+ * Zwischensequenzen. Ein Gespräch ohne Sequenz nimmt keinen Raum mit, es schließt beim Raumwechsel.
  */
-function sceneSites({ counts, weighed, boards }: Uses) {
-  const lists = new Set<string>();
-  const inScene = ({ file, where }: { file: string; where: string }) =>
-    file.startsWith(DIALOG) || file.startsWith(CUTSCENE) || lists.has(`${file} ${where.split(".")[0]}`);
+function inScene(uses: Uses, rooms: ContentIndex["rooms"], cut: boolean): (site: Site) => boolean {
+  const lists = new Set<string>(), follows = [...alongside(uses, cut), ...(cut ? onTheWay(uses, rooms) : [])];
+  const inside = ({ file, where }: Site) => file.startsWith(CUTSCENE) || (!cut && file.startsWith(DIALOG)) || lists.has(`${file} ${where.split(".")[0]}`);
+  // Jede Liste kommt höchstens einmal dazu, auch wenn Räume im Kreis führen.
   for (let before = -1; before < lists.size; ) {
     before = lists.size;
-    for (const c of counts) if (c.type === "advance" && inScene(c)) lists.add(`content/counters/${c.counter}.json arrived`);
-    for (const w of weighed) {
-      if (w.type === "clearScale" || !inScene(w)) continue;
-      if (w.type === "putOn") lists.add(`content/scales/${w.scale}.json tooMuch`);
-      if (!w.file.startsWith(DIALOG)) lists.add(`content/scales/${w.scale}.json balanced`);
-    }
+    for (const [site, list] of follows) if (inside(site)) lists.add(list);
   }
-  return boards.filter((b) => b.type === "openBoard" && inScene(b));
+  return inside;
+}
+
+/** Stellen, an denen ein Brett mitten in einem Gespräch oder einer Zwischensequenz aufginge */
+function sceneSites(uses: Uses, { rooms }: ContentIndex) {
+  const scene = inScene(uses, rooms, false), cut = inScene(uses, rooms, true);
+  return uses.boards.filter((b) => b.type === "openBoard" && (scene(b) || cut(b)));
 }
 
 export function boardErrors(content: ContentIndex): ContentError[] {
@@ -70,7 +86,7 @@ export function boardErrors(content: ContentIndex): ContentError[] {
       ...spotProblems(def, content).map(as("content.ref-missing")),
     ];
   });
-  return [...own, ...sceneSites(collectUses(content)).map(({ board, file, where }) => ({
+  return [...own, ...sceneSites(collectUses(content), content).map(({ board, file, where }) => ({
     code: "board.in-scene", file, message: `${where}: Brett „${board}“ öffnet mitten in einem Gespräch oder einer Zwischensequenz. openBoard gehört in die Liste dahinter`,
   }))];
 }

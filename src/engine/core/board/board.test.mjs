@@ -25,9 +25,12 @@ test("FA-E-62: gilt „needs“ nicht, läuft „else“: 0 Fehler, das Brett bl
   assert.deepEqual([g.confirm(), g.count("fehlt"), g.count("falsch"), g.wrong(), g.open()], [true, 1, 0, 0, "ablage"]);
   g.rt.setFlag("leim");
   assert.deepEqual([g.confirm(), g.count("falsch"), g.wrong()], [true, 1, 1]);
+  g.rt.setFlag("leim", false);
+  g.send("place", { piece: "z3", place: null });
+  assert.deepEqual([g.confirm(), g.count("fehlt")], ["board.incomplete", 1], "Unvollständig geht vor");
 });
 
-test("FA-E-68: 3 Sätze, 4 Ziele: zehnmal verschieben 0 Fehler, 2 falsche Sätze 1 Fehler, „gelöst“ genau einmal", () => {
+test("FA-E-68: 3 Sätze, 4 Ziele: zehnmal verschieben 0 Fehler, 1 oder 2 falsche Sätze 1 Fehler, „gelöst“ genau einmal", () => {
   const g = start(board({ wrong: [set("falsch")], limit: { count: 3, effects: [] } }));
   g.rt.runEffects([OPEN, set("danach")]);
   for (let i = 0; i < 10; i++) g.send("place", { piece: "z1", place: `p${(i % 4) + 1}` });
@@ -35,7 +38,9 @@ test("FA-E-68: 3 Sätze, 4 Ziele: zehnmal verschieben 0 Fehler, 2 falsche Sätze
   g.lay("z2", "z1", "z3");
   assert.deepEqual([g.confirm(), g.wrong(), g.open()], [true, 1, "ablage"]);
   assert.deepEqual(g.laid(), { z1: "p2", z2: "p1", z3: "p3" });
-  g.lay("z1");
+  g.lay("z1", "z2", undefined, "z3");
+  assert.deepEqual([g.confirm(), g.wrong(), g.count("richtig")], [true, 2, 0]);
+  g.lay(undefined, undefined, "z3");
   assert.deepEqual([g.confirm(), g.log.slice(-3)], [true, ["boardClosed", "richtig", "danach"]]);
   g.rt.runEffects([OPEN]);
   assert.deepEqual([g.open(), g.count("richtig"), g.confirm()], [undefined, 1, "command.board-closed"]);
@@ -68,9 +73,9 @@ test("FA-E-70: 3. Fehler „Hilfe“ genau einmal, der 4. läuft wieder über �
     g.rt.runEffects([OPEN]);
     g.lay("z1", "z2", "z4", "z3", "z5");
     g.confirm();
-    return [g.wrong(), g.count("falsch"), g.count("hilfe"), g.laid().z2];
+    return [g.wrong(), g.count("falsch"), g.count("hilfe"), Object.values(g.laid()).join()];
   });
-  assert.deepEqual(seen, [[1, 1, 0, "p2"], [2, 2, 0, "p2"], [3, 2, 1, "p2"], [3, 3, 1, "p2"], [3, 4, 1, "p2"]]);
+  assert.deepEqual(seen, [[1, 1, 0], [2, 2, 0], [3, 2, 1], [3, 3, 1], [3, 4, 1]].map((counts) => [...counts, "p1,p2,,,"]));
   g.rt.runEffects([OPEN]);
   g.lay("z1", "z2", "z3", "z4", "z5");
   assert.deepEqual([g.confirm(), g.count("richtig")], [true, 1]);

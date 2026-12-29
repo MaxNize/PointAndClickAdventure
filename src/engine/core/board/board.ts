@@ -52,9 +52,15 @@ function createSession(ctx: EffectContext, board: string, sub: ReturnType<SpawnR
     for (const flag of on) world.setFlag(flag);
   };
 
+  /**
+   * Ist mit dem `n`-ten Fehler die Grenze erreicht? Mit `reset` steht die volle Zahl nur in Ständen aus Inhalt mit höherer Grenze,
+   * dann zählt auch mehr. Ohne `reset` könnten ihre Folgen schon gelaufen sein.
+   */
+  const reached = ({ limit }: Board, n: number) => (limit && (limit.reset ? n >= limit.count : n === limit.count) ? limit : undefined);
+
   /** Ein Fehler, egal wie viele Stücke falsch liegen. Über `limit.count` hinaus zählt keiner mehr, dann läuft wieder `wrong`. */
   function miss(now: Board): void {
-    const n = wrongCount(now, state.flags) + 1, limit = now.limit?.count === n ? now.limit : undefined;
+    const n = wrongCount(now, state.flags) + 1, limit = reached(now, n);
     if (n <= mostWrong(now)) world.setFlag(wrongFlag(board, n));
     if (now.after === "prefix") lay((laid) => keepPrefix(now, laid));
     if (limit?.reset) wipe(ctx, board);

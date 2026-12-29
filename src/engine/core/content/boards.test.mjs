@@ -83,6 +83,26 @@ test("FA-E-68: board.in-scene auch über einen Zähler oder eine Waage, die im G
   assert.deepEqual(found(board(), { edit: weighed({ balanced: [OPEN] }, talk([PUT])) }), [], "Gleichstand wartet auf das Ende des Gesprächs");
 });
 
+test("FA-E-68: board.in-scene auch, wenn eine Zwischensequenz den Raum wechselt und dessen onEnter das Brett öffnet", () => {
+  const NEXT = "content/rooms/nebenraum/room.json", go = (room, spawn) => ({ type: "changeRoom", room, spawn });
+  const there = go("nebenraum", "von-testraum"), back = go("testraum", "start"), start = { type: "startDialog", dialog: "reden" };
+  const enters = (onEnter, ...edits) => ({ edit: (f) => { f[NEXT].onEnter = onEnter; for (const edit of edits) edit(f); } });
+  const inRoom = /^board\.in-scene content\/rooms\/nebenraum\/room\.json onEnter\.0: Brett „ablage“/;
+  only(found(board(), enters([OPEN], scene([there]))), inRoom);
+  only(found(board(), enters([OPEN], scene([start]), talk([there]))), inRoom); // Das Gespräch schließt, die Sequenz läuft weiter.
+  const circle = (f) => { f[ROOM].onEnter = [{ ...ASK, then: [there] }]; };
+  only(found(board(), enters([OPEN, back], scene([back]), circle)), inRoom); // Räume im Kreis
+  assert.deepEqual(found(board(), { effects: [there], ...enters([OPEN]) }), [], "ohne Szene");
+  assert.deepEqual(found(board(), { effects: [start], ...enters([OPEN], talk([there])) }), [], "Der Raumwechsel schließt das Gespräch");
+  assert.deepEqual(found(board(), enters([], scene([there]))), [], "Der Hotspot im Zielraum gehört nicht zur Sequenz");
+});
+
+test("FA-E-68: content.ref-missing für unbekannte Gegenstände in „needs.if“ und „limit.effects“", () => {
+  const lost = (where) => new RegExp(`^content\\.ref-missing \\S+ablage\\.json ${where}: Gegenstand „fehlt“`);
+  only(found(board({ needs: { if: { hasItem: "fehlt" }, else: [] } })), lost("needs\\.if"));
+  only(found(board({ limit: { count: 2, effects: [{ type: "addItem", item: "fehlt" }] } })), lost("limit\\.effects\\.0"));
+});
+
 test("FA-E-68: sperrt ein gelöstes Brett den Ausweg eines Gesprächs, endet es nur mit resetBoard", () => {
   const SOLVED = { flag: "board.ablage.solved" };
   const loop = (effects) => found(board(), { edit: talk([], [{ id: "noch", text: "Noch einmal.", effects, next: "a" }, { id: "gut", text: "Gut.", lockedIf: SOLVED, end: true }]) });
