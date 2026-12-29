@@ -35,6 +35,7 @@
     "e2e": "node e2e/play.mjs",
     "e2e:start": "node e2e/start.mjs",
     "e2e:brett": "node e2e/board.mjs",
+    "e2e:epilog": "node e2e/epilog.mjs",
     "e2e:zeitspiel": "node e2e/timing.mjs",
     "e2e:karte": "node e2e/planBoard.mjs",
     "e2e:unterpfad": "node e2e/unterpfad.mjs",

@@ -52,9 +52,9 @@ export function effectLists(value: unknown): Effect[][] {
   const inner = Object.values(value).flatMap(effectLists);
   return Array.isArray(value) && value.length > 0 && value.every((e) => typeof (e as { type?: unknown } | null)?.type === "string") ? [value as Effect[], ...inner] : inner;
 }
-/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler, Waagen, Sanduhren, Bretter, Schrittrunden und Zeitspiele */
-export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks, boards, rounds, timings }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items"> & LaterContent): unknown[] =>
-  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks, boards, rounds, timings].flatMap((files) => [...files.values()].map(({ def }) => def))];
+/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler, Waagen, Sanduhren, Bretter, Schrittrunden, Zeitspiele und Epiloge */
+export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks, boards, rounds, timings, epilogs }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items"> & LaterContent): unknown[] =>
+  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks, boards, rounds, timings, epilogs].flatMap((files) => [...files.values()].map(({ def }) => def))];
 
 /** Sanduhren, die ein Gespräch oder eine Sequenz startet, auch in Gesprächen und Sequenzen darin */
 const clocksIn = (value: unknown, content: Pick<ContentIndex, "dialogs" | "cutscenes">, seen = new Set<unknown>()): Effect[] =>
@@ -94,7 +94,7 @@ export function spots(content: FlowContent, room: string, who: string, flows: re
   const def = content.rooms.get(room)!.def, placed = entriesOf(content, room, who), own = new Set(flows.flatMap((f) => f.events.flatMap(({ to }) => to ?? [])));
   const hotspots = (name?: string): Spot[] => Object.entries(def.hotspots ?? {}).flatMap(([h, { walkTo }]) => (walkTo && (name === undefined || h === name) ? [spot(walkTo)] : []));
   const target = ({ x, y, hotspot }: WalkTo): Spot[] => (x !== undefined && y !== undefined ? [spot({ x, y })] : hotspots(hotspot));
-  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values(), ...[content.counters, content.scales, content.clocks, content.boards, content.rounds, content.timings].flatMap((files) => [...files.values()].map((f) => f.def))].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
+  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values(), ...[content.counters, content.scales, content.clocks, content.boards, content.rounds, content.epilogs, content.timings].flatMap((files) => [...files.values()].map((f) => f.def))].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
   const anywhere = who === "player" ? [...Object.values(def.spawns).map(spot), ...hotspots(), ...(def.characters ?? []).flatMap((c) => (c.walkTo ? [spot(c.walkTo)] : [])), ...earlier] : [];
   return (events) => {
     const last = events.findLastIndex((e) => e.kind === "walk" && e.name === who), goal = last < 0 ? undefined : target(events[last]!.to!);
