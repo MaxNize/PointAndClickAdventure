@@ -92,7 +92,8 @@ export function buildPoints(paint: { point: RGB; metal: RGB }): Net[] {
 export function buildBadge(paint: { metal: RGB; paper: RGB; field: RGB }): Net[] {
   const metal = new Net("plakettenrahmen", paint.metal), paper = new Net("plakettenfeld", paint.paper), field = new Net("plakette", paint.field), spot = patchOf([0.0335, 1.149], 0.03);
   const plate = (net: Net, [cx, cy]: readonly [number, number], [w, h]: readonly [number, number], lift: number, thick: number) => net.cloth(8, 8, (u, v) => spot(cx + (u * 2 - 1) * w, cy + (1 - v * 2) * h, lift), { thick, open: "ous" });
-  plate(metal, [0, 0], [0.0068, 0.0096], 0.0024, 0.0022);
+  // Die Platte hat runde Ecken wie der Rahmen, sonst schaut sie dahinter hervor
+  metal.cloth(10, 10, (u, v) => { const a = u * 2 - 1, b = 1 - v * 2; return spot(a * 0.0069 * (1 - 0.2 * Math.abs(b) ** 7), b * 0.0097 * (1 - 0.14 * Math.abs(a) ** 7), 0.0024); }, { thick: 0.0022, open: "ous" });
   frame(metal, spot, [0.0074, 0.0102], 0.00085, 0.0026);
   plate(paper, [0, 0.0044], [0.005, 0.0035], 0.0033, 0.0011); plate(field, [0, -0.0046], [0.005, 0.0036], 0.0033, 0.0011);
   return [metal, paper, field];

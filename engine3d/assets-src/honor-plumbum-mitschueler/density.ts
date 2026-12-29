@@ -6,10 +6,10 @@ import type { SourcePart } from "../kit/import/read.ts";
 const SHARE: Readonly<Record<string, number>> = {
   haar: 19_500,
   gesicht: 3600, mund: 1200, auge: 700, iris: 1100, strich: 800, braue: 160, glanz: 160,
-  haut: 5400, weste: 8500, futter: 500, aermel: 5400, hemdbrust: 700, kragen: 1000, manschette: 1000, hemdknopf: 120, krawatte: 1000, krawattenband: 80,
+  haut: 5400, weste: 8500, futter: 500, aermel: 5400, hemdbrust: 700, kragen: 1500, manschette: 1000, hemdknopf: 120, krawatte: 1000, krawattenband: 80,
   messing: 500, leiste: 260, spange: 420, spangenschnalle: 260, leder: 1000, schnalle: 400, flicken: 420, stiche: 420, punkte: 420, fassung: 300, plakettenrahmen: 260, plakettenfeld: 60, plakette: 60,
   einband: 900, einband2: 800, seiten: 220, seiten2: 200, schild: 40, schild2: 40, leseband: 70, brillenrand: 1700,
-  hose: 8200, schuh: 4000, sohle: 700, senkel: 1000, oesen: 300,
+  hose: 8200, schuh: 4000, sohle: 960, senkel: 1000, oesen: 300,
 };
 /** Unter Haar, Weste und Hosenbund sieht man nichts */
 type At = (x: number, y: number, z: number) => boolean;
@@ -18,9 +18,11 @@ const HIDDEN: Readonly<Record<string, (part: SourcePart) => (t: number) => boole
   gesicht: all((_, y, z) => y > 1.44 || (y > 1.415 && z < 0.03) || y < 1.2), hose: all((_, y) => y > 0.922), futter: all((_, y) => y < 1.17 && y > 0.918),
 };
 const CARVED = new Set(["hose", "weste"]);
+/** Wie stark das Kürzen auf Kanten und Umbrüche achtet */
+const SHARP: Readonly<Record<string, number>> = { haar: 0.004, kragen: 0.007, schuh: 0.004 };
 
 export const PLAN: Plan = {
   figure: "Honor", role: "neben", share: { normal: SHARE, fein: {} },
   poses: [{ clip: "idle", at: 0.3 }, { clip: "walk", at: 0.1 }, { clip: "walk", at: 0.6 }, { clip: "winken", at: 0.5 }, { clip: "punkte-zaehlen", at: 0.5 }, { clip: "reach", at: 0.5 }],
-  care: (name, part) => ({ normal: CARVED.has(name) ? 0.005 : name === "haar" ? 0.004 : 0.0028, loose: !CARVED.has(name), ...(HIDDEN[name] ? { hidden: HIDDEN[name](part) } : {}) }),
+  care: (name, part) => ({ normal: CARVED.has(name) ? 0.005 : SHARP[name] ?? 0.0028, loose: !CARVED.has(name), ...(HIDDEN[name] ? { hidden: HIDDEN[name](part) } : {}) }),
 };

@@ -63,6 +63,8 @@ export function buildCuffs(source: Source, paint: { cloth: RGB; button: RGB }): 
     const net = new Net("manschette", paint.cloth), pearl = new Net("hemdknopf", paint.button), lap = arm.s * 2.25, hang = (u: number) => lap + arm.s * mix(0.13, TAU + 0.34, u);
     const at = (turn: number, v: number, lift: number) => round(arm, turn, mix(CUFF[0], CUFF[1], v) + 0.006 * Math.sin(turn), 0.0187 + 0.0011 * v + lift);
     net.cloth(46, 9, (u, v) => { const k = arm.s > 0 ? u : 1 - u; return at(hang(k), v, 0.0022 * smooth(0.86, 0.96, k) - 0.0006 * bell(v, 0.12, 0.04) - 0.0006 * bell(v, 0.88, 0.04) + 0.0005 * Math.sin(k * 17 + v * 2)); }, { thick: 0.0019, open: "ous" });
+    // Von der Hand aus sieht man in die Manschette: Dort schließt das Futter an den Arm an
+    net.grid(18, 3, (u, v) => { const [t, r] = ([[1.876, 0.0178], [1.869, 0.0125], [1.866, 0.0088], [1.84, 0.0005]] as const)[Math.round(v * 3)]!; return round(arm, u * TAU + Math.PI, t, r); }, { closed: true });
     disc(pearl, at(hang(0.985), 0.5, 0.0022), at(hang(0.985), 0.5, 0.01), 0.0031, 0.0013);
     return [net, pearl].map((n) => n.part([], () => [[bone(`forearm_${arm.k}`), 1]]));
   });

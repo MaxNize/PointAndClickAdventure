@@ -20,7 +20,7 @@ export function shoeAt(s: number, t: number, turn: number, lift = 0): Vector3 {
   // Knöchel: zwei weiche Falten, Ballen: der Knick, an dem der Schuh beim Gehen bricht
   const ankle = 0.0013 * bell(t, 0.3, 0.09) * fold(t * 48 + 0.8 * q + s), ball = (-0.0021 * bell(t, 0.655, 0.013) + 0.0014 * bell(t, 0.625, 0.016) - 0.0013 * bell(t, 0.705, 0.011) + 0.0009 * bell(t, 0.73, 0.012)) * smooth(-0.1, 0.55, c) * (1 + 0.3 * Math.sin(q * 3 + s));
   // Kappe: eigenes Stück Leder mit Naht davor, hinten das Fersenteil
-  const edge = t - 0.775 + 0.035 * q * q, cap = under ? 0 : -0.001 * bell(edge, 0, 0.005) + 0.0012 * smooth(-0.002, 0.012, edge) * smooth(1, 0.9, t), heel = c > 0.2 ? 0 : 0.0009 * smooth(0.2, 0.24, t + 0.05 * c) * smooth(0.5, 0.46, t);
+  const edge = t - 0.775 + 0.035 * q * q, cap = (-0.001 * bell(edge, 0, 0.005) + 0.0012 * smooth(-0.002, 0.012, edge) * smooth(1, 0.9, t)) * smooth(-0.1, 0.4, c), heel = c > 0.2 ? 0 : 0.0009 * smooth(0.2, 0.24, t + 0.05 * c) * smooth(0.5, 0.46, t);
   return p.addScaledVector(n, ankle + ball * top ** 0.3 + cap + heel + 0.0006 * noise3(q * 2 + s * 4, t * 9, c * 2) + lift + 0.0018 * Math.exp(-t / 0.012));
 }
 const AROUND = 40;
@@ -53,7 +53,7 @@ export function buildShoes(paint: { leather: RGB; sole: RGB; lace: RGB }): Net[]
 const roll = (z: number) => 0.004 * smooth(-0.02, -0.036, z) + 0.006 * smooth(0.074, 0.101, z);
 /** Sohle mit Rahmen und Absatz. Zwischen beiden hebt sich das Gelenk vom Boden */
 function soleOf(net: Net, s: number): void {
-  const long = 0.1405, start = -0.0375, w = keyed([[0, 0], [0.03, 0.0135], [0.12, 0.0248], [0.28, 0.0268], [0.42, 0.0262], [0.68, 0.0312], [0.84, 0.0302], [0.93, 0.0238], [0.98, 0.0132], [1, 0]]);
+  const long = 0.1405, start = -0.0375, w = keyed([[0, 0], [0.03, 0.0135], [0.12, 0.0248], [0.28, 0.0268], [0.42, 0.0262], [0.68, 0.0312], [0.84, 0.0302], [0.89, 0.0286], [0.93, 0.0252], [0.96, 0.0202], [0.982, 0.0142], [1, 0]]);
   const rim = (turn: number, grow: number) => { const k = 0.5 - 0.5 * Math.cos(turn), z = start + long * k; return v3(lean(s, z) + Math.sign(Math.sin(turn)) * w(k) * grow, 0, mix(0.03, z, 0.75 + 0.25 * grow)); };
   // Profil von oben nach unten: Auflage, Rahmen mit Naht, Kehle, Laufsohle
   const step = [0.0116, 0.0118, 0.0121, 0.0113, 0.0098, 0.0088, 0.0078, 0.0038, 0.0006, 0] as const, out = [0.6, 0.94, 1.015, 1.045, 1.04, 0.985, 1.01, 1.01, 0.99, 0.94] as const, rows = step.length - 1;

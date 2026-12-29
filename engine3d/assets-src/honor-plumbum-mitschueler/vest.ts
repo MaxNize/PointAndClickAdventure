@@ -12,7 +12,7 @@ export const HOLE = { top: 1.1885, low: 1.1135, front: 0.57, rear: 0.5 } as cons
 const HEM = 0.9135, TOP = 1.2175, STRAP = 1.034;
 /** Höhen der Reihen: am Armloch dicht, wo sein Rand quer läuft */
 const ROWS = [
-  ...Array.from({ length: 8 }, (_, i) => mix(TOP, HOLE.top, i / 8)), ...Array.from({ length: 26 }, (_, i) => (HOLE.top + HOLE.low) / 2 + ((HOLE.top - HOLE.low) / 2) * Math.cos((i / 26) * Math.PI)), ...Array.from({ length: 47 }, (_, i) => mix(HOLE.low, HEM, i / 46)),
+  ...Array.from({ length: 8 }, (_, i) => mix(TOP, HOLE.top, i / 8)), ...Array.from({ length: 26 }, (_, i) => (HOLE.top + HOLE.low) / 2 + ((HOLE.top - HOLE.low) / 2) * Math.cos((i / 26) * Math.PI)), ...Array.from({ length: 65 }, (_, i) => mix(HOLE.low, HEM, i / 64)),
 ];
 const between = (list: readonly number[], at: number): number => { const i = Math.min(list.length - 2, Math.floor(at)); return mix(list[i]!, list[i + 1]!, at - i); };
 const hole = (y: number): number => { const t = Math.abs((y - (HOLE.top + HOLE.low) / 2) / ((HOLE.top - HOLE.low) / 2)); return t >= 1 ? 0 : (1 - t ** 2.2) ** (1 / 2.2); };
@@ -24,8 +24,8 @@ export const BUTTONS = [1.0885, 1.0475, 1.0065, 0.9665] as const;
 function relief(turn: number, y: number): number {
   const x = ring(turn, y) * Math.sin(turn), side = Math.abs(Math.sin(turn)), rear = Math.max(0, -Math.cos(turn)), face = Math.max(0, Math.cos(turn)), wild = noise3(Math.sin(turn) * 3.2, y * 34, Math.cos(turn) * 3.2 + 7);
   // Von jedem Knopf laufen feine Zugfalten zur Seite
-  const pulls = BUTTONS.reduce((sum, b, i) => { const d = y - b, out = Math.abs(x), lean = (i % 2 ? 0.16 : -0.1) * out; return sum + (0.0031 - 0.0004 * i) * bell(out, 0.022, 0.019) * (ridge(d - lean, 0.0042) + 0.7 * ridge(d + 0.009 + lean * 0.6, 0.004)); }, 0) * face;
-  const dart = -0.0011 * bell(Math.abs(turn) - (0.63 + 0.7 * (y - 1.03)), 0, 0.035) * smooth(1.108, 1.085, y), arm = 0.0032 * bell(Math.abs(turn), 0.88, 0.34) * ridge(y - 1.103 + 0.034 * (Math.abs(turn) - 0.95), 0.005) + 0.0024 * bell(Math.abs(turn), 1.0, 0.3) * ridge(y - 1.088 + 0.05 * (Math.abs(turn) - 0.95), 0.005);
+  const pulls = BUTTONS.reduce((sum, b, i) => { const d = y - b, out = Math.abs(x), lean = (i % 2 ? 0.16 : -0.1) * out; return sum + (0.0031 - 0.0004 * i) * bell(out, 0.022, 0.019) * (ridge(d - lean, 0.0052) + 0.7 * ridge(d + 0.0105 + lean * 0.6, 0.005)); }, 0) * face;
+  const dart = -0.0011 * bell(Math.abs(turn) - (0.63 + 0.7 * (y - 1.03)), 0, 0.035) * smooth(1.108, 1.085, y), arm = 0.0034 * bell(Math.abs(turn), 0.92, 0.36) * ridge(y - 1.1015 + 0.03 * (Math.abs(turn) - 0.95), 0.0078) + 0.0027 * bell(Math.abs(turn), 1.02, 0.32) * ridge(y - 1.083 + 0.042 * (Math.abs(turn) - 0.95), 0.0078);
   // Über dem Gürtel bauscht sich das Tuch und legt sich in kleine Falten
   const tuck = 0.0036 * bell(y, 0.9585, 0.013) * (0.6 + fold(turn * 6.5 + 1.3 * Math.sin(turn * 2 + 1) + wild)) * (0.35 + 0.65 * side) + 0.0012 * smooth(0.931, 0.92, y) * fold(turn * 8 + wild);
   const waist = 0.0042 * rear ** 2 * bell(y, STRAP, 0.034) * fold(turn * 11 + (y - STRAP) * 14 * Math.sign(turn) + wild * 0.6) - 0.0016 * rear ** 3 * bell(y, STRAP, 0.012);

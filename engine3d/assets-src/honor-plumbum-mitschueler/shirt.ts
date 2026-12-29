@@ -25,15 +25,16 @@ const GAP = 0.13, near = (turn: number) => Math.min(turn, TAU - turn);
 const crest = (turn: number) => 1.2305 - 0.0105 * smooth(1.9, 0.25, near(turn));
 /** Kragen: innen der Steg, oben ein runder Umbruch, außen fällt das Blatt und läuft vorn in zwei Spitzen aus */
 export function buildCollar(paint: RGB): Net {
-  const net = new Net("kragen", paint), LEAF = 0.42;
-  panel(net, [76, 22], (u, v) => {
+  const net = new Net("kragen", paint), STAND = 0.33, LEAF = 0.53, ROLL = 0.0027;
+  panel(net, [76, 30], (u, v) => {
     const turn = mix(GAP, TAU - GAP, u), side = near(turn), top = crest(turn), wild = noise3(Math.sin(turn) * 4, v * 2, Math.cos(turn) * 4);
-    if (v <= LEAF) { const k = v / LEAF; return neck(turn, mix(1.199, top, smooth(0, 1, k) * 0.5 + k * 0.5), 0.0006 + 0.0016 * smooth(0.7, 1, k)); }
+    if (v <= STAND) { const k = v / STAND; return neck(turn, mix(1.199, top - ROLL, k), 0.0006 + 0.0012 * smooth(0.5, 1, k)); }
+    if (v <= LEAF) { const a = ((v - STAND) / (LEAF - STAND)) * Math.PI; return neck(turn, top - ROLL * (1 - Math.sin(a)), 0.0018 + ROLL * (1 - Math.cos(a))); }
     // Vorn am längsten, die Kante läuft schräg nach außen in eine Spitze, nach hinten wird das Blatt schmal
-    const k = (v - LEAF) / (1 - LEAF), tip = Math.max(0, 1 - (side - GAP) / 0.82) ** 1.6, fall = mix(0.0192, 0.0375, tip), y = top + 0.0016 * Math.sin(Math.min(1, k * 5) * Math.PI) - fall * k ** 1.12 + 0.0006 * wild, swing = turn + Math.sign(Math.PI - turn) * 0.36 * tip * k;
+    const k = (v - LEAF) / (1 - LEAF), tip = Math.max(0, 1 - (side - GAP) / 0.82) ** 1.6, fall = mix(0.0192, 0.0375, tip), y = top - ROLL - (fall - ROLL) * k ** 1.06 + 0.0006 * wild * smooth(0, 0.3, k), swing = turn + Math.sign(Math.PI - turn) * 0.36 * tip * k;
     // Das Blatt legt sich auf Schulter und Brust, statt hineinzufallen
-    const hang = neck(swing, Math.max(y, 1.2), 0.0024 + 0.0046 * smooth(0, 0.3, k) + 0.0024 * k), rest = onBody(swing, y, 0.0052 - 0.0014 * tip * k + 0.0012 * bell(k, 0.5, 0.3) * tip);
-    return hang.lerp(rest, smooth(-0.003, 0.003, Math.hypot(rest.x, rest.z) - Math.hypot(hang.x, hang.z))).setY(y);
+    const hang = neck(swing, Math.max(y, 1.2), 0.0018 + 2 * ROLL + 0.0024 * k), rest = onBody(swing, y, 0.0052 - 0.0014 * tip * k + 0.0012 * bell(k, 0.5, 0.3) * tip);
+    return hang.lerp(rest, smooth(0, 0.35, k) * smooth(-0.003, 0.003, Math.hypot(rest.x, rest.z) - Math.hypot(hang.x, hang.z))).setY(y);
   }, { thick: 0.0017, open: "us", anchor: 38 });
   return net;
 }
@@ -50,7 +51,7 @@ export function buildTie(paint: RGB): Net[] {
   panel(net, [18, 44], (u, v) => {
     const w = u * 2 - 1, wide = half(v), drop = 0.0118 * smooth(0.8, 1, v) * (1 - Math.abs(w)), y = mix(high, low + 0.0118, v) - drop, x = w * wide + 0.0011 * Math.sin(v * 5) * v;
     const dimple = -0.0034 * bell(w, 0, 0.34) * bell(v, 0.05, 0.14), bulge = 0.0034 * (1 - w * w) * smooth(0, 0.12, v) + 0.0012 * Math.sin(v * 7 + 0.6), crease = 0.0008 * fold(w * 3 + v * 6) * smooth(0.5, 0.05, v);
-    return v3(x, y, Math.max(chest(y) + 0.0022, mix(0.0545, 0.056, smooth(1.19, 1.15, y))) + 0.0012 + bulge + dimple + crease + 0.0028 * bell(y, 1.118, 0.014));
+    return v3(x, y, chest(y) + mix(0.0012, 0.0034, smooth(1.178, 1.135, y)) + bulge + dimple + crease + 0.0028 * bell(y, 1.118, 0.014));
   }, { thick: 0.0021, open: "us", anchor: 9 });
   // Schlaufe hinter dem Knoten: das Band, das unter dem Kragen verschwindet
   const band = new Net("krawattenband", paint);

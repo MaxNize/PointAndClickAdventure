@@ -79,23 +79,28 @@ type Hand = { add(l: Omit<Lock, "id" | "kick" | "sway" | "start" | "slim"> & Par
 /** Eine Stufe des Schnitts: Anzahl rundum, vorderster Winkel, wie tief sie an der Seite und im Nacken reicht */
 type Tier = { count: number; from: number; low: (near: number) => number; layer: number; width: number; kick: number };
 const TIERS: readonly Tier[] = [
-  { count: 13, from: 1.98, low: (n) => mix(1.334, 1.3005, smooth(2.0, 2.75, n)), layer: -0.001, width: 0.03, kick: 0 },
-  { count: 15, from: 1.8, low: (n) => mix(1.35, 1.318, smooth(1.85, 2.8, n)), layer: 0.0015, width: 0.035, kick: 0.0015 },
+  { count: 17, from: 1.98, low: (n) => mix(1.334, 1.3005, smooth(2.0, 2.75, n)), layer: -0.001, width: 0.031, kick: 0 },
+  { count: 17, from: 1.8, low: (n) => mix(1.35, 1.318, smooth(1.85, 2.8, n)), layer: 0.0015, width: 0.035, kick: 0.0015 },
   { count: 21, from: 1.16, low: (n) => (n < 1.86 ? 1.3665 : mix(1.362, 1.3435, smooth(1.86, 2.7, n))), layer: 0.004, width: 0.036, kick: 0.003 },
   { count: 19, from: 1.02, low: (n) => mix(1.392, 1.378, smooth(1.6, 2.8, n)), layer: 0.0068, width: 0.038, kick: 0.003 },
 ];
 /** Seite und Hinterkopf in vier Stufen, die unterste liegt im Nacken an */
-function crop({ add, between }: Hand): void {
-  const LOW = 30;
-  for (let i = 0; i < LOW; i++) { const a = 0.86 + ((i + 0.5) / LOW) * 2 * (Math.PI - 0.86), near = Math.min(a, 2 * Math.PI - a); add({ root: a, fall: a, to: near < 1.95 ? 1.374 : mix(1.345, 1.306, smooth(1.95, 2.7, near)) + (i % 3) * 0.003, width: 0.036, thick: 0.0035, layer: -0.0035, steps: 9, size: "under" }); }
+function crop(hand: Hand): void {
+  const { add, between } = hand, LOW = 30;
+  for (let i = 0; i < LOW; i++) { const a = 0.86 + ((i + 0.5) / LOW) * 2 * (Math.PI - 0.86), near = Math.min(a, 2 * Math.PI - a); add({ root: a, fall: a, to: near < 1.95 ? 1.374 : mix(1.345, 1.303, smooth(1.95, 2.7, near)) + (i % 3) * 0.003, width: 0.038, thick: 0.0035, layer: -0.003, steps: 9, size: "under", slim: 0.72 }); }
   for (const { count, from, low, layer, width, kick } of TIERS) for (let i = 0; i < count; i++) {
     const a = from + ((i + between(0.32, 0.68)) / count) * 2 * (Math.PI - from), near = Math.min(a, 2 * Math.PI - a), ends = low(near), lean = between(-0.05, 0.07), to = ends + between(-0.0045, 0.0045);
-    add({ root: a - 0.12, fall: a + lean, to, width: width * between(0.84, 1.12), thick: 0.0058, layer: layer + (i % 2) * 0.0012, kick: kick * between(0.3, 1.3), steps: 14, size: "wide", slim: 0.56, sway: between(-0.015, 0.015) });
+    add({ root: a - 0.12, fall: a + lean, to, width: width * between(0.84, 1.12), thick: 0.0058, layer: layer + (i % 2) * 0.0012, kick: kick * between(0.3, 1.3), steps: 14, size: "wide", slim: from > 1.7 ? 0.68 : 0.56, sway: between(-0.015, 0.015) });
     for (let k = 0; k < 2; k++) { const o = between(-0.12, 0.12); add({ root: a - 0.12 + o, fall: a + lean + o, to: to + between(-0.006, 0.012), width: between(0.007, 0.0125), thick: 0.0042, layer: layer + between(0.0022, 0.0042), kick: kick * between(0.4, 1.8), steps: 10, size: "mid", start: between(0.08, 0.45), sway: between(-0.02, 0.02) }); }
     if (i % 4 === 1) add({ root: a, fall: a + between(-0.05, 0.12), to: to - between(0, 0.005), width: 0.0012, thick: 0.0008, layer: layer + 0.0045, kick: kick + 0.002, steps: 9, size: "fine", sway: 0.03 });
   }
   // Vor dem Ohr ein kurzes, spitzes Stück
   for (const s of [-1, 1]) for (const [at, to, w] of [[1.17, 1.3475, 0.017], [1.08, 1.362, 0.015], [1.27, 1.358, 0.014]] as const) add({ root: s * (at - 0.1), fall: s * at, to, width: w, thick: 0.0045, layer: 0.0012, steps: 13, size: "mid", slim: 0.66 });
+}
+/** Nackenhaar: kurz, fein und dicht, so läuft der Schnitt weich aus */
+function nape({ add, between }: Hand): void {
+  const FINE = 34;
+  for (let i = 0; i < FINE; i++) { const a = 1.92 + ((i + between(0.2, 0.8)) / FINE) * 2 * (Math.PI - 1.92), near = Math.min(a, 2 * Math.PI - a); add({ root: a, fall: a + between(-0.05, 0.05), to: mix(1.3365, 1.2945, smooth(1.95, 2.75, near)) + between(-0.002, 0.007), width: between(0.008, 0.0135), thick: 0.0024, layer: -0.0025, start: 0.62, steps: 7, size: "mid", slim: 0.5 }); }
 }
 /** Pony, Büschel für Büschel: wohin die Spitze zeigt, wie tief sie reicht, wie breit das Büschel ist. Ungleich, weil selbst geschnitten */
 const FRINGE = [[-0.86, 1.387, 0.024], [-0.7, 1.399, 0.03], [-0.55, 1.412, 0.021], [-0.41, 1.4005, 0.033], [-0.25, 1.4165, 0.024], [-0.12, 1.4035, 0.034], [0.05, 1.4125, 0.02], [0.17, 1.3985, 0.035], [0.35, 1.411, 0.026], [0.47, 1.399, 0.031], [0.62, 1.407, 0.022], [0.75, 1.3945, 0.03], [0.93, 1.384, 0.024]] as const;
@@ -114,20 +119,20 @@ function crown({ add, between }: Hand): void {
   const COUNT = 26;
   for (let i = 0; i < COUNT; i++) { const a = ((i + between(0.2, 0.8)) / COUNT) * 2 * Math.PI, wide = i % 3 === 0; add({ root: a - 0.34, fall: a, to: between(1.415, 1.452), width: wide ? between(0.02, 0.028) : between(0.009, 0.014), thick: 0.0052, layer: between(0.006, 0.0092), kick: between(0, 0.004), steps: wide ? 12 : 10, size: wide ? "wide" : "mid", start: between(0.02, 0.1), slim: 0.5 }); }
 }
-/** Büschel am Wirbel: Spitze und Knick gegenüber dem Wirbel, in Millimetern. Es dreht sich mit dem Wirbel */
-const TUFT = [[-25, 31, 5, 6, 14, -5, 21], [-36, 22, 13, 5, 15, -7, 19], [-12, 26, -12, 9, 10, -3, 17], [-39, 12, -6, 3, 14, -3, 16], [-1, 17, -23, 8, 9, 2, 15], [-19, 20, 21, 7, 11, 3, 15]] as const;
+/** Büschel am Wirbel, in Millimetern: Wurzel neben dem Wirbel (seitlich, vor), Spitze gegenüber dem Wirbel, Breite, Dicke. Alle neigen sich zur selben Seite */
+const TUFT = [[0, 0, -25, 31.5, -22, 13, 7.5], [-6, 8, -36, 25, -9, 11, 6.5], [7, -7, -9, 27, -34, 11, 6.5], [-8, -3, -38, 14, -27, 11, 6], [6, 4, -13, 31, -10, 8, 5]] as const;
 function whorl({ stick, between }: Hand): void {
-  const at = onDome(POLE, 0.0005);
-  for (const [x, y, z, bx, by, bz, w] of TUFT) {
-    const tip = at.clone().add(v3(x, y, z).multiplyScalar(0.001)), bend = v3(bx, by, bz).multiplyScalar(0.00085), from = at.clone().add(v3(-x * 0.12, -4, -z * 0.12).multiplyScalar(0.001));
-    stick({ from, tip, bend, width: w * 0.001, thick: 0.0046, size: "blade", steps: 11 });
-    stick({ from, tip: at.clone().lerp(tip, between(0.7, 0.92)).add(v3(between(-0.007, 0.007), 0, between(-0.007, 0.007))), bend: bend.clone().multiplyScalar(1.1), width: w * 0.00045, thick: 0.0024, size: "blade", steps: 9 });
+  const at = onDome(POLE, 0), rise = v3(0.002, 0.0085, -0.001);
+  for (const [side, fore, x, y, z, width, thick] of TUFT) {
+    const from = onDome(POLE.clone().add(v3(side, 0, fore).multiplyScalar(0.0095)).normalize(), -0.002), tip = at.clone().add(v3(x, y, z).multiplyScalar(0.001));
+    stick({ from, tip, bend: rise, width: width * 0.001, thick: thick * 0.0005, size: "blade", steps: 11 });
+    stick({ from, tip: from.clone().lerp(tip, between(0.7, 0.88)).add(v3(-0.004, between(-0.003, 0.004), between(-0.009, 0.009))), bend: rise.clone().multiplyScalar(1.25), width: width * 0.0005, thick: thick * 0.0003, size: "blade", steps: 9 });
   }
-  for (const [x, y, z] of [[-31, 30, 2], [-9, 29, -16], [-40, 20, 9]] as const) stick({ from: at, tip: at.clone().add(v3(x, y, z).multiplyScalar(0.001)), bend: v3(0.004, 0.009, 0.003), width: 0.0013, thick: 0.0009, size: "fine", steps: 8 });
+  for (const [x, y, z] of [[-32, 28, -14], [-16, 30, -28], [-46, 13, -20]] as const) stick({ from: at, tip: at.clone().add(v3(x, y, z).multiplyScalar(0.001)), bend: rise, width: 0.0013, thick: 0.0009, size: "fine", steps: 8 });
 }
 /** Alles sitzt am Kopf: kurz genug, dass es nicht schwingt */
 export function buildHair(paint: RGB, head: number): FreshPart {
   const net = new Net("haar", paint), next = rng(41), hand: Hand = { add: (l) => grow(net, { kick: 0, sway: 0, start: 0, slim: 0.45, ...l, id: next() }), stick: (s) => shoot(net, { ...s, id: next() }), between: (a, b) => a + (b - a) * next() };
-  crop(hand); crown(hand); fringe(hand); whorl(hand);
+  crop(hand); nape(hand); crown(hand); fringe(hand); whorl(hand);
   return net.part([], () => [[head, 1]]);
 }
