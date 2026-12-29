@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-brauen",
+  "kind": "heat",
+  "foam": 3,
+  "restart": "all",
+  "max": 1,
+  "start": { "heat": 0.1, "flame": 1 },
+  "tauMs": 5000,
+  "backMs": 900,
+  "flames": [0.05, 0.32, 0.56, 0.85, 1.35],
+  "tray": [
+    { "item": "pilze" },
+    {
+      "item": "heilkraut",
+      "early": [{ "type": "say", "text": "Nein. Das habe ich nur einmal. Erst muss alles andere stimmen." }]
+    },
+    { "item": "heiltrank" },
+    { "item": "mondtau" }
+  ],
+  "harder": {
+    "by": 0.025,
+    "when": [{ "flag": "k1.r06.fehler-wunde" }, { "flag": "k1.r06.fehler-puls" }, { "flag": "k1.r06.fehler-haut" }]
+  },
+  "sway": {
+    "when": { "not": { "flag": "k1.r06.aufgabe" } },
+    "amp": 0.5,
+    "waves": [
+      { "ms": 7000, "part": 0.6, "shift": 0 },
+      { "ms": 4300, "part": 0.4, "shift": 1 }
+    ]
+  },
+  "easy": { "after": 2, "wider": 0.05, "pace": 0.7, "sway": 0.5 },
+  "calm": { "flames": [0.1, 0.34, 0.56, 0.8, 0.92], "tauMs": 350 },
+  "rounds": [
+    {
+      "from": 0.24,
+      "to": 0.46,
+      "holdMs": 1500,
+      "before": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r06.uebergekocht-2" },
+          "then": [{ "type": "say", "text": "Klein. Diesmal bleibt die Flamme klein." }]
+        },
+        { "type": "say", "text": "Zuerst das Feuer. Wie heiß soll es sein?" }
+      ]
+    },
+    {
+      "item": "heiltrank",
+      "from": 0.24,
+      "to": 0.46,
+      "cools": 0.1,
+      "load": 0.14,
+      "holdMs": 2500,
+      "before": [
+        { "type": "wait", "ms": 900 },
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r06.uebergekocht-2" },
+          "then": [{ "type": "say", "text": "Zuerst der Heiltrank." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": {
+                "any": [
+                  { "flag": "k1.r06.fehler-wunde" },
+                  { "flag": "k1.r06.fehler-puls" },
+                  { "flag": "k1.r06.fehler-haut" }
+                ]
+              },
+              "then": [{ "type": "say", "text": "Meine Hände zittern. Was stand noch auf den Zetteln?" }],
+              "else": [{ "type": "say", "text": "Das Feuer steht. Jetzt der Anfang: der Heiltrank." }]
+            }
+          ]
+        },
+        { "type": "wait", "ms": 300 }
+      ]
+    },
+    {
+      "item": "pilze",
+      "from": 0.24,
+      "to": 0.5,
+      "cools": 0.1,
+      "load": 0.3,
+      "holdMs": 6000,
+      "before": [
+        { "type": "wait", "ms": 900 },
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r06.uebergekocht-2" },
+          "then": [{ "type": "say", "text": "Als Nächstes die Pilze." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": {
+                "any": [
+                  { "flag": "k1.r06.fehler-wunde" },
+                  { "flag": "k1.r06.fehler-puls" },
+                  { "flag": "k1.r06.fehler-haut" }
+                ]
+              },
+              "then": [{ "type": "say", "text": "Meine Hände zittern. Was stand noch auf den Zetteln?" }],
+              "else": [{ "type": "say", "text": "Jetzt etwas, das Zeit braucht." }]
+            }
+          ]
+        },
+        { "type": "wait", "ms": 300 }
+      ],
+      "solved": [
+        {
+          "type": "if",
+          "cond": {
+            "all": [
+              { "not": { "flag": "k1.r06.aufgabe" } },
+              { "flag": "k1.r06.semper-weg" },
+              { "not": { "flag": "k1.r06.uebergekocht-2" } }
+            ]
+          },
+          "then": [{ "type": "say", "text": "Die Flamme zuckt wieder. Ich muss sie neu einstellen." }]
+        }
+      ],
+      "leave": { "all": [{ "not": { "flag": "k1.r06.aufgabe" } }, { "not": { "flag": "k1.r06.semper-weg" } }] }
+    },
+    {
+      "item": "mondtau",
+      "from": 0.18,
+      "to": 0.38,
+      "cools": 0,
+      "load": -0.12,
+      "holdMs": 2500,
+      "before": [
+        { "type": "wait", "ms": 900 },
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r06.uebergekocht-2" },
+          "then": [{ "type": "say", "text": "Jetzt der Mondtau." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": {
+                "any": [
+                  { "flag": "k1.r06.fehler-wunde" },
+                  { "flag": "k1.r06.fehler-puls" },
+                  { "flag": "k1.r06.fehler-haut" }
+                ]
+              },
+              "then": [{ "type": "say", "text": "Meine Hände zittern. Was stand noch auf den Zetteln?" }],
+              "else": [{ "type": "say", "text": "Fast still. Was schnell verfliegt, kommt spät." }]
+            }
+          ]
+        },
+        { "type": "wait", "ms": 300 }
+      ]
+    },
+    {
+      "item": "heilkraut",
+      "from": 0.24,
+      "to": 0.44,
+      "holdMs": 500,
+      "solved": [
+        { "type": "setFlag", "flag": "k1.r06.gebraut" },
+        { "type": "wait", "ms": 1800 },
+        { "type": "say", "text": "Honig, Erde, eine fremde Küche. So riecht es richtig." }
+      ],
+      "before": [
+        { "type": "wait", "ms": 900 },
+        { "type": "say", "text": "Klar bis auf den Grund. Jetzt darf das Kraut hinein." },
+        { "type": "wait", "ms": 300 }
+      ]
+    }
+  ],
+  "boiled": [
+    { "type": "setFlag", "flag": "k1.r06.schaum" },
+    { "type": "wait", "ms": 2300 },
+    { "type": "clearFlag", "flag": "k1.r06.schaum" },
+    {
+      "type": "if",
+      "cond": { "flag": "k1.r06.uebergekocht-2" },
+      "then": [{ "type": "say", "text": "Noch einmal. Das Kraut ist noch da." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k1.r06.uebergekocht-1" },
+          "then": [
+            { "type": "say", "text": "Wieder zu viel. Halt. Ruhig, Vita. Du weißt, was auf den Zetteln stand." },
+            { "type": "setFlag", "flag": "k1.r06.uebergekocht-2" }
+          ],
+          "else": [
+            { "type": "say", "text": "Es kocht über! Alles von vorn. Wenigstens habe ich das Kraut noch." },
+            { "type": "setFlag", "flag": "k1.r06.uebergekocht-1" }
+          ]
+        }
+      ]
+    },
+    { "type": "wait", "ms": 700 }
+  ],
+  "solved": [
+    { "type": "removeItem", "item": "heilkraut" },
+    { "type": "removeItem", "item": "heiltrank" },
+    { "type": "removeItem", "item": "mondtau" },
+    { "type": "removeItem", "item": "pilze" },
+    { "type": "addItem", "item": "starker-heiltrank" },
+    { "type": "wait", "ms": 400 }
+  ]
+}

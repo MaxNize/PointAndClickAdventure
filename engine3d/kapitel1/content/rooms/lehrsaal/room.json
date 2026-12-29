@@ -16,9 +16,24 @@
       [230, 780]
     ],
     "holes": [
-      [[360, 330], [625, 330], [625, 510], [360, 510]],
-      [[740, 360], [1260, 360], [1260, 480], [740, 480]],
-      [[1435, 355], [1665, 355], [1665, 485], [1435, 485]]
+      [
+        [360, 330],
+        [625, 330],
+        [625, 510],
+        [360, 510]
+      ],
+      [
+        [740, 360],
+        [1260, 360],
+        [1260, 480],
+        [740, 480]
+      ],
+      [
+        [1435, 355],
+        [1665, 355],
+        [1665, 485],
+        [1435, 485]
+      ]
     ]
   },
   "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 1030, "scale": 1 } },
@@ -411,16 +426,12 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
             "then": [
               {
                 "type": "if",
-                "cond": { "flag": "k1.r06.hitze" },
+                "cond": { "flag": "timing.r06-brauen.round.1" },
                 "then": [{ "type": "say", "text": "Kleine Bläschen am Rand. Es zieht." }],
                 "else": [{ "type": "say", "text": "Der große Kessel. „Nicht anfassen“ hat jemand umgedreht." }]
               }
@@ -445,11 +456,7 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
             "then": [
               {
@@ -469,60 +476,41 @@
                     "else": [
                       {
                         "type": "if",
-                        "cond": { "flag": "k1.r06.hitze" },
-                        "then": [{ "type": "startCutscene", "cutscene": "r06-kessel" }],
-                        "else": [
-                          {
-                            "type": "if",
-                            "cond": {
-                              "not": {
-                                "any": [
-                                  { "flag": "k1.r06.aufgabe" },
-                                  { "flag": "k1.r06.semper-allein" },
-                                  { "flag": "k1.r06.semper-weg" }
-                                ]
-                              }
-                            },
-                            "then": [
-                              { "type": "walkTo", "x": 1000, "y": 880 },
-                              { "type": "face", "facing": "left" },
-                              { "type": "startDialog", "dialog": "r06-semper-jetzt" },
-                              {
-                                "type": "if",
-                                "cond": {
-                                  "all": [{ "flag": "k1.r06.zusage" }, { "not": { "flag": "k1.r06.aufgabe" } }]
-                                },
-                                "then": [{ "type": "startCutscene", "cutscene": "r06-aufgabe" }]
-                              },
-                              { "type": "walkTo", "x": 650, "y": 560 },
-                              { "type": "face", "facing": "left" }
+                        "cond": {
+                          "not": {
+                            "any": [
+                              { "flag": "k1.r06.aufgabe" },
+                              { "flag": "k1.r06.semper-allein" },
+                              { "flag": "k1.r06.semper-weg" }
                             ]
-                          },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.uebergekocht-2" },
-                            "then": [{ "type": "say", "text": "Klein. Diesmal bleibt die Flamme klein." }]
-                          },
-                          { "type": "startDialog", "dialog": "raetsel-r06-spiel" },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.zu-heiss" },
-                            "then": [
-                              { "type": "startCutscene", "cutscene": "r06-uebergekocht" },
-                              { "type": "clearFlag", "flag": "k1.r06.zutat-1" },
-                              { "type": "clearFlag", "flag": "k1.r06.zutat-2" },
-                              { "type": "clearFlag", "flag": "k1.r06.zutat-3" },
-                              { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                              { "type": "clearFlag", "flag": "k1.r06.zu-heiss" },
-                              {
-                                "type": "if",
-                                "cond": { "flag": "k1.r06.uebergekocht-1" },
-                                "then": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-2" }],
-                                "else": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-1" }]
-                              }
-                            ],
-                            "else": [{ "type": "startCutscene", "cutscene": "r06-kessel" }]
                           }
+                        },
+                        "then": [
+                          { "type": "walkTo", "x": 1000, "y": 880 },
+                          { "type": "face", "facing": "left" },
+                          { "type": "startDialog", "dialog": "r06-semper-jetzt" },
+                          {
+                            "type": "if",
+                            "cond": { "all": [{ "flag": "k1.r06.zusage" }, { "not": { "flag": "k1.r06.aufgabe" } }] },
+                            "then": [{ "type": "startCutscene", "cutscene": "r06-aufgabe" }]
+                          },
+                          { "type": "walkTo", "x": 650, "y": 560 },
+                          { "type": "face", "facing": "left" }
+                        ]
+                      },
+                      { "type": "startTiming", "timing": "r06-brauen" },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "all": [
+                            { "not": { "flag": "k1.r06.aufgabe" } },
+                            { "flag": "timing.r06-brauen.round.3" },
+                            { "not": { "flag": "k1.r06.semper-weg" } }
+                          ]
+                        },
+                        "then": [
+                          { "type": "startCutscene", "cutscene": "r06-semper-geht" },
+                          { "type": "startTiming", "timing": "r06-brauen" }
                         ]
                       }
                     ]
@@ -587,11 +575,7 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
             "then": [{ "type": "say", "text": "Nicht in den Kessel. Wenn, dann zu ihm." }],
             "else": [
@@ -628,30 +612,9 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
-            "then": [
-              {
-                "type": "if",
-                "cond": { "not": { "flag": "k1.r06.hitze" } },
-                "then": [{ "type": "say", "text": "Erst das Feuer." }],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r06.zutat-1" },
-                    "then": [{ "type": "say", "text": "Davon ist genug darin." }],
-                    "else": [
-                      { "type": "setFlag", "flag": "k1.r06.zutat-1" },
-                      { "type": "startCutscene", "cutscene": "r06-kessel" }
-                    ]
-                  }
-                ]
-              }
-            ],
+            "then": [{ "type": "say", "text": "Erst das Feuer." }],
             "else": [{ "type": "say", "text": "Hier braucht das gerade niemand." }]
           }
         ],
@@ -659,79 +622,9 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
-            "then": [
-              {
-                "type": "if",
-                "cond": { "not": { "flag": "k1.r06.hitze" } },
-                "then": [{ "type": "say", "text": "Erst das Feuer." }],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r06.zutat-2" },
-                    "then": [{ "type": "say", "text": "Davon ist genug darin." }],
-                    "else": [
-                      {
-                        "type": "if",
-                        "cond": { "flag": "k1.r06.zutat-1" },
-                        "then": [
-                          { "type": "setFlag", "flag": "k1.r06.zutat-2" },
-                          { "type": "wait", "ms": 600 },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.aufgabe" },
-                            "then": [{ "type": "startCutscene", "cutscene": "r06-kessel" }],
-                            "else": [
-                              {
-                                "type": "if",
-                                "cond": { "not": { "flag": "k1.r06.semper-weg" } },
-                                "then": [
-                                  { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                                  { "type": "startCutscene", "cutscene": "r06-semper-geht" }
-                                ],
-                                "else": [
-                                  {
-                                    "type": "if",
-                                    "cond": { "flag": "k1.r06.uebergekocht-2" },
-                                    "then": [{ "type": "startCutscene", "cutscene": "r06-kessel" }],
-                                    "else": [
-                                      { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                                      {
-                                        "type": "say",
-                                        "text": "Die Flamme zuckt wieder. Ich muss sie neu einstellen."
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ],
-                        "else": [
-                          { "type": "startCutscene", "cutscene": "r06-uebergekocht" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-1" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-2" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-3" },
-                          { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                          { "type": "clearFlag", "flag": "k1.r06.zu-heiss" },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.uebergekocht-1" },
-                            "then": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-2" }],
-                            "else": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-1" }]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
+            "then": [{ "type": "say", "text": "Erst das Feuer." }],
             "else": [{ "type": "say", "text": "Hier braucht das gerade niemand." }]
           }
         ],
@@ -739,50 +632,9 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
-            "then": [
-              {
-                "type": "if",
-                "cond": { "not": { "flag": "k1.r06.hitze" } },
-                "then": [{ "type": "say", "text": "Erst das Feuer." }],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r06.zutat-3" },
-                    "then": [{ "type": "say", "text": "Davon ist genug darin." }],
-                    "else": [
-                      {
-                        "type": "if",
-                        "cond": { "flag": "k1.r06.zutat-2" },
-                        "then": [
-                          { "type": "setFlag", "flag": "k1.r06.zutat-3" },
-                          { "type": "startCutscene", "cutscene": "r06-kessel" }
-                        ],
-                        "else": [
-                          { "type": "startCutscene", "cutscene": "r06-uebergekocht" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-1" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-2" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-3" },
-                          { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                          { "type": "clearFlag", "flag": "k1.r06.zu-heiss" },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.uebergekocht-1" },
-                            "then": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-2" }],
-                            "else": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-1" }]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
+            "then": [{ "type": "say", "text": "Erst das Feuer." }],
             "else": [{ "type": "say", "text": "Hier braucht das gerade niemand." }]
           }
         ],
@@ -790,20 +642,9 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
-            "then": [
-              {
-                "type": "if",
-                "cond": { "all": [{ "flag": "k1.r06.hitze" }, { "flag": "k1.r06.zutat-3" }] },
-                "then": [{ "type": "startCutscene", "cutscene": "r06-gebraut" }],
-                "else": [{ "type": "say", "text": "Nein. Das habe ich nur einmal. Erst muss alles andere stimmen." }]
-              }
-            ],
+            "then": [{ "type": "say", "text": "Erst das Feuer." }],
             "else": [{ "type": "say", "text": "Hier braucht das gerade niemand." }]
           }
         ]
@@ -1496,10 +1337,7 @@
       "visibleIf": { "flag": "zeit.s1w20" },
       "verbs": {
         "look": [
-          {
-            "type": "say",
-            "text": "Er hält den Zettel mit beiden Händen fest, als könnte ihn jemand zurückverlangen."
-          }
+          { "type": "say", "text": "Er hält den Zettel mit beiden Händen fest, als könnte ihn jemand zurückverlangen." }
         ],
         "talk": [
           {
@@ -1876,11 +1714,7 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
             "then": [
               { "type": "startCutscene", "cutscene": "r06-gold" },
