@@ -38,7 +38,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 **`putz` tönt die Wand selbst, nicht das Licht.** So wirkt ein Raum aus einem früheren Kapitel frisch gekalkt, ohne neu zu backen, zum Beispiel mit `"putz": ["#c8ffe8", 1.4]`.
 
 - Der Wert wird je Farbkanal und linear mit der Farbe des Putzes malgenommen, wie der Regler `tint`. Er ist also nicht die Farbe, die man am Ende sieht: Der Putz ist rötlich, erst ein grünlicher Ton macht ihn gelblich. `["#ffffff", 1]` lässt ihn, wie er ist, auch gegen die `base`.
-- Er gilt für alles aus `putz` in Räumen mit `look.palette`, auch in denen, die in dieser Farbwelt gebacken sind. Andere Materialien bleiben, auch `stein`: Daraus ist zum Beispiel das Bettzeug.
+- Er gilt für alles aus `putz` in Räumen mit `look.palette`, auch für Böden (Platz, Lehrgang, Pflaster und Mauern der Tore), auch in denen, die in dieser Farbwelt gebacken sind. Andere Materialien bleiben, auch `stein`: Daraus ist zum Beispiel das Bettzeug.
 - Räume ohne `look.palette` bekommen keinen Ton, auch wenn sie neben einem getönten zu sehen sind. Türen gehören zwei Räumen und bleiben deshalb immer ungetönt, samt Schwelle.
 - Die gebackenen Abpraller kennen den Ton nicht. In Ecken bleibt ein Rest der alten Wandfarbe.
 - Im Mittel gibt der Putz höchstens 80 % des Lichts zurück (`palette.plaster-bright`). Neue Stufen entstehen dadurch nicht: Der Ton wird nirgends gerundet gespeichert.
