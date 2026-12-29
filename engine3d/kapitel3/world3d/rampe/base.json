@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "rampe",
+  "frame": {
+    "position": [400, 0, 200],
+    "rotationY": 0,
+    "height": 3.4,
+    "outline": [[0, 0], [1400, 0], [1400, 1000], [0, 1000]]
+  },
+  "cameras": {
+    "standard": {
+      "position": [3.5, 2.3, 8.4],
+      "target": [3.5, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 3.5, "deadZone": 0.5, "factor": 1 }
+    }
+  },
+  "passages": { "druckerei": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "rampe-kisten",
+      "at": [500, 110],
+      "grey": [{ "box": [1.4, 1.1, 0.8], "at": [0, 0.55, 0], "hotspot": "hotspot-kisten", "color": "#6b5236" }]
+    },
+    {
+      "id": "rampe-tor",
+      "at": [960, 24],
+      "grey": [{ "box": [2, 2.5, 0.16], "at": [0, 1.25, 0], "hotspot": "hotspot-tor", "color": "#3f3a38" }]
+    }
+  ],
+  "hotspots": {
+    "hotspot-kisten": { "node": "hotspot:hotspot-kisten" },
+    "hotspot-tor": { "node": "hotspot:hotspot-tor" }
+  }
+}

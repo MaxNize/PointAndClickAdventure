@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-raetsel-r03",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Drei Stellen, an denen ich hängen bleibe. Flur, Keller, Ausgang." }],
+      "options": [
+        {
+          "id": "helfer",
+          "text": "Die fragen, denen ich geholfen habe.",
+          "if": {
+            "any": [
+              { "flag": "rettung.dominae" },
+              { "flag": "rettung.fortuna" },
+              { "flag": "rettung.gloria" },
+              { "flag": "rettung.honor" },
+              { "flag": "rettung.placere" },
+              { "flag": "rettung.plus" },
+              { "flag": "rettung.salus" },
+              { "flag": "rettung.semper" },
+              { "flag": "rettung.venia" }
+            ]
+          },
+          "effects": [{ "type": "setFlag", "flag": "k3.r03.hilfe" }, { "type": "setFlag", "flag": "k3.r03.geloest" }],
+          "end": true
+        },
+        {
+          "id": "allein",
+          "text": "Allein gehen, auf Umwegen.",
+          "effects": [{ "type": "setFlag", "flag": "k3.r03.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Einfach loslaufen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r03.splitter" },
+            { "type": "setFlag", "flag": "k3.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k3.r03.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "falsch": {
+      "lines": [{ "speaker": "vita", "text": "So komme ich nicht einmal bis zur Treppe. Noch einmal." }],
+      "options": [
+        {
+          "id": "helfer",
+          "text": "Die fragen, denen ich geholfen habe.",
+          "if": {
+            "any": [
+              { "flag": "rettung.dominae" },
+              { "flag": "rettung.fortuna" },
+              { "flag": "rettung.gloria" },
+              { "flag": "rettung.honor" },
+              { "flag": "rettung.placere" },
+              { "flag": "rettung.plus" },
+              { "flag": "rettung.salus" },
+              { "flag": "rettung.semper" },
+              { "flag": "rettung.venia" }
+            ]
+          },
+          "effects": [{ "type": "setFlag", "flag": "k3.r03.hilfe" }, { "type": "setFlag", "flag": "k3.r03.geloest" }],
+          "end": true
+        },
+        {
+          "id": "allein",
+          "text": "Allein gehen, auf Umwegen.",
+          "effects": [{ "type": "setFlag", "flag": "k3.r03.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Einfach loslaufen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r03.splitter" },
+            { "type": "setFlag", "flag": "k3.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k3.r03.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

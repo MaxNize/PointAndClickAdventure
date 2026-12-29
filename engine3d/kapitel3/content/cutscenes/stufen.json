@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "stufen",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "atLeast": {
+          "count": 2,
+          "of": [
+            { "flag": "k1.r01.splitter" },
+            { "flag": "k1.r02.splitter" },
+            { "flag": "k1.r03.splitter" },
+            { "flag": "k1.r04.splitter" },
+            { "flag": "k1.r05.splitter" },
+            { "flag": "k1.r06.splitter" },
+            { "flag": "k1.r07.splitter" },
+            { "flag": "k1.r08.splitter" },
+            { "flag": "k2.r01.splitter" },
+            { "flag": "k2.r02.splitter" },
+            { "flag": "k2.r03.splitter" },
+            { "flag": "k2.r04.splitter" },
+            { "flag": "k2.r05.splitter" },
+            { "flag": "k2.r06.splitter" },
+            { "flag": "k2.r07.splitter" },
+            { "flag": "k2.r08.splitter" },
+            { "flag": "k2.r09.splitter" },
+            { "flag": "k2.r10.splitter" },
+            { "flag": "k3.r01.splitter" },
+            { "flag": "k3.r02.splitter" },
+            { "flag": "k3.r03.splitter" }
+          ]
+        }
+      },
+      "then": [{ "type": "setFlag", "flag": "k3.stufe.zwei" }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "atLeast": {
+          "count": 3,
+          "of": [
+            { "flag": "k1.r01.splitter" },
+            { "flag": "k1.r02.splitter" },
+            { "flag": "k1.r03.splitter" },
+            { "flag": "k1.r04.splitter" },
+            { "flag": "k1.r05.splitter" },
+            { "flag": "k1.r06.splitter" },
+            { "flag": "k1.r07.splitter" },
+            { "flag": "k1.r08.splitter" },
+            { "flag": "k2.r01.splitter" },
+            { "flag": "k2.r02.splitter" },
+            { "flag": "k2.r03.splitter" },
+            { "flag": "k2.r04.splitter" },
+            { "flag": "k2.r05.splitter" },
+            { "flag": "k2.r06.splitter" },
+            { "flag": "k2.r07.splitter" },
+            { "flag": "k2.r08.splitter" },
+            { "flag": "k2.r09.splitter" },
+            { "flag": "k2.r10.splitter" },
+            { "flag": "k3.r01.splitter" },
+            { "flag": "k3.r02.splitter" },
+            { "flag": "k3.r03.splitter" }
+          ]
+        }
+      },
+      "then": [{ "type": "setFlag", "flag": "k3.stufe.drei" }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "atLeast": {
+          "count": 4,
+          "of": [
+            { "flag": "k1.r01.splitter" },
+            { "flag": "k1.r02.splitter" },
+            { "flag": "k1.r03.splitter" },
+            { "flag": "k1.r04.splitter" },
+            { "flag": "k1.r05.splitter" },
+            { "flag": "k1.r06.splitter" },
+            { "flag": "k1.r07.splitter" },
+            { "flag": "k1.r08.splitter" },
+            { "flag": "k2.r01.splitter" },
+            { "flag": "k2.r02.splitter" },
+            { "flag": "k2.r03.splitter" },
+            { "flag": "k2.r04.splitter" },
+            { "flag": "k2.r05.splitter" },
+            { "flag": "k2.r06.splitter" },
+            { "flag": "k2.r07.splitter" },
+            { "flag": "k2.r08.splitter" },
+            { "flag": "k2.r09.splitter" },
+            { "flag": "k2.r10.splitter" },
+            { "flag": "k3.r01.splitter" },
+            { "flag": "k3.r02.splitter" },
+            { "flag": "k3.r03.splitter" }
+          ]
+        }
+      },
+      "then": [{ "type": "setFlag", "flag": "k3.stufe.vier" }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "atLeast": {
+          "count": 9,
+          "of": [
+            { "flag": "k1.r01.splitter" },
+            { "flag": "k1.r02.splitter" },
+            { "flag": "k1.r03.splitter" },
+            { "flag": "k1.r04.splitter" },
+            { "flag": "k1.r05.splitter" },
+            { "flag": "k1.r06.splitter" },
+            { "flag": "k1.r07.splitter" },
+            { "flag": "k1.r08.splitter" },
+            { "flag": "k2.r01.splitter" },
+            { "flag": "k2.r02.splitter" },
+            { "flag": "k2.r03.splitter" },
+            { "flag": "k2.r04.splitter" },
+            { "flag": "k2.r05.splitter" },
+            { "flag": "k2.r06.splitter" },
+            { "flag": "k2.r07.splitter" },
+            { "flag": "k2.r08.splitter" },
+            { "flag": "k2.r09.splitter" },
+            { "flag": "k2.r10.splitter" },
+            { "flag": "k3.r01.splitter" },
+            { "flag": "k3.r02.splitter" },
+            { "flag": "k3.r03.splitter" },
+            { "not": { "flag": "rettung.dominae" } },
+            { "not": { "flag": "rettung.fall" } },
+            { "not": { "flag": "rettung.fortuna" } },
+            { "not": { "flag": "rettung.gloria" } },
+            { "not": { "flag": "rettung.honor" } },
+            { "not": { "flag": "rettung.placere" } },
+            { "not": { "flag": "rettung.plus" } },
+            { "not": { "flag": "rettung.regina" } },
+            { "not": { "flag": "rettung.salus" } },
+            { "not": { "flag": "rettung.semper" } },
+            { "not": { "flag": "rettung.venia" } }
+          ]
+        }
+      },
+      "then": [{ "type": "setFlag", "flag": "k3.stufe.neun" }]
+    }
+  ]
+}

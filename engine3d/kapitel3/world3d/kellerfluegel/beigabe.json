@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "passages": { "kellerraum": { "how": "blende", "ms": 900 }, "rampe": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "kellerfluegel-labortuer",
+      "at": [82, 900],
+      "grey": [
+        {
+          "box": [0.12, 2.3, 1.2],
+          "at": [0, 1.15, 0],
+          "hotspot": "hotspot-labortuer",
+          "part": "k3-labortuer",
+          "color": "#6a4d38"
+        }
+      ]
+    },
+    {
+      "id": "kellerfluegel-gang-hinaus",
+      "at": [900, 64],
+      "grey": [
+        {
+          "box": [1.3, 2.4, 0.12],
+          "at": [0, 1.2, 0],
+          "hotspot": "hotspot-gang-hinaus",
+          "part": "k3-gang-hinaus",
+          "color": "#23303a"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-labortuer": { "node": "hotspot:hotspot-labortuer" },
+    "hotspot-gang-hinaus": { "node": "hotspot:hotspot-gang-hinaus" }
+  },
+  "parts": {
+    "k3-labortuer": { "drives": [{ "do": "show", "node": "part:k3-labortuer" }] },
+    "k3-gang-hinaus": { "drives": [{ "do": "show", "node": "part:k3-gang-hinaus" }] }
+  }
+}

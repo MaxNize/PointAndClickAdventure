@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "s5w10-buero",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Vita. Du musst dich nicht setzen. Du setzt dich ja doch." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Du lächelst anders als im ersten Jahr. Ich frage mich, wem du jetzt zulächelst."
+        }
+      ],
+      "options": [{ "id": "weiter", "text": "Und was machen Sie dann?", "next": "splitter" }]
+    },
+    "splitter": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Keine Sorge. Ich schreibe nur auf, was ohnehin geschieht." },
+        { "speaker": "ordo-cera-kommunikator", "text": "Hier. Eine Förderung. Wie immer." }
+      ],
+      "options": [
+        {
+          "id": "einstecken",
+          "text": "Einstecken.",
+          "effects": [{ "type": "addItem", "item": "splitter" }],
+          "next": "genommen"
+        },
+        { "id": "liegen", "text": "Liegen lassen.", "next": "liegen" }
+      ]
+    },
+    "genommen": {
+      "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Siehst du. Manches bleibt doch beim Alten." }],
+      "options": [
+        { "id": "gehen", "text": "Gehen.", "effects": [{ "type": "setFlag", "flag": "k3.ordo" }], "end": true }
+      ]
+    },
+    "liegen": {
+      "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Den lässt du liegen." }],
+      "options": [
+        { "id": "gehen", "text": "Gehen.", "effects": [{ "type": "setFlag", "flag": "k3.ordo" }], "end": true }
+      ]
+    }
+  }
+}

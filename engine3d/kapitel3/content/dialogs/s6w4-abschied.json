@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-abschied",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Du hast dein Bett gemacht." },
+        { "speaker": "vita", "text": "Mache ich doch immer." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Nein." }
+      ],
+      "options": [
+        { "id": "leid", "text": "Es tut mir leid.", "next": "ende" },
+        { "id": "bleiben", "text": "Nichts sagen und dableiben.", "next": "ende" }
+      ]
+    },
+    "ende": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Er würde es dir ausreden. Ich halte dir die Tür auf." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Dann friere ich hier. Gute Nacht, Vita." }
+      ],
+      "options": [
+        { "id": "gehen", "text": "Gehen.", "effects": [{ "type": "setFlag", "flag": "k3.abschied" }], "end": true }
+      ]
+    }
+  }
+}

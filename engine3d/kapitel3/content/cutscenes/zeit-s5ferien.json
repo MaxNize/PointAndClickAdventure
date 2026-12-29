@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s5ferien",
+  "steps": [
+    { "type": "clearFlag", "flag": "zeit.s4w20" },
+    { "type": "clearFlag", "flag": "zeit.s2w14" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "tag.abend" },
+    { "type": "setFlag", "flag": "zeit.s5ferien" },
+    { "type": "say", "text": "Die erste Nacht der Ferien." }
+  ]
+}

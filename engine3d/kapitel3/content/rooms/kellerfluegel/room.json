@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "kellerfluegel",
+  "parts": {
+    "k3-labortuer": { "visibleIf": { "flag": "kapitel3.begonnen" } },
+    "k3-gang-hinaus": { "visibleIf": { "flag": "kapitel3.begonnen" } }
+  },
+  "hotspots": {
+    "hotspot-labortuer": {
+      "name": "Letzte Tür",
+      "walkTo": { "x": 190, "y": 900 },
+      "facing": "left",
+      "exit": {
+        "room": "kellerraum",
+        "spawn": "start",
+        "if": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
+        "else": [{ "type": "say", "text": "Da nicht. Nicht heute Nacht." }]
+      },
+      "verbs": { "look": [{ "type": "say", "text": "Die letzte Tür." }] }
+    },
+    "hotspot-gang-hinaus": {
+      "name": "Gang geradeaus",
+      "walkTo": { "x": 900, "y": 260 },
+      "facing": "back",
+      "exit": {
+        "room": "rampe",
+        "spawn": "start",
+        "if": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.geloest" }] },
+        "else": [{ "type": "say", "text": "Dort geht es hinaus. Noch nicht." }]
+      },
+      "verbs": { "look": [{ "type": "say", "text": "Von dort kommt Wind." }] }
+    },
+    "hotspot-treppe": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinauf in die Halle." }] },
+      "exit": { "if": { "flag": "zeit.s5ferien" }, "else": [{ "type": "say", "text": "Zurück? Nein." }] }
+    }
+  }
+}
