@@ -4,9 +4,9 @@ import type { SourcePart } from "../kit/import/read.ts";
 
 /** Dreiecke je Teil. Der Kittel ist seine größte Fläche und trägt mit dem Haar den Umriss. */
 const SHARE: Readonly<Record<string, number>> = {
-  haar: 9880,
+  haar: 15_000, salz: 800,
   gesicht: 5200, mund: 1200, auge: 800, iris: 1100, strich: 900, lidfalte: 160, braue: 160, glanz: 160,
-  haut: 3600, unterarm: 700, mantel: 17_000, innen: 2400, revers: 2200, tasche: 2400, taschenfutter: 300, aermel: 5200, umschlag: 3000, weste: 2200, hemd: 1300, schal: 1600, leder: 700, messing: 700, hose: 3400, schuh: 2900, sohle: 800,
+  haut: 3600, unterarm: 700, mantel: 16_200, innen: 2400, revers: 2200, tasche: 2400, taschenfutter: 300, aermel: 5200, umschlag: 3000, weste: 2200, hemd: 1300, schal: 1600, leder: 700, messing: 700, hose: 3400, schuh: 2900, sohle: 800,
 };
 /** Unter Haar, Weste und Kittel sieht man nichts */
 type At = (x: number, y: number, z: number) => boolean;
