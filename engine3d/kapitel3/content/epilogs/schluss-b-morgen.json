@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-morgen",
+  "pictures": {
+    "stadt": {
+      "figures": [
+        { "figure": "haus-1", "shades": [{ "as": "outline" }] },
+        { "figure": "turm-1", "shades": [{ "as": "outline" }] },
+        { "figure": "haus-2", "shades": [{ "as": "outline" }] },
+        { "figure": "turm-2", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "rest": {
+      "figures": [
+        { "figure": "mauer", "shades": [{ "as": "filled" }] },
+        { "figure": "kessel", "shades": [{ "as": "filled" }] },
+        { "figure": "wagen", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "tresor": {
+      "figures": [
+        { "figure": "alte-frau", "shades": [{ "as": "filled" }] },
+        { "figure": "tresor", "shades": [{ "as": "outline" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "stadt", "text": "Am Morgen war alles weg, was sich jemand gewünscht hatte." },
+    { "picture": "rest", "text": "Was jemand gemacht hatte, stand noch." },
+    { "picture": "tresor", "text": "Eine alte Frau sagte „wir“. Es nickte niemand." }
+  ],
+  "after": []
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-fortuna",
+  "pictures": {
+    "arbeit": {
+      "figures": [
+        { "figure": "fortuna", "shades": [{ "as": "filled" }] },
+        { "figure": "ding", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [{ "picture": "arbeit", "text": "Fortuna Cuprum wettet, dass das Dach hält. Er setzt sich darunter." }],
+  "after": []
+}

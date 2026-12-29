@@ -62,6 +62,7 @@
     { "do": "interact", "target": "hotspot-brief", "verb": "use" },
     { "do": "exit", "target": "hotspot-tuer" },
     { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" },
+    { "do": "choose", "option": "alles" },
     { "do": "choose", "option": "a" }
   ],
   "expect": {

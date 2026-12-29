@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-a-platz",
+  "pictures": { "platz": { "figures": [{ "figure": "vita", "shades": [{ "as": "filled" }] }] } },
+  "steps": [{ "picture": "platz", "text": "Ewig ist sehr aufgeräumt." }],
+  "after": []
+}

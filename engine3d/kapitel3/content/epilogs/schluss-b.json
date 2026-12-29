@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b",
+  "pictures": { "haende": { "figures": [{ "figure": "mann", "shades": [{ "as": "filled" }] }] } },
+  "steps": [{ "picture": "haende", "text": "Seine Hände bleiben zu." }],
+  "after": []
+}
