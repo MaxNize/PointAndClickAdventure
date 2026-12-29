@@ -1,7 +1,7 @@
 // Klang. Was ein Raum hören lässt, steht in world3d/<raum>/sounds.json (README, „Klang“). Zeitgeber sind die
 // Phasen der Räume, `footstep`, `interactionStarted`, `transit` und die Ereignisse des Kerns. Vor dem ersten Klick
 // klingt nichts, Mischpult und Klänge entstehen aber schon beim Laden.
-import { Vector3 } from "three/webgpu";
+import { Vector3, type Object3D } from "three/webgpu";
 import { isSplitter } from "@engine/core/interaction/items/held.ts";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { browserStorage } from "../../app/graphicsStore.ts";
@@ -12,6 +12,8 @@ import type { Feature } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { createBank } from "./bank.ts";
 import { beatOf } from "./beat.ts";
+import { createCaptions, hasCaptions } from "./captions/index.ts";
+import { listenFrom } from "./ear.ts";
 import { soundBoard, type Note } from "./board.ts";
 import { cueFor, doorNames, interactionNames, passed, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
 import { nextHall } from "./halls.ts";
@@ -23,18 +25,16 @@ import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
 import { createSwitches } from "./switched.ts";
 import { titleGate } from "../../ui/title/gate.ts";
 
-type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; /** Eingestellte Lautstärke je Dauerklang */ gains: Map<string, number>; turns: Map<string, number>; switched: ReturnType<typeof createSwitches>; hall: boolean };
+type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; /** Eingestellte Lautstärke je Dauerklang */ gains: Map<string, number>; /** Ort je Dauerklang, solange er klingt */ spots: Map<string, Vector3>; turns: Map<string, number>; switched: ReturnType<typeof createSwitches>; hall: boolean };
 /** Andere Figuren treten leiser auf als Lio */
 const OTHERS = 0.6;
-/** Mitte zwischen Kamera und Lio: Was Lio erreicht, wird lauter, die Richtung bleibt die des Bildes. */
-const EAR = 0.45, HEAD = 1.5;
 
 type How = Pick<Note, "gain" | "rate" | "delay">;
 const tuned = ({ def }: { def: Pick<Cue["def"], "gain"> }, n: number, { gain = 1, rate = 1, delay = 0 }: How = {}) => ({ gain: def.gain * gain, delay, rate: rate * (1 + (((n * 5) % 7) - 3) * 0.008) });
 
 const sound: Feature = (ctx) => {
   const { stage, settings, events, host } = ctx, { runtime } = host;
-  const bank = createBank(), floorAt = createFloorFinder(), shots = createOneShots(runtime, events);
+  const bank = createBank(), floorAt = createFloorFinder(), shots = createOneShots(runtime, events), captions = createCaptions(ctx);
   const rooms = new Map<string, RoomState>(), waiting: RoomState[] = [];
   let mixer: Mixer | undefined, fresh = true, count = 0;
   /** In diesem Bild wurde ein Gegenstand abgelehnt, weil die Höchstmenge erreicht ist. */
@@ -51,17 +51,19 @@ const sound: Feature = (ctx) => {
   /** Hinter dem Titel sind die Räume still, nur die Oberfläche klingt. Mit der Blende ins Spiel blenden auch ihre Dauerklänge auf. */
   const covered = () => covers(titled, titleGate.view.phase), heardIn = (r: RoomState): Hearing => (covered() ? "off" : hearing.of(r.room.id));
   /** Einmal abspielen. `at` geht vor dem Ort aus sounds.json. */
-  const strike = (r: RoomState, cue: Cue | undefined, at?: Vector3, how?: How) => {
+  const strike = (r: RoomState, cue: Cue | undefined, at?: Vector3, how?: How, who?: string) => {
     const heard = heardIn(r);
-    if (!mixer || !cue || heard === "off") return;
-    const clips = bank.get(cue.def.sound);
-    if (!clips) return;
-    const o = at ? undefined : objectOf(r.room, cue);
+    if (!cue || heard === "off") return;
+    const o = at ? undefined : objectOf(r.room, cue), spot = at ?? (o && centerOf(o));
     // Wie bei Schleifen: Durch die geschlossene Tür dringt nur, was einen Ort hat. Die Standuhr bleibt in ihrem Saal.
-    if (heard === "shut" && !at && !o) return;
+    if (heard === "shut" && !spot) return;
+    // Der Text steht auch, wenn der Ton aus ist oder noch rechnet.
+    captions.hit(r.room.id, cue, spot, who);
+    const clips = mixer && bank.get(cue.def.sound);
+    if (!clips) return;
     const n = count++;
     // Fassung und Tonhöhe wechseln der Reihe nach statt zufällig, damit ein Durchlauf wiederholbar klingt.
-    return mixer.play(r.room.id, clips[n % clips.length]!, { ...tuned(cue, n, how), at: at ?? (o && centerOf(o)) });
+    return mixer!.play(r.room.id, clips[n % clips.length]!, { ...tuned(cue, n, how), at: spot });
   };
   const active = () => rooms.get(stage.active.id)!;
   /** Klang der Oberfläche: ohne Ort, im Hall des Raums, in dem man steht */
@@ -95,7 +97,7 @@ const sound: Feature = (ctx) => {
     titleGate.subscribe(() => { if (titleGate.view.phase === "opening") start(); }),
     keepSettings(settings, browserStorage()),
     settings.subscribe(() => { mixer?.setMaster(loudness(settings.values)); mixer?.setMusic(settings.values.music ? 1 : 0); }),
-    events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors.filter((f) => r.room.drives.isOn("sounds", f.key)), world), world, { gain: actor === PLAYER ? 1 : OTHERS }); }),
+    events.on("footstep", ({ actor, world }) => { const r = active(); strike(r, floorAt(r.room, r.cues.floors.filter((f) => r.room.drives.isOn("sounds", f.key)), world), world, { gain: actor === PLAYER ? 1 : OTHERS }, actor); }),
     events.on("interactionStarted", ({ target, verb, item }) => { const r = active(); strike(r, cueFor(r.cues, ...interactionNames(target, item ?? verb, full))); }),
     runtime.events.on("error", ({ code }) => { if (code === "inventory.quest-limit") full = true; }),
     events.on("transit", (e) => hearing.through(e, (name, here, beyond) => { const r = rooms.get(here)!; strike(r, cueFor(r.cues, ...doorNames(name, beyond))); })),
@@ -116,20 +118,25 @@ const sound: Feature = (ctx) => {
     if (def.phase !== undefined || Math.abs(gain - r.gains.get(key)!) > 1e-4) { voice.setGain(gain, 0.1); r.gains.set(key, gain); }
     if (def.phase !== undefined) voice.setRate(0.55 + 0.45 * level);
   }
+  /** Wie laut ein Dauerklang gerade sein soll. Durch die Tür dringt nur, was einen Ort hat. Raumton und Musik bleiben, wo sie sind. */
+  function wanted({ room: { drives } }: RoomState, { key, def }: Cue, heard: Hearing, placed: boolean) {
+    const through = heard === "open" || (heard !== "off" && placed), level = def.phase === undefined ? 1 : drives.phase(def.phase).level;
+    return { level, gain: through && drives.isOn("sounds", key) ? def.gain * level * soundBoard.level(key) : 0 };
+  }
+  /** Wo ein Dauerklang steht. Ton oder Text fragt zuerst, dann gilt der Ort für beide, bis der Klang verstummt. */
+  const spotOf = ({ spots }: RoomState, key: string, o: Object3D) => spots.get(key) ?? spots.set(key, centerOf(o)).get(key)!;
+  const silence = ({ voices, spots }: RoomState, key: string, seconds: number) => { voices.get(key)?.stop(seconds); voices.delete(key); spots.delete(key); };
   function loops(r: RoomState, heard: Hearing) {
-    const { drives } = r.room, music = r.cues.music;
+    const { music } = r.cues;
     for (const cue of music ? [...r.cues.loops, music] : r.cues.loops) {
-      // Durch die Tür dringt nur, was einen Ort hat. Raumton und Musik bleiben, wo sie sind.
-      const isMusic = cue === music, o = isMusic ? undefined : objectOf(r.room, cue);
-      const through = heard === "open" || (heard !== "off" && o !== undefined);
-      const level = cue.def.phase === undefined ? 1 : drives.phase(cue.def.phase).level;
-      const gain = through && drives.isOn("sounds", cue.key) ? cue.def.gain * level * soundBoard.level(cue.key) : 0;
-      const voice = r.voices.get(cue.key);
-      if (voice && gain < 1e-3) { voice.stop(hearing.fade(isMusic ? 2.5 : 0.6)); r.voices.delete(cue.key); continue; }
-      if (voice) { follow(r, cue, voice, gain, level); continue; }
-      r.gains.set(cue.key, gain);
-      const clip = gain >= 1e-3 ? bank.get(cue.def.sound)?.[0] : undefined;
-      if (clip) r.voices.set(cue.key, mixer!.play(r.room.id, clip, { gain, loop: true, fadeIn: isMusic ? 4 : 0.8, music: isMusic, ...(o ? { at: centerOf(o) } : {}), ...(cue.def.phase === undefined ? {} : { rate: 0.55 + 0.45 * level }) }));
+      const { key, def } = cue, isMusic = cue === music, o = isMusic ? undefined : objectOf(r.room, cue), { level, gain } = wanted(r, cue, heard, o !== undefined);
+      if (gain < 1e-3) { silence(r, key, hearing.fade(isMusic ? 2.5 : 0.6)); continue; }
+      if (o) captions.loop(r.room.id, cue, () => spotOf(r, key, o));
+      const voice = r.voices.get(key), clip = mixer && bank.get(def.sound)?.[0];
+      if (voice) follow(r, cue, voice, gain, level);
+      if (voice || !clip) continue;
+      r.gains.set(key, gain);
+      r.voices.set(key, mixer!.play(r.room.id, clip, { gain, loop: true, fadeIn: isMusic ? 4 : 0.8, music: isMusic, ...(o ? { at: spotOf(r, key, o) } : {}), ...(def.phase === undefined ? {} : { rate: 0.55 + 0.45 * level }) }));
     }
   }
 
@@ -148,17 +155,10 @@ const sound: Feature = (ctx) => {
     const { drives } = r.room;
     for (const cue of r.cues.switched) if (r.switched(cue.key, drives.isOn("sounds", cue.key), drives.time, { after: cue.block.after, fresh }) && near) shots.add(strike(r, cue));
   }
-
-  const ear = new Vector3(), look = new Vector3();
-  function listen(m: Mixer) {
-    const player = soundBoard.atCamera ? undefined : ctx.actor(PLAYER)?.root.position;
-    ear.copy(ctx.camera.position);
-    if (player) ear.lerp(look.copy(player).setY(player.y + HEAD), EAR);
-    m.setListener(ear, ctx.camera.getWorldDirection(look));
-  }
+  const near = () => (soundBoard.atCamera ? undefined : ctx.actor(PLAYER)?.root.position); // Zu wem das Ohr rückt
   return {
     room(room) {
-      const state: RoomState = { room, cues: planRoom(room.world), voices: new Map(), gains: new Map(), turns: new Map(), switched: createSwitches(), hall: false };
+      const state: RoomState = { room, cues: planRoom(room.world), voices: new Map(), gains: new Map(), spots: new Map(), turns: new Map(), switched: createSwitches(), hall: false };
       rooms.set(room.id, state);
       if (waiting.push(state) === 1) queueMicrotask(request);
       return {
@@ -169,24 +169,25 @@ const sound: Feature = (ctx) => {
         },
       };
     },
-    update() {
-      if (mixer) listen(mixer);
+    update({ dt }) {
+      if (mixer) listenFrom(mixer, ctx.camera, near(), hasCaptions(stage.active.world));
       for (const name of soundBoard.ordered()) void bank.want(name);
       if (ready) nextHall(rooms.values(), ready, bank);
       for (const r of rooms.values()) {
         const heard = hearing.of(r.room.id);
         beats(r);
         switches(r, heard === "open" || heard === "door");
-        if (!mixer) continue;
-        mixer.setHearing(r.room.id, heard, hearing.seconds);
+        mixer?.setHearing(r.room.id, heard, hearing.seconds);
         if (!covered()) loops(r, heard);
       }
       soundBoard.flush(mixer?.ctx.currentTime, called);
+      captions.update(dt);
       fresh = full = false;
       hearing.done();
     },
     dispose() {
       offs.forEach((off) => off());
+      captions.dispose();
       window.removeEventListener("pointerdown", start, true);
       window.removeEventListener("keydown", onKey, true);
       document.removeEventListener("visibilitychange", onVisible);
