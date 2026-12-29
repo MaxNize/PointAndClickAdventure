@@ -7,7 +7,14 @@
     "height": 3.4,
     "outline": [[0, 0], [1200, 0], [1200, 1000], [0, 1000]]
   },
-  "cameras": { "standard": { "position": [3, 2.3, 7.5], "target": [3, 1.2, 1], "fov": 34 } },
+  "cameras": {
+    "standard": {
+      "position": [3, 2.3, 8],
+      "target": [3, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 3, "deadZone": 0.5, "factor": 1 }
+    }
+  },
   "passages": { "tore": { "how": "blende", "ms": 900 } },
   "assets": [
     {

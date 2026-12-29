@@ -9,10 +9,10 @@
   },
   "cameras": {
     "standard": {
-      "position": [5, 2.3, 9.5],
+      "position": [5, 2.3, 11],
       "target": [5, 1.2, 1],
       "fov": 34,
-      "follow": { "center": 5, "deadZone": 1, "factor": 0.6 }
+      "follow": { "center": 5, "deadZone": 1, "factor": 1 }
     }
   },
   "passages": { "zimmer": { "how": "blende", "ms": 900 }, "lehrgang": { "how": "blende", "ms": 900 } },

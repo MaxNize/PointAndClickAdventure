@@ -9,10 +9,10 @@
   },
   "cameras": {
     "standard": {
-      "position": [7, 2.3, 11.5],
+      "position": [7, 2.3, 12],
       "target": [7, 1.2, 1],
       "fov": 34,
-      "follow": { "center": 7, "deadZone": 1, "factor": 0.6 }
+      "follow": { "center": 7, "deadZone": 1, "factor": 1 }
     }
   },
   "passages": {

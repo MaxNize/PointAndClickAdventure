@@ -9,10 +9,10 @@
   },
   "cameras": {
     "standard": {
-      "position": [8, 2.3, 12],
+      "position": [8, 2.3, 12.5],
       "target": [8, 1.2, 1],
       "fov": 34,
-      "follow": { "center": 8, "deadZone": 1, "factor": 0.6 }
+      "follow": { "center": 8, "deadZone": 1, "factor": 1 }
     }
   },
   "passages": { "halle": { "how": "blende", "ms": 900 } },

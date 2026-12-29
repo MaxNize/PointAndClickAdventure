@@ -9,10 +9,10 @@
   },
   "cameras": {
     "standard": {
-      "position": [6, 2.3, 10.5],
+      "position": [6, 2.3, 11.5],
       "target": [6, 1.2, 1],
       "fov": 34,
-      "follow": { "center": 6, "deadZone": 1, "factor": 0.6 }
+      "follow": { "center": 6, "deadZone": 1, "factor": 1 }
     }
   },
   "passages": { "zimmer": { "how": "blende", "ms": 900 } },
