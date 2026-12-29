@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w20-geburtstag",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Achtzehn! Ich bin seit fünf wach und durfte dich nicht wecken."
+        },
+        { "speaker": "vita", "text": "Wer hat das verboten?" },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich. Es war furchtbar. Hier." }
+      ]
+    }
+  }
+}

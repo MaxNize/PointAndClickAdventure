@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "vorspann",
+  "name": "Vorspann",
+  "walkable": { "outer": [[80, 240], [720, 240], [720, 680], [80, 680]] },
+  "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 680, "scale": 1 } },
+  "spawns": { "start": { "x": 400, "y": 500, "facing": "front" } },
+  "hotspots": {},
+  "onEnter": [
+    { "type": "startCutscene", "cutscene": "s3w1-vorspann" },
+    { "type": "startCutscene", "cutscene": "zeit-s3w1" },
+    { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "id": "zimmer",
+  "parts": {
+    "s4w2-kiste": { "visibleIf": { "flag": "zeit.s4w2" } },
+    "s3w17-scherben": { "visibleIf": { "all": [{ "flag": "zeit.s3w17" }, { "not": { "flag": "k2.w17.lampe" } }] } },
+    "s3w17-lampe-gold": { "visibleIf": { "flag": "k2.w17.lampe" } },
+    "s4w20-brief": { "visibleIf": { "all": [{ "flag": "zeit.s4w20" }, { "flag": "k2.w20.box" }] } }
+  },
+  "hotspots": {
+    "hotspot-kiste": {
+      "name": "Kiste",
+      "walkTo": { "x": 560, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s4w2" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Hemden, Federn, ein Paar Handschuhe. Alles ist gefaltet." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r04.geloest" },
+            "then": [{ "type": "say", "text": "Mehr steht nicht darin." }],
+            "else": [
+              { "type": "startDialog", "dialog": "raetsel-r04" },
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r04.geloest" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.splitter.jetzt" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                      { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                    ]
+                  },
+                  { "type": "addItem", "item": "notizbuch-bruder" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-scherben": {
+      "name": "Scherben",
+      "walkTo": { "x": 860, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s3w17" }, { "not": { "flag": "k2.w17.lampe" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Glas auf dem Boden. Ihre Lampe. Die hat sie jeden Abend geputzt." }]
+      }
+    },
+    "hotspot-lampe-gold": {
+      "name": "Reginas Lampe",
+      "walkTo": { "x": 860, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "flag": "k2.w17.lampe" },
+      "verbs": { "look": [{ "type": "say", "text": "Wie neu. Nur golden." }] }
+    },
+    "hotspot-brief": {
+      "name": "Brief unter der Tür",
+      "walkTo": { "x": 180, "y": 110 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w20" }, { "flag": "k2.w20.box" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Umschlag. Jemand hat ihn unter der Tür durchgeschoben." }],
+        "take": [
+          { "type": "setFlag", "flag": "k2.ende" },
+          { "type": "say", "text": "Kein Name darunter. Nur Tinte." },
+          { "type": "endGame" }
+        ]
+      }
+    },
+    "hotspot-schublade": {
+      "visibleIf": { "flag": "kapitel2.begonnen" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Meine Schublade. Ganz hinten liegt Mamas Box." }],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w20" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.w20.box" },
+                "then": [{ "type": "say", "text": "Jetzt ist die Schublade leer." }],
+                "else": [
+                  { "type": "setFlag", "flag": "k2.w20.box" },
+                  { "type": "addItem", "item": "brief-der-eltern" },
+                  { "type": "say", "text": "Heute darf ich. Ein Brief, in Mutters Schrift." },
+                  { "type": "say", "text": "Unter der Tür raschelt etwas." }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Noch nicht. Ich hab’s versprochen." }]
+          }
+        ]
+      }
+    },
+    "hotspot-tuer-korridor": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Tür zum Korridor." }] },
+      "exit": {
+        "if": {
+          "any": [
+            { "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.w1.erzaehlt" }] },
+            { "all": [{ "flag": "zeit.s4w1" }, { "flag": "k2.bruder.erzaehlt" }] }
+          ]
+        },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w17" }, { "flag": "k2.w17.lampe" }] },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s3w20" },
+              { "type": "changeRoom", "room": "lehrsaal", "spawn": "von-lehrgang" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s4w2" }, { "flag": "k2.r04.geloest" }] },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "zeit-s4w4" },
+                  { "type": "changeRoom", "room": "wachgang", "spawn": "start" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "zeit.s4w9" }, { "flag": "k2.verdacht" }] },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "zeit-s4w10" },
+                      { "type": "changeRoom", "room": "lehrgang", "spawn": "von-treppe" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "zeit.s4w20" },
+                        "then": [{ "type": "say", "text": "Heute gehe ich nirgends mehr hin." }],
+                        "else": [{ "type": "say", "text": "Erst reden wir zu Ende." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "flag": "zeit.s3w1" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Sie hat schon ausgepackt." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w1.erzaehlt" },
+            "then": [
+              { "type": "say", "text": "Geh schon vor. Ich komme nach.", "speaker": "regina-aurum-zimmerpartnerin" }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "s3w1-erzaehlt" },
+              { "type": "setFlag", "flag": "k2.w1.erzaehlt" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "flag": "zeit.s3w17" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sie faltet ein Blatt zusammen. Es passt kaum noch in die Tasche." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w17.lampe" },
+            "then": [{ "type": "say", "text": "Mir geht es gut.", "speaker": "regina-aurum-zimmerpartnerin" }],
+            "else": [
+              { "type": "startDialog", "dialog": "s3w17-lampe" },
+              { "type": "setFlag", "flag": "k2.w17.lampe" },
+              { "type": "say", "text": "Siehst du? Wie neu.", "speaker": "regina-aurum-zimmerpartnerin" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "flag": "zeit.s4w1" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sie ist vor mir da. Der Koffer steht zu neben dem Bett." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.bruder.erzaehlt" },
+            "then": [
+              {
+                "type": "say",
+                "text": "In der Halle steht jetzt eine Statue von ihm. Ich war noch nicht dort.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "s4w1-bruder" },
+              { "type": "setFlag", "flag": "k2.bruder.erzaehlt" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "flag": "zeit.s4w2" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Sie sieht die Kiste nicht an." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Ich bin bis zu den Handschuhen gekommen.",
+            "speaker": "regina-aurum-zimmerpartnerin"
+          }
+        ]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "flag": "zeit.s4w9" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Sie lässt die Tür nicht aus den Augen." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.verdacht" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Fang bei denen an, die still geworden sind.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "s4w9-verdacht" },
+              { "type": "setFlag", "flag": "k2.verdacht" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w20" }, { "flag": "rettung.regina" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Sie hält etwas hinter dem Rücken." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w20.geburtstag" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Der rechte kommt zum Neunzehnten.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "s4w20-geburtstag" },
+              { "type": "setFlag", "flag": "k2.w20.geburtstag" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w20-noten",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Eine Eins in Alchemie. In Schlaf eine Fünf, so wie du aussiehst."
+        },
+        {
+          "speaker": "iuvare-sal-professor-alchemie",
+          "text": "Und heute ist dein Tag, habe ich gehört. Achtzehn. Gute Zahl. Teilbar."
+        }
+      ]
+    }
+  }
+}

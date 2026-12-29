@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "holzkeil",
+  "name": "Holzkeil",
+  "description": "Genau das, was eine Tür nicht mag.",
+  "type": "quest",
+  "maxCount": 1
+}

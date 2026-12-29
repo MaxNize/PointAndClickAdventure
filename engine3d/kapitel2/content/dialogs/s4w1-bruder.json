@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w1-bruder",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Vita. Setz dich. Oder bleib stehen. Ich weiß nicht, wie man das macht."
+        },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Mein Bruder ist heilig geworden. Im Herbst, beim Beten. So steht es da."
+        }
+      ]
+    }
+  }
+}

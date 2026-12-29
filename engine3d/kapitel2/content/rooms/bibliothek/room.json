@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "bibliothek",
+  "hotspots": {
+    "hotspot-tuer-lehrgang": { "verbs": { "look": [{ "type": "say", "text": "Die Tür zum Lehrgang." }] } },
+    "hotspot-regale": { "verbs": { "look": [{ "type": "say", "text": "Regale bis unter die Decke." }] } },
+    "hotspot-lageplan": {
+      "verbs": { "look": [{ "type": "say", "text": "Der Lageplan. Den kann ich auswendig." }] }
+    },
+    "hotspot-schild": { "verbs": { "look": [{ "type": "say", "text": "„Ruhe.“ Zweimal unterstrichen." }] } },
+    "hotspot-pult": { "verbs": { "look": [{ "type": "say", "text": "Ihr Pult. Jeder Stift liegt gerade." }] } }
+  },
+  "characters": [
+    {
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 960,
+      "y": 510,
+      "facing": "front",
+      "walkTo": { "x": 1210, "y": 600 },
+      "visibleIf": { "any": [{ "flag": "zeit.s4w10" }, { "flag": "zeit.s4w15" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Pergament. Die Bibliothekarin." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w15" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.befragt" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Die Bibliothek schließt gleich.",
+                    "speaker": "fabula-membrana-bibliothekarin"
+                  }
+                ],
+                "else": [
+                  { "type": "startDialog", "dialog": "raetsel-r10" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r10.befragt" },
+                    "then": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.splitter.jetzt" },
+                        "then": [
+                          { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                          { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                        ]
+                      },
+                      { "type": "say", "text": "Ich habe alles aufgeschrieben." }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "s4w10-fabula" },
+              { "type": "setFlag", "flag": "k2.w10.fabula" },
+              { "type": "startCutscene", "cutscene": "s4w10-verdaechtige" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

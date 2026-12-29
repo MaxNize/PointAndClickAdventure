@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "korridor",
+  "hotspots": {
+    "hotspot-tuer-zimmer": { "verbs": { "look": [{ "type": "say", "text": "Unser Zimmer." }] } },
+    "hotspot-treppe": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinunter in den Lehrgang." }] },
+      "exit": { "if": { "flag": "kapitel2.begonnen" }, "else": [{ "type": "say", "text": "Jetzt nicht." }] }
+    }
+  }
+}
