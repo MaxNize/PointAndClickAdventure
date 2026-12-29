@@ -100,10 +100,14 @@ test("FA-E-34: Feste Flags kürzen jede Art von Bedingung, ohne ihren Wert zu ä
 });
 
 test("FA-E-34: Die Kapitel gelten nacheinander: Kein Inhalt setzt oder löscht das Flag eines Kapitels, nur dessen Anfang", () => {
-  const { world, files } = loadGame(GAMES.kapitel2), sinces = world.sinces.map(String), texts = Object.entries(files);
-  assert.equal(sinces.join(" und "), "kapitel1.begonnen und kapitel2.begonnen");
-  assert.deepEqual([loadGame(GAMES.kapitel1).world.sinces, loadGame(GAMES.hauptspiel).world.sinces], [["kapitel1.begonnen"], []]);
-  const changes = (json: unknown): string[] => (typeof json !== "object" || json === null ? [] : [...("type" in json && "flag" in json && sinces.includes(String(json.flag)) ? [`${String(json.type)} ${String(json.flag)}`] : []), ...Object.values(json).flatMap(changes)]);
-  // Die Anfänge beider Kapitel, dazu der Endstand von Kapitel 1 im Anfang von Kapitel 2
-  assert.deepEqual(texts.flatMap(([, json]) => changes(json)).sort(), ["setFlag kapitel1.begonnen", "setFlag kapitel1.begonnen", "setFlag kapitel2.begonnen"]);
+  const chapters: string[] = [];
+  for (const game of Object.values(GAMES)) {
+    const { world, files } = loadGame(game), sinces = world.sinces.map(String);
+    const changes = (json: unknown): string[] => (typeof json !== "object" || json === null ? [] : [...("type" in json && "flag" in json && sinces.includes(String(json.flag)) ? [`${String(json.type)} ${String(json.flag)}`] : []), ...Object.values(json).flatMap(changes)]);
+    // Der Anfang jedes Kapitels setzt sein eigenes Flag und dazu die aller Kapitel darunter, sonst fasst sie nichts an.
+    const starts = sinces.flatMap((_, top) => sinces.slice(0, top + 1).map((name) => `setFlag ${name}`));
+    assert.deepEqual(Object.values(files).flatMap(changes).sort(), starts.sort(), sinces.join(", "));
+    if (sinces.length > chapters.length) chapters.splice(0, chapters.length, ...sinces);
+  }
+  assert.deepEqual(chapters.slice(0, 3), [1, 2, 3].map((n) => `kapitel${n}.begonnen`));
 });
