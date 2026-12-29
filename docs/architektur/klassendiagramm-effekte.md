@@ -50,7 +50,7 @@ classDiagram
     class EffectHandlers {
         <<Registry>>
         if, setFlag, clearFlag, addItem, removeItem, pickUp, wait, say, endGame, changeRoom, startDialog
-        walkTo, face, playAnimation, startCutscene
+        walkTo, face, playAnimation, startCutscene, startClock, stopClock
         Handler(ctx, effect, spawn)
     }
     class figures {
@@ -63,6 +63,10 @@ classDiagram
         core/effects/cutscene/cutscene.ts
         playCutscene, clickSkips
         cutsceneAt, cutsceneStartError (FA-DEV-14)
+    }
+    class clock {
+        <<Handler>>
+        core/effects/clock/clock.ts: startClock, stopClock (FA-E-65)
     }
     class changeRoom {
         <<Handler>>
@@ -94,6 +98,7 @@ classDiagram
     EffectHandlers *-- startDialog
     EffectHandlers *-- figures
     EffectHandlers *-- startCutscene
+    EffectHandlers *-- clock
     figures ..> GameState : player, figures, animating, actorMoved
     figures ..> Blocker : walkTo bis Ankunft, playAnimation eine duration
     startCutscene ..|> Blocker : skip und finish spulen den inneren Läufer vor
@@ -103,6 +108,7 @@ classDiagram
     DialogSession *-- EffectRunner : über spawn, Zeilen als say, Effekte von Knoten und Option, finish bis zur Auswahl
     DialogSession ..> GameState : state.dialog, schließt bei roomEntered und endGame
     changeRoom ..> GameState : room, Spawn, roomEntered, danach onEnter
+    clock ..> GameState : state.clocks und Flags der Uhr
     pickUp ..> World : addItem, danach taken-Flag
     World ..> MaxCountOf : Höchstmenge (FA-G-07)
     Runtime ..> MaxCountOf : maxCount aus aktuellem Inhalt
