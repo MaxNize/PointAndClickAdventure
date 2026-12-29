@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s4w15",
+  "steps": [
+    { "type": "clearFlag", "flag": "zeit.s4w13" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s4w15" },
+    { "type": "say", "text": "Woche 15" }
+  ]
+}

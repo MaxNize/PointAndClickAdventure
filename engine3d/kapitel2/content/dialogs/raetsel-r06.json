@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r06",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Heute hat er nicht gerüttelt." },
+        { "speaker": "vita", "text": "Sie soll nur nicht ganz zufallen." }
+      ],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Tinte, Wasserhahn, Glocke. Und dann der Keil.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r06.eigen" },
+            { "type": "setFlag", "flag": "k2.r06.geloest" }
+          ],
+          "end": true
+        },
+        {
+          "id": "falsch",
+          "text": "Nur die Tinte verschütten.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r06.misslungen" }],
+          "end": true
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r06.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r06.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

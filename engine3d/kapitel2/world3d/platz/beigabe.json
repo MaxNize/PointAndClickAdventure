@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "platz-menge",
+      "at": [3840, 700],
+      "grey": [
+        {
+          "box": [5, 1.1, 0.9],
+          "at": [0, 0.55, 0],
+          "hotspot": "hotspot-menge",
+          "part": "s4w16-menge",
+          "color": "#2f2b36"
+        }
+      ]
+    }
+  ],
+  "hotspots": { "hotspot-menge": { "node": "hotspot:hotspot-menge" } }
+}

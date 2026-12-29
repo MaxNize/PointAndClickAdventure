@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w10-fides",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Fides? Nichts Neues heute?" },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Nicht hier, sie sehen alles." }
+      ]
+    }
+  }
+}
