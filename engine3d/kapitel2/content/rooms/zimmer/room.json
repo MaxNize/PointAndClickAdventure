@@ -482,10 +482,10 @@
     },
     {
       "character": "regina-aurum-zimmerpartnerin",
-      "x": 660,
+      "x": 585,
       "y": 230,
       "facing": "front",
-      "walkTo": { "x": 560, "y": 340 },
+      "walkTo": { "x": 690, "y": 340 },
       "visibleIf": { "flag": "zeit.s4w2" },
       "verbs": {
         "look": [{ "type": "say", "text": "Regina. Sie sieht die Kiste nicht an." }],
