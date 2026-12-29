@@ -81,7 +81,7 @@ export type Actors = {
   refresh(): void;
   /** Stellt alle Figuren eines Raums an ihre Platzierung, Lio nur mit `player`. Mit `"walked"` läuft er sein letztes Stück selbst aus. */
   reset(room: string, options?: { player?: boolean | "walked" }): void;
-  /** Lio wendet sich dem Ziel einer Aktion zu, mit `afar` ganz. Eine Figur blickt nur ohne `afar` zurück, sonst wirkte es wie entdeckt. */
+  /** Lio wendet sich dem Ziel einer Aktion zu, mit `afar` ganz. Eine Figur blickt dabei nur ohne `afar` zurück. Spricht er, sehen ihn trotzdem alle an (`say`). */
   faceTarget(target: string, afar?: boolean): void;
   /**
    * Tauscht den Körper der Spielfigur, vor dem Kapitel (Titel). `view("player")` und ihr `root` bleiben dieselben, Regie, Klang
