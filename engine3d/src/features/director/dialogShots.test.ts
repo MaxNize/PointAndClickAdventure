@@ -2,12 +2,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MathUtils } from "three";
-import type { Point } from "@engine/core/schema/index.ts";
+import type { Point, Room } from "@engine/core/schema/index.ts";
 import type { RoomCamera } from "../../world/schema.ts";
 import { ASPECT } from "../../world/standardView.ts";
 import { content, worlds } from "../../world/kapitel1Stage.ts";
 import { everythingSaid } from "../../world/kapitel1Talks.ts";
-import { PLAYER_SPEAKER, shotName, withPartner } from "./dialogShots.ts";
+import { PLAYER_SPEAKER, shotName, talksOf, withPartner } from "./dialogShots.ts";
 
 /** Wo jemand waagerecht im Bild steht, −1 links bis 1 rechts, `undefined` hinter der Kamera */
 function across({ position: [x, , z], target: [tx, , tz], fov }: RoomCamera, [px, pz]: Point): number | undefined {
@@ -36,6 +36,13 @@ test("FA-E-37: Reicht das Drehen nicht, wird das Bild weiter, und wer nicht hine
   inside(view, [0, -2], [1.6, -2]);
   assert.equal(withPartner(VIEW, [0, -2], [4, -2]), undefined);
   assert.equal(withPartner(VIEW, [0, -2], [0.5, 2]), undefined, "hinter der Kamera");
+});
+
+test("FA-E-37, FA-E-85: Wer ein Zeitspiel beginnt, behält seine Ansichten auch im Gespräch ohne Zeitdruck", () => {
+  const verbs = { talk: [{ type: "if", cond: { flag: "x" }, then: [{ type: "startTiming", timing: "klopfen" }], else: [{ type: "startDialog", dialog: "plausch" }] }], use: [{ type: "startTiming", timing: "gibt-es-nicht" }] };
+  const room = { characters: [{ character: "kolben", x: 3, y: 4, walkTo: { x: 1, y: 2 }, verbs }] } as unknown as Room, seat = { partner: "kolben", stand: [1, 2], at: [3, 4] };
+  assert.deepEqual(talksOf(room, undefined, new Map([["klopfen", { def: { calm: "klopfen-ruhig" } }]])), [{ dialog: "klopfen-ruhig", ...seat }, { dialog: "plausch", ...seat }]);
+  assert.deepEqual(talksOf(room), [{ dialog: "plausch", ...seat }]);
 });
 
 /** Hier steht das Gegenüber zu weit neben der Spielfigur: Beide passten nur mit einer eigenen Kamera ins Bild. */

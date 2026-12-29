@@ -1,6 +1,6 @@
 # Zeitspiele im Raum
 
-Ein Zeitspiel ist „im Takt rühren“ (FA-E-63) oder „zuschauen und rufen“ (FA-E-64). Regeln, Zeiten und Texte gehören zum Inhalt des Spiels. Hier steht nur, wo und womit man es sieht: im Abschnitt `timings` der `szenen.json` des Raums, unter der Kennung des Zeitspiels. Ein neues Zeitspiel am Kessel braucht keinen Code. Der Spielkern startet noch keine Zeitspiele, bis dahin zeigt der Raum davon nichts.
+Ein Zeitspiel ist „im Takt rühren“ (FA-E-63) oder „zuschauen und rufen“ (FA-E-64). Regeln, Zeiten und Texte gehören zum Inhalt des Spiels. Hier steht nur, wo und womit man es sieht: im Abschnitt `timings` der `szenen.json` des Raums, unter der Kennung des Zeitspiels. Ein neues Zeitspiel am Kessel braucht keinen Code.
 
 ```json fragment
 { "schemaVersion": 1,
@@ -59,5 +59,3 @@ Einmalige Klänge stehen als Zuruf in `sounds.json`: `<zeitspiel>-hit`, `-miss`,
 | Das Zeitspiel gibt es | `room3d.timing-unknown` |
 | Runden, Blasen und Art passen zum Zeitspiel | `room3d.timing-rounds` |
 | Jeder Fehler des Zeitspiels steht unter `acts` | `room3d.timing-act` |
-
-Die letzten drei prüft das System, sobald der Spielkern Zeitspiele lädt.

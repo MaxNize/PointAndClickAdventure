@@ -1,10 +1,6 @@
-// Zeit eines Klicks für den Kern (FA-E-63): `after` in den Befehlen `hit` und `call`, Millisekunden seit dem letzten `tick`.
+// Verschiebung eines Zeitspiels in seinem Raum (FA-E-63): So lange braucht das Bild auf den Schirm, um so viel zählt ein Klick früher.
+// Aus ihr und dem Zeitstempel des Klicks macht src/engine/render/Timing/pace.ts das `after` der Befehle `hit` und `call`.
 import type { Room3D } from "./schema.ts";
 
-/** Weiter weg vom letzten Bild liegt kein echter Klick, das ist dann eine andere Uhr. */
-const EARLIEST = -100, LATEST = 300;
-
-/** Verschiebung eines Zeitspiels in diesem Raum, ohne eigenes Bild keine */
+/** `lagMs` aus den Daten des Raums, ohne eigenes Bild keine Verschiebung */
 export const lagOf = ({ timings }: Pick<Room3D, "timings">, timing: string) => timings[timing]?.lagMs ?? 0;
-/** `stamp`: `event.timeStamp`. `frameAt`: `document.timeline.currentTime` des Bildes, in dem der Kern zuletzt Zeit bekam */
-export const afterOf = (stamp: number, frameAt: number, lagMs: number) => Math.min(LATEST, Math.max(EARLIEST, stamp - frameAt)) - lagMs;

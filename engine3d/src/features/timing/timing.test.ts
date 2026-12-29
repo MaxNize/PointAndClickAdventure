@@ -7,7 +7,7 @@ import { LEVEL as POT_LEVEL } from "../../../assets-src/kessel-dreibein/pot.ts";
 import { GAMES } from "../../../tools/lib/games.mjs";
 import { createRoomDrives, type PhaseHit } from "../../world/drives.ts";
 import { loadGame } from "../../world/loadGame.ts";
-import { afterOf, lagOf } from "../../world/timingStamp.ts";
+import { lagOf } from "../../world/timingStamp.ts";
 import { poseOf } from "../director/scenes/glide.ts";
 import { approach } from "./camera.ts";
 import { calmApproach, checkApproach } from "./check.ts";
@@ -127,7 +127,6 @@ test("FA-E-63: Der Schaumkranz lässt bei ein und zwei Fehlern jede Blase frei",
   assert.ok(startOf(0.35, 0.9) > startOf(0.35, 1.03));
 });
 
-test("FA-E-63: Aus der Zeit eines Klicks wird `after`, begrenzt und um die Verzögerung des Bildes früher", () => {
+test("FA-E-63: Die Verzögerung des Bildes kommt aus den Daten des Raums, ohne eigenes Bild gibt es keine", () => {
   assert.deepEqual([lagOf(room, "r03-ruehren"), lagOf(room, "gibt-es-nicht")], [50, 0]);
-  assert.deepEqual([afterOf(1020, 1000, 50), afterOf(1020, 1000, 0), afterOf(9000, 1000, 50), afterOf(0, 1000, 50)], [-30, 20, 250, -150]);
 });

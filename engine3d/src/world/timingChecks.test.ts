@@ -13,7 +13,7 @@ const CALL = { ...VIEW, stir: { turnSec: 1, startSec: 1, swapSec: 1 }, acts: { s
 const parse = (view: object) => fragmentSchema.safeParse({ schemaVersion: 1, timings: { spiel: view } });
 const PLAIN = { schemaVersion: 1, id: "spiel", foam: 3, calm: "ruhig", boiled: [], solved: [] };
 const RULES = {
-  beat: timing.parse({ ...PLAIN, kind: "beat", windowMs: 300, easy: { after: 2, pace: 0.7, windowMs: 400 }, rounds: [{ slotMs: 1000, slots: "x-", listen: 1, times: 1, calm: "start" }] }),
+  beat: timing.parse({ ...PLAIN, kind: "beat", windowMs: 300, easy: { after: 2, pace: 0.7, windowMs: 400 }, rounds: [{ slotMs: 1000, slots: "-x", listen: 1, times: 1, calm: "start" }] }),
   call: timing.parse({ ...PLAIN, kind: "call", deadlineMs: 4000, stayMs: 1000, againMs: 3000, easy: { after: 2, deadlineMs: 7000 }, calls: [{ id: "halt", text: "Halt!" }], rounds: [{ act: "schief", call: "halt", leadMs: 3000, showMs: 150, calm: "start" }] }),
 };
 function codes(view: object, rules?: Timing): string[] {
