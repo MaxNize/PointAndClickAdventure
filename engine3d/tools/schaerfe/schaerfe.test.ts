@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { PerspectiveCamera, Vector3 } from "three";
-import { contrasts, finestPoint, FOOTPRINTS, pointAt } from "./pattern.ts";
+import { MATERIAL_NAMES } from "../../src/materials/names.ts";
+import { ROOT } from "../lib/alias.mjs";
+import { patternFiles, patternKey, TABLE } from "./key.mjs";
+import { contrasts, finestPoint, FOOTPRINTS, pointAt, SKIP } from "./pattern.ts";
 import { rate } from "./rate.ts";
 import { look, SCREEN, type Row, type Tri } from "./rooms.ts";
 
@@ -26,7 +32,7 @@ test("FA-E-38: Mustergröße: feines Korn, weiches Rauschen, scharfe Fugen auf w
 });
 
 test("FA-E-38: Mustergröße zwischen den gemessenen Entfernungen, ganz nah wächst der Punkt mit", () => {
-  const points = FOOTPRINTS.map((_, i) => 8 - i);
+  const points = FOOTPRINTS.map((_, i) => Math.max(1, 8 - i));
   assert.equal(pointAt(points, 0.25), 16);
   assert.equal(pointAt(points, 1), 7);
   assert.ok(pointAt(points, 1.5) < 7 && pointAt(points, 1.5) > 6);
@@ -46,4 +52,25 @@ test("FA-E-38: Urteil: grobe Wand, freigegebenes Blech, Kleinteil, Bildtextur na
   const coarse = FOOTPRINTS.map(() => 4), { rated, unknown } = rate([row("putz"), row("stein"), row("nietenstahl-wand"), row("putz", 0.001), row("tapete", 0.1, { texel: 0.01 }), row("tapete", 0.1, { texel: 0.004 }), row("neu")], { putz: coarse, stein: FOOTPRINTS.map(() => 1), "nietenstahl-wand": coarse });
   assert.deepEqual(rated.map((r) => `${r.material} ${r.verdict}`).sort(), ["nietenstahl-wand hinweis", "putz grob", "putz klein", "stein fein", "tapete fein", "tapete grob"]);
   assert.deepEqual(unknown, ["neu"]);
+});
+
+test("FA-E-38: Übersprungen wird nur, was keine Zeichnung hat, alles andere steht in muster.json", () => {
+  const skipped = MATERIAL_NAMES.filter((name) => SKIP.test(name) && !/^(leuchten|figur)/.test(name));
+  assert.deepEqual(skipped.sort(), ["bild", "glas", "glas-alt", "glas-rauch", "glas-splitter", "himmel", "schnitt", "wasser"]);
+  const { points } = JSON.parse(fs.readFileSync(TABLE, "utf8")) as { points: Record<string, number[]> };
+  assert.deepEqual(MATERIAL_NAMES.filter((name) => !SKIP.test(name) && points[name]?.length !== FOOTPRINTS.length), []);
+});
+
+test("FA-E-38: Der Schlüssel folgt jeder Rezeptdatei, nur nicht denen der Figuren", (t) => {
+  const source = path.join(ROOT, "src/materials"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "schaerfe-")), files = patternFiles();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const f of fs.readdirSync(source)) if (f.endsWith(".ts")) fs.copyFileSync(path.join(source, f), path.join(dir, f));
+  const recipes = fs.readdirSync(source).filter((f) => /^recipes.*\.ts$/.test(f)), before = patternKey(dir);
+  assert.equal(before, patternKey());
+  assert.deepEqual(recipes.filter((f) => !files.includes(f)), ["recipes-figur.ts", "recipes-stoff.ts"]);
+  const changes = (f: string) => { const file = path.join(dir, f), old = fs.readFileSync(file); fs.appendFileSync(file, "// neu\n"); const other = patternKey(dir) !== before; fs.writeFileSync(file, old); return other; };
+  for (const f of [...recipes, "filter.ts", "floorPolish.ts", "noise.ts", "noiseLevels.ts", "surface.ts"]) assert.equal(changes(f), files.includes(f), f);
+  fs.writeFileSync(path.join(dir, "recipes-neu.ts"), "export const NEU = 1;\n");
+  fs.appendFileSync(path.join(dir, "recipes.ts"), 'import {\n  NEU,\n} from "./recipes-neu.ts";\n');
+  assert.ok(patternFiles(dir).includes("recipes-neu.ts"));
 });

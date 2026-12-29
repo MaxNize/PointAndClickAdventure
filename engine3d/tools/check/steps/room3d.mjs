@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { checkNear } from "../../../src/features/director/nearCheck.ts";
 import { checkScenes } from "../../../src/features/director/scenes/check.ts";
 import { checkFlags } from "../../../src/features/director/scenes/checkFlags.ts";
 import { lightIssues } from "../../../src/features/light/lightIssues.ts";
@@ -36,7 +37,7 @@ const isLit = (files, id, room) => Boolean(room.look || Object.keys(room.lights)
 /** Raum und Graukästen. `inCode`: Asset, dessen Kasten noch in greybox.ts steht */
 function roomIssues(composed, def, { nodes, clips }) {
   const inCode = (h) => hotspotAsset(def.id, h);
-  return [...checkRoom(composed, def, { nodes, clips, hotspotAsset: (h) => inCode(h) ?? greyHome(composed.room, h) }), ...checkGrey(composed, def, { nodes, hotspotAsset: inCode })];
+  return [...checkRoom(composed, def, { nodes, clips, hotspotAsset: (h) => inCode(h) ?? greyHome(composed.room, h) }), ...checkGrey(composed, def, { nodes, hotspotAsset: inCode }), ...checkNear(composed, def)];
 }
 
 /** Eigene Bausteine je Spiel für seine Szenen. Sie sind Code und kommen deshalb immer aus diesem Ordner, auch wenn die Prüfung andere Daten liest. */

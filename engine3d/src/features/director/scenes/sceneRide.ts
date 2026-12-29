@@ -39,12 +39,17 @@ function steady(at: (t: number) => View): (t: number) => View {
   return (t) => { const v = at(t), kept = near(v, yaw ?? v.yaw); yaw = kept.yaw; return kept; };
 }
 
+/** Werte des Bildes, bevor eine Szene es übernimmt */
+const PLAIN: Staged["before"] = { exposure: () => 1, letterbox: () => 0 };
+
 export type SceneRide = {
   /** Eine Szene kommt ins Bild. `joins`: Sie schließt an die vorige an, deren Bild steht noch. Sonst wächst sie über das, was gerade zu sehen ist.
    *  `skipped`: Die vorige wurde übersprungen, dann schneidet die anschließende, statt hinzugleiten. */
   begin(part: Part, place: Place, joins: boolean, skipped?: boolean): void;
   /** Bild, mit dem die Szene bei „Bewegung verringern“ beginnt, bevor `begin` sie zeigt. Darauf endet der Raumwechsel davor. */
   first(part: Part, place: Place): Shot;
+  /** Belichtung, mit der die Szene beginnt, bevor `begin` sie zeigt */
+  opens(part: Part): number;
   /** Einstellungen, deren Beginn erreicht ist */
   update(): void;
   /** Endstand der Szene, auch wenn sie nicht so weit kam. Zurück kommt seine Belichtung. */
@@ -63,7 +68,7 @@ export type SceneRide = {
 export function createSceneRide(desk: Desk, clock: () => number, home: () => CameraGoal, calm: () => boolean, aspect: () => number): SceneRide {
   let seat: Seat | undefined;
   const ridden = ({ zero }: Seat) => (clock() - zero) / 1000;
-  const look = ({ part: { scene, anchors }, before }: Staged, name: Look, t: number): number => {
+  const look = ({ part: { scene, anchors }, before }: Pick<Staged, "part" | "before">, name: Look, t: number): number => {
     const curve = scene.look?.[name];
     if (!curve) return before[name]();
     const { mark, keys } = curveAt(curve), from = anchors.timeOf(mark);
@@ -141,7 +146,7 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       if (seat && joins) return join(seat, part, skipped);
       release(false); // Ende, Pause und neuer Beginn lagen in einem langen Bild
       // Was zuletzt zu sehen war, etwa die Rückfahrt von der vorigen Szene, bewegt sich weiter, während die Szene darüber wächst.
-      const claim = desk.claim("szene", 20), zero = part.begin, now = () => (clock() - zero) / 1000;
+      const claim = desk.claim("szene", 20, { covers: () => s.glide.covered(ridden(s)) && s.shown >= 0 && s.part.scene.shots[s.shown]!.path !== "standard" }), zero = part.begin, now = () => (clock() - zero) / 1000;
       const s: Seat = {
         claim, place, part, zero, shown: -1, glide: createGlide(steady((t) => viewIn(place, under(s, t - now())))),
         before: { exposure: () => under(s).exposure, letterbox: () => under(s).letterbox },
@@ -150,8 +155,9 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       seat = s;
       claim.cut(s.picture);
     },
+    opens: (part) => look({ part, before: PLAIN }, "exposure", part.time()),
     first(part, place) {
-      const s: Staged = { part, place, before: { exposure: () => 1, letterbox: () => 0 } }, t = part.time(), now = viewIn(place, home()), shown = due(part, t, () => 0).at(-1);
+      const s: Staged = { part, place, before: PLAIN }, t = part.time(), now = viewIn(place, home()), shown = due(part, t, () => 0).at(-1);
       return shotOf(s, shown ? stillOf(s, shown.i, now)() : now, t);
     },
     update() {

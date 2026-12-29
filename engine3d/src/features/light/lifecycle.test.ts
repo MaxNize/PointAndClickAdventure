@@ -157,6 +157,19 @@ test("FA-E-33: Blendet eine Lampe, erfährt es die Bildkette in jedem Bild, und 
   assert.equal(followed.at(-1), false);
 });
 
+test("FA-E-33: Nur im Bild eines Sprungs gilt für eine Figur schon das Licht ihres neuen Orts, sonst nach dem Zeichnen", async (t) => {
+  const figure = new Group(), body = new Mesh(new BoxGeometry(0.2, 1, 0.2), new RoomMaterial());
+  figure.add(body);
+  const { stage, all, events } = await setup(t, ROOMS, figure), at = () => figure.children[0]!.matrixWorld.elements[12], step = () => { all.update({ dt: 0.02, time: 1 }); return at(); }, before = at();
+  assert.ok(body.userData.probe && stage.rooms.has(FIRST));
+  figure.position.x = 2;
+  assert.equal(step(), before, "ohne Sprung");
+  events.emit("caughtUp", {});
+  assert.equal(step(), 2, "im Bild des Sprungs");
+  figure.position.x = 3;
+  assert.equal(step(), 2, "danach wieder nicht");
+});
+
 test("FA-E-41: Steht nach dem Überspringen alles am Ziel, leuchten die Lampen noch in demselben Bild so, sonst erst im nächsten Takt", async (t) => {
   const { stage, all, events } = await setup(t), state = { flags: new Set(["foyer.tor-offen"]), inventory: new Map(), cutscenes: [] } as unknown as Parameters<typeof stage.catchUp>[0];
   const powers = () => stage.seat(FIRST).lights.map((l) => l.intensity), before = powers();

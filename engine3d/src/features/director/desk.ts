@@ -40,11 +40,16 @@ export type Desk = {
   /** Platz mit Rang. Der höchste gewinnt, bei Gleichstand der jüngste. Dialog 10, Szenen 20, Auffaltung 30, Vergleich 40. */
   claim(name: string, rank: number, how?: {
     /** Solange dieser Platz führt, schwankt die Kamera nicht, etwa weil etwas Gezeichnetes genau auf das Bild passen muss. */ still?: boolean;
+    /** Verdeckt sein Bild die Folgekamera ganz? Ohne Angabe: ja, sobald seine Fahrt am Ziel ist, außer er hat `under` gefragt. */ covers?(): boolean;
   }): Claim;
   /** Name des Platzes, der gerade führt */
   readonly owner: string | undefined;
   /** Der Platz, der gerade führt, will eine ruhige Kamera. */
   readonly still: boolean;
+  /** Von der Folgekamera ist gerade nichts zu sehen. */
+  readonly covered: boolean;
+  /** Die Kamera fährt gerade zur Folgekamera zurück. */
+  readonly returning: boolean;
   /** Alles vergessen, z. B. weil eine Türfahrt die Kamera übernimmt. Alte Plätze sind verbraucht. */
   reset(): void;
   update(dt: number): Frame;
@@ -103,7 +108,7 @@ type Run = { from?: ShotSource | undefined; to: ShotSource; t: number; sec: numb
 
 /** `follow` liefert das Bild der Folgekamera und wird jedes Bild gefragt. */
 export function createDesk(follow: () => Shot): Desk {
-  type Seat = { name: string; rank: number; still: boolean; run?: Run; /** Fahrt, über die der Platz wächst, siehe `under` */ base?: Run };
+  type Seat = { name: string; rank: number; still: boolean; covers?: (() => boolean) | undefined; /** Hat nach dem Bild darunter gefragt */ peeks?: boolean; run?: Run; /** Fahrt, über die der Platz wächst, siehe `under` */ base?: Run };
   let seats: Seat[] = [], back: Run = { to: follow, t: 0, sec: 0, via: [], ease: smooth }, now = read(follow);
   /** Fahrt des letzten gezeichneten Bildes. `now` ist nach einem Schnitt schon weiter. */
   let drawn = { run: back, rank: 0 };
@@ -132,8 +137,10 @@ export function createDesk(follow: () => Shot): Desk {
   return {
     get owner() { return top()?.name; },
     get still() { return top()?.still ?? false; },
-    claim(name, rank, { still = false } = {}) {
-      const seat: Seat = { name, rank, still };
+    get covered() { const lead = top(); return lead !== undefined && (lead.covers?.() ?? (!lead.peeks && lead.run!.t >= lead.run!.sec)); },
+    get returning() { return top() === undefined && back.t < back.sec; },
+    claim(name, rank, { still = false, covers } = {}) {
+      const seat: Seat = { name, rank, still, covers };
       const base = (seat.base = drawn.rank <= rank ? drawn.run : beneath(seat));
       seats.push(seat);
       const used = () => seats.includes(seat);
@@ -142,7 +149,7 @@ export function createDesk(follow: () => Shot): Desk {
         get arrived() { return !seat.run || seat.run.t >= seat.run.sec; },
         move({ to, sec, via = [], ease = smooth }) { if (used()) seat.run = { from: now, to, t: 0, sec, via, ease }; },
         cut(to) { if (used()) { if (!top() || top()!.rank <= seat.rank) now = read(to); seat.run = { to, t: 0, sec: 0, via: [], ease: smooth }; } },
-        under: (ahead = 0) => frameAt(base, base.t + ahead),
+        under: (ahead = 0) => { seat.peeks = true; return frameAt(base, base.t + ahead); },
         goal: () => read(top(seat)?.run?.to ?? follow),
         release(sec = 1.2, from) {
           const led = top() === seat;

@@ -18,6 +18,7 @@ Kameras stehen als **Ansichten** unter `cameras`: die Standardansicht in `base.j
 | `fov` | Bildwinkel in Grad. Kleiner holt näher heran |
 | `focus` | freiwillig: Abstand der Schärfe in Metern. Vorgabe ist `target` |
 | `follow` | nur für die Standardansicht und Anbauten: folgt der Spielfigur |
+| `near` | freiwillig: macht sie zur [nahen Ansicht](#nahe-ansicht) des Raums |
 
 ## Standardansicht
 
@@ -27,6 +28,30 @@ Jeder Raum bekommt eine eigene `cameras.standard`. Sie zeigt den Raum im Format 
 - Mit `ahead` fährt sie auch in die Tiefe mit.
 - Alle wichtigen Ziele sind in der Ruhe zu sehen.
 - Vor der Kamera steht nichts, was die Spielfigur verdeckt. Lässt es sich nicht vermeiden, bekommt das Asset `fade`.
+
+## Nahe Ansicht
+
+Mit `near` löst eine Ansicht die Standardansicht ab, solange im freien Spiel etwas Kleines wichtig ist. Die Kamera fährt von selbst ruhig heran und wieder zurück. Beispiel: der Tisch in der Semesterprüfung.
+
+```json fragment
+{ "schemaVersion": 1,
+  "cameras": {
+    "werkbank": {
+      "position": [5.1, 2.8, 7], "target": [5.25, 1.15, 2.55], "fov": 16,
+      "near": {
+        "when": { "all": [{ "flag": "werkbank.begonnen" }, { "not": { "flag": "werkbank.fertig" } }] },
+        "at": ["hotspot-schale", "hotspot-brenner"] } } } }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `near.when` | Pflicht: Bedingung wie in `room.json` |
+| `near.at` | Hotspots, an denen sie gilt. Ohne `at` gilt sie im ganzen Raum |
+
+- Es zählt, wohin die Spielfigur geht, sonst wo sie steht: höchstens 45 cm neben einem Laufziel aus `at`. Ein Klick auf etwas anderes wirkt sofort. Nach einem Klick auf den Boden bleibt die Kamera nah, bis die Figur mehr als 1 m weg ist. Nach einem Fehlklick bleibt also etwa eine Sekunde, um zurückzuklicken, danach fährt sie zurück.
+- Zeig alles, was die Aufgabe braucht. Was daneben liegt, erreicht man erst nach der Rückfahrt: Lass `when` enden, sobald die Figur dorthin muss.
+- Gut geht es aus 4 bis 9 m Abstand mit kleinem `fov`. Von ganz nah kommt die Kamera nicht mehr ruhig zurück.
+- Ändert sich nur `near`, muss das Licht nicht neu gerechnet werden.
 
 ## Gespräche
 
@@ -48,7 +73,7 @@ Steht jemand woanders als vorgesehen, bleibt das Spiel in der Standardansicht.
 | `einfahrt` | hier endet die Fahrt durch die Tür, danach gleitet die Kamera zur Standardansicht. Mit „Bewegung verringern“ kommt sie nicht ins Bild |
 | `gespraech-…` | Gespräche, siehe oben |
 
-Andere Namen sind frei, etwa für `closeup` an einem Hotspot oder für die Kamera eines Anbaus.
+Andere Namen sind frei, etwa für eine nahe Ansicht oder für die Kamera eines Anbaus. `closeup` an einem Hotspot nennt auch eine Ansicht, ist aber ohne Wirkung.
 
 ## Regeln
 
@@ -60,6 +85,14 @@ Andere Namen sind frei, etwa für `closeup` an einem Hotspot oder für die Kamer
 | Keine Kamera in Wand oder Möbel, Gesicht frei, kein Achsensprung | Test `dialog.test.ts` |
 | In Kapitel 1 steht in keinem Gespräch jemand vor dem Sprecher, kein Kopf ist oben abgeschnitten, und in jeder Szene ist zu sehen, wer spricht | Test `kapitel1Gespraeche.test.ts` |
 | Fahrten durch Türen stoßen nirgends an | Test `doorRide.test.ts` |
+| `near` steht nicht an `standard`, `einfahrt`, `gespraech-…`, an der Ansicht eines Anbaus oder neben `follow` | `room3d.near-view` |
+| Zwei nahe Ansichten gelten nie zugleich | `room3d.near-overlap` |
+| `near.when` fragt nur den Spielstand, nie eine laufende Szene (`szene.<id>`) oder ihre Marke (`szene.<id>.<marke>`): Dort gälte sie nie. Setz dafür im Ablauf ein eigenes Flag | `room3d.invalid` |
+| Die Fahrt dorthin, zurück und von einer nahen Ansicht des Raums direkt zur anderen dauert ruhig höchstens 6 s, auch der Bildwinkel ändert sich langsam | `room3d.near-jerky` |
+| Hotspots in `at` gibt es | `room3d.hotspot-unknown` |
+| Jedes Ziel aus `at` liegt ganz im Bild, nichts steht davor, und es ist mindestens 24 Bildpunkte groß (bei 1920 × 1080, nach seinem `grey`-Kasten) | `room3d.near-target` |
+| Etwas im Inhalt setzt die Flags in `near.when` | `room3d.flag-never` (offen) |
+| Am Prüfungstisch verdeckt die Spielfigur keins der Ziele | Test `pruefungTischKamera.test.ts` |
 | Nur ein Anbau darf eine Kamera haben, die bis hinter die Rückwand folgt | `room3d.invalid` |
 
 ## Kommt noch
