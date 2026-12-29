@@ -84,6 +84,30 @@ test("FA-E-71: In einem Gespräch oder einer Zwischensequenz entdeckt niemand, d
   }
 });
 
+test("FA-E-71: Vorspulen und Laden stellen sie ans Ziel, ohne dass der Kreis dazwischen zählt. Im Kreis selbst wird sie entdeckt", () => {
+  const jumps = {
+    skip: (g) => { g.rt.runEffects([{ type: "startCutscene", cutscene: "szene" }]); g.rt.tick(20); g.rt.dispatch({ type: "skip" }); },
+    startCutsceneAt: (g) => g.rt.startCutsceneAt("szene", 1),
+  };
+  for (const [name, jump] of Object.entries(jumps)) for (const [x, log] of [[1000, []], [600, ["erwischt"]]]) {
+    const steps = [{ type: "walkTo", x, y: 850 }, { type: "clearFlag", flag: "ende" }];
+    const g = start(post(), { edit: (files) => { files["content/cutscenes/szene.json"] = { schemaVersion: 1, id: "szene", steps }; } });
+    g.rt.tick(20);
+    jump(g);
+    assert.equal(g.rt.state.player.x, x, name);
+    g.settle();
+    assert.deepEqual(g.log, log, name);
+  }
+  const g = start(post());
+  assert.deepEqual(g.rt.dispatch({ type: "save" }), { ok: true });
+  g.run(RESET, { type: "startTask", round: "runde", task: "nah" }, STEP); // Der linke Posten ist leer, so kommt sie auf die andere Seite.
+  g.rt.dispatch({ type: "walkTo", point: [1000, 850] });
+  g.settle();
+  assert.deepEqual([g.rt.state.player.x, g.rt.dispatch({ type: "load" })], [1000, { ok: true }]);
+  g.settle();
+  assert.deepEqual([g.rt.state.player.x, g.log], [200, []]);
+});
+
 test("FA-E-71: resetRound und changeRoom in spotted: alles wie zu Beginn, und sie kann wieder entdeckt werden", () => {
   const g = start(post({ spotted: [flag("erwischt"), { type: "clearFlag", flag: "erwischt" }, RESET, { type: "changeRoom", room: "saal", spawn: "start" }] }));
   for (const times of [1, 2]) {

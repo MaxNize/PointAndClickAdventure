@@ -36,6 +36,10 @@ export function createWatch(ctx: WatchContext): Watch {
     last = undefined;
     state.spotted = undefined;
   });
+  // Vorspulen stellt die Spielfigur sofort ans Ziel, das ist kein Weg durch die Kreise dazwischen. Danach zählt nur, wo sie steht.
+  ctx.events.on("cutsceneEnded", () => {
+    last = undefined;
+  });
   const inScene = () => state.dialog !== undefined || state.cutscenes.length > 0;
   const rounds = (): PostRound[] => [...ctx.content.rounds.values()].flatMap(({ def }) => (def.rule === "post" && def.room === state.room ? [def] : []));
 
