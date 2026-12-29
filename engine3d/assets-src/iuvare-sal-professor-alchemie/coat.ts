@@ -30,18 +30,22 @@ export const HAND = { turn: -1.5, y: 0.945 } as const;
 /** Wie weit die Hand das Tuch darunter vom Körper abhebt */
 const lifted = (turn: number, y: number): number => 0.017 * bell(turn, HAND.turn, 0.62) * (y > HAND.y ? bell(y, HAND.y, 0.085) : bell(y, HAND.y, 0.16));
 
+/** Grat mit rundem Rücken: Schräg über das Raster gelegt wird ein scharfer zur Säge */
+const swell = (off: number, width: number): number => 1.45 * ridge(Math.hypot(off, 0.45 * width), width);
 /** Grat zwischen zwei Stellen [Winkel, Höhe]: beginnt am Zugpunkt, läuft in die Fläche aus */
 function crease(turn: number, y: number, a: readonly [number, number], b: readonly [number, number], width: number, high: number): number {
   const R = 0.125, ax = wrap(turn - a[0]) * R, ay = y - a[1], bx = wrap(b[0] - a[0]) * R, by = b[1] - a[1], long = Math.hypot(bx, by), t = (ax * bx + ay * by) / long ** 2, off = (ax * by - ay * bx) / long;
   if (t < -0.25 || t > 1.1 || Math.abs(off) > width * 5) return 0;
-  return high * ridge(off + 0.006 * Math.sin(t * 5), width * (0.7 + 0.8 * clamp(t))) * smooth(-0.22, 0.04, t) * smooth(1.05, 0.3, t);
+  return high * swell(off + 0.006 * Math.sin(t * 5), width * (0.7 + 0.8 * clamp(t))) * smooth(-0.22, 0.04, t) * smooth(1.05, 0.3, t);
 }
 /** Breite, weiche Röhrenfalte: runder Rücken, engeres Tal. −1 bis 1 */
 const pipe = (a: number): number => { const s = Math.sin(a); return s > 0 ? s ** 0.8 : -((-s) ** 1.5); };
 /** Knitter von schwerem Leinen: Kanten, die sich kreuzen und wieder verlieren */
 function crumple(x: number, y: number, seed: number): number {
-  const lines = (f: number, k: number) => { const n = noise3(x * f + 1.7 * noise3(x * f * 0.6, y * f * 0.6, k + 9), y * f * 0.8, k); return Math.max(0, 1 - Math.abs(n) / 0.34) ** 1.4; };
-  return lines(17, seed) * (0.6 + 0.4 * noise3(x * 9, y * 9, seed + 3)) - 0.3;
+  // Zwei gegeneinander gedrehte Lagen: Ein einzelnes Raster zeichnet sonst eckige Flicken ins Tuch
+  const lay = (a: number, f: number, k: number) => { const c = Math.cos(a), s = Math.sin(a), u = x * c + y * s, w = y * c - x * s; return noise3(u * f + 0.8 * noise3(w * f * 0.7, u * f * 0.5, k + 9), w * f * 0.62, k); };
+  const n = 0.62 * lay(0.7, 15, seed) + 0.5 * lay(-0.9, 19, seed + 5);
+  return Math.exp(-(Math.hypot(n, 0.05) - 0.05) / 0.13) * (0.65 + 0.35 * lay(0.3, 8, seed + 3)) - 0.35;
 }
 const [ELBOW, SIDE] = [-1.95, -1.72];
 /** Falten und Zug auf dem Tuch, `turn` von −π bis π */
@@ -51,14 +55,14 @@ function relief(turn: number, y: number): number {
   const warp = turn * 7.6 + 1.3 * Math.sin(turn * 1.7 + 0.8) + 0.9 * Math.sin(turn * 3.1 + 2.2) + 0.7 * noise3(s * 1.6, y * 2.2, c * 1.6), calm = 1 - 0.7 * bell(turn, HAND.turn, 0.5) * smooth(0.7, 0.86, y), each = 0.62 + 0.55 * noise3(turn * 1.9 + 7, 2.5, y * 1.1), from = 0.99 + 0.07 * Math.sin(turn * 4.3 + 1);
   const fall = 0.0205 * each * pipe(warp) * smooth(from, from - 0.42, y) * calm, second = 0.0042 * low * pipe(warp * 2.2 + y * 5 + 1) * calm;
   // Im Kreuz und in der Taille staucht sich der weite Kittel
-  const waist = within(1.115, 1.215, 0.03, y) * (0.35 + 0.65 * Math.max(rear, flank ** 3)), slouch = waist * (0.0062 * ridge((y - 1.178) + 0.045 * Math.abs(wrap(turn - Math.PI)) - 0.008 * wild, 0.0085) + 0.0056 * ridge(y - 1.146 - 0.03 * wrap(turn - Math.PI) + 0.01 * wild, 0.0085) + 0.0042 * ridge(y - 1.206 + 0.05 * wrap(turn - Math.PI + 0.3), 0.0075));
+  const waist = within(1.115, 1.215, 0.03, y) * (0.35 + 0.65 * Math.max(rear, flank ** 3)), slouch = waist * (0.0062 * swell((y - 1.178) + 0.045 * Math.abs(wrap(turn - Math.PI)) - 0.008 * wild, 0.0085) + 0.0056 * swell(y - 1.146 - 0.03 * wrap(turn - Math.PI) + 0.01 * wild, 0.0085) + 0.0042 * swell(y - 1.206 + 0.05 * wrap(turn - Math.PI + 0.3), 0.0075));
   // Von der Schulter und unter dem Arm zieht es schräg zur Mitte
   let pull = 0;
   for (const side of [-1, 1]) pull += crease(turn, y, [side * 1.95, 1.29], [side * 2.75, 1.2], 0.0085, 0.0062) + crease(turn, y, [side * 2.05, 1.335], [side * 2.85, 1.27], 0.0085, 0.0048) + crease(turn, y, [side * 1.1, 1.29], [side * 0.72, 1.17], 0.0075, 0.005) + crease(turn, y, [side * 1.2, 1.24], [side * 0.85, 1.12], 0.007, 0.0042) + crease(turn, y, [side * 0.95, 1.36], [side * 0.6, 1.25], 0.0075, 0.0035);
   // Die Hand hängt in der Tasche: Von ihren Ecken laufen Falten zur Taille hinauf und zum Saum hinunter
   pull += crease(turn, y, [-1.05, 0.985], [-0.72, 1.12], 0.0085, 0.0078) + crease(turn, y, [ELBOW, 0.98], [-2.35, 1.15], 0.0095, 0.0082) + crease(turn, y, [SIDE, 0.99], [-1.88, 1.13], 0.007, 0.005) + crease(turn, y, [-2.05, 0.85], [-2.5, 0.62], 0.012, 0.0085) + crease(turn, y, [-1.02, 0.83], [-0.86, 0.6], 0.011, 0.0075) + crease(turn, y, [-1.62, 0.8], [-1.75, 0.55], 0.012, 0.006);
   const blade = 0.004 * rear * bell(Math.abs(turn), 2.6, 0.32) * bell(y, 1.315, 0.05), spine = -0.0035 * rear ** 6 * within(1.18, 1.38, 0.04, y);
-  const rough = 0.0028 * crumple(x, y, 5) * (0.35 + 0.65 * Math.max(waist, 0.8 * low, within(0.9, 1.05, 0.04, y) * 0.7));
+  const rough = 0.0028 * crumple(x, y, 5) * (0.35 + 0.65 * Math.max(waist, 0.45 * low, within(0.9, 1.05, 0.04, y) * 0.7));
   return fall + second + slouch + pull + blade + spine + rough + 0.0022 * wild * smooth(1.42, 1.3, y) + lifted(turn, y);
 }
 /** Saum: vorn hängt er tiefer, über der Taschenhand ist er hochgezogen, nirgends ganz gerade */
@@ -73,9 +77,9 @@ const slitAt = (y: number): number => smooth(SLIT + 0.004, SLIT - 0.045, y);
 const lapOf = (s: 1 | -1, y: number): number => mix(s > 0 ? 0.07 : 0.004, LAP, slitAt(y));
 const seam = (d: number): number => -0.0014 * bell(d, 0, 0.0016) + 0.0006 * bell(d, 0.0045, 0.002), stitch = (d: number): number => -0.0011 * bell(d, 0.0125, 0.0011) + 0.0007 * bell(d, 0.006, 0.004);
 /** Spalten je Hälfte bis zur Rückenmitte, dahinter der Übertritt */
-const COLS = 124, TUCK = 16, ROWS = 190;
+const COLS = 124, TUCK = 16, ROWS = 210;
 /** Höhe der Reihe `v`: am Saum und an den Schultern dichter */
-const rowAt = keyed([[0, NECK], [0.12, 1.365], [0.3, 1.2], [0.46, 1.05], [0.72, 0.8], [0.93, 0.5], [1, HEM]]);
+const rowAt = keyed([[0, NECK], [0.12, 1.365], [0.27, 1.22], [0.48, 1.07], [0.73, 0.8], [0.93, 0.5], [1, HEM]]);
 /** Kante, Umschlag und Steppnaht brauchen eng liegende Spalten: Weg der Spalte `i` von `n` quer über eine Bahn */
 const EDGE = [0, 0.0022, 0.0055, 0.0095, 0.0125, 0.0155, 0.02], LAST = EDGE.length - 1;
 const across = (i: number, n: number, width: number): number => (i <= LAST ? EDGE[i]! : i >= n - 2 ? width - (n - i) * 0.0028 : mix(EDGE[LAST]!, width - 0.0056, (i - LAST) / (n - 2 - LAST)));

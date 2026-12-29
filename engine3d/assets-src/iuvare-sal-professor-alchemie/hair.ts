@@ -16,7 +16,7 @@ function onDome(d: Vector3, out: number): Vector3 { return v3(0, MID, DEEP).addS
 /** Richtung zu einer Stelle auf der Kuppel: Winkel um den Kopf und Höhe */
 function toward(turn: number, y: number): Vector3 { const rise = clamp((y - MID) / HIGH, -0.9, 1), flat = Math.sqrt(1 - rise * rise) * shell(turn, MID); return v3(Math.sin(turn) * flat, y - MID, Math.cos(turn) * flat).normalize(); }
 /** Haaransatz: in der Mitte tiefer als an den Ecken, zur Schläfe hin läuft er abwärts */
-const line = keyed([[0, 1.6465], [0.35, 1.6535], [0.62, 1.655], [0.95, 1.636], [1.2, 1.612], [1.42, 1.59]]);
+const line = keyed([[0, 1.6375], [0.35, 1.645], [0.62, 1.6485], [0.95, 1.633], [1.2, 1.612], [1.42, 1.59]]);
 const hairline = (turn: number): number => line(Math.abs(turn));
 export const KNOT = v3(0.002, 1.592, -0.1345);
 
