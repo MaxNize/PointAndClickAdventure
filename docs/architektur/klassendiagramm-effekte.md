@@ -71,9 +71,10 @@ classDiagram
     }
     class timing {
         <<Modul>>
-        core/timing/startTiming.ts: startTiming (FA-E-63, FA-E-64)
-        core/timing/session.ts: Ablauf, calm, recue
-        core/timing/beat.ts, call.ts: Regeln
+        core/timing/startTiming.ts: startTiming (FA-E-63, FA-E-64, FA-E-66)
+        core/timing/session.ts: Ablauf, calm, recue, leave
+        core/timing/kinds.ts: was je Art anders ist
+        core/timing/beat.ts, call.ts, heat.ts, brew.ts: Regeln
     }
     class round {
         <<Handler>>

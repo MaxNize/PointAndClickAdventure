@@ -69,7 +69,7 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `startTask` | `round`, `task` | Aufgabe der [Schrittrunde](schrittrunde.md) `content/rounds/<id>.json` öffnen. Eine offene bleibt, wie sie ist, beim Rundgang auch eine erledigte. Bewegt niemanden (FA-E-71, FA-E-72) | nein |
 | `stepRound` | `round` | Schrittrunde einen Schritt weiter: Jede ihrer Figuren arbeitet oder geht zum nächsten Punkt, danach laufen die Folgen (FA-E-71, FA-E-72) | bis alle Figuren da sind |
 | `resetRound` | `round` | Schrittrunde zurück an den Anfang, alle Figuren stehen sofort am Ausgangsplatz (FA-E-71, FA-E-72) | nein |
-| `startTiming` | `timing` | [Zeitspiel](zeitspiel.md) `content/timings/<id>.json` öffnen: im Takt klicken oder rechtzeitig rufen. Ein geschafftes öffnet nicht mehr, die Liste läuft gleich weiter. Sie läuft auch weiter, wenn es [ungelöst schließt](zeitspiel.md#ablauf) (FA-E-63, FA-E-64) | ja, bis es zu ist und seine Folgen fertig sind |
+| `startTiming` | `timing` | [Zeitspiel](zeitspiel.md) `content/timings/<id>.json` öffnen: im Takt klicken, rechtzeitig rufen oder [brauen](brauen.md). Ein geschafftes öffnet nicht mehr, die Liste läuft gleich weiter. Sie läuft auch weiter, wenn es [ungelöst schließt](zeitspiel.md#ablauf) (FA-E-63, FA-E-64, FA-E-66) | ja, bis es zu ist und seine Folgen fertig sind |
 | `endGame` | – | Spielende: Endbildschirm mit dem Titel aus `game.json`, danach keine Eingaben und keine Effekte mehr (FA-E-22) | – |
 
 Ohne `character` wirkt ein Effekt auf die Spielfigur.

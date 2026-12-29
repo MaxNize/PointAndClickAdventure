@@ -121,7 +121,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |
 | `command.book-closed` | Laufzeit: `turnPage` oder `closeBook` ohne offenes Buch. Der Zustand bleibt unverändert (FA-E-78) |
 | `command.board-closed` | Laufzeit: `place`, `turnPiece`, `confirmBoard` oder `closeBoard` ohne offenes Brett. Der Zustand bleibt unverändert (FA-E-68) |
-| `command.timing-closed` | Laufzeit: `hit`, `call`, `calmTiming` oder `recueTiming` ohne offenes Zeitspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64) |
+| `command.timing-closed` | Laufzeit: `hit`, `call`, `flame`, `drop`, `leaveTiming`, `calmTiming` oder `recueTiming` ohne offenes Zeitspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64, FA-E-66) |
 | `command.option-unknown` | Laufzeit: `choose` mit einer Option, die der offene Dialog gerade nicht anbietet (unbekannt, Bedingung nicht erfüllt oder Zeilen laufen noch). Der Zustand bleibt unverändert (FA-E-19) |
 | `command.option-locked` | Laufzeit: `choose` mit einer Option, die gerade zu sehen, aber gesperrt ist (`lockedIf` erfüllt). Der Zustand bleibt unverändert (FA-E-46) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
@@ -143,10 +143,10 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.board-open` | Laufzeit: `openBoard`, solange schon ein Brett offen ist. Die Liste läuft weiter (FA-E-68) |
 | `effect.round-missing` | Laufzeit: `startTask`, `stepRound` oder `resetRound` mit einer Schrittrunde, die es nicht gibt. Die Liste läuft weiter (FA-E-71, FA-E-72) |
 | `effect.timing-missing`, `effect.timing-open` | Laufzeit: `startTiming` mit einem Zeitspiel, das es nicht gibt, oder solange schon eines offen ist. Die Liste läuft weiter (FA-E-63, FA-E-64) |
-| `timing.kind-mismatch` | Laufzeit: `hit` in einem Rufspiel oder `call` in einem Taktspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64) |
+| `timing.kind-mismatch` | Laufzeit: Der Befehl gehört zu einer anderen Art, z. B. `hit` in einem Rufspiel oder `drop` in einem Taktspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64, FA-E-66) |
 | `timing.effect-inside` | Eine Liste, die bei offenem Zeitspiel läuft, enthält einen Effekt, der dann nicht geht. Erlaubt sind dieselben wie am Brett (`board.effect-inside`). Nur `solved` ganz oben darf alles (FA-E-63, FA-E-64) |
 | `timing.calm-missing` | Der Knoten einer Runde fehlt im Gespräch der ruhigen Fassung (FA-E-85) |
-| `timing.call-unknown` | Der Ruf einer Runde steht nicht in `calls`, oder eine Kennung kommt dort doppelt vor. Laufzeit: `call` mit einem Ruf, den das offene Zeitspiel nicht hat. Der Zustand bleibt unverändert (FA-E-64) |
+| `timing.call-unknown`, `timing.item-unknown`, `timing.flame-unknown` | Der Ruf einer Runde steht nicht in `calls`, ihre Zutat nicht in `tray`, oder eine Kennung kommt dort doppelt vor. `timing.item-unknown` auch, wenn eine Zutat zu zwei Runden gehört. Laufzeit: `call`, `drop` oder `flame` mit einem Ruf, einer Zutat oder einer Stufe, die das offene Zeitspiel nicht hat. Der Zustand bleibt unverändert (FA-E-64, FA-E-66) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
