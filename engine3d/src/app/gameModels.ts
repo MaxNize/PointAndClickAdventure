@@ -5,7 +5,7 @@ import { normalOf } from "../../assets-src/kit/figur/limits.ts";
 import { BOOK_ASSET } from "../ui/book/origin.ts";
 import { assetsOf, type Rooms3D } from "./roomWork.ts";
 
-/** Bildchen und Nahansicht der Tasche (ui/items/studio.ts) */
+/** Bildchen und Nahansicht der Tasche (ui/items/bag.ts) */
 export const itemModels = ({ items }: Pick<ContentIndex, "items">): string[] => [...items.keys()];
 /** Was die Seiten des Rezeptbuchs zeigen (ui/book/stage.ts). Ohne Rezepte gibt es kein Buch. */
 export const resultModels = ({ recipes }: Pick<ContentIndex, "recipes">): string[] => [...recipes.values()].map(({ def }) => def.result);
