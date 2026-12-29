@@ -2,7 +2,7 @@
 // aroundFigures.ts, weil er nur für diesen einen Befehl dessen schmalen Streifen als begehbare Fläche bekommt und danach wieder die eigene.
 // Wege aus Effekten und Zwischensequenzen kommen hier nicht vorbei und bleiben, wie der Inhalt sie vorgibt.
 import type { ContentIndex } from "@engine/core/content/load.ts";
-import { findTarget } from "@engine/core/interaction/targets.ts";
+import { findTarget, looksFromAfar } from "@engine/core/interaction/targets.ts";
 import { command, type Command, type CommandResult } from "@engine/core/runtime/commands.ts";
 import type { Runtime } from "@engine/core/runtime/runtime.ts";
 import { placementsOf } from "@engine/core/scene/placement.ts";
@@ -22,11 +22,12 @@ function withFloor(content: ContentIndex, id: string, walkable: Room["walkable"]
   return { ...content, rooms: new Map(content.rooms).set(id, { ...room, def: { ...room.def, walkable } }) };
 }
 
-/** Platz, zu dem ein Befehl die Spielfigur schickt, wenn sie dafür laufen muss */
+/** Platz, zu dem ein Befehl die Spielfigur schickt, wenn sie dafür laufen muss. Beim Ansehen aus der Ferne bleibt sie stehen (FA-E-89). */
 function goalOf({ content, state }: Runtime, cmd: Command): Point | undefined {
   if (cmd.type === "walkTo") return cmd.point;
-  const to = "target" in cmd ? findTarget(content, state, cmd.target)?.walkTo : undefined;
-  return to && [to.x, to.y];
+  const to = "target" in cmd ? findTarget(content, state, cmd.target) : undefined;
+  if (!to || (cmd.type === "interact" && looksFromAfar(to, cmd.verb))) return undefined;
+  return [to.walkTo.x, to.walkTo.y];
 }
 
 export function dispatchAround(core: Runtime, input: unknown): CommandResult {
