@@ -449,7 +449,7 @@
             "cond": { "flag": "k2.w13.zettel" },
             "then": [{ "type": "say", "text": "Nicht hier.", "speaker": "fides-stannum-neuer-freund" }],
             "else": [
-              { "type": "say", "text": "Er stößt gegen Vitas Arm und geht weiter." },
+              { "type": "say", "text": "Er stößt gegen meinen Arm und geht weiter." },
               { "type": "say", "text": "In meiner Hand ist Papier." },
               { "type": "addItem", "item": "zettel-fides" },
               { "type": "setFlag", "flag": "k2.w13.zettel" }
