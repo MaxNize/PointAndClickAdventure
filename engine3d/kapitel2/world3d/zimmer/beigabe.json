@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "passages": { "wachgang": { "how": "schnitt" } },
+  "assets": [
+    {
+      "id": "zimmer-kiste",
+      "at": [560, 160],
+      "grey": [
+        {
+          "box": [0.55, 0.35, 0.4],
+          "at": [0, 0.175, 0],
+          "hotspot": "hotspot-kiste",
+          "part": "s4w2-kiste",
+          "color": "#7a5a3c"
+        }
+      ]
+    },
+    {
+      "id": "zimmer-lampe-scherben",
+      "at": [900, 180],
+      "grey": [
+        {
+          "box": [0.3, 0.05, 0.25],
+          "at": [0, 0.025, 0],
+          "hotspot": "hotspot-lampe-scherben",
+          "part": "s3w17-scherben",
+          "color": "#9fb0b8"
+        }
+      ]
+    },
+    {
+      "id": "zimmer-lampe-gold",
+      "at": [900, 180],
+      "grey": [
+        {
+          "box": [0.16, 0.34, 0.16],
+          "at": [0, 0.17, 0],
+          "hotspot": "hotspot-lampe-gold",
+          "part": "s3w17-lampe-gold",
+          "color": "#d8a637"
+        }
+      ]
+    },
+    {
+      "id": "zimmer-brief",
+      "at": [200, 60],
+      "grey": [
+        {
+          "box": [0.24, 0.02, 0.16],
+          "at": [0, 0.01, 0],
+          "hotspot": "hotspot-brief",
+          "part": "s4w20-brief",
+          "color": "#e8dcc0"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-kiste": { "node": "hotspot:hotspot-kiste" },
+    "hotspot-lampe-scherben": { "node": "hotspot:hotspot-lampe-scherben" },
+    "hotspot-lampe-gold": { "node": "hotspot:hotspot-lampe-gold" },
+    "hotspot-brief": { "node": "hotspot:hotspot-brief" }
+  }
+}

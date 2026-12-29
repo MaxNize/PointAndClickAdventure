@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "ambient": { "sky": "#000000", "ground": "#000000", "intensity": 0 },
+    "environment": { "from": [2, 1.6, 2], "intensity": 0 },
+    "picture": { "exposure": 0.01, "bloom": 0, "godrays": 0, "haze": "#000000", "vignette": 0, "occlusion": 0 }
+  },
+  "lights": {
+    "dunkel": { "type": "spot", "position": [2, 2.8, 2], "target": [2, 0, 2.1], "color": "#ffffff", "intensity": 0.01, "range": 3, "shadow": "static" }
+  }
+}

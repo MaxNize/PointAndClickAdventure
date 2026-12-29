@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "wachgang",
+  "frame": {
+    "position": [360, 0, 200],
+    "rotationY": 0,
+    "height": 5,
+    "outline": [[0, 0], [3200, 0], [3200, 1400], [0, 1400]]
+  },
+  "cameras": {
+    "standard": {
+      "position": [8, 2.3, 12],
+      "target": [8, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 8, "deadZone": 1, "factor": 0.6 }
+    }
+  },
+  "passages": { "halle": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "wachgang-bogen-1",
+      "at": [200, 150],
+      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "color": "#5d5866" }]
+    },
+    {
+      "id": "wachgang-bogen-2",
+      "at": [900, 150],
+      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "color": "#5d5866" }]
+    },
+    {
+      "id": "wachgang-bogen-3",
+      "at": [1600, 150],
+      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "color": "#5d5866" }]
+    },
+    {
+      "id": "wachgang-bogen-4",
+      "at": [2300, 150],
+      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "color": "#5d5866" }]
+    },
+    {
+      "id": "wachgang-bogen-5",
+      "at": [3000, 150],
+      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "color": "#5d5866" }]
+    },
+    {
+      "id": "wachgang-fackel-1",
+      "at": [550, 130],
+      "grey": [{ "box": [0.16, 1.9, 0.16], "at": [0, 0.95, 0], "hotspot": "hotspot-fackel-1", "color": "#d9772b" }]
+    },
+    {
+      "id": "wachgang-fackel-2",
+      "at": [1250, 130],
+      "grey": [{ "box": [0.16, 1.9, 0.16], "at": [0, 0.95, 0], "hotspot": "hotspot-fackel-2", "color": "#d9772b" }]
+    },
+    {
+      "id": "wachgang-fackel-3",
+      "at": [1950, 130],
+      "grey": [{ "box": [0.16, 1.9, 0.16], "at": [0, 0.95, 0], "hotspot": "hotspot-fackel-3", "color": "#d9772b" }]
+    },
+    {
+      "id": "wachgang-fackel-4",
+      "at": [2650, 130],
+      "grey": [{ "box": [0.16, 1.9, 0.16], "at": [0, 0.95, 0], "hotspot": "hotspot-fackel-4", "color": "#d9772b" }]
+    },
+    {
+      "id": "wachgang-meteor",
+      "at": [1600, -500],
+      "grey": [{ "box": [9, 4.5, 2], "at": [0, 2.25, 0], "color": "#3a262d" }]
+    },
+    {
+      "id": "wachgang-luecke",
+      "at": [2700, 1180],
+      "grey": [{ "box": [0.8, 1.2, 0.4], "at": [0, 0.6, 0], "hotspot": "hotspot-luecke", "color": "#26222c" }]
+    },
+    {
+      "id": "wachgang-ausgang",
+      "at": [60, 900],
+      "grey": [{ "box": [0.12, 2.6, 1.4], "at": [0, 1.3, 0], "hotspot": "hotspot-ausgang", "color": "#5a4632" }]
+    }
+  ],
+  "hotspots": {
+    "hotspot-fackel-1": { "node": "hotspot:hotspot-fackel-1" },
+    "hotspot-fackel-2": { "node": "hotspot:hotspot-fackel-2" },
+    "hotspot-fackel-3": { "node": "hotspot:hotspot-fackel-3" },
+    "hotspot-fackel-4": { "node": "hotspot:hotspot-fackel-4" },
+    "hotspot-luecke": { "node": "hotspot:hotspot-luecke" },
+    "hotspot-ausgang": { "node": "hotspot:hotspot-ausgang" }
+  }
+}

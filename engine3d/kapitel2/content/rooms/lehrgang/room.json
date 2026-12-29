@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "id": "lehrgang",
+  "inheritedParts": {
+    "jahr-herbst": { "visibleIf": { "flag": "zeit.s3w1" } },
+    "laub-voll": { "visibleIf": { "flag": "zeit.s3w1" } },
+    "herbst-tag": { "visibleIf": { "flag": "zeit.s3w1" } },
+    "jahr-fruehling": {
+      "visibleIf": {
+        "any": [
+          {
+            "any": [
+              { "flag": "zeit.s4w1" },
+              { "flag": "zeit.s4w6" },
+              { "flag": "zeit.s4w10" },
+              { "flag": "zeit.s4w13" },
+              { "flag": "zeit.s4w15" }
+            ]
+          },
+          { "flag": "zeit.s4w17" }
+        ]
+      }
+    }
+  },
+  "hotspots": {
+    "hotspot-bank": { "verbs": { "look": [{ "type": "say", "text": "Eine Bank. Hier wartet man auf Leute." }] } },
+    "hotspot-vitrine": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Vitrine. Unser Stein liegt noch darin." }] }
+    },
+    "hotspot-aushang": { "verbs": { "look": [{ "type": "say", "text": "Zettel über Zetteln." }] } },
+    "hotspot-fenster": { "verbs": { "look": [{ "type": "say", "text": "Das Fenster zum Hof." }] } },
+    "hotspot-guttas-tuer": {
+      "verbs": { "look": [{ "type": "say", "text": "Guttas Tür." }], "open": [{ "type": "say", "text": "Zu." }] }
+    },
+    "hotspot-tuer-lehrsaal": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Tür zum Lehrsaal." }] },
+      "exit": {
+        "if": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }, { "flag": "zeit.s4w10" }] },
+        "else": [{ "type": "say", "text": "Gerade ist kein Unterricht." }]
+      }
+    },
+    "hotspot-tuer-professorenzimmer": {
+      "verbs": { "look": [{ "type": "say", "text": "Das Zimmer von Professor Creta." }] },
+      "exit": {
+        "if": { "flag": "zeit.s4w6" },
+        "else": [{ "type": "say", "text": "Da habe ich jetzt nichts zu suchen." }]
+      }
+    },
+    "hotspot-tuer-bibliothek": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Tür zur Bibliothek." }] },
+      "exit": {
+        "if": { "any": [{ "flag": "zeit.s4w10" }, { "flag": "zeit.s4w15" }] },
+        "else": [{ "type": "say", "text": "Die Bibliothek kann warten." }]
+      }
+    },
+    "hotspot-treppe": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Treppe. Hinunter geht es in die Halle." }] },
+      "exit": {
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "zeit.s4w1" }, { "flag": "zeit.s4w6" }] },
+            "then": [{ "type": "changeRoom", "room": "halle", "spawn": "start" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s4w10" }, { "flag": "k2.verdaechtige" }] },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "zeit-s4w11" },
+                  { "type": "changeRoom", "room": "krankenfluegel", "spawn": "start" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "zeit.s4w13" }, { "flag": "k2.w13.zettel" }] },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "zeit-s4w13-nacht" },
+                      { "type": "changeRoom", "room": "halle", "spawn": "start" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "all": [{ "flag": "zeit.s4w15" }, { "flag": "k2.r10.befragt" }] },
+                        "then": [
+                          { "type": "startCutscene", "cutscene": "zeit-s4w16" },
+                          { "type": "changeRoom", "room": "platz", "spawn": "aus-dem-tor" }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "all": [{ "flag": "zeit.s4w17" }, { "flag": "k2.w17.gutta" }] },
+                            "then": [
+                              { "type": "startCutscene", "cutscene": "zeit-s4w19" },
+                              { "type": "changeRoom", "room": "buero", "spawn": "start" }
+                            ],
+                            "else": [{ "type": "say", "text": "Noch nicht. Hier fehlt mir noch etwas." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 1086,
+      "y": 508,
+      "facing": "left",
+      "walkTo": { "x": 850, "y": 330 },
+      "visibleIf": { "flag": "zeit.s4w10" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eisen. Sie schaut zum Lehrsaal." }],
+        "talk": [
+          { "type": "startDialog", "dialog": "s4w10-audacia" },
+          { "type": "setFlag", "flag": "k2.w10.audacia" },
+          { "type": "startCutscene", "cutscene": "s4w10-verdaechtige" }
+        ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 1168,
+      "y": 435,
+      "facing": "left",
+      "walkTo": { "x": 850, "y": 330 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w13" }, { "not": { "flag": "k2.w13.nacht" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zinn. Er sieht an mir vorbei zur Treppe." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w13.zettel" },
+            "then": [{ "type": "say", "text": "Nicht hier.", "speaker": "fides-stannum-neuer-freund" }],
+            "else": [
+              { "type": "say", "text": "Er stößt gegen meinen Arm und geht weiter. In meiner Hand ist Papier." },
+              { "type": "addItem", "item": "zettel-fides" },
+              { "type": "setFlag", "flag": "k2.w13.zettel" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1800,
+      "y": 250,
+      "facing": "front",
+      "walkTo": { "x": 1650, "y": 330 },
+      "visibleIf": { "flag": "zeit.s4w17" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Professor Gutta. Er steht vor seiner Tür." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w17.gutta" },
+            "then": [{ "type": "say", "text": "Geh ins Bett, Vita.", "speaker": "cognitio-gutta-professor" }],
+            "else": [
+              { "type": "startDialog", "dialog": "s4w17-gutta" },
+              { "type": "setFlag", "flag": "k2.w17.gutta" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

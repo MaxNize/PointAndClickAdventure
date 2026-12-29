@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "anwesen",
+  "frame": {
+    "position": [280, 0, 200],
+    "rotationY": 0,
+    "height": 5,
+    "outline": [[0, 0], [2400, 0], [2400, 1600], [0, 1600]]
+  },
+  "cameras": {
+    "standard": {
+      "position": [6, 2.3, 10.5],
+      "target": [6, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 6, "deadZone": 1, "factor": 0.6 }
+    }
+  },
+  "passages": { "zimmer": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "anwesen-tisch",
+      "at": [1200, 800],
+      "grey": [{ "box": [5.6, 0.76, 1.3], "at": [0, 0.38, 0], "color": "#5b3b2c" }]
+    },
+    {
+      "id": "anwesen-familie-1",
+      "at": [760, 640],
+      "grey": [{ "box": [0.45, 1.3, 0.4], "at": [0, 0.65, 0], "color": "#2b2730" }]
+    },
+    {
+      "id": "anwesen-familie-2",
+      "at": [1050, 640],
+      "grey": [{ "box": [0.45, 1.3, 0.4], "at": [0, 0.65, 0], "color": "#2b2730" }]
+    },
+    {
+      "id": "anwesen-familie-3",
+      "at": [1340, 640],
+      "grey": [{ "box": [0.45, 1.3, 0.4], "at": [0, 0.65, 0], "color": "#2b2730" }]
+    },
+    {
+      "id": "anwesen-familie-4",
+      "at": [1630, 640],
+      "grey": [{ "box": [0.45, 1.3, 0.4], "at": [0, 0.65, 0], "color": "#2b2730" }]
+    },
+    {
+      "id": "anwesen-vorhang-1",
+      "at": [330, 50],
+      "grey": [{ "box": [1, 3.6, 0.2], "at": [0, 1.8, 0], "color": "#6e2230" }]
+    },
+    {
+      "id": "anwesen-vorhang-2",
+      "at": [910, 50],
+      "grey": [{ "box": [1, 3.6, 0.2], "at": [0, 1.8, 0], "color": "#6e2230" }]
+    },
+    {
+      "id": "anwesen-vorhang-3",
+      "at": [1490, 50],
+      "grey": [{ "box": [1, 3.6, 0.2], "at": [0, 1.8, 0], "color": "#6e2230" }]
+    },
+    {
+      "id": "anwesen-vorhang-4",
+      "at": [2070, 50],
+      "grey": [{ "box": [1, 3.6, 0.2], "at": [0, 1.8, 0], "color": "#6e2230" }]
+    },
+    {
+      "id": "anwesen-portraets",
+      "at": [1200, 20],
+      "elevation": 1.6,
+      "grey": [{ "box": [2.6, 1.2, 0.08], "at": [0, 0.6, 0], "hotspot": "hotspot-portraets", "color": "#7a5a2c" }]
+    },
+    {
+      "id": "anwesen-kronleuchter",
+      "at": [1200, 400],
+      "elevation": 3.4,
+      "grey": [
+        { "box": [1.4, 0.7, 1.4], "at": [0, 0.35, 0], "hotspot": "hotspot-kronleuchter", "color": "#b08a3c" }
+      ]
+    },
+    {
+      "id": "anwesen-tuer",
+      "at": [60, 1200],
+      "grey": [{ "box": [0.12, 2.6, 1.4], "at": [0, 1.3, 0], "hotspot": "hotspot-tuer", "color": "#5a4632" }]
+    }
+  ],
+  "hotspots": {
+    "hotspot-portraets": { "node": "hotspot:hotspot-portraets" },
+    "hotspot-kronleuchter": { "node": "hotspot:hotspot-kronleuchter" },
+    "hotspot-tuer": { "node": "hotspot:hotspot-tuer" }
+  }
+}

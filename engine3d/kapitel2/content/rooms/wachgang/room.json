@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "wachgang",
+  "name": "Wachgang",
+  "walkable": { "outer": [[170, 270], [3040, 270], [3040, 1280], [170, 1280]] },
+  "depth": { "far": { "y": 270, "scale": 1 }, "near": { "y": 1280, "scale": 1 } },
+  "spawns": { "start": { "x": 330, "y": 900, "facing": "right" } },
+  "hotspots": {
+    "hotspot-fackel-1": {
+      "name": "Fackel",
+      "walkTo": { "x": 550, "y": 290 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Sie brennt ruhig. Darunter sieht man jeden Stein." }] }
+    },
+    "hotspot-fackel-2": {
+      "name": "Fackel",
+      "walkTo": { "x": 1250, "y": 290 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Sie brennt ruhig. Darunter sieht man jeden Stein." }] }
+    },
+    "hotspot-fackel-3": {
+      "name": "Fackel",
+      "walkTo": { "x": 1950, "y": 290 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Sie brennt ruhig. Darunter sieht man jeden Stein." }] }
+    },
+    "hotspot-fackel-4": {
+      "name": "Fackel",
+      "walkTo": { "x": 2650, "y": 290 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Sie brennt ruhig. Darunter sieht man jeden Stein." }] }
+    },
+    "hotspot-luecke": {
+      "name": "Dunkle Lücke",
+      "walkTo": { "x": 2700, "y": 1040 },
+      "facing": "front",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zwischen zwei Fackeln ist es fast dunkel." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Ich habe gehört, was ich hören wollte." }],
+            "else": [
+              { "type": "startDialog", "dialog": "raetsel-r05" },
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r05.geloest" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.splitter.jetzt" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                      { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                    ]
+                  },
+                  { "type": "say", "text": "Sie reden, als wäre niemand da." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-ausgang": {
+      "name": "Zurück ins Zimmer",
+      "walkTo": { "x": 190, "y": 900 },
+      "facing": "left",
+      "verbs": { "look": [{ "type": "say", "text": "Der Weg zurück." }] },
+      "exit": {
+        "room": "halle",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s4w6" },
+              { "type": "changeRoom", "room": "halle", "spawn": "start" }
+            ],
+            "else": [{ "type": "say", "text": "Noch nicht. Regina zählt auf mich." }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 330,
+      "y": 560,
+      "facing": "right",
+      "walkTo": { "x": 470, "y": 620 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Sie hält die Luft an." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Ich warte hier. Zwei hört man doppelt.",
+            "speaker": "regina-aurum-zimmerpartnerin"
+          }
+        ]
+      }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 1250,
+      "y": 440,
+      "facing": "right",
+      "walkTo": { "x": 1250, "y": 600 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine Wache. Ihr Gesicht sagt mir nichts." }],
+        "talk": [{ "type": "say", "text": "Der Bauer fand das Feuer?", "speaker": "wache-am-incendium" }]
+      }
+    },
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 2350,
+      "y": 440,
+      "facing": "left",
+      "walkTo": { "x": 2350, "y": 600 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Noch eine Wache. Dieselbe Haltung." }],
+        "talk": [{ "type": "say", "text": "Das Feuer fand sein Feld.", "speaker": "zweite-wache-am-incendium" }]
+      }
+    }
+  ]
+}

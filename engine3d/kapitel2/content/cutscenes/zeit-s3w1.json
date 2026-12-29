@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s3w1",
+  "steps": [
+    { "type": "clearFlag", "flag": "zeit.s2w14" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-1" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-2" },
+    { "type": "setFlag", "flag": "lehrsaal.laden-3" },
+    { "type": "setFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "clearFlag", "flag": "tag.abend" },
+    { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "setFlag", "flag": "zeit.s3w1" },
+    { "type": "say", "text": "Semester 3, Woche 1" }
+  ]
+}
