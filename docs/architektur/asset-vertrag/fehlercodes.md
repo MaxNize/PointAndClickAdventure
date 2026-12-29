@@ -63,8 +63,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `prop.id-duplicate` | Prop-ID in mehr als einer Kategorie, die doppelte Datei wird nicht geladen (FA-E-26) |
 | `item.not-in-room` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum nicht platziert ist oder dessen `visibleIf` nicht erfüllt ist. Nichts ändert sich (FA-G-09) |
 | `item.already-taken` | Laufzeit: `pickUp` auf einen Gegenstand, der im aktuellen Raum schon aufgenommen ist (`taken`-Flag gesetzt). Nichts ändert sich (FA-G-09) |
-| `item.not-in-inventory` | Laufzeit: `useItem`, `combine` oder `inspect` mit einem Gegenstand, der nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
-| `item.unknown` | Laufzeit: `useItem`, `combine` oder `inspect` mit einer Gegenstands-ID ohne `item.json`, die auch nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
+| `item.not-in-inventory` | Laufzeit: `useItem`, `combine`, `inspect` oder `read` mit einem Gegenstand, der nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
+| `item.unknown` | Laufzeit: `useItem`, `combine`, `inspect` oder `read` mit einer Gegenstands-ID ohne `item.json`, die auch nicht im Inventar liegt. Nichts ändert sich (FA-E-14, FA-E-15) |
+| `item.book-missing` | Laufzeit: `read` mit einem Gegenstand, dessen `item.json` kein `book` nennt. Nichts ändert sich (FA-E-78) |
 | `recipe.result-quest` | Rezept erzeugt einen Questgegenstand oder einen Splitter |
 | `recipe.result-duplicate` | Zwei Rezepte für denselben Gegenstand |
 | `recipe.page-duplicate` | Zwei Rezepte auf derselben Seite des Rezeptbuchs |
@@ -78,6 +79,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `counter.station-unreachable` | Die Figur eines Handlungszählers kommt nicht zu Fuß genau an ihren nächsten Platz, weil er oder der vorige außerhalb der begehbaren Fläche liegt oder kein Weg hinführt. Sie spränge (FA-E-69) |
 | `scale.unreachable` | Keine Auswahl aus den Gegenständen einer Waage ergibt genau ihren Zielwert (FA-E-67) |
 | `scale.item-unknown` | `putOn` oder `takeOff` mit einem Gegenstand, der in `values` der Waage keinen Wert hat. Zur Laufzeit bei `putOn`: Er bleibt im Inventar, die Liste läuft weiter (FA-E-67) |
+| `book.start-missing` | `start` eines lesbaren Buchs ist keine seiner Seiten (FA-E-78) |
+| `book.page-duplicate` | Eine Seitenzahl (`label`) kommt in einem lesbaren Buch mehrmals vor (FA-E-78) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -102,6 +105,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `command.exit-missing` | Laufzeit: `exit` auf ein Ziel, das kein Ausgang ist (FA-E-16) |
 | `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
 | `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |
+| `command.book-closed` | Laufzeit: `turnPage` oder `closeBook` ohne offenes Buch. Der Zustand bleibt unverändert (FA-E-78) |
 | `command.option-unknown` | Laufzeit: `choose` mit einer Option, die der offene Dialog gerade nicht anbietet (unbekannt, Bedingung nicht erfüllt oder Zeilen laufen noch). Der Zustand bleibt unverändert (FA-E-19) |
 | `command.option-locked` | Laufzeit: `choose` mit einer Option, die gerade zu sehen, aber gesperrt ist (`lockedIf` erfüllt). Der Zustand bleibt unverändert (FA-E-46) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
@@ -117,6 +121,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.cutscene-recursive` | Laufzeit: `startCutscene` mit einer Sequenz, die schon läuft, direkt oder über andere Sequenzen. Sie startet nicht noch einmal, die Liste läuft weiter (FA-E-20) |
 | `effect.counter-missing` | Laufzeit: `advance` oder `resetCounter` mit einem Handlungszähler, den es nicht gibt. Die Liste läuft weiter (FA-E-69) |
 | `effect.scale-missing` | Laufzeit: `putOn`, `takeOff` oder `clearScale` mit einer Waage, die es nicht gibt. Die Liste läuft weiter (FA-E-67) |
+| `effect.book-missing` | Laufzeit: `openBook` mit einem Buch, das es nicht gibt. Die Liste läuft weiter (FA-E-78) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
@@ -127,7 +132,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |
 | `state.unknown` | Zustands-ID unbekannt (FA-DEV-04) |
-| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
+| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, offenes Buch, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
 | `load.busy` | Laufzeit: `load` außerhalb des Ruhezustands. Nichts ändert sich, ein Anlaufweg läuft weiter (NF-V-03) |
 | `load.missing` | Laufzeit: `load` ohne gespeicherten Spielstand (NF-V-03) |
 | `load.failed` | Laufzeit: Der Speicherplatz lässt sich nicht lesen, z. B. `localStorage` gesperrt (NF-V-03) |

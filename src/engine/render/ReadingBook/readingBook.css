@@ -1,0 +1,6 @@
+/* Lesbares Buch (FA-E-78): Einband, Papier, Ecken und Maße kommen aus RecipeBook/recipeBook.css, hier steht nur der Fließtext.
+   Er rollt erst, wenn sehr viele kurze Absätze nicht auf die Seite passen. */
+.reading-page__title { text-align: center; font-style: italic; color: var(--faded); white-space: nowrap; }
+.reading-page > .reading-page__text { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #8a6839 #0000; line-height: 1.36; hyphens: auto; }
+.reading-page__text p { margin: 0; }
+.reading-page__text p + p { text-indent: 1.4em; }

@@ -22,6 +22,8 @@ export const item = z.strictObject({
   maxCount: z.number().int().min(1).optional(),
   /** Erlaubte Kombinationen: Gegenstands-ID → Effektliste. Steht nur bei einem der beiden Gegenstände. */
   combine: z.record(id, effectList).optional(),
+  /** Lesbares Buch (FA-E-78): Das Inventar-Menü zeigt „Lesen“ */
+  book: id.optional(),
 });
 
 export type Item = z.infer<typeof item>;

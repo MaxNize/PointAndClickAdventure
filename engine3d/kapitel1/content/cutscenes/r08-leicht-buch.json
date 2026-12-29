@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-leicht-buch",
+  "steps": [
+    { "type": "wait", "ms": 1300 },
+    { "type": "say", "text": "Mein erstes Buch. Die Schale sinkt. Nicht weit genug." }
+  ]
+}

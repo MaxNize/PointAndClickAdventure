@@ -126,3 +126,12 @@ test("FA-E-67: möglich ist nach einem Effekt jeder Stand, der zu dem passt, was
   assert.deepEqual(outcomes(off("leim"), { over: true, "on.leim": true }), ["equal balanced", "leichter -"]);
   assert.deepEqual([outcomes(on("trank"), { "on.trank": true }), outcomes(on("trank"), {}, { trank: false }), outcomes(off("trank"), { "on.trank": false })], Array(3).fill(["nichts"]));
 });
+
+test("FA-E-78, FA-E-67: öffnet eine Waage ein Buch, prüft der Inhalt den Verweis und den Ausweg aus dem Gespräch", () => {
+  const open = (book) => [{ type: "openBook", book }, { type: "setFlag", flag: "genug" }], done = { flag: "genug" };
+  assert.deepEqual(found({ def: scale({ balanced: open("probe"), tooMuch: open("probe") }) }), []);
+  assert.deepEqual(codes({ def: scale({ balanced: open("fehlt"), tooMuch: open("fehlt") }) }), Array(2).fill(`content.ref-missing ${FILE}`));
+  const steps = [get("kugel"), get("leim"), on("kugel"), on("leim"), CLEAR];
+  assert.deepEqual(found(talk(steps, done, scale({ tooMuch: open("probe") }))), [], "nach dem Buch geht „tooMuch“ weiter und führt hinaus");
+  assert.deepEqual(codes(talk(steps, done, scale({ tooMuch: open("probe").slice(0, 1) }))), TRAPPED, "das Buch allein führt nicht hinaus");
+});

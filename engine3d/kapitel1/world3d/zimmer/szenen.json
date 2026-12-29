@@ -271,7 +271,64 @@
       "shots": [
         {
           "how": "schnitt",
-          "path": [{ "t": 0, "position": [4.15, 1.55, 4.1], "target": [4.15, 1.1, 1.1], "fov": 40 }]
+          "path": [{ "t": 0, "position": [4.15, 1.5, 3.1], "target": [4.12, 1.24, 0.75], "fov": 33 }]
+        }
+      ]
+    },
+    "raetsel-r08-gleich-medaille": {
+      "on": "dialog",
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.15, 1.5, 3.1], "target": [4.12, 1.24, 0.75], "fov": 33 }]
+        }
+      ]
+    },
+    "raetsel-r08-gleich-wolltuch": {
+      "on": "dialog",
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.15, 1.5, 3.1], "target": [4.12, 1.24, 0.75], "fov": 33 }]
+        }
+      ]
+    },
+    "raetsel-r08-gleich-beide": {
+      "on": "dialog",
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.15, 1.5, 3.1], "target": [4.12, 1.24, 0.75], "fov": 33 }]
+        }
+      ]
+    },
+    "r08-zu-viel": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.15, 1.5, 3.1], "target": [4.12, 1.24, 0.75], "fov": 33 }]
+        }
+      ]
+    },
+    "r08-leicht-buch": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.15, 1.5, 3.1], "target": [4.12, 1.24, 0.75], "fov": 33 }]
+        }
+      ]
+    },
+    "r08-leicht-spange": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [4.15, 1.5, 3.1], "target": [4.12, 1.24, 0.75], "fov": 33 }]
         }
       ]
     },

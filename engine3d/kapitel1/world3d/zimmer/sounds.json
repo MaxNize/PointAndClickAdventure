@@ -2,7 +2,9 @@
   "schemaVersion": 1,
   "signals": {
     "klang-waage-gleich": {
-      "when": { "all": [{ "flag": "zeit.s2w3" }, { "flag": "k1.r08.gleich" }, { "not": { "flag": "k1.r08.splitter" } }] },
+      "when": {
+        "all": [{ "flag": "zeit.s2w3" }, { "flag": "scale.schuld.equal" }, { "not": { "flag": "k1.r08.splitter" } }]
+      },
       "drives": [{ "do": "sound", "sound": "waage-gleich" }]
     }
   },
