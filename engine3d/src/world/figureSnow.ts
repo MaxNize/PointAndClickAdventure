@@ -1,6 +1,7 @@
 // Schnee auf einer Figur: welche ihrer Netze ihn tragen und wie viel. Wer keinen hat, behält sein gewöhnliches Material.
 import { Matrix4, Vector2, Vector3, type Bone, type Material, type Mesh, type Object3D, type SkinnedMesh } from "three/webgpu";
 import type { Library } from "../materials/library.ts";
+import { addSnowBed } from "../materials/snowBed.ts";
 import { isSnowy, type SnowData, type SnowyName } from "../materials/settled.ts";
 
 export type FigureSnow = { readonly amount: number; /** 0 keiner bis 1 überall, wo er liegen kann. Ab dem ersten Mal über 0 bleibt das Programm mit Schnee, bis `clear`. */ set(amount: number): void; /** Zurück auf das gewöhnliche Material, etwa beim Wechsel in einen Raum ohne Schnee */ clear(): void };
@@ -27,7 +28,7 @@ export function createFigureSnow(root: Object3D, library: Library): FigureSnow {
     get amount() { return amount; },
     set(next) {
       amount = Math.min(1, Math.max(0, next));
-      for (const { mesh, name, from } of worn) { Object.assign(mesh.userData, { snow: amount, ...(from ? { snowFrom: from } : {}) } satisfies SnowData); if (amount > 0) mesh.material = library.settled(name); }
+      for (const { mesh, name, from } of worn) { Object.assign(mesh.userData, { snow: amount, ...(from ? { snowFrom: from } : {}) } satisfies SnowData); if (amount > 0) { if (name !== "figur-haar") addSnowBed(mesh.geometry); mesh.material = library.settled(name); } }
     },
     clear() {
       amount = 0;

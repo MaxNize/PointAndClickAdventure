@@ -18,7 +18,7 @@ import { refract } from "./glass.ts";
 import { checkFacets } from "./facets.ts";
 import { RoomMaterial, VelvetMaterial } from "./roomMaterial.ts";
 import { screened } from "./screened.ts";
-import { raised, settle, type SnowyName } from "./settled.ts";
+import { isRaised, raised, settle, type SnowyName } from "./settled.ts";
 import { onSheen } from "./switches.ts";
 import { blend, cavity, createParams, edgeGlow, hex, readSurface, type F, type Params, type V3 } from "./surface.ts";
 
@@ -165,7 +165,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
       let m = snowed.get(name);
       if (!m) {
         const own = make(name, entry(name).params as ReturnType<typeof createParams>).material as RoomMaterial;
-        snowed.set(name, (m = keep(Object.assign(own, { name: `${name}-schnee`, top: (model: object) => settle(model, own.nightAo as F, name), positionNode: raised(name, own.nightAo as F) }))));
+        snowed.set(name, (m = keep(Object.assign(own, { name: `${name}-schnee`, top: (model: object) => settle(model, own.nightAo as F, name), ...(isRaised(name) ? { positionNode: raised(name) } : {}) }))));
       }
       return m;
     },
