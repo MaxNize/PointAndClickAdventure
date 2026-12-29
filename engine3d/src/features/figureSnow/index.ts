@@ -47,7 +47,7 @@ const figureSnow: Feature = ({ stage, events, host, actor, resumed = false }) =>
       clock = host.clock; full = false;
       if (!falling) return;
       const snow = actor(PLAYER)?.snow, left = (snow?.amount ?? 0) - dt / FALL_SEC;
-      if (left > 0) snow!.set(left); else clear();
+      if (left > 1e-6) snow!.set(left); else clear(); // ein Rest aus dem Runden hielte sonst ein Bild länger
     },
     dispose() { for (const off of offs) off(); },
   };
