@@ -1,4 +1,4 @@
-// Maus und Tasten am Zeitspiel (FA-E-63, FA-E-64, FA-E-85), ohne Browser.
+// Maus und Tasten am Zeitspiel (FA-E-63, FA-E-64, FA-E-66, FA-E-85), ohne Browser.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bindTimingInput } from "./input.ts";
@@ -9,9 +9,9 @@ function bound(kind) {
   const button = (name) => ({ name, closest: () => true, focus() { page.activeElement = this; } });
   const calls = [button("a"), button("b"), button("c")], calm = button("calm"), body = { closest: () => null };
   const page = { activeElement: body, querySelector: () => (s.blocked ? {} : null) };
-  const panel = { querySelectorAll: () => (kind === "call" ? calls : []), contains: (e) => e === calm || calls.includes(e) };
+  const panel = { querySelectorAll: () => (kind === "beat" ? [] : calls), contains: (e) => e === calm || calls.includes(e) };
   const view = { addEventListener(type, f, { signal }) { (listeners[type] ??= []).push(f); signal.addEventListener("abort", () => { listeners[type] = []; }); } };
-  const off = bindTimingInput({ open: () => s.open, panel: () => panel, hit: (t) => log.push(["hit", t]), call: (i, t) => log.push([i, t]), view, page });
+  const off = bindTimingInput({ open: () => s.open, panel: () => panel, hit: (t) => log.push(["hit", t]), call: (i, t) => log.push([i, t]), fire: (by, t) => log.push(["fire", by, t]), view, page });
   /** Rückgabe: Kam das Ereignis beim Raum oder beim Browser nicht mehr an? */
   const send = (type, more) => {
     let taken = false;
@@ -65,5 +65,38 @@ test("FA-E-64: Ziffern rufen, Pfeile gehen im Kreis durch die Rufe, Eingabe ruft
 test("FA-E-64: Nach dem Lösen kommt nichts mehr an", () => {
   const { off, key, log } = bound("call");
   off(); key("1");
+  assert.deepEqual(log, []);
+});
+
+test("FA-E-66: Pfeil hoch und runter stellen die Flamme einmal je Druck, Ziffern und Eingabe geben eine Zutat hinein, ein Klick ins Bild nichts", () => {
+  const { log, key, send, focused, calm, page } = bound("heat");
+  send("pointerdown");
+  assert.deepEqual([send("click"), key(" "), log], [true, true, []], "Klick und Leertaste ohne gewählte Zutat");
+  assert.deepEqual([key("ArrowUp"), key("ArrowUp", { repeat: true }), key("ArrowDown", { timeStamp: 9 })], [true, true, true]);
+  assert.deepEqual(log.splice(0), [["fire", 1, 7], ["fire", -1, 9]], "gehalten steigt sie nicht weiter");
+  key("2"); key("2", { repeat: true });
+  assert.deepEqual(log.splice(0), [[1, 7]]);
+  assert.deepEqual(["ArrowRight", "ArrowRight", "ArrowLeft", "ArrowLeft"].map((k) => { key(k); return focused(); }), ["a", "b", "a", "c"]);
+  key("Enter"); key("Enter", { repeat: true });
+  assert.deepEqual(log.splice(0), [[2, 7]]);
+  page.activeElement = calm;
+  assert.deepEqual([key("Enter"), key("Enter", { repeat: true }), log], [false, true, []], "andere Knöpfe drückt der Browser, gehalten nur einmal");
+});
+
+test("FA-E-66: Das Rad stellt die Flamme höchstens alle 120 ms eine Stufe, nur im Spiel und nicht mit Strg", () => {
+  const { s, timing, log, send } = bound("heat"), roll = (deltaY, timeStamp, more) => send("wheel", { deltaY, timeStamp, ...more });
+  assert.deepEqual([roll(-100, 1000), roll(-100, 1060), roll(-100, 1119), roll(100, 1120), roll(-3, 1500)], Array(5).fill(true), "der Raum bekommt davon nichts");
+  assert.deepEqual(log.splice(0), [["fire", 1, 1000], ["fire", -1, 1120]]);
+  assert.equal(roll(-100, 2000, { ctrlKey: true }), false);
+  s.blocked = true;
+  assert.equal(roll(-100, 2200), false);
+  s.blocked = false; timing.phase = "boiled";
+  assert.deepEqual([roll(-100, 2400), log], [false, []]);
+});
+
+for (const kind of ["beat", "call"]) test(`FA-E-66: Rad und Flamme gibt es bei „${kind}“ nicht`, () => {
+  const { log, send, key } = bound(kind);
+  assert.equal(send("wheel", { deltaY: -100 }), false);
+  key("ArrowUp"); key("ArrowDown");
   assert.deepEqual(log, []);
 });
