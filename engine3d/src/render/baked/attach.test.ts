@@ -142,3 +142,16 @@ test("FA-E-33: Beim Wechsel in den Nachbarraum blendet das Licht über, und der 
   light.update(rooms[1]!.group, 1);
   assert.equal(low.w, 0, "außerhalb des Grundrisses gilt Licht in Echtzeit");
 });
+
+test("FA-E-33: Springt ein Teil, gilt schon im selben Bild das Licht seines neuen Orts, auch wenn nur sein Träger bewegt wurde", () => {
+  // Links dunkel, rechts hell
+  const probeData = [new Float32Array(8 * PROBE_WIDTH).map((_, i) => (i % PROBE_WIDTH < 3 && Math.floor(i / PROBE_WIDTH) % 2 ? 1 : 0))], group = new Group(), carrier = new Group(), part = new Mesh(new BoxGeometry(0.2, 0.2, 0.2), new RoomMaterial()), light = createProbeLight();
+  group.add(carrier.add(part)); carrier.position.set(4, 1, 1);
+  light.add(part, { rooms: [{ group, file: { probes: { min: [0, 0, 0], count: [2, 2, 2], spacing: 4 }, doors: [], probeData }, mixer: { weights: () => [1], version: 0 } }], direct: false });
+  light.update(group);
+  const { low } = part.userData.probe as ProbeSlot;
+  assert.ok(Math.abs(low.x - 1) < 1e-5, `vorher ${low.x}`);
+  carrier.position.x = 0; // ohne `updateMatrixWorld`, das kommt im Spiel erst beim Zeichnen
+  light.update(group);
+  assert.ok(Math.abs(low.x) < 1e-5, `nachher ${low.x}`);
+});

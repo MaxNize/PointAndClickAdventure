@@ -117,6 +117,8 @@ export function createProbeLight(): ProbeLight {
       // Figuren, Gegenstände und Türen gehen mit ihrem Raum aus der Szene.
       forget((t) => t.placed && t.root.parent === null);
       for (const t of targets) {
+        // Weltmatrizen rechnet sonst erst das Zeichnen. Nach einem Sprung (Überspringen) stünde das Teil ein Bild lang im Licht seines alten Orts.
+        t.root.updateWorldMatrix(true, false);
         let version = 0;
         for (const r of t.rooms) version += r.mixer.version;
         const moved = !t.seen.equals(t.root.matrixWorld), first = t.blend < 0;
