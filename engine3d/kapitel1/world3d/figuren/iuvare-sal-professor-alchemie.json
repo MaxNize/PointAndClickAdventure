@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "iuvare-sal-professor-alchemie",
+  "role": "neben",
   "height": 1.746,
   "maxWidth": 0.54,
   "look": {
