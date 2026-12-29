@@ -92,12 +92,14 @@ const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); aw
 
 **Brett** (FA-E-68): Papierstreifen in einer Holzablage (`src/engine/render/Board` im Hauptordner, eingekleidet von `src/ui/styles/board.css`). Plätze mit `at` liegen am Klickkörper und folgen der Kamera (`src/ui/boardSpots.ts`). Bedienung und Regeln: [Vertrag](../../docs/architektur/asset-vertrag/brett.md).
 
+**Epilog** (FA-E-79): Schattenbilder an der Wand (`src/features/director/epilogs/`), darunter der Text mit dem Knopf „Weiter“ (`src/engine/render/Epilog` im Hauptordner). Ein kurzer Druck geht ein Bild weiter, Gedrückthalten überspringt den Rest (`src/input/sequence.ts`). Daten und Bedienung: [Schattenbild](vertrag/schattenbild.md).
+
 **Zeitspiele** (FA-E-63, FA-E-64, FA-E-85): Leiste unten im Bild (`src/engine/render/Timing` im Hauptordner, eingekleidet von `src/ui/styles/timing.css`).
 
 - **Bedienung:** Im Takt schlägt ein Klick ins Bild, die Leertaste oder die Eingabe. Beim Rufen gibt es je Ruf einen Knopf, dazu die Ziffern, oder Pfeile und Eingabe. „Ohne Zeitdruck“ ist immer da, auch während eines Satzes, und leuchtet einmal auf, wenn das Spiel leichter wird. Gewertet wird das Drücken mit `event.timeStamp`, nicht das nächste Bild.
 - **Schlichte Ansicht:** ein Ring, der auf dem Schlag voll ist, oder der Satz aus `seen`, dazu die Fehler als Punkte. Zeigt der Raum das Zeitspiel selbst, schaltet `drawn` sie ab. Für Vorleser bleibt der Satz.
 - **Unterbrechung:** Pause, verdeckter Tab, Fokusverlust und ein Bild über 250 ms kosten nichts (`pace.ts`). Der Kern bekommt so lange keine Zeit, danach `recueTiming` und höchstens 50 ms. Ein Klick in dieser Lücke zählt nicht.
-- **Prüfung:** `npm run e2e:zeitspiel` spielt beide Zeitspiele der Demo nur mit der Maus, nur mit Tasten und ohne Zeitdruck.
+- **Prüfung:** `npm run e2e:zeitspiel` spielt beide Zeitspiele der Demo nur mit der Maus, nur mit Tasten und ohne Zeitdruck. `node e2e/kettle.mjs takt` und `… rufen` spielen die beiden am Kessel von Kapitel 1.
 
 **Gesperrte Antwort** (FA-E-46): ein Schloss statt der Nummer, der Satz bleibt lesbar, ein Grund steht nie da. Pfeiltasten und Vorlesehilfe erreichen sie.
 

@@ -7,6 +7,7 @@ import { menuFor, type MenuEntry } from "../../core/interaction/menu.ts";
 import type { Command } from "../../core/runtime/commands.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import { rightClickAction } from "../input/rightClick.ts";
+import { onTakeOver } from "../input/takeOver.ts";
 import { targetAt } from "../input/targetAt.ts";
 import { iconPicks, type IconPick } from "../ItemIcon/index.ts";
 
@@ -51,14 +52,7 @@ export function useContextMenu(runtime: Runtime | undefined): ContextMenuState {
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  // Raumwechsel, Spielende, ein Dialog (FA-E-19) und eine Zwischensequenz (FA-E-20) schließen das Menü.
-  useEffect(() => runtime?.events.on("roomEntered", close), [runtime, close]);
-  useEffect(() => runtime?.events.on("gameEnded", close), [runtime, close]);
-  useEffect(() => runtime?.events.on("dialogOpened", close), [runtime, close]);
-  useEffect(() => runtime?.events.on("bookOpened", close), [runtime, close]);
-  useEffect(() => runtime?.events.on("boardOpened", close), [runtime, close]);
-  useEffect(() => runtime?.events.on("timingOpened", close), [runtime, close]);
-  useEffect(() => runtime?.events.on("cutsceneStarted", close), [runtime, close]);
+  useEffect(() => runtime && onTakeOver(runtime, close), [runtime, close]);
 
   const open = useCallback(
     (event: MouseEvent) => {

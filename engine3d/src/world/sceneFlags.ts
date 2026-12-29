@@ -1,5 +1,6 @@
-// Erreichte Marken der laufenden Szene als Flags `szene.<id>.<marke>` (FA-E-41). Sie gelten für `when` in world3d wie die Flags des
-// Spielkerns, stehen aber nie im Spielstand: Mit der Szene sind sie weg. Gesetzt werden sie nur von features/director/scenes.
+// Erreichte Marken der laufenden Szene oder des offenen Zeitspiels als Flags `szene.<id>.<marke>` (FA-E-41). Sie gelten für `when` in
+// world3d wie die Flags des Spielkerns, stehen aber nie im Spielstand: Mit der Szene sind sie weg. Gesetzt werden sie nur von
+// features/director/scenes und features/timing. Jeder Wechsel stellt alle Figuren neu hin: Wer eine ausblendet, setzt zuerst die Marken.
 import { markFlag } from "./sceneSchema.ts";
 
 export type SceneFlags = {
