@@ -61,6 +61,11 @@ export type PaletteSwitch = {
   follow(values: RoomLight, since: number, paint: () => void): () => void;
   /** Zeigt unter `root` die gemalten Fassungen der geltenden Farbwelt, auch in Räumen ohne `look.palette` */
   followPainted(root: Object3D): () => void;
+  /**
+   * Tönt den Putz eines Raums mit `look.palette` nach der geltenden Farbwelt (`putz`). `tint`: Regler des Materials auf seinem Platz, erst
+   * geholt, wenn eine Farbwelt ihn braucht. Die Rückgabe stellt ihn zurück, denn auf den Platz setzt sich der nächste Raum.
+   */
+  followPlaster(values: RoomLight, tint: () => Color): () => void;
   /** Zählung für die Spiegelung eines Raums, ohne Farbwelt immer 0 */
   countOf(values: RoomLight): number;
 };
@@ -91,6 +96,17 @@ export function createPaletteSwitch(all: Palettes, rooms: readonly RoomLight[], 
       const painted = paintedUnder(root), paint = () => showVersions(painted, now, all.palettes);
       paint();
       return painted.length ? join(paint) : () => {};
+    },
+    followPlaster(values, tint) {
+      if (!hasPalette(values)) return () => {};
+      let toned: Color | undefined;
+      const paint = () => {
+        const by = all.palettes.get(now ?? "")?.plaster;
+        if (by) (toned ??= tint()).setRGB(...by); else toned?.setRGB(1, 1, 1);
+      };
+      paint();
+      const leave = join(paint);
+      return () => { leave(); toned?.setRGB(1, 1, 1); };
     },
     countOf: (values) => (hasPalette(values) ? version : 0),
   };
