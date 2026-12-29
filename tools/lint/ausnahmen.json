@@ -694,7 +694,7 @@
     },
     "engine3d/src/world/feet.ts": {
       "complexity": {
-        "Method 'update'": [36]
+        "Method 'update'": [33]
       }
     },
     "engine3d/src/world/figures.ts": {
@@ -704,7 +704,7 @@
     },
     "engine3d/src/world/follow.ts": {
       "complexity": {
-        "Method 'update'": [13]
+        "Method 'update'": [12]
       }
     },
     "engine3d/src/world/greyAsset.ts": {

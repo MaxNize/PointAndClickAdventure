@@ -17,6 +17,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `walkTo` | `x`, `y` |
 | `inspect` | `item` (Ansehen im Inventar) |
 | `read` | `item` (Lesen im Inventar, FA-E-78). Blättern und Schließen sind keine Schritte, der Abspieler schließt das Buch selbst |
+| `place` | `piece`, `place` (Platz oder `null` für daneben), am offenen Brett (FA-E-68) |
+| `turnPiece` | `piece`, `by` (1 oder -1), am offenen Brett |
+| `confirmBoard`, `closeBoard` | –, am offenen Brett bestätigen oder es weglegen. Der Abspieler schließt ein Brett nie selbst: Bleibt es offen, scheitert der nächste andere Schritt mit `command.busy` |
 | `skip` | – (überspringt Sprechtext oder spult eine laufende Zwischensequenz vor) |
 | `wait` | `ms`, ganze Zahl von 1 bis 3600000 (FA-E-65). So viel Spielzeit vergeht, ohne dass der Spieler etwas tut, z. B. bis eine [Sanduhr](sanduhr.md) abläuft |
 

@@ -2,16 +2,16 @@
 // Raum beginnt. Verfolgt wird, in welchem Raum die Spielfigur dabei steht: Führt eine Sequenz erst nach B und dann nach C,
 // sind das A → B und B → C, nicht A → C. Bedingungen zählen nicht, jeder Zweig gilt als möglich.
 import type { ContentIndex } from "@engine/core/content/load.ts";
-import { isScaleEffect, scaleLists } from "@engine/core/content/scaleFacts.ts";
+import { laterLists, type LaterContent } from "@engine/core/content/laterLists.ts";
 import type { Effect } from "@engine/core/schema/index.ts";
 
 /** `where`: Datei und Ort des Wechsels, für die Meldung */
 export type RoomChange = { from: string; to: string; where: string };
-type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales" | "clocks">;
+type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items"> & LaterContent;
 
 const isEffects = (v: unknown): v is Effect[] => Array.isArray(v) && v.length > 0 && v.every((e) => typeof (e as { type?: unknown } | null)?.type === "string");
 
-export function roomChanges({ rooms, dialogs, cutscenes, items, counters, scales, clocks }: Content): RoomChange[] {
+export function roomChanges({ rooms, dialogs, cutscenes, items, ...later }: Content): RoomChange[] {
   const found = new Map<string, RoomChange>(), seen = new Set<string>();
   /** Räume am Ende jeder Datei, je Raum am Anfang */
   const ends = new Map<string, Set<string>>();
@@ -28,14 +28,10 @@ export function roomChanges({ rooms, dialogs, cutscenes, items, counters, scales
     if (e.type === "changeRoom") { add(room, e.room, where); return [e.room]; }
     if (e.type === "if") return [...run(e.then, room, where), ...run(e.else ?? [], room, where)];
     if (e.type === "startCutscene") return once(`cutscenes/${e.cutscene}`, room, (at) => run(cutscenes.get(e.cutscene)?.steps ?? [], room, at));
-    // „Angekommen“ läuft nur an der letzten Station, sonst bleibt sie im Raum.
-    if (e.type === "advance") return [room, ...once(`counters/${e.counter}`, room, (at) => run(counters.get(e.counter)?.def.arrived ?? [], room, at))];
-    // Auch „Gleichstand“ und „zu viel“ laufen nur manchmal.
-    if (isScaleEffect(e)) return [room, ...scaleLists(e, scales).flatMap(([name, list]) => [...once(`scales/${e.scale} ${name}`, room, () => run(list, room, `scales/${e.scale}.json ${name}`))])];
-    // Der Ablauf einer Sanduhr kommt später. Geprüft wird er in dem Raum, in dem sie beginnt, die Liste geht dort weiter.
-    if (e.type === "startClock") { once(`clocks/${e.clock}`, room, (at) => run(clocks.get(e.clock)?.def.elapsed ?? [], room, at)); return [room]; }
     if (e.type === "startDialog") return once(`dialogs/${e.dialog}`, room, (at) => talk(e.dialog, dialogs.get(e.dialog)?.start, room, at));
-    return [room];
+    // „Angekommen“, „Gleichstand“ und „zu viel“ laufen nur manchmal, sonst bleibt sie im Raum. Was erst später kommt (Sanduhr), wird in
+    // dem Raum geprüft, in dem es beginnt, die Liste geht dort weiter.
+    return [room, ...laterLists(e, later).flatMap(({ name, list, when }) => { const after = once(name, room, (at) => run(list, room, at)); return when === "now" ? [...after] : []; })];
   };
   /** Jede Datei einmal je Raum und Durchlauf. Ruft sie sich selbst auf, gilt, was der letzte Durchlauf schon weiß. */
   const once = (file: string, room: string, visit: (where: string) => Iterable<string>): Iterable<string> => {
@@ -43,7 +39,7 @@ export function roomChanges({ rooms, dialogs, cutscenes, items, counters, scales
     if (seen.has(key)) return ends.get(key) ?? [room];
     seen.add(key);
     const known = ends.get(key) ?? new Set<string>(), size = known.size;
-    for (const r of visit(`${file}.json`)) known.add(r);
+    for (const r of visit(file.replace(/^\S+/, "$&.json"))) known.add(r);
     grown ||= known.size > size;
     ends.set(key, known);
     return known;

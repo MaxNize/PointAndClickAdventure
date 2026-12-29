@@ -42,3 +42,9 @@ test("FA-E-39: Deko und Gegenstände in Typordnern bekommen einen Ersatz, ungül
   };
   assert.deepEqual([...new Set(codes(withStandIns(files)))].sort(), ["content.game-missing content/game.json", "content.schema content/characters/niemand/character.json", "content.schema content/rooms/keller/room.json"]);
 });
+
+test("FA-G-10: Ein Gegenstand ohne Zeichnung zeigt bis zu seinem Modell einen matten Ring, keine gefüllte Fläche", () => {
+  const files = withStandIns({ "content/items/stein/item.json": {} }), icon = String(files["content/items/stein/icon.svg"]);
+  assert.match(icon, /fill="none"/);
+  assert.doesNotMatch(icon, /<rect|fill="#/);
+});

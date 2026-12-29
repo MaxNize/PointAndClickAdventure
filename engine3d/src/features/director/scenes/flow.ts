@@ -5,13 +5,14 @@ import { isScaleEffect, scaleOutcomes, type ScaleEffect } from "@engine/core/con
 import type { Effect } from "@engine/core/schema/index.ts";
 import { speechDurationMs } from "@engine/core/speech/speech.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
+import { boardFlags } from "@engine/core/state/boards.ts";
 import { counterFlags } from "@engine/core/state/counters.ts";
 import { onFlag, runsFlag, tenthFlags } from "@engine/core/state/clocks.ts";
 import { equalFlag } from "@engine/core/state/scales.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
 import { mayHold, settled } from "./facts.ts";
 
-export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales" | "clocks">;
+export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales" | "clocks" | "boards">;
 export type WalkTo = Extract<Effect, { type: "walkTo" }>;
 /** Bei `walk` ist `name` die Figur und `to` der Schritt mit ihrem Ziel. */
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room" | "walk"; name: string; to?: WalkTo };
@@ -53,6 +54,9 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   walkTo: (e, f, { content }) => [{ ...f, open: true, events: [...f.events, { t: f.t, kind: "walk", name: speaker(e.character, content), to: e }] }],
   // Wer liest, bestimmt selbst, wann es weitergeht (FA-E-78).
   openBook: (_e, f) => [{ ...f, open: true }],
+  // Ein Brett gehört nicht in eine Szene (`board.in-scene`). Kommt es über einen Raumwechsel doch vor, weiß niemand, wie lange es offen bleibt.
+  openBoard: (_e, f) => [{ ...f, open: true }],
+  resetBoard: (e, f, { content }) => { const def = content.boards.get(e.board)?.def; return [(def ? boardFlags(def) : []).reduce((flow, flag) => note(flow, "clear", flag), f)]; },
   endGame: (_e, f) => [{ ...f, over: true }],
   // Ein Zweig, dem der Ablauf selbst schon widerspricht, kommt nicht vor.
   if: (e, f, walk) => [...(mayHold(e.cond, f.events) ? run(e.then, f, walk) : []), ...(mayHold(e.cond, f.events, false) ? run(e.else ?? [], f, walk) : [])],
