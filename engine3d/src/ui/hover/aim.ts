@@ -15,8 +15,8 @@ export type Aim = {
   menu?: boolean;
 };
 
-/** Im Gespräch und am Brett (FA-E-68) ist der Spieler dran, sonst wartet er. */
-const busyCursor = ({ state }: Runtime): IconName => (state.dialog || state.board ? "pointer" : "wait");
+/** Im Gespräch, am Brett (FA-E-68) und im Zeitspiel (FA-E-63) ist der Spieler dran, sonst wartet er. */
+const busyCursor = ({ state }: Runtime): IconName => (state.dialog || state.board || state.timing ? "pointer" : "wait");
 
 /** `clockHeld`: Türfahrt, ein Klick beschleunigt sie. `target`: aus `pickAt`, `overRoom` ist falsch neben dem Raum. */
 export function aimAt(runtime: Runtime, { clockHeld, hand, target, overRoom }: { clockHeld: boolean; hand?: string | undefined; target?: string | undefined; overRoom: boolean }): Aim {
