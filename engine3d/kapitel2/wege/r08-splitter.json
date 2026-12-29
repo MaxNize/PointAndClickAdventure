@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "krankenfluegel",
+    "player": { "x": 1700, "y": 1000, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "zeit.s4w11",
+      "k2.r08.begonnen",
+      "k2.r02.gehoert",
+      "k2.r02.geloest",
+      "k2.r03.geloest"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }, { "item": "krankenliste", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "redire-cinis-der-kranke", "verb": "talk" },
+    { "do": "choose", "option": "splitter" }
+  ],
+  "expect": {
+    "flags": ["k2.r08.geloest", "k2.r08.splitter"],
+    "items": ["krankenliste"],
+    "without": ["splitter", "k2.r08.plakette"]
+  }
+}

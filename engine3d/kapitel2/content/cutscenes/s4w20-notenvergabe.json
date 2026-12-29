@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w20-notenvergabe",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Eine Eins in Alchemie. In Schlaf eine Fünf, so wie du aussiehst.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Und heute ist dein Tag, habe ich gehört. Achtzehn. Gute Zahl. Teilbar.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "rettung.regina" } },
+      "then": [
+        {
+          "type": "say",
+          "text": "Nimmst du Reginas Zettel mit hinauf? Sie war heute nicht da.",
+          "speaker": "iuvare-sal-professor-alchemie"
+        },
+        { "type": "say", "text": "Sonst holt sie ihren Zettel und meinen gleich mit." }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.gemeldet.fabula" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Die Bibliothek bleibt zu, bis jemand Neues kommt. Keiner sagt mir, warum.",
+          "speaker": "iuvare-sal-professor-alchemie"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.gemeldet.redire" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Einer hätte heute seinen Abschluss gehabt. Die Robe hängt noch im Krankenflügel.",
+          "speaker": "iuvare-sal-professor-alchemie"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.gemeldet.fides" },
+      "then": [
+        {
+          "type": "say",
+          "text": "„Fides Stannum.“ Den Zettel holt keiner ab. Ich habe trotzdem eine Zwei draufgeschrieben.",
+          "speaker": "iuvare-sal-professor-alchemie"
+        }
+      ]
+    },
+    { "type": "setFlag", "flag": "k2.w20.noten" }
+  ]
+}

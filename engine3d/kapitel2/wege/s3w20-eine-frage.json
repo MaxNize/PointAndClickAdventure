@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrsaal",
+    "player": { "x": 1060, "y": 560, "facing": "left" },
+    "flags": [
+      "k2.r01.geloest",
+      "k2.r02.geloest",
+      "k2.r03.geloest",
+      "k2.s3.noten",
+      "k2.w1.erzaehlt",
+      "k2.w17.lampe",
+      "k2.w4.nacht",
+      "k2.w4.suppe",
+      "kapitel2.begonnen",
+      "zeit.s3w20"
+    ],
+    "inventory": [
+      { "item": "bindeleim", "count": 3 },
+      { "item": "geschichtsbuch", "count": 1 },
+      { "item": "klaerwasser", "count": 2 },
+      { "item": "krankenakte", "count": 1 },
+      { "item": "krankenliste", "count": 1 },
+      { "item": "lagernotiz", "count": 1 },
+      { "item": "leuchtstein", "count": 1 },
+      { "item": "splitter", "count": 4 }
+    ]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-gang" },
+    { "do": "interact", "target": "aeternitas-marmor-gruenderin", "verb": "talk" },
+    { "do": "choose", "option": "frage-b" },
+    { "do": "choose", "option": "zuhoeren" },
+    { "do": "interact", "target": "hotspot-stuhl", "verb": "look" },
+    { "do": "exit", "target": "hotspot-tuer" },
+    { "do": "interact", "target": "aeternitas-marmor-gruenderin", "verb": "talk" },
+    { "do": "choose", "option": "angebot-c" },
+    { "do": "exit", "target": "hotspot-tuer" }
+  ],
+  "expect": {
+    "flags": ["k2.anwesen.angebot", "k2.anwesen.gutta-da", "zeit.s4w1", "k2.anwesen.frage-b"],
+    "without": ["zeit.s3w20", "k2.anwesen.frage-a", "k2.anwesen.frage-c"],
+    "items": ["splitter"]
+  }
+}

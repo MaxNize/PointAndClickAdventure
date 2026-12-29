@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { playWalkthrough } from "../../../../tools/content/demoPlay.mjs";
-import { board, FILE, FILES, OPEN, start } from "../board/testBoard.mjs";
+import { board, FILE, FILES, OPEN, plan, set, start } from "../board/testBoard.mjs";
 import { recordWalkthrough } from "./recorder.ts";
 import { DEFAULTS, settle } from "./settle.ts";
 
@@ -12,11 +12,11 @@ const lay = (piece, place) => ({ do: "place", piece, place });
 const LAY = [lay("z1", "p1"), lay("z2", "p2"), lay("z3", "p3")];
 const SPOKEN = { wrong: [{ type: "say", text: "So nicht." }], solved: [{ type: "say", text: "Genau so." }] };
 
-/** Die Kiste öffnet das Brett, danach endet das Spiel. */
+/** Die Kiste öffnet das Brett, danach endet das Spiel. Auf einer Karte ist nur Figur d nicht gerettet. */
 function play(def, ...steps) {
   const files = structuredClone(FILES);
   files[FILE] = def;
-  files["content/rooms/testraum/room.json"].hotspots["hotspot-kiste"].verbs.open = [OPEN, { type: "endGame" }];
+  files["content/rooms/testraum/room.json"].hotspots["hotspot-kiste"].verbs.open = [...["a", "b", "c"].map((f) => set(`gerettet.${f}`)), OPEN, { type: "endGame" }];
   return playWalkthrough(files, { schemaVersion: 1, steps });
 }
 
@@ -38,6 +38,15 @@ test("FA-E-68: Lösungsweg über die Grenze: Sie schließt das Brett, ihr Flag s
   const wrong = [lay("z2", "p1"), lay("z1", "p2"), lay("z3", "p3"), CONFIRM];
   const r = play(board({ limit: { count: 1, effects: [] } }), CHEST, ...wrong);
   assert.deepEqual([r.failure, r.ended, r.errors, r.state.flags.includes("board.ablage.limit")], [undefined, true, [], true]);
+});
+
+test("FA-E-74: Lösungsweg über die Karte: ein unpassender Helfer ist ein gültiger Schritt, danach Hilfe und Umwege", () => {
+  const spoken = plan({ empty: { s1: [set("umweg.s1")], s2: [], s3: [{ type: "say", text: "Dann außen herum." }, set("umweg.s3")] } });
+  const r = play(spoken, CHEST, lay("b", "s1"), lay("b", "s2"), CONFIRM);
+  assert.deepEqual([r.failure, r.ended, r.errors], [undefined, true, []]);
+  assert.deepEqual(r.state.flags.filter((f) => /^(kurz|umweg|board)/.test(f)).toSorted(), ["board.ablage.at.b.s2", "board.ablage.solved", "kurz.s2", "umweg.s1", "umweg.s3"]);
+  assert.equal(play(spoken, CHEST, lay("d", "s3")).failure.step, 1, "Wer nicht gerettet ist, steht nicht zur Wahl");
+  assert.deepEqual([play(spoken, CHEST, CONFIRM).failure, play(spoken, CHEST, CONFIRM).ended], [undefined, true], "Ganz leer");
 });
 
 test("FA-E-68: ein Lösungsweg, der das Brett offen lässt, scheitert am nächsten Schritt mit command.busy", () => {

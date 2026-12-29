@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "krankenfluegel",
+    "player": { "x": 1700, "y": 1000, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "zeit.s3w4",
+      "k2.w4.ankunft",
+      "k2.w4.suppe",
+      "k2.w4.nacht",
+      "k2.r02.gehoert",
+      "k2.r02.geloest"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }, { "item": "krankenliste", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" },
+    { "do": "choose", "option": "warum" },
+    { "do": "interact", "target": "sanare-spina-heilkunde-professorin", "verb": "talk" },
+    { "do": "choose", "option": "suppe" },
+    { "do": "interact", "target": "hotspot-lampe", "verb": "use" },
+    { "do": "interact", "target": "hotspot-schreibtisch", "verb": "use" },
+    { "do": "choose", "option": "mappe-1" },
+    { "do": "interact", "target": "hotspot-schreibtisch", "verb": "use" },
+    { "do": "choose", "option": "mappe-4" },
+    { "do": "interact", "target": "hotspot-schreibtisch", "verb": "use" },
+    { "do": "choose", "option": "mappe-3" },
+    { "do": "craft", "recipe": "tarnlack" },
+    { "do": "useItem", "item": "tarnlack", "target": "hotspot-schreibtisch" },
+    { "do": "craft", "recipe": "klaerwasser" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-schreibtisch" },
+    { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" }
+  ],
+  "expect": {
+    "flags": ["k2.r03.geloest", "k2.r03.vorbei"],
+    "items": ["splitter"],
+    "without": ["k2.r03.splitter", "krankenakte", "tarnlack", "klaerwasser", "k2.r03.neu-1"]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-tuer",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r07.nah" },
+    { "type": "wait", "ms": 1200 },
+    { "type": "say", "text": "Guten Morgen. Guten Morgen. Guten Morgen.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Beten? Ja. Früher. Das sagt man so.", "speaker": "domus-lignum-hausmeister" },
+    {
+      "type": "say",
+      "text": "Der letzte Heilige war schwer. Den musste ich tragen.",
+      "speaker": "domus-lignum-hausmeister"
+    },
+    { "type": "wait", "ms": 1200 },
+    { "type": "say", "text": "Regina hält sich an meinem Ärmel fest." },
+    { "type": "say", "text": "Heilige muss man nicht tragen.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Nein." },
+    {
+      "type": "say",
+      "text": "Und er betet nie. Hast du gehört? „Das sagt man so.“",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Komm. Bevor er fertig ist mit Üben." },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.r07.splitter" } },
+      "then": [{ "type": "setFlag", "flag": "k2.r07.eigen" }]
+    },
+    { "type": "setFlag", "flag": "k2.r07.geloest" },
+    {
+      "type": "if",
+      "cond": {
+        "atLeast": {
+          "count": 3,
+          "of": [
+            { "flag": "k2.r04.eigen" },
+            { "flag": "k2.r05.eigen" },
+            { "flag": "k2.r06.eigen" },
+            { "flag": "k2.r07.eigen" }
+          ]
+        }
+      },
+      "then": [{ "type": "setFlag", "flag": "rettung.regina" }]
+    },
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r07.tuer" },
+    { "type": "clearFlag", "flag": "k2.r07.nah" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "„Heilig geworden“ heißt etwas anderes, Vita. Ich weiß nur nicht, was.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.regina" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Ich will es wissen. Und zwar richtig. Nicht schnell.",
+          "speaker": "regina-aurum-zimmerpartnerin"
+        },
+        {
+          "type": "say",
+          "text": "Erinner mich daran, wenn ich wieder etwas anderes sage.",
+          "speaker": "regina-aurum-zimmerpartnerin"
+        },
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "k2.r07.splitter" } },
+          "then": [{ "type": "say", "text": "Ihr Splitter ist noch in der Tasche. Die Hand hat sie herausgenommen." }]
+        }
+      ],
+      "else": [
+        { "type": "say", "text": "Ich will nur, dass es aufhört.", "speaker": "regina-aurum-zimmerpartnerin" },
+        { "type": "say", "text": "Zwischen ihren Fingern glimmt es. Sie merkt nicht, dass ich es sehe." }
+      ]
+    }
+  ]
+}

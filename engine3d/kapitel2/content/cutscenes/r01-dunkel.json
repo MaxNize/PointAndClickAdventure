@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-dunkel",
+  "steps": [
+    { "type": "say", "text": "Das waren alle. Fehlt nur noch einer.", "speaker": "iuvare-sal-professor-alchemie" },
+    { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "setFlag", "flag": "k2.r01.dunkel" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Das glaubt ihr mir nie: Er ist weg.", "speaker": "fides-stannum-neuer-freund" },
+    { "type": "say", "text": "Die Tür war zu. Ich stand davor.", "speaker": "audacia-ferrum-neue-freundin" }
+  ]
+}

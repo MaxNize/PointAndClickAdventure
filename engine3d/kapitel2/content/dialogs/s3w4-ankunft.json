@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w4-ankunft",
+  "start": "ankunft",
+  "nodes": {
+    "ankunft": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Vita! Willkommen in meinem Krankenflügel. Seit Montag. Man hustet schon viel schöner."
+        },
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Der Herr Professor leitet jetzt den Flügel. Wie schön. Die Bettpfannen leert er NICHT."
+        },
+        { "speaker": "cognitio-gutta-professor", "text": "Komm einmal hierher. Näher. Nicht zu den Betten sehen." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Sie erzählen mir nichts. Ihr erzählen sie alles. Nachts, wenn sie die Runde macht."
+        },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ich will wissen, was sie sagen. Und wer es sagt. Schreib mir die Namen auf."
+        }
+      ],
+      "options": [
+        { "id": "warum", "text": "Warum fragen Sie sie nicht selbst?", "next": "warum" },
+        { "id": "lauschen", "text": "Das ist Lauschen.", "next": "lauschen" },
+        { "id": "ja", "text": "Ich mache es.", "next": "ja" }
+      ]
+    },
+    "warum": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Habe ich. Ich bekam dreimal „danke, gut“ und einmal eine Wand."
+        }
+      ],
+      "options": [
+        { "id": "lauschen", "text": "Das ist Lauschen.", "next": "lauschen" },
+        { "id": "ja", "text": "Ich mache es.", "next": "ja" }
+      ]
+    },
+    "lauschen": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Mit Notizbuch heißt es Forschung." }],
+      "options": [
+        { "id": "warum", "text": "Warum fragen Sie sie nicht selbst?", "next": "warum" },
+        { "id": "ja", "text": "Ich mache es.", "next": "ja" }
+      ]
+    },
+    "ja": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Selbstverständlich. Ich hatte es schon notiert." },
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Vier Schalen, vier Betten. Und PUSTEN, Liebes, sie merken sonst nicht, dass es heiß ist."
+        }
+      ]
+    }
+  }
+}

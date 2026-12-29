@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-splitter",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    { "type": "clearFlag", "flag": "k2.r07.kreuzung-1" },
+    { "type": "clearFlag", "flag": "k2.r07.kreuzung-2" },
+    { "type": "clearFlag", "flag": "k2.r07.kreuzung-3" },
+    { "type": "clearFlag", "flag": "k2.r07.kreuzung-4" },
+    { "type": "clearFlag", "flag": "k2.r07.umkehr" },
+    { "type": "clearFlag", "flag": "k2.r07.kommt" },
+    { "type": "clearFlag", "flag": "k2.r07.schritt-1" },
+    { "type": "clearFlag", "flag": "k2.r07.in-nische" },
+    { "type": "clearFlag", "flag": "k2.r07.horcht" },
+    { "type": "setFlag", "flag": "k2.r07.glimmt" },
+    { "type": "setFlag", "flag": "k2.r07.hausmeister" },
+    { "type": "walkTo", "x": 900, "y": 640, "character": "domus-lignum-hausmeister" },
+    { "type": "face", "facing": "front", "character": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Der Splitter glimmt. Der Hausmeister dreht sich um und sieht mich an." },
+    { "type": "wait", "ms": 2200 },
+    { "type": "say", "text": "Dann geht er weiter." },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.werkzeuge" } },
+      "then": [
+        { "type": "say", "text": "Sein Ärmel streift mich. Holz. Aber Holz, das nie ein Baum war." },
+        { "type": "setFlag", "flag": "k2.werkzeuge" }
+      ]
+    },
+    { "type": "walkTo", "x": 1500, "y": 300, "character": "domus-lignum-hausmeister" },
+    { "type": "clearFlag", "flag": "k2.r07.hausmeister" },
+    {
+      "type": "say",
+      "text": "Er hat dich gesehen. Er hat dich genau gesehen.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Ich weiß." },
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r07.glimmt" },
+    { "type": "setFlag", "flag": "k2.r07.tuer" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 }
+  ]
+}

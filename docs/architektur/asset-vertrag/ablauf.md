@@ -17,7 +17,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `walkTo` | `x`, `y` |
 | `inspect` | `item` (Ansehen im Inventar) |
 | `read` | `item` (Lesen im Inventar, FA-E-78). Blättern und Schließen sind keine Schritte, der Abspieler schließt das Buch selbst |
-| `place` | `piece`, `place` (Platz oder `null` für daneben), am offenen Brett (FA-E-68) |
+| `place` | `piece`, `place` (Platz oder `null` für daneben), am offenen Brett (FA-E-68). Auch ein Platz, der das Stück ablehnt, ist ein gültiger Schritt (FA-E-74) |
 | `turnPiece` | `piece`, `by` (1 oder -1), am offenen Brett |
 | `confirmBoard`, `closeBoard` | –, am offenen Brett bestätigen oder es weglegen. Der Abspieler schließt ein Brett nie selbst: Bleibt es offen, scheitert der nächste andere Schritt mit `command.busy` |
 | `timing` | freiwillig `boil` und `rounds`, spielt das offene [Zeitspiel](zeitspiel.md#im-lösungsweg) (FA-E-63, FA-E-64) |

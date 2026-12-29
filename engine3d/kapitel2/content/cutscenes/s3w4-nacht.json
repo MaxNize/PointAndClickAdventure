@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w4-nacht",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.w4.suppe" },
+    {
+      "type": "say",
+      "text": "Brav. Und jetzt ins Bett. In dein EIGENES.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "say", "text": "Ins Bett. Ja. Gleich." },
+    { "type": "setFlag", "flag": "k2.w4.nacht" },
+    { "type": "setFlag", "flag": "k2.w4.runde" },
+    { "type": "setFlag", "flag": "k2.w4.gutta-weg" },
+    { "type": "changeRoom", "room": "krankenfluegel", "spawn": "start" },
+    { "type": "say", "text": "Eine einzige Lampe. Sie geht von Bett zu Bett, und Sanare Spina geht mit." }
+  ]
+}

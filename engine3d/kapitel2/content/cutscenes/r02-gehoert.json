@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-gehoert",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.r02.lauscht" },
+    { "type": "clearFlag", "flag": "k2.r02.schatten" },
+    { "type": "setFlag", "flag": "k2.r02.gehoert" },
+    { "type": "addItem", "item": "krankenliste" },
+    { "type": "say", "text": "Drei Sätze, drei Namen. Und ein Bett, zu dem ich keinen habe." },
+    { "type": "say", "text": "„Nur Wörter.“ Sie hatte zu jedem Buch eine Geschichte." },
+    { "type": "clearFlag", "flag": "k2.w4.runde" },
+    { "type": "clearFlag", "flag": "k2.w4.gutta-weg" }
+  ]
+}

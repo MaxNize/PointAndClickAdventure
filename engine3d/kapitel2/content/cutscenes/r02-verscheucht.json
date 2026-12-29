@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-verscheucht",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Wer ist da? RAUS. Das ist ein Krankenflügel und KEIN Theater.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "clearFlag", "flag": "k2.r02.schatten" },
+    { "type": "clearFlag", "flag": "k2.r02.lauscht" },
+    { "type": "changeRoom", "room": "krankenfluegel", "spawn": "start" },
+    { "type": "say", "text": "Und zieh dir Socken an, Liebes.", "speaker": "sanare-spina-heilkunde-professorin" },
+    { "type": "say", "text": "Dieselbe Ecke. Dieselben Stimmen. Diesmal mit Socken." }
+  ]
+}

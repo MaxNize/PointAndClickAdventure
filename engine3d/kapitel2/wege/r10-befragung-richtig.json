@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 560, "y": 330, "facing": "left" },
+    "flags": [
+      "k2.r09.geloest",
+      "k2.verdaechtige",
+      "k2.w10.blau",
+      "k2.w10.gang",
+      "k2.w10.hund",
+      "k2.w10.rot",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "vorlesung.vorbei",
+      "zeit.s4w15"
+    ],
+    "inventory": [
+      { "item": "geschichtsbuch", "count": 1 },
+      { "item": "krankenliste", "count": 1 },
+      { "item": "splitter", "count": 1 }
+    ]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-bibliothek" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "talk" },
+    { "do": "choose", "option": "zusatz-hund" },
+    { "do": "choose", "option": "zusatz-kapitaen" },
+    { "do": "choose", "option": "zusatz-gang" },
+    { "do": "choose", "option": "frage-buch" },
+    { "do": "choose", "option": "beweis-buch" },
+    { "do": "choose", "option": "frage-kranken" },
+    { "do": "choose", "option": "beweis-liste" },
+    { "do": "choose", "option": "frage-huhn" },
+    { "do": "choose", "option": "beweis-aussage" },
+    { "do": "choose", "option": "falle" },
+    { "do": "choose", "option": "wo-dach" },
+    { "do": "choose", "option": "was-huhn" },
+    { "do": "choose", "option": "wie-geweint" }
+  ],
+  "expect": {
+    "flags": ["k2.r10.befragt", "k2.r10.buch", "k2.r10.kranken", "k2.r10.huhn", "k2.r10.hund"],
+    "without": ["k2.r10.splitter", "k2.r10.geloest", "k2.r10.fehler-1", "k2.r10.teil1.splitter"],
+    "items": ["krankenliste", "splitter"]
+  }
+}
