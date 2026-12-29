@@ -51,7 +51,7 @@ Dunkle Räume mit klaren Lichtinseln und starken Schatten. Jede Lampe gehört zu
 | Alle Lampen stehen in `lights.json`, in keiner anderen Datei des Raums. Ausnahme: der Blitz eines Effekts (`sparks`, `firework`) steht unter dessen Namen neben ihm in `emitters.json` | `light.file-wrong` |
 | Jede Lampe hat einen Ort | `room3d.invalid`, `light.position-missing` |
 | `dim`, `with` und `seat` nennen eine passende Lampe | `light.dim-unknown`, `light.with-unknown`, `light.seat-unknown` |
-| Ein Stand der Sonne (`with` mit eigenem Ort) ist eine `sun` mit `position` und `target`. Der Spielstand schaltet genau einen Stand an, oder keinen, solange eine Lampe mit `with` ohne eigenen Ort die Sonne ablöst. Geprüft wird jede Kombination der Flags und Gegenstände in den Bedingungen, höchstens 12. In einem Spiel aus [Schichten](schicht.md) gilt beides je Kapitel, denn zwei Kapitel gelten nie zugleich. Zwei Stände dürfen sich eine `layer` teilen. Ihr Gebackenes addiert sich dort, also trägt nur einer bei, der andere hat `bakeGain` nahe 0 (höchstens 0,01) | `room3d.invalid` |
+| Ein Stand der Sonne (`with` mit eigenem Ort) ist eine `sun` mit `position` und `target`. Der Spielstand schaltet genau einen Stand an, oder keinen, solange eine Lampe mit `with` ohne eigenen Ort die Sonne ablöst. Geprüft wird jede Kombination der Flags und Gegenstände in den Bedingungen, höchstens 12. In einem Spiel aus [Schichten](schicht.md) gilt beides je Kapitel, denn zwei Kapitel gelten nie zugleich. Wer dort einen Stand [neu setzt](schicht.md#geerbte-signale), setzt alle. Zwei Stände dürfen sich eine `layer` teilen. Ihr Gebackenes addiert sich dort, also trägt nur einer bei, der andere hat `bakeGain` nahe 0 (höchstens 0,01) | `room3d.invalid` |
 
 ## Schalten
 
