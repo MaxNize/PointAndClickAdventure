@@ -13,7 +13,7 @@ const map = (o: object = {}) => new Map(Object.entries(o));
 /** Eine Stube, deren Sequenz alle richtigen Flags setzt */
 const content = {
   rooms: map({ stube: { def: { spawns: {} }, file: "content/rooms/stube/room.json" } }), cutscenes: map({ gruss: { steps: ["a.an", "b.an", "gut"].map((flag) => ({ type: "setFlag", flag })) } }),
-  boards: map(), rounds: map(), timings: map(), dialogs: map(), items: map(), recipes: map(), counters: map(), clocks: map(), scales: map(), characters: map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } },
+  boards: map(), epilogs: map(), rounds: map(), timings: map(), dialogs: map(), items: map(), recipes: map(), counters: map(), clocks: map(), scales: map(), characters: map(), game: { player: "vita", text: { minMs: 1500, msPerChar: 70 } },
 } as unknown as ContentIndex;
 const flag = (name: string): Condition => ({ flag: name }), GOOD = flag("gut");
 const layer = (when: Condition) => ({ "world3d/stube/effekte.json": { schemaVersion: 1, inheritedSignals: { regen: { when } } } });
