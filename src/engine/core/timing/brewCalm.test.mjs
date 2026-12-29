@@ -79,3 +79,9 @@ test("FA-E-85: Ohne Zeitdruck zählen Stufe und Reihenfolge weiter, drei Fehler 
   calmly(g);
   assert.deepEqual(g.flags(), ["boiled.1", ...ALL]);
 });
+
+test("FA-E-66, FA-E-85: Fehlt nur noch das Ende, holt das nächste startTiming es einmal nach, und Fehler und ruhiger Kessel sind weg", () => {
+  const g = pot(brew(), { flags: ["round.1", "round.2", "round.3", "round.4", "fault.1", "calm"].map((f) => `timing.spiel.${f}`) });
+  g.rest(500);
+  assert.deepEqual([g.open(), g.rt.busy, g.count("timingOpened"), g.count("fertig"), g.count("danach"), g.flags()], [undefined, false, 0, 1, 1, ALL]);
+});
