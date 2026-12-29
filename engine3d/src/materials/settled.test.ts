@@ -34,6 +34,7 @@ test("FA-E-32: Schnee liegt oben zusammenhängend und löst sich zum Hang hin au
 test("FA-E-32: Auf steilen und verdeckten Flächen liegt auch bei voller Menge kein Schnee", () => {
   const bed = (rest: number, now: number) => value(bedOf(f(rest), f(now)));
   assert.equal(bed(1, 1), 1);
+  assert.equal(bed(0.7, 0.25), bed(0.7, 0.8), "schwingt der Arm, bleibt der Fleck auf der Schulter gleich groß");
   for (const [why, b] of Object.entries({ "seitlich in Bindehaltung": bed(0.15, 1), "seitlich im Bild": bed(1, 0), "Unterseite": bed(1, -1) })) { assert.equal(b, 0, why); assert.equal(share(1, b), 0, why); }
   // Auch kein Schatten von Resten: Der beginnt bei einer Höhe von -0,25
   for (const amount of [0.5, 1]) for (const grain of [-0.4, 0.4]) assert.ok(value(withRests(heapOf(f(0), f(grain), f(amount)), f(0.85), f(0))) < -0.25, `${amount} ${grain}`);

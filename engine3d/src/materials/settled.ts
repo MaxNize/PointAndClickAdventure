@@ -26,8 +26,8 @@ const fromOf = uniform(EVERYWHERE).onObjectUpdate((frame: Frame) => dataOf(frame
 const BAYS = 3, CRUMBS = 9;
 /** So dick (m) liegt voller Schnee. Auf Leder dünner: Bänder und Riemen liegen dicht an Glas und Leuchtendem, höher gehoben schöben sie sich davor. */
 const THICK = { leather: 0.004, cloth: 0.01 };
-/** Wo Schnee liegen kann: 1 waagerecht und frei, 0 steil oder verdeckt. `rest` kommt gemittelt vom Netz (snowBed.ts), `now` ist die Neigung im Bild. */
-export const bedOf = (rest: F, now: F): F => smoothstep(0.3, 0.97, rest).mul(smoothstep(0, 0.45, now)) as F;
+/** Wo Schnee liegen kann: 1 waagerecht und frei, 0 steil oder verdeckt. `rest` kommt gemittelt vom Netz (snowBed.ts), `now` ist die Neigung im Bild: Erst fast senkrecht rutscht er ab, sonst wüchse und schrumpfte der Fleck auf der Schulter mit jedem Armschwung. */
+export const bedOf = (rest: F, now: F): F => smoothstep(0.3, 0.97, rest).mul(smoothstep(0, 0.2, now)) as F;
 /** Buchten und Krümel aus ihren Höhen im Rauschen (0 bis 1), um 0. `near`: 1, wo man Krümel noch sieht */
 export const grainOf = (bay: F, crumb: F, near: F): F => bay.sub(0.5).mul(1.7).add(crumb.sub(0.5).mul(near).mul(0.16)) as F;
 /** Ort im Rauschen */
