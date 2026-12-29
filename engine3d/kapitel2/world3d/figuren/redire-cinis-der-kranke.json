@@ -11,5 +11,5 @@
     { "from": "thigh_r", "to": "shin_r", "radius": 0.0424 },
     { "from": "shin_r", "to": "foot_r", "radius": 0.0382 }
   ],
-  "acquaintance": { "soul": "#a4a6ae", "known": { "flag": "k2.r02.geloest" } }
+  "acquaintance": { "soul": "#a4a6ae", "known": { "flag": "k2.r08.name" } }
 }

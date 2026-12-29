@@ -52,7 +52,8 @@ function onEach(room: string, look: (drives: ReturnType<typeof createRoomDrives>
     drives.sync({ flags: new Set(state.flags), inventory: new Map() }, { snap: true });
     seen.push(look(drives));
   });
-  assert.ok(seen.length >= WAYS.length, `${room}: nur ${seen.length} Stände`);
+  // Wege zu einem einzelnen Rätsel enden vorher, durch jeden Raum kommen nur die ganzen.
+  assert.ok(seen.length >= WAYS.filter(({ name }) => name.startsWith("kapitel-")).length, `${room}: nur ${seen.length} Stände`);
   return seen;
 }
 

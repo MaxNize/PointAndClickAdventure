@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-ankunft",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r08.begonnen" },
+    { "type": "say", "text": "Fünf leere Betten. Eins nicht." },
+    { "type": "say", "text": "Auf der Treppe sagen sie, er ist nicht mehr er selbst." },
+    {
+      "type": "say",
+      "text": "Auf der Treppe sagen sie viel, Liebes. Auf der Treppe WÄSCHT ihn keiner.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    {
+      "type": "say",
+      "text": "Er isst, er schläft, er schaut zur Tür.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    {
+      "type": "say",
+      "text": "FRAG mich nicht, auf wen er wartet. Ich weiß es nicht, Liebes.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    }
+  ]
+}
