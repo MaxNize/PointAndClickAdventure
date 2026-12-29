@@ -1,9 +1,9 @@
 # Nahe Ansicht
 
-Solange die Bedingung einer Ansicht mit `near` gilt ([Vertrag](vertrag/kamera.md#nahe-ansicht)), fährt die [Folgekamera](kamera.md) dorthin, etwa an den Prüfungstisch (4,3 s), danach zurück. Der Code liegt in `src/features/director/`: `nearPlace.ts` sagt, welche gilt, `nearView.ts` fährt, `nearCheck.ts` prüft.
+Solange die Bedingung einer Ansicht mit `near` gilt ([Vertrag](vertrag/kamera.md#nahe-ansicht)), fährt die [Folgekamera](kamera.md) dorthin, etwa an den Prüfungstisch (4,5 s), danach zurück. Der Code liegt in `src/features/director/`: `nearPlace.ts` sagt, welche gilt, `nearView.ts` fährt, `nearCheck.ts` prüft.
 
 - **Rang:** Sie liegt unter der Drehung des Spielers und unter dem Pult: Drehen und Zoomen gehen weiter, Gespräche und Szenen gehen vor, und keine Eingabe ist gesperrt.
-- **Dauer:** die kürzeste, die 90 % der Grenzen aus `scenes/calm.ts` und 30 % Größenänderung je s durch den Bildwinkel einhält. Wer unterwegs umkehrt, löst einen neuen Weg aus der laufenden Bewegung aus, Ort, Tempo und Beschleunigung bleiben stetig. Eine neue Richtung gilt erst nach 0,3 s, so pendelt nichts.
+- **Dauer:** die kürzeste, die 85 % der Grenzen aus `scenes/calm.ts` und 30 % Größenänderung je s durch den Bildwinkel einhält. Wer unterwegs umkehrt, löst einen neuen Weg aus der laufenden Bewegung aus, Ort, Tempo und Beschleunigung bleiben stetig. Eine neue Richtung gilt erst nach 0,3 s, so pendelt nichts.
 - **Pult:** Verdeckt ein Platz am Pult die Folgekamera ganz (`desk.covered`), springt sie ungesehen mit, und die Rückfahrt endet gleich auf dem richtigen Bild. Scheint sie noch durch oder läuft schon eine Rückfahrt (`desk.returning`), wartet sie.
 - **Ohne Fahrt:** Laden und Überspringen zeigen sie sofort. Nach einer Türfahrt steht erst die Standardansicht, dann fährt sie. Im Anbau gibt es sie nicht.
 - **„Bewegung verringern“:** ein Schnitt, der nächste frühestens nach 1 s.

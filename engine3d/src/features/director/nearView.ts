@@ -9,7 +9,7 @@ import type { V3 } from "./track.ts";
 /** Dauer einer Fahrt (s) und die Schritte dazwischen, in denen sie gesucht wird */
 const LEAST = 2.4, MOST = 10, LONGER = 1.05;
 /** Anteil der Grenzen, den eine Fahrt höchstens ausschöpft */
-const SPARE = 0.9;
+const SPARE = 0.85;
 const KINDS = Object.keys(LIMITS) as (keyof typeof LIMITS)[];
 /** So viel (Anteil je s) darf der Bildwinkel allein das Bild höchstens vergrößern oder verkleinern */
 export const ZOOM = 0.3;

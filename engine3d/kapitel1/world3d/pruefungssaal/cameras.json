@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "cameras": {
     "pruefungstisch": {
-      "position": [5.1, 2.8, 7],
-      "target": [5.25, 1.15, 2.55],
+      "position": [5.05, 2.8, 7],
+      "target": [5.2, 1.15, 2.55],
       "fov": 16,
       "near": {
         "when": {

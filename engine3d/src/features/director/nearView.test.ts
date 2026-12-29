@@ -9,7 +9,7 @@ import { standardView } from "../../world/standardView.ts";
 import { createDesk } from "./desk.ts";
 import { createFollowCamera } from "./follow.ts";
 import { nearWanted } from "./nearPlace.ts";
-import { createNearView, CUTS_APART, DWELL, ZOOM, type NearGoal, type NearMode } from "./nearView.ts";
+import { createNearView, DWELL, ZOOM, type NearGoal, type NearMode } from "./nearView.ts";
 import { calmOf, LIMITS, type Calm } from "./scenes/calm.ts";
 import { createGlide, viewOf, zoom } from "./scenes/glide.ts";
 
@@ -32,10 +32,10 @@ const same = (a: CameraGoal, b: CameraGoal) => a.position.distanceTo(b.position)
 /** Erstes Bild ab `t`, das genau `b` zeigt */
 const reached = (frames: readonly CameraGoal[], b: CameraGoal, t = 0) => frames.findIndex((f, i) => i * DT >= t && same(f, b)) * DT;
 
-test("FA-E-41: Die Kamera fährt in höchstens 4,8 s ruhig an den Tisch und steht dort genau auf der nahen Ansicht, zurück ebenso", (t) => {
+test("FA-E-41: Die Kamera fährt in höchstens 5 s ruhig an den Tisch und steht dort genau auf der nahen Ansicht, zurück ebenso", (t) => {
   const { frames, calm, fastest } = run(12, (at) => at < 6), there = reached(frames, NEAR.goal), back = reached(frames, HOME, 6);
   t.diagnostic(`hin nach ${there.toFixed(1)} s, zurück nach ${(back - 6).toFixed(1)} s, Bildwinkel höchstens ${(100 * fastest).toFixed(0)} % je s`);
-  assert.ok(there > 0 && there <= 4.8 && back - 6 <= 4.8, `${there} s, ${back} s`);
+  assert.ok(there > 0 && there <= 5 && back - 6 <= 5, `${there} s, ${back} s`);
   assert.ok(isCalm(calm), JSON.stringify(calm.find((c) => !isCalm([c]))));
   assert.ok(fastest <= ZOOM * 1.01, `${fastest}`);
 });
@@ -62,9 +62,9 @@ test("FA-E-41: Mit „Bewegung verringern“ schneidet sie, zwei Schnitte liegen
   assert.equal(jumps.length, 1, "Der kurze Klick woandershin zeigt sich nicht");
   assert.ok(same(frames.at(-1)!, NEAR.goal));
   const busy = run(8, (t) => Math.floor(t / 0.4) % 2 === 0, { still: true }).jumps;
-  assert.ok(busy.length > 1 && busy.slice(1).every((t, i) => t - busy[i]! >= CUTS_APART - 1e-6), busy.join());
+  assert.ok(busy.length > 1 && busy.slice(1).every((t, i) => t - busy[i]! >= 1 - 1e-6), busy.join());
   // Gleich nach dem Schnitt zurück aus einem Gespräch kommt nicht noch einer.
-  assert.ok(run(4, (t) => t > 1.05, { still: true, mode: (t) => (t < 1 ? "cover" : "free") }).jumps[0]! >= 1 + CUTS_APART - DT);
+  assert.ok(run(4, (t) => t > 1.05, { still: true, mode: (t) => (t < 1 ? "cover" : "free") }).jumps[0]! >= 2 - DT);
 });
 
 test("FA-E-41: Unter einem Bild, das alles verdeckt, springt sie mit. Scheint sie noch durch oder kehrt die Kamera zurück, wartet sie", () => {
