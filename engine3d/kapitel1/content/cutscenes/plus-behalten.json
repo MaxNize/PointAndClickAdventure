@@ -17,7 +17,6 @@
       "speaker": "audacia-ferrum-neue-freundin"
     },
     { "type": "wait", "ms": 500 },
-    { "type": "setFlag", "flag": "k1.s2.w10-vorbei" },
-    { "type": "wait", "ms": 1700 }
+    { "type": "setFlag", "flag": "k1.s2.w10-vorbei" }
   ]
 }
