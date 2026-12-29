@@ -71,6 +71,7 @@ Alle Klänge rechnet der Code (`src/features/sound/blocks`), es gibt keine Tonda
 | `hall-…`, `musik-…` | je Raum höchstens einer. `gain` ist beim Hall der Anteil am Klang |
 
 - **Ort:** `node`, sonst der Hotspot oder das Asset, mit dessen ID der Schlüssel beginnt (`uhr-tick` → `uhr`). Ohne Ort klingt es überall.
+- **Text im Dunkeln:** `caption` zeigt ein Geräusch als Text, dort, woher es kommt ([Vertrag](vertrag/geraeuschtext.md), `src/features/sound/captions/`). In einem Raum mit solchen Texten rückt das Ohr nicht mehr seitlich zur Spielfigur, damit Ton und Text immer von derselben Seite kommen.
 - **Nebenan:** Räume, die ein Ausgang verbindet, sind dumpf zu hören, aber nur Klänge mit Ort. Bei offener Tür wird es heller.
 - **Phasen:** `klang-werk` spiegelt die Phase eines Assets. Gibt es die echte Phase, in `sounds.json` auf sie umstellen und die Kopie löschen. Weichen die Werte ab, wird der Test rot.
 - **Takt eines Clips:** Heißt eine Phase wie eine Clip-Schleife im Raum (`zucken`, Drehzahl 60 geteilt durch die Länge des Clips), zählt die Stelle im Clip. So rastet der Vogel hörbar, wenn er zuckt, auch nach erneutem Betreten. Kennt eine Figur des Raums den Clip (`wischen-ruhig` des Hausmeisters), klingt er nur, solange sie ihn zeigt, und dort, wo sie steht.

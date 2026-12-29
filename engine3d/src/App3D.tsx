@@ -5,6 +5,7 @@ import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import { ReadingBook } from "@engine/render/ReadingBook/index.ts";
 import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
 import { BOOK } from "./app/afterBook.ts";
+import { Captions } from "./features/sound/captions/Captions.tsx";
 import type { Autosave } from "./app/saving/autosave.ts";
 import type { Shelf } from "./app/saving/shelf.ts";
 import type { Game } from "./app/startGame.ts";
@@ -87,6 +88,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
           <RecipeBook runtime={runtime} ready={bookReady} hold={holdForBook} stage={bookStage} />
           {/* Wie die Antworten erst nach der Fahrt durch die Tür */}
           {!held && <ReadingBook runtime={runtime} />}
+          <Captions game={game} />
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />
           {!held && <DialogChoices runtime={runtime} />}
