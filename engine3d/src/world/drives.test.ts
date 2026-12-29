@@ -267,6 +267,22 @@ test("FA-E-31: Eine Lampe mit eigener Rampe folgt nicht dem Leuchten ihres Teils
   drives.sync(flags()); drives.update(0.5); near(drives.lightLevel("saal"), 0);
 });
 
+test("FA-E-33: `fading` steht an, solange eine Lampe oder ein Leuchten auf- oder abblendet, bei Flackern, Puls und anderen Rampen nicht", () => {
+  const drives = build("maschinenraum", {
+    signals: {
+      glut: { when: { flag: "maschinenraum.hebel-a" }, drives: [{ do: "glow", node: "part:wendel", on: 4, off: 1, ms: 350, offMs: 750, flicker: { hz: 2, depth: 0.5 }, pulse: { hz: 1, depth: 0.5 } }] },
+      lampe: { when: { flag: "maschinenraum.gelaufen" }, drives: [{ do: "light", light: "saal", ms: 950 }] },
+      weg: { when: { flag: "maschinenraum.hebel-b" }, drives: [{ do: "show", node: "part:wendel", fadeMs: 1000 }] },
+    },
+  });
+  const over = (n: number) => Array.from({ length: n }, () => { drives.update(0.1); return Number(drives.fading); }).join("");
+  drives.sync(flags(), { snap: true }); assert.equal(over(5), "00000", "nichts schaltet");
+  drives.sync(flags("maschinenraum.hebel-a")); assert.equal(over(10), "1110000000", "Leuchten geht an, danach flackert und pulst es nur");
+  drives.sync(flags("maschinenraum.gelaufen")); assert.equal(over(12), "111111111000", "Leuchten geht aus, Lampe geht an");
+  drives.sync(flags("maschinenraum.gelaufen", "maschinenraum.hebel-b")); assert.equal(over(5), "00000", "ein Teil blendet ein, kein Licht");
+  drives.sync(flags(), { arrive: true }); assert.equal(over(3), "000", "ans Ziel gestellt");
+});
+
 test("FA-E-31: Zeigen, Leuchten, Signale und Kanäle folgen dem Spielstand", () => {
   const drives = build("maschinenraum", {
     parts: {

@@ -33,6 +33,7 @@ import { setEdgeColor } from "../../materials/surface.ts";
 import { createCapture } from "../../render/capture.ts";
 import { settleShaders } from "../../render/sameShaders.ts";
 import { bakeRoom, checkFresh } from "./bakeRoom.ts";
+import { blends } from "./blending.ts";
 import { createCarried, lampPlace } from "./carried.ts";
 import { createLevels, lampLevel, sharedLight } from "./levels.ts";
 import { putGlass } from "./glass.ts";
@@ -126,9 +127,10 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
     warmed: (room) => mirrors.first(room),
     update({ dt }) {
       if (palette.update()) setEdgeColor(palette.edge);
+      pipeline.followLight(dt > 0 && blends(stage.rooms.values()));
       figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id); caught = false;
     },
-    dispose() { for (const off of offs) off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); setEdgeColor(); },
+    dispose() { pipeline.followLight(false); for (const off of offs) off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); setEdgeColor(); },
   };
 };
 export default light;

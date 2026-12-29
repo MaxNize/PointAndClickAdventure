@@ -15,8 +15,16 @@ export const STEEP = 5;
  */
 export const STEEP_RIM = 2.5;
 
+/**
+ * Zuschlag auf `maxAccumulation`, solange Licht blendet. Der Bruchteil sagt dem Programm, dass der Verlauf auch im Stand so kurz bleibt wie in Bewegung, sonst hinkte das Bild
+ * der Helligkeit nach. Ein eigener Wert hieße ein Puffer mehr, und das Paket liest seine Werte vor jedem Bild neu.
+ */
+export const LIT = 0.25;
+/** So viele Bilder verliert der lange Verlauf je Bild, sobald Licht blendet. Auf einmal gekürzt, würde alles in einem einzigen Bild weich. */
+export const SHRINK = 2;
+
 /** Ab so vielen Bildern Verlauf beginnt das Neue, ab dem zweiten Wert gilt es ganz. Vorher zählt jedes Bild, sonst wären frei gewordene Stellen kurz gezackt. */
-const SETTLED = [8, 20];
+export const SETTLED = [8, 20] as const;
 
 const EDITS: [was: string, now: string][] = [
   // Im Stand zählt jeder Messpunkt für sich nach seinem Abstand (`near`). Das hochgerechnete Bild des Pakets mischt die Nachbarn nach Bildpunkten der
@@ -39,6 +47,8 @@ const EDITS: [was: string, now: string][] = [
   ["let stillRelax = STILL_CLAMP_RELAX *", `let still = (1.0 - smoothstep(STILL_MOTION_LO, STILL_MOTION_HI, motionTexels)) * (1.0 - disocclusion) * (1.0 - shadingChange) * (1.0 - reactivity);
     var settled = still * smoothstep(${SETTLED[0]}.0, ${SETTLED[1]}.0, sampleCount);
     var stroke = 0.0;
+    // Blendet gerade Licht (LIT)? Sonst 0, und alles rechnet wie ohne.
+    let lit = step(0.1, fract(C.maxAccumulation));
     if (still > 0.0 && sampleCount > C.maxAccumulation - 0.5) {
         // Wechselt nur die Farbe (Licht, Glut, Verwandlung), hinge der lange Verlauf nach. Deshalb läuft der kurze des Pakets mit. Weichen beide im Mittel der
         // Umgebung voneinander ab (DRIFT) oder der kurze vom neuen Bild (NOW), gilt der kurze. Reine Schärfe ändert das Mittel nicht. Was zu viel ist, hängt am
@@ -82,8 +92,8 @@ const EDITS: [was: string, now: string][] = [
     current = mix(current, near.rgb / max(near.a, 1.0e-6), settled);
     // Im Mittel über alle Versätze 1, damit die Zählung weiter Bilder zählt
     let weight = max(near.a, 0.02) / min(1.0, PI / (steep * ratio.x * ratio.y));
-    let maxCount = mix(C.maxAccumulation, ${STILL_FRAMES}.0, still);
-    let newCount = min(sampleCount + mix(1.0, weight, settled), maxCount);`],
+    let maxCount = mix(C.maxAccumulation, ${STILL_FRAMES}.0, still * (1.0 - lit));
+    let newCount = min(sampleCount + mix(1.0, weight, settled), max(maxCount, (sampleCount - ${SHRINK}.0) * lit * still));`],
   ["let baseAlpha = clamp(confidence / newCount, 1.0 / C.maxAccumulation, 1.0);", "let baseAlpha = mix(clamp(confidence / newCount, 1.0 / C.maxAccumulation, 1.0), clamp(weight / max(newCount, 1.0e-3), 0.0, 1.0), settled);"],
   ["1.0 / (C.maxAccumulation * 2.0));", "(1.0 - settled) / (maxCount * 2.0));"],
   ["let alphaRelax = stillRelax / max(STILL_CLAMP_RELAX, 1.0e-6);", "let alphaRelax = min(1.0, stillRelax / STILL_CLAMP_RELAX);"],

@@ -29,7 +29,7 @@ async function setup(t: TestContext, rooms: readonly RoomLight[] = ROOMS, figure
   setLitRooms(rooms); if (figure) scene.add(figure);
   const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), baked = new Map([[FIRST, lightOf(FIRST)]]);
   stage.show([FIRST]);
-  const scenePass = pass(scene, camera) as unknown as PassNode, held = createHeldPlaces(), events = createEventBus<SceneEvents>(), ctx = { stage, held, scene, renderer, baked, pipeline: { scenePass }, events } as unknown as WorldContext;
+  const scenePass = pass(scene, camera) as unknown as PassNode, held = createHeldPlaces(), events = createEventBus<SceneEvents>(), followed: boolean[] = [], ctx = { stage, held, scene, renderer, baked, pipeline: { scenePass, followLight: (on: boolean) => { followed.push(on); } }, events } as unknown as WorldContext;
   const all = runFeatures(ctx, { light }), exit = createRoomExit(stage, renderer, { features: all }), tick = () => { all.update({ dt: 0.1, time: 0 }); gpu.draw(); };
   await gpu.compile(); tick();
   const come = async (room: string) => { baked.set(room, lightOf(room)); stage.add(room, assetsOf(room)); all.enter(room); stage.show([FIRST, room], { all: true }); await gpu.compile(); tick(); tick(); };
@@ -37,7 +37,7 @@ async function setup(t: TestContext, rooms: readonly RoomLight[] = ROOMS, figure
   const problems = () => errors.calls.map((c) => String(c.arguments[0])).filter((m) => /feature\.|light\./.test(m));
   /** Node merkt sich zu jeder Meldung den Aufrufstapel, und der hält den Raum. */
   const forget = () => { errors.resetCalls(); warnings.resetCalls(); };
-  return { gpu, stage, held, come, go, tick, forget, problems, all, baked, events };
+  return { gpu, stage, held, come, go, tick, forget, problems, all, baked, events, followed };
 }
 
 test("FA-E-34: Licht je Raum: kommt, geht, kommt wieder, ohne neue Programme, und auf der Grafikkarte bleibt nichts liegen", async (t) => {
@@ -126,6 +126,18 @@ test("FA-E-34: Licht je Raum: Eine getragene Lampe geht mit ihrem Raum, und komm
   held.leave(ROOM); go(ROOM);
   assert.deepEqual(gpu.live, rest);
   assert.deepEqual(problems(), []);
+});
+
+test("FA-E-33: Blendet eine Lampe, erfährt es die Bildkette in jedem Bild, und nach dem Überspringen gilt es schon im Bild des Schnitts nicht mehr", async (t) => {
+  const { stage, all, events, followed } = await setup(t), state = { flags: new Set(["foyer.tor-offen"]), inventory: new Map(), cutscenes: [] } as unknown as Parameters<typeof stage.catchUp>[0];
+  const step = () => { stage.update(0.02, 1); all.update({ dt: 0.02, time: 1 }); return followed.at(-1); };
+  assert.equal(step(), false);
+  stage.sync(state);
+  assert.deepEqual([step(), step()], [true, true]);
+  all.update({ dt: 0, time: 1 });
+  assert.equal(followed.at(-1), false, "Steht die Zeit, blendet nichts");
+  stage.update(0.02, 1); stage.catchUp(state); events.emit("caughtUp", {}); all.update({ dt: 0.02, time: 1 });
+  assert.equal(followed.at(-1), false);
 });
 
 test("FA-E-41: Steht nach dem Überspringen alles am Ziel, leuchten die Lampen noch in demselben Bild so, sonst erst im nächsten Takt", async (t) => {

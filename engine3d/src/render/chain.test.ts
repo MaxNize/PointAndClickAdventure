@@ -13,10 +13,11 @@ const none = () => undefined;
 test("FA-E-33: Nach einem Schnitt vergisst die Kette auch, wo sich im Spiegelboden eben ein Umriss bewegt hat", (t) => {
   const { mock } = t.mock.method(FloorMotionNode.prototype, "forget"), camera = new PerspectiveCamera(), scenePass = pass(new Scene(), camera);
   scenePass.setMRT(mrt({ output, normal: normalView, velocity }));
-  const build = (floor: { scale: number } | null) => buildChain({ scenePass, camera, controls: createControls(), quality: { ...QUALITY.hoch, floor }, shafts: none, contact: none, floor: none, floorEffects: none, later: (free) => free(), noTemporal: false });
+  let asked = 0;
+  const build = (floor: { scale: number } | null) => buildChain({ scenePass, camera, controls: createControls(), quality: { ...QUALITY.hoch, floor }, shafts: none, contact: none, floor: none, floorEffects: none, blending: () => { asked++; return false; }, later: (free) => free(), noTemporal: false });
   const chain = build({ scale: 0.5 });
   chain.beforeRender(false);
-  assert.equal(mock.callCount(), 0);
+  assert.deepEqual([mock.callCount(), asked], [0, 1], "Ob Licht blendet, fragt sie in jedem Bild");
   chain.cut();
   assert.equal(mock.callCount(), 1);
   build(null).cut();

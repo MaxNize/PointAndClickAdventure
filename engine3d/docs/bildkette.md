@@ -82,7 +82,8 @@ Das Spiel füllt jedes Fenster von 4:3 bis 21:9 (`NARROWEST`, `WIDEST` in `src/a
 - **Nichts wird schwarz:** Die neue Kette zeichnet zwei Probebilder ins Leere, während die alte weiterläuft. Scheitert eins, bleibt die alte und die Konsole nennt `gfx.switch-failed`. Bei WebGL2 fallen dabei nur Ausnahmen auf, Shaderfehler stehen einzeln in der Konsole.
 - **Warten:** Solange `calm()` nein sagt (Fahrt, Zwischensequenz), wartet der Umbau.
 - **Alter Hauptpass:** Er wird erst freigegeben, wenn nirgends mehr ein `compileAsync` läuft (`holdTargets.ts`). three liest die Formate eines Ziels erst, wenn ein Programm an der Reihe ist. Ohne das Warten scheitern alle übrigen mit „Async render pipeline creation failed“, etwa wenn man Mittel wählt und gleich zurück auf Hoch geht. Wer einen weiteren Pass im Hintergrund übersetzt, nimmt ihn ebenso in Obhut. `npm run e2e:oberflaeche -- --only grafik-wechsel` stellt es nach.
-- **Stabil über jeden Umbau:** `controls`, `sceneDepth`, die Bildstimmung und alles aus `addOverlay`.
+- **Stabil über jeden Umbau:** `controls`, `sceneDepth`, die Bildstimmung, alles aus `addOverlay` und was `sources.ts` sich merkt.
+- **Blendendes Licht:** `pipeline.followLight(on)` sagt der Kantenglättung je Bild, ob in einem sichtbaren Raum gerade eine Lampe oder ein Leuchten auf- oder abblendet (`src/features/light/blending.ts`, `drives.fading`). Solange und acht Bilder danach hält sie im Stand nur acht Bilder Verlauf statt 32: Das Bild wird etwas weicher, dafür zieht nichts nach. Steht die Zeit mitten in einer Blende, wird es wieder scharf: Das Signal gilt immer nur für ein Bild. Eine wandernde Sonne zählt mit, Flackern, Puls und Farbwelten nicht. Jeder Schnitt beendet den Nachlauf, nach dem Überspringen steht das Licht da schon am Ziel. Rechnung: [Kantenglättung](kantenglaettung.md).
 
 ## Bildstimmung
 
