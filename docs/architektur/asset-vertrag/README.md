@@ -20,6 +20,7 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | [waage.md](waage.md) | Waage: Gegenstände auflegen, bis ihr Wert den Zielwert trifft |
 | [buch.md](buch.md) | Lesbares Buch: Text auf Seiten, im Raum oder aus dem Inventar |
 | [brett.md](brett.md) | Brett: Stücke auf Plätze legen, drehen, dann bestätigen |
+| [schrittrunde.md](schrittrunde.md) | Schrittrunde: Rundgang und Wächter, die nur mit den Handlungen des Spielers weitergehen |
 | [sanduhr.md](sanduhr.md) | Sanduhr: feste Zeit in Echtzeit, bei null laufen Effekte |
 | [ablauf.md](ablauf.md) | Lösungsweg, Zustand und Spielstand |
 | [fehlercodes.md](fehlercodes.md) | alle Fehlercodes |

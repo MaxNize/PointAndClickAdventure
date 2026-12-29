@@ -46,7 +46,7 @@ Woraus das Spiel besteht: `content3d/` sagt, was es gibt und was geschieht, `wor
 
 - `demo`: das Original.
 - `tools/content3d/overlay.json`: jede Abweichung in Text und Logik. `alt` muss wörtlich zum Original passen. Unter `hotspotsNeu` stehen Klickziele, die es in der Demo nicht gibt, mit ihrem Rechteck in der Zeichnung.
-- `tools/content3d/grundriss.json`: jede Geometrie (begehbare Fläche, Standplätze, Kästen, unter `sequenzen` die Gänge der Zwischensequenzen in Dateireihenfolge). Verbindliche Fassung des Grundrisses.
+- `tools/content3d/grundriss.json`: jede Geometrie (begehbare Fläche, Standplätze, Kästen, unter `sequenzen` die Gänge der Zwischensequenzen in Dateireihenfolge, unter `runden` je [Schrittrunde](../../docs/architektur/asset-vertrag/schrittrunde.md) die `plaetze` ihrer Punkte oder Aufgaben und bei Wächtern die `kreise`). Verbindliche Fassung des Grundrisses.
 - `tools/content3d/eigene/`: ganze Dateien, die es in der Demo nicht gibt, im selben Aufbau wie `content3d/` (Figur Vita).
 
 **Fassungen (`spielfigur3d/`):** Der Inhalt selbst ist Lios Spiel mit Vita als Gast in der Rotunde. `tools/content3d/variants.mjs` leitet daraus zwei Fassungen ab, je eine Datei mit allen geänderten Inhaltsdateien, ebenfalls eingecheckt und nie von Hand geändert:
