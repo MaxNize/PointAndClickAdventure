@@ -11,6 +11,8 @@ const { from: X0, to: X1, deep: DEEP, h: H } = STORE, W = X1 - X0, own = (g: Buf
 const box = (a: number, b: number, lo: number, hi: number): V2[] => [[a, lo], [b, lo], [b, hi], [a, hi]];
 /** Bretter des Flaschenregals, unten weit, oben eng */
 const LEVELS = [0.08, 0.52, 0.94, 1.34, 1.72, 2.1, 2.48, 2.86, 3.22, 3.58, 3.94, 4.3] as const, SHELF = { z: -1.62, d: 0.3 } as const;
+/** Hier stehen die drei Gefäße aus dem Rezept (base.json): Brett in Augenhöhe, von x bis x (m). Die gemalten Flaschen lassen den Platz frei. */
+const FREE = { level: 3, from: 4.12, to: 4.88 } as const;
 /** Farben der Flaschen: im Dunkeln und wo das Licht hindurchfällt. Gedämpft, damit sie nie mit einer Seelenfarbe streiten. */
 const BOTTLES = [["#1b1a22", "#8d7a5a"], ["#141a2a", "#8ea6cf"], ["#141f20", "#587a6d"], ["#181722", "#7c7690"], ["#1c1a1d", "#a08a63"], ["#121828", "#a9bfe6"]] as const;
 
@@ -47,7 +49,7 @@ function bottles(kit: Kit): BufferGeometry[] {
     kit.paintColor(g, dark, { occlusion: 0 });
     // Hell am Rand gegen die Lampe oben, im Inhalt satter
     kit.paintColor(g, light, { occlusion: 0, where: ([, v], [nx, ny, nz]) => Math.min(1, own * (0.25 + 0.16 * y) * (v < fill ? 0.75 : 0.3) * (0.35 + 0.5 * Math.max(0, ny) + 0.75 * Math.abs(nx) ** 3 + 0.35 * Math.max(0, nz))) });
-    out.push(g);
+    if (n !== FREE.level || x + 0.8 * h * fat < FREE.from || x > FREE.to) out.push(g);
     x += 0.78 * h * fat + 0.015 + random() * 0.05;
     if (random() < 0.07) x += 0.16;
   }
