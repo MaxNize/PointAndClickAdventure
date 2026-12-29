@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r09",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "fides-stannum-neuer-freund", "text": "Hinter dir. Nicht umdrehen. Doch, umdrehen." },
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Ich hab etwas erzählt. Und alle haben gelacht. Sogar Audacia."
+        }
+      ],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Sie lacht immer. Ich lache nicht.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r09.vertrauen" },
+            { "type": "setFlag", "flag": "k2.r09.geloest" }
+          ],
+          "end": true
+        },
+        {
+          "id": "falsch",
+          "text": "Was hast du erzählt? Ganz genau.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r09.geloest" }],
+          "end": true
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r09.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r09.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

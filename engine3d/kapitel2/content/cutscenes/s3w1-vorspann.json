@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w1-vorspann",
+  "steps": [
+    {
+      "type": "say",
+      "text": "„Sag, kannst du ein Geheimnis wahren? / Ich hab mich selbst im Glanz verloren / und such in jedem goldnen Wort / das Feuer, das ich einst beschworen.“"
+    },
+    { "type": "say", "text": "Sonorum Penna, Exustus" }
+  ]
+}

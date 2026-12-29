@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-meldung",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Vita. Setz dich. Du hast mir etwas mitgebracht." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Einer von ihnen ist also nicht mehr er selbst. Ich brauche einen Namen. Einen."
+        }
+      ],
+      "options": [
+        {
+          "id": "fabula",
+          "text": "Fabula Membrana.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.gemeldet.fabula" },
+            { "type": "setFlag", "flag": "rettung.fall" }
+          ],
+          "end": true
+        },
+        {
+          "id": "redire",
+          "text": "Redire Cinis.",
+          "effects": [{ "type": "setFlag", "flag": "k2.gemeldet.redire" }],
+          "end": true
+        },
+        {
+          "id": "fides",
+          "text": "Fides Stannum.",
+          "effects": [{ "type": "setFlag", "flag": "k2.gemeldet.fides" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}
