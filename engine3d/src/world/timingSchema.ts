@@ -28,8 +28,8 @@ export const timingView = strict({
   /** Phasen, die schweigen, solange das Spiel offen ist */
   quiet: z.array(id).min(1).optional(),
   look: z.enum(["kettle"]),
-  /** `paddle` ist der Name des Materials: Das Rührholz hat keinen eigenen Knoten. */
-  nodes: strict({ skin: movable, streaks: movable, foam: movable, paddle: z.string().min(1) }),
+  /** `paddleMaterial`: Name des Materials, denn das Rührholz hat keinen eigenen Knoten. Ein Werkzeug mit Knoten bekäme ein eigenes Feld daneben. */
+  nodes: strict({ skin: movable, streaks: movable, foam: movable, paddleMaterial: z.string().min(1) }),
   /** Im Takt: je Runde die Phase, die der Kern führt, und je Schlag eines Durchgangs seine Blase */
   rounds: z.array(strict({ phase: id, bubbles: z.array(movable).min(1) })).min(1).max(9).optional(),
   /** Bewegung vom Typ `cycle` → Kurve, die statt ihrer eigenen gilt, solange das Spiel offen ist */

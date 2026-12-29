@@ -1298,7 +1298,7 @@
     "r03-ruehren": {
       "view": "kessel-nah", "wide": 15, "sec": 4.5, "exposure": 0.7, "lagMs": 50, "thin": { "kessel-dampf": 0.35 }, "talk": { "position": [2.33, 1.7, 4.15], "target": [2.33, 1.15, 2.5], "fov": 52 },
       "look": "kettle",
-      "nodes": { "skin": "pivot:kesselhaut", "streaks": "pivot:kesselschlieren", "foam": "part:r03-schaum", "paddle": "holz" },
+      "nodes": { "skin": "pivot:kesselhaut", "streaks": "pivot:kesselschlieren", "foam": "part:r03-schaum", "paddleMaterial": "holz" },
       "rounds": [
         { "phase": "klang-kessel", "bubbles": ["pivot:kesselblase-1-1", "pivot:kesselblase-1-2"] },
         { "phase": "klang-kessel", "bubbles": ["pivot:kesselblase-2-1"] },
@@ -1318,7 +1318,7 @@
       "hide": ["player", "dominae-feroces-klassenclown", "novitas-fumus-trends-in-alchemie"],
       "quiet": ["klang-kessel", "klang-kessel-lang"],
       "look": "kettle",
-      "nodes": { "skin": "pivot:kesselhaut", "streaks": "pivot:kesselschlieren", "foam": "part:r03-schaum", "paddle": "holz" },
+      "nodes": { "skin": "pivot:kesselhaut", "streaks": "pivot:kesselschlieren", "foam": "part:r03-schaum", "paddleMaterial": "holz" },
       "stir": { "turnSec": 1.6, "startSec": 0.36, "swapSec": 0.9 },
       "acts": { "zu-schnell": { "turnSec": 0.7 }, "verkehrt": { "turnSec": -1.6 }, "falscher-loeffel": { "turnSec": 1.6, "tool": "tin" } }
     }

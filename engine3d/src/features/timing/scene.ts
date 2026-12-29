@@ -12,7 +12,7 @@ export const createTimings: CreateScene = (ctx, desk) => {
       views.set(room.id, view);
       return { dispose() { views.delete(room.id); view.dispose(); } };
     },
-    update(dt) { for (const view of views.values()) view.update(dt); },
+    update() { for (const view of views.values()) view.update(); },
     reset() { for (const view of views.values()) view.reset(); },
     dispose() { for (const view of views.values()) view.dispose(); views.clear(); },
   };

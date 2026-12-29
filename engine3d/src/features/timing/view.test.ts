@@ -2,37 +2,10 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { BoxGeometry, Group, Mesh, MeshBasicNodeMaterial, Vector3, type Object3D } from "three/webgpu";
-import type { StageRoom } from "../../world/stage.ts";
-import { timingView } from "../../world/timingSchema.ts";
-import { METERS_PER_UNIT } from "../../world/roomShape.ts";
-import { createDesk } from "../director/desk.ts";
 import { callName, createTimingCalls, timingCalls } from "./calls.ts";
 import { timingSource } from "./source.ts";
+import { kitchen, ROUND, TIMINGS } from "./testKitchen.ts";
 import { fakeSource, openBeat, openCall } from "./testTiming.ts";
-import { createTimingView, type ViewContext } from "./view.ts";
-
-const ROUND = { slotMs: 1000, slots: "x-", listen: 1, times: 2 };
-const near = { view: "nah", wide: 15, sec: 2, exposure: 0.5, lagMs: 20, look: "kettle", nodes: { skin: "pivot:suppe", streaks: "pivot:fett", foam: "part:haube", paddle: "kelle" } };
-const TIMINGS = {
-  takt: timingView.parse({ ...near, talk: { position: [0, 1, 5], target: [0, 1, 0], fov: 30 }, thin: { qualm: 0.2 }, rounds: [{ phase: "blubbern", bubbles: ["pivot:blase"] }] }),
-  ruf: timingView.parse({ ...near, hide: ["player", "koch"], quiet: ["blubbern"], stir: { turnSec: 2, startSec: 0.3, swapSec: 0.5 }, acts: { schief: { turnSec: 1, tool: "tin" } } }),
-};
-const ball = (name: string) => { const material = new MeshBasicNodeMaterial(); material.name = `topf:${name}`; return new Mesh(new BoxGeometry(0.1, 0.1, 0.1), material); };
-
-function kitchen(specs = { takt: { foam: 4 }, ruf: { foam: 3 } } as Record<string, { foam: number }>, wood = "kelle") {
-  const pot = new Group(), nodes = new Map<string, Object3D>(), paddle = ball(wood), steered = new Map<string, () => { turns: number }>(), marks = new Map<string, readonly string[]>();
-  for (const name of ["pivot:suppe", "pivot:fett", "part:haube", "pivot:blase"]) { const o = new Group(); o.name = name; o.add(ball("x")); nodes.set(name, o); pot.add(o); }
-  pot.add(paddle);
-  const people = new Map(["player", "figur-koch"].map((key) => [key, { root: new Group() }]));
-  const drives = { thin: new Map<string, number>(), phase: () => ({ turns: 0.5, level: 1, epoch: 0 }), steer(phase: string, lead?: () => { turns: number }) { if (lead) steered.set(phase, lead); else steered.delete(phase); } };
-  const room = { id: "kueche", node: (n: string) => nodes.get(n), drives, frame: { toWorld: ([x, y]: [number, number], h: number) => new Vector3(x * METERS_PER_UNIT, h, y * METERS_PER_UNIT) }, group: new Group(), world: { timings: TIMINGS, phases: { blubbern: { rpm: 30 } }, cameras: { nah: { position: [0, 1, 3], target: [0, 1, 0], fov: 30 } } } } as unknown as StageRoom;
-  const src = fakeSource(specs as never), host = { clock: 0 }, desk = createDesk(() => ({ position: new Vector3(0, 0, 9), target: new Vector3(), fov: 40 }));
-  const ctx = { host, actor: (key: string) => people.get(key), stage: { active: room, library: () => ({ get: () => new MeshBasicNodeMaterial() }), marks: { set: (id: string, list: readonly string[]) => void marks.set(id, list) } } } as unknown as ViewContext;
-  const made = createTimingView(ctx, desk, room, src);
-  const step = (sec = 0.05) => { host.clock += sec * 1000; for (const lead of steered.values()) lead(); made?.update(sec); return desk.update(sec); };
-  return { made, src, step, desk, drives, steered, marks, pot, paddle, people, nodes };
-}
 
 test("FA-E-63: Kennt der Kern keine Zeitspiele, entsteht nichts, und der Raum bleibt, wie er ist", () => {
   const { made, pot } = kitchen({});
@@ -43,7 +16,7 @@ test("FA-E-63: Kennt der Kern keine Zeitspiele, entsteht nichts, und der Raum bl
 });
 
 test("FA-E-63: Ein Raum mit anderen Knoten zeigt sein Zeitspiel allein aus Daten und sieht danach aus wie vorher", () => {
-  const k = kitchen(), look = () => [k.paddle.visible, k.nodes.get("pivot:suppe")!.children[0]!.visible, k.drives.thin.size, k.steered.size, k.desk.owner];
+  const k = kitchen(), look = () => [k.paddle.visible, k.nodes.get("pivot:suppe")!.children[0]!.visible, k.drives.thin.size, k.steered.size, k.desk.owner, k.nodes.get("part:haube")!.visible];
   const before = look();
   k.step();
   assert.deepEqual(look(), before, "ohne offenes Spiel ist nichts zu sehen");
@@ -52,28 +25,40 @@ test("FA-E-63: Ein Raum mit anderen Knoten zeigt sein Zeitspiel allein aus Daten
   assert.equal(k.drives.thin.size, 0);
   k.src.open = openBeat(ROUND, { run: 2 });
   k.step(); assert.equal(k.step().exposure, 0.5);
-  assert.deepEqual(look(), [false, false, 1, 1, "zeitspiel"]);
-  assert.deepEqual([k.drives.thin.get("qualm"), k.marks.get("takt")], [0.2, ["play"]]);
+  assert.deepEqual(look(), [false, false, 1, 1, "zeitspiel", false]);
+  assert.deepEqual([k.drives.thin.get("qualm"), k.marks()], [0.2, ["szene.takt.play"]]);
   k.src.open = openBeat(ROUND, { run: 2, phase: "solved" });
   assert.ok(k.step().position.z < 5, "zwischen den Runden bleibt die Kamera am Topf");
   k.src.open = undefined; k.step();
   assert.deepEqual(look(), before);
-  assert.deepEqual(k.marks.get("takt"), []);
+  assert.deepEqual(k.marks(), []);
   k.made!.dispose();
   assert.equal(k.pot.children.length, 5, "räumt alles ab");
 });
 
-test("FA-E-63: Der Schaum steigt mit jedem Fehler bis zur Grenze des Spiels, beim Überkochen ganz und sinkt dann", () => {
-  const k = kitchen(), foam = () => k.pot.getObjectByName("zeitspiel-schaum") as Mesh, width = () => { foam().geometry.computeBoundingSphere(); return foam().visible; };
-  const wait = (sec: number) => { for (let t = 0; t < sec; t += 0.05) k.step(); };
-  k.src.open = openBeat(ROUND); wait(1);
-  assert.equal(width(), false);
-  k.src.open = openBeat(ROUND, { faults: 1 }); wait(1);
-  assert.equal(foam().visible, true);
-  k.src.open = openBeat(ROUND, { phase: "boiled" }); wait(2);
-  assert.equal(foam().visible, true);
-  wait(3);
-  assert.equal(foam().visible, false, "zu den Sätzen danach ist er wieder unten");
+test("FA-E-63, FA-E-64: Geht der Raum bei offenem Spiel, bleibt nichts davon zurück", () => {
+  for (const open of [openBeat(ROUND, { faults: 2 }), openCall()]) for (const end of ["reset", "dispose"] as const) {
+    const k = kitchen(), look = () => [k.paddle.visible, k.nodes.get("pivot:suppe")!.children[0]!.visible, k.nodes.get("part:haube")!.visible, k.drives.thin.size, k.steered.size, k.marks(), [...k.people.values()].map((p) => p.root.visible)], before = look();
+    k.src.open = open; k.wait(1);
+    assert.notDeepEqual(look(), before);
+    // Eine Türfahrt räumt zuerst das Pult, und die Spieluhr steht.
+    if (end === "reset") { k.desk.reset(); k.src.open = undefined; k.made!.reset(); k.made!.update(); } else k.made!.dispose();
+    assert.deepEqual(look(), before, `${open.timing} ${end}`);
+    assert.equal(k.desk.owner, undefined);
+    if (end === "dispose") assert.equal(k.pot.children.length, 5);
+  }
+});
+
+test("FA-E-64: Ausgeblendete Figuren blitzen bei keinem Wechsel auf, und wer inzwischen gegangen ist, bleibt weg", () => {
+  const k = kitchen(), seen = () => [...k.people.values()].map((p) => p.root.visible), wrong = { act: "schief", wrong: true, shownAt: 0 };
+  k.src.open = openCall({ phase: "before" }); k.step();
+  for (const now of [{}, { call: wrong }, { phase: "boiled" }, {}, { phase: "solved" }] as const) for (let i = 0; i < 2; i++) {
+    k.src.open = openCall(now); k.step();
+    assert.deepEqual(seen(), [false, false], `${JSON.stringify(now)}, Bild ${i + 1}`);
+  }
+  k.gone.add("figur-koch"); k.refresh(); k.step();
+  k.src.open = undefined; k.step();
+  assert.deepEqual(seen(), [true, false]);
 });
 
 test("FA-E-64: Beim Zuschauen sind Figuren am Topf nur in der nahen Ansicht weg, der andere Löffel kommt erst mit dem Fehler", () => {
@@ -84,7 +69,7 @@ test("FA-E-64: Beim Zuschauen sind Figuren am Topf nur in der nahen Ansicht weg,
   assert.deepEqual([seen(), tin()], [[false, false], false]);
   assert.equal(k.steered.get("blubbern")!().turns, 1, "die Blasen schweigen nach ihrem Durchgang");
   k.src.open = openCall({ call: { act: "schief", wrong: true, shownAt: 3150 } }); for (let i = 0; i < 40; i++) k.step();
-  assert.deepEqual([tin(), k.marks.get("ruf")], [true, ["play", "schief"]]);
+  assert.deepEqual([tin(), k.marks()], [true, ["szene.ruf.play", "szene.ruf.schief"]]);
   k.src.open = undefined; k.step();
   assert.deepEqual([seen(), tin(), k.steered.size], [[true, true], false, 0]);
 });

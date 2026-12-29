@@ -93,8 +93,9 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |
 | `room3d.timing-unknown` | [Zeitspiel](zeitspiel.md) unter `timings` gibt es im Inhalt nicht |
-| `room3d.timing-node` | Im Browser: Zum [Zeitspiel](zeitspiel.md) fehlt im geladenen Raum ein Netz, meist das Material unter `paddle`. Der Raum zeigt es dann nicht |
+| `room3d.timing-node` | Im Browser: Zum [Zeitspiel](zeitspiel.md) fehlt im geladenen Raum ein Netz, meist das Material unter `paddleMaterial`. Der Raum zeigt es dann nicht |
 | `room3d.timing-rounds` | Zahl der Runden, der Blasen je Runde oder die Art passt nicht zum [Zeitspiel](zeitspiel.md) |
+| `room3d.timing-jerky` | Die Fahrt eines [Zeitspiels](zeitspiel.md) an seine nahe Ansicht ist in `sec` Sekunden nicht ruhig. Die Meldung nennt die kürzeste ruhige Dauer |
 | `room3d.timing-act` | Ein Fehler (`act`) aus dem [Zeitspiel](zeitspiel.md) fehlt unter `acts` |
 | `room3d.caption-missing` | Im Raum stehen Geräusche als Text, dieses hat einen Ort, aber keinen [Text](geraeuschtext.md) |
 | `room3d.caption-place` | [Text](geraeuschtext.md) an einem Klang ohne Ort, etwa Hall, Musik oder Raumton |

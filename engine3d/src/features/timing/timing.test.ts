@@ -8,9 +8,9 @@ import { GAMES } from "../../../tools/lib/games.mjs";
 import { createRoomDrives, type PhaseHit } from "../../world/drives.ts";
 import { loadGame } from "../../world/loadGame.ts";
 import { afterOf, lagOf } from "../../world/timingStamp.ts";
-import { calmOf, isCalm } from "../director/scenes/calm.ts";
 import { poseOf } from "../director/scenes/glide.ts";
 import { approach } from "./camera.ts";
+import { calmApproach, checkApproach } from "./check.ts";
 import { startOf } from "./looks/kettle/foam.ts";
 import { LEVEL } from "./looks/kettle/level.ts";
 import { createStir } from "./looks/kettle/stir.ts";
@@ -105,10 +105,19 @@ test("FA-E-64: In den Listen steht der Löffel still, nach dem richtigen Ruf rü
 test("FA-E-63: Die Fahrt an den Kessel bleibt ruhig, bei „Bewegung verringern“ ist sie ein Schnitt", () => {
   for (const view of [beatView, callView]) {
     const way = approach(room.cameras, view), { fov } = room.cameras[view.view]!;
-    assert.ok(isCalm(calmOf((t) => poseOf(way(t)), 0, view.sec)));
+    assert.ok(calmApproach(room.cameras, view));
     assert.ok(Math.abs(poseOf(way(view.sec)).fov - fov) < 1e-6);
     assert.ok(Math.abs(poseOf(approach(room.cameras, view, true)(0)).fov - fov) < 1e-6);
   }
+});
+
+test("FA-E-63: Eine ruckartige Fahrt fällt in jedem Raum mit Zeitspielen auf, ein Schnitt nicht (room3d.timing-jerky)", () => {
+  const found = (change: object) => checkApproach({ room: { ...room, id: "stube", timings: { klopfen: { ...beatView, ...change } } }, origins: new Map() } as never);
+  for (const fine of [{}, { sec: 0 }, { sec: 0.5, wide: room.cameras[beatView.view]!.fov }, { view: "gibt-es-nicht" }]) assert.deepEqual(found(fine), []);
+  const [issue, ...more] = found({ sec: 0.5 }), least = Number(/Mindestens ([\d.]+) s/.exec(issue!.message)![1]);
+  assert.deepEqual([issue!.code, issue!.file, issue!.path, more], ["room3d.timing-jerky", "world3d/stube/szenen.json", "timings.klopfen.sec", []]);
+  assert.ok(least > 0.5 && least <= beatView.sec, `${least} s`);
+  assert.deepEqual(found({ sec: least }), []);
 });
 
 test("FA-E-63: Der Schaumkranz lässt bei ein und zwei Fehlern jede Blase frei", () => {

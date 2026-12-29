@@ -63,19 +63,21 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
     if (!play) return;
     for (const phase of play.phases) drives.steer(phase);
     for (const emitter of Object.keys(play.spec.thin ?? {})) drives.thin.delete(emitter);
-    stage.marks.set(play.id, []);
     camera.home(); hide([]);
+    // Erst danach: Der Wechsel der Marken stellt jede Figur so hin, wie sie jetzt stehen muss.
+    stage.marks.set(play.id, []);
     play = undefined;
   };
   const turnTo = (open: OpenTiming | undefined) => {
     if (play && play.id !== open?.timing) leave();
     if (open) play ??= enter(open.timing);
   };
-  const show = ({ id, spec }: Play, open: OpenTiming, dt: number) => {
+  const show = ({ id, spec }: Play, open: OpenTiming, playedSec: number) => {
     if (open.phase === "play") camera.approach(spec); else camera.talk(spec);
-    camera.update(dt);
-    if (camera.near) clear(spec);
+    camera.update(playedSec);
+    // Zuerst die Marken: Ihr Wechsel macht alle Figuren des Raums wieder sichtbar.
     stage.marks.set(id, marksOf(open));
+    if (camera.near) clear(spec);
   };
   const frameOf = ({ id, spec }: Play, open: OpenTiming) => ({ open, spec, act: actNow(spec, open), limit: source.spec(id)?.foam ?? 1, near: camera.near });
   /** Das offene Spiel, wenn es in diesem Raum zu sehen ist */
@@ -89,17 +91,19 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
     if (play?.id !== e.timing) return;
     if (e.verdict === "hit") hit(play, e);
     else if (e.verdict !== "solved") play.look.miss(play.spec);
+    if (e.verdict === "boiled") play.look.boil();
   };
   const off = source.onJudged(judged);
 
   return {
-    update(dt: number) {
+    /** Einmal je Bild. Die Zeit kommt nur von der Spieluhr, sie steht im Menü. */
+    update() {
       const open = current(), still = calmMotion(), playedSec = (host.clock - clock) / 1000;
       clock = host.clock;
       turnTo(open);
-      if (play && open) show(play, open, dt);
+      if (play && open) show(play, open, playedSec);
       for (const look of looks.values()) {
-        look?.update(dt, { ...(play && open && play.look === look ? frameOf(play, open) : { limit: 1, near: false }), playedSec, still });
+        look?.update({ ...(play && open && play.look === look ? frameOf(play, open) : { limit: 1, near: false }), playedSec, still });
       }
     },
     reset() { camera.reset(); if (!current()) leave(); },

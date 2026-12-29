@@ -1,15 +1,17 @@
 // Attrappe des Kerns für die Tests der Zeitspiele: ein offenes Spiel, das der Test selbst weiterstellt.
 import type { Timing } from "@engine/core/schema/timing.ts";
 import { passMs, planBeats, type BeatRound } from "@engine/core/timing/beat.ts";
-import type { Judged, OpenTiming, TimingSource } from "./source.ts";
+import { timingSource, type Judged, type OpenTiming, type TimingEntry, type TimingSource } from "./source.ts";
 
-type Fake = TimingSource & { open: OpenTiming | undefined; judge(e: Judged): void };
+type Fake = Omit<TimingSource, "open"> & { open: OpenTiming | undefined; judge(e: Judged): void };
+/** Sie steckt hinter der echten `timingSource`, mit Einträgen in der Form des Kerns (`{ def, file }`). */
 export function fakeSource(specs: Readonly<Record<string, Partial<Timing>>> = {}): Fake {
-  const listeners = new Set<(e: Judged) => void>();
+  const listeners = new Set<(e: Judged) => void>(), state: { timing: OpenTiming | undefined } = { timing: undefined };
+  const timings = new Map(Object.entries(specs).map(([id, def]): [string, TimingEntry] => [id, { def: def as Timing, file: `timings/${id}.json` }]));
+  const source = timingSource({ state, content: { timings }, events: { on(_: string, listener: (e: Judged) => void) { listeners.add(listener); return () => void listeners.delete(listener); } } });
   return {
-    open: undefined,
-    spec: (id) => specs[id] as Timing | undefined,
-    onJudged(listener) { listeners.add(listener); return () => void listeners.delete(listener); },
+    get open() { return source.open; }, set open(now) { state.timing = now; },
+    spec: source.spec, onJudged: source.onJudged,
     judge(e) { for (const listener of listeners) listener(e); },
   };
 }

@@ -144,7 +144,7 @@ Der Kern nimmt einen Gegenstand sofort, Lios Hand ist erst 0,3 s später dort. `
 Eine Szene bekommt das Pult `desk` aus `index.ts` und nimmt sich dort einen Platz. Die der Demo liegen unter `src/features/director/`. Ein Spiel hängt eigene über `scenes` in seinem Eigencode ein ([Welches Spiel](inhalt-und-raeume.md#welches-spiel)): eine Liste von Funktionen `(ctx, desk) => SceneCamera`, sie laufen nach denen der Engine. Beispiel: die [Fahrt an den Prüfungstisch](handbuch/12-rezept.md#an-den-prüfungstisch) beim ersten Herstellen.
 
 ```ts
-const claim = desk.claim("theaterstueck", 20);        // Rang: Dialog 10, Szenen 20, Auffaltung 30, Vergleich (V) 40
+const claim = desk.claim("theaterstueck", 20);        // Rang: Dialog 10, Szenen 20, Zeitspiel 25, Auffaltung 30, Vergleich (V) 40
 claim.cut({ position, target, fov: 32 });             // Schnitt
 claim.move({ to: () => ansicht(kolben), sec: 4, via: [punkt], ease: glide }); // Fahrt, `to` darf sich bewegen
 if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera, release(0) schneidet
@@ -157,7 +157,7 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 - `desk.claim(name, rang, { still: true })`: Solange dieser Platz führt, schwankt die Kamera nicht. Das braucht ein Bild, auf das etwas Gezeichnetes genau passen muss (Auffaltung, Vergleich). Mit `covers` sagt er, ob sein Bild die Folgekamera ganz verdeckt. Das braucht nur, wer mit `under()` über das alte Bild wächst.
 - Das Pult sperrt keine Eingaben. Wer das braucht, nimmt `host.hold(…)` und gibt es am Ende frei.
 - Zeit einer Szene ist `host.clock` (ms), die Zeit, die der Spielkern wirklich bekommen hat. Sie steht im Menü und beim Raumwechsel. Lange Bilder bekommt der Kern in Stücken von höchstens 50 ms, je Bild höchstens 10 s. Nach einer längeren Pause (Tab im Hintergrund) verfällt der Rest.
-- Erreichte Marken einer Szene stehen in `stage.marks` und gelten für `signals` und `actors` als Flags `szene.<id>.<marke>`, nie im Spielstand ([Marken](vertrag/szene.md#marken)). Setzen darf sie nur der Abspieler.
+- Erreichte Marken einer Szene stehen in `stage.marks` und gelten für `signals` und `actors` als Flags `szene.<id>.<marke>`, nie im Spielstand ([Marken](vertrag/szene.md#marken)). Setzen dürfen sie nur der Abspieler und die [Zeitspiele](vertrag/zeitspiel.md#klang) (`src/features/timing/`). Jeder Wechsel stellt alle Figuren neu hin. Wer selbst eine ausblendet, setzt deshalb zuerst die Marken.
 - Ob eine Fahrt frei ist, prüft ein Test: `inWall` aus `follow.ts` für Wände, `insideBox` mit `PLAN` für Möbel, siehe `director.test.ts`.
 - `camera.userData.shot` nennt den Platz, der führt, sonst die nahe Ansicht. Beginnt eine Türfahrt aus einer Einstellung, schneidet sie zuerst auf die Standardansicht.
 

@@ -38,7 +38,8 @@ export function createTimingCamera(desk: Desk, room: StageRoom) {
       take().cut(() => shot(way(clock), spec.exposure ?? 1));
     },
     home() { claim?.release(0); claim = undefined; near = false; },
-    update(dt: number) { clock += dt; },
+    /** `playedSec`: vergangene Spielzeit, in der Pause steht die Fahrt */
+    update(playedSec: number) { clock += playedSec; },
     /** Eine Türfahrt hat das Pult geräumt. */
     reset() { claim = undefined; near = false; },
   };

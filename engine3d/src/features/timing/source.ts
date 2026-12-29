@@ -21,17 +21,19 @@ export type TimingSource = {
   onJudged(listener: (e: Judged) => void): () => void;
 };
 
+/** Eintrag eines Zeitspiels im Inhalt, geformt wie jede Art aus `JSON_KINDS` */
+export type TimingEntry = { def: Timing; file: string };
 /** Was der Kern dafür haben muss. Fehlt es, bleibt es bei `undefined`. */
 type Core = {
   readonly state: { readonly timing?: OpenTiming | undefined };
-  readonly content: { readonly timings?: ReadonlyMap<string, Timing> };
+  readonly content: { readonly timings?: ReadonlyMap<string, TimingEntry> };
   readonly events: { on(type: "timingJudged", listener: (e: Judged) => void): () => void };
 };
 export function timingSource(runtime: object): TimingSource {
   const core = runtime as Core;
   return {
     get open() { return core.state.timing; },
-    spec: (timing) => core.content.timings?.get(timing),
+    spec: (timing) => core.content.timings?.get(timing)?.def,
     onJudged: (listener) => core.events.on("timingJudged", listener),
   };
 }

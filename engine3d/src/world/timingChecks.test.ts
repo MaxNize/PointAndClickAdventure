@@ -7,7 +7,7 @@ import { fragmentSchema } from "./schema.ts";
 import { misplaced } from "./fileRules.ts";
 import { checkTimings, timingMarks, timingNodes } from "./timingChecks.ts";
 
-const VIEW = { view: "nah", wide: 15, sec: 2, lagMs: 50, look: "kettle", nodes: { skin: "pivot:a", streaks: "pivot:b", foam: "part:c", paddle: "holz" } };
+const VIEW = { view: "nah", wide: 15, sec: 2, lagMs: 50, look: "kettle", nodes: { skin: "pivot:a", streaks: "pivot:b", foam: "part:c", paddleMaterial: "holz" } };
 const BEAT = { ...VIEW, rounds: [{ phase: "takt", bubbles: ["pivot:d"] }], keys: { blase: [[0, 0], [0.5, 1], [1, 0]] } };
 const CALL = { ...VIEW, stir: { turnSec: 1, startSec: 1, swapSec: 1 }, acts: { schief: { turnSec: -1 } } };
 const parse = (view: object) => fragmentSchema.safeParse({ schemaVersion: 1, timings: { spiel: view } });
@@ -18,7 +18,7 @@ const RULES = {
 };
 function codes(view: object, rules?: Timing): string[] {
   const { timings } = parse(view).data!, room = { id: "stube", timings, cameras: { nah: {} }, phases: { takt: {} }, emitters: { dampf: {} }, motions: { blase: { type: "cycle" }, rad: { type: "spin" } } };
-  return checkTimings({ room, origins: new Map() } as unknown as ComposedRoom, {}, rules && new Map([[rules.id, rules]])).map((i) => `${i.code} ${i.path}`);
+  return checkTimings({ room, origins: new Map() } as unknown as ComposedRoom, {}, rules && new Map([[rules.id, { def: rules }]])).map((i) => `${i.code} ${i.path}`);
 }
 
 test("FA-E-63, FA-E-64: Gültige Einträge melden nichts, auch ohne Zeitspiele im Kern", () => {

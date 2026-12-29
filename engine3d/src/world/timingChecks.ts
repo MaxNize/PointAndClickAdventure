@@ -48,12 +48,12 @@ function checkRules(view: TimingView, timing: Timing, add: Add) {
 }
 
 /** `timings`: Zeitspiele des Kerns. Ohne diese Liste prüft es nur Verweise im Raum. */
-export function checkTimings({ room, origins }: ComposedRoom, def: Pick<Room, "characters">, timings?: ReadonlyMap<string, Timing>): Issue[] {
+export function checkTimings({ room, origins }: ComposedRoom, def: Pick<Room, "characters">, timings?: ReadonlyMap<string, { def: Timing }>): Issue[] {
   return Object.entries(room.timings).flatMap(([id, view]) => {
     const issues: Issue[] = [], key = `timings.${id}`;
     const add: Add = (code, path, message) => void issues.push({ level: "error", code, file: origins.get(key) ?? `world3d/${room.id}/szenen.json`, path: path ? `${key}.${path}` : key, message });
     checkRefs(room, def, view, add);
-    const timing = timings?.get(id);
+    const timing = timings?.get(id)?.def;
     if (timing) checkRules(view, timing, add);
     else if (timings) add("room3d.timing-unknown", "", `das Zeitspiel gibt es nicht. ${suggest(id, [...timings.keys()])}`);
     return issues;
