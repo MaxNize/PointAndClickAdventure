@@ -33,7 +33,7 @@ export function wallLight(layers: readonly (readonly number[])[], weights: reado
 
 export type ProbeRoom = { file: Pick<LightFile, "probes" | "probeData" | "doors">; mixer: { weights(): readonly number[]; readonly version: number }; group: Object3D; /** Grundriss, raumlokal in Metern, konvex. Ohne ihn gilt der Kasten des Gitters: Bei der runden Rotunde ragte er in die Nachbarräume. */ outline?: readonly (readonly [number, number])[] };
 type Target = { root: Object3D; slot: ProbeSlot; rooms: readonly ProbeRoom[]; direct: boolean; /** Raumlokal am Objekt, unten und oben */ low: Vector3; high: Vector3; /** Asset einer Tür. Sie nimmt das Licht der Wand daneben. */ door?: string; /** Raum, dessen Licht gilt, der davor und der Übergang 0 bis 1. −1: noch keiner */ room: ProbeRoom | undefined; before: ProbeRoom | undefined; blend: number; seen: Matrix4; version: number; /** Hing beim Eintragen in der Szene */ placed: boolean };
-export type ProbeLight = { /** Trägt ein Objekt und alles darunter ein. */ add(root: Object3D, options: { rooms: readonly ProbeRoom[]; direct: boolean; door?: string }): void; /** Einmal je Bild, rechnet nur, was sich bewegt hat. `active`: Raum, in dem gespielt wird, sein Licht gilt für Türen. */ update(active: Object3D, dtSec?: number): void; /** Der Raum ist gegangen und steht in keiner gemeinsamen Liste `rooms` mehr. Was ihn noch nennt, gehörte ihm und fällt weg, alles andere sucht sich neu einen Raum. */ drop(room: ProbeRoom): void; dispose(): void };
+export type ProbeLight = { /** Trägt ein Objekt und alles darunter ein. */ add(root: Object3D, options: { rooms: readonly ProbeRoom[]; direct: boolean; door?: string }): void; /** Einmal je Bild, rechnet nur, was sich bewegt hat. `active`: Raum, in dem gespielt wird, sein Licht gilt für Türen. */ update(active: Object3D, dtSec?: number): void; /** Vor `update`, aber nur im Bild eines Sprungs (leap.ts): Weltmatrizen rechnet sonst erst das Zeichnen, und ein Teil stünde ein Bild lang im Licht seines alten Orts. In jedem Bild kostete es über alle Teile und ihre Eltern Zeit. */ place(): void; /** Der Raum ist gegangen und steht in keiner gemeinsamen Liste `rooms` mehr. Was ihn noch nennt, gehörte ihm und fällt weg, alles andere sucht sich neu einen Raum. */ drop(room: ProbeRoom): void; dispose(): void };
 
 /** Über diese Strecke außerhalb des Gitters geht gebackenes Licht in Grundlicht über (m). */
 const FADE = 0.8;
@@ -43,6 +43,7 @@ const BLEND = 0.6;
 const CLOSER = 0.1;
 /** Zahlen eines Raums an einem Objekt: Gewicht, dann Farbe und Richtung, unten und oben */
 const VALUES = 13;
+const shown = (o: Object3D): boolean => { for (let at: Object3D | null = o; at; at = at.parent) if (!at.visible) return false; return true; };
 const luminance = (v: Float32Array) => 0.2126 * v[0]! + 0.7152 * v[1]! + 0.0722 * v[2]!;
 
 export function createProbeLight(): ProbeLight {
@@ -129,6 +130,7 @@ export function createProbeLight(): ProbeLight {
         apply(t);
       }
     },
+    place() { for (const { root } of targets) if (shown(root)) root.updateWorldMatrix(true, false); },
     drop(room) {
       forget((t) => t.rooms.includes(room));
       for (const t of targets) {
