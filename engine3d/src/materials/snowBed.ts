@@ -1,5 +1,5 @@
 // Wo auf einem Netz Schnee liegen bliebe: Neigung nach oben mal gemalte Verdeckung, über wenige Zentimeter gemittelt. Der Schnee füllt
-// Falten und Nähte, er zeichnet sie nicht nach. Steht als ein Wert je Ecke am Netz und braucht nur eine Rechnung beim ersten Schnee.
+// Falten und Nähte, er zeichnet sie nicht nach. Steht als ein Wert je Ecke am Netz, einmal gerechnet beim Bau der Figur.
 import { Box3, BufferAttribute, MathUtils, type BufferGeometry } from "three/webgpu";
 
 export const SNOW_BED = "snowBed";
@@ -66,13 +66,14 @@ function gather({ attributes: { position, normal, color } }: BufferGeometry): { 
   return { corners, cells: { sums: new Float64Array(size), weights: new Float64Array(size), up: x, over: x * y } };
 }
 
-/** Schreibt `snowBed` (0 steil oder verdeckt, 1 waagerecht und frei) an die Geometrie, einmal. Gehört vor das erste Bild der Figur: Ein neuer Wert je Ecke ändert den Schlüssel, unter dem three ihre fertigen Programme wiederfindet. */
-export function addSnowBed(geometry: BufferGeometry): void {
+/** Schreibt `snowBed` (0 steil oder verdeckt, 1 waagerecht und frei) an die Geometrie, einmal. `false`: Da stand es schon. Gehört vor das erste Bild der Figur: Ein neuer Wert je Ecke ändert den Schlüssel, unter dem three ihre fertigen Programme wiederfindet. */
+export function addSnowBed(geometry: BufferGeometry): boolean {
   const { index, attributes: { position, normal } } = geometry;
-  if (geometry.getAttribute(SNOW_BED) || !position || !normal) return;
+  if (geometry.getAttribute(SNOW_BED) || !position || !normal) return false;
   const { corners, cells } = gather(geometry), corner = (i: number) => (index ? index.getX(i) : i) * STRIDE, bed = new Float32Array(position.count);
   for (let i = 0; i + 2 < (index?.count ?? position.count); i += 3) drop(cells, corners, corner(i), corner(i + 1), corner(i + 2));
   for (const step of [1, cells.up, cells.over]) { cells.sums = spread(cells.sums, step); cells.weights = spread(cells.weights, step); }
   for (let i = 0, at = 0; i < bed.length; i++, at += STRIDE) bed[i] = read(cells, corners[at]!, corners[at + 1]!, corners[at + 2]!);
   geometry.setAttribute(SNOW_BED, new BufferAttribute(bed, 1));
+  return true;
 }

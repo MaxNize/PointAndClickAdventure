@@ -19,6 +19,8 @@ export type FigureSnow = {
    * ausgeblendete Zwillinge ihrer Netze, die bleiben und an denen Licht und Aufwärmen die Fassung finden.
    */
   prepare(worn: boolean): void;
+  /** Rechnet je Netz, wo Schnee liegen kann, ein Netz je Schritt. Ganz, bevor die Figur in die Szene kommt: Danach darf die Form keinen Wert mehr dazubekommen (snowBed.ts). */
+  lay(): Generator<string, void>;
 };
 
 /** Bleibt in diesem Raum Schnee auf Figuren liegen? */
@@ -39,13 +41,12 @@ function fromOf(mesh: Mesh): Vector2 | undefined {
   return elbow === undefined || arm === undefined ? undefined : new Vector2(elbow + (arm - elbow) * 0.4, elbow + (arm - elbow) * 0.75);
 }
 
-/** Nach `stage.prepare` und vor dem ersten Bild aufrufen: Erst dann tragen die Netze ihre Oberflächen, und danach darf die Form keinen Wert mehr dazubekommen (snowBed.ts). `library` ist dieselbe wie dort. */
+/** Nach `stage.prepare` aufrufen: Erst dann tragen die Netze ihre Oberflächen. `library` ist dieselbe wie dort. */
 export function createFigureSnow(root: Object3D, library: Library): FigureSnow {
   const parts: { mesh: Mesh; name: SnowyName; plain: Material; from: Vector2 | undefined }[] = [];
   root.traverse((o) => {
     const mesh = o as Mesh, material = mesh.material as Material | undefined;
     if (!mesh.isMesh || !material || !isSnowy(material.name) || VEIL.test(mesh.name)) return;
-    if (material.name !== "figur-haar") addSnowBed(mesh.geometry); // Haar liest schon acht Werte je Ecke
     parts.push({ mesh, name: material.name, plain: material, from: fromOf(mesh) });
   });
   let amount = 0, always = false, twins = false;
@@ -60,6 +61,10 @@ export function createFigureSnow(root: Object3D, library: Library): FigureSnow {
     clear() {
       amount = 0;
       for (const { mesh, plain } of parts) { delete mesh.userData.snow; delete mesh.userData.snowFrom; if (!always) mesh.material = plain; }
+    },
+    *lay() {
+      yield "Körper"; // Den zu bauen dauert selbst seine Zeit.
+      for (const { mesh, name } of parts) if (name !== "figur-haar" && addSnowBed(mesh.geometry)) yield `Schneefläche ${mesh.name}`; // Haar liest schon acht Werte je Ecke
     },
     prepare(worn) {
       if (worn) { always = true; wear(); }

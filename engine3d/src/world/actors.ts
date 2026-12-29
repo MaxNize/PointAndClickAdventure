@@ -41,7 +41,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   let fixed: number | undefined, dressed: Look | undefined;
   setNightLook(nightLook.stages, nightLook.wave);
   const bodies = new Map<string, Body>(), carrier = new Group(), first = runtime.content.game!.player, snowy = snowyFigures(stage.worlds, runtime.content, [first, ...players]);
-  for (const id of new Set([first, ...players])) { const b = bodyOf(PLAYER, id, assets); b.model.root.visible = id === first; bodies.set(id, b); carrier.add(b.model.root); }
+  for (const id of new Set([first, ...players])) { const b = bodyOf(PLAYER, id, assets); if (b.snow) finish(b.snow.lay()); b.model.root.visible = id === first; bodies.set(id, b); carrier.add(b.model.root); }
   const player = figureEntry(PLAYER, bodies.get(first)!, undefined, carrier);
 
   /** Körper samt Oberflächen und Bekanntschaft, noch ohne Platz */
@@ -169,18 +169,18 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   };
   /** Farbig oder dunkel stellt auch Regler, die alle Figuren teilen. Deshalb immer für alle. */
   const dressAll = () => { if (dressed) for (const l of looks) l.dress(dressed); };
-  const leave: Actors["leave"] = (id) => {
-    for (const e of entries.filter((x) => x.room === id)) {
-      entries.splice(entries.indexOf(e), 1);
-      if (e.known) looks.delete(e.known); e.lag?.dispose();
-      stage.seat("shared").forget(e.root);
-      freeTree(e.root, e.held);
-    }
+  const drop = ({ root, held, known, lag }: Pick<Entry, "root" | "held" | "known" | "lag">) => { if (known) looks.delete(known); lag?.dispose(); stage.seat("shared").forget(root); freeTree(root, held); };
+  const leave: Actors["leave"] = (id) => { for (const e of entries.filter((x) => x.room === id)) { entries.splice(entries.indexOf(e), 1); drop(e); } };
+  /** Ein Körper samt Schneeflächen, noch vor der Szene: Dort übersetzte ein anderer Raum ihn sonst halb fertig mit. */
+  const arriving = function* (who: string, from: ReadonlyMap<string, LoadedAsset>, snows: boolean): Generator<string, Body> {
+    const body = bodyOf(`figur-${who}`, who, from), { snow, model: { root, lag }, held, known } = body;
+    if (snow) { yield* undoing(snow.lay(), () => drop({ root, lag, held, known })); if (snows) snow.prepare(true); }
+    return body;
   };
   const stand: Actors["entering"] = function* (id, from) {
     const room = stage.plan(id), { items = [] } = room.def, snows = snowsOnFigures(room.world);
     if (snows) for (const { snow } of bodies.values()) { snow?.prepare(false); yield "Schnee"; } // die Spielfigur, falls sie hierher kommt
-    for (const who of castOf(room.def)) { const body = bodyOf(`figur-${who}`, who, from); if (snows) body.snow?.prepare(true); figureEntry(`figur-${who}`, body, room); yield `Figur ${who}`; } // ein Körper, auch bei mehreren Plätzen
+    for (const who of castOf(room.def)) { figureEntry(`figur-${who}`, yield* arriving(who, from, snows), room); yield `Figur ${who}`; } // ein Körper, auch bei mehreren Plätzen
     for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); e.root.visible = false; root.add(e.root); entries.push(e); yield `Gegenstand ${p.item}`; }
     dressAll(); reset(id); refresh();
   };
