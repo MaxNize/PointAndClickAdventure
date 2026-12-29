@@ -90,4 +90,7 @@ test("FA-E-62: room3d.board-look meldet jede Angabe, die nicht zu Brett, Raum od
   assert.deepEqual(found({ glue: { seams: ["part:n1", "part:weg"] } }), [`${CODE}.glue.seams[1]`]);
   assert.deepEqual(found({}, { wrong: [{ type: "wait", ms: 3000 }] }), [`${CODE}.glue`]);
   assert.deepEqual(found({}, { wrong: [], after: "keep" }), []);
+  // An der Grenze schließt das Brett immer, auch mit `keep`.
+  const limit = (ms: number): Partial<Board> => ({ wrong: [], after: "keep", limit: { count: 2, effects: [{ type: "wait", ms }] } });
+  assert.deepEqual([found({}, limit(3000)), found({}, limit(4000))], [[`${CODE}.glue`], []]);
 });

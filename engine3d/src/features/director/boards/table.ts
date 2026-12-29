@@ -6,6 +6,7 @@ import type { Board } from "@engine/core/schema/index.ts";
 import { calmMotion } from "../../../app/motion.ts";
 import type { BoardLook } from "../../../world/boardSchema.ts";
 import type { WorldContext } from "../../../world/context.ts";
+import { freeTree, holdGeometry } from "../../../world/freeRoom.ts";
 import type { StageRoom } from "../../../world/stage.ts";
 import type { Claim, Desk, Shot } from "../desk.ts";
 import { poseOf } from "../scenes/glide.ts";
@@ -47,7 +48,8 @@ function createRide(desk: Desk, room: StageRoom, name: string) {
 
 /** Stellt die Dinge in den Raum. Rückgabe räumt sie wieder weg. */
 function furnish({ ctx, room, def, look, root }: Deps) {
-  const group = new Group(), paint = createLook(ctx.renderer, group, look, def.places.length), named = new Map<string, Object3D>();
+  // Der Tisch geht vor seinem Raum. Was er hier nicht freigibt, findet dort niemand mehr.
+  const held = holdGeometry(root), group = new Group(), paint = createLook(ctx.renderer, group, look, def.places.length), named = new Map<string, Object3D>();
   group.position.set(...look.position); group.add(root);
   paint.dress(root);
   root.traverse((o) => { named.set((o.userData.name as string | undefined) ?? o.name, o); });
@@ -59,7 +61,7 @@ function furnish({ ctx, room, def, look, root }: Deps) {
   glue.material.lightsNode = (paint.library.get("messing") as MeshStandardNodeMaterial).lightsNode;
   const carried = (look.mat.carries ?? []).flatMap((name) => room.node(name) ?? []);
   for (const o of carried) o.position.y += look.mat.thick;
-  return { group, pieces, paint, glue, dispose() { for (const o of carried) o.position.y -= look.mat.thick; rig.removeFromParent(); group.removeFromParent(); paint.dispose(); glue.dispose(); } };
+  return { group, pieces, paint, glue, dispose() { for (const o of carried) o.position.y -= look.mat.thick; rig.removeFromParent(); freeTree(group, held); paint.dispose(); glue.dispose(); } };
 }
 
 export function createTable(deps: Deps) {
@@ -93,7 +95,8 @@ export function createTable(deps: Deps) {
       for (const [id, o] of pieces) { const p = poses.get(id)!; o.position.set(p.x, out ? TOP + p.y : AWAY, p.z); o.rotation.y = -p.angle; }
       paint.update(dt, poses, layout.slots(), hand.held && layout.slotAt(hand.at), ride.near ? 1 : 0, !out);
     },
-    reset() { ride.forget(); },
+    /** Eine Fahrt durch die Tür übernimmt: Leim, Knöpfe und Kamera lassen gleich los, während der Fahrt läuft kein `update`. */
+    reset() { flow.drop(); ride.forget(); },
     dispose() { flow.drop(); ride.forget(); things.dispose(); },
   };
 }

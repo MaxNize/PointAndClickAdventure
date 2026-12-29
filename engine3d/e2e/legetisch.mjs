@@ -9,6 +9,8 @@ const read = (file) => JSON.parse(fs.readFileSync(`kapitel1/${file}`, "utf8")), 
 const board = read(`content/boards/${BOARD}.json`), look = read(`world3d/${ROOM}/szenen.json`).boards[BOARD], KEY = "abgebrochener-schluessel";
 const FLAGS = [...read("wege/r01-gerade.json").from.flags, "k1.r01.gehoert", "k1.r01.begonnen", ...["regal", "sessel", "globus", "kiste", "teppich"].map((p) => `k1.r01.stueck-${p}`)];
 const IDS = Object.keys(board.pieces), STEPS = Object.fromEntries(Object.values(board.solution).map(({ piece, turn }) => [piece, turn])), TOP = 0.0142;
+/** So gehören die Stücke auf die Plätze, von oben nach unten. `IDS` ist nur die Reihenfolge bei Tab. */
+const ORDER = board.places.map(({ id }) => board.solution[id].piece), UP = ORDER.toReversed();
 
 async function table(browser, base, { reduced = false, glue = true } = {}) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: reduced ? "reduce" : "no-preference" }), errors = [];
@@ -37,14 +39,14 @@ async function table(browser, base, { reduced = false, glue = true } = {}) {
   return { page, errors, step, flags, run, open, go, at, panel, button, settled };
 }
 /** Mitte jedes Platzes, wenn alles nach und nach von unten belegt wird */
-const PLACES = (() => { let foot = look.column.foot; return Object.fromEntries(IDS.toReversed().map((id) => { const { long } = look.pieces[id], z = foot - long / 2; foot -= long; return [id, [0, z]]; })); })();
+const PLACES = (() => { let foot = look.column.foot; return Object.fromEntries(UP.map((id) => { const { long } = look.pieces[id], z = foot - long / 2; foot -= long; return [id, [0, z]]; })); })();
 
 const TESTS = {
   async maus(browser, base) {
     const t = await table(browser, base), { page } = t, wheel = async (n) => { for (let i = 0; i < n; i++) { await page.mouse.wheel(0, 100); await t.step(2); } };
     assert.ok(await t.button("Kleben").isDisabled(), "Kleben ist am Anfang gesperrt");
     assert.equal(await page.getByTestId("board").count(), 0, "Keine Papierstreifen daneben");
-    for (const id of ["bart", "schaft", "wulst"]) {
+    for (const id of UP.slice(0, 3)) {
       const from = look.pieces[id].at;
       await t.go(from); await page.mouse.down(); await t.go([from[0] / 2, from[1]]); await wheel(STEPS[id]); await t.go(PLACES[id]); await page.mouse.up(); await t.step(12);
     }
@@ -53,7 +55,7 @@ const TESTS = {
     assert.equal((await t.flags()).filter((f) => f.startsWith(`board.${BOARD}.at.`)).length, 3, "Die drei liegen noch");
     await t.open();
     // Klicken statt Ziehen, drehen mit Rechtsklick
-    for (const id of ["kerbe", "griff"]) {
+    for (const id of UP.slice(3)) {
       const from = look.pieces[id].at, click = async (spot, options) => { await page.mouse.click(...(await t.at(...spot)), options); await t.step(4); };
       await t.go(from); await click(from);
       for (let i = 0; i < STEPS[id]; i++) await click(from, { button: "right" });
@@ -68,7 +70,8 @@ const TESTS = {
     const t = await table(browser, base, { reduced: true, glue: false }), { page } = t, press = async (key, n = 1) => { for (let i = 0; i < n; i++) { await page.keyboard.press(key); await t.step(2); } };
     const told = () => page.locator(".room-board__told").textContent(), focused = () => page.evaluate(() => document.activeElement?.textContent);
     // Tab wählt der Reihe nach. Der Bart bleibt mit Absicht falsch herum.
-    for (const [i, id] of IDS.entries()) {
+    for (const id of IDS) {
+      const i = ORDER.indexOf(id);
       await press("Tab"); assert.match(await told(), new RegExp(`^${board.pieces[id].text}, liegt lose`));
       await press("Enter"); await press("e", STEPS[id] + (id === "bart" ? 4 : 0)); await press(look.pieces[id].at[0] < 0 ? "ArrowRight" : "ArrowLeft"); await press("ArrowUp", 5); await press("ArrowDown", i); await press("Enter");
       assert.match(await told(), new RegExp(`Platz ${i + 1}`));

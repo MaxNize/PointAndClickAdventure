@@ -45,7 +45,7 @@ test("FA-E-40: Jeder Tipp des Professors nennt die verkehrte Seite, bei den Fund
   assert.equal(said.length, 5);
   assert.deepEqual(PIECES.toSorted(), named.map(other).toSorted());
   assert.deepEqual(nodes.aussehen!.lines.map((l) => l.text), ["Der Bart zeigt nach links.", "Und die Kerbe sitzt rechts."]);
-  // So liegt es richtig, von Vita aus: der Bart nach rechts, die Kerbe links, alles aufrecht.
+  // Das Brett am Werktisch passt zu den Tipps.
   const { solution, turns } = content.boards.get("schluessel")!.def, look = worlds.get(ROOM)!.boards.schluessel!;
   for (const { piece, turn = 0 } of Object.values(solution)) assert.equal((turn + (look.pieces[piece]!.turned ?? 0)) % turns!, 0, piece);
 });

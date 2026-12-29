@@ -11,9 +11,9 @@ type Found = { path: string; message: string };
 const waits = ([first]: readonly Effect[]) => (first?.type === "wait" ? first.ms : 0);
 
 /** Solange der Leim fest wird, wartet der Kern: Sonst zeigte der Raum das Ergebnis schon unter den Stücken. */
-function glueIssues({ places, solved, wrong, after }: Board, { glue }: BoardLook): Found[] {
+function glueIssues({ places, solved, wrong, after, limit }: Board, { glue }: BoardLook): Found[] {
   if (!glue) return [];
-  const least = TIMES.end * 1000, lists = { solved, ...(after === "end" && { wrong }) };
+  const least = TIMES.end * 1000, lists = { solved, ...(after === "end" && { wrong }), ...(limit && { "limit.effects": limit.effects }) };
   return [
     ...(glue.seams.length === places.length - 1 ? [] : [{ path: ".glue.seams", message: `${glue.seams.length} Fugen, zwischen ${places.length} Plätzen liegen ${places.length - 1}` }]),
     ...Object.entries(lists).filter(([, list]) => waits(list) < least).map(([name]) => ({ path: ".glue", message: `„${name}“ des Bretts beginnt nicht mit „wait“ von mindestens ${least} ms, so lange wird der Leim fest` })),

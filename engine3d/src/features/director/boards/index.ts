@@ -21,7 +21,7 @@ export function createBoards(ctx: WorldContext, desk: Desk): SceneCamera {
     const panel = createPanel({ confirm: () => busy()?.flow.confirm(), close: () => busy()?.flow.leave() });
     const hand = createHand({
       canvas: renderer.domElement, layout: () => busy()?.layout, point: (x, y) => busy()?.point(x, y), panel: panel.root,
-      open: () => busy() !== undefined && !document.querySelector("dialog[open]"), close: () => busy()?.flow.leave(),
+      open: () => busy() !== undefined && !document.querySelector("dialog[open]"), live: () => busy()?.flow.phase === "open", close: () => busy()?.flow.leave(),
       hush() { if (!state.speech) return false; runtime.dispatch({ type: "skip", line: true }); return true; },
     });
     return { panel, hand };
@@ -31,7 +31,7 @@ export function createBoards(ctx: WorldContext, desk: Desk): SceneCamera {
     const def = runtime.content.boards.get(id)?.def, root = room.boards.get(id);
     if (!def || !root) return []; // Dann zeigt die Oberfläche Papierstreifen.
     const { panel, hand } = (desktop ??= createDesktop());
-    const table = createTable({ ctx, desk, room, def, look: room.world.boards[id]!, root, hands(on) { if (!on) hand.release(); panel.show(on); } }), off = putOnTable(id);
+    const table = createTable({ ctx, desk, room, def, look: room.world.boards[id]!, root, hands(on) { hand.release(); panel.show(on); } }), off = putOnTable(id);
     tables.add(table);
     return [() => { table.dispose(); tables.delete(table); off(); }];
   };
@@ -52,7 +52,7 @@ export function createBoards(ctx: WorldContext, desk: Desk): SceneCamera {
       for (const t of tables) t.update(dt, t.flow.phase === "open" ? desktop.hand.hand : NONE);
       draw(desktop, busy());
     },
-    reset() { for (const t of tables) t.reset(); },
+    reset() { for (const t of tables) t.reset(); desktop?.panel.dusk(false); },
     dispose() { desktop?.hand.dispose(); desktop?.panel.dispose(); },
   };
 }

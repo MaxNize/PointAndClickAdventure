@@ -22,6 +22,8 @@ import { standardGoal } from "../world/viewCamera.ts";
 
 const { content, worlds } = loadGame(GAMES.kapitel1!), ROOM = "professorenzimmer", BOARD = "schluessel", STEP = 1 / 30;
 const { def } = content.boards.get(BOARD)!, look = worlds.get(ROOM)!.boards[BOARD]!, IDS = Object.keys(def.pieces), KEY = "abgebrochener-schluessel";
+/** So gehören die Stücke auf die Plätze, nicht wie sie in der Datei stehen */
+const ORDER = def.places.map(({ id }) => def.solution[id]!.piece);
 const FOUND = ["gehoert", "begonnen", "stueck-regal", "stueck-sessel", "stueck-globus", "stueck-kiste", "stueck-teppich"].map((f) => `k1.r01.${f}`);
 const table = content.rooms.get(ROOM)!.def.hotspots!["hotspot-werktisch"]!;
 
@@ -38,7 +40,7 @@ function scene({ glue = true, flags = [] as string[], saved = undefined as SaveS
   const flow = createFlow({ runtime, board: BOARD, look, near: () => seen.near++, home: () => seen.home++, table: (on) => { seen.table = on; } });
   const run = (sec: number) => { for (let t = 0; t < sec; t += STEP) { runtime.tick(STEP * 1000); flow.update(STEP); } };
   const open = () => { void runtime.runEffects(table.verbs.use!); run(STEP); };
-  const lay = (order = IDS, turned: Record<string, number> = {}) => order.forEach((id, i) => {
+  const lay = (order = ORDER, turned: Record<string, number> = {}) => order.forEach((id, i) => {
     const wanted = Object.values(def.solution).find((s) => s.piece === id)!.turn! + (turned[id] ?? 0);
     while (laidOf(def, state.flags)[id]!.turn !== wanted % def.turns!) layout.turn(id, 1);
     layout.drop(id, [0.01, layout.slots()[i]!.z]);
@@ -61,8 +63,8 @@ test("FA-E-62: Richtig gelegt und geklebt ergibt den geraden Schlüssel, mit vie
 });
 
 test("FA-E-62: Jede falsche Drehung und jede vertauschte Nachbarschaft ergibt den krummen Schlüssel", () => {
-  const cases = [...IDS.flatMap((id) => Array.from({ length: def.turns! - 1 }, (_, i) => ({ turned: { [id]: i + 1 }, order: IDS }))),
-    ...IDS.slice(1).map((_, i) => ({ turned: {}, order: IDS.with(i, IDS[i + 1]!).with(i + 1, IDS[i]!) }))];
+  const cases = [...IDS.flatMap((id) => Array.from({ length: def.turns! - 1 }, (_, i) => ({ turned: { [id]: i + 1 }, order: ORDER }))),
+    ...ORDER.slice(1).map((_, i) => ({ turned: {}, order: ORDER.with(i, ORDER[i + 1]!).with(i + 1, ORDER[i]!) }))];
   assert.equal(cases.length, 39);
   for (const { turned, order } of cases) {
     const s = scene(); s.open(); s.lay(order, turned); s.flow.confirm(); s.run(TIMES.end + 1);

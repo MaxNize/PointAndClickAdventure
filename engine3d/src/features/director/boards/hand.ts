@@ -8,7 +8,7 @@ const DRAG_PX = 7;
 /** Greifen darf man auch knapp daneben (m), rund 60 Bildpunkte in der Spielvorgabe */
 const NEAR = 0.016;
 export type HandDeps = {
-  canvas: HTMLElement; layout(): Layout | undefined; open(): boolean; /** Punkt auf der Unterlage unter der Maus */ point(x: number, y: number): Spot | undefined; close(): void;
+  canvas: HTMLElement; layout(): Layout | undefined; /** Hält Maus und Tasten vom Raum fern, auch solange der Leim läuft */ open(): boolean; /** Man darf greifen */ live(): boolean; /** Punkt auf der Unterlage unter der Maus */ point(x: number, y: number): Spot | undefined; close(): void;
   /** Panel mit den Knöpfen: Dort gelten Klick und Eingabe wie immer. */ panel: HTMLElement;
   /** Beendet einen laufenden Satz. Rückgabe: ob einer lief, dann zählt der Druck nicht weiter. */ hush(): boolean;
 };
@@ -52,7 +52,7 @@ const foreign = (e: KeyboardEvent) => e.ctrlKey || e.altKey || e.metaKey || /^F\
 const isEnter = (e: KeyboardEvent) => e.key === "Enter" || e.key === " ";
 const stop = (e: Event) => { e.stopImmediatePropagation(); e.preventDefault(); };
 
-export function createHand({ canvas, layout, open, point, close, panel, hush }: HandDeps) {
+export function createHand({ canvas, layout, open, live, point, close, panel, hush }: HandDeps) {
   const off = new AbortController(), grip = createGrip(layout), { hand } = grip;
   let press: Press | undefined, wheel = 0;
   const listen = <K extends keyof WindowEventMap>(type: K, run: (e: WindowEventMap[K]) => void) => window.addEventListener(type, (e) => { if (open() && !(e.target instanceof Node && panel.contains(e.target) && type !== "keydown")) run(e); }, { signal: off.signal, capture: true, passive: false });
@@ -68,22 +68,23 @@ export function createHand({ canvas, layout, open, point, close, panel, hush }: 
   listen("pointerdown", (e) => {
     if (!onCanvas(e)) return;
     stop(e);
-    if (hush()) return;
+    if (hush() || !live()) return;
     const at = point(e.clientX, e.clientY);
     if (e.button === 2) grip.turn(1);
     else if (e.button === 0 && at) begin(e, at);
   });
-  listen("pointermove", (e) => {
+  const follow = (e: PointerEvent) => {
     const at = point(e.clientX, e.clientY);
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= DRAG_PX) press.far = true;
     if (hand.held && at) grip.lead(at);
     hand.hover = hand.held || !at || !onCanvas(e) ? undefined : grip.under(at);
     canvas.style.cursor = hand.held ? "grabbing" : hand.hover ? "grab" : "default";
-  });
+  };
+  listen("pointermove", (e) => { if (live()) follow(e); });
   // Losgelassen nach dem Ziehen legt ab. Ein Klick nimmt in die Hand, der nächste legt ab.
   listen("pointerup", (e) => { if (e.button === 0 && press) { if (press.far || !press.fresh) grip.put(); press = undefined; } });
   for (const type of ["click", "contextmenu", "auxclick"] as const) listen(type, (e) => { if (onCanvas(e)) stop(e); });
-  listen("wheel", (e) => { stop(e); wheel += e.deltaY; if (Math.abs(wheel) >= 60) { grip.turn(wheel > 0 ? 1 : -1); wheel = 0; } });
+  listen("wheel", (e) => { stop(e); if (!live()) return; wheel += e.deltaY; if (Math.abs(wheel) >= 60) { grip.turn(wheel > 0 ? 1 : -1); wheel = 0; } });
 
   const KEYS: Readonly<Record<string, () => void>> = {
     q: () => grip.turn(-1), e: () => grip.turn(1), ArrowUp: () => grip.steer(0, -1), ArrowDown: () => grip.steer(0, 1), ArrowLeft: () => grip.steer(-1, 0), ArrowRight: () => grip.steer(1, 0),
@@ -96,12 +97,13 @@ export function createHand({ canvas, layout, open, point, close, panel, hush }: 
   };
   /** Eingabe nimmt das gewählte Stück oder legt das gehaltene ab */
   const enter = () => {
-    if (hush()) return;
+    if (hush() || !live()) return;
     if (hand.held) hand.focus = grip.put();
     else if (hand.focus) grip.take(hand.focus);
   };
   const strike = (e: KeyboardEvent) => {
     if (isEnter(e)) enter();
+    else if (!live()) return;
     else if (e.key !== "Tab") KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]?.();
     else if (!hand.held) cycle(e.shiftKey ? -1 : 1);
   };

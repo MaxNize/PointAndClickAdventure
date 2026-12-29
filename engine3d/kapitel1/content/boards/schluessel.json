@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "id": "schluessel",
   "pieces": {
-    "griff": { "text": "Stück mit dem Griff" },
     "kerbe": { "text": "Stück mit der Kerbe" },
-    "wulst": { "text": "Stück mit dem Wulst" },
     "schaft": { "text": "Glattes Stück" },
-    "bart": { "text": "Stück mit dem Bart" }
+    "griff": { "text": "Stück mit dem Griff" },
+    "bart": { "text": "Stück mit dem Bart" },
+    "wulst": { "text": "Stück mit dem Wulst" }
   },
   "places": [{ "id": "p1" }, { "id": "p2" }, { "id": "p3" }, { "id": "p4" }, { "id": "p5" }],
   "turns": 8,

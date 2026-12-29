@@ -41,7 +41,9 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 
 **Verdreht beginnen:** Im Kern beginnt jedes Stück mit 0 Drehschritten. Soll es am Anfang verdreht liegen, nimm `turned`, und in `solution` des Bretts so viele Schritte, dass beides zusammen eine volle Umdrehung ergibt.
 
-**Zeit für den Leim:** Er braucht 4 Sekunden, dann schneidet die Kamera zurück. So lange wartet der Kern: `solved` beginnt mit `{ "type": "wait", "ms": 4000 }`, bei `after: "end"` auch `wrong`. Danach nehmen die Effekte die Stücke weg, und der Raum zeigt sein Ergebnis. Lag etwas falsch, zieht der Leim es krumm.
+**Reihenfolge der Stücke:** `Tab` und die Papierstreifen gehen die Stücke so durch, wie `pieces` im Brett sie nennt. Diese Reihenfolge darf nicht die der Plätze sein, auch nicht rückwärts. Ein Test prüft das für alle Bretter.
+
+**Zeit für den Leim:** Er braucht 4 Sekunden, dann schneidet die Kamera zurück. So lange wartet der Kern: `solved` beginnt mit `{ "type": "wait", "ms": 4000 }`, bei `after: "end"` auch `wrong`, und mit `limit` immer `limit.effects`. Danach nehmen die Effekte die Stücke weg, und der Raum zeigt sein Ergebnis. Lag etwas falsch, zieht der Leim es krumm.
 
 ## Bedienung
 
