@@ -40,7 +40,7 @@ export function createWatch(ctx: WatchContext): Watch {
   ctx.events.on("cutsceneEnded", () => {
     last = undefined;
   });
-  const inScene = () => state.dialog !== undefined || state.cutscenes.length > 0;
+  const inScene = () => state.dialog !== undefined || state.epilog !== undefined || state.cutscenes.length > 0;
   const rounds = (): PostRound[] => [...ctx.content.rounds.values()].flatMap(({ def }) => (def.rule === "post" && def.room === state.room ? [def] : []));
 
   /** Am Posten zu sehen, also dort sichtbar und nicht gerade unterwegs */

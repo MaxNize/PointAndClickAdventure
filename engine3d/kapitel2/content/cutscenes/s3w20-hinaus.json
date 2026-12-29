@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-hinaus",
+  "steps": [
+    { "type": "face", "facing": "right" },
+    { "type": "wait", "ms": 300 },
+    { "type": "say", "text": "Was war hinter der vierzigsten Tür?" },
+    { "type": "wait", "ms": 1400 },
+    { "type": "say", "text": "Der Ausgang.", "speaker": "cognitio-gutta-professor" },
+    { "type": "wait", "ms": 500 }
+  ]
+}

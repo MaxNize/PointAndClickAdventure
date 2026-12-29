@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-abgabe",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Achtfach verbessert, Vita. Das sage ich sonst nur zu mir.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "removeItem", "item": "krankenakte" },
+    { "type": "startCutscene", "cutscene": "r03-foerderung" }
+  ]
+}

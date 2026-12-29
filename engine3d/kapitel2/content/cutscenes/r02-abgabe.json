@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-abgabe",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Pannus. Vimen. Und … „nur Wörter“. Das hat sie gesagt?",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "So hat es geklungen. Als würde sie vorlesen." },
+    { "type": "say", "text": "Und Bett sechs?", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Sagt nichts." },
+    { "type": "say", "text": "Gutta hebt den Stift. Er schreibt nichts auf." },
+    { "type": "say", "text": "Behalt die Liste. Ich merke mir das. Leider.", "speaker": "cognitio-gutta-professor" },
+    { "type": "setFlag", "flag": "k2.r02.geloest" }
+  ]
+}

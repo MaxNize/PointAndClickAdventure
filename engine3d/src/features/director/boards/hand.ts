@@ -21,7 +21,7 @@ export function createGrip(layout: () => Layout | undefined) {
   const limit = (v: number, half: number) => Math.max(-half, Math.min(half, v));
   const grip = {
     hand,
-    /** Alles schon einmal gemacht? */ get known() { return done.laid && done.turned; },
+    /** Alles schon einmal gemacht? `turns`: Es gibt etwas zu drehen */ known: (turns = true) => done.laid && (done.turned || !turns),
     under([x, z]: Spot): string | undefined {
       const on = layout();
       return on?.ids.map((id) => { const [a, b] = on.restOf(id); return { id, d: Math.hypot(x - a, z - b) - on.longOf(id) / 2 }; }).filter((o) => o.d < NEAR).sort((a, b) => a.d - b.d)[0]?.id;
@@ -114,5 +114,5 @@ export function createHand({ canvas, layout, open, live, point, close, panel, hu
     stop(e);
     strike(e);
   });
-  return { hand, get known() { return grip.known; }, release() { grip.release(); press = undefined; canvas.style.cursor = ""; }, dispose: () => off.abort() };
+  return { hand, known: grip.known, release() { grip.release(); press = undefined; canvas.style.cursor = ""; }, dispose: () => off.abort() };
 }

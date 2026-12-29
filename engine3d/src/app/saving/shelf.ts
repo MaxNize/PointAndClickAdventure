@@ -39,13 +39,19 @@ export type Shelf = {
 };
 
 type Seen = Pick<Runtime, "state" | "busy" | "approaching">;
-/** Gespeichert wird nur in Ruhe, sonst fehlte beim Laden die halbe Szene. */
-export function whyNot({ state, busy, approaching }: Seen): string | undefined {
-  if (state.ended) return "Das Spiel ist zu Ende.";
+/** Was offen ist und erst enden muss */
+function openNow({ state }: Pick<Seen, "state">): string | undefined {
   if (state.dialog) return "Speichern geht nach dem Gespräch.";
   if (state.cutscenes.length) return "Speichern geht nach der Szene.";
+  if (state.epilog) return "Speichern geht nach den Bildern.";
   if (state.board) return "Speichern geht, sobald du das Brett weglegst.";
-  if (state.timing) return "Speichern geht nach diesem Spiel.";
+  return state.timing && "Speichern geht nach diesem Spiel.";
+}
+/** Gespeichert wird nur in Ruhe, sonst fehlte beim Laden die halbe Szene. */
+export function whyNot(seen: Seen): string | undefined {
+  const { state, busy, approaching } = seen, open = openNow(seen);
+  if (state.ended) return "Das Spiel ist zu Ende.";
+  if (open) return open;
   if (atRest(busy, state, approaching)) return undefined;
   if (state.speech) return "Speichern geht nach dem Satz.";
   return approaching || state.player.path.length ? "Speichern geht, sobald du stehst." : "Speichern geht gleich wieder.";

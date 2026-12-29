@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-geschenk",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "player", "text": "Sie sagt „wir“, und keiner von den anderen nickt." },
+        {
+          "speaker": "aeternitas-marmor-gruenderin",
+          "text": "Ein kleines Geschenk. Wir sind so gespannt, was du daraus machst."
+        },
+        { "speaker": "player", "text": "Danke. Er ist sehr … hell." }
+      ]
+    }
+  }
+}

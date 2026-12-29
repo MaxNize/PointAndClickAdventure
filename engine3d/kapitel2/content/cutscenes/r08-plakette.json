@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-plakette",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "any": [{ "flag": "k2.r08.plakette" }, { "flag": "k2.r08.geloest" }] },
+      "then": [{ "type": "say", "text": "Hier gehört alles zusammen." }],
+      "else": [
+        { "type": "removeItem", "item": "klaerwasser" },
+        { "type": "setFlag", "flag": "k2.r08.plakette" },
+        { "type": "setFlag", "flag": "k2.r08.name" },
+        { "type": "say", "text": "„Redire Cinis.“ Hinten Asche. Und vorn steht der erste Wunsch." },
+        { "type": "say", "text": "Redire. Zurückkommen." },
+        { "type": "say", "text": "Redire?" },
+        { "type": "say", "text": "Der Blick wandert von der Tür zu Vita. Dann wieder zur Tür." }
+      ]
+    }
+  ]
+}

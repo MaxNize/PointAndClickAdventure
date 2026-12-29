@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-eimer-vorn",
+  "steps": [
+    { "type": "say", "text": "Vor ihm, weiter hinten." },
+    { "type": "setFlag", "flag": "k2.r07.eimer-vorn" },
+    { "type": "wait", "ms": 1300 },
+    { "type": "walkTo", "x": 1500, "y": 400, "character": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Er räumt auf. Mitten in unserem Weg." },
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r07.horcht" },
+    { "type": "clearFlag", "flag": "k2.r07.eimer-vorn" },
+    { "type": "setFlag", "flag": "k2.r07.kreuzung-4" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 }
+  ]
+}

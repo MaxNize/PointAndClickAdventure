@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-lack",
+  "steps": [
+    { "type": "removeItem", "item": "tarnlack" },
+    { "type": "say", "text": "Erst der Rand, dann der Rest. Dann liegt da nur noch ein Tisch." },
+    { "type": "setFlag", "flag": "k2.r03.lack" },
+    { "type": "startCutscene", "cutscene": "r03-handlung" },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "k2.r03.lack" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "r03-schluss" }]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-gutta",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "player", "text": "Sie haben gelauscht." },
+        { "speaker": "cognitio-gutta-professor", "text": "Mit Notizbuch heißt es Forschung." },
+        { "speaker": "player", "text": "Sie haben keins dabei." },
+        { "speaker": "cognitio-gutta-professor", "text": "Nein." }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "krankenfluegel",
+    "player": { "x": 1700, "y": 1000, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "zeit.s3w4",
+      "k2.w4.ankunft"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "interact", "target": "kranke-person", "verb": "talk" },
+    { "do": "interact", "target": "kranke-person", "verb": "talk" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "talk" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "talk" },
+    { "do": "interact", "target": "zweite-kranke-person", "verb": "talk" },
+    { "do": "interact", "target": "redire-cinis-der-kranke", "verb": "talk" },
+    { "do": "interact", "target": "hotspot-ecke", "verb": "use" },
+    { "do": "choose", "option": "spaeter" }
+  ],
+  "expect": { "flags": ["k2.w4.suppe", "k2.w4.nacht"], "without": ["k2.r02.gehoert"] }
+}

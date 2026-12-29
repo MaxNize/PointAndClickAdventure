@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-gutta-b",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Er war es nicht, Vita. Und ich stehe hier und sage es dir hinterher."
+        },
+        { "speaker": "cognitio-gutta-professor", "text": "Der Kellerflügel, ja? Den hättest du weglassen können." },
+        { "speaker": "player", "text": "Er geht, ohne einen einzigen Satz über sich. Das gab es noch nie." }
+      ]
+    }
+  }
+}

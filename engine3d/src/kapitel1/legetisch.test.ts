@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { memorySaveStore, type SaveStore } from "@engine/core/save/saveStore.ts";
+import type { SolveBoard } from "@engine/core/schema/index.ts";
 import { laidOf } from "@engine/core/state/boards.ts";
 import { BLOBS, longOf, MAT, PITCH, type PieceId } from "../../assets-src/schluessel-stuecke/measures.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
@@ -21,7 +22,7 @@ import { standardView } from "../world/standardView.ts";
 import { standardGoal } from "../world/viewCamera.ts";
 
 const { content, worlds } = loadGame(GAMES.kapitel1!), ROOM = "professorenzimmer", BOARD = "schluessel", STEP = 1 / 30;
-const { def } = content.boards.get(BOARD)!, look = worlds.get(ROOM)!.boards[BOARD]!, IDS = Object.keys(def.pieces), KEY = "abgebrochener-schluessel";
+const def = content.boards.get(BOARD)!.def as SolveBoard, look = worlds.get(ROOM)!.boards[BOARD]!, IDS = Object.keys(def.pieces), KEY = "abgebrochener-schluessel";
 /** So gehören die Stücke auf die Plätze, nicht wie sie in der Datei stehen */
 const ORDER = def.places.map(({ id }) => def.solution[id]!.piece);
 const FOUND = ["gehoert", "begonnen", "stueck-regal", "stueck-sessel", "stueck-globus", "stueck-kiste", "stueck-teppich"].map((f) => `k1.r01.${f}`);

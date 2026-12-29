@@ -197,6 +197,11 @@
             ]
           }
         ],
+        "open": [
+          { "type": "say", "text": "Ich klappe den Scheinwerfer hinten auf. Drinnen geht ein Lämpchen an." },
+          { "type": "startEpilog", "epilog": "schattenspiel" },
+          { "type": "say", "text": "Und das alles ohne Souffleur." }
+        ],
         "use": [
           {
             "type": "if",

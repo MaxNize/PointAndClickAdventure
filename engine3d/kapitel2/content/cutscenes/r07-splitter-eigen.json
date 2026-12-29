@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-splitter-eigen",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "k2.r07.begonnen" },
+          { "not": { "flag": "k2.r07.tuer" } },
+          { "not": { "flag": "k2.r07.geloest" } }
+        ]
+      },
+      "then": [
+        { "type": "setFlag", "flag": "k2.r07.splitter" },
+        { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+        { "type": "startCutscene", "cutscene": "r07-splitter" }
+      ],
+      "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+    }
+  ]
+}

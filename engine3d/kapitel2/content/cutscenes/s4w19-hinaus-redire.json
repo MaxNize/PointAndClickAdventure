@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-hinaus-redire",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.w19.hinaus" },
+    { "type": "wait", "ms": 5200 },
+    { "type": "say", "text": "Hinter dem Tor biegt er nach links. Dort geht es zum Incendium." },
+    { "type": "wait", "ms": 3600 },
+    { "type": "clearFlag", "flag": "k2.w19.tor-offen" },
+    { "type": "setFlag", "flag": "k2.w19.verweis" },
+    { "type": "wait", "ms": 7000 },
+    { "type": "say", "text": "Jetzt wartet er draußen." },
+    { "type": "wait", "ms": 400 }
+  ]
+}

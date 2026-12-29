@@ -548,14 +548,22 @@
                       {
                         "type": "if",
                         "cond": { "flag": "k1.r03.vita-haelt" },
-                        "then": [{ "type": "startDialog", "dialog": "raetsel-r03-rufen" }],
-                        "else": [{ "type": "startDialog", "dialog": "raetsel-r03-ruehren" }]
-                      },
-                      {
-                        "type": "if",
-                        "cond": { "flag": "k1.r03.vita-haelt" },
-                        "then": [{ "type": "startCutscene", "cutscene": "r03-wunsch-vita" }],
-                        "else": [{ "type": "startCutscene", "cutscene": "r03-wunsch-dominae" }]
+                        "then": [
+                          { "type": "startTiming", "timing": "r03-rufen" },
+                          {
+                            "type": "if",
+                            "cond": { "flag": "timing.r03-rufen.solved" },
+                            "then": [{ "type": "startCutscene", "cutscene": "r03-wunsch-vita" }]
+                          }
+                        ],
+                        "else": [
+                          { "type": "startTiming", "timing": "r03-ruehren" },
+                          {
+                            "type": "if",
+                            "cond": { "flag": "timing.r03-ruehren.solved" },
+                            "then": [{ "type": "startCutscene", "cutscene": "r03-wunsch-dominae" }]
+                          }
+                        ]
                       }
                     ],
                     "else": [

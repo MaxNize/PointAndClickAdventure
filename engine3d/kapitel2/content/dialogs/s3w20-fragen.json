@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-fragen",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "aeternitas-marmor-gruenderin", "text": "Wir hören so viel Gutes über dich." }],
+      "options": [
+        { "id": "frage-a", "text": "Von wem?", "if": { "not": { "flag": "k2.anwesen.frage-a" } }, "next": "frage-a" },
+        {
+          "id": "frage-b",
+          "text": "Beten Sie auch am Incendium?",
+          "if": { "not": { "flag": "k2.anwesen.frage-b" } },
+          "next": "frage-b"
+        },
+        {
+          "id": "frage-c",
+          "text": "Warum sagt sonst niemand etwas?",
+          "if": { "not": { "flag": "k2.anwesen.frage-c" } },
+          "next": "frage-c"
+        },
+        { "id": "zuhoeren", "text": "Danke für die Einladung.", "end": true }
+      ]
+    },
+    "frage-a": {
+      "lines": [{ "speaker": "aeternitas-marmor-gruenderin", "text": "Ach, Kind. Von allen. Wir hören so gern zu." }],
+      "effects": [{ "type": "setFlag", "flag": "k2.anwesen.frage-a" }],
+      "options": [
+        { "id": "frage-a", "text": "Von wem?", "if": { "not": { "flag": "k2.anwesen.frage-a" } }, "next": "frage-a" },
+        {
+          "id": "frage-b",
+          "text": "Beten Sie auch am Incendium?",
+          "if": { "not": { "flag": "k2.anwesen.frage-b" } },
+          "next": "frage-b"
+        },
+        {
+          "id": "frage-c",
+          "text": "Warum sagt sonst niemand etwas?",
+          "if": { "not": { "flag": "k2.anwesen.frage-c" } },
+          "next": "frage-c"
+        },
+        { "id": "zuhoeren", "text": "Danke für die Einladung.", "end": true }
+      ]
+    },
+    "frage-b": {
+      "lines": [
+        {
+          "speaker": "aeternitas-marmor-gruenderin",
+          "text": "Wir beten nicht für uns, Kind. Wir sorgen dafür, dass alle anderen es können."
+        }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k2.anwesen.frage-b" }],
+      "options": [
+        { "id": "frage-a", "text": "Von wem?", "if": { "not": { "flag": "k2.anwesen.frage-a" } }, "next": "frage-a" },
+        {
+          "id": "frage-b",
+          "text": "Beten Sie auch am Incendium?",
+          "if": { "not": { "flag": "k2.anwesen.frage-b" } },
+          "next": "frage-b"
+        },
+        {
+          "id": "frage-c",
+          "text": "Warum sagt sonst niemand etwas?",
+          "if": { "not": { "flag": "k2.anwesen.frage-c" } },
+          "next": "frage-c"
+        },
+        { "id": "zuhoeren", "text": "Danke für die Einladung.", "end": true }
+      ]
+    },
+    "frage-c": {
+      "lines": [{ "speaker": "aeternitas-marmor-gruenderin", "text": "Wenn wir gesprochen haben, ist alles gesagt." }],
+      "effects": [{ "type": "setFlag", "flag": "k2.anwesen.frage-c" }],
+      "options": [
+        { "id": "frage-a", "text": "Von wem?", "if": { "not": { "flag": "k2.anwesen.frage-a" } }, "next": "frage-a" },
+        {
+          "id": "frage-b",
+          "text": "Beten Sie auch am Incendium?",
+          "if": { "not": { "flag": "k2.anwesen.frage-b" } },
+          "next": "frage-b"
+        },
+        {
+          "id": "frage-c",
+          "text": "Warum sagt sonst niemand etwas?",
+          "if": { "not": { "flag": "k2.anwesen.frage-c" } },
+          "next": "frage-c"
+        },
+        { "id": "zuhoeren", "text": "Danke für die Einladung.", "end": true }
+      ]
+    }
+  }
+}

@@ -2,11 +2,12 @@
 // Mitte der Unterlage, x nach rechts, z zum Betrachter. Alles rastet gleich ein, auch das Falsche: Das Brett verrät nichts.
 import { pieceAt, type Laid } from "@engine/core/board/rules.ts";
 import type { Board } from "@engine/core/schema/index.ts";
+import { turnsIn } from "@engine/core/state/boards.ts";
 import type { BoardLook } from "../../../world/boardSchema.ts";
 
 export type Spot = readonly [x: number, z: number];
 export type Slot = { id: string; /** Mitte */ z: number; long: number };
-/** Der Stand im Kern: lesen und die zwei Befehle, die ihn ändern */
+/** Der Stand im Kern: lesen und die zwei Befehle, die ihn ändern. In `laid` stehen nur Stücke, die zur Wahl stehen (`shownBoard`). */
 export type Core = { laid(): Laid; place(piece: string, place: string | null): void; turn(piece: string, by: 1 | -1): void };
 
 /** So nah an der Mitte gilt ein Stück als auf einen Platz gelegt. Lose liegt es mindestens `CLEAR` daneben. */
@@ -15,10 +16,10 @@ const REACH = 0.05, CLEAR = 0.09, /** Abstand loser Stücke */ APART = 0.056;
 const RIM: Spot = [0.04, 0.035];
 const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
 
-export function createLayout({ pieces, places, turns = 1 }: Pick<Board, "pieces" | "places" | "turns">, look: Pick<BoardLook, "pieces" | "column" | "mat">, core: Core) {
-  const ids = Object.keys(pieces), { foot: bottom, empty } = look.column, [wide, deep] = look.mat.size, half: Spot = [wide / 2 - RIM[0], deep / 2 - RIM[1]];
-  const free = new Map<string, Spot>(ids.map((id) => [id, look.pieces[id]!.at]));
-  const placeOf = (id: string) => core.laid()[id]!.place, others = (id: string) => ids.filter((o) => o !== id && placeOf(o) === undefined);
+export function createLayout(def: Board, look: Pick<BoardLook, "pieces" | "column" | "mat">, core: Core) {
+  const { places } = def, turns = turnsIn(def), all = Object.keys(def.pieces), { foot: bottom, empty } = look.column, [wide, deep] = look.mat.size, half: Spot = [wide / 2 - RIM[0], deep / 2 - RIM[1]];
+  const free = new Map<string, Spot>(all.map((id) => [id, look.pieces[id]!.at]));
+  const placeOf = (id: string) => core.laid()[id]?.place, others = (id: string) => Object.keys(core.laid()).filter((o) => o !== id && placeOf(o) === undefined);
   /** Plätze von oben nach unten. Sie stapeln sich von unten, ein längeres Stück braucht mehr. */
   const slots = (): Slot[] => {
     const laid = core.laid();
@@ -44,13 +45,14 @@ export function createLayout({ pieces, places, turns = 1 }: Pick<Board, "pieces"
     return at;
   };
   return {
-    ids, slots, slotAt, half,
+    /** Stücke zur Wahl, in der Reihenfolge für `Tab` */ get ids() { return Object.keys(core.laid()); },
+    /** Auch die, deren Bedingung gerade nicht gilt */ all, slots, slotAt, half,
     longOf: (id: string) => look.pieces[id]!.long,
     /** Wo ein Stück liegt, wenn niemand es hält */
     restOf(id: string): Spot { const at = placeOf(id); return at === undefined ? free.get(id)! : [0, slots().find((s) => s.id === at)!.z]; },
     /** Drehung im Bild (Bogenmaß, im Uhrzeigersinn) */
-    angleOf: (id: string) => ((core.laid()[id]!.turn + (look.pieces[id]!.turned ?? 0)) * 2 * Math.PI) / turns,
-    /** Legt ab, wo `at` hinzeigt. Was dort lag, geht an den Ort, von dem das Stück kam. */
+    angleOf: (id: string) => (((core.laid()[id]?.turn ?? 0) + (look.pieces[id]!.turned ?? 0)) * 2 * Math.PI) / turns,
+    /** Legt ab, wo `at` hinzeigt. Was dort lag, geht an den Ort, von dem das Stück kam. Nimmt der Platz es nicht (FA-E-74), kehrt es zurück. */
     drop(id: string, at: Spot) {
       const to = slotAt(at), other = to === undefined ? undefined : pieceAt(core.laid(), to), from = free.get(id)!;
       core.place(id, to ?? null);

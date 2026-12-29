@@ -46,6 +46,9 @@ type Options = {
 const isAmbient = (l: Light) => (l as { isAmbientLight?: boolean }).isAmbientLight === true || (l as { isHemisphereLight?: boolean }).isHemisphereLight === true;
 const release = (running: readonly Running[]) => { for (const { effect } of running) { effect.object.removeFromParent(); effect.dispose(); } };
 
+/** Vor einer nahen Kamera macht ein Zeitspiel Dampf dünner. */
+const thinOf = ({ drives }: StageRoom, emitter: string) => drives.thin.get(emitter) ?? 1;
+
 /** Scheitert ein Effekt, sind auch die schon gebauten wieder weg. */
 export function startRoomEffects(options: Options): RoomEffects {
   const running: Running[] = [];
@@ -162,7 +165,7 @@ function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allo
         }
         locate(r.node, r.origin, r.direction);
         lightFor(effect, lights, r.origin);
-        effect.update({ time, since: last === undefined ? time - effect.memory : Math.max(last, time - effect.memory), level: r.wheel.level(time) * (phase?.level ?? 1), hits, origin: r.origin, direction: r.direction, light });
+        effect.update({ time, since: last === undefined ? time - effect.memory : Math.max(last, time - effect.memory), level: r.wheel.level(time) * (phase?.level ?? 1) * thinOf(room, r.name), hits, origin: r.origin, direction: r.direction, light });
         if (!allowed(r.effectName)) effect.object.visible = false;
         if (r.flash && effect.flash) {
           r.hits = [...r.hits, ...hits].slice(-4);
