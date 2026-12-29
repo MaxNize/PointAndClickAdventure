@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "id": "r08-splitter",
   "steps": [
-    { "type": "removeItem", "item": "splitter" },
     { "type": "wait", "ms": 1200 },
     { "type": "say", "text": "Nur ein kleiner Wunsch. Dass es reicht." },
     { "type": "wait", "ms": 700 },

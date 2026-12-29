@@ -1,5 +1,5 @@
 // Die Waage aus Alchemie-Techniken (K1-R08), auf einem Hocker vor dem runden Fenster. Links liegt die Schuld, rechts, was Vita auflegt.
-// In der GLB steht der Balken waagerecht, die Lagen macht beigabe.json. Ursprung: Mitte der Standfläche.
+// In der GLB steht der Balken waagerecht, die Lagen macht das Gewicht über beigabe.json. Ursprung: Mitte der Standfläche.
 import { defineAsset } from "../kit/index.ts";
 import { danebengefallen, dinge, schuld } from "./auflage.ts";
 import { balken } from "./balken.ts";

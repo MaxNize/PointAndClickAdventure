@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dominae-feroces-klassenclown",
+  "name": "Dominae Feroces",
+  "unknown": {
+    "name": "Haut",
+    "until": {
+      "flag": "dominae.vorgestellt"
+    }
+  },
+  "height": 330,
+  "speed": 221,
+  "textColor": "#ff9fb0",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}
