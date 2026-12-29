@@ -28,6 +28,7 @@
     { "do": "choose", "option": "ende" },
     { "do": "choose", "option": "gehen" },
     { "do": "exit", "target": "hotspot-tuer" },
+    { "do": "choose", "option": "a" },
     { "do": "interact", "target": "assentior-atramentum", "verb": "talk" },
     { "do": "choose", "option": "splitter" },
     { "do": "exit", "target": "hotspot-tuer" },
@@ -54,8 +55,8 @@
     { "do": "interact", "target": "hotspot-kisten", "verb": "look" },
     { "do": "exit", "target": "hotspot-tor" },
     { "do": "interact", "target": "assentior-atramentum", "verb": "talk" },
-    { "do": "choose", "option": "weiter" },
     { "do": "interact", "target": "hotspot-brief", "verb": "use" },
+    { "do": "choose", "option": "b" },
     { "do": "exit", "target": "hotspot-tuer" },
     { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" },
     { "do": "choose", "option": "b" }
