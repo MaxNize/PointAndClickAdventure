@@ -139,7 +139,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   files.calmly(() => new Promise((go) => turns.push(go)));
   const rooms = startRooms({ ...files, content, built, baked, runtime, stage, actors, features, exit, warmup, newLamps: rebuild.newLamps, renderer, transit, rebuild, shown: () => shownRoom, limit: options.rooms }, turns);
   rooms.after(surface);
-  await bag?.packed;
+  await bag?.packed();
   floorMirror();
   // Mindestens zwei Bilder, dazu so viele, bis der Kantenfilter übersetzt und sein Verlauf gefüllt ist.
   // Im ersten zeichnen auch dunkle Lampen ihre Schattenkarte: Den Startraum wärmt sonst niemand mit Schatten auf.

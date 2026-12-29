@@ -1,5 +1,5 @@
 // Modelle und Bildchen der Gegenstände. Was beim Laden schon in der Tasche liegt, übersetzt und zeichnet sie neben dem Startraum,
-// bevor es einen Titel gibt. So steht jedes Bildchen im ersten Bild, das man sieht. Alles andere holt studio.ts im Spiel nach.
+// bevor es einen Titel gibt. So steht jedes Bildchen im ersten Bild, das man sieht. Alles andere holt fill.ts im Spiel nach.
 import { CustomToneMapping, NodeMaterial, NoColorSpace, QuadMesh, RenderTarget, SRGBColorSpace, UnsignedByteType } from "three/webgpu";
 import { renderOutput, texture, uv, vec2, vec4 } from "three/tsl";
 import { itemModels } from "../../app/gameModels.ts";
@@ -8,6 +8,10 @@ import type { WorldContext } from "../../world/context.ts";
 import { afterStart, type Opening } from "../../world/layer.ts";
 import type { Job } from "./order.ts";
 import { createShowcase } from "./showcase.ts";
+
+/** So lange (ms) wartet der Titel noch auf die Tasche, wenn sonst alles steht. Eine Datei, die hängt, bräuchte eine Minute. */
+const PATIENCE = 5000;
+const sleep = (ms: number) => new Promise<void>((go) => setTimeout(go, ms));
 
 /** Fächer mit gerader Kantenlänge, damit eine Größenänderung nicht jedes Mal neuen Speicher braucht. Das größte Bildchen auf der Seite bestimmt sie, das ist meist der Splitter. */
 export const cellSize = () => { const slot = Math.max(0, ...[...document.querySelectorAll<HTMLElement>(".inventory__icon")].map((e) => e.offsetWidth)) || 82; return Math.min(256, Math.max(64, Math.ceil((slot * Math.min(2, devicePixelRatio)) / 16) * 16)); };
@@ -28,8 +32,8 @@ export function createBag({ renderer, host: { runtime } }: Pick<WorldContext, "r
   /** Stellplätze der Gegenstände in der Tasche */
   const carried = () => { const { inventory } = afterStart(opening, runtime.state); return new Set(items.flatMap((id, i) => ((inventory.get(id) ?? 0) > 0 ? [i] : []))); };
   let queue: Promise<unknown> = Promise.resolve();
-  /** Alle Fächer aus `slots` als ein Bild, jedes an seinem Platz. Es gibt nur ein Ziel, deshalb eins nach dem anderen. */
-  const picture = (slots: ReadonlySet<number>, cell: number, angle: (slot: number) => number): Promise<ImageData> => {
+  /** Alle Fächer aus `slots` als ein Bild, jedes an seinem Platz, mit `own` nur dieses eine Fach. Es gibt nur ein Ziel, deshalb eins nach dem anderen. */
+  const picture = (slots: ReadonlySet<number>, cell: number, angle: (slot: number) => number, own?: number): Promise<ImageData> => {
     const shot = async () => {
       showcase.drawRow(slots, cell, angle);
       const { width, height } = showcase.row, before = renderer.getRenderTarget();
@@ -37,8 +41,9 @@ export function createBag({ renderer, host: { runtime } }: Pick<WorldContext, "r
       renderer.setRenderTarget(flat);
       quad.render(renderer);
       renderer.setRenderTarget(before);
-      const bytes = await renderer.readRenderTargetPixelsAsync(flat, 0, 0, width, height);
-      return new ImageData(new Uint8ClampedArray(bytes.buffer as ArrayBuffer, bytes.byteOffset, width * height * 4), width, height);
+      const [left, wide] = own === undefined ? [0, width] : [own * cell, cell];
+      const bytes = await renderer.readRenderTargetPixelsAsync(flat, left, 0, wide, height);
+      return new ImageData(new Uint8ClampedArray(bytes.buffer as ArrayBuffer, bytes.byteOffset, wide * height * 4), wide, height);
     };
     const next = queue.then(shot);
     queue = next.catch(() => {});
@@ -46,36 +51,38 @@ export function createBag({ renderer, host: { runtime } }: Pick<WorldContext, "r
   };
 
   const models = new Map<number, Promise<void>>(), done = { row: new Set<number>(), large: new Set<number>() };
-  /** Erstes Bild je Gegenstand. Kommt einer neu in die Tasche, zeigt es ihn, bis er im laufenden Bild steht. */
+  /** Erstes Bild je Gegenstand, nur sein eigenes Fach. Kommt einer neu in die Tasche, zeigt es ihn, bis er im laufenden Bild steht. */
   const stills = new Map<number, ImageData>();
-  /** Lädt ein Modell und stellt es in die Vitrine */
+  /** Lädt ein Modell und stellt es in die Vitrine. Scheitert das, beginnt der nächste Aufruf von vorn. */
   const load = (slot: number) => {
     let model = models.get(slot);
-    if (!model) models.set(slot, (model = glb(`/${items[slot]}.glb`).then((asset) => showcase.add(slot, asset))));
+    if (!model) {
+      models.set(slot, (model = glb(`/${items[slot]}.glb`).then((asset) => showcase.add(slot, asset))));
+      model.catch(() => models.delete(slot));
+    }
     return model;
   };
-  const keep = async (slots: ReadonlySet<number>) => {
-    const image = await picture(slots, cellSize(), () => 0);
-    for (const slot of slots) { stills.set(slot, image); done.row.add(slot); }
-  };
-  /** Netze ohne Pausen, hinter dem Ladebildschirm stört kein Halt */
-  const pack = async () => {
-    const slots = carried();
-    if (!slots.size) return;
-    await Promise.all([...slots].map(load));
+  const keep = async (slot: number) => { stills.set(slot, await picture(new Set([slot]), cellSize(), () => 0, slot)); done.row.add(slot); };
+  /** Ab hier sieht jemand zu. Was jetzt erst geladen ist, übernimmt fill.ts mit seinen Pausen. */
+  let watched = false;
+  /** Jeder für sich, damit einer, der fehlt oder hängt, die anderen nicht aufhält. Netze ohne Pausen, hinter dem Ladebildschirm stört kein Halt. */
+  const pack = async (slot: number) => {
+    await load(slot);
+    if (watched) return;
     showcase.light();
-    await showcase.compileRow(slots);
-    await keep(slots);
+    await showcase.compileRow(new Set([slot]));
+    await keep(slot);
   };
+  const packing = Promise.allSettled([...carried()].map(pack));
   return {
     items, showcase, carried, picture, stills, done, load,
-    /** Die Tasche von Anfang an. Scheitert etwas, beginnt das Spiel trotzdem: studio.ts versucht es noch einmal und meldet den Fehler. */
-    packed: pack().catch(() => {}),
+    /** Wartet auf die Tasche, aber nicht länger als `patience`. Was dann fehlt oder gescheitert ist, holt fill.ts im Spiel nach und meldet den Fehler. */
+    async packed(patience: Promise<unknown> = sleep(PATIENCE)) { await Promise.race([packing, patience]); watched = true; },
     /** Ein Stück Arbeit im laufenden Spiel, vor jedem Netz wartet `rest`, bis nichts mehr stocken darf */
     async prepare({ slot, where }: Job, turn: () => Promise<void>, rest: () => Promise<void>) {
       await showcase.compile(slot, where, rest);
       await turn();
-      if (where === "row") return keep(new Set([slot]));
+      if (where === "row") return keep(slot);
       showcase.drawLarge(slot, 64, 0, 0, 1);
       done.large.add(slot);
     },

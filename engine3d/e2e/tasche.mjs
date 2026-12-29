@@ -11,7 +11,13 @@ const check = (what, ok, value = "") => { console.log(`${ok ? "ok  " : "ROT "} $
 
 /** Läuft in der Seite vor allem anderen: welche Fächer im ersten Bild da sind und in welchen das Modell steht */
 const watch = () => {
-  window.__bag = () => [...document.querySelectorAll(".game3d:not(.warm-up) [data-inventory-item]")].map((e) => ({ item: e.dataset.inventoryItem, drawn: Boolean(e.querySelector(".inventory__icon canvas")) }));
+  // Gefüllt heißt: Auf der Leinwand ist etwas zu sehen. Einmal gesehen genügt, sonst läse jedes Bild alle Fächer aus.
+  const seen = new WeakSet();
+  const filled = (c) => {
+    if (c && !seen.has(c) && c.width && c.getContext("2d").getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0)) seen.add(c);
+    return seen.has(c);
+  };
+  window.__bag = () => [...document.querySelectorAll(".game3d:not(.warm-up) [data-inventory-item]")].map((e) => ({ item: e.dataset.inventoryItem, drawn: filled(e.querySelector(".inventory__icon canvas")) }));
   // Was der Startraum erst hinter dem Titel in die Tasche legt, bekommt seine Leinwand ein Bild nach dem Fach. So lange ist das Fach leer.
   const look = () => {
     const there = window.__spiel && !document.querySelector("[data-testid=title]") && window.__bag().length > 0;

@@ -8,7 +8,7 @@ import { titleGate } from "../title/gate.ts";
 import { cellSize, type Bag } from "./bag.ts";
 import { createCalm } from "./calm.ts";
 import { createCloseUp, type CloseUp } from "./closeUp.ts";
-import { nextJob } from "./order.ts";
+import { fillBag } from "./fill.ts";
 import { turnAngle } from "./turntable.ts";
 
 const HZ = 30;
@@ -18,7 +18,7 @@ export type Studio = {
   slotOf(item: string): number | undefined;
   /** Der Gegenstand groß über dem Raum */
   readonly closeUp: CloseUp;
-  /** Alles geladen und einmal gezeichnet */
+  /** Alles geladen und einmal gezeichnet, bis auf das, was scheitert */
   readonly ready: Promise<void>;
 };
 
@@ -28,9 +28,9 @@ function createStudio(game: Game, bag: Bag): Studio {
   /** Fächer, deren Bild in `image` steht. Die anderen zeigen ihr erstes Bild. */
   let pictured: ReadonlySet<number> = new Set();
   const paint = (canvas: HTMLCanvasElement, slot: number) => {
-    const from = pictured.has(slot) ? image! : stills.get(slot)!, size = from.height;
+    const inRow = pictured.has(slot), from = inRow ? image! : stills.get(slot)!, size = from.height, left = inRow ? slot * size : 0;
     if (canvas.width !== size) canvas.width = canvas.height = size;
-    canvas.getContext("2d")!.putImageData(from, -slot * size, 0, slot * size, 0, size, size);
+    canvas.getContext("2d")!.putImageData(from, -left, 0, left, 0, size, size);
   };
   /** Bildchen der Engine auf der Seite (`svg[data-icon]`). Jedes bekommt eine Leinwand daneben, das SVG weicht ihr. */
   const hosts = () => {
@@ -71,19 +71,12 @@ function createStudio(game: Game, bag: Bag): Studio {
 
   // In Portionen, jede in einem eigenen Bild: So sind die Programme übersetzt, bevor der Gegenstand in der Tasche liegt, und
   // „Eintreten“ reagiert trotzdem sofort (calm.ts).
-  const ready = (async () => {
-    await turn();
-    await Promise.all(items.keys().map(bag.load));
-    await turn();
-    bag.showcase.light();
-    for (let job; (job = nextJob(items.length, carried(), done));) { await turn(); await bag.prepare(job, turn, rest); }
-  })();
+  // Was scheitert, behält die Zeichnung oder den Ring, alle anderen bekommen ihr Modell.
+  const ready = fillBag(bag, turn, rest).then((failed) => { for (const [slot, e] of failed) console.error(`items.draw-failed: „${items[slot]}“ bleibt gezeichnet: ${String(e)}`); });
   // Die Säle warten so lange, sonst stehen die Übersetzer der Grafik Schlange, und das Bild mit ihnen. Damit ruhen auch sie, bis der Titel ruhig steht, und während der Auffaltung.
   game.warmup.after(ready);
   // Darauf warten die Klicktests.
   Promise.all([ready, game.surface]).then(() => { document.documentElement.dataset.warm = ""; }, () => {});
-  // Was schon steht, bleibt. Nur der Rest behält das gezeichnete Bildchen.
-  ready.catch((e: unknown) => console.error(`items.draw-failed: Einzelne Gegenstände bleiben gezeichnet: ${String(e)}`));
   /** Was das laufende Bild zeigt. Steht kein Fach auf der Seite, nichts. */
   const visible = () => { const shown = hosts(); return new Set(shown.length ? [...carried()].filter((slot) => done.row.has(slot)) : []); };
   hide();
