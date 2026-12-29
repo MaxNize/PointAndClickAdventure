@@ -16,11 +16,11 @@ const NAMES = ["honor", "dominae", "venia", "salus", "gloria", "fortuna", "sempe
 type Seen = { id: string; texts: string[]; shades: string[] };
 
 /** Spielt einen Weg und merkt sich jeden Epilog: seine Sätze und die Schatten des ersten Bilds */
-function watch(name: string) {
+function watch(name: string, change = (flags: string[]) => flags) {
   const { way } = WAYS.find((w) => w.name === name)!, rt = createRuntime(game.content, { room: game.content.game!.startRoom, spawn: game.content.game!.startSpawn }), seen: Seen[] = [], said: string[] = [];
   rt.start();
   settle(rt, DEFAULTS);
-  if (way.from) applySavedState(rt, { schemaVersion: 1, flags: [], inventory: [], ...way.from } as never);
+  if (way.from) applySavedState(rt, { schemaVersion: 1, inventory: [], ...way.from, flags: change(way.from.flags ?? []) } as never);
   rt.events.on("epilogStep", () => {
     const { def, figures } = readEpilog(rt.content, rt.state)!;
     seen.push({ id: def.id, texts: def.steps.map((s) => s.text), shades: figures!.map(({ figure, as, own }) => `${figure}:${as}${own ? "+" : ""}`) });
@@ -46,6 +46,13 @@ test("FA-E-79: Der Abspann von Kapitel 3 zeigt jede der zehn Figuren genau einma
       else assert.deepEqual(shades, saved ? [`${n}:filled`, "ding:filled"] : [`${n}:outline`]);
     }
   });
+});
+
+test("FA-E-79: Ist nur eine Figur gerettet, ist es im Abspann von Kapitel 3 genau diese", () => {
+  for (const way of ["s6w5-a", "s6w5-b-wie"]) for (const one of NAMES) {
+    const { seen, end } = watch(way, (flags) => [...flags.filter((f) => !f.startsWith("rettung.")), `rettung.${one}`]), ids = new Set(seen.map(({ id }) => id));
+    assert.deepEqual(NAMES.filter((n) => ids.has(`${ENDS[end]}-${n}`)), [one], `${way}: ${one}`);
+  }
 });
 
 test("FA-E-86: Was am Schluss von Kapitel 3 zu lesen ist, hängt am Spielstand", () => {
