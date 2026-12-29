@@ -2,6 +2,7 @@
 // Befehle. Jeder Befehl wird mit Zod geprüft und läuft über einen Handler je Typ (Modulschnitt: Registry statt switch).
 // Neue Befehle: Schema in `command` ergänzen, Handler in `HANDLERS` eintragen.
 import { z } from "zod";
+import { closeBoard, confirmBoard, placePiece, turnPiece } from "../board/commands.ts";
 import { closeBook, readItem, turnPage } from "../books/book.ts";
 import type { ContentIndex } from "../content/load.ts";
 import { chooseOption } from "../dialog/session.ts";
@@ -50,6 +51,14 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("turnPage"), by: z.union([z.literal(1), z.literal(-1)]) }),
   /** Schließt das offene Buch (FA-E-78). */
   z.strictObject({ type: z.literal("closeBook") }),
+  /** Am offenen Brett ein Stück auf einen Platz legen, `null`: daneben (FA-E-68). */
+  z.strictObject({ type: z.literal("place"), piece: z.string().min(1), place: z.string().min(1).nullable() }),
+  /** Am offenen Brett ein Stück um einen Schritt drehen (FA-E-62). */
+  z.strictObject({ type: z.literal("turnPiece"), piece: z.string().min(1), by: z.union([z.literal(1), z.literal(-1)]) }),
+  /** Wertet das offene Brett (FA-E-68). Solange noch etwas fehlt, `board.incomplete`. */
+  z.strictObject({ type: z.literal("confirmBoard") }),
+  /** Legt das offene Brett weg, alles bleibt liegen (FA-E-68). */
+  z.strictObject({ type: z.literal("closeBoard") }),
   /** Spielstand in den Speicherplatz schreiben, nur im Ruhezustand, sonst `save.busy` (FA-E-21). */
   z.strictObject({ type: z.literal("save") }),
   /** Spielstand aus dem Speicherplatz laden, nur im Ruhezustand, sonst `load.busy` (NF-V-03). */
@@ -75,11 +84,11 @@ export type CommandContext = {
 
 /**
  * Befehlstypen, die der Kern auch annimmt, während ein Skript läuft: `skip` (FA-E-18), `choose` (FA-E-19), `turnPage` und
- * `closeBook` (FA-E-78).
+ * `closeBook` (FA-E-78), dazu die Befehle am Brett (FA-E-68). `confirmBoard` prüft selbst, ob dort noch etwas läuft.
  * Alle anderen lehnt `runCommand` dann mit `command.busy` ab. Diese Befehle steuern das Skript und lassen eine
  * vorgemerkte Aktion (Anlaufweg) stehen.
  */
-export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose", "turnPage", "closeBook"];
+export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose", "turnPage", "closeBook", "place", "turnPiece", "confirmBoard", "closeBoard"];
 
 /**
  * Befehlstypen, die den Ruhezustand selbst prüfen und mit eigenem Code ablehnen: `save` (`save.busy`, FA-E-21) und
@@ -116,6 +125,10 @@ const HANDLERS: Handlers = {
   read: readItem, // FA-E-78, books/book.ts
   turnPage,
   closeBook,
+  place: placePiece, // FA-E-68, board/commands.ts
+  turnPiece,
+  confirmBoard,
+  closeBoard,
   save, // FA-E-21, save/commands.ts
   load, // NF-V-03, save/commands.ts
 };

@@ -25,8 +25,8 @@ export const SOUL_HOLD = held as unknown as V3;
 /** Einmal je Bild mit der geltenden Stimmung */
 export const holdSoul = (mood: Tinting): void => { held.value.set(...against(mood)); };
 
-/** Leuchtendes in eigener Farbe: innen heller als am Rand, ohne Raumlicht und ohne Glanz. Bis 0,62 lässt die Farbabbildung jeden Ton stehen. x der zweiten UV dämpft, etwa Stiche neben den Sternen einer Borte. */
-export const soulGlow = (color: V3, glow: F): Look => {
+/** Leuchtendes in eigener Farbe: innen heller als am Rand, ohne Raumlicht und ohne Glanz. Bis 0,62 lässt die Farbabbildung jeden Ton stehen. `glint`: Anteil des hellen Kerns, bei 0 leuchtet es gleichmäßig matt. x der zweiten UV dämpft, etwa Stiche neben den Sternen einer Borte. */
+export const soulGlow = (color: V3, glow: F, glint: F): Look => {
   const core = normalView.dot(positionViewDirection).clamp(0, 1).pow(2) as F;
-  return { color: vec3(0) as V3, rough: float(1) as F, emissive: color.pow(vec3(1.35)).mul(SOUL_HOLD).mul(core.mul(0.7).add(0.75)).mul((second.x as F).oneMinus()).mul(glow) as V3 };
+  return { color: vec3(0) as V3, rough: float(1) as F, emissive: color.pow(vec3(1.35)).mul(SOUL_HOLD).mul(core.mul(0.7).mul(glint).add(0.75)).mul((second.x as F).oneMinus()).mul(glow) as V3 };
 };

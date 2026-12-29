@@ -1,0 +1,7 @@
+/* Brett der Engine (render/Board) im Kleid des Spiels: Holz mit Messingrahmen für die Ablage, Knöpfe aus Messing. */
+.game3d .board { --board-u: max(0.583px, min(var(--area-w) / 1920, var(--area-h) / 1080)); inset: var(--area-y) var(--area-x); width: var(--area-w); height: var(--area-h); font-family: var(--serif); cursor: var(--cursor-pointer); }
+.game3d .board button { cursor: var(--cursor-take); }
+.game3d .board__tray { background: var(--grain), linear-gradient(175deg, #41261b, #24130f 75%); box-shadow: var(--brass-frame), var(--drop); }
+.game3d .board__tray[data-over] { box-shadow: 0 0 0 calc(var(--u) * 7) #f0cb85, var(--drop); }
+.game3d .board__confirm:not([aria-disabled="true"]) { background: linear-gradient(#f6d998, #c99148 60%, #a96f34); box-shadow: 0 0 0 var(--hair) #2b150c, inset 0 0.06em 0 #fff6d8; }
+.game3d .board__confirm[aria-disabled="true"] { cursor: var(--cursor-pointer); }
