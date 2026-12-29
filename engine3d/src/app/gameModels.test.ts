@@ -35,5 +35,5 @@ const OFFLINE = /^(figurenraum|probe|viewer)\/|\.test\.|\/test[A-Z]/, SOURCE = p
 test("FA-E-61: Nur diese Stellen laden Modelle oder Licht. Kommt eine dazu, gehört ihre Regel nach gameModels.ts, sonst fehlt das Modell online", () => {
   const files = fs.readdirSync(SOURCE, { recursive: true }).map((f) => String(f).replaceAll("\\", "/")).filter((f) => /\.tsx?$/.test(f) && !OFFLINE.test(f));
   const loading = files.filter((f) => /\b(loadGlb|loadBuilt|loadLights|createFetchFile|GLTFLoader)\(|[^.\w]fetch\(/.test(fs.readFileSync(path.join(SOURCE, f), "utf8")));
-  assert.deepEqual(loading.sort(), ["app/roomFiles.ts", "app/roomLight.ts", "render/baked/loadLights.ts", "ui/book/stage.ts", "ui/book/warm.ts", "ui/items/studio.ts", "world/assetStore.ts", "world/assets.ts", "world/fetchFile.ts"]);
+  assert.deepEqual(loading.sort(), ["app/roomFiles.ts", "app/roomLight.ts", "render/baked/loadLights.ts", "ui/book/stage.ts", "ui/book/warm.ts", "ui/items/bag.ts", "world/assetStore.ts", "world/assets.ts", "world/fetchFile.ts"]);
 });

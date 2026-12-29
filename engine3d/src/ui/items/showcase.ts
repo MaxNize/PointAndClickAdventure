@@ -78,6 +78,11 @@ export function createShowcase(renderer: WebGPURenderer, count: number) {
       big[slot] = mount(copy, fit, 0.5 / Math.hypot(fit.radius, fit.halfHeight));
       big[slot].position.set(0, -FAR, 0);
     },
+    /** Programme für mehrere Fächer auf einmal, solange noch niemand zusieht: Die Grafik übersetzt sie nebeneinander. */
+    compileRow(slots: ReadonlySet<number>) {
+      only(small, (i) => slots.has(i));
+      return compile(row, rowCamera);
+    },
     /** Programme eines Gegenstands, erst fürs Fach, dann fürs Ansehen. Erst danach zeichnen. Netz für Netz, weil three eine begonnene Übersetzung nicht anhält: `rest` wartet, solange nichts stocken darf. */
     async compile(slot: number, where: "row" | "large", rest: () => Promise<void>) {
       const list = where === "row" ? small : big, meshes: Mesh[] = [];
