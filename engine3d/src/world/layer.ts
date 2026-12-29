@@ -116,9 +116,15 @@ function withStart(files: ContentFiles, base: ContentFiles, layer: Layer, errors
 /** `carried`: wo der Endstand des Grundspiels im Startraum steht, für `validateContent` */
 export type Joined = { files: ContentFiles; errors: ContentError[]; carried?: CarriedState };
 
+/** `defaults.useItem` aus game.json, wie der Kern ihn sagt. Fehlt er, meldet das der Kern. */
+function standardUse(game: unknown): Effect[] | undefined {
+  const text = isRecord(game) && isRecord(game.defaults) ? game.defaults.useItem : undefined;
+  return typeof text === "string" ? [{ type: "say", text }] : undefined;
+}
+
 /** Beide Inhalte als einer. `game.json` und der Lösungsweg kommen von der Schicht, sonst gehört jede Datei einer Seite. */
 export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer): Joined {
-  const files: ContentFiles = Object.fromEntries(Object.entries(base).filter(([file]) => !LAYER_ONLY.includes(file))), errors: ContentError[] = [], since: Condition = { flag: layer.since };
+  const files: ContentFiles = Object.fromEntries(Object.entries(base).filter(([file]) => !LAYER_ONLY.includes(file))), errors: ContentError[] = [], since: Condition = { flag: layer.since }, useItem = standardUse(own[GAME_FILE]);
   for (const [file, json] of Object.entries(own)) {
     const room = file in files ? ROOM.exec(file)?.[1] : undefined;
     if (!(file in files)) files[file] = json;
@@ -126,7 +132,7 @@ export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer)
     else {
       const parsed = parseContent("room", files[file], file);
       // Ein ungültiger Raum des Grundspiels bleibt stehen, den Fehler meldet der Kern.
-      if (parsed.ok) files[file] = joinRoom({ since, before: { not: since }, file, errors }, parsed.value, json);
+      if (parsed.ok) files[file] = joinRoom({ since, before: { not: since }, file, errors, useItem }, parsed.value, json);
     }
   }
   return { ...withStart(files, base, layer, errors), errors };

@@ -6,7 +6,8 @@ import { fromZod } from "./issues.ts";
 export const fail = (code: string, file: string, message: string): ContentError => ({ code, file, message });
 export const invalid = (code: string, file: string, error: z.ZodError, root: unknown) => error.issues.map((i) => { const { path, message } = fromZod(i, root, file); return fail(code, file, `${path || "(Datei)"}: ${message}`); });
 
-export type Ctx = { since: Condition; before: Condition; file: string; errors: ContentError[] };
+/** `useItem`: was ein Klickziel ohne Eintrag für den Gegenstand sagt, `defaults.useItem` der Schicht */
+export type Ctx = { since: Condition; before: Condition; file: string; errors: ContentError[]; useItem?: Effect[] | undefined };
 
 export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 export const both = (a: Condition, b: Condition | undefined): Condition => (b === undefined ? a : { all: [a, b] });

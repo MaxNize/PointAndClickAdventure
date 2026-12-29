@@ -1,5 +1,6 @@
 // Klickziele, die ein Raum des Grundspiels und die Schicht beide nennen: Was die Schicht ändern darf und wie es zusammenkommt.
-import type { z } from "zod";
+import { z } from "zod";
+import { id } from "@engine/core/schema/common.ts";
 import { condition } from "@engine/core/schema/condition.ts";
 import { effectList } from "@engine/core/schema/effect.ts";
 import { contentSchemas, type Hotspot } from "@engine/core/schema/index.ts";
@@ -14,6 +15,8 @@ const sharedSchema = strict({
   visibleIf: condition.optional(),
   verbs: strict(Object.fromEntries(verbNames.map((v) => [v, effectList.optional()])) as Record<(typeof verbNames)[number], z.ZodOptional<typeof effectList>>).optional(),
   exit: strict({ if: condition.optional(), else: effectList.optional() }).optional(),
+  /** je Gegenstand, die nicht genannten bleiben */
+  useItem: z.record(id, effectList).optional(),
 });
 type Shared = z.infer<typeof sharedSchema>;
 type Hotspots = Record<string, Hotspot>;
@@ -30,11 +33,13 @@ function readShared(ctx: Ctx, name: string, json: Record<string, unknown>, base:
 }
 
 /** Was die Schicht nicht nennt, gilt vor und nach `since` wie im Grundspiel. */
-function joinHotspot(ctx: Ctx, base: Hotspot, { visibleIf, verbs, exit }: Shared): Hotspot {
+function joinHotspot(ctx: Ctx, base: Hotspot, { visibleIf, verbs, exit, useItem }: Shared): Hotspot {
   const out: Hotspot = { ...base };
   if (visibleIf) out.visibleIf = either(ctx, visibleIf, base.visibleIf);
   if (verbs) out.verbs = Object.fromEntries(Object.entries(base.verbs).map(([v, old]) => [v, swap(ctx, verbs[v as keyof typeof verbs]!, old)])) as Hotspot["verbs"];
   if (base.exit && exit) out.exit = { ...base.exit, ...(exit.if && { if: either(ctx, exit.if, base.exit.if) }), ...(exit.else && { else: swap(ctx, exit.else, base.exit.else) }) };
+  // Ohne alten Eintrag gälte vor dem Kapitel gar kein Satz mehr, denn der Kern nimmt den Standardsatz nur, wenn nichts dasteht.
+  if (useItem) out.useItem = { ...base.useItem, ...Object.fromEntries(Object.entries(useItem).map(([item, now]) => [item, swap(ctx, now, base.useItem?.[item] ?? ctx.useItem)])) };
   return out;
 }
 

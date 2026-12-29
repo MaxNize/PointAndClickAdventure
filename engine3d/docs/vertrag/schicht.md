@@ -73,18 +73,19 @@ Ein Raumteil des Grundspiels gilt im Kapitel weiter. Wer nur verlangt, dass ein 
 
 ### Hotspot auf beiden Seiten
 
-Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `exit.if`, `exit.else`.
+Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `useItem`, `exit.if`, `exit.else`.
 
-- **Fehlt ein Feld in der Schicht, gilt das des Grundspiels vor und nach `A`.** Eine Tür ohne `exit` in der Ergänzung öffnet sich also im Kapitel unter der Bedingung des Prologs. Auch `useItem` bleibt immer das des Grundspiels.
+- **Fehlt ein Feld in der Schicht, gilt das des Grundspiels vor und nach `A`.** Eine Tür ohne `exit` in der Ergänzung öffnet sich also im Kapitel unter der Bedingung des Prologs.
 - **Steht ein Feld da, ersetzt es das alte ab `A` ganz.** Die alte Bedingung zählt dann nicht mehr mit.
 - `verbs` nennt dieselben Verben wie im Grundspiel, sonst stünde ein leeres Verb im Menü (`layer.verbs-differ`).
+- **`useItem` gilt je Gegenstand.** Ein genannter bekommt ab `A` die neuen Effekte, ein nicht genannter behält seine. Kannte das Grundspiel den Gegenstand dort nicht, gilt davor der Standardsatz `defaults.useItem`. Soll ein alter Eintrag weg, steht dort derselbe Standardsatz als `say`.
 - `name`, `walkTo`, `facing`, `exit.room` und `exit.spawn` bleiben (`layer.shape-fixed`).
 
 ```json ergaenzung
 { "schemaVersion": 1, "id": "zimmer",
   "parts": { "waage": { "visibleIf": { "flag": "zimmer.waage" } } },
   "hotspots": {
-    "hotspot-tuer-korridor": { "exit": { "if": { "flag": "zeit.morgen" } } },
+    "hotspot-tuer-korridor": { "exit": { "if": { "flag": "zeit.morgen" } }, "useItem": { "bindeleim": [{ "type": "say", "text": "Die Tür klemmt nicht." }] } },
     "hotspot-waage": { "name": "Waage", "walkTo": { "x": 850, "y": 285 }, "verbs": { "look": [{ "type": "say", "text": "Eine Waage." }] } } } }
 ```
 
