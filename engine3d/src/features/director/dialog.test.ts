@@ -9,6 +9,7 @@ import { createRoomFrame } from "../../world/roomFrame.ts";
 import { ASPECT, standardView } from "../../world/standardView.ts";
 import { content, worlds } from "../../world/testWorld.ts";
 import { standardGoal } from "../../world/viewCamera.ts";
+import { effectsIn } from "./scenes/checkTimes.ts";
 import { nodeShotName, PLAYER_SPEAKER, SETTLE_SEC, shotAt, shotName, speakerOf, talksOf } from "./dialogShots.ts";
 import { inWall } from "./follow.ts";
 
@@ -30,8 +31,11 @@ const speakersOf = (dialog: string) => {
   return [...found];
 };
 
-test("FA-E-37: jeder Dialog gehört zu einem Gespräch in einem Raum", () => {
-  assert.deepEqual(TALKS.map(({ talk }) => talk.dialog).sort(), [...content.dialogs.keys()].sort());
+/** Ruhige Fassungen der Zeitspiele, die jemand an einem Ding beginnt (FA-E-85). Ohne Gegenüber bleibt die Ansicht des Raums stehen. */
+const calmTalks = () => [...worlds.keys()].flatMap((id) => effectsIn(content.rooms.get(id)!.def.hotspots, content)).flatMap((e) => (e.type === "startTiming" ? [content.timings.get(e.timing)!.def.calm] : []));
+
+test("FA-E-37, FA-E-85: jeder Dialog gehört zu einem Gespräch in einem Raum oder ist die ruhige Fassung eines Zeitspiels", () => {
+  assert.deepEqual([...TALKS.map(({ talk }) => talk.dialog), ...calmTalks()].sort(), [...content.dialogs.keys()].sort());
 });
 
 test("FA-E-37: kein Sprecher ist ohne Kameraansicht, in allen Dialogen", () => {
