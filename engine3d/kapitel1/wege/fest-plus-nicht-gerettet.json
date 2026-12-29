@@ -38,6 +38,8 @@
     { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
     { "do": "choose", "option": "worum" },
     { "do": "choose", "option": "geben" },
+    { "do": "interact", "target": "rezeptbuch", "verb": "take" },
+    { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "choose", "option": "gut" },
     { "do": "exit", "target": "hotspot-treppe" },
     { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
