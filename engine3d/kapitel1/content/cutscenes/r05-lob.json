@@ -4,6 +4,8 @@
   "steps": [
     { "type": "setFlag", "flag": "k1.r05.leer" },
     { "type": "setFlag", "flag": "pruefung.bestanden" },
+    { "type": "walkTo", "hotspot": "hotspot-aufgabe" },
+    { "type": "face", "facing": "back" },
     { "type": "wait", "ms": 3000 },
     { "type": "say", "text": "Du noch. Wer besteht, bekommt eine. Silber, mit Namen.", "speaker": "statist-pruefer" },
     { "type": "addItem", "item": "pruefungspreis" },

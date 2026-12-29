@@ -16,6 +16,19 @@
         }
       ],
       "options": [
+        {
+          "id": "aufschlagen",
+          "text": "Seite zwölf aufschlagen.",
+          "effects": [{ "type": "openBook", "book": "geschichtsbuch" }],
+          "next": "aufgeschlagen"
+        },
+        { "id": "wer", "text": "Welcher Professor?", "next": "wer" },
+        { "id": "geholfen", "text": "Dann hat ihm das Buch ja geholfen.", "next": "geholfen" }
+      ]
+    },
+    "aufgeschlagen": {
+      "lines": [{ "speaker": "player", "text": "Da ist er. Gleich neben dem Schwefel." }],
+      "options": [
         { "id": "wer", "text": "Welcher Professor?", "next": "wer" },
         { "id": "geholfen", "text": "Dann hat ihm das Buch ja geholfen.", "next": "geholfen" }
       ]

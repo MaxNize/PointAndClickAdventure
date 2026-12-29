@@ -1,11 +1,11 @@
-// Was immer auf dem Tisch steht: links die flache Zinnschale mit Kupfer und Zinn, rechts die Eisenschale auf dem Dreibein über einem kleinen
-// Brenner, dazwischen der Zettel. Beide Schalen stehen auf dunklem Grund: Eine Beigabe wirft kaum weichen Schatten, sonst schwebten sie.
+// Was immer auf dem Tisch steht: links die flache Zinnschale mit Kupfer und Zinn, rechts die Eisenschale auf dem Dreibein,
+// dazwischen der Zettel. Der Brenner daneben ist ein eigenes Asset (`pruefungsbrenner`). Beide Schalen stehen auf dunklem Grund: Eine Beigabe wirft kaum weichen Schatten, sonst schwebten sie.
 import type { BufferGeometry, Object3D } from "three";
 import { cast } from "../kit/fittings.ts";
 import { script } from "../kit/script.ts";
 import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
-import { DISH, LEFT_Z, OVAL, RIGHT, RIM, WICK } from "./masse.ts";
+import { DISH, LEFT_Z, OVAL, RIGHT, RIM } from "./masse.ts";
 
 const right = (kit: Kit, g: BufferGeometry): BufferGeometry => kit.place(g, { at: [RIGHT, 0, 0] });
 
@@ -22,10 +22,6 @@ function iron(kit: Kit): Object3D[] {
   const ring = kit.tube(kit.circle(0.07, 36).map(([x, z]): V3 => [x, 0.0515, z * OVAL]), 0.0038, { closed: true, radial: 7 });
   return [kit.mesh(kit.merge(...[bowl, ...legs, ring].map((g) => cast(right(kit, g), { wear: 0.75, dirt: 0.3 }))), "gusseisen"), kit.mesh(slate, "tafel"), kit.mesh(shadow, "schnitt", { castShadow: false })];
 }
-function burner(kit: Kit): Object3D[] {
-  const cup = kit.lathe([[0, 0.0115], [0.021, 0.0115], [0.0235, 0.014], [0.022, 0.024], [0.0125, 0.0285], [0.007, 0.031], [0.004, 0.031], [0, 0.0305]], { segments: 26 }), wick = kit.tube([[0, 0.03, 0], [0.0006, WICK, 0]], 0.0016, { radial: 6 });
-  return [kit.mesh(kit.paintWear(right(kit, cup), { amount: 0.6, dirt: 0.5 }), "messing"), kit.mesh(right(kit, wick), "schnitt", { castShadow: false })];
-}
 
 /** Aufgestellte Karte mit dem Auftrag, in der Hand des Prüfers */
 function card(kit: Kit): Object3D[] {
@@ -37,7 +33,7 @@ function card(kit: Kit): Object3D[] {
   paper.userData.painted = true;
   return [kit.mesh(paper, "bild"), kit.mesh(put(front(kit.merge(...words))), "schnitt", { castShadow: false })];
 }
-export const bowls = (kit: Kit): Object3D[] => [...pewter(kit), ...iron(kit), ...burner(kit), ...card(kit)];
+export const bowls = (kit: Kit): Object3D[] => [...pewter(kit), ...iron(kit), ...card(kit)];
 
 /** Kupfer ist eine Wendel aus dickem Draht, Zinn ein gegossener Barren. Zusammen steckt der Barren in der Wendel. */
 export function copper(kit: Kit): Object3D {

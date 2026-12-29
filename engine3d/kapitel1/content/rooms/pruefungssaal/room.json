@@ -3,8 +3,8 @@
   "id": "pruefungssaal",
   "parts": {
     "r05-tisch": { "visibleIf": { "flag": "zeit.s1w19" } },
-    "r05-kupfer": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.leicht" } }] } },
-    "r05-kupfer-getrennt": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.leicht" }] } },
+    "r05-kupfer": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.kupfer-los" } }] } },
+    "r05-kupfer-getrennt": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.kupfer-los" }] } },
     "r05-schwefel": {
       "visibleIf": {
         "all": [
@@ -29,6 +29,7 @@
         "all": [
           { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
           { "flag": "k1.r05.warm" },
+          { "not": { "flag": "k1.r05.klumpen" } },
           { "not": { "flag": "k1.r05.fertig" } },
           { "not": { "flag": "k1.r05.gold" } }
         ]
@@ -39,6 +40,7 @@
         "all": [
           { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
           { "flag": "k1.r05.warm" },
+          { "not": { "flag": "k1.r05.klumpen" } },
           { "not": { "flag": "k1.r05.getrennt" } },
           { "not": { "flag": "k1.r05.fertig" } },
           { "not": { "flag": "k1.r05.gold" } }
@@ -50,6 +52,7 @@
         "all": [
           { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
           { "flag": "k1.r05.getrennt" },
+          { "not": { "flag": "k1.r05.klumpen" } },
           { "not": { "flag": "k1.r05.sauber" } },
           { "not": { "flag": "k1.r05.gold" } }
         ]
@@ -61,9 +64,20 @@
       }
     },
     "r05-gold": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "flag": "k1.r05.gold" }] } },
-    "r05-sand-1": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-1" } }] } },
-    "r05-sand-2": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-2" } }] } },
-    "r05-sand-3": { "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.strich-3" } }] } }
+    "r05-brenner": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s1w19" },
+          { "flag": "k1.r05.brennt" },
+          { "not": { "flag": "k1.r05.klumpen" } },
+          { "not": { "flag": "k1.r05.fertig" } },
+          { "not": { "flag": "k1.r05.gold" } },
+          { "not": { "flag": "k1.r05.geloest" } }
+        ]
+      }
+    },
+    "r05-sanduhr-umgedreht": { "visibleIf": { "flag": "k1.r05.umgedreht" } },
+    "r05-sand-rinnt": { "visibleIf": { "flag": "clock.schwefel.runs" } }
   },
   "hotspots": {
     "hotspot-tuer-korridor": {
@@ -126,14 +140,14 @@
     },
     "hotspot-sanduhr": {
       "name": "Sanduhr",
-      "walkTo": { "x": 1120, "y": 650 },
-      "facing": "back",
+      "walkTo": { "x": 1235, "y": 570 },
+      "facing": "left",
       "visibleIf": { "flag": "zeit.s1w19" },
       "verbs": {
         "look": [
           {
             "type": "say",
-            "text": "Drei Striche sind ins Glas geritzt. Neben dem letzten hat jemand ein Gesicht gemalt. Es weint."
+            "text": "Unten ins Glas hat jemand ein Gesicht geritzt. Es weint."
           }
         ],
         "use": [{ "type": "say", "text": "Umdrehen gilt nicht. Das hat bestimmt schon einer versucht." }]
@@ -143,7 +157,14 @@
       "name": "Prüfungsaufgaben",
       "walkTo": { "x": 800, "y": 650 },
       "facing": "back",
-      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s1w19" },
+          { "not": { "flag": "k1.r05.geloest" } },
+          { "not": { "flag": "k1.r05.schwer" } },
+          { "not": { "flag": "k1.r05.leicht" } }
+        ]
+      },
       "verbs": {
         "look": [
           {
@@ -159,48 +180,12 @@
               { "type": "startDialog", "dialog": "raetsel-r05-spiel" },
               {
                 "type": "if",
-                "cond": { "flag": "k1.r05.fertig" },
-                "then": [
-                  { "type": "startCutscene", "cutscene": "r05-geschafft" },
-                  { "type": "startCutscene", "cutscene": "r05-lob" }
-                ],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r05.splitter" },
-                    "then": [
-                      { "type": "startCutscene", "cutscene": "r05-splitter" },
-                      { "type": "startCutscene", "cutscene": "r05-lob" }
-                    ],
-                    "else": [
-                      {
-                        "type": "if",
-                        "cond": { "flag": "k1.r05.abgelaufen" },
-                        "then": [
-                          { "type": "startCutscene", "cutscene": "r05-abgelaufen" },
-                          { "type": "startCutscene", "cutscene": "r05-lob" }
-                        ],
-                        "else": [
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r05.leicht" },
-                            "then": [
-                              { "type": "startCutscene", "cutscene": "r05-leicht" },
-                              { "type": "startCutscene", "cutscene": "r05-lob" }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
+                "cond": { "flag": "k1.r05.schwer" },
+                "then": [{ "type": "startCutscene", "cutscene": "r05-sanduhr" }]
               }
             ],
             "else": [
-              {
-                "type": "say",
-                "text": "Erst brauche ich Klärwasser und Bindeleim. Die Rezepte stehen in meinem Buch."
-              }
+              { "type": "say", "text": "Erst brauche ich Klärwasser und Bindeleim. Die Rezepte stehen in meinem Buch." }
             ]
           }
         ]
@@ -211,14 +196,302 @@
           { "type": "startCutscene", "cutscene": "r05-splitter" },
           { "type": "startCutscene", "cutscene": "r05-lob" }
         ],
-        "geschichtsbuch": [
-          {
-            "type": "say",
-            "text": "Seite zwölf, neben dem Suppenfleck: „Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden.“"
-          }
-        ],
+        "geschichtsbuch": [{ "type": "openBook", "book": "geschichtsbuch" }],
         "klaerwasser": [{ "type": "say", "text": "Gleich. Erst sage ich, welche Aufgabe ich nehme." }],
         "bindeleim": [{ "type": "say", "text": "Gleich. Erst sage ich, welche Aufgabe ich nehme." }]
+      }
+    },
+    "hotspot-kupfer": {
+      "name": "Kupfer und Zinn",
+      "walkTo": { "x": 785, "y": 640 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }, { "flag": "k1.r05.leicht" }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kupfer und Zinn, ineinandergesteckt. Meine Aufgabe aus dem Herbst." }],
+        "use": [{ "type": "say", "text": "Mit den Händen ändert sich da nichts." }]
+      },
+      "useItem": {
+        "klaerwasser": [
+          { "type": "wait", "ms": 500 },
+          { "type": "setFlag", "flag": "k1.r05.kupfer-los" },
+          { "type": "wait", "ms": 1500 },
+          { "type": "say", "text": "Am Fenster blättert niemand mehr um." },
+          { "type": "startCutscene", "cutscene": "r05-leicht" },
+          { "type": "startCutscene", "cutscene": "r05-lob" }
+        ],
+        "bindeleim": [{ "type": "say", "text": "Zusammen sind sie schon. Erst trennen." }],
+        "splitter": [{ "type": "say", "text": "Dafür nicht. Das kann ich selbst." }],
+        "geschichtsbuch": [{ "type": "openBook", "book": "geschichtsbuch" }]
+      }
+    },
+    "hotspot-schwefel": {
+      "name": "Schwefel",
+      "walkTo": { "x": 885, "y": 630 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }, { "flag": "k1.r05.schwer" }]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r05.klumpen" },
+            "then": [{ "type": "say", "text": "Ein Klumpen. Da trennt sich nichts mehr." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r05.sauber" },
+                "then": [{ "type": "say", "text": "Sauber. Fehlt nur, was ihn zusammenhält." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r05.getrennt" },
+                    "then": [{ "type": "say", "text": "Oben klar, und unten liegt etwas Graues." }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r05.warm" },
+                        "then": [{ "type": "say", "text": "Weich wie Honig. Etwas Trübes schwimmt darin." }],
+                        "else": [{ "type": "say", "text": "Schwefel, gelb und bröselig. Er ist mir noch nie begegnet." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "use": [{ "type": "say", "text": "Mit den Händen ändert sich da nichts." }]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r05.klumpen" },
+            "then": [{ "type": "say", "text": "Der ist hin. Ich brauche neuen Schwefel." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r05.getrennt" },
+                "then": [{ "type": "say", "text": "Mehr löst sich nicht." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r05.warm" },
+                    "then": [
+                      { "type": "wait", "ms": 900 },
+                      { "type": "setFlag", "flag": "k1.r05.getrennt" },
+                      { "type": "wait", "ms": 2100 },
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r05.fehler" },
+                        "then": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k1.r05.fehler-2" },
+                            "then": [{ "type": "say", "text": "Getrennt. Unten das Graue. Ich weiß, wer du bist." }],
+                            "else": [{ "type": "say", "text": "Getrennt. Das Graue liegt wieder unten." }]
+                          }
+                        ],
+                        "else": [{ "type": "say", "text": "Er trennt sich! Oben klar, und unten liegt etwas Graues." }]
+                      }
+                    ],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r05.klumpen" },
+                      { "type": "wait", "ms": 700 },
+                      { "type": "say", "text": "Er verklumpt! Klärwasser trennt doch. Immer. Nur hier nicht." },
+                      { "type": "startCutscene", "cutscene": "r05-fehler" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "bindeleim": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r05.klumpen" },
+            "then": [{ "type": "say", "text": "Der ist hin. Ich brauche neuen Schwefel." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r05.sauber" },
+                "then": [
+                  { "type": "stopClock", "clock": "schwefel" },
+                  { "type": "say", "text": "Ein Tropfen. Und jetzt nicht atmen." },
+                  { "type": "setFlag", "flag": "k1.r05.fertig" },
+                  { "type": "startCutscene", "cutscene": "r05-geschafft" },
+                  { "type": "startCutscene", "cutscene": "r05-lob" }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r05.getrennt" },
+                    "then": [
+                      { "type": "setFlag", "flag": "k1.r05.klumpen" },
+                      { "type": "wait", "ms": 700 },
+                      { "type": "say", "text": "Es hält. Und das Graue klebt mit drin." },
+                      { "type": "startCutscene", "cutscene": "r05-fehler" }
+                    ],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r05.klumpen" },
+                      { "type": "wait", "ms": 700 },
+                      { "type": "say", "text": "Jetzt hält alles zusammen. Auch das, was nicht hineingehört." },
+                      { "type": "startCutscene", "cutscene": "r05-fehler" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "splitter": [
+          { "type": "stopClock", "clock": "schwefel" },
+          { "type": "setFlag", "flag": "k1.r05.splitter" },
+          { "type": "say", "text": "Nur kurz. Es sieht ja keiner her." },
+          { "type": "startCutscene", "cutscene": "r05-splitter" },
+          { "type": "startCutscene", "cutscene": "r05-lob" }
+        ],
+        "geschichtsbuch": [{ "type": "openBook", "book": "geschichtsbuch" }]
+      }
+    },
+    "hotspot-schmutz": {
+      "name": "Schmutz",
+      "walkTo": { "x": 885, "y": 630 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s1w19" },
+          { "not": { "flag": "k1.r05.geloest" } },
+          { "flag": "k1.r05.getrennt" },
+          { "not": { "flag": "k1.r05.sauber" } },
+          { "not": { "flag": "k1.r05.klumpen" } }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Grau und körnig. Das war die ganze Zeit mit drin." }],
+        "take": [
+          { "type": "setFlag", "flag": "k1.r05.sauber" },
+          { "type": "wait", "ms": 700 },
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r05.fehler" },
+            "then": [{ "type": "say", "text": "Sauber. Jetzt bloß nichts Neues ausprobieren." }],
+            "else": [{ "type": "say", "text": "Nur noch Schwefel. Sonst nichts." }]
+          }
+        ]
+      }
+    },
+    "hotspot-brenner": {
+      "name": "Brenner",
+      "walkTo": { "x": 885, "y": 630 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k1.r05.brennt" }, { "not": { "flag": "k1.r05.klumpen" } }] },
+            "then": [{ "type": "say", "text": "Er brennt ganz ruhig. Im Gegensatz zu mir." }],
+            "else": [{ "type": "say", "text": "Ein kleiner Brenner. Frisch gefüllt." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r05.schwer" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r05.klumpen" },
+                "then": [{ "type": "say", "text": "Der ist hin. Ich brauche neuen Schwefel." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r05.warm" },
+                    "then": [
+                      { "type": "setFlag", "flag": "k1.r05.klumpen" },
+                      { "type": "wait", "ms": 700 },
+                      { "type": "say", "text": "Zu viel. Er brennt, ganz leise und blau." },
+                      { "type": "startCutscene", "cutscene": "r05-fehler" }
+                    ],
+                    "else": [
+                      { "type": "setFlag", "flag": "k1.r05.brennt" },
+                      { "type": "wait", "ms": 3000 },
+                      { "type": "setFlag", "flag": "k1.r05.warm" },
+                      { "type": "wait", "ms": 1000 },
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k1.r05.fehler" },
+                        "then": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k1.r05.fehler-2" },
+                            "then": [{ "type": "say", "text": "Weich. Meine Hände zittern, er nicht." }],
+                            "else": [{ "type": "say", "text": "Wieder weich. Diesmal weiß ich, dass das so soll." }]
+                          }
+                        ],
+                        "else": [{ "type": "say", "text": "Er wird weich. Und dunkler, wie Honig." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r05.leicht" },
+                "then": [{ "type": "say", "text": "Kupfer und Zinn trennen sich auch kalt." }],
+                "else": [{ "type": "say", "text": "Gleich. Erst sage ich, welche Aufgabe ich nehme." }]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-vorrat": {
+      "name": "Glas mit Schwefel",
+      "walkTo": { "x": 1685, "y": 170 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s1w19" }, { "not": { "flag": "k1.r05.geloest" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Schwefel, ein ganzes Glas. Hier rechnet man mit Fehlern." }],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "flag": "k1.r05.klumpen" },
+            "then": [
+              { "type": "wait", "ms": 500 },
+              { "type": "say", "text": "Neuer Schwefel. Und zurück." },
+              { "type": "walkTo", "hotspot": "hotspot-schwefel" },
+              { "type": "face", "facing": "back" },
+              { "type": "clearFlag", "flag": "k1.r05.warm" },
+              { "type": "clearFlag", "flag": "k1.r05.getrennt" },
+              { "type": "clearFlag", "flag": "k1.r05.sauber" },
+              { "type": "clearFlag", "flag": "k1.r05.brennt" },
+              { "type": "clearFlag", "flag": "k1.r05.klumpen" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.r05.schwer" },
+                "then": [{ "type": "say", "text": "In der Schale liegt noch welcher." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r05.leicht" },
+                    "then": [{ "type": "say", "text": "Den brauche ich nicht. Kupfer und Zinn genügen." }],
+                    "else": [{ "type": "say", "text": "Gleich. Erst sage ich, welche Aufgabe ich nehme." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     }
   },
@@ -257,7 +530,7 @@
     },
     {
       "character": "gloria-vitrum-ehrgeiziger-mitschueler",
-      "x": 1060,
+      "x": 1098,
       "y": 350,
       "facing": "front",
       "walkTo": { "x": 880, "y": 640 },

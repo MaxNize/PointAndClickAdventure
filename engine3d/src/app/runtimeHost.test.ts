@@ -23,6 +23,18 @@ test("FA-E-38: hold hält die Uhr des Kerns an, bis der letzte Grund weg ist, un
   assert.equal(changes, 2);
 });
 
+test("FA-E-65: 10 s mit hold verbrauchen keine Zeit der Sanduhr", () => {
+  const host = createRuntimeHost(newRuntime()), { runtime } = host, left = () => runtime.state.clocks.get("schild")!.left, pass = (ms: number) => { for (let i = 0; i < ms / 100; i++) host.frame(100); };
+  runtime.runEffects([{ type: "startClock", clock: "schild" }]);
+  pass(1000);
+  const before = left(), release = host.hold("menü");
+  pass(10_000);
+  assert.equal(left(), before);
+  release();
+  pass(1000);
+  assert.ok(Math.abs(before - left() - 1000) < 1, "danach zählt sie weiter");
+});
+
 test("FA-E-38: runtime verhält sich wie die Laufzeit des Kerns und meldet jeden Befehl mit Ergebnis", () => {
   const core = newRuntime(), host = createRuntimeHost(core), seen: [string, boolean][] = [];
   host.onCommand((c, r) => seen.push([c.type, r.ok]));
