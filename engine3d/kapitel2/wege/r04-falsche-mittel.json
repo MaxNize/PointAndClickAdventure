@@ -5,12 +5,12 @@
     "player": { "x": 300, "y": 350, "facing": "right" },
     "flags": [
       "kapitel1.begonnen",
-      "kapitel2.begonnen",
       "rezeptbuch.erhalten",
       "k2.r01.geloest",
       "k2.bruder.erzaehlt",
       "k2.r04.begonnen",
-      "zeit.s4w2"
+      "zeit.s4w2",
+      "kapitel2.begonnen"
     ],
     "inventory": [{ "item": "klaerwasser", "count": 1 }, { "item": "leuchtstein", "count": 1 }, { "item": "bindeleim", "count": 1 }, { "item": "tarnlack", "count": 1 }]
   },
