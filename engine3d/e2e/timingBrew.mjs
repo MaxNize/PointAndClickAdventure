@@ -40,6 +40,7 @@ export async function brewing({ page, panel, inGame, press, fresh, talkOver, idl
   await press("Tab");
   same("Brauen: Tab führt zur Flamme", await inGame(() => document.activeElement.dataset.fire), "-1");
   await shot("7-brauen-kalt");
+  await status.filter({ hasText: /./ }).waitFor(); // Der Satz kommt erst ein Bild nach dem Beginn der Runde.
   same("Zu kalt", await status.textContent(), "Zu kalt.");
   await press("Escape"); await page.getByTestId("pause").waitFor();
   const paused = await read(); await page.waitForTimeout(800);
