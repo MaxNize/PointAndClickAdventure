@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w10-fabula",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Guten Morgen. Haben Sie noch das Geschichtsbuch?" },
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Bitte leise, Kindchen." }
+      ]
+    }
+  }
+}

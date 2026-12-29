@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "platz",
+  "parts": { "s4w16-menge": { "visibleIf": { "flag": "zeit.s4w16" } } },
+  "hotspots": {
+    "hotspot-menge": {
+      "name": "Betende",
+      "walkTo": { "x": 3840, "y": 860 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s4w16" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sie knien. Keiner sieht auf." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r10.geloest" },
+            "then": [{ "type": "say", "text": "Ich habe sie gefunden." }],
+            "else": [
+              { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.geloest" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.splitter.jetzt" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                      { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                    ]
+                  },
+                  { "type": "say", "text": "Gefunden." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-incendium": { "verbs": { "look": [{ "type": "say", "text": "Das Incendium." }] } },
+    "hotspot-inschrift": { "verbs": { "look": [{ "type": "say", "text": "Die Inschrift an der Brüstung." }] } },
+    "hotspot-bogengang": {
+      "verbs": { "look": [{ "type": "say", "text": "Der Bogengang zurück." }] },
+      "exit": {
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r10.geloest" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s4w17" },
+              { "type": "changeRoom", "room": "lehrgang", "spawn": "von-platz" }
+            ],
+            "else": [{ "type": "say", "text": "Erst muss ich sie finden." }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 4920,
+      "y": 520,
+      "facing": "left",
+      "walkTo": { "x": 4790, "y": 600 },
+      "visibleIf": { "flag": "zeit.s4w16" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Er kniet nicht." }],
+        "talk": [{ "type": "say", "text": "Er steht nur da." }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r03",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Sie holen die Akten. Alle. Der Herr ist schon im Haus." }
+      ],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Die Akte nehmen und die Lampe wieder hinstellen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r03.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Erst alle Akten durchsehen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r03.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r03.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "falsch": {
+      "lines": [{ "speaker": "vita", "text": "Dafür reicht die Zeit nicht. Er ist schon beim zweiten Bett." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Die Akte nehmen und die Lampe wieder hinstellen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r03.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Erst alle Akten durchsehen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r03.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r03.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

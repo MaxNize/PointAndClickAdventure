@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w17-gutta",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Vita. Du bist oft in der Bibliothek. Und im Krankenflügel. Und nachts nicht im Bett."
+        },
+        { "speaker": "vita", "text": "Ich lerne." },
+        { "speaker": "cognitio-gutta-professor", "text": "Ja. Das ist das Schlimme an guten Schülern." }
+      ]
+    }
+  }
+}
