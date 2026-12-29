@@ -66,7 +66,7 @@ test("FA-E-41: Professorenzimmer: Das offene Blatt der Lagertür berührt weder 
   const aside = ["lagertuer", "professor-wand", "professor-voegel"], boxes = assets.filter((a) => !aside.includes(a.id)).flatMap((a) => (a.grey ?? []).map((g) => ({ id: a.id, x: a.at[0] / 200 + g.at[0], z: a.at[1] / 200 + g.at[2], w: g.box[0] / 2 + 0.02, d: g.box[2] / 2 + 0.02 })));
   const hits = boxes.filter(({ x, z, w, d }) => leaf.some(([px, pz]) => Math.abs(px - x) <= w && Math.abs(pz - z) <= d)).map((o) => o.id);
   assert.deepEqual(hits, [], "darin steckt das Blatt");
-  const steps = Object.values(scenes).flatMap((o) => o.plays).flatMap(({ points = [] }) => points.slice(1).flatMap(([x, z], i) => Array.from({ length: 21 }, (_, k): V2 => [points[i][0] + ((x - points[i][0]) * k) / 20, points[i][1] + ((z - points[i][1]) * k) / 20])));
+  const steps = Object.values(scenes).flatMap((o) => o.plays ?? []).flatMap(({ points = [] }) => points.slice(1).flatMap(([x, z], i) => Array.from({ length: 21 }, (_, k): V2 => [points[i][0] + ((x - points[i][0]) * k) / 20, points[i][1] + ((z - points[i][1]) * k) / 20])));
   assert.ok(steps.length > 100);
   for (const p of steps) assert.ok(Math.min(...leaf.map(([x, z]) => Math.hypot(x - p[0], z - p[1]))) > 0.28, `Figur bei ${p.map((v) => v.toFixed(2)).join(" | ")} streift das Blatt`);
 });
