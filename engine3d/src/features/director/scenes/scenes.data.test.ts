@@ -79,8 +79,8 @@ function playThrough(t: Context, pace: number) {
       if (runtime.state.dialog && i % Math.round(pace * 60) === 0) runtime.dispatch({ type: "skip" });
     }
   };
-  /** Beim Warten im Weg (`wait`) laufen auch Bild und Szene mit. */
-  const watched = { state: runtime.state, dispatch: runtime.dispatch, tick() { game.step(); look(); } };
+  /** Beim Warten im Weg (`wait`) und im Zeitspiel laufen auch Bild und Szene mit. */
+  const watched = { state: runtime.state, content: runtime.content, events: runtime.events, dispatch: runtime.dispatch, tick() { game.step(); look(); } };
   for (const step of steps) {
     assert.ok(playStep(watched, step, { tickMs: 1000 / 60 }).ok, JSON.stringify(step));
     rest();

@@ -1,7 +1,7 @@
 // Prüfung „Gespräch ohne Ausweg“ (NF-V-01, FA-E-46, Asset-Vertrag: Dialog). `dialog.no-end` sieht nur den Knotengraphen.
 // Hier zählen auch `if` und `lockedIf`: Führen in einem Spielstand nur noch Antworten im Kreis, endet das Gespräch nie,
 // und Speichern bleibt gesperrt. Gespielt wird wie in dialog/session.ts: Ist an einem Knoten nichts wählbar, endet es.
-import type { Condition, Counter, Cutscene, Dialog, Effect, Scale } from "../schema/index.ts";
+import type { Condition, Counter, Cutscene, Dialog, Effect, Scale, Timing } from "../schema/index.ts";
 import { boardPrefix } from "../state/boards.ts";
 import { evalCondition, subConditions, type WorldState } from "../state/conditions.ts";
 import { counterFlag } from "../state/counters.ts";
@@ -13,8 +13,11 @@ import { isScaleEffect, putFacts, scaleMasks, withTooMuch } from "./scaleFacts.t
 type Option = NonNullable<Dialog["nodes"][string]["options"]>[number];
 type Cutscenes = ReadonlyMap<string, Pick<Cutscene, "steps">>;
 type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<Counter, "stations" | "arrived"> }>; scales: ReadonlyMap<string, { def: Scale }>; clocks: ReadonlyMap<string, unknown> };
-/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen, Handlungszähler, Waagen und Sanduhren, die es anstößt, und Höchstmengen seiner Gegenstände */
-export type Around = Lists & { items: ReadonlyMap<string, { def: { maxCount?: number } }> };
+/**
+ * Was das Gespräch außer sich selbst kennt: Zwischensequenzen, Handlungszähler, Waagen und Sanduhren, die es anstößt, und Höchstmengen seiner Gegenstände.
+ * Dazu Zeitspiele: Als ruhige Fassung beginnt es auch am Knoten einer Runde (FA-E-85).
+ */
+export type Around = Lists & { timings?: ReadonlyMap<string, { def: Pick<Timing, "calm" | "rounds"> }>; items: ReadonlyMap<string, { def: { maxCount?: number } }> };
 
 /** So viele Flags und Gegenstände spielt die Prüfung in allen Kombinationen durch (2^n Spielstände). */
 export const MAX_FACTS = 10;
@@ -87,7 +90,7 @@ function worlds(facts: readonly string[], { items, scales, clocks }: Pick<Around
     resetCounter: (e, mask) => [afterReset(facts, e.counter, mask)],
     startClock: (e, mask) => [afterStart(facts, e.clock, mask)],
     stopClock: (e, mask) => [afterStop(facts, e.clock, mask)],
-    // `openBoard` fehlt: In einem Gespräch öffnet kein Brett (`board.in-scene`).
+    // `openBoard` und `startTiming` fehlen: In einem Gespräch öffnet kein Brett und kein Zeitspiel (`board.in-scene`, `timing.in-scene`).
     resetBoard: (e, mask) => [mask & ~bits((f) => f.startsWith(`flag:${boardPrefix(e.board)}`))],
     // Eine erledigte Aufgabe öffnet nicht wieder. `stepRound` fehlt: Was ein Schritt ergibt, hängt davon ab, wo die Figuren stehen.
     startTask: (e, mask) => [mask & bits((f) => f === `flag:${roundPrefix(e.round)}done.${e.task}`) ? mask : mask | bits((f) => f === `flag:${taskFlag(e.round, e.task)}`)],
@@ -109,15 +112,19 @@ function worlds(facts: readonly string[], { items, scales, clocks }: Pick<Around
   return { holds, run, describe, fits: (mask: number) => weighed.fits(mask) && clockFits(facts, clocks.keys(), mask) };
 }
 
+/** Knoten, an denen es beginnen kann: am Start und als ruhige Fassung an jeder Runde */
+const startsOf = (d: Dialog, timings: Around["timings"]): string[] =>
+  [d.start, ...[...(timings?.values() ?? [])].flatMap(({ def }) => (def.calm === d.id ? def.rounds.map((r) => r.calm) : []))];
+
 /**
  * Knoten, an denen das Gespräch in mindestens einem Spielstand nie mehr endet, mit einem solchen Spielstand in Worten.
- * Am Start gilt jede Kombination der gelesenen Flags und Gegenstände als möglich,
+ * Am Start, auch am Knoten einer Runde, gilt jede Kombination der gelesenen Flags und Gegenstände als möglich,
  * außer eine Waage oder Sanduhr könnte so nicht stehen. Zu `putOn` gehört, ob das Ding da ist. Danach zählen die Effekte des Gesprächs
  * und seiner Zwischensequenzen. Genannt sind nur Knoten mit einer bedingten Antwort, dort lässt es sich beheben: Einen
  * gibt es immer, weil der Knotengraph sonst gar kein Ende hätte (`dialog.no-end`).
  * Bei mehr als `MAX_FACTS` zählt jeder erreichte Knoten ohne Weg aus freien Antworten, dann ohne Spielstand.
  */
-export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { items, ...lists }: Around): Map<string, string | undefined> {
+export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { items, timings, ...lists }: Around): Map<string, string | undefined> {
   const safe = alwaysEnds(d);
   const risky = new Set([...reachable].filter((id) => !safe.has(id)));
   if (risky.size === 0) return new Map();
@@ -150,8 +157,9 @@ export function trappedNodes(d: Dialog, reachable: ReadonlySet<string>, { items,
     return open.flatMap((o) => run(o.effects, mask).flatMap((m) => (m === undefined || o.next === undefined ? [END] : enter(o.next, m))));
   };
 
+  const starts = startsOf(d, timings);
   const before = new Map<string, string[]>([[END, []]]);
-  const todo = Array.from({ length: 1 << facts.length }, (_, mask) => mask).filter(fits).flatMap((mask) => enter(d.start, mask));
+  const todo = Array.from({ length: 1 << facts.length }, (_, mask) => mask).filter(fits).flatMap((mask) => starts.flatMap((id) => enter(id, mask)));
   const seen = new Set([END]);
   for (let state = todo.pop(); state !== undefined; state = todo.pop()) {
     if (seen.has(state)) continue;

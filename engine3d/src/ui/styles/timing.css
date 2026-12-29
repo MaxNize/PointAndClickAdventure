@@ -1,0 +1,5 @@
+/* Leiste der Zeitspiele (render/Timing) in der Fläche und Schrift des Spiels. Solange eines offen ist, fehlt alles, was dabei nichts bewirkt.
+   Auch die Ziele für Tab: So führt Tab gleich zu den Knöpfen des Spiels. */
+.game3d .timing { --timing-u: max(0.583px, min(var(--area-w) / 1920, var(--area-h) / 1080)); font-family: var(--serif); }
+.game3d .timing button { cursor: var(--cursor-pointer); }
+:root[data-timing] main.game3d :is(.toolbar, .help-button, .inventory, .recipe-book-button, .saved-sign, .hover-label, [data-testid="target-list"]) { visibility: hidden; }

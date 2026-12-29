@@ -1,5 +1,6 @@
 // Was das laufende Spiel (startGame.ts) der Oberfläche, den Prüfungen und den Bildern zeigt.
 import type { Vector3 } from "three/webgpu";
+import type { TimingPace } from "@engine/render/Timing/pace.ts";
 import type { PickAt } from "../input/pick.ts";
 import type { FrameMeter } from "../render/frameMeter.ts";
 import type { Highlight } from "../render/highlight.ts";
@@ -15,6 +16,8 @@ import type { PlayerStore } from "./playerStore.ts";
 export type Game = {
   ctx: WorldContext;
   info: RendererInfo;
+  /** Zeit eines Klicks für das offene Zeitspiel (FA-E-63) */
+  pace: TimingPace;
   output(): [number, number];
   /** Baut die Bildkette nach einer Änderung der Grafik gerade um? Für das Grafikmenü. */
   rebuild: Rebuild;
