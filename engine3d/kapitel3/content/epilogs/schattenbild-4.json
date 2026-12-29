@@ -2,12 +2,7 @@
   "schemaVersion": 1,
   "id": "schattenbild-4",
   "pictures": {
-    "nacht": {
-      "figures": [
-        { "figure": "frau", "shades": [{ "as": "filled" }] },
-        { "figure": "kind", "shades": [{ "as": "outline" }] }
-      ]
-    },
+    "nacht": { "figures": [{ "figure": "frau-traegt", "shades": [{ "as": "filled" }] }] },
     "bitte": {
       "figures": [
         { "figure": "frau-kniet", "shades": [{ "as": "filled" }] },
