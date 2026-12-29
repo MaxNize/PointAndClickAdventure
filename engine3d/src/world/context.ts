@@ -39,6 +39,8 @@ export type ViewState = {
   exposure: number;
   /** Belichtung des Raums aus `look.picture` */
   light: number;
+  /** So lange (s) fährt die Kamera noch durch die Tür, schreibt world/travel.ts. Ohne Fahrt `undefined` */
+  rideLeft?: number | undefined;
   /** Balken oben und unten, 0 bis 1 */
   letterbox: number;
   /** Schwanken der Kamera, führt features/director aus */

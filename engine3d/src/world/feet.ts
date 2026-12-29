@@ -3,6 +3,7 @@
 // einen kleinen Schritt, statt den Fuß zu schieben.
 import { MathUtils, Quaternion, Vector3, type Object3D } from "three";
 import { wrapAngle } from "./follow.ts";
+import { createHipDrop } from "./hipDrop.ts";
 import { setWorldQuaternion, solveTwoBone, type TwoBone } from "./ik.ts";
 
 type Side = "l" | "r";
@@ -37,7 +38,7 @@ const STEP_SEC = 0.26, QUICK_STEP_SEC = 0.19, STEP_LIFT = 0.045;
 const STEP_PLANT = 0.8;
 /** Ein Bogenmaß Drehung zählt wie so viele Meter Versatz */
 const YAW_WEIGHT = 0.1;
-const MAX_DROP = 0.09, MAX_OFF = 0.42, MAX_YAW = 1.8, MAX_LEAD = 0.75;
+const MAX_OFF = 0.42, MAX_YAW = 1.8, MAX_LEAD = 0.75;
 const UP = new Vector3(0, 1, 0), FORWARD = new Vector3(0, 0, 1);
 
 type Foot = {
@@ -50,7 +51,7 @@ type Foot = {
 
 export function createFeet(root: Object3D, bone: (name: string) => Object3D): Feet {
   root.updateMatrixWorld(true);
-  const floor = new Vector3(), hips = bone("hips");
+  const floor = new Vector3(), hips = bone("hips"), lowered = createHipDrop();
   root.getWorldPosition(floor);
   const feet = (["l", "r"] as const).map((side): Foot => {
     const end = bone(`foot_${side}`), height = end.getWorldPosition(new Vector3()).y - floor.y, ball = bone(`toe_${side}`).position.z;
@@ -109,7 +110,7 @@ export function createFeet(root: Object3D, bone: (name: string) => Object3D): Fe
       forward.copy(FORWARD).applyQuaternion(root.getWorldQuaternion(turnBy));
       const yaw = Math.atan2(forward.x, forward.z);
       for (const f of feet) read(f, stretch, weight);
-      if (fresh) { for (const f of feet) { f.off.set(0, 0, 0); f.turn = f.lift = 0; f.locked = f.flew = false; f.step = undefined; } fresh = false; lastRoot.copy(floor); lastYaw = yaw; }
+      if (fresh) { lowered.reset(); for (const f of feet) { f.off.set(0, 0, 0); f.turn = f.lift = 0; f.locked = f.flew = false; f.step = undefined; } fresh = false; lastRoot.copy(floor); lastYaw = yaw; }
       const pace = dt > 0 ? Math.hypot(floor.x - lastRoot.x, floor.z - lastRoot.z) / dt : 0, spin = dt > 0 ? Math.abs(wrapAngle(yaw - lastYaw)) / dt : 0;
       lastRoot.copy(floor); lastYaw = yaw;
       // Beim Anhalten setzt der hintere Fuß noch einen Schritt neben den vorderen, statt nach vorn zu schleifen.
@@ -151,14 +152,15 @@ export function createFeet(root: Object3D, bone: (name: string) => Object3D): Fe
         if (errorOf(f) > limit || (!walking && Math.abs(turnLeft) > 0.6 && spin > 0.5)) begin(f);
       }
       // Reicht ein Bein nicht bis zum Fuß, senkt sich die Hüfte.
-      let drop = 0;
+      let need = 0;
       for (const f of feet) {
         const reach = (f.leg.lower.position.length() + f.leg.end.position.length()) * 0.998;
         f.leg.upper.getWorldPosition(hip);
         const flat = Math.hypot(f.ankle.x + f.off.x - hip.x, f.ankle.z + f.off.z - hip.z);
-        drop = Math.max(drop, hip.y - (f.ankle.y + f.lift + Math.sqrt(Math.max(0, reach * reach - flat * flat))));
+        need = Math.max(need, hip.y - (f.ankle.y + f.lift + Math.sqrt(Math.max(0, reach * reach - flat * flat))));
       }
-      if (drop > 0) { hips.position.y -= Math.min(MAX_DROP, drop); hips.updateWorldMatrix(false, true); }
+      const drop = lowered.update(dt, need);
+      if (drop > 0) { hips.position.y -= drop; hips.updateWorldMatrix(false, true); }
       for (const f of feet) {
         v.copy(f.ankle).add(f.off);
         // Zwischen zwei Clips kann die Sohle unter den Boden geraten

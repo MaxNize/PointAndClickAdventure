@@ -15,7 +15,7 @@ import { createTurns, type Part } from "./turns.ts";
 const PAUSE = 250;
 
 export type PlayerContext = Pick<WorldContext, "host" | "stage" | "events" | "actor" | "camera">;
-export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void; /** Bei „Bewegung verringern“ das erste Bild der Szene, die im neuen Raum wartet. Darauf endet der Raumwechsel, statt danach noch zu schneiden. */ arrival(): Shot | undefined };
+export type ScenePlayer = SceneCamera & { /** Der Raum ist vorgewärmt. */ warmed(room: string): void; /** Bei „Bewegung verringern“ das erste Bild der Szene, die im neuen Raum wartet. Darauf endet der Raumwechsel, statt danach noch zu schneiden. */ arrival(): Shot | undefined; /** Belichtung, mit der die Szene beginnt, die im neuen Raum wartet, 1 ohne Szene */ opens(): number };
 /** Knöpfe und Inventar, Sprechblasen bleiben. `last`: Endet das Spiel in dieser Szene, bleibt ihr Bild frei, von der Endkarte kommt nur der Knopf (ui/game3d.css). */
 const showUi = (on: boolean, last = false) => { const root = globalThis.document?.documentElement; root?.toggleAttribute("data-scene-no-ui", !on); root?.toggleAttribute("data-scene-stays", last); };
 
@@ -109,6 +109,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
       // Lässt es sich nicht rechnen, meldet das gleich die Szene selbst.
       try { return ride.first(next, stage.plan(next.room)); } catch { return undefined; }
     },
+    opens() { const { next } = turns; return next && !next.over ? ride.opens(next) : 1; },
     update() {
       passing = false; // `wait` lief schon, die Regie ruht während des Wechsels
       if (!ride.broken && attempt(play)) return;
