@@ -224,6 +224,11 @@
             "text": "Ein Souffleurkasten. Darin leuchten zwei grüne Augen. Sie blinzeln, wenn ich falsch stehe."
           }
         ],
+        "use": [
+          { "type": "say", "text": "Ich klopfe an den Kasten. Drinnen geht ein Lämpchen an." },
+          { "type": "startEpilog", "epilog": "schattenspiel" },
+          { "type": "say", "text": "Und das alles ohne Souffleur." }
+        ],
         "talk": [
           { "type": "say", "text": "Psst! Wie geht mein Text?" },
           {

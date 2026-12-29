@@ -118,6 +118,7 @@ const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   startTask: step,
   stepRound: step,
   resetRound: step,
+  startEpilog: (e, a) => ref(a, "epilog", e.epilog),
   if: (e, a) => {
     walkCondition(e.cond, at(a, "cond"));
     walkEffects(e.then, at(a, "then"));

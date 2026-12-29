@@ -96,6 +96,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `round.spawn-in-zone` | Ein Spawn des Raums liegt im Kreis eines Wächters. Die Spielfigur wäre gleich nach dem Betreten entdeckt (FA-E-71) |
 | `round.reset-stays` | „Entdeckt“ (`spotted`) setzt die eigene Runde zurück, ohne den Raum zu wechseln. Die Spielfigur stünde noch im Kreis und wäre sofort wieder entdeckt. Zwischensequenzen und Gespräche, die `spotted` startet, zählen mit (FA-E-71) |
 | `round.look-steps` | `stepRound` unter dem Verb `look`. Ansehen ist frei (FA-E-71, FA-E-72) |
+| `epilog.picture-missing` | Ein Schritt eines Epilogs nennt ein Bild, das nicht in `pictures` steht. Zur Laufzeit läuft nur der Text weiter (FA-E-79) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -141,6 +142,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.clock-missing` | Laufzeit: `startClock` oder `stopClock` mit einer Sanduhr, die es nicht gibt. Die Liste läuft weiter (FA-E-65) |
 | `effect.board-missing` | Laufzeit: `openBoard` oder `resetBoard` mit einem Brett, das es nicht gibt. Die Liste läuft weiter (FA-E-68) |
 | `effect.board-open` | Laufzeit: `openBoard`, solange schon ein Brett offen ist. Die Liste läuft weiter (FA-E-68) |
+| `effect.epilog-missing` | Laufzeit: `startEpilog` mit einem Epilog, den es nicht gibt. Die Liste läuft weiter (FA-E-79) |
 | `effect.round-missing` | Laufzeit: `startTask`, `stepRound` oder `resetRound` mit einer Schrittrunde, die es nicht gibt. Die Liste läuft weiter (FA-E-71, FA-E-72) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
@@ -152,7 +154,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |
 | `state.unknown` | Zustands-ID unbekannt (FA-DEV-04) |
-| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, offenes Buch oder Brett, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
+| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, offenes Buch oder Brett, Epilog, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
 | `load.busy` | Laufzeit: `load` außerhalb des Ruhezustands. Nichts ändert sich, ein Anlaufweg läuft weiter (NF-V-03) |
 | `load.missing` | Laufzeit: `load` ohne gespeicherten Spielstand (NF-V-03) |
 | `load.failed` | Laufzeit: Der Speicherplatz lässt sich nicht lesen, z. B. `localStorage` gesperrt (NF-V-03) |

@@ -69,6 +69,7 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `startTask` | `round`, `task` | Aufgabe der [Schrittrunde](schrittrunde.md) `content/rounds/<id>.json` öffnen. Eine offene bleibt, wie sie ist, beim Rundgang auch eine erledigte. Bewegt niemanden (FA-E-71, FA-E-72) | nein |
 | `stepRound` | `round` | Schrittrunde einen Schritt weiter: Jede ihrer Figuren arbeitet oder geht zum nächsten Punkt, danach laufen die Folgen (FA-E-71, FA-E-72) | bis alle Figuren da sind |
 | `resetRound` | `round` | Schrittrunde zurück an den Anfang, alle Figuren stehen sofort am Ausgangsplatz (FA-E-71, FA-E-72) | nein |
+| `startEpilog` | `epilog` | [Epilog](epilog.md) `content/epilogs/<id>.json`: Schattenbilder mit Text, danach seine Effekte `after` (FA-E-79) | ja, bis zum letzten Bild oder übersprungen |
 | `endGame` | – | Spielende: Endbildschirm mit dem Titel aus `game.json`, danach keine Eingaben und keine Effekte mehr (FA-E-22) | – |
 
 Ohne `character` wirkt ein Effekt auf die Spielfigur.
@@ -106,8 +107,7 @@ Gegenstände aus dem Inventar wenden die Befehle `useItem(item, target)` (FA-E-1
 - `useItem` läuft wie `interact` zum Ziel. Danach startet der Eintrag für `item` am Einsatzort: `useItem` am Hotspot, `give` an der Figur. Ohne Eintrag sagt die Spielfigur `defaults.useItem`, an einer Figur sagt die Figur selbst `defaults.give`. Platzierte Gegenstände haben keine Einsatzorte und bekommen immer `defaults.useItem`. Auch ein Ausgang-Hotspot ist ein Einsatzort: `useItem` dort wechselt den Raum nicht, außer der Eintrag enthält `changeRoom` (Schlüssel an der Tür).
 - `combine` braucht keinen Anlaufweg. Die Effekte der Kombination starten sofort, in beiden Reihenfolgen dieselben. Ohne Eintrag sagt die Spielfigur `defaults.combine`, das Inventar bleibt unverändert. Einen Splitter bietet die Oberfläche hier nicht an ([Splitter](gegenstand.md#splitter)). `a` und `b` müssen verschieden sein, sonst `command.invalid`.
 - `inspect` sagt `description` aus `item.json`, ohne `item.json` `defaults.look`.
-- Liegt ein Gegenstand nicht im Inventar, ändert sich nichts: `item.not-in-inventory`, gibt es ihn gar nicht, `item.unknown`. Ein unbekanntes Ziel meldet `command.target-unknown`. Ein Gegenstand ohne `item.json`, der trotzdem im Inventar liegt, bekommt die Standardtexte.
-- Ob ein Gegenstand verbraucht wird, legt allein die Effektliste fest (`removeItem`).
+- Liegt ein Gegenstand nicht im Inventar, ändert sich nichts: `item.not-in-inventory`, gibt es ihn gar nicht, `item.unknown`. Ein unbekanntes Ziel meldet `command.target-unknown`. Ein Gegenstand ohne `item.json`, der trotzdem im Inventar liegt, bekommt die Standardtexte. Ob ein Gegenstand verbraucht wird, legt allein die Effektliste fest (`removeItem`).
 
 ## Dialog
 

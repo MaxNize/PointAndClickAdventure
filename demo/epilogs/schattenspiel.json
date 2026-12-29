@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenspiel",
+  "pictures": {
+    "ensemble": {
+      "figures": [
+        { "figure": "kolben", "shades": [{ "if": { "flag": "buehne.scheinwerfer-an" }, "as": "filled" }, { "as": "outline" }] },
+        { "figure": "lio", "shades": [{ "as": "filled" }] },
+        { "figure": "hubert", "shades": [{ "if": { "flag": "buehne.vorhang-offen" }, "as": "filled" }, { "as": "outline" }] }
+      ]
+    },
+    "verbeugung": {
+      "figures": [
+        { "figure": "kolben", "shades": [{ "if": { "flag": "buehne.scheinwerfer-an" }, "as": "golden", "own": true }, { "as": "golden" }] },
+        { "figure": "lio", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "hubert", "shades": [{ "if": { "flag": "buehne.vorhang-offen" }, "as": "golden", "own": true }, { "as": "golden" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "ensemble", "text": "Es war einmal ein Museum, in dem jeder Text in einer Datei stand." },
+    { "picture": "ensemble", "text": "Wer im Licht stand, bekam einen Schatten. Alle anderen bekamen einen Umriss." },
+    { "picture": "verbeugung", "text": "Am Ende verbeugten sich alle in Gold. Es war das billigste Gold der Welt." }
+  ],
+  "after": []
+}

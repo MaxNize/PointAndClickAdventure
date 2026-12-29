@@ -1,11 +1,12 @@
 // Content-Validator (NF-V-01): Laden mit Schemas plus Prüfungen über Dateien hinweg, dazu SVG-Regeln, Animationen,
-// Gegenstände, Rezepte, Handlungszähler, Waagen, lesbare Bücher, Bretter und Schrittrunden.
+// Gegenstände, Rezepte, Handlungszähler, Waagen, lesbare Bücher, Bretter, Schrittrunden und Epiloge.
 // Dieselbe Funktion nutzen das Spiel im Browser und der Befehl `npm run validate`.
 import { animationErrors } from "./animationChecks.ts";
 import { boardErrors } from "./boardChecks.ts";
 import { bookErrors } from "./bookChecks.ts";
 import { counterErrors } from "./counterChecks.ts";
 import { dialogErrors } from "./dialogGraph.ts";
+import { epilogErrors } from "./epilogChecks.ts";
 import { itemErrors } from "./itemChecks.ts";
 import { loadContent, type CarriedState, type ContentFiles, type LoadResult } from "./load.ts";
 import { recipeErrors } from "./recipeChecks.ts";
@@ -27,6 +28,7 @@ export function validateContent(files: ContentFiles, carried?: CarriedState): Lo
   errors.push(...bookErrors(content));
   errors.push(...boardErrors(content));
   errors.push(...roundErrors(content));
+  errors.push(...epilogErrors(content));
   for (const [id, d] of content.dialogs) errors.push(...dialogErrors(d, `content/dialogs/${id}.json`, content));
   return { content, errors };
 }

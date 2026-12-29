@@ -44,3 +44,30 @@ test("FA-E-79: Bedingungen und Effekte eines Epilogs zählen bei Flags und Verwe
     ["content.flag-never-set", FILE, "pictures.reihe.figures.0.shades.0.if: Flag „nie“ wird nirgends gesetzt"],
   ]);
 });
+
+test("FA-E-79: epilog.picture-missing je Schritt, dessen Bild es nicht gibt", () => {
+  const { errors } = load(epilog({ steps: [{ picture: "reihe", text: "Text" }, { picture: "fehlt", text: "Text" }, { picture: "constructor", text: "Text" }] }));
+  assert.deepEqual(errors.map(({ code, file, message }) => `${code} ${file} ${message.split(":")[0]}`), [`epilog.picture-missing ${FILE} steps.1`, `epilog.picture-missing ${FILE} steps.2`]);
+});
+
+test("FA-E-79: startEpilog mit einem unbekannten Epilog ist content.ref-missing", () => {
+  const { errors } = load(epilog(), (files) => { files[ROOM].onEnter = [{ type: "startEpilog", epilog: "fehlt" }]; });
+  assert.deepEqual(errors.map(({ code, file, message }) => [code, file, message]), [["content.ref-missing", ROOM, "onEnter.0: Epilog „fehlt“ gibt es nicht"]]);
+});
+
+/** Gespräch, das nur über den Epilog enden kann */
+const circle = (files) => {
+  files["content/dialogs/kreis.json"] = { schemaVersion: 1, id: "kreis", start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Hm." }], options: [{ id: "damals", text: "Damals?", effects: [{ type: "startEpilog", epilog: "abend" }], next: "a" }, { id: "tschuess", text: "Tschüss", if: { flag: "danach" }, end: true }] } } };
+};
+test("FA-E-79: Die Folgen zählen im Gespräch: Setzen sie das Flag für den Ausweg, ist es keine Falle", () => {
+  assert.deepEqual(codes(epilog({ after: [{ type: "setFlag", flag: "danach" }] }), circle), []);
+  const trapped = codes(epilog(), (files) => { circle(files); files[ROOM].onEnter = [{ type: "setFlag", flag: "danach" }]; });
+  assert.deepEqual(trapped, ["dialog.end-conditional content/dialogs/kreis.json"]);
+});
+
+test("FA-E-79: Ein Brett in den Folgen ginge mitten im Gespräch auf, board.in-scene", () => {
+  const board = { schemaVersion: 1, id: "tisch", pieces: { a: { text: "A" } }, places: [{ id: "p" }], solution: { p: { piece: "a" } }, after: "keep", solved: [], wrong: [] };
+  const def = epilog({ after: [{ type: "setFlag", flag: "danach" }, { type: "openBoard", board: "tisch" }] }), add = (files) => { files["content/boards/tisch.json"] = board; };
+  assert.deepEqual(codes(def, add), []);
+  assert.deepEqual(codes(def, (files) => { add(files); circle(files); }), [`board.in-scene ${FILE}`]);
+});

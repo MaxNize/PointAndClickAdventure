@@ -45,8 +45,9 @@ const DIALOG = "content/dialogs/", CUTSCENE = "content/cutscenes/";
 type Site = { file: string; where: string };
 type Follow = readonly [site: Site, list: string];
 
-/** Listen, die an einer Stelle gleich mitlaufen: „angekommen“ eines Zählers und die Listen einer Waage. `balanced` wartet nur in einem Gespräch auf dessen Ende. */
-const alongside = ({ counts, weighed }: Uses, cut: boolean): Follow[] => [
+/** Listen, die an einer Stelle gleich mitlaufen: „angekommen“ eines Zählers, die Folgen eines Epilogs und die Listen einer Waage. `balanced` wartet nur in einem Gespräch auf dessen Ende. */
+const alongside = ({ counts, weighed, refs }: Uses, cut: boolean): Follow[] => [
+  ...refs.flatMap((r): Follow[] => (r.kind === "epilog" ? [[r, `content/epilogs/${r.id}.json after`]] : [])),
   ...counts.flatMap((c): Follow[] => (c.type === "advance" ? [[c, `content/counters/${c.counter}.json arrived`]] : [])),
   ...weighed.flatMap((w): Follow[] => (w.type === "putOn" ? [[w, `content/scales/${w.scale}.json tooMuch`]] : [])),
   ...weighed.flatMap((w): Follow[] => (w.type !== "clearScale" && (cut || !w.file.startsWith(DIALOG)) ? [[w, `content/scales/${w.scale}.json balanced`]] : [])),

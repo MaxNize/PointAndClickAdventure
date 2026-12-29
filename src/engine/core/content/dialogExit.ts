@@ -1,7 +1,7 @@
 // Prüfung „Gespräch ohne Ausweg“ (NF-V-01, FA-E-46, Asset-Vertrag: Dialog). `dialog.no-end` sieht nur den Knotengraphen.
 // Hier zählen auch `if` und `lockedIf`: Führen in einem Spielstand nur noch Antworten im Kreis, endet das Gespräch nie,
 // und Speichern bleibt gesperrt. Gespielt wird wie in dialog/session.ts: Ist an einem Knoten nichts wählbar, endet es.
-import type { Condition, Counter, Cutscene, Dialog, Effect, Scale } from "../schema/index.ts";
+import type { Condition, Counter, Cutscene, Dialog, Effect, Epilog, Scale } from "../schema/index.ts";
 import { boardPrefix } from "../state/boards.ts";
 import { evalCondition, subConditions, type WorldState } from "../state/conditions.ts";
 import { counterFlag } from "../state/counters.ts";
@@ -12,8 +12,8 @@ import { isScaleEffect, putFacts, scaleMasks, withTooMuch } from "./scaleFacts.t
 
 type Option = NonNullable<Dialog["nodes"][string]["options"]>[number];
 type Cutscenes = ReadonlyMap<string, Pick<Cutscene, "steps">>;
-type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<Counter, "stations" | "arrived"> }>; scales: ReadonlyMap<string, { def: Scale }>; clocks: ReadonlyMap<string, unknown> };
-/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen, Handlungszähler, Waagen und Sanduhren, die es anstößt, und Höchstmengen seiner Gegenstände */
+type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<Counter, "stations" | "arrived"> }>; scales: ReadonlyMap<string, { def: Scale }>; clocks: ReadonlyMap<string, unknown>; epilogs: ReadonlyMap<string, { def: Pick<Epilog, "after"> }> };
+/** Was das Gespräch außer sich selbst kennt: Zwischensequenzen, Epiloge, Handlungszähler, Waagen und Sanduhren, die es anstößt, und Höchstmengen seiner Gegenstände */
 export type Around = Lists & { items: ReadonlyMap<string, { def: { maxCount?: number } }> };
 
 /** So viele Flags und Gegenstände spielt die Prüfung in allen Kombinationen durch (2^n Spielstände). */
@@ -34,8 +34,12 @@ function alwaysEnds(d: Dialog): Set<string> {
   return safe;
 }
 
+/** Name und Effekte einer Zwischensequenz oder eines Epilogs, die an der Stelle des Effekts laufen */
+const startedBy = (e: Effect, { cutscenes, epilogs }: Lists): [name: string, list?: readonly Effect[]] | undefined =>
+  (e.type === "startCutscene" ? [`cutscene ${e.cutscene}`, cutscenes.get(e.cutscene)?.steps] : e.type === "startEpilog" ? [`epilog ${e.epilog}`, epilogs.get(e.epilog)?.def.after] : undefined);
+
 /**
- * Effekte samt Zwischensequenzen an ihrer Stelle, nach `advance` dazu „angekommen“, falls das Flag der letzten Station gilt.
+ * Effekte samt Zwischensequenzen und Folgen eines Epilogs an ihrer Stelle, nach `advance` dazu „angekommen“, falls das Flag der letzten Station gilt.
  * Eine Waage bringt `tooMuch` mit, ihr `balanced` läuft erst nach dem Gespräch.
  * `open` bricht ab, was sich gegenseitig startet.
  */
@@ -45,7 +49,8 @@ function inline(effects: readonly Effect[], lists: Lists, open: readonly string[
     if (e.type === "if") return [{ ...e, then: inline(e.then, lists, open), else: inline(e.else ?? [], lists, open) }];
     const counter = e.type === "advance" ? lists.counters.get(e.counter)?.def : undefined;
     if (e.type === "advance" && counter?.arrived.length) return [e, { type: "if", cond: { flag: counterFlag(e.counter, counter.stations) }, then: enter(`counter ${e.counter}`, counter.arrived) }];
-    return e.type === "startCutscene" ? enter(`cutscene ${e.cutscene}`, lists.cutscenes.get(e.cutscene)?.steps) : [e];
+    const started = startedBy(e, lists);
+    return started ? enter(...started) : [e];
   };
   return effects.flatMap((e) => (isScaleEffect(e) ? withTooMuch(e, lists.scales, (list, name) => enter(name, list)) : expand(e)));
 }

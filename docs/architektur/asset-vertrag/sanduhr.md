@@ -39,7 +39,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `startClo
 | gehen, überlegen, Kontextmenü, Gegenstand in der Hand | läuft |
 | Effekt `wait`, Wege und Animationen in einer Handlung | läuft |
 | offenes [lesbares Buch](buch.md) oder [Brett](brett.md) | läuft |
-| Gespräch, Zwischensequenz | steht |
+| Gespräch, Zwischensequenz, [Epilog](epilog.md) | steht |
 | einzelner Satz (`say`) | steht, `runs` bleibt an: Der Sand rieselt im Bild weiter |
 | Pause, Hilfe, Grafik, Rezeptbuch und Türfahrt der 3D-Fassung | steht |
 | verdeckter Browser-Tab | steht. Danach zählt das erste Bild höchstens 50 ms |
