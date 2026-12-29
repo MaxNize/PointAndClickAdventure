@@ -6,10 +6,10 @@ import { playArea } from "../app/playArea.ts";
 import type { Actors } from "../world/actorTypes.ts";
 import type { WorldContext } from "../world/context.ts";
 import type { SpeechScene } from "./bindSpeech3D.ts";
-import { BUBBLE, bubblePlace, bubbleScale, clearOf, covered, fewestLines, overHeads, widthOver, type Block } from "./project.ts";
+import { BUBBLE, bubblePlace, bubbleScale, clearOf, covered, fewestLines, overHeads, SIGN, widthOver, type Block } from "./project.ts";
 
-/** Knöpfe und Inventar */
-export const BUTTONS = ".toolbar, .help-button, .inventory";
+/** Knöpfe, Rezeptbuch und Inventar: alles, was beim Spielen fest am oberen Rand steht */
+export const BUTTONS = ".toolbar, .help-button, .recipe-book-button, .inventory";
 /** Was davon gerade zu sehen ist, in Punkten der Spielfläche */
 export function blocksIn(root: Element | null, which = BUTTONS): Block[] {
   return [...(root?.querySelectorAll(which) ?? [])].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => {
@@ -28,7 +28,7 @@ export const headsOf = (scene: SpeechScene, speaker: string, seen: unknown) => (
 
 type Size = { width: number; height: number };
 /** Rand ringsum und oberster Platz, dort mit etwas mehr für das Namensschild */
-const edges = (view: Size) => { const edge = 14 * bubbleScale(view) + 6; return { edge, roof: edge + 22 * bubbleScale(view) }; };
+const edges = (view: Size) => { const edge = 14 * bubbleScale(view) + 6; return { edge, roof: edge + SIGN * bubbleScale(view) }; };
 /** Lage der Blase über `head`, frei von Köpfen und Knöpfen */
 export function freePlace(head: { x: number; y: number }, size: Size, heads: readonly { x: number; y: number }[], blocks: readonly Block[], view: Size): { left: number; top: number } {
   const { edge, roof } = edges(view);
