@@ -32,7 +32,7 @@ type Lock = { path: Path; width: number; thick: number; size: Size; steps: numbe
 const ROOT = 0.16, TIP = 0.6;
 function grow(net: Net, { path, width, thick, size, steps, id, slim, born, glint, length, core }: Lock): void {
   strand(net, { ring: RINGS[size], steps, length, id, open: size === "fine", paint: net.paint }, (k) => {
-    const t = k / steps, along = path(Math.min(1, t + 0.012)).sub(path(Math.max(0, t - 0.012))).normalize(), body = mix(born, 1, smooth(0, 0.3, t));
+    const t = k / steps, along = path(Math.min(1, t + 0.012)).sub(path(Math.max(0, t - 0.012))).normalize(), body = mix(born, 1, smooth(0, size === "wide" || size === "under" ? 0.15 : 0.3, t));
     const half = width * 0.5 * body * Math.max(0.014, 1 - smooth(slim, 1.02, t) ** 1.25), high = thick * body * Math.max(0.05, 1 - smooth(0.62, 1.02, t));
     const upAt = (q: Vector3): Vector3 => { const out = (core ? q.clone().sub(core) : v3(q.x, Math.max(0, q.y - MID) * 1.05, q.z - DEEP)).normalize(); return out.addScaledVector(along, -out.dot(along)).normalize(); };
     const corner = (a: number, b: number) => {
@@ -88,17 +88,19 @@ const handOf = (net: Net, next: () => number): Hand => ({ add: (l) => grow(net, 
 const LIGHT = -0.3;
 function top({ add, between, id }: Hand): void {
   // Unterlage: Sie schließt die Kuppel, man sieht sie nur in den Lücken
-  const LOW = 19;
-  for (let i = 0; i < LOW; i++) { const turn = mix(-1.4, 1.4, i / (LOW - 1)); add({ path: combed({ turn, from: 0.004 + (i % 2) * 0.003, layer: -0.0035, rise: 0.004 * Math.cos(turn), sway: 0, spread: turn * 0.16, id: id() }), width: 0.036, thick: 0.003, size: "under", born: 0.75, slim: 0.86, steps: 12 }); }
+  const LOW = 27;
+  for (let i = 0; i < LOW; i++) { const turn = mix(-1.4, 1.4, i / (LOW - 1)); add({ path: combed({ turn, from: 0.002 + ((i * 7) % 5) * 0.0021, layer: -0.0025, rise: 0.0085 * Math.cos(turn) ** 2, sway: 0, spread: turn * 0.16, id: id() }), width: 0.032, thick: 0.003, size: "under", born: 0.3, slim: 0.86, steps: 14 }); }
+  // Flaum am Ansatz: kurze, spitze Härchen, die vor der ersten Reihe aus der Haut kommen
+  for (let i = 0; i < 26; i++) { const turn = mix(-1.2, 1.2, (i + between(0.1, 0.9)) / 26); add({ path: combed({ turn, from: between(-0.0075, -0.001), layer: between(-0.0045, -0.0015), rise: 0.004 * Math.cos(turn), sway: between(-0.006, 0.006), spread: turn * 0.2, end: between(0.16, 0.27), id: id() }), width: between(0.0032, 0.0062), thick: 0.0018, size: "under", born: 0.12, slim: 0.35, steps: 7 }); }
   // Breite Bahnen, jede beginnt an anderer Stelle: So wird der Ansatz weich statt gerade
   const WIDE = [-1.36, -1.17, -0.99, -0.8, -0.62, -0.46, -0.13, 0.05, 0.22, 0.4, 0.57, 0.75, 0.93, 1.12, 1.32] as const;
   for (const [i, turn] of WIDE.entries()) {
     const rise = (0.0125 + between(-0.003, 0.004)) * Math.cos(turn) ** 2, layer = 0.0012 + (i % 2) * 0.0022, own = { turn: turn + between(-0.03, 0.03), layer, rise, spread: turn * 0.13, id: id() };
-    add({ path: combed({ ...own, from: between(-0.004, 0.003), sway: between(-0.005, 0.005) }), width: between(0.025, 0.033), thick: 0.0062, size: "wide", born: 0.3, slim: 0.72, steps: 18, glint: between(-0.2, 0.2) });
-    for (let k = 0; k < 2; k++) add({ path: combed({ ...own, turn: own.turn + (k ? 1 : -1) * between(0.05, 0.12), from: between(-0.006, 0.008), layer: layer + between(0.0018, 0.0042), rise: rise * between(0.85, 1.25), sway: between(-0.008, 0.008), end: between(0.6, 1), kick: between(0, 0.004) }), width: between(0.0085, 0.0145), thick: 0.0045, size: "mid", born: 0.2, slim: 0.45, steps: 15, glint: between(-0.26, 0.26) });
+    add({ path: combed({ ...own, from: between(-0.004, 0.003), sway: between(-0.005, 0.005) }), width: between(0.025, 0.033), thick: 0.0062, size: "wide", born: 0.14, slim: 0.72, steps: 18, glint: between(-0.2, 0.2) });
+    for (let k = 0; k < 2; k++) add({ path: combed({ ...own, turn: own.turn + (k ? 1 : -1) * between(0.05, 0.12), from: between(-0.006, 0.008), layer: layer + between(0.0012, 0.003), rise: rise * between(0.82, 1), sway: between(-0.008, 0.008), end: between(0.6, 1), kick: between(-0.002, 0.0015) }), width: between(0.0085, 0.0145), thick: 0.0045, size: "mid", born: 0.2, slim: 0.45, steps: 15, glint: between(-0.26, 0.26) });
   }
   // Einzelne schmale Haare kreuzen die Bahnen
-  for (let i = 0; i < 12; i++) { const turn = between(-1.15, 1.15); if (Math.abs(turn - LIGHT) > 0.09) add({ path: combed({ turn, from: between(-0.004, 0.004), layer: between(0.006, 0.009), rise: 0.012 * Math.cos(turn) ** 2, sway: between(-0.014, 0.014), spread: turn * 0.1, end: between(0.45, 0.85), kick: between(0.002, 0.008), id: id() }), width: between(0.0032, 0.0052), thick: 0.0026, size: "mid", born: 0.2, slim: 0.4, steps: 13, glint: between(-0.2, 0.2) }); }
+  for (let i = 0; i < 12; i++) { const turn = between(-1.15, 1.15); if (Math.abs(turn - LIGHT) > 0.09) add({ path: combed({ turn, from: between(-0.004, 0.004), layer: between(0.0035, 0.0055), rise: 0.0115 * Math.cos(turn) ** 2, sway: between(-0.014, 0.014), spread: turn * 0.1, end: between(0.45, 0.85), kick: between(-0.002, 0.002), id: id() }), width: between(0.0032, 0.0052), thick: 0.0026, size: "mid", born: 0.2, slim: 0.4, steps: 13, glint: between(-0.2, 0.2) }); }
 }
 /** Unter der Linie von der Schläfe zum Knoten fällt das Haar lose. Ungleich lang, die Spitzen drehen sich ein wenig nach außen */
 function rear({ add, between, id }: Hand): void {
@@ -152,8 +154,8 @@ function knot({ add, between }: Hand): void {
 function lightLock({ add, id }: Hand): void {
   const own = { layer: 0.0062, spread: LIGHT * 0.13, id: id() };
   add({ path: combed({ ...own, turn: LIGHT, from: -0.003, rise: 0.0145, sway: 0.003 }), width: 0.0165, thick: 0.0062, size: "wide", born: 0.22, slim: 0.8, steps: 22 });
-  add({ path: combed({ ...own, turn: LIGHT + 0.065, from: 0.003, layer: 0.0076, rise: 0.0166, sway: -0.005, end: 0.82, kick: 0.002 }), width: 0.0065, thick: 0.004, size: "mid", born: 0.2, slim: 0.4, steps: 16 });
-  add({ path: combed({ ...own, turn: LIGHT - 0.075, from: 0.001, layer: 0.0074, rise: 0.015, sway: 0.007, end: 0.6, kick: 0.004 }), width: 0.005, thick: 0.0034, size: "mid", born: 0.2, slim: 0.4, steps: 14 });
+  add({ path: combed({ ...own, turn: LIGHT + 0.06, from: 0.003, layer: 0.0048, rise: 0.0132, sway: -0.002, end: 0.82, kick: -0.002 }), width: 0.0065, thick: 0.004, size: "mid", born: 0.2, slim: 0.4, steps: 16 });
+  add({ path: combed({ ...own, turn: LIGHT - 0.075, from: 0.001, layer: 0.0052, rise: 0.0125, sway: 0.004, end: 0.6, kick: -0.001 }), width: 0.005, thick: 0.0034, size: "mid", born: 0.2, slim: 0.4, steps: 14 });
   add({ path: turnAround(v3(0.75, 0.8, -0.1), 2.3, 0.0085, 0.2), core: KNOT, width: 0.0075, thick: 0.0046, size: "mid", born: 0.5, slim: 0.8, steps: 16 });
   add({ path: tailAt(-3, 3, -3, 2), width: 0.0075, thick: 0.0058, size: "mid", born: 0.5, slim: 0.4, steps: 14 });
 }
