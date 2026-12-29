@@ -68,6 +68,7 @@ test("FA-E-74: Tauschen nur, wenn die andere dorthin passt, sonst wird sie frei"
   assert.deepEqual([g.laid().a, g.laid().c], ["s1", undefined], "Von der Ablage auf einen belegten Platz");
   g.put("c", "s3"); g.put("c", "s1");
   assert.deepEqual([g.laid().c, g.laid().a, g.refused()], ["s1", undefined, undefined], "a passt nicht auf s3");
+  assert.deepEqual([...g.rt.state.flags].filter((f) => f.startsWith("board.")), ["board.ablage.at.c.s1"], "Bedingungen lesen dasselbe");
   const both = open(plan({ places: ["s1", "s2", "s3"].map((id) => ({ id, accepts: ["a", "b", "c", "d"] })) }, false));
   both.put("a", "s1"); both.put("b", "s2"); both.put("a", "s2");
   assert.deepEqual([both.laid().a, both.laid().b], ["s2", "s1"]);

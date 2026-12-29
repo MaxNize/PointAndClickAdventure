@@ -35,6 +35,7 @@
     "e2e": "node e2e/play.mjs",
     "e2e:start": "node e2e/start.mjs",
     "e2e:brett": "node e2e/board.mjs",
+    "e2e:karte": "node e2e/planBoard.mjs",
     "e2e:unterpfad": "node e2e/unterpfad.mjs",
     "e2e:ziele": "node e2e/targets.mjs",
     "e2e:effekte": "node e2e/effekte.mjs",
