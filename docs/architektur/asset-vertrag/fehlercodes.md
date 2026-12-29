@@ -84,7 +84,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `clock.never-stopped` | Warnung: Eine Sanduhr wird gestartet, aber nirgends mit `stopClock` angehalten. Sie liefe immer ab. Zählt nicht als Fehler (FA-E-65) |
 | `board.solution-invalid` | Plätze und Lösung eines Bretts passen nicht zusammen: Platz oder Stück unbekannt, Platz-`id` doppelt, ein Stück auf mehreren Plätzen oder `turn` nicht kleiner als `turns` (FA-E-62, FA-E-68) |
 | `board.effect-inside` | `needs.else` eines Bretts oder `wrong` ohne `after: "end"` enthält einen Effekt, der bei offenem Brett nicht geht. Erlaubt sind `say`, `wait`, `setFlag`, `clearFlag`, `face`, `playAnimation` und `if` (FA-E-68) |
-| `board.in-scene` | `openBoard` in einem Gespräch oder einer Zwischensequenz, auch über „angekommen“ eines Zählers oder die Listen einer Waage. Es gehört in die Liste dahinter (FA-E-68) |
+| `board.in-scene` | `openBoard` in einem Gespräch oder einer Zwischensequenz, auch über „angekommen“ eines Zählers oder die Listen einer Waage und über einen Raumwechsel in der Sequenz (`onEnter` des Zielraums, dort steht dann die Meldung). Es gehört in die Liste dahinter (FA-E-68) |
 | `board.incomplete` | Laufzeit: `confirmBoard`, solange auf dem Brett noch etwas fehlt. Kein Fehler wird gezählt, und die Meldung sagt nicht, was fehlt (FA-E-62) |
 | `board.piece-unknown` | Laufzeit: `place` oder `turnPiece` mit einem Stück, das das offene Brett nicht hat. Der Zustand bleibt unverändert (FA-E-68) |
 | `board.place-unknown` | Laufzeit: `place` auf einen Platz, den das offene Brett nicht hat. Der Zustand bleibt unverändert (FA-E-68) |

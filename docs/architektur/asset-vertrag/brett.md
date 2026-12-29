@@ -43,6 +43,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `openBoar
 
 Verschieben und Drehen kosten nie etwas. Ohne `reset` läuft nach `limit.effects` bei weiteren Fehlern wieder `wrong`.
 
+**`limit.count` ohne `reset` nach einer Veröffentlichung nicht senken.** Hat ein alter Spielstand schon so viele Fehler, laufen `limit.effects` dort nie. Mit `reset: true` laufen sie beim nächsten Fehler.
+
 ## Zur Laufzeit
 
 - `openBoard` hält die Effektliste an, bis das Brett zu ist und seine Folgen fertig sind.
@@ -69,6 +71,15 @@ Unten liegt eine Ablage mit den freien Stücken als Papierstreifen, dahinter ble
 - Spricht jemand, beendet ein Klick den Satz.
 - **Die Ansicht verrät nichts:** Weder Farbe noch Klang noch ein Text für Vorleser unterscheidet richtig von falsch. Das sagen nur die Effekte.
 - Nach einer Tür erscheint das Brett in 3D erst, wenn die Fahrt vorbei ist.
+
+## Prüfungen
+
+| Code | Wann |
+|---|---|
+| `board.solution-invalid` | Lösung, Plätze und Stücke passen nicht zusammen: etwas ist unbekannt oder doppelt, oder `turn` ist nicht kleiner als `turns` |
+| `board.effect-inside` | `needs.else`, oder `wrong` ohne `after: "end"`, enthält etwas anderes als `say`, `wait`, `setFlag`, `clearFlag`, `face`, `playAnimation` und `if`. Diese Listen laufen bei offenem Brett |
+| `board.in-scene` | `openBoard` läuft in einem Gespräch oder einer Zwischensequenz, auch über einen Raumwechsel in der Sequenz. Es gehört dahinter |
+| `content.ref-missing` | `openBoard` oder `resetBoard` nennt ein Brett, das es nicht gibt, oder kein Raum hat alle Klickziele aus `at` |
 
 ## Fehler zur Laufzeit
 

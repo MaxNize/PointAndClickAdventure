@@ -164,7 +164,7 @@ classDiagram
     Runtime ..> ContentIndex : createRuntime liest
     Runtime ..> Command : dispatch prüft
     Runtime ..> CommandContext : je Befehl
-    CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip und choose
+    CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip, choose, Befehle an Buch und Brett
     CommandContext ..> SavedState : save prüft Ruhezustand (sonst save.busy) und Inhalt (checkSavedState, state.*), schreibt in saveStore
     GameState ..> SavedState : toSavedState, Inventar in Inventar-Reihenfolge
     CommandContext ..> SavedState : load im Ruhezustand, sonst load.busy, prüft (state.*), übernimmt, meldet zuletzt roomEntered
