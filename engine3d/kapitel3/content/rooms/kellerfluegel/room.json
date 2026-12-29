@@ -1,34 +1,40 @@
 {
   "schemaVersion": 1,
   "id": "kellerfluegel",
-  "parts": {
-    "k3-labortuer": { "visibleIf": { "flag": "kapitel3.begonnen" } },
-    "k3-gang-hinaus": { "visibleIf": { "flag": "kapitel3.begonnen" } }
-  },
+  "parts": { "k3-fackel-keller": { "visibleIf": { "flag": "kapitel3.begonnen" } } },
   "hotspots": {
-    "hotspot-labortuer": {
-      "name": "Letzte Tür",
-      "walkTo": { "x": 190, "y": 900 },
-      "facing": "left",
-      "exit": {
-        "room": "kellerraum",
-        "spawn": "start",
-        "if": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
-        "else": [{ "type": "say", "text": "Da nicht. Nicht heute Nacht." }]
+    "hotspot-tuer": {
+      "visibleIf": { "flag": "kapitel3.begonnen" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die letzte Tür." }],
+        "use": [{ "type": "say", "text": "Einfach hineingehen." }],
+        "open": [{ "type": "say", "text": "Einfach hineingehen." }]
       },
-      "verbs": { "look": [{ "type": "say", "text": "Die letzte Tür." }] }
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
+            "then": [{ "type": "changeRoom", "room": "kellerraum", "spawn": "start" }],
+            "else": [{ "type": "say", "text": "Da nicht. Nicht heute Nacht." }]
+          }
+        ]
+      }
     },
-    "hotspot-gang-hinaus": {
-      "name": "Gang geradeaus",
-      "walkTo": { "x": 900, "y": 260 },
-      "facing": "back",
+    "hotspot-muendung-mitte": {
+      "verbs": { "look": [{ "type": "say", "text": "Von dort kommt Wind." }] },
       "exit": {
-        "room": "rampe",
-        "spawn": "start",
-        "if": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.geloest" }] },
-        "else": [{ "type": "say", "text": "Dort geht es hinaus. Noch nicht." }]
-      },
-      "verbs": { "look": [{ "type": "say", "text": "Von dort kommt Wind." }] }
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.geloest" }] },
+            "then": [{ "type": "changeRoom", "room": "rampe", "spawn": "start" }],
+            "else": [{ "type": "say", "text": "Dort geht es hinaus. Noch nicht." }]
+          }
+        ]
+      }
     },
     "hotspot-treppe": {
       "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinauf in die Halle." }] },

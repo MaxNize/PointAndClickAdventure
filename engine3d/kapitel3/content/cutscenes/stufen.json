@@ -26,6 +26,7 @@
             { "flag": "k2.r08.splitter" },
             { "flag": "k2.r09.splitter" },
             { "flag": "k2.r10.splitter" },
+            { "flag": "k2.r10.teil1.splitter" },
             { "flag": "k3.r01.splitter" },
             { "flag": "k3.r02.splitter" },
             { "flag": "k3.r03.splitter" }
@@ -58,6 +59,7 @@
             { "flag": "k2.r08.splitter" },
             { "flag": "k2.r09.splitter" },
             { "flag": "k2.r10.splitter" },
+            { "flag": "k2.r10.teil1.splitter" },
             { "flag": "k3.r01.splitter" },
             { "flag": "k3.r02.splitter" },
             { "flag": "k3.r03.splitter" }
@@ -90,6 +92,7 @@
             { "flag": "k2.r08.splitter" },
             { "flag": "k2.r09.splitter" },
             { "flag": "k2.r10.splitter" },
+            { "flag": "k2.r10.teil1.splitter" },
             { "flag": "k3.r01.splitter" },
             { "flag": "k3.r02.splitter" },
             { "flag": "k3.r03.splitter" }
@@ -122,6 +125,7 @@
             { "flag": "k2.r08.splitter" },
             { "flag": "k2.r09.splitter" },
             { "flag": "k2.r10.splitter" },
+            { "flag": "k2.r10.teil1.splitter" },
             { "flag": "k3.r01.splitter" },
             { "flag": "k3.r02.splitter" },
             { "flag": "k3.r03.splitter" },

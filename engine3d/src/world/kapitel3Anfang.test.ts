@@ -13,15 +13,15 @@ import { loadGame } from "./loadGame.ts";
 const game = loadGame(GAMES.kapitel3), below = loadGame(GAMES.kapitel2), uses = collectUses(game.content);
 const numbered = (chapter: number, last: number) => Array.from({ length: last }, (_, i) => `k${chapter}.r${String(i + 1).padStart(2, "0")}.splitter`);
 /** Diese Namen nie ändern: Kapitel 3 zählt sie, und ein umbenanntes Flag fällt sonst niemandem auf. */
-const SPLITTERS = [...numbered(1, 8), ...numbered(2, 10), ...numbered(3, 3)];
+const SPLITTERS = [...numbered(1, 8), ...numbered(2, 10), "k2.r10.teil1.splitter", ...numbered(3, 3)];
 const RESCUES = ["dominae", "fall", "fortuna", "gloria", "honor", "placere", "plus", "regina", "salus", "semper", "venia"].map((n) => `rettung.${n}`);
 const OTHERS = ["kapitel1.begonnen", "rezeptbuch.erhalten", "vorlesung.vorbei", "k2.gedicht.gelesen", "k2.anwesen.angebot"];
 /** Gesetzt im Spiel selbst. Der Anfang der Schicht zählt nicht, der schreibt nur ab. */
 const played = new Set(uses.flagsSet.filter(({ file, where }) => !(file.endsWith("rooms/zitat/room.json") && where.startsWith("onEnter.0."))).map(({ flag }) => flag));
 const start = game.layer!.start;
 
-test("FA-E-52: Die 32 Flags, die Kapitel 3 auswertet, setzt noch jemand", () => {
-  assert.equal(SPLITTERS.length + RESCUES.length, 32);
+test("FA-E-52: Die 33 Flags, die Kapitel 3 auswertet, setzt noch jemand", () => {
+  assert.equal(SPLITTERS.length + RESCUES.length, 33);
   assert.ok(played.size < new Set(uses.flagsSet.map(({ flag }) => flag)).size, "Der Anfang der Schicht ist abgezogen");
   assert.deepEqual([...SPLITTERS, ...RESCUES, ...OTHERS].filter((flag) => !played.has(flag) && flag !== "kapitel1.begonnen"), []);
 });
