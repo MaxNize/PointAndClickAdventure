@@ -18,7 +18,7 @@ test("FA-E-52: Kapitel 2 lädt über Kapitel 1 und dem Prolog ohne Fehler, der L
   assert.deepEqual([failure ?? null, errors], [null, []]);
 });
 
-test("FA-E-52: Jeder Weg durch Kapitel 2 endet wie beschrieben", async (t) => {
+test("FA-E-83: Jeder Weg durch Kapitel 2 endet wie beschrieben", async (t) => {
   assert.ok(WAYS.length >= 5);
   for (const { name, way } of WAYS) await t.test(name, () => {
     const { failure, errors } = playWay(game, way);
@@ -26,7 +26,7 @@ test("FA-E-52: Jeder Weg durch Kapitel 2 endet wie beschrieben", async (t) => {
   });
 });
 
-test("FA-E-52: Auf jedem Weg durch Kapitel 2 gilt nach jedem Schritt genau eine Zeit, und zwar eine des Kapitels", () => {
+test("FA-E-83: Auf jedem Weg durch Kapitel 2 gilt nach jedem Schritt genau eine Zeit, und zwar eine des Kapitels", () => {
   const out: string[] = [];
   for (const { name, way } of WAYS) playWay(game, way, ({ flags }, step) => {
     const times = flags.filter((f) => f.startsWith("zeit."));
