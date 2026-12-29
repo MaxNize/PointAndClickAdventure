@@ -7,7 +7,7 @@ import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { withStandIns } from "../content/standInSvg.ts";
 import { loadGame } from "./loadGame.ts";
-import { PRUEFSPIEL } from "./pruefspiel.ts";
+import { addPruefspiele, PRUEFSPIEL, PRUEFSPIEL_OBEN, PRUEFSPIELE } from "./pruefspiel.ts";
 
 const DEMO_ROOMS = ["buehne", "foyer", "galerie", "maschinenraum", "werkstatt"];
 const read = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
@@ -87,12 +87,15 @@ test("FA-E-52: der Browser legt Kapitel 1 über den Prolog wie Node, Inhalt und 
   assert.ok(node.worlds.has("zimmer") && node.worlds.has("lehrgang") && !node.own.has("zimmer") && node.own.has("lehrgang"));
 });
 
-test("FA-E-52: der Browser legt auch drei Ebenen übereinander wie Node", () => {
-  const browser = inVite({ GAME: "pruefspiel" }, { pruefspiel: { ...PRUEFSPIEL, title: "Prüfspiel" } }), node = loadGame(PRUEFSPIEL);
-  assert.deepEqual([browser.errors, browser.issues, node.errors, node.issues], [[], [], [], []]);
-  assert.deepEqual(browser.files, node.world.files);
-  assert.deepEqual(withStandIns(browser.content), withoutWay(node.files));
-  assert.deepEqual(browser.layer, node.layer);
-  assert.deepEqual(new Map(browser.origins.map(([room, own]) => [room, new Map(own)])), node.world.origins);
-  assert.ok(["waage", "pruefspiel-krug"].every((id) => node.world.origins.get("zimmer")!.has(`assets.${id}`)));
+test("FA-E-52: der Browser legt auch drei und vier Ebenen übereinander wie Node", () => {
+  addPruefspiele();
+  for (const [id, game, things] of [["pruefspiel", PRUEFSPIEL, ["waage", "pruefspiel-krug"]], ["pruefspiel-oben", PRUEFSPIEL_OBEN, ["waage", "pruefspiel-krug", "pruefspiel-schale"]]] as const) {
+    const browser = inVite({ GAME: id }, PRUEFSPIELE), node = loadGame(game);
+    assert.deepEqual([browser.errors, browser.issues, node.errors, node.issues], [[], [], [], []], id);
+    assert.deepEqual(browser.files, node.world.files, id);
+    assert.deepEqual(withStandIns(browser.content), withoutWay(node.files), id);
+    assert.deepEqual(browser.layer, node.layer);
+    assert.deepEqual(new Map(browser.origins.map(([room, own]) => [room, new Map(own)])), node.world.origins, id);
+    assert.ok(things.every((thing) => node.world.origins.get("zimmer")!.has(`assets.${thing}`)), id);
+  }
 });

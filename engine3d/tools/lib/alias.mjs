@@ -27,8 +27,8 @@ export function packageDir(name) {
 
 /** Das gewählte Spiel (`GAME`). `CONTENT_DIR` und `WORLD_DIR` zeigen für Tests auf andere Ordner. */
 export const GAME = gameOf(process.env), CONTENT_DIR = GAME.content, WORLD_DIR = GAME.world;
-/** Die Spiele unter einer Schicht (docs/vertrag/schicht.md): `@base…` ist das gleich darunter, `@bottom…` das unter diesem. */
-const [BASE, BOTTOM] = stackOf(GAME).reverse().slice(1);
+/** Die Spiele unter einer Schicht (docs/vertrag/schicht.md): `@base…` ist das gleich darunter, `@bottom…` das unter diesem, `@ground…` das dritte darunter. */
+const [BASE, BOTTOM, GROUND] = stackOf(GAME).reverse().slice(1);
 /** Fehlt eine Ebene, zeigen ihre Aliase auf einen Ort, den es nicht gibt. Vite sammelt dort nichts ein. */
 const NOWHERE = "ohne-schicht";
 
@@ -40,6 +40,8 @@ export const ALIAS = {
   "@baseWorld": path.resolve(ROOT, BASE?.world ?? `${NOWHERE}/world3d`),
   "@bottomContent": path.resolve(ROOT, BOTTOM?.content ?? `${NOWHERE}/content`),
   "@bottomWorld": path.resolve(ROOT, BOTTOM?.world ?? `${NOWHERE}/world3d`),
+  "@groundContent": path.resolve(ROOT, GROUND?.content ?? `${NOWHERE}/content`),
+  "@groundWorld": path.resolve(ROOT, GROUND?.world ?? `${NOWHERE}/world3d`),
   "@game": path.join(ROOT, GAME.extras ?? "src/world/noExtras.ts"),
 };
 

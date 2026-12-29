@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "zimmer",
+  "parts": { "pruefspiel-schale": { "visibleIf": { "flag": "pruefspiel-oben.schale" } } },
+  "inheritedParts": { "pruefspiel-krug": { "visibleIf": { "not": { "flag": "pruefspiel-oben.begonnen" } } } },
+  "hotspots": {
+    "hotspot-tuer-korridor": {},
+    "hotspot-pruefspiel-schale": { "name": "Schale", "walkTo": { "x": 850, "y": 285 }, "verbs": { "look": [{ "type": "say", "text": "Eine Schale." }] } }
+  }
+}
