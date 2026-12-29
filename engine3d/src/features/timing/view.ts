@@ -33,10 +33,14 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
   /** Spiele an denselben Knoten teilen sich ein Aussehen. */
   const keyOf = ({ look, nodes }: TimingView) => JSON.stringify([look, nodes]);
   for (const [id, spec] of specs) {
-    if (looks.has(keyOf(spec))) continue;
-    const look = LOOKS[spec.look]({ node: (name) => room.node(name), library: stage.library(room.id) }, spec.nodes);
-    if (!look) console.error(`room3d.timing-node: Zum Zeitspiel „${id}“ fehlen Knoten in „${room.id}“`);
-    looks.set(keyOf(spec), look);
+    const key = keyOf(spec);
+    if (!looks.has(key)) {
+      const look = LOOKS[spec.look]({ node: (name) => room.node(name), library: stage.library(room.id) }, spec.nodes);
+      if (!look) console.error(`room3d.timing-node: Zum Zeitspiel „${id}“ fehlen Knoten in „${room.id}“`);
+      looks.set(key, look);
+    }
+    // Was hier fehlt, zeigt die schlichte Ansicht der Oberfläche (App3D.tsx).
+    if (looks.get(key)) room.ownTimings.add(id);
   }
   let play: Play | undefined, clock = host.clock;
 
@@ -107,6 +111,6 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
       }
     },
     reset() { camera.reset(); if (!current()) leave(); },
-    dispose() { off(); leave(); for (const look of looks.values()) look?.dispose(); },
+    dispose() { off(); leave(); for (const [id] of specs) room.ownTimings.delete(id); for (const look of looks.values()) look?.dispose(); },
   };
 }

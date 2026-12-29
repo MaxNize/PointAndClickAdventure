@@ -30,7 +30,7 @@ export function kitchen(specs = { takt: { foam: 4 }, ruf: { foam: 3 } } as Recor
   const refresh = () => { for (const [key, { root }] of people) if (key !== "player") root.visible = !gone.has(key); };
   marks.onChange(refresh);
   const drives = { thin: new Map<string, number>(), phase: () => ({ turns: 0.5, level: 1, epoch: 0 }), steer(phase: string, lead?: () => { turns: number }) { if (lead) steered.set(phase, lead); else steered.delete(phase); } };
-  const room = { id: "kueche", node: (n: string) => nodes.get(n), drives, frame: { toWorld: ([x, y]: [number, number], h: number) => new Vector3(x * METERS_PER_UNIT, h, y * METERS_PER_UNIT) }, group: new Group(), world: { timings: TIMINGS, phases: { blubbern: { rpm: 30 } }, cameras: { nah: { position: [0, 1, 3], target: [0, 1, 0], fov: 30 } } } } as unknown as StageRoom;
+  const room = { id: "kueche", node: (n: string) => nodes.get(n), drives, frame: { toWorld: ([x, y]: [number, number], h: number) => new Vector3(x * METERS_PER_UNIT, h, y * METERS_PER_UNIT) }, group: new Group(), ownTimings: new Set<string>(), world: { timings: TIMINGS, phases: { blubbern: { rpm: 30 } }, cameras: { nah: { position: [0, 1, 3], target: [0, 1, 0], fov: 30 } } } } as unknown as StageRoom;
   const src = fakeSource(specs as never), host = { clock: 0 }, desk = createDesk(() => ({ position: new Vector3(0, 0, 9), target: new Vector3(), fov: 40 }));
   const ctx = { host, actor: (key: string) => people.get(key), stage: { active: room, library: () => ({ get: () => new MeshBasicNodeMaterial() }), marks } } as unknown as ViewContext;
   const made = createTimingView(ctx, desk, room, src);
@@ -38,7 +38,7 @@ export function kitchen(specs = { takt: { foam: 4 }, ruf: { foam: 3 } } as Recor
   /** So viele Bilder im Menü: Die Spieluhr steht. */
   const pause = (frames = 60) => { for (let i = 0; i < frames; i++) { made?.update(); desk.update(0.05); } return desk.update(0.05); };
   const wait = (sec: number) => { for (let t = 0; t < sec; t += 0.05) step(); };
-  return { made, src, step, pause, wait, desk, drives, steered, marks: () => [...marks.names], pot, paddle, people, nodes, gone, refresh };
+  return { made, room, src, step, pause, wait, desk, drives, steered, marks: () => [...marks.names], pot, paddle, people, nodes, gone, refresh };
 }
 
 const foamOf = (k: ReturnType<typeof kitchen>) => k.pot.getObjectByName("zeitspiel-schaum") as Mesh;

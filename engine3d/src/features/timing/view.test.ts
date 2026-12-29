@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { drawnIn, lagOf } from "../../world/timingStamp.ts";
 import { callName, createTimingCalls, timingCalls } from "./calls.ts";
 import { timingSource } from "./source.ts";
 import { kitchen, ROUND, TIMINGS } from "./testKitchen.ts";
@@ -106,6 +107,18 @@ test("FA-E-63: Fehlt das Rührholz, meldet die Konsole es einmal mit Code, und d
   assert.match(String(log.mock.calls[0]!.arguments[0]), /^room3d\.timing-node: /);
   k.src.open = openBeat(ROUND); k.step();
   assert.deepEqual([k.desk.owner, k.steered.size, k.paddle.visible], [undefined, 0, true]);
+});
+
+test("FA-E-63, FA-E-64: Steht das Aussehen nicht, bleibt die schlichte Ansicht, und der Klick zählt ohne Verschiebung", (t) => {
+  t.mock.method(console, "error", () => undefined);
+  const shown = ({ room }: ReturnType<typeof kitchen>) => ["takt", "ruf", "gibt-es-nicht"].map((id) => [drawnIn(room, id), lagOf(room, id)]);
+  const none = [[false, 0], [false, 0], [false, 0]], k = kitchen();
+  assert.deepEqual(shown(k), [[true, 20], [true, 20], [false, 0]]);
+  k.made!.dispose();
+  assert.deepEqual(shown(k), none, "nach dem Abbau");
+  assert.deepEqual(shown(kitchen(undefined, "stein")), none, "ohne Rührholz im Modell");
+  assert.deepEqual(shown(kitchen({ ruf: { foam: 3 } })), [[false, 0], [true, 20], [false, 0]], "nur was der Kern kennt");
+  assert.match(readFileSync(new URL("../../App3D.tsx", import.meta.url), "utf8"), /=> drawnIn\(ctx\.stage\.active, timing\)/, "die Oberfläche fragt danach");
 });
 
 test("FA-E-63: Zeitspiele sind eine Szene der Regie und kein eigenes Paket, sonst startet das Spiel im Browser nicht", () => {

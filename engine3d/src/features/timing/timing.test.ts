@@ -128,5 +128,6 @@ test("FA-E-63: Der Schaumkranz lässt bei ein und zwei Fehlern jede Blase frei",
 });
 
 test("FA-E-63: Die Verzögerung des Bildes kommt aus den Daten des Raums, ohne eigenes Bild gibt es keine", () => {
-  assert.deepEqual([lagOf(room, "r03-ruehren"), lagOf(room, "gibt-es-nicht")], [50, 0]);
+  const shown = { world: room, ownTimings: new Set(["r03-ruehren", "gibt-es-nicht"]) };
+  assert.deepEqual([lagOf(shown, "r03-ruehren"), lagOf(shown, "gibt-es-nicht")], [50, 0]);
 });
