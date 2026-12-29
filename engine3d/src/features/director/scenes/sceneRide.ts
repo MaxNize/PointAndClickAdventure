@@ -141,7 +141,7 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       if (seat && joins) return join(seat, part, skipped);
       release(false); // Ende, Pause und neuer Beginn lagen in einem langen Bild
       // Was zuletzt zu sehen war, etwa die Rückfahrt von der vorigen Szene, bewegt sich weiter, während die Szene darüber wächst.
-      const claim = desk.claim("szene", 20), zero = part.begin, now = () => (clock() - zero) / 1000;
+      const claim = desk.claim("szene", 20, { covers: () => s.glide.covered(ridden(s)) && s.shown >= 0 && s.part.scene.shots[s.shown]!.path !== "standard" }), zero = part.begin, now = () => (clock() - zero) / 1000;
       const s: Seat = {
         claim, place, part, zero, shown: -1, glide: createGlide(steady((t) => viewIn(place, under(s, t - now())))),
         before: { exposure: () => under(s).exposure, letterbox: () => under(s).letterbox },
