@@ -9,7 +9,7 @@ import { float, packNormalToRGB, mix, mrt, normalView, output, pass, texture, ve
 import { fineness } from "../materials/filter.ts";
 import { mirrorCode } from "./mirror.ts";
 import { usableFilter } from "./antialias.ts";
-import { buildChain, chainKey, needsNormals, type Chain, type ChainOptions } from "./chain.ts";
+import { buildChain, chainKey, needsNormals, type Chain } from "./chain.ts";
 import { createControls, type Controls } from "./controls.ts";
 import { createCutWatch } from "./cut.ts";
 import { createGrade, type Grade, type Grading } from "./grade.ts";
@@ -24,7 +24,7 @@ import { watchPrograms } from "./watchPrograms.ts";
 /** Als `mrtNode` an ein Material gehängt: Diese Fläche spiegelt wie Öl, wenn die Stufe es kann. */
 export const reflectiveMrt = () => mrt({ normal: vec4(packNormalToRGB(normalView), mirrorCode(float(0.95), float(0))) });
 
-export type PipelineOptions = Pick<ChainOptions, "history"> & {
+export type PipelineOptions = {
   renderer: WebGPURenderer;
   scene: Scene;
   camera: PerspectiveCamera;
@@ -91,7 +91,7 @@ function withEverything<T>(scene: Scene, run: () => T): T {
   try { return run(); } finally { for (const o of hidden) o.visible = false; for (const o of culled) o.frustumCulled = true; }
 }
 
-export function createPipeline({ renderer, scene, camera, quality: start, sun, noTemporal = false, debug, history, grade = createGrade(), calm = () => true, build = buildChain }: PipelineOptions): Pipeline {
+export function createPipeline({ renderer, scene, camera, quality: start, sun, noTemporal = false, debug, grade = createGrade(), calm = () => true, build = buildChain }: PipelineOptions): Pipeline {
   const controls = createControls(sun), overlays: { node: Node<"vec4">; graded: boolean }[] = [], order = sortOpaque(renderer, camera), jumped = createCutWatch(camera), hold = createTargetHolder(), sources = createSources(sun, () => sceneDepth);
   const usable = (q: Quality): Quality => {
     const antialias = usableFilter(renderer, q.antialias);
@@ -141,7 +141,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
   };
   const wantsFull = (q: Quality) => q.normals || needsNormals(q);
   const create = (quality: Quality, scenePass: PassNode, full: boolean): Version => {
-    const version = { quality, full, scenePass, chain: build({ scenePass, camera, controls, quality, ...sources.ask, later: hold.later, noTemporal, debug, history }), post: new RenderPipeline(renderer) };
+    const version = { quality, full, scenePass, chain: build({ scenePass, camera, controls, quality, ...sources.ask, later: hold.later, noTemporal, debug }), post: new RenderPipeline(renderer) };
     compose(version);
     return version;
   };

@@ -3,7 +3,7 @@ import test from "node:test";
 import { PerspectiveCamera, Scene, type WebGPURenderer } from "three/webgpu";
 import { float, mrt, output, pass, vec4, velocity } from "three/tsl";
 import { evalNode } from "../../tools/lib/evalNode.ts";
-import { ANTIALIAS, createSmoothing, fleetingOver, usableFilter, usableScale } from "./antialias.ts";
+import { AFTER, ANTIALIAS, createSmoothing, fleetingOver, usableFilter, usableScale } from "./antialias.ts";
 import { QUALITY } from "./quality.ts";
 
 const on = (backend: object) => ({ backend }) as unknown as WebGPURenderer;
@@ -23,11 +23,31 @@ test("FA-E-60: Mit `traa` kommen Flocken nach ihrer Maske aus dem neuen Bild, oh
   assert.deepEqual([0, 0.3, 0.55, 1].map((m) => +shown(m).toFixed(3)), [0.2, 0.2, 1, 1]);
 });
 
-test("FA-E-33: Solange Licht blendet, bekommt das Sammelprogramm 8,5 statt 8 Bilder Verlauf, danach wieder 8", () => {
-  const camera = new PerspectiveCamera(), scenePass = pass(new Scene(), camera), upscaler = { settings: {} as Record<string, number> };
+function fsrWithSettings() {
+  const camera = new PerspectiveCamera(), scenePass = pass(new Scene(), camera), upscaler = { settings: {} as Record<string, number>, resets: 0, resetHistory() { this.resets++; } };
   scenePass.setMRT(mrt({ output, velocity }));
-  const smoothing = createSmoothing("fsr", { image: scenePass.getTextureNode("output"), scenePass, velocity: scenePass.getTextureNode("velocity"), camera, history: "folgt" });
-  smoothing.follow(true); // seinen Rechner legt das Paket erst beim Übersetzen an
+  const smoothing = createSmoothing("fsr", { image: scenePass.getTextureNode("output"), scenePass, velocity: scenePass.getTextureNode("velocity"), camera });
+  smoothing.follow(true); smoothing.cut(); // seinen Rechner legt das Paket erst beim Übersetzen an
   Object.defineProperty(smoothing.image, "upscaler", { value: upscaler });
-  assert.deepEqual([false, true, false].map((light) => { smoothing.follow(light); return upscaler.settings.maxAccumulation; }), [8, 8.5, 8]);
+  /** Ist der Verlauf in diesem Bild kurz? */
+  const short = (light: boolean) => { smoothing.follow(light); return upscaler.settings.maxAccumulation !== 8; };
+  return { smoothing, upscaler, short };
+}
+
+test("FA-E-33: Der Verlauf bleibt kurz, solange Licht blendet, und genau 8 Bilder danach", () => {
+  const { short, upscaler } = fsrWithSettings(), after = () => Array.from({ length: 3 * AFTER }, () => short(false)).filter(Boolean).length;
+  assert.equal(short(false), false);
+  for (let i = 0; i < 20; i++) assert.equal(short(true), true);
+  assert.equal(Math.floor(upscaler.settings.maxAccumulation!), 8);
+  assert.equal(after(), 8);
+  short(true);
+  assert.equal(after(), 8);
+});
+
+test("FA-E-33: Ein Schnitt beendet den Nachlauf, eine Blende, die weiterläuft, gilt auch danach", () => {
+  const { smoothing, short, upscaler } = fsrWithSettings();
+  short(true); smoothing.cut();
+  assert.deepEqual([short(false), upscaler.resets], [false, 1]);
+  short(true); smoothing.cut();
+  assert.equal(short(true), true);
 });

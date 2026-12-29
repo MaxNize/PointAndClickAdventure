@@ -1,6 +1,5 @@
 // Schalter der Spielseite in der Adresse, für Bilder, Tests und zum Ausprobieren.
 import { ANTIALIAS, type Antialias } from "../render/antialias.ts";
-import { HISTORY, type History } from "../render/fsrProgram.ts";
 import { readPatterns, type Patterns } from "../materials/patterns.ts";
 import { STAGES, type StageName } from "../materials/night.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
@@ -13,8 +12,6 @@ export type GameOptions = {
   graphics: GraphicsChange;
   /** `kanten`: anderer Kantenfilter, nur für Vergleiche. `aus`: ohne Filter und ohne Versatz der Projektion */
   antialias?: Antialias | "aus";
-  /** `verlauf`: was die Kantenglättung im Stand tut, solange Licht blendet, nur für Vergleiche */
-  history?: History;
   /** `raster=aus`: ohne das Rauschen gegen Farbstufen, nur für Vergleiche */
   dithering: boolean;
   /** `muster`: Oberflächen ohne Muster, nur zum Messen */
@@ -60,13 +57,6 @@ function readRooms(rooms: string | null): { rooms?: number } {
   return { rooms: Number(rooms) };
 }
 
-function readHistory(wanted: string | null): { history?: History } {
-  if (wanted === null) return {};
-  const history = HISTORY.find((h) => h === wanted);
-  if (!history) throw new Error(`Unbekannter verlauf „${wanted}“. Es gibt: ${HISTORY.join(", ")}`);
-  return { history };
-}
-
 export function readGameOptions(search: string): GameOptions {
   const q = new URLSearchParams(search), backend = q.get("backend") ?? "webgpu", room = q.get("room");
   if (backend !== "webgpu" && backend !== "webgl") throw new Error(`Unbekanntes backend „${backend}“. Es gibt: webgpu, webgl`);
@@ -87,5 +77,5 @@ export function readGameOptions(search: string): GameOptions {
   if (wanted !== null && !stage) throw new Error(`Unbekannte Stufe „${wanted}“. Es gibt: ${STAGES.join(", ")}`);
   const meter = q.get("leistung");
   if (meter !== null && meter !== "0" && meter !== "1") throw new Error(`Unbekannte leistung „${meter}“. Es gibt: 0, 1`);
-  return { ...readRooms(q.get("raeume")), ...readHistory(q.get("verlauf")), ...(meter === null ? {} : { meter: meter === "1" }), ...(figures ? { figures } : {}), ...readPlayerAddress(q), ...(stage ? { stage } : {}), dithering: dither !== "aus", freshShadows: shadows === "immer", ...(patterns === null ? {} : { patterns: readPatterns(patterns) }), ...(antialias ? { antialias } : {}), ...(mood === null ? {} : { mood }), ...(wandel === null ? {} : { change }), graphics: readGraphicsAddress(q), oldLight: light === "alt", oldLiquids: liquids === "alt", forceWebGL: backend === "webgl", ui: q.get("ui") !== "0", title: q.get("ui") !== "0" && !room && q.get("title") !== "0", flags: list(q.get("flags")), items: list(q.get("items")), ...(room ? { room } : {}) };
+  return { ...readRooms(q.get("raeume")), ...(meter === null ? {} : { meter: meter === "1" }), ...(figures ? { figures } : {}), ...readPlayerAddress(q), ...(stage ? { stage } : {}), dithering: dither !== "aus", freshShadows: shadows === "immer", ...(patterns === null ? {} : { patterns: readPatterns(patterns) }), ...(antialias ? { antialias } : {}), ...(mood === null ? {} : { mood }), ...(wandel === null ? {} : { change }), graphics: readGraphicsAddress(q), oldLight: light === "alt", oldLiquids: liquids === "alt", forceWebGL: backend === "webgl", ui: q.get("ui") !== "0", title: q.get("ui") !== "0" && !room && q.get("title") !== "0", flags: list(q.get("flags")), items: list(q.get("items")), ...(room ? { room } : {}) };
 }

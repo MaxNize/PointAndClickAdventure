@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { packageDir } from "../../tools/lib/alias.mjs";
-import { improveFsr, sharpenStill } from "./fsrProgram.ts";
+import { improveFsr, LIT, sharpenStill } from "./fsrProgram.ts";
 
 const DIR = path.join(packageDir("@pmndrs/upscaler"), "dist/chunks");
 const chunk = readdirSync(DIR).map((name) => readFileSync(path.join(DIR, name), "utf8")).find((text) => text.includes("fn sampleHistoryCatmullRom"));
@@ -12,9 +12,18 @@ test("FA-E-33: das Sammelprogramm im Paket hat noch jede Stelle, die geändert w
   assert.ok(chunk, "Sammelprogramm nicht gefunden");
   const code = sharpenStill(chunk);
   assert.ok(code, "Eine Stelle fehlt: @pmndrs/upscaler hat sein Programm geändert, fsrProgram.ts anpassen und im Bild prüfen");
-  assert.match(code, /mix\(C\.maxAccumulation, 32\.0, still \* \(1\.0 - short\)\)/);
-  assert.match(code, /let mark = fract\(C\.maxAccumulation\);/);
+  assert.match(code, /mix\(C\.maxAccumulation, 32\.0, still \* \(1\.0 - lit\)\)/);
   assert.match(code, /let baseAlpha = mix\(.*, settled\);/);
+});
+
+test("FA-E-33: ob Licht blendet, steht nur im Bruchteil der Verlaufslänge, und ohne ihn bleibt die Rechnung im Stand unverändert", () => {
+  const code = sharpenStill(chunk!)!;
+  assert.match(code, /let lit = step\(0\.1, fract\(C\.maxAccumulation\)\);/);
+  assert.ok(LIT > 0.1 && LIT < 1);
+  const uses = (text: string) => text.match(/\blit\b/g)?.length ?? 0;
+  assert.equal(uses(code) - uses(chunk!), 3); // wo er entsteht, in `maxCount` und in `newCount`
+  // Mit `lit` 0 ist der zweite Teil 0 und ändert das Größere nicht.
+  assert.match(code, /max\(maxCount, \(sampleCount - 2\.0\) \* lit \* still\)\);/);
 });
 
 test("FA-E-33: am bewegten Umriss gilt die weitere Grenze, sonst die des Pakets", () => {

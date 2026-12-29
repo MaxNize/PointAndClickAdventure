@@ -14,7 +14,6 @@ import { ContactNode, type ContactSource } from "./contact.ts";
 import type { FloorEffects, FloorSource } from "./floorMirror.ts";
 import { createMirrorStep, mirrors } from "./mirrorStep.ts";
 import { MotionBlurNode, movingBlur, NO_BLUR, type MovingBlur } from "./motionBlur.ts";
-import type { History } from "./fsrProgram.ts";
 import type { Quality } from "./quality.ts";
 import { ShaftsNode, type ShaftSource } from "./shafts.ts";
 
@@ -36,8 +35,6 @@ export type ChainOptions = {
   /** Gibt Ziele frei, sobald nichts mehr übersetzt (holdTargets.ts) */
   later: (free: () => void) => void;
   noTemporal: boolean;
-  /** Verlauf der Kantenglättung, solange Licht blendet, zum Vergleichen */
-  history?: History | undefined;
   debug?: "velocity" | "still" | undefined;
 };
 
@@ -75,8 +72,8 @@ export function buildOnce(node: BilateralBlurNode): BilateralBlurNode {
 }
 
 /** Kantenglättung und dahinter die Bewegungsunschärfe, wenn die Stufe sie hat. Ohne Bewegungsvektoren gibt es beides nicht. */
-function smoothed(image: TextureNode, velocity: TextureNode, { scenePass, camera, controls, quality, history }: ChainOptions, own: <T extends object>(node: T) => T): { smoothing: Smoothing; blur: MovingBlur } {
-  const smoothing = own(createSmoothing(quality.antialias, { image, scenePass, velocity, camera, history }));
+function smoothed(image: TextureNode, velocity: TextureNode, { scenePass, camera, controls, quality }: ChainOptions, own: <T extends object>(node: T) => T): { smoothing: Smoothing; blur: MovingBlur } {
+  const smoothing = own(createSmoothing(quality.antialias, { image, scenePass, velocity, camera }));
   return { smoothing, blur: quality.motion ? movingBlur(own(new MotionBlurNode(scenePass, camera as PerspectiveCamera, controls.shutter))) : NO_BLUR };
 }
 

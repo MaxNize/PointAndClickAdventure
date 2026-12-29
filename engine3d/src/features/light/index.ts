@@ -33,7 +33,7 @@ import { setEdgeColor } from "../../materials/surface.ts";
 import { createCapture } from "../../render/capture.ts";
 import { settleShaders } from "../../render/sameShaders.ts";
 import { bakeRoom, checkFresh } from "./bakeRoom.ts";
-import { createBlending } from "./blending.ts";
+import { blends } from "./blending.ts";
 import { createCarried, lampPlace } from "./carried.ts";
 import { createLevels, lampLevel, sharedLight } from "./levels.ts";
 import { putGlass } from "./glass.ts";
@@ -64,7 +64,7 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
   const share = (room: string, name: string, color: Color) => { const r = lit.get(room), host = r?.joint.get(name); return r && host && sharedLight(r.values, stage.room(room).drives, host, color, tint, true) / host.intensity; };
   // Türen folgen einer Sonne mit Ständen, sonst stünden sie nach dem ersten im Dunkeln.
   const shareDoors: typeof share = (room, name, color) => { const r = lit.get(room); return r && sunOf(r.values, { name }) ? share(room, name, color) : undefined; };
-  const attached = attachLights(stage, [], { level, share, shareDoors, main: mainLight, baked: (room) => baked.has(room) }), { figures, doors } = attached, probes = createProbeLight(), mirrors = createMirrors(), blending = createBlending(() => stage.rooms.values());
+  const attached = attachLights(stage, [], { level, share, shareDoors, main: mainLight, baked: (room) => baked.has(room) }), { figures, doors } = attached, probes = createProbeLight(), mirrors = createMirrors();
   /** In diesem Bild steht nach dem Überspringen alles am Ziel. Dann warten auch die Pegel nicht auf ihren Takt, sonst blitzte nach dem Schnitt das alte Licht. */
   let caught = false;
   const leap = createLeap(events), offs = [events.on("caughtUp", () => { caught = true; }), events.on("transit", (e) => { for (const g of [figures, doors]) rideLight(g, e); mirrors.pause(e.phase !== "end"); })];
@@ -127,7 +127,7 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
     warmed: (room) => mirrors.first(room),
     update({ dt }) {
       if (palette.update()) setEdgeColor(palette.edge);
-      pipeline.followLight(blending());
+      pipeline.followLight(blends(stage.rooms.values()));
       figures.update(dt); doors.update(dt); probes.update(stage.active.group, dt + leap.take()); for (const r of bakedRooms) (r.mixer as Mixer).update(); mirrors.update(stage.active.id); caught = false;
     },
     dispose() { pipeline.followLight(false); for (const off of offs) off(); leap.dispose(); attached.detach(); probes.dispose(); capture.dispose(); setEdgeColor(); },

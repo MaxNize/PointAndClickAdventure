@@ -16,22 +16,15 @@ export const STEEP = 5;
 export const STEEP_RIM = 2.5;
 
 /**
- * Was der Verlauf im Stand tut, solange Licht blendet: `lang` wie sonst, dann hinkt das Bild der Helligkeit nach. `kurz` hält nur so viele Bilder wie in Bewegung.
- * `folgt` bleibt lang und scharf, rückt aber je Bild auf die mittlere Helligkeit des kurzen Verlaufs. Zum Vergleich in der Adresse: `verlauf=`.
+ * Zuschlag auf `maxAccumulation`, solange Licht blendet. Der Bruchteil sagt dem Programm, dass der Verlauf auch im Stand so kurz bleibt wie in Bewegung, sonst hinkte das Bild
+ * der Helligkeit nach. Ein eigener Wert hieße ein Puffer mehr, und das Paket liest seine Werte vor jedem Bild neu.
  */
-export const HISTORY = ["lang", "kurz", "folgt"] as const;
-export type History = (typeof HISTORY)[number];
-/** Der Bruchteil von `maxAccumulation` sagt dem Programm, was gilt. Ein eigener Wert hieße ein Puffer mehr, und das Paket liest seine Werte vor jedem Bild neu. */
-export const MARK: Record<History, number> = { lang: 0, kurz: 0.25, folgt: 0.5 };
-
-/**
- * Gewicht je Punkt im inneren und im äußeren Ring, wenn der lange Verlauf dem kurzen folgt. Innen wiegt dreimal so viel: Bei gleichem Gewicht kippt das Mittel für
- * Muster von drei Bildpunkten ins Negative, und die Korrektur verstärkt sie von Bild zu Bild, bis das Bild voller Streifen steht (fsrStill.test.ts).
- */
-export const FOLLOW = { inner: 0.1875, outer: 0.0625 };
+export const LIT = 0.25;
+/** So viele Bilder verliert der lange Verlauf je Bild, sobald Licht blendet. Auf einmal gekürzt, würde alles in einem einzigen Bild weich. */
+export const SHRINK = 2;
 
 /** Ab so vielen Bildern Verlauf beginnt das Neue, ab dem zweiten Wert gilt es ganz. Vorher zählt jedes Bild, sonst wären frei gewordene Stellen kurz gezackt. */
-const SETTLED = [8, 20];
+export const SETTLED = [8, 20] as const;
 
 const EDITS: [was: string, now: string][] = [
   // Im Stand zählt jeder Messpunkt für sich nach seinem Abstand (`near`). Das hochgerechnete Bild des Pakets mischt die Nachbarn nach Bildpunkten der
@@ -54,9 +47,8 @@ const EDITS: [was: string, now: string][] = [
   ["let stillRelax = STILL_CLAMP_RELAX *", `let still = (1.0 - smoothstep(STILL_MOTION_LO, STILL_MOTION_HI, motionTexels)) * (1.0 - disocclusion) * (1.0 - shadingChange) * (1.0 - reactivity);
     var settled = still * smoothstep(${SETTLED[0]}.0, ${SETTLED[1]}.0, sampleCount);
     var stroke = 0.0;
-    // Blendet gerade Licht (MARK)? Sonst sind beide 0, und alles rechnet wie ohne sie.
-    let mark = fract(C.maxAccumulation);
-    let lit = step(0.4, mark); let short = step(0.1, mark) - lit;
+    // Blendet gerade Licht (LIT)? Sonst 0, und alles rechnet wie ohne.
+    let lit = step(0.1, fract(C.maxAccumulation));
     if (still > 0.0 && sampleCount > C.maxAccumulation - 0.5) {
         // Wechselt nur die Farbe (Licht, Glut, Verwandlung), hinge der lange Verlauf nach. Deshalb läuft der kurze des Pakets mit. Weichen beide im Mittel der
         // Umgebung voneinander ab (DRIFT) oder der kurze vom neuen Bild (NOW), gilt der kurze. Reine Schärfe ändert das Mittel nicht. Was zu viel ist, hängt am
@@ -70,16 +62,14 @@ const EDITS: [was: string, now: string][] = [
         const DRIFT_FULL : f32 = 2.0;
         // So viele Bilder Verlauf bleiben nach einem Wechsel. Weniger als beim Paket (8), das holt die Zeit bis zum Erkennen wieder auf.
         const DRIFT_KEEP : f32 = 4.0;
-        var slowSum = vec3f(0.0); var quickSum = vec3f(0.0); var lag = vec3f(0.0); var low = vec3f(1.0e5); var high = vec3f(-1.0e5); var youngest = 1.0e5;
+        var slowSum = vec3f(0.0); var quickSum = vec3f(0.0); var low = vec3f(1.0e5); var high = vec3f(-1.0e5); var youngest = 1.0e5;
         // Zwei Ringe zu vier Punkten. Der innere liest die Mitte mit, sonst setzen sich Nachbarn abwechselnd zurück und das Bild bekommt ein Webmuster.
         for (var i = 0; i < 8; i++) {
             let at = prevUV + (vec2f(vec2i(i & 1, (i >> 1) & 1)) * 2.0 - 1.0) * select(0.5, 1.5, i < 4) * C.displaySizeInv;
             let slowTap = textureSampleLevel(historyIn, linearSampler, at, 0.0);
             slowSum += slowTap.rgb;
             if (i < 4) { low = min(low, slowTap.rgb); high = max(high, slowTap.rgb); youngest = min(youngest, slowTap.a * C.maxAccumulation); }
-            let quickTap = textureSampleLevel(locksIn, linearSampler, at, 0.0).rgb;
-            quickSum += quickTap;
-            lag += (quickTap - slowTap.rgb) * select(${FOLLOW.inner}, ${FOLLOW.outer}, i < 4);
+            quickSum += textureSampleLevel(locksIn, linearSampler, at, 0.0).rgb;
         }
         let slowLow = slowSum * 0.125; let quickLow = quickSum * 0.125; let range = max(high, history.rgb) - min(low, history.rgb);
         let bright = max(max(slowLow.r, max(slowLow.g, slowLow.b)), max(quickLow.r, max(quickLow.g, quickLow.b))) + 1.0e-4;
@@ -89,7 +79,6 @@ const EDITS: [was: string, now: string][] = [
         // Ein einzelner Punkt mit alter Farbe zählt oben zum Kontrast und löst selbst nie aus. Haben seine Nachbarn gerade neu begonnen, hält er sich an sie.
         let held = clamp(history.rgb, min(low, lockPrev.rgb), max(high, lockPrev.rgb));
         history = vec4f(mix(mix(held, history.rgb, smoothstep(${SETTLED[0]}.0, ${SETTLED[1]}.0, youngest)), lockPrev.rgb, changed), history.a);
-        history = vec4f(history.rgb + lag * lit * (1.0 - changed), history.a);
         sampleCount = mix(sampleCount, min(sampleCount, DRIFT_KEEP), changed);
         settled *= 1.0 - changed;
         // Trifft kein Messpunkt einen dünnen Strich, schnitte die Begrenzung ihn sofort aus dem kurzen Verlauf, und das sähe wie ein Wechsel aus. Nicht neben
@@ -103,8 +92,8 @@ const EDITS: [was: string, now: string][] = [
     current = mix(current, near.rgb / max(near.a, 1.0e-6), settled);
     // Im Mittel über alle Versätze 1, damit die Zählung weiter Bilder zählt
     let weight = max(near.a, 0.02) / min(1.0, PI / (steep * ratio.x * ratio.y));
-    let maxCount = mix(C.maxAccumulation, ${STILL_FRAMES}.0, still * (1.0 - short));
-    let newCount = min(sampleCount + mix(1.0, weight, settled), maxCount);`],
+    let maxCount = mix(C.maxAccumulation, ${STILL_FRAMES}.0, still * (1.0 - lit));
+    let newCount = min(sampleCount + mix(1.0, weight, settled), max(maxCount, (sampleCount - ${SHRINK}.0) * lit * still));`],
   ["let baseAlpha = clamp(confidence / newCount, 1.0 / C.maxAccumulation, 1.0);", "let baseAlpha = mix(clamp(confidence / newCount, 1.0 / C.maxAccumulation, 1.0), clamp(weight / max(newCount, 1.0e-3), 0.0, 1.0), settled);"],
   ["1.0 / (C.maxAccumulation * 2.0));", "(1.0 - settled) / (maxCount * 2.0));"],
   ["let alphaRelax = stillRelax / max(STILL_CLAMP_RELAX, 1.0e-6);", "let alphaRelax = min(1.0, stillRelax / STILL_CLAMP_RELAX);"],
