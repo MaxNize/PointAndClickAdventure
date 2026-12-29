@@ -43,14 +43,14 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `openBoar
 
 Verschieben und Drehen kosten nie etwas. Ohne `reset` läuft nach `limit.effects` bei weiteren Fehlern wieder `wrong`.
 
-**`limit.count` ohne `reset` nach einer Veröffentlichung nicht senken.** Hat ein alter Spielstand schon so viele Fehler, laufen `limit.effects` dort nie. Mit `reset: true` laufen sie beim nächsten Fehler.
+**Nach einer Veröffentlichung:** `limit.count` darf sinken und steigen. Das Flag `board.<brett>.limit` merkt sich, dass die Folgen der Grenze schon gelaufen sind. Die `id` eines Bretts dagegen nie umbenennen: Sonst ist es in alten Spielständen nicht mehr gelöst, und `solved` läuft noch einmal.
 
 ## Zur Laufzeit
 
 - `openBoard` hält die Effektliste an, bis das Brett zu ist und seine Folgen fertig sind.
 - **Folgen laufen bei geschlossenem Brett.** `solved`, `limit.effects` und `wrong` mit `after: "end"` dürfen deshalb auch Gespräche beginnen oder den Raum wechseln.
 - Befehle: `place(piece, place)` legt ein Stück, auf einem belegten Platz tauschen beide, `null` legt es neben das Brett. `turnPiece(piece, by)` dreht um einen Schritt, `1` im Uhrzeigersinn, `-1` dagegen. `confirmBoard()` wertet, `closeBoard()` legt weg. Alle vier gehen auch, während ein Skript läuft.
-- **Der Stand sind Flags,** die nur der Kern setzt: `board.<brett>.at.<stück>.<platz>`, `board.<brett>.turn.<stück>.<n>`, `board.<brett>.wrong.<n>` und `board.<brett>.solved`. Bedingungen lesen sie wie jedes andere Flag. Das Format des Spielstands bleibt gleich.
+- **Der Stand sind Flags,** die nur der Kern setzt: `board.<brett>.at.<stück>.<platz>`, `board.<brett>.turn.<stück>.<n>`, `board.<brett>.wrong.<n>`, `board.<brett>.limit` und `board.<brett>.solved`. Bedingungen lesen sie wie jedes andere Flag. Das Format des Spielstands bleibt gleich.
 - Bei offenem Brett wird nicht gespeichert. Weggelegt bleibt alles liegen, auch über das Laden hinweg.
 - Eine Sanduhr läuft bei offenem Brett weiter. Läuft sie ab, schließt es.
 - Überspringen beendet nur einen laufenden Satz, nie das Brett.
