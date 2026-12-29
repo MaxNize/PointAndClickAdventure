@@ -71,3 +71,14 @@ test("FA-E-79: Ein Brett in den Folgen ginge mitten im Gespräch auf, board.in-s
   assert.deepEqual(codes(def, add), []);
   assert.deepEqual(codes(def, (files) => { add(files); circle(files); }), [`board.in-scene ${FILE}`]);
 });
+
+test("FA-E-79, FA-E-63: Ein Zeitspiel in den Folgen begänne mitten im Gespräch, timing.in-scene", () => {
+  const game = { schemaVersion: 1, id: "ruf", kind: "call", foam: 3, deadlineMs: 4000, stayMs: 1000, againMs: 3000, easy: { after: 2, deadlineMs: 7000 }, calm: "ruhig", calls: [{ id: "halt", text: "Halt!" }, { id: "weiter", text: "Weiter!" }], rounds: [{ act: "kippt", call: "halt", seen: "Etwas kippt.", leadMs: 1000, showMs: 200, calm: "a" }], boiled: [], solved: [] };
+  const def = epilog({ after: [{ type: "setFlag", flag: "danach" }, { type: "startTiming", timing: "ruf" }] });
+  const add = (files) => {
+    files["content/timings/ruf.json"] = game;
+    files["content/dialogs/ruhig.json"] = { schemaVersion: 1, id: "ruhig", start: "a", nodes: { a: { lines: [{ speaker: "player", text: "In Ruhe." }] } } };
+  };
+  assert.deepEqual(codes(def, add), []);
+  assert.deepEqual(codes(def, (files) => { add(files); circle(files); }), [`timing.in-scene ${FILE}`]);
+});

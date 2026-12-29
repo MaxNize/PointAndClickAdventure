@@ -73,6 +73,12 @@ classDiagram
         <<Handler>>
         core/epilogs/epilog.ts: startEpilog, readEpilog, shutEpilog (FA-E-79)
     }
+    class timing {
+        <<Modul>>
+        core/timing/startTiming.ts: startTiming (FA-E-63, FA-E-64)
+        core/timing/session.ts: Ablauf, calm, recue
+        core/timing/beat.ts, call.ts: Regeln
+    }
     class round {
         <<Handler>>
         core/effects/round/round.ts: startTask, stepRound, resetRound (FA-E-71)
@@ -117,6 +123,7 @@ classDiagram
     EffectHandlers *-- board
     EffectHandlers *-- round
     EffectHandlers *-- epilog
+    EffectHandlers *-- timing
     figures ..> GameState : player, figures, animating, actorMoved
     figures ..> Blocker : walkTo bis Ankunft, playAnimation eine duration
     startCutscene ..|> Blocker : skip und finish spulen den inneren Läufer vor
@@ -130,6 +137,8 @@ classDiagram
     board ..> GameState : state.board und Flags des Bretts
     epilog ..> GameState : state.epilog
     epilog ..> Blocker : wartet auf skip, mit line ein Bild weiter, danach die Effekte after
+    timing ..> GameState : state.timing und Flags des Zeitspiels
+    timing ..> Blocker : startTiming, bis es zu ist und solved fertig
     round ..> World : Flags der Runde, neue vor alten
     round ..> Blocker : stepRound bis alle Figuren da sind
     pickUp ..> World : addItem, danach taken-Flag

@@ -5,6 +5,7 @@ import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import { Epilog } from "@engine/render/Epilog/index.ts";
 import { ReadingBook } from "@engine/render/ReadingBook/index.ts";
 import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
+import { Timing } from "@engine/render/Timing/index.ts";
 import { BOOK } from "./app/afterBook.ts";
 import { Captions } from "./features/sound/captions/Captions.tsx";
 import type { Autosave } from "./app/saving/autosave.ts";
@@ -94,6 +95,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
           {!held && <ReadingBook runtime={runtime} />}
           {!held && <Board3D runtime={runtime} spots={spots} />}
           {!held && <Epilog runtime={runtime} />}
+          {!(held && host.heldBy("transit")) && <Timing runtime={runtime} after={game.pace.after} />}
           <Captions game={game} />
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />

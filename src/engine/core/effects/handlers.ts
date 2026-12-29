@@ -18,6 +18,7 @@ import { pickUp } from "./items/pickUp.ts";
 import { changeRoom } from "./room/changeRoom.ts";
 import { resetRound, startTask, stepRound } from "./round/round.ts";
 import { clearScale, putOn, takeOff } from "./scale/scale.ts";
+import { startTiming } from "../timing/startTiming.ts";
 import type { Blocker, EffectHandlers } from "./types.ts";
 
 /** Wartet `ms` Millisekunden Spielzeit und gibt die übrige Zeit an den nächsten Effekt weiter. */
@@ -68,4 +69,5 @@ export const HANDLERS: EffectHandlers = {
   stepRound,
   resetRound,
   startEpilog, // FA-E-79, epilogs/epilog.ts
+  startTiming, // FA-E-63, FA-E-64, timing/startTiming.ts
 };

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "sprechprobe",
+  "kind": "call",
+  "foam": 3,
+  "deadlineMs": 4000,
+  "stayMs": 1000,
+  "againMs": 3000,
+  "easy": { "after": 2, "deadlineMs": 7000 },
+  "calm": "sprechprobe-ruhig",
+  "calls": [{ "id": "lauter", "text": "Lauter!" }, { "id": "langsamer", "text": "Langsamer!" }],
+  "rounds": [
+    {
+      "act": "fluestert",
+      "seen": "Er flüstert nur noch.",
+      "call": "lauter",
+      "leadMs": 3000,
+      "showMs": 200,
+      "calm": "eins",
+      "before": [{ "type": "say", "speaker": "kolben", "text": "Sprechprobe! Rufen Sie, wenn etwas nicht stimmt." }],
+      "solved": [
+        { "type": "say", "speaker": "kolben", "text": "Lauter? Gern! Die letzte Reihe zahlt schließlich auch." }
+      ]
+    },
+    {
+      "act": "hastet",
+      "seen": "Er redet ohne Punkt und Komma.",
+      "call": "langsamer",
+      "leadMs": 3000,
+      "showMs": 200,
+      "calm": "zwei",
+      "solved": [{ "type": "say", "speaker": "kolben", "text": "Langsamer. Sehr. Wohl." }]
+    }
+  ],
+  "boiled": [{ "type": "say", "speaker": "kolben", "text": "Hat niemand etwas bemerkt? Dann noch einmal von vorn." }],
+  "solved": [{ "type": "say", "speaker": "kolben", "text": "Vielen Dank. Selten hat mir jemand so genau zugehört." }]
+}

@@ -22,7 +22,7 @@ export function useContextMenu3D(host: RuntimeHost, pickAt: PickAt, onHeldClick?
   const close = useCallback(() => setMenu(undefined), []);
 
   useEffect(() => {
-    const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened", "boardOpened"] as const).map((type) => runtime.events.on(type, close));
+    const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened", "boardOpened", "timingOpened"] as const).map((type) => runtime.events.on(type, close));
     return () => offs.forEach((off) => off());
   }, [runtime, close]);
 

@@ -1,5 +1,5 @@
 // Schattenbilder eines Epilogs in der 3D-Fassung (FA-E-79), im Browser: `node e2e/epilog.mjs [--out <ordner>]`. Auf der Bühne wird der
-// Souffleurkasten benutzt: Die Kamera fährt ruhig zur Wand, ein Klick geht ein Bild weiter, gehalten endet die Folge, danach läuft die
+// Scheinwerfer geöffnet: Die Kamera fährt ruhig zur Wand, ein Klick geht ein Bild weiter, gehalten endet die Folge, danach läuft die
 // Liste weiter.
 import { writeFileSync } from "node:fs";
 import path from "node:path";
@@ -14,8 +14,8 @@ const want = (what, ok) => { console.log(`${ok ? "ok " : "ROT"} ${what}`); if (!
 /** Startet den Epilog über das Klickziel und misst den Weg der Kamera je Bild, bis sie `ms` lang lief */
 const ride = async (ms) => {
   const { game } = window.__spiel, { ctx } = game, seen = [];
-  const list = ctx.host.runtime.content.rooms.get("buehne").def.hotspots["hotspot-souffleurkasten"].verbs.use;
-  ctx.host.runtime.runEffects(list.filter((e) => e.type !== "say" || e !== list[0]));
+  const spot = ctx.host.runtime.content.rooms.get("buehne").def.hotspots["hotspot-scheinwerfer"], [, ...rest] = spot.verbs.open;
+  ctx.host.runtime.runEffects(rest);
   const from = performance.now();
   while (performance.now() - from < ms) {
     await new Promise(requestAnimationFrame);
@@ -34,6 +34,9 @@ try {
   await page.waitForFunction(() => window.__spiel && !window.__spiel.state().held && !window.__spiel.game.ctx.host.runtime.busy, undefined, { timeout: 100_000 });
   const shot = async (name) => { if (out) await page.screenshot({ path: path.join(out, `${name}.png`) }); };
   const epilog = () => page.evaluate(() => window.__spiel.game.ctx.host.runtime.state.epilog?.step);
+  // Die Figur steht da, wo der Befehl „Öffnen“ sie hinschickt.
+  await page.evaluate(() => window.__spiel.game.ctx.host.runtime.runEffects([{ type: "walkTo", hotspot: "hotspot-scheinwerfer" }]));
+  await page.waitForFunction(() => !window.__spiel.game.ctx.host.runtime.busy, undefined, { timeout: 20_000 });
   await page.waitForTimeout(1500);
   await shot("0-vorher");
   const way = await page.evaluate(ride, 6000);

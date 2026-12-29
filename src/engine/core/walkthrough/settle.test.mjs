@@ -47,8 +47,8 @@ test("FA-E-65: `wait` braucht eine ganze Zahl bis zu einer Stunde, und nach dem 
   assert.equal(playStep({ ...rt, state: { ended: true } }, { do: "wait", ms: 50 }, DEFAULTS).error.code, "game.ended");
 });
 
-test("FA-E-65: Ein unbekanntes `do` nennt `wait` mit, als Befehl gibt es ihn nicht", () => {
-  assert.match(toCommand({ do: "warten" }).message, /unbekanntes „do“: "warten". Erlaubt: interact, .*, skip, wait$/);
+test("FA-E-65: Ein unbekanntes `do` nennt `wait` und `timing` mit, als Befehl gibt es ihn nicht", () => {
+  assert.match(toCommand({ do: "warten" }).message, /unbekanntes „do“: "warten". Erlaubt: interact, .*, skip, wait, timing$/);
   assert.match(toCommand({ do: "wait", ms: 50 }).message, /kein Befehl/);
   assert.equal(playStep({ state: {} }, undefined, DEFAULTS).ok, false);
 });

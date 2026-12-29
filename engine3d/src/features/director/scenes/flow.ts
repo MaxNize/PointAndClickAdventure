@@ -13,7 +13,7 @@ import { equalFlag } from "@engine/core/state/scales.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
 import { mayHold, settled } from "./facts.ts";
 
-export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales" | "clocks" | "boards" | "rounds" | "epilogs">;
+export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales" | "clocks" | "boards" | "rounds" | "epilogs" | "timings">;
 export type WalkTo = Extract<Effect, { type: "walkTo" }>;
 /** Bei `walk` ist `name` die Figur und `to` der Schritt mit ihrem Ziel. */
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room" | "walk"; name: string; to?: WalkTo };
@@ -57,6 +57,8 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   openBook: (_e, f) => [{ ...f, open: true }],
   // Ein Brett gehört nicht in eine Szene (`board.in-scene`). Kommt es über einen Raumwechsel doch vor, weiß niemand, wie lange es offen bleibt.
   openBoard: (_e, f) => [{ ...f, open: true }],
+  // Ebenso ein Zeitspiel (`timing.in-scene`).
+  startTiming: (_e, f) => [{ ...f, open: true }],
   resetBoard: (e, f, { content }) => { const def = content.boards.get(e.board)?.def; return [(def ? boardFlags(def) : []).reduce((flow, flag) => note(flow, "clear", flag), f)]; },
   // Wo die Schrittrunde steht, weiß niemand: Ihre Figuren gehen verschieden lang, jede Folge kann kommen oder ausbleiben (FA-E-71).
   stepRound: (e, f, walk) => { const after = { ...f, open: true }; return [after, ...laterLists(e, walk.content).flatMap(({ name, list, when }) => (when === "now" ? enter(name, after, walk, (next) => run(list, after, next)) : []))]; },

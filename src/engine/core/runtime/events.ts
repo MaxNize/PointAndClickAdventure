@@ -3,6 +3,7 @@
 import type { DialogChoice } from "../dialog/session.ts";
 import type { Facing } from "../schema/index.ts";
 import type { SpeechLine } from "../speech/speech.ts";
+import type { TimingJudged } from "../timing/types.ts";
 import type { ActorActivity } from "./activity.ts";
 
 /** Fehler zur Laufzeit mit stabilem Code `<bereich>.<grund>` (Asset-Vertrag: Fehlercodes). */
@@ -57,6 +58,12 @@ export type EngineEvents = {
   epilogStep: { epilog: string; step: number };
   /** Der Epilog ist vorbei: nach dem letzten Bild oder übersprungen. Danach laufen seine Folgen. */
   epilogEnded: { epilog: string };
+  /** Ein Zeitspiel ist offen (FA-E-63, FA-E-64). Den laufenden Stand liest die Darstellung aus `state.timing`. */
+  timingOpened: { timing: string };
+  /** Das Zeitspiel ist zu: geschafft, ohne Zeitdruck weiter, abgelaufene Sanduhr oder Spielende. Danach laufen seine Folgen. */
+  timingClosed: { timing: string };
+  /** Eine Wertung im offenen Zeitspiel. Klicks, die nicht zählen, meldet er nicht. */
+  timingJudged: TimingJudged;
   /** Ein Start an einer Stelle im Inhalt ist eingereiht: Sequenz ab Schritt n (FA-DEV-14), Dialog am Knoten (FA-DEV-13). */
   startedAt: { start: string };
 };

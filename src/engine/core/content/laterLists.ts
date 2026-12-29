@@ -1,10 +1,10 @@
 // Welche Effektlisten ein Effekt über eine eigene Datei auslöst: „angekommen“ eines Zählers, „Gleichstand“ und „zu viel“ einer Waage,
-// der Ablauf einer Sanduhr, die Folgen eines Bretts, einer Schrittrunde oder eines Epilogs. Hier fragen die Prüfungen der 3D-Fassung, statt jede Art selbst aufzuzählen.
-import type { Board, Effect, Round } from "../schema/index.ts";
+// der Ablauf einer Sanduhr, die Folgen eines Bretts, einer Schrittrunde, eines Zeitspiels oder eines Epilogs. Hier fragen die Prüfungen der 3D-Fassung, statt jede Art selbst aufzuzählen.
+import type { Board, Effect, Round, Timing } from "../schema/index.ts";
 import type { ContentIndex } from "./load.ts";
 import { isScaleEffect, scaleLists } from "./scaleFacts.ts";
 
-export type LaterContent = Pick<ContentIndex, "counters" | "scales" | "clocks" | "boards" | "rounds" | "epilogs">;
+export type LaterContent = Pick<ContentIndex, "counters" | "scales" | "clocks" | "boards" | "rounds" | "timings" | "epilogs">;
 export type LaterList = {
   /** Datei ohne Endung, dahinter der Teil, falls sie mehrere Listen hat, z. B. `scales/<id> balanced` */
   name: string;
@@ -24,6 +24,23 @@ export const roundLists = (def: Round): (readonly [part: string, list: readonly 
     : [["bell.effects", def.bell.effects ?? [], "now"] as const, ["onTime", def.onTime, "now"] as const, ["late", def.late, "now"] as const]),
 ];
 
+/** Effektlisten eines Zeitspiels. `solved` ganz oben läuft erst, wenn es zu ist. */
+export const timingLists = ({ rounds, boiled, solved }: Timing): (readonly [part: string, list: readonly Effect[]])[] => [
+  ...rounds.flatMap((r, i) => (["before", "solved", "boiled"] as const).map((part) => [`rounds.${i}.${part}`, r[part] ?? []] as const)),
+  ["boiled", boiled], ["solved", solved],
+];
+/** Dazu die ruhige Fassung, danach läuft `solved`. Sie beginnt am Knoten einer Runde. Den erreicht auch der Startknoten (`dialog.unreachable`), also zählt das ganze Gespräch. */
+const timingFollows = (def: Timing): ReturnType<typeof timingLists> => [...timingLists(def), ["calm", [{ type: "startDialog", dialog: def.calm }, ...def.solved]]];
+
+/** Listen von Brett, Schrittrunde und Zeitspiel, je mit Datei und Teil */
+function opened(e: Effect, { boards, rounds, timings }: LaterContent): LaterList[] {
+  const now = (file: string, lists: ReturnType<typeof boardLists>) => lists.map(([part, list]): LaterList => ({ name: `${file} ${part}`, list, when: "now" }));
+  if (e.type === "openBoard") return boards.has(e.board) ? now(`boards/${e.board}`, boardLists(boards.get(e.board)!.def)) : [];
+  if (e.type === "startTiming") return timings.has(e.timing) ? now(`timings/${e.timing}`, timingFollows(timings.get(e.timing)!.def)) : [];
+  if (e.type === "stepRound") return rounds.has(e.round) ? roundLists(rounds.get(e.round)!.def).map(([part, list, when]) => ({ name: `rounds/${e.round} ${part}`, list, when })) : [];
+  return [];
+}
+
 const one = (name: string, list: readonly Effect[] | undefined, when: LaterList["when"]): LaterList[] => (list ? [{ name, list, when }] : []);
 
 /** Arten mit genau einer Liste */
@@ -35,9 +52,7 @@ function single(e: Effect, { counters, clocks, epilogs }: LaterContent): LaterLi
 
 /** Leer, wenn der Effekt keine Liste auslöst oder seine Datei fehlt. */
 export function laterLists(e: Effect, content: LaterContent): LaterList[] {
-  const { scales, boards, rounds } = content, own = single(e, content);
+  const own = single(e, content);
   if (own) return own;
-  if (e.type === "openBoard") return boards.has(e.board) ? boardLists(boards.get(e.board)!.def).map(([part, list]) => ({ name: `boards/${e.board} ${part}`, list, when: "now" })) : [];
-  if (e.type === "stepRound") return rounds.has(e.round) ? roundLists(rounds.get(e.round)!.def).map(([part, list, when]) => ({ name: `rounds/${e.round} ${part}`, list, when })) : [];
-  return isScaleEffect(e) ? scaleLists(e, scales).map(([part, list]) => ({ name: `scales/${e.scale} ${part}`, list, when: "now" })) : [];
+  return isScaleEffect(e) ? scaleLists(e, content.scales).map(([part, list]) => ({ name: `scales/${e.scale} ${part}`, list, when: "now" })) : opened(e, content);
 }

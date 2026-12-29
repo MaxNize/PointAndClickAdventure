@@ -2,7 +2,7 @@
 import type { Condition, Effect } from "../schema/index.ts";
 import { subConditions } from "../state/conditions.ts";
 
-export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop" | "counter" | "scale" | "book" | "clock" | "board" | "round" | "epilog";
+export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop" | "counter" | "scale" | "book" | "clock" | "board" | "round" | "epilog" | "timing";
 
 /**
  * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp`, die
@@ -10,8 +10,8 @@ export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "p
  */
 export type ItemUse = "addItem" | "pickUp" | "placed" | "removeItem" | "hasItem" | "useItem" | "give" | "combine" | "craft" | "putOn" | "takeOff";
 
-/** Fundstelle eines Flags: Datei und Ort darin. `via: "counter"`: Ein Handlungszähler setzt oder löscht es dort selbst (FA-E-69), `"scale"`: eine Waage (FA-E-67), `"clock"`: eine Sanduhr (FA-E-65), `"board"`: ein Brett (FA-E-68), `"round"`: eine Schrittrunde (FA-E-71). */
-export type FlagSite = { flag: string; file: string; where: string; via?: "counter" | "scale" | "clock" | "board" | "round" };
+/** Fundstelle eines Flags: Datei und Ort darin. `via: "counter"`: Ein Handlungszähler setzt oder löscht es dort selbst (FA-E-69), `"scale"`: eine Waage (FA-E-67), `"clock"`: eine Sanduhr (FA-E-65), `"board"`: ein Brett (FA-E-68), `"round"`: eine Schrittrunde (FA-E-71), `"timing"`: ein Zeitspiel (FA-E-63). */
+export type FlagSite = { flag: string; file: string; where: string; via?: "counter" | "scale" | "clock" | "board" | "round" | "timing" };
 
 export type Uses = {
   refs: Array<{ kind: RefKind; id: string; file: string; where: string; use?: ItemUse }>;
@@ -29,13 +29,15 @@ export type Uses = {
   boards: Array<{ type: "openBoard" | "resetBoard"; board: string; file: string; where: string }>;
   /** Stellen mit `startTask`, `stepRound` und `resetRound` */
   rounds: Array<{ type: RoundEffect["type"]; round: string; task?: string; file: string; where: string }>;
-  /** `setFlag`, dazu `advance` je Station des Zählers, die Effekte der Waage, `startClock`, `openBoard`, `startTask` und `stepRound`. Nur diese Stellen zählen für `content.flag-never-set`. */
+  /** Stellen mit `startTiming` */
+  timings: Array<{ timing: string; file: string; where: string }>;
+  /** `setFlag`, dazu `advance` je Station des Zählers, die Effekte der Waage, `startClock`, `openBoard`, `startTask`, `stepRound` und `startTiming`. Nur diese Stellen zählen für `content.flag-never-set`. */
   flagsSet: FlagSite[];
-  /** `clearFlag`, dazu `resetCounter` je Station des Zählers, die Effekte der Waage, der Sanduhr, des Bretts und der Schrittrunde */
+  /** `clearFlag`, dazu `resetCounter` je Station des Zählers, die Effekte der Waage, der Sanduhr, des Bretts, der Schrittrunde und des Zeitspiels */
   flagsCleared: FlagSite[];
 };
 
-export const emptyUses = (): Uses => ({ refs: [], spawns: [], animations: [], counts: [], weighed: [], timed: [], boards: [], rounds: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
+export const emptyUses = (): Uses => ({ refs: [], spawns: [], animations: [], counts: [], weighed: [], timed: [], boards: [], rounds: [], timings: [], flagsRead: [], flagsSet: [], flagsCleared: [] });
 
 /** Ort in einer Datei, an dem gerade gesammelt wird, z. B. `hotspots.hotspot-kiste.verbs.look`. */
 export type At = { uses: Uses; file: string; where: string };
@@ -119,6 +121,10 @@ const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   stepRound: step,
   resetRound: step,
   startEpilog: (e, a) => ref(a, "epilog", e.epilog),
+  startTiming: (e, a) => {
+    ref(a, "timing", e.timing);
+    a.uses.timings.push({ timing: e.timing, file: a.file, where: a.where });
+  },
   if: (e, a) => {
     walkCondition(e.cond, at(a, "cond"));
     walkEffects(e.then, at(a, "then"));

@@ -43,6 +43,13 @@ test("FA-E-68: Am offenen Brett wartet niemand, der Zeiger zeigt keine Sanduhr",
   assert.deepEqual([r.busy, aimAt(r, at("hubert"))], [true, { cursor: "pointer" }]);
 });
 
+test("FA-E-63: Im Zeitspiel wartet niemand, der Zeiger zeigt keine Sanduhr", () => {
+  const r = start();
+  r.runEffects([{ type: "startTiming", timing: "sprechprobe" }]);
+  r.dispatch({ type: "skip" });
+  assert.deepEqual([r.busy, r.state.timing?.phase, aimAt(r, at("hubert"))], [true, "play", { cursor: "pointer" }]);
+});
+
 test("FA-E-38: Unsichtbare Ziele gibt es nicht", () => {
   const r = createRuntime(content, { room: "werkstatt", spawn: "von-foyer" });
   assert.equal(aimAt(r, at("hubert")).cursor, "walk");

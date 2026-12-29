@@ -21,6 +21,7 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | [buch.md](buch.md) | Lesbares Buch: Text auf Seiten, im Raum oder aus dem Inventar |
 | [brett.md](brett.md) | Brett: Stücke auf Plätze legen, drehen, dann bestätigen |
 | [schrittrunde.md](schrittrunde.md) | Schrittrunde: Rundgang und Wächter, die nur mit den Handlungen des Spielers weitergehen |
+| [zeitspiel.md](zeitspiel.md) | Zeitspiel: im Takt klicken oder rechtzeitig rufen, dazu eine Fassung ohne Zeitdruck |
 | [sanduhr.md](sanduhr.md) | Sanduhr: feste Zeit in Echtzeit, bei null laufen Effekte |
 | [epilog.md](epilog.md) | Epilog: Folge von Schattenbildern mit Text |
 | [ablauf.md](ablauf.md) | Lösungsweg, Zustand und Spielstand |
@@ -78,6 +79,7 @@ content/
   boards/<brett-id>.json               (FA-E-68)
   rounds/<runden-id>.json              (FA-E-71, FA-E-72)
   epilogs/<epilog-id>.json             (FA-E-79)
+  timings/<zeitspiel-id>.json          (FA-E-63, FA-E-64)
   walkthrough.json
   states/<checkpoint-id>.json
   states/manual/<id>.json

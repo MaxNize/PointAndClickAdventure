@@ -15,13 +15,13 @@ export type Site = { file: string; where: string };
  */
 export type ItemSite = Site & { use: ItemUse; implicit?: true };
 
-/** Setzstelle eines Flags. `via: "pickUp"`: `pickUp` in einer Raumdatei setzt `item.<raum>.<gegenstand>.taken` selbst, `"counter"`: `advance` die Flags seines Zählers (FA-E-69), `"scale"`: `putOn` und `takeOff` die der Waage (FA-E-67), `"clock"`: `startClock` die der Sanduhr (FA-E-65), `"board"`: `openBoard` die des Bretts (FA-E-68), `"round"`: `startTask`, `stepRound` und das Entdecken die der Schrittrunde (FA-E-71). */
-export type FlagSetSite = Site & { via?: "pickUp" | "counter" | "scale" | "clock" | "board" | "round"; implicit?: true };
+/** Setzstelle eines Flags. `via: "pickUp"`: `pickUp` in einer Raumdatei setzt `item.<raum>.<gegenstand>.taken` selbst, `"counter"`: `advance` die Flags seines Zählers (FA-E-69), `"scale"`: `putOn` und `takeOff` die der Waage (FA-E-67), `"clock"`: `startClock` die der Sanduhr (FA-E-65), `"board"`: `openBoard` die des Bretts (FA-E-68), `"round"`: `startTask`, `stepRound` und das Entdecken die der Schrittrunde (FA-E-71), `"timing"`: `startTiming` die des Zeitspiels (FA-E-63). */
+export type FlagSetSite = Site & { via?: "pickUp" | "counter" | "scale" | "clock" | "board" | "round" | "timing"; implicit?: true };
 /** `set`: `setFlag`, `pickUp`, `advance`, Waage und Sanduhr, `cleared`: `clearFlag`, `resetCounter`, Waage und Sanduhr, `read`: Bedingungen (`flag`). */
 export type FlagEntry = { set: FlagSetSite[]; cleared: Site[]; read: Site[] };
 /** `set`: `addItem`, `pickUp`, Platzierung im Raum, Rezept (`craft`), `takeOff` und `clearScale`. `read`: `hasItem`, `removeItem`, `putOn`, `useItem`, `give`, `combine`. */
 export type ItemEntry = { set: ItemSite[]; read: ItemSite[] };
-/** `startedAt`: Stellen mit `startDialog`. */
+/** `startedAt`: Stellen mit `startDialog` und `calm` eines Zeitspiels (FA-E-85). */
 export type DialogEntry = DialogTransitions & { file: string; startedAt: Site[] };
 
 /**
