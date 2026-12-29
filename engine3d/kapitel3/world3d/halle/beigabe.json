@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "passages": { "korridor": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "halle-sockel",
+      "at": [1130, 150],
+      "grey": [
+        {
+          "box": [0.7, 2.1, 0.7],
+          "at": [0, 1.05, 0],
+          "hotspot": "hotspot-sockel",
+          "part": "k3-sockel",
+          "color": "#d8a637"
+        }
+      ]
+    },
+    {
+      "id": "halle-haufen",
+      "at": [400, 520],
+      "grey": [
+        {
+          "box": [0.8, 0.25, 0.7],
+          "at": [0, 0.125, 0],
+          "hotspot": "hotspot-haufen",
+          "part": "k3-haufen",
+          "color": "#4a443e"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-sockel": { "node": "hotspot:hotspot-sockel" },
+    "hotspot-haufen": { "node": "hotspot:hotspot-haufen" }
+  },
+  "parts": {
+    "k3-sockel": { "drives": [{ "do": "show", "node": "part:k3-sockel" }] },
+    "k3-haufen": { "drives": [{ "do": "show", "node": "part:k3-haufen" }] }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "passages": { "kellerraum": { "how": "blende", "ms": 900 }, "rampe": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "kellerfluegel-fackel",
+      "at": [600, 14],
+      "elevation": 1.5,
+      "grey": [{ "box": [0.12, 0.5, 0.12], "at": [0, 0.25, 0], "part": "k3-fackel-keller", "color": "#ff9a3c" }]
+    }
+  ],
+  "hotspots": {},
+  "parts": { "k3-fackel-keller": { "drives": [{ "do": "show", "node": "part:k3-fackel-keller" }] } }
+}

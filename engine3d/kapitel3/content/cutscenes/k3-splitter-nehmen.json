@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-splitter-nehmen",
+  "steps": [
+    { "type": "removeItem", "item": "splitter" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.splitter.eins" },
+      "then": [{ "type": "say", "text": "Er passt genau in meine Hand. Das tat er immer." }],
+      "else": [
+        { "type": "setFlag", "flag": "k3.splitter.eins" },
+        { "type": "say", "text": "Ich weiß, was er ist. Ich nehme ihn trotzdem." }
+      ]
+    }
+  ]
+}

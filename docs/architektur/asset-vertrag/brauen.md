@@ -23,7 +23,7 @@ Der Spieler stellt die Flamme, der Sud folgt ihr träge. Jede Zutat gehört in i
 
 | Feld einer Runde | Pflicht | Bedeutung |
 |---|---|---|
-| `from`, `to` | ja | Der Bereich, `from` kleiner als `to`, `to` höchstens `max`, die Grenzen zählen dazu. Die kleinste Stufe aus `flames` liegt nicht über `from`, auch wenn die `load` dieser oder der vorigen Zutat nachheizt. Eine Stufe aus `calm.flames` liegt zwischen `from` und `to` |
+| `from`, `to` | ja | Der Bereich, `to` mindestens 0,06 über `from` und höchstens `max`, die Grenzen zählen dazu. Die kleinste Stufe aus `flames` liegt nicht über `from`, auch wenn die `load` dieser oder der vorigen Zutat nachheizt. Eine Stufe aus `calm.flames` liegt zwischen `from` und `to` |
 | `item` | nein | Zutat aus `tray`. Ohne sie geht es nur um das Feuer |
 | `holdMs` | ja | Ohne Zutat: so lange am Stück im Bereich bleiben. Mit Zutat: so lange zieht sie. Das zählt nur im Bereich und wartet sonst |
 | `cools`, `load` | nein, nur mit `item` | `cools` nimmt dem Sud sofort Hitze. `load` senkt jede Stufe bis zur nächsten angenommenen Zutat, negativ hebt es sie |

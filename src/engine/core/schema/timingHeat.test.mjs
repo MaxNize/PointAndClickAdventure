@@ -33,6 +33,7 @@ test("FA-E-66: Das Beispiel ist gültig, auch ohne freiwillige Felder", () => {
 test("FA-E-66: Je Regel fällt eine ungültige Datei auf, genau an ihrem Feld", () => {
   const cases = {
     "from unter to": [(_, r) => { r[1].from = 0.5; }, "rounds.1.to,rounds.1.from"],
+    "schmaler als jeder Bereich": [(_, r) => { Object.assign(r[1], { from: 0.31, to: 0.36 }); }, "rounds.1.to"],
     "to höchstens max": [(_, r) => { r[1].to = 1.01; }, "rounds.1.to"],
     "cools nur mit Zutat": [(_, r) => { r[0].cools = 0.1; }, "rounds.0.item"],
     "load nur mit Zutat": [(_, r) => { r[0].load = 0.1; }, "rounds.0.item"],
