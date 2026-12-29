@@ -82,3 +82,17 @@ test("FA-E-79, FA-E-63: Ein Zeitspiel in den Folgen begänne mitten im Gespräch
   assert.deepEqual(codes(def, add), []);
   assert.deepEqual(codes(def, (files) => { add(files); circle(files); }), [`timing.in-scene ${FILE}`]);
 });
+
+test("FA-E-79: Startet ein Epilog sich selbst, direkt, über eine Sequenz oder einen anderen Epilog, ist das epilog.recursive", () => {
+  const me = { type: "startEpilog", epilog: "abend" }, cut = { type: "startCutscene", cutscene: "zurueck" }, da = { flag: "danach" };
+  const scene = (...steps) => (files) => { files["content/cutscenes/zurueck.json"] = { schemaVersion: 1, id: "zurueck", steps }; };
+  const found = (after, edit) => load(epilog({ after }), edit).errors.map((e) => `${e.code} ${e.file} ${e.message.split(":")[0]}`);
+  assert.deepEqual(found([me]), [`epilog.recursive ${FILE} after.0`]);
+  assert.deepEqual(found([{ type: "setFlag", flag: "danach" }, { type: "if", cond: da, then: [me] }]), [`epilog.recursive ${FILE} after.1.then.0`]);
+  assert.deepEqual(found([cut], scene(me)), [`epilog.recursive ${FILE} after.0`]);
+  const other = (files) => { files["content/epilogs/zweiter.json"] = { ...epilog({ after: [me] }), id: "zweiter" }; };
+  assert.deepEqual(found([{ type: "startEpilog", epilog: "zweiter" }], other), [`epilog.recursive ${FILE} after.0`, "epilog.recursive content/epilogs/zweiter.json after.0"]);
+  // Kein Kreis: Die Sequenz startet den Epilog, er selbst nichts. Oder er startet eine Sequenz, die sich selbst startet, das meldet der Kern.
+  assert.deepEqual(found([], scene(me)), []);
+  assert.deepEqual(found([cut], scene(cut)), []);
+});

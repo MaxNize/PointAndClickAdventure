@@ -52,8 +52,7 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `exit(target)` | Ausgang benutzen: hinlaufen, dann Raumwechsel |
 | `useItem(item, target)` | Inventar-Gegenstand auf ein Interaktionsziel anwenden (bei Figuren: geben) |
 | `combine(a, b)` | Zwei Inventar-Gegenstände kombinieren |
-| `inspect(item)` | Inventar-Gegenstand ansehen: Die Spielfigur sagt seine Beschreibung |
-| `read(item)` | Buch aus dem Inventar aufschlagen (FA-E-78) |
+| `inspect(item)` / `read(item)` | Inventar-Gegenstand ansehen: Die Spielfigur sagt seine Beschreibung. Buch aus dem Inventar aufschlagen (FA-E-78) |
 | `turnPage(by)` / `closeBook()` | im offenen Buch blättern, es schließen (FA-E-78) |
 | `place(piece, place)` / `turnPiece(piece, by)` | Stück auf dem offenen Brett legen (`null`: daneben), um einen Schritt drehen (FA-E-62, FA-E-68) |
 | `confirmBoard()` / `closeBoard()` | die Lage auf dem Brett werten, das Brett weglegen (FA-E-68) |
@@ -61,7 +60,7 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `calmTiming()` / `recueTiming()` | das offene Zeitspiel als Gespräch ohne Zeitdruck weiterführen, nach einer Pause oder einem Ruckler ohne Fehler neu einsteigen (FA-E-63, FA-E-64) |
 | `craft(recipe)` | Alchemiegegenstand aus einem freigeschalteten Rezept herstellen (FA-G-01) |
 | `choose(option)` | Dialogoption wählen |
-| `skip(line?)` | Sprechtext oder Zwischensequenz überspringen. Mit `line: true` endet auch in einer Zwischensequenz nur der laufende Sprechtext |
+| `skip(line?)` | Sprechtext, Zwischensequenz oder Epilog überspringen. Mit `line: true` endet auch in einer Zwischensequenz nur der laufende Sprechtext, ein Epilog zeigt sein nächstes Bild (FA-E-79) |
 | `save()` / `load()` | Spielstand speichern (FA-E-21) oder aus dem Speicherplatz laden (NF-V-03), beides nur im Ruhezustand |
 
 Der Kern meldet Änderungen als Ereignisse über den Event-Bus, z. B. `roomEntered`, `actorMoved`, `say`, `flagChanged`, `inventoryChanged`, `crafted`, `dialogOpened`, `cutsceneStarted`, `gameEnded`, `error`, `startedAt` (Start an einer Stelle im Inhalt: Sequenz ab Schritt n, FA-DEV-14, oder Dialog am Knoten, FA-DEV-13). Jedes Ereignis hat einen Typ im Kern.

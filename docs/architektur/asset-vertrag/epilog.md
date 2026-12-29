@@ -60,8 +60,9 @@ Wie die Schatten aussehen und an welcher Wand sie liegen, steht beim Raum: [Scha
 | Code | Wann |
 |---|---|
 | `epilog.picture-missing` | ein Schritt nennt ein Bild, das nicht in `pictures` steht. Im Spiel liefe nur der Text weiter |
+| `epilog.recursive` | der Epilog startet sich in `after` selbst wieder, direkt, über eine Zwischensequenz oder einen anderen Epilog, auch hinter einem `if`. Ein Gespräch dazwischen ist erlaubt, dort wählt der Spieler |
 | `content.ref-missing` | `startEpilog` nennt einen Epilog, den es nicht gibt |
 | `content.schema` | eine Figur steht zweimal im Bild, `own` ohne `golden`, oder ein Eintrag ohne `if` steht nicht am Ende |
 | `effect.epilog-missing` | Laufzeit: `startEpilog` mit einem unbekannten Epilog. Die Liste läuft weiter |
 
-Was in `after` steht, prüfen dieselben Regeln wie an der Stelle des Effekts: ein Gespräch ohne Ausweg, ein Brett mitten in einer Szene, nie gesetzte Flags.
+Was in `after` steht, prüfen dieselben Regeln wie an der Stelle des Effekts: ein Gespräch ohne Ausweg, ein Brett oder Zeitspiel mitten in einer Szene, nie gesetzte Flags.

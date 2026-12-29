@@ -96,6 +96,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `round.reset-stays` | „Entdeckt“ (`spotted`) setzt die eigene Runde zurück, ohne den Raum zu wechseln. Die Spielfigur stünde noch im Kreis und wäre sofort wieder entdeckt. Zwischensequenzen und Gespräche, die `spotted` startet, zählen mit (FA-E-71) |
 | `round.look-steps` | `stepRound` unter dem Verb `look`. Ansehen ist frei (FA-E-71, FA-E-72) |
 | `epilog.picture-missing` | Ein Schritt eines Epilogs nennt ein Bild, das nicht in `pictures` steht. Zur Laufzeit läuft nur der Text weiter (FA-E-79) |
+| `epilog.recursive` | Ein Epilog startet sich in seinen Folgen selbst wieder, direkt, über eine Zwischensequenz oder einen anderen Epilog. Er endete nie (FA-E-79) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -139,11 +140,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.counter-missing` | Laufzeit: `advance` oder `resetCounter` mit einem Handlungszähler, den es nicht gibt. Die Liste läuft weiter (FA-E-69) |
 | `effect.scale-missing` | Laufzeit: `putOn`, `takeOff` oder `clearScale` mit einer Waage, die es nicht gibt. Die Liste läuft weiter (FA-E-67) |
 | `effect.book-missing` | Laufzeit: `openBook` mit einem Buch, das es nicht gibt. Die Liste läuft weiter (FA-E-78) |
-| `effect.clock-missing` | Laufzeit: `startClock` oder `stopClock` mit einer Sanduhr, die es nicht gibt. Die Liste läuft weiter (FA-E-65) |
-| `effect.board-missing` | Laufzeit: `openBoard` oder `resetBoard` mit einem Brett, das es nicht gibt. Die Liste läuft weiter (FA-E-68) |
+| `effect.clock-missing`, `effect.board-missing`, `effect.round-missing`, `effect.epilog-missing` | Laufzeit: Die Sanduhr (`startClock`, `stopClock`), das Brett (`openBoard`, `resetBoard`), die Schrittrunde (`startTask`, `stepRound`, `resetRound`) oder den Epilog (`startEpilog`) gibt es nicht. Die Liste läuft weiter (FA-E-65, FA-E-68, FA-E-71, FA-E-72, FA-E-79) |
 | `effect.board-open` | Laufzeit: `openBoard`, solange schon ein Brett offen ist. Die Liste läuft weiter (FA-E-68) |
-| `effect.epilog-missing` | Laufzeit: `startEpilog` mit einem Epilog, den es nicht gibt. Die Liste läuft weiter (FA-E-79) |
-| `effect.round-missing` | Laufzeit: `startTask`, `stepRound` oder `resetRound` mit einer Schrittrunde, die es nicht gibt. Die Liste läuft weiter (FA-E-71, FA-E-72) |
 | `effect.timing-missing`, `effect.timing-open` | Laufzeit: `startTiming` mit einem Zeitspiel, das es nicht gibt, oder solange schon eines offen ist. Die Liste läuft weiter (FA-E-63, FA-E-64) |
 | `timing.kind-mismatch` | Laufzeit: `hit` in einem Rufspiel oder `call` in einem Taktspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64) |
 | `timing.effect-inside` | Eine Liste, die bei offenem Zeitspiel läuft, enthält einen Effekt, der dann nicht geht. Erlaubt sind dieselben wie am Brett (`board.effect-inside`). Nur `solved` ganz oben darf alles (FA-E-63, FA-E-64) |

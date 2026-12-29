@@ -52,9 +52,9 @@ export function effectLists(value: unknown): Effect[][] {
   const inner = Object.values(value).flatMap(effectLists);
   return Array.isArray(value) && value.length > 0 && value.every((e) => typeof (e as { type?: unknown } | null)?.type === "string") ? [value as Effect[], ...inner] : inner;
 }
-/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler, Waagen, Sanduhren, Bretter, Schrittrunden und Zeitspiele */
-export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks, boards, rounds, timings }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items"> & LaterContent): unknown[] =>
-  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks, boards, rounds, timings].flatMap((files) => [...files.values()].map(({ def }) => def))];
+/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler, Waagen, Sanduhren, Bretter, Schrittrunden, Zeitspiele und Epiloge */
+export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks, boards, rounds, timings, epilogs }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items"> & LaterContent): unknown[] =>
+  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks, boards, rounds, timings, epilogs].flatMap((files) => [...files.values()].map(({ def }) => def))];
 
 /** Sanduhren, die ein Gespräch oder eine Sequenz startet, auch in Gesprächen und Sequenzen darin */
 const clocksIn = (value: unknown, content: Pick<ContentIndex, "dialogs" | "cutscenes">, seen = new Set<unknown>()): Effect[] =>

@@ -364,12 +364,13 @@ const LISTS: Record<string, (list: object[]) => object> = {
   elapsed: (elapsed) => ({ clocks: { glas: { def: { id: "glas", seconds: 60, elapsed } } } }),
   solved: (solved) => ({ boards: { ablage: { def: { id: "ablage", pieces: {}, places: [], solved, wrong: [] } } } }),
   late: (late) => ({ rounds: { gang: { def: { id: "gang", rule: "walk", path: [], tasks: {}, bell: { after: 3 }, onTime: [], late } } } }),
+  after: (after) => ({ epilogs: { bilder: { def: { id: "bilder", pictures: {}, steps: [], after } } } }),
 };
-const CAUSES: Record<string, object> = { arrived: { type: "advance", counter: "runde" }, elapsed: { type: "startClock", clock: "glas" }, solved: { type: "openBoard", board: "ablage" }, late: { type: "stepRound", round: "gang" } };
+const CAUSES: Record<string, object> = { arrived: { type: "advance", counter: "runde" }, elapsed: { type: "startClock", clock: "glas" }, solved: { type: "openBoard", board: "ablage" }, late: { type: "stepRound", round: "gang" }, after: { type: "startEpilog", epilog: "bilder" } };
 const JUMP = ["scene.end-jump", "scenes.gruss.plays[0].points"] as const;
 
 for (const [name, others] of Object.entries(LISTS)) {
-  test(`FA-E-65, FA-E-67, FA-E-68, FA-E-69, FA-E-72: die Prüfung der Szenen liest „${name}“: was dort auf eine Szene folgt und wohin dort jemand geht`, () => {
+  test(`FA-E-65, FA-E-67, FA-E-68, FA-E-69, FA-E-72, FA-E-79: die Prüfung der Szenen liest „${name}“: was dort auf eine Szene folgt und wohin dort jemand geht`, () => {
     const ends = (list: object[]) => check({ ...gruss({ plays: [walks([[1, 1.5], [2, 1.5]])] }), others: others(list) }), walk = (x: number) => ({ type: "walkTo", character: "mutter", x, y: 300 });
     only(ends([]), ...JUMP);
     assert.deepEqual(ends([{ type: "startCutscene", cutscene: "gruss" }, { type: "changeRoom", room: "keller", spawn: "x" }]), [], "danach wechselt der Raum");
