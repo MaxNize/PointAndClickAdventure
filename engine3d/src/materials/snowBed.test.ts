@@ -11,13 +11,13 @@ function cloth(up: (x: number) => number): BufferGeometry {
   return g;
 }
 
-test("FA-E-32: Schmale Falten unterbrechen den Schnee nicht, ein breiter Hang schon", () => {
+test("FA-E-60: Schmale Falten unterbrechen den Schnee nicht, ein breiter Hang schon", () => {
   const folded = beds(cloth((x) => (Math.abs(x) < 0.012 ? 0.1 : 1))), sloped = beds(cloth((x) => (x > 0 ? 0.1 : 1)));
   assert.ok(Math.min(...folded) > 0.6, Math.min(...folded).toFixed(2));
   assert.ok(Math.min(...sloped) < 0.12, Math.min(...sloped).toFixed(2));
 });
 
-test("FA-E-32: Die Unterseite eines dünnen Schirms löscht den Schnee auf der Oberseite nicht, Verdecktes bleibt frei", () => {
+test("FA-E-60: Die Unterseite eines dünnen Schirms löscht den Schnee auf der Oberseite nicht, Verdecktes bleibt frei", () => {
   const brim = new BoxGeometry(0.1, 0.004, 0.1, 20, 1, 20), bed = beds(brim), { normal } = brim.attributes;
   for (let i = 0; i < normal.count; i++) if (normal.getY(i) > 0.9) assert.ok(bed[i]! > 0.4, bed[i]!.toFixed(2));
   const dark = cloth(() => 1); // dunkles Leder: überall frei, aber dunkel gemalt

@@ -21,7 +21,7 @@ const share = (amount: number, bed = 1) => heights.reduce((sum, [bay, crumb, spo
 /** Dasselbe über alle Neigungen einer Halbkugel, wie auf Mütze und Schultern */
 const dome = (amount: number) => { const ups = Array.from({ length: 10 }, (_, i) => (i + 0.5) / 10); return ups.reduce((sum, up) => sum + share(amount, value(bedOf(f(up), f(up)))), 0) / ups.length; };
 
-test("FA-E-32: Schnee liegt oben zusammenhängend und löst sich zum Hang hin auf, bei halber Menge deckt er höchstens 60 % einer Kuppe", () => {
+test("FA-E-60: Schnee liegt oben zusammenhängend und löst sich zum Hang hin auf, bei halber Menge deckt er höchstens 60 % einer Kuppe", () => {
   assert.equal(share(0), 0);
   const steps = [0.05, 0.3, 0.5, 0.8].map(dome), said = steps.map((s) => s.toFixed(2)).join(" ");
   steps.reduce((before, now) => { assert.ok(now > before, said); return now; }, 0);
@@ -31,7 +31,7 @@ test("FA-E-32: Schnee liegt oben zusammenhängend und löst sich zum Hang hin au
   const slope = share(0.5, 0.55); assert.ok(slope > 0.1 && slope < 0.9, slope.toFixed(2));
 });
 
-test("FA-E-32: Auf steilen und verdeckten Flächen liegt auch bei voller Menge kein Schnee", () => {
+test("FA-E-60: Auf steilen und verdeckten Flächen liegt auch bei voller Menge kein Schnee", () => {
   const bed = (rest: number, now: number) => value(bedOf(f(rest), f(now)));
   assert.equal(bed(1, 1), 1);
   assert.equal(bed(0.7, 0.25), bed(0.7, 0.8), "schwingt der Arm, bleibt der Fleck auf der Schulter gleich groß");
@@ -40,7 +40,7 @@ test("FA-E-32: Auf steilen und verdeckten Flächen liegt auch bei voller Menge k
   for (const amount of [0.5, 1]) for (const grain of [-0.4, 0.4]) assert.ok(value(withRests(heapOf(f(0), f(grain), f(amount)), f(0.85), f(0))) < -0.25, `${amount} ${grain}`);
 });
 
-test("FA-E-32: Das Muster des Schnees hängt an der Figur in Bindehaltung, nicht an ihrem Ort in der Welt", () => {
+test("FA-E-60: Das Muster des Schnees hängt an der Figur in Bindehaltung, nicht an ihrem Ort in der Welt", () => {
   const seen = new Set<Node>(), visit = (n: Node) => { if (!seen.has(n)) { seen.add(n); for (const child of n.getChildren()) visit(child as Node); } };
   visit(patternAt(5));
   const names = [...seen].map((n) => { const { type, _attributeName: name = "", scope = "" } = n as unknown as { type: string; _attributeName?: string; scope?: string }; return `${type} ${name}${scope}`; });
@@ -48,7 +48,7 @@ test("FA-E-32: Das Muster des Schnees hängt an der Figur in Bindehaltung, nicht
   assert.deepEqual(names.filter((n) => /ModelNode|Object3D|Uniform/.test(n)), []);
 });
 
-test("FA-E-32: Gesicht, Haut, Schleier, Augen und Leuchtendes tragen nie Schnee, und kein gewöhnliches Material kennt ihn", () => {
+test("FA-E-60: Gesicht, Haut, Schleier, Augen und Leuchtendes tragen nie Schnee, und kein gewöhnliches Material kennt ihn", () => {
   assert.deepEqual([...FIGURE_COLORS, FIGURE_GLOW, "leuchten-gold", "glas"].filter(isSnowy), ["figur-haar", "figur-stoff", "figur-leder"]);
   const library = createLibrary(), top = (m: unknown) => (m as RoomMaterial).top ?? null;
   for (const name of SNOWY) {

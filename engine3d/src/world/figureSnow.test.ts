@@ -12,7 +12,7 @@ function figure() {
   return { snow: createFigureSnow(root, library), materials: () => Object.fromEntries(all.map((m) => [m.name, (m.material as Material).name])), all };
 }
 
-test("FA-E-32: Ohne Schnee behält jedes Netz der Figur sein Material, mit Schnee wechseln nur Haar, Stoff und Leder", () => {
+test("FA-E-60: Ohne Schnee behält jedes Netz der Figur sein Material, mit Schnee wechseln nur Haar, Stoff und Leder", () => {
   const { snow, materials, all } = figure(), before = all.map((m) => m.material), plain = materials();
   assert.deepEqual(plain, { ...WEARS, ...NEVER });
   snow.set(0);
@@ -26,7 +26,7 @@ test("FA-E-32: Ohne Schnee behält jedes Netz der Figur sein Material, mit Schne
   assert.ok(all.every((m, i) => m.material === before[i] && m.userData.snow === undefined)); assert.equal(snow.amount, 0);
 });
 
-test("FA-E-32: Wer in den Raum gehört, trägt die Fassung mit Schnee von Anfang an und behält sie, noch ohne welchen", () => {
+test("FA-E-60: Wer in den Raum gehört, trägt die Fassung mit Schnee von Anfang an und behält sie, noch ohne welchen", () => {
   const { snow, materials, all } = figure(), worn = { ...WEARS, ...NEVER, ...Object.fromEntries(Object.entries(WEARS).map(([mesh, name]) => [mesh, `${name}-schnee`])) };
   snow.prepare(true);
   assert.deepEqual(materials(), worn); assert.equal(snow.amount, 0); assert.ok(all.every((m) => !m.userData.snow));
@@ -34,7 +34,7 @@ test("FA-E-32: Wer in den Raum gehört, trägt die Fassung mit Schnee von Anfang
   assert.deepEqual(materials(), worn); assert.ok(all.every((m) => !m.userData.snow));
 });
 
-test("FA-E-32: Die Spielfigur behält ihr Material, bis Schnee liegt. Ausgeblendete Zwillinge halten die andere Fassung bereit", () => {
+test("FA-E-60: Die Spielfigur behält ihr Material, bis Schnee liegt. Ausgeblendete Zwillinge halten die andere Fassung bereit", () => {
   const root = new Group(), library = createLibrary(), mesh = new SkinnedMesh(new BoxGeometry(), library.get("figur-stoff")), skeleton = new Skeleton([new Bone()]);
   mesh.bind(skeleton); root.add(mesh);
   const snow = createFigureSnow(root, library);
@@ -46,7 +46,7 @@ test("FA-E-32: Die Spielfigur behält ihr Material, bis Schnee liegt. Ausgeblend
   snow.set(0.5); assert.equal(mesh.material, twin.material); assert.equal(twin.visible, false);
 });
 
-test("FA-E-32: Schnee tragen kann nur, wer einen Raum mit „figures“ betritt. Ohne solchen Raum bereitet das Spiel nichts vor", () => {
+test("FA-E-60: Schnee tragen kann nur, wer einen Raum mit „figures“ betritt. Ohne solchen Raum bereitet das Spiel nichts vor", () => {
   const world = (figures?: number) => ({ emitters: { schnee: { effect: "snow" as const, node: "emit:x", rate: 1, ...(figures === undefined ? {} : { figures }) } } }), rooms = new Map(["hof", "saal"].map((id) => [id, { def: { characters: [{ character: `gast-${id}` }] } }])) as unknown as Parameters<typeof snowyFigures>[1]["rooms"];
   assert.deepEqual([...snowyFigures(new Map([["hof", world(0.5)], ["saal", world()]]), { rooms }, ["vita"])], ["vita", "gast-hof"]);
   assert.equal(snowyFigures(new Map([["hof", world(0)], ["saal", world()]]), { rooms }, ["vita"]).size, 0);

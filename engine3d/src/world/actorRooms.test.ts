@@ -110,7 +110,7 @@ test("FA-E-35: Figuren je Raum: Nach dem Gehen hält niemand sie fest, und zweim
   assert.ok(!seen.deref(), "Jemand hält die Figur fest");
 });
 
-test("FA-E-32: Beim ersten Schnee übersetzt die Grafik nichts mehr: Der Gast trägt seine Fassung schon, die Spielfigur hält ihre bereit", async (t) => {
+test("FA-E-60: Beim ersten Schnee übersetzt die Grafik nichts mehr: Der Gast trägt seine Fassung schon, die Spielfigur hält ihre bereit", async (t) => {
   const snowing = new Map([...worlds].map(([id, w]) => [id, id === ROOM ? { ...w, emitters: { ...w.emitters, schnee: { effect: "snow" as const, node: "emit:x", rate: 1, figures: 0.5 } } } : w]));
   const plain = await setup(t); assert.equal(plain.actors.view("player")!.snow, undefined, "ohne solchen Raum gibt es keinen");
   const { gpu, stage, actors, come, root } = await setup(t, snowing), spare: Object3D[] = [];
