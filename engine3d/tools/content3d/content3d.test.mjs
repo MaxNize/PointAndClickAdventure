@@ -97,7 +97,7 @@ test("FA-E-38: abweichungen: jeder Unterschied zur Demo ist Geometrie oder steht
 });
 
 test("FA-E-38: validate: der Prüfer der Engine meldet 0 Fehler", () => {
-  assert.deepEqual(validateDir(dir), { errors: [], warnings: [], count: 55 });
+  assert.deepEqual(validateDir(dir), { errors: [], warnings: [], count: 56 });
 });
 
 const codes = (result) => result.errors.map((e) => e.code);

@@ -21,7 +21,7 @@ Quelle: Abschnitt „An die Architektur“ im alten `ki-plan.md` (Archiv-Tag `ar
 | Textkarte vor dem ersten Raum (Kapitelzitat aus JSON) | KA-05 | wartet |
 | Lesbare Bücher in der Bibliothek, längerer Text aus JSON. Das Geschichtsbuch auch aus dem Inventar, während die Sanduhr läuft (K1-R05) | ME-03, K1-R05 | gebaut: Bücher stehen in `content/books/`, aufgeschlagen am Regal oder aus dem Inventar (FA-E-78). Das Geschichtsbuch hat bisher nur Seite 12, weitere Texte fehlen noch |
 | **Intro als Folge von Standbildern mit Text** | Konzeptidee Intro | **neu**, wartet |
-| Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold. Dazu eine Reihe von Silhouetten, je nach Rettung gefüllt, golden oder nur als Umriss | EN-16, EN-08 | Story FA-E-79 vorgeschlagen. Bedarf steht fest (Fabian, 2026-12-12 und 2026-12-27) |
+| Epilog als Folge von Standbildern mit Text, Farbwechsel ins Gold. Dazu eine Reihe von Silhouetten, je nach Rettung gefüllt, golden oder nur als Umriss | EN-16, EN-08 | die Technik steht: [Epilog](../../architektur/asset-vertrag/epilog.md) mit Schattenbildern an einer Wand (FA-E-79), graue Fassung. Inhalt und Aussehen fehlen noch. Bedarf steht fest (Fabian, 2026-12-12 und 2026-12-27) |
 | Laufendes Gefährt mit Beinen (Prolog) | ST-01 | wartet, vermutlich mit Raumanimationen lösbar |
 | Anklage-Auswahl im Werwolf-Kapitel, Ergebnis als Flag | EN-19 | wartet |
 | Fremder Text, der je nach Splitterzahl teilweise übersetzt erscheint | EN-23 | Story FA-E-75 vorgeschlagen. Bedarf steht fest: Das Wesen meldet sich so bei Vita, mit jedem benutzten Splitter lesbarer (Fabian, 2026-12-22) |

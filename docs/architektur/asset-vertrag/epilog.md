@@ -43,7 +43,7 @@ Ein Bild hat nur `figures`: 1 bis 12 Figuren von links nach rechts, jede höchst
 }
 ```
 
-Wie die Schatten aussehen, steht nicht hier, sondern in den Daten der Darstellung.
+Wie die Schatten aussehen und an welcher Wand sie liegen, steht beim Raum: [Schattenbild an der Wand](../../../engine3d/docs/vertrag/schattenbild.md).
 
 ## Zur Laufzeit
 

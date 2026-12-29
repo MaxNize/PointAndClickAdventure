@@ -44,6 +44,7 @@ export function whyNot({ state, busy, approaching }: Seen): string | undefined {
   if (state.ended) return "Das Spiel ist zu Ende.";
   if (state.dialog) return "Speichern geht nach dem Gespräch.";
   if (state.cutscenes.length) return "Speichern geht nach der Szene.";
+  if (state.epilog) return "Speichern geht nach den Bildern.";
   if (state.board) return "Speichern geht, sobald du das Brett weglegst.";
   if (atRest(busy, state, approaching)) return undefined;
   if (state.speech) return "Speichern geht nach dem Satz.";
