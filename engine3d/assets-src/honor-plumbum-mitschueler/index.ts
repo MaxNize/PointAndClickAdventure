@@ -12,6 +12,7 @@ import { planFigure } from "../kit/import/figure.ts";
 import { occlusion } from "../kit/import/occlusion.ts";
 import { withUv } from "../kit/import/uv.ts";
 import { FIGURE_GLOW } from "../../src/materials/names.ts";
+import { withBooks } from "./carry.ts";
 import { PLAN } from "./density.ts";
 import { freshParts } from "./parts.ts";
 
@@ -21,14 +22,14 @@ type Look = NetLook & { parts: readonly string[]; stoff?: string };
 const NETS: readonly Look[] = [
   { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar"], stoff: "haar-blei" },
   { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut"], stoff: "hand-blei" },
-  { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste"], stoff: "schultuch-blei" },
-  { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose", "dunkel"], stoff: "hosentuch-blei" },
-  { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["hemd", "papier"], stoff: "hemdleinen-blei" },
-  { name: "krawatte", material: "figur-stoff", dark: "figur-hell", parts: ["krawatte"], stoff: "krawatte-blei" },
-  { name: "flicken", material: "figur-stoff", dark: "figur-hell", parts: ["flicken"], stoff: "flicken-blei" },
-  { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle", "leder"], stoff: "leder-blei" },
-  { name: "buecher", material: "figur-stoff", dark: "figur", parts: ["einband", "einband2"], stoff: "buchleinen-blei" },
-  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["messing", "plakette"], stoff: "messing-blei" },
+  { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste", "futter", "leiste", "spange"], stoff: "schultuch-blei" },
+  { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose"], stoff: "hosentuch-blei" },
+  { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["aermel", "hemdbrust", "kragen", "manschette", "hemdknopf", "plakettenfeld", "seiten", "seiten2", "schild", "schild2"], stoff: "hemdleinen-blei" },
+  { name: "krawatte", material: "figur-stoff", dark: "figur-hell", parts: ["krawatte", "krawattenband"], stoff: "krawatte-blei" },
+  { name: "flicken", material: "figur-stoff", dark: "figur-hell", parts: ["flicken", "stiche"], stoff: "flicken-blei" },
+  { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle", "senkel", "oesen", "leder"], stoff: "leder-blei" },
+  { name: "buecher", material: "figur-stoff", dark: "figur", parts: ["einband", "einband2", "leseband"], stoff: "buchleinen-blei" },
+  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["messing", "spangenschnalle", "schnalle", "fassung", "plakettenrahmen", "plakette"], stoff: "messing-blei" },
   { name: "brille-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, color: SOUL, own: true, castShadow: false, parts: ["brillenrand"] },
   { name: "punkte-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["punkte"] },
 ];
@@ -38,7 +39,7 @@ const SMILES: readonly string[] = [];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes);
-const source = withSmile(plan.source), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
+const source = withBooks(withSmile(plan.source)), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
 for (const name of ["haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, ...(net.unshaded ? { castShadow: false } : {}), ...(net.darkOnly ? { color: SOUL } : {}) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), shade = occlusion({ parts }, free);

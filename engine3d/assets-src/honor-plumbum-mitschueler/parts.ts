@@ -1,7 +1,39 @@
-// Alle Teile des neuen Honor auf dem Skelett der Lieferung.
-import type { FreshPart } from "../kit/figur/shape.ts";
-import type { Source } from "../kit/import/read.ts";
+// Alle Teile des neuen Honor auf dem Skelett der Lieferung. `REPLACED` ist ganz neu gebaut, der Rest feiner geformt oder unverändert.
+import { Color } from "three";
+import type { Net } from "../kit/figur/mesh.ts";
+import type { FreshPart, RGB } from "../kit/figur/shape.ts";
+import type { Source, SourcePart } from "../kit/import/read.ts";
+import { buildBooks } from "./books.ts";
+import { buildHair } from "./hair.ts";
+import { buildTrousers } from "./legs.ts";
+import { buildGlasses, calmFace, hands } from "./sculpt.ts";
+import { buildCollar, buildFront, buildTie } from "./shirt.ts";
+import { buildShoes } from "./shoes.ts";
+import { buildCuffs, buildSleeves } from "./sleeves.ts";
+import { buildBadge, buildBelt, buildButtons, buildPatch, buildPockets, buildPoints, buildStrap } from "./trim.ts";
+import { buildVest } from "./vest.ts";
 
+const rgb = (hex: string): RGB => { const { r, g, b } = new Color(hex); return [r, g, b]; };
+/** Farben der farbigen Fassung, aus der Lieferung */
+const VEST = rgb("#5c6274"), LINEN = rgb("#eee6da"), TIE = rgb("#8fa3c7"), CLOTH = rgb("#454350"), PATCH = rgb("#8a7a66"), SHOE = rgb("#4a3a32"), SOLE = rgb("#1e1614"), BELT = rgb("#6a3f28"), BRASS = rgb("#e6b04a"), PAPER = rgb("#efe6cf"), PLATE = rgb("#7d8596"), HAIR = rgb("#4d4a58"), BLUE = rgb("#4a5a7a"), BROWN = rgb("#7a4a3a");
+
+/** Teile der Lieferung, die ganz ersetzt sind */
+export const REPLACED = ["weste", "hemd", "krawatte", "hose", "dunkel", "schuh", "sohle", "leder", "messing", "papier", "plakette", "flicken", "punkte", "haar", "einband", "einband2"] as const;
 export function freshParts(source: Source): Map<string, FreshPart> {
-  return new Map<string, FreshPart>(source.parts);
+  const old = (name: string): SourcePart => source.parts.get(name)!, parts = new Map<string, FreshPart>(source.parts);
+  const add = (...made: readonly FreshPart[]) => { for (const part of made) parts.set(part.name, part); }, put = (from: readonly SourcePart[], ...nets: readonly Net[]) => add(...nets.map((net) => net.part(from)));
+  for (const name of REPLACED) parts.delete(name);
+  const body = [old("weste")];
+  put(body, ...buildVest({ cloth: VEST, lining: VEST }));
+  add(buildSleeves(source, LINEN, old("weste")), ...buildCuffs(source, { cloth: LINEN, button: PAPER }));
+  put(body, buildFront(LINEN), buildCollar(LINEN), ...buildTie(TIE));
+  put(body, buildButtons(BRASS), buildPockets(VEST), ...buildStrap({ cloth: VEST, metal: BRASS }), ...buildBelt({ leather: BELT, metal: BRASS }));
+  put(body, ...buildPatch({ cloth: PATCH, thread: PAPER }), ...buildPoints({ point: TIE, metal: BRASS }), ...buildBadge({ metal: BRASS, paper: PAPER, field: PLATE }));
+  add(buildTrousers(CLOTH, old("hose")));
+  put([old("schuh"), old("sohle")], ...buildShoes({ leather: SHOE, sole: SOLE, lace: SOLE }));
+  const head = source.bones.findIndex((b) => b.name === "head"), prop = source.bones.findIndex((b) => b.name === "prop_l");
+  parts.set("gesicht", calmFace(old("gesicht")));
+  add(hands(source), buildHair(HAIR, head), buildGlasses(old("brillenrand"), head));
+  add(...buildBooks(source, { cover: BLUE, paper: PAPER, label: PAPER, ribbon: PATCH }, { cover: BROWN, paper: PAPER, label: PAPER, ribbon: PATCH }).map((net) => net.part([], () => [[prop, 1]])));
+  return parts;
 }
