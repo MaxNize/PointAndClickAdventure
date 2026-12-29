@@ -1752,7 +1752,7 @@
           { "type": "startCutscene", "cutscene": "r06-geheilt" },
           { "type": "startCutscene", "cutscene": "r06-ende" },
           { "type": "startCutscene", "cutscene": "zeit-s2w10" },
-          { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+          { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
         ],
         "splitter": [
           {
@@ -1768,7 +1768,7 @@
               { "type": "startCutscene", "cutscene": "r06-gold" },
               { "type": "startCutscene", "cutscene": "r06-ende" },
               { "type": "startCutscene", "cutscene": "zeit-s2w10" },
-              { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+              { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
             ],
             "else": [{ "type": "say", "text": "Erst will ich sehen, was ihm fehlt." }]
           }
@@ -2028,7 +2028,7 @@
         { "type": "startCutscene", "cutscene": "vorlesung-techniken" },
         { "type": "clearFlag", "flag": "zeit.s1w1-techniken" },
         { "type": "setFlag", "flag": "zeit.s1w2" },
-        { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+        { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
       ],
       "else": [
         {

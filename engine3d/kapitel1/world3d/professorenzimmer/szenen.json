@@ -157,6 +157,20 @@
         }
       ]
     },
+    "r06-lager": {
+      "on": "dialog",
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [5.1, 1.5, 2.3], "target": [4.2, 1.42, -0.1], "fov": 26 }] },
+        {
+          "after": 2.6,
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.98, 1.5, -0.4], "target": [4.5, 1.42, -1.56], "fov": 34 },
+            { "t": 8, "position": [4, 1.49, -0.46], "target": [4.5, 1.42, -1.56], "fov": 34 }
+          ]
+        }
+      ]
+    },
     "r06-lager-zu": {
       "on": "cutscene",
       "ui": false,
