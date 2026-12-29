@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r02",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Eine einzige Lampe. Sie geht von Bett zu Bett, und Sanare Spina geht mit." }
+      ],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Jeden Satz dem richtigen Bett zuordnen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r02.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Den schweigenden Kranken aufschreiben.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r02.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r02.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "falsch": {
+      "lines": [{ "speaker": "vita", "text": "Von dem kam kein Wort. Also noch einmal." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Jeden Satz dem richtigen Bett zuordnen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r02.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Den schweigenden Kranken aufschreiben.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r02.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r02.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

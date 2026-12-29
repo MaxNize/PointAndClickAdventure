@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "krankenliste",
+  "name": "Krankenliste",
+  "description": "Sechs Betten, vier Namen. In meiner Schrift.",
+  "type": "quest",
+  "maxCount": 1
+}

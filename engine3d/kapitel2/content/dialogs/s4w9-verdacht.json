@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w9-verdacht",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Mach die Tür zu. Richtig zu." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Und wenn er nicht der Einzige ist?" },
+        { "speaker": "vita", "text": "Das habe ich auch schon gedacht." }
+      ]
+    }
+  }
+}

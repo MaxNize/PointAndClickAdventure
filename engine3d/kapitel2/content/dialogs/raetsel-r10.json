@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r10",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Haben Sie Zeit? Ich möchte über früher reden." },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Das Geschichtsbuch! Vierte Woche, Seite zwölf, ich weiß es genau."
+        }
+      ],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Buch, Liste und Aussage vergleichen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r10.befragt" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Nach dem Wetter fragen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r10.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r10.befragt" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "falsch": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Bitte leise, Kindchen." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Buch, Liste und Aussage vergleichen.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r10.befragt" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Nach dem Wetter fragen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r10.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r10.befragt" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

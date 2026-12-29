@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r08",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Er isst, er schläft, er schaut zur Tür." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Ihm das Holzpferd geben.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Ihm die Robe zeigen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r08.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r08.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "falsch": {
+      "lines": [{ "speaker": "vita", "text": "Nichts. Er sieht weiter zur Tür." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Ihm das Holzpferd geben.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r08.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Ihm die Robe zeigen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r08.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r08.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}
