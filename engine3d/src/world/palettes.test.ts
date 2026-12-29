@@ -1,12 +1,13 @@
 // Farbwelten als Daten: welche gilt, was sie kostet, wenn etwas fehlt, und der Faktor beim Umrechnen.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import { Color } from "three";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { composeEffects } from "./effects.ts";
 import { joinWorld } from "./layerWorld.ts";
 import { loadGame } from "./loadGame.ts";
-import { composePalettes, factorOf, linearOf, PALETTE_FILE, paletteNow, ROLES, versionOf, type Rgb, type Role } from "./palettes.ts";
+import { composePalettes, factorOf, linearOf, PALETTE_FILE, paletteNow, PLASTER, ROLES, versionOf, type Rgb, type Role } from "./palettes.ts";
 
 const FULL = { sonne: ["#f2e0e8", 1], himmel: ["#f0e4f0", 1], nacht: ["#a8b4f4", 1], schatten: ["#8c84c8", 1], dunst: ["#f0e0e0", 1], lampe: 1, glas: 1 };
 const RED = { ...FULL, sonne: ["#d8502a", 0.5], lampe: 1.1 }, state = (...flags: string[]) => ({ flags: new Set(flags), inventory: new Map<string, number>() });
@@ -35,7 +36,7 @@ test("FA-E-55: Falsche Farbwelten haben je einen Code mit Fundstelle, und jeder 
   assert.deepEqual(found({ silber: { base: "silber" } }), ["palette.base-nested palettes.silber.base"], "auf sich selbst");
   assert.deepEqual(found({ silber: noGlass, winter: { base: "silber" } }, [{ palette: "silber" }]), ["palette.role-missing palettes.silber", "palette.role-missing palettes.winter"]);
   assert.deepEqual(found({ silber: noGlass, winter: { base: "silber", glas: 1 } }), ["palette.role-missing palettes.silber"], "die Ableitung ergänzt es selbst");
-  for (const wrong of [{ lampe: ["#ffffff", 1] }, { sonne: "#ffffff" }, { sonne: ["#ffffff", 0] }, { lampe: 0 }, { mond: ["#ffffff", 1] }, { kante: "#ffffff" }, { kante: 1 }, { kante: ["silber", 1] }, { kante: ["#ffffff", 0] }]) assert.match(found({ silber: { ...FULL, ...wrong } }).join(), /^room3d\.invalid palettes\.silber/, JSON.stringify(wrong));
+  for (const wrong of [{ lampe: ["#ffffff", 1] }, { sonne: "#ffffff" }, { sonne: ["#ffffff", 0] }, { lampe: 0 }, { mond: ["#ffffff", 1] }, { kante: "#ffffff" }, { kante: 1 }, { kante: ["silber", 1] }, { kante: ["#ffffff", 0] }, { putz: "#ffffff" }, { putz: 1 }, { putz: ["kalk", 1] }, { putz: ["#ffffff", 0] }]) assert.match(found({ silber: { ...FULL, ...wrong } }).join(), /^room3d\.invalid palettes\.silber/, JSON.stringify(wrong));
 });
 
 test("FA-E-55: Die Demo hat keine Farbwelten, Hauptspiel und Kapitel 1 haben fehlerfreie, und eine unbekannte Datei bleibt ein Fehler", () => {
@@ -68,6 +69,19 @@ test("FA-E-55: Die Lichtkante `kante` darf fehlen, kommt sonst von der Basis und
   const silver = linearOf("#b4c4e4").map((c) => c * 0.5);
   assert.deepEqual(["silber", "winter", "gold", "rot", "glut"].map(edge), [silver, silver, [2, 2, 2], undefined, undefined]);
   assert.ok(!(ROLES as readonly string[]).includes("kante"), "Umgerechnet wird sie nie");
+});
+
+test("FA-E-55: Der Ton des Putzes `putz` darf fehlen, kommt sonst von der Basis und gibt höchstens 80 % des Lichts zurück", () => {
+  const { palettes, issues } = composePalettes(file({ kalk: { ...FULL, putz: ["#c8ffe8", 1.4] }, winter: { base: "kalk" }, weiss: { base: "kalk", putz: ["#ffffff", 1] }, rot: RED })), tone = (name: string) => palettes.get(name)!.plaster;
+  assert.deepEqual(issues, []);
+  const lime = linearOf("#c8ffe8").map((c) => c * 1.4);
+  assert.deepEqual(["kalk", "winter", "weiss", "rot"].map(tone), [lime, lime, [1, 1, 1], undefined]);
+  assert.ok(!(ROLES as readonly string[]).includes("putz"), "Keine Lampe kann diese Rolle haben");
+  const strong = (by: number) => codes(composePalettes(file({ kalk: { ...FULL, putz: ["#ffffff", by] }, winter: { base: "kalk" } })).issues), limit = 0.8 / PLASTER[0];
+  assert.deepEqual(strong(limit * 0.99), []);
+  assert.deepEqual(strong(limit * 1.01), ["palette.plaster-bright palettes.kalk.putz"], "nur dort, wo es steht");
+  const measured = JSON.parse(fs.readFileSync(new URL("../../tools/licht/albedo.json", import.meta.url), "utf8")) as { putz: { color: number[] } };
+  assert.deepEqual([...PLASTER], measured.putz.color, "gemessener Putz");
 });
 
 test("FA-E-55: Der Prolog behält die Vorgabe der Lichtkante, in Kapitel 1 ist sie zu jeder Zeit kühl und so hell wie die Vorgabe", () => {

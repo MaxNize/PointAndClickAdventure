@@ -20,7 +20,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 
 - **Die letzte erfüllte Regel gilt.** Ohne `when` ist eine Regel immer erfüllt. In einer [Schicht](schicht.md#3d-seite) stehen die Regeln des Grundspiels zuerst, das Kapitel gewinnt also.
 - `base` übernimmt die Rollen, die fehlen. Nur eine Stufe tief.
-- Farben und Stärken sind größer als 0. Jede Rolle steht als `[Farbe, Stärke]`, `lampe` und `glas` nur als Stärke.
+- Farben und Stärken sind größer als 0. Jede Angabe steht als `[Farbe, Stärke]`, `lampe` und `glas` nur als Stärke.
 
 | Rolle | Wofür |
 |---|---|
@@ -31,8 +31,17 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 | `dunst` | `look.picture.haze` und `look.shaft`, ohne Angabe |
 | `lampe`, `glas` | Feuer und Lampen, Buntglas: nur die Stärke ändert sich, nie die Farbe |
 | `kante` (freiwillig) | Saum an den Oberkanten von Räumen und Möbeln. Ohne Angabe `#d98a62` mit Stärke 1 |
+| `putz` (freiwillig) | Ton des Materials `putz` in Räumen mit `look.palette`. Ohne Angabe bleibt er, wie er ist |
 
 **`kante` ist eine feste Farbe, kein Faktor.** Sie wird nicht [umgerechnet](#umrechnen), braucht keine `role` und gilt in jedem Raum, auch ohne `look.palette`. Auch Gegenstände im Inventar und das Rezeptbuch tragen ihn. Soll der Saum so hell bleiben wie die Vorgabe, gleich die Stärke aus: Ein helleres Silber braucht weniger als 1. Nenn `kante` in jeder Farbwelt, die nicht warm sein soll, sonst bleibt der Saum dort ohne Meldung orange.
+
+**`putz` tönt die Wand selbst, nicht das Licht.** So wirkt ein Raum aus einem früheren Kapitel frisch gekalkt, ohne neu zu backen, zum Beispiel mit `"putz": ["#c8ffe8", 1.4]`.
+
+- Der Wert wird je Farbkanal und linear mit der Farbe des Putzes malgenommen, wie der Regler `tint`. Er ist also nicht die Farbe, die man am Ende sieht: Der Putz ist rötlich, erst ein grünlicher Ton macht ihn gelblich. `["#ffffff", 1]` lässt ihn, wie er ist, auch gegen die `base`.
+- Er gilt für alles aus `putz` in Räumen mit `look.palette`, auch für Böden (Platz, Lehrgang, Pflaster und Mauern der Tore), auch in denen, die in dieser Farbwelt gebacken sind. Andere Materialien bleiben, auch `stein`: Daraus ist zum Beispiel das Bettzeug.
+- Räume ohne `look.palette` bekommen keinen Ton, auch wenn sie neben einem getönten zu sehen sind. Türen gehören zwei Räumen und bleiben deshalb immer ungetönt, samt Schwelle.
+- Die gebackenen Abpraller kennen den Ton nicht. In Ecken bleibt ein Rest der alten Wandfarbe.
+- Im Mittel gibt der Putz höchstens 80 % des Lichts zurück (`palette.plaster-bright`). Neue Stufen entstehen dadurch nicht: Der Ton wird nirgends gerundet gespeichert.
 
 ## Im Raum
 
@@ -48,7 +57,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
     "leuchtstein": { "type": "point", "position": [2, 1, 1], "color": "#8dffbd", "intensity": 3, "range": 4, "bake": "full" } } }
 ```
 
-- `look.palette` sagt, in welcher Farbwelt die Lampen dieses Raums **geschrieben und gebacken** sind. Dort ist der Faktor genau 1. **Fehlt das Feld, wird nichts umgerechnet**, der Raum sieht bis auf den Saum (`kante`) in jedem Kapitel gleich aus.
+- `look.palette` sagt, in welcher Farbwelt die Lampen dieses Raums **geschrieben und gebacken** sind. Dort ist der Faktor genau 1. **Fehlt das Feld, wird nichts umgerechnet**, der Raum sieht bis auf den Saum (`kante`) in jedem Kapitel gleich aus, auch sein Putz.
 - **Eine Farbwelt, in der Räume gebacken sind, regelst du nicht einfach nach.** Leg vorher ihre alten Werte unter neuem Namen als eigene Vorlage ab und stell `look.palette` dieser Räume darauf um. Sonst rechnet die Engine mit einer Farbe zurück, in der nie gebacken wurde, und die Räume stimmen nicht mehr. **`npm run check -- licht` merkt das nicht.**
 - `role` sagt, was die Lampe ist. Ohne Rolle bleibt sie immer, wie sie ist. `role` steht nur an Lampen in `lights.json`.
 - Beide Felder zählen nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ergänzen, ohne neu zu backen.
@@ -86,7 +95,8 @@ Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` 
 | Jedes Flag in den Regeln setzt der Inhalt irgendwo, auch in denen der Bildstimmungen | `room3d.flag-never` (offen) |
 | Der Bericht eines Assets nennt jede Fassung unter `palettes` | `room3d.report-invalid` |
 | `base` nennt eine Farbwelt ohne eigene `base` | `palette.base-nested` |
-| Jede Farbwelt hat alle Rollen außer `kante`, selbst oder von ihrer `base` | `palette.role-missing` |
+| Jede Farbwelt hat alle Rollen außer `kante` und `putz`, selbst oder von ihrer `base` | `palette.role-missing` |
+| `putz` macht die Wand nicht heller als 80 %, gemessen am Mittel des Materials | `palette.plaster-bright` |
 | Ein Raum mit `role`, oder der ein Teil mit Fassungen schaltet, hat `look.palette` | `palette.home-missing` |
 | Gebackene Lampen einer Schicht haben dieselbe Rolle oder alle keine | `palette.layer-mixed` |
 | Keine Stimmung in einem Raum mit `look.palette` tönt das Bild, auch keine aus den Regeln für alle Räume | `palette.mood-tint` |

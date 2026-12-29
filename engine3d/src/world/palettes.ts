@@ -21,11 +21,12 @@ export type Rgb = readonly [number, number, number];
 /**
  * `roles`: Farbe mal Stärke je Kanal, linear. `base`: von ihr kommen die Rollen, die diese Farbwelt nicht selbst nennt. `edge`: Saum an
  * Kanten (`kante`), eine feste Farbe und kein Faktor. Fehlt er, gilt die Vorgabe aus materials/surface.ts.
+ * `plaster`: Damit wird die Farbe des Materials `putz` malgenommen (`putz`). Fehlt es, bleibt der Putz, wie er ist.
  */
-export type Palette = { base?: string; roles: Readonly<Record<Role, Rgb>>; edge?: Rgb };
+export type Palette = { base?: string; roles: Readonly<Record<Role, Rgb>>; edge?: Rgb; plaster?: Rgb };
 
 const tint = z.tuple([color, positive]).optional(), gain = positive.optional();
-const palette = strict({ base: id.optional(), sonne: tint, himmel: tint, nacht: tint, schatten: tint, dunst: tint, lampe: gain, glas: gain, kante: tint });
+const palette = strict({ base: id.optional(), sonne: tint, himmel: tint, nacht: tint, schatten: tint, dunst: tint, lampe: gain, glas: gain, kante: tint, putz: tint });
 const rule = strict({ palette: id, when: condition.optional() });
 const paletteFile = strict({ schemaVersion: z.literal(1), palettes: z.record(id, palette), rules: z.array(rule) });
 
@@ -51,6 +52,16 @@ function lightOf(value: Written[Role]): Rgb {
 export const unknownPalette = (file: string, path: string | undefined, name: string, known: Iterable<string>): Issue =>
   ({ level: "error", code: "palette.unknown", file, ...(path !== undefined && { path }), message: `Die Farbwelt „${name}“ gibt es nicht. ${suggest(name, known)}` });
 
+/** So viel Licht gibt `putz` ungetönt zurück, je Kanal, linear, im Mittel (gemessen, tools/licht/albedo.json) */
+export const PLASTER: Rgb = [0.2921, 0.1179, 0.0941];
+/** Mehr gibt auch frischer Kalk nicht zurück. Darüber brennen helle Stellen aus, und das Korn des Putzes geht verloren. */
+const BRIGHTEST = 0.8;
+function plasterIssues(name: string, { putz }: Written): Issue[] {
+  if (!putz) return [];
+  const top = Math.max(...lightOf(putz).map((v, c) => v * PLASTER[c]!));
+  return top > BRIGHTEST ? [{ level: "error", code: "palette.plaster-bright", file: PALETTE_FILE, path: `palettes.${name}.putz`, message: `Der Putz gäbe ${Math.round(top * 100)} % des Lichts zurück, erlaubt sind ${BRIGHTEST * 100} %. Nimm eine kleinere Stärke` }] : [];
+}
+
 /** Funde an einer Farbwelt: Wen sie als `base` nennt und was ihr fehlt */
 function paletteIssues(name: string, all: Readonly<Record<string, Written>>): Issue[] {
   const own = all[name]!, path = `palettes.${name}`, from = own.base === undefined ? undefined : all[own.base];
@@ -68,11 +79,11 @@ export function composePalettes(files: Readonly<Record<string, unknown>>): Palet
   if (!data) return { palettes: new Map(), rules: [], issues: error.issues.map((i) => fromZod(i, json, PALETTE_FILE)) };
   const all = data.palettes, names = Object.keys(all);
   const resolved = names.map((name): [string, Palette] => {
-    const own = all[name]!, from = own.base === undefined ? undefined : all[own.base], edge = own.kante ?? from?.kante;
-    return [name, { ...(own.base !== undefined && { base: own.base }), ...(edge && { edge: lightOf(edge) }), roles: Object.fromEntries(ROLES.map((role) => [role, lightOf(own[role] ?? from?.[role])])) as Record<Role, Rgb> }];
+    const own = all[name]!, from = own.base === undefined ? undefined : all[own.base], edge = own.kante ?? from?.kante, plaster = own.putz ?? from?.putz;
+    return [name, { ...(own.base !== undefined && { base: own.base }), ...(edge && { edge: lightOf(edge) }), ...(plaster && { plaster: lightOf(plaster) }), roles: Object.fromEntries(ROLES.map((role) => [role, lightOf(own[role] ?? from?.[role])])) as Record<Role, Rgb> }];
   });
   const lost = data.rules.flatMap((r, i) => (Object.hasOwn(all, r.palette) ? [] : [unknownPalette(PALETTE_FILE, `rules[${i}].palette`, r.palette, names)]));
-  return { palettes: new Map(resolved), rules: data.rules, issues: [...names.flatMap((name) => paletteIssues(name, all)), ...lost] };
+  return { palettes: new Map(resolved), rules: data.rules, issues: [...names.flatMap((name) => [...paletteIssues(name, all), ...plasterIssues(name, all[name]!)]), ...lost] };
 }
 
 /** Name der geltenden Farbwelt: die der letzten erfüllten Regel, eine Regel ohne `when` ist immer erfüllt */
