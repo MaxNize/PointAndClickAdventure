@@ -7,13 +7,25 @@
       "lines": [
         {
           "speaker": "iuvare-sal-professor-alchemie",
-          "text": "Vita. Eine Eins. Ich habe zweimal nachgesehen, weil ich mich so gern freue."
+          "text": "Dafür werden andere schlechter. Die, die nie eine Stunde versäumen."
         },
         {
           "speaker": "iuvare-sal-professor-alchemie",
-          "text": "Und du hast eine Einladung. Draußen wartet eine Kutsche."
+          "text": "Der Kollege Gutta hat immer die besten Schüler. Komisch nur, dass die nie lachen."
         }
+      ],
+      "options": [
+        { "id": "lachen", "text": "Ich lache manchmal.", "next": "lachen" },
+        { "id": "gut", "text": "Er meint es gut mit mir.", "next": "gut" }
       ]
+    },
+    "lachen": {
+      "lines": [
+        { "speaker": "iuvare-sal-professor-alchemie", "text": "Einmal. In Woche drei. Ich habe es mir gemerkt." }
+      ]
+    },
+    "gut": {
+      "lines": [{ "speaker": "iuvare-sal-professor-alchemie", "text": "Das hoffe ich. Sag Bescheid, wenn nicht." }]
     }
   }
 }

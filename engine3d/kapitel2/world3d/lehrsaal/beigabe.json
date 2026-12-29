@@ -7,19 +7,130 @@
   },
   "assets": [
     {
-      "id": "lehrsaal-flaeschchen",
-      "at": [1180, 500],
-      "elevation": 0.85,
+      "id": "r01-spur-pult",
+      "at": [1560, 430],
+      "elevation": 1.06,
       "grey": [
         {
-          "box": [0.3, 0.16, 0.12],
-          "at": [0, 0.08, 0],
-          "hotspot": "hotspot-flaeschchen",
-          "part": "s3w1-flaeschchen",
-          "color": "#7fc6d8"
+          "box": [0.5, 0.02, 0.24],
+          "at": [0, 0.01, 0],
+          "hotspot": "hotspot-spur-pult",
+          "part": "r01-spur-schatten",
+          "color": "#0b090d"
+        },
+        { "box": [0.05, 0.34, 0.05], "at": [0, 0.17, 0], "part": "r01-ding-schatten", "color": "#c9974a" },
+        { "box": [0.5, 0.03, 0.03], "at": [0, 0.34, 0], "part": "r01-ding-schatten", "color": "#c9974a" },
+        { "box": [0.18, 0.03, 0.18], "at": [-0.22, 0.16, 0], "part": "r01-ding-schatten", "color": "#c9974a" },
+        { "box": [0.18, 0.03, 0.18], "at": [0.22, 0.16, 0], "part": "r01-ding-schatten", "color": "#c9974a" }
+      ]
+    },
+    {
+      "id": "r01-spur-regal",
+      "at": [2000, 88],
+      "elevation": 1.16,
+      "grey": [
+        {
+          "box": [0.26, 0.14, 0.05],
+          "at": [0, 0.07, 0],
+          "hotspot": "hotspot-spur-regal",
+          "part": "r01-spur-staub",
+          "color": "#b9b2a4"
+        },
+        { "box": [0.2, 0.18, 0.18], "at": [0, 0.09, 0], "part": "r01-ding-staub", "color": "#8f9691" }
+      ]
+    },
+    {
+      "id": "r01-spur-flaschen",
+      "at": [895, 440],
+      "elevation": 0.83,
+      "grey": [
+        {
+          "box": [0.16, 0.14, 0.1],
+          "at": [0, 0.07, 0],
+          "hotspot": "hotspot-spur-flaschen",
+          "part": "r01-spur-ticken",
+          "color": "#cfd6d2"
+        },
+        { "box": [0.14, 0.03, 0.14], "at": [0, 0.015, 0], "part": "r01-ding-ticken", "color": "#c9974a" }
+      ]
+    },
+    {
+      "id": "r01-spur-fensterbank",
+      "at": [1140, 16],
+      "elevation": 0.94,
+      "grey": [
+        {
+          "box": [0.34, 0.08, 0.08],
+          "at": [0, 0.04, 0],
+          "hotspot": "hotspot-spur-fensterbank",
+          "part": "r01-spur-falsch",
+          "color": "#b9b2a4"
+        }
+      ]
+    },
+    {
+      "id": "r01-spur-bank",
+      "at": [1490, 835],
+      "elevation": 0.8,
+      "grey": [
+        {
+          "box": [0.34, 0.06, 0.24],
+          "at": [0, 0.03, 0],
+          "hotspot": "hotspot-spur-bank",
+          "part": "r01-spur-falsch",
+          "color": "#b9b2a4"
+        }
+      ]
+    },
+    {
+      "id": "r01-ecke-ofen",
+      "at": [200, 40],
+      "grey": [
+        {
+          "box": [0.7, 2.1, 0.1],
+          "at": [0, 1.05, 0],
+          "hotspot": "hotspot-ecke-ofen",
+          "part": "r01-ecken",
+          "color": "#000000"
+        }
+      ]
+    },
+    {
+      "id": "r01-ecke-tafel",
+      "at": [1850, 30],
+      "grey": [
+        {
+          "box": [0.6, 2.1, 0.1],
+          "at": [0, 1.05, 0],
+          "hotspot": "hotspot-ecke-tafel",
+          "part": "r01-ecken",
+          "color": "#1c1820"
+        }
+      ]
+    },
+    {
+      "id": "r01-ecke-vorn",
+      "at": [2150, 740],
+      "rotationY": -90,
+      "grey": [
+        {
+          "box": [0.6, 2.1, 0.1],
+          "at": [0, 1.05, 0],
+          "hotspot": "hotspot-ecke-vorn",
+          "part": "r01-ecken",
+          "color": "#1c1820"
         }
       ]
     }
   ],
-  "hotspots": { "hotspot-flaeschchen": { "node": "hotspot:hotspot-flaeschchen" } }
+  "hotspots": {
+    "hotspot-spur-pult": { "node": "hotspot:hotspot-spur-pult" },
+    "hotspot-spur-regal": { "node": "hotspot:hotspot-spur-regal" },
+    "hotspot-spur-flaschen": { "node": "hotspot:hotspot-spur-flaschen" },
+    "hotspot-spur-fensterbank": { "node": "hotspot:hotspot-spur-fensterbank" },
+    "hotspot-spur-bank": { "node": "hotspot:hotspot-spur-bank" },
+    "hotspot-ecke-ofen": { "node": "hotspot:hotspot-ecke-ofen" },
+    "hotspot-ecke-tafel": { "node": "hotspot:hotspot-ecke-tafel" },
+    "hotspot-ecke-vorn": { "node": "hotspot:hotspot-ecke-vorn" }
+  }
 }
