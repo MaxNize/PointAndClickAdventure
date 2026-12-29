@@ -21,6 +21,7 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | [buch.md](buch.md) | Lesbares Buch: Text auf Seiten, im Raum oder aus dem Inventar |
 | [brett.md](brett.md) | Brett: Stücke auf Plätze legen, drehen, dann bestätigen |
 | [schrittrunde.md](schrittrunde.md) | Schrittrunde: Rundgang und Wächter, die nur mit den Handlungen des Spielers weitergehen |
+| [zeitspiel.md](zeitspiel.md) | Zeitspiel: im Takt klicken oder rechtzeitig rufen, dazu eine Fassung ohne Zeitdruck |
 | [sanduhr.md](sanduhr.md) | Sanduhr: feste Zeit in Echtzeit, bei null laufen Effekte |
 | [ablauf.md](ablauf.md) | Lösungsweg, Zustand und Spielstand |
 | [fehlercodes.md](fehlercodes.md) | alle Fehlercodes |
