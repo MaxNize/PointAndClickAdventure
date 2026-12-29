@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "klopfzeichen",
+  "kind": "beat",
+  "foam": 3,
+  "windowMs": 300,
+  "easy": { "after": 2, "pace": 0.7, "windowMs": 400 },
+  "calm": "klopfzeichen-ruhig",
+  "rounds": [
+    {
+      "slotMs": 900,
+      "slots": "-x-x",
+      "listen": 1,
+      "times": 2,
+      "calm": "eins",
+      "before": [{ "type": "say", "text": "Es klopft im Kasten. Erst zuhören, dann klopfe ich mit." }],
+      "solved": [{ "type": "say", "text": "Und jetzt etwas schneller. Der Kasten hat Geschmack." }]
+    },
+    { "slotMs": 700, "slots": "-xx-x-", "listen": 1, "times": 2, "calm": "zwei" }
+  ],
+  "boiled": [{ "type": "say", "text": "Aus dem Kasten kommt ein Seufzen. Also noch einmal." }],
+  "solved": [{ "type": "say", "text": "Dreimal geklopft, die Vorstellung kann beginnen." }]
+}

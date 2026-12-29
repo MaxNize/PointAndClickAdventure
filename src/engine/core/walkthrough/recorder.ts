@@ -14,6 +14,7 @@
 //   nachspielen: Der Schritt steht im Lösungsweg, der Fall in `untracked`. Ausnahmen: untracked.ts.
 // - Blendet ein `craft` von unterwegs das Ziel des laufenden Schritts aus, steht das ebenfalls in `untracked`.
 // - `skip` ohne laufendes Skript und `skip` mit `line` (nur ein Sprechtext) ändern nichts, sie werden nicht aufgezeichnet.
+// - Ein Zeitspiel wird ein Schritt `timing`, sobald es zu ist (recordTiming.ts).
 // Abgelehnte Befehle (`ok: false`) zeichnet er nicht auf. Befehlstypen ohne Schritt auch nicht (`toStep`): `save` ändert
 // den Zustand nicht, alle anderen (z. B. `load`), `setFlag`/`runEffects` an der Laufzeit vorbei, Starts an einer Stelle
 // im Inhalt (`runtime.starts`, `?cutscene=`, `?dialog=`) und neuer Inhalt (`replaceContent`, Hot Reload) landen in
@@ -23,6 +24,7 @@ import { command, type Command, type CommandResult } from "../runtime/commands.t
 import { PLAYER, type Runtime } from "../runtime/runtime.ts";
 import { snapshotState, type StateSnapshot } from "../runtime/state.ts";
 import { id, type Point } from "../schema/common.ts";
+import { recordTimings } from "./recordTiming.ts";
 import { atRest, toStep, type Walkthrough, type WalkthroughStep } from "./steps.ts";
 import { untrackedCommand, untrackedTarget } from "./untracked.ts";
 
@@ -74,6 +76,7 @@ function createRecorder(runtime: Runtime): Recorder {
   const { state } = runtime;
   const steps: WalkthroughStep[] = [];
   const untracked: string[] = [];
+  const timings = recordTimings(runtime, steps, untracked);
   let inflight: Inflight | undefined;
   let dispatching = false;
 
@@ -129,7 +132,7 @@ function createRecorder(runtime: Runtime): Recorder {
   const dispatch = runtime.dispatch;
   runtime.dispatch = (input) => {
     arrive(); // z. B. nach `endGame` aus einem Effekt, das den Weg ohne Ankunft leert
-    const parsed = command.safeParse(input);
+    const parsed = command.safeParse(input), type = String((input as { type?: unknown } | null)?.type), isInside = timings.covers(type);
     const busyBefore = runtime.busy;
     const approachingBefore = runtime.approaching;
     const pathBefore = state.player.path;
@@ -147,7 +150,7 @@ function createRecorder(runtime: Runtime): Recorder {
     // Die Figur lief wegen eines aufgezeichneten Schritts, als der Befehl kam.
     const walking = inflight !== undefined && pathBefore.length > 0;
     if (walking) interrupt(replanned, at, approachingBefore);
-    if (result.ok) record(String((input as { type?: unknown } | null)?.type), parsed.data, busyBefore, replanned, walking);
+    if (result.ok && !isInside) record(type, parsed.data, busyBefore, replanned, walking);
     return result;
   };
   const { setFlag, runEffects, replaceContent } = runtime;

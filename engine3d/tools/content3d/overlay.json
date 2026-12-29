@@ -3,7 +3,7 @@
   "behalten": {
     "dateien": ["game.json", "walkthrough.json"],
     "rooms": ["foyer", "galerie", "werkstatt", "buehne", "maschinenraum"],
-    "dialogs": ["hubert-werkstatt", "kolben-buehne", "kolben-foyer"],
+    "dialogs": ["hubert-werkstatt", "klopfzeichen-ruhig", "kolben-buehne", "kolben-foyer", "sprechprobe-ruhig"],
     "cutscenes": ["applaus", "finale", "hubert-rundgang", "intro", "theaterstueck"],
     "counters": ["haendewaschen"],
     "scales": ["fassdeckel"],
@@ -11,6 +11,7 @@
     "clocks": ["schild"],
     "boards": ["schautafel"],
     "rounds": ["probegang"],
+    "timings": ["klopfzeichen", "sprechprobe"],
     "characters": ["lio", "kolben", "hubert"],
     "items": ["oelkanne", "zahnrad", "zahnrad-geoelt", "siegel", "splitter", "funkenpulver"]
   },

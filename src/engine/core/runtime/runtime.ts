@@ -9,6 +9,7 @@ import { onEnterOf } from "../effects/room/changeRoom.ts";
 import { memorySaveStore, type SaveStore } from "../save/saveStore.ts";
 import type { ContentError, Effect, Facing } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
+import { shutTiming } from "../timing/session.ts";
 import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
 import { changeWorld } from "./changeWorld.ts";
 import { createClocks } from "./clocks.ts";
@@ -114,7 +115,10 @@ export function createRuntime(
   // Vor allen anderen Zuhörern, damit die Darstellung nach einem Platzwechsel schon den neuen Platz liest (FA-E-49).
   events.on("flagChanged", () => dropStalePoses(content, state));
   events.on("inventoryChanged", () => dropStalePoses(content, state));
-  events.on("gameEnded", () => approach.cancel());
+  events.on("gameEnded", () => {
+    approach.cancel();
+    shutTiming({ state, events });
+  });
   // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
   const reported = new Map<string, ActorActivity>();
   const clocks = createClocks({ get content() { return content; }, state, world, events, effects, approach, halt });

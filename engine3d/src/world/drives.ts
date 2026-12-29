@@ -8,7 +8,8 @@ import { glowLevel, pour, smooth, swing, type GlowDrive, type LiquidLevel } from
 import { createFlywheel, type Flywheel } from "./flywheel.ts";
 import { followGauges, type ReadGauge } from "./gauge.ts";
 import { hitMarks } from "./hitMarks.ts";
-import { createMotions, flickerAt, seedOf, type MotionSystem, type NodeOffset } from "./motions.ts";
+import type { PhaseLead } from "./leads.ts";
+import { createMotions, flickerAt, seedOf, type MotionSystem, type NodeOffset, type PhaseState } from "./motions.ts";
 import { allDrives, visibleParts } from "./roomChecks.ts";
 import type { ClipDrive, ClipMode, Drive, Room3D } from "./schema.ts";
 import { walksOf, type WalkState } from "./walkerSchema.ts";
@@ -54,7 +55,9 @@ export type RoomDrives = {
   /** Blendet gerade eine Lampe oder ein Leuchten auf oder ab? Flackern und Puls zählen nicht. Danach richtet sich, wie lange die Kantenglättung am alten Bild festhält. */
   readonly fading: boolean;
   /** Stand einer Phase, z. B. für Dampf und Klang, die mit der Drehzahl wachsen */
-  phase(name: string): { turns: number; level: number };
+  phase(name: string): PhaseState;
+  /** Eine Szene führt eine Phase, `lead` wird je Bild einmal gefragt. Ohne `lead` läuft sie von ihrem Stand aus frei weiter. */
+  steer(phase: string, lead?: () => PhaseLead): void;
   turns: (motion: string) => number;
 };
 
@@ -128,7 +131,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
     offsets, shown, glow, moods, changed, liquids, isOn, lightLevel, clips,
     get time() { return time; }, get walks() { return walksOf(entries); }, get fading() { return blends.some((ramp) => { const level = ramp.level(time); return level > 0 && level < 1; }); },
     phase: (name) => motions.phase(name, time),
-    turns: (motion) => motions.turns(motion, time),
+    turns: (motion) => motions.turns(motion, time), steer: (phase, lead) => motions.steer(phase, time, lead),
     sync(state, how = {}) {
       const parts = visibleParts(def, state), snap = Boolean(how.snap || how.arrive);
       const on = (key: string) => {
@@ -148,16 +151,16 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
       evaluate();
     },
     update(dtSec) {
-      const before = new Map(marks.map((m) => [m.phase, motions.phase(m.phase, time).turns]));
-      time += dtSec;
+      const before = new Map(marks.map((m) => [m.phase, motions.phase(m.phase, time)]));
+      time += dtSec; motions.refresh();
       for (const [e, ramp] of ramps) if (e.until !== undefined && time >= e.until) { ramp.set(false, e.until); e.until = undefined; }
       for (const c of clips) c.clock.update(dtSec);
       follow(time);
       evaluate();
       for (const m of marks) {
         // Gezählt wird, ob seit dem letzten Bild eine ganze Zahl + at überschritten ist: nie doppelt, nie ausgelassen.
-        const passed = Math.floor(motions.phase(m.phase, time).turns - m.at) > Math.floor(before.get(m.phase)! - m.at);
-        if (passed && isOn(m.channel, m.name)) onHit({ phase: m.phase, key: `${m.channel}.${m.name}` });
+        const was = before.get(m.phase)!, now = motions.phase(m.phase, time);
+        if (now.epoch === was.epoch && Math.floor(now.turns - m.at) > Math.floor(was.turns - m.at) && isOn(m.channel, m.name)) onHit({ phase: m.phase, key: `${m.channel}.${m.name}` });
       }
     },
   };

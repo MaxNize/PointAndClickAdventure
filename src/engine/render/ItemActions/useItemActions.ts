@@ -44,6 +44,7 @@ export function useItemActions(runtime: Runtime, hold: (item: string) => void): 
   useEffect(() => runtime.events.on("cutsceneStarted", close), [runtime, close]);
   useEffect(() => runtime.events.on("bookOpened", close), [runtime, close]);
   useEffect(() => runtime.events.on("boardOpened", close), [runtime, close]);
+  useEffect(() => runtime.events.on("timingOpened", close), [runtime, close]);
 
   const open = useCallback(
     (item: string, event: MouseEvent) => {

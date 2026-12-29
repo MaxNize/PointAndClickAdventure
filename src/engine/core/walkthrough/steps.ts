@@ -14,7 +14,7 @@ type StepFields = Record<string, unknown>;
 
 /**
  * `do` → Befehl. Wie in ablauf.md: `interact`, `exit`, `useItem`, `combine`, `choose`, `walkTo`, `craft`, dazu
- * `inspect`, `read`, `skip` und am Brett (FA-E-68) `place`, `turnPiece`, `confirmBoard`, `closeBoard`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
+ * `inspect`, `read`, `skip` und am Brett (FA-E-68) `place`, `turnPiece`, `confirmBoard`, `closeBoard`, im Zeitspiel (FA-E-85) `calmTiming`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
  */
 const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   interact: (s) => ({ type: "interact", target: s.target, verb: s.verb }),
@@ -30,13 +30,14 @@ const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   turnPiece: (s) => ({ type: "turnPiece", piece: s.piece, by: s.by }),
   confirmBoard: () => ({ type: "confirmBoard" }),
   closeBoard: () => ({ type: "closeBoard" }),
+  calmTiming: () => ({ type: "calmTiming" }),
   skip: () => ({ type: "skip" }),
 };
 
 /**
  * Befehl → Schritt, die Umkehrung von `COMMANDS`. Befehlstypen ohne Eintrag (z. B. `save`, `load`) haben keinen
  * Schritt: Der Rekorder zeichnet sie nicht auf. `turnPage` und `closeBook` gehören dazu, der Abspieler schließt ein Buch selbst (settle.ts).
- * Ein Brett schließt er nie: Weglegen ist ein Schritt. Neue Spielbefehle bekommen hier und in `COMMANDS` einen Eintrag.
+ * Ein Brett schließt er nie: Weglegen ist ein Schritt. `hit`, `call` und `recueTiming` stecken im Schritt `timing` (recordTiming.ts). Neue Spielbefehle bekommen hier und in `COMMANDS` einen Eintrag.
  */
 const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => WalkthroughStep } = {
   interact: (c) => ({ do: "interact", target: c.target, verb: c.verb }),
@@ -52,6 +53,7 @@ const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => Wa
   turnPiece: (c) => ({ do: "turnPiece", piece: c.piece, by: c.by }),
   confirmBoard: () => ({ do: "confirmBoard" }),
   closeBoard: () => ({ do: "closeBoard" }),
+  calmTiming: () => ({ do: "calmTiming" }),
   skip: () => ({ do: "skip" }),
 };
 
@@ -73,13 +75,29 @@ export function waitOf(step: unknown): WaitResult | undefined {
   return { ok: false, message: `„ms“ ist ${show(ms)}, erlaubt ist eine ganze Zahl von 1 bis ${MAX_WAIT_MS}` };
 }
 
-/** Befehl zum Schritt. Ein unbekanntes `do` liefert eine Meldung, ebenso `wait`: Dafür gibt es `waitOf`. */
+/** `boil`: So oft kocht Runde n (Stelle ab 0) über, bevor sie gelingt. `rounds`: anhalten, sobald so viele Runden geschafft sind, sonst bis zum Ende */
+export type TimingPlan = { boil: readonly number[]; rounds?: number };
+export type TimingResult = { ok: true; plan: TimingPlan } | { ok: false; message: string };
+const TIMING = "timing";
+const isCount = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 99;
+
+/** Plan eines Schritts `timing` (FA-E-63, FA-E-64), bei jedem anderen `do` undefined. Auch er ist kein Befehl: playTiming.ts spielt das offene Zeitspiel. */
+export function timingOf(step: unknown): TimingResult | undefined {
+  const { do: kind, boil = [], rounds } = (step ?? {}) as StepFields;
+  if (kind !== TIMING) return undefined;
+  if (!Array.isArray(boil) || !boil.every(isCount)) return { ok: false, message: `„boil“ ist ${show(boil)}, erlaubt ist eine Liste ganzer Zahlen von 0 bis 99, je Runde eine` };
+  if (rounds !== undefined && !isCount(rounds)) return { ok: false, message: `„rounds“ ist ${show(rounds)}, erlaubt ist eine ganze Zahl von 0 bis 99` };
+  return { ok: true, plan: { boil, ...(rounds !== undefined && { rounds }) } };
+}
+
+/** Befehl zum Schritt. Ein unbekanntes `do` liefert eine Meldung, ebenso `wait` und `timing`: Dafür gibt es `waitOf` und `timingOf`. */
 export function toCommand(step: unknown): ToCommandResult {
   const kind = (step as StepFields | undefined)?.do;
   const map = typeof kind === "string" && Object.hasOwn(COMMANDS, kind) ? COMMANDS[kind] : undefined;
   if (map) return { ok: true, command: map(step as StepFields) };
   if (kind === WAIT) return { ok: false, message: "„wait“ ist kein Befehl, es vergeht nur Spielzeit" };
-  const known = [...Object.keys(COMMANDS), WAIT].join(", ");
+  if (kind === TIMING) return { ok: false, message: "„timing“ ist kein Befehl, der Abspieler spielt das Zeitspiel selbst" };
+  const known = [...Object.keys(COMMANDS), WAIT, TIMING].join(", ");
   return { ok: false, message: `unbekanntes „do“: ${show(kind)}. Erlaubt: ${known}` };
 }
 
@@ -89,9 +107,12 @@ export function toStep(command: Command): WalkthroughStep | undefined {
   return map?.(command);
 }
 
-/** Ruhe: Spiel beendet, Dialog wartet auf `choose`, ein offenes Brett wartet auf den Spieler (FA-E-68) oder kein Skript läuft und die Spielfigur steht. */
+/**
+ * Ruhe: Spiel beendet, Dialog wartet auf `choose`, ein offenes Brett (FA-E-68) oder Zeitspiel (FA-E-63) wartet auf den Spieler oder kein Skript läuft und die Spielfigur steht.
+ * Im Zeitspiel liefe die Zeit sonst weiter, bis es überkocht.
+ */
 export function atRest(rt: Pick<Runtime, "state" | "busy">): boolean {
   const { state } = rt;
-  const isWaiting = (state.dialog?.options.length ?? 0) > 0 || (state.board !== undefined && !state.board.running);
+  const isWaiting = (state.dialog?.options.length ?? 0) > 0 || (state.board !== undefined && !state.board.running) || state.timing?.phase === "play";
   return state.ended || isWaiting || (!rt.busy && state.player.path.length === 0);
 }
