@@ -32,7 +32,8 @@ Schritt `room3d`, Regeln in [farbwelten.md](farbwelten.md#regeln).
 |---|---|
 | `palette.unknown` | `look.palette`, `base`, eine Regel oder ein Knoten `palette:` nennt eine Farbwelt, die es nicht gibt |
 | `palette.base-nested` | `base` zeigt auf eine Farbwelt, die selbst eine hat |
-| `palette.role-missing` | Einer Farbwelt fehlt auch mit `base` eine Rolle außer `kante` |
+| `palette.role-missing` | Einer Farbwelt fehlt auch mit `base` eine Rolle außer `kante` und `putz` |
+| `palette.plaster-bright` | `putz` einer Farbwelt ist zu hell: Die Wand gäbe mehr als 80 % des Lichts zurück |
 | `palette.home-missing` | Lampe mit `role`, oder der Raum schaltet ein Teil mit gemalten Fassungen, aber `look.palette` fehlt |
 | `palette.layer-mixed` | Gebackene Lampen einer Schicht haben verschiedene Rollen, oder nur ein Teil hat eine |
 | `palette.mood-tint` | Der Raum hat eine Farbwelt und benutzt eine Stimmung, die das ganze Bild tönt |
