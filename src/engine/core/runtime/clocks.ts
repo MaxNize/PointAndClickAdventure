@@ -18,7 +18,7 @@ export type ClockContext = {
   world: World;
   events: EventBus<EngineEvents>;
   effects: Pick<EffectRunner, "busy" | "run">;
-  approach: Pick<Approach, "cancel">;
+  approach: Pick<Approach, "pending" | "cancel">;
   /** Lässt die Spielfigur stehen */
   halt(): void;
 };
@@ -59,7 +59,10 @@ export function createClocks(ctx: ClockContext): Clocks {
   /** Uhren ohne Rest. Die laufende Handlung kommt noch zu Ende und kann sie anhalten, begonnen wird nichts Neues mehr. */
   function elapse(empty: readonly ClockDef[]): void {
     if (empty.length === 0) return;
-    ctx.approach.cancel();
+    if (ctx.approach.pending) {
+      ctx.approach.cancel();
+      ctx.events.emit("approachDropped", {});
+    }
     if (!inScene()) shutBook(ctx);
     for (const def of empty) {
       const now = run(def);

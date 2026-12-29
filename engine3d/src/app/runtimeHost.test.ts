@@ -73,6 +73,22 @@ test("FA-E-38: ein ersetzter Befehl meldet nichts, skip unterwegs ändert nichts
   assert.equal(started.length, 1);
 });
 
+test("FA-E-65: läuft unterwegs eine Sanduhr ab, meldet sich weder Ankunft noch Zugreifen, danach geht es wieder", () => {
+  const { host, started, arrived, run } = tracked(), use = { type: "interact", target: "hotspot-spender", verb: "use" } as const;
+  let dropped = 0;
+  host.runtime.events.on("approachDropped", () => { dropped++; });
+  host.runtime.runEffects([{ type: "startClock", clock: "schild" }]);
+  run(9.8);
+  host.runtime.dispatch(use);
+  assert.equal(host.runtime.approaching, true);
+  run(3);
+  assert.deepEqual([host.runtime.state.flags.has("clock.schild.10"), dropped, started, arrived], [true, 1, [], []]);
+  while (host.runtime.busy) host.runtime.dispatch({ type: "skip" });
+  host.runtime.dispatch(use);
+  run(6);
+  assert.deepEqual([dropped, started.length, arrived], [1, 1, ["hotspot-spender"]]);
+});
+
 test("FA-E-41: ein langes Bild und viele kurze ergeben denselben Spielstand", () => {
   const play = (steps: number, ms: number) => {
     const host = createRuntimeHost(newRuntime()), { runtime } = host;
