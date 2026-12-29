@@ -1,0 +1,53 @@
+// Schnee bleibt auf Figuren liegen, wo `snow` ein `figures` nennt (docs/vertrag/effekte.md, „Schnee auf Figuren“): Wer dort steht, trägt
+// nach einer Minute so viel. Gezählt wird Spielzeit, Menü und Titel halten es an. Wie er aussieht, steht in src/materials/settled.ts.
+import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import { castOf } from "@engine/core/scene/placement.ts";
+import type { Feature } from "../../world/context.ts";
+import type { Room3D } from "../../world/schema.ts";
+
+/** So lange (s) dauert es im Freien bis zur vollen Menge, und so lange fällt der Schnee ab, wenn man durch eine Tür hineingeht */
+export const GROW_SEC = 60, FALL_SEC = 1.5;
+
+type Place = { emitter: string; most: number; from: readonly [number, number]; to: readonly [number, number] };
+/** Flächen eines Raums, in denen Schnee liegen bleibt, in Einheiten des Grundrisses */
+const placesOf = ({ emitters }: Pick<Room3D, "emitters">): Place[] =>
+  Object.entries(emitters).flatMap(([emitter, { figures = 0, area }]) => (figures > 0 && area ? [{ emitter, most: figures, from: area[0], to: area[1] }] : []));
+
+const figureSnow: Feature = ({ stage, events, host, actor, resumed = false }) => {
+  // Wer mit einem Spielstand im Schnee beginnt, steht dort schon länger.
+  let full = resumed, clock = host.clock, falling = false;
+  const off = events.on("transit", ({ phase, from, to, passage }) => {
+    if (phase !== "threshold" || from === to) return;
+    if (passage) actor(PLAYER)?.snow?.clear(); else falling = true;
+  });
+  return {
+    room(room) {
+      const places = placesOf(room.world), keys = [PLAYER, ...castOf(room.def).map((id) => `figur-${id}`)];
+      if (!places.length) return undefined;
+      const mostAt = ([x, y]: readonly [number, number]) => places.reduce((most, p) => (p.most > most && x >= p.from[0] && x <= p.to[0] && y >= p.from[1] && y <= p.to[1] && room.drives.isOn("emitters", p.emitter) ? p.most : most), 0);
+      return {
+        update() {
+          if (!room.group.visible) return;
+          const share = full ? 1 : (host.clock - clock) / 1000 / GROW_SEC;
+          for (const key of keys) {
+            // Die Spielfigur steht nur im aktiven Raum, alle anderen in ihrem.
+            const who = key !== PLAYER ? actor(key, room.id) : stage.active.id === room.id && !falling ? actor(key) : undefined;
+            if (!who?.snow || !who.root.visible) continue;
+            const { snow } = who, most = mostAt(room.frame.toPlan(who.root.position));
+            // Wer hinausgeht, behält seinen, und Ausschalten lässt ihn liegen.
+            if (share > 0 && most > snow.amount) snow.set(Math.min(most, snow.amount + most * share));
+          }
+        },
+        dispose() {},
+      };
+    },
+    update({ dt }) {
+      clock = host.clock; full = false;
+      if (!falling) return;
+      const snow = actor(PLAYER)?.snow, left = (snow?.amount ?? 0) - dt / FALL_SEC;
+      if (left > 0) snow!.set(left); else { snow?.clear(); falling = false; }
+    },
+    dispose: off,
+  };
+};
+export default figureSnow;

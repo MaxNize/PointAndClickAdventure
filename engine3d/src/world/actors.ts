@@ -1,6 +1,5 @@
-// Akteure in der Szene: die Spielfigur einmal für alle Räume, alle anderen Figuren und Gegenstände je Raum einmal. Sie kommen mit
-// ihrem Raum (`enter`) und gehen mit ihm (`leave`). Lage und Sichtbarkeit kommen aus dem Kern. Hier entstehen Bögen und Drehung
-// (follow.ts), Blick, Griff und Schritte.
+// Akteure in der Szene: die Spielfigur einmal für alle Räume, alle anderen Figuren und Gegenstände je Raum einmal. Sie kommen und gehen mit ihm
+// (`enter`, `leave`). Lage und Sichtbarkeit kommen aus dem Kern. Hier entstehen Bögen und Drehung (follow.ts), Blick, Griff und Schritte.
 import { Group, Vector3, type Camera, type Object3D } from "three/webgpu";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import { actorActivity, PLAYER } from "@engine/core/runtime/runtime.ts";
@@ -18,7 +17,7 @@ import type { SceneEvents } from "./context.ts";
 import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
 import { createFigureLook, type Look } from "./figureLook.ts";
-import { createFigure } from "./figures.ts";
+import { createFigure } from "./figures.ts"; import { createFigureSnow, snowsOnFigures, snowyFigures } from "./figureSnow.ts";
 import { APART, clampTurn, createFollow, yawTo } from "./follow.ts";
 import { freeTree, holdGeometry } from "./freeRoom.ts";
 import { soulOf, stageOf, type NightLook } from "./nightLook.ts";
@@ -41,7 +40,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   const entries: Entry[] = [], looks = new Set<Known>();
   let fixed: number | undefined, dressed: Look | undefined;
   setNightLook(nightLook.stages, nightLook.wave);
-  const bodies = new Map<string, Body>(), carrier = new Group(), first = runtime.content.game!.player;
+  const bodies = new Map<string, Body>(), carrier = new Group(), first = runtime.content.game!.player, snowy = snowyFigures(stage.worlds, runtime.content, [first, ...players]);
   for (const id of new Set([first, ...players])) { const b = bodyOf(PLAYER, id, assets); b.model.root.visible = id === first; bodies.set(id, b); carrier.add(b.model.root); }
   const player = figureEntry(PLAYER, bodies.get(first)!, undefined, carrier);
 
@@ -54,13 +53,13 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     stage.prepare(model.root, "shared");
     model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.getWorldPosition(new Vector3()) });
     model.onPlant = (foot, at, yaw) => events.emit("footPlanted", { actor: key, foot, at, yaw });
-    return { id, model, who, known, held: holdGeometry(model.root) };
+    return { id, model, who, known, snow: snowy.has(id) ? createFigureSnow(model.root, stage.library("shared")) : undefined, held: holdGeometry(model.root) };
   }
 
   /** `at`: was sich durch die Welt bewegt, bei der Spielfigur der Träger ihrer Körper */
   function figureEntry(key: string, body: Body, room: RoomPlan | undefined, at: Object3D = body.model.root): Entry & { wear(body: Body): void } {
     const follow = createFollow();
-    let { id, model, known } = body; // die Spielfigur tauscht sie in `wear`
+    let { id, model, known, snow } = body; // die Spielfigur tauscht sie in `wear`
     root.add(at); if (room) at.visible = false; // Bis der ganze Raum steht (`refresh`): Dazwischen laufen Bilder, und sie stünde am Nullpunkt der Welt.
     let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false, led = false, facing = 0;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
@@ -80,12 +79,12 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
       turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
-      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; }, get led() { return led; },
+      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; }, get led() { return led; }, get snow() { return snow; },
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
         if (next.model === model) return;
         model.root.visible = false;
-        ({ id, model, known } = next);
+        ({ id, model, known, snow } = next);
         model.root.visible = true;
         model.sync?.(state, true);
         model.setActivity(actorActivity(state, key));
@@ -179,8 +178,9 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     }
   };
   const stand: Actors["entering"] = function* (id, from) {
-    const room = stage.plan(id), { items = [] } = room.def;
-    for (const who of castOf(room.def)) { figureEntry(`figur-${who}`, bodyOf(`figur-${who}`, who, from), room); yield `Figur ${who}`; } // ein Körper, auch bei mehreren Plätzen
+    const room = stage.plan(id), { items = [] } = room.def, snows = snowsOnFigures(room.world);
+    if (snows) for (const { snow } of bodies.values()) { snow?.prepare(false); yield "Schnee"; } // die Spielfigur, falls sie hierher kommt
+    for (const who of castOf(room.def)) { const body = bodyOf(`figur-${who}`, who, from); if (snows) body.snow?.prepare(true); figureEntry(`figur-${who}`, body, room); yield `Figur ${who}`; } // ein Körper, auch bei mehreren Plätzen
     for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); e.root.visible = false; root.add(e.root); entries.push(e); yield `Gegenstand ${p.item}`; }
     dressAll(); reset(id); refresh();
   };

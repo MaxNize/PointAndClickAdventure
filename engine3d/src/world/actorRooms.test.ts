@@ -25,7 +25,7 @@ const FIRST = "foyer", ROOM = "werkstatt", GUEST = "kolben", NOTHING = { pipelin
 const NIGHT = nightLookSchema.parse(JSON.parse(readFileSync(new URL("../../world3d/figurenlook/stufen.json", import.meta.url), "utf8")));
 
 /** Der Gast steht in der Rotunde und in der Werkstatt und ist auch die Spielfigur: dreimal dieselben Netze. */
-async function setup(t: TestContext) {
+async function setup(t: TestContext, worldsNow: typeof worlds = worlds) {
   noCanvas(t);
   const errors = t.mock.method(console, "error", () => {}).mock, gpu = await createFakeGpu(), { scene, renderer, camera } = gpu;
   settleShaders(renderer);
@@ -34,7 +34,7 @@ async function setup(t: TestContext) {
   root.traverse((o) => { o.frustumCulled = false; if ((o as Mesh).isMesh) { o.userData.dark = "figur-hell"; ((o as Mesh).material as Material).name = "mat:figur-stoff"; (o as Mesh).geometry.addEventListener("dispose", () => { freed++; }); } });
   const things = new Map([[GUEST, figure], ...[...content.items.keys()].map((id) => [id, asset("messing")] as const)]);
   const figures = new Map<string, FigureSpec>([[GUEST, spec({ acquaintance: { soul: "leuchten-gold", met: { flag: "x" }, known: { flag: "y" } } })]]);
-  const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), host = createRuntimeHost(newRuntime(FIRST));
+  const stage = createStage({ scene, content, worlds: worldsNow, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), host = createRuntimeHost(newRuntime(FIRST));
   const actors = createActors({ host, stage, events: createEventBus<SceneEvents>(), assets: things, players: [GUEST], figures, nightLook: NIGHT, camera }), exit = createRoomExit(stage, renderer, { actors });
   stage.show([FIRST]); actors.refresh();
   const draw = async () => { await gpu.compile(); gpu.draw(); actors.update(0.1); gpu.draw(); };
@@ -108,4 +108,18 @@ test("FA-E-35: Figuren je Raum: Nach dem Gehen hält niemand sie fest, und zweim
   const collect = runInNewContext("gc") as () => void;
   for (let i = 0; i < 8 && seen.deref(); i++) { await new Promise((next) => setTimeout(next, 10)); collect(); }
   assert.ok(!seen.deref(), "Jemand hält die Figur fest");
+});
+
+test("FA-E-32: Beim ersten Schnee übersetzt die Grafik nichts mehr: Der Gast trägt seine Fassung schon, die Spielfigur hält ihre bereit", async (t) => {
+  const snowing = new Map([...worlds].map(([id, w]) => [id, id === ROOM ? { ...w, emitters: { ...w.emitters, schnee: { effect: "snow" as const, node: "emit:x", rate: 1, figures: 0.5 } } } : w]));
+  const plain = await setup(t); assert.equal(plain.actors.view("player")!.snow, undefined, "ohne solchen Raum gibt es keinen");
+  const { gpu, stage, actors, come, root } = await setup(t, snowing), spare: Object3D[] = [];
+  const names = () => { const all = new Set<string>(); root.traverse((o) => { const m = (o as Mesh).material as Material | undefined; if (m?.name.endsWith("-schnee")) all.add(m.name); }); return all.size; };
+  assert.equal(names(), 0, "vor dem Raum");
+  await come(); stage.setActive(ROOM);
+  root.traverse((o) => { if (o.name.endsWith("-schnee")) spare.push(o); });
+  assert.ok(spare.length > 0 && spare.every((o) => !o.visible));
+  // Wie das Aufwärmen: Ausgeblendetes einmal mitzeichnen
+  for (const o of spare) o.visible = true; await gpu.compile(); gpu.draw(); for (const o of spare) o.visible = false;
+  assert.deepEqual(await gpu.count(async () => { for (const key of ["player", `figur-${GUEST}`]) actors.view(key, ROOM)!.snow!.set(0.5); await gpu.compile(); gpu.draw(); }), NOTHING);
 });

@@ -5,6 +5,7 @@ import type { Known } from "./acquaintance.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { Look } from "./figureLook.ts";
 import type { ClipAt, FigureModel } from "./figures.ts";
+import type { FigureSnow } from "./figureSnow.ts";
 import type { LagPose } from "./lagPose.ts";
 import type { Acquaintance } from "./nightLook.ts";
 
@@ -27,6 +28,8 @@ export type ActorView = {
   clipAt?(clip: string): ClipAt | undefined;
   /** Ihr Clip für „steht“ geht rückwärts (`extras.stride` negativ), etwa beim Wischen. Wer sie so führt, lässt sie in die Gegenrichtung blicken. */
   readonly backwards?: boolean;
+  /** Schnee, der auf ihr liegt, nur wenn es im Spiel einen Raum dafür gibt. Stellt features/figureSnow. */
+  readonly snow?: FigureSnow | undefined;
 };
 
 /** Ein Akteur mit allem, was nur `createActors` selbst braucht */
@@ -96,4 +99,4 @@ export type Actors = {
 };
 
 /** Ein Körper und wie gut man ihn kennt */
-export type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined; held: readonly BufferGeometry[] };
+export type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined; snow: FigureSnow | undefined; held: readonly BufferGeometry[] };

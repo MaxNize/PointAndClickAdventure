@@ -182,10 +182,12 @@ test("FA-E-60: Schnee steht nur in effekte.json, und jedes falsche Feld ist gena
   const issues = (over: object, file = FILE) => compose({ emitters: { schnee: { ...SNOW, ...over } } }, file).issues.map((i) => [i.code, i.path]);
   assert.deepEqual(issues({}), []);
   assert.deepEqual(issues({ bottom: 1, wind: undefined }), []);
+  for (const figures of [0, 0.5, 1]) assert.deepEqual(issues({ figures }), []);
   assert.deepEqual(issues({}, "world3d/foyer/emitters.json"), [["room3d.effects-only", "emitters.schnee.effect"]]);
   for (const over of [
     { area: undefined }, { top: undefined }, { area: [[2760, 140], [40, 2800]] }, { area: [[40, 140], [2760, 140]] }, { bottom: 7 }, { wind: [0.5, 0.5] }, { rate: 0 }, { rate: 13, area: [[0, 0], [200, 200]] }, { rate: 12, top: 20 },
     { phase: "takt" }, { effect: "dust" }, { effect: "heat", area: undefined, top: undefined, wind: undefined },
+    { figures: 1.1 }, { figures: -0.1 }, { effect: "heat", size: [1, 1], area: undefined, top: undefined, wind: undefined, figures: 0.5 },
   ]) assert.deepEqual(issues(over, "effect" in over && over.effect === "dust" ? "world3d/foyer/emitters.json" : FILE).map(([code]) => code), ["room3d.invalid"], JSON.stringify(over));
   const [tooMany] = compose({ emitters: { schnee: { ...SNOW, rate: 12, top: 20 } } }, FILE).issues;
   assert.match(tooMany!.message, new RegExp(`mehrere Einträge teilen.* ${String(EDGE.side).replace(".", ",")} m überlappen`));
