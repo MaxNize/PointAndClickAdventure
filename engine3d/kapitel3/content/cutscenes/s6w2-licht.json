@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w2-licht",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r01.licht" },
+      "then": [{ "type": "say", "text": "Er glimmt. Für einen dunklen Raum reicht das." }],
+      "else": [
+        { "type": "setFlag", "flag": "k3.r01.licht" },
+        { "type": "say", "text": "Besser. Im schrägen Licht hat sogar Staub eine Meinung." }
+      ]
+    }
+  ]
+}
