@@ -12,7 +12,7 @@ import type { PhaseLead } from "./leads.ts";
 import { createMotions, flickerAt, seedOf, type MotionSystem, type NodeOffset, type PhaseState } from "./motions.ts";
 import { allDrives, visibleParts } from "./roomChecks.ts";
 import type { ClipDrive, ClipMode, Drive, Room3D } from "./schema.ts";
-import { walksOf, type WalkState } from "./walkerSchema.ts";
+import type { LedKeys } from "./timingSchema.ts"; import { walksOf, type WalkState } from "./walkerSchema.ts";
 
 export type Channel = "emitters" | "lights" | "sounds";
 /** `key` mit Abschnitt, z. B. `emitters.funken`, weil Effekt und Klang gleich heißen dürfen. */
@@ -56,8 +56,8 @@ export type RoomDrives = {
   readonly fading: boolean;
   /** Stand einer Phase, z. B. für Dampf und Klang, die mit der Drehzahl wachsen */
   phase(name: string): PhaseState;
-  /** Eine Szene führt eine Phase, `lead` wird je Bild einmal gefragt. Ohne `lead` läuft sie von ihrem Stand aus frei weiter. */
-  steer(phase: string, lead?: () => PhaseLead): void;
+  /** Eine Szene führt eine Phase, `lead` wird je Bild einmal gefragt. Ohne `lead` läuft sie von ihrem Stand aus frei weiter. `keys`: Kurven, die nur dann gelten */
+  steer(phase: string, lead?: () => PhaseLead, keys?: LedKeys): void; /** Emitter, die eine Szene gerade dünner zeigt, 0 bis 1 */ readonly thin: Map<string, number>;
   turns: (motion: string) => number;
 };
 
@@ -131,7 +131,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
     offsets, shown, glow, moods, changed, liquids, isOn, lightLevel, clips,
     get time() { return time; }, get walks() { return walksOf(entries); }, get fading() { return blends.some((ramp) => { const level = ramp.level(time); return level > 0 && level < 1; }); },
     phase: (name) => motions.phase(name, time),
-    turns: (motion) => motions.turns(motion, time), steer: (phase, lead) => motions.steer(phase, time, lead),
+    turns: (motion) => motions.turns(motion, time), steer: (phase, lead, keys) => motions.steer(phase, time, lead, keys), thin: new Map(),
     sync(state, how = {}) {
       const parts = visibleParts(def, state), snap = Boolean(how.snap || how.arrive);
       const on = (key: string) => {

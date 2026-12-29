@@ -39,6 +39,7 @@ import { SpeechBubble3D } from "./ui/SpeechBubble3D.tsx";
 import { Toolbar } from "./ui/toolbar/Toolbar.tsx";
 import { useContextMenu3D } from "./ui/useContextMenu3D.ts";
 import { useKeys } from "./ui/useKeys.ts";
+import { drawnIn, lagOf } from "./world/timingStamp.ts";
 
 type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; /** Hat das Spiel Zeichnungen, mit denen man vergleichen kann? */ drawings: boolean; note?: string | undefined; /** Sichert das Spiel, sobald es begonnen hat */ autosave?: Autosave | undefined; /** Stände laden und speichern */ shelf?: Shelf | undefined; /** Schriftzug des Spiels für das Pausenmenü */ Word?: ComponentType<{ text: string }> | undefined; /** Beginnt von vorn */ fresh(): void };
 
@@ -78,6 +79,9 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
   const begun = useRef(false);
   useEffect(() => { void entered.then(() => { begun.current = true; game.begin(); autosave?.arm(); }); }, [game, entered, autosave]);
   const started = useCallback(() => begun.current, []);
+  // Ein Klick zählt um die Verzögerung des Bildes früher. Zeigt der Raum das Zeitspiel selbst, bleibt die schlichte Ansicht weg.
+  const afterClick = useCallback((stamp: number) => game.pace.after(stamp, lagOf(ctx.stage.active, runtime.state.timing?.timing ?? "")), [game, ctx, runtime]);
+  const drawnInRoom = useCallback((timing: string) => drawnIn(ctx.stage.active, timing), [ctx]);
   useKeys(host, started, hurry);
   const bookReady = useCallback(() => begun.current && !host.held, [host]), holdForBook = useCallback(() => host.hold(BOOK), [host]);
   const spots = useMemo(() => boardSpots(game), [game]);
@@ -95,7 +99,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
           {!held && <ReadingBook runtime={runtime} />}
           {!held && <Board3D runtime={runtime} spots={spots} />}
           {!held && <Epilog runtime={runtime} />}
-          {!(held && host.heldBy("transit")) && <Timing runtime={runtime} after={game.pace.after} />}
+          {!(held && host.heldBy("transit")) && <Timing runtime={runtime} after={afterClick} drawn={drawnInRoom} />}
           <Captions game={game} />
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />

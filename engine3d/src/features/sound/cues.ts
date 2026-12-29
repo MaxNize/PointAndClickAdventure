@@ -4,6 +4,7 @@ import type { Room } from "@engine/core/schema/index.ts";
 import { allDrives } from "../../world/roomChecks.ts";
 import type { RoomDrives } from "../../world/drives.ts";
 import type { Room3D, SoundDef } from "../../world/schema.ts";
+import { timingCalls } from "../timing/calls.ts";
 import { SCENE_KEY } from "./board.ts";
 import { BLOCKS, blockOf, type Block } from "./blocks/index.ts";
 
@@ -83,10 +84,10 @@ export const doorNames = (sound: typeof DOOR_OPEN | typeof DOOR_SHUT, room: stri
 
 export type KnownNames = { cutscenes: Iterable<string>; animations: Iterable<string>; items: Iterable<string> };
 /** Alle Zurufe, die in diesem Raum vorkommen können */
-function calls(def: Room, known: KnownNames, scene: string[]): Set<string> {
+function calls(def: Room, known: KnownNames, scene: string[], timings: string[]): Set<string> {
   const items = [...known.items], beyond = Object.values(def.hotspots ?? {}).flatMap((h) => h.exit?.room ?? []);
   const targets = [...Object.keys(def.hotspots ?? {}), ...(def.items ?? []).map((i) => i.item), ...(def.characters ?? []).map((c) => c.character)];
-  return new Set([PICK_UP, ...[DOOR_OPEN, DOOR_SHUT].flatMap((d) => [d, ...beyond.map((room) => `${d}-${room}`)]), ...items.map((i) => `${PICK_UP}-${i}`), ...known.cutscenes, ...known.animations, ...scene,
+  return new Set([PICK_UP, ...[DOOR_OPEN, DOOR_SHUT].flatMap((d) => [d, ...beyond.map((room) => `${d}-${room}`)]), ...items.map((i) => `${PICK_UP}-${i}`), ...known.cutscenes, ...known.animations, ...scene, ...timings,
     ...targets, ...targets.flatMap((t) => ["use", "take", "open", ...items].flatMap((h) => [`${t}-${h}`, `${t}-${h}-${FULL}`]))]);
 }
 /** Tippfehler in sounds.json: Bausteine, die es nicht gibt, und Geräusche, die nie jemand ruft. */
@@ -97,7 +98,7 @@ export function checkCues(room: Room3D, def: Room, known: KnownNames): string[] 
     const all = Object.entries(room.sounds).filter(([, s]) => BLOCKS[s.sound]?.kind === kind).map(([k]) => k);
     if (all.length > 1) out.push(`${all.join(", ")}: höchstens ein Baustein der Art „${kind}“ je Raum`);
   }
-  const names = calls(def, known, [...cues.named.keys()].filter((k) => k.startsWith(SCENE_KEY))), driven = drivenSounds(room);
+  const names = calls(def, known, [...cues.named.keys()].filter((k) => k.startsWith(SCENE_KEY)), timingCalls(room)), driven = drivenSounds(room);
   for (const f of cues.floors) if (isWholeFloor(f) && !driven.has(f.key)) out.push(`${f.key}: gilt immer und verdeckt „${FLOOR}“. Es fehlt ein Drive { "do": "sound", "sound": "${f.key}" }`);
   for (const key of cues.named.keys()) if (!names.has(key)) out.push(`${key}: erklingt nie. Es fehlt „at“, ein Drive { "do": "sound", "sound": "${key}" } oder ein Name aus der Liste im README, „Klang“`);
   // Eigene Phasen für den Klang spiegeln die eines Asset-Pakets. Laufen sie auseinander, sitzt der Schlag nicht mehr.
