@@ -166,7 +166,7 @@ Wie es gebaut ist, steht unter [Kamera](../kamera.md#szenen-aus-szenenjson).
 
 | Regel | Fehlercode |
 |---|---|
-| `szenen.json` enthält nur `scenes`, `gives` und `signals` mit `light` oder `glow`, und nur sie enthält Szenen. Sie zählt nicht zum gebackenen Licht | `room3d.scenes-only` |
+| `szenen.json` enthält nur `scenes`, `gives`, [`timings`](zeitspiel.md) und `signals` mit `light` oder `glow`, und nur sie enthält Szenen. Sie zählt nicht zum gebackenen Licht | `room3d.scenes-only` |
 | Sequenz, Gespräch, Ansicht, Tür, Clip, Figur und Marke gibt es | `scene.unknown`, `scene.camera-missing`, `scene.target-missing`, `scene.figure-missing`, `scene.mark-missing` |
 | Die Figur sagt so viele Sätze, in irgendeinem Zweig | `scene.speaker-missing` |
 | Jeder andere Auslöser kommt vor: Der Ablauf setzt das Flag, oder es kann schon vorher gelten. Im zweiten Fall prüft niemand, wann die Marke kommt. Mit `walkTo` oder Auswahl im Ablauf ist es nur ein Hinweis | `scene.never` |

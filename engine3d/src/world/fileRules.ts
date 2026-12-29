@@ -1,11 +1,11 @@
 // Zwei Dateien eines Raums zählen nicht zu seinem gebackenen Licht (tools/licht/key.mjs): effekte.json und szenen.json. Hier steht,
-// was sie enthalten dürfen. Umgekehrt stehen Szenen nur in szenen.json und `covers` nur in effekte.json.
+// was sie enthalten dürfen. Umgekehrt stehen Szenen und Zeitspiele nur in szenen.json und `covers` nur in effekte.json.
 import type { Issue } from "./issues.ts";
 
 const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], COVERS = "covers", EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", COVERS, "liquids", "signals", "emitters"];
 /** Emitter ohne eigenes Licht */
 const UNLIT = ["heat", "snow"];
-const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];
+const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives", "timings"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];
 
 type Signals = Record<string, { drives: { do: string; emitter?: string }[] }> | undefined;
 type Part = { signals?: Signals; emitters?: Record<string, { effect: string }> | undefined };

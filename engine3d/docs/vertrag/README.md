@@ -23,6 +23,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 | etwas auf Beinen laufen lassen | [laufwerk.md](laufwerk.md) |
 | Geräusche im Dunkeln als Text zeigen | [geraeuschtext.md](geraeuschtext.md) |
 | eine Zwischensequenz ins Bild setzen | [szene.md](szene.md) |
+| ein Zeitspiel im Raum zeigen | [zeitspiel.md](zeitspiel.md) |
 | wissen, was ein Spielstand enthält und was alte Stände aushalten | [spielstand.md](spielstand.md) |
 | wissen, ob ein Raum zu teuer ist | [leistung.md](leistung.md) |
 | eine Fehlermeldung verstehen | [fehlercodes.md](fehlercodes.md), beim Bauen und im Browser [fehlercodes-betrieb.md](fehlercodes-betrieb.md) |
