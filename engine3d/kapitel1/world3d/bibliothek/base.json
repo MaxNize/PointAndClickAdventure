@@ -70,6 +70,11 @@
       ]
     },
     {
+      "id": "bibliothek-regalgitter",
+      "at": [290, 45],
+      "grey": [{ "box": [1.58, 2.35, 0.05], "at": [0, 1.24, 0.22], "hotspot": "hotspot-regal-verschlossen", "color": "#1d1f24" }]
+    },
+    {
       "id": "bibliothek-regal-2",
       "at": [650, 45],
       "grey": [
@@ -460,6 +465,7 @@
   "hotspots": {
     "hotspot-tuer-lehrgang": { "node": "hotspot:hotspot-tuer-lehrgang" },
     "hotspot-regale": { "node": "hotspot:hotspot-regale" },
+    "hotspot-regal-verschlossen": { "node": "hotspot:hotspot-regal-verschlossen" },
     "hotspot-lageplan": { "node": "hotspot:hotspot-lageplan" },
     "hotspot-schild": { "node": "hotspot:hotspot-schild" },
     "hotspot-gitter": { "node": "hotspot:hotspot-gitter" },
