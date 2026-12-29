@@ -1,4 +1,4 @@
-// Was nur zu Kapitel 2 gehört. Es liegt als Schicht über Kapitel 1 und dem Prolog (docs/vertrag/schicht.md), deshalb braucht es in
+// Was nur zu Kapitel 3 gehört. Es liegt als Schicht über Kapitel 2, Kapitel 1 und dem Prolog (docs/vertrag/schicht.md), deshalb braucht es in
 // deren Räumen auch deren Code. Eigene Ladebilder hat das Kapitel noch nicht, es nimmt die von Kapitel 1.
 import specs from "../hauptspiel/blocks.ts";
 import { MenuWord } from "../hauptspiel/brand/MenuWord.tsx";
