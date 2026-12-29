@@ -8,7 +8,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.schema` | Datei verletzt das Zod-Schema (Detail nennt Feld und Erwartung) |
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
-| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
+| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, auch wenn kein Raum alle Klickziele (`at`) eines Bretts hat (FA-E-68), zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
 | `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
 | `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.`, `scale.`, `clock.` oder `board.` beginnt. Diese Flags führt nur die Engine (FA-E-69, FA-E-67, FA-E-65, FA-E-68). Ausnahme: `start.flags` in `schicht.json` |
@@ -82,6 +82,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `book.start-missing` | `start` eines lesbaren Buchs ist keine seiner Seiten (FA-E-78) |
 | `book.page-duplicate` | Eine Seitenzahl (`label`) kommt in einem lesbaren Buch mehrmals vor (FA-E-78) |
 | `clock.never-stopped` | Warnung: Eine Sanduhr wird gestartet, aber nirgends mit `stopClock` angehalten. Sie liefe immer ab. Zählt nicht als Fehler (FA-E-65) |
+| `board.solution-invalid` | Plätze und Lösung eines Bretts passen nicht zusammen: Platz oder Stück unbekannt, Platz-`id` doppelt, ein Stück auf mehreren Plätzen oder `turn` nicht kleiner als `turns` (FA-E-62, FA-E-68) |
+| `board.effect-inside` | `needs.else` eines Bretts oder `wrong` ohne `after: "end"` enthält einen Effekt, der bei offenem Brett nicht geht. Erlaubt sind `say`, `wait`, `setFlag`, `clearFlag`, `face`, `playAnimation` und `if` (FA-E-68) |
+| `board.in-scene` | `openBoard` in einem Gespräch oder einer Zwischensequenz, auch über „angekommen“ eines Zählers oder die Listen einer Waage. Es gehört in die Liste dahinter (FA-E-68) |
 | `board.incomplete` | Laufzeit: `confirmBoard`, solange auf dem Brett noch etwas fehlt. Kein Fehler wird gezählt, und die Meldung sagt nicht, was fehlt (FA-E-62) |
 | `board.piece-unknown` | Laufzeit: `place` oder `turnPiece` mit einem Stück, das das offene Brett nicht hat. Der Zustand bleibt unverändert (FA-E-68) |
 | `board.place-unknown` | Laufzeit: `place` auf einen Platz, den das offene Brett nicht hat. Der Zustand bleibt unverändert (FA-E-68) |
