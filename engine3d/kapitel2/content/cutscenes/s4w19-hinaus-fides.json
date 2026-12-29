@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-hinaus-fides",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.w19.hinaus" },
+    { "type": "wait", "ms": 5200 },
+    { "type": "wait", "ms": 8800 },
+    { "type": "clearFlag", "flag": "k2.w19.tor-offen" },
+    { "type": "setFlag", "flag": "k2.w19.verweis" },
+    { "type": "wait", "ms": 7000 },
+    { "type": "say", "text": "Das Tor fällt zu. Audacia bleibt davor stehen." },
+    { "type": "say", "text": "Er hat mich nicht angesehen. Audacia hat mir zugenickt. Sie weiß es noch nicht." },
+    { "type": "wait", "ms": 400 }
+  ]
+}

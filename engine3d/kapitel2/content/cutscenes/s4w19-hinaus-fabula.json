@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-hinaus-fabula",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.w19.hinaus" },
+    { "type": "wait", "ms": 5200 },
+    { "type": "wait", "ms": 8800 },
+    { "type": "clearFlag", "flag": "k2.w19.tor-offen" },
+    { "type": "setFlag", "flag": "k2.w19.verweis" },
+    { "type": "wait", "ms": 7000 },
+    { "type": "say", "text": "Sie winkt noch, als das Tor zu ist." },
+    { "type": "say", "text": "Eine Frau mochte einen Suppenfleck. Wo ist die?" },
+    { "type": "wait", "ms": 400 }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-ankunft",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Vita. Setz dich. Du hast mir etwas mitgebracht." },
+        { "speaker": "cognitio-gutta-professor", "text": "Ich bin nur zufällig hier. Zur Zierde." },
+        { "speaker": "ordo-cera-kommunikator", "text": "Professor. Draußen ist es auch sehr schön." },
+        { "speaker": "cognitio-gutta-professor", "text": "Dann verziere ich den Gang." }
+      ]
+    }
+  }
+}

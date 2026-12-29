@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-tinktur",
+  "steps": [
+    { "type": "removeItem", "item": "schattentinktur" },
+    { "type": "setFlag", "flag": "k2.r02.schatten" },
+    { "type": "say", "text": "Kalt auf der Haut. Und dann sind meine Hände weg." },
+    { "type": "setFlag", "flag": "k2.r02.lauscht" },
+    {
+      "type": "say",
+      "text": "So, mein Lieber. Wie geht es uns? Und SCHWINDELN gilt nicht.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "say", "text": "Ich sehe nichts mehr. Nur Stimmen." },
+    { "type": "say", "text": "Vier liegen hier. Gehört habe ich drei." }
+  ]
+}

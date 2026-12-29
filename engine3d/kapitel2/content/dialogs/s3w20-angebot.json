@@ -7,8 +7,32 @@
       "lines": [
         {
           "speaker": "aeternitas-marmor-gruenderin",
-          "text": "Da ist sie ja. Setz dich, Kind. Wir haben mit dem Essen gewartet."
+          "text": "Nach deinem Abschluss kommst du zu uns. An das Incendium. Ganz nach innen."
+        },
+        {
+          "speaker": "aeternitas-marmor-gruenderin",
+          "text": "Eine Forschungsstelle. Und Bücher, die sonst niemand aufschlagen darf."
         }
+      ],
+      "options": [
+        { "id": "angebot-a", "text": "Was müsste ich dafür tun?", "next": "angebot-a" },
+        { "id": "angebot-b", "text": "Alle Bücher?", "next": "angebot-b" },
+        { "id": "angebot-c", "text": "Darf ich darüber nachdenken?", "next": "angebot-c" }
+      ]
+    },
+    "angebot-a": {
+      "lines": [
+        { "speaker": "aeternitas-marmor-gruenderin", "text": "Frag nicht, was es kostet. Dich kostet es nichts." }
+      ]
+    },
+    "angebot-b": {
+      "lines": [
+        { "speaker": "aeternitas-marmor-gruenderin", "text": "Siehst du. Genau so haben wir uns dich vorgestellt." }
+      ]
+    },
+    "angebot-c": {
+      "lines": [
+        { "speaker": "aeternitas-marmor-gruenderin", "text": "Aber ja. Wir haben Zeit. Die hatten wir immer." }
       ]
     }
   }

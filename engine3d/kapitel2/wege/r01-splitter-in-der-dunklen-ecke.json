@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 560, "y": 330, "facing": "left" },
+    "flags": [
+      "k2.w1.erzaehlt",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "lehrsaal.dunkel",
+      "lehrsaal.laden-1",
+      "lehrsaal.laden-2",
+      "lehrsaal.laden-3",
+      "rezeptbuch.erhalten",
+      "vorlesung.vorbei",
+      "zeit.s3w1"
+    ],
+    "inventory": [{ "item": "leuchtstein", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-lehrsaal" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-spur-pult" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-spur-regal" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-spur-flaschen" },
+    { "do": "useItem", "item": "splitter", "target": "hotspot-ecke-vorn" }
+  ],
+  "expect": {
+    "flags": ["k2.r01.geloest", "k2.r01.splitter"],
+    "without": ["k2.r01.daneben-1"],
+    "items": ["leuchtstein"]
+  }
+}

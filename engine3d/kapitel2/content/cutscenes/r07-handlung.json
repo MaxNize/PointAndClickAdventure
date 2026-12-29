@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-handlung",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r07.schritt-1" },
+      "then": [{ "type": "startCutscene", "cutscene": "r07-entdeckt" }],
+      "else": [{ "type": "setFlag", "flag": "k2.r07.schritt-1" }]
+    }
+  ]
+}

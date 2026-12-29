@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-kreuzung-2",
+  "steps": [
+    { "type": "say", "text": "Da lang." },
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r07.kreuzung-1" },
+    { "type": "setFlag", "flag": "k2.r07.kreuzung-2" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Stehen bleiben. Nicht atmen. Woher kommt er?" }
+  ]
+}

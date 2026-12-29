@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-goldstaub",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r01.splitter" },
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.r01.weg-staub" } },
+      "then": [{ "type": "setFlag", "flag": "k2.r01.fund-staub" }]
+    },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.r01.weg-ticken" } },
+      "then": [{ "type": "setFlag", "flag": "k2.r01.fund-ticken" }]
+    },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.r01.weg-schatten" } },
+      "then": [{ "type": "setFlag", "flag": "k2.r01.fund-schatten" }]
+    },
+    { "type": "setFlag", "flag": "k2.r01.gefunden" },
+    { "type": "setFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Der Lack fällt als Goldstaub ab. In der Ecke steht der Professor und blinzelt." },
+    {
+      "type": "say",
+      "text": "Alles auf einmal? Schaut her, alle. So habe ich das noch nie gesehen.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "say", "text": "Wie hast du das gemacht?", "speaker": "fides-stannum-neuer-freund" },
+    { "type": "say", "text": "Ich war schnell.", "speaker": "vita" },
+    { "type": "say", "text": "Alle klatschen. Ich habe nur die Hand aufgemacht." },
+    {
+      "type": "say",
+      "text": "Das zählt nicht. Ich weiß nur noch nicht, warum.",
+      "speaker": "audacia-ferrum-neue-freundin"
+    },
+    { "type": "startCutscene", "cutscene": "r01-ende" }
+  ]
+}

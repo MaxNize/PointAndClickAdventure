@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-vorlesung",
+  "steps": [
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k2.r01.begonnen" },
+    { "type": "wait", "ms": 300 },
+    {
+      "type": "say",
+      "text": "Sorry, bin zu spät. Jemand wollte wissen, ob man Schatten anfassen kann.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Fortgeschrittene Alchemie. Heute lernt ihr, nicht da zu sein.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "say", "text": "Das schafft Fides nie. Den hört man immer.", "speaker": "audacia-ferrum-neue-freundin" },
+    {
+      "type": "say",
+      "text": "Das glaubst du mir nie: Ich kann auch flüstern.",
+      "speaker": "fides-stannum-neuer-freund"
+    },
+    {
+      "type": "say",
+      "text": "Schattentinktur. Lampenruß und Harz. Wer sie aufträgt, verschwindet im Schatten.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Nur im Dunkeln. Jede Lampe, jeder Leuchtstein, und sie ist hin.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Und nicht zittern. Wer Angst hat, bröckelt.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Tarnlack. Eiklar und Glimmer. Nur für Dinge. Schau nicht so, Audacia.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "say", "text": "Ich hab nur geschaut.", "speaker": "audacia-ferrum-neue-freundin" },
+    {
+      "type": "say",
+      "text": "Klärwasser löst ihn. Und einen Schatten wirft das Ding trotzdem noch.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Drei Dinge in diesem Raum seht ihr gerade nicht. Findet sie.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Jeder bekommt drei Fläschchen Klärwasser. Eure Rezeptbücher bekomme ich.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "addItem", "item": "klaerwasser" },
+    { "type": "addItem", "item": "klaerwasser" },
+    { "type": "addItem", "item": "klaerwasser" },
+    {
+      "type": "if",
+      "cond": { "not": { "hasItem": "leuchtstein" } },
+      "then": [{ "type": "addItem", "item": "leuchtstein" }]
+    },
+    { "type": "say", "text": "Und wenn man nachbraut?", "speaker": "audacia-ferrum-neue-freundin" },
+    {
+      "type": "say",
+      "text": "Deshalb bekomme ich die Bücher. Und wer alles hat, sucht zum Schluss mich.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    {
+      "type": "say",
+      "text": "Wer verliert, trägt die Taschen. Was soll schon passieren?",
+      "speaker": "audacia-ferrum-neue-freundin"
+    }
+  ]
+}

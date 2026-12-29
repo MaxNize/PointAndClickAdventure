@@ -20,16 +20,12 @@
     {
       "id": "kellerfluegel-muendung-links",
       "at": [300, 30],
-      "grey": [
-        { "box": [1.3, 2.4, 0.2], "at": [0, 1.2, 0], "hotspot": "hotspot-muendung-links", "color": "#1b1920" }
-      ]
+      "grey": [{ "box": [1.3, 2.4, 0.2], "at": [0, 1.2, 0], "hotspot": "hotspot-muendung-links", "color": "#1b1920" }]
     },
     {
       "id": "kellerfluegel-muendung-mitte",
       "at": [900, 30],
-      "grey": [
-        { "box": [1.3, 2.4, 0.2], "at": [0, 1.2, 0], "hotspot": "hotspot-muendung-mitte", "color": "#1b1920" }
-      ]
+      "grey": [{ "box": [1.3, 2.4, 0.2], "at": [0, 1.2, 0], "hotspot": "hotspot-muendung-mitte", "color": "#1b1920" }]
     },
     {
       "id": "kellerfluegel-muendung-rechts",
@@ -41,17 +37,73 @@
     {
       "id": "kellerfluegel-nische",
       "at": [1740, 900],
-      "grey": [{ "box": [0.4, 2, 1.2], "at": [0, 1, 0], "hotspot": "hotspot-nische", "color": "#26222c" }]
+      "grey": [
+        {
+          "box": [0.4, 2, 1.2],
+          "at": [0, 1, 0],
+          "hotspot": "hotspot-nische",
+          "color": "#26222c",
+          "part": "keller-nische"
+        }
+      ]
     },
     {
       "id": "kellerfluegel-tuer",
       "at": [60, 900],
-      "grey": [{ "box": [0.12, 2.3, 1.2], "at": [0, 1.15, 0], "hotspot": "hotspot-tuer", "color": "#4a3d33" }]
+      "grey": [
+        {
+          "box": [0.12, 2.3, 1.2],
+          "at": [0, 1.15, 0],
+          "hotspot": "hotspot-tuer",
+          "color": "#4a3d33",
+          "part": "keller-tuer"
+        }
+      ]
     },
     {
       "id": "kellerfluegel-treppe",
       "at": [250, 1480],
       "grey": [{ "box": [1.4, 0.5, 0.6], "at": [0, 0.25, 0], "hotspot": "hotspot-treppe", "color": "#6a5b4c" }]
+    },
+    {
+      "id": "kellerfluegel-mondlicht",
+      "at": [1480, 900],
+      "grey": [
+        {
+          "box": [1.1, 0.02, 1.4],
+          "at": [0, 0.01, 0],
+          "hotspot": "hotspot-mondlicht",
+          "part": "keller-nische",
+          "color": "#e8efff"
+        }
+      ]
+    },
+    {
+      "id": "kellerfluegel-eimer-seite",
+      "at": [90, 330],
+      "grey": [
+        { "box": [0.34, 0.36, 0.34], "at": [0, 0.18, 0], "hotspot": "hotspot-eimer-seite", "color": "#7d8088" }
+      ]
+    },
+    {
+      "id": "kellerfluegel-eimer-vorn",
+      "at": [1690, 300],
+      "grey": [{ "box": [0.34, 0.36, 0.34], "at": [0, 0.18, 0], "hotspot": "hotspot-eimer-vorn", "color": "#7d8088" }]
+    },
+    {
+      "id": "kellerfluegel-eimer-nah",
+      "at": [860, 1090],
+      "grey": [{ "box": [0.34, 0.36, 0.34], "at": [0, 0.18, 0], "hotspot": "hotspot-eimer-nah", "color": "#7d8088" }]
+    },
+    {
+      "id": "kellerfluegel-wand",
+      "at": [1200, 10],
+      "grey": [{ "box": [0.9, 0.12, 0.06], "at": [0, 1.05, 0], "hotspot": "hotspot-wand", "color": "#5a6470" }]
+    },
+    {
+      "id": "kellerfluegel-boden",
+      "at": [900, 760],
+      "grey": [{ "box": [0.8, 0.02, 0.5], "at": [0, 0.01, 0], "hotspot": "hotspot-boden", "color": "#5c5866" }]
     }
   ],
   "hotspots": {
@@ -59,7 +111,13 @@
     "hotspot-muendung-mitte": { "node": "hotspot:hotspot-muendung-mitte" },
     "hotspot-muendung-rechts": { "node": "hotspot:hotspot-muendung-rechts" },
     "hotspot-nische": { "node": "hotspot:hotspot-nische" },
+    "hotspot-mondlicht": { "node": "hotspot:hotspot-mondlicht" },
     "hotspot-tuer": { "node": "hotspot:hotspot-tuer" },
+    "hotspot-eimer-seite": { "node": "hotspot:hotspot-eimer-seite" },
+    "hotspot-eimer-vorn": { "node": "hotspot:hotspot-eimer-vorn" },
+    "hotspot-eimer-nah": { "node": "hotspot:hotspot-eimer-nah" },
+    "hotspot-wand": { "node": "hotspot:hotspot-wand" },
+    "hotspot-boden": { "node": "hotspot:hotspot-boden" },
     "hotspot-treppe": { "node": "hotspot:hotspot-treppe" }
   }
 }
