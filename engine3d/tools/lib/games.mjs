@@ -16,7 +16,7 @@ export function gameNamed(id) {
 }
 
 /** So viele Spiele liegen höchstens übereinander, das unterste mitgezählt. Der Browser hat genau so viele Ordnerpaare (alias.mjs). */
-const MOST_LEVELS = 3;
+const MOST_LEVELS = 4;
 
 /** Alle Spiele, aus denen dieses besteht: das unterste zuerst, es selbst zuletzt. Ohne `over` ist es nur das Spiel selbst. */
 export function stackOf(game, games = GAMES) {

@@ -71,11 +71,11 @@ test("FA-E-52: Zu fremdem Inhalt gehört auch das Grundspiel einer Schicht nicht
   assert.ok(blocks);
 });
 
-test("FA-E-52: Ein Stapel nennt das unterste Spiel zuerst und hat höchstens drei Ebenen", () => {
-  const games = { unten: { title: "Unten" }, mitte: { over: "unten" }, oben: { over: "mitte" }, darueber: { over: "oben" } }, ids = (id) => stackOf({ id, ...games[id] }, games).map((g) => g.id);
-  assert.deepEqual([ids("unten"), ids("mitte"), ids("oben")], [["unten"], ["unten", "mitte"], ["unten", "mitte", "oben"]]);
+test("FA-E-52: Ein Stapel nennt das unterste Spiel zuerst und hat höchstens vier Ebenen", () => {
+  const games = { unten: { title: "Unten" }, mitte: { over: "unten" }, oben: { over: "mitte" }, dach: { over: "oben" }, darueber: { over: "dach" } }, ids = (id) => stackOf({ id, ...games[id] }, games).map((g) => g.id);
+  assert.deepEqual(["unten", "mitte", "oben", "dach"].map(ids), [["unten"], ["unten", "mitte"], ["unten", "mitte", "oben"], ["unten", "mitte", "oben", "dach"]]);
   assert.deepEqual(stackOf({ id: "mitte", ...games.mitte }, games)[0], { id: "unten", title: "Unten" });
-  assert.throws(() => ids("darueber"), { message: "game.layer-depth: „darueber“ über „oben“ über „mitte“ über „unten“ sind mehr als 3 Spiele übereinander" });
+  assert.throws(() => ids("darueber"), { message: "game.layer-depth: „darueber“ über „dach“ über „oben“ über „mitte“ über „unten“ sind mehr als 4 Spiele übereinander" });
   assert.throws(() => stackOf({ over: "prolog" }), /^Error: game\.unknown/);
 });
 
