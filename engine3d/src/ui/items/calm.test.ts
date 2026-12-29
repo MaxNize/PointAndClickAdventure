@@ -33,7 +33,7 @@ test("FA-E-38: Während der Auffaltung und einer Fahrt ruht die Arbeit, danach g
   assert.equal(calm(), false);
 });
 
-test("FA-E-38: Liegt schon etwas in der Tasche, wartet niemand auf den Titel", () => {
+test("FA-E-38: Fehlt in der Tasche ein Bildchen, wartet niemand auf den Titel", () => {
   const { s, calm } = setup();
   s.phase = "ready"; s.wanted = true;
   assert.equal(calm(), true);
