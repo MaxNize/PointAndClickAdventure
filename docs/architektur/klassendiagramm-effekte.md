@@ -69,6 +69,12 @@ classDiagram
         core/board/board.ts: openBoard, resetBoard (FA-E-68)
         core/board/rules.ts: place, turn, judge, keepPrefix
     }
+    class round {
+        <<Handler>>
+        core/effects/round/round.ts: startTask, stepRound, resetRound (FA-E-71)
+        core/effects/round/walkAll.ts: alle Figuren gehen zugleich
+        core/rounds/: openWalk, stepWalk, openPost, stepPost, spots
+    }
     class clock {
         <<Handler>>
         core/effects/clock/clock.ts: startClock, stopClock (FA-E-65)
@@ -105,6 +111,7 @@ classDiagram
     EffectHandlers *-- startCutscene
     EffectHandlers *-- clock
     EffectHandlers *-- board
+    EffectHandlers *-- round
     figures ..> GameState : player, figures, animating, actorMoved
     figures ..> Blocker : walkTo bis Ankunft, playAnimation eine duration
     startCutscene ..|> Blocker : skip und finish spulen den inneren Läufer vor
@@ -116,6 +123,8 @@ classDiagram
     changeRoom ..> GameState : room, Spawn, roomEntered, danach onEnter
     clock ..> GameState : state.clocks und Flags der Uhr
     board ..> GameState : state.board und Flags des Bretts
+    round ..> World : Flags der Runde, neue vor alten
+    round ..> Blocker : stepRound bis alle Figuren da sind
     pickUp ..> World : addItem, danach taken-Flag
     World ..> MaxCountOf : Höchstmenge (FA-G-07)
     Runtime ..> MaxCountOf : maxCount aus aktuellem Inhalt

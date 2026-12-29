@@ -28,6 +28,7 @@ const GEOMETRY = {
     /^(items|characters)\[\d+\]\.(x|y|facing|walkTo\.[xy])$/,
   ],
   cutscenes: [/^steps\[\d+\]\.[xy]$/],
+  rounds: [/^(path\[\d+\]|tasks\.[^.]+)\.(x|y|facing|walkTo(\.[xy])?)$/, /^figures\[\d+\]\.zone\.(x|y|radius)$/],
 };
 const isGeometry = (file, at) => (GEOMETRY[file.split("/")[0]] ?? []).some((g) => g.test(at));
 
@@ -96,7 +97,7 @@ test("FA-E-38: abweichungen: jeder Unterschied zur Demo ist Geometrie oder steht
 });
 
 test("FA-E-38: validate: der Prüfer der Engine meldet 0 Fehler", () => {
-  assert.deepEqual(validateDir(dir), { errors: [], warnings: [], count: 54 });
+  assert.deepEqual(validateDir(dir), { errors: [], warnings: [], count: 55 });
 });
 
 const codes = (result) => result.errors.map((e) => e.code);
@@ -163,10 +164,10 @@ test("FA-E-38: derive: ein ergänzter Hotspot steht in room.json und room.svg, s
 });
 
 test("FA-E-38: derive bricht mit Code ab, wenn Original oder Grundriss nicht passen", () => {
-  const run = (change) => {
+  const run = (change, own) => {
     const copy = structuredClone({ overlay: inputs.overlay, plan: inputs.plan });
     change(copy);
-    return () => deriveContent({ source: inputs.source, ...copy });
+    return () => deriveContent({ source: inputs.source, own, ...copy });
   };
   const code = (c) => (e) => e instanceof DeriveError && e.code === c;
   assert.throws(run((c) => (c.overlay.ersetzen[3].alt += "x")), code("overlay.alt-mismatch"));
@@ -183,5 +184,9 @@ test("FA-E-38: derive bricht mit Code ab, wenn Original oder Grundriss nicht pas
   assert.throws(run((c) => delete c.plan.sequenzen[Object.keys(c.plan.sequenzen)[0]]), code("grundriss.sequence-mismatch"));
   assert.throws(() => deriveContent({ ...inputs, own: new Map([["characters/lio/character.json", "{}"]]) }), code("overlay.file-exists"));
   assert.throws(run((c) => (c.plan.sequenzen.erfunden = { walkTo: [] })), code("grundriss.unknown"));
+  assert.throws(run((c) => delete c.plan.runden.probegang, inputs.own), code("grundriss.missing"));
+  assert.throws(run((c) => delete c.plan.runden.probegang.plaetze.kessel, inputs.own), code("grundriss.missing"));
+  assert.throws(run((c) => (c.plan.runden.probegang.kreise = { kolben: { at: [0, 0], radius: 1 } }), inputs.own), code("grundriss.unknown"));
+  assert.throws(run((c) => (c.plan.runden.erfunden = { plaetze: {} }), inputs.own), code("grundriss.unknown"));
   assert.throws(run((c) => (c.plan.maschinenraum.characters.hubert = { at: [0, 0] })), code("grundriss.unknown"));
 });

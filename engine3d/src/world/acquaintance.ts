@@ -15,8 +15,8 @@ export type Known = {
   /** 0 fremd, 1 angesprochen, 2 gut bekannt. Ohne `snap` läuft der Wandel, Schritt für Schritt. */
   set(stage: number, options?: { snap?: boolean }): void;
   readonly known: number;
-  /** Leuchtfarbe, die gerade gilt (`soulOf`). Ohne `snap` läuft sie weich hin. */
-  tint(soul: string, options?: { snap?: boolean }): void;
+  /** Leuchtfarbe und Glanz der Augen, die gerade gelten (`soulOf`, `glintOf`). Ohne `snap` laufen beide weich hin. */
+  tint(soul: string, options?: { snap?: boolean; glint?: number }): void;
   /** Farbe ihrer Sprechblase, wenn sie von `textColor` abweicht (soulTint.ts) */ readonly text: string | undefined;
   /** So hoch (m) ragt sie gerade auf, im Sitzen weniger. Danach richtet sich das Licht auf ihrer Kleidung. */
   tall(height: number): void;
@@ -146,9 +146,9 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
 
   // Wer eigene Augenlichter oder eine Brille hat, dessen Punkte gehen darin auf. Wessen Augen verdeckt sind, bei dem erlöschen
   // sie. Bei allen anderen bleiben sie und leuchten voll.
-  const merge = covered || points.length > 0 && lights.some(({ mesh }) => holds(mesh as SkinnedMesh, points.map((p) => p.getWorldPosition(new Vector3()))));
+  const spots = points.map((p) => p.getWorldPosition(new Vector3())), own = points.length > 0 ? lights.flatMap(({ mesh }) => (holds(mesh as SkinnedMesh, spots) ? [mesh] : [])) : [], merge = covered || own.length > 0;
 
-  const tint = createSoulTint(soul, [...lights.map(({ mesh }) => mesh), ...points], textColor), shine = eyeLight(root, night, fresh, tint.light);
+  const tint = createSoulTint(soul, [...lights.map(({ mesh }) => mesh), ...points], textColor, [...own, ...points]), shine = eyeLight(root, night, fresh, tint.light);
   let target = 2, wait = 0, time = 0, dark = false;
   const show = (dt = 0) => {
     carry();
@@ -169,7 +169,7 @@ export function createKnown(root: Object3D, { soul, keep = [] }: Acquaintance, {
   };
   return {
     get known() { return night.known; }, get text() { return tint.text; },
-    tint(next, { snap } = {}) { tint.to(next, snap); },
+    tint(next, { snap, glint } = {}) { tint.to(next, snap, glint); },
     tall(height) { night.height = height; },
     set(stage, { snap = false } = {}) {
       if (snap) { night.known = target = stage; wait = 0; show(); return; }

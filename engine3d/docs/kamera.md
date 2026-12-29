@@ -103,7 +103,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 - Zeiten und Orte in `TAKES`. Ändert sich `presse` in `world3d/werkstatt/presse.json` (Drehzahl, Anlauf) oder der Platz der Presse, nachziehen, `repair.test.ts` wird sonst rot.
 - `track.ts`: Fahrt über Stützpunkte mit festen Zeiten (`lookOf`), auch für weitere Szenen.
 - Passt die Sprechblase nicht mehr über den Kopf, weil die Kamera nah steht, wird sie breiter statt höher (`widthFor` in `ui/bubbleRoom.ts`), aber nur so weit, wie es Zeilen spart, und nur, wenn sie damit nicht mehr von den Köpfen verdeckt, auch von denen daneben. Besser ist eine Ansicht mit Luft über dem Kopf: Bei 1080 Zeilen braucht ein langer Satz rund 220.
-- Wer spricht, während sein Kopf hinter der Kamera ist, bekommt die Sprechblase unten in der Mitte (`ui/bindSpeech3D.ts`).
+- Wer spricht, während sein Kopf hinter der Kamera ist, bekommt die Sprechblase unten in der Mitte (`ui/bindSpeech3D.ts`). Rezeptbuch, Inventar und Knöpfe bleiben frei: Die Blase steht daneben. Ist sie dafür zu breit, steht sie darunter (`roofFor` in `ui/project.ts`). Kommt mitten im Satz ein Knopf dazu, gleitet sie hinüber. Ein neues Bedienelement am oberen Rand gehört in `BUTTONS` (`ui/bubbleRoom.ts`), danach richten sich auch die [Texte der Geräusche](vertrag/geraeuschtext.md).
 
 ## Galerie
 
