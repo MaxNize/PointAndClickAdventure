@@ -69,7 +69,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
   };
   const add: Stage["add"] = (id, assets) => finish(adding(id, assets));
   for (const id of first) add(id, loaded);
-  let active = [...rooms.values()][0]!;
+  let active = [...rooms.values()][0]!, clock = 0;
 
   const checkFree = (id: string) => { if (room(id).group.visible || active.id === id) throw new Error(`stage.room-in-use: „${id}“ ist aktiv oder zu sehen und lässt sich nicht freigeben`); };
   const flow = ({ liquids }: Furnishings, dtSec: number) => {
@@ -107,8 +107,19 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
         for (const g of greys) g.sync({ visible, world: state }, { snap });
       }
     },
+    catchUp(state) {
+      const now = actorState(state, marks.names), visible = [...built.values()].filter((b) => b.room.group.visible);
+      for (const { room: r, greys } of built.values()) {
+        r.drives.sync(now, { arrive: true }); r.walkers.sync(r.drives.walks, { arrive: true });
+        for (const g of greys) g.sync({ visible: visibleParts(r.def, state), world: state }, { snap: true });
+      }
+      // `update` lief in diesem Bild schon. Ohne das zeigte es noch den alten Stand.
+      for (const b of visible) { b.apply(0); for (const g of b.greys) g.update(clock); }
+      for (const b of [...visible, ...between.all()]) flow(b, 0);
+    },
     pose(id) { built.get(id)?.apply(0); },
     update(dtSec, time) {
+      clock = time;
       for (const r of rooms.values()) r.drives.update(dtSec);
       for (const b of built.values()) if (b.room.group.visible) b.apply(dtSec); // im Dunkeln einer Blende läuft also nichts los
       // Nach den Bewegungen: Dann steht das Gefäß an seinem Platz

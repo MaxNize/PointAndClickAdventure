@@ -32,7 +32,8 @@
       "k1.r07.geloest",
       "festsaal.betreten",
       "k1.w19.begonnen",
-      "zeit.s1w19"
+      "zeit.s1w19",
+      "rettung.honor"
     ],
     "inventory": [
       { "item": "bindeleim", "count": 1 },
@@ -44,23 +45,21 @@
   "steps": [
     { "do": "exit", "target": "hotspot-treppe" },
     { "do": "exit", "target": "hotspot-tuer-pruefungssaal" },
+    { "do": "read", "item": "geschichtsbuch" },
     { "do": "interact", "target": "hotspot-aufgabe", "verb": "use" },
     { "do": "choose", "option": "zeigen" },
-    { "do": "choose", "option": "klaerwasser" },
-    { "do": "choose", "option": "erwaermen" },
-    { "do": "choose", "option": "klaerwasser" },
-    { "do": "choose", "option": "bindeleim" },
-    { "do": "choose", "option": "erwaermen" },
-    { "do": "choose", "option": "klaerwasser" },
-    { "do": "choose", "option": "buch" },
-    { "do": "choose", "option": "schmutz" },
-    { "do": "choose", "option": "bindeleim" },
+    { "do": "interact", "target": "hotspot-brenner", "verb": "use" },
+    { "do": "useItem", "item": "geschichtsbuch", "target": "hotspot-schwefel" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-schwefel" },
+    { "do": "read", "item": "geschichtsbuch" },
+    { "do": "interact", "target": "hotspot-schmutz", "verb": "take" },
+    { "do": "useItem", "item": "bindeleim", "target": "hotspot-schwefel" },
     { "do": "exit", "target": "hotspot-tuer-korridor" }
   ],
   "expect": {
-    "flags": ["k1.r05.geloest", "rettung.gloria", "k1.r05.strich-2", "zeit.s1w20"],
-    "without": ["zeit.s1w19", "k1.r05.strich-3", "k1.r05.abgelaufen"],
-    "items": ["pruefungspreis", "splitter"],
+    "flags": ["k1.r05.geloest", "rettung.gloria", "zeit.s1w20"],
+    "without": ["zeit.s1w19", "k1.r05.fehler", "k1.r05.abgelaufen"],
+    "items": ["pruefungspreis", "splitter", "geschichtsbuch"],
     "ended": false
   }
 }

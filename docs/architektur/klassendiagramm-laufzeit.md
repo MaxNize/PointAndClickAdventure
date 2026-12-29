@@ -43,6 +43,11 @@ classDiagram
         figures: Map Akteur zu FigureState
         animating: Map Akteur zu Animation
         cutscenes: string[]
+        clocks: Map Sanduhr zu ClockRun, flüchtig
+    }
+    class clocks {
+        <<Funktion>>
+        core/runtime/clocks.ts, Zeit und Ablauf der Sanduhren (FA-E-65)
     }
     class OpenDialog {
         <<type>>
@@ -152,6 +157,7 @@ classDiagram
     }
 
     Runtime *-- GameState
+    Runtime ..> clocks : am Ende von tick
     Runtime *-- EventBus
     Runtime ..> ContentIndex : createRuntime liest
     Runtime ..> Command : dispatch prüft

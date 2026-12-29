@@ -19,7 +19,7 @@ import type { Part } from "./turns.ts";
 
 type Look = "exposure" | "letterbox";
 export type Place = Pick<RoomPlan, "frame" | "world">;
-type Seat = { claim: Claim; glide: Glide; place: Place; part: Part; /** Uhr des Kerns, bei der die Kamera begann (ms) */ zero: number; /** letzte gezeigte Einstellung der Szene */ shown: number; /** Die Szene schloss an die vorige an, deren Bild stand noch. */ joined?: boolean; /** Wert, bis die Szene eine eigene Kurve dafür hat */ before: Record<Look, () => number>;
+type Seat = { claim: Claim; glide: Glide; place: Place; part: Part; /** Uhr des Kerns, bei der die Kamera begann (ms) */ zero: number; /** letzte gezeigte Einstellung der Szene */ shown: number; /** Die Szene schloss an die vorige an, deren Bild stand noch. */ joined?: boolean; /** Die vorige wurde übersprungen: Was jetzt beginnt, schneidet. */ hard?: boolean; /** Wert, bis die Szene eine eigene Kurve dafür hat */ before: Record<Look, () => number>;
   /** Bild darunter, einmal je Bild gerechnet: Bei n Rückfahrten übereinander wären es sonst 3^n. */ base?: Frame | undefined;
   /** Was am Pult hängt */ picture(): Shot; /** Das Bild hat geworfen. */ broken?: boolean };
 /** Was es braucht, um ein Bild der Szene zu rechnen */
@@ -40,8 +40,9 @@ function steady(at: (t: number) => View): (t: number) => View {
 }
 
 export type SceneRide = {
-  /** Eine Szene kommt ins Bild. `joins`: Sie schließt an die vorige an, deren Bild steht noch. Sonst wächst sie über das, was gerade zu sehen ist. */
-  begin(part: Part, place: Place, joins: boolean): void;
+  /** Eine Szene kommt ins Bild. `joins`: Sie schließt an die vorige an, deren Bild steht noch. Sonst wächst sie über das, was gerade zu sehen ist.
+   *  `skipped`: Die vorige wurde übersprungen, dann schneidet die anschließende, statt hinzugleiten. */
+  begin(part: Part, place: Place, joins: boolean, skipped?: boolean): void;
   /** Bild, mit dem die Szene bei „Bewegung verringern“ beginnt, bevor `begin` sie zeigt. Darauf endet der Raumwechsel davor. */
   first(part: Part, place: Place): Shot;
   /** Einstellungen, deren Beginn erreicht ist */
@@ -101,15 +102,18 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
    * Ein Schnitt zeigte es sofort, etwa die Hände, bevor sie etwas reichen. Bis zur Hälfte von `sec` überwiegt auch im Gleiten das alte Bild, so
    * lange bleibt es stehen. Sequenzen warten nicht: Dort zählen Belichtung und Wege ab denselben Zeiten.
    */
-  const waits = ({ part: { scene }, joined }: Seat, i: number) => (calm() && joined && i === 0 && scene.on === "dialog" ? (scene.shots[i]!.sec ?? 0) / 2 : 0);
+  const waits = ({ part: { scene }, joined, hard }: Seat, i: number) => (calm() && joined && !hard && i === 0 && scene.on === "dialog" ? (scene.shots[i]!.sec ?? 0) / 2 : 0);
 
-  function join(s: Seat, part: Part): void {
-    // Hatte die vorige Szene eine Kurve, bleibt deren Wert stehen.
-    const kept = (name: Look) => { const own = s.part.scene.look?.[name], value = look(s, name, s.part.time()); return own ? () => value : s.before[name]; };
+  /** Letzter Wert einer Kurve, auch wenn die Szene nicht so weit kam */
+  const endOf = ({ part: { scene }, before }: Staged, name: Look) => { const curve = scene.look?.[name]; return curve ? curveAt(curve).keys.at(-1)![1] : before[name](); };
+  function join(s: Seat, part: Part, skipped: boolean): void {
+    // Hatte die vorige Szene eine Kurve, bleibt deren Wert stehen, übersprungen der letzte.
+    const kept = (name: Look) => { const own = s.part.scene.look?.[name], value = skipped ? endOf(s, name) : look(s, name, s.part.time()); return own ? () => value : s.before[name]; };
     s.before = { exposure: kept("exposure"), letterbox: kept("letterbox") };
     s.part = part;
     s.shown = -1;
     s.joined = true;
+    s.hard = skipped;
   }
   function release(cut: boolean): void {
     if (!seat) return;
@@ -133,8 +137,8 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
     get held() { return seat !== undefined; },
     get exposure() { return seat ? look(seat, "exposure", seat.part.time()) : 1; },
     get broken() { return seat?.broken ?? false; },
-    begin(part, place, joins) {
-      if (seat && joins) return join(seat, part);
+    begin(part, place, joins, skipped = false) {
+      if (seat && joins) return join(seat, part, skipped);
       release(false); // Ende, Pause und neuer Beginn lagen in einem langen Bild
       // Was zuletzt zu sehen war, etwa die Rückfahrt von der vorigen Szene, bewegt sich weiter, während die Szene darüber wächst.
       const claim = desk.claim("szene", 20), zero = part.begin, now = () => (clock() - zero) / 1000;
@@ -155,17 +159,17 @@ export function createSceneRide(desk: Desk, clock: () => number, home: () => Cam
       const s = seat, { scene, begin } = s.part, offset = (begin - s.zero) / 1000;
       for (const { i, start } of due(s.part, s.part.time(), (n) => waits(s, n))) {
         if (i <= s.shown) continue;
-        const shot = scene.shots[i]!, still = calm(), cut = still || shot.how === "schnitt";
+        const shot = scene.shots[i]!, still = calm(), cut = still || s.hard || shot.how === "schnitt";
         s.glide.go(offset + start, still ? stillOf(s, i, s.glide.viewAt(ridden(s))) : compile(s, i), cut ? 0 : shot.sec);
         s.shown = i;
       }
+      s.hard = false;
     },
     rest() {
       if (!seat) return 1;
       const s = seat, { scene } = s.part, last = scene.shots.length - 1, at = compile(s, last), view = calm() ? stillOf(s, last, s.glide.viewAt(ridden(s))) : () => at(lengthOf(scene.shots[last]!));
-      const end = (name: Look) => { const curve = scene.look?.[name]; return curve ? curveAt(curve).keys.at(-1)![1] : s.before[name](); };
-      s.claim.cut(safe(() => s, () => ({ ...shotOf(s, view(), 0), exposure: end("exposure"), letterbox: end("letterbox") })));
-      return end("exposure");
+      s.claim.cut(safe(() => s, () => ({ ...shotOf(s, view(), 0), exposure: endOf(s, "exposure"), letterbox: endOf(s, "letterbox") })));
+      return endOf(s, "exposure");
     },
     reset() { seat = undefined; },
   };

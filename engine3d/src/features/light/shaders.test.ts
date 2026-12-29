@@ -47,7 +47,7 @@ async function visit(t: TestContext, { content, worlds, rooms }: Loaded, start: 
   setLitRooms(lightRooms(rooms));
   const lit = new Set(lightRooms(rooms).map((r) => r.room)), models = modelStore(only), wanted = (id: string) => models(assetsOf(id, { content, worlds })), baked = new Map(lit.has(start) ? [[start, lightOf(start)]] : []);
   const gpu = await createFakeGpu(), { scene, renderer, camera } = gpu, stage = createStage({ scene, content, worlds, assets: await wanted(start), rooms: [start], bakedRoom: (id) => lit.has(id), onHit() {} });
-  const ctx = { stage, held: createHeldPlaces(), scene, renderer, baked, pipeline: { scenePass: pass(scene, camera) as unknown as PassNode }, events: createEventBus<SceneEvents>() } as unknown as WorldContext;
+  const ctx = { stage, held: createHeldPlaces(), scene, renderer, baked, pipeline: { scenePass: pass(scene, camera) as unknown as PassNode, followLight() {} }, events: createEventBus<SceneEvents>() } as unknown as WorldContext;
   const all = runFeatures(ctx, { light }), known = new Map([...worlds].map(([id, world]) => [id, { def: content.rooms.get(id)!.def, world }]));
   t.after(() => { all.dispose(); });
   const build = async (room: string) => {

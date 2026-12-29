@@ -45,7 +45,7 @@ export function createScenePlayer({ host, stage, events, actor, camera }: Player
     finish();
     const part = turns.next!, joins = left !== undefined && part.begin - left.at <= PAUSE;
     turns.advance();
-    ride.begin(part, stage.plan(part.room), joins);
+    ride.begin(part, stage.plan(part.room), joins, left?.skipped);
     left = undefined;
     ui(part.scene.ui !== false, part.scene.back === "stay");
   };

@@ -94,6 +94,4 @@ export function brim(kit: Kit): Object3D {
   return kit.mesh(own(kit.paintColor(gold, "#ffe0a0", { where: ([x, , z], [, b]) => Math.max(0, b - 0.55) * 1.6 * (0.35 + 0.65 * kit.noise(x * 60, 1, z * 60)) })), "bild", { castShadow: false });
 }
 
-/** Flamme des Brenners, um ihren Docht gebaut */
-export const flame = (kit: Kit): Object3D => kit.mesh(kit.lathe(kit.curve([[0, 0], [0.005, 0.002], [0.0072, 0.007], [0.0045, 0.0135], [0, 0.0195]], 3), { segments: 14, bevel: 0 }), "leuchten-orange", { castShadow: false });
 export const CENTER: V3 = [RIGHT, FLOOR, 0];

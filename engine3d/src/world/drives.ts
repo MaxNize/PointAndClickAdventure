@@ -7,6 +7,7 @@ import { createClipClock, type ClipClock } from "./clips.ts";
 import { glowLevel, pour, smooth, swing, type GlowDrive, type LiquidLevel } from "./driveLevels.ts";
 import { createFlywheel, type Flywheel } from "./flywheel.ts";
 import { followGauges, type ReadGauge } from "./gauge.ts";
+import { hitMarks } from "./hitMarks.ts";
 import { createMotions, flickerAt, seedOf, type MotionSystem, type NodeOffset } from "./motions.ts";
 import { allDrives, visibleParts } from "./roomChecks.ts";
 import type { ClipDrive, ClipMode, Drive, Room3D } from "./schema.ts";
@@ -20,8 +21,9 @@ export type RoomDrives = {
   /**
    * Gleicht alle Teile und Signale mit dem Spielstand ab. Nach `roomEntered` mit `snap`, dann steht alles sofort am
    * richtigen Platz. Nach `flagChanged` und `inventoryChanged` ohne, dann läuft es an. Mehrfach aufrufen schadet nicht.
+   * `arrive` (Szene übersprungen): wie `snap`, nur laufen Clips mit `loop` weiter, wo sie gerade sind.
    */
-  sync(state: WorldState, options?: { snap?: boolean }): void;
+  sync(state: WorldState, options?: { snap?: boolean; arrive?: boolean }): void;
   /** Lässt `dtSec` Sekunden vergehen und rechnet `nodes` neu. */
   update(dtSec: number): void;
   readonly time: number;
@@ -49,6 +51,8 @@ export type RoomDrives = {
    * und Flackern, für alles, was nur wissen will, ob jemand geschaltet hat (features/light/mirrors.ts).
    */
   lightLevel(name: string, steady?: boolean): number;
+  /** Blendet gerade eine Lampe oder ein Leuchten auf oder ab? Flackern und Puls zählen nicht. Danach richtet sich, wie lange die Kantenglättung am alten Bild festhält. */
+  readonly fading: boolean;
   /** Stand einer Phase, z. B. für Dampf und Klang, die mit der Drehzahl wachsen */
   phase(name: string): { turns: number; level: number };
   turns: (motion: string) => number;
@@ -78,6 +82,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
     if (change) ramps.set(e, createFlywheel(0, change.sec, change.backSec ?? change.sec));
     if (e.drive.do === "light") { const { ms, offMs = ms } = e.drive.ms === undefined ? glowOf(e) ?? { ms: LAMP_MS } : { ms: e.drive.ms, offMs: e.drive.offMs }; ramps.set(e, createFlywheel(0, ms / 1000, offMs / 1000)); }
   }
+  const blends = [...ramps].filter(([{ drive }]) => drive.do === "light" || drive.do === "glow").map(([, ramp]) => ramp);
   const clips = clipClocks(entries, clipSeconds);
   const switchMotions = motionSwitches(room, entries, motions), follow = followGauges(room.motions, read, motions.setGauge);
   const channels = new Map<string, Entry[]>();
@@ -121,11 +126,11 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
 
   return {
     offsets, shown, glow, moods, changed, liquids, isOn, lightLevel, clips,
-    get time() { return time; }, get walks() { return walksOf(entries); },
+    get time() { return time; }, get walks() { return walksOf(entries); }, get fading() { return blends.some((ramp) => { const level = ramp.level(time); return level > 0 && level < 1; }); },
     phase: (name) => motions.phase(name, time),
     turns: (motion) => motions.turns(motion, time),
-    sync(state, { snap = false } = {}) {
-      const parts = visibleParts(def, state);
+    sync(state, how = {}) {
+      const parts = visibleParts(def, state), snap = Boolean(how.snap || how.arrive);
       const on = (key: string) => {
         const [section, name] = [key.slice(0, key.indexOf(".")), key.slice(key.indexOf(".") + 1)];
         return section === "parts" ? (parts.get(name) ?? false) : evalCondition(room.signals[name]!.when, state);
@@ -138,7 +143,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
         if (snap || !e.on) { ramp!.set(false, time, snap); e.until = undefined; }
         else if (!before) { ramp!.set(true, time); e.until = time + forMs / 1000; }
       }
-      for (const c of clips) c.clock.set(c.entries.some((e) => e.on), snap);
+      for (const c of clips) c.sync(how);
       switchMotions(parts, time, snap); follow(time, state, snap);
       evaluate();
     },
@@ -165,15 +170,9 @@ function clipClocks(entries: Entry[], seconds: ClipSeconds) {
     const { asset, clip, mode } = list[0]!.drive, duration = seconds(asset, clip);
     if (!duration) return [];
     const clock: ClipClock = createClipClock(mode, duration);
-    return [{ asset, clip, mode, clock, entries: list, get time() { return clock.time; } }];
+    const sync = ({ snap = false, arrive = false }) => clock.set(list.some((e) => e.on), snap || (arrive && mode !== "loop"));
+    return [{ asset, clip, mode, clock, sync, get time() { return clock.time; } }];
   });
-}
-
-/** Stellen einer Umdrehung, an denen Funken stieben oder etwas schlägt. */
-function hitMarks(room: Room3D) {
-  const emitters = Object.entries(room.emitters).flatMap(([name, e]) => (e.phase !== undefined && e.burst ? [{ channel: "emitters" as const, name, phase: e.phase, at: e.burst.at }] : []));
-  const sounds = Object.entries(room.sounds).flatMap(([name, s]) => (s.at ?? []).map((at) => ({ channel: "sounds" as const, name, phase: s.phase!, at })));
-  return [...emitters, ...sounds];
 }
 
 /** Welche Drives welches Schwungrad und welche Feder schalten (README, „phase“ und „Ohne Drive immer an“). */

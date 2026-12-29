@@ -27,6 +27,8 @@ export type SceneEvents = {
   footPlanted: { actor: string; foot: "l" | "r"; at: Vector3; yaw: number };
   /** Die Auffaltung ist vorbei */
   introDone: Record<string, never>;
+  /** Nach einer übersprungenen Sequenz schneidet das Bild, und im Raum steht alles am Ziel (features/director/catchUp.ts). Wer selbst noch nachblendet oder nachklingt, ist in diesem Bild auch fertig. */
+  caughtUp: Record<string, never>;
 };
 
 /** Wünsche an das Bild. `sway` und `light` schreibt features/mood, alles andere nur features/director. Die Bildkette liest. */

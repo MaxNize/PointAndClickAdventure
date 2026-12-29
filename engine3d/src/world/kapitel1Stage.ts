@@ -45,7 +45,7 @@ export function play(t: { after(fn: () => void): void }) {
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), assets = new Map<string, never>();
   const stage = createStage({ scene: new Scene(), content, worlds, assets, onHit: () => undefined });
   const actors = createActors({ host, stage, events: createEventBus<SceneEvents>(), assets, players: [player], figures: new Map(), nightLook: NIGHT, camera });
-  const pick = createPick({ camera, rect: () => SCREEN, room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height }), actors: actors.targets, hotspots: () => stage.active.targets });
+  const pick = createPick({ camera, rect: () => SCREEN, room: () => ({ frame: stage.active.frame, height: stage.active.world.frame.height }), actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state) });
   /** Raum im Kapitel, das Flag der Schicht ist immer gesetzt */
   const enter = (id: string, flags: readonly string[] = LIGHT) => {
     runtime.state.flags.clear(); for (const f of [layer!.since, ...flags]) runtime.setFlag(f);

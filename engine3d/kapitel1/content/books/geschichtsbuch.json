@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "geschichtsbuch",
+  "title": "Geschichte der Alchemie",
+  "start": "12",
+  "pages": [
+    {
+      "label": "12",
+      "text": "Schwefel wurde stets erst erwärmt, dann getrennt, vom Schmutz befreit und zuletzt verbunden."
+    }
+  ]
+}

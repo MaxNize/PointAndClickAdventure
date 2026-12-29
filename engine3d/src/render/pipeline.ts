@@ -212,7 +212,7 @@ export function createPipeline({ renderer, scene, camera, quality: start, sun, n
         free(old, ready.scenePass);
         ready.done(true);
       }
-      if (leaps(all)) { active.chain.cut(); next?.chain.cut(); }
+      if (leaps(all)) { controls.shutter.value = 0; /* Was mit dem Bild umspringt, hat sich nicht bewegt. */ active.chain.cut(); next?.chain.cut(); }
       if (warms(all)) drawAll(active); else draw(active);
       if (!smoothed) checkFilter();
       if (next?.state === "wartet" && calm()) rehearse(next);

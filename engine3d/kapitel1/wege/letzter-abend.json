@@ -46,6 +46,7 @@
     { "do": "exit", "target": "hotspot-tuer-pruefungssaal" },
     { "do": "interact", "target": "hotspot-aufgabe", "verb": "use" },
     { "do": "choose", "option": "zurueckhalten" },
+    { "do": "useItem", "item": "klaerwasser", "target": "hotspot-kupfer" },
     { "do": "exit", "target": "hotspot-tuer-korridor" },
     { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
