@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-rest",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "any": [{ "flag": "k2.r01.fund-staub" }, { "flag": "k2.r01.weg-staub" }] },
+          { "any": [{ "flag": "k2.r01.fund-ticken" }, { "flag": "k2.r01.weg-ticken" }] },
+          { "any": [{ "flag": "k2.r01.fund-schatten" }, { "flag": "k2.r01.weg-schatten" }] }
+        ]
+      },
+      "then": [{ "type": "startCutscene", "cutscene": "r01-dunkel" }],
+      "else": [
+        {
+          "type": "if",
+          "cond": {
+            "atLeast": {
+              "count": 2,
+              "of": [
+                { "flag": "k2.r01.fund-staub" },
+                { "flag": "k2.r01.fund-ticken" },
+                { "flag": "k2.r01.fund-schatten" },
+                { "flag": "k2.r01.daneben-1" },
+                { "flag": "k2.r01.daneben-2" }
+              ]
+            }
+          },
+          "then": [{ "type": "say", "text": "Noch eins. Diesmal sehe ich vorher zweimal hin." }],
+          "else": [{ "type": "say", "text": "Noch zwei Fläschchen." }]
+        }
+      ]
+    }
+  ]
+}

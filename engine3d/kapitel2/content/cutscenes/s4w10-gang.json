@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w10-gang",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.w10.gang-jetzt" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Im Gang gehen zwei aneinander vorbei. Beide bleiben im selben Augenblick stehen." },
+    { "type": "wait", "ms": 500 },
+    { "type": "clearFlag", "flag": "k2.w10.gang-jetzt" },
+    { "type": "setFlag", "flag": "k2.w10.gang" }
+  ]
+}

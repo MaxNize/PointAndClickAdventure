@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 560, "y": 330, "facing": "left" },
+    "flags": [
+      "k2.r09.geloest",
+      "k2.verdaechtige",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "vorlesung.vorbei",
+      "zeit.s4w15"
+    ],
+    "inventory": [
+      { "item": "geschichtsbuch", "count": 1 },
+      { "item": "krankenliste", "count": 1 },
+      { "item": "splitter", "count": 1 }
+    ]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-bibliothek" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "talk" },
+    { "do": "choose", "option": "splitter" }
+  ],
+  "expect": {
+    "flags": ["k2.r10.befragt", "k2.r10.teil1.splitter", "k2.splitter.eins"],
+    "without": ["k2.r10.splitter", "k2.r10.geloest", "k2.splitter.jetzt", "k2.r10.buch"],
+    "items": ["krankenliste"]
+  }
+}
