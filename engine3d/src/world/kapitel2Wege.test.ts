@@ -11,6 +11,8 @@ import { createRoomDrives } from "./drives.ts";
 import { loadGame } from "./loadGame.ts";
 
 const game = loadGame(GAMES.kapitel2), WAYS = readWays(path.join(ROOT, "kapitel2/wege"));
+/** Die Wege durch das ganze Kapitel. Die übrigen spielen nur ein Rätsel und kommen in den meisten Räumen nicht vorbei. */
+const WHOLE = WAYS.filter(({ name }) => name.startsWith("kapitel-"));
 
 test("FA-E-52: Kapitel 2 lädt über Kapitel 1 und dem Prolog ohne Fehler, der Lösungsweg erreicht das Ende", () => {
   assert.deepEqual(game.errors, []);
@@ -43,16 +45,16 @@ test("FA-E-52: Jeder Raum, in dem ein Weg durch Kapitel 2 steht, gehört dem Kap
   assert.ok(seen.size >= 14, `nur ${seen.size} Räume`);
 });
 
-/** Was ein Raum zeigt, jedes Mal, wenn ein Weg ihn betritt */
+/** Was ein Raum zeigt, jedes Mal, wenn ein Weg durch das ganze Kapitel ihn betritt */
 function onEach(room: string, look: (drives: ReturnType<typeof createRoomDrives>) => unknown): unknown[] {
   const seen: unknown[] = [];
-  for (const { way } of WAYS) playWay(game, way, (state) => {
+  for (const { way } of WHOLE) playWay(game, way, (state) => {
     if (state.room !== room) return;
     const drives = createRoomDrives(game.worlds.get(room)!, game.content.rooms.get(room)!.def);
     drives.sync({ flags: new Set(state.flags), inventory: new Map() }, { snap: true });
     seen.push(look(drives));
   });
-  assert.ok(seen.length >= WAYS.length, `${room}: nur ${seen.length} Stände`);
+  assert.ok(WHOLE.length >= 5 && seen.length >= WHOLE.length, `${room}: nur ${seen.length} Stände`);
   return seen;
 }
 
