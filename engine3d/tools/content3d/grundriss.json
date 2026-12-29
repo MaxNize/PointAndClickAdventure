@@ -3,8 +3,8 @@
  "runden": {
   "probegang": {
    "plaetze": {
-    "lampen": { "at": [1260, 700], "facing": "left", "walkTo": [1150, 720] },
-    "kessel": { "at": [1050, 760], "facing": "front", "walkTo": [940, 780] }
+    "lampen": { "at": [1420, 860], "facing": "left", "walkTo": [1310, 870] },
+    "kessel": { "at": [1270, 920], "facing": "front", "walkTo": [1160, 930] }
    }
   }
  },
