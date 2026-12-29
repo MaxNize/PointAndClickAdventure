@@ -124,7 +124,8 @@
             "text": "„Bühne der Erzählung. Exponat: Dialog und Zwischensequenz. Alles, was hier gesprochen wird, steht in JSON.“"
           },
           { "type": "say", "text": "„Auch dieser Satz. Hallo!“" }
-        ]
+        ],
+        "use": [{ "type": "startTiming", "timing": "sprechprobe" }]
       }
     },
     "hotspot-vorhang": {
@@ -233,7 +234,8 @@
           },
           { "type": "say", "text": "Und die zwei Augen da drin?" },
           { "type": "say", "speaker": "kolben", "text": "Das ist der Validator. Der liest nur mit." }
-        ]
+        ],
+        "use": [{ "type": "startTiming", "timing": "klopfzeichen" }]
       }
     }
   },
