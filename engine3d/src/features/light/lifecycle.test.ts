@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { Group, Mesh, Vector3, type Object3D, type PassNode } from "three/webgpu";
+import { Bone, BoxGeometry, Group, Mesh, Skeleton, SkinnedMesh, Vector3, type Material, type Object3D, type PassNode } from "three/webgpu";
 import { pass } from "three/tsl";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createFakeGpu } from "../../../tools/lib/fakeGpu.ts";
+import { createLibrary } from "../../materials/library.ts";
 import { RoomMaterial } from "../../materials/roomMaterial.ts";
 import type { SceneEvents, WorldContext } from "../../world/context.ts";
+import { createFigureSnow } from "../../world/figureSnow.ts";
 import { createHeldPlaces } from "../../world/held.ts";
 import { noCanvas } from "../../world/noCanvas.ts";
 import { createRoomExit } from "../../world/roomExit.ts";
@@ -70,6 +72,21 @@ test("FA-E-40: Beginnt das Spiel in einem Raum ohne eigenes Licht, übersetzen s
   await come(ROOM);
   assert.ok(doors.every((m, i) => m.envNode === before[i]), "auch danach dieselbe Spiegelung"); // Die Testräume teilen sich Material mit den Türen, deshalb zählt hier nicht die Fassung.
   assert.deepEqual([material.envNode === envNode, material.bakedNode === bakedNode, material.version], [true, true, version]);
+});
+
+test("FA-E-82: Die Fassung mit Schnee nimmt dasselbe gebackene Licht wie das gewöhnliche Material, auch wenn das Licht die Figur schon kennt, und umgekehrt", async (t) => {
+  const NAMES = ["figur-hell", "figur-stoff"] as const, library = createLibrary(), figure = new Group(), person = new Group(), skeleton = new Skeleton([new Bone()]);
+  for (const name of NAMES) { const mesh = new SkinnedMesh(new BoxGeometry(), library.get(name)); mesh.bind(skeleton); mesh.visible = false; person.add(mesh); }
+  figure.add(person);
+  const snow = createFigureSnow(person, library), { come } = await setup(t, ROOMS, figure), of = (m: Material) => { const { bakedNode, allBaked, envNode } = m as RoomMaterial; return { bakedNode, allBaked, envNode }; };
+  assert.ok(of(library.get("figur-hell")).bakedNode, "schon begrüßt");
+  snow.prepare(false); await come(ROOM);
+  for (const name of NAMES) assert.deepEqual(Object.entries(of(library.settled(name))).map(([key, v]) => [key, v === of(library.get(name))[key as "envNode"]]), [["bakedNode", true], ["allBaked", true], ["envNode", true]], name);
+  // Umgekehrt: Der Schnee ist vorbereitet, bevor das Licht die Figur kennt
+  const early = createLibrary(), other = new Group(), one = new Group(), coat = new SkinnedMesh(new BoxGeometry(), early.get("figur-hell")); coat.bind(skeleton); coat.visible = false; one.add(coat); other.add(one);
+  createFigureSnow(one, early).prepare(false); assert.equal(of(early.settled("figur-hell")).bakedNode, null);
+  await setup(t, ROOMS, other);
+  assert.ok(of(early.settled("figur-hell")).bakedNode); assert.equal(of(early.settled("figur-hell")).bakedNode, of(early.get("figur-hell")).bakedNode);
 });
 
 test("FA-E-34: Licht je Raum: Nach dem Gehen hält das Licht den Raum nicht fest", async (t) => {
@@ -138,6 +155,19 @@ test("FA-E-33: Blendet eine Lampe, erfährt es die Bildkette in jedem Bild, und 
   assert.equal(followed.at(-1), false, "Steht die Zeit, blendet nichts");
   stage.update(0.02, 1); stage.catchUp(state); events.emit("caughtUp", {}); all.update({ dt: 0.02, time: 1 });
   assert.equal(followed.at(-1), false);
+});
+
+test("FA-E-33: Nur im Bild eines Sprungs gilt für eine Figur schon das Licht ihres neuen Orts, sonst nach dem Zeichnen", async (t) => {
+  const figure = new Group(), body = new Mesh(new BoxGeometry(0.2, 1, 0.2), new RoomMaterial());
+  figure.add(body);
+  const { stage, all, events } = await setup(t, ROOMS, figure), at = () => figure.children[0]!.matrixWorld.elements[12], step = () => { all.update({ dt: 0.02, time: 1 }); return at(); }, before = at();
+  assert.ok(body.userData.probe && stage.rooms.has(FIRST));
+  figure.position.x = 2;
+  assert.equal(step(), before, "ohne Sprung");
+  events.emit("caughtUp", {});
+  assert.equal(step(), 2, "im Bild des Sprungs");
+  figure.position.x = 3;
+  assert.equal(step(), 2, "danach wieder nicht");
 });
 
 test("FA-E-41: Steht nach dem Überspringen alles am Ziel, leuchten die Lampen noch in demselben Bild so, sonst erst im nächsten Takt", async (t) => {

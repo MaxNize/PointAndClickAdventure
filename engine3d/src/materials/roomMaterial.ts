@@ -84,6 +84,8 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
     nightAo: Node<"float"> | null = null;
     /** Neuer Figurenstoff (fabricLight.ts). Er gilt für Netze mit Stofffamilie, `nightAo` für alle anderen. */
     weave: Weave | null = null;
+    /** Letzte Schicht über der fertigen Lichtantwort: liegender Schnee (settled.ts) */
+    top: ((model: object) => void) | null = null;
 
     /** Färbt die Spiegelung des Raums um (library.ts: `changing`). Nur mit gebackenem Licht. */
     mirrorTone?: Tone;
@@ -119,6 +121,7 @@ export function withBakedLight<C extends new (...args: any[]) => NodeMaterial>(B
       }
       if (this.nightAo) answerDark(model, this.nightAo, this.weave ? WEARS_NOT : undefined);
       if (this.weave) answerFabric(model, this.weave);
+      this.top?.(model);
       this.limitLamps(model as unknown as LightingModel); // zuletzt: Was `lampAnswer` und `answerDark` rechnen, gehört mit in den Zweig
       if (!bakedNode) return model as unknown as LightingModel;
       const realtime = model.indirectDiffuse.bind(model), { probe, weight } = bakedNode;
