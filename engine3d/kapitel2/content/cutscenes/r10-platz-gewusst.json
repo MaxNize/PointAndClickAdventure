@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-platz-gewusst",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r10.platz" },
+    { "type": "setFlag", "flag": "k2.r10.gebet" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Ich brauche sie nicht mehr zu suchen." },
+    { "type": "startCutscene", "cutscene": "r10-heimweg" }
+  ]
+}

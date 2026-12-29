@@ -1,44 +1,323 @@
 {
   "schemaVersion": 1,
   "id": "platz",
-  "parts": { "s4w16-menge": { "visibleIf": { "flag": "zeit.s4w16" } } },
+  "parts": {
+    "s4w16-steht": { "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] } },
+    "s4w16-kniet": { "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "flag": "k2.r10.gebet" }] } },
+    "s4w16-boden": { "visibleIf": { "flag": "zeit.s4w16" } }
+  },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.platz" } }] },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r10.teil1.splitter" },
+          "then": [{ "type": "startCutscene", "cutscene": "r10-platz-gewusst" }],
+          "else": [{ "type": "startCutscene", "cutscene": "r10-platz-beginn" }]
+        }
+      ]
+    }
+  ],
   "hotspots": {
-    "hotspot-menge": {
-      "name": "Betende",
-      "walkTo": { "x": 3840, "y": 860 },
+    "hotspot-mantel-1": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 3110, "y": 670 },
       "facing": "back",
-      "visibleIf": { "flag": "zeit.s4w16" },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
       "verbs": {
-        "look": [{ "type": "say", "text": "Sie knien. Keiner sieht auf." }],
-        "use": [
+        "look": [
+          { "type": "say", "text": "Kratzig, warm, oft gestopft." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
           {
             "type": "if",
-            "cond": { "flag": "k2.r10.geloest" },
-            "then": [{ "type": "say", "text": "Ich habe sie gefunden." }],
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
             "else": [
-              { "type": "startDialog", "dialog": "raetsel-r10-platz" },
               {
                 "type": "if",
-                "cond": { "flag": "k2.r10.geloest" },
+                "cond": { "flag": "k2.r10.hier" },
                 "then": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k2.splitter.jetzt" },
-                    "then": [
-                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
-                      { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
-                    ]
-                  },
-                  { "type": "say", "text": "Gefunden." }
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "startCutscene", "cutscene": "r10-platz-falsch" }
                 ]
               }
             ]
           }
         ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-mantel-2": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 3510, "y": 670 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Trocken, dünn, einmal beschrieben." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.hier" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "startCutscene", "cutscene": "r10-platz-falsch" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-mantel-3": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 3910, "y": 670 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Hart, glatt, geölt. Aber es war nie ein Baum." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.hier" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "say", "text": "So hat es sich im Keller angefühlt. Aber ihn suche ich heute nicht." }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-mantel-4": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 4310, "y": 670 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Dünn, glatt, von Hand beschrieben. Aber es war nie eine Haut." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.hier" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "startCutscene", "cutscene": "r10-platz-richtig" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-mantel-5": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 4710, "y": 670 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Trocken, dick, an der Ecke geknickt." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.hier" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "startCutscene", "cutscene": "r10-platz-falsch" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-mantel-6": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 3310, "y": 1110 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Schwer, grau, wird langsam warm." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.hier" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "startCutscene", "cutscene": "r10-platz-falsch" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-mantel-7": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 3710, "y": 1110 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Kühl, gewebt, an den Rändern gesäumt." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.hier" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "startCutscene", "cutscene": "r10-platz-falsch" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-mantel-8": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 4190, "y": 1110 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Weich, feucht, ein Fingerabdruck." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.hier" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "startCutscene", "cutscene": "r10-platz-falsch" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-mantel-9": {
+      "name": "Jemand im Mantel",
+      "walkTo": { "x": 4590, "y": 1110 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w16" }, { "not": { "flag": "k2.r10.gebet" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Hart, kühl, ein bisschen verbogen." },
+          { "type": "startDialog", "dialog": "raetsel-r10-platz" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.splitter.jetzt" },
+            "then": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.hier" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k2.r10.hier" },
+                  { "type": "startCutscene", "cutscene": "r10-platz-falsch" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "r10-platz-splitter" }] }
+    },
+    "hotspot-eigener-platz": {
+      "name": "Mein Platz",
+      "walkTo": { "x": 3840, "y": 1240 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s4w16" }, { "flag": "k2.r10.gebet" }, { "not": { "flag": "k2.r10.geloest" } }]
+      },
+      "verbs": { "look": [{ "type": "say", "text": "Ich knie auch. Sonst wären wir drei." }] }
+    },
+    "hotspot-leere-stelle": {
+      "name": "Freie Stelle",
+      "walkTo": { "x": 2700, "y": 900 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s4w16" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Keine Kinder heute. Ohne das Lied ist der Platz doppelt so groß." }]
       }
     },
-    "hotspot-incendium": { "verbs": { "look": [{ "type": "say", "text": "Das Incendium." }] } },
-    "hotspot-inschrift": { "verbs": { "look": [{ "type": "say", "text": "Die Inschrift an der Brüstung." }] } },
+    "hotspot-incendium": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Größer als alles. Heute sieht keiner hin, alle sehen auf den Boden." }]
+      }
+    },
+    "hotspot-inschrift": {
+      "verbs": { "look": [{ "type": "say", "text": "„Einmal in der Woche. Sonst schweigt der Platz.“" }] }
+    },
+    "hotspot-bruestung": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Stein ist noch glatter geworden. Vielleicht bilde ich mir das ein." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r10.geloest" },
+            "then": [{ "type": "say", "text": "Ich habe gesehen, wer nicht betet." }],
+            "else": [{ "type": "say", "text": "Erst will ich sehen, wer kniet." }]
+          }
+        ]
+      }
+    },
+    "hotspot-wache": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Bei Tag gähnt er nicht." }],
+        "talk": [{ "type": "say", "text": "Er sieht an mir vorbei." }]
+      }
+    },
     "hotspot-bogengang": {
       "verbs": { "look": [{ "type": "say", "text": "Der Bogengang zurück." }] },
       "exit": {
@@ -51,7 +330,7 @@
               { "type": "startCutscene", "cutscene": "zeit-s4w17" },
               { "type": "changeRoom", "room": "lehrgang", "spawn": "von-platz" }
             ],
-            "else": [{ "type": "say", "text": "Erst muss ich sie finden." }]
+            "else": [{ "type": "say", "text": "Erst will ich sehen, wer kniet." }]
           }
         ]
       }
@@ -59,15 +338,31 @@
   },
   "characters": [
     {
-      "character": "domus-lignum-hausmeister",
-      "x": 4920,
-      "y": 520,
-      "facing": "left",
-      "walkTo": { "x": 4790, "y": 600 },
-      "visibleIf": { "flag": "zeit.s4w16" },
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 4200,
+      "y": 560,
+      "facing": "back",
+      "walkTo": { "x": 4000, "y": 760 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s4w16" }, { "flag": "k2.r10.gebet" }, { "not": { "flag": "k2.r10.geloest" } }]
+      },
       "verbs": {
-        "look": [{ "type": "say", "text": "Der Hausmeister. Er kniet nicht." }],
-        "talk": [{ "type": "say", "text": "Er steht nur da." }]
+        "look": [{ "type": "startCutscene", "cutscene": "r10-gebet" }],
+        "talk": [{ "type": "startCutscene", "cutscene": "r10-gebet" }]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 3800,
+      "y": 560,
+      "facing": "back",
+      "walkTo": { "x": 4000, "y": 760 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s4w16" }, { "flag": "k2.r10.gebet" }, { "not": { "flag": "k2.r10.geloest" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "startCutscene", "cutscene": "r10-gebet" }],
+        "talk": [{ "type": "startCutscene", "cutscene": "r10-gebet" }]
       }
     }
   ]
