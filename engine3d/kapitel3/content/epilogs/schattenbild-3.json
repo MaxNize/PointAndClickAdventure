@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenbild-3",
+  "pictures": {
+    "bauer": { "figures": [{ "figure": "bauer", "shades": [{ "as": "golden" }] }] },
+    "herren": {
+      "figures": [
+        { "figure": "bauer", "shades": [{ "as": "golden" }] },
+        { "figure": "herr-1", "shades": [{ "as": "filled" }] },
+        { "figure": "herr-2", "shades": [{ "as": "filled" }] },
+        { "figure": "herr-3", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "menge": {
+      "figures": [
+        { "figure": "herr-1", "shades": [{ "as": "filled" }] },
+        { "figure": "kniend-1", "shades": [{ "as": "filled" }] },
+        { "figure": "kniend-2", "shades": [{ "as": "filled" }] },
+        { "figure": "kniend-3", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "keller": {
+      "figures": [
+        { "figure": "herr-1", "shades": [{ "as": "filled" }] },
+        { "figure": "kniend-1", "shades": [{ "as": "golden" }] },
+        { "figure": "kniend-2", "shades": [{ "as": "golden" }] },
+        { "figure": "kniend-3", "shades": [{ "as": "golden" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "bauer", "text": "Ein Bauer hat sich Gold gewünscht. Am Ende war er welches." },
+    { "picture": "herren", "text": "Die Herren sahen ihn dort knien. Sie standen auf und knieten nie wieder." },
+    { "picture": "menge", "text": "Den anderen sagten sie: Betet." },
+    { "picture": "keller", "text": "Seitdem tragen sie jedes Jahr mehr Gold in ihren Keller. Es hat Hände." }
+  ],
+  "after": []
+}

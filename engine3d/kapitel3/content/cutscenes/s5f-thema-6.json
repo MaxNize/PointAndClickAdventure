@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-thema-6",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Ich kann dich zu ihm bringen. In der ersten Woche haben alle frei, da zählt keiner nach.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Ja.", "speaker": "vita" },
+    { "type": "say", "text": "Du hast nicht gefragt, was es kostet.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Nein.", "speaker": "vita" },
+    { "type": "setFlag", "flag": "k3.themen.6" }
+  ]
+}

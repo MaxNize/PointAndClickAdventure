@@ -12,6 +12,16 @@
     "hefte": { "visibleIf": { "flag": "k3.r01.geloest" } },
     "licht": { "visibleIf": { "flag": "zeit.s5ferien" } }
   },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s5ferien" }, { "not": { "flag": "k3.gespraech.betreten" } }] },
+      "then": [
+        { "type": "setFlag", "flag": "k3.gespraech.betreten" },
+        { "type": "say", "text": "Die letzte Tür. Diesmal kommt Licht darunter durch." }
+      ]
+    }
+  ],
   "hotspots": {
     "hotspot-becken": {
       "name": "Becken",
@@ -74,13 +84,38 @@
       "name": "Glaszylinder",
       "walkTo": { "x": 1300, "y": 300 },
       "facing": "back",
-      "verbs": { "look": [{ "type": "say", "text": "Ein Glas, so hoch wie ein Mensch. Es ist leer." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [
+              { "type": "say", "text": "Ein Glas, so hoch wie ein Mensch. Es ist leer. Innen sind Fingerabdrücke." },
+              {
+                "type": "say",
+                "text": "Seit dem Winter unbenutzt. Falls das eine Rolle spielt.",
+                "speaker": "cognitio-gutta-professor"
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ein Glas, so hoch wie ein Mensch. Es ist leer." }]
+          }
+        ]
+      }
     },
     "hotspot-regal": {
       "name": "Regal",
       "walkTo": { "x": 420, "y": 260 },
       "facing": "back",
-      "verbs": { "look": [{ "type": "say", "text": "Gläser mit Namen. Fast alle sind umgedreht." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Gläser mit Namen. Er hat sie umgedreht, bevor ich kam. Fast alle." }],
+            "else": [{ "type": "say", "text": "Gläser mit Namen. Fast alle sind umgedreht." }]
+          }
+        ]
+      }
     },
     "hotspot-tuer": {
       "name": "Tür",
@@ -130,7 +165,41 @@
           }
         ]
       },
-      "verbs": { "look": [{ "type": "say", "text": "Zurück in den Gang." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Dahinter übt keiner mehr „Guten Morgen“. Heute nicht." }],
+            "else": [{ "type": "say", "text": "Zurück in den Gang." }]
+          }
+        ]
+      }
+    },
+    "hotspot-verschluesse": {
+      "name": "Verschlüsse",
+      "walkTo": { "x": 640, "y": 560 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s5ferien" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sechs Verschlüsse, sechs Metalle. Wer baut denn so etwas? Er natürlich." }]
+      }
+    },
+    "hotspot-lampe": {
+      "name": "Lampe",
+      "walkTo": { "x": 1200, "y": 780 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s5ferien" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine einzige Lampe. Was man davorhält, wird an der Wand sehr groß." }]
+      }
+    },
+    "hotspot-tasse": {
+      "name": "Tasse",
+      "walkTo": { "x": 1380, "y": 620 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s5ferien" },
+      "verbs": { "look": [{ "type": "say", "text": "Eine Tasse. „Bester Professor.“ Es ist seine eigene Schrift." }] }
     }
   },
   "characters": [
@@ -155,39 +224,12 @@
               }
             ],
             "else": [
-              { "type": "startDialog", "dialog": "s5f-gespraech" },
               {
                 "type": "if",
-                "cond": { "flag": "k3.bild.1" },
-                "then": [
-                  { "type": "clearFlag", "flag": "k3.bild.1" },
-                  { "type": "startCutscene", "cutscene": "schattenbild-1" }
-                ]
+                "cond": { "not": { "flag": "k3.gespraech.begonnen" } },
+                "then": [{ "type": "startDialog", "dialog": "s5f-ankunft" }]
               },
-              {
-                "type": "if",
-                "cond": { "flag": "k3.bild.2" },
-                "then": [
-                  { "type": "clearFlag", "flag": "k3.bild.2" },
-                  { "type": "startCutscene", "cutscene": "schattenbild-2" }
-                ]
-              },
-              {
-                "type": "if",
-                "cond": { "flag": "k3.bild.3" },
-                "then": [
-                  { "type": "clearFlag", "flag": "k3.bild.3" },
-                  { "type": "startCutscene", "cutscene": "schattenbild-3" }
-                ]
-              },
-              {
-                "type": "if",
-                "cond": { "flag": "k3.bild.4" },
-                "then": [
-                  { "type": "clearFlag", "flag": "k3.bild.4" },
-                  { "type": "startCutscene", "cutscene": "schattenbild-4" }
-                ]
-              }
+              { "type": "startDialog", "dialog": "s5f-gespraech" }
             ]
           }
         ]

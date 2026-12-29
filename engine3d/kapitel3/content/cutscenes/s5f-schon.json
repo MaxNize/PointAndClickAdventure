@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-schon",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Das habe ich gesagt. Es wird beim zweiten Mal nicht besser.",
+      "speaker": "cognitio-gutta-professor"
+    }
+  ]
+}
