@@ -1,0 +1,66 @@
+{
+  "id": "honor-plumbum-mitschueler",
+  "name": "Honor Plumbum",
+  "rolle": "Mitschüler, Streber",
+  "gruppe": "Hauptfiguren",
+  "leuchtfarbe": "#8fa3c7",
+  "startclip": "idle",
+  "geste": {
+    "clip": "punkte-zaehlen",
+    "text": "Rechnet alles in Punkte um"
+  },
+  "gang": "Eilig, leicht vorgebeugt, Bücher fest im Arm",
+  "clips": {
+    "idle": {
+      "sekunden": 6.0
+    },
+    "talk": {
+      "sekunden": 3.0
+    },
+    "walk": {
+      "sekunden": 0.98,
+      "stride": 0.9359,
+      "steps": [
+        {
+          "t": 0,
+          "foot": "l"
+        },
+        {
+          "t": 0.49,
+          "foot": "r"
+        }
+      ]
+    },
+    "winken": {
+      "sekunden": 2.8
+    },
+    "reach": {
+      "sekunden": 0.7,
+      "hold": [
+        0.28,
+        0.42
+      ]
+    },
+    "punkte-zaehlen": {
+      "sekunden": 3.0
+    }
+  },
+  "leere": 0,
+  "goldstatue": false,
+  "homunkulus": false,
+  "lichtquelle": [
+    {
+      "farbe": "#8fa3c7",
+      "gelenk": "head",
+      "ort": [
+        0.0,
+        0.09113,
+        0.10505
+      ],
+      "gross": 0.15,
+      "vor": 0.07,
+      "still": 1
+    }
+  ],
+  "haarlinie": "#292730"
+}
