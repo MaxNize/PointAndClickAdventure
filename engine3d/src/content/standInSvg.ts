@@ -13,7 +13,9 @@ const svg = (viewBox: string, inner: string) => `<svg xmlns="http://www.w3.org/2
 const group = (id: string, inner = "") => `<g id="${id}">${inner}</g>`;
 const parts = (names: Iterable<string>) => [...new Set(names)].map((name) => `<g data-part="${name}"/>`).join("");
 /** Gegenstand oder Requisite im Raum: Es zählt nur der Anker. */
-const ANCHORED = svg("0 0 100 100", parts([ANCHOR])), ICON = svg(ICON_VIEWBOX, `<rect x="24" y="24" width="80" height="80" fill="#888"/>`);
+const ANCHORED = svg("0 0 100 100", parts([ANCHOR]));
+/** Leeres Fach: ein matter Ring aus Messing, bis das Modell gezeichnet ist oder solange es keins gibt */
+const ICON = svg(ICON_VIEWBOX, `<circle cx="64" cy="64" r="26" fill="none" stroke="#d98a62" stroke-opacity="0.4" stroke-width="3"/>`);
 
 /** Ist room.json ungültig, bleibt es bei den Pflichtebenen. Den Fehler meldet der Kern. */
 function roomSvg(json: unknown): string {

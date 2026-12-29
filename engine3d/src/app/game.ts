@@ -5,6 +5,7 @@ import type { FrameMeter } from "../render/frameMeter.ts";
 import type { Highlight } from "../render/highlight.ts";
 import type { RendererInfo } from "../render/renderer.ts";
 import type { Actors } from "../world/actors.ts";
+import type { Bag } from "../ui/items/bag.ts";
 import type { FrameTime, WorldContext } from "../world/context.ts";
 import type { Transit } from "../world/transit.ts";
 import type { Rooms } from "./rooms.ts";
@@ -25,6 +26,8 @@ export type Game = {
   warmup: Rooms;
   /** Erfüllt, wenn der Browser die Verläufe der Oberfläche übersetzt hat (ui/warmUp.ts), auch nach einem Fehler */
   surface: Promise<void>;
+  /** Modelle und Bildchen der Gegenstände, fehlt ohne Oberfläche */
+  bag: Bag | undefined;
   pickAt: PickAt;
   /** Saum um ein Ziel, gesteuert von src/ui/hover */
   highlight: Highlight;
