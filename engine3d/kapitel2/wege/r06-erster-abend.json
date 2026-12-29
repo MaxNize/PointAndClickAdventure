@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "from": {
     "room": "wachgang",
-    "player": { "x": 900, "y": 1000, "facing": "left" },
+    "player": { "x": 900, "y": 860, "facing": "left" },
     "flags": [
       "kapitel1.begonnen",
       "kapitel2.begonnen",

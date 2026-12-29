@@ -11,7 +11,9 @@ const { worlds, content } = loadGame(GAMES.kapitel2), LEVELS = ["tief", "hoch", 
 const heard = content.cutscenes.get("r04-summen")!.steps.flatMap((s) => (s.type === "say" ? [s.text.toLowerCase().replace(/[ .…]+$/, "")] : []));
 
 test("FA-E-68: Die Streifen am Brett tragen in der Lösung dieselbe Tonfolge, die Regina summt", () => {
-  const { pieces, places, solution } = content.boards.get("r04-melodie")!.def;
+  const board = content.boards.get("r04-melodie")!.def;
+  assert.ok("solution" in board, "das Brett hat keine Lösung zum Vergleichen");
+  const { pieces, places, solution } = board;
   const texts = places.map(({ id }) => pieces[solution[id]!.piece]!.text), tunes = texts.map((t) => /\((.+)\)$/.exec(t)?.[1]);
   assert.deepEqual(tunes, [...heard, undefined, undefined]);
   assert.equal(new Set(heard).size, 4, "zwei Gruppen klingen gleich");
