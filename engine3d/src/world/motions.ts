@@ -3,6 +3,7 @@
 import { createFlywheel, createSpring, type Flywheel, type Spring } from "./flywheel.ts";
 import { gaugesOf } from "./gauge.ts";
 import { createLeads, type PhaseLead } from "./leads.ts";
+import type { LedKeys } from "./timingSchema.ts";
 import type { Ease, Motion, MotionOf, Pose, Room3D } from "./schema.ts";
 
 /** Abweichung von der Ruhelage: Verschiebung in Metern, Drehung in Bogenmaß (Reihenfolge XYZ), Faktor, dazu Faktor nur für die Höhe. */
@@ -54,7 +55,7 @@ export type MotionSystem = {
   setGauge(motion: string, value: number, t: number, snap?: boolean): void;
   phase(name: string, t: number): PhaseState;
   /** Ab jetzt sagt `lead` die Umdrehungen dieser Phase, ohne Angabe wieder ihr Schwungrad (leads.ts) */
-  steer(phase: string, t: number, lead?: () => PhaseLead): void;
+  steer(phase: string, t: number, lead?: () => PhaseLead, keys?: LedKeys): void;
   /** Fragt jede geführte Phase nach ihrem Stand, einmal je Bild */
   refresh(): void;
   /** Umdrehungen von spin und geared, für Lichter und Klänge, die mitlaufen */
@@ -80,7 +81,7 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
     if (!w) throw new Error(`Phase „${name}“ gibt es nicht`);
     return w;
   };
-  const leads = createLeads((name, t) => wheel(name).turns(t));
+  const leads = createLeads((name, t) => wheel(name).turns(t)), /** Phase → Kurven, die statt der eigenen gelten, solange sie geführt wird */ led = new Map<string, LedKeys>();
   /** Umdrehungen für alles, was sich bewegt. `phase()` unten bleibt echt, sonst verlören Klänge ihren Takt. */
   const seenTurns = (name: string, t: number) => { const n = leads.turns(name, t); return phases[name]!.calm === "still" && calm() ? 0 : n; };
   const get = (name: string) => {
@@ -99,6 +100,7 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
     return m.phase === undefined ? spins.get(name)!.turns(t) : seenTurns(m.phase, t) * (m.rpm / phases[m.phase]!.rpm);
   };
 
+  const keysOf = (name: string, m: MotionOf<"cycle">) => led.get(m.phase)?.[name] ?? m.keys;
   function addTo(o: NodeOffset, name: string, m: Motion, t: number) {
     switch (m.type) {
       case "spin": case "geared": {
@@ -108,7 +110,7 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
         break;
       }
       case "cycle": {
-        const n = seenTurns(m.phase, t), value = sampleKeys(m.keys, n - Math.floor(n));
+        const n = seenTurns(m.phase, t), value = sampleKeys(keysOf(name, m), n - Math.floor(n));
         if (m.channel === "sy") o.sy *= value;
         else o[m.channel] += value * (m.channel === "x" || m.channel === "y" ? 1 : RAD);
         break;
@@ -128,7 +130,8 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
     },
     setGauge: (name, value, t, snap) => gauges.get(name)?.set(value, t, snap),
     phase: (name, t) => ({ turns: leads.turns(name, t), level: wheel(name).level(t), epoch: leads.epoch(name) }),
-    steer: leads.steer, refresh: leads.refresh,
+    steer(phase, t, lead, keys) { leads.steer(phase, t, lead); if (lead && keys) led.set(phase, keys); else led.delete(phase); },
+    refresh: leads.refresh,
     apply(t, out) {
       for (const o of out.values()) Object.assign(o, REST);
       for (const [name, m] of Object.entries(motions)) {

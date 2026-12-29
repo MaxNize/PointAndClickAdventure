@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "s3w20-fassade": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6, 1.8, -8], "target": [6, 4.4, -30], "fov": 36 },
+            { "t": 11, "position": [6, 1.8, -10], "target": [6, 4.4, -30], "fov": 36 }
+          ]
+        }
+      ],
+      "back": 0
+    },
+    "s3w20-gutta-geht": {
+      "on": "cutscene",
+      "marks": { "fort": { "when": { "flag": "k2.anwesen.gutta-fort" } } },
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [7.2, 1.75, 8.2], "target": [2.3, 1.2, 5.0], "fov": 30 }] },
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [8.81, 1.15, 5.98], "target": [9.02, 0.96, 4.09], "fov": 30 }],
+          "mark": "fort"
+        }
+      ],
+      "back": 0
+    },
+    "s3w20-gutta-kommt": {
+      "on": "cutscene",
+      "marks": { "abschied": { "when": { "says": "aeternitas-marmor-gruenderin" } } },
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [4.6, 1.6, 8.0], "target": [2.2, 1.35, 5.5], "fov": 30 }] },
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [8.81, 1.15, 5.98], "target": [9.02, 0.96, 4.09], "fov": 30 }],
+          "mark": "abschied"
+        }
+      ],
+      "back": 0
+    },
+    "s3w20-hinaus": {
+      "on": "cutscene",
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [3.4, 1.6, 8.6], "target": [1.5, 1.25, 5.75], "fov": 34 }] }
+      ],
+      "back": 0
+    }
+  }
+}

@@ -39,6 +39,7 @@
     { "do": "choose", "option": "dunkel" },
     { "do": "choose", "option": "vita" },
     { "do": "interact", "target": "hotspot-kessel", "verb": "use" },
+    { "do": "calmTiming" },
     { "do": "choose", "option": "stopp" },
     { "do": "choose", "option": "andersherum" },
     { "do": "choose", "option": "stopp" },

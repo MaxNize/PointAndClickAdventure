@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "krankenfluegel-tuer",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "zeit.s4w11" },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r08.plakette" },
+          "then": [{ "type": "say", "text": "Noch nicht. Er hat gerade zu mir gesehen." }],
+          "else": [{ "type": "say", "text": "Hier ist noch etwas zu tun." }]
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "k2.w4.suppe" } },
+          "then": [{ "type": "say", "text": "Erst die Suppe. Sie wird kalt, und das wäre hier noch schlimmer." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "k2.r02.gehoert" } },
+              "then": [{ "type": "say", "text": "Ich habe noch nichts aufgeschrieben." }],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "any": [{ "flag": "k2.r03.vorbei" }, { "not": { "flag": "k2.r02.geloest" } }] },
+                  "then": [{ "type": "say", "text": "Erst noch zu Professor Gutta." }],
+                  "else": [{ "type": "say", "text": "Wenn ich jetzt gehe, bekommt er sie alle." }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

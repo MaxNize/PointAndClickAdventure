@@ -19,7 +19,7 @@ Dieser Vertrag legt fest, wie Inhaltsdateien unter `content/` aussehen müssen, 
 | [handlungszaehler.md](handlungszaehler.md) | Handlungszähler: Stationen, die mit jeder zählenden Handlung weiterrücken |
 | [waage.md](waage.md) | Waage: Gegenstände auflegen, bis ihr Wert den Zielwert trifft |
 | [buch.md](buch.md) | Lesbares Buch: Text auf Seiten, im Raum oder aus dem Inventar |
-| [brett.md](brett.md) | Brett: Stücke auf Plätze legen, drehen, dann bestätigen |
+| [brett.md](brett.md) | Brett: Stücke auf Plätze legen, drehen, dann bestätigen. Karte: Figuren an Stationen setzen, dann losgehen |
 | [schrittrunde.md](schrittrunde.md) | Schrittrunde: Rundgang und Wächter, die nur mit den Handlungen des Spielers weitergehen |
 | [zeitspiel.md](zeitspiel.md) | Zeitspiel: im Takt klicken, rechtzeitig rufen oder brauen, dazu eine Fassung ohne Zeitdruck |
 | [brauen.md](brauen.md) | Brauen: Zeitspiel mit Hitze und Zutaten |

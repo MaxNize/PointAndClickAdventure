@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "krankenliste",
   "name": "Krankenliste",
-  "description": "Sechs Betten, vier Namen. In meiner Schrift.",
+  "description": "Bett eins: Pax Pannus. Drei: Fabula Membrana. Vier: Cantus Vimen. Sechs: ein Strich.",
   "type": "quest",
   "maxCount": 1
 }

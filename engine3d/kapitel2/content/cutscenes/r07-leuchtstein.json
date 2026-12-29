@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-leuchtstein",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r07.geloest" },
+      "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r07.stein" },
+          "then": [{ "type": "say", "text": "Nicht!", "speaker": "regina-aurum-zimmerpartnerin" }],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r07.stein" },
+            { "type": "say", "text": "Licht sieht er auch. Der Stein bleibt in der Tasche." }
+          ]
+        }
+      ]
+    }
+  ]
+}

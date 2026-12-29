@@ -17,7 +17,8 @@
 .board__places[data-at-targets] { position: absolute; inset: 0; display: block; padding: 0; }
 .board__places[data-at-targets] > .board__place { position: absolute; translate: -50% -50%; }
 .board__place:has([data-drag]) { z-index: 5; }
-.board__name { overflow: hidden; font-size: max(14px, calc(var(--board-u) * 20)); color: #d9b98a; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+/* Lange Namen brechen um. In der Reihe wächst jeder Name mit dem längsten, so bleiben die Plätze auf einer Höhe. */
+.board__name { display: grid; flex: 1 0 auto; align-content: center; font-size: max(14px, calc(var(--board-u) * 20)); color: #d9b98a; text-align: center; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
 .board .board__slot { width: 100%; height: var(--slip); padding: 0; border: max(1px, calc(var(--board-u) * 2)) dashed #c9a06a88; border-radius: calc(var(--board-u) * 4); background: rgb(246 236 216 / 0.05); }
 .board:is([data-carry], :has([data-drag])) .board__slot { border-color: #e6c48c; background: rgb(246 236 216 / 0.1); }
 .board__place[data-over], .board__tray[data-over] { box-shadow: 0 0 0 max(2px, calc(var(--board-u) * 3)) #e0ad4a; }
@@ -38,6 +39,9 @@
 .board__pieces { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--board-u) * 18) calc(var(--board-u) * 20); min-height: var(--slip); min-width: calc(min(var(--count), 4) * (var(--strip) + var(--board-u) * 20)); }
 .board__pieces[data-many] { font-size: max(14px, calc(var(--board-u) * 21)); --strip: calc(var(--board-u) * 230); --slip: calc(var(--board-u) * 70); }
 .board .board__back { padding: 0.4em 0.9em; border: max(1px, calc(var(--board-u) * 2)) dashed #c9a06a; border-radius: calc(var(--board-u) * 4); background: none; color: #f6ecd8; }
+/* Satz eines Stücks, das nicht passt (FA-E-74): eine eigene Zeile über den Stücken, immer gleich hoch und ohne Einfluss auf die Breite, damit nichts springt. */
+.board__tray:has(> .board__refused) { flex-wrap: wrap; row-gap: calc(var(--board-u) * 12); }
+.board__refused { flex: 1 0 100%; contain: inline-size; box-sizing: border-box; min-height: 1.3em; margin: 0; font-size: max(14px, calc(var(--board-u) * 25)); font-style: italic; text-align: center; overflow-wrap: anywhere; }
 .board__buttons { display: flex; flex: none; flex-direction: column; align-items: stretch; gap: calc(var(--board-u) * 12); }
 .board :is(.board__confirm, .board__away) { min-height: 28px; padding: 0.34em 1.2em 0.42em; border: 0; border-radius: 0.34em; font-weight: 700; }
 .board .board__confirm { background: #d9a85c; color: #3a1a12; }

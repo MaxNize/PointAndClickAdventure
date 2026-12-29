@@ -92,6 +92,11 @@ Schritt `room3d`, Regeln in [raum.md](raum.md).
 | `room3d.clip-missing` | Den Clip hat das Asset oder die Figur nicht |
 | `room3d.clip-mode` | Derselbe Clip läuft an zwei Stellen verschieden |
 | `room3d.actor-unknown` | Figur steht nicht in `room.json` |
+| `room3d.timing-unknown` | [Zeitspiel](zeitspiel.md) unter `timings` gibt es im Inhalt nicht |
+| `room3d.timing-node` | Im Browser: Zum [Zeitspiel](zeitspiel.md) fehlt im geladenen Raum ein Netz, meist das Material unter `paddleMaterial`. Es erscheint die schlichte Ansicht |
+| `room3d.timing-rounds` | Zahl der Runden, der Blasen je Runde oder die Art passt nicht zum [Zeitspiel](zeitspiel.md) |
+| `room3d.timing-jerky` | Die Fahrt eines [Zeitspiels](zeitspiel.md) an seine nahe Ansicht ist in `sec` Sekunden nicht ruhig. Die Meldung nennt die kürzeste ruhige Dauer |
+| `room3d.timing-act` | Ein Fehler (`act`) aus dem [Zeitspiel](zeitspiel.md) fehlt unter `acts` |
 | `room3d.caption-missing` | Im Raum stehen Geräusche als Text, dieses hat einen Ort, aber keinen [Text](geraeuschtext.md) |
 | `room3d.caption-place` | [Text](geraeuschtext.md) an einem Klang ohne Ort, etwa Hall, Musik oder Raumton |
 | `room3d.rest-missing`, `room3d.rest-fit`, `room3d.rest-leave`, `room3d.rest-twice` | Den Ruheplatz gibt es nicht, seine Maße passen nicht, aufstehen führt neben den Weg, oder zwei Figuren sitzen zugleich darauf, siehe [ruheplatz.md](ruheplatz.md#regeln) |
@@ -163,7 +168,7 @@ Schritt `room3d`, Regeln in [szene.md](szene.md).
 | Code | Bedeutung |
 |---|---|
 | `room3d.board-look` | Ein Eintrag unter `boards` in `szenen.json` passt nicht zum Brett, zu den Ansichten des Raums oder zu den Knoten des Modells ([Brett](brett.md)) |
-| `room3d.scenes-only` | `scenes`, `gives` oder `boards` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
+| `room3d.scenes-only` | `scenes`, `gives`, `boards` oder `timings` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
 | `scene.unknown` | Sequenz oder Gespräch dieses Namens gibt es nicht, oder `on` passt nicht |
 | `scene.nested` | Eine Sequenz oder ein Gespräch mit Szene startet etwas, das selbst eine Szene hat |
 | `scene.camera-missing` | Die Ansicht gibt es im Raum nicht |

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-sanare",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "sanare-spina-heilkunde-professorin", "text": "Leise, Liebes. Er hört mehr, als er sagt." }
+      ],
+      "options": [
+        { "id": "name", "text": "Wie heißt er?", "next": "name" },
+        { "id": "andere", "text": "Und die anderen sind gesund?", "next": "andere" },
+        { "id": "gut", "text": "Schon gut.", "end": true }
+      ]
+    },
+    "name": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Gesagt hat er es mir nie, und seine Plakette ist SCHWARZ. Ich sage „mein Lieber“."
+        }
+      ],
+      "options": [
+        { "id": "andere", "text": "Und die anderen sind gesund?", "next": "andere" },
+        { "id": "gut", "text": "Schon gut.", "end": true }
+      ]
+    },
+    "andere": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Zwei sind nach Hause. Und die Bibliothekarin ist GEHEILT. Sagt der Herr Professor."
+        },
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Ruhe, Wärme, Suppe. Hat noch NIE geholfen. Und auf einmal hilft es."
+        }
+      ],
+      "options": [
+        { "id": "name", "text": "Wie heißt er?", "next": "name" },
+        { "id": "gut", "text": "Schon gut.", "end": true }
+      ]
+    }
+  }
+}

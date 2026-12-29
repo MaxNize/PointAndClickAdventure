@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "phases": { "klang-keller": { "rpm": 20, "upSec": 0, "downSec": 0 } },
+  "signals": {
+    "klang-kreuzung-1": {
+      "when": { "all": [{ "flag": "k2.r07.kreuzung-1" }, { "not": { "flag": "k2.r07.schwarz" } }] },
+      "drives": [
+        { "do": "sound", "sound": "kreuzung-1-links" },
+        { "do": "sound", "sound": "kreuzung-1-mitte" },
+        { "do": "sound", "sound": "kreuzung-1-rechts" }
+      ]
+    },
+    "klang-kreuzung-2": {
+      "when": { "all": [{ "flag": "k2.r07.kreuzung-2" }, { "not": { "flag": "k2.r07.schwarz" } }] },
+      "drives": [
+        { "do": "sound", "sound": "kreuzung-2-links" },
+        { "do": "sound", "sound": "kreuzung-2-mitte" },
+        { "do": "sound", "sound": "kreuzung-2-rechts" }
+      ]
+    },
+    "klang-kreuzung-3": {
+      "when": { "all": [{ "flag": "k2.r07.kreuzung-3" }, { "not": { "flag": "k2.r07.schwarz" } }] },
+      "drives": [
+        { "do": "sound", "sound": "kreuzung-3-links" },
+        { "do": "sound", "sound": "kreuzung-3-mitte" },
+        { "do": "sound", "sound": "kreuzung-3-rechts" }
+      ]
+    },
+    "klang-kreuzung-4": {
+      "when": { "all": [{ "flag": "k2.r07.kreuzung-4" }, { "not": { "flag": "k2.r07.schwarz" } }] },
+      "drives": [
+        { "do": "sound", "sound": "kreuzung-4-links" },
+        { "do": "sound", "sound": "kreuzung-4-mitte" },
+        { "do": "sound", "sound": "kreuzung-4-rechts" }
+      ]
+    }
+  },
+  "sounds": {
+    "kreuzung-1-links": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-links",
+      "gain": 1,
+      "phase": "klang-keller",
+      "at": [0.05, 0.25, 0.45],
+      "caption": { "text": "tapp, tapp, tapp", "loud": 3 }
+    },
+    "kreuzung-1-mitte": {
+      "sound": "tropfen-eimer",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.25,
+      "phase": "klang-keller",
+      "at": [0.3, 0.8],
+      "caption": { "text": "plitsch", "loud": 1 }
+    },
+    "kreuzung-1-rechts": {
+      "sound": "wind-weite",
+      "node": "hotspot:hotspot-muendung-rechts",
+      "gain": 0.2,
+      "caption": { "text": "huuu", "loud": 1 }
+    },
+    "kreuzung-2-links": {
+      "sound": "tropfen-eimer",
+      "node": "hotspot:hotspot-muendung-links",
+      "gain": 0.55,
+      "phase": "klang-keller",
+      "at": [0.3, 0.4, 0.85],
+      "caption": { "text": "plitsch, plitsch", "loud": 2 }
+    },
+    "kreuzung-2-mitte": {
+      "sound": "wind-weite",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.2,
+      "caption": { "text": "schhh", "loud": 1 }
+    },
+    "kreuzung-2-rechts": {
+      "sound": "buch-schliesse",
+      "node": "hotspot:hotspot-muendung-rechts",
+      "gain": 1,
+      "phase": "klang-keller",
+      "at": [0.05, 0.2, 0.55, 0.7],
+      "caption": { "text": "klirr, klirr", "loud": 3 }
+    },
+    "kreuzung-3-links": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-links",
+      "gain": 0.25,
+      "phase": "klang-keller",
+      "at": [0.2, 0.4, 0.7, 0.9],
+      "caption": { "text": "tapp, tapp", "loud": 1 }
+    },
+    "kreuzung-3-mitte": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 1,
+      "phase": "klang-keller",
+      "at": [0.05, 0.25, 0.55, 0.75],
+      "caption": { "text": "tapp, tapp", "loud": 3 }
+    },
+    "kreuzung-3-rechts": {
+      "sound": "tropfen-eimer",
+      "node": "hotspot:hotspot-muendung-rechts",
+      "gain": 0.55,
+      "phase": "klang-keller",
+      "at": [0.35, 0.85],
+      "caption": { "text": "plitsch", "loud": 2 }
+    },
+    "kreuzung-4-links": {
+      "sound": "buch-schliesse",
+      "node": "hotspot:hotspot-muendung-links",
+      "gain": 0.55,
+      "phase": "klang-keller",
+      "at": [0.05, 0.55],
+      "caption": { "text": "klirr", "loud": 2 }
+    },
+    "kreuzung-4-mitte": {
+      "sound": "wind-weite",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.44000000000000006,
+      "caption": { "text": "huuuu", "loud": 2 }
+    },
+    "kreuzung-4-rechts": {
+      "sound": "buch-schliesse",
+      "node": "hotspot:hotspot-muendung-rechts",
+      "gain": 0.25,
+      "phase": "klang-keller",
+      "at": [0.2, 0.7],
+      "caption": { "text": "klirr", "loud": 1 }
+    }
+  }
+}

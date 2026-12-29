@@ -77,7 +77,7 @@ test("FA-E-41: Jede Lücke und jede Runde am Kessel hat genau eine richtige Antw
       if (options.length === 0) continue;
       const stage = (n: string) => n.replace(/-(falsch|schaum|klein)$/, "").replace("start", id === "r03-rezept" ? "eins" : "runde-1");
       assert.equal(options.length, 3, `${id}, ${name}`);
-      assert.equal(options.filter((o) => stage(o.next!) !== stage(name)).length, 1, `${id}, ${name}`);
+      assert.equal(options.filter((o) => stage(o.next ?? "ende") !== stage(name)).length, 1, `${id}, ${name}`);
     }
   }
 });

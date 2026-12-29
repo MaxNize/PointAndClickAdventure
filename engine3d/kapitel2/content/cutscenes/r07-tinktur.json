@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-tinktur",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r07.umkehr" },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r07.in-nische" },
+          "then": [{ "type": "startCutscene", "cutscene": "r07-versteckt" }],
+          "else": [
+            { "type": "say", "text": "Hier draußen ist es zu hell dafür." },
+            { "type": "startCutscene", "cutscene": "r07-handlung" }
+          ]
+        }
+      ],
+      "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+    }
+  ]
+}

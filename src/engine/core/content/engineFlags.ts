@@ -65,12 +65,13 @@ function collectClocks(content: ContentIndex, uses: Uses, start: Start) {
 
 /** Flags, die der Kern am offenen Brett (FA-E-68) oder mit `resetBoard` löschen kann. „Gelöst“ fällt nur mit `resetBoard`. */
 const clearedFlags = (type: Uses["boards"][number]["type"], def: Board): string[] =>
-  type === "resetBoard" ? boardFlags(def) : [...layFlags(def), ...(def.limit?.reset ? wrongFlags(def) : [])];
+  type === "resetBoard" ? boardFlags(def) : [...layFlags(def), ...(def.rule !== "plan" && def.limit?.reset ? wrongFlags(def) : [])];
 
 /** Bretter (FA-E-68), nach demselben Muster: Was der Kern am offenen Brett setzt und löscht, zählt zu `openBoard`. */
 function collectBoards(content: ContentIndex, uses: Uses, start: Start) {
   for (const { def, file } of content.boards.values()) {
-    walkCondition(def.needs?.if, at(start(file), "needs.if"));
+    if (def.rule === "plan") for (const [piece, p] of Object.entries(def.pieces)) walkCondition(p.if, at(start(file), `pieces.${piece}.if`));
+    else walkCondition(def.needs?.if, at(start(file), "needs.if"));
     for (const [where, list] of boardLists(def)) walkEffects(list, at(start(file), where));
   }
   for (const { type, board, file, where } of uses.boards) {

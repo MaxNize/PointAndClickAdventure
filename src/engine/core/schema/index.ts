@@ -45,7 +45,7 @@ function describe(issue: z.core.$ZodIssue): string {
   return issue.message;
 }
 
-export type { Board } from "./board.ts";
+export type { Board, PlanBoard, SolveBoard } from "./board.ts";
 export type { Book } from "./book.ts";
 export type { Animation, Animations, Character } from "./character.ts";
 export type { ClockDef } from "./clock.ts";
