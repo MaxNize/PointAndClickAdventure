@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "zeit-s4w4",
   "steps": [
+    { "type": "say", "text": "Woche 4, nachts" },
     { "type": "clearFlag", "flag": "zeit.s4w2" },
     { "type": "setFlag", "flag": "tag.abend" },
-    { "type": "setFlag", "flag": "zeit.s4w4" },
-    { "type": "say", "text": "Woche 4, nachts" }
+    { "type": "setFlag", "flag": "zeit.s4w4" }
   ]
 }

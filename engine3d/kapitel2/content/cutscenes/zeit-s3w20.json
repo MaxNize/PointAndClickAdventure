@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "zeit-s3w20",
   "steps": [
+    { "type": "say", "text": "Woche 20. Noten." },
     { "type": "clearFlag", "flag": "zeit.s3w17" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
-    { "type": "setFlag", "flag": "zeit.s3w20" },
-    { "type": "say", "text": "Woche 20. Noten." }
+    { "type": "setFlag", "flag": "zeit.s3w20" }
   ]
 }

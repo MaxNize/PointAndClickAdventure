@@ -467,6 +467,7 @@
       "x": 620,
       "y": 1240,
       "facing": "back",
+      "visibleIf": { "flag": "zeit.s4w7" },
       "walkTo": { "x": 700, "y": 1300 },
       "verbs": {
         "look": [{ "type": "say", "text": "Regina. Ihre Hand ist kalt." }],

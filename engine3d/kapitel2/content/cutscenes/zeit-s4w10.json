@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "zeit-s4w10",
   "steps": [
+    { "type": "say", "text": "Woche 10" },
     { "type": "clearFlag", "flag": "zeit.s4w9" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
-    { "type": "setFlag", "flag": "zeit.s4w10" },
-    { "type": "say", "text": "Woche 10" }
+    { "type": "setFlag", "flag": "zeit.s4w10" }
   ]
 }

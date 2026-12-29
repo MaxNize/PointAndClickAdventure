@@ -488,6 +488,7 @@
       "x": 330,
       "y": 560,
       "facing": "right",
+      "visibleIf": { "flag": "zeit.s4w4" },
       "walkTo": { "x": 440, "y": 700 },
       "verbs": {
         "look": [{ "type": "say", "text": "Regina. Sie hält die Luft an." }],
@@ -540,7 +541,7 @@
       "y": 440,
       "facing": "right",
       "walkTo": { "x": 470, "y": 560 },
-      "visibleIf": { "not": { "flag": "k2.r05.geloest" } },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w4" }, { "not": { "flag": "k2.r05.geloest" } }] },
       "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
     },
     {
@@ -567,7 +568,7 @@
       "y": 440,
       "facing": "left",
       "walkTo": { "x": 1690, "y": 560 },
-      "visibleIf": { "not": { "flag": "k2.r05.geloest" } },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w4" }, { "not": { "flag": "k2.r05.geloest" } }] },
       "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
     }
   ]
