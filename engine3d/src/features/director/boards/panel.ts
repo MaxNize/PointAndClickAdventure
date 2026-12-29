@@ -11,7 +11,6 @@ export function createPanel({ confirm, close }: { confirm(): void; close(): void
   root.hidden = dusk.hidden = true; root.dataset.testid = "room-board";
   root.setAttribute("role", "group"); root.setAttribute("aria-label", "Brett");
   said.setAttribute("role", "status"); told.setAttribute("role", "status");
-  help.textContent = "Ziehen oder anklicken. Drehen mit Rad, Rechtsklick oder Q und E. Tasten: Tab, Eingabe, Pfeile.";
   row.append(ready, away); root.append(help, said, told, row);
   const game = () => document.querySelector(".game3d");
   const attach = () => { if (!root.isConnected) game()?.append(root); if (!dusk.isConnected) game()?.querySelector("canvas")?.after(dusk); };
@@ -21,11 +20,13 @@ export function createPanel({ confirm, close }: { confirm(): void; close(): void
     show(on: boolean) { attach(); root.hidden = !on; },
     /** Dunkelt ringsum ab und nimmt die übrige Oberfläche weg */
     dusk(on: boolean) { if (on) attach(); dusk.hidden = !on; game()?.classList.toggle("room-board-open", on); },
-    /** Hat jemand ein Stück genommen, gedreht und abgelegt, weiß er, wie es geht. */
+    /** Hat jemand ein Stück genommen, wenn möglich gedreht und abgelegt, weiß er, wie es geht. */
     known(all: boolean) { help.classList.toggle("known", all); },
+    /** Mit `turns` steht dabei, wie man dreht. */
+    help(turns: boolean) { write(help, `Ziehen oder anklicken. ${turns ? "Drehen mit Rad, Rechtsklick oder Q und E. " : ""}Tasten: Tab, Eingabe, Pfeile.`); },
     label(text: string) { write(ready, text); },
     ready(all: boolean) { ready.disabled = !all; },
-    /** Was jemand gerade sagt, steht statt der Hilfe da: Seine Blase wäre nicht im Bild. */
+    /** Was jemand gerade sagt oder warum ein Stück nicht passt, steht statt der Hilfe da: Seine Blase wäre nicht im Bild. */
     say(text = "") { write(said, text); help.hidden = text !== ""; },
     /** Nur für Vorleser: welches Stück gerade gewählt ist, wo es liegt und wie */
     tell(text = "") { write(told, text); },
