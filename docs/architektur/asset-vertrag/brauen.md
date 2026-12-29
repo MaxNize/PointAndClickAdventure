@@ -9,21 +9,21 @@ Der Spieler stellt die Flamme, der Sud folgt ihr träge. Jede Zutat gehört in i
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
 | `schemaVersion`, `id`, `foam`, `restart`, `boiled`, `solved` | wie beim [Zeitspiel](zeitspiel.md#aufbau) | `foam` zählt über alle Runden bis zum Überkochen |
-| `flames` | ja | 2 bis 9 Stufen, aufsteigend: die Hitze, der sich der Sud nähert. Nur die höchste erreicht `max`, auch abzüglich der größten `load` |
+| `flames` | ja | 2 bis 9 Stufen, aufsteigend: die Hitze, der sich der Sud nähert. Die höchste liegt auch abzüglich der größten `load` über `max`, alle anderen auch mit der kleinsten (negativen) `load` darunter. `sway` zählt dabei nicht mit: Knapp unter `max` kann schwankendes Feuer trotzdem überkochen |
 | `max` | ja | ab dieser Hitze kocht es über |
-| `start` | ja | `heat` und `flame` (Stelle in `flames`, ab 0): der lauwarme Kessel bei jedem Öffnen und nach dem Überkochen |
+| `start` | ja | `heat` (unter `max`) und `flame` (Stelle in `flames`, ab 0): der lauwarme Kessel bei jedem Öffnen und nach dem Überkochen |
 | `tauMs` | ja | ab 100. Je größer, desto träger folgt der Sud |
 | `backMs` | ja | So lange nimmt der Kessel nach einem Fehler nichts an |
-| `tray` | ja | 1 bis 9 Zutaten in der Reihenfolge der Knöpfe, je `item` und freiwillig `early`: Effekte statt eines Fehlers, wenn die Zutat vor ihrer Runde kommt |
+| `tray` | ja | 1 bis 9 Zutaten in der Reihenfolge der Knöpfe, je `item` und freiwillig `early`: Effekte statt eines Fehlers, wenn die Zutat vor ihrer Runde kommt. `early` braucht eine eigene Runde der Zutat und davor eine Runde mit anderer Zutat, sonst liefe es nie |
 | `harder` | nein | Je wahrer Bedingung in `when` (höchstens 9) wird jeder Bereich an beiden Seiten um `by` enger, nie schmaler als 0,06 |
-| `sway` | nein | Solange `when` gilt, schwankt die Flamme um `amp`. `waves`: 1 bis 9 Wellen mit Dauer `ms`, Anteil `part` und Versatz `shift` |
+| `sway` | nein | Solange `when` gilt, schwankt die Flamme um `amp`. `waves`: 1 bis 9 Wellen mit Dauer `ms` (ab 100), Anteil `part` und Versatz `shift` |
 | `easy` | ja | `after` wie beim Zeitspiel. Dann ist jeder Bereich an beiden Seiten um `wider` weiter, der Sud folgt mit `pace` (0,1 bis 1) träger, und `sway` (0 bis 1) dämpft das Schwanken |
-| `calm` | ja | Ohne Zeitdruck: eigene `flames` (gleich viele, alle unter `max`) und `tauMs` |
+| `calm` | ja | Ohne Zeitdruck: eigene `flames` (gleich viele, aufsteigend, alle unter `max`) und `tauMs` |
 | `rounds` | ja | 1 bis 9 Runden, siehe unten |
 
 | Feld einer Runde | Pflicht | Bedeutung |
 |---|---|---|
-| `from`, `to` | ja | Der Bereich, die Grenzen zählen dazu. Die Flammen müssen ihn erreichen, eine Stufe aus `calm.flames` liegt darin |
+| `from`, `to` | ja | Der Bereich, `from` kleiner als `to`, `to` höchstens `max`, die Grenzen zählen dazu. Die kleinste Stufe aus `flames` liegt nicht über `from`, auch wenn die `load` dieser oder der vorigen Zutat nachheizt. Eine Stufe aus `calm.flames` liegt zwischen `from` und `to` |
 | `item` | nein | Zutat aus `tray`. Ohne sie geht es nur um das Feuer |
 | `holdMs` | ja | Ohne Zutat: so lange am Stück im Bereich bleiben. Mit Zutat: so lange zieht sie. Das zählt nur im Bereich und wartet sonst |
 | `cools`, `load` | nein, nur mit `item` | `cools` nimmt dem Sud sofort Hitze. `load` senkt jede Stufe bis zur nächsten angenommenen Zutat, negativ hebt es sie |
@@ -61,7 +61,7 @@ Der Spieler stellt die Flamme, der Sud folgt ihr träge. Jede Zutat gehört in i
 
 ## Ohne Zeitdruck
 
-`calmTiming` lässt den Kessel offen (FA-E-85), ein Gespräch gibt es hier nicht. Die Hitze steht nach kurzer Zeit auf ihrer Stufe, nichts schwankt, zieht oder lastet, `harder` zählt nicht, und Hitze allein kocht nichts über. Was gerade zieht, ist sofort fertig. Es zählen nur noch Stufe und Reihenfolge, `foam` Fehler lassen es weiter überkochen. Das gilt bis zum Ende, auch nach dem Zurücktreten und nach dem Laden. Am Ende stehen dieselben Flags wie mit Zeitdruck.
+`calmTiming` lässt den Kessel offen (FA-E-85), ein Gespräch gibt es hier nicht. Die Hitze steht nach kurzer Zeit auf ihrer Stufe, nichts schwankt, zieht oder lastet, `harder` zählt nicht, und Hitze allein kocht nichts über. Was gerade zieht, ist sofort fertig. Es zählen nur noch Stufe und Reihenfolge, `foam` Fehler lassen es weiter überkochen. In einer Runde ohne Zutat gilt `holdMs` weiter: Sie ist geschafft, sobald die Stufe so lange passt, bei passender Anfangsstufe also ohne Zutun. Das gilt bis zum Ende, auch nach dem Zurücktreten und nach dem Laden. Am Ende stehen dieselben Flags wie mit Zeitdruck.
 
 ## Zur Laufzeit
 

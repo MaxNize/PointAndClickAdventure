@@ -41,7 +41,7 @@ const shape = z.strictObject({
   backMs: ms,
   /** Je Stufe die Hitze, der sich der Sud nähert */
   flames,
-  /** Zutaten in der Reihenfolge der Knöpfe. `early`: läuft statt eines Fehlers, wenn die Zutat vor ihrer Runde kommt */
+  /** Zutaten in der Reihenfolge der Knöpfe. `early`: läuft statt eines Fehlers, wenn die Zutat in einer Zutatenrunde vor ihrer eigenen kommt */
   tray: z.array(z.strictObject({ item: id, early: effectList.optional() })).min(1).max(9),
   /** Je wahrer Bedingung wird jeder Bereich an beiden Seiten um `by` enger. */
   harder: z.strictObject({ by: z.number().positive(), when: z.array(condition).min(1).max(9) }).optional(),
@@ -63,11 +63,11 @@ type Problem = readonly [path: (string | number)[], message: string];
 type Rule = readonly [ok: boolean, ...Problem];
 
 const flameRules = ({ max, start, flames: hot, calm, rounds }: Shape): Rule[] => {
-  const heaviest = Math.max(0, ...rounds.map(({ load = 0 }) => load));
+  const loads = rounds.map(({ load = 0 }) => load), heaviest = Math.max(0, ...loads), lightest = Math.min(0, ...loads);
   return [
     [rising(hot), ["flames"], "aufsteigend"],
     [hot.at(-1)! - heaviest > max, ["flames"], "Die höchste Stufe liegt auch abzüglich der größten load über max, sonst kocht es nie über"],
-    [hot.slice(0, -1).every((h) => h < max), ["flames"], "Nur die höchste Stufe erreicht max"],
+    [hot.slice(0, -1).every((h) => h - lightest < max), ["flames"], "Nur die höchste Stufe erreicht max, auch wenn eine negative load nachheizt"],
     [start.flame < hot.length, ["start", "flame"], "Diese Stufe gibt es in flames nicht"],
     [start.heat < max, ["start", "heat"], "kleiner als max"],
     [rising(calm.flames), ["calm", "flames"], "aufsteigend"],
@@ -87,7 +87,16 @@ const roundRules = ({ max, flames: hot, calm, rounds }: Shape): Rule[] => rounds
   ];
 });
 
+/** `early` läuft nur in einer Runde mit anderer Zutat vor der eigenen. Woanders käme es nie: ohne eigene Runde ist die Zutat immer ein Fehler. */
+const earlyRules = ({ tray, rounds }: Shape): Rule[] => {
+  const first = rounds.findIndex(({ item }) => item !== undefined);
+  return tray.map(({ item, early }, i): Rule => [
+    early === undefined || rounds.findIndex((r) => r.item === item) > first,
+    ["tray", i, "early"], "Läuft nie: Die Zutat braucht eine eigene Runde und davor eine Runde mit anderer Zutat",
+  ]);
+};
+
 export const heatTiming = shape.superRefine((def, ctx) => {
-  for (const [ok, path, message] of [...flameRules(def), ...roundRules(def)]) if (!ok) ctx.addIssue({ code: "custom", path, message });
+  for (const [ok, path, message] of [...flameRules(def), ...roundRules(def), ...earlyRules(def)]) if (!ok) ctx.addIssue({ code: "custom", path, message });
 });
 export type HeatTiming = z.infer<typeof heatTiming>;
