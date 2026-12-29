@@ -11,8 +11,8 @@ export const yawTo = (dx: number, dz: number) => Math.atan2(dx, dz);
 
 /** Folgefeder des Wegs (1/s): bleibt beim Laufen 2v/FOLLOW zurück, bei 1,6 m/s 18 cm, und steht 0,3 s nach dem Kern. */
 const FOLLOW = 18;
-/** Drehfeder (1/s) und höchste Drehgeschwindigkeit (rad/s) im Gehen und im Stand, wo die Füße einzeln umsetzen müssen */
-const TURN = 15, WALK_RATE = 7.5, STAND_RATE = 6;
+/** Drehfeder (1/s) und höchste Drehgeschwindigkeit (rad/s) im Gehen, im Stand, wo die Füße einzeln umsetzen müssen, und beim Wenden vor dem Losgehen */
+const TURN = 15, WALK_RATE = 7.5, STAND_RATE = 6, START_RATE = 6.7;
 /** Anfahren höchstens so schnell (m/s²), sonst sind die Füße nicht hinterherzubringen */
 const START = 7;
 /** Aufholen nach dem Umwenden höchstens so viel schneller als der Kern */
@@ -26,8 +26,15 @@ const WALKS = 0.25;
 /** So weit darf der Körper beim Loslaufen noch von der Laufrichtung weg sein */
 const START_CONE = MathUtils.degToRad(65);
 
-const turnsFirst = (slow: boolean, gap: number, off: number) => slow && gap > 0.04 && Math.abs(off) > START_CONE;
+/** Kehre im Lauf: Will der Kern so weit herum, hält sie an, sobald sie nur noch diesen Anteil ihres Tempos hat. Sonst drehte sie sich weiter über dem stehenden Fuß, als ein Bein reicht. */
+const SHARP = MathUtils.degToRad(110), SHARP_SHARE = 0.56;
+
+/** `off`: Winkel bis zum Ort des Kerns, `ahead`: bis zu der Richtung, in die er gerade geht */
+const turnsFirst = (speed: number, cruise: number, gap: number, off: number, ahead: number) =>
+  (speed < 0.3 && gap > 0.04 && Math.abs(off) > START_CONE) || (speed < cruise * SHARP_SHARE && Math.abs(ahead) > SHARP);
 const walks = (speed: number, pace: number) => speed > WALKS && pace > 0;
+
+const rateOf = (starting: boolean, walking: boolean) => (starting ? START_RATE : walking ? WALK_RATE : STAND_RATE);
 
 export type Follow = {
   readonly position: Vector3;
@@ -66,9 +73,9 @@ export function createFollow(): Follow {
       drift.copy(goal).sub(last).divideScalar(dt); // Tempo des Kerns
       const pace = Math.hypot(drift.x, drift.z);
       cruise = Math.max(pace, cruise * Math.exp(-dt / 0.6));
-      const dx = goal.x - position.x, dz = goal.z - position.z, gap = Math.hypot(dx, dz), slow = !held && Math.hypot(velocity.x, velocity.z) < 0.3;
+      const dx = goal.x - position.x, dz = goal.z - position.z, gap = Math.hypot(dx, dz);
       // Aus dem Stand erst in die Laufrichtung wenden, sonst liefe er rückwärts los
-      const starting = turnsFirst(slow, gap, wrapAngle(yawTo(dx, dz) - yaw));
+      const ahead = pace > 0 ? wrapAngle(yawTo(drift.x, drift.z) - yaw) : 0, starting = !held && turnsFirst(Math.hypot(velocity.x, velocity.z), cruise, gap, wrapAngle(yawTo(dx, dz) - yaw), ahead);
       if (starting) { velocity.multiplyScalar(Math.exp(-dt * FOLLOW)); position.addScaledVector(velocity, dt); direction = yawTo(dx, dz); } else {
         // Kritisch gedämpfte Feder zu einem Ziel, das sich in diesem Bild gleichmäßig bewegt
         const w = FOLLOW, e = Math.exp(-w * dt);
@@ -86,7 +93,7 @@ export function createFollow(): Follow {
       const walking = starting || (!held && walks(Math.hypot(velocity.x, velocity.z), pace)), to = walking ? direction : restYaw;
       const off = -wrapAngle(to - yaw), c = rate + TURN * off, e = Math.exp(-TURN * dt), turned = (off + c * dt) * e;
       let next = (rate - TURN * c * dt) * e, step = turned - off;
-      const most = walking && !starting ? WALK_RATE : STAND_RATE;
+      const most = rateOf(starting, walking);
       if (Math.abs(step) > most * dt) { step = Math.sign(step) * most * dt; next = Math.sign(step) * most; }
       yaw = wrapAngle(yaw + step);
       rate = next;
