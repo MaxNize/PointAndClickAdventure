@@ -104,6 +104,8 @@ const sound = strict({
  */
 const camera = strict({
   position: vec3, target: vec3, fov: positive.max(120), focus: positive.optional(),
+  /** Nahe Ansicht: Sie löst die Standardansicht ab, solange `when` gilt und Lio an einem der Hotspots `at` steht oder dorthin geht (features/director/nearView.ts). */
+  near: strict({ when: condition, at: z.array(id).min(1).optional() }).optional(),
   follow: strict({ center: number, deadZone: notNegative, factor: share, ahead: strict({ from: number, factor: share, target: z.boolean().optional() }).optional() }).optional(),
 });
 

@@ -382,7 +382,7 @@
     },
     "engine3d/src/features/director/follow.ts": {
       "complexity": {
-        "Method 'update'": [16]
+        "Method 'update'": [14]
       }
     },
     "engine3d/src/features/director/gallery.ts": {
