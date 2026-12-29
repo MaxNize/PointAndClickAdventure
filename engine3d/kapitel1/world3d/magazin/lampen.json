@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "flamme-1-hoch": { "type": "pose", "node": "pivot:flamme-1", "a": { "scale": 1 }, "b": { "scale": 2.3 }, "hz": 0.5, "damping": 1 },
+    "flamme-2-hoch": { "type": "pose", "node": "pivot:flamme-2", "a": { "scale": 1 }, "b": { "scale": 2.3 }, "hz": 0.5, "damping": 1 }
+  },
+  "signals": {
+    "lampe-1-brennt": {
+      "when": { "flag": "k1.r04.erlaubt" },
+      "drives": [{ "do": "glow", "node": "pivot:flamme-1", "on": 2.2, "off": 2.2, "ms": 0, "flicker": { "hz": 1.1, "depth": 0.08 } }]
+    },
+    "lampe-1-auf": {
+      "when": { "flag": "szene.r04-lampe-1" },
+      "drives": [
+        { "do": "pose", "motion": "flamme-1-hoch" },
+        { "do": "light", "light": "lampe-1-auf", "ms": 1300, "offMs": 1800 }
+      ]
+    },
+    "lampe-2-brennt": {
+      "when": { "flag": "k1.r04.erlaubt" },
+      "drives": [{ "do": "glow", "node": "pivot:flamme-2", "on": 2.2, "off": 2.2, "ms": 0, "flicker": { "hz": 1.1, "depth": 0.08 } }]
+    },
+    "lampe-2-auf": {
+      "when": { "flag": "szene.r04-lampe-2" },
+      "drives": [
+        { "do": "pose", "motion": "flamme-2-hoch" },
+        { "do": "light", "light": "lampe-2-auf", "ms": 1300, "offMs": 1800 }
+      ]
+    }
+  }
+}

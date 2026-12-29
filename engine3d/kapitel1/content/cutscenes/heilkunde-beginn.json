@@ -20,6 +20,20 @@
       "text": "Mit sauberen Händen, Liebes. Also NICHT mit deinen.",
       "speaker": "sanare-spina-heilkunde-professorin"
     },
-    { "type": "wait", "ms": 500 }
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "rettung.gloria" } },
+      "then": [
+        {
+          "type": "say",
+          "text": "Und WER sagt mir alle drei noch einmal auf? Sonst meldet sich doch immer einer.",
+          "speaker": "sanare-spina-heilkunde-professorin"
+        },
+        { "type": "wait", "ms": 2800 },
+        { "type": "say", "text": "Der ist heilig geworden.", "speaker": "fides-stannum-neuer-freund" },
+        { "type": "wait", "ms": 1400 }
+      ]
+    }
   ]
 }
