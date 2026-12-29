@@ -3,6 +3,8 @@
   "id": "zeit-s3w1",
   "steps": [
     { "type": "clearFlag", "flag": "zeit.s2w14" },
+    { "type": "clearFlag", "flag": "k1.s2.nacht" },
+    { "type": "clearFlag", "flag": "k1.s2.schwarz" },
     { "type": "setFlag", "flag": "lehrsaal.laden-1" },
     { "type": "setFlag", "flag": "lehrsaal.laden-2" },
     { "type": "setFlag", "flag": "lehrsaal.laden-3" },

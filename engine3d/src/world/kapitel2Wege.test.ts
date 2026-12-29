@@ -7,6 +7,7 @@ import { playWalkthrough } from "../../../tools/content/demoPlay.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { playWay, readWays, unknownNames } from "../../tools/lib/ways.mjs";
+import { createRoomDrives } from "./drives.ts";
 import { loadGame } from "./loadGame.ts";
 
 const game = loadGame(GAMES.kapitel2), WAYS = readWays(path.join(ROOT, "kapitel2/wege"));
@@ -17,7 +18,7 @@ test("FA-E-52: Kapitel 2 lädt über Kapitel 1 und dem Prolog ohne Fehler, der L
   assert.deepEqual([failure ?? null, errors], [null, []]);
 });
 
-test("FA-E-50: Jeder Weg durch Kapitel 2 endet wie beschrieben", async (t) => {
+test("FA-E-52: Jeder Weg durch Kapitel 2 endet wie beschrieben", async (t) => {
   assert.ok(WAYS.length >= 5);
   for (const { name, way } of WAYS) await t.test(name, () => {
     const { failure, errors } = playWay(game, way);
@@ -25,7 +26,7 @@ test("FA-E-50: Jeder Weg durch Kapitel 2 endet wie beschrieben", async (t) => {
   });
 });
 
-test("FA-E-50: Auf jedem Weg durch Kapitel 2 gilt nach jedem Schritt genau eine Zeit, und zwar eine des Kapitels", () => {
+test("FA-E-52: Auf jedem Weg durch Kapitel 2 gilt nach jedem Schritt genau eine Zeit, und zwar eine des Kapitels", () => {
   const out: string[] = [];
   for (const { name, way } of WAYS) playWay(game, way, ({ flags }, step) => {
     const times = flags.filter((f) => f.startsWith("zeit."));
@@ -40,6 +41,35 @@ test("FA-E-52: Jeder Raum, in dem ein Weg durch Kapitel 2 steht, gehört dem Kap
   const own = new Set(readRooms());
   assert.deepEqual([...seen].filter((id) => !own.has(id)), []);
   assert.ok(seen.size >= 14, `nur ${seen.size} Räume`);
+});
+
+/** Was ein Raum zeigt, jedes Mal, wenn ein Weg ihn betritt */
+function onEach(room: string, look: (drives: ReturnType<typeof createRoomDrives>) => unknown): unknown[] {
+  const seen: unknown[] = [];
+  for (const { way } of WAYS) playWay(game, way, (state) => {
+    if (state.room !== room) return;
+    const drives = createRoomDrives(game.worlds.get(room)!, game.content.rooms.get(room)!.def);
+    drives.sync({ flags: new Set(state.flags), inventory: new Map() }, { snap: true });
+    seen.push(look(drives));
+  });
+  assert.ok(seen.length >= WAYS.length, `${room}: nur ${seen.length} Stände`);
+  return seen;
+}
+
+test("FA-E-52: Auf dem Platz ist es in Kapitel 2 Tag, auch wenn Kapitel 1 dort in der Nacht geendet hat", () => {
+  // So kommt man aus Kapitel 1 an: Die Flags der Nacht stehen noch, der erste Zeitsprung löscht sie.
+  const flags = new Set(["k1.s2.nacht", "k1.s2.schwarz"]);
+  for (const step of game.content.cutscenes.get("zeit-s3w1")!.steps) if (step.type === "clearFlag") flags.delete(step.flag);
+  assert.deepEqual([...flags], []);
+  for (const lit of onEach("platz", (d) => [d.shown.get("part:himmel-tag"), d.shown.get("part:himmel-nacht"), d.moods.get("platz-nacht")])) assert.deepEqual(lit, [1, 0, 0]);
+});
+
+test("FA-E-52: An den Toren schneit es in Kapitel 1, in Kapitel 2 nicht mehr", () => {
+  const falling = (d: ReturnType<typeof createRoomDrives>) => ["schnee-hof", "schnee-draussen"].map((e) => d.isOn("emitters", e));
+  for (const on of onEach("tore", falling)) assert.deepEqual(on, [false, false]);
+  const before = createRoomDrives(game.worlds.get("tore")!, game.content.rooms.get("tore")!.def);
+  before.sync({ flags: new Set(["kapitel1.begonnen"]), inventory: new Map() }, { snap: true });
+  assert.deepEqual(falling(before), [true, true]);
 });
 
 function readRooms(): string[] {
