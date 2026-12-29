@@ -15,11 +15,14 @@ function normalize(key: string, dir: string): string {
 const named = (modules: Record<string, unknown>, dir = __WORLD_DIR__) => Object.fromEntries(Object.entries(modules).map(([key, json]) => [normalize(key, dir), json]));
 
 const own = named(import.meta.glob("@world/*/*.json", { eager: true, import: "default" }));
+/** Was unter dem Spiel liegen kann, das unterste zuerst, wie in app/gameFiles.ts */
+const below = [
+  import.meta.glob("@groundWorld/*/*.json", { eager: true, import: "default" }),
+  import.meta.glob("@bottomWorld/*/*.json", { eager: true, import: "default" }),
+  import.meta.glob("@baseWorld/*/*.json", { eager: true, import: "default" }),
+];
 /** Nur bei einer Schicht: alle Ebenen als ein Spiel, die unterste zuerst. Der Vorrat kommt danach dazu, wie in Node (tools/world3d/readWorld.mjs). */
-const joined = __LEVELS__ ? joinWorlds([
-  ...(__LEVELS__.length > 2 ? [named(import.meta.glob("@bottomWorld/*/*.json", { eager: true, import: "default" }), __LEVELS__.at(-3)!.world)] : []),
-  named(import.meta.glob("@baseWorld/*/*.json", { eager: true, import: "default" }), __LEVELS__.at(-2)!.world), own,
-]) : undefined;
+const joined = __LEVELS__ ? joinWorlds([...below.slice(1 - __LEVELS__.length).map((modules, i) => named(modules, __LEVELS__![i]!.world)), own]) : undefined;
 
 export const readWorldFiles = (): Record<string, unknown> => withStock(
   named(import.meta.glob("/world3d/{figuren,figurenlook,effekte}/*.json", { eager: true, import: "default" })), joined?.files ?? own);

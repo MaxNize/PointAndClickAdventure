@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "assets": [{ "id": "pruefspiel-schale", "at": [700, 285], "grey": [{ "box": [0.2, 0.1, 0.2], "at": [0, 0.05, 0], "hotspot": "hotspot-pruefspiel-schale", "part": "pruefspiel-schale" }] }],
+  "hotspots": { "hotspot-pruefspiel-schale": { "node": "hotspot:hotspot-pruefspiel-schale" } },
+  "parts": { "pruefspiel-schale": { "drives": [{ "do": "show", "node": "part:pruefspiel-schale" }] } }
+}
