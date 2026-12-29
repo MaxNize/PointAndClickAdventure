@@ -60,8 +60,8 @@ export function joined(name: string, pieces: readonly FreshPart[]): FreshPart {
   return { name, position: f(cat((p) => p.position)), normal: f(cat((p) => p.normal)), uv: f(cat((p) => p.uv)), color: f(cat((p) => p.color)), second: f(cat((p) => p.second ?? Array.from({ length: (p.position.length / 3) * 2 }, (_, i) => (i % 2 ? 0.5 : 0)))), joint: Uint16Array.from(cat((p) => p.joint)), weight: f(cat((p) => p.weight)), index: Uint32Array.from(index) };
 }
 /** Nur diese Dreiecke, mit den Punkten, die sie brauchen */
-export function only(part: SourcePart, keep: (x: number, y: number, z: number) => boolean): SourcePart {
-  const inside = (i: number) => keep(part.position[i * 3]!, part.position[i * 3 + 1]!, part.position[i * 3 + 2]!), index: number[] = [];
+export function only(part: SourcePart, keep: (x: number, y: number, z: number, i: number) => boolean): SourcePart {
+  const inside = (i: number) => keep(part.position[i * 3]!, part.position[i * 3 + 1]!, part.position[i * 3 + 2]!, i), index: number[] = [];
   for (let t = 0; t < part.index.length; t += 3) { const ids = [...part.index.subarray(t, t + 3)]; if (ids.every(inside)) index.push(...ids); }
   const used = [...new Set(index)], at = new Map(used.map((v, i) => [v, i])), take = (list: ArrayLike<number>, n: number) => used.flatMap((i) => Array.from({ length: n }, (_, k) => list[i * n + k]!));
   return { name: part.name, position: Float32Array.from(take(part.position, 3)), normal: Float32Array.from(take(part.normal, 3)), uv: Float32Array.from(take(part.uv, 2)), color: Float32Array.from(take(part.color, 3)), joint: Uint16Array.from(take(part.joint, 4)), weight: Float32Array.from(take(part.weight, 4)), index: Uint32Array.from(index, (v) => at.get(v)!) };

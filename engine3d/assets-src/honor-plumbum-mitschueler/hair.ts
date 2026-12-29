@@ -10,7 +10,7 @@ const MID = 1.385, HIGH = 0.1065, DEEP = -0.002;
 /** Hülle unter der Schläfe: Seite, hinten, vorn. Hinten folgt sie dem Schädel bis in den Nacken */
 const side = keyed([[1.295, 0.084], [1.315, 0.096], [1.335, 0.109], [1.36, 0.1212], [MID, 0.1228]]), back = keyed([[1.285, 0.044], [1.3, 0.0572], [1.315, 0.0735], [1.33, 0.0875], [1.345, 0.0992], [1.36, 0.1085], [MID, 0.1155]]), front = keyed([[1.35, 0.1], [MID, 0.1058]]);
 /** Wirbel am Hinterkopf, aus dem alles wächst */
-const POLE = v3(0.17, 1, -0.46).normalize();
+const POLE = v3(0.15, 1, -0.36).normalize();
 const shell = (turn: number, y: number): number => { const s = Math.sin(turn), c = Math.cos(turn); return 1 / Math.hypot(s / side(y), c / (c > 0 ? front(y) : back(y))); };
 /** Punkt auf der Kuppel in Richtung `d` von der Kopfmitte, `out` Meter darüber */
 function onDome(d: Vector3, out: number): Vector3 {
@@ -103,7 +103,7 @@ function fringe({ add, between }: Hand): void {
   FRINGE.forEach(([at, to, width], i) => {
     // Vom Wirbel nach vorn gekämmt, zur Stirn hin nach einer Seite
     const root = at - 0.3 + 0.12 * at, fall = at + 0.03;
-    add({ root, fall: at - 0.02, to: to + 0.014, width: 0.036, thick: 0.0035, layer: -0.003, steps: 9, size: "under" });
+    add({ root, fall: at - 0.02, to: to + 0.014, width: 0.038, thick: 0.0038, layer: -0.0018, steps: 9, size: "under" });
     add({ root, fall, to, width, thick: 0.0072, layer: i % 2 ? 0.0042 : 0.0012, kick: between(0.002, 0.0065), steps: 14, size: "wide", slim: 0.6 });
     for (let k = 0; k < 2; k++) { const o = between(-0.09, 0.09); add({ root: root + o, fall: fall + o, to: to + between(-0.004, 0.012), width: between(0.006, 0.011), thick: 0.0044, layer: between(0.003, 0.0058), kick: between(0.002, 0.008), steps: 11, size: "mid", start: between(0.08, 0.4) }); }
   });
@@ -115,15 +115,15 @@ function crown({ add, between }: Hand): void {
   for (let i = 0; i < COUNT; i++) { const a = ((i + between(0.2, 0.8)) / COUNT) * 2 * Math.PI, wide = i % 3 === 0; add({ root: a - 0.34, fall: a, to: between(1.415, 1.452), width: wide ? between(0.02, 0.028) : between(0.009, 0.014), thick: 0.0052, layer: between(0.006, 0.0092), kick: between(0, 0.004), steps: wide ? 12 : 10, size: wide ? "wide" : "mid", start: between(0.02, 0.1), slim: 0.5 }); }
 }
 /** Büschel am Wirbel: Spitze und Knick gegenüber dem Wirbel, in Millimetern. Es dreht sich mit dem Wirbel */
-const TUFT = [[-24, 39, 7, 5, 13, -4, 15], [-32, 30, 13, 4, 14, -7, 13], [-13, 33, -9, 8, 10, -3, 12], [-37, 20, -3, 3, 15, -3, 12], [-3, 24, -19, 7, 10, 2, 11]] as const;
+const TUFT = [[-25, 31, 5, 6, 14, -5, 21], [-36, 22, 13, 5, 15, -7, 19], [-12, 26, -12, 9, 10, -3, 17], [-39, 12, -6, 3, 14, -3, 16], [-1, 17, -23, 8, 9, 2, 15], [-19, 20, 21, 7, 11, 3, 15]] as const;
 function whorl({ stick, between }: Hand): void {
   const at = onDome(POLE, 0.0005);
   for (const [x, y, z, bx, by, bz, w] of TUFT) {
     const tip = at.clone().add(v3(x, y, z).multiplyScalar(0.001)), bend = v3(bx, by, bz).multiplyScalar(0.00085), from = at.clone().add(v3(-x * 0.12, -4, -z * 0.12).multiplyScalar(0.001));
-    stick({ from, tip, bend, width: w * 0.001, thick: 0.0036, size: "blade", steps: 11 });
+    stick({ from, tip, bend, width: w * 0.001, thick: 0.0046, size: "blade", steps: 11 });
     stick({ from, tip: at.clone().lerp(tip, between(0.7, 0.92)).add(v3(between(-0.007, 0.007), 0, between(-0.007, 0.007))), bend: bend.clone().multiplyScalar(1.1), width: w * 0.00045, thick: 0.0024, size: "blade", steps: 9 });
   }
-  for (const [x, y, z] of [[-31, 38, 2], [-9, 36, -16], [-40, 27, 9]] as const) stick({ from: at, tip: at.clone().add(v3(x, y, z).multiplyScalar(0.001)), bend: v3(0.004, 0.009, 0.003), width: 0.0013, thick: 0.0009, size: "fine", steps: 8 });
+  for (const [x, y, z] of [[-31, 30, 2], [-9, 29, -16], [-40, 20, 9]] as const) stick({ from: at, tip: at.clone().add(v3(x, y, z).multiplyScalar(0.001)), bend: v3(0.004, 0.009, 0.003), width: 0.0013, thick: 0.0009, size: "fine", steps: 8 });
 }
 /** Alles sitzt am Kopf: kurz genug, dass es nicht schwingt */
 export function buildHair(paint: RGB, head: number): FreshPart {

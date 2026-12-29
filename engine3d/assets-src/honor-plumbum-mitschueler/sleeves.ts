@@ -33,7 +33,7 @@ function root(s: number, turn: number): Vector3 {
 function sleeveAt(arm: Arm, turn: number, t: number): Vector3 {
   const { s } = arm, wild = noise3(Math.sin(turn) * 2.2 + s * 5, t * 6, Math.cos(turn) * 2.2), inner = 0.5 + 0.5 * Math.cos(turn), outer = 0.5 + 0.5 * Math.sin(turn) * s;
   const bend = 0.0046 * bell(t, 1.0, 0.17) * fold(t * 23 + turn * 0.9 * s + wild * 0.5) * (0.3 + 0.7 * inner), point = 0.0022 * bell(t, 1.0, 0.07) * (1 - inner) ** 2;
-  const drape = 0.0026 * smooth(0.2, 0.45, t) * smooth(1.75, 1.4, t) * fold(turn * 1.5 + t * 4.6 * s + wild * 1.5), cap = 0.0018 * bell(t, 0.17, 0.1) * fold(turn * 5 + wild) * outer;
+  const drape = 0.0026 * smooth(0.2, 0.45, t) * smooth(1.75, 1.4, t) * fold(turn * 1.5 + t * 4.6 * s + wild * 1.5), cap = 0.003 * bell(t, 0.24, 0.09) * fold(turn * 5 + wild) * outer - 0.0013 * bell(t, 0.165, 0.008) + 0.0007 * bell(t, 0.185, 0.012);
   const pushed = (0.0036 * fold((END - t) * 34 + 0.9 * Math.sin(turn + s) + wild * 0.6) + 0.0022) * smooth(1.42, 1.68, t) * smooth(1.77, 1.735, t), pleat = 0.0012 * bell(t, 1.77, 0.04) * fold(turn * 7 + s);
   // Gebügelt: außen läuft eine scharfe Kante den Arm hinunter
   const press = 0.0013 * Math.exp(-Math.abs(Math.atan2(Math.sin(turn - s * 1.95), Math.cos(turn - s * 1.95))) / 0.13) * smooth(0.25, 0.5, t) * smooth(1.6, 1.3, t);

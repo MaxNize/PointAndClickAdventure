@@ -55,15 +55,27 @@ export function legAt(s: number): Surface {
 }
 /** Reihen: an Schritt, Knie und Saum dicht */
 const rows = keyed([[0, WAIST], [0.06, 0.918], [0.24, 0.835], [0.4, 0.66], [0.52, 0.55], [0.7, 0.42], [0.82, 0.24], [0.9, 0.165], [1, HEM]]);
-export function buildTrousers(paint: RGB, old: SourcePart): FreshPart {
-  return joined("hose", [1, -1].map((s) => {
+/** Im Schritt gehören beide Hälften zur Hüfte: Sonst klafft die Naht, sobald ein Bein ausschreitet */
+function joinedSeat(part: FreshPart, hips: number): FreshPart {
+  for (let i = 0; i < part.position.length / 3; i++) {
+    const share = smooth(0.862, 0.876, part.position[i * 3 + 1]!) * smooth(0.02, 0.003, Math.abs(part.position[i * 3]!));
+    if (!share) continue;
+    const sum = new Map<number, number>([[hips, share]]);
+    for (let k = i * 4; k < i * 4 + 4; k++) sum.set(part.joint[k]!, (sum.get(part.joint[k]!) ?? 0) + part.weight[k]! * (1 - share));
+    const four = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 4), whole = four.reduce((s, [, w]) => s + w, 0);
+    for (let k = 0; k < 4; k++) { part.joint[i * 4 + k] = four[k]?.[0] ?? 0; part.weight[i * 4 + k] = (four[k]?.[1] ?? 0) / whole; }
+  }
+  return part;
+}
+export function buildTrousers(paint: RGB, old: SourcePart, hips: number): FreshPart {
+  return joinedSeat(joined("hose", [1, -1].map((s) => {
     const net = new Net("hose", paint), at = legAt(s);
     // Von außen gesehen läuft u nach rechts: links gespiegelt
-    net.cloth(60, 150, (u, v) => at(s > 0 ? u : 1 - u, v), { thick: 0.0021, closed: true, open: "u", inside: new Net("weg", paint) });
-    net.grid(30, 5, (u, v) => { const p = at(s > 0 ? u : 1 - u, 1 - 0.075 * v), c = v3(s * midX(p.y), p.y, midZ(p.y)); return p.lerp(c, 0.0021 / 0.03); }, { closed: true, flip: true });
+    net.cloth(50, 150, (u, v) => at(s > 0 ? u : 1 - u, v), { thick: 0.0021, closed: true, open: "u", inside: new Net("weg", paint) });
+    net.grid(25, 5, (u, v) => { const p = at(s > 0 ? u : 1 - u, 1 - 0.075 * v), c = v3(s * midX(p.y), p.y, midZ(p.y)); return p.lerp(c, 0.0021 / 0.03); }, { closed: true, flip: true });
     // In der Körpermitte gehen beide Hälften glatt ineinander über
     for (let i = 0; i < net.count; i++) if (net.position[i * 3 + 1]! > 0.872 && Math.abs(net.position[i * 3]!) < 0.0015) { const n = v3(0, net.normal[i * 3 + 1]!, net.normal[i * 3 + 2]!).normalize(); n.toArray(net.normal, i * 3); }
     // Jedes Bein borgt nur vom eigenen, sonst klebten die Innenseiten aneinander
     return net.part([only(old, (x, y) => x * s > (y > 0.885 ? -0.004 : 0.0004))]);
-  }));
+  })), hips);
 }

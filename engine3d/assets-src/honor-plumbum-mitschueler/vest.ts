@@ -24,12 +24,12 @@ export const BUTTONS = [1.0885, 1.0475, 1.0065, 0.9665] as const;
 function relief(turn: number, y: number): number {
   const x = ring(turn, y) * Math.sin(turn), side = Math.abs(Math.sin(turn)), rear = Math.max(0, -Math.cos(turn)), face = Math.max(0, Math.cos(turn)), wild = noise3(Math.sin(turn) * 3.2, y * 34, Math.cos(turn) * 3.2 + 7);
   // Von jedem Knopf laufen feine Zugfalten zur Seite
-  const pulls = BUTTONS.reduce((sum, b, i) => { const d = y - b, out = Math.abs(x), lean = (i % 2 ? 0.16 : -0.1) * out; return sum + (0.0016 - 0.0003 * i) * bell(out, 0.021, 0.017) * (ridge(d - lean, 0.0042) + 0.7 * ridge(d + 0.009 + lean * 0.6, 0.004)); }, 0) * face;
-  const dart = -0.0011 * bell(Math.abs(turn) - (0.63 + 0.7 * (y - 1.03)), 0, 0.035) * smooth(1.108, 1.085, y), arm = 0.0017 * bell(Math.abs(turn), 0.88, 0.34) * ridge(y - 1.103 + 0.034 * (Math.abs(turn) - 0.95), 0.005) + 0.0012 * bell(Math.abs(turn), 1.0, 0.3) * ridge(y - 1.088 + 0.05 * (Math.abs(turn) - 0.95), 0.005);
+  const pulls = BUTTONS.reduce((sum, b, i) => { const d = y - b, out = Math.abs(x), lean = (i % 2 ? 0.16 : -0.1) * out; return sum + (0.0031 - 0.0004 * i) * bell(out, 0.022, 0.019) * (ridge(d - lean, 0.0042) + 0.7 * ridge(d + 0.009 + lean * 0.6, 0.004)); }, 0) * face;
+  const dart = -0.0011 * bell(Math.abs(turn) - (0.63 + 0.7 * (y - 1.03)), 0, 0.035) * smooth(1.108, 1.085, y), arm = 0.0032 * bell(Math.abs(turn), 0.88, 0.34) * ridge(y - 1.103 + 0.034 * (Math.abs(turn) - 0.95), 0.005) + 0.0024 * bell(Math.abs(turn), 1.0, 0.3) * ridge(y - 1.088 + 0.05 * (Math.abs(turn) - 0.95), 0.005);
   // Über dem Gürtel bauscht sich das Tuch und legt sich in kleine Falten
-  const tuck = 0.0024 * bell(y, 0.9585, 0.013) * (0.6 + fold(turn * 6.5 + 1.3 * Math.sin(turn * 2 + 1) + wild)) * (0.35 + 0.65 * side) + 0.0012 * smooth(0.931, 0.92, y) * fold(turn * 8 + wild);
-  const waist = 0.0026 * rear ** 2 * bell(y, STRAP, 0.034) * fold(turn * 11 + (y - STRAP) * 14 * Math.sign(turn) + wild * 0.6) - 0.0016 * rear ** 3 * bell(y, STRAP, 0.012);
-  const blade = 0.0024 * rear * bell(Math.abs(turn), 2.62, 0.3) * bell(y, 1.135, 0.034) + 0.0014 * rear * ridge(y - 1.1 - 0.05 * (Math.abs(turn) - 2.1), 0.006) * bell(Math.abs(turn), 2.15, 0.3), spine = -0.001 * bell(Math.abs(wrap(turn - Math.PI)), 0, 0.02) * smooth(1.215, 1.2, y);
+  const tuck = 0.0036 * bell(y, 0.9585, 0.013) * (0.6 + fold(turn * 6.5 + 1.3 * Math.sin(turn * 2 + 1) + wild)) * (0.35 + 0.65 * side) + 0.0012 * smooth(0.931, 0.92, y) * fold(turn * 8 + wild);
+  const waist = 0.0042 * rear ** 2 * bell(y, STRAP, 0.034) * fold(turn * 11 + (y - STRAP) * 14 * Math.sign(turn) + wild * 0.6) - 0.0016 * rear ** 3 * bell(y, STRAP, 0.012);
+  const blade = 0.0032 * rear * bell(Math.abs(turn), 2.62, 0.3) * bell(y, 1.135, 0.034) + 0.003 * rear * ridge(y - 1.1 - 0.05 * (Math.abs(turn) - 2.1), 0.006) * bell(Math.abs(turn), 2.15, 0.3), spine = -0.001 * bell(Math.abs(wrap(turn - Math.PI)), 0, 0.02) * smooth(1.215, 1.2, y);
   return pulls + dart + arm + tuck + waist + blade + spine + 0.0007 * wild;
 }
 /** Oberfläche der Weste: Alles, was auf ihr sitzt, fragt hier */
@@ -51,9 +51,11 @@ function strip(n: number, span: (y: number) => Span, ends: (y: number) => readon
   return (u, v) => {
     const [from, to, y] = span(between(ROWS, v * (ROWS.length - 1))), width = (to - from) * ring((from + to) / 2, y), d = across(u * n, n, width), turn = from + (d / Math.max(1e-6, width)) * (to - from), [a, b] = ends(y);
     const edge = mix(seam(d), stitch(d), a) + mix(seam(width - d), stitch(width - d), b);
-    return vestAt(turn, y, edge * Math.min(1, width / 0.019) + lift(turn, y)).setY(vestAt(turn, y, 0).y - 0.0075 * smooth(0.93, HEM, y) * bell(Math.abs(turn), 0.2, 0.2) + 0.003 * smooth(1.2, TOP, y) * Math.max(0, -Math.cos(turn)));
+    return vestAt(turn, y, edge * Math.min(1, width / 0.019) + lift(turn, y)).setY(vestAt(turn, y, 0).y - smooth(0.931, HEM, y) * point(Math.abs(turn)) + 0.003 * smooth(1.2, TOP, y) * Math.max(0, -Math.cos(turn)));
   };
 }
+/** Vorn läuft jede Seite unten in eine kurze Spitze aus */
+const point = (turn: number): number => 0.0115 * Math.max(0, 1 - Math.abs(turn - 0.2) / (turn > 0.2 ? 0.85 : 0.34));
 const FRONT = 46, REAR = 78;
 export function buildVest(paint: { cloth: RGB; lining: RGB }): Net[] {
   const cloth = new Net("weste", paint.cloth), lining = new Net("futter", paint.lining), rows = ROWS.length - 1, open = (y: number) => (hole(y) > 0 ? 1 : 0);

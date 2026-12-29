@@ -5,7 +5,7 @@ import type { SourcePart } from "../kit/import/read.ts";
 /** Dreiecke je Teil. Haar, Weste und Hose tragen den Umriss und bekommen über die Hälfte. */
 const SHARE: Readonly<Record<string, number>> = {
   haar: 19_500,
-  gesicht: 3600, mund: 1200, auge: 700, iris: 1100, strich: 800, lidfalte: 160, braue: 160, glanz: 160,
+  gesicht: 3600, mund: 1200, auge: 700, iris: 1100, strich: 800, braue: 160, glanz: 160,
   haut: 5400, weste: 8500, futter: 500, aermel: 5400, hemdbrust: 700, kragen: 1000, manschette: 1000, hemdknopf: 120, krawatte: 1000, krawattenband: 80,
   messing: 500, leiste: 260, spange: 420, spangenschnalle: 260, leder: 1000, schnalle: 400, flicken: 420, stiche: 420, punkte: 420, fassung: 300, plakettenrahmen: 260, plakettenfeld: 60, plakette: 60,
   einband: 900, einband2: 800, seiten: 220, seiten2: 200, schild: 40, schild2: 40, leseband: 70, brillenrand: 1700,
@@ -15,7 +15,7 @@ const SHARE: Readonly<Record<string, number>> = {
 type At = (x: number, y: number, z: number) => boolean;
 const all = (test: At) => ({ position, index }: SourcePart) => (t: number): boolean => [0, 1, 2].every((k) => { const i = index[t * 3 + k]! * 3; return test(position[i]!, position[i + 1]!, position[i + 2]!); });
 const HIDDEN: Readonly<Record<string, (part: SourcePart) => (t: number) => boolean>> = {
-  gesicht: all((_, y, z) => y > 1.455 || (y > 1.415 && z < 0.03) || y < 1.2), hose: all((_, y) => y > 0.922), futter: all((_, y) => y < 1.17 && y > 0.918),
+  gesicht: all((_, y, z) => y > 1.44 || (y > 1.415 && z < 0.03) || y < 1.2), hose: all((_, y) => y > 0.922), futter: all((_, y) => y < 1.17 && y > 0.918),
 };
 const CARVED = new Set(["hose", "weste"]);
 

@@ -1,5 +1,6 @@
 // Teile der Lieferung, die bleiben und nur feiner geformt werden: Gesicht mit ruhigen Normalen, Hände in der Form der neuen Figuren, Brille mit
 // neuen Bügeln, die über das Ohr laufen und sich dahinter einhängen.
+import type { Vector3 } from "three";
 import { Net } from "../kit/figur/mesh.ts";
 import { shapeHands } from "../kit/figur/hand.ts";
 import { keyed, smooth, v3, type FreshPart } from "../kit/figur/shape.ts";
@@ -8,13 +9,15 @@ import { joined, only } from "./body.ts";
 
 /** Seine Hände sind so groß wie Vitas, die Maße passen */
 export const hands = (source: Source): SourcePart => shapeHands(source, source.parts.get("haut")!);
+const ballAt = (x: number, y: number, z: number, out: Vector3): Vector3 => out.set(x / 0.0125, (y - 1.345) / 0.0165, (z + 0.005) / 0.0115).normalize();
+/** Die Wimpern unten steckten im Entwurf in der Haut, nur Splitter schauten heraus. Sie fallen weg wie die Lidfalte */
+export const cleanLashes = (part: SourcePart, eyes: ReadonlySet<number>): SourcePart => only(part, (_x, y, _z, i) => y > 1.3305 || !eyes.has(part.joint[i * 4]!));
 /** Gesicht: Die Normalen folgen überwiegend einer glatten Kugel. Dunkel zeichnen Nase und Mund so keine Züge, das Profil bleibt. */
 export function calmFace(part: SourcePart): SourcePart {
   const normal = part.normal.slice(), n = v3(0, 0, 0), ball = v3(0, 0, 0);
   for (let i = 0; i < normal.length; i += 3) {
     const [x, y, z] = [part.position[i]!, part.position[i + 1]!, part.position[i + 2]!], share = 0.95 * smooth(0.025, 0.06, z) * smooth(1.226, 1.25, y) * smooth(1.47, 1.43, y);
-    ball.set(x / 0.0125, (y - 1.345) / 0.0165, (z + 0.005) / 0.0115).normalize();
-    n.fromArray(normal, i).lerp(ball, share).normalize().toArray(normal, i);
+    n.fromArray(normal, i).lerp(ballAt(x, y, z, ball), share).normalize().toArray(normal, i);
   }
   return { ...part, normal };
 }

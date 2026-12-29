@@ -8,14 +8,14 @@ import { bell, TAU } from "./body.ts";
 
 const HIP = 0.0526;
 /** Schnitte durch Schaft und Fuß: vorn oben (z, y), hinten unten (z, y), halbe Breite, wie flach die Unterseite */
-const CUTS = [[0.021, 0.111, -0.0245, 0.1125, 0.0232, 0], [0.0225, 0.101, -0.0262, 0.1, 0.0236, 0], [0.0245, 0.09, -0.028, 0.08, 0.0242, 0], [0.029, 0.0765, -0.0318, 0.052, 0.0252, 0.1], [0.0385, 0.0655, -0.0352, 0.018, 0.0262, 0.7], [0.0505, 0.0575, -0.018, 0.0104, 0.0266, 1], [0.0625, 0.0508, 0.012, 0.0102, 0.0282, 1], [0.0745, 0.0455, 0.042, 0.0102, 0.0298, 1], [0.0862, 0.0405, 0.066, 0.0102, 0.029, 1], [0.0962, 0.0315, 0.084, 0.0104, 0.0232, 1], [0.1, 0.0128, 0.0992, 0.0108, 0.0015, 1]] as const;
+const CUTS = [[0.021, 0.111, -0.0245, 0.1125, 0.0232, 0], [0.0225, 0.101, -0.0262, 0.1, 0.0236, 0], [0.0245, 0.09, -0.028, 0.08, 0.0242, 0], [0.029, 0.0765, -0.0318, 0.052, 0.0252, 0.1], [0.0385, 0.0655, -0.0352, 0.018, 0.0262, 0.7], [0.0505, 0.0575, -0.018, 0.0104, 0.0266, 1], [0.0625, 0.0508, 0.012, 0.0102, 0.0282, 1], [0.0745, 0.0455, 0.042, 0.0102, 0.0298, 1], [0.0862, 0.0405, 0.066, 0.0102, 0.029, 1], [0.0968, 0.0305, 0.084, 0.0102, 0.0256, 1], [0.1022, 0.013, 0.1012, 0.0104, 0.0195, 1]] as const;
 const cut = [0, 1, 2, 3, 4, 5].map((k) => keyed(CUTS.map((c, i) => [i / (CUTS.length - 1), c[k]!] as const)));
 const sq = (a: number, p: number) => Math.sign(a) * Math.abs(a) ** p;
 /** Die Spitze dreht sich leicht nach außen */
 const lean = (s: number, z: number) => s * (HIP + 0.0026 * smooth(0.01, 0.08, z));
 /** Punkt auf dem Schuh: `t` 0 am Schaftrand, 1 an der Spitze; `turn` 0 vorn oben, π hinten unten */
 export function shoeAt(s: number, t: number, turn: number, lift = 0): Vector3 {
-  const [fz, fy, bz, by, w, flat] = cut.map((f) => f(t)) as [number, number, number, number, number, number], c = Math.cos(turn), q = Math.sin(turn), under = c < 0 ? flat : 0, z = (fz + bz) / 2 + (sq(c, 1 - 0.62 * under) * (fz - bz)) / 2;
+  const [fz, fy, bz, by, w, flat] = cut.map((f) => f(t)) as [number, number, number, number, number, number], c = Math.cos(turn), q = Math.sin(turn), under = c < 0 ? flat : 0, z = (fz + bz) / 2 + (sq(c, 1 - 0.62 * under) * (fz - bz)) / 2 - 0.0185 * Math.abs(q) ** 2.4 * smooth(0.84, 1, t);
   const p = v3(lean(s, z) + sq(q, 1 - 0.55 * under) * w, (fy + by) / 2 + (sq(c, 1 - 0.62 * under) * (fy - by)) / 2, z), n = v3(q, c * 0.9, c * 0.5 + 0.2 * t).normalize(), top = Math.max(0, c);
   // Knöchel: zwei weiche Falten, Ballen: der Knick, an dem der Schuh beim Gehen bricht
   const ankle = 0.0013 * bell(t, 0.3, 0.09) * fold(t * 48 + 0.8 * q + s), ball = (-0.0021 * bell(t, 0.655, 0.013) + 0.0014 * bell(t, 0.625, 0.016) - 0.0013 * bell(t, 0.705, 0.011) + 0.0009 * bell(t, 0.73, 0.012)) * smooth(-0.1, 0.55, c) * (1 + 0.3 * Math.sin(q * 3 + s));
@@ -53,7 +53,7 @@ export function buildShoes(paint: { leather: RGB; sole: RGB; lace: RGB }): Net[]
 const roll = (z: number) => 0.004 * smooth(-0.02, -0.036, z) + 0.006 * smooth(0.074, 0.101, z);
 /** Sohle mit Rahmen und Absatz. Zwischen beiden hebt sich das Gelenk vom Boden */
 function soleOf(net: Net, s: number): void {
-  const long = 0.1405, start = -0.0375, w = keyed([[0, 0], [0.03, 0.0135], [0.12, 0.0248], [0.28, 0.0268], [0.42, 0.0262], [0.68, 0.0312], [0.84, 0.0302], [0.95, 0.0195], [1, 0]]);
+  const long = 0.1405, start = -0.0375, w = keyed([[0, 0], [0.03, 0.0135], [0.12, 0.0248], [0.28, 0.0268], [0.42, 0.0262], [0.68, 0.0312], [0.84, 0.0302], [0.93, 0.0238], [0.98, 0.0132], [1, 0]]);
   const rim = (turn: number, grow: number) => { const k = 0.5 - 0.5 * Math.cos(turn), z = start + long * k; return v3(lean(s, z) + Math.sign(Math.sin(turn)) * w(k) * grow, 0, mix(0.03, z, 0.75 + 0.25 * grow)); };
   // Profil von oben nach unten: Auflage, Rahmen mit Naht, Kehle, Laufsohle
   const step = [0.0116, 0.0118, 0.0121, 0.0113, 0.0098, 0.0088, 0.0078, 0.0038, 0.0006, 0] as const, out = [0.6, 0.94, 1.015, 1.045, 1.04, 0.985, 1.01, 1.01, 0.99, 0.94] as const, rows = step.length - 1;
