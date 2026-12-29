@@ -17,6 +17,9 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `walkTo` | `x`, `y` |
 | `inspect` | `item` (Ansehen im Inventar) |
 | `read` | `item` (Lesen im Inventar, FA-E-78). Blättern und Schließen sind keine Schritte, der Abspieler schließt das Buch selbst |
+| `place` | `piece`, `place` (Platz oder `null` für daneben), am offenen Brett (FA-E-68) |
+| `turnPiece` | `piece`, `by` (1 oder -1), am offenen Brett |
+| `confirmBoard`, `closeBoard` | –, am offenen Brett bestätigen oder es weglegen. Der Abspieler schließt ein Brett nie selbst: Bleibt es offen, scheitert der nächste andere Schritt mit `command.busy` |
 | `skip` | – (überspringt Sprechtext oder spult eine laufende Zwischensequenz vor) |
 | `wait` | `ms`, ganze Zahl von 1 bis 3600000 (FA-E-65). So viel Spielzeit vergeht, ohne dass der Spieler etwas tut, z. B. bis eine [Sanduhr](sanduhr.md) abläuft |
 
@@ -76,7 +79,7 @@ Ein Format für Spielstand (NF-V-03, FA-E-21), Testzustände (FA-DEV-01, FA-DEV-
 Zwei Regeln halten das Format klein:
 
 - Gespeichert wird nur im Ruhezustand, also nicht während eines Skripts (`runtime.busy`), eines Dialogs, einer Zwischensequenz, einer Laufbewegung oder mit vorgemerkter Aktion (Anlaufweg). Ein Versuch liefert `save.busy`.
-- Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`. Auch der Stand eines [Handlungszählers](handlungszaehler.md) steckt in Flags, die Figur steht nach dem Laden an ihrer Station. Für eine [Waage](waage.md) gilt dasselbe, ihren Gleichstand rechnet das Laden mit den heutigen Werten neu (FA-E-67). Bewegt oder dreht ein Effekt eine Nebenfigur (`walkTo`, `face`, FA-E-20), gilt ihre neue Pose nur bis zum nächsten Betreten eines Raums und steht nicht in diesem Format. Hat die Figur [mehrere Plätze](raum.md) und wechselt ein Flag oder ein Gegenstand den gültigen, verfällt die Pose schon dann (FA-E-49). Läuft die Figur gerade, geht sie ihren Weg zu Ende und bleibt dort bis zum nächsten Wechsel. Ist der neue Platz ein Ruheplatz (`rest`, FA-E-51), sitzt sie am Ende des Wegs dort.
+- Nebenfiguren stehen nach dem Laden an ihrer Platzierung aus der Raumdefinition. Dauerhafte Änderungen laufen über Flags und `visibleIf`. Auch der Stand eines [Handlungszählers](handlungszaehler.md) steckt in Flags, die Figur steht nach dem Laden an ihrer Station. Ebenso bei einer [Schrittrunde](schrittrunde.md): Alle Figuren stehen an ihrem Punkt, und der nächste Schritt geht dort weiter (FA-E-71, FA-E-72). Für eine [Waage](waage.md) gilt dasselbe, ihren Gleichstand rechnet das Laden mit den heutigen Werten neu (FA-E-67). Bewegt oder dreht ein Effekt eine Nebenfigur (`walkTo`, `face`, FA-E-20), gilt ihre neue Pose nur bis zum nächsten Betreten eines Raums und steht nicht in diesem Format. Hat die Figur [mehrere Plätze](raum.md) und wechselt ein Flag oder ein Gegenstand den gültigen, verfällt die Pose schon dann (FA-E-49). Läuft die Figur gerade, geht sie ihren Weg zu Ende und bleibt dort bis zum nächsten Wechsel. Ist der neue Platz ein Ruheplatz (`rest`, FA-E-51), sitzt sie am Ende des Wegs dort.
 
 **In der 3D-Fassung** steckt dieses Format unverändert in einer Hülle, und das Spiel sichert von selbst (FA-E-56). Was dort anders ist, steht im [Spielstand der 3D-Engine](../../../engine3d/docs/vertrag/spielstand.md). Die Befehle `save` und `load` gehören der 2D-Fassung.
 

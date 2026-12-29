@@ -49,7 +49,7 @@ const LATER: typeof MOMENTS = [
   ["Semester 2, Woche 3", "zeit.s2w3", { zimmer: "fortuna" }],
   ["Semester 2, Woche 5", "zeit.s2w5 !k1.s2.w6", { lehrsaal: `${MATES} sanare` }],
 ];
-/** Ab Woche 14. Zum Fest kommt, wem Vita geholfen hat, dazu die Freunde. In der Nacht sind die Gänge leer. */
+/** Ab Woche 14. `guests`: wer außer Audacia zum Fest kommt, das hängt am Weg. In der Nacht sind die Gänge leer. */
 const LAST = (guests: string): typeof MOMENTS => {
   const night = { festsaal: `audacia ${guests}`, korridor: "" };
   return [
@@ -71,7 +71,7 @@ const LOST: typeof MOMENTS = [
   ["Woche 6, das Päckchen", `${W6} !k1.r06.unfall !rettung.salus`, { lehrgang: "iuvare", lehrsaal: ACCIDENT }],
   ["Woche 6, Semper ist weg", `${W6} k1.r06.semper-weg !k1.r06.geheilt`, { lehrsaal: "cautus", professorenzimmer: "domus" }],
   ["Semester 2, Woche 10", "zeit.s2w10", { lehrsaal: "audacia placere plus" }],
-  ...LAST("dominae fides honor regina"),
+  ...LAST("dominae fides fortuna honor placere plus regina semper"),
 ];
 const ENDS: Readonly<Record<string, typeof MOMENTS>> = { "semester1-alles-richtig": SAVED, "semester1-alles-falsch": LOST };
 

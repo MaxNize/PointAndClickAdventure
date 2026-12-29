@@ -94,6 +94,18 @@
       "walkTo": { "x": 1565, "y": 820 },
       "facing": "back",
       "verbs": {
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "round.probegang.step.1" },
+            "then": [],
+            "else": [
+              { "type": "say", "text": "Ein Knopf: „Rundgang anfordern. Jeder Druck ist ein Schritt.“" },
+              { "type": "startTask", "round": "probegang", "task": "lampe" }
+            ]
+          },
+          { "type": "stepRound", "round": "probegang" }
+        ],
         "look": [
           { "type": "say", "text": "„Exponat: Flags und Bedingungen. Jeder Hebel setzt ein Flag, jede Lampe ist eine Bedingung, der Rest ist wenn und sonst.“" },
           { "type": "say", "text": "Kleingedruckt: „Kein Zahnrad in diesem Raum kennt TypeScript. Alles hier ist JSON und SVG.“" }
@@ -232,6 +244,15 @@
       "walkTo": { "x": 1390, "y": 830 },
       "facing": "back",
       "verbs": {
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "board.schautafel.solved" },
+            "then": [{ "type": "say", "text": "Ich mische die Karten noch einmal." }, { "type": "resetBoard", "board": "schautafel" }],
+            "else": [{ "type": "say", "text": "Unten hängen drei lose Karten. Jemand will wissen, in welcher Reihenfolge." }]
+          },
+          { "type": "openBoard", "board": "schautafel" }
+        ],
         "look": [
           { "type": "say", "text": "Auf der Tafel steht: A UND B, aber NICHT C. Darunter ein Zahnrad und ein Siegel. Subtil ist anders." },
           { "type": "say", "speaker": "kolben", "text": "In JSON heißt das: all aus flag A, flag B und not flag C. Eine Bedingung, beliebig tief verschachtelt." }

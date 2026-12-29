@@ -1,6 +1,7 @@
 // Handler je Effekt-Typ (FA-E-17, Engine-Konzept: Modulschnitt „Registry statt switch“, Asset-Vertrag: Aktionen).
 // Neuer Effekt: Handler hier eintragen. Sofortige Effekte geben nichts zurück, blockierende ein `{ wait: Blocker }`.
 // Handler bekommen als drittes Argument `spawn` für eigene innere Läufer (Zwischensequenz, Dialog).
+import { openBoard, resetBoard } from "../board/board.ts";
 import { openBook } from "../books/book.ts";
 import { startDialog } from "../dialog/startDialog.ts";
 import { sayEffect } from "../speech/say.ts";
@@ -14,6 +15,7 @@ import { playAnimationEffect } from "./figures/playAnimation.ts";
 import { walkToEffect } from "./figures/walkTo.ts";
 import { pickUp } from "./items/pickUp.ts";
 import { changeRoom } from "./room/changeRoom.ts";
+import { resetRound, startTask, stepRound } from "./round/round.ts";
 import { clearScale, putOn, takeOff } from "./scale/scale.ts";
 import type { Blocker, EffectHandlers } from "./types.ts";
 
@@ -57,4 +59,11 @@ export const HANDLERS: EffectHandlers = {
   // Sanduhr (FA-E-65)
   startClock,
   stopClock,
+  // Brett (FA-E-68), board/board.ts
+  openBoard,
+  resetBoard,
+  // Schrittrunde (FA-E-71, FA-E-72)
+  startTask,
+  stepRound,
+  resetRound,
 };

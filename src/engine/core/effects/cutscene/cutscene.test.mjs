@@ -47,7 +47,7 @@ function content() {
     rooms: new Map([["r", { def, svg: "", file: "content/rooms/r/room.json" }]]),
     characters: new Map([character("figur-a"), character("figur-b", { winken })]),
     items: new Map(), dialogs: new Map(),
-    clocks: new Map(), cutscenes: new Map([
+    clocks: new Map(), rounds: new Map(), cutscenes: new Map([
       cutscene("haupt", HAUPT), cutscene("innen", INNEN),
       cutscene("selbst", [{ type: "setFlag", flag: "a" }, { type: "startCutscene", cutscene: "selbst" }, { type: "setFlag", flag: "b" }]),
       cutscene("ende", [{ type: "wait", ms: 100 }, { type: "endGame" }, { type: "setFlag", flag: "nie" }]),

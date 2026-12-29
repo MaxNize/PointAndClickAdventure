@@ -27,6 +27,13 @@ const openBook = z.strictObject({ type: z.literal("openBook"), book: id });
 /** Sanduhr (FA-E-65): mit voller Zeit beginnen, endgültig anhalten */
 const startClock = z.strictObject({ type: z.literal("startClock"), clock: id });
 const stopClock = z.strictObject({ type: z.literal("stopClock"), clock: id });
+/** Brett (FA-E-68) öffnen, wartet, bis es zu ist und seine Folgen fertig sind. Alles darauf zurück an den Anfang */
+const openBoard = z.strictObject({ type: z.literal("openBoard"), board: id });
+const resetBoard = z.strictObject({ type: z.literal("resetBoard"), board: id });
+/** Schrittrunde (FA-E-71, FA-E-72): eine Aufgabe öffnen, alle Figuren einen Schritt weiter, zurück an den Anfang */
+const startTask = z.strictObject({ type: z.literal("startTask"), round: id, task: id });
+const stepRound = z.strictObject({ type: z.literal("stepRound"), round: id });
+const resetRound = z.strictObject({ type: z.literal("resetRound"), round: id });
 const endGame = z.strictObject({ type: z.literal("endGame") });
 
 /** Ziel ist entweder ein Punkt (`x`, `y`) oder ein Hotspot, nie beides. */
@@ -46,7 +53,8 @@ const walkTo = z
 const simpleEffects = [
   say, setFlag, clearFlag, addItem, removeItem, pickUp, walkTo, face,
   playAnimation, changeRoom, startDialog, startCutscene, wait, endGame, advance, resetCounter,
-  putOn, takeOff, clearScale, openBook, startClock, stopClock,
+  putOn, takeOff, clearScale, openBook, startClock, stopClock, openBoard, resetBoard,
+  startTask, stepRound, resetRound,
 ] as const;
 
 type SimpleEffect = z.infer<(typeof simpleEffects)[number]>;

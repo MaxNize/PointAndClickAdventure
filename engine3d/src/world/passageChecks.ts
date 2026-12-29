@@ -16,7 +16,7 @@ export function halfDoors(room: Room3D, exits: readonly (readonly [string, Hotsp
   return exits.filter(([h, { exit }]) => !room.doors[h] && !room.passages[exit!.room] && back(exit!.room)).map(([h]) => h);
 }
 
-type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales" | "clocks">;
+type Content = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales" | "clocks" | "boards" | "rounds">;
 const issue = (from: string, to: string, code: string, message: string): Issue => ({ level: "error", code, file: `world3d/${from}/base.json`, path: `passages.${to}`, message });
 
 /** Einträge, die keinen anderen Raum nennen */

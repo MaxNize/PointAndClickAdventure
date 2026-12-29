@@ -1,17 +1,16 @@
-// Kalte Öllampe auf einem Ständer, im Magazin zweimal: gedrehter Fuß, offener Käfig mit Blechdach, darin Tank, Brenner und Docht. Das
-// Glas fehlt längst. Am Docht hängt ein Zettel. Der Docht ist ein eigener Knoten. Ursprung: Mitte der Standfläche, Schauseite +Z.
-import type { BufferGeometry } from "three";
+// Öllampe auf einem Ständer, im Magazin zweimal: gedrehter Fuß, offener Käfig mit Blechdach, darin Tank, Brenner, Docht und eine klein
+// gedrehte Flamme. Das Glas fehlt längst. Docht und Flamme sind eigene Knoten. Ursprung: Mitte der Standfläche, Schauseite +Z.
+import type { BufferGeometry, Object3D } from "three";
 import { cast, nuts } from "../kit/fittings.ts";
 import { defineAsset } from "../kit/index.ts";
-import { sheet } from "../kit/ink.ts";
-import { handwritten } from "../kit/signs.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { AssetDef, Kit } from "../kit/types.ts";
 
 /** Höhen in Metern: Teller unter dem Tank, Austritt des Dochts, Dachrand */
 export const LAMP = { plate: 1.575, wick: 1.728, roof: 1.865, half: 0.088 } as const;
-export type LampSpec = { id: string; hotspot: string; wick: string; /** Zeilen auf dem Zettel */ note: readonly string[]; /** Größe des Zettels */ paper: V2; /** Schieflage von Zettel und Dach in Grad */ tilt: number; dent: number };
+export type LampSpec = { id: string; hotspot: string; wick: string; flame: string; /** So tief ist das Dach vorn eingedrückt */ dent: number };
 
+const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow = value; return o; };
 const own = (g: BufferGeometry): BufferGeometry => { g.userData.painted = true; return g; };
 const dusty = (kit: Kit, g: BufferGeometry, much = 0.6): BufferGeometry => own(kit.paint(g, { dirt: much, tone: 0.25, where: ([x, , z], n) => Math.max(0, n[1]) * (0.5 + kit.noise(x * 40, z * 40, 2) * 0.7) }));
 
@@ -44,16 +43,8 @@ function burner(kit: Kit): BufferGeometry[] {
   const cap = kit.place(kit.lathe([[0, 0], [0.011, 0], [0.011, 0.007], [0.004, 0.01], [0, 0.01]], { segments: 12, bevel: 0 }), { at: [-0.047, y + 0.083, 0.02], rotate: [22, 0, 40] });
   return [tank, neck, ...crown, ...wheel, cap].map((g) => dusty(kit, kit.paint(g, { tone: -0.35, wear: 0.15, dirt: 0.3, where: (p) => 0.5 + kit.noise(p[0] * 25, p[1] * 25, p[2] * 25) * 0.6 }), 0.55));
 }
-/** Zettel am Faden: ein Loch oben, die Ecken rollen sich */
-function note(kit: Kit, { note: lines, paper: [w, h], tilt, id }: LampSpec): { paper: BufferGeometry[]; ink: BufferGeometry[] } {
-  const card = sheet(w, h, 0.0008, 16, 10), size = 0.0185, step = 0.036, curl = (x: number, y: number) => 0.012 * (2 * Math.abs(x) / w) ** 3 * (0.4 + (0.5 - y / h) * 0.9) + 0.002 * Math.sin(x * 40 + y * 25);
-  const write = lines.map((text, i) => handwritten(kit, { text, at: [0, (lines.length - 1) * step * 0.5 - i * step - size * 0.62], size }, 0.001, 0.0013));
-  const hang = (g: BufferGeometry): BufferGeometry => { const bent = kit.deform(g, (p) => { p.z += curl(p.x, p.y); }); return own(kit.place(kit.place(bent, { at: [0, -h / 2 - 0.008, 0] }), { at: [0, LAMP.wick - 0.012, 0.128], rotate: [-4, 0, tilt] })); };
-  const thread = kit.tube([[0, LAMP.wick + 0.012, 0], [0.002, LAMP.wick + 0.016, 0.012], [0.004, LAMP.wick + 0.004, 0.09], [0, LAMP.wick - 0.024, 0.1295], [0, LAMP.wick - 0.03, 0.1285]], 0.0011, { radial: 5 });
-  const knot = kit.place(kit.lathe([[0, -0.003], [0.0105, -0.002], [0.0105, 0.002], [0, 0.003]], { segments: 10, bevel: 0 }), { at: [0, LAMP.wick + 0.012, 0] });
-  kit.paint(card, { tone: 0.1, dirt: 0.05 }); kit.paint(card, { tone: -0.2, dirt: 0.25, where: ([x, y]) => Math.max(0, Math.max(Math.abs(x) / w, Math.abs(y) / h) * 2 - 0.86) * 3 * kit.noise(x * 60, y * 60, id.length) });
-  return { paper: [hang(card), own(kit.paint(thread, { tone: 0.2 })), own(kit.paint(knot, { tone: 0.1 }))], ink: write.map(hang) };
-}
+/** Flamme in Ruhe, gut zwei Zentimeter hoch. Unten sitzt sie auf dem Docht. */
+const flameOf = (kit: Kit): BufferGeometry => kit.place(kit.lathe([[0, -0.004], [0.0045, 0], [0.0068, 0.006], [0.0058, 0.013], [0.0026, 0.021], [0, 0.027]], { segments: 14 }), { at: [0.002, 0, 0] });
 
 export function lampOf(spec: LampSpec): AssetDef {
   return defineAsset({
@@ -61,10 +52,10 @@ export function lampOf(spec: LampSpec): AssetDef {
     budget: { triangles: 12000, size: [0.27, 1.95, 0.27], tolerance: 0.05 },
     build(kit) {
       kit.ambient({ distance: 0.08, detail: 0, ground: true, wall: false });
-      const { paper, ink } = note(kit, spec), wick = kit.paint(kit.tube([[0, LAMP.wick - 0.012, 0], [0, LAMP.wick + 0.016, 0], [0.003, LAMP.wick + 0.026, 0]], 0.0062, { radial: 8 }), { tone: -0.9, dirt: 0.6 });
-      const iron = kit.mesh(kit.merge([...stand(kit), ...cage(kit, spec.dent)]), "gusseisen"), brass = kit.mesh(kit.merge(burner(kit)), "messing"), light = [kit.mesh(kit.merge(paper), "papier"), kit.mesh(kit.merge(ink), "tafel")];
-      for (const mesh of light) mesh.userData.castShadow = false;
-      return kit.group(iron, brass, ...light, kit.pivot(spec.wick, [0, 0, 0], kit.mesh(own(wick), "stoff", { castShadow: false })), kit.hotspot(spec.hotspot, kit.place(kit.bevelBox(0.3, 0.42, 0.3, { bevel: 0, rim: 0 }), { at: [0, 1.75, 0] })));
+      const wick = kit.paint(kit.tube([[0, LAMP.wick - 0.012, 0], [0, LAMP.wick + 0.016, 0], [0.003, LAMP.wick + 0.026, 0]], 0.0062, { radial: 8 }), { tone: -0.9, dirt: 0.6 });
+      const iron = kit.mesh(kit.merge([...stand(kit), ...cage(kit, spec.dent)]), "gusseisen"), brass = kit.mesh(kit.merge(burner(kit)), "messing");
+      return kit.group(iron, brass, kit.pivot(spec.wick, [0, 0, 0], kit.mesh(own(wick), "stoff", { castShadow: false })),
+        kit.pivot(spec.flame, [0, LAMP.wick + 0.024, 0], glow(kit.mesh(flameOf(kit), "leuchten-flamme", { castShadow: false }), 0)), kit.hotspot(spec.hotspot, kit.place(kit.bevelBox(0.3, 0.42, 0.3, { bevel: 0, rim: 0 }), { at: [0, 1.75, 0] })));
     },
   });
 }

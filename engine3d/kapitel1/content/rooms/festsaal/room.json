@@ -1688,27 +1688,49 @@
         "y": 520
       },
       "visibleIf": {
-        "all": [
-          {
-            "flag": "k1.s2.w20"
-          },
-          {
-            "flag": "rettung.fortuna"
-          }
-        ]
+        "flag": "k1.s2.w20"
       },
       "verbs": {
         "look": [
           {
-            "type": "say",
-            "text": "Kupfer. Er steht beim Kuchen und wettet auf das letzte Stück."
+            "type": "if",
+            "cond": {
+              "flag": "rettung.fortuna"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Kupfer. Er steht beim Kuchen und wettet auf das letzte Stück."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Kupfer. Er steht beim Kuchen. Er nimmt das Stück, das am nächsten liegt."
+              }
+            ]
           }
         ],
         "talk": [
           {
-            "type": "say",
-            "text": "Wetten, ich zahl dir das zurück? Nächstes Jahr. Oder das danach.",
-            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+            "type": "if",
+            "cond": {
+              "flag": "rettung.fortuna"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Wetten, ich zahl dir das zurück? Nächstes Jahr. Oder das danach.",
+                "speaker": "fortuna-cuprum-schueler-mit-schulden"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Hier, was ich dir schulde. Ich habe verloren. Das ist in Ordnung.",
+                "speaker": "fortuna-cuprum-schueler-mit-schulden"
+              }
+            ]
           }
         ]
       }
@@ -1723,12 +1745,71 @@
         "y": 560
       },
       "visibleIf": {
+        "flag": "k1.s2.w20"
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "rettung.semper"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Faden. Er hat zwei Teller. Einer ist für Cautus."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Faden. Er hat einen Teller. Er hält ihn sehr gerade."
+              }
+            ]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "flag": "rettung.semper"
+            },
+            "then": [
+              {
+                "type": "say",
+                "text": "Wir bringen Cautus auch ein Stück. Wir haben extra gefragt, was drin ist.",
+                "speaker": "semper-filum-freund-des-verletzten"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Cautus Corium. Verletzt in Woche sechs. Es geht ihm gut, nehme ich an.",
+                "speaker": "semper-filum-freund-des-verletzten"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "plus-argentum-schulbully",
+      "x": 870,
+      "y": 585,
+      "facing": "right",
+      "walkTo": {
+        "x": 900,
+        "y": 650
+      },
+      "visibleIf": {
         "all": [
           {
             "flag": "k1.s2.w20"
           },
           {
-            "flag": "rettung.semper"
+            "not": {
+              "flag": "rettung.plus"
+            }
           }
         ]
       },
@@ -1736,14 +1817,55 @@
         "look": [
           {
             "type": "say",
-            "text": "Faden. Er hat zwei Teller. Einer ist für Cautus."
+            "text": "Silber. Er macht jedem Platz, der vorbeikommt. Auch mir."
           }
         ],
         "talk": [
           {
             "type": "say",
-            "text": "Wir bringen Cautus auch ein Stück. Wir haben extra gefragt, was drin ist.",
-            "speaker": "semper-filum-freund-des-verletzten"
+            "text": "Es war mir ein Vergnügen. Auf Wiedersehen. Wie heißt du?",
+            "speaker": "plus-argentum-schulbully"
+          }
+        ]
+      }
+    },
+    {
+      "character": "placere-mel-schleimer",
+      "x": 440,
+      "y": 620,
+      "facing": "right",
+      "walkTo": {
+        "x": 600,
+        "y": 660
+      },
+      "visibleIf": {
+        "all": [
+          {
+            "flag": "k1.s2.w20"
+          },
+          {
+            "not": {
+              "flag": "rettung.placere"
+            }
+          }
+        ]
+      },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Honig. Er steht neben den Gesprächen und nickt mit."
+          }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Mir geht es nicht gut."
+          },
+          {
+            "type": "say",
+            "text": "Nicht gut. Haha. Nicht gut.",
+            "speaker": "placere-mel-schleimer"
           }
         ]
       }

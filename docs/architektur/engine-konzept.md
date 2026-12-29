@@ -55,6 +55,8 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `inspect(item)` | Inventar-Gegenstand ansehen: Die Spielfigur sagt seine Beschreibung |
 | `read(item)` | Buch aus dem Inventar aufschlagen (FA-E-78) |
 | `turnPage(by)` / `closeBook()` | im offenen Buch blättern, es schließen (FA-E-78) |
+| `place(piece, place)` / `turnPiece(piece, by)` | Stück auf dem offenen Brett legen (`null`: daneben), um einen Schritt drehen (FA-E-62, FA-E-68) |
+| `confirmBoard()` / `closeBoard()` | die Lage auf dem Brett werten, das Brett weglegen (FA-E-68) |
 | `craft(recipe)` | Alchemiegegenstand aus einem freigeschalteten Rezept herstellen (FA-G-01) |
 | `choose(option)` | Dialogoption wählen |
 | `skip(line?)` | Sprechtext oder Zwischensequenz überspringen. Mit `line: true` endet auch in einer Zwischensequenz nur der laufende Sprechtext |
@@ -113,7 +115,7 @@ Im Entwicklungs-Build hängt die Engine die Laufzeit als `window.__engine` an, f
 
 **Gegenstände anwenden und kombinieren (FA-E-14, FA-E-15):** Die Befehle stehen in `core/interaction/items/`. `useItem` läuft über denselben Anlaufweg wie `interact` und startet dann den Eintrag des Einsatzorts (`useItem` am Hotspot, `give` an der Figur) oder den Standardtext. `combine` und `inspect` starten sofort. Die Menüs liefern reine Funktionen: `inventoryMenu` (Ansehen, Kombinieren mit … ab zwei Gegenständen, Benutzen mit …), `itemPicks` (Gegenstands-Auswahl in Inventar-Reihenfolge) und `heldClickCommand` (Klick mit Gegenstand in der Hand). „Gegenstand benutzen …“ und „Kombinieren mit …“ tauschen die Einträge im selben Menü gegen die Auswahl mit Icon. `render/ItemActions/` hält das Inventar-Menü und den Gegenstand in der Hand (`data-held` am Inventar-Eintrag).
 
-Solange ein Skript läuft (`runtime.busy`), lehnt der Kern jeden Befehl außer denen in `ALLOWED_WHILE_BUSY` (`skip`, `choose`, `turnPage`, `closeBook`) mit `command.busy` ab. Die Darstellung zeigt das nicht als Fehler an. `save` und `load` prüfen den Ruhezustand selbst (`CHECK_REST_THEMSELVES`) und melden `save.busy` bzw. `load.busy`, das zeigt die Darstellung an (FA-E-21, NF-V-03).
+Solange ein Skript läuft (`runtime.busy`), lehnt der Kern jeden Befehl außer denen in `ALLOWED_WHILE_BUSY` (`skip`, `choose`, `turnPage`, `closeBook`, `place`, `turnPiece`, `confirmBoard`, `closeBoard`) mit `command.busy` ab. Die Darstellung zeigt das nicht als Fehler an. `save` und `load` prüfen den Ruhezustand selbst (`CHECK_REST_THEMSELVES`) und melden `save.busy` bzw. `load.busy`, das zeigt die Darstellung an (FA-E-21, NF-V-03).
 
 **Sprechtext (FA-E-18):** Der Effekt `say` (`core/speech/`) meldet `say { actor, character, text, durationMs, textColor }` und hält die Effektliste für max(`text.minMs`, Zeichenzahl × `text.msPerChar`) an. Eine Uhr: Nur der Blocker zählt die Restdauer herunter, daraus enden Liste, `talk` und Textblase im selben `tick` (`sayEnded { actor }`). `render/SpeechBubble/` zeigt die Blase über dem Kopf (Fußpunkt minus `height` mal Tiefenskalierung, `speechPoint` im Kern), ohne eigenen Timer. Ein Linksklick während des Texts schickt `skip`: Der Läufer ruft `Blocker.skip()` und macht sofort weiter.
 
@@ -186,6 +188,8 @@ Die Formate im Detail regelt der [Asset-Vertrag](asset-vertrag/README.md).
 | Handlungszähler | `content/counters/<id>.json` (Stationen, Figur, Effekte an der letzten Station) | Effekt `advance` am Ende einer zählenden Handlung (`core/effects/counter/`). Den Stand halten Flags `counter.<id>.<n>`, die der Kern setzt (`core/state/counters.ts`, FA-E-69) |
 | Waage | `content/scales/<id>.json` (Zielwert, Werte der Gegenstände, Effekte bei Gleichstand und bei zu viel) | Effekte `putOn`, `takeOff` und `clearScale` (`core/effects/scale/`). Den Stand halten Flags `scale.<id>.…`, die der Kern setzt (`core/state/scales.ts`, FA-E-67). Die Summe liest die Darstellung mit `readGauge` (`core/state/gauges.ts`) |
 | Lesbares Buch | `content/books/<id>.json` (Titel, Startseite, Seiten mit Text), dazu `book` in `item.json` | Effekt `openBook`, Befehle `read`, `turnPage` und `closeBook` (`core/books/book.ts`, FA-E-78). Anzeige: `render/ReadingBook/` |
+| Brett | `content/boards/<id>.json` (Stücke, Plätze, Lösung, Effekte für richtig, falsch und gescheitert) | Effekte `openBoard` und `resetBoard`, Befehle `place`, `turnPiece`, `confirmBoard` und `closeBoard` (`core/board/`, FA-E-62, FA-E-68, FA-E-70). Den Stand halten Flags `board.<id>.…`, die der Kern setzt (`core/state/boards.ts`). Anzeige: `render/Board/` |
+| Schrittrunde | `content/rounds/<id>.json` (Weg oder Wächter mit Kreisen, Aufgaben, Effekte) | Effekte `startTask`, `stepRound` und `resetRound` (`core/effects/round/`), Regeln ohne Laufzeit in `core/rounds/`, Entdecken in `core/runtime/watch.ts` (FA-E-71, FA-E-72). Den Stand halten Flags `round.<id>.…`, die der Kern setzt (`core/state/rounds.ts`). Die Plätze der Figuren ergänzt das Laden (`core/content/roundPlaces.ts`) |
 | Sanduhr | `content/clocks/<id>.json` (Zeit, Effekte beim Ablauf) | Effekte `startClock` und `stopClock` (`core/effects/clock/`), Zeit und Ablauf in `core/runtime/clocks.ts` (FA-E-65) |
 | Animation | `animations.json` je Figur, mindestens `idle`, `walk`, `talk`. Keyframes wenden Rotation, Verschiebung, Skalierung und Deckkraft auf benannte Teile an. | GSAP spielt sie ab |
 | Dialog | `content/dialogs/<id>.json` | Effekt `startDialog` |

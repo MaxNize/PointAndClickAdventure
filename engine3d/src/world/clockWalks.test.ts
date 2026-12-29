@@ -16,7 +16,7 @@ function contentOf(use: Record<string, object[]>, elapsed: object[] = [go("b")],
   const room = (id: string) => [id, { def: { id, hotspots: { h: { verbs: { use: use[id] ?? [] } } } } }] as const;
   return {
     rooms: new Map(["a", "b", "c", "d"].map(room)), dialogs: new Map(), items: new Map(), counters: new Map(), characters: new Map(), scales: new Map(),
-    cutscenes: new Map([["s", { steps }], ["leer", { steps: [] }]]), clocks: new Map([["glas", { def: { id: "glas", seconds: 60, elapsed } }]]),
+    cutscenes: new Map([["s", { steps }], ["leer", { steps: [] }]]), boards: new Map(), rounds: new Map(), clocks: new Map([["glas", { def: { id: "glas", seconds: 60, elapsed } }]]),
   } as unknown as ContentIndex;
 }
 

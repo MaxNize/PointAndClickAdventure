@@ -9,6 +9,8 @@
     "scales": ["fassdeckel"],
     "books": ["hausordnung"],
     "clocks": ["schild"],
+    "boards": ["schautafel"],
+    "rounds": ["probegang"],
     "characters": ["lio", "kolben", "hubert"],
     "items": ["oelkanne", "zahnrad", "zahnrad-geoelt", "siegel", "splitter", "funkenpulver"]
   },

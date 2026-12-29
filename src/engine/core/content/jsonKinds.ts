@@ -1,7 +1,6 @@
-// Inhaltsarten, die nur aus einer JSON-Datei bestehen (`content/<ordner>/<id>.json`), und ihr Platz im Index. Eine weitere Art ist
-// ein Eintrag in `JSON_KINDS`, dazu Schema (schema/index.ts), Pfad (paths.ts) und die Map im `ContentIndex` (load.ts).
-import type { Book, ClockDef, ContentOf, Counter, Recipe, Scale } from "../schema/index.ts";
-import type { ContentIndex } from "./load.ts";
+// Inhaltsarten, die nur aus einer JSON-Datei bestehen (`content/<ordner>/<id>.json`). Eine weitere Art ist ein Eintrag in `JSON_KINDS`
+// und ihr Schema (schema/index.ts). Pfad (paths.ts), Laden und die Map im Index (load.ts) entstehen daraus.
+import type { Board, Book, ClockDef, ContentOf, Counter, Recipe, Round, Scale } from "../schema/index.ts";
 
 /** Rezept (FA-G-01): geprüfte recipes/<id>.json. */
 export type RecipeEntry = { def: Recipe; file: string };
@@ -13,13 +12,17 @@ export type ScaleEntry = { def: Scale; file: string };
 export type BookEntry = { def: Book; file: string };
 /** Sanduhr (FA-E-65): geprüfte clocks/<id>.json. */
 export type ClockEntry = { def: ClockDef; file: string };
+/** Brett (FA-E-62, FA-E-68, FA-E-70): geprüfte boards/<id>.json. */
+export type BoardEntry = { def: Board; file: string };
+/** Schrittrunde (FA-E-71, FA-E-72): geprüfte rounds/<id>.json. */
+export type RoundEntry = { def: Round; file: string };
 
-export type JsonKind = "recipe" | "counter" | "scale" | "book" | "clock";
+/** Art → Ordner unter content/. Die Map im `ContentIndex` heißt wie der Ordner. */
+export const JSON_KINDS = { recipe: "recipes", counter: "counters", scale: "scales", book: "books", clock: "clocks", board: "boards", round: "rounds" } as const;
 
-export const JSON_KINDS: { readonly [K in JsonKind]: (content: ContentIndex) => Map<string, { def: ContentOf<K>; file: string }> } = {
-  recipe: (content) => content.recipes,
-  counter: (content) => content.counters,
-  scale: (content) => content.scales,
-  book: (content) => content.books,
-  clock: (content) => content.clocks,
-};
+export type JsonKind = keyof typeof JSON_KINDS;
+/** Je Ordner eine Map, Schlüssel ist die ID, in Dateireihenfolge. Die Reihenfolge der Rezepte im Buch gibt `page` vor (recipes/book.ts). */
+export type JsonMaps = { [K in JsonKind as (typeof JSON_KINDS)[K]]: Map<string, { def: ContentOf<K>; file: string }> };
+
+export const JSON_KIND_NAMES = Object.keys(JSON_KINDS) as readonly JsonKind[];
+export const emptyJsonMaps = (): JsonMaps => Object.fromEntries(Object.values(JSON_KINDS).map((folder) => [folder, new Map()])) as unknown as JsonMaps;

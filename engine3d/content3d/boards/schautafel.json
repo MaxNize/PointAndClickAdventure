@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "schautafel",
+  "pieces": {
+    "karte-rennen": { "text": "Wegrennen." },
+    "karte-lesen": { "text": "Schild lesen." },
+    "karte-ziehen": { "text": "Hebel ziehen." }
+  },
+  "places": [{ "id": "erstens" }, { "id": "zweitens" }, { "id": "drittens" }],
+  "solution": {
+    "erstens": { "piece": "karte-lesen" },
+    "zweitens": { "piece": "karte-ziehen" },
+    "drittens": { "piece": "karte-rennen" }
+  },
+  "after": "prefix",
+  "solved": [{ "type": "say", "text": "Lesen, ziehen, rennen. So steht es auch in der Dienstanweisung." }],
+  "wrong": [{ "type": "say", "text": "Nein. In dieser Reihenfolge gibt es Verletzte." }]
+}

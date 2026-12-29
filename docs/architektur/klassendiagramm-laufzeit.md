@@ -44,10 +44,16 @@ classDiagram
         animating: Map Akteur zu Animation
         cutscenes: string[]
         clocks: Map Sanduhr zu ClockRun, flüchtig
+        board?: OpenBoard, flüchtig (FA-E-68)
+        spotted?: Schrittrunde, flüchtig (FA-E-71)
     }
     class clocks {
         <<Funktion>>
         core/runtime/clocks.ts, Zeit und Ablauf der Sanduhren (FA-E-65)
+    }
+    class watch {
+        <<Funktion>>
+        core/runtime/watch.ts, Entdecken in der Schrittrunde (FA-E-71)
     }
     class OpenDialog {
         <<type>>
@@ -101,12 +107,13 @@ classDiagram
         dialogOpened, dialogOptions, dialogClosed
         cutsceneStarted, cutsceneEnded mit skipped
         approachDropped, bookOpened, pageTurned, bookClosed
+        boardOpened, boardClosed
         startedAt: start (FA-DEV-13, FA-DEV-14)
         error: RuntimeError
     }
     class Command {
         <<Zod>>
-        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, read, turnPage, closeBook, save, load
+        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, read, turnPage, closeBook, place, turnPiece, confirmBoard, closeBoard, save, load
         point: Point, bei interact target und verb, bei exit target, bei choose option
         useItem item und target, combine a ≠ b, inspect item, craft recipe
     }
@@ -158,11 +165,12 @@ classDiagram
 
     Runtime *-- GameState
     Runtime ..> clocks : am Ende von tick
+    Runtime ..> watch : nach jeder Bewegung und Änderung
     Runtime *-- EventBus
     Runtime ..> ContentIndex : createRuntime liest
     Runtime ..> Command : dispatch prüft
     Runtime ..> CommandContext : je Befehl
-    CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip und choose
+    CommandContext ..> ALLOWED_WHILE_BUSY : busy, sonst command.busy, Liste skip, choose, Befehle an Buch und Brett
     CommandContext ..> SavedState : save prüft Ruhezustand (sonst save.busy) und Inhalt (checkSavedState, state.*), schreibt in saveStore
     GameState ..> SavedState : toSavedState, Inventar in Inventar-Reihenfolge
     CommandContext ..> SavedState : load im Ruhezustand, sonst load.busy, prüft (state.*), übernimmt, meldet zuletzt roomEntered

@@ -21,6 +21,7 @@ const KIND_BY_HEADING = {
   "waage.md#Aufbau": "scale",
   "buch.md#Aufbau": "book",
   "sanduhr.md#Aufbau": "clock",
+  "schrittrunde.md#Aufbau": "round",
   "gegenstand.md#Gegenstand": "item",
   "gegenstand.md#Rezept": "recipe",
   "prop.md#prop.json": "prop",

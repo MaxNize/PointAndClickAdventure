@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { baseOf, GAMES, gameDirs, gameNamed, gameOf, refuseDraft, roomClashes } from "./games.mjs";
+import { GAMES, gameDirs, gameNamed, gameOf, levelsOf, refuseDraft, roomClashes, stackOf } from "./games.mjs";
 import { viteCall } from "../spiel.mjs";
 
 const temp = (t) => { const root = fs.mkdtempSync(path.join(os.tmpdir(), "spiele-")); t.after(() => fs.rmSync(root, { recursive: true })); return root; };
@@ -71,9 +71,26 @@ test("FA-E-52: Zu fremdem Inhalt gehört auch das Grundspiel einer Schicht nicht
   assert.ok(blocks);
 });
 
-test("FA-E-52: Eine Schicht liegt nur über einem ganzen Spiel, das es gibt", () => {
-  const games = { unten: { title: "Unten" }, mitte: { over: "unten" }, oben: { over: "mitte" } };
-  assert.deepEqual([baseOf(games.unten, games), baseOf(games.mitte, games)], [undefined, { id: "unten", title: "Unten" }]);
-  assert.throws(() => baseOf(games.oben, games), /^Error: game\.layer-nested: „mitte“ ist selbst eine Schicht über „unten“/);
-  assert.throws(() => baseOf({ over: "prolog" }), /^Error: game\.unknown/);
+test("FA-E-52: Ein Stapel nennt das unterste Spiel zuerst und hat höchstens drei Ebenen", () => {
+  const games = { unten: { title: "Unten" }, mitte: { over: "unten" }, oben: { over: "mitte" }, darueber: { over: "oben" } }, ids = (id) => stackOf({ id, ...games[id] }, games).map((g) => g.id);
+  assert.deepEqual([ids("unten"), ids("mitte"), ids("oben")], [["unten"], ["unten", "mitte"], ["unten", "mitte", "oben"]]);
+  assert.deepEqual(stackOf({ id: "mitte", ...games.mitte }, games)[0], { id: "unten", title: "Unten" });
+  assert.throws(() => ids("darueber"), { message: "game.layer-depth: „darueber“ über „oben“ über „mitte“ über „unten“ sind mehr als 3 Spiele übereinander" });
+  assert.throws(() => stackOf({ over: "prolog" }), /^Error: game\.unknown/);
+});
+
+test("FA-E-52: Liegen Spiele im Kreis übereinander, ist das ein Fehler", () => {
+  const games = { a: { over: "b" }, b: { over: "a" }, selbst: { over: "selbst" } }, from = (id) => () => stackOf({ id, ...games[id] }, games);
+  assert.throws(from("a"), /^Error: game\.layer-loop: „a“ über „b“ über „a“ liegt im Kreis/);
+  assert.throws(from("selbst"), /^Error: game\.layer-loop: „selbst“ über „selbst“/);
+  assert.throws(() => stackOf({ over: "a" }, games), /^Error: game\.layer-loop: „dieses Spiel“ über „a“ über „b“ über „a“/);
+});
+
+test("FA-E-52: Jede Ebene außer der untersten bringt den Text ihrer schicht.json mit, fehlt sie, steht nur ihr Pfad da", (t) => {
+  const root = temp(t), game = { content: "probe/content", world: "probe/world3d", over: "kapitel1" };
+  fs.mkdirSync(path.join(root, "probe"));
+  fs.writeFileSync(path.join(root, "probe/schicht.json"), "{}");
+  assert.deepEqual(levelsOf(game, root).map((l) => l.layer), [undefined, { file: "kapitel1/schicht.json" }, { file: "schicht.json", text: "{}" }]);
+  assert.deepEqual(levelsOf(game, root).map((l) => l.content), ["hauptspiel/content", "kapitel1/content", "probe/content"]);
+  assert.deepEqual(levelsOf(gameNamed("demo"), root), [{ content: "content3d", world: "world3d" }]);
 });

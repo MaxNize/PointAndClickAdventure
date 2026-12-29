@@ -5,14 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { formatJson } from "./formatJson.mjs";
+import { DeriveError, position, sameKeys } from "./deriveError.mjs";
+import { applyRounds } from "./deriveRounds.mjs";
 
-/** Abbruch mit stabilem Code, `${code} ${datei}: ${meldung}`. */
-export class DeriveError extends Error {
-  constructor(code, file, message) {
-    super(`${code} ${file}: ${message}`);
-    this.code = code;
-  }
-}
+export { DeriveError };
 
 /** "hotspots.hotspot-fass.verbs.look[0].text" → ["hotspots", "hotspot-fass", "verbs", "look", 0, "text"] */
 export const parsePath = (p) => [...p.matchAll(/([^.[\]]+)|\[(\d+)\]/g)].map((m) => (m[2] === undefined ? m[1] : Number(m[2])));
@@ -88,16 +84,6 @@ function addHotspots(json, texts, list) {
   }
 }
 
-const position = ([x, y]) => ({ x, y });
-
-/** Verlangt, dass Raum und Grundriss dieselben Namen führen. */
-function sameKeys(file, what, inRoom, inPlan) {
-  const missing = inRoom.filter((k) => !inPlan.includes(k));
-  if (missing.length) throw new DeriveError("grundriss.missing", file, `${what} ohne Eintrag in grundriss.json: ${missing.join(", ")}`);
-  const extra = inPlan.filter((k) => !inRoom.includes(k));
-  if (extra.length) throw new DeriveError("grundriss.unknown", file, `${what} in grundriss.json, aber nicht im Raum: ${extra.join(", ")}`);
-}
-
 function applyGeometry(room, plan, file) {
   if (!plan) throw new DeriveError("grundriss.missing", file, `Raum „${room.id}“ fehlt in grundriss.json`);
   sameKeys(file, "Hotspots", Object.keys(room.hotspots ?? {}), Object.keys(plan.hotspots));
@@ -149,6 +135,7 @@ export function deriveContent({ source, own = new Map(), overlay, plan }) {
     if (id !== undefined) applyWalks(json.get(file), plan.sequenzen[id] ?? { walkTo: [] }, file);
   }
   for (const id of Object.keys(plan.sequenzen)) if (!json.has(`cutscenes/${id}.json`)) throw new DeriveError("grundriss.unknown", `cutscenes/${id}.json`, "Zwischensequenz steht in grundriss.json, aber nicht in content3d");
+  applyRounds(json, plan.runden);
   for (const [file, value] of json) out.set(file, formatJson(value));
   return new Map([...out].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
