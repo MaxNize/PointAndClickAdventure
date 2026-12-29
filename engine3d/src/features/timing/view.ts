@@ -1,4 +1,4 @@
-// Bild der Zeitspiele eines Raums (FA-E-63, FA-E-64): Es liest nur, was der Kern gerade spielt, und führt Kamera, Phasen, Dampf und das
+// Bild der Zeitspiele eines Raums (FA-E-63, FA-E-64, FA-E-66): Es liest nur, was der Kern gerade spielt, und führt Kamera, Phasen, Dampf und das
 // Aussehen danach. Was wo steht, sagt `timings` in der szenen.json des Raums (docs/vertrag/zeitspiel.md).
 import type { Object3D } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
@@ -9,9 +9,10 @@ import type { StirAct, TimingView } from "../../world/timingSchema.ts";
 import type { Desk } from "../director/desk.ts";
 import { createTimingCamera } from "./camera.ts";
 import { LOOKS } from "./looks/index.ts";
+import { boilMark } from "./looks/kettle/heatLook.ts";
 import type { Look } from "./looks/look.ts";
 import { createPassage } from "./passage.ts";
-import type { Judged, OpenTiming, TimingSource } from "./source.ts";
+import type { Judged, OpenHeat, OpenTiming, TimingSource } from "./source.ts";
 
 type Play = { id: string; spec: TimingView; look: Look; phases: string[] };
 export type ViewContext = Pick<WorldContext, "host" | "stage" | "actor">;
@@ -21,7 +22,10 @@ export function actNow({ stir, acts }: TimingView, { phase, call }: OpenTiming):
   if (!stir || (phase !== "play" && phase !== "solved")) return undefined;
   return phase === "play" && call?.wrong ? acts?.[call.act] : { turnSec: stir.turnSec };
 }
-const marksOf = ({ phase, call }: OpenTiming) => (phase === "play" && call?.wrong ? [phase, call.act] : [phase]);
+function marksOf({ phase, call }: OpenTiming, { brew }: TimingView, heat?: OpenHeat): string[] {
+  const more = phase === "play" && call?.wrong ? call.act : brew && heat && phase !== "boiled" ? boilMark(heat, brew.warn) : undefined;
+  return more === undefined ? [phase] : [phase, more];
+}
 /** So viel früher als der Schlag kam der Klick (s). Die Blase platzt erst auf dem Schlag. */
 const earlyBy = ({ beat, at }: OpenTiming, n: number) => Math.min(0.5, Math.max(0, ((beat?.beats[n]?.at ?? at) - at) / 1000));
 
@@ -35,7 +39,7 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
   for (const [id, spec] of specs) {
     const key = keyOf(spec);
     if (!looks.has(key)) {
-      const look = LOOKS[spec.look]({ node: (name) => room.node(name), library: stage.library(room.id) }, spec.nodes);
+      const look = LOOKS[spec.look]({ node: (name) => room.node(name), library: stage.library(room.id), drives }, spec.nodes, specs.find(([, s]) => s.brew && keyOf(s) === key)?.[1].brew);
       if (!look) console.error(`room3d.timing-node: Zum Zeitspiel „${id}“ fehlen Knoten in „${room.id}“`);
       looks.set(key, look);
     }
@@ -76,14 +80,17 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
     if (play && play.id !== open?.timing) leave();
     if (open) play ??= enter(open.timing);
   };
-  const show = ({ id, spec }: Play, open: OpenTiming, playedSec: number) => {
+  const show = ({ id, spec }: Play, open: OpenTiming, playedSec: number, heat?: OpenHeat) => {
     if (open.phase === "play") camera.approach(spec); else camera.talk(spec);
     camera.update(playedSec);
     // Zuerst die Marken: Ihr Wechsel macht alle Figuren des Raums wieder sichtbar.
-    stage.marks.set(id, marksOf(open));
+    stage.marks.set(id, marksOf(open, spec, heat));
     if (camera.near) clear(spec);
   };
-  const frameOf = ({ id, spec }: Play, open: OpenTiming) => ({ open, spec, act: actNow(spec, open), limit: source.spec(id)?.foam ?? 1, near: camera.near });
+  const frameOf = ({ id, spec }: Play, open: OpenTiming, heat?: OpenHeat) => {
+    const rules = source.spec(id);
+    return { open, spec, heat, act: actNow(spec, open), limit: rules?.foam ?? 1, last: open.round + 1 === rules?.rounds?.length, near: camera.near };
+  };
   /** Das offene Spiel, wenn es in diesem Raum zu sehen ist */
   const current = () => { const { open } = source; return stage.active.id === room.id && open && room.world.timings[open.timing] ? open : undefined; };
   const hit = ({ spec, look }: Play, { round, beat }: Judged) => {
@@ -93,7 +100,8 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
   };
   const judged = (e: Judged) => {
     if (play?.id !== e.timing) return;
-    if (e.verdict === "hit") hit(play, e);
+    if (e.item !== undefined && e.verdict !== "solved") play.look.drop(e.item, e.verdict === "hit" ? "in" : "back", play.spec);
+    else if (e.verdict === "hit") hit(play, e);
     else if (e.verdict !== "solved") play.look.miss(play.spec);
     if (e.verdict === "boiled") play.look.boil();
   };
@@ -102,12 +110,12 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
   return {
     /** Einmal je Bild. Die Zeit kommt nur von der Spieluhr, sie steht im Menü. */
     update() {
-      const open = current(), still = calmMotion(), playedSec = (host.clock - clock) / 1000;
+      const open = current(), still = calmMotion(), playedSec = (host.clock - clock) / 1000, heat = open?.heat;
       clock = host.clock;
       turnTo(open);
-      if (play && open) show(play, open, playedSec);
+      if (play && open) show(play, open, playedSec, heat);
       for (const look of looks.values()) {
-        look?.update({ ...(play && open && play.look === look ? frameOf(play, open) : { limit: 1, near: false }), playedSec, still });
+        look?.update({ ...(play && open && play.look === look ? frameOf(play, open, heat) : { limit: 1, near: false }), playedSec, still });
       }
     },
     reset() { camera.reset(); if (!current()) leave(); },

@@ -2,21 +2,33 @@
 // zusammenpassen. Knoten prüft roomChecks.ts mit allen anderen.
 import type { Room } from "@engine/core/schema/index.ts";
 import type { Timing } from "@engine/core/schema/timing.ts";
+import type { HeatTiming } from "@engine/core/schema/timingHeat.ts";
 import { suggest, type Issue } from "./issues.ts";
 import type { ComposedRoom } from "./room3d.ts";
 import type { Room3D } from "./schema.ts";
 import { markFlag } from "./sceneSchema.ts";
 import type { TimingView } from "./timingSchema.ts";
 
-const nodesOf = ({ nodes: { skin, streaks, foam }, rounds = [] }: TimingView) => [
+const nodesOf = ({ nodes: { skin, streaks, foam }, rounds = [], brew }: TimingView) => [
   ...Object.entries({ skin, streaks, foam }).map(([k, node]) => ({ node, path: `nodes.${k}` })),
   ...rounds.flatMap(({ bubbles }, i) => bubbles.map((node, k) => ({ node, path: `rounds[${i}].bubbles[${k}]` }))),
+  ...(["embers", "unseen"] as const).flatMap((k) => (brew?.[k] ?? []).map((node, i) => ({ node, path: `brew.${k}[${i}]` }))),
 ];
 /** Alle Knoten der Zeitspiele mit Fundstelle, wie `namedNodes` in roomChecks.ts */
 export const timingNodes = ({ timings }: Pick<Room3D, "timings">) => Object.entries(timings).flatMap(([id, view]) => nodesOf(view).map(({ node, path }) => ({ node, key: `timings.${id}`, path: `timings.${id}.${path}` })));
 
-/** Marken, die ein Zeitspiel setzt, als Flags für `when`: welche Liste läuft oder ob gespielt wird, dazu der Fehler, den man gerade sieht */
-export const timingMarks = ({ timings }: Pick<Room3D, "timings">) => Object.entries(timings).flatMap(([id, { acts }]) => ["before", "play", "solved", "boiled", ...Object.keys(acts ?? {})].map((m) => markFlag(id, m)));
+/** Marken, die ein Zeitspiel setzt, als Flags für `when`: welche Liste läuft oder ob gespielt wird, dazu der Fehler, den man gerade sieht, beim Brauen die Stufe des Suds */
+export const timingMarks = ({ timings }: Pick<Room3D, "timings">) => Object.entries(timings).flatMap(([id, { acts, brew }]) => ["before", "play", "solved", "boiled", ...Object.keys(acts ?? {}), ...(brew ? BOILS : [])].map((m) => markFlag(id, m)));
+
+/** Marken beim Brauen: Perlen steigen auf, der Sud wallt. Nie beide zugleich. */
+export const BOILS = ["perlt", "wallt"] as const;
+
+/** Emitter eines Zeitspiels mit Fundstelle */
+const emittersOf = ({ thin = {}, brew }: TimingView): [path: string, name: string][] => [
+  ...Object.keys(thin).map((name): [string, string] => [`thin.${name}`, name]),
+  ...(brew?.fires ?? []).map((name, i): [string, string] => [`brew.fires[${i}]`, name]),
+  ...(brew?.steam === undefined ? [] : [["brew.steam", brew.steam] as [string, string]]),
+];
 
 type Add = (code: string, path: string, message: string) => void;
 
@@ -38,21 +50,30 @@ function checkRefs(room: Room3D, def: Pick<Room, "characters">, view: TimingView
   };
   const phases = Object.keys(room.phases), cycles = cyclesOf(room);
   ref("view", view.view, "cameras", Object.keys(room.cameras));
-  for (const name of Object.keys(view.thin ?? {})) ref(`thin.${name}`, name, "emitters", Object.keys(room.emitters));
+  for (const [path, name] of emittersOf(view)) ref(path, name, "emitters", Object.keys(room.emitters));
   for (const name of Object.keys(view.keys ?? {})) ref(`keys.${name}`, name, "motions (cycle)", [...cycles.keys()]);
   view.quiet?.forEach((p, i) => ref(`quiet[${i}]`, p, "phases", phases));
   view.rounds?.forEach((r, i) => ref(`rounds[${i}].phase`, r.phase, "phases", phases));
   view.hide?.forEach((who, i) => ref(`hide[${i}]`, who, "characters", ["player", ...(def.characters ?? []).map((c) => c.character)], "room3d.actor-unknown"));
 }
 
+/** Beim Brauen: je Flammenstufe eine Stärke, und jede Zutat fällt in einer Form */
+function checkBrew({ brew }: TimingView, { flames, tray }: HeatTiming, add: Add) {
+  if (!brew) { add("room3d.timing-rounds", "brew", "das Zeitspiel ist vom Typ „heat“ und braucht „brew“"); return; }
+  if (brew.sizes.length !== flames.length) add("room3d.timing-rounds", "brew.sizes", `erwartet ${flames.length} Stärken, eine je Flammenstufe, gefunden ${brew.sizes.length}`);
+  const items = tray.map((t) => t.item);
+  for (const item of items) if (!brew.drops[item]) add("room3d.timing-rounds", "brew.drops", `„${item}“ aus dem Zeitspiel fehlt`);
+  for (const item of Object.keys(brew.drops)) if (!items.includes(item)) add("room3d.timing-rounds", `brew.drops.${item}`, `diese Zutat hat das Zeitspiel nicht. ${suggest(item, items)}`);
+}
+
 function checkRules(view: TimingView, timing: Timing, add: Add) {
+  if (timing.kind === "heat") { checkBrew(view, timing, add); return; }
   if (timing.kind === "call") {
     if (!view.acts) { add("room3d.timing-rounds", "rounds", "das Zeitspiel ist vom Typ „call“ und braucht „stir“ und „acts“"); return; }
     const known = Object.keys(view.acts);
     for (const { act } of timing.rounds) if (!known.includes(act)) add("room3d.timing-act", "acts", `„${act}“ aus dem Zeitspiel fehlt. ${suggest(act, known)}`);
     return;
   }
-  if (timing.kind === "heat") { add("room3d.timing-rounds", "", "das Zeitspiel ist vom Typ „heat“ (Brauen), dafür gibt es im Raum noch kein Bild"); return; }
   if (view.rounds?.length !== timing.rounds.length) { add("room3d.timing-rounds", "rounds", `erwartet ${timing.rounds.length} Runden wie im Zeitspiel, gefunden ${view.rounds?.length ?? 0}`); return; }
   timing.rounds.forEach(({ slots }, i) => {
     const beats = slots.split("x").length - 1, bubbles = view.rounds![i]!.bubbles.length;
