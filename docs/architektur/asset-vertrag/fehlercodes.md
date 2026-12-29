@@ -8,10 +8,10 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `content.schema` | Datei verletzt das Zod-Schema (Detail nennt Feld und Erwartung) |
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
-| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, auch wenn kein Raum alle Klickziele (`at`) eines Bretts hat (FA-E-68), zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
+| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, auch wenn kein Raum alle Klickziele (`at`) eines Bretts hat (FA-E-68), oder eine Figur einer Schrittrunde keinen Eintrag in deren Raum (FA-E-71), zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
 | `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
-| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.`, `scale.`, `clock.` oder `board.` beginnt. Diese Flags führt nur die Engine (FA-E-69, FA-E-67, FA-E-65, FA-E-68). Ausnahme: `start.flags` in `schicht.json` |
+| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.`, `scale.`, `clock.`, `board.` oder `round.` beginnt. Diese Flags führt nur die Engine (FA-E-69, FA-E-67, FA-E-65, FA-E-68, FA-E-71). Ausnahme: `start.flags` in `schicht.json` |
 | `content.dir-missing` | Gate-Lauf: `demo/` fehlt oder ist leer, dann prüft `make ci` keine Inhalte (NF-V-01). `content/` darf fehlen, der Schritt meldet es als übersprungen |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
@@ -88,6 +88,14 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `board.incomplete` | Laufzeit: `confirmBoard`, solange auf dem Brett noch etwas fehlt. Kein Fehler wird gezählt, und die Meldung sagt nicht, was fehlt (FA-E-62) |
 | `board.piece-unknown` | Laufzeit: `place` oder `turnPiece` mit einem Stück, das das offene Brett nicht hat. Der Zustand bleibt unverändert (FA-E-68) |
 | `board.place-unknown` | Laufzeit: `place` auf einen Platz, den das offene Brett nicht hat. Der Zustand bleibt unverändert (FA-E-68) |
+| `round.task-unknown` | `startTask` mit einer Aufgabe, die die Schrittrunde nicht hat. Zur Laufzeit läuft die Liste weiter (FA-E-71, FA-E-72) |
+| `round.task-misplaced` | Aufgabe eines Rundgangs an einem unbekannten Punkt oder am Ziel, oder ein Punkt kommt in `path` mehrmals vor (FA-E-72) |
+| `round.task-id-numeric` | Kennung einer Aufgabe nur aus Ziffern. JSON ordnet solche Schlüssel um, dann gilt die Reihenfolge der Datei nicht (FA-E-71, FA-E-72) |
+| `round.unreachable` | Kein Fußweg vom Ausgangsplatz über alle Punkte eines Rundgangs, oder von einem Posten zu einer Aufgabe (FA-E-71, FA-E-72) |
+| `round.figure-invalid` | Figur einer Schrittrunde sitzt an ihrem Ausgangsplatz (`rest`), steht mehrmals in `figures` oder gehört im selben Raum zu einer zweiten Runde oder einem Handlungszähler (FA-E-71, FA-E-72) |
+| `round.spawn-in-zone` | Ein Spawn des Raums liegt im Kreis eines Wächters. Die Spielfigur wäre gleich nach dem Betreten entdeckt (FA-E-71) |
+| `round.reset-stays` | „Entdeckt“ (`spotted`) setzt die eigene Runde zurück, ohne den Raum zu wechseln. Die Spielfigur stünde noch im Kreis und wäre sofort wieder entdeckt. Zwischensequenzen und Gespräche, die `spotted` startet, zählen mit (FA-E-71) |
+| `round.look-steps` | `stepRound` unter dem Verb `look`. Ansehen ist frei (FA-E-71, FA-E-72) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -133,6 +141,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.clock-missing` | Laufzeit: `startClock` oder `stopClock` mit einer Sanduhr, die es nicht gibt. Die Liste läuft weiter (FA-E-65) |
 | `effect.board-missing` | Laufzeit: `openBoard` oder `resetBoard` mit einem Brett, das es nicht gibt. Die Liste läuft weiter (FA-E-68) |
 | `effect.board-open` | Laufzeit: `openBoard`, solange schon ein Brett offen ist. Die Liste läuft weiter (FA-E-68) |
+| `effect.round-missing` | Laufzeit: `startTask`, `stepRound` oder `resetRound` mit einer Schrittrunde, die es nicht gibt. Die Liste läuft weiter (FA-E-71, FA-E-72) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
