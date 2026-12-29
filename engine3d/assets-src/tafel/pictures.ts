@@ -4,6 +4,7 @@ import { chalk, type Chalk } from "../kit/chalk.ts";
 import type { V2 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { headline, history, wiped } from "./geschichte.ts";
+import { healing, incendium, plaques } from "./semester2.ts";
 
 const RED = { red: true, dry: 0.2 } as const;
 /** Erlenmeyerkolben: Fuß bei `y`, `fill` ist der Pegel von 0 bis 1 */
@@ -117,7 +118,7 @@ function trends(c: Chalk): void {
   c.write("wertvoller!", [0.36, -0.52], { size: 0.075, w: 0.0125, dry: 0.08, slant: 0.22 }); c.curve([[0.36, -0.575], [0.68, -0.56], [1.04, -0.572]], { ...RED, w: 0.012 });
 }
 
-export const PICTURES = { grundlagen: basics, techniken: techniques, honor, trends, geschichte: history } as const;
+export const PICTURES = { grundlagen: basics, techniken: techniques, honor, trends, geschichte: history, incendiumkunde: incendium, heilkunde: healing, plakettenkunde: plaques } as const;
 /** In der Geschichtsstunde steht noch die Überschrift von „Trends“. Mit demselben Anfang schreibt die Hand sie Strich für Strich gleich. */
 const HANDS: Partial<Record<keyof typeof PICTURES, string>> = { geschichte: "trends" };
 export const picture = (kit: Kit, name: keyof typeof PICTURES) => { const c = chalk(kit, HANDS[name] ?? name); PICTURES[name](c); return c.done(); };
