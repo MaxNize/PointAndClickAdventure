@@ -1,6 +1,7 @@
 // Zeiten einer Szene gegen den Ablauf im Kern (FA-E-41): Endet sie, bevor alles gezeigt ist? Und steht jede Figur am Ende dort, wo der Kern sie hat?
 import type { ContentIndex } from "@engine/core/content/load.ts";
-import { isScaleEffect, scaleLists } from "@engine/core/content/scaleFacts.ts";
+import { laterLists, type LaterContent } from "@engine/core/content/laterLists.ts";
+import { isScaleEffect } from "@engine/core/content/scaleFacts.ts";
 import type { CharacterPlacement, Effect } from "@engine/core/schema/index.ts";
 import type { Room3D } from "../../../world/schema.ts";
 import { curveAt, type Curve, type Play, type PlayOf, type Scene } from "../../../world/sceneSchema.ts";
@@ -66,12 +67,10 @@ const clocksIn = (value: unknown, content: Pick<ContentIndex, "dialogs" | "cutsc
  * Was ein Effekt über Handlungszähler, Waage oder Sanduhr auslösen kann, je Liste mit Namen. Aus einem Gespräch oder einer Sequenz zählt,
  * was erst danach kommt: der Gleichstand einer Waage und der Ablauf einer Sanduhr.
  */
-function triggered(e: Effect, content: Pick<ContentIndex, "dialogs" | "cutscenes" | "counters" | "scales" | "clocks">): (readonly [name: string, list: readonly Effect[]])[] {
-  if (e.type === "advance") return [[`counter ${e.counter}`, content.counters.get(e.counter)?.def.arrived ?? []]];
+function triggered(e: Effect, content: Pick<ContentIndex, "dialogs" | "cutscenes"> & LaterContent): (readonly [name: string, list: readonly Effect[]])[] {
   if (e.type === "startDialog") return [[`dialog ${e.dialog}`, [...effectLists(content.dialogs.get(e.dialog)).flat().filter(isScaleEffect), ...clocksIn(content.dialogs.get(e.dialog), content)]]];
   if (e.type === "startCutscene") return [[`cutscene ${e.cutscene}`, clocksIn(content.cutscenes.get(e.cutscene), content)]];
-  if (e.type === "startClock") return [[`clock ${e.clock}`, content.clocks.get(e.clock)?.def.elapsed ?? []]];
-  return isScaleEffect(e) ? scaleLists(e, content.scales).map(([name, list]) => [`scale ${e.scale} ${name}`, list] as const) : [];
+  return laterLists(e, content).map(({ name, list }) => [name, list]);
 }
 /** Jeder Effekt darin, dazu was Handlungszähler, Waagen und Sanduhren davon auslösen, jede Liste einmal */
 export function effectsIn(value: unknown, content: Parameters<typeof triggered>[1], seen = new Set<string>()): Effect[] {
