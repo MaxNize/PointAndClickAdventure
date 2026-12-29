@@ -23,19 +23,220 @@
     }
   },
   "hotspots": {
-    "hotspot-bank": { "verbs": { "look": [{ "type": "say", "text": "Eine Bank. Hier wartet man auf Leute." }] } },
-    "hotspot-vitrine": {
-      "verbs": { "look": [{ "type": "say", "text": "Die Vitrine. Unser Stein liegt noch darin." }] }
+    "hotspot-bank": {
+      "verbs": { "look": [{ "type": "say", "text": "Eine Bank für alle, die zu früh kommen. Heute bin ich das." }] }
     },
-    "hotspot-aushang": { "verbs": { "look": [{ "type": "say", "text": "Zettel über Zetteln." }] } },
-    "hotspot-fenster": { "verbs": { "look": [{ "type": "say", "text": "Das Fenster zum Hof." }] } },
+    "hotspot-vitrine": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Das leere Fach ist immer noch leer. Es hat jetzt ein eigenes Schild." }]
+      }
+    },
+    "hotspot-aushang": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s3w1" },
+            "then": [
+              {
+                "type": "say",
+                "text": "„Fortgeschrittene Alchemie, Iuvare Sal, Lehrsaal.“ Bei „pünktlich“ hat jemand gelacht."
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s3w4" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "„Der Krankenflügel hat eine neue Leitung.“ Die Unterschrift ist größer als der Satz."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "zeit.s3w17" },
+                    "then": [
+                      { "type": "say", "text": "„Es darf geheizt werden.“ Jemand hat „endlich“ dazugeschrieben." }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "zeit.s3w20" },
+                        "then": [
+                          {
+                            "type": "say",
+                            "text": "„Noten bei Iuvare Sal, Lehrsaal.“ Daneben der Handschuh. Links, Wolle, immer noch."
+                          }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "zeit.s4w1" },
+                            "then": [
+                              {
+                                "type": "say",
+                                "text": "„Neu in der Halle: die Replika eines Heiligen. Bitte nicht berühren.“"
+                              }
+                            ],
+                            "else": [
+                              {
+                                "type": "if",
+                                "cond": { "any": [{ "flag": "zeit.s4w2" }, { "flag": "zeit.s4w4" }] },
+                                "then": [
+                                  { "type": "say", "text": "„Nachts bleibt der Platz am Incendium geschlossen.“" }
+                                ],
+                                "else": [
+                                  {
+                                    "type": "if",
+                                    "cond": { "any": [{ "flag": "zeit.s4w6" }, { "flag": "zeit.s4w7" }] },
+                                    "then": [
+                                      {
+                                        "type": "say",
+                                        "text": "„Der Kellerflügel ist gesperrt.“ Kein Grund, kein Datum."
+                                      }
+                                    ],
+                                    "else": [
+                                      {
+                                        "type": "if",
+                                        "cond": { "any": [{ "flag": "zeit.s4w9" }, { "flag": "zeit.s4w10" }] },
+                                        "then": [
+                                          {
+                                            "type": "say",
+                                            "text": "„Die Bibliothek hat wieder geöffnet. Lesestunde täglich. Mit Lachen.“"
+                                          }
+                                        ],
+                                        "else": [
+                                          {
+                                            "type": "if",
+                                            "cond": { "flag": "zeit.s4w11" },
+                                            "then": [
+                                              {
+                                                "type": "say",
+                                                "text": "„Besuch im Krankenflügel: jederzeit.“ Darunter hat sich niemand eingetragen."
+                                              }
+                                            ],
+                                            "else": [
+                                              {
+                                                "type": "if",
+                                                "cond": {
+                                                  "any": [
+                                                    { "flag": "zeit.s4w13" },
+                                                    { "flag": "zeit.s4w15" },
+                                                    { "flag": "zeit.s4w16" }
+                                                  ]
+                                                },
+                                                "then": [
+                                                  {
+                                                    "type": "say",
+                                                    "text": "„Nächste Woche Gebetstag. Alle.“ Das letzte Wort ist unterstrichen."
+                                                  }
+                                                ],
+                                                "else": [
+                                                  {
+                                                    "type": "if",
+                                                    "cond": { "flag": "zeit.s4w17" },
+                                                    "then": [
+                                                      {
+                                                        "type": "say",
+                                                        "text": "Er ist leer. Jemand hat sogar die Nägel herausgezogen."
+                                                      }
+                                                    ],
+                                                    "else": [
+                                                      {
+                                                        "type": "if",
+                                                        "cond": { "flag": "zeit.s4w19" },
+                                                        "then": [
+                                                          {
+                                                            "type": "say",
+                                                            "text": "„Wer etwas zu melden hat: Büro des Kommunikators. Die Tür ist immer offen.“"
+                                                          }
+                                                        ],
+                                                        "else": [
+                                                          {
+                                                            "type": "say",
+                                                            "text": "„Noten. Ferien. Tore.“ Kürzer geht es nicht."
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-fenster": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "zeit.s3w17" }, { "flag": "zeit.s3w20" }] },
+            "then": [{ "type": "say", "text": "Der Baum trägt Schnee, auf jedem Ast gleich viel." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "any": [
+                    { "flag": "zeit.s3w1" },
+                    { "flag": "zeit.s3w4" },
+                    { "flag": "zeit.s3w17" },
+                    { "flag": "zeit.s3w20" }
+                  ]
+                },
+                "then": [{ "type": "say", "text": "Das Fenster zum Hof." }],
+                "else": [{ "type": "say", "text": "Er blüht wieder. Dieses Jahr sieht keiner hin." }]
+              }
+            ]
+          }
+        ]
+      }
+    },
     "hotspot-guttas-tuer": {
-      "verbs": { "look": [{ "type": "say", "text": "Guttas Tür." }], "open": [{ "type": "say", "text": "Zu." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "any": [
+                { "flag": "zeit.s3w1" },
+                { "flag": "zeit.s3w4" },
+                { "flag": "zeit.s3w17" },
+                { "flag": "zeit.s3w20" }
+              ]
+            },
+            "then": [
+              { "type": "say", "text": "„Cognitio Gutta. Zurzeit im Krankenflügel. Bewunderung bitte schriftlich.“" }
+            ],
+            "else": [{ "type": "say", "text": "Das Schild hängt schief. Er hat es nicht gemerkt." }]
+          }
+        ],
+        "open": [{ "type": "say", "text": "Zu." }]
+      }
     },
     "hotspot-tuer-lehrsaal": {
       "verbs": { "look": [{ "type": "say", "text": "Die Tür zum Lehrsaal." }] },
       "exit": {
-        "if": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }, { "flag": "zeit.s4w10" }] },
+        "if": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }] },
         "else": [{ "type": "say", "text": "Gerade ist kein Unterricht." }]
       }
     },
@@ -54,7 +255,7 @@
       }
     },
     "hotspot-treppe": {
-      "verbs": { "look": [{ "type": "say", "text": "Die Treppe. Hinunter geht es in die Halle." }] },
+      "verbs": { "look": [{ "type": "say", "text": "Hinauf zu den Zimmern, hinunter in die Halle." }] },
       "exit": {
         "if": { "not": { "flag": "kapitel2.begonnen" } },
         "else": [
@@ -117,12 +318,120 @@
       "walkTo": { "x": 850, "y": 330 },
       "visibleIf": { "flag": "zeit.s4w10" },
       "verbs": {
-        "look": [{ "type": "say", "text": "Eisen. Sie schaut zum Lehrsaal." }],
+        "look": [{ "type": "say", "text": "Eisen. Sie sieht immer wieder zu Fides." }],
         "talk": [
           { "type": "startDialog", "dialog": "s4w10-audacia" },
           { "type": "setFlag", "flag": "k2.w10.audacia" },
           { "type": "startCutscene", "cutscene": "s4w10-verdaechtige" }
         ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 1168,
+      "y": 435,
+      "facing": "left",
+      "walkTo": { "x": 850, "y": 330 },
+      "visibleIf": { "flag": "zeit.s4w10" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zinn. Er sieht an mir vorbei zur Treppe." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w10.fides" },
+            "then": [
+              { "type": "say", "text": "Nicht hier, sie sehen alles.", "speaker": "fides-stannum-neuer-freund" }
+            ],
+            "else": [
+              { "type": "say", "text": "Fides? Nichts Neues heute?", "speaker": "vita" },
+              { "type": "say", "text": "Nicht hier, sie sehen alles.", "speaker": "fides-stannum-neuer-freund" },
+              { "type": "say", "text": "Er hat den Satz weggelassen. Den mit dem Glauben." },
+              { "type": "setFlag", "flag": "k2.w10.fides" },
+              { "type": "startCutscene", "cutscene": "s4w10-verdaechtige" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "plus-argentum-schulbully",
+      "x": 600,
+      "y": 260,
+      "facing": "front",
+      "walkTo": { "x": 600, "y": 400 },
+      "visibleIf": { "flag": "zeit.s4w1" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Silber. Er steht im Gang, wo man an ihm vorbeimuss." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.plus" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Vita. Du bist ja immer noch da. Wie ausdauernd.",
+                "speaker": "plus-argentum-schulbully"
+              }
+            ],
+            "else": [
+              { "type": "say", "text": "Er hält die Tür auf. Es kommt niemand." },
+              { "type": "say", "text": "Nach Ihnen.", "speaker": "plus-argentum-schulbully" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "placere-mel-schleimer",
+      "x": 840,
+      "y": 270,
+      "facing": "front",
+      "walkTo": { "x": 840, "y": 400 },
+      "visibleIf": { "flag": "zeit.s4w1" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Honig. Er steht dabei." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.placere" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Ich hab heute erst als Zweiter gelacht. Sag es keinem.",
+                "speaker": "placere-mel-schleimer"
+              }
+            ],
+            "else": [
+              { "type": "say", "text": "Audacia erzählt etwas, der ganze Gang lacht. Dann ist es wieder still." },
+              { "type": "wait", "ms": 900 },
+              { "type": "say", "text": "Haha.", "speaker": "placere-mel-schleimer" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 1700,
+      "y": 300,
+      "facing": "right",
+      "walkTo": { "x": 1560, "y": 300 },
+      "visibleIf": { "flag": "k2.w10.gang-jetzt" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Pergament." }],
+        "talk": [{ "type": "say", "text": "Vita! Wie schön!", "speaker": "fabula-membrana-bibliothekarin" }]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1820,
+      "y": 360,
+      "facing": "left",
+      "walkTo": { "x": 1650, "y": 380 },
+      "visibleIf": { "flag": "k2.w10.gang-jetzt" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Holz." }],
+        "talk": [{ "type": "say", "text": "Der Hausmeister antwortet nicht." }]
       }
     },
     {
@@ -140,7 +449,8 @@
             "cond": { "flag": "k2.w13.zettel" },
             "then": [{ "type": "say", "text": "Nicht hier.", "speaker": "fides-stannum-neuer-freund" }],
             "else": [
-              { "type": "say", "text": "Er stößt gegen meinen Arm und geht weiter. In meiner Hand ist Papier." },
+              { "type": "say", "text": "Er stößt gegen Vitas Arm und geht weiter." },
+              { "type": "say", "text": "In meiner Hand ist Papier." },
               { "type": "addItem", "item": "zettel-fides" },
               { "type": "setFlag", "flag": "k2.w13.zettel" }
             ]
@@ -161,7 +471,9 @@
           {
             "type": "if",
             "cond": { "flag": "k2.w17.gutta" },
-            "then": [{ "type": "say", "text": "Geh ins Bett, Vita.", "speaker": "cognitio-gutta-professor" }],
+            "then": [
+              { "type": "say", "text": "Geh schlafen. Und frag leiser.", "speaker": "cognitio-gutta-professor" }
+            ],
             "else": [
               { "type": "startDialog", "dialog": "s4w17-gutta" },
               { "type": "setFlag", "flag": "k2.w17.gutta" }
@@ -169,6 +481,13 @@
           }
         ]
       }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s4w10" }, { "flag": "k2.w10.fabula" }, { "not": { "flag": "k2.w10.gang" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "s4w10-gang" }]
     }
   ]
 }

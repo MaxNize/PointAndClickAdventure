@@ -2,8 +2,71 @@
   "schemaVersion": 1,
   "id": "lehrsaal",
   "parts": {
-    "s3w1-flaeschchen": {
-      "visibleIf": { "all": [{ "flag": "zeit.s3w1" }, { "not": { "flag": "k2.r01.geloest" } }] }
+    "r01-spur-schatten": {
+      "visibleIf": {
+        "all": [
+          {
+            "all": [
+              { "flag": "zeit.s3w1" },
+              { "flag": "k2.r01.begonnen" },
+              { "not": { "flag": "k2.r01.dunkel" } },
+              { "not": { "flag": "k2.r01.gefunden" } }
+            ]
+          },
+          { "not": { "flag": "k2.r01.weg-schatten" } },
+          { "not": { "flag": "k2.r01.fund-schatten" } }
+        ]
+      }
+    },
+    "r01-ding-schatten": { "visibleIf": { "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.fund-schatten" }] } },
+    "r01-spur-staub": {
+      "visibleIf": {
+        "all": [
+          {
+            "all": [
+              { "flag": "zeit.s3w1" },
+              { "flag": "k2.r01.begonnen" },
+              { "not": { "flag": "k2.r01.dunkel" } },
+              { "not": { "flag": "k2.r01.gefunden" } }
+            ]
+          },
+          { "not": { "flag": "k2.r01.weg-staub" } },
+          { "not": { "flag": "k2.r01.fund-staub" } }
+        ]
+      }
+    },
+    "r01-ding-staub": { "visibleIf": { "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.fund-staub" }] } },
+    "r01-spur-ticken": {
+      "visibleIf": {
+        "all": [
+          {
+            "all": [
+              { "flag": "zeit.s3w1" },
+              { "flag": "k2.r01.begonnen" },
+              { "not": { "flag": "k2.r01.dunkel" } },
+              { "not": { "flag": "k2.r01.gefunden" } }
+            ]
+          },
+          { "not": { "flag": "k2.r01.weg-ticken" } },
+          { "not": { "flag": "k2.r01.fund-ticken" } }
+        ]
+      }
+    },
+    "r01-ding-ticken": { "visibleIf": { "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.fund-ticken" }] } },
+    "r01-spur-falsch": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s3w1" },
+          { "flag": "k2.r01.begonnen" },
+          { "not": { "flag": "k2.r01.dunkel" } },
+          { "not": { "flag": "k2.r01.gefunden" } }
+        ]
+      }
+    },
+    "r01-ecken": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.dunkel" }, { "not": { "flag": "k2.r01.gefunden" } }]
+      }
     }
   },
   "inheritedParts": {
@@ -13,29 +76,356 @@
     "klasse": { "visibleIf": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }] } }
   },
   "hotspots": {
-    "hotspot-flaeschchen": {
-      "name": "Fläschchen",
-      "walkTo": { "x": 1180, "y": 560 },
+    "hotspot-spur-pult": {
+      "name": "Schatten auf dem Pult",
+      "visibleIf": {
+        "all": [
+          {
+            "all": [
+              { "flag": "zeit.s3w1" },
+              { "flag": "k2.r01.begonnen" },
+              { "not": { "flag": "k2.r01.dunkel" } },
+              { "not": { "flag": "k2.r01.gefunden" } }
+            ]
+          },
+          { "not": { "flag": "k2.r01.weg-schatten" } }
+        ]
+      },
+      "walkTo": { "x": 1560, "y": 560 },
       "facing": "back",
-      "visibleIf": { "all": [{ "flag": "zeit.s3w1" }, { "not": { "flag": "k2.r01.geloest" } }] },
-      "verbs": { "look": [{ "type": "say", "text": "Drei Fläschchen Klärwasser. Mehr gibt es nicht." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-schatten" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [
+              { "type": "say", "text": "Ein Schatten auf dem Pult. Zwei Schalen, ein Balken. Darüber steht nichts." }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-schatten" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [
+              { "type": "removeItem", "item": "klaerwasser" },
+              { "type": "setFlag", "flag": "k2.r01.fund-schatten" },
+              { "type": "say", "text": "Es läuft an etwas herunter. Eine Waage." },
+              { "type": "startCutscene", "cutscene": "r01-weiter" }
+            ]
+          }
+        ],
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-schatten" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [{ "type": "say", "text": "Heller ist es jetzt. Zu sehen ist trotzdem nichts." }]
+          }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r01-goldstaub" }]
+      }
     },
-    "hotspot-tafel": { "verbs": { "look": [{ "type": "say", "text": "Die Tafel. Frisch gewischt." }] } },
+    "hotspot-spur-regal": {
+      "name": "Staub im Regal",
+      "visibleIf": {
+        "all": [
+          {
+            "all": [
+              { "flag": "zeit.s3w1" },
+              { "flag": "k2.r01.begonnen" },
+              { "not": { "flag": "k2.r01.dunkel" } },
+              { "not": { "flag": "k2.r01.gefunden" } }
+            ]
+          },
+          { "not": { "flag": "k2.r01.weg-staub" } }
+        ]
+      },
+      "walkTo": { "x": 1990, "y": 180 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-staub" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [
+              { "type": "say", "text": "Staub auf dem Regal. Mittendrin ein Kreis ohne Staub, scharf wie gestochen." }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-staub" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [
+              { "type": "removeItem", "item": "klaerwasser" },
+              { "type": "setFlag", "flag": "k2.r01.fund-staub" },
+              { "type": "say", "text": "Ein Mörser. Er stand die ganze Zeit genau da, wo nichts war." },
+              { "type": "startCutscene", "cutscene": "r01-weiter" }
+            ]
+          }
+        ],
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-staub" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [{ "type": "say", "text": "Heller ist es jetzt. Zu sehen ist trotzdem nichts." }]
+          }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r01-goldstaub" }]
+      }
+    },
+    "hotspot-spur-flaschen": {
+      "name": "Ticken bei den Flaschen",
+      "visibleIf": {
+        "all": [
+          {
+            "all": [
+              { "flag": "zeit.s3w1" },
+              { "flag": "k2.r01.begonnen" },
+              { "not": { "flag": "k2.r01.dunkel" } },
+              { "not": { "flag": "k2.r01.gefunden" } }
+            ]
+          },
+          { "not": { "flag": "k2.r01.weg-ticken" } }
+        ]
+      },
+      "walkTo": { "x": 895, "y": 560 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-ticken" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [{ "type": "say", "text": "Zwischen den Flaschen tickt es. Flaschen ticken nicht." }]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-ticken" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [
+              { "type": "removeItem", "item": "klaerwasser" },
+              { "type": "setFlag", "flag": "k2.r01.fund-ticken" },
+              { "type": "say", "text": "Eine Taschenuhr. Sie geht zehn Minuten nach." },
+              { "type": "startCutscene", "cutscene": "r01-weiter" }
+            ]
+          }
+        ],
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.fund-ticken" },
+            "then": [{ "type": "say", "text": "Das habe ich schon." }],
+            "else": [{ "type": "say", "text": "Heller ist es jetzt. Zu sehen ist trotzdem nichts." }]
+          }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r01-goldstaub" }]
+      }
+    },
+    "hotspot-spur-fensterbank": {
+      "name": "Staub auf der Fensterbank",
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s3w1" },
+          { "flag": "k2.r01.begonnen" },
+          { "not": { "flag": "k2.r01.dunkel" } },
+          { "not": { "flag": "k2.r01.gefunden" } }
+        ]
+      },
+      "walkTo": { "x": 1140, "y": 200 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine Lücke im Staub auf der Fensterbank. Am Rand sind feine Striche." }]
+      },
+      "useItem": {
+        "klaerwasser": [{ "type": "startCutscene", "cutscene": "r01-daneben" }],
+        "leuchtstein": [{ "type": "say", "text": "Heller ist es jetzt. Zu sehen ist trotzdem nichts." }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r01-goldstaub" }]
+      }
+    },
+    "hotspot-spur-bank": {
+      "name": "Staub auf der Bank",
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s3w1" },
+          { "flag": "k2.r01.begonnen" },
+          { "not": { "flag": "k2.r01.dunkel" } },
+          { "not": { "flag": "k2.r01.gefunden" } }
+        ]
+      },
+      "walkTo": { "x": 1460, "y": 760 },
+      "facing": "front",
+      "verbs": { "look": [{ "type": "say", "text": "Auch hier fehlt Staub. Der Rand läuft weich aus." }] },
+      "useItem": {
+        "klaerwasser": [{ "type": "startCutscene", "cutscene": "r01-daneben" }],
+        "leuchtstein": [{ "type": "say", "text": "Heller ist es jetzt. Zu sehen ist trotzdem nichts." }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r01-goldstaub" }]
+      }
+    },
+    "hotspot-ecke-ofen": {
+      "name": "Ecke beim Ofen",
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.dunkel" }, { "not": { "flag": "k2.r01.gefunden" } }]
+      },
+      "walkTo": { "x": 260, "y": 170 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Die Ecke ist dunkler als die anderen." }],
+        "use": [{ "type": "say", "text": "Ich taste nicht nach Professoren." }]
+      },
+      "useItem": {
+        "leuchtstein": [{ "type": "startCutscene", "cutscene": "r01-gefunden" }],
+        "klaerwasser": [{ "type": "say", "text": "Klärwasser ist für den Lack. Und der Lack ist nur für Dinge." }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r01-goldstaub" }]
+      }
+    },
+    "hotspot-ecke-tafel": {
+      "name": "Ecke neben der Tafel",
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.dunkel" }, { "not": { "flag": "k2.r01.gefunden" } }]
+      },
+      "walkTo": { "x": 1840, "y": 180 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine dunkle Ecke. Man sieht noch die Fugen." }],
+        "use": [{ "type": "say", "text": "Ich taste nicht nach Professoren." }]
+      },
+      "useItem": {
+        "leuchtstein": [{ "type": "say", "text": "Zwei Spinnweben. Kein Professor." }],
+        "klaerwasser": [{ "type": "say", "text": "Klärwasser ist für den Lack. Und der Lack ist nur für Dinge." }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r01-goldstaub" }]
+      }
+    },
+    "hotspot-ecke-vorn": {
+      "name": "Ecke vorn rechts",
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.dunkel" }, { "not": { "flag": "k2.r01.gefunden" } }]
+      },
+      "walkTo": { "x": 2070, "y": 760 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine dunkle Ecke. Man sieht noch die Fugen." }],
+        "use": [{ "type": "say", "text": "Ich taste nicht nach Professoren." }]
+      },
+      "useItem": {
+        "leuchtstein": [{ "type": "say", "text": "Zwei Spinnweben. Kein Professor." }],
+        "klaerwasser": [{ "type": "say", "text": "Klärwasser ist für den Lack. Und der Lack ist nur für Dinge." }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r01-goldstaub" }]
+      }
+    },
+    "hotspot-tafel": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s3w1" },
+            "then": [
+              { "type": "say", "text": "„Fortgeschritten.“ Darunter ein Kreis. Oder ein Loch, das man nicht sieht." }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s4w20" },
+                "then": [{ "type": "say", "text": "Die Formeln sind weg. „Schlaft mal“ steht da." }],
+                "else": [{ "type": "say", "text": "Die Tafel. Frisch gewischt." }]
+              }
+            ]
+          }
+        ]
+      }
+    },
     "hotspot-pult": {
-      "verbs": { "look": [{ "type": "say", "text": "Das Pult. Zettel, Kreide, noch mehr Zettel." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s3w20" },
+            "then": [
+              { "type": "say", "text": "Zettel in zwei Stapeln. Der dickere hat mehr Dreien als letztes Jahr." }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s4w20" },
+                "then": [{ "type": "say", "text": "Ein paar Zettel bleiben liegen. Er räumt sie nicht weg." }],
+                "else": [{ "type": "say", "text": "Das Pult. Zettel, Kreide, noch mehr Zettel." }]
+              }
+            ]
+          }
+        ]
+      }
     },
-    "hotspot-fenster": { "verbs": { "look": [{ "type": "say", "text": "Die Fenster zum Hof." }] } },
+    "hotspot-fenster": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s3w1" },
+            "then": [{ "type": "say", "text": "Die Läden sind zu. Er wollte es dunkel." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s4w20" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Der Platz am Fenster ist leer. Gutta hat sonst jede Notenvergabe genossen."
+                  }
+                ],
+                "else": [{ "type": "say", "text": "Die Fenster zum Hof." }]
+              }
+            ]
+          }
+        ]
+      }
+    },
     "hotspot-planetenwerk": {
-      "verbs": { "look": [{ "type": "say", "text": "Das Planetenwerk. Es geht immer ein wenig nach." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s3w1" },
+            "then": [
+              { "type": "say", "text": "Sechs Kugeln. Die siebte ist auch heute nicht versteckt, sie fehlt nur." }
+            ],
+            "else": [{ "type": "say", "text": "Das Planetenwerk. Es geht immer ein wenig nach." }]
+          }
+        ]
+      }
     },
     "hotspot-regal": {
       "verbs": { "look": [{ "type": "say", "text": "Das Regal. Alles steht, wo es im ersten Jahr stand." }] }
     },
-    "hotspot-athanor": { "verbs": { "look": [{ "type": "say", "text": "Der Ofen. Er geht nie aus." }] } },
+    "hotspot-athanor": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s3w1" },
+            "then": [{ "type": "say", "text": "Er ist an. Er tickt nicht, er knackt." }],
+            "else": [{ "type": "say", "text": "Der Ofen. Er geht nie aus." }]
+          }
+        ]
+      }
+    },
     "hotspot-tuer-gang": {
       "verbs": { "look": [{ "type": "say", "text": "Die Tür zum Lehrgang." }] },
       "exit": {
-        "if": { "any": [{ "flag": "zeit.s4w1" }, { "flag": "zeit.s4w10" }] },
+        "if": { "flag": "zeit.s4w1" },
         "else": [
           {
             "type": "if",
@@ -54,13 +444,53 @@
                     "type": "if",
                     "cond": { "all": [{ "flag": "zeit.s4w20" }, { "flag": "k2.w20.noten" }] },
                     "then": [{ "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }],
-                    "else": [{ "type": "say", "text": "Erst noch zu Iuvare Sal." }]
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "zeit.s3w1" },
+                        "then": [{ "type": "say", "text": "Erst die Übung." }],
+                        "else": [{ "type": "say", "text": "Erst noch zu Iuvare Sal." }]
+                      }
+                    ]
                   }
                 ]
               }
             ]
           }
         ]
+      }
+    },
+    "hotspot-laeden": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s3w1" },
+            "then": [{ "type": "say", "text": "Die Läden sind zu. Er wollte es dunkel." }],
+            "else": [{ "type": "say", "text": "Der Hebel für die Läden." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s3w1" },
+            "then": [{ "type": "say", "text": "Die Läden sind zu. Er wollte es dunkel." }],
+            "else": [{ "type": "say", "text": "Heute darf es hell sein." }]
+          }
+        ]
+      }
+    },
+    "hotspot-platz": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "rettung.venia" } }] },
+            "then": [{ "type": "say", "text": "Zwischen Silber und Gold kam sonst immer Ton." }],
+            "else": [{ "type": "say", "text": "Mein Platz." }]
+          }
+        ],
+        "use": [{ "type": "say", "text": "Ich stehe lieber." }]
       }
     }
   },
@@ -71,9 +501,20 @@
       "y": 290,
       "facing": "front",
       "walkTo": { "x": 1060, "y": 560 },
-      "visibleIf": { "flag": "zeit.s3w1" },
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s3w1" },
+          { "flag": "k2.r01.begonnen" },
+          {
+            "any": [
+              { "flag": "k2.r01.geloest" },
+              { "all": [{ "not": { "flag": "k2.r01.dunkel" } }, { "not": { "flag": "k2.r01.gefunden" } }] }
+            ]
+          }
+        ]
+      },
       "verbs": {
-        "look": [{ "type": "say", "text": "Iuvare Sal. Halb im Schatten, und das mit Absicht." }],
+        "look": [{ "type": "say", "text": "Kreide an den Ärmeln. Und Ruß. Der Ruß ist neu." }],
         "talk": [
           {
             "type": "if",
@@ -86,22 +527,20 @@
               }
             ],
             "else": [
-              { "type": "startDialog", "dialog": "raetsel-r01" },
               {
                 "type": "if",
-                "cond": { "flag": "k2.r01.geloest" },
+                "cond": { "flag": "k2.r01.daneben-1" },
                 "then": [
                   {
-                    "type": "if",
-                    "cond": { "flag": "k2.splitter.jetzt" },
-                    "then": [
-                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
-                      { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
-                    ]
-                  },
+                    "type": "say",
+                    "text": "Falsche Spur? Super. Dann ist es nur noch eine von den anderen.",
+                    "speaker": "iuvare-sal-professor-alchemie"
+                  }
+                ],
+                "else": [
                   {
                     "type": "say",
-                    "text": "Schattentinktur und Tarnlack. Steht jetzt in euren Büchern.",
+                    "text": "Drei Dinge in diesem Raum seht ihr gerade nicht. Findet sie.",
                     "speaker": "iuvare-sal-professor-alchemie"
                   }
                 ]
@@ -109,6 +548,20 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "character": "iuvare-sal-professor-alchemie",
+      "x": 250,
+      "y": 140,
+      "facing": "right",
+      "walkTo": { "x": 400, "y": 220 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.gefunden" }, { "not": { "flag": "k2.r01.geloest" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kreide an den Ärmeln. Und Ruß. Der Ruß ist neu." }],
+        "talk": [{ "type": "say", "text": "Au. Hell. Sehr gut.", "speaker": "iuvare-sal-professor-alchemie" }]
       }
     },
     {
@@ -124,12 +577,75 @@
           {
             "type": "if",
             "cond": { "flag": "k2.s3.noten" },
+            "then": [{ "type": "say", "text": "Lass sie nicht warten.", "speaker": "iuvare-sal-professor-alchemie" }],
+            "else": [{ "type": "startCutscene", "cutscene": "s3w20-notenvergabe" }]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1890,
+      "y": 250,
+      "facing": "left",
+      "walkTo": { "x": 1780, "y": 330 },
+      "visibleIf": { "all": [{ "flag": "zeit.s3w20" }, { "flag": "k2.s3.einladung" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kupfer und Tinte. Er hat den Mantel schon an." }],
+        "talk": [{ "type": "say", "text": "Mantel an, Vita.", "speaker": "cognitio-gutta-professor" }]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 2020,
+      "y": 400,
+      "facing": "left",
+      "walkTo": { "x": 1850, "y": 430 },
+      "visibleIf": { "all": [{ "flag": "zeit.s3w20" }, { "flag": "k2.s3.einladung" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Siegelwachs. Er lächelt schon, bevor er mich sieht." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Die Gründerfamilie möchte dich kennenlernen. Sie möchte das selten.",
+            "speaker": "ordo-cera-kommunikator"
+          }
+        ]
+      }
+    },
+    {
+      "character": "iuvare-sal-professor-alchemie",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "flag": "zeit.s4w1" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Iuvare Sal. Er liest die Liste vor." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "rettung.venia" } },
             "then": [
-              { "type": "say", "text": "Lass sie nicht warten.", "speaker": "iuvare-sal-professor-alchemie" }
+              { "type": "say", "text": "Argentum. Aurum. Corium. …", "speaker": "iuvare-sal-professor-alchemie" }
             ],
             "else": [
-              { "type": "startDialog", "dialog": "s3w20-noten" },
-              { "type": "setFlag", "flag": "k2.s3.noten" }
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "rettung.gloria" } },
+                "then": [
+                  { "type": "say", "text": "Also. Wer weiß es?", "speaker": "iuvare-sal-professor-alchemie" },
+                  { "type": "wait", "ms": 1200 },
+                  { "type": "say", "text": "Niemand ruft dazwischen. Es bleibt ziemlich lange still." }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Alle da. Das ist selten. Setzt euch, wohin ihr wollt.",
+                    "speaker": "iuvare-sal-professor-alchemie"
+                  }
+                ]
+              }
             ]
           }
         ]
@@ -149,10 +665,7 @@
             "type": "if",
             "cond": { "flag": "k2.w20.noten" },
             "then": [{ "type": "say", "text": "Schöne Ferien, Vita.", "speaker": "iuvare-sal-professor-alchemie" }],
-            "else": [
-              { "type": "startDialog", "dialog": "s4w20-noten" },
-              { "type": "setFlag", "flag": "k2.w20.noten" }
-            ]
+            "else": [{ "type": "startCutscene", "cutscene": "s4w20-notenvergabe" }]
           }
         ]
       }
@@ -168,9 +681,81 @@
         "look": [{ "type": "say", "text": "Eisen. Sie sitzt ganz vorn auf der Kante." }],
         "talk": [
           {
-            "type": "say",
-            "text": "Das schafft Fides nie. Den hört man immer.",
-            "speaker": "audacia-ferrum-neue-freundin"
+            "type": "if",
+            "cond": { "flag": "zeit.s4w1" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Das schafft Fides nie. Den hört man immer.",
+                "speaker": "audacia-ferrum-neue-freundin"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r01.geloest" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "any": [
+                        { "flag": "k2.r01.weg-staub" },
+                        { "flag": "k2.r01.weg-ticken" },
+                        { "flag": "k2.r01.weg-schatten" }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Nächstes Mal nehm ich beide Schultern.",
+                        "speaker": "audacia-ferrum-neue-freundin"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "say",
+                        "text": "Nichts! Ich hab alles angefasst und nichts gefunden!",
+                        "speaker": "audacia-ferrum-neue-freundin"
+                      }
+                    ]
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r01.dunkel" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Die Tür war zu. Ich stand davor.",
+                        "speaker": "audacia-ferrum-neue-freundin"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r01.audacia" },
+                        "then": [
+                          {
+                            "type": "say",
+                            "text": "Da steht „Vorsicht, Glas“. Da steht nicht, wo.",
+                            "speaker": "audacia-ferrum-neue-freundin"
+                          }
+                        ],
+                        "else": [
+                          { "type": "setFlag", "flag": "k2.r01.audacia" },
+                          {
+                            "type": "say",
+                            "text": "Ich verrate nichts. Aber such ruhig am Fenster.",
+                            "speaker": "audacia-ferrum-neue-freundin"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -181,25 +766,67 @@
       "y": 923,
       "facing": "back",
       "walkTo": { "x": 1000, "y": 880 },
-      "visibleIf": {
-        "any": [{ "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }] }, { "flag": "zeit.s4w10" }]
-      },
+      "visibleIf": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Zinn. Er sieht zur Tür." }],
         "talk": [
           {
             "type": "if",
-            "cond": { "flag": "zeit.s4w10" },
+            "cond": { "flag": "zeit.s4w1" },
             "then": [
-              { "type": "startDialog", "dialog": "s4w10-fides" },
-              { "type": "setFlag", "flag": "k2.w10.fides" },
-              { "type": "startCutscene", "cutscene": "s4w10-verdaechtige" }
+              {
+                "type": "if",
+                "cond": { "flag": "rettung.gloria" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Das glaubst du mir nie: Ich kann auch flüstern.",
+                    "speaker": "fides-stannum-neuer-freund"
+                  }
+                ],
+                "else": [
+                  { "type": "say", "text": "Der ist heilig geworden.", "speaker": "fides-stannum-neuer-freund" }
+                ]
+              }
             ],
             "else": [
               {
-                "type": "say",
-                "text": "Das glaubst du mir nie: Ich kann auch flüstern.",
-                "speaker": "fides-stannum-neuer-freund"
+                "type": "if",
+                "cond": { "flag": "k2.r01.geloest" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Setzt euch beim Essen zu uns. Ich hab noch vier Geschichten.",
+                    "speaker": "fides-stannum-neuer-freund"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r01.dunkel" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Das glaubt ihr mir nie: Er ist weg.",
+                        "speaker": "fides-stannum-neuer-freund"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r01.tipp" },
+                        "then": [
+                          {
+                            "type": "say",
+                            "text": "Von mir weißt du nichts. Also doch, aber sag es nicht.",
+                            "speaker": "fides-stannum-neuer-freund"
+                          }
+                        ],
+                        "else": [{ "type": "startDialog", "dialog": "r01-fides" }]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -212,14 +839,29 @@
       "y": 330,
       "facing": "left",
       "walkTo": { "x": 1130, "y": 560 },
-      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "flag": "rettung.honor" }] },
+      "visibleIf": { "flag": "zeit.s4w1" },
       "verbs": {
-        "look": [{ "type": "say", "text": "Blei. Er hat Ringe unter den Augen und lächelt." }],
+        "look": [{ "type": "say", "text": "Blei. Er schreibt mit, bevor jemand etwas sagt." }],
         "talk": [
           {
-            "type": "say",
-            "text": "Gute Arbeit. Neun Punkte. Den zehnten gibt es, wenn du mal schläfst.",
-            "speaker": "honor-plumbum-mitschueler"
+            "type": "if",
+            "cond": { "flag": "rettung.honor" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Gute Arbeit. Neun Punkte. Den zehnten gibt es, wenn du mal schläfst.",
+                "speaker": "honor-plumbum-mitschueler"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Gute Arbeit, Vita. Sehr gute Arbeit.",
+                "speaker": "honor-plumbum-mitschueler"
+              },
+              { "type": "wait", "ms": 1200 },
+              { "type": "say", "text": "Ich warte auf die Punkte. Es kommen keine." }
+            ]
           }
         ]
       }
@@ -238,6 +880,58 @@
             "type": "say",
             "text": "Wir lernen. Also, Cautus lernt. Wir schauen zu.",
             "speaker": "semper-filum-freund-des-verletzten"
+          },
+          { "type": "say", "text": "Er hält das Buch falsch herum.", "speaker": "cautus-corium-verletzter-schueler" }
+        ]
+      }
+    },
+    {
+      "character": "semper-filum-freund-des-verletzten",
+      "x": 1760,
+      "y": 520,
+      "facing": "left",
+      "walkTo": { "x": 1640, "y": 560 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "rettung.semper" } }] },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Cautus sitzt allein am Tisch. Zwei Tische weiter sitzt Semper und lächelt." }
+        ],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Ich sitze hier. Das ist ein guter Platz.",
+            "speaker": "semper-filum-freund-des-verletzten"
+          }
+        ]
+      }
+    },
+    {
+      "character": "cautus-corium-verletzter-schueler",
+      "x": 400,
+      "y": 600,
+      "facing": "left",
+      "walkTo": { "x": 620, "y": 560 },
+      "visibleIf": { "flag": "zeit.s4w1" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Leder. Vor ihm liegt ein Buch." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.semper" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Er hält das Buch falsch herum.",
+                "speaker": "cautus-corium-verletzter-schueler"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Er sagt, da drüben ist es genauso gut.",
+                "speaker": "cautus-corium-verletzter-schueler"
+              }
+            ]
           }
         ]
       }
@@ -268,7 +962,7 @@
       "walkTo": { "x": 650, "y": 560 },
       "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "flag": "rettung.gloria" }] },
       "verbs": {
-        "look": [{ "type": "say", "text": "Glas. Sie meldet sich schon." }],
+        "look": [{ "type": "say", "text": "Glas. Er meldet sich schon." }],
         "talk": [
           {
             "type": "say",
@@ -277,6 +971,66 @@
           }
         ]
       }
+    },
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 620,
+      "y": 600,
+      "facing": "left",
+      "walkTo": { "x": 820, "y": 600 },
+      "visibleIf": { "flag": "zeit.s4w20" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Audacia steht vor dem Kessel. Sie fasst ihn nicht an." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.gemeldet.redire" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Fides redet wieder. Aber nur, wenn die Tür zu ist.",
+                "speaker": "audacia-ferrum-neue-freundin"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Er hat es mir als Erster erzählt. Und ich hab gelacht.",
+                "speaker": "audacia-ferrum-neue-freundin"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 538,
+      "y": 923,
+      "facing": "back",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w20" }, { "flag": "k2.gemeldet.fabula" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zinn. Er sitzt wieder vorn." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Das glaubst du mir nie: Sie hat sich entschuldigt. Zweimal.",
+            "speaker": "fides-stannum-neuer-freund"
+          }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s3w1" }, { "not": { "flag": "k2.r01.begonnen" } }] },
+      "then": [
+        { "type": "walkTo", "x": 1000, "y": 880 },
+        { "type": "face", "facing": "back" },
+        { "type": "startCutscene", "cutscene": "r01-vorlesung" }
+      ]
     }
   ]
 }
