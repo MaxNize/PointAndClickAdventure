@@ -25,7 +25,7 @@ function offBeat({ easy }: OpenTiming, def: Timing & { kind: "beat" }, round: nu
 function pressesFor(open: OpenTiming, def: Timing, wrong: boolean): Press[] {
   const { round } = open;
   if (def.kind === "beat") return wrong ? offBeat(open, def, round) : (open.beat?.beats ?? []).flatMap(({ at, counts }) => (counts ? [hitAt(at)] : []));
-  return wrong || !open.call ? [] : [{ at: open.call.shownAt + CALL_MS, command: { type: "call", call: def.rounds[round]!.call, after: 0 } }];
+  return wrong || !open.call || def.kind !== "call" ? [] : [{ at: open.call.shownAt + CALL_MS, command: { type: "call", call: def.rounds[round]!.call, after: 0 } }];
 }
 
 const isOpen = ({ state }: Player, open: OpenTiming) => state.timing === open;

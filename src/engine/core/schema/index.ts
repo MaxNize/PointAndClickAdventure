@@ -63,4 +63,4 @@ export type { Recipe } from "./recipe.ts";
 export type { CharacterPlacement, Hotspot, ItemPlacement, PropPlacement, Room, RoomAnimation } from "./room.ts";
 export type { Round } from "./round.ts";
 export type { Scale } from "./scale.ts";
-export type { BeatTiming, CallTiming, Timing } from "./timing.ts";
+export type { BeatTiming, CallTiming, HeatTiming, Timing } from "./timing.ts";

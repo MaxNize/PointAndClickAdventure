@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { id, text } from "./common.ts";
 import { count, ms, roundLists, timingBase } from "./timingBase.ts";
+import { heatTiming } from "./timingHeat.ts";
 
 /** So viele ms nach dem letzten Bild kann ein Klick höchstens liegen. Früher darf in einer neuen Runde kein Ruf zählen. */
 const LATEST_MS = 300;
@@ -79,8 +80,9 @@ const call = z.strictObject({
   rounds: z.array(callRound).min(1).max(9),
 }).refine(({ deadlineMs, easy }) => easy.deadlineMs >= deadlineMs, { path: ["easy", "deadlineMs"], message: "leichter heißt: mindestens so lang wie deadlineMs" });
 
-export const timing = z.discriminatedUnion("kind", [beat, call]);
+export const timing = z.discriminatedUnion("kind", [beat, call, heatTiming]);
 
 export type Timing = z.infer<typeof timing>;
 export type BeatTiming = z.infer<typeof beat>;
 export type CallTiming = z.infer<typeof call>;
+export type { HeatTiming } from "./timingHeat.ts";

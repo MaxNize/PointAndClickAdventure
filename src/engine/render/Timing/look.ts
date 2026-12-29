@@ -17,7 +17,7 @@ const listens = ({ at, beat }: OpenTiming) => beat?.beats.find((b) => b.at > at)
 
 /** Der Satz dazu, auch für Vorleser. Außerhalb von `play` erzählt die Runde selbst. */
 export function wordsOf(def: Timing, timing: OpenTiming): string {
-  if (timing.phase !== "play") return "";
+  if (timing.phase !== "play" || def.kind === "heat") return "";
   if (def.kind === "beat") return listens(timing) ? "Erst zuhören: Voll ist der Ring genau auf dem Schlag." : "Jetzt mitmachen: Klick oder Leertaste, sobald der Ring voll ist.";
   return timing.call?.wrong ? def.rounds[timing.round]?.seen ?? "Da stimmt etwas nicht." : "Noch stimmt alles.";
 }

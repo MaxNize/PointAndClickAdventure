@@ -111,7 +111,7 @@ function collectRounds(content: ContentIndex, uses: Uses, start: Start) {
 /** Zeitspiele (FA-E-63, FA-E-64), nach demselben Muster. Nur `restart: "all"` nimmt geschaffte Runden zurück. */
 function collectTimings(content: ContentIndex, uses: Uses, start: Start) {
   for (const { def, file } of content.timings.values()) {
-    ref(at(start(file), "calm"), "dialog", def.calm);
+    if (def.kind !== "heat") ref(at(start(file), "calm"), "dialog", def.calm);
     for (const [where, list] of timingLists(def)) walkEffects(list, at(start(file), where));
   }
   for (const { timing, file, where } of uses.timings) {

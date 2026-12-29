@@ -17,7 +17,7 @@ type Lists = { cutscenes: Cutscenes; counters: ReadonlyMap<string, { def: Pick<C
  * Was das Gespräch außer sich selbst kennt: Zwischensequenzen, Handlungszähler, Waagen und Sanduhren, die es anstößt, und Höchstmengen seiner Gegenstände.
  * Dazu Zeitspiele: Als ruhige Fassung beginnt es auch am Knoten einer Runde (FA-E-85).
  */
-export type Around = Lists & { timings?: ReadonlyMap<string, { def: Pick<Timing, "calm" | "rounds"> }>; items: ReadonlyMap<string, { def: { maxCount?: number } }> };
+export type Around = Lists & { timings?: ReadonlyMap<string, { def: Timing }>; items: ReadonlyMap<string, { def: { maxCount?: number } }> };
 
 /** So viele Flags und Gegenstände spielt die Prüfung in allen Kombinationen durch (2^n Spielstände). */
 export const MAX_FACTS = 10;
@@ -114,7 +114,7 @@ function worlds(facts: readonly string[], { items, scales, clocks }: Pick<Around
 
 /** Knoten, an denen es beginnen kann: am Start und als ruhige Fassung an jeder Runde */
 const startsOf = (d: Dialog, timings: Around["timings"]): string[] =>
-  [d.start, ...[...(timings?.values() ?? [])].flatMap(({ def }) => (def.calm === d.id ? def.rounds.map((r) => r.calm) : []))];
+  [d.start, ...[...(timings?.values() ?? [])].flatMap(({ def }) => (def.kind !== "heat" && def.calm === d.id ? def.rounds.map((r) => r.calm) : []))];
 
 /**
  * Knoten, an denen das Gespräch in mindestens einem Spielstand nie mehr endet, mit einem solchen Spielstand in Worten.

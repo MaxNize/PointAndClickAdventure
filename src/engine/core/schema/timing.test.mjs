@@ -102,5 +102,5 @@ test("FA-E-63, FA-E-64: Pflichtfelder fehlen nie unbemerkt, und Felder der ander
   }
   assert.deepEqual(issues(beat, top("deadlineMs", 4000)), [""]);
   assert.deepEqual(issues(call, inRound("listen", 1)), ["rounds.0"]);
-  assert.deepEqual(issues(beat, top("kind", "heat")), ["kind"]);
+  assert.deepEqual(issues(beat, top("kind", "hot")), ["kind"]);
 });

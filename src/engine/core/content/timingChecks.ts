@@ -11,7 +11,9 @@ const insideProblems = (def: Timing): string[] =>
   timingLists(def).flatMap(([part, list]) => (part === "solved" ? [] : forbidden(list, part, "das Zeitspiel")));
 
 /** Die ruhige Fassung beginnt am Knoten der Runde. Ein fehlendes Gespräch meldet schon `content.ref-missing`. */
-function calmProblems({ calm, rounds }: Timing, { dialogs }: ContentIndex): string[] {
+function calmProblems(def: Timing, { dialogs }: ContentIndex): string[] {
+  if (def.kind === "heat") return [];
+  const { calm, rounds } = def;
   const nodes = dialogs.get(calm)?.nodes;
   return nodes ? rounds.flatMap((r, i) => (Object.hasOwn(nodes, r.calm) ? [] : [`rounds.${i}.calm: Knoten „${r.calm}“ gibt es im Gespräch „${calm}“ nicht`])) : [];
 }
