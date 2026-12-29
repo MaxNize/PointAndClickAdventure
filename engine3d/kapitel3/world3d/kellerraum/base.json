@@ -30,10 +30,10 @@
         { "box": [1.8, 0.8, 0.08], "at": [0, 0.4, -0.41], "hotspot": "hotspot-becken", "color": "#5c5a58" },
         { "box": [0.08, 0.6, 0.74], "at": [-0.86, 0.3, 0], "color": "#5c5a58" },
         { "box": [0.08, 0.6, 0.74], "at": [0.86, 0.3, 0], "color": "#5c5a58" },
-        { "box": [1.64, 0.36, 0.74], "at": [0, 0.18, 0], "part": "schlamm-voll", "color": "#6f6a60" },
-        { "box": [1.64, 0.28, 0.74], "at": [0, 0.14, 0], "part": "schlamm-hoch", "color": "#6f6a60" },
-        { "box": [1.64, 0.2, 0.74], "at": [0, 0.1, 0], "part": "schlamm-halb", "color": "#6f6a60" },
-        { "box": [1.64, 0.12, 0.74], "at": [0, 0.06, 0], "part": "schlamm-tief", "color": "#6f6a60" }
+        { "box": [1.64, 0.36, 0.74], "at": [0, 0.18, 0], "part": "schlamm-voll", "color": "#3d382c" },
+        { "box": [1.64, 0.28, 0.74], "at": [0, 0.14, 0], "part": "schlamm-hoch", "color": "#3d382c" },
+        { "box": [1.64, 0.2, 0.74], "at": [0, 0.1, 0], "part": "schlamm-halb", "color": "#3d382c" },
+        { "box": [1.64, 0.12, 0.74], "at": [0, 0.06, 0], "part": "schlamm-tief", "color": "#3d382c" }
       ]
     },
     {
@@ -79,7 +79,7 @@
     },
     {
       "id": "kellerraum-verschluesse",
-      "at": [800, 452],
+      "at": [800, 490],
       "grey": [{ "box": [1.8, 0.06, 0.06], "at": [0, 0.41, 0], "hotspot": "hotspot-verschluesse", "color": "#8a7350" }]
     },
     {
@@ -92,50 +92,50 @@
     },
     {
       "id": "kellerraum-silber",
-      "at": [725, 460],
+      "at": [650, 504],
       "grey": [
-        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-silber", "color": "#c3c8d0" },
-        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#c3c8d0" }
+        { "box": [0.22, 0.22, 0.1], "at": [0, 0.23, 0], "hotspot": "hotspot-silber", "color": "#c3c8d0" },
+        { "box": [0.08, 0.12, 0.08], "at": [0, 0.06, 0], "color": "#c3c8d0" }
       ]
     },
     {
       "id": "kellerraum-zinn",
-      "at": [755, 460],
+      "at": [710, 504],
       "grey": [
-        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-zinn", "color": "#9a9fa3" },
-        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#9a9fa3" }
+        { "box": [0.22, 0.22, 0.1], "at": [0, 0.23, 0], "hotspot": "hotspot-zinn", "color": "#9a9fa3" },
+        { "box": [0.08, 0.12, 0.08], "at": [0, 0.06, 0], "color": "#9a9fa3" }
       ]
     },
     {
       "id": "kellerraum-messing",
-      "at": [785, 460],
+      "at": [770, 504],
       "grey": [
-        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-messing", "color": "#b99a4a" },
-        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#b99a4a" }
+        { "box": [0.22, 0.22, 0.1], "at": [0, 0.23, 0], "hotspot": "hotspot-messing", "color": "#b99a4a" },
+        { "box": [0.08, 0.12, 0.08], "at": [0, 0.06, 0], "color": "#b99a4a" }
       ]
     },
     {
       "id": "kellerraum-kupfer",
-      "at": [815, 460],
+      "at": [830, 504],
       "grey": [
-        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-kupfer", "color": "#b4693f" },
-        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#b4693f" }
+        { "box": [0.22, 0.22, 0.1], "at": [0, 0.23, 0], "hotspot": "hotspot-kupfer", "color": "#b4693f" },
+        { "box": [0.08, 0.12, 0.08], "at": [0, 0.06, 0], "color": "#b4693f" }
       ]
     },
     {
       "id": "kellerraum-eisen",
-      "at": [845, 460],
+      "at": [890, 504],
       "grey": [
-        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-eisen", "color": "#4a4d52" },
-        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#4a4d52" }
+        { "box": [0.22, 0.22, 0.1], "at": [0, 0.23, 0], "hotspot": "hotspot-eisen", "color": "#4a4d52" },
+        { "box": [0.08, 0.12, 0.08], "at": [0, 0.06, 0], "color": "#4a4d52" }
       ]
     },
     {
       "id": "kellerraum-blei",
-      "at": [875, 460],
+      "at": [950, 504],
       "grey": [
-        { "box": [0.18, 0.2, 0.1], "at": [0, 0.24, 0], "hotspot": "hotspot-blei", "color": "#6d7480" },
-        { "box": [0.07, 0.14, 0.07], "at": [0, 0.07, 0], "color": "#6d7480" }
+        { "box": [0.22, 0.22, 0.1], "at": [0, 0.23, 0], "hotspot": "hotspot-blei", "color": "#6d7480" },
+        { "box": [0.08, 0.12, 0.08], "at": [0, 0.06, 0], "color": "#6d7480" }
       ]
     },
     {
@@ -145,8 +145,8 @@
     },
     {
       "id": "kellerraum-zettel",
-      "at": [545, 60],
-      "grey": [{ "box": [0.26, 0.32, 0.06], "at": [0, 1.4, 0.1], "hotspot": "hotspot-zettel", "color": "#e2d6b4" }]
+      "at": [500, 60],
+      "grey": [{ "box": [0.26, 0.32, 0.06], "at": [0, 1.3, 0.24], "hotspot": "hotspot-zettel", "color": "#e2d6b4" }]
     },
     {
       "id": "kellerraum-glaeser",
