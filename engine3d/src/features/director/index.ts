@@ -3,11 +3,13 @@
 import extras from "@game";
 import { Vector3 } from "three/webgpu";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
-import type { Feature } from "../../world/context.ts";
+import type { Feature, SceneEvents } from "../../world/context.ts";
 import type { Opening } from "../../world/gameExtras.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { calmMotion } from "../../app/motion.ts";
 import { createCutWatch } from "../../render/cut.ts";
+import { DARK } from "../../world/darkEnd.ts";
+import { doorFrom } from "../../world/doors.ts";
 import { applySway, createSway } from "../../world/sway.ts";
 import { applyFov, lifted, type CameraGoal } from "../../world/viewCamera.ts";
 import { createBird } from "./bird.ts";
@@ -27,6 +29,7 @@ import { createNeedle } from "./needle.ts";
 import { createPaintShadow } from "./paintShadow.ts";
 import { createPaintingCamera } from "./painting.ts";
 import { createRepair } from "./repair.ts";
+import { createRise } from "./rise.ts";
 import { enteringAll } from "./roomHolders.ts";
 import type { SceneCamera } from "./scene.ts";
 import { createGives } from "./scenes/gives/index.ts";
@@ -38,14 +41,14 @@ import { startOpening } from "./opening.ts";
 const director: Feature = (ctx) => {
   const { stage, camera, view, events } = ctx, lio = ctx.actor(PLAYER)!.root;
   const { state } = ctx.host.runtime;
-  let riding = false, /** Bild, auf dem ein Wechsel ohne Tür endet, wenn es nicht die Ansicht des Raums ist */ arrival: Shot | undefined;
+  let riding = false, /** Der Raum wechselt ohne Fahrt, und die Belichtung gehört dem Wechsel. */ veiled = false, /** Bild, auf dem ein Wechsel ohne Tür endet, wenn es nicht die Ansicht des Raums ist */ arrival: Shot | undefined;
   const follow = createFollowCamera();
   /** Neu ansetzen, genau auf der Standardansicht. Hier zählt der Ort im Kern: Dort endet auch die Türfahrt, außer der Raum hat eine `einfahrt`. */
   const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
   let followed = start(), shown: CameraGoal = followed;
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
   const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx);
-  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed);
+  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise();
   const catchUp = createCatchUp(ctx, (cutscene) => scenes.some((s) => s.cutscene === cutscene));
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
@@ -67,10 +70,18 @@ const director: Feature = (ctx) => {
   const cut = createCutWatch(Object.create(camera, { userData: { value: {} } }) as typeof camera, { meters: 0.25, degrees: 4, zoom: 1.05 });
   /** Zuletzt im Bild, nach allem, was Figuren bewegt, und mit seiner Kamera. `due`: Nach dem Überspringen steht alles am Ziel, auch ohne Schnitt. */
   const settle = (due: boolean) => { const jump = cut(); gives.update(catchUp.update(jump || due)); };
-  const off = events.on("transit", ({ phase, passage }) => {
+  /** Nach einer Abblende wird es an einer Tür wieder hell: mit der Fahrt oder nach dem Schnitt. Eine Blende rechnet selbst, und Räume ohne Tür schneiden hart. */
+  const brighten = ({ phase, passage, from, to }: SceneEvents["transit"]) => {
+    if (phase === "start") rise.begin(passage ? 1 : view.exposure);
+    else if (phase === "threshold" && passage?.how === "schnitt" && view.exposure <= DARK && doorFrom(stage.worlds, from, to)) rise.begin(view.exposure);
+  };
+  const off = events.on("transit", (e) => {
+    const { phase, passage } = e;
+    brighten(e);
     if (phase === "threshold") { if (passage && calmMotion()) { followed = start(); arrival = player.arrival(); } return; }
     arrival = undefined;
     riding = phase !== "end";
+    veiled = passage !== undefined;
     followed = start();
     desk.reset();
     dialog.reset();
@@ -80,6 +91,14 @@ const director: Feature = (ctx) => {
     if (phase === "end") gallery.arrive();
   });
 
+  /** Bild zwischen zwei Räumen: Die Kamera führt der Wechsel. */
+  const between = (dt: number, due: boolean) => {
+    if (arrival) { const { exposure } = view; show(arrival); view.exposure *= exposure; } // Die Blende läuft weiter.
+    if (due) rise.end(); // Nach dem Überspringen ist der Raum sofort hell.
+    if (!veiled) view.exposure = rise.limit(dt) ?? 1;
+    settle(due); swing(dt);
+  };
+
   return {
     room: (room) => enteringAll(room, [fade, shadow, ...scenes, gives, intro]),
     update(t) {
@@ -87,10 +106,7 @@ const director: Feature = (ctx) => {
       for (const m of motions) m.update(t.dt);
       fade.update(t.dt, camera.position, lio.position);
       const due = catchUp.due(), stood = due && standAtHome(ctx, riding);
-      if (riding) {
-        if (arrival) { const { exposure } = view; show(arrival); view.exposure *= exposure; } // Die Blende läuft weiter.
-        settle(due); swing(t.dt); return;
-      }
+      if (riding) return between(t.dt, due);
       if (stood) follow.snap();
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.
@@ -102,6 +118,7 @@ const director: Feature = (ctx) => {
       opening?.update(t.dt);
       const shot = shown = desk.update(t.dt);
       show(shot);
+      view.exposure = Math.min(view.exposure, rise.limit(t.dt) ?? Infinity);
       settle(due);
       swing(t.dt); // vor `opening.draw` und den Effekten, alle sehen dieselbe Kamera
       camera.userData.shot = desk.owner;

@@ -95,7 +95,7 @@ test("FA-E-41: Hält die äußere Sequenz nach der inneren an einer Auswahl, kom
 const { content, worlds } = loadGame(GAMES.kapitel1);
 /** Alles im Lehrgang, was sonst noch beim ersten Betreten geschähe, ist vorbei. */
 const FLAGS = ["lehrgang.betreten", "zeit.s1w2", "k1.w2.begonnen", "k1.w2.freunde"];
-for (const id of ["r02-geschafft", "heilkunde-ende"]) for (const late of [false, true]) test(`FA-E-41: Vom Lehrsaal in den Lehrgang, ${id} übersprungen${late ? ", der Lehrgang lädt noch" : ""}: Beide Räume stehen, die Fahrt läuft ruhig`, (t) => {
+for (const id of ["r02-geschafft", "incendiumkunde-ende"]) for (const late of [false, true]) test(`FA-E-41: Vom Lehrsaal in den Lehrgang, ${id} übersprungen${late ? ", der Lehrgang lädt noch" : ""}: Beide Räume stehen, die Fahrt läuft ruhig`, (t) => {
   const pair = new Map(["lehrsaal", "lehrgang"].map((room) => [room, worlds.get(room)!])), ready = late ? ["lehrsaal"] : [...pair.keys()];
   const start = { ...content.game!, startRoom: "lehrsaal", startSpawn: Object.keys(content.rooms.get("lehrsaal")!.def.spawns)[0]! };
   const game = direct(t, playWorld(t, { content: { ...content, game: start }, worlds: pair, assets: new Map(), players: [start.player], ready })), body = game.actors.view("player")!.root.position;

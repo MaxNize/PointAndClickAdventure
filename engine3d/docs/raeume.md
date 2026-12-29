@@ -27,8 +27,9 @@ Die Reihenfolge führt `src/world/roomHost.ts`. Gearbeitet wird am Ende eines Bi
 
 ## An der Tür
 
-- **Der Raum ist bereit:** Die Fahrt beginnt sofort. Mit [`how`](vertrag/raum.md#türen) an der Tür kommt stattdessen sofort der Schnitt.
+- **Der Raum ist bereit:** Die Fahrt beginnt sofort. Mit [`how`](vertrag/raum.md#türen) an der Tür kommt stattdessen sofort der Schnitt, ebenso nach einer [Abblende](vertrag/szene.md#zeit-und-raumwechsel).
 - **Er ist es noch nicht:** Die Figur geht zur Tür, im alten Raum läuft alles weiter, die Uhr des Kerns steht. Nach 1,5 s erscheint „Einen Moment, dahinter wird noch aufgebaut.“ Die Fahrt wird erst geplant, wenn der Raum steht, denn sie weicht seinen Figuren aus. Mit `how` wartet die Figur an der Tür, bis der Schnitt kommt, bei „Bewegung verringern“ bis die Blende beginnt. Der alte Raum bleibt so lange hell.
+- **Nach einer Abblende** gibt es keine Fahrt, sie liefe im Dunkeln. `darkEnd.ts` erkennt sie am Bild (`view.exposure` höchstens `DARK`) oder, wenn eine Sequenz übersprungen wurde, am letzten Wert ihrer Kurve. Dann nimmt `travel.ts` den Schnitt. Zwischen zwei Räumen ruht das Pult, deshalb gibt `rise.ts` das Bild zurück: Nach dem Schnitt, oder auf der Fahrt, wenn das Bild davor nur gedämpft war, steigt eine Obergrenze der Belichtung in 1,4 s auf 1. Räume ohne Tür (`passages`) berührt das nicht. `darkDoor.test.ts` prüft alle Fälle, auch jede Woche in Kapitel 1, die so beginnt.
 - **Nichts verbindet die Räume** (geladener Spielstand): Blende, je 0,25 s ab und auf.
 - **Blende ohne Tür in einen Raum, der noch lädt:** Auch hier bleibt der alte Raum im Bild, nach 1,5 s mit demselben Satz.
 - **Zwei Wechsel, bevor der erste Raum steht:** Es geht vom sichtbaren Raum direkt in den letzten, mit einem Schnitt, wenn die erste der beiden Türen `how` nennt. Nennt es nur die zweite, gilt das, solange die beiden Räume keine gemeinsame Tür haben, sonst entscheidet diese.
