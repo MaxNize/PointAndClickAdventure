@@ -1,8 +1,10 @@
-// Befehle am offenen Brett (FA-E-62, FA-E-68, Asset-Vertrag: Brett). Jeder Fehler lässt den Stand unverändert.
+// Befehle am offenen Brett (FA-E-62, FA-E-68, FA-E-74, Asset-Vertrag: Brett). Jeder Fehler lässt den Stand unverändert.
 import type { CommandContext, CommandResult } from "../runtime/commands.ts";
 import type { Board } from "../schema/index.ts";
+import { turnsIn } from "../state/boards.ts";
 import { sessionOf, shutBoard, type BoardSession } from "./board.ts";
-import { place, turn } from "./rules.ts";
+import { placeOn, refusal } from "./plan.ts";
+import { turn } from "./rules.ts";
 
 type BoardContext = Pick<CommandContext, "state" | "events" | "runEffects">;
 
@@ -16,12 +18,18 @@ function atBoard({ state }: BoardContext, type: string, run: (session: BoardSess
 const unknownPiece = ({ id, pieces }: Board, piece: string) =>
   (Object.hasOwn(pieces, piece) ? undefined : fail("board.piece-unknown", `Brett „${id}“ hat kein Stück „${piece}“`));
 
-/** Befehl `place`: legt ein Stück auf einen Platz, auf einem belegten tauschen beide. `null` legt es neben das Brett. */
+/**
+ * Befehl `place`: legt ein Stück auf einen Platz, auf einem belegten tauschen beide. `null` legt es neben das Brett. Nimmt der Platz es
+ * nicht (FA-E-74), gelingt der Befehl trotzdem: Alles bleibt liegen, und `GameState.board.refused` nennt den Satz.
+ */
 export const placePiece = (ctx: BoardContext, cmd: { piece: string; place: string | null }): CommandResult => atBoard(ctx, "place", (session, def) => {
   const unknown = unknownPiece(def, cmd.piece);
   if (unknown) return unknown;
   if (cmd.place !== null && !def.places.some(({ id }) => id === cmd.place)) return fail("board.place-unknown", `Brett „${def.id}“ hat keinen Platz „${cmd.place}“`);
-  session.lay((laid) => place(laid, cmd.piece, cmd.place ?? undefined));
+  const refused = cmd.place === null ? undefined : refusal(def, cmd.piece, cmd.place);
+  ctx.state.board!.refused = refused;
+  if (refused) ctx.events.emit("pieceRefused", { board: def.id, ...refused });
+  else session.lay((laid) => placeOn(def, laid, cmd.piece, cmd.place ?? undefined));
   return OK;
 });
 
@@ -29,7 +37,7 @@ export const placePiece = (ctx: BoardContext, cmd: { piece: string; place: strin
 export const turnPiece = (ctx: BoardContext, { piece, by }: { piece: string; by: 1 | -1 }): CommandResult => atBoard(ctx, "turnPiece", (session, def) => {
   const unknown = unknownPiece(def, piece);
   if (unknown) return unknown;
-  session.lay((laid) => turn(laid, piece, by, def.turns ?? 1));
+  session.lay((laid) => turn(laid, piece, by, turnsIn(def)));
   return OK;
 });
 

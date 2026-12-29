@@ -10,8 +10,8 @@ export type Hand = { /** Stück in der Hand */ held?: string; at: Spot; /** Folg
 /** Winkel, der dem jetzigen am nächsten liegt: Ein Stück dreht sich nie zurück, wenn es über die volle Umdrehung geht. */
 export const nearest = (goal: number, now: number) => goal + 2 * Math.PI * Math.round((now - goal) / (2 * Math.PI));
 
-export function createMotion(layout: Pick<Layout, "ids" | "restOf" | "angleOf">) {
-  const poses = new Map<string, Pose>(layout.ids.map((id) => { const [x, z] = layout.restOf(id); return [id, { x, z, y: 0, angle: layout.angleOf(id) }]; }));
+export function createMotion(layout: Pick<Layout, "all" | "restOf" | "angleOf">) {
+  const poses = new Map<string, Pose>(layout.all.map((id) => { const [x, z] = layout.restOf(id); return [id, { x, z, y: 0, angle: layout.angleOf(id) }]; }));
   return {
     poses,
     /** `still`: Bewegung verringern, alles springt ans Ziel und nichts hebt sich */

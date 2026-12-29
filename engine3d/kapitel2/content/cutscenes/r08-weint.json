@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-weint",
+  "steps": [
+    { "type": "wait", "ms": 2000 },
+    { "type": "say", "text": "Er sieht nicht mehr zur Tür." },
+    { "type": "say", "text": "Er weint. Man hört nichts." },
+    { "type": "say", "text": "Einen Bruder. Er hat einen Bruder.", "speaker": "sanare-spina-heilkunde-professorin" },
+    { "type": "say", "text": "Das kann nicht jeder Körper." },
+    { "type": "say", "text": "Er ist noch da. Nur sehr weit hinten." },
+    {
+      "type": "say",
+      "text": "Dann bekommt er seine Suppe ab heute von MIR. Mit Brot.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    }
+  ]
+}

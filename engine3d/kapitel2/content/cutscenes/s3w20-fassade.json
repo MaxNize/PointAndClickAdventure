@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-fassade",
+  "steps": [
+    { "type": "say", "text": "So viele Fenster, und hinter jedem brennt Licht. Bewegen tut sich nichts." },
+    { "type": "say", "text": "Mach alles so wie ich. … Nein. Mach es anders.", "speaker": "cognitio-gutta-professor" },
+    {
+      "type": "say",
+      "text": "Du sprichst, wenn man dich fragt. Man wird dich fragen.",
+      "speaker": "ordo-cera-kommunikator"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "gespraech-s4w19-ankunft-ordo-cera-kommunikator": {
+      "position": [2.4, 1.15, 2.91],
+      "target": [3.04, 0.96, 1.11],
+      "fov": 30
+    },
+    "gespraech-s4w19-ankunft-player": { "position": [1.87, 1.55, 1.34], "target": [3.46, 1.36, 2.39], "fov": 30 },
+    "gespraech-s4w19-beweise-ordo-cera-kommunikator": {
+      "position": [2.4, 1.15, 2.91],
+      "target": [3.04, 0.96, 1.11],
+      "fov": 30
+    },
+    "gespraech-s4w19-beweise-player": { "position": [1.87, 1.55, 1.34], "target": [3.46, 1.36, 2.39], "fov": 30 },
+    "gespraech-s4w19-meldung-ordo-cera-kommunikator": {
+      "position": [2.4, 1.15, 2.91],
+      "target": [3.04, 0.96, 1.11],
+      "fov": 30
+    },
+    "gespraech-s4w19-meldung-player": { "position": [1.87, 1.55, 1.34], "target": [3.46, 1.36, 2.39], "fov": 30 },
+    "gespraech-s4w19-ankunft-cognitio-gutta-professor": {
+      "position": [4.28, 1.55, 3.38],
+      "target": [4.71, 1.36, 1.53],
+      "fov": 30
+    },
+    "gespraech-s4w19-gutta-cognitio-gutta-professor": {
+      "position": [2.59, 1.55, 2.46],
+      "target": [1.32, 1.36, 3.88],
+      "fov": 30
+    },
+    "gespraech-s4w19-gutta-player": { "position": [0.55, 1.55, 2.82], "target": [2.23, 1.36, 3.72], "fov": 30 },
+    "gespraech-s4w19-gutta-a-cognitio-gutta-professor": {
+      "position": [2.59, 1.55, 2.46],
+      "target": [1.32, 1.36, 3.88],
+      "fov": 30
+    },
+    "gespraech-s4w19-gutta-a-player": { "position": [0.55, 1.55, 2.82], "target": [2.23, 1.36, 3.72], "fov": 30 },
+    "gespraech-s4w19-gutta-b-cognitio-gutta-professor": {
+      "position": [2.59, 1.55, 2.46],
+      "target": [1.32, 1.36, 3.88],
+      "fov": 30
+    },
+    "gespraech-s4w19-gutta-b-player": { "position": [0.55, 1.55, 2.82], "target": [2.23, 1.36, 3.72], "fov": 30 }
+  }
+}

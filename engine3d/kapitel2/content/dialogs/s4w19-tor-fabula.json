@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-tor-fabula",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Ein Ausflug! Und alle sind gekommen!" },
+        { "speaker": "ordo-cera-kommunikator", "text": "Sie kommen nicht zurück, Fabula Membrana." },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Nein? Dann nehme ich ein Buch mit. Eins mit einem Kapitän!"
+        },
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Vita! Vierte Woche, Seite zwölf!" },
+        { "speaker": "player", "text": "Was war auf Seite zwölf?" },
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Ein Fleck! … War der wichtig?" },
+        { "speaker": "player", "text": "Ihnen schon." }
+      ]
+    }
+  }
+}

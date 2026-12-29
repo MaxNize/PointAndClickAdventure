@@ -43,6 +43,8 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 
 **Reihenfolge der Stücke:** `Tab` und die Papierstreifen gehen die Stücke so durch, wie `pieces` im Brett sie nennt. Diese Reihenfolge darf nicht die der Plätze sein, auch nicht rückwärts. Ein Test prüft das für alle Bretter.
 
+**Karte zum Wegplanen:** Ein Brett mit [`rule: "plan"`](../../../docs/architektur/asset-vertrag/brett.md#karte-zum-wegplanen) liegt genauso im Raum (FA-E-74). `pieces` nennt alle Stücke, auch die mit Bedingung: Wer nicht zur Wahl steht, fehlt samt Schatten. `Tab` geht die Stücke nach ihrem Namen durch. Ihre Orte (`at`) wählst du selbst, sie dürfen nicht zeigen, wer wohin gehört. `glue` und `turned` gibt es hier nicht. Namen der Stationen (`places[].text`) sieht man auf dem Tisch nicht. Eine Karte mit Namen bleibt deshalb bei den Papierstreifen, ein Eintrag hier ist ein Fehler. Nach dem Losgehen bleiben die Stücke liegen, solange `when` gilt.
+
 **Zeit für den Leim:** Er braucht 4 Sekunden, dann schneidet die Kamera zurück. So lange wartet der Kern: `solved` beginnt mit `{ "type": "wait", "ms": 4000 }`, bei `after: "end"` auch `wrong`, und mit `limit` immer `limit.effects`. Danach nehmen die Effekte die Stücke weg, und der Raum zeigt sein Ergebnis. Lag etwas falsch, zieht der Leim es krumm.
 
 ## Bedienung
@@ -54,7 +56,8 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 | Drehen | Mausrad oder Rechtsklick | `Q` und `E` |
 | Bestätigen, weglegen | Knöpfe | `Tab` zum Knopf, `Esc` legt weg |
 
-- Der Knopf zum Bestätigen heißt wie `confirm` des Bretts und ist gesperrt, solange ein Stück fehlt.
+- Der Knopf zum Bestätigen heißt wie `confirm` des Bretts und ist gesperrt, solange ein Stück fehlt. Auf einer Karte heißt er wie `go` und ist nie gesperrt.
+- Passt ein Stück auf einer Karte nicht, kehrt es zurück, und sein Satz steht mit dem Namen davor über den Knöpfen, bis man wieder eines nimmt.
 - Sätze am offenen Brett stehen als Zeile über den Knöpfen, Klick oder Eingabe beendet sie.
 - Alles rastet gleich ein. Weder Bild noch Klang noch der Text für Vorleser sagt, ob es stimmt.
 - Wo ein loses Stück liegt, merkt sich das Spiel nur bis zum Laden. Plätze und Drehungen stehen im Spielstand.
@@ -64,5 +67,5 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 
 | Regel | Code |
 |---|---|
-| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim | `room3d.board-look` |
+| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim. Eine Karte hat kein `glue` und keine Namen (`text`) an ihren Plätzen | `room3d.board-look` |
 | `boards` steht nur in `szenen.json` | `room3d.scenes-only` |

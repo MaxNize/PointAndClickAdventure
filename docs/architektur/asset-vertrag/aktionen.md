@@ -64,7 +64,7 @@ Ein Effekt ist ein Objekt mit `type`. Effektlisten laufen der Reihe nach. Warten
 | `openBook` | `book` | lesbares Buch aufschlagen, [Buch](buch.md) (FA-E-78) | ja, bis es zu ist |
 | `startClock` | `clock` | [Sanduhr](sanduhr.md) mit voller Zeit beginnen. Läuft sie schon, geschieht nichts (FA-E-65) | nein |
 | `stopClock` | `clock` | Sanduhr endgültig anhalten, der Rest bleibt sichtbar (FA-E-65) | nein |
-| `openBoard` | `board` | [Brett](brett.md) `content/boards/<id>.json` öffnen: Stücke legen, dann bestätigen. Ein gelöstes öffnet nicht mehr, die Liste läuft gleich weiter (FA-E-68) | ja, bis es zu ist und seine Folgen fertig sind |
+| `openBoard` | `board` | [Brett](brett.md) `content/boards/<id>.json` öffnen: Stücke legen, dann bestätigen. Ein gelöstes öffnet nicht mehr, die Liste läuft gleich weiter (FA-E-68). Auch die [Karte zum Wegplanen](brett.md#karte-zum-wegplanen) (FA-E-74) | ja, bis es zu ist und seine Folgen fertig sind |
 | `resetBoard` | `board` | alles auf dem Brett zurück an den Anfang, auch Fehler und „gelöst“. Ein offenes schließt zuerst (FA-E-68) | nein |
 | `startTask` | `round`, `task` | Aufgabe der [Schrittrunde](schrittrunde.md) `content/rounds/<id>.json` öffnen. Eine offene bleibt, wie sie ist, beim Rundgang auch eine erledigte. Bewegt niemanden (FA-E-71, FA-E-72) | nein |
 | `stepRound` | `round` | Schrittrunde einen Schritt weiter: Jede ihrer Figuren arbeitet oder geht zum nächsten Punkt, danach laufen die Folgen (FA-E-71, FA-E-72) | bis alle Figuren da sind |
