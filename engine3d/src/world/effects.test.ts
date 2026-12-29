@@ -191,6 +191,12 @@ test("FA-E-60: Schnee steht nur in effekte.json, und jedes falsche Feld ist gena
   assert.match(tooMany!.message, new RegExp(`mehrere Einträge teilen.* ${String(EDGE.side).replace(".", ",")} m überlappen`));
 });
 
+test("FA-E-82: `figures` steht nur an `snow` und liegt zwischen 0 und 1, sonst genau ein Fehler", () => {
+  const codes = (over: object) => compose({ emitters: { schnee: { ...SNOW, ...over } } }, FILE).issues.map((i) => i.code);
+  for (const figures of [0, 0.5, 1]) assert.deepEqual(codes({ figures }), []);
+  for (const over of [{ figures: 1.1 }, { figures: -0.1 }, { effect: "heat", size: [1, 1], area: undefined, top: undefined, wind: undefined, figures: 0.5 }]) assert.deepEqual(codes(over), ["room3d.invalid"], JSON.stringify(over));
+});
+
 test("FA-E-60: Schnee ändert den Fingerabdruck des gerechneten Lichts nicht", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "licht-"));
   t.after(() => fs.rmSync(root, { recursive: true }));

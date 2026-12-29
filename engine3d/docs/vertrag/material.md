@@ -126,7 +126,7 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 
 ## Schnee
 
-`wasser-schnee` ist liegender Schnee: Wehen, Hauben auf Simsen, der Rand einer gefegten Gasse. Fallender Schnee ist ein [Effekt](effekte.md#schneefall).
+`wasser-schnee` ist liegender Schnee: Wehen, Hauben auf Simsen, der Rand einer gefegten Gasse. Fallender Schnee ist ein [Effekt](effekte.md#schneefall). Schnee auf Figuren braucht kein Material in der GLB: Die Engine legt ihn auf `figur-stoff`, `figur-haar`, `figur-leder`, `figur` und `figur-hell` ([Regeln](effekte.md#schnee-auf-figuren)).
 
 - **Kurze Netze:** höchstens 2,5 m lang, jedes in einem eigenen Knoten `part:`. Ohne ihn fasst der Bau alles aus demselben Material zu einem Netz zusammen. Schnee steht nicht in der Lichtdatei, jedes Netz bekommt das gebackene Licht nur an zwei Stellen, unten und oben. Eine lange Wehe läge ganz in einer Farbe.
 - **Keine sichtbare Naht:** Zwei Netze, die sich berühren, haben verschiedene Farben, auch bei 1,7 m Länge sieht man die Kante. Jede Wehe ist deshalb ein Netz für sich und läuft vor der nächsten flach aus, oder die Naht liegt hinter einem Pfeiler. Einzige Ausnahme ist die flache Decke im [Hof der Tore](../licht-tore.md#boden), dort liegt ein Netz über dem ganzen Hof.

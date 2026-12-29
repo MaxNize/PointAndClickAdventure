@@ -19,7 +19,8 @@
       "wind": [
         0.08,
         0
-      ]
+      ],
+      "figures": 0.5
     },
     "schnee-draussen": {
       "effect": "snow",
@@ -39,7 +40,8 @@
       "wind": [
         0.08,
         0
-      ]
+      ],
+      "figures": 0.5
     }
   }
 }

@@ -35,7 +35,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 ```json fragment
 { "schemaVersion": 1,
   "emitters": {
-    "schnee-hof": { "effect": "snow", "node": "emit:hof", "rate": 4, "area": [[40, 140], [2760, 2800]], "top": 7, "wind": [0.08, 0] } } }
+    "schnee-hof": { "effect": "snow", "node": "emit:hof", "rate": 4, "area": [[40, 140], [2760, 2800]], "top": 7, "wind": [0.08, 0], "figures": 0.5 } } }
 ```
 
 Der Schnee fällt langsam in einem Kasten und nimmt jedes Licht des Raums mit seinem Schatten an. Er steht in `effekte.json`: Dichte und Fläche lassen sich ändern, ohne das Licht neu zu rechnen.
@@ -47,6 +47,7 @@ Der Schnee fällt langsam in einem Kasten und nimmt jedes Licht des Raums mit se
 | `top`, `bottom` | Höhe von oben bis unten in m. `top` ist Pflicht, `bottom` ohne Angabe 0 |
 | `wind` | freiwillig: m/s in x und z, zusammen höchstens 0,6 |
 | `node` | irgendein `emit:` oder `anchor:` im Raum, seine Lage zählt nicht |
+| `figures` | freiwillig: So viel Schnee bleibt auf Figuren liegen, 0 bis 1. Ohne Angabe keiner, siehe [Schnee auf Figuren](#schnee-auf-figuren) |
 
 - **Wände und Dächer kennt er nicht.** Endet eine Fläche vor der Wand, fällt nichts hindurch. Drinnen und draußen sind zwei Einträge, ein Vordach lässt man zwischen zwei Flächen aus.
 - **Große Flächen** teilt man in mehrere Einträge mit gleichem `rate`, `top`, `bottom` und `wind`. 40 × 15 m bei 12 m Höhe und `rate` 4 wären 28.800 Flocken, also zwei Einträge. Nachbarn überlappen sich um **0,3 m (60 Einheiten)**: So weit blendet jede Fläche zum Rand hin aus, zusammen ergibt das an der Naht wieder volle Dichte. Ohne Überlappung bliebe dort ein Streifen ohne Schnee, mit mehr fiele er dichter. Zum Schalten bekommt jeder Eintrag seinen eigenen Antrieb `emit` im selben Signal.
@@ -54,6 +55,15 @@ Der Schnee fällt langsam in einem Kasten und nimmt jedes Licht des Raums mit se
 - **Stufen:** In Mittel sind es 40 % der Flocken, in Ultra 150 %.
 - **„Bewegung verringern“:** In 2 s hören Pendeln und Böen auf, der gerade, langsame Fall bleibt. Angehalten sähen die Punkte wie ein Fehler aus.
 - Im Spiegelbild des Bodens fehlen die Flocken. Liegender Schnee ist ein [Material](material.md#schnee).
+
+### Schnee auf Figuren
+
+Mit `figures` bleibt Schnee auf Mütze, Haar und Schultern jeder Figur liegen, die in `area` steht, auch auf der Spielfigur. Bei 0,5 ist eine Mütze geschlossen weiß und die Schultern tragen Reste, ab 0,65 werden sie zur weißen Fläche. An den Figuren selbst ist nichts einzutragen. Gesicht, Haut, Schleier und alles Leuchtende bleiben frei.
+
+- **Anwachsen:** in 60 s Spielzeit bis zur vollen Menge. Menü, Titel und Türfahrt halten es an, Zwischensequenzen nicht. Beginnt das Spiel mit einem Spielstand im Schnee, liegt gleich die volle Menge.
+- **Behalten:** Wer die Fläche verlässt, behält seinen Schnee. Hört es auf zu schneien (`emit`), bleibt er liegen. Überlappen sich zwei Flächen, zählt der größere Wert.
+- **Raumwechsel:** Die Spielfigur kommt im nächsten Raum ohne Schnee an, mit Schnitt oder Blende sofort, durch eine Tür fällt er in höchstens 1,5 s ab. Alle anderen bleiben, wo sie sind, und behalten ihren.
+- **Kosten:** Nur ein Raum mit `figures` übersetzt die Programme dafür, beim Laden und nicht beim ersten Schnee.
 
 ## Stimmung, Verwandlung, Flüssigkeit
 
