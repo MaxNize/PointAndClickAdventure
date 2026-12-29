@@ -6,9 +6,9 @@ export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "p
 
 /**
  * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp`, die
- * Platzierung in `room.items` (`placed`) und das Ergebnis eines Rezepts (`craft`). Lesend: alle anderen.
+ * Platzierung in `room.items` (`placed`) und das Ergebnis eines Rezepts (`craft`). Lesend: alle anderen, `drop` ist eine Zutat beim Brauen (FA-E-66).
  */
-export type ItemUse = "addItem" | "pickUp" | "placed" | "removeItem" | "hasItem" | "useItem" | "give" | "combine" | "craft" | "putOn" | "takeOff";
+export type ItemUse = "addItem" | "pickUp" | "placed" | "removeItem" | "hasItem" | "useItem" | "give" | "combine" | "craft" | "putOn" | "takeOff" | "drop";
 
 /** Fundstelle eines Flags: Datei und Ort darin. `via: "counter"`: Ein Handlungszähler setzt oder löscht es dort selbst (FA-E-69), `"scale"`: eine Waage (FA-E-67), `"clock"`: eine Sanduhr (FA-E-65), `"board"`: ein Brett (FA-E-68), `"round"`: eine Schrittrunde (FA-E-71), `"timing"`: ein Zeitspiel (FA-E-63). */
 export type FlagSite = { flag: string; file: string; where: string; via?: "counter" | "scale" | "clock" | "board" | "round" | "timing" };

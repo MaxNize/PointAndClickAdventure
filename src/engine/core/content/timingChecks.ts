@@ -1,4 +1,4 @@
-// Prüfungen der Zeitspiele (FA-E-63, FA-E-64, FA-E-85, Asset-Vertrag: Zeitspiel). Zahlen und Zeiten prüft das Schema, Verweise und nie
+// Prüfungen der Zeitspiele (FA-E-63, FA-E-64, FA-E-66, FA-E-85, Asset-Vertrag: Zeitspiel). Zahlen und Zeiten prüft das Schema, Verweise und nie
 // gesetzte Flags references.ts, fremde `setFlag` auf Flags des Spiels counterChecks.ts.
 import type { ContentError, Timing } from "../schema/index.ts";
 import { forbidden, sceneSites } from "./insideChecks.ts";
@@ -10,7 +10,7 @@ import { collectUses } from "./references.ts";
 const insideProblems = (def: Timing): string[] =>
   timingLists(def).flatMap(([part, list]) => (part === "solved" ? [] : forbidden(list, part, "das Zeitspiel")));
 
-/** Die ruhige Fassung beginnt am Knoten der Runde. Ein fehlendes Gespräch meldet schon `content.ref-missing`. */
+/** Die ruhige Fassung beginnt am Knoten der Runde, beim Brauen ist es derselbe Kessel. Ein fehlendes Gespräch meldet schon `content.ref-missing`. */
 function calmProblems(def: Timing, { dialogs }: ContentIndex): string[] {
   if (def.kind === "heat") return [];
   const { calm, rounds } = def;
@@ -27,10 +27,24 @@ function callProblems(def: Timing): string[] {
   ];
 }
 
+/** Eine Zutat steht einmal in `tray` und gehört zu höchstens einer Runde. Eine ohne Runde ist nie richtig, das ist erlaubt. */
+function itemProblems(def: Timing): string[] {
+  if (def.kind !== "heat") return [];
+  const tray = def.tray.map(({ item }) => item), wanted = def.rounds.map(({ item }) => item);
+  return [
+    ...tray.flatMap((item, i) => (tray.indexOf(item) < i ? [`tray.${i}.item: Zutat „${item}“ gibt es mehrmals`] : [])),
+    ...wanted.flatMap((item, i) => (item === undefined || tray.includes(item) ? [] : [`rounds.${i}.item: Zutat „${item}“ steht nicht in „tray“`])),
+    ...wanted.flatMap((item, i) => (item !== undefined && wanted.indexOf(item) < i ? [`rounds.${i}.item: Zutat „${item}“ gehört schon zu Runde ${wanted.indexOf(item) + 1}`] : [])),
+  ];
+}
+
 export function timingErrors(content: ContentIndex): ContentError[] {
   const own = [...content.timings.values()].flatMap(({ def, file }) => {
     const as = (code: string) => (message: string): ContentError => ({ code, file, message });
-    return [...insideProblems(def).map(as("timing.effect-inside")), ...calmProblems(def, content).map(as("timing.calm-missing")), ...callProblems(def).map(as("timing.call-unknown"))];
+    return [
+      ...insideProblems(def).map(as("timing.effect-inside")), ...calmProblems(def, content).map(as("timing.calm-missing")),
+      ...callProblems(def).map(as("timing.call-unknown")), ...itemProblems(def).map(as("timing.item-unknown")),
+    ];
   });
   const uses = collectUses(content);
   return [...own, ...sceneSites(uses.timings, uses, content).map(({ timing, file, where }) => ({

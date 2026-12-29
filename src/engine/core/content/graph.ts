@@ -19,7 +19,7 @@ export type ItemSite = Site & { use: ItemUse; implicit?: true };
 export type FlagSetSite = Site & { via?: "pickUp" | "counter" | "scale" | "clock" | "board" | "round" | "timing"; implicit?: true };
 /** `set`: `setFlag`, `pickUp`, `advance`, Waage und Sanduhr, `cleared`: `clearFlag`, `resetCounter`, Waage und Sanduhr, `read`: Bedingungen (`flag`). */
 export type FlagEntry = { set: FlagSetSite[]; cleared: Site[]; read: Site[] };
-/** `set`: `addItem`, `pickUp`, Platzierung im Raum, Rezept (`craft`), `takeOff` und `clearScale`. `read`: `hasItem`, `removeItem`, `putOn`, `useItem`, `give`, `combine`. */
+/** `set`: `addItem`, `pickUp`, Platzierung im Raum, Rezept (`craft`), `takeOff` und `clearScale`. `read`: `hasItem`, `removeItem`, `putOn`, `useItem`, `give`, `combine`, `drop`. */
 export type ItemEntry = { set: ItemSite[]; read: ItemSite[] };
 /** `startedAt`: Stellen mit `startDialog` und `calm` eines Zeitspiels (FA-E-85). */
 export type DialogEntry = DialogTransitions & { file: string; startedAt: Site[] };
