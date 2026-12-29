@@ -20,10 +20,12 @@ const line = keyed([[0, 1.6375], [0.35, 1.645], [0.62, 1.6485], [0.95, 1.633], [
 const hairline = (turn: number): number => line(Math.abs(turn));
 export const KNOT = v3(0.002, 1.592, -0.1345);
 
-type Size = "wide" | "under" | "mid" | "blade" | "fine";
+type Size = "wide" | "under" | "mid" | "blade" | "fine" | "light";
 const RINGS: Readonly<Record<Size, Ring>> = {
   wide: [[-1, 0], [-0.82, 0.62], [-0.52, 0.92], [-0.3, 0.66], [-0.02, 1], [0.24, 0.7], [0.5, 0.94], [0.82, 0.55], [1, 0], [0, -0.3]], under: [[-1, 0], [-0.45, 0.85], [0.45, 0.85], [1, 0], [0, -0.3]],
   mid: [[-1, 0], [-0.5, 0.75], [0.1, 1], [0.6, 0.7], [1, 0], [0, -0.4]], blade: [[-1, 0], [-0.55, 0.78], [-0.1, 0.62], [0.35, 1], [1, 0], [0.4, -0.7], [-0.4, -0.75]], fine: THREAD,
+  // Ein breites Bündel in der Mitte, an den Rändern je ein schmales: So bleibt auch die helle Strähne Haar
+  light: [[-1, 0], [-0.8, 0.74], [-0.63, 0.36], [-0.34, 0.95], [0.06, 1], [0.34, 0.62], [0.52, 0.9], [0.8, 0.52], [1, 0], [0, -0.3]],
 };
 /** Weg einer Strähne: Stelle `t`, dazu `off` Meter zur Seite */
 type Path = (t: number, off?: number) => Vector3;
@@ -32,7 +34,7 @@ type Lock = { path: Path; width: number; thick: number; size: Size; steps: numbe
 function grow(net: Net, { path, width, thick, size, steps, id, slim, born, glint, length, flat = false, core, glow = false }: Lock): void {
   const ring = flat ? RINGS[size].filter(([, b]) => b >= 0) : RINGS[size], base = net.count;
   strand(net, { ring, steps, length, id, open: flat || size === "fine", paint: net.paint }, (k) => {
-    const t = k / steps, along = path(Math.min(1, t + 0.012)).sub(path(Math.max(0, t - 0.012))).normalize(), body = mix(born, 1, smooth(0, size === "wide" || size === "under" ? 0.15 : 0.3, t));
+    const t = k / steps, along = path(Math.min(1, t + 0.012)).sub(path(Math.max(0, t - 0.012))).normalize(), body = mix(born, 1, smooth(0, size === "wide" || size === "under" || size === "light" ? 0.15 : 0.3, t));
     const half = width * 0.5 * body * Math.max(0.014, 1 - smooth(slim, 1.02, t) ** 1.25), high = thick * body * Math.max(0.05, 1 - smooth(0.62, 1.02, t));
     const upAt = (q: Vector3): Vector3 => { const out = (core ? q.clone().sub(core) : v3(q.x, Math.max(0, q.y - MID) * 1.05, q.z - DEEP)).normalize(); return out.addScaledVector(along, -out.dot(along)).normalize(); };
     // Nicht jeder Weg zählt die Breite in dieselbe Richtung. Zählte er andersherum, zeigte die Strähne nach innen und man sähe durch sie hindurch
@@ -43,19 +45,19 @@ function grow(net: Net, { path, width, thick, size, steps, id, slim, born, glint
     };
     return { t, along: along.clone().addScaledVector(upAt(middle), glint).normalize(), half, corner };
   });
-  if (glow) for (let i = base; i < net.count; i++) { const t = Math.floor((i - base) / ring.length) / steps, [a] = ring[(i - base) % ring.length]!; net.second[i * 2] = 1 - mix(0.3, 1, smooth(0, 0.17, t)) * (1 - 0.45 * Math.abs(a) ** 2.2) * (0.9 + 0.1 * Math.sin(t * 11 + id * 20)); }
+  if (glow) for (let i = base; i < net.count; i++) { const t = Math.floor((i - base) / ring.length) / steps, [a, high] = ring[(i - base) % ring.length]!; net.second[i * 2] = 1 - mix(0.12, 1, smooth(0, 0.2, t)) * (1 - 0.4 * Math.abs(a) ** 2.2) * mix(size === "light" ? 0.24 + 0.2 * Math.sin(t * 9 + a * 5) : 0.6, 1, smooth(0.4, 0.95, high)) * (0.9 + 0.1 * Math.sin(t * 11 + id * 20)); }
 }
 
 /** Zurückgestrichen: vom Ansatz auf kürzestem Weg über den Kopf zum Knoten. `rise` hebt den Schopf über der Stirn, `spread` hält die Bahnen am Knoten auseinander */
-type Comb = { turn: number; /** Höhe über dem Haaransatz */ from: number; layer: number; rise: number; sway: number; spread: number; id: number; /** hier endet die Strähne, 1 ist der Knoten */ end?: number; kick?: number };
-function combed({ turn, from, layer, rise, sway, spread, id, end = 1, kick = 0 }: Comb): Path {
+type Comb = { turn: number; /** Höhe über dem Haaransatz */ from: number; layer: number; rise: number; sway: number; spread: number; id: number; /** hier endet die Strähne, 1 ist der Knoten */ end?: number; kick?: number; /** Hier taucht sie unter die anderen: Stelle, halbe Länge, Tiefe */ dive?: readonly [number, number, number] };
+function combed({ turn, from, layer, rise, sway, spread, id, end = 1, kick = 0, dive = [0, 1, 0] }: Comb): Path {
   const start = toward(turn, hairline(turn) + from), goal = onDome(toward(Math.PI - spread, KNOT.y + 0.004 - 0.012 * Math.abs(spread)), 0).sub(v3(0, MID, DEEP)).normalize(), whole = start.angleTo(goal), s = Math.sin(whole), root = mix(-0.006, -0.0145, smooth(1.35, 0.4, Math.abs(turn)));
   return (t, off = 0) => {
     const k = t * end, d = start.clone().multiplyScalar(Math.sin((1 - k) * whole) / s).addScaledVector(goal, Math.sin(k * whole) / s).normalize(), way = goal.clone().addScaledVector(d, -goal.dot(d)).normalize(), across = way.cross(d).normalize();
     // Zur Seite hin fallen die Bahnen in einem Bogen nach unten, statt gespannt über den Kopf zu laufen
     const droop = 0.011 * Math.sin(k * Math.PI) * Math.sin(clamp(turn, -1.5, 1.5)), wander = sway * Math.sin(k * 5 + id * 6) * Math.sin(Math.min(1, k * 1.2) * Math.PI);
     d.addScaledVector(across, (off + droop + wander) / 0.12).normalize();
-    const out = mix(root, layer, smooth(0, 0.13, k)) + rise * Math.exp(-(((k - 0.19) / 0.15) ** 2)) + 0.0018 * Math.sin(k * 9 + id * 7) * Math.sin(k * Math.PI) + kick * smooth(0.6, 1, t) ** 1.6 - 0.004 * smooth(0.82, 1, k);
+    const out = mix(root, layer, smooth(0, 0.13, k)) + rise * Math.exp(-(((k - 0.19) / 0.15) ** 2)) + 0.0018 * Math.sin(k * 9 + id * 7) * Math.sin(k * Math.PI) + kick * smooth(0.6, 1, t) ** 1.6 - 0.004 * smooth(0.82, 1, k) - dive[2] * Math.exp(-(((k - dive[0]) / dive[1]) ** 2));
     return onDome(d, out);
   };
 }
@@ -153,20 +155,21 @@ function knot({ add, between }: Hand): void {
   for (const [[x, y, z], begin, deep, lift, width] of COILS) add({ path: turnAround(v3(x, y, z), begin, deep / 1000, lift), core: KNOT, width: width / 1000, thick: 0.0048, size: "wide", born: 0.6, slim: 0.86, steps: 20, length: 0.1, glint: between(-0.25, 0.25) });
   for (const [side, tip, short, width, swing] of TAIL) add({ path: tailAt(side, tip, short, swing), width: width * 0.001, thick: 0.0055, size: width > 8 ? "wide" : "mid", born: 0.55, slim: 0.36, steps: 14, length: 0.1, glint: between(-0.2, 0.2) });
 }
-/** Die helle Strähne: drei schmale vom Ansatz bis zum Knoten, jede für sich zwischen den braunen, dann eine halbe Windung darum und weiter bis in die Zopfspitze.
- * Abstand von der Mitte als Winkel, Höhe über dem Ansatz, Lage, Schwung zur Seite, Ende, Breite, alles in Metern */
-const BRIGHT = [[-0.046, 0, 0.0066, 0.0034, 1, 0.0126], [0.05, -0.0022, 0.0066, -0.0026, 0.96, 0.0074], [0.1, 0.0016, 0.0058, 0.0046, 0.78, 0.0044]] as const;
+/** Die helle Strähne: eine breite, die bis zum Knoten läuft, und zwei schmale mit eigener Länge und eigenem Bogen, die unterwegs unter den braunen verschwinden.
+ * Dann eine halbe Windung um den Knoten und weiter bis in die Zopfspitze */
 function lightLock({ add, id }: Hand): void {
-  for (const [side, from, layer, sway, end, width] of BRIGHT) add({ flat: true, path: combed({ turn: LIGHT + side, from, layer, rise: 0.0142, sway, spread: LIGHT * 0.13 + side * 0.12, end, id: id() }), width, thick: 0.0052, size: "mid", born: 0.24, slim: end < 0.9 ? 0.45 : 0.75, steps: 20, glow: true });
-  add({ path: turnAround(v3(0.75, 0.8, -0.1), 2.3, 0.0085, 0.2), core: KNOT, width: 0.0075, thick: 0.0046, size: "mid", born: 0.5, slim: 0.8, steps: 16, glow: true });
-  add({ path: tailAt(-3, 3, -3, 2), width: 0.0075, thick: 0.0058, size: "mid", born: 0.5, slim: 0.4, steps: 14, glow: true });
+  add({ flat: true, path: combed({ turn: LIGHT - 0.03, from: 0, layer: 0.0068, rise: 0.0146, sway: 0.0036, spread: LIGHT * 0.13, id: id() }), width: 0.0235, thick: 0.0066, size: "light", born: 0.16, slim: 0.62, steps: 24, glow: true });
+  add({ flat: true, path: combed({ turn: LIGHT + 0.2, from: -0.0015, layer: 0.0062, rise: 0.0136, sway: -0.0125, spread: LIGHT * 0.13 + 0.05, end: 0.46, dive: [0.165, 0.034, 0.0085], id: id() }), width: 0.0062, thick: 0.0044, size: "mid", born: 0.3, slim: 0.36, steps: 22, glow: true });
+  add({ flat: true, path: combed({ turn: LIGHT - 0.24, from: 0.0045, layer: 0.0086, rise: 0.0142, sway: 0.0105, spread: LIGHT * 0.13 - 0.06, end: 0.4, dive: [0.27, 0.035, 0.0095], id: id() }), width: 0.0046, thick: 0.0036, size: "mid", born: 0.3, slim: 0.3, steps: 20, glow: true });
+  add({ path: turnAround(v3(0.75, 0.8, -0.1), 2.3, 0.0085, 0.2), core: KNOT, width: 0.0085, thick: 0.0046, size: "mid", born: 0.5, slim: 0.8, steps: 16, glow: true });
+  add({ path: tailAt(-3, 3, -3, 2), width: 0.0085, thick: 0.0058, size: "mid", born: 0.5, slim: 0.4, steps: 14, glow: true });
 }
-/** Braune Strähnen zwischen den hellen: Sie liegen ein wenig höher, so kommt das Helle aus der Tiefe */
-const BETWEEN = [[-0.126, 0, 0.0062, 0.0046, 0.0125], [0.008, -0.001, 0.0076, 0.0016, 0.0052], [0.079, -0.002, 0.0068, 0.0012, 0.0046], [0.152, 0.002, 0.006, -0.002, 0.0125]] as const;
+/** Braune Strähnen neben der hellen: Sie liegen über ihren Rändern, so kommt das Helle aus der Tiefe. Abstand als Winkel, Höhe über dem Ansatz, Lage, Schwung zur Seite, Breite */
+const BETWEEN = [[-0.168, 0, 0.0084, 0.0052, 0.0112], [0.108, -0.002, 0.0086, 0.0012, 0.0108], [0.255, 0.002, 0.0078, -0.004, 0.012], [-0.325, 0.002, 0.0074, 0.004, 0.0125]] as const;
 function besideLight({ add, between, id }: Hand): void {
   for (const [side, from, layer, sway, width] of BETWEEN) add({ flat: true, path: combed({ turn: LIGHT + side, from, layer, rise: 0.0138, sway, spread: LIGHT * 0.13 + side * 0.12, id: id() }), width, thick: 0.0046, size: "mid", born: 0.2, slim: 0.6, steps: 18, glint: between(-0.24, 0.24) });
-  // Zwei einzelne Haare laufen quer über das Helle
-  for (const [side, sway, width] of [[-0.1, -0.021, 0.0034], [0.092, 0.019, 0.003]] as const) add({ flat: true, path: combed({ turn: LIGHT + side, from: 0, layer: 0.0088, rise: 0.0142, sway, spread: LIGHT * 0.13, end: 0.86, id: 0.31 }), width, thick: 0.0026, size: "mid", born: 0.3, slim: 0.4, steps: 16, glint: between(-0.2, 0.2) });
+  // Einzelne Haare laufen quer über das Helle
+  for (const [side, sway, width, end] of [[-0.13, -0.022, 0.0042, 0.9], [0.09, 0.024, 0.0034, 0.8], [0.03, 0.012, 0.0024, 0.55]] as const) add({ flat: true, path: combed({ turn: LIGHT + side, from: -0.003, layer: 0.0136, rise: 0.0154, sway, spread: LIGHT * 0.13, end, id: 0.31 }), width, thick: 0.0028, size: "mid", born: 0.3, slim: 0.4, steps: 18, glint: between(-0.2, 0.2) });
 }
 /** Alles sitzt am Kopf: kurz genug, dass es nicht schwingt. Die helle Strähne ist ein eigenes Teil, denn sie leuchtet */
 export function buildHair(paint: { hair: RGB; light: RGB }, head: number): FreshPart[] {

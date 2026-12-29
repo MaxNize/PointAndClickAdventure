@@ -18,12 +18,12 @@
     {
       "name": "schoss",
       "stiff": [
-        1000,
-        700
+        420,
+        180
       ],
-      "damping": 20,
+      "damping": 16,
       "air": 1.5,
-      "weight": 0.1,
+      "weight": 0.3,
       "margin": 0.0044
     }
   ],

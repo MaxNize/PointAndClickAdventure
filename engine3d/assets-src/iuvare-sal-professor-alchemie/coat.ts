@@ -27,8 +27,8 @@ export const edgeOf = (s: 1 | -1, y: number): number => s * turnOfX(OPEN[s](y) +
 
 /** Mitte der Taschenhand als Winkel und Höhe, in der Ruhe der Hüfte */
 export const HAND = { turn: -1.5, y: 0.945 } as const;
-/** Wie weit die Hand das Tuch darunter vom Körper abhebt */
-const lifted = (turn: number, y: number): number => 0.017 * bell(turn, HAND.turn, 0.62) * (y > HAND.y ? bell(y, HAND.y, 0.085) : bell(y, HAND.y, 0.16));
+/** Wie weit die Hand das Tuch vom Körper abhebt. Auch die vordere Kante steht dort ab: Darunter hebt sich beim Gehen der Oberschenkel, und am Gürtel hängen die Röhrchen */
+const lifted = (turn: number, y: number): number => 0.017 * bell(turn, HAND.turn, 0.62) * (y > HAND.y ? bell(y, HAND.y, 0.085) : bell(y, HAND.y, 0.16)) + 0.012 * bell(turn, -0.96, 0.26) * within(0.8, 1.05, 0.06, y);
 
 /** Grat mit rundem Rücken: Schräg über das Raster gelegt wird ein scharfer zur Säge */
 const swell = (off: number, width: number): number => 1.45 * ridge(Math.hypot(off, 0.45 * width), width);
@@ -38,8 +38,8 @@ function crease(turn: number, y: number, a: readonly [number, number], b: readon
   if (t < -0.25 || t > 1.1 || Math.abs(off) > width * 5) return 0;
   return high * swell(off + 0.006 * Math.sin(t * 5), width * (0.7 + 0.8 * clamp(t))) * smooth(-0.22, 0.04, t) * smooth(1.05, 0.3, t);
 }
-/** Breite, weiche Röhrenfalte: runder Rücken, engeres Tal. −1 bis 1 */
-const pipe = (a: number): number => { const s = Math.sin(a); return s > 0 ? s ** 0.8 : -((-s) ** 1.5); };
+/** Breite, weiche Röhrenfalte: runder Rücken, engeres Tal, nirgends eine Kante. −1 bis 1 */
+const pipe = (a: number): number => Math.sin(a + 0.42 * Math.cos(a));
 /** Knitter von schwerem Leinen: Kanten, die sich kreuzen und wieder verlieren */
 function crumple(x: number, y: number, seed: number): number {
   // Zwei gegeneinander gedrehte Lagen: Ein einzelnes Raster zeichnet sonst eckige Flicken ins Tuch
@@ -53,7 +53,7 @@ function relief(turn: number, y: number): number {
   const s = Math.sin(turn), c = Math.cos(turn), rear = Math.max(0, -c), flank = Math.abs(s), x = turn * 0.13, wild = noise3(s * 2.6, y * 5, c * 2.6 + 4), low = smooth(1.06, 0.62, y);
   // Unter der Hüfte fällt das Tuch in wenigen breiten Röhren, jede anders breit. Neben der Taschenhand hängt es glatt
   const warp = turn * 7.6 + 1.3 * Math.sin(turn * 1.7 + 0.8) + 0.9 * Math.sin(turn * 3.1 + 2.2) + 0.7 * noise3(s * 1.6, y * 2.2, c * 1.6), calm = 1 - 0.7 * bell(turn, HAND.turn, 0.5) * smooth(0.7, 0.86, y), each = 0.62 + 0.55 * noise3(turn * 1.9 + 7, 2.5, y * 1.1), from = 0.99 + 0.07 * Math.sin(turn * 4.3 + 1);
-  const fall = 0.0205 * each * pipe(warp) * smooth(from, from - 0.42, y) * calm, second = 0.0042 * low * pipe(warp * 2.2 + y * 5 + 1) * calm;
+  const fall = 0.0205 * each * pipe(warp) * smooth(from, from - 0.42, y) * calm, second = 0.0034 * low * low * pipe(warp * 2.2 + 1) * calm;
   // Im Kreuz und in der Taille staucht sich der weite Kittel: einzelne Falten, die sich nicht kreuzen und nirgends rundum laufen
   const d = wrap(turn - Math.PI), waist = within(1.115, 1.215, 0.03, y) * (0.35 + 0.65 * Math.max(rear, flank ** 3)), slouch = waist * (0.0062 * swell(y - 1.18 - 0.022 * Math.sin(d * 1.3 + 0.6) - 0.007 * wild, 0.0088) * bell(d, 0.45, 0.85) + 0.0058 * swell(y - 1.15 + 0.018 * Math.sin(d * 1.5 - 0.3) + 0.008 * wild, 0.009) * bell(d, -0.4, 0.95) + 0.0044 * swell(y - 1.212 - 0.03 * d, 0.0078) * bell(d, -0.35, 0.5) + 0.0048 * swell(y - 1.163 + 0.02 * Math.sin(turn * 2) + 0.006 * wild, 0.0085) * flank ** 6);
   // Von der Schulter und unter dem Arm zieht es schräg zur Mitte
@@ -62,7 +62,7 @@ function relief(turn: number, y: number): number {
   // Die Hand hängt in der Tasche: Von ihren Ecken laufen Falten zur Taille hinauf und zum Saum hinunter
   pull += crease(turn, y, [-1.05, 0.985], [-0.72, 1.12], 0.0085, 0.0078) + crease(turn, y, [ELBOW, 0.98], [-2.35, 1.15], 0.0095, 0.0082) + crease(turn, y, [SIDE, 0.99], [-1.88, 1.13], 0.007, 0.005) + crease(turn, y, [-2.05, 0.85], [-2.5, 0.62], 0.012, 0.0085) + crease(turn, y, [-1.02, 0.83], [-0.86, 0.6], 0.011, 0.0075) + crease(turn, y, [-1.62, 0.8], [-1.75, 0.55], 0.012, 0.006);
   const blade = 0.004 * rear * bell(Math.abs(turn), 2.6, 0.32) * bell(y, 1.315, 0.05), spine = -0.0035 * rear ** 6 * within(1.18, 1.38, 0.04, y);
-  const rough = 0.0028 * crumple(x, y, 5) * (0.35 + 0.65 * Math.max(waist, 0.45 * low, within(0.9, 1.05, 0.04, y) * 0.7));
+  const rough = 0.0028 * crumple(x, y, 5) * mix(0.35 + 0.65 * Math.max(waist, within(0.9, 1.05, 0.04, y) * 0.7), /* Der Schoß hängt frei, Knitter säßen dort als kurze Kerben */ 0.12, smooth(0.98, 0.84, y));
   return fall + second + slouch + pull + blade + spine + rough + 0.0022 * wild * smooth(1.42, 1.3, y) + lifted(turn, y) - 0.02 * smooth(0.84, 0.45, holeShare(turn, y)) * smooth(HOLE.y - 0.01, HOLE.y + 0.02, y);
 }
 /** Armloch als Schleife auf dem Kittel: `up` 1 oben auf der Schulter, −1 unter der Achsel, `front` 1 vorn. Winkel und Höhe */
@@ -76,10 +76,10 @@ const sag = (turn: number, y: number): number => smooth(0.95, HEM, y) * (0.013 *
 export function coatAt(turn: number, y: number, lift = 0): Vector3 { const r = ring(turn, y) + relief(wrap(turn), y) + lift; return v3(r * Math.sin(turn), y + sag(wrap(turn), y), r * Math.cos(turn)); }
 
 /** Hier beginnt der Schlitz, so weit treten die Hälften unten übereinander (Winkel) */
-const SLIT = 0.715, LAP = 0.34;
+const SLIT = 0.715, LAP = 0.56;
 const slitAt = (y: number): number => smooth(SLIT + 0.004, SLIT - 0.045, y);
-/** Übertritt je Hälfte. Über dem Schlitz liegt nur eine Nahtzugabe der rechten unter der linken: Dort steht nie ein Spalt */
-const lapOf = (s: 1 | -1, y: number): number => mix(s > 0 ? 0.07 : 0.004, LAP, slitAt(y));
+/** Übertritt je Hälfte. Die obere endet wie an einem echten Mantel in der Rückenmitte, ihre Kante setzt die Naht gerade fort. Die untere reicht weit darunter. Über dem Schlitz ist das nur eine Nahtzugabe: Dort steht nie ein Spalt */
+const lapOf = (s: 1 | -1, y: number): number => (s > 0 ? mix(0.07, LAP, slitAt(y)) : 0.004);
 const seam = (d: number): number => -0.0014 * bell(d, 0, 0.0016) + 0.0006 * bell(d, 0.0045, 0.002), stitch = (d: number): number => -0.0011 * bell(d, 0.0125, 0.0011) + 0.0007 * bell(d, 0.006, 0.004);
 /** Spalten je Hälfte bis zur Rückenmitte, dahinter der Übertritt */
 const COLS = 124, TUCK = 16, ROWS = 210;
@@ -98,7 +98,7 @@ function halfAt(s: 1 | -1, u: number, v: number): Vector3 {
   // Vorn rollt die Kante ein wenig nach außen, unten schlägt der Saum um
   const roll = 0.009 * bell(d, 0, 0.022) * smooth(1.1, 0.75, y) * (0.55 + 0.45 * Math.sin(y * 13 + s * 1.3)) + 0.004 * bell(d, 0, 0.016), hem = y - HEM;
   // Seine rechte Hälfte tritt über: Sie hebt sich vor der Mitte ab, die andere taucht darunter
-  const near = smooth(Math.PI - 0.2, Math.PI - 0.02, arc), over = s < 0 ? 0.0034 * near * slit : -0.0042 * smooth(Math.PI - 0.12, Math.PI + 0.01, arc);
+  const near = smooth(Math.PI - 0.2, Math.PI - 0.02, arc), over = s < 0 ? 0.0034 * near * slit : -0.0042 * smooth(Math.PI - 0.12, Math.PI + 0.01, arc) - 0.0085 * smooth(Math.PI, Math.PI + 0.3, arc) * slit;
   return coatAt(turn, y, roll + stitch(d) + mix(s < 0 ? seam((Math.PI - arc) * r) : 0, stitch(rest), slit) + over - 0.0012 * bell(hem, 0.021, 0.0014) + 0.0009 * bell(hem, 0.009, 0.009));
 }
 
@@ -113,12 +113,12 @@ const WITH_LEG = 0.3;
 export function skirtWeights(bone: Bones, turn: number, y: number, half: 1 | -1 | 0 = 0): (readonly [number, number])[] {
   const a = wrap(turn), side = half || (a >= 0 ? 1 : -1), arc = side * a < -Math.PI / 2 ? TAU - Math.abs(a) : Math.abs(a), held = heldAt(turn, y);
   let k = 0; while (k < 6 && arc > LANES[k + 1]!) k++;
-  const t = clamp((arc - LANES[k]!) / (LANES[k + 1]! - LANES[k]!)), next = k === 3 ? mix(t, t / 2, 0.45 * smooth(0.64, HEM, y)) : t, down = smooth(0.98, 0.77, y) + smooth(0.77, 0.56, y), n = Math.min(1, Math.floor(down)), low = down - n;
+  const t = clamp((arc - LANES[k]!) / (LANES[k + 1]! - LANES[k]!)), next = k === 3 ? t - 0.24 * t * (1 - t) * smooth(0.64, HEM, y) : t, down = smooth(0.98, 0.77, y) + smooth(0.77, 0.56, y), n = Math.min(1, Math.floor(down)), low = down - n;
   // Auf der Taschenseite beginnt das Mitgehen erst unter der Hand: Hüfte und Bein ziehen nie an derselben Stelle
-  const leg = WITH_LEG * bell(arc, 1.72, 0.62) * (side > 0 ? smooth(0.94, 0.6, y) : smooth(0.68, 0.48, y)), rest = 1 - held - leg, joint = (chain: number, part: number) => bone(`schoss_${side > 0 ? chain : 7 - chain}_${part}`);
+  const leg = WITH_LEG * bell(Math.abs(a), 1.72, 0.62) * (a > 0 ? smooth(0.94, 0.6, y) : smooth(0.68, 0.48, y)), rest = 1 - held - leg, joint = (chain: number, part: number) => bone(`schoss_${side > 0 ? chain : 7 - chain}_${part}`);
   // Drei Gelenke statt vier je Feld aus zwei Ketten und zwei Gliedern: Mit Hüfte oder Bein bleiben es vier, mehr trägt kein Punkt. Fiele das schwächste weg, spränge das Tuch
   const three = next + low <= 1 ? [[joint(k, n), 1 - next - low], [joint(k + 1, n), next], [joint(k, n + 1), low]] as const : [[joint(k + 1, n + 1), next + low - 1], [joint(k, n + 1), 1 - next], [joint(k + 1, n), 1 - low]] as const;
-  return [[bone("hips"), held], [bone(side > 0 ? "thigh_r" : "thigh_l"), leg], ...three.map(([j, w]) => [j, w * rest] as const)];
+  return [[bone("hips"), held], [bone(a > 0 ? "thigh_r" : "thigh_l"), leg], ...three.map(([j, w]) => [j, w * rest] as const)];
 }
 /** Gewichte für alles, was am Kittel sitzt: oben wie die Lieferung, unter der Hüfte an den Schoßketten */
 export function coatSkin(source: Source, net: Net, half: 1 | -1 | 0 = 0): Skin {

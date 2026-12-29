@@ -7,7 +7,7 @@ import { lapelAt } from "./revers.ts";
 import { beltAt, frame } from "./vest.ts";
 
 /** Winkel am Gürtel, wie tief es hängt, Neigung und Füllhöhe */
-const VIALS = [[-0.62, 0, 0.05, 0.03], [-0.86, -0.0055, -0.07, 0.024]] as const, R = 0.0084;
+const VIALS = [[-0.55, 0, 0.05, 0.03], [-0.775, -0.0055, -0.04, 0.024]] as const, R = 0.0084;
 export function buildVials(source: Source, paint: { leather: RGB; glow: RGB; glass: RGB }): { leather: FreshPart; glow: FreshPart; glass: FreshPart } {
   const leather = new Net("leder", paint.leather), glow = new Net("salzkristall", paint.glow), glass = new Net("glas", paint.glass), hips = source.bones.findIndex((b) => b.name === "hips");
   for (const [turn, drop, lean, fill] of VIALS) {
