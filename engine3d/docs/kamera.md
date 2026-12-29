@@ -36,7 +36,7 @@ Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/pass
 
 ## Gespräche
 
-`dialog.ts` schneidet auf den Sprecher, bei der Auswahl auf Lio (Rang 10), und gleitet danach 2,4 s nach, bei „Bewegung verringern“ steht das Bild sofort. Am Ende schneidet sie zurück auf die Folgekamera. Die Ansichten stehen in `world3d/<raum>/cameras.json`, je Dialog und Sprecher eine, raumlokale Meter:
+`dialog.ts` schneidet auf den Sprecher, bei der Auswahl auf Lio (Rang 10), und gleitet danach 2,4 s nach, bei „Bewegung verringern“ steht das Bild sofort. Am Ende schneidet sie zurück auf die Folgekamera. **Wer antwortet, sieht sein Gegenüber:** Fehlt es in der Ansicht `player`, dreht `withPartner` (`dialogShots.ts`) die Kamera an ihrem Ort zu dem, der zuletzt sprach, sonst zu dem, der angesprochen ist. Reicht das nicht, wird das Bild bis 42° weiter. Ihr Platz bleibt, Wände und Möbel sind also schon geprüft. Es gilt nur für Figuren mit eigener Ansicht im selben Gespräch. Stehen beide zu weit auseinander, bleibt die Ansicht, wie sie ist: Dann hilft eine eigene Kamera oder eine Szene. `dialogShots.test.ts` nennt diese Gespräche. Die Ansichten stehen in `world3d/<raum>/cameras.json`, je Dialog und Sprecher eine, raumlokale Meter:
 
 ```json
 "gespraech-kolben-foyer-kolben": { "position": [7.36, 1.5, 4.81], "target": [7.6, 1.27, 2.76], "fov": 30 }

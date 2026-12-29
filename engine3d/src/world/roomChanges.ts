@@ -1,5 +1,5 @@
-// Alle Raumwechsel, die der Inhalt kennt: Ausgänge und `changeRoom`, auch in Dialogen, Sequenzen, Handlungszählern, Waagen und Sanduhren, die jemand in einem
-// Raum beginnt. Verfolgt wird, in welchem Raum die Spielfigur dabei steht: Führt eine Sequenz erst nach B und dann nach C,
+// Alle Raumwechsel, die der Inhalt kennt: Ausgänge und `changeRoom`, auch in Dialogen, Sequenzen, Handlungszählern, Waagen, Sanduhren, Brettern, Schrittrunden und Zeitspielen,
+// die jemand in einem Raum beginnt. Verfolgt wird, in welchem Raum die Spielfigur dabei steht: Führt eine Sequenz erst nach B und dann nach C,
 // sind das A → B und B → C, nicht A → C. Bedingungen zählen nicht, jeder Zweig gilt als möglich.
 import type { ContentIndex } from "@engine/core/content/load.ts";
 import { laterLists, type LaterContent } from "@engine/core/content/laterLists.ts";

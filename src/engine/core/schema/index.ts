@@ -13,8 +13,9 @@ import { recipe } from "./recipe.ts";
 import { room } from "./room.ts";
 import { round } from "./round.ts";
 import { scale } from "./scale.ts";
+import { timing } from "./timing.ts";
 
-export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop, recipe, counter, scale, book, clock: clockDef, board, round } as const;
+export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop, recipe, counter, scale, book, clock: clockDef, board, round, timing } as const;
 
 export type ContentKind = keyof typeof contentSchemas;
 export type ContentOf<K extends ContentKind> = z.infer<(typeof contentSchemas)[K]>;
@@ -62,3 +63,4 @@ export type { Recipe } from "./recipe.ts";
 export type { CharacterPlacement, Hotspot, ItemPlacement, PropPlacement, Room, RoomAnimation } from "./room.ts";
 export type { Round } from "./round.ts";
 export type { Scale } from "./scale.ts";
+export type { BeatTiming, CallTiming, Timing } from "./timing.ts";

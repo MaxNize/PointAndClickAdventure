@@ -73,7 +73,7 @@ test("FA-E-31: `arrive` behält die Umdrehungen und lässt nichts schlagen", () 
   assert.ok(turns > 0.4 && turns < 0.5);
   d.sync(flags("los"), { arrive: true });
   d.update(0);
-  assert.deepEqual([d.phase("werk"), hits], [{ turns, level: 1 }, []]);
+  assert.deepEqual([d.phase("werk"), hits], [{ turns, level: 1, epoch: 0 }, []]);
   d.update(0.1);
   assert.equal(hits.length, 1, "der nächste Schlag kommt zu seiner Zeit");
 });

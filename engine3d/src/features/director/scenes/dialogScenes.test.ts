@@ -50,6 +50,22 @@ test("FA-E-41: ein Gespräch ohne Szene schneidet weiter auf jeden Sprecher", (t
   assert.deepEqual(game.shot(), home);
 });
 
+test("FA-E-37: bei der Auswahl steht das Gegenüber mit im Bild, die Kamera dreht sich dafür an ihrem Ort", (t) => {
+  const own = VIEWS["gespraech-rede-player"]!, away = { ...VIEWS, "gespraech-rede-player": { ...own, target: [3.2, 1.5, 4.2] } };
+  const game = playScenes(t, { views: away, dialogs: { rede: { speakers: [PARTNER], options: [{ id: "gut", text: "Gut.", end: true }] } } });
+  game.wait(1);
+  game.begin(talk);
+  game.wait(0.5);
+  game.skip();
+  game.wait(3);
+  assert.equal(game.runtime.state.dialog?.options.length, 1);
+  const { position, target } = game.pose(), { root } = game.actors.view(`figur-${PARTNER}`)!, [px, pz] = game.stage.active.frame.toPlan(root.position).map((v) => v / 200) as [number, number];
+  const angle = (x: number, z: number) => (Math.atan2(x - position[0]!, position[2]! - z) * 180) / Math.PI;
+  assert.ok(Math.hypot(...position.map((v, i) => v - own.position[i]!)) < 0.01, "sie bleibt an ihrem Ort");
+  assert.ok(Math.abs(angle(px, pz) - angle(target[0]!, target[2]!)) < 20, "das Gegenüber fehlt");
+  assert.ok(Math.abs(angle(3.2, 4.2) - angle(target[0]!, target[2]!)) > 5, "die Kamera blieb stehen, der Test prüft nichts");
+});
+
 test("FA-E-41: hat ein Gespräch eine Szene, führt nur sie die Kamera, auch nachdem sie mit einem Fehler endet", (t) => {
   const { error } = console;
   console.error = () => {};

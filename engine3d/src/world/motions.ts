@@ -2,6 +2,7 @@
 // von seiner Ruhelage heraus. Alles Gekoppelte rechnet aus demselben Winkel, deshalb greifen Zähne in jedem Augenblick.
 import { createFlywheel, createSpring, type Flywheel, type Spring } from "./flywheel.ts";
 import { gaugesOf } from "./gauge.ts";
+import { createLeads, type PhaseLead } from "./leads.ts";
 import type { Ease, Motion, MotionOf, Pose, Room3D } from "./schema.ts";
 
 /** Abweichung von der Ruhelage: Verschiebung in Metern, Drehung in Bogenmaß (Reihenfolge XYZ), Faktor, dazu Faktor nur für die Höhe. */
@@ -40,6 +41,9 @@ export function flickerAt({ hz, depth }: { hz: number; depth: number }, t: numbe
   return 1 - depth * (0.5 - 0.5 * wave);
 }
 
+/** `epoch` ändert sich, wenn die Phase springt: Wer Schläge zählt, übergeht dieses Bild. */
+export type PhaseState = { turns: number; level: number; epoch: number };
+
 export type MotionSystem = {
   /** Bewegung, deren Schwungrad eine andere mitdreht: `geared` → … → `spin`. Alle anderen treiben sich selbst. */
   root(motion: string): string;
@@ -48,7 +52,11 @@ export type MotionSystem = {
   setMotion(motion: string, on: boolean, t: number, snap?: boolean): void;
   /** Wert des Kerns für ein `gauge`, alle anderen Bewegungen kennen keinen */
   setGauge(motion: string, value: number, t: number, snap?: boolean): void;
-  phase(name: string, t: number): { turns: number; level: number };
+  phase(name: string, t: number): PhaseState;
+  /** Ab jetzt sagt `lead` die Umdrehungen dieser Phase, ohne Angabe wieder ihr Schwungrad (leads.ts) */
+  steer(phase: string, t: number, lead?: () => PhaseLead): void;
+  /** Fragt jede geführte Phase nach ihrem Stand, einmal je Bild */
+  refresh(): void;
   /** Umdrehungen von spin und geared, für Lichter und Klänge, die mitlaufen */
   turns(motion: string, t: number): number;
   /** Schreibt die Summe aller Bewegungen je Knoten nach `out`. Vorhandene Einträge werden wiederverwendet. */
@@ -72,8 +80,9 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
     if (!w) throw new Error(`Phase „${name}“ gibt es nicht`);
     return w;
   };
+  const leads = createLeads((name, t) => wheel(name).turns(t));
   /** Umdrehungen für alles, was sich bewegt. `phase()` unten bleibt echt, sonst verlören Klänge ihren Takt. */
-  const seenTurns = (name: string, t: number) => { const n = wheel(name).turns(t); return phases[name]!.calm === "still" && calm() ? 0 : n; };
+  const seenTurns = (name: string, t: number) => { const n = leads.turns(name, t); return phases[name]!.calm === "still" && calm() ? 0 : n; };
   const get = (name: string) => {
     const m = motions[name];
     if (!m) throw new Error(`Bewegung „${name}“ gibt es nicht`);
@@ -118,7 +127,8 @@ export function createMotions({ phases, motions }: Pick<Room3D, "phases" | "moti
       springs.get(name)?.set(on ? 1 : 0, t, snap);
     },
     setGauge: (name, value, t, snap) => gauges.get(name)?.set(value, t, snap),
-    phase: (name, t) => ({ turns: wheel(name).turns(t), level: wheel(name).level(t) }),
+    phase: (name, t) => ({ turns: leads.turns(name, t), level: wheel(name).level(t), epoch: leads.epoch(name) }),
+    steer: leads.steer, refresh: leads.refresh,
     apply(t, out) {
       for (const o of out.values()) Object.assign(o, REST);
       for (const [name, m] of Object.entries(motions)) {

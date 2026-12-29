@@ -16,7 +16,7 @@ export const BUBBLE_TOP = 700;
 
 /** Ein Korn Eisen auf Metall */
 const grain = ({ r, rng, add, pick }: Brush, at: number, gain: number) => add(metal(r, rng, pick(2600, 4300), pick(0.006, 0.014), 4), at, gain);
-const air = ({ r, rng, add }: Brush, at: number, seconds: number, band: [number, number], gain: number, level: (x: number) => number) =>
+export const air = ({ r, rng, add }: Brush, at: number, seconds: number, band: [number, number], gain: number, level: (x: number) => number) =>
   add(shape(bandNoise(Math.round(seconds * r), r, rng, band), r, (s) => level(clamp01(s / seconds))), at, gain);
 const foam = (rate: number) => (rng: Rng) => puff(rate, rng, 0.02, [2600, between(rng, 5000, 11000)], 0.0004, between(rng, 0.001, 0.004));
 

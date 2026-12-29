@@ -40,6 +40,7 @@ export function useHeldItem(runtime: Runtime): HeldItem {
   useEffect(() => runtime.events.on("dialogOpened", cancel), [runtime, cancel]);
   useEffect(() => runtime.events.on("bookOpened", cancel), [runtime, cancel]);
   useEffect(() => runtime.events.on("boardOpened", cancel), [runtime, cancel]);
+  useEffect(() => runtime.events.on("timingOpened", cancel), [runtime, cancel]);
   useEffect(() => runtime.events.on("cutsceneStarted", cancel), [runtime, cancel]);
   useEffect(
     () => runtime.events.on("inventoryChanged", (e) => e.count === 0 && setHeld((h) => (h === e.item ? undefined : h))),

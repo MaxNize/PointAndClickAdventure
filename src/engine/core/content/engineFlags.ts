@@ -1,4 +1,4 @@
-// Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr, Brett, Schrittrunde), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
+// Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr, Brett, Schrittrunde, Zeitspiel), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
 // Effektlisten aus den Dateien dieser Arten. Aufgerufen am Ende von `collectUses` (references.ts), wenn alle Stellen bekannt sind.
 import type { Board } from "../schema/index.ts";
 import { boardFlags, layFlags, wrongFlags } from "../state/boards.ts";
@@ -6,7 +6,8 @@ import { onFlag, runsFlag, tenthFlags } from "../state/clocks.ts";
 import { counterFlags } from "../state/counters.ts";
 import { figuresOf, roundAtFlag, roundFlags, seenFlag, spotsOf, steppedFlags, taskFlag } from "../state/rounds.ts";
 import { equalFlag, onScaleFlag, overFlag } from "../state/scales.ts";
-import { boardLists, roundLists } from "./laterLists.ts";
+import { timingFlags, timingRoundFlags } from "../state/timings.ts";
+import { boardLists, roundLists, timingLists } from "./laterLists.ts";
 import type { ContentIndex, RoundEntry } from "./load.ts";
 import { at, ref, walkCondition, walkEffects, type At, type FlagSite, type Uses } from "./uses.ts";
 
@@ -108,10 +109,25 @@ function collectRounds(content: ContentIndex, uses: Uses, start: Start) {
   }
 }
 
+/** Zeitspiele (FA-E-63, FA-E-64), nach demselben Muster. Nur `restart: "all"` nimmt geschaffte Runden zurück. */
+function collectTimings(content: ContentIndex, uses: Uses, start: Start) {
+  for (const { def, file } of content.timings.values()) {
+    ref(at(start(file), "calm"), "dialog", def.calm);
+    for (const [where, list] of timingLists(def)) walkEffects(list, at(start(file), where));
+  }
+  for (const { timing, file, where } of uses.timings) {
+    const def = content.timings.get(timing)?.def, here = (flag: string): FlagSite => ({ flag, file, where, via: "timing" });
+    if (!def) continue;
+    uses.flagsSet.push(...timingFlags(def).map(here));
+    if (def.restart === "all") uses.flagsCleared.push(...timingRoundFlags(def).map(here));
+  }
+}
+
 export function collectEngineFlags(content: ContentIndex, uses: Uses, start: Start) {
   collectCounters(content, uses, start);
   collectScales(content, uses, start);
   collectClocks(content, uses, start);
   collectBoards(content, uses, start);
   collectRounds(content, uses, start);
+  collectTimings(content, uses, start);
 }

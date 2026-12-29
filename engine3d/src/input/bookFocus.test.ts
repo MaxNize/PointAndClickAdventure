@@ -65,3 +65,17 @@ test("FA-E-78: Steht die Figur schon am Regal, liegt der Fokus nach dem Buch wie
     assert.deepEqual(focused, back);
   }
 });
+
+test("FA-E-63: Nach einem Zeitspiel, das ohne Weg begann, liegt der Fokus wieder auf dem Ziel, von dem es kam", () => {
+  const { runtime, focused, next, choose } = play(true, "nebenraum"), shelf = { type: "interact", target: "hotspot-regal", verb: "use" };
+  for (let i = 0, done = runtime.dispatch(shelf).ok; done && i < 400 && !runtime.state.book; i++) runtime.tick(50);
+  runtime.dispatch({ type: "closeBook" });
+  while (runtime.busy) runtime.tick(50);
+  const def = { schemaVersion: 1, id: "probe", kind: "beat", foam: 3, windowMs: 300, easy: { after: 2, pace: 1, windowMs: 300 }, calm: "probe", rounds: [{ slotMs: 900, slots: "-x", listen: 1, times: 1, calm: "a" }], boiled: [], solved: [] };
+  (content.timings as Map<string, unknown>).set("probe", { def, file: "probe" });
+  content.rooms.get("nebenraum")!.def.hotspots!["hotspot-regal"]!.verbs.use = [{ type: "startTiming", timing: "probe" }];
+  choose(shelf);
+  assert.equal(runtime.state.timing?.timing, "probe");
+  runtime.dispatch({ type: "calmTiming" }); next();
+  assert.deepEqual(focused, ['[data-goal="hotspot-regal"]']);
+});

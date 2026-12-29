@@ -5,7 +5,8 @@ import { refuseAfterEnd } from "../effects/ending/ending.ts";
 import type { CommandResult } from "../runtime/commands.ts";
 import type { RuntimeError } from "../runtime/events.ts";
 import type { Runtime } from "../runtime/runtime.ts";
-import { atRest, toCommand, waitOf } from "./steps.ts";
+import { playTiming } from "./playTiming.ts";
+import { atRest, timingOf, toCommand, waitOf } from "./steps.ts";
 
 /** Tick in Millisekunden Spielzeit und Obergrenze je Schritt gegen Endlosschleifen */
 export type SettleOptions = { tickMs: number; maxStepMs: number };
@@ -26,7 +27,7 @@ export function settle(rt: Pick<Runtime, "state" | "events" | "busy" | "tick">, 
 
 /** `error`: Der Kern lehnt den Schritt ab. Ohne `error` ist der Schritt selbst falsch geschrieben. */
 export type StepResult = { ok: true } | { ok: false; message: string; error?: RuntimeError };
-type Player = Pick<Runtime, "state" | "dispatch" | "tick">;
+export type Player = Pick<Runtime, "state" | "content" | "events" | "dispatch" | "tick">;
 
 const resultOf = (result: CommandResult): StepResult => (result.ok ? result : { ok: false, message: result.error.message, error: result.error });
 
@@ -38,10 +39,12 @@ function pass(rt: Player, ms: number, tickMs: number): StepResult {
   return { ok: true };
 }
 
-/** Führt einen Schritt aus: einen Befehl oder `wait` (FA-E-65). Danach wartet der Abspieler mit `settle`, bis alles ruht. */
+/** Führt einen Schritt aus: einen Befehl, `wait` (FA-E-65) oder ein ganzes Zeitspiel (`timing`, FA-E-63, FA-E-64). Danach wartet der Abspieler mit `settle`, bis alles ruht. */
 export function playStep(rt: Player, step: unknown, { tickMs }: Pick<SettleOptions, "tickMs">): StepResult {
   const wait = waitOf(step);
   if (wait) return wait.ok ? pass(rt, wait.ms, tickMs) : wait;
+  const timing = timingOf(step);
+  if (timing) return timing.ok ? playTiming(rt, timing.plan, tickMs) : timing;
   const mapped = toCommand(step);
   return mapped.ok ? resultOf(rt.dispatch(mapped.command)) : mapped;
 }
