@@ -1,6 +1,6 @@
 // Stand eines Bretts (FA-E-68, Asset-Vertrag: Brett). Er steckt in Flags, die nur der Kern setzt: `board.<brett>.at.<stück>.<platz>`,
-// `turn.<stück>.<n>` ab einem Drehschritt, je Fehler `wrong.<n>` (sie sammeln sich an) und `solved`. So bleibt das Format des
-// Spielstands gleich, und Bedingungen lesen den Stand wie jedes andere Flag. Ob das Brett offen ist, steht nur in `GameState.board`.
+// `turn.<stück>.<n>` ab einem Drehschritt, je Fehler `wrong.<n>` (sie sammeln sich an), `limit` und `solved`. So bleibt das Format
+// des Spielstands gleich, und Bedingungen lesen den Stand wie jedes andere Flag. Ob das Brett offen ist, steht nur in `GameState.board`.
 import type { Laid, LaidPiece } from "../board/rules.ts";
 import type { Board } from "../schema/index.ts";
 
@@ -10,6 +10,8 @@ export const boardPrefix = (board: string): string => `board.${board}.`;
 const atFlag = (board: string, piece: string, place: string) => `${boardPrefix(board)}at.${piece}.${place}`;
 const turnFlag = (board: string, piece: string, n: number) => `${boardPrefix(board)}turn.${piece}.${n}`;
 export const wrongFlag = (board: string, n: number): string => `${boardPrefix(board)}wrong.${n}`;
+/** Die Folgen der Grenze liefen schon. Nur ohne `limit.reset`, mit `reset` beginnt das Brett dabei von vorn. */
+export const limitFlag = (board: string): string => `${boardPrefix(board)}limit`;
 export const solvedFlag = (board: string): string => `${boardPrefix(board)}solved`;
 
 const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
@@ -22,7 +24,7 @@ export const layFlags = (def: Pick<Board, "id" | "pieces" | "places" | "turns">)
   Object.keys(def.pieces).flatMap((piece) => [...def.places.map(({ id }) => atFlag(def.id, piece, id)), ...turnsOf(def).map((n) => turnFlag(def.id, piece, n))]);
 export const wrongFlags = (def: Pick<Board, "id" | "limit">): string[] => upTo(mostWrong(def)).map((n) => wrongFlag(def.id, n));
 /** Alle Flags des Bretts */
-export const boardFlags = (def: Board): string[] => [...layFlags(def), ...wrongFlags(def), solvedFlag(def.id)];
+export const boardFlags = (def: Board): string[] => [...layFlags(def), ...wrongFlags(def), ...(def.limit && !def.limit.reset ? [limitFlag(def.id)] : []), solvedFlag(def.id)];
 
 /** Gezählte Fehler */
 export const wrongCount = (def: Pick<Board, "id" | "limit">, flags: Flags): number =>
