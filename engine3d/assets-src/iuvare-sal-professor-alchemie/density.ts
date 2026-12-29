@@ -16,7 +16,7 @@ const HIDDEN: Readonly<Record<string, (part: SourcePart) => (t: number) => boole
   weste: all((x, y, z) => z < -0.02 || Math.abs(x) > 0.1 || y > 1.4), hemd: all((x, _, z) => z < 0.015 || Math.abs(x) > 0.055), hose: all((_, y, z) => y > 1.075 || (y > 0.9 && z < -0.02)), schuh: all((_, y) => y > 0.138),
 };
 /** Wie stark das Kürzen auf Kanten und Umbrüche achtet */
-const SHARP: Readonly<Record<string, number>> = { haar: 0.004, gesicht: 0.009, schuh: 0.004, hose: 0.005 };
+const SHARP: Readonly<Record<string, number>> = { haar: 0.004, gesicht: 0.003, schuh: 0.004, hose: 0.005 };
 
 export const PLAN: Plan = {
   figure: "Iuvare", role: "neben", share: { normal: SHARE, fein: {} },

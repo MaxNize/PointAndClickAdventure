@@ -13,7 +13,7 @@ const LIMIT = limitFor(PLAN.role, "normal"), SLIM = await thinParts("normal"), T
 
 test("FA-E-35, FA-E-41: Iuvare bleibt unter der Grenze seiner Rolle", () => {
   assert.equal(PLAN.role, figureSchema.parse(JSON.parse(fs.readFileSync(new URL("../../kapitel1/world3d/figuren/iuvare-sal-professor-alchemie.json", import.meta.url), "utf8"))).role, "Bau und Angaben nennen dieselbe Rolle");
-  assert.ok(TRIANGLES <= LIMIT, `${TRIANGLES}`);
+  assert.ok(TRIANGLES <= LIMIT && TRIANGLES > 0.9 * LIMIT, `${TRIANGLES}`);
 });
 
 test("FA-E-35: Über der Grenze bricht der Bau ab und nennt sie", () =>

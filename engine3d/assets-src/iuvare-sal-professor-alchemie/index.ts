@@ -21,15 +21,15 @@ const SOUL = "#d6f5ea", ID = "iuvare-sal-professor-alchemie";
 type Look = NetLook & { parts: readonly string[]; stoff?: string };
 /** Neue Netze: je Stofffamilie eines. Züge im Gesicht und Augen bleiben die Netze der Lieferung. */
 const NETS: readonly Look[] = [
-  { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar"], stoff: "haar-salz" },
-  { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut", "unterarm"], stoff: "hand-salz" },
-  { name: "kittel", material: "figur-stoff", dark: "figur", parts: ["mantel", "innen", "revers", "tasche", "taschenfutter", "aermel", "umschlag"], stoff: "kittelleinen-salz" },
-  { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste"], stoff: "westentuch-salz" },
-  { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["hemd", "papier", "plakette"], stoff: "hemd-salz" },
-  { name: "halstuch", material: "figur-stoff", dark: "figur-hell", parts: ["schal"], stoff: "halstuch-salz" },
-  { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose"], stoff: "hosentuch-salz" },
-  { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle", "leder"], stoff: "leder-salz" },
-  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["messing"], stoff: "messing-salz" },
+  { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar"], stoff: "haar-kreide" },
+  { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut", "unterarm"], stoff: "hand-kreide" },
+  { name: "kittel", material: "figur-stoff", dark: "figur", parts: ["mantel", "innen", "revers", "tasche", "taschenfutter", "aermel", "umschlag"], stoff: "kittelleinen-kreide" },
+  { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste"], stoff: "westentuch-kreide" },
+  { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["hemd", "papier", "plakette"], stoff: "hemd-kreide" },
+  { name: "halstuch", material: "figur-stoff", dark: "figur-hell", parts: ["schal"], stoff: "halstuch-kreide" },
+  { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose"], stoff: "hosentuch-kreide" },
+  { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle", "leder"], stoff: "leder-kreide" },
+  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["messing"], stoff: "messing-kreide" },
   { name: "straehne-leuchtend", material: "figur-stoff", dark: FIGURE_GLOW, color: SOUL, own: true, castShadow: false, parts: ["salz"] },
   { name: "salz-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["salzkristall"] },
   { name: "glas", material: "glas", dark: "glas", castShadow: false, parts: ["glas"] },
@@ -59,7 +59,7 @@ export default defineAsset({
     counted(PLAN, slims.values(), "normal");
     const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, shade); addData(geometry, own); if (net.material === "glas") clearGlass(geometry); return { net, geometry }; };
     const figure = bindFigure(kit, source, [...kept, ...NETS].map(make));
-    figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-salz" : undefined); if (stoff) o.userData.stoff = stoff; });
+    figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-kreide" : undefined); if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, source.bones, (delivery.figure.height as number) + 0.08);
     clips = moved;
     return figure;
