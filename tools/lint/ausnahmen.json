@@ -512,8 +512,7 @@
     },
     "engine3d/src/features/sound/index.ts": {
       "complexity": {
-        "Arrow function": [11],
-        "Function 'loops'": [19]
+        "Function 'loops'": [15]
       }
     },
     "engine3d/src/features/sound/mixer.ts": {

@@ -2,13 +2,13 @@
 
 Ein späteres Kapitel benutzt Räume des Prologs, aber mit anderen Figuren, Sätzen und Dingen. Dafür liegt es als **Schicht** über dem Prolog: Das Spiel lädt beide und führt sie zusammen, bevor der Spielkern sie sieht. Bis zu einem Flag gelten die Einträge des Prologs, danach die der Schicht. Der Prolog bleibt dabei Datei für Datei gleich.
 
-**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerWorld.ts`, `extraChecks.ts` und diese Seite. [Beigaben](#beigaben) stehen dann in den Dateien ihres Raums, die Räume werden dabei einmal neu gebacken. Die Angaben der [Figuren nur für das Kapitel](#figuren-nur-für-das-kapitel) wandern aus `kapitel1/world3d/figuren/` in den gemeinsamen Vorrat `world3d/figuren/`. `tools/figuren/specFile.ts` kennt dann nur noch den Vorrat. Das Hauptspiel nimmt dann auch Spielstände von Kapitel 1 an, also dessen Schlüssel und `game` ([Spielstand](spielstand.md#wenn-kapitel-1-ins-hauptspiel-umzieht)).
+**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerStack.ts`, `layerWorld.ts`, `extraChecks.ts` und diese Seite. [Beigaben](#beigaben) stehen dann in den Dateien ihres Raums, die Räume werden dabei einmal neu gebacken. Die Angaben der [Figuren nur für das Kapitel](#figuren-nur-für-das-kapitel) wandern aus `kapitel1/world3d/figuren/` in den gemeinsamen Vorrat `world3d/figuren/`. `tools/figuren/specFile.ts` kennt dann nur noch den Vorrat. Das Hauptspiel nimmt dann auch Spielstände von Kapitel 1 an, also dessen Schlüssel und `game` ([Spielstand](spielstand.md#wenn-kapitel-1-ins-hauptspiel-umzieht)).
 
-Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
+Unten heißt **Grundspiel**, was unter der Schicht liegt. Für Kapitel 1 ist das der Prolog. Ein Kapitel darüber hat den Prolog samt Kapitel 1 als Grundspiel, siehe [Mehrere Schichten](#mehrere-schichten).
 
 ## Einrichten
 
-- `over: "hauptspiel"` am Eintrag des Kapitels in [`tools/lib/games.mjs`](../../tools/lib/games.mjs). Eine Schicht über einer Schicht gibt es nicht (`game.layer-nested`).
+- `over: "hauptspiel"` am Eintrag des Kapitels in [`tools/lib/games.mjs`](../../tools/lib/games.mjs). Unter diesem Spiel darf noch eine Schicht liegen, mehr nicht.
 - `schicht.json` neben dem Ordner `content/` des Kapitels:
 
 ```json schicht
@@ -18,6 +18,17 @@ Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
 ```
 
 `since` ist das Flag, ab dem die Schicht gilt. `start` ist der Spielstand, mit dem das Grundspiel endet. Startet man das Kapitel allein, setzt sein Startraum zuerst diesen Stand und dann `since`. Kommt man aus dem Grundspiel, muss `since` schon vor dem Raumwechsel gesetzt sein, sonst liegen dessen Gegenstände doppelt im Inventar. Zum Endstand gehört auch der Stand eines [Handlungszählers](../../../docs/architektur/asset-vertrag/handlungszaehler.md): Nur in `start.flags` darf ein Flag deshalb mit `counter.` oder `scale.` beginnen, ein `setFlag` im Inhalt der Schicht bleibt ein Fehler (`content.flag-reserved`). Der Startraum aus `game.json` gehört deshalb der Schicht (`layer.invalid`).
+
+## Mehrere Schichten
+
+Höchstens drei Spiele liegen übereinander, zum Beispiel ein Kapitel über `kapitel1` über `hauptspiel` (`game.layer-depth`). Sie werden von unten nach oben zusammengeführt, je zwei nach den Regeln dieser Seite. Was dabei herauskommt, ist für die nächste Schicht das Grundspiel.
+
+- **Es gilt immer genau eine Ebene:** vor dem ersten Flag das unterste Spiel, zwischen den Flags die mittlere Schicht, danach die obere. Ausgenommen ist, was die Tabelle unten „immer“ nennt.
+- **`start` der oberen Schicht nennt auch das `since` der mittleren.** Sonst gäbe deren Startraum ihren Anfang noch einmal, und Gegenstände lägen doppelt im Inventar. Fehlt es, meldet sich `layer.invalid` mit dem Namen des Flags. Flags mit `counter.` und `scale.` darf nur der `start` der obersten Schicht nennen.
+- **Ein Raum der mittleren Schicht zählt für die obere als Raum des Grundspiels:** Sie ergänzt ihn und stellt [Beigaben](#beigaben) hinein, `base.json` und Lampen bleiben, wie sie sind.
+- **Beigaben beider Schichten im selben Raum** wachsen zusammen. Denselben Schlüssel gibt es nur einmal (`room3d.duplicate-key`).
+- **Fehlt eine `schicht.json`,** nennt `layer.invalid` ihren Pfad, und das Spiel startet nicht. Liegen Spiele im Kreis übereinander, meldet sich `game.layer-loop`.
+- Zum Prüfen gibt es ein winziges drittes Spiel in `e2e/fixtures/pruefspiel/`. Nur Tests laden es.
 
 ## Inhalt
 
@@ -30,7 +41,7 @@ Unten heißt das untere Spiel **Grundspiel**, heute der Prolog.
 
 **Ein Raum ohne Ergänzung bleibt auch im Kapitel der des Grundspiels**, mit Figuren, Sätzen und `onEnter`. Jeder Raum, in den das Kapitel führt, braucht deshalb eine, mindestens mit `schemaVersion`, `id` und einem Ausgang, zum Beispiel `"hotspots": { "hotspot-tuer-korridor": {} }`. Ein Test prüft das für Kapitel 1.
 
-Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`, `hotspots`, `characters`, `parts`, `onEnter`. `A` heißt: `since` ist gesetzt.
+Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`, `hotspots`, `characters`, `parts`, `inheritedParts`, `onEnter`. `A` heißt: `since` ist gesetzt.
 
 | Teil | Einträge des Grundspiels | Einträge der Schicht |
 |---|---|---|
@@ -38,12 +49,26 @@ Eine Ergänzung nennt `schemaVersion`, `id` und davon, was sie braucht: `spawns`
 | `items` | nur ohne `A` | noch nicht möglich |
 | Hotspot nur auf einer Seite | nur ohne `A` | nur mit `A`, in voller Form |
 | `onEnter` | nur ohne `A` | nur mit `A` |
-| `parts` | immer, denn Licht hängt daran | neue Namen, nur mit `A` |
+| `parts` | immer, denn Licht hängt daran. Mit `A` anders, wenn die Schicht das Teil unter `inheritedParts` [neu setzt](#geerbte-raumteile) | neue Namen, nur mit `A` |
 | `spawns` | immer | neue Namen, immer |
 
 Merke: Ein fehlendes **Feld** bleibt, ein fehlender **Hotspot** verschwindet, auch eine Tür.
 
-Die eigene Bedingung eines Eintrags gilt dazu. Denselben Namen bei `parts` und `spawns` gibt es nicht (`layer.file-duplicate`). Form und Zeichnung des Raums kommen vom Grundspiel: `name`, `walkable`, `depth`, `layers`, `animations`, `props` (`layer.shape-fixed`).
+Die eigene Bedingung eines Eintrags gilt dazu. Denselben Namen bei `spawns` und `parts` gibt es nicht (`layer.file-duplicate`). Form und Zeichnung des Raums kommen vom Grundspiel: `name`, `walkable`, `depth`, `layers`, `animations`, `props` (`layer.shape-fixed`).
+
+### Geerbte Raumteile
+
+Ein Raumteil des Grundspiels gilt im Kapitel weiter. Wer nur verlangt, dass ein Flag fehlt, steht dort also immer. Soll es sich ändern, nennt die Ergänzung es unter `inheritedParts`, mit neuer Bedingung:
+
+```json ergaenzung
+{ "schemaVersion": 1, "id": "zimmer",
+  "inheritedParts": { "abend": { "visibleIf": { "flag": "zeit.abend" } }, "tag": { "visibleIf": { "not": { "flag": "kapitel1.begonnen" } } } } }
+```
+
+- **`parts` legt an, `inheritedParts` ändert.** Unter `parts` stehen nur neue Namen (`layer.file-duplicate`), unter `inheritedParts` nur solche, die es im Grundspiel gibt (`layer.part-unknown`). So fällt ein Tippfehler auf, und ebenso, wenn das Grundspiel ein Teil umbenennt oder später eines mit demselben Namen bekommt.
+- **Ab `A` zählt nur die neue Bedingung,** davor nur die alte. Die Bedingungen werden nicht verknüpft.
+- **Soll das Teil ganz weg,** nimm das Gegenteil des eigenen `since` wie oben bei `tag`.
+- **Nur `visibleIf` lässt sich setzen.** Was das Teil in 3D bewegt oder zeigt, bleibt. Jedes andere Feld ist ein Fehler (`content.schema`), ebenso ein Kasten oder Antrieb einer Beigabe an einem geerbten Teil (`room3d.extra-part`).
 
 ### Hotspot auf beiden Seiten
 

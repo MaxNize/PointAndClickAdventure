@@ -5,6 +5,8 @@ import { FLOOR, isWholeFloor, ownerOf, RAISED, STEP, type Cue } from "./cues.ts"
 
 /** Mitte der Körper, bei einem leeren Knoten sein Ursprung */
 export function centerOf(o: Object3D): Vector3 {
+  // Ein Dauerklang fragt nur einmal, vielleicht vor dem ersten gezeichneten Bild.
+  o.updateWorldMatrix(true, false);
   const box = new Box3().setFromObject(o);
   return box.isEmpty() ? o.getWorldPosition(new Vector3()) : box.getCenter(new Vector3());
 }

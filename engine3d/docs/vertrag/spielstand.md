@@ -150,6 +150,10 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 - `load` öffnet die Liste zum Laden. Fehlt es, zeigt der Titel den Punkt nicht.
 - `chosen` heißt, die Wahl fiel schon vor dem Neuladen. Der Titel zeigt nur noch „Beginnen“ (Demo: „Eintreten“). Erlaubt der Browser den Ton ohne Klick, öffnet er sich von selbst. Er bleibt zu, wenn noch Spielfiguren zu wählen sind oder der gewählte Stand nicht lädt (`opensItself` in `start.ts`), sonst läse niemand den Grund.
 
+## Stände und Schichten
+
+Jedes Kapitel, das als [Schicht](schicht.md) läuft, ist ein eigenes Spiel mit eigenen Schlüsseln. Ein Stand aus einem Spiel darunter lädt in ihm nicht (`stand.other-game`), auch wenn dessen Räume dort alle vorkommen. Es beginnt stattdessen mit `start` aus seiner `schicht.json`. Umgekehrt ändert eine neue Schicht nichts an den Ständen der Spiele darunter.
+
 ## Wenn Kapitel 1 ins Hauptspiel umzieht
 
 Räume, Flags und Gegenstände behalten ihre Namen, und `since` steht schon im Stand ([Schicht](schicht.md)). Ein Stand von `kapitel1` ist dann ein gültiger Stand des Hauptspiels. Der Umzug muss nur ergänzen, dass das Hauptspiel auch dessen Schlüssel und `game: "kapitel1"` annimmt. Zwei Dinge gehören dazu:

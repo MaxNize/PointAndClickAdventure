@@ -1,5 +1,6 @@
 // Ein Kapitel als Schicht über einem anderen Spiel (`over` in tools/lib/games.mjs): Beide Inhalte werden vor dem Kern zu einem
-// Spiel. Vor dem Flag `since` gelten die Einträge des Grundspiels, danach die der Schicht. Die 3D-Seite steht in layerWorld.ts.
+// Spiel. Vor dem Flag `since` gelten die Einträge des Grundspiels, danach die der Schicht. Mehr als zwei Ebenen faltet layerStack.ts.
+// Die 3D-Seite steht in layerWorld.ts.
 // Baugerüst: Mit dem Umzug des Kapitels ins Hauptspiel entfallen diese Dateien. Regeln: docs/vertrag/schicht.md.
 import { z } from "zod";
 import type { CarriedState, ContentFiles } from "@engine/core/content/load.ts";
@@ -22,7 +23,7 @@ const layerSchema = strict({
 });
 export type Layer = Pick<z.infer<typeof layerSchema>, "since" | "start">;
 
-const fail = (code: string, file: string, message: string): ContentError => ({ code, file, message });
+export const fail = (code: string, file: string, message: string): ContentError => ({ code, file, message });
 const invalid = (code: string, file: string, error: z.ZodError, root: unknown) => error.issues.map((i) => { const { path, message } = fromZod(i, root, file); return fail(code, file, `${path || "(Datei)"}: ${message}`); });
 
 /** `text`: Inhalt der Datei, `undefined`, wenn sie fehlt */
@@ -41,6 +42,8 @@ const core = contentSchemas.room.shape, verbNames = ["look", "take", "use", "ope
 const ROOM_SHAPE = ["name", "walkable", "depth", "layers", "animations", "props"], HOTSPOT_SHAPE = ["name", "walkTo", "facing"], EXIT_SHAPE = ["room", "spawn"];
 const extensionSchema = strict({
   schemaVersion: core.schemaVersion, id: core.id, spawns: core.spawns.optional(), characters: core.characters, parts: core.parts, onEnter: core.onEnter,
+  /** Raumteile des Grundspiels, für die ab `since` eine andere Bedingung gilt */
+  inheritedParts: core.parts,
   hotspots: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
 });
 /** Hotspot, den es auf beiden Seiten gibt */
@@ -51,6 +54,7 @@ const sharedSchema = strict({
 });
 type Shared = z.infer<typeof sharedSchema>;
 type Hotspots = Record<string, Hotspot>;
+type Parts = NonNullable<Room["parts"]>;
 type Ctx = { since: Condition; before: Condition; file: string; errors: ContentError[] };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -98,8 +102,19 @@ function joinHotspots(ctx: Ctx, base: Hotspots, own: Record<string, Record<strin
 
 /** Vereinigt benannte Einträge. Denselben Namen auf beiden Seiten gibt es nicht. */
 function unite<T>({ file, errors }: Ctx, section: string, base: Record<string, T> = {}, own: Record<string, T> = {}): Record<string, T> {
-  for (const name of Object.keys(own)) if (name in base) errors.push(fail("layer.file-duplicate", file, `${section}.${name}: gibt es schon im Grundspiel. Nimm einen anderen Namen`));
+  for (const name of Object.keys(own)) if (name in base) errors.push(fail("layer.file-duplicate", file, `${section}.${name}: gibt es schon im Grundspiel. Nimm einen anderen Namen${section === "parts" ? ", oder setz es unter „inheritedParts“ neu" : ""}`));
   return { ...own, ...base };
+}
+
+/** Geerbte Raumteile gelten weiter, denn Licht hängt daran. Nennt die Schicht eines unter `inheritedParts`, gilt ab `since` ihre
+ *  Bedingung. Zwei Schlüssel, damit weder ein Tippfehler noch ein neuer Name im Grundspiel still etwas anderes bedeutet. */
+function joinParts(ctx: Ctx, base: Parts = {}, own: Parts = {}, inherited: Parts = {}): Parts {
+  const out = unite(ctx, "parts", base, Object.fromEntries(Object.entries(own).map(([name, part]) => [name, only(ctx.since, part)])));
+  for (const [name, { visibleIf }] of Object.entries(inherited)) {
+    if (Object.hasOwn(base, name)) out[name] = { visibleIf: either(ctx, visibleIf, base[name]!.visibleIf) };
+    else ctx.errors.push(fail("layer.part-unknown", ctx.file, `inheritedParts.${name}: gibt es im Grundspiel nicht. Prüf den Namen, ein neues Raumteil gehört unter „parts“`));
+  }
+  return out;
 }
 
 const guarded = <T extends { visibleIf?: Condition | undefined }>(when: Condition, list: readonly T[] = []): T[] => list.map((entry) => only(when, entry));
@@ -109,14 +124,13 @@ function joinRoom(ctx: Ctx, base: Room, json: unknown): Room {
   const rest = isRecord(json) ? withoutShape(ctx, json, ROOM_SHAPE) : json, { data: own, error } = extensionSchema.safeParse(rest);
   if (!own) { ctx.errors.push(...invalid("content.schema", ctx.file, error, rest)); return base; }
   if (own.id !== base.id) ctx.errors.push(fail("content.id-mismatch", ctx.file, `id „${own.id}“ weicht vom Namen „${base.id}“ ab`));
-  const parts = Object.fromEntries(Object.entries(own.parts ?? {}).map(([name, p]) => [name, only(ctx.since, p)]));
   return {
     ...base,
     spawns: unite(ctx, "spawns", base.spawns, own.spawns),
     hotspots: joinHotspots(ctx, base.hotspots ?? {}, own.hotspots ?? {}),
     characters: [...guarded(ctx.before, base.characters), ...guarded(ctx.since, own.characters)],
     items: guarded(ctx.before, base.items),
-    parts: unite(ctx, "parts", base.parts, parts),
+    parts: joinParts(ctx, base.parts, own.parts, own.inheritedParts),
     onEnter: [...guard(ctx.before, base.onEnter), ...guard(ctx.since, own.onEnter)],
   };
 }
@@ -156,7 +170,7 @@ function withStart(files: ContentFiles, base: ContentFiles, layer: Layer, errors
 }
 
 /** `carried`: wo der Endstand des Grundspiels im Startraum steht, für `validateContent` */
-type Joined = { files: ContentFiles; errors: ContentError[]; carried?: CarriedState };
+export type Joined = { files: ContentFiles; errors: ContentError[]; carried?: CarriedState };
 
 /** Beide Inhalte als einer. `game.json` und der Lösungsweg kommen von der Schicht, sonst gehört jede Datei einer Seite. */
 export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer): Joined {
@@ -172,14 +186,4 @@ export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer)
     }
   }
   return { ...withStart(files, base, layer, errors), errors };
-}
-
-/** Gelesene Dateien mit den Fehlern beim Lesen */
-type Read = { files: ContentFiles; errors: ContentError[] };
-/** Grundspiel und Schicht, wie Browser und Node sie gelesen haben. `text`: `schicht.json`. Ist sie ungültig, bleibt nur die Schicht, mit Fehler. */
-export function joinGame(base: Read, own: Read, text: string | undefined): Joined & { layer?: Layer } {
-  const { layer, errors } = parseLayer(text);
-  if (!layer) return { files: own.files, errors: [...own.errors, ...errors] };
-  const joined = joinContent(base.files, own.files, layer);
-  return { layer, ...joined, errors: [...base.errors, ...own.errors, ...joined.errors] };
 }

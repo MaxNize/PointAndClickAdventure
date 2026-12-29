@@ -8,9 +8,11 @@ import type { WorldContext } from "../world/context.ts";
 import type { SpeechScene } from "./bindSpeech3D.ts";
 import { BUBBLE, bubblePlace, bubbleScale, clearOf, covered, fewestLines, overHeads, widthOver, type Block } from "./project.ts";
 
-/** Knöpfe und Inventar, die gerade zu sehen sind, in Punkten der Spielfläche */
-export function blocksIn(root: Element | null): Block[] {
-  return [...(root?.querySelectorAll(".toolbar, .help-button, .inventory") ?? [])].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => {
+/** Knöpfe und Inventar */
+export const BUTTONS = ".toolbar, .help-button, .inventory";
+/** Was davon gerade zu sehen ist, in Punkten der Spielfläche */
+export function blocksIn(root: Element | null, which = BUTTONS): Block[] {
+  return [...(root?.querySelectorAll(which) ?? [])].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => {
     const { left, right, top, bottom } = e.getBoundingClientRect(), a = playArea.toLocal({ x: left, y: top }), b = playArea.toLocal({ x: right, y: bottom });
     return { left: a.x, top: a.y, right: b.x, bottom: b.y };
   });
