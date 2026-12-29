@@ -1,6 +1,7 @@
 // Prüft `boards` in szenen.json (FA-E-62): Passen Brett, Stücke, Ansicht, Knoten und Leim zusammen? Regeln: docs/vertrag/brett.md.
 import type { ContentIndex } from "@engine/core/content/load.ts";
 import type { Board, Effect } from "@engine/core/schema/index.ts";
+import { turnsIn } from "@engine/core/state/boards.ts";
 import type { BoardLook } from "../../../world/boardSchema.ts";
 import { suggest, type Issue } from "../../../world/issues.ts";
 import type { ComposedRoom } from "../../../world/room3d.ts";
@@ -11,8 +12,10 @@ type Found = { path: string; message: string };
 const waits = ([first]: readonly Effect[]) => (first?.type === "wait" ? first.ms : 0);
 
 /** Solange der Leim fest wird, wartet der Kern: Sonst zeigte der Raum das Ergebnis schon unter den Stücken. */
-function glueIssues({ places, solved, wrong, after, limit }: Board, { glue }: BoardLook): Found[] {
+function glueIssues(def: Board, { glue }: BoardLook): Found[] {
   if (!glue) return [];
+  if (def.rule === "plan") return [{ path: ".glue", message: "mit „rule“: „plan“ klebt nichts, beim Losgehen läuft je Platz eine eigene Liste" }];
+  const { places, solved, wrong, after, limit } = def;
   const least = TIMES.end * 1000, lists = { solved, ...(after === "end" && { wrong }), ...(limit && { "limit.effects": limit.effects }) };
   return [
     ...(glue.seams.length === places.length - 1 ? [] : [{ path: ".glue.seams", message: `${glue.seams.length} Fugen, zwischen ${places.length} Plätzen liegen ${places.length - 1}` }]),
@@ -20,8 +23,8 @@ function glueIssues({ places, solved, wrong, after, limit }: Board, { glue }: Bo
   ];
 }
 
-function pieceIssues({ pieces, turns = 1 }: Board, look: BoardLook): Found[] {
-  const has = Object.keys(look.pieces), wants = Object.keys(pieces);
+function pieceIssues(def: Board, look: BoardLook): Found[] {
+  const { pieces } = def, turns = turnsIn(def), has = Object.keys(look.pieces), wants = Object.keys(pieces);
   return [
     ...wants.filter((id) => !has.includes(id)).map((id) => ({ path: ".pieces", message: `Stück „${id}“ fehlt` })),
     ...has.filter((id) => !wants.includes(id)).map((id) => ({ path: `.pieces.${id}`, message: `dieses Stück hat das Brett nicht. ${suggest(id, wants)}` })),

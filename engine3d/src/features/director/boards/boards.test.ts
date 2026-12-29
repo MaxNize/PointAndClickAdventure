@@ -1,8 +1,9 @@
 // Bretter im Raum (FA-E-62) ohne Browser: Einrasten, lose Stücke, Greifen und Tasten, Text für Vorleser, Prüfung der Daten.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { placeOn, refusal } from "@engine/core/board/plan.ts";
 import { place, turn, type Laid } from "@engine/core/board/rules.ts";
-import type { Board } from "@engine/core/schema/index.ts";
+import type { PlanBoard, SolveBoard } from "@engine/core/schema/index.ts";
 import { boardLook, type BoardLook } from "../../../world/boardSchema.ts";
 import type { ComposedRoom } from "../../../world/room3d.ts";
 import { checkBoards } from "./check.ts";
@@ -12,7 +13,7 @@ import { createMotion, type Hand } from "./motion.ts";
 import { toldOf } from "./told.ts";
 
 const NONE: Hand = { at: [0, 0], direct: false }, wait = { type: "wait", ms: 4000 } as const;
-const def: Board = {
+const def: SolveBoard = {
   schemaVersion: 1, id: "probe", pieces: { a: { text: "Stück A" }, b: { text: "Stück B" }, c: { text: "Stück C" } }, places: [{ id: "p1" }, { id: "p2" }, { id: "p3" }], turns: 8,
   solution: { p1: { piece: "a" }, p2: { piece: "b" }, p3: { piece: "c" } }, after: "end", solved: [wait], wrong: [wait],
 };
@@ -60,7 +61,7 @@ test("FA-E-62: Nehmen, führen, drehen und ablegen, mit der Hand und mit Pfeilen
   const t = table(), g = createGrip(() => t);
   assert.deepEqual([g.under([0.15, 0.03]), g.under([0, 0])], ["b", undefined]);
   g.take("b", [0.16, 0.01]); g.lead([0.01, 0.085]); g.turn(1); g.put();
-  assert.deepEqual([t.numberOf("b"), Math.round((t.angleOf("b") * 180) / Math.PI), g.known, g.hand.held], [3, 45, true, undefined]);
+  assert.deepEqual([t.numberOf("b"), Math.round((t.angleOf("b") * 180) / Math.PI), g.known(), g.hand.held], [3, 45, true, undefined]);
   g.take("c"); g.steer(-1, 0); assert.deepEqual(g.hand.at, [0, 0.1]);
   g.steer(0, -1); g.steer(0, -1); g.steer(0, -1); g.put(); assert.equal(t.numberOf("c"), 1);
   g.take("b"); g.drop(); assert.equal(t.numberOf("b"), 3, "Losgelassen kehrt es zurück");
@@ -73,11 +74,28 @@ test("FA-E-62: Vorleser hören, was man sieht: Stück, Ort und Drehung, nie ob e
   assert.deepEqual([said({ focus: "a" }), said({ focus: "b" })], ["Stück A, Platz 1, um 90° gedreht", "Stück B, Platz 3"]);
 });
 
+/** Karte (FA-E-74): a passt auf p1, b auf p2, c steht nicht zur Wahl. */
+const plan: PlanBoard = {
+  schemaVersion: 1, id: "karte", rule: "plan", pieces: { a: { text: "Zofe", refused: "Nein." }, b: { text: "Amme", refused: "Nie." }, c: { text: "Koch", refused: "Nicht ich." } },
+  places: [{ id: "p1", accepts: ["a"] }, { id: "p2", accepts: ["b"] }, { id: "p3", accepts: ["c"] }], taken: { p1: [], p2: [], p3: [] }, empty: { p1: [], p2: [], p3: [] },
+};
+
+test("FA-E-74: Ein unpassendes Stück kehrt an seinen Ort zurück, eines ohne erfüllte Bedingung lässt sich nicht greifen", () => {
+  let laid: Laid = { b: { turn: 0 }, a: { turn: 0 } };
+  const t = createLayout(plan, look, { laid: () => laid, place: (id, to) => { if (to === null || !refusal(plan, id, to)) laid = placeOn(plan, laid, id, to ?? undefined); }, turn() {} }), g = createGrip(() => t);
+  assert.deepEqual([t.ids, t.all], [["b", "a"], ["a", "b", "c"]]);
+  const [first, second] = t.slots().map((s) => s.z) as [number, number], before = t.restOf("a");
+  t.drop("a", [0, second]); assert.deepEqual([t.numberOf("a"), t.restOf("a")], [0, before], "Lose bleibt lose");
+  t.drop("a", [0, first]); t.drop("a", [0, 0.08]); assert.equal(t.numberOf("a"), 1, "Wer steht, bleibt stehen");
+  assert.deepEqual([g.under([0.15, 0.1]), g.under([0.15, 0])], [undefined, "b"], "c liegt nicht da");
+  const m = createMotion(t); m.update(1 / 60, NONE, false); assert.equal(m.poses.size, 3);
+});
+
 test("FA-E-62: room3d.board-look meldet jede Angabe, die nicht zu Brett, Raum oder Modell passt", () => {
   const nodes = new Map([["probe", ["part:a", "part:b", "part:c", "part:matte", "part:n1", "part:n2"]]]);
-  const found = (change: Partial<BoardLook> = {}, board: Partial<Board> = {}, name = "probe") => {
+  const found = (change: Partial<BoardLook> = {}, board: Partial<SolveBoard> | PlanBoard = {}, name = "probe") => {
     const room = { room: { id: "raum", cameras: { nah: {} }, boards: { [name]: { ...look, ...change } } }, origins: new Map() } as unknown as ComposedRoom;
-    return checkBoards(room, { boards: new Map([["probe", { def: { ...def, ...board }, file: "" }]]) }, nodes).map((i) => `${i.code} ${i.path}`);
+    return checkBoards(room, { boards: new Map([["probe", { def: "rule" in board ? board as PlanBoard : { ...def, ...board as Partial<SolveBoard> }, file: "" }]]) }, nodes).map((i) => `${i.code} ${i.path}`);
   };
   assert.deepEqual(found(), []);
   const { a, b } = look.pieces, CODE = "room3d.board-look boards.probe";
@@ -90,7 +108,10 @@ test("FA-E-62: room3d.board-look meldet jede Angabe, die nicht zu Brett, Raum od
   assert.deepEqual(found({ glue: { seams: ["part:n1", "part:weg"] } }), [`${CODE}.glue.seams[1]`]);
   assert.deepEqual(found({}, { wrong: [{ type: "wait", ms: 3000 }] }), [`${CODE}.glue`]);
   assert.deepEqual(found({}, { wrong: [], after: "keep" }), []);
+  // Eine Karte klebt nicht, und nichts dreht sich (FA-E-74).
+  assert.deepEqual(found({}, plan), [`${CODE}.pieces.a.turned`, `${CODE}.glue`]);
+  assert.deepEqual(found({ glue: undefined, pieces: { ...look.pieces, a: b! } }, plan), []);
   // An der Grenze schließt das Brett immer, auch mit `keep`.
-  const limit = (ms: number): Partial<Board> => ({ wrong: [], after: "keep", limit: { count: 2, effects: [{ type: "wait", ms }] } });
+  const limit = (ms: number): Partial<SolveBoard> => ({ wrong: [], after: "keep", limit: { count: 2, effects: [{ type: "wait", ms }] } });
   assert.deepEqual([found({}, limit(3000)), found({}, limit(4000))], [[`${CODE}.glue`], []]);
 });

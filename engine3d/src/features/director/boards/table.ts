@@ -1,6 +1,7 @@
 // Ein Brett als echte Dinge auf dem Tisch (FA-E-62): Stücke, Unterlage und Leim aus dem Asset, eigene Lampen, Kamera. Es entsteht mit
 // seinem Raum und geht mit ihm.
 import { Group, Plane, Raycaster, Vector2, Vector3, type MeshStandardNodeMaterial, type Object3D } from "three/webgpu";
+import { shownBoard } from "@engine/core/board/plan.ts";
 import { laidOf } from "@engine/core/state/boards.ts";
 import type { Board } from "@engine/core/schema/index.ts";
 import { calmMotion } from "../../../app/motion.ts";
@@ -68,7 +69,7 @@ export function createTable(deps: Deps) {
   const { ctx, desk, room, def, look, hands } = deps, { runtime } = ctx.host, { state } = runtime;
   const things = furnish(deps), { group, pieces, paint, glue } = things, ray = new Raycaster(), ndc = new Vector2(), hit = new Vector3(), up = new Vector3(0, 1, 0);
   const layout = createLayout(def, look, {
-    laid: () => laidOf(def, state.flags),
+    laid: () => laidOf(shownBoard(def, state), state.flags),
     place: (piece, place) => void runtime.dispatch({ type: "place", piece, place }),
     turn: (piece, by) => void runtime.dispatch({ type: "turnPiece", piece, by }),
   });
@@ -88,12 +89,13 @@ export function createTable(deps: Deps) {
     },
     update(dt: number, hand: Hand) {
       ride.update(dt); flow.update(dt);
-      const { out } = flow;
+      // Ein Stück, das nicht zur Wahl steht (FA-E-74), fehlt samt Schatten.
+      const here = new Set(flow.out ? layout.ids : []);
       motion.update(dt, hand, calmMotion());
       const poses = flow.wrong && flow.glued !== undefined ? new Map([...motion.poses].map(([id, p]) => [id, { ...p }])) : motion.poses;
       glue.update(flow.glued, flow.wrong, layout, poses);
-      for (const [id, o] of pieces) { const p = poses.get(id)!; o.position.set(p.x, out ? TOP + p.y : AWAY, p.z); o.rotation.y = -p.angle; }
-      paint.update(dt, poses, layout.slots(), hand.held && layout.slotAt(hand.at), ride.near ? 1 : 0, !out);
+      for (const [id, o] of pieces) { const p = poses.get(id)!; o.position.set(p.x, here.has(id) ? TOP + p.y : AWAY, p.z); o.rotation.y = -p.angle; }
+      paint.update(dt, poses, layout.slots(), hand.held && layout.slotAt(hand.at), ride.near ? 1 : 0, here);
     },
     /** Eine Fahrt durch die Tür übernimmt: Leim, Knöpfe und Kamera lassen gleich los, während der Fahrt läuft kein `update`. */
     reset() { flow.drop(); ride.forget(); },

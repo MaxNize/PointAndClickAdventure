@@ -51,6 +51,8 @@ export type EngineEvents = {
   bookClosed: { book: string };
   /** Ein Brett ist offen (FA-E-68). Was darauf liegt, melden `flagChanged` und der Spielstand. */
   boardOpened: { board: string };
+  /** Ein Platz nimmt das Stück nicht, es sagt seinen Satz und bleibt, wo es war (FA-E-74). */
+  pieceRefused: { board: string; piece: string; place: string; text: string };
   /** Das Brett ist zu: weggelegt, gelöst, gescheitert, zurückgesetzt oder durch eine abgelaufene Sanduhr. */
   boardClosed: { board: string };
   /** Ein Start an einer Stelle im Inhalt ist eingereiht: Sequenz ab Schritt n (FA-DEV-14), Dialog am Knoten (FA-DEV-13). */

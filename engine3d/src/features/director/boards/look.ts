@@ -79,8 +79,8 @@ export function createLook(renderer: WebGPURenderer, group: Group, { pieces, mat
   return {
     library, dress,
     /** Lampen, sie gehören neben die Szene (`stage.lamps`) */ rig,
-    /** `near`: 0 in der weiten Ansicht, 1 am Tisch. `away`: Stücke liegen nicht auf dem Tisch. */
-    update(dt: number, poses: ReadonlyMap<string, Pose>, at: readonly Slot[], target: string | undefined, near: number, away: boolean) {
+    /** `near`: 0 in der weiten Ansicht, 1 am Tisch. `here`: Stücke, die auf dem Tisch liegen. */
+    update(dt: number, poses: ReadonlyMap<string, Pose>, at: readonly Slot[], target: string | undefined, near: number, here: ReadonlySet<string>) {
       trail.update(dt, poses);
       toLocal.value.copy(group.matrixWorld).invert();
       const k = 0.3 + 0.7 * near;
@@ -90,7 +90,7 @@ export function createLook(renderer: WebGPURenderer, group: Group, { pieces, mat
         // Im Uhrzeigersinn von oben, y des Umrisses zeigt nach -z
         const put = ([u, v]: readonly [number, number]) => [x + u * c + v * s, z + u * s - v * c] as const;
         (lines.array![i] as Vector4).set(...put(from), ...put(to));
-        (sizes.array![i] as Vector4).set(r + y * 0.1, 0.004 + y * 0.34, away ? 0 : 0.94 / (1 + y * 20), 0.0125 + y);
+        (sizes.array![i] as Vector4).set(r + y * 0.1, 0.004 + y * 0.34, !here.has(id) ? 0 : 0.94 / (1 + y * 20), 0.0125 + y);
       });
       at.forEach((s, i) => (slots.array![i] as Vector4).set(s.z, s.long / 2, s.id === target ? 1 : 0, 0));
     },

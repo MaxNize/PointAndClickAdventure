@@ -14,8 +14,9 @@ export type LaterList = {
 };
 
 /** Effektlisten eines Bretts mit ihrer Stelle in der Datei */
-export const boardLists = ({ solved, wrong, limit, needs }: Board): (readonly [part: string, list: readonly Effect[]])[] =>
-  [["solved", solved], ["wrong", wrong], ["limit.effects", limit?.effects ?? []], ["needs.else", needs?.else ?? []]];
+export const boardLists = (def: Board): (readonly [part: string, list: readonly Effect[]])[] =>
+  (def.rule === "plan" ? (["taken", "empty"] as const).flatMap((part) => Object.entries(def[part]).map(([place, list]) => [`${part}.${place}`, list] as const))
+    : [["solved", def.solved], ["wrong", def.wrong], ["limit.effects", def.limit?.effects ?? []], ["needs.else", def.needs?.else ?? []]]);
 
 /** Effektlisten einer Schrittrunde. „Entdeckt“ läuft als eigene Aktion, sobald ein Wächter die Spielfigur sieht. */
 export const roundLists = (def: Round): (readonly [part: string, list: readonly Effect[], when: LaterList["when"]])[] => [

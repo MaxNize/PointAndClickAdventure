@@ -1,19 +1,23 @@
-// Brett zum Legen und Bestätigen (FA-E-62, FA-E-68, FA-E-70, Asset-Vertrag: Brett): Effekte `openBoard` und `resetBoard`. Ein offenes
+// Brett zum Legen und Bestätigen (FA-E-62, FA-E-68, FA-E-70, FA-E-74, Asset-Vertrag: Brett): Effekte `openBoard` und `resetBoard`. Ein offenes
 // Brett hält die Effektliste an wie ein Gespräch, seine Sätze laufen in einem eigenen Läufer. Ist es fertig, schließt es zuerst, dann
 // laufen die Folgen: So trifft nie ein Gespräch oder Raumwechsel auf ein offenes Brett. Die Befehle stehen in commands.ts.
 import type { EffectContext, EffectOf, Outcome, SpawnRunner } from "../effects/types.ts";
 import type { CommandResult } from "../runtime/commands.ts";
 import type { GameState } from "../runtime/state.ts";
-import type { Board } from "../schema/index.ts";
+import type { Board, PlanBoard, SolveBoard } from "../schema/index.ts";
 import { boardPrefix, changesTo, laidOf, limitFlag, mostWrong, solvedFlag, wrongCount, wrongFlag } from "../state/boards.ts";
 import { evalCondition } from "../state/conditions.ts";
+import { planEffects, shownBoard, type Refused } from "./plan.ts";
 import { judge, keepPrefix, type Laid } from "./rules.ts";
 
-/** Offenes Brett in `GameState.board`. `running`: Eine Liste des Bretts läuft noch, solange lässt es sich nicht bestätigen. */
-export type OpenBoard = { readonly board: string; readonly running: boolean };
+/**
+ * Offenes Brett in `GameState.board`. `running`: Eine Liste des Bretts läuft noch, solange lässt es sich nicht bestätigen. `refused`: Das
+ * letzte `place` traf auf einen Platz, der das Stück nicht nimmt (FA-E-74). Es gilt bis zum nächsten Legen.
+ */
+export type OpenBoard = { readonly board: string; readonly running: boolean; refused?: Refused | undefined };
 
 export type BoardSession = {
-  /** Aktueller Inhalt, `undefined`, wenn es das Brett nicht mehr gibt (FA-DEV-08) */
+  /** Aktueller Inhalt, wie der Spieler ihn sieht (`shownBoard`), `undefined`, wenn es das Brett nicht mehr gibt (FA-DEV-08) */
   def(): Board | undefined;
   /** Legt oder dreht: aus der Lage wird eine neue */
   lay(change: (laid: Laid, def: Board) => Laid): void;
@@ -43,7 +47,7 @@ function wipe({ state, world }: EffectContext, board: string): void {
 
 function createSession(ctx: EffectContext, board: string, sub: ReturnType<SpawnRunner>): BoardSession {
   const { state, world } = ctx;
-  const def = () => ctx.content.boards.get(board)?.def;
+  const def = () => { const now = ctx.content.boards.get(board)?.def; return now && shownBoard(now, state); };
   const lay: BoardSession["lay"] = (change) => {
     const now = def();
     if (!now) return;
@@ -56,10 +60,10 @@ function createSession(ctx: EffectContext, board: string, sub: ReturnType<SpawnR
    * Ist mit dem `n`-ten Fehler die Grenze erreicht? Mehr als `count` gibt es in Ständen aus Inhalt mit höherer Grenze. Ohne `reset`
    * laufen die Folgen nur einmal, auch wenn neuer Inhalt die Grenze hebt oder senkt.
    */
-  const reached = ({ limit }: Board, n: number) => (limit && n >= limit.count && (limit.reset || !state.flags.has(limitFlag(board))) ? limit : undefined);
+  const reached = ({ limit }: SolveBoard, n: number) => (limit && n >= limit.count && (limit.reset || !state.flags.has(limitFlag(board))) ? limit : undefined);
 
   /** Ein Fehler, egal wie viele Stücke falsch liegen. Über `limit.count` hinaus zählt keiner mehr, dann läuft wieder `wrong`. */
-  function miss(now: Board): void {
+  function miss(now: SolveBoard): void {
     const n = wrongCount(now, state.flags) + 1, limit = reached(now, n);
     if (n <= mostWrong(now)) world.setFlag(wrongFlag(board, n));
     if (now.after === "prefix") lay((laid) => keepPrefix(now, laid));
@@ -69,10 +73,22 @@ function createSession(ctx: EffectContext, board: string, sub: ReturnType<SpawnR
     sub.run(limit ? limit.effects : now.wrong);
   }
 
+  /** Losgehen (FA-E-74): Erst fallen Flags von Stücken weg, die nicht mehr zur Wahl stehen, dann laufen die Folgen je Platz. */
+  function go(now: PlanBoard): void {
+    lay((laid) => laid);
+    world.setFlag(solvedFlag(board));
+    shutBoard(ctx);
+    sub.run(planEffects(now, laidOf(now, state.flags)));
+  }
+
   function confirm(): CommandResult {
     const now = def();
     if (!now) return fail("command.board-closed", `Brett „${board}“ gibt es nicht mehr`);
     if (sub.busy) return fail("command.busy", "Befehl „confirmBoard“ abgelehnt: Am Brett läuft noch etwas");
+    if (now.rule === "plan") {
+      go(now);
+      return { ok: true };
+    }
     const verdict = judge(now, laidOf(now, state.flags));
     if (verdict === "incomplete") return fail("board.incomplete", `Auf dem Brett „${board}“ fehlt noch etwas`);
     if (now.needs && !evalCondition(now.needs.if, state)) sub.run(now.needs.else);
