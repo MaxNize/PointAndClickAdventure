@@ -65,7 +65,7 @@ function content() {
     characters: new Map([character("figur-a"), character("figur-b")]),
     items: new Map(),
     dialogs: new Map(DIALOGS.map((d) => [d.id, d])),
-    clocks: new Map(), cutscenes: new Map(Object.entries(CUTSCENES).map(([id, steps]) => [id, { schemaVersion: 1, id, steps }])),
+    clocks: new Map(), rounds: new Map(), cutscenes: new Map(Object.entries(CUTSCENES).map(([id, steps]) => [id, { schemaVersion: 1, id, steps }])),
   };
 }
 

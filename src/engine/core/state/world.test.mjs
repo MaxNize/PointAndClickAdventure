@@ -23,7 +23,7 @@ function content(parts = PARTS) {
     game: { player: "figur-a" },
     rooms: new Map([["r", { def, svg: "", file: "content/rooms/r/room.json" }]]),
     characters: new Map([["figur-a", { def: { id: "figur-a", speed: 300 }, file: "" }]]),
-    items: new Map(), dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
+    items: new Map(), dialogs: new Map(), clocks: new Map(), rounds: new Map(), cutscenes: new Map(),
   };
 }
 
