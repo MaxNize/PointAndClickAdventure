@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "assets": [{ "id": "pruefspiel-krug", "at": [600, 285], "grey": [{ "box": [0.2, 0.3, 0.2], "at": [0, 0.15, 0], "hotspot": "hotspot-pruefspiel-krug", "part": "pruefspiel-krug" }] }],
+  "hotspots": { "hotspot-pruefspiel-krug": { "node": "hotspot:hotspot-pruefspiel-krug" } },
+  "parts": { "pruefspiel-krug": { "drives": [{ "do": "show", "node": "part:pruefspiel-krug" }] } }
+}

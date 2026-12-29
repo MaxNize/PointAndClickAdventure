@@ -15,17 +15,27 @@ export function gameNamed(id) {
   return { id, ...GAMES[id] };
 }
 
-/** Das Spiel unter einer Schicht (`over`), `undefined` bei jedem anderen. Eine Schicht über einer Schicht gibt es nicht. */
-export function baseOf({ over }, games = GAMES) {
-  if (over === undefined) return undefined;
-  if (games[over]?.over !== undefined) throw new Error(`game.layer-nested: „${over}“ ist selbst eine Schicht über „${games[over].over}“. Eine Schicht liegt nur über einem ganzen Spiel`);
-  return games === GAMES ? gameNamed(over) : { id: over, ...games[over] };
+/** So viele Spiele liegen höchstens übereinander, das unterste mitgezählt. Der Browser hat genau so viele Ordnerpaare (alias.mjs). */
+const MOST_LEVELS = 3;
+
+/** Alle Spiele, aus denen dieses besteht: das unterste zuerst, es selbst zuletzt. Ohne `over` ist es nur das Spiel selbst. */
+export function stackOf(game, games = GAMES) {
+  const stack = [game], names = () => stack.map((g) => `„${g.id ?? "dieses Spiel"}“`).reverse().join(" über ");
+  for (let { over } = game; over !== undefined; { over } = stack[0]) {
+    if (stack.some((g) => g.id === over)) throw new Error(`game.layer-loop: ${names()} über „${over}“ liegt im Kreis. Das unterste Spiel hat kein „over“`);
+    if (stack.length === MOST_LEVELS) throw new Error(`game.layer-depth: ${names()} über „${over}“ sind mehr als ${MOST_LEVELS} Spiele übereinander`);
+    stack.unshift(games === GAMES ? gameNamed(over) : { id: over, ...games[over] });
+  }
+  return stack;
 }
 
-/** Text von `schicht.json` neben dem Ordner `content` einer Schicht, `undefined`, wenn die Datei fehlt */
-export function layerText({ content }, root) {
-  const file = path.resolve(root, content, "../schicht.json");
-  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : undefined;
+/** Ordner und `schicht.json` jeder Ebene, die unterste zuerst. `file` nennt eine Meldung: im Spiel selbst ab dessen Ordner, darunter ab `root`. Ohne `text` fehlt die Datei. */
+export function levelsOf(game, root) {
+  const read = (file) => (fs.existsSync(file) ? { text: fs.readFileSync(file, "utf8") } : {});
+  return stackOf(game).map(({ content, world }, i, { length }) => {
+    const file = path.posix.join(content, "../schicht.json");
+    return { content, world, ...(i > 0 && { layer: { file: i === length - 1 ? "schicht.json" : file, ...read(path.resolve(root, content, "../schicht.json")) } }) };
+  });
 }
 
 /** Das Spiel aus `GAME`, Vorgabe ist die Demo. `CONTENT_DIR` und `WORLD_DIR` gehen vor, damit Tests ein eigenes Spiel laden können. Zu fremdem Inhalt passt der Code des Spiels nicht, er entfällt. Auch die Schicht (`over`) gehört nur zu den eigenen Ordnern. */

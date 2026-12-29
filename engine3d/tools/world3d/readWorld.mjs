@@ -2,10 +2,10 @@
 // JSON.parse nähme still den letzten, ein Teil der Arbeit wäre weg.
 import fs from "node:fs";
 import path from "node:path";
-import { joinWorld } from "../../src/world/layerWorld.ts";
+import { joinWorlds } from "../../src/world/layerWorld.ts";
 import { withStock } from "../../src/world/stock.ts";
 import { readGlb } from "../check/glb.mjs";
-import { baseOf } from "../lib/games.mjs";
+import { stackOf } from "../lib/games.mjs";
 
 /** Doppelte Schlüssel eines gültigen JSON-Texts als [{ path, line }]. */
 export function duplicateKeys(text) {
@@ -53,15 +53,15 @@ function readFiles(all) {
 const roomsIn = (files) => Object.keys(files).filter((f) => f.endsWith("/base.json")).map((f) => f.split("/")[1]);
 
 /**
- * Alle 3D-Dateien eines Spiels samt Vorrat. `over`: das Grundspiel einer Schicht. `own`: Räume mit eigener `base.json`,
- * nicht die des Grundspiels. `extras`: Raum → Assets aus Beigaben. `origins`: Raum → Herkunft ihrer Einträge. `ownFiles`: Dateien der Schicht allein.
+ * Alle 3D-Dateien eines Spiels samt Vorrat. `over`: das Spiel unter einer Schicht. `own`: Räume mit eigener `base.json`,
+ * nicht die der Spiele darunter. `extras`: Raum → Assets aus Beigaben aller Ebenen. `origins`: Raum → Herkunft ihrer Einträge. `ownFiles`: Dateien der Schicht allein.
  */
 export function readWorld(root, { world = "world3d", over } = {}) {
-  const list = listJson(path.resolve(root, world)), base = baseOf({ over }), under = base ? listJson(path.resolve(root, base.world)) : {}, named = { ...under, ...list };
-  const mine = readFiles(list), below = readFiles(under), joined = base ? joinWorld(below.files, mine.files) : { files: mine.files, issues: [], extras: new Map(), origins: new Map() };
+  const lists = stackOf({ world, over }).map((level) => listJson(path.resolve(root, level.world))), named = Object.assign({}, ...lists);
+  const levels = lists.map(readFiles), mine = levels.at(-1), joined = joinWorlds(levels.map((l) => l.files));
   // Der Vorrat kommt erst nach dem Zusammenführen dazu, sonst gälte er als Datei beider Seiten.
   const stock = readFiles(world === "world3d" ? {} : Object.fromEntries(Object.entries(withStock(listJson(path.join(root, "world3d")), {})).filter(([file]) => !(file in named))));
-  return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...below.issues, ...mine.issues, ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, origins: joined.origins, ownFiles: mine.files };
+  return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...levels.flatMap((l) => l.issues), ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, origins: joined.origins, ownFiles: mine.files };
 }
 
 /** Knotenbaum aus `assets-out/<asset>.glb`, `undefined`, wenn die Datei fehlt */
