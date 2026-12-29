@@ -97,6 +97,15 @@ test("FA-E-52: schicht.json fehlt, ist kaputt oder nennt Falsches: layer.invalid
     assert.deepEqual(codes(parseLayer(text).errors), ["layer.invalid"], text);
 });
 
+test("FA-E-89: Das Ansehen aus der Ferne kommt bei geerbten Hotspots vom Grundspiel, neue dürfen es selbst nennen", () => {
+  const files = base();
+  (files[ROOM] as Room).hotspots!["hotspot-tuer"]!.lookFromAfar = true;
+  const joined = (hotspots: object) => { const { files: out, errors } = joinContent(files, own(extension({ hotspots })), LAYER); return { codes: codes(errors), hotspots: (out[ROOM] as Room).hotspots! }; };
+  const good = joined({ "hotspot-tuer": { verbs: { look: [say("Tür neu")] } }, "hotspot-waage": hotspot("Waage", { lookFromAfar: true }) });
+  assert.deepEqual([good.codes, good.hotspots["hotspot-tuer"]!.lookFromAfar, good.hotspots["hotspot-waage"]!.lookFromAfar], [[], true, true]);
+  for (const lookFromAfar of [true, false]) assert.deepEqual(joined({ "hotspot-tuer": { lookFromAfar } }).codes, ["layer.shape-fixed"]);
+});
+
 // ---- Die 3D-Seite ----
 
 const box = (part?: string) => ({ box: [0.3, 0.7, 0.3], at: [0, 0.35, 0], hotspot: "hotspot-waage", ...(part && { part }) }), EXTRA = "world3d/stube/beigabe.json", BASE = "world3d/stube/base.json";

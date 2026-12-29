@@ -39,7 +39,7 @@ export function parseLayer(text: string | undefined, file = LAYER_FILE): { layer
 
 const core = contentSchemas.room.shape, verbNames = ["look", "take", "use", "open", "talk"] as const;
 /** Form und Zeichnung des Raums kommen immer vom Grundspiel, ebenso Ort, Name und Ziel seiner Hotspots. */
-const ROOM_SHAPE = ["name", "walkable", "depth", "layers", "animations", "props"], HOTSPOT_SHAPE = ["name", "walkTo", "facing"], EXIT_SHAPE = ["room", "spawn"];
+const ROOM_SHAPE = ["name", "walkable", "depth", "layers", "animations", "props"], HOTSPOT_SHAPE = ["name", "walkTo", "facing", "lookFromAfar"], EXIT_SHAPE = ["room", "spawn"];
 const extensionSchema = strict({
   schemaVersion: core.schemaVersion, id: core.id, spawns: core.spawns.optional(), characters: core.characters, parts: core.parts, onEnter: core.onEnter,
   /** Raumteile des Grundspiels, für die ab `since` eine andere Bedingung gilt */
