@@ -37,4 +37,5 @@ Dasselbe Silber, aber kühler in den Schatten. Das Hauptlicht trägt Vita: `stra
 | `stein-aus` | bleibt hoch | blaues Grundlicht und `gitter`: Die Lampe steht 1 m jenseits der Stäbe und legt sie als Fächer auf den Boden |
 
 - **Wer wirft Schatten?** Die Karte des Steins entsteht beim Gehen in jedem Bild neu. Quader, Putz und Bodenplatten der Hülle haben deshalb `castShadow: false`. Dicht ist die Haut dahinter, sie trägt auch das Loch für die Tür. Nur die Vorderwände beider Räume haben keine Haut: Wer dort eine Lampe mit Schatten davorstellt, braucht erst eine.
+- **Lampen:** Im Raum ist kein Platz für weitere Echtzeitlampen, `schein` und `steinlicht` belegen beide. Deshalb sind `lampe-1` und `lampe-2` gebacken. `lampe-1-auf` und `lampe-2-auf` haben je eine eigene Schicht, die beim Aufladen auf- und wieder abblendet.
 - **Neu backen:** `tuer-magazin` steht in beiden Räumen, `tuer-bibliothek` auch im Lehrgang. Wer eine Tür ändert, rechnet beide Seiten neu.

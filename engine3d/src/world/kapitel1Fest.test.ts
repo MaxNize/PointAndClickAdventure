@@ -4,19 +4,24 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { evalCondition } from "@engine/core/state/conditions.ts";
+import { createRuntime } from "@engine/core/runtime/runtime.ts";
+import { applySavedState } from "@engine/core/save/loadState.ts";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
 import { LAMPS } from "../../assets-src/festsaal-lampen/plan.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
-import { play, roomOf, targetsOf } from "./kapitel1Stage.ts";
+import { content, play, roomOf, targetsOf } from "./kapitel1Stage.ts";
 import { standardGoal } from "./viewCamera.ts";
 
 type Signal = { when: Parameters<typeof evalCondition>[0]; drives: { do: string; node: string; on: number; off: number }[] };
 const json = <T>(file: string) => JSON.parse(readFileSync(`${ROOT}${file}`, "utf8")) as T;
 const NIGHT = ["festsaal.betreten", "k1.r07.geloest", "zeit.s2w14", "k1.s2.w20", "k1.s2.feier", "tag.abend"];
 const HELPED = ["dominae", "fortuna", "gloria", "honor", "placere", "plus", "salus", "semper", "venia"], ALL = [...NIGHT, ...HELPED.map((n) => `rettung.${n}`)];
+/** So viele Gäste wie möglich: Plus und Placere kommen nur ohne ihr Flag. */
+const MOST = ALL.filter((f) => !["rettung.plus", "rettung.placere"].includes(f));
 const guestsOf = (state: Parameters<typeof targetsOf>[1]) => targetsOf("festsaal", state).filter((h) => !h.startsWith("hotspot-"));
 
-test("FA-E-40: Auf dem Fest trifft ein Klick jeden Gast, ob vier oder zehn gekommen sind", (t) => {
-  for (const [flags, guests] of [[NIGHT, 5], [ALL, 10]] as const) {
+test("FA-E-40: Auf dem Fest trifft ein Klick jeden Gast, ob neun, zehn oder zwölf gekommen sind", (t) => {
+  for (const [flags, guests] of [[NIGHT, 9], [ALL, 10], [MOST, 12]] as const) {
     const game = play(t);
     game.enter("festsaal", flags);
     game.look(standardGoal(game.stage.active.frame, game.stage.active.view));
@@ -28,7 +33,7 @@ test("FA-E-40: Auf dem Fest trifft ein Klick jeden Gast, ob vier oder zehn gekom
 
 test("FA-E-40: Alle Gäste und Vita zusammen bleiben unter 1,5 Millionen Dreiecken", (t) => {
   const game = play(t);
-  game.enter("festsaal", ALL);
+  game.enter("festsaal", MOST);
   const count = (id: string) => json<{ triangles: number }>(`assets-out/${id}.report.json`).triangles;
   const sum = ["vita", ...guestsOf(game.state)].reduce((n, id) => n + count(id), 0);
   assert.ok(sum > 500_000 && sum < 1_500_000, `${sum} Dreiecke`);
@@ -51,4 +56,29 @@ test("FA-E-41: Nachts steht auf dem Platz nur der Hausmeister. Die Kamera steht 
   assert.ok(quiet >= 3 && !steps.some((s) => s.type === "say"), `Die Kamera steht nur ${quiet} s still`);
   const turn = scene.plays[0]!.turn!, [, hold, black] = scene.look.exposure.keys, sec = turn.at(-1)![0] - turn[0]![0];
   assert.ok(sec >= 3 && hold![0] > turn.at(-1)![0] && black![0] - hold![0] <= 0.1 && black![1] === 0);
+});
+
+/** Alle Sätze auf einem Weg aus `kapitel1/wege/`, in ihrer Folge. Vita spricht als „Vita“, die anderen mit ihrem Vornamen. */
+function saidOn(way: string): string[] {
+  const { from, steps } = json<{ from: object; steps: object[] }>(`kapitel1/wege/${way}.json`), { startRoom: room, startSpawn: spawn } = content.game!, out: string[] = [];
+  const rt = createRuntime(content, { room, spawn });
+  rt.start(); settle(rt, DEFAULTS);
+  applySavedState(rt, { schemaVersion: 1, ...from } as never);
+  rt.events.on("say", () => { const { actor, character, text } = rt.state.speech as { actor: string; character?: string; text: string }; out.push(`${actor === "player" ? "Vita" : character!.split("-")[0]}: ${text}`); });
+  for (const step of steps) { playStep(rt, step, DEFAULTS); settle(rt, DEFAULTS); }
+  return out;
+}
+/** Weg, auf dem Vita einer Figur nicht geholfen hat, und die Sätze, die es nur dann gibt */
+const UNHELPED: Readonly<Record<string, readonly string[]>> = {
+  "fest-fortuna-nicht-gerettet": ["fortuna: Hier, was ich dir schulde. Ich habe verloren. Das ist in Ordnung."],
+  "fest-semper-nicht-gerettet": ["semper: Cautus Corium. Verletzt in Woche sechs. Es geht ihm gut, nehme ich an."],
+  "fest-plus-nicht-gerettet": ["plus: Es war mir ein Vergnügen. Auf Wiedersehen. Wie heißt du?"],
+  "fest-placere-nicht-gerettet": ["Vita: Mir geht es nicht gut.", "placere: Nicht gut. Haha. Nicht gut."],
+  "heilkunde-gloria-nicht-gerettet": ["sanare: Und WER sagt mir alle drei noch einmal auf? Sonst meldet sich doch immer einer.", "fides: Der ist heilig geworden."],
+};
+
+test("FA-E-50: Auf jedem der fünf Wege fallen genau die Sätze, die zu ihm gehören", () => {
+  const all = Object.values(UNHELPED).flat();
+  for (const [way, lines] of Object.entries(UNHELPED)) assert.deepEqual(saidOn(way).filter((l) => all.includes(l)), lines, way);
+  assert.deepEqual(saidOn("feier-mit-allen").filter((l) => all.includes(l)), []);
 });
