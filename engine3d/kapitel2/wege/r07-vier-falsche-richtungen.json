@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "kellerfluegel",
+    "player": { "x": 420, "y": 1250, "facing": "back" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "k2.r04.geloest",
+      "k2.r05.geloest",
+      "k2.r06.geloest",
+      "k2.r07.begonnen",
+      "k2.r07.kreuzung-1",
+      "tag.abend",
+      "zeit.s4w7",
+      "k2.r04.eigen",
+      "k2.r05.eigen",
+      "k2.r06.eigen"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-muendung-mitte" },
+    { "do": "exit", "target": "hotspot-muendung-rechts" },
+    { "do": "exit", "target": "hotspot-muendung-links" },
+    { "do": "exit", "target": "hotspot-muendung-mitte" },
+    { "do": "exit", "target": "hotspot-muendung-rechts" },
+    { "do": "exit", "target": "hotspot-muendung-links" },
+    { "do": "exit", "target": "hotspot-muendung-mitte" },
+    { "do": "craft", "recipe": "schattentinktur" },
+    { "do": "interact", "target": "hotspot-nische", "verb": "use" },
+    { "do": "useItem", "item": "schattentinktur", "target": "hotspot-nische" },
+    { "do": "exit", "target": "hotspot-muendung-mitte" },
+    { "do": "exit", "target": "hotspot-muendung-rechts" },
+    { "do": "exit", "target": "hotspot-muendung-links" },
+    { "do": "interact", "target": "hotspot-eimer-seite", "verb": "use" },
+    { "do": "exit", "target": "hotspot-tuer" },
+    { "do": "exit", "target": "hotspot-treppe" }
+  ],
+  "expect": {
+    "flags": ["k2.r07.geloest", "k2.werkzeuge", "zeit.s4w9", "k2.r07.eigen", "rettung.regina", "k2.r07.falsch-2"],
+    "without": ["k2.r07.tuer", "k2.r07.schwarz", "k2.r07.splitter", "k2.r07.entdeckt"],
+    "items": ["splitter"]
+  }
+}
