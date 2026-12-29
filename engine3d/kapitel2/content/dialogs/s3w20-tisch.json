@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-tisch",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "aeternitas-marmor-gruenderin",
+          "text": "Da ist sie ja. Setz dich, Kind. Wir haben mit dem Essen gewartet."
+        },
+        { "speaker": "player", "text": "Marmor. Warm in der Stimme und sonst nirgends." },
+        { "speaker": "aeternitas-marmor-gruenderin", "text": "Greif zu. Wir essen später." },
+        { "speaker": "player", "text": "Die anderen sitzen ganz gerade da. Keiner hat die Gabel berührt." }
+      ]
+    }
+  }
+}

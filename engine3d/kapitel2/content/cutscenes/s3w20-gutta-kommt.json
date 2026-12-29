@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-gutta-kommt",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.anwesen.gutta-da" },
+    { "type": "walkTo", "x": 400, "y": 1090, "character": "cognitio-gutta-professor" },
+    { "type": "face", "facing": "right", "character": "cognitio-gutta-professor" },
+    { "type": "wait", "ms": 300 },
+    {
+      "type": "say",
+      "text": "Da bin ich wieder! Vierzig Türen. Neununddreißig davon waren falsch.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Staub am Ärmel. Und er sieht überallhin, nur nicht zu mir." },
+    { "type": "wait", "ms": 300 },
+    {
+      "type": "say",
+      "text": "Komm bald wieder, Kind. Wir laden niemanden zweimal ein.",
+      "speaker": "aeternitas-marmor-gruenderin"
+    }
+  ]
+}

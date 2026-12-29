@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-gutta-geht",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.anwesen.gutta-auf" },
+    { "type": "wait", "ms": 400 },
+    {
+      "type": "say",
+      "text": "Ein herrliches Haus! Wo ist hier … Ich finde es schon. Ich finde alles.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "walkTo", "x": 230, "y": 1200, "character": "cognitio-gutta-professor" },
+    { "type": "setFlag", "flag": "k2.anwesen.gutta-fort" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Lass ihn. Er verläuft sich so gern.", "speaker": "aeternitas-marmor-gruenderin" }
+  ]
+}
