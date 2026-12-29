@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "pruefspiel-dachboden",
+  "frame": { "position": [150, 0, 0], "rotationY": 0, "height": 3 },
+  "assets": [{ "id": "pruefspiel-truhe", "grey": [{ "box": [1, 2, 0.2], "at": [0.5, 1, 2], "hotspot": "hotspot-tuer" }] }],
+  "hotspots": { "hotspot-tuer": { "node": "hotspot:hotspot-tuer" } },
+  "passages": { "zimmer": { "how": "schnitt" } },
+  "cameras": { "standard": { "position": [3, 2, 8], "target": [3, 1, 0], "fov": 34 } }
+}

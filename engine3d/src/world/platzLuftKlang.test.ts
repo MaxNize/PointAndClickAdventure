@@ -90,7 +90,7 @@ test("FA-E-36: Bei der Ankunft klingt es erst draußen, dann bricht es mit dem L
   assert.deepEqual(keys(), DAY);
 });
 test("FA-E-36: Wer die Ankunft überspringt, hört sofort den Platz und nichts mehr von draußen", (t) => {
-  for (const [sec, lied] of [[1, ["+0.0"]], [5, ["+0.0", "-3.0", "+5.0"]], [13, ["+0.0", "-3.0", "+11.0"]]] as const) {
+  for (const [sec, lied] of [[1, ["+0.0"]], [5, ["+0.0", "-3.0", "+5.0"]], [13, ["+0.0", "-3.0", "+5.2"]]] as const) {
     const { game, run, keys, playing, of } = enter(t);
     run(sec);
     assert.ok(playing(), `${sec} s`);

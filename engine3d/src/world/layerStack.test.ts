@@ -1,4 +1,4 @@
-// Regeln für drei Ebenen an einem kleinen Raum. Zwei Ebenen: layer.test.ts. Mit echten Räumen: pruefspiel.test.ts.
+// Regeln für drei und vier Ebenen an einem kleinen Raum. Zwei Ebenen: layer.test.ts. Mit echten Räumen: pruefspiel.test.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { ContentFiles } from "@engine/core/content/load.ts";
@@ -24,14 +24,26 @@ const roomOf = ({ files }: { files: ContentFiles }) => files[ROOM] as Room;
 const codes = (errors: readonly { code: string }[]) => errors.map((e) => e.code);
 const part = (room: Room, name: string, flags: readonly string[]) => holds(room.parts![name]!.visibleIf, flags);
 
+/** Was beim Betreten gesagt wird. Die Weichen aller Schichten stecken ineinander. */
+const spoken = (list: Room["onEnter"], flags: string[]): string[] => (list ?? []).flatMap((e) => (e.type === "if" ? spoken(holds(e.cond, flags) ? e.then : e.else, flags) : e.type === "say" ? [e.text] : []));
+/** Wessen Figur, Hotspot und Satz bei diesen Flags gelten */
+const shown = ({ characters, hotspots, onEnter }: Room, flags: string[]) => [
+  characters!.filter((c) => holds(c.visibleIf, flags)).map((c) => c.character), Object.keys(hotspots!).filter((h) => holds(hotspots![h]!.visibleIf, flags)).map((h) => h.slice("hotspot-".length)), spoken(onEnter, flags),
+];
+const only = (name: string) => [[name], [name], [name]];
+
 test("FA-E-52: Drei Ebenen mit je einem Eintrag im selben Raum: Vor, zwischen und nach den zwei Flags gilt genau einer", () => {
-  const { errors, layer, ...stack } = joinStack(bottom(), level("mitte"), level("oben")), { characters, hotspots, onEnter } = roomOf(stack);
-  /** Was beim Betreten gesagt wird. Die Weichen beider Schichten stecken ineinander. */
-  const spoken = (list: Room["onEnter"], flags: string[]): string[] => (list ?? []).flatMap((e) => (e.type === "if" ? spoken(holds(e.cond, flags) ? e.then : e.else, flags) : e.type === "say" ? [e.text] : []));
+  const { errors, layer, ...stack } = joinStack(bottom(), level("mitte"), level("oben"));
   assert.deepEqual([errors, layer!.since], [[], "oben.an"]);
-  assert.deepEqual(TIMES.map((flags) => characters!.filter((c) => holds(c.visibleIf, flags)).map((c) => c.character)), [["unten"], ["mitte"], ["oben"]]);
-  assert.deepEqual(TIMES.map((flags) => Object.keys(hotspots!).filter((h) => holds(hotspots![h]!.visibleIf, flags))), [["hotspot-unten"], ["hotspot-mitte"], ["hotspot-oben"]]);
-  assert.deepEqual(TIMES.map((flags) => spoken(onEnter, flags)), [["unten"], ["mitte"], ["oben"]]);
+  assert.deepEqual(TIMES.map((flags) => shown(roomOf(stack), flags)), ["unten", "mitte", "oben"].map(only));
+});
+
+test("FA-E-52: Vier Ebenen mit je einem Eintrag im selben Raum: In jedem Abschnitt gilt genau einer, geerbte Raumteile folgen der letzten Ebene, die sie nennt", () => {
+  const set = (flag: string) => ({ inheritedParts: { licht: { visibleIf: { flag } } } }), times = [...TIMES, [...FLAGS, "dach.an"]];
+  const { errors, layer, ...stack } = joinStack(bottom(), level("mitte", set("m")), level("oben"), level("dach", set("d"), FLAGS)), room = roomOf(stack);
+  assert.deepEqual([errors, layer!.since], [[], "dach.an"]);
+  assert.deepEqual(times.map((flags) => shown(room, flags)), ["unten", "mitte", "oben", "dach"].map(only));
+  assert.deepEqual(times.map((flags) => ["licht", "m", "d"].filter((flag) => part(room, "licht", [...flags, flag]))), [["licht"], ["m"], ["m"], ["d"]]);
 });
 
 test("FA-E-52: Zwei Ebenen ergeben genau, was `joinContent` und `joinWorld` ergeben, ein Spiel allein bleibt, wie es ist", () => {
@@ -93,6 +105,15 @@ test("FA-E-52: Nennt der Anfang einer Schicht das `since` der Schicht darunter n
   assert.deepEqual(found(level("mitte")), [], "unter der ersten Schicht liegt ein ganzes Spiel ohne „since“");
 });
 
+test("FA-E-52: Der Anfang der obersten von vier Ebenen nennt das `since` jeder Schicht darunter, sonst meldet es sich mit Namen", () => {
+  const found = (...flags: string[]) => joinStack(bottom(), level("mitte"), level("oben"), level("dach", {}, flags)).errors.map((e) => `${e.code} ${e.file} ${e.message.split(",")[0]}`);
+  const lost = (flag: string) => `layer.invalid dach/schicht.json „${flag}“ fehlt in start.flags`;
+  assert.deepEqual(found("mitte.an", "oben.an"), []);
+  assert.deepEqual(found("oben.an"), [lost("mitte.an")], "auch das der Ebene ganz unten");
+  assert.deepEqual(found("mitte.an"), [lost("oben.an")]);
+  assert.deepEqual(found(), [lost("mitte.an"), lost("oben.an")]);
+});
+
 // ---- Die 3D-Seite ----
 
 const BASE = "world3d/stube/base.json", EXTRA = "world3d/stube/beigabe.json";
@@ -108,6 +129,9 @@ test("FA-E-53: Beigaben zweier Ebenen stehen im selben Raum, jede mit ihrer Herk
   assert.deepEqual([room.assets.map((a) => a.id), Object.keys(room.parts).sort(), Object.keys(room.motions).sort()], [["stube-huelle", "krug", "napf"], ["krug", "napf"], ["krug-kippt", "napf-kippt"]]);
   assert.deepEqual([...extras.get("stube")!], ["krug", "napf"]);
   assert.deepEqual([...origins.get("stube")!.keys()].sort(), ["krug", "napf"].flatMap((n) => [`assets.${n}`, `motions.${n}-kippt`, `parts.${n}`]).sort());
+  // Dazu eine vierte: Alle drei Beigaben stehen im Raum.
+  const four = joinWorlds([WORLD, ...["krug", "napf", "topf"].map((name) => ({ [EXTRA]: extra(name) }))]);
+  assert.deepEqual([four.issues, [...four.extras.get("stube")!], composeRooms(four.files, four.origins).rooms.get("stube")!.room.assets.length], [[], ["krug", "napf", "topf"], 4]);
   // Hat nur eine der beiden Ebenen eine Beigabe, bleibt sie.
   assert.deepEqual([[...joinWorlds([WORLD, { [EXTRA]: extra("krug") }, {}]).extras.get("stube")!], [...joinWorlds([WORLD, {}, { [EXTRA]: extra("napf") }]).extras.get("stube")!]], [["krug"], ["napf"]]);
 });

@@ -34,8 +34,8 @@ test("FA-E-41: Spricht Audacia im Lehrgang, sieht niemand halb hinter ihrem Kopf
 
 /** Hier zeigt das Bild, worüber jemand spricht, oder die Totale des Orts. Jeder andere Satz zeigt seinen Sprecher. */
 const ELSEWHERE: Record<string, readonly number[]> = {
-  "erste-vorlesung": [5], "festsaal-ankunft": [1, 2], "platz-ankunft": [1], "r02-beginn": [3, 5], "r02-geklebt": [1], "r02-klaerwasser": [1], "r02-spaene": [1],
-  "r05-beginn": [2, 6], "r05-lob": [3], "r06-geheilt": [2], "r06-gold": [2], "r06-semper-geht": [2],
+  "erste-vorlesung": [5], "festsaal-ankunft": [1, 2], "r02-beginn": [3, 5], "r02-geklebt": [1], "r02-klaerwasser": [1], "r02-spaene": [1],
+  "r05-beginn": [2, 6], "r05-lob": [3], "r06-geheilt": [2], "r06-gold": [2], "r06-lager": [2], "r06-semper-geht": [2],
   "plakette-ende": [2], plakettenkunde: [4, 7], "semester2-woche2": [1], "semester2-woche6": [1], "semester2-woche10": [1], "semester2-woche20": [1], trends: [7], "vorlesung-techniken": [3], "woche-19": [1],
 };
 
