@@ -9,7 +9,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Der Effekt `startTimi
 - **`beat`, Takt:** Ein Muster aus Schlägen läuft, erst zum Zuhören, dann klickt der Spieler mit.
 - **`call`, Rufen:** Eine Figur macht erst alles richtig, dann einen Fehler. Der Spieler ruft rechtzeitig das Passende.
 
-Beide zählen Fehler. Beim `foam`-ten kocht es über, und die Runde beginnt neu. Jedes Zeitspiel hat eine **ruhige Fassung**: ein Gespräch, das dasselbe ohne Zeitdruck erzählt (FA-E-85).
+Beide zählen Fehler. Beim `foam`-ten kocht es über, und die Runde beginnt neu. Zu beiden Arten gehört eine **ruhige Fassung**: ein Gespräch, das dasselbe ohne Zeitdruck erzählt (FA-E-85).
 
 | Feld | Art | Pflicht | Bedeutung |
 |---|---|---|---|
@@ -113,8 +113,9 @@ Der Befehl `calmTiming` wechselt jederzeit in die ruhige Fassung, auch während 
 | `timing.<id>.solved` | geschafft, auch über die ruhige Fassung |
 
 - **Zeit** kommt nur aus `tick`. `hit(after)` und `call(call, after)` sagen, wie viele Millisekunden nach dem letzten `tick` der Klick kam. So wertet der Kern bei jeder Bildrate gleich.
-- **Unterbrechung:** Nach Pause, verdecktem Fenster oder Ruckler schickt die Darstellung `recueTiming`. Beim Takt hört man einmal zu, dann folgen der angefangene und die übrigen Durchgänge. Beim Rufen ist `againMs` lang alles richtig, dann beginnt die Frist neu. Fehler bleiben, neue kostet das nicht.
-- **Speichern** geht bei offenem Spiel nicht (`save.busy`). Eine Sanduhr läuft weiter.
+- **Unterbrechung:** Nach Pause, verdecktem Fenster, verlorenem Fensterfokus oder Ruckler schickt die Darstellung `recueTiming`. Beim Takt hört man einmal zu, dann folgen der angefangene und die übrigen Durchgänge. Beim Rufen ist `againMs` lang alles richtig, dann beginnt die Frist neu. Fehler bleiben, neue kostet das nicht.
+- **Speichern** geht bei offenem Spiel nicht (`save.busy`).
+- **Eine [Sanduhr](sanduhr.md#wann-zeit-vergeht)** läuft bei offenem Spiel weiter. Ohne Fensterfokus steht sie wie das Spiel, und von einem Bild über 250 ms zählen für beide nur 50 ms.
 - **Bild und Klang** lesen `state.timing` jedes Bild neu: `kind`, `round`, `phase`, `at`, `faults`, `easy`, `beat`, `call`. Dazu kommen die Ereignisse `timingOpened`, `timingJudged` und `timingClosed`.
 - **Nach einer Veröffentlichung** bleiben die Kennung des Spiels und die Reihenfolge seiner Runden gleich, beide stecken in den Flags.
 

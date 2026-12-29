@@ -73,12 +73,12 @@ export function createSession(ctx: EffectContext, first: Timing, sub: EffectRunn
   /** Beginnt Runde `n`, nach dem letzten Versuch in neuer Fassung. `before` läuft nur vor dem ersten, beim Brauen vor jedem. */
   function begin(n: number): void {
     def = load() ?? def;
+    run++; // Auch vor dem bloßen Ende: `advance` beginnt nur bei 0.
     if (n >= def.rounds.length) return finish();
     round = n;
     kind = kindOf(ctx, def, kind);
     attempt = kind.attempt(def, n, isEasy());
     now = 0;
-    run++;
     const before = tried.has(n) && !kind.stays ? [] : def.rounds[n]!.before;
     tried.add(n);
     play("before", before);

@@ -38,10 +38,11 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `startClo
 |---|---|
 | gehen, überlegen, Kontextmenü, Gegenstand in der Hand | läuft |
 | Effekt `wait`, Wege und Animationen in einer Handlung | läuft |
-| offenes [lesbares Buch](buch.md) oder [Brett](brett.md), offenes [Zeitspiel](zeitspiel.md) | läuft |
+| offenes [lesbares Buch](buch.md) oder [Brett](brett.md) | läuft |
 | Gespräch, Zwischensequenz | steht |
 | einzelner Satz (`say`) | steht, `runs` bleibt an: Der Sand rieselt im Bild weiter |
 | Pause, Hilfe, Grafik, Rezeptbuch und Türfahrt der 3D-Fassung | steht |
+| offenes [Zeitspiel](zeitspiel.md) | läuft. Ohne Fensterfokus steht sie, und von einem Bild über 250 ms zählen nur 50 ms |
 | verdeckter Browser-Tab | steht. Danach zählt das erste Bild höchstens 50 ms |
 | Spiel zu Ende | steht |
 

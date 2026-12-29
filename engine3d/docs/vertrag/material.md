@@ -25,6 +25,8 @@ Jeder Punkt eines Modells trägt vier Werte. Sie sagen dem Material, wie die Ste
 
 **Ausnahmen:** Bei `bild`, `bild-fels` und allen `figur-…` außer `figur-hell` sind R, G und B die sichtbare Farbe selbst. A ist dort die Verdeckung, bei `bild-fels` die Rauheit der Stelle: 0 glatte Bruchfläche, 1 rauer Abschlag.
 
+**Putz je Kapitel:** Den Ton von `putz` ändert auch die [Farbwelt](farbwelten.md), ohne neues Modell und ohne neu zu backen.
+
 ## UV
 
 UV sagt, wie das Muster auf der Fläche liegt, immer in Metern. Es zählt nur bei Materialien mit einem Eintrag unter „Besonderes“:
