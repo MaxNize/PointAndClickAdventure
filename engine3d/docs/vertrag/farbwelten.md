@@ -1,6 +1,6 @@
 # Farbwelten
 
-Jedes Kapitel hat seine eigene Farbwelt: der Prolog Schwarzviolett mit roter Glut (Nigredo), Kapitel 1 Silber (Albedo). Sonne, Himmel und Schatten bekommen je Farbwelt eine andere Farbe. Ein Raum, der in mehreren Kapiteln vorkommt, wird trotzdem nur einmal gebacken: Die Engine rechnet sein Licht beim Mischen um.
+Jedes Kapitel hat seine eigene Farbwelt: der Prolog Schwarzviolett mit roter Glut (Nigredo), Kapitel 1 Silber (Albedo), Kapitel 2 Schwefelgelb mit schieferblauen Schatten (Citrinitas). Sonne, Himmel und Schatten bekommen je Farbwelt eine andere Farbe. Ein Raum, der in mehreren Kapiteln vorkommt, wird trotzdem nur einmal gebacken: Die Engine rechnet sein Licht beim Mischen um.
 
 **Leuchtfarben bleiben immer, wie sie sind.** Leuchtsteine, Kolben, Splitter und ihr Schein haben deshalb keine Rolle.
 
@@ -35,7 +35,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 
 **`kante` ist eine feste Farbe, kein Faktor.** Sie wird nicht [umgerechnet](#umrechnen), braucht keine `role` und gilt in jedem Raum, auch ohne `look.palette`. Auch Gegenstände im Inventar und das Rezeptbuch tragen ihn. Soll der Saum so hell bleiben wie die Vorgabe, gleich die Stärke aus: Ein helleres Silber braucht weniger als 1. Nenn `kante` in jeder Farbwelt, die nicht warm sein soll, sonst bleibt der Saum dort ohne Meldung orange.
 
-**`putz` tönt die Wand selbst, nicht das Licht.** So wirkt ein Raum aus einem früheren Kapitel frisch gekalkt, ohne neu zu backen, zum Beispiel mit `"putz": ["#c8ffe8", 1.4]`.
+**`putz` tönt die Wand selbst, nicht das Licht.** So wirkt ein Raum aus einem früheren Kapitel frisch gekalkt, ohne neu zu backen, zum Beispiel in Kapitel 2 mit `"putz": ["#c9ffea", 1.4]`.
 
 - Der Wert wird je Farbkanal und linear mit der Farbe des Putzes malgenommen, wie der Regler `tint`. Er ist also nicht die Farbe, die man am Ende sieht: Der Putz ist rötlich, erst ein grünlicher Ton macht ihn gelblich. `["#ffffff", 1]` lässt ihn, wie er ist, auch gegen die `base`.
 - Er gilt für alles aus `putz` in Räumen mit `look.palette`, auch für Böden (Platz, Lehrgang, Pflaster und Mauern der Tore), auch in denen, die in dieser Farbwelt gebacken sind. Andere Materialien bleiben, auch `stein`: Daraus ist zum Beispiel das Bettzeug.
