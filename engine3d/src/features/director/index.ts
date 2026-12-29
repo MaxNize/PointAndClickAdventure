@@ -86,13 +86,12 @@ const director: Feature = (ctx) => {
       grab.update(t.dt);
       for (const m of motions) m.update(t.dt);
       fade.update(t.dt, camera.position, lio.position);
-      const due = catchUp.due();
-      if (due) standAtHome(ctx, !riding); // Durch eine Tür führt die Fahrt die Spielfigur.
+      const due = catchUp.due(), stood = due && standAtHome(ctx, riding);
       if (riding) {
         if (arrival) { const { exposure } = view; show(arrival); view.exposure *= exposure; } // Die Blende läuft weiter.
         settle(due); swing(t.dt); return;
       }
-      if (due) follow.snap();
+      if (stood) follow.snap();
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.
       followed = lifted(follow.update(t.dt, stage.active, lio.position), camera.aspect);

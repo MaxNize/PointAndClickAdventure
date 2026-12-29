@@ -2,8 +2,10 @@
 // Kamera schneidet auf die Endansicht oder steht schon dort. Eine Sequenz ohne eigenes Bild läuft weiter wie sonst, außer es schneidet
 // trotzdem. Wechselt dabei der Raum ohne Tür, gilt es erst an der Schwelle: Bis dahin ist noch der alte zu sehen.
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
-import { castOf } from "@engine/core/scene/placement.ts";
+import { castOf, restOf } from "@engine/core/scene/placement.ts";
+import type { ActorPose, ActorView } from "../../world/actorTypes.ts";
 import type { WorldContext } from "../../world/context.ts";
+import { wrapAngle } from "../../world/follow.ts";
 import { actorKey } from "./scenes/plays/figure.ts";
 
 export type CatchUp = {
@@ -17,18 +19,30 @@ export type CatchUp = {
   dispose(): void;
 };
 
-/** Stellt alle im Bild dorthin, wo der Kern sie hat. Sonst liefe die Spielfigur nach dem Überspringen noch dorthin, und die Folgekamera mit ihr. */
-export function standAtHome({ stage, actor }: Pick<WorldContext, "stage" | "actor">, player: boolean): void {
-  for (const key of [...(player ? [PLAYER] : []), ...castOf(stage.active.def).map(actorKey)]) {
+/** Steht sie schon dort? Wer sitzt, dreht den Körper nie zu seiner Blickrichtung im Kern, da zählt nur der Ort. */
+const standsAt = ({ root }: ActorView, { position, yaw }: ActorPose, sits: boolean) => root.position.distanceTo(position) < 1e-3 && (sits || Math.abs(wrapAngle(yaw - root.rotation.y)) < 0.01);
+
+/**
+ * Stellt alle im Bild dorthin, wo der Kern sie hat. Sonst liefe die Spielfigur nach dem Überspringen noch dorthin, und die Folgekamera mit ihr.
+ * Wer schon dort steht, bleibt unberührt: Sonst vergäße er, wen er ansieht, etwa den Sprecher eines Gesprächs, das im selben Zug begann.
+ * Durch eine Tür (`riding`) führt die Fahrt die Spielfigur. Lädt der Raum dahinter noch, ist der alte zu sehen, und der Kern nennt schon ihren
+ * Platz im neuen. In beiden Fällen bleibt sie, wo sie ist. Zurück kommt, ob auch sie nun an ihrem Platz steht.
+ */
+export function standAtHome({ host, stage, actor }: Pick<WorldContext, "host" | "stage" | "actor">, riding: boolean): boolean {
+  const { id, def } = stage.active, { state } = host.runtime, player = !riding && state.room === id;
+  const stand = (key: string, sits: boolean) => {
     const body = actor(key), home = body?.home?.();
-    if (home) body!.place(home, { snap: true });
-  }
+    if (home && !standsAt(body!, home, sits)) body!.place(home, { snap: true });
+  };
+  if (player) stand(PLAYER, false);
+  for (const who of castOf(def)) stand(actorKey(who), restOf(def, who, state) !== undefined);
+  return player;
 }
 
 /** `coded`: Hat diese Sequenz eine Szene im Code? Die aus `szenen.json` findet sie selbst. */
 export function createCatchUp({ host, stage, events, camera }: Pick<WorldContext, "host" | "stage" | "events" | "camera">, coded: (cutscene: string) => boolean): CatchUp {
   const { state, events: core } = host.runtime;
-  /** Laufende Sequenzen mit eigenem Bild. Beim Beginn gemerkt: Am Ende steht der Kern womöglich schon in einem anderen Raum. */
+  /** Laufende Sequenzen mit eigenem Bild, dazu die übersprungenen darin. Beim Beginn gemerkt: Am Ende steht der Kern womöglich schon in einem anderen Raum. */
   const pictured = new Set<string>();
   /** `own`: Die übersprungene hatte ein eigenes Bild. `veiled`: Der Raum wechselt ohne Tür. `beyond`: Seit diesem Bild ist dabei der neue da. */
   let skipped = false, own = false, riding = false, veiled = false, beyond = false, back = false;
@@ -38,7 +52,12 @@ export function createCatchUp({ host, stage, events, camera }: Pick<WorldContext
       const scene = stage.worlds.get(state.room)?.scenes[id];
       if (coded(id) || (scene?.on === "cutscene" && scene.shots.some(({ path }) => path !== "standard"))) pictured.add(id);
     }),
-    core.on("cutsceneEnded", (e) => { if (e.skipped) skip(); pictured.delete(e.cutscene); }),
+    core.on("cutsceneEnded", (e) => {
+      // Eine Sequenz in einer Sequenz: Die äußere hält womöglich noch an einer Auswahl. Erst mit ihr ist alles vorbei.
+      if (state.cutscenes.length > 0) { if (!e.skipped) pictured.delete(e.cutscene); return; }
+      if (e.skipped) skip();
+      pictured.clear();
+    }),
     // Endet mit der Sequenz das Spiel, meldet der Kern ihr Ende nicht mehr.
     host.onCommand((command, { ok }) => { if (ok && state.ended && command.type === "skip" && !command.line) skip(); }),
     core.on("roomEntered", ({ room }) => { back = !riding && room === stage.active.id; }),

@@ -147,14 +147,15 @@ Wird eine Zwischensequenz übersprungen, steht der Spielstand sofort auf ihrem E
 | Geräusche, die ein Drive schaltet | Seit Beginn der Sequenz begonnene enden in 0,6 s, neue beginnen nicht. Was davor begann, klingt aus |
 | Teilchen aus `emit` | laufen weiter |
 | Gegenstände einer [Übergabe](#übergaben) | beim Richtigen |
+| Figuren | an ihrem Platz, in ihrer Richtung. Nur die Haltung blendet noch 0,18 s über |
 
-- **Ein eigenes Bild** hat eine Sequenz, wenn ihre Szene mindestens eine Einstellung außer `"standard"` hat. Es zählt auch, wenn die noch gar nicht dran war, und auch auf dem letzten Bild des Spiels (`endGame`).
+- **Ein eigenes Bild** hat eine Sequenz, wenn ihre Szene mindestens eine Einstellung außer `"standard"` hat oder im Code steht (wie `finale` in der Demo). Es zählt auch, wenn die noch gar nicht dran war, und auch auf dem letzten Bild des Spiels (`endGame`).
 - **Die Endansicht** ist die normale Kamera am Platz der Spielfigur. Schließt gleich die nächste Szene an, ist es deren erstes Bild, auch mit `gleiten`. `exposure` und `letterbox` stehen dann auf dem letzten Wert der übersprungenen Szene, bis die nächste eine eigene Kurve hat.
-- **Ohne eigenes Bild** bleibt die Kamera, wo sie ist, und alles läuft in Ruhe zu Ende, etwa eine Tür.
-- **Führt die Sequenz mit Blende oder Schnitt in einen anderen Raum,** steht der alte bis dahin noch, wie er war. Am Ziel ist alles mit dem ersten Bild des neuen Raums. Geht es durch eine Tür, sieht man beide Räume, und beide stehen sofort am Ziel.
+- **Ohne eigenes Bild** bleibt die Kamera, wo sie ist, und alles läuft in Ruhe zu Ende, etwa eine Tür. Schneidet die Kamera in diesem Bild trotzdem, etwa weil gleich eine Szene mit `schnitt` beginnt, steht der Raum auch dann am Ziel.
+- **Führt die Sequenz mit Blende oder Schnitt in einen anderen Raum,** steht der alte bis dahin noch, wie er war. Am Ziel ist alles mit dem ersten Bild des neuen Raums. Geht es durch eine Tür, sieht man beide Räume, und beide stehen sofort am Ziel. Die Spielfigur geht dann von ihrem Platz im alten Raum durch die Tür. Lädt der neue Raum noch, wartet sie vor der Tür.
 - **Führt sie mit `changeRoom` in denselben Raum zurück,** schneidet die Kamera auf den neuen Platz der Spielfigur, auch ohne eigenes Bild.
 - **Was unmittelbar danach kommt,** steht ebenfalls sofort: Flags, die gleich hinter der Sequenz gesetzt werden, und was eine im selben Zug beginnende Sequenz als Erstes anstößt. Soll man es kommen sehen, setz ein kurzes `wait` davor.
-- **Wartet in der Sequenz ein Gespräch auf eine Antwort,** hält das Überspringen dort an. Am Ziel steht der Raum erst, wenn die Sequenz ganz zu Ende ist.
+- **Wartet in der Sequenz ein Gespräch auf eine Antwort,** hält das Überspringen dort an. Am Ziel steht der Raum erst, wenn die Sequenz ganz zu Ende ist, bei einer Sequenz in einer Sequenz also die äußere.
 - **Spiegelungen** nimmt die Engine danach nach und nach neu auf. Sie zeigen noch kurz das alte Licht.
 
 Wie es gebaut ist, steht unter [Kamera](../kamera.md#szenen-aus-szenenjson).
