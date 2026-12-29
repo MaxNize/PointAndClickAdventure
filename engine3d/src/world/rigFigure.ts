@@ -50,7 +50,7 @@ export function createRigFigure(asset: LoadedAsset, spec: FigureSpec): FigureMod
       if (waiting && (waiting.left -= dt) < 0) waiting = undefined;
       if (walking) {
         // Beginnt mit einem Fuß am Boden und dem anderen in der Luft, so löst sich genau einer aus dem Stand
-        rig.play("walk", { from: walk!.duration * (rig.swinging === "l" ? 0.75 : 0.25) });
+        rig.play("walk", { from: walk!.duration * (rig.swinging === "l" ? 0.75 : 0.25), fresh: true });
       } else if (waiting && speed < REACH_BELOW) { rig.reach(waiting.at); waiting = undefined; }
       else if (!rig.reaching) {
         const { clip, once } = standing();
