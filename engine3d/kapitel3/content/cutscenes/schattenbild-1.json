@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenbild-1",
+  "steps": [
+    { "type": "say", "text": "Eine Frau geht jeden Morgen denselben Weg.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Sie bittet um wenig. Sie bittet jeden Tag.", "speaker": "cognitio-gutta-professor" }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-wahl",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ich brauche noch einmal deine Hilfe. Ein letztes Mal. Diesmal stimmt das sogar."
+        },
+        { "speaker": "assentior-atramentum", "text": "Das ist nicht die Lösung." }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Die Hand auf den Stein legen.",
+          "effects": [{ "type": "setFlag", "flag": "k3.wahl.a" }],
+          "end": true
+        },
+        {
+          "id": "b",
+          "text": "Nein.",
+          "lockedIf": { "flag": "k3.stufe.neun" },
+          "effects": [{ "type": "setFlag", "flag": "k3.wahl.b" }],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Einen Moment.", "end": true }
+      ]
+    }
+  }
+}

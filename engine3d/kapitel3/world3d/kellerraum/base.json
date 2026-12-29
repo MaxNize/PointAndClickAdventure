@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "kellerraum",
+  "frame": {
+    "position": [400, 0, 200],
+    "rotationY": 0,
+    "height": 3.2,
+    "outline": [[0, 0], [1600, 0], [1600, 1200], [0, 1200]]
+  },
+  "cameras": {
+    "standard": {
+      "position": [4, 2.3, 9.6],
+      "target": [4, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 4, "deadZone": 0.5, "factor": 1 }
+    }
+  },
+  "passages": {
+    "kellerfluegel": { "how": "blende", "ms": 900 },
+    "druckerei": { "how": "blende", "ms": 900 },
+    "zimmer": { "how": "blende", "ms": 900 },
+    "halle": { "how": "blende", "ms": 900 }
+  },
+  "assets": [
+    {
+      "id": "kellerraum-becken",
+      "at": [800, 400],
+      "grey": [{ "box": [1.8, 0.7, 0.9], "at": [0, 0.35, 0], "hotspot": "hotspot-becken", "color": "#5c5a58" }]
+    },
+    {
+      "id": "kellerraum-hefte",
+      "at": [1080, 440],
+      "grey": [
+        {
+          "box": [0.3, 0.75, 0.3],
+          "at": [0, 0.375, 0],
+          "hotspot": "hotspot-hefte",
+          "part": "hefte",
+          "color": "#d9cba8"
+        }
+      ]
+    },
+    {
+      "id": "kellerraum-zylinder",
+      "at": [1300, 140],
+      "grey": [{ "box": [0.8, 2.1, 0.8], "at": [0, 1.05, 0], "hotspot": "hotspot-zylinder", "color": "#7f98a0" }]
+    },
+    {
+      "id": "kellerraum-regal",
+      "at": [420, 60],
+      "grey": [{ "box": [1.6, 2.1, 0.4], "at": [0, 1.05, 0], "hotspot": "hotspot-regal", "color": "#5d4634" }]
+    },
+    {
+      "id": "kellerraum-lampe",
+      "at": [1160, 700],
+      "grey": [{ "box": [0.18, 1.3, 0.18], "at": [0, 0.65, 0], "part": "licht", "color": "#e0b060" }]
+    },
+    {
+      "id": "kellerraum-tuer",
+      "at": [60, 860],
+      "grey": [{ "box": [0.12, 2.3, 1.1], "at": [0, 1.15, 0], "hotspot": "hotspot-tuer", "color": "#5a4632" }]
+    }
+  ],
+  "hotspots": {
+    "hotspot-becken": { "node": "hotspot:hotspot-becken" },
+    "hotspot-hefte": { "node": "hotspot:hotspot-hefte" },
+    "hotspot-zylinder": { "node": "hotspot:hotspot-zylinder" },
+    "hotspot-regal": { "node": "hotspot:hotspot-regal" },
+    "hotspot-tuer": { "node": "hotspot:hotspot-tuer" }
+  },
+  "parts": {
+    "hefte": { "drives": [{ "do": "show", "node": "part:hefte" }] },
+    "licht": { "drives": [{ "do": "show", "node": "part:licht" }] }
+  }
+}

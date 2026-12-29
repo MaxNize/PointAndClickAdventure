@@ -168,7 +168,8 @@ Schritt `room3d`, Regeln in [szene.md](szene.md).
 | Code | Bedeutung |
 |---|---|
 | `room3d.board-look` | Ein Eintrag unter `boards` in `szenen.json` passt nicht zum Brett, zu den Ansichten des Raums oder zu den Knoten des Modells ([Brett](brett.md)) |
-| `room3d.scenes-only` | `scenes`, `gives`, `boards` oder `timings` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
+| `room3d.epilog-look` | Ein Eintrag unter `epilogs` in `szenen.json` passt nicht zum Epilog, zu seinen Umrissen oder zu den Ansichten des Raums ([Schattenbild](schattenbild.md)) |
+| `room3d.scenes-only` | `scenes`, `gives`, `boards`, `epilogs` oder `timings` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
 | `scene.unknown` | Sequenz oder Gespräch dieses Namens gibt es nicht, oder `on` passt nicht |
 | `scene.nested` | Eine Sequenz oder ein Gespräch mit Szene startet etwas, das selbst eine Szene hat |
 | `scene.camera-missing` | Die Ansicht gibt es im Raum nicht |

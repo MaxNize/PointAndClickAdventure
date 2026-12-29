@@ -56,6 +56,10 @@ export type EngineEvents = {
   pieceRefused: { board: string; piece: string; place: string; text: string };
   /** Das Brett ist zu: weggelegt, gelöst, gescheitert, zurückgesetzt oder durch eine abgelaufene Sanduhr. */
   boardClosed: { board: string };
+  /** Ein Epilog zeigt ein Bild (FA-E-79), das erste beim Start. `step`: Stelle in `steps`, ab 0. */
+  epilogStep: { epilog: string; step: number };
+  /** Der Epilog ist vorbei: nach dem letzten Bild oder übersprungen. Danach laufen seine Folgen. */
+  epilogEnded: { epilog: string };
   /** Ein Zeitspiel ist offen (FA-E-63, FA-E-64). Den laufenden Stand liest die Darstellung aus `state.timing`. */
   timingOpened: { timing: string };
   /** Das Zeitspiel ist zu: geschafft, ohne Zeitdruck weiter, abgelaufene Sanduhr oder Spielende. Danach laufen seine Folgen. */

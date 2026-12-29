@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "zimmer",
+  "parts": {
+    "k3-tischbrief": { "visibleIf": { "flag": "zeit.s5ferien" } },
+    "k3-bett": { "visibleIf": { "flag": "zeit.s5ferien" } }
+  },
+  "hotspots": {
+    "hotspot-tischbrief": {
+      "name": "Brief",
+      "walkTo": { "x": 620, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s5ferien" },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Der Koffer ist gepackt. Das Gefährt kommt morgen früh. Der Brief sagt: heute Nacht."
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.aufgebrochen" },
+            "then": [{ "type": "say", "text": "Die Glocke hat geschlagen." }],
+            "else": [
+              {
+                "type": "say",
+                "text": "„In der ersten Nacht der Ferien, wenn die Glocke elf schlägt. Kellerflügel, letzte Tür.“"
+              },
+              { "type": "startCutscene", "cutscene": "stufen" },
+              { "type": "setFlag", "flag": "k3.aufgebrochen" },
+              { "type": "say", "text": "Elf." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-bett": {
+      "name": "Reginas Bett",
+      "walkTo": { "x": 980, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s5ferien" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.regina" },
+            "then": [{ "type": "say", "text": "Regina ist schon zu Hause. Auf ihrem Bett liegt ein Zettel." }],
+            "else": [{ "type": "say", "text": "Ihr Bett ist glatt. Ich habe nicht gefragt." }]
+          }
+        ]
+      }
+    },
+    "hotspot-tuer-korridor": {
+      "exit": {
+        "if": { "all": [{ "flag": "zeit.s5ferien" }, { "flag": "k3.aufgebrochen" }] },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.abschied" }] },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s6w4-nacht" },
+              { "type": "changeRoom", "room": "korridor", "spawn": "von-zimmer" }
+            ],
+            "else": [{ "type": "say", "text": "Erst das andere." }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 772,
+      "y": 220,
+      "facing": "front",
+      "walkTo": { "x": 620, "y": 350 },
+      "visibleIf": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "rettung.regina" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Sie sieht mein Bett an." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.abschied" },
+            "then": [{ "type": "say", "text": "Dann friere ich hier.", "speaker": "regina-aurum-zimmerpartnerin" }],
+            "else": [{ "type": "startDialog", "dialog": "s6w4-abschied" }]
+          }
+        ]
+      }
+    }
+  ]
+}
