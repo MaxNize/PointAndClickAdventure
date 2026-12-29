@@ -67,6 +67,30 @@
           "node": "part:tafel-geschichte"
         }
       ]
+    },
+    "tafel-incendiumkunde": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:tafel-incendiumkunde"
+        }
+      ]
+    },
+    "tafel-heilkunde": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:tafel-heilkunde"
+        }
+      ]
+    },
+    "tafel-plakettenkunde": {
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:tafel-plakettenkunde"
+        }
+      ]
     }
   }
 }
