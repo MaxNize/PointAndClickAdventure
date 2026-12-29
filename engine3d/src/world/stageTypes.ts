@@ -41,6 +41,8 @@ export type StageRoom = RoomPlan & {
   asset(id: string): LoadedAsset | undefined;
   /** Gegenstände der Übergaben (`gives`) je Name, der Ursprung ist die Mitte der Standfläche. Wo sie sind, bestimmt allein die Regie. */
   given: ReadonlyMap<string, Object3D>;
+  /** Modelle der Bretter (`boards`) je Name, noch nicht im Raum. Fehlt eines, ist es nicht gebaut oder lädt nicht. */
+  boards: ReadonlyMap<string, Object3D>;
   /** Klickkörper der Hotspots, `userData.target` nennt die Ziel-ID */
   targets: readonly Object3D[];
 };
