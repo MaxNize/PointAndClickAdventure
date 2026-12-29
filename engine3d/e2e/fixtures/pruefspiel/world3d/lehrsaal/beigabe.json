@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "assets": [{ "id": "pruefspiel-zettel", "at": [1000, 800], "grey": [{ "box": [0.3, 0.02, 0.2], "at": [0, 0.01, 0], "hotspot": "hotspot-pruefspiel-zettel", "part": "pruefspiel-zettel" }] }],
+  "hotspots": { "hotspot-pruefspiel-zettel": { "node": "hotspot:hotspot-pruefspiel-zettel" } },
+  "parts": { "pruefspiel-zettel": { "drives": [{ "do": "show", "node": "part:pruefspiel-zettel" }] } }
+}

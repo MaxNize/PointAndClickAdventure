@@ -73,6 +73,7 @@ function targetIssues(extra: Extra, sounds: readonly string[]): Issue[] {
 /**
  * Was sich ohne Modelle prüfen lässt: Alles hängt an Raumteilen, die die Schicht in ihrer `room.json` anlegt, denn die gelten erst
  * ab `since`, und die Antriebe zeigen nur auf Eigenes. `world` und `content` sind die Dateien der Schicht allein.
+ * Ein geerbtes Raumteil (`inheritedParts`) zählt nicht dazu: Es gälte auch vor `since`.
  */
 export function extraIssues(world: Files, content: ContentFiles): Issue[] {
   return extrasIn(world).flatMap((extra) => {

@@ -49,6 +49,10 @@ export type EngineEvents = {
   pageTurned: { book: string; page: number };
   /** Das Buch ist zu, durch `closeBook` oder den Kern selbst (Vorspulen, Lösungsweg). */
   bookClosed: { book: string };
+  /** Ein Brett ist offen (FA-E-68). Was darauf liegt, melden `flagChanged` und der Spielstand. */
+  boardOpened: { board: string };
+  /** Das Brett ist zu: weggelegt, gelöst, gescheitert, zurückgesetzt oder durch eine abgelaufene Sanduhr. */
+  boardClosed: { board: string };
   /** Ein Start an einer Stelle im Inhalt ist eingereiht: Sequenz ab Schritt n (FA-DEV-14), Dialog am Knoten (FA-DEV-13). */
   startedAt: { start: string };
 };

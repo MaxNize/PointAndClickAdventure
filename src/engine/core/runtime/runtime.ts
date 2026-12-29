@@ -5,12 +5,12 @@ import { refuseAfterEnd } from "../effects/ending/ending.ts";
 import { dropStalePoses, moveFigures } from "../effects/figures/figure.ts";
 import { createEffectRunner } from "../effects/runner.ts";
 import { createApproach } from "../interaction/approach.ts";
-import { partChanges, partVisibility } from "../scene/parts.ts";
 import { onEnterOf } from "../effects/room/changeRoom.ts";
 import { memorySaveStore, type SaveStore } from "../save/saveStore.ts";
 import type { ContentError, Effect, Facing } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
 import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
+import { changeWorld } from "./changeWorld.ts";
 import { createClocks } from "./clocks.ts";
 import { runCommand, type CommandResult } from "./commands.ts";
 import { createEventBus, type EngineEvents, type EventBus } from "./events.ts";
@@ -186,12 +186,4 @@ export function createRuntime(
       speed = speedOf(next);
     },
   };
-}
-
-/** Umschließt jede Änderung an Flags oder Inventar (`around` in world.ts) und meldet jedes Raumteil, das dadurch wechselt. */
-function changeWorld(content: ContentIndex, state: GameState, events: EventBus<EngineEvents>, change: () => void) {
-  const room = content.rooms.get(state.room)?.def ?? {};
-  const before = partVisibility(room, state);
-  change();
-  for (const e of partChanges(before, partVisibility(room, state))) events.emit("partVisibilityChanged", e);
 }
