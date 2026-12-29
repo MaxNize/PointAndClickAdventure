@@ -1,6 +1,7 @@
 // Macht aus den Lichtwerten eines Raums Lichter.
 import { DirectionalLight, Group, HemisphereLight, PointLight, SpotLight, type Light, type Object3D } from "three/webgpu";
 import { lendShadow, type ShadowLamp } from "./borrowedShadow.ts";
+import { live } from "./liveLamp.ts";
 import { ink } from "./palette.ts";
 import { roomLamps, ROOM_PLAN, shadowNames } from "./seats.ts";
 import { boxOf, nearOf } from "./shared.ts";
@@ -39,7 +40,7 @@ export function buildLight(spec: LightSpec, shadowSize = 2048): Light {
     // Großzügig um den ganzen Raum: Was außerhalb liegt, gilt als beschienen und steht als heller Keil im Dunst.
     if (light instanceof DirectionalLight) { const half = boxOf(spec); Object.assign(light.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 19 }); }
   }
-  return light;
+  return live(light);
 }
 
 const MISSING = "light.sun-missing: Ein Raum braucht genau ein Hauptlicht, eine Lampe mit Schatten vom Typ „sun“ oder „spot“";
