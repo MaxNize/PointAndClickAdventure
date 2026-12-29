@@ -5,9 +5,32 @@
   "nodes": {
     "start": {
       "lines": [
-        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Mach die Tür zu. Richtig zu." },
-        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Und wenn er nicht der Einzige ist?" },
-        { "speaker": "vita", "text": "Das habe ich auch schon gedacht." }
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Ich denke seit dem Keller an nichts anderes. Er übt, was man sagt."
+        },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Wer übt denn so etwas?" },
+        { "speaker": "vita", "text": "Jemand, der es nicht von allein weiß." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Und wenn er nicht der Einzige ist?" }
+      ],
+      "options": [
+        { "id": "an-wen", "text": "An wen denkst du?", "next": "an-wen" },
+        { "id": "ich-auch", "text": "Das habe ich auch schon gedacht.", "next": "ich-auch" },
+        { "id": "niemandem", "text": "Sag das sonst niemandem.", "next": "niemandem" }
+      ]
+    },
+    "an-wen": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "An alle. Ich grüße auf der Treppe und denke jedes Mal: du?"
+        }
+      ]
+    },
+    "ich-auch": { "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Gut. Allein wäre es verrückt." }] },
+    "niemandem": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Nur dir. Allen anderen sage ich: schönes Wetter." }
       ]
     }
   }

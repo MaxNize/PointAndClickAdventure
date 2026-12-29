@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-angebot",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Nimm meinen Splitter. Dann ist es vorbei, und wir müssen nicht mehr darüber nachdenken."
+        }
+      ],
+      "options": [
+        { "id": "behalten", "text": "Behalt ihn. Summ lieber noch einmal.", "next": "behalten" },
+        { "id": "nehmen", "text": "Gib her.", "effects": [{ "type": "setFlag", "flag": "k2.r04.nimm" }], "end": true }
+      ]
+    },
+    "behalten": { "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "… Na gut. Von vorn." }] }
+  }
+}

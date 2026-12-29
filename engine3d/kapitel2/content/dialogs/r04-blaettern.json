@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-blaettern",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Seine Schrift. Klein, schnell, nie gerade." }],
+      "options": [
+        {
+          "id": "vorn",
+          "text": "Ganz vorn.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k2.r04.letzte" },
+            { "type": "openBook", "book": "r04-seite-vorn" },
+            {
+              "type": "say",
+              "text": "Den ganzen Weg. Das stimmt. Man hörte ihn, bevor man ihn sah.",
+              "speaker": "regina-aurum-zimmerpartnerin"
+            },
+            {
+              "type": "say",
+              "text": "„Mit einem Splitter schreibt sich ein Lied von allein, Kleine.“ Hat er immer gesagt.",
+              "speaker": "regina-aurum-zimmerpartnerin"
+            }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "mitte",
+          "text": "Weiter hinten.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k2.r04.letzte" },
+            { "type": "openBook", "book": "r04-seite-mitte" },
+            {
+              "type": "say",
+              "text": "Im Sommer hat er nicht gesummt. Kein einziges Mal. Das fällt mir jetzt ein. Jetzt.",
+              "speaker": "regina-aurum-zimmerpartnerin"
+            }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "lied",
+          "text": "Die Seite mit den vier Zeilen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k2.r04.letzte" },
+            { "type": "openBook", "book": "r04-seite-lied" },
+            { "type": "say", "text": "Sein Lied. Es klingt fröhlich, bis man es liest." }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "letzte",
+          "text": "Die letzte Seite.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r04.letzte" },
+            { "type": "openBook", "book": "r04-seite-letzte" },
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "k2.r04.abstand" } },
+              "then": [
+                { "type": "setFlag", "flag": "k2.r04.abstand" },
+                {
+                  "type": "say",
+                  "text": "So weit auseinander hat er nie geschrieben. Papier war ihm zu schade.",
+                  "speaker": "regina-aurum-zimmerpartnerin"
+                }
+              ]
+            }
+          ],
+          "end": true
+        },
+        { "id": "zu", "text": "So liegen lassen.", "end": true }
+      ]
+    },
+    "weiter": {
+      "lines": [{ "speaker": "vita", "text": "Und dann?" }],
+      "options": [
+        {
+          "id": "vorn",
+          "text": "Ganz vorn.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k2.r04.letzte" },
+            { "type": "openBook", "book": "r04-seite-vorn" },
+            {
+              "type": "say",
+              "text": "Den ganzen Weg. Das stimmt. Man hörte ihn, bevor man ihn sah.",
+              "speaker": "regina-aurum-zimmerpartnerin"
+            },
+            {
+              "type": "say",
+              "text": "„Mit einem Splitter schreibt sich ein Lied von allein, Kleine.“ Hat er immer gesagt.",
+              "speaker": "regina-aurum-zimmerpartnerin"
+            }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "mitte",
+          "text": "Weiter hinten.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k2.r04.letzte" },
+            { "type": "openBook", "book": "r04-seite-mitte" },
+            {
+              "type": "say",
+              "text": "Im Sommer hat er nicht gesummt. Kein einziges Mal. Das fällt mir jetzt ein. Jetzt.",
+              "speaker": "regina-aurum-zimmerpartnerin"
+            }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "lied",
+          "text": "Die Seite mit den vier Zeilen.",
+          "effects": [
+            { "type": "clearFlag", "flag": "k2.r04.letzte" },
+            { "type": "openBook", "book": "r04-seite-lied" },
+            { "type": "say", "text": "Sein Lied. Es klingt fröhlich, bis man es liest." }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "letzte",
+          "text": "Die letzte Seite.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r04.letzte" },
+            { "type": "openBook", "book": "r04-seite-letzte" },
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "k2.r04.abstand" } },
+              "then": [
+                { "type": "setFlag", "flag": "k2.r04.abstand" },
+                {
+                  "type": "say",
+                  "text": "So weit auseinander hat er nie geschrieben. Papier war ihm zu schade.",
+                  "speaker": "regina-aurum-zimmerpartnerin"
+                }
+              ]
+            }
+          ],
+          "end": true
+        },
+        { "id": "zu", "text": "So liegen lassen.", "end": true }
+      ]
+    }
+  }
+}

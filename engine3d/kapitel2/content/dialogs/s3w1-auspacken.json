@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w1-auspacken",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Du packst aus und sagst nichts. Das machst du nur, wenn etwas ist."
+        }
+      ],
+      "options": [
+        { "id": "gesehen", "text": "Ich habe jemanden gesehen.", "end": true },
+        { "id": "erst-du", "text": "Erst du. Wie war es zu Hause?", "next": "erst-du" }
+      ]
+    },
+    "erst-du": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Ruhig. Mein Bruder hat den halben Sommer verschlafen. So, und jetzt du."
+        }
+      ]
+    }
+  }
+}

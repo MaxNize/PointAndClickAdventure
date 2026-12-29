@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w20-karte",
+  "steps": [
+    { "type": "say", "text": "„Regina Aurum. Heilig geworden. Die Akademie gratuliert der Familie.“" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Gratuliert." },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.w20.allein" } },
+      "then": [
+        { "type": "wait", "ms": 700 },
+        { "type": "say", "text": "Heute werde ich achtzehn. Sie wusste das auswendig." },
+        { "type": "setFlag", "flag": "k2.w20.allein" }
+      ]
+    }
+  ]
+}
