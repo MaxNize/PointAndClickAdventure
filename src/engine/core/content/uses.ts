@@ -2,7 +2,7 @@
 import type { Condition, Effect } from "../schema/index.ts";
 import { subConditions } from "../state/conditions.ts";
 
-export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop" | "counter" | "scale" | "book" | "clock" | "board" | "round" | "timing";
+export type RefKind = "room" | "character" | "item" | "dialog" | "cutscene" | "prop" | "counter" | "scale" | "book" | "clock" | "board" | "round" | "epilog" | "timing";
 
 /**
  * Wie ein Verweis einen Gegenstand verwendet (Inhaltsgraph, FA-DEV-12). Setzend: `addItem`, `pickUp`, die
@@ -120,6 +120,7 @@ const VISIT: { [T in Effect["type"]]?: Visitor<T> } = {
   startTask: step,
   stepRound: step,
   resetRound: step,
+  startEpilog: (e, a) => ref(a, "epilog", e.epilog),
   startTiming: (e, a) => {
     ref(a, "timing", e.timing);
     a.uses.timings.push({ timing: e.timing, file: a.file, where: a.where });

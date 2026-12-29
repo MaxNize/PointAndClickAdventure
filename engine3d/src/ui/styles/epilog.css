@@ -1,0 +1,3 @@
+/* Schattenbilder an der Wand (FA-E-79): Nur Text und Knopf bleiben, der Rest der Oberfläche tritt zurück. */
+.game3d:has(.epilog) :is(.inventory, .hover-label, .recipe-book-button) { visibility: hidden; }
+.game3d .epilog { bottom: calc(var(--u) * 34); font-size: max(13px, calc(var(--u) * 22)); }

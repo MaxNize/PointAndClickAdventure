@@ -4,6 +4,7 @@
 import { openBoard, resetBoard } from "../board/board.ts";
 import { openBook } from "../books/book.ts";
 import { startDialog } from "../dialog/startDialog.ts";
+import { startEpilog } from "../epilogs/epilog.ts";
 import { sayEffect } from "../speech/say.ts";
 import { evalCondition } from "../state/conditions.ts";
 import { startClock, stopClock } from "./clock/clock.ts";
@@ -67,5 +68,6 @@ export const HANDLERS: EffectHandlers = {
   startTask,
   stepRound,
   resetRound,
+  startEpilog, // FA-E-79, epilogs/epilog.ts
   startTiming, // FA-E-63, FA-E-64, timing/startTiming.ts
 };

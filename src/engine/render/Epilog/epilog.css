@@ -1,0 +1,9 @@
+/* Text zum Epilog (FA-E-79): unten in der Mitte, das Bild darüber bleibt frei. */
+.epilog { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 0.8em; width: min(80%, 44em); }
+.epilog__text { margin: 0; color: #f3e6c8; font-size: 1.4em; line-height: 1.4; text-align: center; text-wrap: balance; text-shadow: 0 1px 3px #000, 0 0 10px #000; animation: epilog-text 0.9s ease-out; }
+.epilog__buttons { display: flex; gap: 1em; }
+.epilog button { padding: 0.4em 1.2em; border: 1px solid #6d4a1c; border-radius: 0.35em; background: #17100c; color: #f3e6c8; font: inherit; cursor: pointer; }
+.epilog button:hover { background: #2a1d14; }
+.epilog button:focus-visible { outline: 3px solid #ffe2a8; outline-offset: 3px; }
+@keyframes epilog-text { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .epilog__text { animation: none; } }

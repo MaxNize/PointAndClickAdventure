@@ -1,10 +1,10 @@
 // Welche Effektlisten ein Effekt über eine eigene Datei auslöst: „angekommen“ eines Zählers, „Gleichstand“ und „zu viel“ einer Waage,
-// der Ablauf einer Sanduhr, die Folgen eines Bretts, einer Schrittrunde oder eines Zeitspiels. Hier fragen die Prüfungen der 3D-Fassung, statt jede Art selbst aufzuzählen.
+// der Ablauf einer Sanduhr, die Folgen eines Bretts, einer Schrittrunde, eines Zeitspiels oder eines Epilogs. Hier fragen die Prüfungen der 3D-Fassung, statt jede Art selbst aufzuzählen.
 import type { Board, Effect, Round, Timing } from "../schema/index.ts";
 import type { ContentIndex } from "./load.ts";
 import { isScaleEffect, scaleLists } from "./scaleFacts.ts";
 
-export type LaterContent = Pick<ContentIndex, "counters" | "scales" | "clocks" | "boards" | "rounds" | "timings">;
+export type LaterContent = Pick<ContentIndex, "counters" | "scales" | "clocks" | "boards" | "rounds" | "timings" | "epilogs">;
 export type LaterList = {
   /** Datei ohne Endung, dahinter der Teil, falls sie mehrere Listen hat, z. B. `scales/<id> balanced` */
   name: string;
@@ -43,11 +43,18 @@ function opened(e: Effect, { boards, rounds, timings }: LaterContent): LaterList
   return [];
 }
 
-/** Leer, wenn der Effekt keine Liste auslöst oder seine Datei fehlt. */
-export function laterLists(e: Effect, content: LaterContent): LaterList[] {
-  const { counters, scales, clocks } = content;
-  const one = (name: string, list: readonly Effect[] | undefined, when: LaterList["when"]): LaterList[] => (list ? [{ name, list, when }] : []);
+const one = (name: string, list: readonly Effect[] | undefined, when: LaterList["when"]): LaterList[] => (list ? [{ name, list, when }] : []);
+
+/** Arten mit genau einer Liste */
+function single(e: Effect, { counters, clocks, epilogs }: LaterContent): LaterList[] | undefined {
   if (e.type === "advance") return one(`counters/${e.counter}`, counters.get(e.counter)?.def.arrived, "now");
   if (e.type === "startClock") return one(`clocks/${e.clock}`, clocks.get(e.clock)?.def.elapsed, "later");
-  return isScaleEffect(e) ? scaleLists(e, scales).map(([part, list]) => ({ name: `scales/${e.scale} ${part}`, list, when: "now" })) : opened(e, content);
+  return e.type === "startEpilog" ? one(`epilogs/${e.epilog}`, epilogs.get(e.epilog)?.def.after, "now") : undefined;
+}
+
+/** Leer, wenn der Effekt keine Liste auslöst oder seine Datei fehlt. */
+export function laterLists(e: Effect, content: LaterContent): LaterList[] {
+  const own = single(e, content);
+  if (own) return own;
+  return isScaleEffect(e) ? scaleLists(e, content.scales).map(([part, list]) => ({ name: `scales/${e.scale} ${part}`, list, when: "now" })) : opened(e, content);
 }
