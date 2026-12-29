@@ -2,6 +2,7 @@
 // Hier zählen auch `if` und `lockedIf`: Führen in einem Spielstand nur noch Antworten im Kreis, endet das Gespräch nie,
 // und Speichern bleibt gesperrt. Gespielt wird wie in dialog/session.ts: Ist an einem Knoten nichts wählbar, endet es.
 import type { Condition, Counter, Cutscene, Dialog, Effect, Scale } from "../schema/index.ts";
+import { boardPrefix } from "../state/boards.ts";
 import { evalCondition, subConditions, type WorldState } from "../state/conditions.ts";
 import { counterFlag } from "../state/counters.ts";
 import { afterStart, afterStop, clockFits } from "./clockFacts.ts";
@@ -85,6 +86,8 @@ function worlds(facts: readonly string[], { items, scales, clocks }: Pick<Around
     resetCounter: (e, mask) => [afterReset(facts, e.counter, mask)],
     startClock: (e, mask) => [afterStart(facts, e.clock, mask)],
     stopClock: (e, mask) => [afterStop(facts, e.clock, mask)],
+    // `openBoard` fehlt: In einem Gespräch öffnet kein Brett (`board.in-scene`).
+    resetBoard: (e, mask) => [mask & ~bits((f) => f.startsWith(`flag:${boardPrefix(e.board)}`))],
   };
   const change = (e: Effect, mask: number): number[] => (AFTER[e.type] as ((e: Effect, mask: number) => number[]) | undefined)?.(e, mask) ?? [mask];
   const weighed = scaleMasks(facts, scales, change);

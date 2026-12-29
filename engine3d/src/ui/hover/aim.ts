@@ -15,12 +15,15 @@ export type Aim = {
   menu?: boolean;
 };
 
+/** Im Gespräch und am Brett (FA-E-68) ist der Spieler dran, sonst wartet er. */
+const busyCursor = ({ state }: Runtime): IconName => (state.dialog || state.board ? "pointer" : "wait");
+
 /** `clockHeld`: Türfahrt, ein Klick beschleunigt sie. `target`: aus `pickAt`, `overRoom` ist falsch neben dem Raum. */
 export function aimAt(runtime: Runtime, { clockHeld, hand, target, overRoom }: { clockHeld: boolean; hand?: string | undefined; target?: string | undefined; overRoom: boolean }): Aim {
   const { content, state } = runtime;
   if (state.ended) return { cursor: "pointer" };
   if (clockHeld || leftClickAction(runtime) === "skip") return { cursor: "skip" };
-  if (runtime.busy) return { cursor: state.dialog ? "pointer" : "wait" };
+  if (runtime.busy) return { cursor: busyCursor(runtime) };
   const found = target === undefined ? undefined : findTarget(content, state, target);
   if (!found) return { cursor: hand !== undefined || !overRoom ? "pointer" : "walk" };
   const { id, name, kind, verbs } = found;
