@@ -12,6 +12,8 @@ import { createLayout } from "./layout.ts";
 import { createMotion, type Hand } from "./motion.ts";
 import { toldOf } from "./told.ts";
 
+/** Ohne Raum: Plätze heißen nach ihrer Nummer. */
+const NOWHERE = { content: { rooms: new Map() }, state: {} } as unknown as Parameters<typeof toldOf>[2];
 const NONE: Hand = { at: [0, 0], direct: false }, wait = { type: "wait", ms: 4000 } as const;
 const def: SolveBoard = {
   schemaVersion: 1, id: "probe", pieces: { a: { text: "Stück A" }, b: { text: "Stück B" }, c: { text: "Stück C" } }, places: [{ id: "p1" }, { id: "p2" }, { id: "p3" }], turns: 8,
@@ -68,7 +70,7 @@ test("FA-E-62: Nehmen, führen, drehen und ablegen, mit der Hand und mit Pfeilen
 });
 
 test("FA-E-62: Vorleser hören, was man sieht: Stück, Ort und Drehung, nie ob es stimmt", () => {
-  const t = table(), said = (hand: Partial<Hand>) => toldOf({ def, layout: t }, { ...NONE, ...hand });
+  const t = table(), said = (hand: Partial<Hand>) => toldOf({ def, layout: t }, { ...NONE, ...hand }, NOWHERE);
   assert.deepEqual([said({}), said({ focus: "a" }), said({ held: "b" })], ["", "Stück A, liegt lose, um 90° gedreht", "Stück B, in der Hand"]);
   t.drop("a", [0, -0.02]); t.drop("b", [0, 0.075]);
   assert.deepEqual([said({ focus: "a" }), said({ focus: "b" })], ["Stück A, Platz 1, um 90° gedreht", "Stück B, Platz 3"]);
@@ -91,6 +93,13 @@ test("FA-E-74: Ein unpassendes Stück kehrt an seinen Ort zurück, eines ohne er
   const m = createMotion(t); m.update(1 / 60, NONE, false); assert.equal(m.poses.size, 3);
 });
 
+test("FA-E-74: Vorleser hören am Tisch denselben Namen des Platzes wie bei den Papierstreifen", () => {
+  const def = { ...plan, places: plan.places.map((p) => ({ ...p, text: `Ort ${p.id}` })) }, laid: Laid = { a: { place: "p1", turn: 0 }, b: { turn: 0 }, c: { turn: 0 } };
+  const layout = createLayout(def, look, { laid: () => laid, place() {}, turn() {} }), flat = { ...layout, angleOf: () => 0 };
+  assert.equal(toldOf({ def, layout: flat }, { ...NONE, focus: "a" }, NOWHERE), "Zofe, Ort p1");
+  assert.equal(toldOf({ def: plan, layout: flat }, { ...NONE, focus: "a" }, NOWHERE), "Zofe, Platz 1");
+});
+
 test("FA-E-62: room3d.board-look meldet jede Angabe, die nicht zu Brett, Raum oder Modell passt", () => {
   const nodes = new Map([["probe", ["part:a", "part:b", "part:c", "part:matte", "part:n1", "part:n2"]]]);
   const found = (change: Partial<BoardLook> = {}, board: Partial<SolveBoard> | PlanBoard = {}, name = "probe") => {
@@ -111,6 +120,9 @@ test("FA-E-62: room3d.board-look meldet jede Angabe, die nicht zu Brett, Raum od
   // Eine Karte klebt nicht, und nichts dreht sich (FA-E-74).
   assert.deepEqual(found({}, plan), [`${CODE}.pieces.a.turned`, `${CODE}.glue`]);
   assert.deepEqual(found({ glue: undefined, pieces: { ...look.pieces, a: b! } }, plan), []);
+  // Namen der Stationen sieht man auf dem Tisch nicht.
+  const names = { ...plan, places: plan.places.map((p) => ({ ...p, text: `Ort ${p.id}` })) };
+  assert.deepEqual(found({ glue: undefined, pieces: { ...look.pieces, a: b! } }, names), [CODE]);
   // An der Grenze schließt das Brett immer, auch mit `keep`.
   const limit = (ms: number): Partial<SolveBoard> => ({ wrong: [], after: "keep", limit: { count: 2, effects: [{ type: "wait", ms }] } });
   assert.deepEqual([found({}, limit(3000)), found({}, limit(4000))], [[`${CODE}.glue`], []]);

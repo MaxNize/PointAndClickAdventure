@@ -2,9 +2,9 @@
 // Klickziel oder als Reihe, dahinter bleibt der Raum zu sehen. Der Stand kommt aus dem Kern, hier entstehen nur Befehle. Nichts hier unterscheidet richtig
 // von falsch, auch nicht für Vorleser: Gefragt wird nur, ob noch etwas fehlt.
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type WheelEvent } from "react";
+import { placeName } from "../../core/board/placeName.ts";
 import { confirmLabel, mayConfirm, refusedLine, shownBoard } from "../../core/board/plan.ts";
 import { pieceAt, type Laid } from "../../core/board/rules.ts";
-import { findTarget } from "../../core/interaction/targets.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
 import type { Board as BoardDef } from "../../core/schema/index.ts";
 import { laidOf, turnsIn } from "../../core/state/boards.ts";
@@ -71,10 +71,7 @@ function useTurning(runtime: Runtime, turns: number, hand: Hand | undefined) {
   return { turn, onWheel, onKey };
 }
 
-/** Ein Platz heißt nach seinem Klickziel, sonst nach seiner Nummer. */
-const placesOf = ({ content, state }: Runtime, { places }: BoardDef, laid: Laid) => places.map(({ id, at }, i) => ({
-  id, name: (at !== undefined && findTarget(content, state, at)?.name) || `Platz ${i + 1}`, held: pieceAt(laid, id),
-}));
+const placesOf = (runtime: Runtime, def: BoardDef, laid: Laid) => def.places.map(({ id }, i) => ({ id, name: placeName(runtime, def, i), held: pieceAt(laid, id) }));
 
 function Buttons({ confirm, missing, turns, onConfirm, onAway }: { confirm: string; /** Es fehlt noch etwas */ missing: boolean; turns: number; onConfirm(): void; onAway(): void }) {
   return (

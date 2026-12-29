@@ -55,8 +55,8 @@ const plan = z.strictObject({
     /** Eigener Satz je Platz, geht `refused` vor */
     refusedAt: z.record(id, text.max(160)).optional(),
   })).refine(...inRange),
-  /** In dieser Reihenfolge laufen die Folgen. `accepts`: Stücke, die hierher passen */
-  places: z.array(place.extend({ accepts: z.array(id).min(1) })).min(1).max(MOST),
+  /** In dieser Reihenfolge laufen die Folgen. `accepts`: Stücke, die hierher passen. `text`: Name der Station, geht dem des Klickziels vor */
+  places: z.array(place.extend({ accepts: z.array(id).min(1), text: text.max(40).optional() })).min(1).max(MOST),
   /** Aufschrift des Knopfs, ohne Angabe „Losgehen“ */
   go: text.max(20).optional(),
   /** Je Platz: läuft beim Losgehen, wenn dort ein Stück liegt */

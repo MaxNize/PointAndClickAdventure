@@ -15,10 +15,12 @@ const MAP = {
     zofe: { text: "Die Zofe", if: { flag: "da.zofe" }, refused: "Dort kann ich nichts tun." }, bote: { text: "Der Bote", if: { flag: "da.bote" }, refused: "Da kenne ich mich nicht aus.", refusedAt: { tor: "Am Tor bin ich bekannt. Zu bekannt." } },
     amme: { text: "Die Amme", if: { flag: "da.amme" }, refused: "Ich bleibe bei den Kindern." }, koch: { text: "Der Koch", if: { flag: "da.koch" }, refused: "Nein." },
   },
-  places: [{ id: "flur", accepts: ["zofe"] }, { id: "hof", accepts: ["bote", "koch"] }, { id: "tor", accepts: ["amme"] }], taken: each("kurz"), empty: each("umweg"),
+  places: [{ id: "flur", accepts: ["zofe"], text: "Der Flur" }, { id: "hof", accepts: ["bote", "koch"], text: "Der Hof" }, { id: "tor", accepts: ["amme"], text: "Das Tor" }], taken: each("kurz"), empty: each("umweg"),
 };
 const NINE = ["Der Gärtner", "Die Wäscherin", "Der Kutscher", "Die Glaserin", "Der Laternenanzünder", "Die Schneiderin", "Der Buchbinder", "Die Uhrmacherin", "Der Türsteher vom Nordflügel"];
-const FULL = { ...MAP, id: "voll", pieces: Object.fromEntries(NINE.map((text, i) => [`f${i}`, { text, refused: "Das ist ein langer Satz, der trotzdem ganz zu lesen sein muss, weil er sagt, warum es hier nicht geht." }])), places: MAP.places.map((p, i) => ({ ...p, accepts: [`f${i}`] })) };
+/** Je 40 Zeichen, so lang wie erlaubt */
+const LONG = ["Der überdachte Wandelgang zum Nordflügel", "Donaudampfschifffahrtsgesellschaftshaus!", "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"];
+const FULL = { ...MAP, id: "voll", pieces: Object.fromEntries(NINE.map((text, i) => [`f${i}`, { text, refused: "Das ist ein langer Satz, der trotzdem ganz zu lesen sein muss, weil er sagt, warum es hier nicht geht." }])), places: MAP.places.map((p, i) => ({ ...p, accepts: [0, 3, 6].map((n) => `f${n + i}`), text: LONG[i] })) };
 
 try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } }), board = page.getByTestId("board");
@@ -53,6 +55,7 @@ try {
   await fresh();
   same("Zur Wahl stehen drei von vier, nach dem Namen", await board.locator("[data-piece]").evaluateAll((all) => all.map((e) => e.dataset.piece)), ["bote", "amme", "zofe"]);
   same("Der Knopf heißt Losgehen und ist nie grau", [await go.textContent(), await go.getAttribute("aria-disabled")], ["Losgehen", "false"]);
+  same("Stationen heißen nach ihrem Namen, auch für Vorleser", [await board.locator(".board__name").allTextContents(), await board.locator(".board__slot").evaluateAll((all) => all.map((e) => e.ariaLabel))], [["Der Flur", "Der Hof", "Das Tor"], ["Der Flur, leer", "Der Hof, leer", "Das Tor, leer"]]);
   await shot("1-leer");
   const tray = () => board.locator(".board__tray").evaluate((e) => { const { width, height } = e.getBoundingClientRect(); return [width, height]; }), size = await tray();
   await drag(piece("bote"), place("tor"));
@@ -85,10 +88,17 @@ try {
   same("Tasten: ganz leer losgegangen", (await flags("umweg.")).length, 3);
 
   await fresh("voll");
-  await drag(piece("f3"), place("flur"));
+  await drag(piece("f4"), place("flur"));
   await shot("4-neun");
   const boxes = await board.locator("[data-piece], .board__refused, .board__place").evaluateAll((all) => all.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
   want("Neun Figuren, drei Plätze und ein langer Satz passen ins Bild", boxes.length === 13 && boxes.every(([l, t, r, b]) => l >= 0 && t >= 0 && r <= 1920 && b <= 1080));
+  const cut = () => board.locator(".board__name").evaluateAll((all) => all.map((e) => [e.textContent.length, e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight]));
+  same("Namen mit 40 Zeichen sind ganz zu lesen", await cut(), LONG.map(() => [40, true]));
+  const tops = await board.locator(".board__slot").evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().top)));
+  same("Die Plätze liegen auf einer Höhe", new Set(tops).size, 1);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  same("Auch im kleinen Fenster", await cut(), LONG.map(() => [40, true]));
+  await shot("5-klein");
   same("Fehler des Kerns", await page.evaluate(() => window.__spiel.errors), []);
 } catch (e) { wrong.push(e.message); } finally { await browser.close(); await server.close(); }
 for (const w of wrong) console.error(`FEHLER ${w}`);

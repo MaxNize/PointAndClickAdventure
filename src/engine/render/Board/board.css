@@ -17,7 +17,8 @@
 .board__places[data-at-targets] { position: absolute; inset: 0; display: block; padding: 0; }
 .board__places[data-at-targets] > .board__place { position: absolute; translate: -50% -50%; }
 .board__place:has([data-drag]) { z-index: 5; }
-.board__name { overflow: hidden; font-size: max(14px, calc(var(--board-u) * 20)); color: #d9b98a; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+/* Lange Namen brechen um. In der Reihe wächst jeder Name mit dem längsten, so bleiben die Plätze auf einer Höhe. */
+.board__name { display: grid; flex: 1 0 auto; align-content: center; font-size: max(14px, calc(var(--board-u) * 20)); color: #d9b98a; text-align: center; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
 .board .board__slot { width: 100%; height: var(--slip); padding: 0; border: max(1px, calc(var(--board-u) * 2)) dashed #c9a06a88; border-radius: calc(var(--board-u) * 4); background: rgb(246 236 216 / 0.05); }
 .board:is([data-carry], :has([data-drag])) .board__slot { border-color: #e6c48c; background: rgb(246 236 216 / 0.1); }
 .board__place[data-over], .board__tray[data-over] { box-shadow: 0 0 0 max(2px, calc(var(--board-u) * 3)) #e0ad4a; }

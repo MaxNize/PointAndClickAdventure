@@ -47,6 +47,7 @@ Mit `"rule": "plan"` setzt der Spieler Figuren an Stationen und geht dann los (F
 | `pieces.<stück>.refused` | Text, höchstens 160 Zeichen | ja | Satz der Figur auf jedem Platz, der sie nicht nimmt |
 | `pieces.<stück>.refusedAt` | je Platz ein Text, höchstens 160 Zeichen | nein | eigener Satz für diesen Platz, geht `refused` vor |
 | `places` | Liste, 1 bis 12 Plätze, je `id`, `accepts` und freiwillig `at` | ja | `accepts` nennt mindestens ein Stück, das hierher passt. In der Reihenfolge der Liste laufen die Folgen |
+| `places[].text` | Text, höchstens 40 Zeichen | nein | Name der Station, geht dem Namen des Klickziels vor. Entweder haben ihn alle Plätze oder keiner, und jeder ist anders |
 | `go` | Text, höchstens 20 Zeichen | nein | Aufschrift des Knopfs, sonst „Losgehen“ |
 | `taken`, `empty` | je Platz Effekte | ja, jeder Platz in beiden, auch leer | läuft beim Losgehen, je nachdem, ob dort ein Stück liegt |
 
@@ -59,7 +60,7 @@ Mit `"rule": "plan"` setzt der Spieler Figuren an Stationen und geht dann los (F
     "bote": { "text": "Der Bote", "refused": "Da kenne ich mich nicht aus." },
     "koch": { "text": "Die Köchin", "if": { "flag": "suppe.gerettet" }, "refused": "Ich bleibe am Herd.", "refusedAt": { "hof": "Im Regen? Nein." } }
   },
-  "places": [{ "id": "kueche", "accepts": ["koch"] }, { "id": "hof", "accepts": ["bote"] }],
+  "places": [{ "id": "kueche", "accepts": ["koch"], "text": "Die Küche" }, { "id": "hof", "accepts": ["bote"], "text": "Der Hof" }],
   "taken": { "kueche": [{ "type": "setFlag", "flag": "botengang.kueche-frei" }], "hof": [] },
   "empty": { "kueche": [{ "type": "setFlag", "flag": "botengang.kueche-umweg" }], "hof": [] }
 }
@@ -69,7 +70,10 @@ Mit `"rule": "plan"` setzt der Spieler Figuren an Stationen und geht dann los (F
 2. **Passt ein Stück nicht,** bleibt alles liegen, wie es war, und die Ansicht zeigt seinen Satz mit dem Namen davor. Das ist kein `say`: Die Figur muss nicht im Raum stehen. Der Satz bleibt bis zum nächsten Griff. Es zählt nicht als Fehler.
 3. **Tauschen** geht nur, wenn das andere Stück auf den frei werdenden Platz passt. Sonst wird es frei.
 4. **Losgehen** geht immer, auch ganz leer. Das Brett schließt, dann läuft Platz für Platz `taken` oder `empty`. Danach öffnet es nicht mehr, bis `resetBoard` es zurücksetzt. Welche Figur half, sagt in `taken` das Flag `board.<brett>.at.<stück>.<platz>`.
-5. **Gilt `if` eines gelegten Stücks nicht mehr,** etwa nach dem Laden, fehlt es, und sein Platz ist leer. Ebenso liegt ein Stück frei, wenn sein Platz es in neuerem Inhalt nicht mehr nimmt.
+5. **Die Folgen laufen direkt nacheinander,** ohne Pause zwischen den Stationen. Liegen die Stationen in verschiedenen Räumen, setzt du hier nur Flags. Was dort zu sehen ist, zeigt dann der Raum, wenn die Spielfigur hinkommt.
+6. **Noch einmal von vorn** geht nur hinter dem `openBoard`, das die Karte öffnet. In `taken` und `empty` sind `resetBoard` und `openBoard` derselben Karte ein Fehler, auch in einem `if`, einer Zwischensequenz oder einem Gespräch von dort: Die Folgen aller Stationen stehen da schon an und liefen sonst zweimal.
+7. **Jedes Stück passt irgendwo,** und keine zwei Plätze nehmen nur dasselbe eine Stück. Sonst bliebe immer eines übrig oder ein Platz leer.
+8. **Gilt `if` eines gelegten Stücks nicht mehr,** etwa nach dem Laden, fehlt es, und sein Platz ist leer. Ebenso liegt ein Stück frei, wenn sein Platz es in neuerem Inhalt nicht mehr nimmt.
 
 `turns`, `solution`, `after`, `needs` und die übrigen Felder von oben gibt es hier nicht. Umgekehrt gelten die Felder dieser Tabelle nur mit `rule`.
 
@@ -99,7 +103,7 @@ Verschieben und Drehen kosten nie etwas. Ohne `reset` läuft nach `limit.effects
 
 ## Ansicht
 
-Unten liegt eine Ablage mit den freien Stücken als Papierstreifen, dahinter bleibt der Raum zu sehen. Haben alle Plätze ein `at` und ist jedes Ziel im Raum, liegen sie an ihren Klickzielen und heißen auch so. Liegen Ziele dicht beieinander, rücken die Plätze auseinander. Sonst stehen alle als Reihe über der Ablage und heißen „Platz 1“, „Platz 2“ und so weiter.
+Unten liegt eine Ablage mit den freien Stücken als Papierstreifen, dahinter bleibt der Raum zu sehen. Haben alle Plätze ein `at` und ist jedes Ziel im Raum, liegen sie an ihren Klickzielen und heißen auch so. Liegen Ziele dicht beieinander, rücken die Plätze auseinander. Sonst stehen alle als Reihe über der Ablage und heißen „Platz 1“, „Platz 2“ und so weiter. Hat ein Platz einer Karte einen eigenen Namen (`text`), gilt immer der, auch für Vorleser. Lange Namen brechen um, abgeschnitten wird nichts.
 
 | Handlung | Maus oder Finger | Tasten |
 |---|---|---|
@@ -112,14 +116,14 @@ Unten liegt eine Ablage mit den freien Stücken als Papierstreifen, dahinter ble
 - Der Satz eines unpassenden Stücks steht über den Stücken in der Ablage, auch für Vorleser.
 - Spricht jemand, beendet ein Klick den Satz.
 - **Die Ansicht verrät nichts:** Weder Farbe noch Klang noch ein Text für Vorleser unterscheidet richtig von falsch. Das sagen nur die Effekte, auf einer Karte der Satz des Stücks.
-- **In 3D** kann ein Brett auch als echte Dinge auf einem Tisch im Raum liegen, mit naher Kamera und eigener Bedienung ([Brett im Raum](../../../engine3d/docs/vertrag/brett.md)). Regeln, Befehle und Flags bleiben dieselben. Ohne Eintrag dort gilt die Ansicht mit den Papierstreifen.
+- **In 3D** kann ein Brett auch als echte Dinge auf einem Tisch im Raum liegen, mit naher Kamera und eigener Bedienung ([Brett im Raum](../../../engine3d/docs/vertrag/brett.md)). Regeln, Befehle und Flags bleiben dieselben. Ohne Eintrag dort gilt die Ansicht mit den Papierstreifen. Eine Karte mit `text` bekommt dort keinen Eintrag: Auf dem Tisch sieht man die Namen nicht.
 - Nach einer Tür erscheint das Brett in 3D erst, wenn die Fahrt vorbei ist.
 
 ## Prüfungen
 
 | Code | Wann |
 |---|---|
-| `board.solution-invalid` | Lösung, Plätze und Stücke passen nicht zusammen: etwas ist unbekannt oder doppelt, oder `turn` ist nicht kleiner als `turns`. Auf einer Karte: Ein Platz oder Stück ist unbekannt oder doppelt, ein Platz fehlt in `taken` oder `empty`, `refusedAt` nennt einen Platz, der das Stück nimmt, oder ein Stück heißt nur nach Ziffern |
+| `board.solution-invalid` | Lösung, Plätze und Stücke passen nicht zusammen: etwas ist unbekannt oder doppelt, oder `turn` ist nicht kleiner als `turns`. Auf einer Karte: Ein Platz oder Stück ist unbekannt oder doppelt, ein Platz fehlt in `taken` oder `empty`, `refusedAt` nennt einen Platz, der das Stück nimmt, ein Stück heißt nur nach Ziffern oder passt nirgends, zwei Plätze nehmen nur dasselbe eine Stück, `text` fehlt an einem Teil der Plätze oder steht zweimal gleich da, oder `taken` oder `empty` öffnet dieselbe Karte oder setzt sie zurück |
 | `board.effect-inside` | `needs.else`, oder `wrong` ohne `after: "end"`, enthält etwas anderes als `say`, `wait`, `setFlag`, `clearFlag`, `face`, `playAnimation` und `if`. Diese Listen laufen bei offenem Brett |
 | `board.in-scene` | `openBoard` läuft in einem Gespräch oder einer Zwischensequenz, auch über einen Raumwechsel in der Sequenz. Es gehört dahinter |
 | `content.schema` | `rule: "plan"` und `solution` zugleich, oder ein anderes Feld der falschen Art |

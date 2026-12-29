@@ -1,12 +1,11 @@
 // Prüfungen der Bretter (FA-E-62, FA-E-68, FA-E-70, FA-E-74, Asset-Vertrag: Brett). Verweise und nie gesetzte Flags prüft references.ts,
-// fremde `setFlag` auf Flags des Bretts counterChecks.ts.
-import type { Board, ContentError, Effect, PlanBoard, SolveBoard } from "../schema/index.ts";
+// fremde `setFlag` auf Flags des Bretts counterChecks.ts, Karten mit `rule: "plan"` planChecks.ts.
+import type { Board, ContentError, Effect, SolveBoard } from "../schema/index.ts";
 import { boardLists } from "./laterLists.ts";
 import type { ContentIndex } from "./load.ts";
+import { planProblems, repeated } from "./planChecks.ts";
 import { collectUses } from "./references.ts";
 import type { Uses } from "./uses.ts";
-
-const repeated = (ids: readonly string[]) => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
 
 /** Was an Plätzen und Lösung nicht zusammenpasst. So ließe sich das Brett nie lösen. */
 function solutionProblems({ pieces, places, solution, turns = 1 }: SolveBoard): string[] {
@@ -19,34 +18,9 @@ function solutionProblems({ pieces, places, solution, turns = 1 }: SolveBoard): 
   ];
 }
 
-/** Eigene Sätze je Platz (FA-E-74): Der Platz muss da sein und das Stück ablehnen, sonst käme der Satz nie. */
-const refusedProblems = ({ pieces, places }: PlanBoard): string[] => Object.entries(pieces).flatMap(([piece, { refusedAt = {} }]) => Object.keys(refusedAt).flatMap((at) => {
-  const where = `pieces.${piece}.refusedAt.${at}`, place = places.find(({ id }) => id === at);
-  if (!place) return [`${where}: Platz „${at}“ steht nicht in „places“`];
-  return place.accepts.includes(piece) ? [`${where}: Platz „${at}“ nimmt das Stück, der Satz käme nie`] : [];
-}));
-
-/** Was mit `rule: "plan"` an Plätzen, Stücken und Folgen nicht zusammenpasst (FA-E-74) */
-function planProblems(def: PlanBoard): string[] {
-  const { pieces, places, taken, empty } = def, ids = places.map(({ id }) => id);
-  return [
-    ...places.flatMap(({ id, accepts }) => [
-      ...accepts.filter((piece) => !Object.hasOwn(pieces, piece)).map((piece) => `places.${id}.accepts: Stück „${piece}“ steht nicht in „pieces“`),
-      ...repeated(accepts).map((piece) => `places.${id}.accepts: Stück „${piece}“ steht dort mehrmals`),
-    ]),
-    ...Object.entries({ taken, empty }).flatMap(([part, lists]) => [
-      ...Object.keys(lists).filter((at) => !ids.includes(at)).map((at) => `${part}.${at}: Platz „${at}“ steht nicht in „places“`),
-      ...ids.filter((at) => !Object.hasOwn(lists, at)).map((at) => `${part}: Platz „${at}“ fehlt. Geschieht dort nichts, gehört eine leere Liste hin`),
-    ]),
-    ...refusedProblems(def),
-    // JSON stellt solche Schlüssel nach vorn, dann stünden die Stücke nicht nach ihrem Namen (`shownBoard`).
-    ...Object.keys(pieces).filter((piece) => /^\d+$/.test(piece)).map((piece) => `pieces.${piece}: Kennung nur aus Ziffern, die Reihenfolge der Stücke könnte die Lösung verraten`),
-  ];
-}
-
-const layProblems = (def: Board): string[] => [
+const layProblems = (def: Board, content: ContentIndex): string[] => [
   ...repeated(def.places.map(({ id }) => id)).map((id) => `places: Platz „${id}“ gibt es mehrmals`),
-  ...(def.rule === "plan" ? planProblems(def) : solutionProblems(def)),
+  ...(def.rule === "plan" ? planProblems(def, content) : solutionProblems(def)),
 ];
 
 /** Sätze und Flags. Alles andere träfe auf ein offenes Brett. `if` prüft seine beiden Listen. */
@@ -111,7 +85,7 @@ export function boardErrors(content: ContentIndex): ContentError[] {
   const own = [...content.boards.values()].flatMap(({ def, file }) => {
     const as = (code: string) => (message: string): ContentError => ({ code, file, message });
     return [
-      ...layProblems(def).map(as("board.solution-invalid")), ...insideProblems(def).map(as("board.effect-inside")),
+      ...layProblems(def, content).map(as("board.solution-invalid")), ...insideProblems(def).map(as("board.effect-inside")),
       ...spotProblems(def, content).map(as("content.ref-missing")),
     ];
   });

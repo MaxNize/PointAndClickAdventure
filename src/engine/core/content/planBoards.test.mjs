@@ -55,7 +55,65 @@ test("FA-E-74: board.solution-invalid für einen eigenen Satz, der nie käme, un
   only(found(piece("a", { refusedAt: { s1: "Nein." } })), invalid("pieces\\.a\\.refusedAt\\.s1: Platz „s1“ nimmt das Stück"));
   assert.deepEqual(found(piece("a", { refusedAt: { s2: "Nein.", s3: "Nie." } })), []);
   const def = plan();
-  only(found({ ...def, pieces: { ...def.pieces, 7: { text: "Sieben", refused: "Nein." } } }), invalid("pieces\\.7: Kennung nur aus Ziffern"));
+  const places = [...def.places.slice(0, 2), { id: "s3", accepts: ["c", "d", "7"] }];
+  only(found({ ...def, places, pieces: { ...def.pieces, 7: { text: "Sieben", refused: "Nein." } } }), invalid("pieces\\.7: Kennung nur aus Ziffern"));
+});
+
+/** Die Karte mit Namen an ihren drei Stationen, `undefined`: ohne */
+const named = (...names) => { const def = plan(); return { ...def, places: def.places.map((p, i) => ({ ...p, ...(names[i] !== undefined && { text: names[i] }) })) }; };
+
+test("FA-E-74: Namen der Stationen haben alle oder keine, jeder ist anders und höchstens 40 Zeichen lang", () => {
+  assert.deepEqual(found(named("Der Flur", "Der Hof", "x".repeat(40))), []);
+  only(found(named("Der Flur", undefined, "Das Tor")), invalid("places\\.s2: „text“ fehlt"));
+  only(found(named("Der Flur", "Der Hof", "Der Flur ")), invalid("places: Der Name „Der Flur“ steht an mehreren Plätzen"));
+  only(found(named("Der Flur", "Der Hof", "x".repeat(41)), []), /^content\.schema \S+ablage\.json/);
+  const def = board();
+  only(found({ ...def, places: def.places.map((p) => ({ ...p, text: p.id })) }, []).slice(0, 1), /^content\.schema \S+ablage\.json/);
+});
+
+test("FA-E-74: board.solution-invalid für ein Stück, das kein Platz nimmt, und für zwei Plätze mit demselben einzigen Stück", () => {
+  const accepts = (s1, s2, s3) => found(plan({ places: [{ id: "s1", accepts: s1 }, { id: "s2", accepts: s2 }, { id: "s3", accepts: s3 }] }, false));
+  only(accepts(["a"], ["b"], ["c"]), invalid("pieces\\.d: Kein Platz nimmt das Stück"));
+  only(accepts(["b"], ["b"], ["a", "c", "d"]), invalid("places: Mehrere Plätze nehmen nur das Stück „b“"));
+  assert.deepEqual(accepts(["b"], ["a", "b"], ["c", "d"]), []);
+});
+
+/** Meldungen, wenn an Station s2 `list` läuft. `edit` ergänzt Dateien. */
+function during(list, edit = () => {}, part = "taken") {
+  const def = plan(), files = structuredClone(FILES);
+  files[FILE] = { ...def, [part]: { ...def[part], s2: list } };
+  files[ROOM].hotspots["hotspot-kiste"].verbs.open.push(...["a", "b", "c", "d"].map((f) => set(`gerettet.${f}`)), OPEN);
+  edit(files);
+  const errors = validateContent(files).errors;
+  assert.deepEqual(errors.filter((e) => e.code === "content.schema"), []);
+  return errors.filter((e) => e.code === "board.solution-invalid").map((e) => `${e.code} ${e.file} ${e.message}`);
+}
+const RESET = { type: "resetBoard", board: "ablage" }, IF = (then) => ({ type: "if", cond: { flag: "gerettet.a" }, then });
+
+test("FA-E-74: resetBoard und openBoard derselben Karte in ihren Folgen sind Fehler, auch in if, dahinter nicht", () => {
+  only(during([RESET]), invalid("taken\\.s2\\.0: „resetBoard“ .*Es gehört hinter das „openBoard“"));
+  only(during([set("x"), OPEN], undefined, "empty"), invalid("empty\\.s2\\.1: „openBoard“"));
+  only(during([IF([IF([RESET])])]), invalid("taken\\.s2\\.0\\.then\\.0\\.then\\.0: „resetBoard“"));
+  only(during([{ ...IF([]), else: [RESET] }]), invalid("taken\\.s2\\.0\\.else\\.0: „resetBoard“"));
+  assert.deepEqual(found(plan(), [OPEN, RESET]), [], "Dahinter gehört es hin");
+  const other = (files) => { files["content/boards/anderes.json"] = { ...board(), id: "anderes" }; };
+  assert.deepEqual(during([{ type: "resetBoard", board: "anderes" }], other), [], "Ein anderes Brett darf zurück");
+});
+
+test("FA-E-74: Dasselbe über Sequenz, Gespräch, Raumwechsel und ein anderes Brett, eine Sanduhr läuft erst danach ab", () => {
+  const scene = (id, steps) => (files) => { files[`content/cutscenes/${id}.json`] = { schemaVersion: 1, id, steps }; }, go = (cutscene) => ({ type: "startCutscene", cutscene });
+  only(during([go("weg")], scene("weg", [IF([RESET])])), invalid("taken\\.s2\\.0 über „cutscenes/weg“: „resetBoard“"));
+  assert.deepEqual(during([go("weg")], scene("weg", [set("x"), go("weg")])), [], "Ein Kreis bricht ab");
+  const talk = (options) => (files) => { files["content/dialogs/rat.json"] = { schemaVersion: 1, id: "rat", start: "a", nodes: { a: { lines: [{ speaker: "player", text: "Hm." }], options } } }; };
+  only(during([{ type: "startDialog", dialog: "rat" }], talk([{ id: "o", text: "Von vorn.", effects: [RESET], end: true }])), invalid("taken\\.s2\\.0 über „dialogs/rat“: „resetBoard“"));
+  assert.deepEqual(during([{ type: "startDialog", dialog: "rat" }], talk([{ id: "o", text: "Weiter.", end: true }])), []);
+  const move = { type: "changeRoom", room: "testraum", spawn: "start" }, enter = (effects) => (files) => { files[ROOM].onEnter = effects; };
+  only(during([move], enter([RESET, OPEN])), invalid("taken\\.s2\\.0 über „rooms/testraum onEnter“: „resetBoard“"));
+  assert.deepEqual(during([move], enter([OPEN])), [], "Losgegangen öffnet sie nicht noch einmal");
+  const other = (files) => { files["content/boards/anderes.json"] = { ...board({ solved: [RESET] }), id: "anderes" }; };
+  only(during([{ type: "openBoard", board: "anderes" }], other), invalid("taken\\.s2\\.0 über „boards/anderes solved“: „resetBoard“"));
+  const clock = (files) => { files["content/clocks/uhr.json"] = { schemaVersion: 1, id: "uhr", seconds: 60, elapsed: [RESET] }; };
+  assert.deepEqual(during([{ type: "startClock", clock: "uhr" }], clock), []);
 });
 
 test("FA-E-74: Bedingungen der Stücke und Folgen je Station zählen als Fundstellen, falsche Verweise fallen auf", () => {

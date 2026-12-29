@@ -23,6 +23,10 @@ function glueIssues(def: Board, { glue }: BoardLook): Found[] {
   ];
 }
 
+/** Auf dem Tisch steht an keinem Platz ein Name. Nur Vorleser erführen ihn. */
+const nameIssues = (def: Board): Found[] => (def.rule === "plan" && def.places.some(({ text }) => text !== undefined)
+  ? [{ path: "", message: "die Plätze haben Namen („text“), auf dem Tisch sieht man sie nicht. Lass den Eintrag hier weg, dann zeigt die Karte sie über Papierstreifen" }] : []);
+
 function pieceIssues(def: Board, look: BoardLook): Found[] {
   const { pieces } = def, turns = turnsIn(def), has = Object.keys(look.pieces), wants = Object.keys(pieces);
   return [
@@ -41,7 +45,7 @@ function nodeIssues({ asset, mat, pieces, glue }: BoardLook, nodes: AssetNodes |
 
 export function checkBoards({ room, origins }: ComposedRoom, { boards }: Pick<ContentIndex, "boards">, nodes?: AssetNodes): Issue[] {
   return Object.entries(room.boards).flatMap(([name, look]) => {
-    const def = boards.get(name)?.def, found: Found[] = def ? [...pieceIssues(def, look), ...glueIssues(def, look)] : [{ path: "", message: `Brett „${name}“ gibt es nicht. ${suggest(name, [...boards.keys()])}` }];
+    const def = boards.get(name)?.def, found: Found[] = def ? [...pieceIssues(def, look), ...glueIssues(def, look), ...nameIssues(def)] : [{ path: "", message: `Brett „${name}“ gibt es nicht. ${suggest(name, [...boards.keys()])}` }];
     if (!room.cameras[look.camera]) found.push({ path: ".camera", message: `Ansicht „${look.camera}“ gibt es nicht. ${suggest(look.camera, Object.keys(room.cameras))}` });
     return [...found, ...nodeIssues(look, nodes)].map(({ path, message }): Issue => ({ level: "error", code: "room3d.board-look", file: origins.get(`boards.${name}`) ?? `world3d/${room.id}/szenen.json`, path: `boards.${name}${path}`, message }));
   });
