@@ -24,7 +24,7 @@ export function createHeard(shows: (caption: Caption) => boolean) {
       const id = `${room}/${key}${who && `/${who}`}`, left = holdOf(block.seconds, def.caption);
       all.set(id, { id, room, caption: def.caption, at: at.clone(), left, loop: false });
     },
-    /** Jedes Bild, solange der Dauerklang klingt. `at` wird nur beim ersten Mal gefragt, wie beim Klang selbst. */
+    /** Jedes Bild, solange der Dauerklang klingt. `at` wird nur gefragt, wenn der Text neu ist, und nennt den Ort, an dem auch der Ton steht. */
     loop(room: string, { key, def }: Pick<Cue, "key" | "def">, at: () => Vector3) {
       if (!def.caption) return;
       const id = `${room}/${key}`, known = all.get(id);

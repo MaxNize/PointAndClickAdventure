@@ -160,6 +160,7 @@ test("FA-E-73: der Text geht mit dem Klang: Bedingung, Pause, Überspringen, and
   captions.update(DT);
   assert.equal(texts().length, 2, "je Figur ein Text, für die eigenen Schritte keiner");
   stage.active = { ...stage.active, id: "flur" };
+  captions.loop("keller", cues[0]!, () => assert.fail("nebenan fragt niemand nach dem Ort"));
   captions.update(DT);
   assert.deepEqual(texts(), []);
 });
@@ -174,6 +175,22 @@ test("FA-E-73: der Screenreader liest ein Geräusch einmal mit seiner Seite vor,
   assert.equal(said.at(-1), "tapp, links.");
 });
 
+test("FA-E-73: der Screenreader sagt die neue Seite an, wenn ein Geräusch dort bleibt, und plappert nicht bei Hin und Her", () => {
+  const announcer = createAnnouncer(), said: string[] = [];
+  const hear = (x: number, seconds: number) => { for (let t = 0; t < seconds; t += DT) { const s = announcer.step(DT, [{ id: "a", text: "tapp", where: { x, y: 0.5, behind: false } }]); if (s && s !== said.at(-1)) said.push(s); } };
+  hear(0.1, 6);
+  for (let i = 0; i < 20; i++) { hear(0.9, 0.7); hear(0.1, 0.7); }
+  assert.deepEqual(said, ["tapp, links."], "schnelles Hin und Her");
+  hear(0.9, 0.9);
+  assert.equal(said.length, 1, "noch keine Sekunde");
+  hear(0.9, 0.7);
+  assert.deepEqual(said, ["tapp, links.", "tapp, rechts."]);
+  hear(0.9, 30);
+  assert.equal(said.length, 2, "einmal je Wechsel");
+  for (let i = 0; i < 6; i++) { hear(0.1, 1.5); hear(0.9, 1.5); }
+  assert.ok(said.length <= 2 + 18 / 4 + 1, `langsames Hin und Her: ${said.length}`);
+});
+
 test("FA-E-73: die Prüfung findet Geräusche ohne Text und Texte ohne Ort, Räume ohne Texte bleiben frei", () => {
   const check = (sounds: Record<string, SoundDef>, characters: object[] = []) => checkCaptions({ room: worldOf(sounds), origins: new Map() } as unknown as ComposedRoom, { characters } as never, { characters: new Map([["wache", { animations: { husten: {} } }]]) } as never).map((i) => `${i.code} ${i.path}`);
   const bare = (key: string) => { const rest = { ...SOUNDS[key]! }; delete rest.caption; return rest; }, steps: SoundDef = { sound: "boden-stein", gain: 0.5 };
@@ -181,6 +198,9 @@ test("FA-E-73: die Prüfung findet Geräusche ohne Text und Texte ohne Ort, Räu
   assert.deepEqual(check({ tropfen: bare("tropfen"), schlag: bare("schlag") }), []);
   assert.deepEqual(check({ ...SOUNDS, tropfen: bare("tropfen") }), ["room3d.caption-missing sounds.tropfen"]);
   assert.deepEqual(check({ ...SOUNDS, hall: { ...SOUNDS.hall!, caption: { text: "hall", loud: 1 } } }), ["room3d.caption-place sounds.hall.caption"]);
+  // Den Ort eines Zurufs aus einer Szene kennt nur sie. Ein Dauerklang bekommt nie einen von ihr.
+  assert.deepEqual(check({ ...SOUNDS, "szene-tuer": { ...bare("schlag"), node: undefined } as never, "szene-ruf": { sound: "kurbel", gain: 1, caption: { text: "he", loud: 2 } } }), []);
+  assert.deepEqual(check({ ...SOUNDS, "szene-wind": { sound: "fackel", gain: 1, caption: { text: "hui", loud: 2 } } }), ["room3d.caption-place sounds.szene-wind.caption"]);
   assert.deepEqual(check({ ...SOUNDS, boden: steps, nehmen: { sound: "kurbel", gain: 1 } }), [], "nur eigene Schritte und Griffe");
   assert.deepEqual(check({ ...SOUNDS, boden: steps, husten: { sound: "kurbel", gain: 1 } }, [{ character: "wache" }]), ["room3d.caption-missing sounds.boden", "room3d.caption-missing sounds.husten"]);
   const parse = (caption: object) => fragmentSchema.safeParse({ schemaVersion: 1, sounds: { a: { sound: "kurbel", gain: 1, caption } } }).success;

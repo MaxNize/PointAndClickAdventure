@@ -21,7 +21,8 @@ export function createCaptions({ host, stage, events }: Pick<WorldContext, "host
   return {
     /** Die eigenen Schritte kennt man, sie stehen nie da. */
     hit(room: string, cue: Cue, at: Vector3 | undefined, who?: string) { if (who !== PLAYER) heard.hit(room, cue, at, who); },
-    loop: heard.loop,
+    /** Der Ort wird nur gefragt, wenn der Text auch stehen kann: nicht in der Pause und nicht für den Raum nebenan. */
+    loop(room: string, cue: Cue, at: () => Vector3) { if (room === stage.active.id && !host.held) heard.loop(room, cue, at); },
     update(dt: number) { heard.update(dt, stage.active.id, host.held); show(); },
     dispose() { off(); captionBoard.heard = []; },
   };
