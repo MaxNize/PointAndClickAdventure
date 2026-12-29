@@ -76,7 +76,6 @@ test("FA-E-52: Doppelte Datei, neue Form, anderes Verb und eigenes base.json hab
   const door = (h: object) => extension({ hotspots: { "hotspot-tuer": h } }), look = { look: [say("Neu")] };
   assert.deepEqual(codes(join(undefined, { "content/items/krug/item.json": { id: "krug" } }).errors), ["layer.file-duplicate"], "auch wenn beide gleich sind");
   assert.deepEqual(codes(join(extension({ spawns: { start: { ...at, facing: "left" } } })).errors), ["layer.file-duplicate"]);
-  assert.deepEqual(codes(join(extension({ parts: { tag: { visibleIf: { flag: "x" } } } })).errors), ["layer.file-duplicate"]);
   assert.deepEqual(codes(join(extension({ name: "Neu", walkable: shell.walkable, depth: shell.depth })).errors), ["layer.shape-fixed", "layer.shape-fixed", "layer.shape-fixed"]);
   assert.deepEqual(codes(join(door({ name: "Tor", walkTo: at, exit: { room: "keller", spawn: "start" } })).errors), ["layer.shape-fixed", "layer.shape-fixed", "layer.shape-fixed", "layer.shape-fixed"]);
   assert.deepEqual(codes(join(extension({ hotspots: { "hotspot-bild": { exit: { if: { flag: "x" } } } } })).errors), ["layer.shape-fixed"], "das Bild führt nirgends hin");
@@ -146,7 +145,7 @@ test("FA-E-53: Eine Beigabe gibt es nur in einer Schicht und nur zu einem Raum d
 });
 
 test("FA-E-53: Jeder Kasten einer Beigabe hängt an einem Raumteil, das die Schicht anlegt", () => {
-  const found = (json: unknown) => extraIssues({ [EXTRA]: json }, own()).map((i) => `${i.code} ${i.path}`), bare = { ...extra(), assets: [{ id: "waage" }] }, loose = extra();
+  const found = (json: unknown) => extraIssues({ [EXTRA]: json }, own(), base()).map((i) => `${i.code} ${i.path}`), bare = { ...extra(), assets: [{ id: "waage" }] }, loose = extra();
   delete (loose.assets[0]!.grey[0] as { part?: string }).part;
   assert.deepEqual(found(extra()), []);
   assert.deepEqual(found(loose), ["room3d.extra-part assets.waage.grey[0].part"]);

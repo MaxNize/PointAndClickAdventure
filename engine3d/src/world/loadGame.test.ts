@@ -7,6 +7,7 @@ import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { withStandIns } from "../content/standInSvg.ts";
 import { loadGame } from "./loadGame.ts";
+import { PRUEFSPIEL } from "./pruefspiel.ts";
 
 const DEMO_ROOMS = ["buehne", "foyer", "galerie", "maschinenraum", "werkstatt"];
 const read = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
@@ -45,12 +46,15 @@ test("FA-E-39: eine eigene Datei des Spiels ersetzt die ganze Datei im Vorrat", 
 });
 
 /** Was der Browser bekäme: Vite lädt worldFiles.ts und gameFiles.ts mit seiner echten Konfiguration. */
-function inVite(env: Record<string, string>) {
+function inVite(env: Record<string, string>, extra: object = {}) {
+  // `extra`: Spiele nur für diesen Lauf. Dafür lädt Node die Konfiguration, von Vite geladen hätte sie eine eigene Liste der Spiele.
   const code = `import { createServer } from "vite";
-    const server = await createServer({ configFile: "vite.config.ts", logLevel: "error", cacheDir: "node_modules/.vite-tests/spielwahl", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+    const { GAMES } = await import("./tools/lib/games.mjs"); Object.assign(GAMES, ${JSON.stringify(extra)});
+    const { default: config } = await import("./vite.config.ts");
+    const server = await createServer({ ...config, configFile: false, logLevel: "error", cacheDir: "node_modules/.vite-tests/spielwahl", optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
     const { extraOrigins, layerIssues, readWorldFiles, readFigureFiles, readNightLook, readEffectFiles } = await server.ssrLoadModule("/src/world/worldFiles.ts");
-    const { readGameFiles } = await server.ssrLoadModule("/src/app/gameFiles.ts"), { files: content, errors, ownFiles, layer } = readGameFiles();
-    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()), content, errors, layer, issues: layerIssues(ownFiles), origins: [...extraOrigins].map(([room, own]) => [room, [...own]]) }));
+    const { readGameFiles } = await server.ssrLoadModule("/src/app/gameFiles.ts"), { files: content, errors, ownFiles, below, layer } = readGameFiles();
+    process.stdout.write(JSON.stringify({ files: readWorldFiles(), figures: Object.keys(readFigureFiles()), look: readNightLook(), effects: Object.keys(readEffectFiles()), content, errors, layer, issues: layerIssues(ownFiles, below), origins: [...extraOrigins].map(([room, own]) => [room, [...own]]) }));
     await server.close();`;
   const { status, stdout, stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", code], { cwd: ROOT, encoding: "utf8", env: { ...process.env, ...env } });
   assert.equal(status, 0, stderr);
@@ -81,4 +85,14 @@ test("FA-E-52: der Browser legt Kapitel 1 über den Prolog wie Node, Inhalt und 
   assert.deepEqual(new Map(browser.origins.map(([room, own]) => [room, new Map(own)])), node.world.origins, "Meldungen nennen auch im Browser die Beigabe");
   assert.equal(node.world.origins.get("zimmer")?.get("assets.waage"), "world3d/zimmer/beigabe.json");
   assert.ok(node.worlds.has("zimmer") && node.worlds.has("lehrgang") && !node.own.has("zimmer") && node.own.has("lehrgang"));
+});
+
+test("FA-E-52: der Browser legt auch drei Ebenen übereinander wie Node", () => {
+  const browser = inVite({ GAME: "pruefspiel" }, { pruefspiel: { ...PRUEFSPIEL, title: "Prüfspiel" } }), node = loadGame(PRUEFSPIEL);
+  assert.deepEqual([browser.errors, browser.issues, node.errors, node.issues], [[], [], [], []]);
+  assert.deepEqual(browser.files, node.world.files);
+  assert.deepEqual(withStandIns(browser.content), withoutWay(node.files));
+  assert.deepEqual(browser.layer, node.layer);
+  assert.deepEqual(new Map(browser.origins.map(([room, own]) => [room, new Map(own)])), node.world.origins);
+  assert.ok(["waage", "pruefspiel-krug"].every((id) => node.world.origins.get("zimmer")!.has(`assets.${id}`)));
 });

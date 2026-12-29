@@ -13,7 +13,7 @@ const FIXTURE = `e2e/fixtures/${testspiel}`;
 // Vor dem Laden der Werkzeuge: alias.mjs liest die Wahl beim Import.
 Object.assign(process.env, spiel ? { GAME: spiel } : { GAME: "hauptspiel", CONTENT_DIR: `${FIXTURE}/content`, WORLD_DIR: `${FIXTURE}/world3d` });
 const { launch, openPage, startServer } = await import("../tools/lib/browser.mjs");
-const { holdToSkip } = await import("./hold.mjs"), { hands } = await import("./hands.mjs"), { CONTENT_DIR, GAME, ROOT, WORLD_DIR } = await import("../tools/lib/alias.mjs"), { baseOf } = await import("../tools/lib/games.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs");
+const { holdToSkip } = await import("./hold.mjs"), { hands } = await import("./hands.mjs"), { CONTENT_DIR, GAME, ROOT } = await import("../tools/lib/alias.mjs"), { stackOf } = await import("../tools/lib/games.mjs"), { checkLight, litRoomsOf } = await import("../tools/lib/lightFiles.mjs");
 
 const { steps } = JSON.parse(fs.readFileSync(path.resolve(ROOT, CONTENT_DIR, "walkthrough.json"), "utf8"));
 
@@ -81,7 +81,7 @@ let failed;
 try {
   const { page, errors, requests } = await openPage(browser, `${server.base}index.html?${query}`, { width: 1920, height: 1080, timeout: 180_000 });
   const shoot = async (name) => { if (bilder) { fs.mkdirSync(bilder, { recursive: true }); await page.screenshot({ path: path.join(bilder, `${name}.png`) }); } };
-  const { ended, core, rooms, tapped } = await play(page, shoot), light = checkLight(requests.map((p) => p.replace(new URL(server.base).pathname, "/")), litRoomsOf(ROOT, [WORLD_DIR, baseOf(GAME)?.world].filter(Boolean), rooms));
+  const { ended, core, rooms, tapped } = await play(page, shoot), light = checkLight(requests.map((p) => p.replace(new URL(server.base).pathname, "/")), litRoomsOf(ROOT, stackOf(GAME).map((g) => g.world), rooms));
   const wrong = [...(ended ? [] : ["Das Ende ist nicht erreicht"]), ...(speaks && !tapped ? ["Kein kurzer Klick traf einen Satz in einer Sequenz"] : []), ...core.map((c) => `Kern: ${c}`), ...errors, ...light.faults];
   for (const w of wrong) console.error(`FEHLER ${w}`);
   console.log(`${wrong.length ? "ROT" : "ok"}: ${steps.length} Schritte, Räume ${rooms.join(", ")}, ${light.files.length} Lichtdateien, ${tapped} Sequenzen überstehen einen kurzen Klick`);

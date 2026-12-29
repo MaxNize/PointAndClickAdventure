@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "lehrsaal",
+  "parts": {
+    "klasse": { "visibleIf": { "flag": "pruefspiel.klasse" } },
+    "tafel-grundlagen": { "visibleIf": { "not": { "flag": "pruefspiel.begonnen" } } },
+    "pruefspiel-zettel": { "visibleIf": { "flag": "pruefspiel.zettel" } }
+  },
+  "hotspots": {
+    "hotspot-tuer-gang": { "exit": { "if": { "flag": "pruefspiel.zettel" } } },
+    "hotspot-pruefspiel-zettel": { "name": "Zettel", "walkTo": { "x": 1000, "y": 880 }, "verbs": { "look": [{ "type": "setFlag", "flag": "pruefspiel.klasse" }] } }
+  }
+}
