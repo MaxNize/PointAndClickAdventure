@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-splitter",
+  "steps": [
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    { "type": "say", "text": "Verschwommen, golden: Viele knien am Incendium. Zwei stehen." },
+    {
+      "type": "say",
+      "text": "Was hast du denn? Du schaust, als hättest du mich schon einmal gesehen!",
+      "speaker": "fabula-membrana-bibliothekarin"
+    },
+    { "type": "say", "text": "Ich weiß es einfach. Nur nicht, woher." },
+    { "type": "say", "text": "Doch. Schon oft.", "speaker": "vita" }
+  ]
+}

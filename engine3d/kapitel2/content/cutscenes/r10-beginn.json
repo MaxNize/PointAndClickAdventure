@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-beginn",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Vita! Ich habe gerade an dich gedacht. Oder an jemand anderen!",
+      "speaker": "fabula-membrana-bibliothekarin"
+    },
+    { "type": "say", "text": "Haben Sie Zeit? Ich möchte über früher reden.", "speaker": "vita" },
+    { "type": "say", "text": "Früher! Da kenne ich mich aus.", "speaker": "fabula-membrana-bibliothekarin" }
+  ]
+}

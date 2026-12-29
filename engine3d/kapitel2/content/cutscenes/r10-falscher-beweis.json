@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-falscher-beweis",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r10.fehler-2" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Haha! Weiter! So viel Besuch hatte ich lange nicht.",
+          "speaker": "fabula-membrana-bibliothekarin"
+        },
+        { "type": "say", "text": "Was hat sie gerade behauptet? Und was habe ich, das etwas anderes sagt?" }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r10.fehler-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r10.fehler-2" },
+            { "type": "say", "text": "Du bist ja lustig. Noch einer!", "speaker": "fabula-membrana-bibliothekarin" }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r10.fehler-1" },
+            {
+              "type": "say",
+              "text": "Haha! Und was hat das damit zu tun?",
+              "speaker": "fabula-membrana-bibliothekarin"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

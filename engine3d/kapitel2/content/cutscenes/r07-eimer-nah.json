@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-eimer-nah",
+  "steps": [
+    { "type": "say", "text": "Hier, gleich neben uns." },
+    { "type": "setFlag", "flag": "k2.r07.eimer-nah" },
+    { "type": "wait", "ms": 1300 },
+    { "type": "say", "text": "Er kommt. Vita, er kommt genau hierher.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "startCutscene", "cutscene": "r07-entdeckt" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-gefunden",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r01.gefunden" },
+    { "type": "setFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Au. Hell. Sehr gut.", "speaker": "iuvare-sal-professor-alchemie" },
+    {
+      "type": "say",
+      "text": "Bestanden. Alle drei, ich bin heute großzügig.",
+      "speaker": "iuvare-sal-professor-alchemie"
+    },
+    { "type": "startCutscene", "cutscene": "r01-ende" }
+  ]
+}
