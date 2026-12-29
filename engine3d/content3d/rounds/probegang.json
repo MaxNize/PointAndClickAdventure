@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "probegang",
+  "room": "maschinenraum",
+  "rule": "walk",
+  "figure": "kolben",
+  "path": [
+    { "id": "lampen", "x": 1260, "y": 700, "facing": "left", "walkTo": { "x": 1150, "y": 720 } },
+    { "id": "kessel", "x": 1050, "y": 760, "facing": "front", "walkTo": { "x": 940, "y": 780 } }
+  ],
+  "tasks": {
+    "lampe": {
+      "at": "lampen",
+      "steps": 1,
+      "done": [{ "type": "say", "speaker": "kolben", "text": "Die Lampe wackelt. Jetzt nicht mehr." }]
+    }
+  },
+  "bell": { "after": 4, "effects": [] },
+  "onTime": [
+    { "type": "say", "speaker": "kolben", "text": "Rundgang beendet, alles an seinem Platz. Ich auch gleich wieder." },
+    { "type": "resetRound", "round": "probegang" }
+  ],
+  "late": []
+}

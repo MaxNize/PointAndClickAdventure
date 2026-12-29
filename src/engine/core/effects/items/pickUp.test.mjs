@@ -33,7 +33,7 @@ function content() {
       itemEntry("trank", { type: "alchemie" }),
       itemEntry("geist", { type: "alchemie" }),
     ]),
-    dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
+    dialogs: new Map(), clocks: new Map(), rounds: new Map(), cutscenes: new Map(),
   };
 }
 

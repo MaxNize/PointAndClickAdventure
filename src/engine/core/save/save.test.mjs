@@ -29,7 +29,7 @@ function content() {
     characters: new Map([character("figur-a"), character("figur-b")]),
     items: new Map([item("trank", { type: "alchemie" }), item("kugel", { type: "quest", maxCount: 1 })]),
     dialogs: new Map([["hallo", dialog]]),
-    clocks: new Map(), cutscenes: new Map([["szene", { schemaVersion: 1, id: "szene", steps: [{ type: "wait", ms: 500 }] }]]),
+    clocks: new Map(), rounds: new Map(), cutscenes: new Map([["szene", { schemaVersion: 1, id: "szene", steps: [{ type: "wait", ms: 500 }] }]]),
   };
 }
 

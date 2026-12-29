@@ -24,7 +24,7 @@ export type PlanRoom = {
   characters: Record<string, Stand & { at: Point; breite_cm: number; hoehe_cm: number }>;
   objekte: Record<string, number[] | PlanBox>;
 };
-const NOT_ROOMS = ["einheit", "tueren", "sequenzen"];
+const NOT_ROOMS = ["einheit", "tueren", "sequenzen", "runden"];
 export const PLAN = Object.fromEntries(Object.entries(json).filter(([k]) => !NOT_ROOMS.includes(k))) as unknown as Record<string, PlanRoom>;
 export const SEQUENCES = json.sequenzen as unknown as Record<string, { raum: string; walkTo: Point[] }>;
 

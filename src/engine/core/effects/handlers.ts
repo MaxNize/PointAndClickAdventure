@@ -15,6 +15,7 @@ import { playAnimationEffect } from "./figures/playAnimation.ts";
 import { walkToEffect } from "./figures/walkTo.ts";
 import { pickUp } from "./items/pickUp.ts";
 import { changeRoom } from "./room/changeRoom.ts";
+import { resetRound, startTask, stepRound } from "./round/round.ts";
 import { clearScale, putOn, takeOff } from "./scale/scale.ts";
 import type { Blocker, EffectHandlers } from "./types.ts";
 
@@ -61,4 +62,8 @@ export const HANDLERS: EffectHandlers = {
   // Brett (FA-E-68), board/board.ts
   openBoard,
   resetBoard,
+  // Schrittrunde (FA-E-71, FA-E-72)
+  startTask,
+  stepRound,
+  resetRound,
 };
