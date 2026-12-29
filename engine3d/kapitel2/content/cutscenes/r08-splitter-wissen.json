@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-splitter-wissen",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r08.splitter" },
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    {
+      "type": "say",
+      "text": "Verschwommen, golden: ein Kind in der Tür, einen Schuh in der Hand. Draußen ist niemand."
+    },
+    { "type": "say", "text": "Dein Bruder. Er sollte zurückkommen." },
+    { "type": "say", "text": "Ich weiß es einfach. Nur nicht, woher." },
+    { "type": "startCutscene", "cutscene": "r08-weint" },
+    { "type": "say", "text": "Er hat mich angesehen, als hätte ich seinen Brief geöffnet." },
+    { "type": "startCutscene", "cutscene": "r08-spur" }
+  ]
+}

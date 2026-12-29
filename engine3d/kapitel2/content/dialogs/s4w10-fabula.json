@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w10-fabula",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Vita! Wie schön! Setz dich, lies etwas, lies alles!" },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Ich bin wieder gesund! Ganz und gar! Der Krankenflügel ist ein Wunder."
+        }
+      ],
+      "options": [
+        {
+          "id": "hund",
+          "text": "Was lesen Sie da?",
+          "if": { "not": { "flag": "k2.w10.hund" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.hund" }],
+          "next": "hund"
+        },
+        {
+          "id": "rot",
+          "text": "Erzählen Sie mir etwas über das rote Buch?",
+          "if": { "not": { "flag": "k2.w10.rot" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.rot" }],
+          "next": "rot"
+        },
+        {
+          "id": "blau",
+          "text": "Und über das blaue?",
+          "if": { "all": [{ "flag": "k2.w10.rot" }, { "not": { "flag": "k2.w10.blau" } }] },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.blau" }],
+          "next": "blau"
+        },
+        { "id": "spaeter", "text": "Ich komme wieder.", "next": "spaeter" }
+      ]
+    },
+    "hund": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Der Hund wartet am Hafen, bis er alt ist. Und keiner kommt. Haha! Herrlich!"
+        }
+      ],
+      "options": [
+        {
+          "id": "hund",
+          "text": "Was lesen Sie da?",
+          "if": { "not": { "flag": "k2.w10.hund" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.hund" }],
+          "next": "hund"
+        },
+        {
+          "id": "rot",
+          "text": "Erzählen Sie mir etwas über das rote Buch?",
+          "if": { "not": { "flag": "k2.w10.rot" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.rot" }],
+          "next": "rot"
+        },
+        {
+          "id": "blau",
+          "text": "Und über das blaue?",
+          "if": { "all": [{ "flag": "k2.w10.rot" }, { "not": { "flag": "k2.w10.blau" } }] },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.blau" }],
+          "next": "blau"
+        },
+        { "id": "spaeter", "text": "Ich komme wieder.", "next": "spaeter" }
+      ]
+    },
+    "rot": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Da verliert ein Kapitän sein Schiff! Zum Totlachen!" }
+      ],
+      "options": [
+        {
+          "id": "hund",
+          "text": "Was lesen Sie da?",
+          "if": { "not": { "flag": "k2.w10.hund" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.hund" }],
+          "next": "hund"
+        },
+        {
+          "id": "rot",
+          "text": "Erzählen Sie mir etwas über das rote Buch?",
+          "if": { "not": { "flag": "k2.w10.rot" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.rot" }],
+          "next": "rot"
+        },
+        {
+          "id": "blau",
+          "text": "Und über das blaue?",
+          "if": { "all": [{ "flag": "k2.w10.rot" }, { "not": { "flag": "k2.w10.blau" } }] },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.blau" }],
+          "next": "blau"
+        },
+        { "id": "spaeter", "text": "Ich komme wieder.", "next": "spaeter" }
+      ]
+    },
+    "blau": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Oh, das! Da verliert ein Kapitän sein Schiff!" }
+      ],
+      "options": [
+        {
+          "id": "hund",
+          "text": "Was lesen Sie da?",
+          "if": { "not": { "flag": "k2.w10.hund" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.hund" }],
+          "next": "hund"
+        },
+        {
+          "id": "rot",
+          "text": "Erzählen Sie mir etwas über das rote Buch?",
+          "if": { "not": { "flag": "k2.w10.rot" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.rot" }],
+          "next": "rot"
+        },
+        {
+          "id": "blau",
+          "text": "Und über das blaue?",
+          "if": { "all": [{ "flag": "k2.w10.rot" }, { "not": { "flag": "k2.w10.blau" } }] },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.blau" }],
+          "next": "blau"
+        },
+        { "id": "spaeter", "text": "Ich komme wieder.", "next": "spaeter" }
+      ]
+    },
+    "spaeter": { "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Ja! Morgen! Oder jetzt!" }] }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w1-erzaehlt",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Zweites Jahr! Ab heute fragen die Kleinen uns nach dem Weg."
+        },
+        { "speaker": "vita", "text": "Am letzten Abend vor den Ferien. Nachts stand noch jemand am Incendium." }
+      ]
+    }
+  }
+}

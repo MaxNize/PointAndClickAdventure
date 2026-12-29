@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "id": "tore",
+  "onEnter": [
+    { "type": "clearFlag", "flag": "tore.koffer" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.w19.verweis" } },
+      "then": [
+        { "type": "setFlag", "flag": "k2.w19.tor-offen" },
+        { "type": "walkTo", "x": 1400, "y": 620 },
+        { "type": "face", "facing": "back" },
+        {
+          "type": "if",
+          "cond": { "flag": "k2.gemeldet.fabula" },
+          "then": [
+            { "type": "startDialog", "dialog": "s4w19-tor-fabula" },
+            { "type": "startCutscene", "cutscene": "s4w19-hinaus-fabula" }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k2.gemeldet.redire" },
+              "then": [
+                { "type": "startDialog", "dialog": "s4w19-tor-redire" },
+                { "type": "startCutscene", "cutscene": "s4w19-hinaus-redire" }
+              ],
+              "else": [
+                { "type": "startDialog", "dialog": "s4w19-tor-fides" },
+                { "type": "startCutscene", "cutscene": "s4w19-hinaus-fides" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "inheritedParts": {
+    "tor-offen": { "visibleIf": { "flag": "k2.w19.tor-offen" } },
+    "tor-zu": { "visibleIf": { "not": { "flag": "k2.w19.tor-offen" } } },
+    "laterne-an": { "visibleIf": { "flag": "kapitel2.begonnen" } },
+    "koffer-da": { "visibleIf": { "all": [{ "flag": "k2.gemeldet.fides" }, { "not": { "flag": "k2.w19.hinaus" } }] } }
+  },
+  "hotspots": {
+    "hotspot-tor": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zu. Von innen sieht man keinen Unterschied." }],
+        "use": [{ "type": "say", "text": "Zu. Von innen sieht man keinen Unterschied." }],
+        "open": [{ "type": "say", "text": "Zu. Von innen sieht man keinen Unterschied." }]
+      }
+    },
+    "hotspot-inschrift": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "„Wer hinausgeht, nimmt nur sich selbst mit.“ Heute klingt das anders." }]
+      }
+    },
+    "hotspot-glocke": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Heute hat keiner geläutet." }],
+        "use": [{ "type": "say", "text": "Heute hat keiner geläutet." }]
+      }
+    },
+    "hotspot-pfoertnerluke": {
+      "verbs": { "look": [{ "type": "say", "text": "Dahinter schreibt jemand die Uhrzeit auf." }] }
+    },
+    "hotspot-laterne": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sie brennt am hellen Tag. Der Hausmeister war noch nicht hier." }]
+      }
+    },
+    "hotspot-hof": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zurück in die Akademie." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w19.verweis" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s4w20" },
+              { "type": "changeRoom", "room": "lehrsaal", "spawn": "zur-notenvergabe" }
+            ],
+            "else": [{ "type": "say", "text": "Ich bleibe, bis es vorbei ist." }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 1180,
+      "y": 330,
+      "facing": "right",
+      "walkTo": { "x": 1250, "y": 480 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er hat ein Blatt dabei." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Danke, Vita. Ordnung ist ein leises Geschäft.",
+            "speaker": "ordo-cera-kommunikator"
+          }
+        ]
+      }
+    },
+    {
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 1500,
+      "y": 360,
+      "facing": "front",
+      "walkTo": { "x": 1400, "y": 620 },
+      "visibleIf": { "all": [{ "flag": "k2.gemeldet.fabula" }, { "not": { "flag": "k2.w19.verweis" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Pergament. Sie trägt eine einzige Tasche." }],
+        "talk": [
+          { "type": "startDialog", "dialog": "s4w19-tor-fabula" },
+          { "type": "startCutscene", "cutscene": "s4w19-hinaus-fabula" }
+        ]
+      }
+    },
+    {
+      "character": "redire-cinis-der-kranke",
+      "x": 1500,
+      "y": 360,
+      "facing": "front",
+      "walkTo": { "x": 1400, "y": 620 },
+      "visibleIf": { "all": [{ "flag": "k2.gemeldet.redire" }, { "not": { "flag": "k2.w19.verweis" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Asche. Er hält ein Holzpferd." }],
+        "talk": [
+          { "type": "startDialog", "dialog": "s4w19-tor-redire" },
+          { "type": "startCutscene", "cutscene": "s4w19-hinaus-redire" }
+        ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 1500,
+      "y": 360,
+      "facing": "front",
+      "walkTo": { "x": 1400, "y": 620 },
+      "visibleIf": { "all": [{ "flag": "k2.gemeldet.fides" }, { "not": { "flag": "k2.w19.verweis" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zinn. Er sieht auf seine Schuhe." }],
+        "talk": [
+          { "type": "startDialog", "dialog": "s4w19-tor-fides" },
+          { "type": "startCutscene", "cutscene": "s4w19-hinaus-fides" }
+        ]
+      }
+    },
+    {
+      "character": "sanare-spina-heilkunde-professorin",
+      "x": 1720,
+      "y": 400,
+      "facing": "left",
+      "walkTo": { "x": 1600, "y": 500 },
+      "visibleIf": { "flag": "k2.gemeldet.redire" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Dorn. Sie hat die Arme verschränkt." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Er ist krank. Mehr sage ich heute nicht.",
+            "speaker": "sanare-spina-heilkunde-professorin"
+          }
+        ]
+      }
+    },
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 1720,
+      "y": 400,
+      "facing": "left",
+      "walkTo": { "x": 1600, "y": 500 },
+      "visibleIf": { "flag": "k2.gemeldet.fides" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eisen. Sie sieht zum Tor." }],
+        "talk": [
+          { "type": "say", "text": "Er kommt wieder. Das hat er gesagt.", "speaker": "audacia-ferrum-neue-freundin" }
+        ]
+      }
+    }
+  ]
+}

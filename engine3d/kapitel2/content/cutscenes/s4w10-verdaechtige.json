@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w10-verdaechtige",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "k2.w10.audacia" },
+          { "flag": "k2.w10.fides" },
+          { "flag": "k2.w10.fabula" },
+          { "not": { "flag": "k2.verdaechtige" } }
+        ]
+      },
+      "then": [
+        { "type": "setFlag", "flag": "k2.verdaechtige" },
+        { "type": "say", "text": "Einer schweigt. Einer hat aufgehört zu reden. Und eine redet sehr viel." }
+      ]
+    }
+  ]
+}

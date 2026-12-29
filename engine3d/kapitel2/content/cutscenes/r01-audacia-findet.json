@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-audacia-findet",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "not": { "any": [{ "flag": "k2.r01.fund-staub" }, { "flag": "k2.r01.weg-staub" }] } },
+      "then": [{ "type": "setFlag", "flag": "k2.r01.weg-staub" }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "not": { "any": [{ "flag": "k2.r01.fund-ticken" }, { "flag": "k2.r01.weg-ticken" }] } },
+          "then": [{ "type": "setFlag", "flag": "k2.r01.weg-ticken" }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "not": { "any": [{ "flag": "k2.r01.fund-schatten" }, { "flag": "k2.r01.weg-schatten" }] } },
+              "then": [{ "type": "setFlag", "flag": "k2.r01.weg-schatten" }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

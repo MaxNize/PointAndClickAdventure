@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "sprechprobe-ruhig",
+  "start": "eins",
+  "nodes": {
+    "eins": {
+      "lines": [{ "speaker": "kolben", "text": "Und so flüsterte der Held … Was fehlt?" }],
+      "options": [{ "id": "lauter", "text": "Lauter!", "next": "zwei" }]
+    },
+    "zwei": {
+      "lines": [{ "speaker": "kolben", "text": "UndSoRannteDerHeldDavon! Und jetzt?" }],
+      "options": [{ "id": "langsamer", "text": "Langsamer!", "end": true }]
+    }
+  }
+}

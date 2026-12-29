@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "zweite-kranke-person",
+  "name": "Weide",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#b8a79a",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

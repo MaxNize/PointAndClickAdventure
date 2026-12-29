@@ -1,5 +1,7 @@
 // Ordnet einen Pfad unter content/ seiner Dateiart zu (Asset-Vertrag: Verzeichnis). Der Ordner- bzw. Dateiname ist die ID.
 
+import { JSON_KIND_NAMES, JSON_KINDS, type JsonKind } from "./jsonKinds.ts";
+
 export type ContentFileKind =
   | "game"
   | "room"
@@ -14,11 +16,7 @@ export type ContentFileKind =
   | "itemIcon"
   | "prop"
   | "propSvg"
-  | "recipe"
-  | "counter"
-  | "scale"
-  | "book"
-  | "clock";
+  | JsonKind;
 
 export type ClassifiedPath =
   /**
@@ -54,11 +52,7 @@ const RULES: ReadonlyArray<[RegExp, ContentFileKind | "later"]> = [
   [new RegExp(`^${ITEM}/icon\\.svg$`), "itemIcon"],
   [new RegExp(`^${PROP}/prop\\.json$`), "prop"],
   [new RegExp(`^${PROP}/prop\\.svg$`), "propSvg"],
-  [new RegExp(`^content/recipes/${SEG}\\.json$`), "recipe"],
-  [new RegExp(`^content/counters/${SEG}\\.json$`), "counter"],
-  [new RegExp(`^content/scales/${SEG}\\.json$`), "scale"],
-  [new RegExp(`^content/books/${SEG}\\.json$`), "book"],
-  [new RegExp(`^content/clocks/${SEG}\\.json$`), "clock"],
+  ...JSON_KIND_NAMES.map((kind): [RegExp, JsonKind] => [new RegExp(`^content/${JSON_KINDS[kind]}/${SEG}\\.json$`), kind]),
   [/^content\/walkthrough\.json$/, "later"],
   [/^content\/states\/(manual\/)?[^/]+\.json$/, "later"],
 ];

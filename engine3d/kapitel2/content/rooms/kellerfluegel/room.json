@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "id": "kellerfluegel",
+  "name": "Kellerflügel",
+  "walkable": { "outer": [[170, 240], [1630, 240], [1630, 1480], [170, 1480]] },
+  "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1480, "scale": 1 } },
+  "spawns": { "start": { "x": 420, "y": 1250, "facing": "back" } },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "zeit.s4w7" },
+          { "not": { "flag": "k2.r07.begonnen" } },
+          { "not": { "flag": "k2.r07.geloest" } }
+        ]
+      },
+      "then": [{ "type": "startCutscene", "cutscene": "r07-beginn" }]
+    }
+  ],
+  "parts": {
+    "keller-nische": { "visibleIf": { "flag": "k2.r07.umkehr" } },
+    "keller-tuer": { "visibleIf": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] } }
+  },
+  "hotspots": {
+    "hotspot-muendung-links": {
+      "name": "Gang links",
+      "walkTo": { "x": 300, "y": 260 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.kreuzung-1" },
+            "then": [{ "type": "say", "text": "„tapp, tapp, tapp“. Laut." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r07.kreuzung-2" },
+                "then": [{ "type": "say", "text": "„plitsch, plitsch“. Deutlich." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r07.kreuzung-3" },
+                    "then": [{ "type": "say", "text": "„tapp, tapp“. Leise." }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r07.kreuzung-4" },
+                        "then": [{ "type": "say", "text": "„klirr“. Deutlich." }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k2.r07.horcht" },
+                            "then": [{ "type": "say", "text": "Es riecht nach Kupfer. Nur kurz." }],
+                            "else": [{ "type": "say", "text": "Schwarz. Nichts zu hören." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "exit": {
+        "room": "halle",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.kreuzung-1" },
+            "then": [{ "type": "startCutscene", "cutscene": "r07-kreuzung-2" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r07.kreuzung-4" },
+                "then": [{ "type": "startCutscene", "cutscene": "r07-horcht" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.kreuzung-3" }] },
+                    "then": [{ "type": "startCutscene", "cutscene": "r07-sackgasse" }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r07.umkehr" },
+                        "then": [
+                          { "type": "say", "text": "Zu weit. Bis dahin hat er uns." },
+                          { "type": "startCutscene", "cutscene": "r07-handlung" }
+                        ],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k2.r07.horcht" },
+                            "then": [{ "type": "say", "text": "Er steht noch da. Erst muss er weg." }],
+                            "else": [{ "type": "say", "text": "Da ist er nicht hin." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [{ "type": "startCutscene", "cutscene": "r07-leuchtstein" }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r07-splitter-eigen" }]
+      }
+    },
+    "hotspot-muendung-mitte": {
+      "name": "Gang geradeaus",
+      "walkTo": { "x": 900, "y": 260 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.kreuzung-1" },
+            "then": [{ "type": "say", "text": "„plitsch“. Leise." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r07.kreuzung-2" },
+                "then": [{ "type": "say", "text": "„schhh“. Leise." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r07.kreuzung-3" },
+                    "then": [{ "type": "say", "text": "„tapp, tapp“. Laut." }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r07.kreuzung-4" },
+                        "then": [{ "type": "say", "text": "„huuuu“. Deutlich." }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k2.r07.kommt" },
+                            "then": [{ "type": "say", "text": "Von dort kommt er. Mit jedem Schritt lauter." }],
+                            "else": [{ "type": "say", "text": "Schwarz. Nichts zu hören." }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "exit": {
+        "room": "halle",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.kreuzung-3" },
+            "then": [{ "type": "startCutscene", "cutscene": "r07-umkehr" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "any": [
+                    { "flag": "k2.r07.kreuzung-1" },
+                    { "flag": "k2.r07.kreuzung-2" },
+                    { "flag": "k2.r07.kreuzung-4" }
+                  ]
+                },
+                "then": [{ "type": "startCutscene", "cutscene": "r07-sackgasse" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r07.umkehr" },
+                    "then": [
+                      { "type": "say", "text": "Zu weit. Bis dahin hat er uns." },
+                      { "type": "startCutscene", "cutscene": "r07-handlung" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r07.horcht" },
+                        "then": [{ "type": "say", "text": "Er steht noch da. Erst muss er weg." }],
+                        "else": [{ "type": "say", "text": "Da ist er nicht hin." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [{ "type": "startCutscene", "cutscene": "r07-leuchtstein" }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r07-splitter-eigen" }]
+      }
+    },
+    "hotspot-muendung-rechts": {
+      "name": "Gang rechts",
+      "walkTo": { "x": 1500, "y": 260 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.kreuzung-1" },
+            "then": [{ "type": "say", "text": "„huuu“. Leise." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r07.kreuzung-2" },
+                "then": [{ "type": "say", "text": "„klirr, klirr“. Laut." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r07.kreuzung-3" },
+                    "then": [{ "type": "say", "text": "„plitsch“. Deutlich." }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r07.kreuzung-4" },
+                        "then": [{ "type": "say", "text": "„klirr“. Leise." }],
+                        "else": [{ "type": "say", "text": "Schwarz. Nichts zu hören." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "exit": {
+        "room": "halle",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.kreuzung-2" },
+            "then": [{ "type": "startCutscene", "cutscene": "r07-kreuzung-3" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "any": [
+                    { "flag": "k2.r07.kreuzung-1" },
+                    { "flag": "k2.r07.kreuzung-3" },
+                    { "flag": "k2.r07.kreuzung-4" }
+                  ]
+                },
+                "then": [{ "type": "startCutscene", "cutscene": "r07-sackgasse" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r07.umkehr" },
+                    "then": [
+                      { "type": "say", "text": "Zu weit. Bis dahin hat er uns." },
+                      { "type": "startCutscene", "cutscene": "r07-handlung" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r07.horcht" },
+                        "then": [{ "type": "say", "text": "Er steht noch da. Erst muss er weg." }],
+                        "else": [{ "type": "say", "text": "Da ist er nicht hin." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [{ "type": "startCutscene", "cutscene": "r07-leuchtstein" }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r07-splitter-eigen" }]
+      }
+    },
+    "hotspot-nische": {
+      "name": "Nische",
+      "visibleIf": { "flag": "k2.r07.umkehr" },
+      "walkTo": { "x": 1600, "y": 900 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine Nische. Davor liegt Mondlicht auf dem Boden, dahinter nichts." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.in-nische" },
+            "then": [
+              { "type": "say", "text": "Zu viel Mond. So sieht er uns noch." },
+              { "type": "startCutscene", "cutscene": "r07-handlung" }
+            ],
+            "else": [{ "type": "startCutscene", "cutscene": "r07-nische" }]
+          }
+        ]
+      },
+      "useItem": {
+        "schattentinktur": [{ "type": "startCutscene", "cutscene": "r07-tinktur" }],
+        "leuchtstein": [{ "type": "startCutscene", "cutscene": "r07-leuchtstein" }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r07-splitter-eigen" }]
+      }
+    },
+    "hotspot-mondlicht": {
+      "name": "Mondlicht",
+      "visibleIf": { "flag": "k2.r07.umkehr" },
+      "walkTo": { "x": 1350, "y": 1000 },
+      "facing": "right",
+      "verbs": { "look": [{ "type": "say", "text": "Ein Schacht nach oben. Der Mond passt gerade so hinein." }] }
+    },
+    "hotspot-tuer": {
+      "name": "Letzte Tür",
+      "visibleIf": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] },
+      "walkTo": { "x": 230, "y": 900 },
+      "facing": "left",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.tuer" },
+            "then": [{ "type": "say", "text": "Eine Tür. Darunter kein Licht. Aber jemand redet." }],
+            "else": [{ "type": "say", "text": "Jetzt ist es still dahinter." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.tuer" },
+            "then": [{ "type": "startCutscene", "cutscene": "r07-tuer" }],
+            "else": [{ "type": "say", "text": "Komm weg hier. Das reicht für heute." }]
+          }
+        ],
+        "open": [{ "type": "say", "text": "Nicht aufmachen.", "speaker": "regina-aurum-zimmerpartnerin" }]
+      },
+      "exit": {
+        "room": "halle",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.tuer" },
+            "then": [{ "type": "startCutscene", "cutscene": "r07-tuer" }],
+            "else": [{ "type": "say", "text": "Komm weg hier. Das reicht für heute." }]
+          }
+        ]
+      }
+    },
+    "hotspot-eimer-seite": {
+      "name": "Eimer im Seitengang",
+      "walkTo": { "x": 560, "y": 900 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.horcht" },
+            "then": [{ "type": "startCutscene", "cutscene": "r07-eimer-seite" }],
+            "else": [{ "type": "say", "text": "Lieber nicht anstoßen. Das klingt hier unten weit." }]
+          }
+        ]
+      }
+    },
+    "hotspot-eimer-vorn": {
+      "name": "Eimer weiter hinten",
+      "walkTo": { "x": 900, "y": 900 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.horcht" },
+            "then": [{ "type": "startCutscene", "cutscene": "r07-eimer-vorn" }],
+            "else": [{ "type": "say", "text": "Lieber nicht anstoßen. Das klingt hier unten weit." }]
+          }
+        ]
+      }
+    },
+    "hotspot-eimer-nah": {
+      "name": "Eimer neben uns",
+      "walkTo": { "x": 800, "y": 1180 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.horcht" },
+            "then": [{ "type": "startCutscene", "cutscene": "r07-eimer-nah" }],
+            "else": [{ "type": "say", "text": "Lieber nicht anstoßen. Das klingt hier unten weit." }]
+          }
+        ]
+      }
+    },
+    "hotspot-wand": {
+      "name": "Nasse Wand",
+      "walkTo": { "x": 1190, "y": 330 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Nasser Stein. Eine Rille läuft daran entlang, so hoch wie eine Hand." }]
+      }
+    },
+    "hotspot-boden": {
+      "name": "Glatte Stelle",
+      "walkTo": { "x": 900, "y": 1000 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Glatt. In der Mitte sogar noch glatter. Hier geht jemand oft." }]
+      }
+    },
+    "hotspot-treppe": {
+      "name": "Treppe hinauf",
+      "walkTo": { "x": 330, "y": 1330 },
+      "facing": "front",
+      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinauf in die Halle." }] },
+      "exit": {
+        "room": "halle",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.geloest" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s4w9" },
+              { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
+            ],
+            "else": [{ "type": "say", "text": "Zurück? Jetzt? Nein.", "speaker": "regina-aurum-zimmerpartnerin" }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 1610,
+      "y": 1040,
+      "facing": "left",
+      "walkTo": { "x": 1500, "y": 1040 },
+      "visibleIf": { "flag": "k2.r07.in-nische" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Ihre Hand ist kalt." }],
+        "talk": [{ "type": "say", "text": "Ich bin hier. Glaube ich.", "speaker": "regina-aurum-zimmerpartnerin" }]
+      },
+      "give": {
+        "schattentinktur": [{ "type": "startCutscene", "cutscene": "r07-tinktur" }],
+        "leuchtstein": [{ "type": "startCutscene", "cutscene": "r07-leuchtstein" }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r07-splitter-eigen" }]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 620,
+      "y": 1240,
+      "facing": "back",
+      "walkTo": { "x": 700, "y": 1300 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Ihre Hand ist kalt." }],
+        "talk": [{ "type": "say", "text": "Ich bin hier. Glaube ich.", "speaker": "regina-aurum-zimmerpartnerin" }]
+      },
+      "give": {
+        "schattentinktur": [{ "type": "startCutscene", "cutscene": "r07-tinktur" }],
+        "leuchtstein": [{ "type": "startCutscene", "cutscene": "r07-leuchtstein" }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r07-splitter-eigen" }]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1180,
+      "y": 480,
+      "facing": "right",
+      "walkTo": { "x": 1050, "y": 800 },
+      "visibleIf": { "flag": "k2.r07.horcht" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Ohne Lampe." }],
+        "talk": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 900,
+      "y": 270,
+      "facing": "front",
+      "walkTo": { "x": 900, "y": 500 },
+      "visibleIf": { "flag": "k2.r07.hausmeister" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Ohne Lampe." }],
+        "talk": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": -110,
+      "y": 900,
+      "facing": "left",
+      "walkTo": { "x": 230, "y": 900 },
+      "visibleIf": { "flag": "k2.r07.nah" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Ohne Lampe." }],
+        "talk": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    }
+  ]
+}

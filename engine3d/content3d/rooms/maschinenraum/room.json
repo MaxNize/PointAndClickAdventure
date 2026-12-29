@@ -175,6 +175,18 @@
       "walkTo": { "x": 1690, "y": 380 },
       "facing": "back",
       "verbs": {
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "round.probegang.step.1" },
+            "then": [],
+            "else": [
+              { "type": "say", "text": "Ein Knopf: „Rundgang anfordern. Jeder Druck ist ein Schritt.“" },
+              { "type": "startTask", "round": "probegang", "task": "lampe" }
+            ]
+          },
+          { "type": "stepRound", "round": "probegang" }
+        ],
         "look": [
           {
             "type": "say",
@@ -480,6 +492,20 @@
       "walkTo": { "x": 1460, "y": 430 },
       "facing": "back",
       "verbs": {
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "board.schautafel.solved" },
+            "then": [
+              { "type": "say", "text": "Ich mische die Karten noch einmal." },
+              { "type": "resetBoard", "board": "schautafel" }
+            ],
+            "else": [
+              { "type": "say", "text": "Unten hängen drei lose Karten. Jemand will wissen, in welcher Reihenfolge." }
+            ]
+          },
+          { "type": "openBoard", "board": "schautafel" }
+        ],
         "look": [
           {
             "type": "say",

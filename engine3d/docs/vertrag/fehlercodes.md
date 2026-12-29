@@ -30,7 +30,7 @@ Schritte `inhalt` und `room3d`, Regeln in [README.md](README.md#ein-ordner-je-sp
 | `pages.base-invalid` | `BASE_PATH` ist kein Pfad einer Webadresse. In Git Bash ohne Schrägstrich am Anfang schreiben |
 | `pages.files-missing`, `pages.content-invalid`, `pages.game-unsupported` | Die Auslieferung (`npm run auslieferung`) bricht ab: Modell oder Licht fehlt oder ist nur ein Verweis von Git LFS, der Inhalt hat Fehler, oder das Spiel hat eine Figurenwahl |
 | `game.folder-missing` | Das Spiel hat noch keinen Ordner für seinen Inhalt |
-| `game.layer-loop`, `game.layer-depth`, `layer.invalid`, `layer.file-duplicate`, `layer.part-unknown`, `layer.shape-fixed`, `layer.verbs-differ`, `game.base-light`, `room3d.extra-only`, `room3d.extra-part`, `room3d.extra-node` | Regeln der [Schicht](schicht.md) verletzt: Spiele liegen im Kreis übereinander (`layer-loop`) oder mehr als drei (`layer-depth`), `schicht.json` oder Startraum falsch, im Anfang fehlt das Flag der Schicht darunter (`layer.invalid`), Datei oder Name doppelt, ein geerbtes Raumteil gibt es nicht (`part-unknown`), Form eines Raums oder Hotspots geändert, andere Verben, Datei zum gebackenen Licht. Oder eine [Beigabe](schicht.md#beigaben) steht außerhalb einer Schicht, hängt nicht ganz an Raumteilen der Schicht (`extra-part`) oder ändert etwas, das nicht zu ihr gehört (`extra-node`) |
+| `game.layer-loop`, `game.layer-depth`, `layer.invalid`, `layer.file-duplicate`, `layer.part-unknown`, `layer.shape-fixed`, `layer.verbs-differ`, `game.base-light`, `room3d.extra-only`, `room3d.extra-part`, `room3d.extra-node` | Regeln der [Schicht](schicht.md) verletzt: Spiele liegen im Kreis übereinander (`layer-loop`) oder mehr als vier (`layer-depth`), `schicht.json` oder Startraum falsch, im Anfang fehlt das Flag einer Schicht darunter (`layer.invalid`), Datei oder Name doppelt, ein geerbtes Raumteil gibt es nicht (`part-unknown`), Form eines Raums oder Hotspots geändert, andere Verben, Datei zum gebackenen Licht. Oder eine [Beigabe](schicht.md#beigaben) steht außerhalb einer Schicht, hängt nicht ganz an Raumteilen der Schicht (`extra-part`) oder ändert etwas, das nicht zu ihr gehört (`extra-node`) |
 
 ## Prüfung: Asset
 
@@ -162,7 +162,8 @@ Schritt `room3d`, Regeln in [szene.md](szene.md).
 
 | Code | Bedeutung |
 |---|---|
-| `room3d.scenes-only` | `scenes` oder `gives` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
+| `room3d.board-look` | Ein Eintrag unter `boards` in `szenen.json` passt nicht zum Brett, zu den Ansichten des Raums oder zu den Knoten des Modells ([Brett](brett.md)) |
+| `room3d.scenes-only` | `scenes`, `gives` oder `boards` stehen außerhalb von `szenen.json`, oder dort steht etwas, das sie nicht enthalten darf |
 | `scene.unknown` | Sequenz oder Gespräch dieses Namens gibt es nicht, oder `on` passt nicht |
 | `scene.nested` | Eine Sequenz oder ein Gespräch mit Szene startet etwas, das selbst eine Szene hat |
 | `scene.camera-missing` | Die Ansicht gibt es im Raum nicht |

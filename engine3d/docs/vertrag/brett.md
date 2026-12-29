@@ -1,0 +1,71 @@
+# Brett im Raum
+
+Ein [Brett](../../../docs/architektur/asset-vertrag/brett.md) zeigt das Spiel als Papierstreifen über dem Raum. Mit einem Eintrag unter `boards` in `world3d/<raum>/szenen.json` liegt es stattdessen als echte Dinge auf einem Tisch (FA-E-62). Regeln, Befehle und Flags bleiben die des Kerns, hier steht nur das Bild. Die Datei zählt nicht zum gebackenen Licht.
+
+## Beispiel
+
+```json szenen
+{
+  "schemaVersion": 1,
+  "boards": {
+    "ablage": {
+      "asset": "ablage-stuecke",
+      "position": [2, 0.8, 1.5],
+      "camera": "tisch-nah",
+      "when": { "hasItem": "zettel" },
+      "mat": { "node": "part:unterlage", "size": [0.49, 0.32], "round": 0.03, "thick": 0.0095 },
+      "column": { "foot": 0.05, "empty": 0.046, "wide": 0.037 },
+      "pieces": {
+        "links": { "node": "part:stueck-links", "long": 0.046, "at": [-0.13, 0], "turned": 3, "outline": [[0, -0.013, 0, 0.013, 0.01]] },
+        "rechts": { "node": "part:stueck-rechts", "long": 0.046, "at": [0.13, 0], "outline": [[0, -0.013, 0, 0.013, 0.01]] }
+      },
+      "glue": { "seams": ["part:naht-1"] }
+    }
+  }
+}
+```
+
+Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x` nach rechts, `z` zum Betrachter.
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `asset` | ja | Modell mit Stücken, Unterlage und Leim. Es steht nicht unter `assets` in `base.json`. Jedes Stück liegt flach auf 0, mit dem Ursprung in seiner Mitte. Die Materialien heißen `messing` (Stücke) und `leder` (Unterlage) |
+| `position` | ja | Mitte der Unterlage im Raum |
+| `camera` | ja | Ansicht aus `cameras`, steil von oben |
+| `when` | ja | Weggelegte Stücke bleiben auf dem Tisch, solange diese Bedingung gilt. Die Unterlage liegt immer da |
+| `mat` | ja | `node`, `size` (Breite, Tiefe), `round` (Radius der Ecken), `thick` (Dicke). Freiwillig `carries`: Teile des Raums, die auf der Unterlage liegen und um die Dicke höher rücken |
+| `column` | ja | Die Plätze bilden eine Säule, der erste liegt oben. `foot`: Unterkante des letzten, `empty`: Länge eines leeren Platzes, `wide`: Breite. Ein belegter Platz ist so lang wie sein Stück |
+| `pieces.<stück>` | je Stück | `node`, `long` (Länge auf dem Platz), `at` (Ort am Anfang), `outline` (1 bis 6 Strecken `[x1, y1, x2, y2, radius]` für den Schatten, `y` zeigt vom Betrachter weg) |
+| `pieces.<stück>.turned` | nein | Um so viele Drehschritte liegt das Stück verdreht, wenn das Brett 0 zählt |
+| `glue` | nein | Nach dem Bestätigen klebt alles zusammen, `seams`: Leim je Fuge, von oben nach unten |
+
+**Verdreht beginnen:** Im Kern beginnt jedes Stück mit 0 Drehschritten. Soll es am Anfang verdreht liegen, nimm `turned`, und in `solution` des Bretts so viele Schritte, dass beides zusammen eine volle Umdrehung ergibt.
+
+**Reihenfolge der Stücke:** `Tab` und die Papierstreifen gehen die Stücke so durch, wie `pieces` im Brett sie nennt. Diese Reihenfolge darf nicht die der Plätze sein, auch nicht rückwärts. Ein Test prüft das für alle Bretter.
+
+**Karte zum Wegplanen:** Ein Brett mit [`rule: "plan"`](../../../docs/architektur/asset-vertrag/brett.md#karte-zum-wegplanen) liegt genauso im Raum (FA-E-74). `pieces` nennt alle Stücke, auch die mit Bedingung: Wer nicht zur Wahl steht, fehlt samt Schatten. `Tab` geht die Stücke nach ihrem Namen durch. Ihre Orte (`at`) wählst du selbst, sie dürfen nicht zeigen, wer wohin gehört. `glue` und `turned` gibt es hier nicht. Namen der Stationen (`places[].text`) sieht man auf dem Tisch nicht. Eine Karte mit Namen bleibt deshalb bei den Papierstreifen, ein Eintrag hier ist ein Fehler. Nach dem Losgehen bleiben die Stücke liegen, solange `when` gilt.
+
+**Zeit für den Leim:** Er braucht 4 Sekunden, dann schneidet die Kamera zurück. So lange wartet der Kern: `solved` beginnt mit `{ "type": "wait", "ms": 4000 }`, bei `after: "end"` auch `wrong`, und mit `limit` immer `limit.effects`. Danach nehmen die Effekte die Stücke weg, und der Raum zeigt sein Ergebnis. Lag etwas falsch, zieht der Leim es krumm.
+
+## Bedienung
+
+| Handlung | Maus | Tasten |
+|---|---|---|
+| Nehmen und ablegen | ziehen, oder klicken und noch einmal klicken | `Tab` wählt, Eingabe nimmt und legt ab |
+| Führen | Maus | Pfeile, über die Plätze und zur Seite |
+| Drehen | Mausrad oder Rechtsklick | `Q` und `E` |
+| Bestätigen, weglegen | Knöpfe | `Tab` zum Knopf, `Esc` legt weg |
+
+- Der Knopf zum Bestätigen heißt wie `confirm` des Bretts und ist gesperrt, solange ein Stück fehlt. Auf einer Karte heißt er wie `go` und ist nie gesperrt.
+- Passt ein Stück auf einer Karte nicht, kehrt es zurück, und sein Satz steht mit dem Namen davor über den Knöpfen, bis man wieder eines nimmt.
+- Sätze am offenen Brett stehen als Zeile über den Knöpfen, Klick oder Eingabe beendet sie.
+- Alles rastet gleich ein. Weder Bild noch Klang noch der Text für Vorleser sagt, ob es stimmt.
+- Wo ein loses Stück liegt, merkt sich das Spiel nur bis zum Laden. Plätze und Drehungen stehen im Spielstand.
+- Lädt das Modell nicht, erscheinen die Papierstreifen.
+
+## Regeln
+
+| Regel | Code |
+|---|---|
+| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim. Eine Karte hat kein `glue` und keine Namen (`text`) an ihren Plätzen | `room3d.board-look` |
+| `boards` steht nur in `szenen.json` | `room3d.scenes-only` |

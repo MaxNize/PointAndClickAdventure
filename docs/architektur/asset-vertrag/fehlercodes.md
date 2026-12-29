@@ -2,16 +2,15 @@
 
 Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 
-
 | Code | Bedeutung |
 |---|---|
 | `content.schema` | Datei verletzt das Zod-Schema (Detail nennt Feld und Erwartung) |
 | `content.id-mismatch` | `id` weicht vom Ordner- oder Dateinamen ab |
 | `content.unknown-file` | Datei passt nicht ins Verzeichnisschema |
-| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
+| `content.ref-missing` | Verweis auf eine nicht vorhandene ID, auch wenn kein Raum alle Klickziele (`at`) eines Bretts hat (FA-E-68), oder eine Figur einer Schrittrunde keinen Eintrag in deren Raum (FA-E-71), zur Laufzeit z. B. `changeRoom` auf einen Raum ohne Dateien oder einen fehlenden Spawn (FA-E-16), im Entwicklungs-Build `?cutscene=<id>` mit unbekannter Sequenz (FA-DEV-14) oder `?dialog=<id>&node=<knoten>` mit unbekanntem Dialog oder Knoten (FA-DEV-13), sichtbar im DEV-Overlay |
 | `content.animation-missing` | `playAnimation` nennt eine Animation, die `animations.json` der Figur (ohne `character`: der Spielfigur) nicht hat. Dieselbe Prüfung zur Laufzeit meldet `effect.animation-unknown` (NF-V-01) |
 | `content.flag-never-set` | Flag wird gelesen, aber nirgends gesetzt |
-| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.`, `scale.` oder `clock.` beginnt. Diese Flags führt nur die Engine (FA-E-69, FA-E-67, FA-E-65). Ausnahme: `start.flags` in `schicht.json` |
+| `content.flag-reserved` | `setFlag` oder `clearFlag` auf ein Flag, das mit `counter.`, `scale.`, `clock.`, `board.`, `round.` oder `timing.` beginnt. Diese Flags führt nur die Engine (FA-E-69, FA-E-67, FA-E-65, FA-E-68, FA-E-71, FA-E-63). Ausnahme: `start.flags` in `schicht.json` |
 | `content.dir-missing` | Gate-Lauf: `demo/` fehlt oder ist leer, dann prüft `make ci` keine Inhalte (NF-V-01). `content/` darf fehlen, der Schritt meldet es als übersprungen |
 | `content.game-missing` | `content/game.json` fehlt |
 | `content.json-invalid` | Datei ist kein gültiges JSON |
@@ -82,6 +81,20 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `book.start-missing` | `start` eines lesbaren Buchs ist keine seiner Seiten (FA-E-78) |
 | `book.page-duplicate` | Eine Seitenzahl (`label`) kommt in einem lesbaren Buch mehrmals vor (FA-E-78) |
 | `clock.never-stopped` | Warnung: Eine Sanduhr wird gestartet, aber nirgends mit `stopClock` angehalten. Sie liefe immer ab. Zählt nicht als Fehler (FA-E-65) |
+| `board.solution-invalid` | Plätze und Lösung eines Bretts passen nicht zusammen: Platz oder Stück unbekannt, Platz-`id` doppelt, ein Stück auf mehreren Plätzen oder `turn` nicht kleiner als `turns` (FA-E-62, FA-E-68). Auf einer Karte (`rule: "plan"`): Platz oder Stück unbekannt oder doppelt, ein Platz fehlt in `taken` oder `empty`, ein Satz in `refusedAt`, der nie käme, eine Kennung nur aus Ziffern, ein Stück ohne passenden Platz, zwei Plätze für nur dasselbe eine Stück, fehlende oder gleiche Namen (`text`) oder ein `resetBoard` oder `openBoard` derselben Karte in ihren Folgen (FA-E-74) |
+| `board.effect-inside` | `needs.else` eines Bretts oder `wrong` ohne `after: "end"` enthält einen Effekt, der bei offenem Brett nicht geht. Erlaubt sind `say`, `wait`, `setFlag`, `clearFlag`, `face`, `playAnimation` und `if` (FA-E-68) |
+| `board.in-scene`, `timing.in-scene` | `openBoard` oder `startTiming` in einem Gespräch oder einer Zwischensequenz, auch über „angekommen“ eines Zählers, die Folgen einer Schrittrunde oder die Listen einer Waage und über einen Raumwechsel in der Sequenz (`onEnter` des Zielraums, dort steht dann die Meldung). Es gehört in die Liste dahinter (FA-E-68, FA-E-63) |
+| `board.incomplete` | Laufzeit: `confirmBoard`, solange auf dem Brett noch etwas fehlt. Kein Fehler wird gezählt, und die Meldung sagt nicht, was fehlt (FA-E-62) |
+| `board.piece-unknown` | Laufzeit: `place` oder `turnPiece` mit einem Stück, das das offene Brett nicht hat oder das auf einer Karte nicht zur Wahl steht (FA-E-74). Der Zustand bleibt unverändert (FA-E-68) |
+| `board.place-unknown` | Laufzeit: `place` auf einen Platz, den das offene Brett nicht hat. Der Zustand bleibt unverändert (FA-E-68) |
+| `round.task-unknown` | `startTask` mit einer Aufgabe, die die Schrittrunde nicht hat. Zur Laufzeit läuft die Liste weiter (FA-E-71, FA-E-72) |
+| `round.task-misplaced` | Aufgabe eines Rundgangs an einem unbekannten Punkt oder am Ziel, oder ein Punkt kommt in `path` mehrmals vor (FA-E-72) |
+| `round.task-id-numeric` | Kennung einer Aufgabe nur aus Ziffern. JSON ordnet solche Schlüssel um, dann gilt die Reihenfolge der Datei nicht (FA-E-71, FA-E-72) |
+| `round.unreachable` | Kein Fußweg vom Ausgangsplatz über alle Punkte eines Rundgangs, oder von einem Posten zu einer Aufgabe (FA-E-71, FA-E-72) |
+| `round.figure-invalid` | Figur einer Schrittrunde sitzt an ihrem Ausgangsplatz (`rest`), steht mehrmals in `figures` oder gehört im selben Raum zu einer zweiten Runde oder einem Handlungszähler (FA-E-71, FA-E-72) |
+| `round.spawn-in-zone` | Ein Spawn des Raums liegt im Kreis eines Wächters. Die Spielfigur wäre gleich nach dem Betreten entdeckt (FA-E-71) |
+| `round.reset-stays` | „Entdeckt“ (`spotted`) setzt die eigene Runde zurück, ohne den Raum zu wechseln. Die Spielfigur stünde noch im Kreis und wäre sofort wieder entdeckt. Zwischensequenzen und Gespräche, die `spotted` startet, zählen mit (FA-E-71) |
+| `round.look-steps` | `stepRound` unter dem Verb `look`. Ansehen ist frei (FA-E-71, FA-E-72) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -107,6 +120,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `command.verb-unknown` | Laufzeit: `interact` mit einem Verb, das am Ziel nicht definiert ist (FA-E-06) |
 | `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |
 | `command.book-closed` | Laufzeit: `turnPage` oder `closeBook` ohne offenes Buch. Der Zustand bleibt unverändert (FA-E-78) |
+| `command.board-closed` | Laufzeit: `place`, `turnPiece`, `confirmBoard` oder `closeBoard` ohne offenes Brett. Der Zustand bleibt unverändert (FA-E-68) |
+| `command.timing-closed` | Laufzeit: `hit`, `call`, `calmTiming` oder `recueTiming` ohne offenes Zeitspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64) |
 | `command.option-unknown` | Laufzeit: `choose` mit einer Option, die der offene Dialog gerade nicht anbietet (unbekannt, Bedingung nicht erfüllt oder Zeilen laufen noch). Der Zustand bleibt unverändert (FA-E-19) |
 | `command.option-locked` | Laufzeit: `choose` mit einer Option, die gerade zu sehen, aber gesperrt ist (`lockedIf` erfüllt). Der Zustand bleibt unverändert (FA-E-46) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
@@ -124,6 +139,14 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.scale-missing` | Laufzeit: `putOn`, `takeOff` oder `clearScale` mit einer Waage, die es nicht gibt. Die Liste läuft weiter (FA-E-67) |
 | `effect.book-missing` | Laufzeit: `openBook` mit einem Buch, das es nicht gibt. Die Liste läuft weiter (FA-E-78) |
 | `effect.clock-missing` | Laufzeit: `startClock` oder `stopClock` mit einer Sanduhr, die es nicht gibt. Die Liste läuft weiter (FA-E-65) |
+| `effect.board-missing` | Laufzeit: `openBoard` oder `resetBoard` mit einem Brett, das es nicht gibt. Die Liste läuft weiter (FA-E-68) |
+| `effect.board-open` | Laufzeit: `openBoard`, solange schon ein Brett offen ist. Die Liste läuft weiter (FA-E-68) |
+| `effect.round-missing` | Laufzeit: `startTask`, `stepRound` oder `resetRound` mit einer Schrittrunde, die es nicht gibt. Die Liste läuft weiter (FA-E-71, FA-E-72) |
+| `effect.timing-missing`, `effect.timing-open` | Laufzeit: `startTiming` mit einem Zeitspiel, das es nicht gibt, oder solange schon eines offen ist. Die Liste läuft weiter (FA-E-63, FA-E-64) |
+| `timing.kind-mismatch` | Laufzeit: `hit` in einem Rufspiel oder `call` in einem Taktspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64) |
+| `timing.effect-inside` | Eine Liste, die bei offenem Zeitspiel läuft, enthält einen Effekt, der dann nicht geht. Erlaubt sind dieselben wie am Brett (`board.effect-inside`). Nur `solved` ganz oben darf alles (FA-E-63, FA-E-64) |
+| `timing.calm-missing` | Der Knoten einer Runde fehlt im Gespräch der ruhigen Fassung (FA-E-85) |
+| `timing.call-unknown` | Der Ruf einer Runde steht nicht in `calls`, oder eine Kennung kommt dort doppelt vor. Laufzeit: `call` mit einem Ruf, den das offene Zeitspiel nicht hat. Der Zustand bleibt unverändert (FA-E-64) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
@@ -134,7 +157,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |
 | `state.unknown` | Zustands-ID unbekannt (FA-DEV-04) |
-| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, offenes Buch, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
+| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, offenes Buch, Brett oder Zeitspiel, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
 | `load.busy` | Laufzeit: `load` außerhalb des Ruhezustands. Nichts ändert sich, ein Anlaufweg läuft weiter (NF-V-03) |
 | `load.missing` | Laufzeit: `load` ohne gespeicherten Spielstand (NF-V-03) |
 | `load.failed` | Laufzeit: Der Speicherplatz lässt sich nicht lesen, z. B. `localStorage` gesperrt (NF-V-03) |

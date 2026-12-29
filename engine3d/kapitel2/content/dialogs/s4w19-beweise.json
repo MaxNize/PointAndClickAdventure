@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-beweise",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Erzähl. Alles, der Reihe nach." }],
+      "options": [
+        {
+          "id": "liste",
+          "text": "Die Krankenliste.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.liste" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "liste"
+        },
+        {
+          "id": "zettel",
+          "text": "Was Fides gesagt hat.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.zettel" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "zettel"
+        },
+        {
+          "id": "buch",
+          "text": "Das Geschichtsbuch.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.buch" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "buch"
+        },
+        {
+          "id": "gebetstag",
+          "text": "Der Gebetstag.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.gebetstag" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "gebetstag"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": {
+            "all": [
+              { "flag": "k2.w19.liste" },
+              { "flag": "k2.w19.zettel" },
+              { "flag": "k2.w19.buch" },
+              { "flag": "k2.w19.gebetstag" }
+            ]
+          },
+          "effects": [{ "type": "clearFlag", "flag": "k2.w19.nochmal" }],
+          "end": true
+        },
+        {
+          "id": "fertig-zu-frueh",
+          "text": "Das ist alles.",
+          "if": {
+            "not": {
+              "all": [
+                { "flag": "k2.w19.liste" },
+                { "flag": "k2.w19.zettel" },
+                { "flag": "k2.w19.buch" },
+                { "flag": "k2.w19.gebetstag" }
+              ]
+            }
+          },
+          "next": "fehlt"
+        }
+      ]
+    },
+    "liste": {
+      "lines": [
+        { "speaker": "player", "text": "Redire Cinis, aus dem Krankenflügel. Er spricht nicht. Aber er hat geweint." },
+        { "speaker": "ordo-cera-kommunikator", "text": "Geweint. Wie viele Tränen?" }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k2.w19.liste" }],
+      "options": [
+        {
+          "id": "liste",
+          "text": "Die Krankenliste.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.liste" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "liste"
+        },
+        {
+          "id": "zettel",
+          "text": "Was Fides gesagt hat.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.zettel" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "zettel"
+        },
+        {
+          "id": "buch",
+          "text": "Das Geschichtsbuch.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.buch" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "buch"
+        },
+        {
+          "id": "gebetstag",
+          "text": "Der Gebetstag.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.gebetstag" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "gebetstag"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": {
+            "all": [
+              { "flag": "k2.w19.liste" },
+              { "flag": "k2.w19.zettel" },
+              { "flag": "k2.w19.buch" },
+              { "flag": "k2.w19.gebetstag" }
+            ]
+          },
+          "effects": [{ "type": "clearFlag", "flag": "k2.w19.nochmal" }],
+          "end": true
+        },
+        {
+          "id": "fertig-zu-frueh",
+          "text": "Das ist alles.",
+          "if": {
+            "not": {
+              "all": [
+                { "flag": "k2.w19.liste" },
+                { "flag": "k2.w19.zettel" },
+                { "flag": "k2.w19.buch" },
+                { "flag": "k2.w19.gebetstag" }
+              ]
+            }
+          },
+          "next": "fehlt"
+        }
+      ]
+    },
+    "zettel": {
+      "lines": [
+        { "speaker": "player", "text": "Fides Stannum. Er hat aufgehört zu reden. Er hat Angst." },
+        { "speaker": "ordo-cera-kommunikator", "text": "Vor wem denn?" }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k2.w19.zettel" }],
+      "options": [
+        {
+          "id": "liste",
+          "text": "Die Krankenliste.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.liste" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "liste"
+        },
+        {
+          "id": "zettel",
+          "text": "Was Fides gesagt hat.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.zettel" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "zettel"
+        },
+        {
+          "id": "buch",
+          "text": "Das Geschichtsbuch.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.buch" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "buch"
+        },
+        {
+          "id": "gebetstag",
+          "text": "Der Gebetstag.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.gebetstag" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "gebetstag"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": {
+            "all": [
+              { "flag": "k2.w19.liste" },
+              { "flag": "k2.w19.zettel" },
+              { "flag": "k2.w19.buch" },
+              { "flag": "k2.w19.gebetstag" }
+            ]
+          },
+          "effects": [{ "type": "clearFlag", "flag": "k2.w19.nochmal" }],
+          "end": true
+        },
+        {
+          "id": "fertig-zu-frueh",
+          "text": "Das ist alles.",
+          "if": {
+            "not": {
+              "all": [
+                { "flag": "k2.w19.liste" },
+                { "flag": "k2.w19.zettel" },
+                { "flag": "k2.w19.buch" },
+                { "flag": "k2.w19.gebetstag" }
+              ]
+            }
+          },
+          "next": "fehlt"
+        }
+      ]
+    },
+    "buch": {
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "Die Bibliothekarin. Sie weiß jeden Tag und jede Seite. Aber nicht, wie es war."
+        },
+        { "speaker": "ordo-cera-kommunikator", "text": "Ein gutes Gedächtnis ist noch kein Vergehen." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k2.w19.buch" }],
+      "options": [
+        {
+          "id": "liste",
+          "text": "Die Krankenliste.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.liste" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "liste"
+        },
+        {
+          "id": "zettel",
+          "text": "Was Fides gesagt hat.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.zettel" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "zettel"
+        },
+        {
+          "id": "buch",
+          "text": "Das Geschichtsbuch.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.buch" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "buch"
+        },
+        {
+          "id": "gebetstag",
+          "text": "Der Gebetstag.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.gebetstag" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "gebetstag"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": {
+            "all": [
+              { "flag": "k2.w19.liste" },
+              { "flag": "k2.w19.zettel" },
+              { "flag": "k2.w19.buch" },
+              { "flag": "k2.w19.gebetstag" }
+            ]
+          },
+          "effects": [{ "type": "clearFlag", "flag": "k2.w19.nochmal" }],
+          "end": true
+        },
+        {
+          "id": "fertig-zu-frueh",
+          "text": "Das ist alles.",
+          "if": {
+            "not": {
+              "all": [
+                { "flag": "k2.w19.liste" },
+                { "flag": "k2.w19.zettel" },
+                { "flag": "k2.w19.buch" },
+                { "flag": "k2.w19.gebetstag" }
+              ]
+            }
+          },
+          "next": "fehlt"
+        }
+      ]
+    },
+    "gebetstag": {
+      "lines": [
+        { "speaker": "player", "text": "Am Gebetstag haben zwei nicht gekniet. Sie und der Hausmeister." },
+        { "speaker": "player", "text": "Danach sind sie zusammen gegangen. Zum Kellerflügel." },
+        { "speaker": "ordo-cera-kommunikator", "text": "Der Kellerflügel." },
+        { "speaker": "player", "text": "Der Schatten unter der Tür bewegt sich." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k2.w19.gebetstag" }],
+      "options": [
+        {
+          "id": "liste",
+          "text": "Die Krankenliste.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.liste" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "liste"
+        },
+        {
+          "id": "zettel",
+          "text": "Was Fides gesagt hat.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.zettel" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "zettel"
+        },
+        {
+          "id": "buch",
+          "text": "Das Geschichtsbuch.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.buch" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "buch"
+        },
+        {
+          "id": "gebetstag",
+          "text": "Der Gebetstag.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.gebetstag" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "gebetstag"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": {
+            "all": [
+              { "flag": "k2.w19.liste" },
+              { "flag": "k2.w19.zettel" },
+              { "flag": "k2.w19.buch" },
+              { "flag": "k2.w19.gebetstag" }
+            ]
+          },
+          "effects": [{ "type": "clearFlag", "flag": "k2.w19.nochmal" }],
+          "end": true
+        },
+        {
+          "id": "fertig-zu-frueh",
+          "text": "Das ist alles.",
+          "if": {
+            "not": {
+              "all": [
+                { "flag": "k2.w19.liste" },
+                { "flag": "k2.w19.zettel" },
+                { "flag": "k2.w19.buch" },
+                { "flag": "k2.w19.gebetstag" }
+              ]
+            }
+          },
+          "next": "fehlt"
+        }
+      ]
+    },
+    "fehlt": {
+      "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Da liegt noch etwas. Ich habe Zeit." }],
+      "options": [
+        {
+          "id": "liste",
+          "text": "Die Krankenliste.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.liste" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "liste"
+        },
+        {
+          "id": "zettel",
+          "text": "Was Fides gesagt hat.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.zettel" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "zettel"
+        },
+        {
+          "id": "buch",
+          "text": "Das Geschichtsbuch.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.buch" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "buch"
+        },
+        {
+          "id": "gebetstag",
+          "text": "Der Gebetstag.",
+          "if": { "any": [{ "not": { "flag": "k2.w19.gebetstag" } }, { "flag": "k2.w19.nochmal" }] },
+          "next": "gebetstag"
+        },
+        {
+          "id": "fertig",
+          "text": "Das ist alles.",
+          "if": {
+            "all": [
+              { "flag": "k2.w19.liste" },
+              { "flag": "k2.w19.zettel" },
+              { "flag": "k2.w19.buch" },
+              { "flag": "k2.w19.gebetstag" }
+            ]
+          },
+          "effects": [{ "type": "clearFlag", "flag": "k2.w19.nochmal" }],
+          "end": true
+        },
+        {
+          "id": "fertig-zu-frueh",
+          "text": "Das ist alles.",
+          "if": {
+            "not": {
+              "all": [
+                { "flag": "k2.w19.liste" },
+                { "flag": "k2.w19.zettel" },
+                { "flag": "k2.w19.buch" },
+                { "flag": "k2.w19.gebetstag" }
+              ]
+            }
+          },
+          "next": "fehlt"
+        }
+      ]
+    }
+  }
+}

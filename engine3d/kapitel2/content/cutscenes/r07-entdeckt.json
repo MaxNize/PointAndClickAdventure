@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-entdeckt",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r07.horcht" },
+      "then": [{ "type": "walkTo", "x": 860, "y": 960, "character": "domus-lignum-hausmeister" }],
+      "else": [
+        { "type": "setFlag", "flag": "k2.r07.hausmeister" },
+        { "type": "walkTo", "x": 1300, "y": 900, "character": "domus-lignum-hausmeister" }
+      ]
+    },
+    { "type": "say", "text": "Hier ist gesperrt. Gesperrt ist gesperrt.", "speaker": "domus-lignum-hausmeister" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r07.entdeckt" },
+      "then": [{ "type": "say", "text": "Er sagt es genauso wie beim ersten Mal. Genau so." }],
+      "else": [
+        { "type": "setFlag", "flag": "k2.r07.entdeckt" },
+        { "type": "say", "text": "Er bringt uns bis zur letzten Kreuzung. Er fragt nicht, was wir hier wollen." }
+      ]
+    },
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r07.horcht" },
+      "then": [
+        { "type": "clearFlag", "flag": "k2.r07.horcht" },
+        { "type": "clearFlag", "flag": "k2.r07.eimer-nah" },
+        { "type": "setFlag", "flag": "k2.r07.kreuzung-4" }
+      ],
+      "else": [
+        { "type": "clearFlag", "flag": "k2.r07.umkehr" },
+        { "type": "clearFlag", "flag": "k2.r07.kommt" },
+        { "type": "clearFlag", "flag": "k2.r07.schritt-1" },
+        { "type": "clearFlag", "flag": "k2.r07.in-nische" },
+        { "type": "clearFlag", "flag": "k2.r07.hausmeister" },
+        { "type": "setFlag", "flag": "k2.r07.kreuzung-3" }
+      ]
+    },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "startDialog", "dialog": "raetsel-r07" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.splitter.jetzt" },
+      "then": [{ "type": "startCutscene", "cutscene": "r07-splitter" }]
+    }
+  ]
+}

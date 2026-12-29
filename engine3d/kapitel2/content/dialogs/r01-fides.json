@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "r01-fides",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "fides-stannum-neuer-freund", "text": "Das glaubst du mir nie." }],
+      "options": [
+        { "id": "doch", "text": "Doch.", "effects": [{ "type": "setFlag", "flag": "k2.r01.tipp" }], "next": "doch" },
+        { "id": "nein", "text": "Wahrscheinlich nicht.", "next": "nein" },
+        { "id": "spaeter", "text": "Später, Fides.", "next": "spaeter" }
+      ]
+    },
+    "doch": {
+      "lines": [
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Wirklich? Also: Die Fensterbank war Audacia. Mit zwei Fingern. Ich stand daneben."
+        }
+      ]
+    },
+    "nein": {
+      "lines": [{ "speaker": "fides-stannum-neuer-freund", "text": "Siehst du. Dann sag ich es auch nicht." }]
+    },
+    "spaeter": {
+      "lines": [{ "speaker": "fides-stannum-neuer-freund", "text": "Später ist es keine Neuigkeit mehr." }]
+    }
+  }
+}

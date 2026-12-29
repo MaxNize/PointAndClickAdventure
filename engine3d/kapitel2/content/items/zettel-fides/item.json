@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "zettel-fides",
+  "name": "Zettel",
+  "description": "„Heute Nacht. Bei dem, der nichts weitererzählt.“",
+  "type": "quest",
+  "maxCount": 1
+}

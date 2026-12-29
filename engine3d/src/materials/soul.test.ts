@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { gradingOf, NEUTRAL, type Grading } from "../render/grade.ts";
-import { against } from "./soul.ts";
+import { float, vec3 } from "three/tsl";
+import type { Node } from "three/webgpu";
+import { glowRecipe } from "./recipes.ts";
+import { against, soulGlow } from "./soul.ts";
+import type { F, ParamNodes, Surface, V3 } from "./surface.ts";
 
 const luma = (c: readonly number[]) => c[0]! * 0.2126 + c[1]! * 0.7152 + c[2]! * 0.0722;
 /** Was die Bildstimmung aus einer hellen Farbe macht, ohne Helligkeit und Kontrast (render/grade.ts) */
@@ -24,4 +28,10 @@ test("FA-E-35: Reginas Silber bleibt unter den Stimmungen des Prologs kühl", ()
     assert.ok(Math.abs(cool(out) / cool(SILVER) - 1) < 0.08, `${name}: Blau zu Rot ${cool(out).toFixed(2)} statt ${cool(SILVER).toFixed(2)}`);
   }
   assert.ok(cool(graded(SILVER, gradingOf(WARM))) < 1, "ohne Gegenfarbe wäre es bei tiefer Sonne warm");
+});
+
+test("FA-E-76: Der Regler für den Glanz der Augen kommt in altem und neuem Stoff im Leuchten an, ohne ihn bleibt der Kern", () => {
+  const color = vec3(1) as V3, glow = float(1) as F, glint = float(0) as F, uses = (emissive: unknown) => { const seen = new Set<Node>(), visit = (n: Node) => { if (!seen.has(n)) { seen.add(n); for (const child of n.getChildren()) visit(child as Node); } }; visit(emissive as Node); return seen.has(glint as unknown as Node); };
+  const old = (g?: F) => glowRecipe(color, glow, g)({ ao: float(1) } as unknown as Surface, {} as ParamNodes).emissive;
+  assert.deepEqual([uses(soulGlow(color, glow, glint).emissive), uses(old(glint)), uses(old())], [true, true, false]);
 });

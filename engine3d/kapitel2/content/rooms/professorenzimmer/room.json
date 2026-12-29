@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "professorenzimmer",
+  "parts": {
+    "s4w6-keil": {
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s4w6" },
+          { "not": { "hasItem": "holzkeil" } },
+          { "not": { "flag": "k2.r06.geloest" } }
+        ]
+      }
+    }
+  },
+  "hotspots": {
+    "hotspot-keil": {
+      "name": "Holzkeil",
+      "walkTo": { "x": 960, "y": 190 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s4w6" },
+          { "not": { "hasItem": "holzkeil" } },
+          { "not": { "flag": "k2.r06.geloest" } }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Holzkeil. Genau das, was eine Tür nicht mag." }],
+        "take": [{ "type": "addItem", "item": "holzkeil" }, { "type": "say", "text": "Den vermisst keiner." }]
+      }
+    },
+    "hotspot-tuer-lehrgang": { "verbs": { "look": [{ "type": "say", "text": "Zurück in den Lehrgang." }] } },
+    "hotspot-werktisch": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Werktisch. Alles liegt parallel." }],
+        "use": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    }
+  }
+}

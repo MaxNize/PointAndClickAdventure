@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "id": "zeit-ferien", "steps": [{ "type": "say", "text": "Ein Monat Ferien." }] }

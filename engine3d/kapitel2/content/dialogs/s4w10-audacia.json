@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w10-audacia",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "audacia-ferrum-neue-freundin",
+          "text": "Wenn du Fides suchst: Der steht da. Seit Tagen steht der nur da."
+        }
+      ],
+      "options": [
+        {
+          "id": "still",
+          "text": "Seit wann ist er so still?",
+          "if": { "not": { "flag": "k2.w10.audacia-still" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-still" }],
+          "next": "still"
+        },
+        {
+          "id": "gefragt",
+          "text": "Hast du ihn gefragt, was er hat?",
+          "if": { "not": { "flag": "k2.w10.audacia-gefragt" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-gefragt" }],
+          "next": "gefragt"
+        },
+        {
+          "id": "sonst",
+          "text": "Ist dir sonst jemand aufgefallen?",
+          "if": { "not": { "flag": "k2.w10.audacia-sonst" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-sonst" }],
+          "next": "sonst"
+        },
+        { "id": "danke", "text": "Danke, Audacia.", "end": true }
+      ]
+    },
+    "still": {
+      "lines": [
+        {
+          "speaker": "audacia-ferrum-neue-freundin",
+          "text": "Seit nach den Ferien. Er hatte wieder so eine Geschichte. Ich hab gelacht, er nicht."
+        }
+      ],
+      "options": [
+        {
+          "id": "still",
+          "text": "Seit wann ist er so still?",
+          "if": { "not": { "flag": "k2.w10.audacia-still" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-still" }],
+          "next": "still"
+        },
+        {
+          "id": "gefragt",
+          "text": "Hast du ihn gefragt, was er hat?",
+          "if": { "not": { "flag": "k2.w10.audacia-gefragt" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-gefragt" }],
+          "next": "gefragt"
+        },
+        {
+          "id": "sonst",
+          "text": "Ist dir sonst jemand aufgefallen?",
+          "if": { "not": { "flag": "k2.w10.audacia-sonst" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-sonst" }],
+          "next": "sonst"
+        },
+        { "id": "danke", "text": "Danke, Audacia.", "end": true }
+      ]
+    },
+    "gefragt": {
+      "lines": [
+        {
+          "speaker": "audacia-ferrum-neue-freundin",
+          "text": "Er sagt „nichts“. Fides! Der hat noch nie „nichts“ gesagt."
+        }
+      ],
+      "options": [
+        {
+          "id": "still",
+          "text": "Seit wann ist er so still?",
+          "if": { "not": { "flag": "k2.w10.audacia-still" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-still" }],
+          "next": "still"
+        },
+        {
+          "id": "gefragt",
+          "text": "Hast du ihn gefragt, was er hat?",
+          "if": { "not": { "flag": "k2.w10.audacia-gefragt" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-gefragt" }],
+          "next": "gefragt"
+        },
+        {
+          "id": "sonst",
+          "text": "Ist dir sonst jemand aufgefallen?",
+          "if": { "not": { "flag": "k2.w10.audacia-sonst" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-sonst" }],
+          "next": "sonst"
+        },
+        { "id": "danke", "text": "Danke, Audacia.", "end": true }
+      ]
+    },
+    "sonst": {
+      "lines": [
+        {
+          "speaker": "audacia-ferrum-neue-freundin",
+          "text": "Der im Krankenflügel. Kein Wort, seit Monaten. Alle sagen, das ist er gar nicht mehr."
+        }
+      ],
+      "options": [
+        {
+          "id": "still",
+          "text": "Seit wann ist er so still?",
+          "if": { "not": { "flag": "k2.w10.audacia-still" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-still" }],
+          "next": "still"
+        },
+        {
+          "id": "gefragt",
+          "text": "Hast du ihn gefragt, was er hat?",
+          "if": { "not": { "flag": "k2.w10.audacia-gefragt" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-gefragt" }],
+          "next": "gefragt"
+        },
+        {
+          "id": "sonst",
+          "text": "Ist dir sonst jemand aufgefallen?",
+          "if": { "not": { "flag": "k2.w10.audacia-sonst" } },
+          "effects": [{ "type": "setFlag", "flag": "k2.w10.audacia-sonst" }],
+          "next": "sonst"
+        },
+        { "id": "danke", "text": "Danke, Audacia.", "end": true }
+      ]
+    }
+  }
+}

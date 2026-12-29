@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-meldung",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Einer von ihnen ist also nicht mehr er selbst. Ich brauche einen Namen. Einen."
+        }
+      ],
+      "options": [
+        { "id": "redire", "text": "Redire Cinis.", "next": "sicher-redire" },
+        { "id": "fides", "text": "Fides Stannum.", "next": "sicher-fides" },
+        { "id": "fabula", "text": "Fabula Membrana.", "next": "sicher-fabula" },
+        { "id": "noch-nicht", "text": "Ich möchte noch einmal alles ansehen.", "next": "noch-nicht" }
+      ]
+    },
+    "noch-nicht": {
+      "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Bitte. Es läuft dir niemand weg. Dafür ist gesorgt." }],
+      "effects": [{ "type": "setFlag", "flag": "k2.w19.nochmal" }]
+    },
+    "sicher-redire": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Bist du sicher? Siegelwachs kratzt man schlecht wieder ab." }
+      ],
+      "options": [
+        {
+          "id": "ja",
+          "text": "Ich bin sicher.",
+          "effects": [{ "type": "setFlag", "flag": "k2.gemeldet.redire" }],
+          "next": "danach-redire"
+        },
+        { "id": "nein", "text": "Nein. Warten Sie.", "next": "start" }
+      ]
+    },
+    "danach-redire": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Der Kranke. Das wird keinen überraschen." },
+        { "speaker": "ordo-cera-kommunikator", "text": "Akademieverweis, auf Lebenszeit. Gleich heute." },
+        { "speaker": "player", "text": "Das Siegel ist schon drauf. Er hat nur den Namen noch gebraucht." }
+      ]
+    },
+    "sicher-fides": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Bist du sicher? Siegelwachs kratzt man schlecht wieder ab." }
+      ],
+      "options": [
+        {
+          "id": "ja",
+          "text": "Ich bin sicher.",
+          "effects": [{ "type": "setFlag", "flag": "k2.gemeldet.fides" }],
+          "next": "danach-fides"
+        },
+        { "id": "nein", "text": "Nein. Warten Sie.", "next": "start" }
+      ]
+    },
+    "danach-fides": {
+      "lines": [
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Der mit den Geschichten. Ja. Wir haben uns schon unterhalten."
+        },
+        { "speaker": "ordo-cera-kommunikator", "text": "Akademieverweis, auf Lebenszeit. Gleich heute." },
+        { "speaker": "player", "text": "Das Siegel ist schon drauf. Er hat nur den Namen noch gebraucht." }
+      ]
+    },
+    "sicher-fabula": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Bist du sicher? Siegelwachs kratzt man schlecht wieder ab." }
+      ],
+      "options": [
+        {
+          "id": "ja",
+          "text": "Ich bin sicher.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.gemeldet.fabula" },
+            { "type": "setFlag", "flag": "rettung.fall" }
+          ],
+          "next": "danach-fabula"
+        },
+        { "id": "nein", "text": "Nein. Warten Sie.", "next": "start" }
+      ]
+    },
+    "danach-fabula": {
+      "lines": [
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Die Bibliothekarin. Wie schade. Sie hat allen so viel Freude gemacht."
+        },
+        { "speaker": "ordo-cera-kommunikator", "text": "Akademieverweis, auf Lebenszeit. Gleich heute." },
+        { "speaker": "player", "text": "Das Siegel ist schon drauf. Er hat nur den Namen noch gebraucht." }
+      ]
+    }
+  }
+}

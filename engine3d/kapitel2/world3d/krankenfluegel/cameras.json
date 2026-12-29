@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "r02-lauschen": {
+      "position": [4.6, 2.9, 9.6],
+      "target": [4.6, 0.75, 1.1],
+      "fov": 36,
+      "near": { "when": { "flag": "k2.r02.lauscht" } }
+    }
+  }
+}

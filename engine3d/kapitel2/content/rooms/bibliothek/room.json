@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "bibliothek",
+  "hotspots": {
+    "hotspot-tuer-lehrgang": {
+      "verbs": { "look": [{ "type": "say", "text": "Der Gang. Dort ist es gerade stiller als hier." }] }
+    },
+    "hotspot-regale": { "verbs": { "look": [{ "type": "say", "text": "Alles steht richtig. Auf den Millimeter." }] } },
+    "hotspot-lageplan": { "verbs": { "look": [{ "type": "say", "text": "Heute suche ich kein Buch." }] } },
+    "hotspot-schild": { "verbs": { "look": [{ "type": "say", "text": "„Ruhe.“ Sie lacht direkt darunter." }] } },
+    "hotspot-pult": { "verbs": { "look": [{ "type": "say", "text": "Drei Bücher, alle auf Seite eins." }] } },
+    "hotspot-regal-verschlossen": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Abgeschlossen. Dahinter wartet immer noch dieselbe Dunkelheit." }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 960,
+      "y": 510,
+      "facing": "front",
+      "walkTo": { "x": 1210, "y": 600 },
+      "visibleIf": { "any": [{ "flag": "zeit.s4w10" }, { "flag": "zeit.s4w15" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Pergament. Sie blättert um, bevor sie unten ist." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w10" },
+            "then": [
+              { "type": "startDialog", "dialog": "s4w10-fabula" },
+              { "type": "setFlag", "flag": "k2.w10.fabula" },
+              { "type": "startCutscene", "cutscene": "s4w10-verdaechtige" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r10.befragt" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Das machen wir bald wieder, ja?",
+                    "speaker": "fabula-membrana-bibliothekarin"
+                  }
+                ],
+                "else": [
+                  { "type": "startCutscene", "cutscene": "r10-beginn" },
+                  { "type": "startDialog", "dialog": "raetsel-r10" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.splitter.jetzt" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                      { "type": "startCutscene", "cutscene": "r10-splitter" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

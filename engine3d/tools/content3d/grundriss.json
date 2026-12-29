@@ -1,5 +1,13 @@
 {
  "einheit": "1 Einheit = 0,5 cm. x nach rechts, y zur Kamera, Kasten = [x0, x1, y0, y1, hUnten_cm, hOben_cm]. drehung = Grad um die Mitte des Kastens, von oben gesehen im Uhrzeigersinn. rahmen und kamera in Metern, wandern nach world3d/<raum>/base.json. sequenzen: walkTo mit x/y in der Reihenfolge der Datei.",
+ "runden": {
+  "probegang": {
+   "plaetze": {
+    "lampen": { "at": [1420, 860], "facing": "left", "walkTo": [1310, 870] },
+    "kessel": { "at": [1270, 920], "facing": "front", "walkTo": [1160, 930] }
+   }
+  }
+ },
  "tueren": {
   "tuer-galerie": {
    "foyer": "hotspot-tuer-galerie",

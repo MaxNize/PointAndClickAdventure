@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r03",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Sie holen die Akten. Alle. Der Herr ist schon im Haus." },
+        { "speaker": "cognitio-gutta-professor", "text": "Eine brauche ich noch. Die von Fabula Membrana." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Es muss aussehen, als hätte er sie übersehen. Mich gibt es dabei nicht."
+        }
+      ],
+      "options": [
+        { "id": "warum", "text": "Warum gerade ihre?", "next": "warum" },
+        { "id": "merkt", "text": "Und wenn er es merkt?", "next": "merkt" }
+      ]
+    },
+    "warum": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Weil sie noch versucht, zu Ende zu lesen." }]
+    },
+    "merkt": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Dann bin ich eitel und du bist neugierig. Das glaubt uns jeder."
+        }
+      ]
+    }
+  }
+}

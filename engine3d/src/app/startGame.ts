@@ -29,7 +29,7 @@ import { createAfterBook } from "./afterBook.ts"; import { restBehindTitle } fro
 import type { GameContent } from "./content.ts";
 import { keepDisplay } from "./displayStore.ts";
 import { keepPlayerDressed } from "./dressPlayer.ts";
-import { runFrames } from "./frameLoop.ts";
+import { createTimingPace } from "@engine/render/Timing/pace.ts"; import { runFrames } from "./frameLoop.ts";
 import type { Game } from "./game.ts";
 import { outputSize, qualityOf } from "./graphics.ts";
 import { applyGraphics, createCalm } from "./graphicsControl.ts";
@@ -55,7 +55,7 @@ const MAX_STEP = 0.1;
 export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, palettes, figures: specs, nightLook, looks, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
   const startAt = placeOfStart(content, options), startRoom = startAt.room;
   const host = createRuntimeHost(createRuntime(variants.get(player.value)!, startAt));
-  const { runtime } = host;
+  const { runtime } = host, pace = createTimingPace({ runtime, held: () => host.held });
   setBeginning(runtime, options, layer);
 
   const area = watchCanvasSize(canvas);
@@ -153,7 +153,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const frame = (dtSec: number, coreMs: number) => {
     if (area.settle() || resized) resize();
     if (rooms.calm) previews.run();
-    if (started) host.frame(coreMs);
+    if (started) pace.frame(coreMs, host.frame);
     interactions.check();
     time += dtSec;
     transit.update(dtSec);
@@ -175,7 +175,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
     rest.draw(pipeline.render);
     rooms.turn(dtSec);
   };
-  let meter: FrameMeter | undefined;
+  let meter: FrameMeter | undefined; pace.watch();
   runFrames({
     limit: () => graphics.values.fps, stopped: () => deviceLoss.lost,
     draw(ms) {
@@ -186,7 +186,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   });
 
   return {
-    ctx, info, actors, transit, warmup: rooms, surface, bag, highlight, rebuild, player, output: () => output,
+    ctx, info, pace, actors, transit, warmup: rooms, surface, bag, highlight, rebuild, player, output: () => output,
     pickAt: createPick({
       camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: clearHeight(stage.active.world.frame), annex: stage.active.world.annex }),
       actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state),

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-tor-fides",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "player", "text": "Nur Audacia ist gekommen. Sie hat seinen Koffer getragen." },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Das glaubst du mir nie: Ich war das nicht." },
+        { "speaker": "audacia-ferrum-neue-freundin", "text": "Doch. Ich glaube dir." },
+        { "speaker": "fides-stannum-neuer-freund", "text": "Jetzt." },
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Ich bete einfach mehr. Jeden Tag. Dann lassen sie mich bestimmt wieder rein."
+        },
+        { "speaker": "ordo-cera-kommunikator", "text": "Das ist ein sehr schöner Vorsatz." }
+      ]
+    }
+  }
+}

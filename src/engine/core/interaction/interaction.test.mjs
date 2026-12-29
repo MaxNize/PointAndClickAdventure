@@ -44,7 +44,7 @@ function content() {
     ]),
     // `stein` ohne item.json: Titel ist die ID, Ansehen sagt defaults.look.
     items: new Map([["kugel", { def: { id: "kugel", name: "Kugel", description: "Eine rote Kugel.", type: "quest", maxCount: 1 }, file: "" }]]),
-    dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
+    dialogs: new Map(), clocks: new Map(), rounds: new Map(), cutscenes: new Map(),
   };
 }
 

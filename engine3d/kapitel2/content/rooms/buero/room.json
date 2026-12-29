@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "id": "buero",
+  "name": "Büro von Ordo Cera",
+  "walkable": {
+    "outer": [[160, 220], [1100, 220], [1100, 880], [160, 880]],
+    "holes": [[[400, 220], [800, 220], [800, 410], [400, 410]]]
+  },
+  "depth": { "far": { "y": 220, "scale": 1 }, "near": { "y": 880, "scale": 1 } },
+  "spawns": { "start": { "x": 300, "y": 700, "facing": "right" } },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.w19.allein" } },
+      "then": [
+        { "type": "walkTo", "x": 700, "y": 500 },
+        { "type": "face", "facing": "back" },
+        { "type": "startDialog", "dialog": "s4w19-ankunft" },
+        { "type": "startCutscene", "cutscene": "s4w19-gutta-geht" }
+      ]
+    }
+  ],
+  "parts": {
+    "pult-liste": { "visibleIf": { "flag": "k2.w19.liste" } },
+    "pult-zettel": { "visibleIf": { "flag": "k2.w19.zettel" } },
+    "pult-buch": { "visibleIf": { "flag": "k2.w19.buch" } },
+    "pult-gebetstag": { "visibleIf": { "flag": "k2.w19.gebetstag" } },
+    "tuer-schatten": {
+      "visibleIf": { "all": [{ "flag": "k2.w19.allein" }, { "not": { "flag": "k2.w19.tuer-auf" } }] }
+    },
+    "tuer-schatten-rueckt": { "visibleIf": { "flag": "k2.w19.gebetstag" } }
+  },
+  "hotspots": {
+    "hotspot-pult": {
+      "name": "Pult",
+      "walkTo": { "x": 600, "y": 520 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Papier, Feder, Siegelwachs. Alles liegt gerade zueinander." }] }
+    },
+    "hotspot-regal": {
+      "name": "Aktenregal",
+      "walkTo": { "x": 980, "y": 240 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Akten, nach Namen. Bei V ist eine sehr breite Lücke." }],
+        "use": [{ "type": "say", "text": "Die liegt gerade woanders.", "speaker": "ordo-cera-kommunikator" }]
+      }
+    },
+    "hotspot-wappen": {
+      "name": "Wappen",
+      "walkTo": { "x": 320, "y": 240 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Das Wappen kenne ich. Von Tellern." }] }
+    },
+    "hotspot-fenster": {
+      "name": "Fenster",
+      "walkTo": { "x": 1080, "y": 600 },
+      "facing": "right",
+      "verbs": { "look": [{ "type": "say", "text": "Von hier sieht man jedes Zimmerfenster. Auch meins." }] }
+    },
+    "hotspot-tuer": {
+      "name": "Tür",
+      "walkTo": { "x": 180, "y": 800 },
+      "facing": "left",
+      "verbs": { "look": [{ "type": "say", "text": "Unter der Tür bleibt ein Schatten stehen." }] },
+      "exit": {
+        "room": "tore",
+        "spawn": "von-zimmer",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": {
+              "any": [
+                { "flag": "k2.gemeldet.fabula" },
+                { "flag": "k2.gemeldet.redire" },
+                { "flag": "k2.gemeldet.fides" }
+              ]
+            },
+            "then": [
+              { "type": "walkTo", "x": 470, "y": 740 },
+              { "type": "face", "facing": "left" },
+              { "type": "setFlag", "flag": "k2.w19.tuer-auf" },
+              { "type": "face", "facing": "right", "character": "cognitio-gutta-professor" },
+              { "type": "wait", "ms": 300 },
+              { "type": "startDialog", "dialog": "s4w19-gutta" },
+              {
+                "type": "if",
+                "cond": { "flag": "k2.gemeldet.fabula" },
+                "then": [{ "type": "startDialog", "dialog": "s4w19-gutta-a" }],
+                "else": [{ "type": "startDialog", "dialog": "s4w19-gutta-b" }]
+              },
+              { "type": "changeRoom", "room": "tore", "spawn": "von-zimmer" }
+            ],
+            "else": [{ "type": "say", "text": "Noch habe ich nichts gesagt." }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 600,
+      "y": 200,
+      "facing": "front",
+      "rest": "amtsstuhl",
+      "walkTo": { "x": 700, "y": 500 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Siegelwachs. Er rückt den Stuhl zurecht, bis ich nah genug sitze." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "any": [
+                { "flag": "k2.gemeldet.fabula" },
+                { "flag": "k2.gemeldet.redire" },
+                { "flag": "k2.gemeldet.fides" }
+              ]
+            },
+            "then": [{ "type": "say", "text": "Gleich heute.", "speaker": "ordo-cera-kommunikator" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k2.w19.allein" } },
+                "then": [
+                  { "type": "startDialog", "dialog": "s4w19-ankunft" },
+                  { "type": "startCutscene", "cutscene": "s4w19-gutta-geht" }
+                ]
+              },
+              {
+                "type": "if",
+                "cond": {
+                  "any": [
+                    {
+                      "not": {
+                        "all": [
+                          { "flag": "k2.w19.liste" },
+                          { "flag": "k2.w19.zettel" },
+                          { "flag": "k2.w19.buch" },
+                          { "flag": "k2.w19.gebetstag" }
+                        ]
+                      }
+                    },
+                    { "flag": "k2.w19.nochmal" }
+                  ]
+                },
+                "then": [{ "type": "startDialog", "dialog": "s4w19-beweise" }]
+              },
+              { "type": "startDialog", "dialog": "s4w19-meldung" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 240,
+      "y": 780,
+      "facing": "right",
+      "walkTo": { "x": 470, "y": 740 },
+      "visibleIf": { "flag": "k2.w19.tuer-auf" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Professor Gutta. Er steht vor der Tür, als hinge er dort." }],
+        "talk": [
+          { "type": "startDialog", "dialog": "s4w19-gutta" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.gemeldet.fabula" },
+            "then": [{ "type": "startDialog", "dialog": "s4w19-gutta-a" }],
+            "else": [{ "type": "startDialog", "dialog": "s4w19-gutta-b" }]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 960,
+      "y": 290,
+      "facing": "left",
+      "walkTo": { "x": 860, "y": 420 },
+      "visibleIf": { "not": { "flag": "k2.w19.allein" } },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Professor Gutta. Er steht am Regal." }],
+        "talk": [
+          { "type": "say", "text": "Ich bin nur zufällig hier. Zur Zierde.", "speaker": "cognitio-gutta-professor" }
+        ]
+      }
+    }
+  ]
+}

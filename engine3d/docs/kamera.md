@@ -36,7 +36,7 @@ Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/pass
 
 ## Gespräche
 
-`dialog.ts` schneidet auf den Sprecher, bei der Auswahl auf Lio (Rang 10), und gleitet danach 2,4 s nach, bei „Bewegung verringern“ steht das Bild sofort. Am Ende schneidet sie zurück auf die Folgekamera. Die Ansichten stehen in `world3d/<raum>/cameras.json`, je Dialog und Sprecher eine, raumlokale Meter:
+`dialog.ts` schneidet auf den Sprecher, bei der Auswahl auf Lio (Rang 10), und gleitet danach 2,4 s nach, bei „Bewegung verringern“ steht das Bild sofort. Am Ende schneidet sie zurück auf die Folgekamera. **Wer antwortet, sieht sein Gegenüber:** Fehlt es in der Ansicht `player`, dreht `withPartner` (`dialogShots.ts`) die Kamera an ihrem Ort zu dem, der zuletzt sprach, sonst zu dem, der angesprochen ist. Reicht das nicht, wird das Bild bis 42° weiter. Ihr Platz bleibt, Wände und Möbel sind also schon geprüft. Es gilt nur für Figuren mit eigener Ansicht im selben Gespräch. Stehen beide zu weit auseinander, bleibt die Ansicht, wie sie ist: Dann hilft eine eigene Kamera oder eine Szene. `dialogShots.test.ts` nennt diese Gespräche. Die Ansichten stehen in `world3d/<raum>/cameras.json`, je Dialog und Sprecher eine, raumlokale Meter:
 
 ```json
 "gespraech-kolben-foyer-kolben": { "position": [7.36, 1.5, 4.81], "target": [7.6, 1.27, 2.76], "fov": 30 }
@@ -103,7 +103,7 @@ Beispiele: die [Eröffnung des Hauptspiels](eroeffnung.md) und die Auffaltung de
 - Zeiten und Orte in `TAKES`. Ändert sich `presse` in `world3d/werkstatt/presse.json` (Drehzahl, Anlauf) oder der Platz der Presse, nachziehen, `repair.test.ts` wird sonst rot.
 - `track.ts`: Fahrt über Stützpunkte mit festen Zeiten (`lookOf`), auch für weitere Szenen.
 - Passt die Sprechblase nicht mehr über den Kopf, weil die Kamera nah steht, wird sie breiter statt höher (`widthFor` in `ui/bubbleRoom.ts`), aber nur so weit, wie es Zeilen spart, und nur, wenn sie damit nicht mehr von den Köpfen verdeckt, auch von denen daneben. Besser ist eine Ansicht mit Luft über dem Kopf: Bei 1080 Zeilen braucht ein langer Satz rund 220.
-- Wer spricht, während sein Kopf hinter der Kamera ist, bekommt die Sprechblase unten in der Mitte (`ui/bindSpeech3D.ts`).
+- Wer spricht, während sein Kopf hinter der Kamera ist, bekommt die Sprechblase unten in der Mitte (`ui/bindSpeech3D.ts`). Rezeptbuch, Inventar und Knöpfe bleiben frei: Die Blase steht daneben. Ist sie dafür zu breit, steht sie darunter (`roofFor` in `ui/project.ts`). Kommt mitten im Satz ein Knopf dazu, gleitet sie hinüber. Ein neues Bedienelement am oberen Rand gehört in `BUTTONS` (`ui/bubbleRoom.ts`), danach richten sich auch die [Texte der Geräusche](vertrag/geraeuschtext.md).
 
 ## Galerie
 

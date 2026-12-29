@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r10",
+  "start": "thema",
+  "nodes": {
+    "thema": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Tag und Seite, frag nur!" }],
+      "options": [
+        {
+          "id": "frage-buch",
+          "text": "Erinnern Sie sich an mein Geschichtsbuch?",
+          "if": { "not": { "flag": "k2.r10.buch" } },
+          "next": "buch"
+        },
+        {
+          "id": "frage-kranken",
+          "text": "Wie war es im Krankenflügel?",
+          "if": { "not": { "flag": "k2.r10.kranken" } },
+          "next": "kranken"
+        },
+        {
+          "id": "frage-huhn",
+          "text": "Kennen Sie „Das Huhn in der Alchemie“?",
+          "if": { "not": { "flag": "k2.r10.huhn" } },
+          "next": "huhn"
+        },
+        {
+          "id": "zusatz-hund",
+          "text": "Sie haben über den Hund am Hafen gelacht.",
+          "if": { "all": [{ "flag": "k2.w10.hund" }, { "not": { "flag": "k2.r10.hund" } }] },
+          "effects": [
+            {
+              "type": "say",
+              "text": "Er wartet doch so schön! … Oder war das die traurige Stelle?",
+              "speaker": "fabula-membrana-bibliothekarin"
+            },
+            { "type": "setFlag", "flag": "k2.r10.hund" }
+          ],
+          "next": "thema"
+        },
+        {
+          "id": "zusatz-kapitaen",
+          "text": "Rot und blau. Beide Male ein Kapitän.",
+          "if": { "all": [{ "flag": "k2.w10.blau" }, { "not": { "flag": "k2.r10.kapitaen" } }] },
+          "effects": [
+            {
+              "type": "say",
+              "text": "Dann sind es eben beide gute Bücher!",
+              "speaker": "fabula-membrana-bibliothekarin"
+            },
+            { "type": "setFlag", "flag": "k2.r10.kapitaen" }
+          ],
+          "next": "thema"
+        },
+        {
+          "id": "zusatz-gang",
+          "text": "Sie sind im Gang stehen geblieben. Genau wie der Hausmeister.",
+          "if": { "all": [{ "flag": "k2.w10.gang" }, { "not": { "flag": "k2.r10.gang" } }] },
+          "effects": [
+            {
+              "type": "say",
+              "text": "Bin ich das? Man bleibt doch manchmal stehen. Oder nicht?",
+              "speaker": "fabula-membrana-bibliothekarin"
+            },
+            { "type": "setFlag", "flag": "k2.r10.gang" }
+          ],
+          "next": "thema"
+        },
+        {
+          "id": "falle",
+          "text": "Ihr von früher erzählen.",
+          "if": { "all": [{ "flag": "k2.r10.buch" }, { "flag": "k2.r10.kranken" }, { "flag": "k2.r10.huhn" }] },
+          "next": "falle"
+        },
+        {
+          "id": "falle-zu-frueh",
+          "text": "Ihr von früher erzählen.",
+          "if": {
+            "not": { "all": [{ "flag": "k2.r10.buch" }, { "flag": "k2.r10.kranken" }, { "flag": "k2.r10.huhn" }] }
+          },
+          "effects": [{ "type": "say", "text": "Noch hat sie auf alles eine Antwort." }],
+          "next": "thema"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r10.teil1.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r10.befragt" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Ich komme wieder.", "end": true }
+      ]
+    },
+    "buch": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Das Geschichtsbuch! Vierte Woche, Seite zwölf, ich weiß es genau."
+        },
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Das ist das mit dem Kapitän, der sein Schiff verliert. Zum Totlachen!"
+        }
+      ],
+      "options": [
+        {
+          "id": "beweis-buch",
+          "text": "Das Geschichtsbuch aufschlagen.",
+          "effects": [
+            { "type": "say", "text": "Seite zwölf. Da ist kein Kapitän. Da ist ein Fleck.", "speaker": "vita" },
+            {
+              "type": "say",
+              "text": "Ein Fleck! So etwas kommt vor. Soll ich ihn eintragen?",
+              "speaker": "fabula-membrana-bibliothekarin"
+            },
+            { "type": "say", "text": "Sie haben mir erzählt, von wem er ist.", "speaker": "vita" },
+            {
+              "type": "say",
+              "text": "Habe ich? Dann stimmt es bestimmt.",
+              "speaker": "fabula-membrana-bibliothekarin"
+            },
+            { "type": "say", "text": "Sie hatte den Fleck lieber als das Buch." },
+            { "type": "setFlag", "flag": "k2.r10.buch" }
+          ],
+          "next": "thema"
+        },
+        {
+          "id": "beweis-liste",
+          "text": "Die Krankenliste zeigen.",
+          "effects": [{ "type": "startCutscene", "cutscene": "r10-falscher-beweis" }],
+          "next": "buch"
+        },
+        {
+          "id": "beweis-aussage",
+          "text": "Erzählen, was ich gehört habe.",
+          "effects": [{ "type": "startCutscene", "cutscene": "r10-falscher-beweis" }],
+          "next": "buch"
+        },
+        { "id": "spaeter", "text": "Ich komme wieder.", "end": true }
+      ]
+    },
+    "kranken": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Lustig! Suppe, saubere Betten, nette Nachbarn!" }
+      ],
+      "options": [
+        {
+          "id": "beweis-buch",
+          "text": "Das Geschichtsbuch aufschlagen.",
+          "effects": [{ "type": "startCutscene", "cutscene": "r10-falscher-beweis" }],
+          "next": "kranken"
+        },
+        {
+          "id": "beweis-liste",
+          "text": "Die Krankenliste zeigen.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Hier stehen Sie. Bett drei. „Nur Wörter“, haben Sie dort gesagt.",
+              "speaker": "vita"
+            },
+            {
+              "type": "say",
+              "text": "Bett drei, das stimmt! Am Fenster!",
+              "speaker": "fabula-membrana-bibliothekarin"
+            },
+            { "type": "say", "text": "Sie haben dort nicht gelacht. Kein einziges Mal.", "speaker": "vita" },
+            {
+              "type": "say",
+              "text": "Nicht? … Das wird noch die Krankheit sein. Ein Rest.",
+              "speaker": "fabula-membrana-bibliothekarin"
+            },
+            { "type": "setFlag", "flag": "k2.r10.kranken" }
+          ],
+          "next": "thema"
+        },
+        {
+          "id": "beweis-aussage",
+          "text": "Erzählen, was ich gehört habe.",
+          "effects": [{ "type": "startCutscene", "cutscene": "r10-falscher-beweis" }],
+          "next": "kranken"
+        },
+        { "id": "spaeter", "text": "Ich komme wieder.", "end": true }
+      ]
+    },
+    "huhn": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Ausgeliehen in Woche sieben, zurück in Woche neun. Ein Eselsohr, Seite dreißig."
+        },
+        { "speaker": "vita", "text": "Und wie war es?" },
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Pünktlich!" }
+      ],
+      "options": [
+        {
+          "id": "beweis-buch",
+          "text": "Das Geschichtsbuch aufschlagen.",
+          "effects": [{ "type": "startCutscene", "cutscene": "r10-falscher-beweis" }],
+          "next": "huhn"
+        },
+        {
+          "id": "beweis-liste",
+          "text": "Die Krankenliste zeigen.",
+          "effects": [{ "type": "startCutscene", "cutscene": "r10-falscher-beweis" }],
+          "next": "huhn"
+        },
+        {
+          "id": "beweis-aussage",
+          "text": "Erzählen, was ich gehört habe.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Jemand hat hier am Pult mit Ihnen darüber gelacht. Ziemlich lange.",
+              "speaker": "vita"
+            },
+            {
+              "type": "say",
+              "text": "Über Hühner? Was ist denn an Hühnern lustig?",
+              "speaker": "fabula-membrana-bibliothekarin"
+            },
+            { "type": "say", "text": "Wer sagt das?", "speaker": "fabula-membrana-bibliothekarin" },
+            { "type": "say", "text": "Niemand Bestimmtes.", "speaker": "vita" },
+            { "type": "setFlag", "flag": "k2.r10.huhn" }
+          ],
+          "next": "thema"
+        },
+        { "id": "spaeter", "text": "Ich komme wieder.", "end": true }
+      ]
+    },
+    "falle": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Drei Lücken. Das sind nur Reste. Frag noch etwas, das weiß ich bestimmt!"
+        }
+      ],
+      "effects": [{ "type": "say", "text": "Sie will keine mehr zeigen. Dann erzähle ich ihr eben etwas." }],
+      "options": [
+        { "id": "wo-echt", "text": "Wissen Sie noch, hier am Pult?", "next": "was-wo" },
+        { "id": "wo-dach", "text": "Wissen Sie noch, oben auf dem Dach?", "next": "was" },
+        { "id": "wo-schnee", "text": "Wissen Sie noch, im Schnee vor den Toren?", "next": "was" },
+        { "id": "spaeter", "text": "Ich komme wieder.", "end": true }
+      ]
+    },
+    "was": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Ja? Und was war da?" }],
+      "options": [
+        { "id": "was-echt", "text": "Da haben Sie mir Seite zwölf gezeigt.", "next": "wie-was" },
+        { "id": "was-schiffe", "text": "Da haben wir Schiffe aus Papier gefaltet.", "next": "wie" },
+        { "id": "was-huhn", "text": "Da haben wir das entlaufene Huhn gesucht.", "next": "wie" }
+      ]
+    },
+    "was-wo": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Ja? Und was war da?" }],
+      "options": [
+        { "id": "was-echt", "text": "Da haben Sie mir Seite zwölf gezeigt.", "next": "wie-wo" },
+        { "id": "was-schiffe", "text": "Da haben wir Schiffe aus Papier gefaltet.", "next": "wie-wo" },
+        { "id": "was-huhn", "text": "Da haben wir das entlaufene Huhn gesucht.", "next": "wie-wo" }
+      ]
+    },
+    "wie": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Und dann?" }],
+      "options": [
+        { "id": "wie-echt", "text": "Und Sie mussten so lachen.", "next": "echt-wie" },
+        { "id": "wie-geweint", "text": "Und danach haben wir beide geweint.", "next": "gefangen" },
+        { "id": "wie-wuetend", "text": "Und wir waren so wütend aufeinander.", "next": "gefangen" }
+      ]
+    },
+    "wie-wo": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Und dann?" }],
+      "options": [
+        { "id": "wie-echt", "text": "Und Sie mussten so lachen.", "next": "echt-wo" },
+        { "id": "wie-geweint", "text": "Und danach haben wir beide geweint.", "next": "echt-wo" },
+        { "id": "wie-wuetend", "text": "Und wir waren so wütend aufeinander.", "next": "echt-wo" }
+      ]
+    },
+    "wie-was": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Und dann?" }],
+      "options": [
+        { "id": "wie-echt", "text": "Und Sie mussten so lachen.", "next": "echt-was" },
+        { "id": "wie-geweint", "text": "Und danach haben wir beide geweint.", "next": "echt-was" },
+        { "id": "wie-wuetend", "text": "Und wir waren so wütend aufeinander.", "next": "echt-was" }
+      ]
+    },
+    "echt-wo": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Am Pult! Vierte Woche, nachmittags. Siehst du, alles noch da!"
+        }
+      ],
+      "effects": [{ "type": "say", "text": "Das gab es wirklich. Damit fange ich nichts." }],
+      "options": [
+        { "id": "wo-echt", "text": "Wissen Sie noch, hier am Pult?", "next": "was-wo" },
+        { "id": "wo-dach", "text": "Wissen Sie noch, oben auf dem Dach?", "next": "was" },
+        { "id": "wo-schnee", "text": "Wissen Sie noch, im Schnee vor den Toren?", "next": "was" },
+        { "id": "spaeter", "text": "Ich komme wieder.", "end": true }
+      ]
+    },
+    "echt-was": {
+      "lines": [
+        {
+          "speaker": "fabula-membrana-bibliothekarin",
+          "text": "Seite zwölf! Vierte Woche! Das habe ich doch schon gesagt."
+        }
+      ],
+      "effects": [{ "type": "say", "text": "Das gab es wirklich. Damit fange ich nichts." }],
+      "options": [
+        { "id": "wo-echt", "text": "Wissen Sie noch, hier am Pult?", "next": "was-wo" },
+        { "id": "wo-dach", "text": "Wissen Sie noch, oben auf dem Dach?", "next": "was" },
+        { "id": "wo-schnee", "text": "Wissen Sie noch, im Schnee vor den Toren?", "next": "was" },
+        { "id": "spaeter", "text": "Ich komme wieder.", "end": true }
+      ]
+    },
+    "echt-wie": {
+      "lines": [
+        { "speaker": "fabula-membrana-bibliothekarin", "text": "Gelacht, ja! Vierte Woche. Einmal, am Pult." }
+      ],
+      "effects": [{ "type": "say", "text": "Das gab es wirklich. Damit fange ich nichts." }],
+      "options": [
+        { "id": "wo-echt", "text": "Wissen Sie noch, hier am Pult?", "next": "was-wo" },
+        { "id": "wo-dach", "text": "Wissen Sie noch, oben auf dem Dach?", "next": "was" },
+        { "id": "wo-schnee", "text": "Wissen Sie noch, im Schnee vor den Toren?", "next": "was" },
+        { "id": "spaeter", "text": "Ich komme wieder.", "end": true }
+      ]
+    },
+    "gefangen": {
+      "lines": [{ "speaker": "fabula-membrana-bibliothekarin", "text": "Natürlich! Wie könnte ich das vergessen?" }],
+      "effects": [
+        { "type": "say", "text": "Nichts davon ist je passiert." },
+        { "type": "say", "text": "Das machen wir bald wieder, ja?", "speaker": "fabula-membrana-bibliothekarin" },
+        { "type": "say", "text": "Ja. Bald.", "speaker": "vita" },
+        { "type": "say", "text": "Nächste Woche ist Gebetstag. Da sehe ich, ob sie betet." },
+        { "type": "setFlag", "flag": "k2.r10.befragt" }
+      ]
+    }
+  }
+}

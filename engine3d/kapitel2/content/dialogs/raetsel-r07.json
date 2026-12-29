@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r07",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Hier, meiner. Bitte. Ich will nicht noch einmal so angesehen werden."
+        }
+      ],
+      "options": [
+        { "id": "weiter", "text": "Steck ihn ein. Wir hören genauer hin.", "next": "weiter" },
+        {
+          "id": "splitter",
+          "text": "Gib her.",
+          "effects": [
+            { "type": "addItem", "item": "splitter" },
+            { "type": "setFlag", "flag": "k2.r07.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "weiter": { "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "… Gut. Aber du gehst vorn." }] }
+  }
+}
