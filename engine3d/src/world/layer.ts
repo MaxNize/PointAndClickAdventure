@@ -1,15 +1,14 @@
 // Ein Kapitel als Schicht über einem anderen Spiel (`over` in tools/lib/games.mjs): Beide Inhalte werden vor dem Kern zu einem
 // Spiel. Vor dem Flag `since` gelten die Einträge des Grundspiels, danach die der Schicht. Mehr als zwei Ebenen faltet layerStack.ts.
-// Die 3D-Seite steht in layerWorld.ts.
+// Klickziele stehen in layerHotspots.ts, die gemeinsamen Verknüpfungen in layerRules.ts, die 3D-Seite in layerWorld.ts.
 // Baugerüst: Mit dem Umzug des Kapitels ins Hauptspiel entfallen diese Dateien. Regeln: docs/vertrag/schicht.md.
 import { z } from "zod";
 import type { CarriedState, ContentFiles } from "@engine/core/content/load.ts";
 import { flag, id, positive } from "@engine/core/schema/common.ts";
-import { condition } from "@engine/core/schema/condition.ts";
-import { effectList } from "@engine/core/schema/effect.ts";
-import { contentSchemas, parseContent, type Condition, type ContentError, type Effect, type Hotspot, type Room } from "@engine/core/schema/index.ts";
+import { contentSchemas, parseContent, type Condition, type ContentError, type Effect, type Room } from "@engine/core/schema/index.ts";
 import type { WorldState } from "@engine/core/state/conditions.ts";
-import { fromZod } from "./issues.ts";
+import { joinHotspots } from "./layerHotspots.ts";
+import { either, fail, invalid, isRecord, only, withoutShape, type Ctx } from "./layerRules.ts";
 import { strict } from "./strict.ts";
 
 /** Datei der Schicht neben ihrem Ordner `content/` */
@@ -23,9 +22,6 @@ const layerSchema = strict({
 });
 export type Layer = Pick<z.infer<typeof layerSchema>, "since" | "start">;
 
-export const fail = (code: string, file: string, message: string): ContentError => ({ code, file, message });
-const invalid = (code: string, file: string, error: z.ZodError, root: unknown) => error.issues.map((i) => { const { path, message } = fromZod(i, root, file); return fail(code, file, `${path || "(Datei)"}: ${message}`); });
-
 /** `text`: Inhalt der Datei, `undefined`, wenn sie fehlt */
 export function parseLayer(text: string | undefined, file = LAYER_FILE): { layer?: Layer; errors: ContentError[] } {
   if (text === undefined) return { errors: [fail("layer.invalid", file, "fehlt. Sie nennt „since“ und „start“ der Schicht")] };
@@ -37,68 +33,16 @@ export function parseLayer(text: string | undefined, file = LAYER_FILE): { layer
 
 // ---- Eine Ergänzung: room.json der Schicht zu einem Raum des Grundspiels ----
 
-const core = contentSchemas.room.shape, verbNames = ["look", "take", "use", "open", "talk"] as const;
-/** Form und Zeichnung des Raums kommen immer vom Grundspiel, ebenso Ort, Name und Ziel seiner Hotspots. */
-const ROOM_SHAPE = ["name", "walkable", "depth", "layers", "animations", "props"], HOTSPOT_SHAPE = ["name", "walkTo", "facing", "lookFromAfar"], EXIT_SHAPE = ["room", "spawn"];
+const core = contentSchemas.room.shape;
+/** Form und Zeichnung des Raums kommen immer vom Grundspiel. */
+const ROOM_SHAPE = ["name", "walkable", "depth", "layers", "animations", "props"];
 const extensionSchema = strict({
   schemaVersion: core.schemaVersion, id: core.id, spawns: core.spawns.optional(), characters: core.characters, parts: core.parts, onEnter: core.onEnter,
   /** Raumteile des Grundspiels, für die ab `since` eine andere Bedingung gilt */
   inheritedParts: core.parts,
   hotspots: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
 });
-/** Hotspot, den es auf beiden Seiten gibt */
-const sharedSchema = strict({
-  visibleIf: condition.optional(),
-  verbs: strict(Object.fromEntries(verbNames.map((v) => [v, effectList.optional()])) as Record<(typeof verbNames)[number], z.ZodOptional<typeof effectList>>).optional(),
-  exit: strict({ if: condition.optional(), else: effectList.optional() }).optional(),
-});
-type Shared = z.infer<typeof sharedSchema>;
-type Hotspots = Record<string, Hotspot>;
 type Parts = NonNullable<Room["parts"]>;
-type Ctx = { since: Condition; before: Condition; file: string; errors: ContentError[] };
-
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const both = (a: Condition, b: Condition | undefined): Condition => (b === undefined ? a : { all: [a, b] });
-const only = <T extends { visibleIf?: Condition | undefined }>(when: Condition, entry: T): T => ({ ...entry, visibleIf: both(when, entry.visibleIf) });
-
-/** Vor dem Kapitel `old`, danach `now` */
-const either = ({ since, before }: Ctx, now: Condition, old: Condition | undefined): Condition => ({ any: [both(since, now), both(before, old)] });
-const swap = ({ since }: Ctx, now: Effect[], old: Effect[] | undefined): Effect[] => [{ type: "if", cond: since, then: now, ...(old && { else: old }) }];
-
-/** Meldet, was die Schicht nicht ändern darf, und gibt den Rest zurück. */
-function withoutShape({ file, errors }: Ctx, json: Record<string, unknown>, shape: readonly string[], at = ""): Record<string, unknown> {
-  for (const key of shape) if (key in json) errors.push(fail("layer.shape-fixed", file, `${at}${key}: kommt vom Grundspiel, die Schicht ändert es nicht. Lass das Feld weg`));
-  return Object.fromEntries(Object.entries(json).filter(([key]) => !shape.includes(key)));
-}
-
-function readShared(ctx: Ctx, name: string, json: Record<string, unknown>, base: Hotspot): Shared {
-  const at = `hotspots.${name}`, rest = withoutShape(ctx, json, base.exit ? HOTSPOT_SHAPE : [...HOTSPOT_SHAPE, "exit"], `${at}.`);
-  if (isRecord(rest.exit)) rest.exit = withoutShape(ctx, rest.exit, EXIT_SHAPE, `${at}.exit.`);
-  const { data, error } = sharedSchema.safeParse(rest);
-  if (!data) { ctx.errors.push(...invalid("content.schema", ctx.file, error, rest).map((e) => ({ ...e, message: `${at}.${e.message}` }))); return {}; }
-  const [mine, theirs] = [data.verbs, base.verbs].map((verbs) => verbNames.filter((v) => verbs?.[v]).join(", "));
-  if (!data.verbs || mine === theirs) return data;
-  ctx.errors.push(fail("layer.verbs-differ", ctx.file, `${at}.verbs: nennt ${mine || "nichts"}, im Grundspiel stehen ${theirs}. Beide brauchen dieselben, sonst stünde ein leeres Verb im Menü`));
-  return { ...data, verbs: undefined };
-}
-
-/** Was die Schicht nicht nennt, gilt vor und nach `since` wie im Grundspiel. */
-function joinHotspot(ctx: Ctx, base: Hotspot, { visibleIf, verbs, exit }: Shared): Hotspot {
-  const out: Hotspot = { ...base };
-  if (visibleIf) out.visibleIf = either(ctx, visibleIf, base.visibleIf);
-  if (verbs) out.verbs = Object.fromEntries(Object.entries(base.verbs).map(([v, old]) => [v, swap(ctx, verbs[v as keyof typeof verbs]!, old)])) as Hotspot["verbs"];
-  if (base.exit && exit) out.exit = { ...base.exit, ...(exit.if && { if: either(ctx, exit.if, base.exit.if) }), ...(exit.else && { else: swap(ctx, exit.else, base.exit.else) }) };
-  return out;
-}
-
-function joinHotspots(ctx: Ctx, base: Hotspots, own: Record<string, Record<string, unknown>>): Hotspots {
-  const out: Hotspots = {};
-  for (const [name, h] of Object.entries(base)) out[name] = own[name] ? joinHotspot(ctx, h, readShared(ctx, name, own[name], h)) : only(ctx.before, h);
-  const fresh = Object.fromEntries(Object.entries(own).filter(([name]) => !base[name])), { data, error } = core.hotspots.safeParse(fresh);
-  if (error) ctx.errors.push(...invalid("content.schema", ctx.file, error, fresh).map((e) => ({ ...e, message: `hotspots.${e.message}` })));
-  for (const [name, h] of Object.entries(data ?? {})) out[name] = only(ctx.since, h);
-  return out;
-}
 
 /** Vereinigt benannte Einträge. Denselben Namen auf beiden Seiten gibt es nicht. */
 function unite<T>({ file, errors }: Ctx, section: string, base: Record<string, T> = {}, own: Record<string, T> = {}): Record<string, T> {
@@ -172,9 +116,15 @@ function withStart(files: ContentFiles, base: ContentFiles, layer: Layer, errors
 /** `carried`: wo der Endstand des Grundspiels im Startraum steht, für `validateContent` */
 export type Joined = { files: ContentFiles; errors: ContentError[]; carried?: CarriedState };
 
+/** `defaults.useItem` aus game.json, wie der Kern ihn sagt. Fehlt er, meldet das der Kern. */
+function standardUse(game: unknown): Effect[] | undefined {
+  const text = isRecord(game) && isRecord(game.defaults) ? game.defaults.useItem : undefined;
+  return typeof text === "string" ? [{ type: "say", text }] : undefined;
+}
+
 /** Beide Inhalte als einer. `game.json` und der Lösungsweg kommen von der Schicht, sonst gehört jede Datei einer Seite. */
 export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer): Joined {
-  const files: ContentFiles = Object.fromEntries(Object.entries(base).filter(([file]) => !LAYER_ONLY.includes(file))), errors: ContentError[] = [], since: Condition = { flag: layer.since };
+  const files: ContentFiles = Object.fromEntries(Object.entries(base).filter(([file]) => !LAYER_ONLY.includes(file))), errors: ContentError[] = [], since: Condition = { flag: layer.since }, useItem = standardUse(own[GAME_FILE]);
   for (const [file, json] of Object.entries(own)) {
     const room = file in files ? ROOM.exec(file)?.[1] : undefined;
     if (!(file in files)) files[file] = json;
@@ -182,7 +132,7 @@ export function joinContent(base: ContentFiles, own: ContentFiles, layer: Layer)
     else {
       const parsed = parseContent("room", files[file], file);
       // Ein ungültiger Raum des Grundspiels bleibt stehen, den Fehler meldet der Kern.
-      if (parsed.ok) files[file] = joinRoom({ since, before: { not: since }, file, errors }, parsed.value, json);
+      if (parsed.ok) files[file] = joinRoom({ since, before: { not: since }, file, errors, useItem }, parsed.value, json);
     }
   }
   return { ...withStart(files, base, layer, errors), errors };

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "inheritedSignals": {
+    "abend": { "when": { "not": { "flag": "pruefspiel-oben.begonnen" } } }
+  }
+}
