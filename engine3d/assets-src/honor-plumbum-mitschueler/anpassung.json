@@ -3,8 +3,8 @@
   "character": {
     "name": "Honor Plumbum",
     "unknown": { "name": "Blei", "until": { "flag": "honor.vorgestellt" } },
-    "textColor": "#9ab4ff",
-    "why": "Vita nennt Fremde nach ihrem Material. Die Textfarbe ist die bisherige aus Kapitel 1."
+    "textColor": "#8fa3c7",
+    "why": "Vita nennt Fremde nach ihrem Material. Die Textfarbe ist seine Leuchtfarbe, das Blau von Augen und Brille."
   },
   "parts": {}
 }

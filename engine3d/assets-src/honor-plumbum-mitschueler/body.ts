@@ -52,6 +52,12 @@ export function weld(net: Net): void {
     ids.forEach((i, a) => { const sum = v3(0, 0, 0); for (const m of old) if (m.dot(old[a]!) > 0.6) sum.add(m); sum.normalize().toArray(net.normal, i * 3); });
   }
 }
+/** Blank gerieben, 0 bis 1 je Ort: Knie, Kanten, wo die Bücher anliegen. Wie stark man es sieht, sagt `wear` der Stofffamilie */
+export function polished(part: FreshPart, worn: (x: number, y: number, z: number) => number): FreshPart {
+  const second = part.second!.slice();
+  for (let i = 0; i < second.length / 2; i++) second[i * 2] = Math.min(1, Math.max(second[i * 2]!, worn(part.position[i * 3]!, part.position[i * 3 + 1]!, part.position[i * 3 + 2]!)));
+  return { ...part, second };
+}
 /** Mehrere fertige Stücke als ein Teil */
 export function joined(name: string, pieces: readonly FreshPart[]): FreshPart {
   const cat = (pick: (p: FreshPart) => ArrayLike<number>) => pieces.flatMap((p) => Array.from(pick(p))), f = (list: number[]) => Float32Array.from(list);

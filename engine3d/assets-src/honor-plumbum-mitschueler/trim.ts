@@ -14,7 +14,11 @@ function patchOf(at: readonly [number, number], tilt: number): Spot {
   return (x, y, lift) => vestAt(turn + (x * c - y * s) / r, at[1] + x * s + y * c, lift);
 }
 /** Ein Stich: kurzer, dicker Faden, in der Mitte höher als an den Enden */
-export function dash(net: Net, a: Vector3, b: Vector3, r = 0.0008): void { net.tube(3, 4, (t) => a.clone().lerp(b, t), (t) => r * (0.55 + 0.45 * Math.sin(t * Math.PI)), { length: a.distanceTo(b) }); }
+export function dash(net: Net, a: Vector3, b: Vector3, r = 0.0008, over?: Vector3): void {
+  /** Mit `over` läuft der Faden im Bogen über eine Kante */
+  const at = (t: number) => (over ? a.clone().multiplyScalar((1 - t) ** 2).addScaledVector(over, 2 * t * (1 - t)).addScaledVector(b, t * t) : a.clone().lerp(b, t));
+  net.tube(over ? 5 : 3, 4, at, (t) => r * (0.55 + 0.45 * Math.sin(t * Math.PI)), { length: a.distanceTo(b) });
+}
 /** Rechteckiger Rahmen aus einem runden Stab, Ecken gerundet. `flat` staucht ihn zur Fläche hin */
 function frame(net: Net, spot: Spot, [w, h]: readonly [number, number], r: number, lift: number): void {
   const sq = (v: number) => Math.sign(v) * Math.abs(v) ** 0.42;
@@ -59,20 +63,24 @@ export function buildBelt(paint: { leather: RGB; metal: RGB }): Net[] {
   return [leather, metal];
 }
 
-/** Flicken: anderer Stoff, von Hand zugeschnitten und mit einzelnen Stichen aufgenäht. Eine Ecke hat sich gelöst */
+/** Flicken: anderer, dickerer Stoff, von Hand zugeschnitten, am Rand umgeschlagen und mit einzelnen Stichen aufgenäht. Eine Ecke hat sich gelöst */
 const PATCH = { at: [-0.0375, 1.0115], tilt: -0.085, half: [0.0145, 0.0225] } as const;
 export function buildPatch(paint: { cloth: RGB; thread: RGB }): Net[] {
   const net = new Net("flicken", paint.cloth), thread = new Net("stiche", paint.thread), spot = patchOf(PATCH.at, PATCH.tilt), [w, h] = PATCH.half;
   // Kein rechter Winkel stimmt: jede Seite ist ein wenig anders geschnitten
   const place = (x: number, y: number, lift: number) => { const loose = smooth(0.35, 1, x) * smooth(0.35, 1, -y); return spot(x * w * (1 + 0.075 * y) + 0.0011 * Math.sin(y * 4 + 1) * Math.abs(x) + 0.0006 * noise3(y * 3, x, 2), y * h * (1 - 0.05 * x) + 0.0012 * Math.sin(x * 3.4) * Math.abs(y), lift + 0.0032 * loose ** 1.6); };
-  net.cloth(20, 26, (u, v) => { const x = u * 2 - 1, y = 1 - v * 2, rim = Math.max(Math.abs(x), Math.abs(y)); return place(x, y, 0.0021 + 0.0006 * bell(rim, 0.8, 0.09) - 0.0008 * bell(rim, 0.92, 0.05) + 0.0006 * noise3(x * 2.2, y * 2.6, 4)); }, { thick: 0.0019, open: "ous" });
+  net.cloth(26, 34, (u, v) => {
+    const x = u * 2 - 1, y = 1 - v * 2, edge = Math.min((1 - Math.abs(x)) * w, (1 - Math.abs(y)) * h);
+    // Der Umschlag liegt als Wulst rundum, dahinter sinkt das Tuch ein
+    return place(x, y, 0.0028 + 0.0012 * bell(edge, 0.0022, 0.0019) - 0.0008 * bell(edge, 0.0058, 0.0016) + 0.0005 * noise3(x * 2.2, y * 2.6, 4));
+  }, { thick: 0.0029, open: "ous" });
   const rim = (t: number): readonly [number, number] => { const e = Math.floor(t * 4) % 4, k = (t * 4 - e) * 2 - 1; return ([[k, 1], [1, -k], [-k, -1], [-1, k]] as const)[e]!; };
-  const COUNT = 26;
+  const COUNT = 22;
   for (let i = 0; i < COUNT; i++) {
     const [x, y] = rim((i + 0.5) / COUNT), skew = 0.05 * Math.sin(i * 5.3), torn = x > 0.5 && y < -0.5;
     if (torn) continue; // hier ist der Faden gerissen
-    const long = 0.1 * Math.sin(i * 2.7);
-    dash(thread, place(x * (0.76 - long * 0.4) + skew * y, y * (0.84 - long * 0.3) + skew * x, 0.0029), place(x * 1.12, y * 1.075, 0.0009), 0.00088);
+    const long = 0.16 * Math.sin(i * 2.7);
+    dash(thread, place(x * (0.7 - long * 0.4) + skew * y, y * (0.8 - long * 0.3) + skew * x, 0.0027), place(x * 1.17, y * 1.11, 0.0004), 0.00092, place(x * 0.98 + skew * y * 0.5, y * 0.985 + skew * x * 0.5, 0.0078));
   }
   return [net, thread];
 }

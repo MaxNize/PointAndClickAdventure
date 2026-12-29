@@ -1,8 +1,9 @@
 // Alle Teile des neuen Honor auf dem Skelett der Lieferung. `REPLACED` ist ganz neu gebaut, der Rest feiner geformt oder unverändert.
 import { Color } from "three";
 import type { Net } from "../kit/figur/mesh.ts";
-import type { FreshPart, RGB } from "../kit/figur/shape.ts";
+import { smooth, type FreshPart, type RGB } from "../kit/figur/shape.ts";
 import type { Source, SourcePart } from "../kit/import/read.ts";
+import { bell, polished } from "./body.ts";
 import { buildBooks } from "./books.ts";
 import { buildHair } from "./hair.ts";
 import { buildTrousers } from "./legs.ts";
@@ -17,6 +18,11 @@ const rgb = (hex: string): RGB => { const { r, g, b } = new Color(hex); return [
 /** Farben der farbigen Fassung, aus der Lieferung */
 const VEST = rgb("#5c6274"), LINEN = rgb("#eee6da"), CLOTH = rgb("#454350"), PATCH = rgb("#8a7a66"), SHOE = rgb("#4a3a32"), SOLE = rgb("#1e1614"), BELT = rgb("#6a3f28"), BRASS = rgb("#e6b04a"), PAPER = rgb("#efe6cf"), PLATE = rgb("#7d8596"), HAIR = rgb("#4d4a58"), BLUE = rgb("#4a5a7a"), BROWN = rgb("#7a4a3a");
 
+/** Dünn getragen: an den Knien, an der Bügelfalte und seitlich, wo die Bücher anliegen, ist das Tuch blank */
+const wornLegs = (x: number, y: number, z: number): number => Math.max(0.85 * bell(y, 0.507, 0.034) * smooth(0.012, 0.03, z), 0.5 * bell(Math.abs(x), 0.0525, 0.0035) * smooth(0.02, 0.032, z) * smooth(0.1, 0.2, y), 0.62 * smooth(-0.078, -0.09, x) * bell(y, 0.82, 0.05));
+/** An der Weste sind es der Saum, die Knopfleiste und die Stelle unter dem rechten Arm */
+const wornVest = (x: number, y: number, z: number): number => Math.max(0.55 * smooth(0.93, 0.915, y), 0.5 * bell(x, 0.008, 0.004) * smooth(0.03, 0.045, z) * smooth(1.12, 1.1, y), 0.45 * smooth(-0.06, -0.074, x) * bell(y, 1.0, 0.05));
+
 /** Teile der Lieferung, die ganz ersetzt sind */
 export const REPLACED = ["weste", "hemd", "krawatte", "hose", "dunkel", "schuh", "sohle", "leder", "messing", "papier", "plakette", "flicken", "punkte", "haar", "einband", "einband2", "lidfalte"] as const;
 export function freshParts(source: Source): Map<string, FreshPart> {
@@ -29,7 +35,7 @@ export function freshParts(source: Source): Map<string, FreshPart> {
   put(body, buildFront(LINEN), buildCollar(LINEN), ...buildTie(tie));
   put(body, buildButtons(BRASS), buildPockets(VEST), ...buildStrap({ cloth: VEST, metal: BRASS }), ...buildBelt({ leather: BELT, metal: BRASS }));
   put(body, ...buildPatch({ cloth: PATCH, thread: PAPER }), ...buildPoints({ point: tie, metal: BRASS }), ...buildBadge({ metal: BRASS, paper: PAPER, field: PLATE }));
-  add(buildTrousers(CLOTH, old("hose"), bone("hips")));
+  add(polished(parts.get("weste")!, wornVest), polished(buildTrousers(CLOTH, old("hose"), bone("hips")), wornLegs));
   put([old("schuh"), old("sohle")], ...buildShoes({ leather: SHOE, sole: SOLE, lace: SOLE }));
   const head = bone("head"), prop = bone("prop_l"), eyes = new Set([bone("eye_l"), bone("eye_r")]);
   add(calmFace(old("gesicht")), cleanLashes(old("strich"), eyes));
