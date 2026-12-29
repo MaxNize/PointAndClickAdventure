@@ -120,6 +120,12 @@ test("FA-E-38: walkthrough: der Nebenweg ohne Funkenpulver, Presse zuletzt, ende
   assert.equal(result.state.inventory.siegel, 4);
 });
 
+test("FA-E-65: walkthrough: der Nebenweg wartet, bis die Sanduhr am Museumsschild abgelaufen ist", () => {
+  const { steps } = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/content3d/nebenweg.json"), "utf8")), at = steps.findIndex((s) => s.do === "wait");
+  const clock = (count) => { const { flags } = playWalkthrough(readContent(dir).files, { schemaVersion: 1, steps: steps.slice(0, count) }).state; return ["on", "10"].filter((name) => flags.includes(`clock.schild.${name}`)); };
+  assert.deepEqual([clock(at), clock(at + 1)], [["on"], ["10"]]);
+});
+
 test("FA-E-38: walkthrough: Ausflug ins Gemälde und zurück, beim zweiten Mal kürzer, ohne Fehlerereignis", () => {
   const act = (verb, target) => ({ do: "interact", target, verb }), use = (target) => act("use", target);
   const trip = [use("hotspot-gemaelde"), ...["vorn", "mitte"].flatMap((w) => ["look", "talk"].map((v) => act(v, `hotspot-wanderer-${w}`)))];

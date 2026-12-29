@@ -7,8 +7,8 @@ import { Box3, PerspectiveCamera, Raycaster, Scene, Vector3, type Mesh, type Obj
 import { validateContent } from "@engine/core/content/validate.ts";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { toCommand, type Walkthrough } from "@engine/core/walkthrough/steps.ts";
-import { DEFAULTS, settle } from "../../../tools/content/demoPlay.mjs";
+import type { Walkthrough } from "@engine/core/walkthrough/steps.ts";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
 import { readContent } from "../../../tools/content/readContent.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { readWorld } from "../../tools/world3d/readWorld.mjs";
@@ -109,8 +109,7 @@ test("FA-E-40: der Lösungsweg führt mit Klicks auf die Kästen bis zum Ende, d
   for (const step of (files["content/walkthrough.json"] as Walkthrough).steps) {
     if (typeof step.target === "string") assert.equal(game.aim(step.target, game.now()), step.target, JSON.stringify(step));
     visited.add(runtime.state.room);
-    const mapped = toCommand(step);
-    assert.ok(mapped.ok && runtime.dispatch(mapped.command).ok, JSON.stringify(step));
+    assert.ok(playStep(runtime, step, DEFAULTS).ok, JSON.stringify(step));
     assert.ok(settle(runtime, DEFAULTS), `kommt nicht zur Ruhe: ${JSON.stringify(step)}`);
   }
   assert.ok(runtime.state.ended, "Ende erreicht");

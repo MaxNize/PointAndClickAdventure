@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { loadGame } from "../../src/world/loadGame.ts";
 import { ROOT } from "../lib/alias.mjs";
 import { gameDirs } from "../lib/games.mjs";
+import { WALKTHROUGH_FILE } from "../../../tools/content/demoPlay.mjs";
 import { stateName, statesOf, viewsOf } from "./scenePlaces.mjs";
 import { checkSights } from "./steps/szenengrenze.mjs";
 import { judge, LIMITS, summary, worstPerRoom } from "./sceneRules.mjs";
@@ -80,6 +81,12 @@ test("FA-E-52: In einer Schicht zählt kein Stand vor ihrem Flag, Räume abseits
   const loaded = loadGame(gameDirs(ROOT).find((g) => g.id === "kapitel1")), { since, start } = loaded.layer, states = statesOf(loaded);
   assert.deepEqual([...states].filter(([, list]) => list.some((s) => !s.flags.includes(since))).map(([room]) => room), []);
   assert.deepEqual(states.get("vorplatz"), [{ flags: [...start.flags, since], items: start.inventory.map((i) => i.item) }]);
+});
+
+test("FA-E-65: Wartet der Lösungsweg auf eine Sanduhr, zählt auch der Stand nach ihrem Ablauf", () => {
+  const loaded = loadGame(gameDirs(ROOT).find((g) => g.id === "demo")), start = [{ do: "exit", target: "hotspot-tuer-werkstatt" }, { do: "interact", target: "hotspot-schild-dinge", verb: "use" }];
+  const flagsAfter = (...more) => statesOf({ ...loaded, files: { [WALKTHROUGH_FILE]: { schemaVersion: 1, steps: [...start, ...more] } } }).get("werkstatt").at(-1).flags.filter((f) => f === "clock.schild.10");
+  assert.deepEqual([flagsAfter(), flagsAfter({ do: "wait", ms: 11_000 })], [[], ["clock.schild.10"]]);
 });
 
 test("FA-E-45: Ein Stand heißt nach dem, was sich gegenüber dem davor geändert hat", () => {

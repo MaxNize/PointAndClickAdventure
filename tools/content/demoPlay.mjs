@@ -8,13 +8,13 @@ import { loadContent } from "../../src/engine/core/content/load.ts";
 import { resolveStartRoom } from "../../src/engine/core/content/resolveRoom.ts";
 import { createRuntime } from "../../src/engine/core/runtime/runtime.ts";
 import { snapshotState } from "../../src/engine/core/runtime/state.ts";
-import { DEFAULTS, settle } from "../../src/engine/core/walkthrough/settle.ts";
+import { DEFAULTS, playStep, settle } from "../../src/engine/core/walkthrough/settle.ts";
 import { atRest, toCommand, WALKTHROUGH_FILE } from "../../src/engine/core/walkthrough/steps.ts";
 import { readContent } from "./readContent.mjs";
 
-// Schritt → Befehl (`toCommand`), Ruhe (`atRest`) und das Warten darauf (`settle`) liegen im Kern: Der Rekorder (FA-DEV-11) und die
+// Schritt → Befehl (`toCommand`), einen Schritt ausführen (`playStep`), Ruhe (`atRest`) und das Warten darauf (`settle`) liegen im Kern: Der Rekorder (FA-DEV-11) und die
 // Szenenauswahl der 3D-Fassung (FA-DEV-30) nutzen sie im Browser.
-export { atRest, DEFAULTS, settle, toCommand, WALKTHROUGH_FILE };
+export { atRest, DEFAULTS, playStep, settle, toCommand, WALKTHROUGH_FILE };
 
 const fail = (code, message, step) => ({ code, message, step });
 const show = (step) => JSON.stringify(step);
@@ -55,10 +55,8 @@ function startRuntime(files) {
 /** Führt Schritt `i` aus. Rückgabe: Fehler oder undefined. */
 function runStep(rt, steps, i, opts) {
   const step = steps[i];
-  const mapped = toCommand(step);
-  if (!mapped.ok) return fail("walkthrough.step-invalid", `${where(i, step)}: ${mapped.message}`, i);
-  const result = rt.dispatch(mapped.command);
-  if (!result.ok) return fail("walkthrough.step-invalid", `${where(i, step)} abgelehnt: ${result.error.code} ${result.error.message}`, i);
+  const { ok, message, error } = playStep(rt, step, opts);
+  if (!ok) return fail("walkthrough.step-invalid", `${where(i, step)}${error ? ` abgelehnt: ${error.code}` : ":"} ${message}`, i);
   return waitForRest(rt, steps, i, opts);
 }
 

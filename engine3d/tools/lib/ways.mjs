@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { DEFAULTS, settle, toCommand } from "../../../tools/content/demoPlay.mjs";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
 import { neverSetFlags, collectUses } from "../../../src/engine/core/content/references.ts";
 import { createRuntime } from "../../../src/engine/core/runtime/runtime.ts";
 import { snapshotState } from "../../../src/engine/core/runtime/state.ts";
@@ -46,10 +46,8 @@ function moveTo(rt, content, from) {
 }
 
 function runStep(rt, steps, i) {
-  const at = `Schritt ${i + 1} ${JSON.stringify(steps[i])}`, mapped = toCommand(steps[i]);
-  if (!mapped.ok) return fail("way.step-invalid", `${at}: ${mapped.message}`, i);
-  const { ok, error } = rt.dispatch(mapped.command);
-  if (!ok) return fail("way.step-invalid", `${at} abgelehnt: ${error.message} (${error.code})`, i);
+  const at = `Schritt ${i + 1} ${JSON.stringify(steps[i])}`, { ok, message, error } = playStep(rt, steps[i], DEFAULTS);
+  if (!ok) return fail("way.step-invalid", error ? `${at} abgelehnt: ${message} (${error.code})` : `${at}: ${message}`, i);
   return settle(rt, DEFAULTS, steps[i + 1]?.do === "skip") ? undefined : fail("way.step-stuck", `${at} kommt nicht zur Ruhe`, i);
 }
 

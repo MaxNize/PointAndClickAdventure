@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
+import { readGauge } from "@engine/core/state/gauges.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
@@ -20,7 +21,7 @@ const stateOf = ({ flags, inventory }: Step) => ({ flags: new Set(flags), invent
 
 /** Der Raum mit seinen Klängen, ohne Browser: gleiche Rechnung wie features/sound. `after`: für Gegenproben */
 function listen(first: Step, after?: number) {
-  const drives = createRoomDrives(room, def), due = createSwitches(), tilt = () => Math.abs(((drives.offsets.get(BEAM)?.rz ?? 0) * 180) / Math.PI);
+  const drives = createRoomDrives(room, def, undefined, undefined, undefined, (name, state) => readGauge(game.content, state, name)), due = createSwitches(), tilt = () => Math.abs(((drives.offsets.get(BEAM)?.rz ?? 0) * 180) / Math.PI);
   const frame = (fresh = false) => switched.filter((c) => due(c.key, drives.isOn("sounds", c.key), drives.time, { after: after ?? c.block.after, fresh })).map((c) => ({ key: c.key, tilt: tilt() }));
   drives.sync(stateOf(first), { snap: true });
   frame(true);
@@ -34,8 +35,8 @@ const ways = readWays(path.join(ROOT, "kapitel1/wege")).filter(({ name }) => nam
   playWay(game, way, ({ flags, inventory }: Step) => { if (flags.includes("zeit.s2w3")) steps.push({ flags: [...flags], inventory: { ...inventory } }); });
   return { name, steps };
 });
-const LAID = "k1.r08.schale-", laid = ({ flags }: Step) => flags.filter((f) => f.startsWith(LAID)).map((f) => `waage-legt-${f.slice(LAID.length)}`);
-const level = ({ flags }: Step) => flags.includes("k1.r08.gleich");
+const LAID = { pruefungspreis: "medaille", wolltuch: "tuch", alchemiebuch: "buch", haarspange: "spange" }, onScale = (item: string) => `scale.schuld.on.${item}`;
+const laid = ({ flags }: Step) => Object.entries(LAID).filter(([item]) => flags.includes(onScale(item))).map(([, part]) => `waage-legt-${part}`), level = ({ flags }: Step) => flags.includes("scale.schuld.equal");
 
 test("FA-E-41: Jedes Ding klingt beim Auflegen genau einmal, der Gleichstand nur, wenn die Waage gerade zur Ruhe kam", () => {
   const seen = new Set<string>();
@@ -52,13 +53,13 @@ test("FA-E-41: Jedes Ding klingt beim Auflegen genau einmal, der Gleichstand nur
   assert.deepEqual([...seen].sort(), Object.keys(room.sounds).filter((k) => k.startsWith("waage-")).sort(), "kommt auf keinem Weg vor");
 });
 
-const EMPTY: Step = { flags: ["kapitel1.begonnen", "zeit.s2w3"], inventory: {} }, FULL: Step = { ...EMPTY, flags: [...EMPTY.flags, `${LAID}medaille`, "k1.r08.gleich"] };
+const EMPTY: Step = { flags: ["kapitel1.begonnen", "zeit.s2w3"], inventory: {} }, FULL: Step = { ...EMPTY, flags: [...EMPTY.flags, onScale("pruefungspreis"), "scale.schuld.equal"] };
 test("FA-E-41: Wer das Ding gleich wieder herunternimmt, hört keinen Gleichstand, und beim nächsten Mal zählt die Zeit von vorn", () => {
   const ear = listen(EMPTY);
   assert.deepEqual([...ear.to(FULL, 2), ...ear.to(EMPTY, 6)].map((h) => h.key), ["waage-legt-medaille"]);
   assert.deepEqual([...ear.to(FULL, 2), ...ear.to(EMPTY, 1), ...ear.to(FULL, 3)].map((h) => h.key), ["waage-legt-medaille", "waage-legt-medaille"]);
   assert.deepEqual(ear.wait(3).map((h) => h.key), [TONE]);
-  assert.ok(listen(EMPTY, 0).to(FULL, 1).find((h) => h.key === TONE)!.tilt > 20, "Gegenprobe: sofort gespielt stünde der Balken noch schief");
+  assert.ok(listen(EMPTY, 0).to(FULL, 1).find((h) => h.key === TONE)!.tilt > 10, "Gegenprobe: sofort gespielt stünde der Balken noch schief");
 });
 
 test("FA-E-41: Wer zu einer belegten Waage kommt oder lädt, hört nichts", () => {
@@ -67,11 +68,9 @@ test("FA-E-41: Wer zu einer belegten Waage kommt oder lädt, hört nichts", () =
 
 test("FA-E-41: Die Ketten klirren im Takt des Balkens", () => {
   const springs = Object.entries(room.motions).filter(([, m]) => m.node === BEAM);
-  assert.ok(springs.length >= 4);
-  for (const [name, m] of springs) {
-    assert.ok(m.type === "pose" && m.hz === SWING, `${name}: andere Schwingung als in blocks/waage.ts`);
-    assert.ok(Math.abs(m.delayMs! / 1000 - LANDS_AT - TIPS_AT) < 1e-9, `${name}: Der Balken kippt nicht ${TIPS_AT} s nach dem Aufsetzen`);
-  }
+  assert.equal(springs.length, 1);
+  for (const [name, m] of springs) assert.ok(m.type === "gauge" && m.hz === SWING, `${name}: andere Schwingung als in blocks/waage.ts`);
+  assert.equal(TIPS_AT, -LANDS_AT, "der Balken kippt sofort, das Ding setzt erst später auf");
 });
 
 /** Anteile je Oktave ab 60 Hz in dB, gemessen an den angenommenen Hörproben */

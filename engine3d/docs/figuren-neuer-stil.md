@@ -43,6 +43,7 @@ Ein Netz in `NETS`:
 ```
 
 **Nebenfigur mit kurzem Haar und Cape:** Fabula (`assets-src/fabula-membrana-bibliothekarin/`) kommt mit 75.000 Dreiecken aus. Ihr Kleid war in der Lieferung ein Teil, `dressParts` in `sculpt.ts` trennt es in Rock, Oberteil und Ärmel, denn der Umhang braucht die Ärmel für sich. Ihr Haar hängt ganz am Kopf und braucht keine Ketten. Neue Teile sind oft dicker als im Entwurf, bei ihr die Buchseiten: `withReadingHand` in `lesehand.ts` hebt den Unterarm, bis die Finger aufliegen.
+**Hand, die am Körper anliegt:** Dominaes linke Hand (`assets-src/dominae-feroces-klassenclown/`) liegt an der Hüfte. Seine Jacke ist weiter als im Entwurf, Daumen und kleiner Finger steckten deshalb bis zu 24 mm im Stoff, zu sehen erst von hinten. `withHipHand` in `huefthand.ts` rechnet die Drehung von Unterarm und Fingern einmal in der Ruhe und lässt sie auslaufen, je weiter die Hand weg ist. So passt sie in jedem Clip und jeder Überblendung. Nach einem Tausch gehören auch Nahaufnahmen in `szenen.json` geprüft: Die Hände der neuen Figur sind woanders als die des Platzhalters.
 
 ## Gemeinsame Bausteine
 
