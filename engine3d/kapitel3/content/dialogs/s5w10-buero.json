@@ -5,40 +5,135 @@
   "nodes": {
     "start": {
       "lines": [
-        { "speaker": "ordo-cera-kommunikator", "text": "Vita. Du musst dich nicht setzen. Du setzt dich ja doch." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Es ist so ruhig im Haus. Sogar der Professor bewundert sich leiser. Ist dir das aufgefallen?"
+        }
+      ],
+      "options": [
+        { "id": "nichts", "text": "Mir fällt so etwas nicht auf.", "next": "nichts" },
+        { "id": "lernt", "text": "Vielleicht lernt er dazu.", "next": "lernt" },
+        { "id": "fragen", "text": "Fragen Sie ihn doch.", "next": "fragen" }
+      ]
+    },
+    "nichts": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Im Sommer ist dir noch aufgefallen, wer nicht kniet." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Am ersten freien Tag warst du nicht im Zimmer. Nicht im Hof. Nicht in der Bibliothek."
+        }
+      ],
+      "options": [
+        { "id": "spazieren", "text": "Ich war spazieren.", "next": "spazieren" },
+        { "id": "besuch", "text": "Ich habe jemanden besucht.", "next": "besuch" }
+      ]
+    },
+    "lernt": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Das wäre das erste Mal. Ich notiere es mit Fragezeichen." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Am ersten freien Tag warst du nicht im Zimmer. Nicht im Hof. Nicht in der Bibliothek."
+        }
+      ],
+      "options": [
+        { "id": "spazieren", "text": "Ich war spazieren.", "next": "spazieren" },
+        { "id": "besuch", "text": "Ich habe jemanden besucht.", "next": "besuch" }
+      ]
+    },
+    "fragen": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Das habe ich. Er hat zu kurz geantwortet." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Am ersten freien Tag warst du nicht im Zimmer. Nicht im Hof. Nicht in der Bibliothek."
+        }
+      ],
+      "options": [
+        { "id": "spazieren", "text": "Ich war spazieren.", "next": "spazieren" },
+        { "id": "besuch", "text": "Ich habe jemanden besucht.", "next": "besuch" }
+      ]
+    },
+    "spazieren": {
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "In Grau." },
         {
           "speaker": "ordo-cera-kommunikator",
           "text": "Du lächelst anders als im ersten Jahr. Ich frage mich, wem du jetzt zulächelst."
-        }
-      ],
-      "options": [{ "id": "weiter", "text": "Und was machen Sie dann?", "next": "splitter" }]
-    },
-    "splitter": {
-      "lines": [
+        },
+        { "speaker": "vita", "text": "Ich habe gar nicht gelächelt. Jetzt überlege ich, wie mein Gesicht aussieht." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Etwas baut sich auf. Ich weiß nicht, was. Das ist mir seit elf Jahren nicht passiert."
+        },
+        { "speaker": "vita", "text": "Und was machen Sie dann?" },
         { "speaker": "ordo-cera-kommunikator", "text": "Keine Sorge. Ich schreibe nur auf, was ohnehin geschieht." },
-        { "speaker": "ordo-cera-kommunikator", "text": "Hier. Eine Förderung. Wie immer." }
+        { "speaker": "ordo-cera-kommunikator", "text": "Hier. Eine Förderung. Wie immer." },
+        { "speaker": "vita", "text": "Früher hätte ich Danke gesagt." }
       ],
       "options": [
         {
           "id": "einstecken",
           "text": "Einstecken.",
-          "effects": [{ "type": "addItem", "item": "splitter" }],
+          "effects": [{ "type": "addItem", "item": "splitter" }, { "type": "setFlag", "flag": "k3.foerderung" }],
+          "next": "genommen"
+        },
+        { "id": "liegen", "text": "Liegen lassen.", "next": "liegen" }
+      ]
+    },
+    "besuch": {
+      "lines": [
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Wie schön. Lebt er weit weg? … Ich habe „er“ gesagt. Sag nichts."
+        },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Du lächelst anders als im ersten Jahr. Ich frage mich, wem du jetzt zulächelst."
+        },
+        { "speaker": "vita", "text": "Ich habe gar nicht gelächelt. Jetzt überlege ich, wie mein Gesicht aussieht." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Etwas baut sich auf. Ich weiß nicht, was. Das ist mir seit elf Jahren nicht passiert."
+        },
+        { "speaker": "vita", "text": "Und was machen Sie dann?" },
+        { "speaker": "ordo-cera-kommunikator", "text": "Keine Sorge. Ich schreibe nur auf, was ohnehin geschieht." },
+        { "speaker": "ordo-cera-kommunikator", "text": "Hier. Eine Förderung. Wie immer." },
+        { "speaker": "vita", "text": "Früher hätte ich Danke gesagt." }
+      ],
+      "options": [
+        {
+          "id": "einstecken",
+          "text": "Einstecken.",
+          "effects": [{ "type": "addItem", "item": "splitter" }, { "type": "setFlag", "flag": "k3.foerderung" }],
           "next": "genommen"
         },
         { "id": "liegen", "text": "Liegen lassen.", "next": "liegen" }
       ]
     },
     "genommen": {
-      "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Siehst du. Manches bleibt doch beim Alten." }],
-      "options": [
-        { "id": "gehen", "text": "Gehen.", "effects": [{ "type": "setFlag", "flag": "k3.ordo" }], "end": true }
-      ]
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Siehst du. Manches bleibt doch beim Alten." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Ab morgen stehen nachts Wachen im Haus. Zu eurem Schutz. Schlaf gut."
+        },
+        { "speaker": "vita", "text": "Er hat die Meldung schon geschrieben, bevor ich kam. Das Wachs war noch weich." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.ordo" }]
     },
     "liegen": {
-      "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Den lässt du liegen." }],
-      "options": [
-        { "id": "gehen", "text": "Gehen.", "effects": [{ "type": "setFlag", "flag": "k3.ordo" }], "end": true }
-      ]
+      "lines": [
+        { "speaker": "ordo-cera-kommunikator", "text": "Den lässt du liegen." },
+        { "speaker": "vita", "text": "Ich habe mir die Hände gewaschen." },
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Ab morgen stehen nachts Wachen im Haus. Zu eurem Schutz. Schlaf gut."
+        },
+        { "speaker": "vita", "text": "Er hat die Meldung schon geschrieben, bevor ich kam. Das Wachs war noch weich." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.ordo" }]
     }
   }
 }

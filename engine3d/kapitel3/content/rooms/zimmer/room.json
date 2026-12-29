@@ -3,8 +3,35 @@
   "id": "zimmer",
   "parts": {
     "k3-tischbrief": { "visibleIf": { "flag": "zeit.s5ferien" } },
-    "k3-bett": { "visibleIf": { "flag": "zeit.s5ferien" } }
+    "k3-bett": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w4" }] } },
+    "k3-zettel": { "visibleIf": { "all": [{ "flag": "zeit.s5ferien" }, { "flag": "rettung.regina" }] } },
+    "k3-schlafplatz": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w4" }] } },
+    "k3-fensterbank": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w4" }] } },
+    "k3-buch": { "visibleIf": { "flag": "zeit.s6w4" } }
   },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s5ferien" }, { "not": { "flag": "k3.zimmer.nacht" } }] },
+      "then": [
+        { "type": "setFlag", "flag": "k3.zimmer.nacht" },
+        {
+          "type": "say",
+          "text": "Der Koffer ist gepackt. Das Gefährt kommt morgen früh. Der Brief sagt: heute Nacht."
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "all": [{ "flag": "zeit.s6w4" }, { "flag": "rettung.regina" }, { "not": { "flag": "k3.zimmer.abend" } }]
+      },
+      "then": [
+        { "type": "setFlag", "flag": "k3.zimmer.abend" },
+        { "type": "startCutscene", "cutscene": "s6w4-zimmer" }
+      ]
+    }
+  ],
   "hotspots": {
     "hotspot-tischbrief": {
       "name": "Brief",
@@ -12,26 +39,32 @@
       "facing": "back",
       "visibleIf": { "flag": "zeit.s5ferien" },
       "verbs": {
-        "look": [
-          {
-            "type": "say",
-            "text": "Der Koffer ist gepackt. Das Gefährt kommt morgen früh. Der Brief sagt: heute Nacht."
-          }
-        ],
+        "look": [{ "type": "say", "text": "Kein Name darunter. Nur Tinte." }],
         "use": [
+          { "type": "openBook", "book": "s5f-brief-tuer" },
           {
             "type": "if",
-            "cond": { "flag": "k3.aufgebrochen" },
-            "then": [{ "type": "say", "text": "Die Glocke hat geschlagen." }],
-            "else": [
-              {
-                "type": "say",
-                "text": "„In der ersten Nacht der Ferien, wenn die Glocke elf schlägt. Kellerflügel, letzte Tür.“"
-              },
+            "cond": { "not": { "flag": "k3.aufgebrochen" } },
+            "then": [
               { "type": "startCutscene", "cutscene": "stufen" },
               { "type": "setFlag", "flag": "k3.aufgebrochen" },
-              { "type": "say", "text": "Elf." }
+              { "type": "say", "text": "Die Glocke schlägt elf." }
             ]
+          }
+        ]
+      }
+    },
+    "hotspot-blatt": {
+      "name": "Blatt",
+      "walkTo": { "x": 640, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s5ferien" },
+      "verbs": {
+        "look": [
+          { "type": "openBook", "book": "s5f-blatt" },
+          {
+            "type": "say",
+            "text": "Den gebe ich morgen dem Kutscher. Wenn es ein Morgen gibt, an dem ich das noch will."
           }
         ]
       }
@@ -40,16 +73,128 @@
       "name": "Reginas Bett",
       "walkTo": { "x": 980, "y": 290 },
       "facing": "back",
-      "visibleIf": { "flag": "zeit.s5ferien" },
+      "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w4" }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "rettung.regina" },
+                "then": [{ "type": "say", "text": "Regina ist schon zu Hause. Auf ihrem Bett liegt ein Zettel." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.zimmer.bett" },
+                    "then": [{ "type": "say", "text": "Ich rede abends trotzdem ein bisschen. Nur über den Tag." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k3.zimmer.bett" },
+                      {
+                        "type": "say",
+                        "text": "Ihr Bett ist glatt. Es kommt niemand Neues, hat man mir gesagt. Ich habe nicht gefragt."
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "rettung.regina" },
+                "then": [{ "type": "say", "text": "Nur noch eine Decke. Die zweite hat sie im Frühling weggelegt." }],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Ich habe einmal Staub gewischt. Danach nicht mehr. Es sah zu sehr nach niemandem aus."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-zettel": {
+      "name": "Zettel",
+      "walkTo": { "x": 1040, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s5ferien" }, { "flag": "rettung.regina" }] },
+      "verbs": { "look": [{ "type": "openBook", "book": "s5f-zettel" }] }
+    },
+    "hotspot-schlafplatz": {
+      "name": "Mein Bett",
+      "walkTo": { "x": 490, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w4" }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Schlafen kann ich nachher. Oder nie wieder, je nachdem." }],
+            "else": [{ "type": "say", "text": "Gemacht. Falls jemand nachsieht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-nachtfenster": {
+      "name": "Fenster",
+      "walkTo": { "x": 830, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w4" }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Unten steht mein Koffer schon am Tor. Er sieht aus, als wollte er nach Hause."
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Über der Stadt glimmt es. Schwächer als im ersten Jahr. Oder es ist der Regen."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-buecher": {
+      "name": "Geschichtsbuch",
+      "walkTo": { "x": 400, "y": 290 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s6w4" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Weiter hinten fehlt ein Blatt. Ich weiß jetzt, was darauf stand." }]
+      }
+    },
+    "hotspot-lampe-gold": {
+      "visibleIf": { "flag": "zeit.s6w4" },
       "verbs": {
         "look": [
           {
             "type": "if",
             "cond": { "flag": "rettung.regina" },
-            "then": [{ "type": "say", "text": "Regina ist schon zu Hause. Auf ihrem Bett liegt ein Zettel." }],
-            "else": [{ "type": "say", "text": "Ihr Bett ist glatt. Ich habe nicht gefragt." }]
+            "then": [{ "type": "say", "text": "Ihre goldene Lampe. Sie hat sie umgedreht, zur Wand." }],
+            "else": [
+              { "type": "say", "text": "Ihre goldene Lampe. Ich zünde sie nicht an. Ich weiß jetzt, was Gold ist." }
+            ]
           }
         ]
+      }
+    },
+    "hotspot-schublade": {
+      "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w4" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Leer. Der Geruch nach Wolle ist noch da." }],
+        "open": [{ "type": "say", "text": "Leer. Der Geruch nach Wolle ist noch da." }]
       }
     },
     "hotspot-tuer-korridor": {
@@ -63,7 +208,21 @@
               { "type": "startCutscene", "cutscene": "zeit-s6w4-nacht" },
               { "type": "changeRoom", "room": "korridor", "spawn": "von-zimmer" }
             ],
-            "else": [{ "type": "say", "text": "Erst das andere." }]
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s6w4" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "rettung.regina" },
+                    "then": [{ "type": "say", "text": "Nicht ohne ein Wort." }],
+                    "else": [{ "type": "changeRoom", "room": "halle", "spawn": "start" }]
+                  }
+                ],
+                "else": [{ "type": "say", "text": "Erst das andere." }]
+              }
+            ]
           }
         ]
       }
@@ -83,7 +242,13 @@
           {
             "type": "if",
             "cond": { "flag": "k3.abschied" },
-            "then": [{ "type": "say", "text": "Dann friere ich hier.", "speaker": "regina-aurum-zimmerpartnerin" }],
+            "then": [
+              {
+                "type": "say",
+                "text": "Geh. Bevor mir ein Grund einfällt.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              }
+            ],
             "else": [{ "type": "startDialog", "dialog": "s6w4-abschied" }]
           }
         ]

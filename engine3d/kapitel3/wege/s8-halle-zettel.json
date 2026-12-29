@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "halle",
+    "player": { "x": 2450, "y": 1250, "facing": "front" },
+    "flags": [
+      "k2.w17.lampe",
+      "k2.w20.geburtstag",
+      "k3.gespraech",
+      "k3.notizen",
+      "k3.ordo",
+      "k3.w1.vorbei",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "tag.abend",
+      "zeit.s6w4"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "interact", "target": "wache-am-incendium", "verb": "look" },
+    { "do": "interact", "target": "hotspot-boden", "verb": "look" },
+    { "do": "exit", "target": "hotspot-kellertuer" },
+    { "do": "interact", "target": "hotspot-sockel", "verb": "use" },
+    { "do": "choose", "option": "zettel" },
+    { "do": "interact", "target": "hotspot-sockel", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-treppe" }
+  ],
+  "expect": { "flags": ["k3.abschied", "k3.w4.nacht"], "items": [], "without": ["handschuh-rechts"] }
+}

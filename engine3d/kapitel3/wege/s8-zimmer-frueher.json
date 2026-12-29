@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "zimmer",
+    "player": { "x": 144, "y": 100, "facing": "front" },
+    "flags": [
+      "k2.w17.lampe",
+      "k2.w20.geburtstag",
+      "k3.gespraech",
+      "k3.notizen",
+      "k3.ordo",
+      "k3.w1.vorbei",
+      "k3.zimmer.abend",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "rettung.regina",
+      "tag.abend",
+      "zeit.s6w4"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "interact", "target": "hotspot-bett", "verb": "look" },
+    { "do": "interact", "target": "hotspot-schlafplatz", "verb": "look" },
+    { "do": "interact", "target": "hotspot-lampe-gold", "verb": "look" },
+    { "do": "interact", "target": "hotspot-buecher", "verb": "look" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "frueher" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" }
+  ],
+  "expect": { "flags": ["k3.abschied", "k3.w4.nacht"], "items": ["handschuh-rechts"], "without": [] }
+}
