@@ -90,7 +90,7 @@ Mach Klickkörper 3 bis 6 cm größer als das Ding selbst.
 | `show` | Knoten zeigen oder verstecken |
 | `pose` | zwischen zwei Lagen wechseln, mit Feder: Hebel, Klappen |
 | `motion` | Bewegung läuft: `spin`, `geared` (Zahnrad), `cycle` (Hub), `sway` (schwingen) |
-| `clip` | Clip aus der GLB: `hold`, `loop` oder `once` |
+| `clip` | Clip aus der GLB: `hold`, `loop` oder `once`. Was nach einer übersprungenen Sequenz gilt, steht unter [Überspringen](szene.md#überspringen) |
 | `glow`, `light` | leuchten, [Lampe](licht.md) schalten |
 | `emit`, `sound` | [Effekt](effekte.md) oder Klang |
 | `walk` | etwas auf Beinen loslaufen lassen, siehe [laufwerk.md](laufwerk.md) |

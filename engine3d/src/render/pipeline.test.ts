@@ -190,6 +190,11 @@ test("FA-E-33: Springt die Kamera, vergisst die Kette ihren Verlauf, genau einma
   assert.equal(cutsAfter(() => camera.lookAt(9, 0, 0)), 2);
 });
 
+test("FA-E-33: Springt das Bild, verwischt darin nichts: Was mit dem Schnitt woanders steht, hat sich nicht bewegt", () => {
+  const { pipeline, camera } = fixture(), { shutter } = pipeline.controls, after = (move: () => void) => { shutter.value = 1; move(); pipeline.render(); return shutter.value; };
+  assert.deepEqual([after(() => {}), after(() => { camera.userData.cut = true; }), after(() => {}), after(() => camera.position.set(4, 0, 0))], [1, 0, 1, 0]);
+});
+
 test("FA-E-40: Das erste gesehene Bild nach ungesehenen beginnt ohne deren unscharfen Verlauf, danach läuft er weiter", () => {
   const { pipeline, state } = fixture(), cutsAfter = (all?: boolean) => { pipeline.render(all); return state.cuts; };
   assert.deepEqual([cutsAfter(), cutsAfter(true), cutsAfter(true), cutsAfter(), cutsAfter(false)], [0, 0, 0, 1, 1]);

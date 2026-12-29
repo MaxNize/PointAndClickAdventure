@@ -51,7 +51,7 @@ async function setup(t: TestContext, flags: string[], rooms = ROOMS.map((r) => r
   const now = { state: stateOf(...flags), asked: 0 }, runtime = { get state() { now.asked++; return game?.runtime.state ?? now.state; } };
   const stage = createStage({ scene, content, worlds, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), baked = new Map([[FIRST, lightOf(FIRST)]]);
   stage.show([FIRST]);
-  const ctx = { host: { runtime }, stage, held: createHeldPlaces(), scene, renderer, baked, pipeline: { scenePass: pass(scene, camera) as unknown as PassNode }, events: createEventBus<SceneEvents>() } as unknown as WorldContext;
+  const ctx = { host: { runtime }, stage, held: createHeldPlaces(), scene, renderer, baked, pipeline: { scenePass: pass(scene, camera) as unknown as PassNode, followLight() {} }, events: createEventBus<SceneEvents>() } as unknown as WorldContext;
   const all = runFeatures(ctx, { light }), tick = () => { all.update({ dt: 0.1, time: 0 }); gpu.draw(); };
   const come = async (room: string, dress: (group: Object3D) => void = () => {}) => { const file = lightOf(room); file.file.probeData[0]!.fill(1); baked.set(room, file); stage.add(room, assetsOf(room)); dress(stage.room(room).group); all.enter(room); await gpu.compile(); tick(); tick(); };
   const values = (room: string) => rooms.find((r) => r.room === room)!;
