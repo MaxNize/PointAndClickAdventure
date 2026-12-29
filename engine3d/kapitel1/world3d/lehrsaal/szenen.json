@@ -741,7 +741,8 @@
       "marks": {
         "da": { "when": { "says": "sanare-spina-heilkunde-professorin", "nth": 1 } },
         "hand": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 1 } },
-        "nein": { "when": { "says": "sanare-spina-heilkunde-professorin", "nth": 3 } }
+        "nein": { "when": { "says": "sanare-spina-heilkunde-professorin", "nth": 3 } },
+        "stille": { "when": { "says": "fides-stannum-neuer-freund", "nth": 1 } }
       },
       "shots": [
         {
@@ -771,6 +772,11 @@
             { "t": 0, "position": [5.95, 1.6, 4.3], "target": [5.3, 1.35, 1.45], "fov": 30 },
             { "t": 3, "position": [5.9, 1.59, 4.1], "target": [5.3, 1.35, 1.45], "fov": 30 }
           ]
+        },
+        {
+          "mark": "stille",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1, 4.5], "fov": 36 }]
         }
       ],
       "look": { "exposure": [[0, 0], [1.2, 0], [3, 1]] },

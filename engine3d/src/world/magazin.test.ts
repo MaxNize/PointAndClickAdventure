@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { DEFAULTS, settle } from "../../../tools/content/demoPlay.mjs";
+import { NOTE } from "../../assets-src/bibliothek-regalgitter/index.ts";
 import type { Effect } from "@engine/core/schema/index.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { shotName, talksOf } from "../features/director/dialogShots.ts";
@@ -63,4 +65,24 @@ test("FA-E-34: Im Magazin kommt das Licht von Vitas Stein, in der Bibliothek ist
   const [beam, ...glow] = lampsOf(LIB).sort((a, b) => b.intensity - a.intensity);
   assert.equal(beam!.type, "spot");
   assert.ok(glow.every((l) => l.intensity < beam!.intensity / 20));
+});
+
+const WRONG = SHELVES.filter((h) => h !== "hotspot-regal-g3").map((h) => `k1.r04.${h.slice("hotspot-".length)}`);
+for (const n of [1, 2]) test(`FA-E-50: Lampe ${n} im Magazin macht den Stein beliebig oft wieder voll, ohne dass das Licht ausgeht`, (t) => {
+  const { runtime, state, enter } = play(t), lit = ["magazin.betreten", "k1.r04.erlaubt", "k1.r04.licht"];
+  enter(STORE, lit);
+  Object.assign(state.player, store.spawns["von-bibliothek"]);
+  for (const pair of [WRONG.slice(0, 2), WRONG.slice(-2)]) {
+    runtime.runEffects(pair.map((flag) => ({ type: "setFlag", flag })));
+    assert.deepEqual(runtime.dispatch({ type: "interact", target: `hotspot-lampe-${n}`, verb: "use" }), { ok: true });
+    settle(runtime, DEFAULTS);
+    assert.deepEqual([WRONG.filter((flag) => state.flags.has(flag)), state.flags.has("k1.r04.licht")], [[], true]);
+  }
+});
+
+test("FA-E-50: Keine Lampe im Magazin trägt noch einen Zettel, und Vita liest am Regal vor, was dort steht", () => {
+  for (const n of [1, 2]) assert.doesNotMatch(said(store.hotspots![`hotspot-lampe-${n}`]!.verbs.look), /Zettel|[Kk]alt/);
+  assert.doesNotMatch(said(library.hotspots!["hotspot-lageplan"]!.verbs.look), /durchgestrichen/);
+  assert.ok(said(library.hotspots!["hotspot-regal-verschlossen"]!.verbs.look).includes(`„${NOTE.join(" ")}“`));
+  assert.match(content.items.get("geschichtsbuch")!.def.description!, /zwölf.*Weiter hinten fehlt eine Seite/);
 });

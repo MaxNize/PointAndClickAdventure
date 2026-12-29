@@ -41,6 +41,17 @@
         ]
       }
     },
+    "hotspot-regal-verschlossen": {
+      "name": "Verschlossenes Regal",
+      "walkTo": { "x": 300, "y": 190 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Ein Gitter vor den Büchern. Auf dem Zettel steht: „Nicht zur Ausleihe.“" },
+          { "type": "say", "text": "Dabei liest man doch am liebsten, was man nicht darf." }
+        ]
+      }
+    },
     "hotspot-lageplan": {
       "name": "Lageplan",
       "walkTo": { "x": 1380, "y": 180 },
@@ -55,7 +66,7 @@
             "type": "say",
             "text": "„In jedem Gang vier Regale: 1 und 2 vorn, 3 und 4 hinten. Die ungeraden stehen links.“"
           },
-          { "type": "say", "text": "Zwei Lampen sind eingezeichnet. Beide hat jemand durchgestrichen." }
+          { "type": "say", "text": "Zwei Lampen sind eingezeichnet, je eine zwischen zwei Gängen." }
         ]
       },
       "useItem": {
