@@ -65,7 +65,7 @@ export type BookControl = {
 type Shown = Omit<BookView, "pages" | "fresh" | "first"> & { page: number };
 const CLOSED: Shown = { open: false, byItself: false, page: 1, span: 2, refused: false };
 /** Danach gehört das Bild dem Spiel. `roomEntered` kommt auch beim Laden. */
-const CLOSING = ["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened"] as const;
+const CLOSING = ["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened", "boardOpened", "timingOpened"] as const;
 
 export function createBookControl(runtime: Runtime, gate: BookGate): BookControl {
   const listeners = new Set<() => void>();

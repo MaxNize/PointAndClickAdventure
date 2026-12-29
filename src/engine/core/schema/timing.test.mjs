@@ -1,6 +1,7 @@
 // Schema der Zeitspiele (FA-E-63, FA-E-64). Welche Dateien es gibt und worauf sie verweisen, prüft erst der Validator.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createBeatJudge, planBeats } from "../timing/beat.ts";
 import { timing } from "./timing.ts";
 
 const beat = () => ({
@@ -48,9 +49,33 @@ test("FA-E-64: Vorlauf und Übergang ergeben mindestens 300 ms, auch nach einer 
   assert.deepEqual([issues(call, top("againMs", 300)), issues(call, top("againMs", 299))], [[], ["againMs"]]);
 });
 
-test("FA-E-63: Ein Muster besteht aus 1 bis 16 Plätzen mit mindestens einem Schlag", () => {
-  for (const slots of ["x", "-x-xx", "x".repeat(16)]) assert.deepEqual(issues(beat, inRound("slots", slots)), [], slots);
-  for (const slots of ["", "----", "x".repeat(17), "-X-", "x x"]) assert.deepEqual(issues(beat, inRound("slots", slots)), ["rounds.0.slots"], slots);
+test("FA-E-63: Ein Muster beginnt mit einer Pause und hat 2 bis 16 Plätze mit mindestens einem Schlag", () => {
+  for (const slots of ["-x", "-x-xx", `-${"x".repeat(15)}`]) assert.deepEqual(issues(beat, inRound("slots", slots)), [], slots);
+  for (const slots of ["", "-", "x", "x-x-", "----", `-${"x".repeat(16)}`, "-X-", "x x"]) assert.deepEqual(issues(beat, inRound("slots", slots)), ["rounds.0.slots"], slots);
+});
+
+test("FA-E-63, FA-E-64: Unspielbares ist ungültig: zu kurz, zu enges oder zu weites Fenster, leichter schwerer als normal", () => {
+  const beats = (slotMs, windowMs, easy) => issues(beat, (d, round) => { round.slotMs = slotMs; d.windowMs = windowMs; Object.assign(d.easy, easy); });
+  assert.deepEqual([beats(200, 50, { windowMs: 50 }), beats(199, 50, { windowMs: 50 })], [[], ["rounds.0.slotMs"]]);
+  assert.deepEqual([beats(1000, 49, {}), beats(1000, 50, { windowMs: 49 })], [["windowMs"], ["easy.windowMs", "easy.windowMs"]]);
+  assert.deepEqual([beats(1000, 300, { windowMs: 300 }), beats(1000, 300, { windowMs: 299 })], [[], ["easy.windowMs"]]);
+  assert.deepEqual([beats(600, 300, { windowMs: 400 }), beats(598, 300, { windowMs: 400 })], [[], ["windowMs"]]);
+  assert.deepEqual([beats(700, 300, { windowMs: 500 }), beats(700, 300, { windowMs: 501 })], [[], ["easy.windowMs"]]);
+  const calls = (deadlineMs, easyMs) => issues(call, (d) => { d.deadlineMs = deadlineMs; d.easy.deadlineMs = easyMs; });
+  assert.deepEqual([calls(500, 500), calls(499, 500), calls(4000, 3999)], [[], ["deadlineMs"], ["easy.deadlineMs"]]);
+});
+
+test("FA-E-63: Wer jeden Schlag genau trifft, hat auch an den Grenzen des Schemas 0 Fehler", () => {
+  for (const pace of [0.1, 0.7, 1]) {
+    const round = { slotMs: 200, slots: `-${"x".repeat(15)}`, listen: 1, times: 9 }, judge = createBeatJudge(round, { windowMs: 50, pace }), { beats, endMs } = planBeats(round, pace);
+    const faults = beats.filter((b) => b.counts).map(({ at }) => judge.pass(at) + (judge.press(at) === "hit" ? 0 : 1)).concat(judge.pass(endMs + 500));
+    assert.deepEqual([faults.reduce((a, b) => a + b), judge.done], [0, true], `Tempo ${pace}`);
+  }
+});
+
+test("FA-E-64: act trägt keinen Namen, den schon eine Phase oder Wertung hat", () => {
+  for (const act of ["before", "play", "hit", "miss", "boiled", "solved"]) assert.deepEqual(issues(call, inRound("act", act)), ["rounds.0.act"], act);
+  assert.deepEqual(issues(call, inRound("act", "solved-zu-frueh")), []);
 });
 
 test("FA-E-63, FA-E-64: Zahlen außerhalb ihrer Grenzen fallen auf", () => {

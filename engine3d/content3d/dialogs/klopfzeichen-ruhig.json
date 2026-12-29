@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "klopfzeichen-ruhig",
+  "start": "eins",
+  "nodes": {
+    "eins": {
+      "lines": [{ "speaker": "player", "text": "Pause, Schlag, Pause, Schlag. Das klopfe ich in Ruhe nach." }],
+      "options": [{ "id": "weiter", "text": "Weiterklopfen", "next": "zwei" }]
+    },
+    "zwei": {
+      "lines": [{ "speaker": "player", "text": "Zwei schnelle, eine Pause, noch einer. Auch das geht ohne Eile." }],
+      "options": [{ "id": "fertig", "text": "Verbeugen", "end": true }]
+    }
+  }
+}

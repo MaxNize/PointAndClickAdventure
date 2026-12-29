@@ -17,7 +17,7 @@ function setup(flags = [], characters = PLACES) {
   };
   const figure = (id) => [id, { file: "", def: { id, speed: 100, height: 100, textColor: "#ffffff" } }];
   const rooms = new Map([["r", { file: "", def }]]), empty = () => new Map();
-  const rt = createRuntime({ game: { player: "held", text: { minMs: 1, msPerChar: 1 } }, clocks: new Map(), rooms, characters: new Map([figure("held"), figure("gast")]), items: empty(), dialogs: empty(), cutscenes: empty() }, { room: "r", spawn: "start" });
+  const rt = createRuntime({ game: { player: "held", text: { minMs: 1, msPerChar: 1 } }, clocks: new Map(), rounds: new Map(), rooms, characters: new Map([figure("held"), figure("gast")]), items: empty(), dialogs: empty(), cutscenes: empty() }, { room: "r", spawn: "start" });
   for (const flag of flags) rt.setFlag(flag);
   const log = [], moves = [];
   rt.events.on("error", (e) => log.push(e.code));

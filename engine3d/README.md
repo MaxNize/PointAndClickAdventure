@@ -34,6 +34,8 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run e2e:verlust` | nimmt dem Spiel die Grafikkarte weg, in WebGPU, WebGL2 und im Titel, dazu Figurenraum, Betrachter und Probeszene. Rot, wenn das Fenster mit „Neu laden“ fehlt oder beim Neuladen aufblitzt, oder wenn Bild und Ton weiterlaufen |
 | `npm run e2e:effekte` | Bildstimmung: neutral bildgleich, ohne neue Programme, Klick trifft beim Schwanken. `-- --backend webgl` prüft WebGL2 |
 | `npm run e2e:nachziehen` | schaltet Licht vor stehender Kamera. Rot, wenn FSR danach länger am alten Bild hängt als das unveränderte Paket oder im Stand nicht schärfer ist. Nur WebGPU |
+| `npm run e2e:zeitspiel` | spielt beide [Zeitspiele](docs/spiel.md) der Demo nur mit der Maus, nur mit Tasten und ohne Zeitdruck |
+| `npm run e2e:brett` | legt, dreht und bestätigt auf einem [Brett](../docs/architektur/asset-vertrag/brett.md), einmal mit der Maus und einmal nur mit Tasten |
 | `npm run e2e:ziele` | misst in allen Räumen der Demo, mit `-- --spiel hauptspiel` in denen des Hauptspiels, wie groß jedes Klickziel im Bild ist, mit der Spielfigur links, mittig und rechts. Rot, wenn eines nicht zu treffen oder schmaler als 24 Punkte ist |
 | `npm run check` | alle Prüfungen: Typen, Lint, Tests, Inhalt des Hauptspiels, `world3d/`, Assets, Figuren, Hauptpass, Klickregeln, Klangpegel. Einzeln: `npm run check -- tsc test`, ohne Browser und Grafikkarte: `npm run check -- --ohne-browser`. Was sich nicht geändert hat, rechnet er lokal nicht neu, siehe [docs/zwischenspeicher.md](docs/zwischenspeicher.md) |
 

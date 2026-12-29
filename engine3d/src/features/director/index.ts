@@ -13,6 +13,7 @@ import { doorFrom } from "../../world/doors.ts";
 import { applySway, createSway } from "../../world/sway.ts";
 import { applyFov, lifted, standardGoal, type CameraGoal } from "../../world/viewCamera.ts";
 import { createBird } from "./bird.ts";
+import { createBoards } from "./boards/index.ts";
 import { createBustCamera } from "./bust.ts";
 import { createCatchUp, standAtHome } from "./catchUp.ts";
 import { createCompareCamera } from "./compareCamera.ts";
@@ -60,7 +61,7 @@ const director: Feature = (ctx) => {
   const shotName = () => desk.owner ?? follow.near.name;
   const nearing = (): NearNow => ({ wanted: nearNow(), mode: desk.covered ? "cover" : desk.owner !== undefined || desk.returning ? "hold" : "free", still: calmMotion() });
   const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx);
-  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player, createTimings(ctx, desk)], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise(), dip = createDip();
+  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), createBoards(ctx, desk), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player, createTimings(ctx, desk)], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise(), dip = createDip();
   const catchUp = createCatchUp(ctx, (cutscene) => scenes.some((s) => s.cutscene === cutscene));
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];

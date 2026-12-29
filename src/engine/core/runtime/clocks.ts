@@ -1,10 +1,12 @@
 // Sanduhren in echter Zeit (FA-E-65, Asset-Vertrag: Sanduhr). Die Uhr gehört zum Spielstand, nicht zum Raum. Sie zählt nur in `tick`:
 // Wer den Kern anhält (Menüs, Pause), hält damit auch sie an. In Gesprächen, Zwischensequenzen und einzelnen Sätzen steht sie, ein
-// offenes Buch hält sie nicht an. Deshalb zählt hier nicht `busy`.
+// offenes Buch, Brett oder Zeitspiel hält sie nicht an. Deshalb zählt hier nicht `busy`.
+import { shutBoard } from "../board/board.ts";
 import { shutBook } from "../books/book.ts";
 import type { ContentIndex } from "../content/load.ts";
 import type { EffectRunner } from "../effects/runner.ts";
 import type { Approach } from "../interaction/approach.ts";
+import { shutTiming } from "../timing/session.ts";
 import type { ClockDef, Effect } from "../schema/index.ts";
 import { onFlag, runOf, runsFlag, TENTHS, tenthFlag, type ClockRun } from "../state/clocks.ts";
 import type { World } from "../state/world.ts";
@@ -63,7 +65,11 @@ export function createClocks(ctx: ClockContext): Clocks {
       ctx.approach.cancel();
       ctx.events.emit("approachDropped", {});
     }
-    if (!inScene()) shutBook(ctx);
+    if (!inScene()) {
+      shutBook(ctx);
+      shutBoard(ctx);
+      shutTiming(ctx);
+    }
     for (const def of empty) {
       const now = run(def);
       if (effects.busy) return;

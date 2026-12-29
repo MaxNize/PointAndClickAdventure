@@ -11,6 +11,7 @@ import { resolveStartRoom } from "../core/content/resolveRoom.ts";
 import { runLoop } from "../core/runtime/clock.ts";
 import { createRuntime, type Runtime } from "../core/runtime/runtime.ts";
 import type { ContentError } from "../core/schema/index.ts";
+import { pacedClock, paceOf } from "./Timing/pace.ts";
 
 function startRuntime(content: ContentIndex, errors: readonly ContentError[]): Runtime | undefined {
   const game = content.game;
@@ -35,7 +36,7 @@ export function useRuntime(content: ContentIndex, errors: readonly ContentError[
 
   useEffect(() => {
     if (!runtime) return;
-    const stop = runLoop(runtime, rafClock);
+    const stop = runLoop(runtime, pacedClock(paceOf(runtime), rafClock));
     // Fast Refresh führt Effekte erneut aus. `roomEntered` gilt aber nur einmal je Laufzeit, nicht je Speichern.
     if (started.current !== runtime) runtime.start();
     started.current = runtime;

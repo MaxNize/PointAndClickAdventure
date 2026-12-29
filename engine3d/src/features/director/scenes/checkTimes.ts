@@ -1,6 +1,7 @@
 // Zeiten einer Szene gegen den Ablauf im Kern (FA-E-41): Endet sie, bevor alles gezeigt ist? Und steht jede Figur am Ende dort, wo der Kern sie hat?
 import type { ContentIndex } from "@engine/core/content/load.ts";
-import { isScaleEffect, scaleLists } from "@engine/core/content/scaleFacts.ts";
+import { laterLists, type LaterContent } from "@engine/core/content/laterLists.ts";
+import { isScaleEffect } from "@engine/core/content/scaleFacts.ts";
 import type { CharacterPlacement, Effect } from "@engine/core/schema/index.ts";
 import type { Room3D } from "../../../world/schema.ts";
 import { curveAt, type Curve, type Play, type PlayOf, type Scene } from "../../../world/sceneSchema.ts";
@@ -51,9 +52,9 @@ export function effectLists(value: unknown): Effect[][] {
   const inner = Object.values(value).flatMap(effectLists);
   return Array.isArray(value) && value.length > 0 && value.every((e) => typeof (e as { type?: unknown } | null)?.type === "string") ? [value as Effect[], ...inner] : inner;
 }
-/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler, Waagen und Sanduhren */
-export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items" | "counters" | "scales" | "clocks">): unknown[] =>
-  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks].flatMap((files) => [...files.values()].map(({ def }) => def))];
+/** Alles, was Effektlisten enthält oder selbst eine ist: Räume, Gespräche, Sequenzen, Gegenstände, Handlungszähler, Waagen, Sanduhren, Bretter, Schrittrunden und Zeitspiele */
+export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks, boards, rounds, timings }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items"> & LaterContent): unknown[] =>
+  [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks, boards, rounds, timings].flatMap((files) => [...files.values()].map(({ def }) => def))];
 
 /** Sanduhren, die ein Gespräch oder eine Sequenz startet, auch in Gesprächen und Sequenzen darin */
 const clocksIn = (value: unknown, content: Pick<ContentIndex, "dialogs" | "cutscenes">, seen = new Set<unknown>()): Effect[] =>
@@ -66,12 +67,10 @@ const clocksIn = (value: unknown, content: Pick<ContentIndex, "dialogs" | "cutsc
  * Was ein Effekt über Handlungszähler, Waage oder Sanduhr auslösen kann, je Liste mit Namen. Aus einem Gespräch oder einer Sequenz zählt,
  * was erst danach kommt: der Gleichstand einer Waage und der Ablauf einer Sanduhr.
  */
-function triggered(e: Effect, content: Pick<ContentIndex, "dialogs" | "cutscenes" | "counters" | "scales" | "clocks">): (readonly [name: string, list: readonly Effect[]])[] {
-  if (e.type === "advance") return [[`counter ${e.counter}`, content.counters.get(e.counter)?.def.arrived ?? []]];
+function triggered(e: Effect, content: Pick<ContentIndex, "dialogs" | "cutscenes"> & LaterContent): (readonly [name: string, list: readonly Effect[]])[] {
   if (e.type === "startDialog") return [[`dialog ${e.dialog}`, [...effectLists(content.dialogs.get(e.dialog)).flat().filter(isScaleEffect), ...clocksIn(content.dialogs.get(e.dialog), content)]]];
   if (e.type === "startCutscene") return [[`cutscene ${e.cutscene}`, clocksIn(content.cutscenes.get(e.cutscene), content)]];
-  if (e.type === "startClock") return [[`clock ${e.clock}`, content.clocks.get(e.clock)?.def.elapsed ?? []]];
-  return isScaleEffect(e) ? scaleLists(e, content.scales).map(([name, list]) => [`scale ${e.scale} ${name}`, list] as const) : [];
+  return laterLists(e, content).map(({ name, list }) => [name, list]);
 }
 /** Jeder Effekt darin, dazu was Handlungszähler, Waagen und Sanduhren davon auslösen, jede Liste einmal */
 export function effectsIn(value: unknown, content: Parameters<typeof triggered>[1], seen = new Set<string>()): Effect[] {
@@ -95,7 +94,7 @@ export function spots(content: FlowContent, room: string, who: string, flows: re
   const def = content.rooms.get(room)!.def, placed = entriesOf(content, room, who), own = new Set(flows.flatMap((f) => f.events.flatMap(({ to }) => to ?? [])));
   const hotspots = (name?: string): Spot[] => Object.entries(def.hotspots ?? {}).flatMap(([h, { walkTo }]) => (walkTo && (name === undefined || h === name) ? [spot(walkTo)] : []));
   const target = ({ x, y, hotspot }: WalkTo): Spot[] => (x !== undefined && y !== undefined ? [spot({ x, y })] : hotspots(hotspot));
-  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values(), ...[content.counters, content.scales, content.clocks].flatMap((files) => [...files.values()].map((f) => f.def))].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
+  const earlier = [def, ...content.dialogs.values(), ...content.cutscenes.values(), ...[content.counters, content.scales, content.clocks, content.boards, content.rounds, content.timings].flatMap((files) => [...files.values()].map((f) => f.def))].flatMap((v) => effectLists(v).flat()).flatMap((e) => (e.type === "walkTo" && speaker(e.character, content) === who && !own.has(e) ? target(e) : []));
   const anywhere = who === "player" ? [...Object.values(def.spawns).map(spot), ...hotspots(), ...(def.characters ?? []).flatMap((c) => (c.walkTo ? [spot(c.walkTo)] : [])), ...earlier] : [];
   return (events) => {
     const last = events.findLastIndex((e) => e.kind === "walk" && e.name === who), goal = last < 0 ? undefined : target(events[last]!.to!);

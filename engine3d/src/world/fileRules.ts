@@ -5,7 +5,7 @@ import type { Issue } from "./issues.ts";
 const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], COVERS = "covers", EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", COVERS, "liquids", "signals", "emitters"];
 /** Emitter ohne eigenes Licht */
 const UNLIT = ["heat", "snow"];
-const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives", "timings"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];
+const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives", "boards", "timings"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];
 
 type Signals = Record<string, { drives: { do: string; emitter?: string }[] }> | undefined;
 type Part = { signals?: Signals; emitters?: Record<string, { effect: string }> | undefined };

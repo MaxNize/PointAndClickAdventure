@@ -1,6 +1,7 @@
 // Einstieg in die Inhalts-Schemas (NF-V-01). Renderer, Validator und Agenten nutzen dieselben Schemas.
 import type { z } from "zod";
 import { animations, character } from "./character.ts";
+import { board } from "./board.ts";
 import { book } from "./book.ts";
 import { clockDef } from "./clock.ts";
 import { counter } from "./counter.ts";
@@ -10,9 +11,11 @@ import { item } from "./item.ts";
 import { prop } from "./prop.ts";
 import { recipe } from "./recipe.ts";
 import { room } from "./room.ts";
+import { round } from "./round.ts";
 import { scale } from "./scale.ts";
+import { timing } from "./timing.ts";
 
-export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop, recipe, counter, scale, book, clock: clockDef } as const;
+export const contentSchemas = { game, room, character, animations, dialog, cutscene, item, prop, recipe, counter, scale, book, clock: clockDef, board, round, timing } as const;
 
 export type ContentKind = keyof typeof contentSchemas;
 export type ContentOf<K extends ContentKind> = z.infer<(typeof contentSchemas)[K]>;
@@ -42,6 +45,7 @@ function describe(issue: z.core.$ZodIssue): string {
   return issue.message;
 }
 
+export type { Board } from "./board.ts";
 export type { Book } from "./book.ts";
 export type { Animation, Animations, Character } from "./character.ts";
 export type { ClockDef } from "./clock.ts";
@@ -57,4 +61,6 @@ export { ITEM_TYPES } from "./item.ts";
 export type { Prop } from "./prop.ts";
 export type { Recipe } from "./recipe.ts";
 export type { CharacterPlacement, Hotspot, ItemPlacement, PropPlacement, Room, RoomAnimation } from "./room.ts";
+export type { Round } from "./round.ts";
 export type { Scale } from "./scale.ts";
+export type { BeatTiming, CallTiming, Timing } from "./timing.ts";

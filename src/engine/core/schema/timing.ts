@@ -1,6 +1,6 @@
 // content/timings/<id>.json (Asset-Vertrag: Zeitspiel, FA-E-63, FA-E-64). Die Regeln dazu stehen in timing/{beat,call}.ts. Was über
-// mehrere Felder oder Dateien geht (Fenster passt in den Platz, Ruf und Gespräch gibt es, erlaubte Effekte), prüft der Validator
-// mit eigenen Codes.
+// mehrere Dateien oder Listen geht (Ruf und Gespräch gibt es, erlaubte Effekte), prüft der Validator mit eigenen Codes. Zu eng ist hier
+// Absicht: Eine Grenze zu lockern bricht keine Datei, eine zu verschärfen schon.
 import { z } from "zod";
 import { id, schemaVersion, text } from "./common.ts";
 import { effectList } from "./effect.ts";
@@ -10,7 +10,10 @@ const LATEST_MS = 300;
 const MOST_MS = 60_000;
 const count = z.number().int().min(1).max(9);
 const ms = z.number().int().min(0).max(MOST_MS);
-const span = ms.min(1);
+/** Kürzer trifft niemand. Zwei Klicks unter 150 ms zählen als einer (timing/beat.ts), benachbarte Schläge brauchen also mehr Abstand. */
+const slot = ms.min(200), window = ms.min(50), deadline = ms.min(500);
+/** Heißen schon Phasen und Wertungen. Bild und Klang bauen Namen aus beidem, `solved` wäre dort zweierlei. */
+const TAKEN: readonly string[] = ["before", "play", "hit", "miss", "boiled", "solved"];
 
 const round = {
   /** Knoten im Gespräch `calm`, an dem die ruhige Fassung dieser Runde beginnt */
@@ -39,8 +42,9 @@ const base = {
 const beatRound = z.strictObject({
   ...round,
   /** Dauer eines Platzes bei vollem Tempo */
-  slotMs: span,
-  slots: z.string().regex(/^(?=.*x)[x-]{1,16}$/, "1 bis 16 Zeichen aus „x“ (Schlag) und „-“ (Pause), mindestens ein „x“"),
+  slotMs: slot,
+  /** Platz 0 ist eine Pause: Ein Schlag genau beim Beginn der Runde wäre weder zu sehen noch zu hören. */
+  slots: z.string().regex(/^-(?=.*x)[x-]{1,15}$/, "2 bis 16 Zeichen aus „x“ (Schlag) und „-“ (Pause), zuerst „-“, danach mindestens ein „x“"),
   /** Durchgänge zum Zuhören. Mindestens einer, sonst träfe ein später Klick der alten Runde den ersten Platz der neuen. */
   listen: count,
   /** Durchgänge, die zählen */
@@ -51,16 +55,18 @@ const beat = z.strictObject({
   ...base,
   kind: z.literal("beat"),
   /** So weit darf ein Klick vor oder nach dem Schlag liegen */
-  windowMs: span,
+  windowMs: window,
   /** Ab dem `after`-ten Überkochen, über alle Runden gezählt. `pace` 0,7 ist langsamer. */
-  easy: z.strictObject({ after: count, pace: z.number().min(0.1).max(1), windowMs: span }),
+  easy: z.strictObject({ after: count, pace: z.number().min(0.1).max(1), windowMs: window }),
   rounds: z.array(beatRound).min(1).max(9),
-});
+}).refine(({ windowMs, easy }) => easy.windowMs >= windowMs, { path: ["easy", "windowMs"], message: "leichter heißt: mindestens so groß wie windowMs" })
+  .refine(({ windowMs, rounds }) => rounds.every(({ slotMs }) => windowMs <= slotMs / 2), { path: ["windowMs"], message: "höchstens ein halber Platz (slotMs), denn ein Klick gehört dem nächsten Platz" })
+  .refine(({ easy, rounds }) => rounds.every(({ slotMs }) => easy.windowMs <= slotMs / easy.pace / 2), { path: ["easy", "windowMs"], message: "höchstens ein halber Platz (slotMs / pace), denn ein Klick gehört dem nächsten Platz" });
 
 const callRound = z.strictObject({
   ...round,
   /** Name dessen, was die Figur falsch macht. Nur das Bild kennt ihn. */
-  act: id,
+  act: id.refine((act) => !TAKEN.includes(act), `nicht ${TAKEN.join(", ")}, so heißen Phasen und Wertungen`),
   /** Was man sieht, für die schlichte Ansicht */
   seen: text.max(80).optional(),
   /** Der passende Ruf aus `calls` */
@@ -78,15 +84,15 @@ const call = z.strictObject({
   ...base,
   kind: z.literal("call"),
   /** Frist, ab der Fehler zu sehen ist */
-  deadlineMs: span,
+  deadlineMs: deadline,
   /** So lange bleibt der Fehler nach einem falschen oder verpassten Ruf */
   stayMs: ms,
   /** Danach und nach jeder Unterbrechung ist so lange alles richtig. Dieselbe Untergrenze wie bei `leadMs`. */
   againMs: ms.min(LATEST_MS),
-  easy: z.strictObject({ after: count, deadlineMs: span }),
+  easy: z.strictObject({ after: count, deadlineMs: deadline }),
   calls: z.array(z.strictObject({ id, text })).min(1).max(9),
   rounds: z.array(callRound).min(1).max(9),
-});
+}).refine(({ deadlineMs, easy }) => easy.deadlineMs >= deadlineMs, { path: ["easy", "deadlineMs"], message: "leichter heißt: mindestens so lang wie deadlineMs" });
 
 export const timing = z.discriminatedUnion("kind", [beat, call]);
 

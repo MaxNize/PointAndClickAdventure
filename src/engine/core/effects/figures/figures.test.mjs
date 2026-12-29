@@ -28,7 +28,7 @@ function content() {
     game: { player: "figur-a", text: { minMs: 1000, msPerChar: 10 } },
     rooms: new Map([["r", { def, svg: "", file: "content/rooms/r/room.json" }]]),
     characters: new Map([character("figur-a"), character("figur-b", { winken }), character("figur-c"), character("figur-d")]),
-    items: new Map(), dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
+    items: new Map(), dialogs: new Map(), clocks: new Map(), rounds: new Map(), cutscenes: new Map(),
   };
 }
 
