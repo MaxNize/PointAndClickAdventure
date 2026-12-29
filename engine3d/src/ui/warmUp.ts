@@ -11,6 +11,7 @@ const PARTS = `
 <ol class="dialog-choices"><li><button type="button">M</button></li><li><button type="button" data-locked="true">M</button></li></ol>
 <div class="context-menu" style="left:40%;top:10%"><div class="context-menu-title">M</div><button type="button" style="--glyph:var(--icon-look)">M</button></div>
 <div class="toolbar"><div class="sound-panel"><label><span>M</span><input type="range" style="--fill:0.5"></label><label><span>M <kbd>M</kbd></span><input type="checkbox" role="switch" checked></label></div></div>
+<div class="board"><div class="board__tray"><button type="button" class="board__piece" data-chosen="true">M</button><button type="button" class="board__confirm">M</button></div></div>
 <div class="item-view"><div class="item-view__sign"><h2>M</h2><p>M</p><small>M</small><button type="button" class="brass-button">M</button></div></div>`;
 const DRAWING = `
 <div class="compare"><div class="compare__drawing"></div><div class="compare__sign compare__sign--left">M</div><div class="compare__sign compare__sign--right">M</div><div class="compare__hint">M</div><div class="compare__bar"><div class="compare__knob"></div></div></div>`;

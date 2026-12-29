@@ -46,7 +46,8 @@ test("FA-E-59: „Vor dem letzten Raumwechsel“ fehlt, wenn seither ein früher
 test("FA-E-59: Speichern geht nur in Ruhe und sagt sonst kurz, warum nicht. Ein belegter Platz bleibt dann, wie er war", () => {
   const { shelf, host: { runtime }, at } = pausing({ slots: { auto: saved(), 1: played("a") } }), { state } = runtime, before = at("1");
   const now = (change: object) => whyNot({ busy: false, approaching: false, state: { ...state, ...change } as never });
-  assert.deepEqual([now({}), now({ ended: true }), now({ dialog: {} }), now({ cutscenes: [{}] })], [undefined, "Das Spiel ist zu Ende.", "Speichern geht nach dem Gespräch.", "Speichern geht nach der Szene."]);
+  assert.deepEqual([now({}), now({ ended: true }), now({ dialog: {} }), now({ cutscenes: [{}] }), now({ board: {} })],
+    [undefined, "Das Spiel ist zu Ende.", "Speichern geht nach dem Gespräch.", "Speichern geht nach der Szene.", "Speichern geht, sobald du das Brett weglegst."]);
   assert.deepEqual([whyNot({ state, busy: true, approaching: false }), whyNot({ state, busy: false, approaching: true })], ["Speichern geht gleich wieder.", "Speichern geht, sobald du stehst."]);
   state.player.path = [[1, 1]] as never;
   assert.deepEqual([shelf.keep("1")?.code, shelf.blocked(), at("1")], ["save.busy", "Speichern geht, sobald du stehst.", before]);

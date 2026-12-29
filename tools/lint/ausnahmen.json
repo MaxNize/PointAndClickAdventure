@@ -601,7 +601,7 @@
     },
     "engine3d/src/ui/hover/aim.ts": {
       "complexity": {
-        "Function 'aimAt'": [16]
+        "Function 'aimAt'": [15]
       }
     },
     "engine3d/src/ui/hover/hover.ts": {
