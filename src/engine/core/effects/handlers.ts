@@ -5,6 +5,7 @@ import { openBook } from "../books/book.ts";
 import { startDialog } from "../dialog/startDialog.ts";
 import { sayEffect } from "../speech/say.ts";
 import { evalCondition } from "../state/conditions.ts";
+import { startClock, stopClock } from "./clock/clock.ts";
 import { advanceCounter, resetCounter } from "./counter/counter.ts";
 import { startCutscene } from "./cutscene/cutscene.ts";
 import { endGame } from "./ending/ending.ts";
@@ -53,4 +54,7 @@ export const HANDLERS: EffectHandlers = {
   takeOff,
   clearScale,
   openBook, // FA-E-78, books/book.ts
+  // Sanduhr (FA-E-65)
+  startClock,
+  stopClock,
 };

@@ -5,7 +5,7 @@ import path from "node:path";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { applySavedState } from "@engine/core/save/loadState.ts";
 import { toSavedState } from "@engine/core/save/saveState.ts";
-import { DEFAULTS, settle, toCommand } from "../../tools/content/demoPlay.mjs";
+import { DEFAULTS, playStep, settle } from "../../tools/content/demoPlay.mjs";
 import { FORMAT } from "../src/app/saving/record.ts";
 import { loadGame } from "../src/world/loadGame.ts";
 import { ROOT } from "../tools/lib/alias.mjs";
@@ -25,7 +25,7 @@ export function recordAt(id, way, count) {
   rt.start();
   settle(rt, DEFAULTS);
   if (from) applySavedState(rt, { schemaVersion: 1, flags: [], inventory: [], ...from });
-  for (const step of steps.slice(0, count)) { rt.dispatch(toCommand(step).command); settle(rt, DEFAULTS); }
+  for (const step of steps.slice(0, count)) { playStep(rt, step, DEFAULTS); settle(rt, DEFAULTS); }
   const state = toSavedState(rt.state);
   return { text: JSON.stringify({ format: FORMAT, game: id, figure: "", savedAt: "", build: "", playedMs: 600_000, label: { chapter: game.chapter ?? game.title, place: content.rooms.get(state.room).def.name }, state }), next: steps.slice(count), places: [...content.rooms.values()].map(({ def }) => def.name) };
 }

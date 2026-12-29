@@ -5,12 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import type { ContentIndex } from "@engine/core/content/load.ts";
-import type { Command } from "@engine/core/runtime/commands.ts";
 import { createRuntime, type Runtime } from "@engine/core/runtime/runtime.ts";
 import { snapshotState } from "@engine/core/runtime/state.ts";
 import { atRest, toSavedState } from "@engine/core/save/saveState.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
-import { DEFAULTS, settle, toCommand } from "../../../tools/content/demoPlay.mjs";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { readWays } from "../../tools/lib/ways.mjs";
@@ -48,8 +47,8 @@ function resume(content: ContentIndex, layer: Layer | undefined, state: SavedSta
 
 /** Ein Schritt im laufenden Spiel und im fortgesetzten. Danach müssen beide gleich sein. */
 function step(live: Runtime, twin: Runtime | undefined, steps: readonly Step[], i: number): string | undefined {
-  const mapped = toCommand(steps[i]) as { command: Command }, fast = steps[i + 1]?.do === "skip";
-  const run = (r: Runtime) => { const { ok } = r.dispatch(mapped.command); settle(r, DEFAULTS, fast); return ok; };
+  const fast = steps[i + 1]?.do === "skip";
+  const run = (r: Runtime) => { const { ok } = playStep(r, steps[i], DEFAULTS); settle(r, DEFAULTS, fast); return ok; };
   if (!run(live)) return "Schritt abgelehnt";
   if (!twin) return undefined;
   return run(twin) && JSON.stringify(snapshotState(twin.state)) === JSON.stringify(snapshotState(live.state)) ? undefined : "nach dem Schritt ein anderer Zustand";

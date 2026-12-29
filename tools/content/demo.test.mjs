@@ -98,6 +98,16 @@ test("FA-DEV-16: der Lösungsweg demo/walkthrough.json endet ohne Browser mit en
   assert.deepEqual(r.errors.map((e) => e.code), EXPECTED_DEMO_ERRORS, JSON.stringify(r.errors, null, 2));
 });
 
+test("FA-E-65: die Sanduhr am Museumsschild läuft ab, wenn ein Weg darauf wartet, und lässt sich vorher anhalten", () => {
+  const { files } = readContent(DEMO), turn = { do: "interact", target: "hotspot-schild-dinge", verb: "use" }, wait = { do: "wait", ms: 11_000 };
+  const clock = (...more) => {
+    const { state, errors, failure } = playWalkthrough(files, { schemaVersion: 1, steps: [{ do: "exit", target: "hotspot-tuer-werkstatt" }, turn, ...more] });
+    assert.deepEqual([failure.code, errors], ["walkthrough.unsolvable", []]); // Es fehlt nur das Ende des Spiels.
+    return ["on", "10"].filter((name) => state.flags.includes(`clock.schild.${name}`));
+  };
+  assert.deepEqual([clock(), clock(wait), clock(turn, wait)], [["on"], ["10"], []]);
+});
+
 // --- Start-Skript ---
 
 test("FA-DEV-16: viteArgs bildet dev, build und preview ab und reicht weitere Argumente durch", () => {

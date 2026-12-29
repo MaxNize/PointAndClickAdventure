@@ -1,5 +1,5 @@
 // Schritte des Lösungswegs (Asset-Vertrag: Lösungsweg) und ihre Befehle im Kern (runtime/commands.ts). `toCommand`
-// übersetzt einen Schritt für den Abspieler (tools/content/demoPlay.mjs, FA-DEV-16), `toStep` einen Befehl zurück für
+// übersetzt einen Schritt für die Abspieler (`playStep` in settle.ts, FA-DEV-16), `toStep` einen Befehl zurück für
 // den Rekorder (FA-DEV-11). Beide Richtungen liegen hier, damit sie zusammen bleiben und auch im Browser laufen.
 import type { Command } from "../runtime/commands.ts";
 import type { Runtime } from "../runtime/runtime.ts";
@@ -50,12 +50,27 @@ const show = (v: unknown) => JSON.stringify(v);
 
 export type ToCommandResult = { ok: true; command: unknown } | { ok: false; message: string };
 
-/** Befehl zum Schritt. Ein unbekanntes `do` liefert eine Meldung. */
+const WAIT = "wait";
+/** Längste Wartezeit eines Schritts: eine Stunde Spielzeit */
+export const MAX_WAIT_MS = 3_600_000;
+
+export type WaitResult = { ok: true; ms: number } | { ok: false; message: string };
+
+/** Wartezeit eines Schritts `wait` (FA-E-65), bei jedem anderen `do` undefined. Er ist kein Befehl: Es vergeht nur Spielzeit. */
+export function waitOf(step: unknown): WaitResult | undefined {
+  const { do: kind, ms } = (step ?? {}) as StepFields;
+  if (kind !== WAIT) return undefined;
+  if (typeof ms === "number" && Number.isInteger(ms) && ms >= 1 && ms <= MAX_WAIT_MS) return { ok: true, ms };
+  return { ok: false, message: `„ms“ ist ${show(ms)}, erlaubt ist eine ganze Zahl von 1 bis ${MAX_WAIT_MS}` };
+}
+
+/** Befehl zum Schritt. Ein unbekanntes `do` liefert eine Meldung, ebenso `wait`: Dafür gibt es `waitOf`. */
 export function toCommand(step: unknown): ToCommandResult {
   const kind = (step as StepFields | undefined)?.do;
   const map = typeof kind === "string" && Object.hasOwn(COMMANDS, kind) ? COMMANDS[kind] : undefined;
   if (map) return { ok: true, command: map(step as StepFields) };
-  const known = Object.keys(COMMANDS).join(", ");
+  if (kind === WAIT) return { ok: false, message: "„wait“ ist kein Befehl, es vergeht nur Spielzeit" };
+  const known = [...Object.keys(COMMANDS), WAIT].join(", ");
   return { ok: false, message: `unbekanntes „do“: ${show(kind)}. Erlaubt: ${known}` };
 }
 

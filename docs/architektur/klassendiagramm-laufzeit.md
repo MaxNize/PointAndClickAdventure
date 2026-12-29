@@ -95,6 +95,7 @@ classDiagram
         sayEnded, gameEnded
         dialogOpened, dialogOptions, dialogClosed
         cutsceneStarted, cutsceneEnded mit skipped
+        approachDropped, bookOpened, pageTurned, bookClosed
         startedAt: start (FA-DEV-13, FA-DEV-14)
         error: RuntimeError
     }

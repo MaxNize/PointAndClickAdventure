@@ -15,9 +15,9 @@ export type Site = { file: string; where: string };
  */
 export type ItemSite = Site & { use: ItemUse; implicit?: true };
 
-/** Setzstelle eines Flags. `via: "pickUp"`: `pickUp` in einer Raumdatei setzt `item.<raum>.<gegenstand>.taken` selbst, `"counter"`: `advance` die Flags seines Zählers (FA-E-69), `"scale"`: `putOn` und `takeOff` die der Waage (FA-E-67). */
-export type FlagSetSite = Site & { via?: "pickUp" | "counter" | "scale"; implicit?: true };
-/** `set`: `setFlag`, `pickUp`, `advance` und die Waage, `cleared`: `clearFlag`, `resetCounter` und die Waage, `read`: Bedingungen (`flag`). */
+/** Setzstelle eines Flags. `via: "pickUp"`: `pickUp` in einer Raumdatei setzt `item.<raum>.<gegenstand>.taken` selbst, `"counter"`: `advance` die Flags seines Zählers (FA-E-69), `"scale"`: `putOn` und `takeOff` die der Waage (FA-E-67), `"clock"`: `startClock` die der Sanduhr (FA-E-65). */
+export type FlagSetSite = Site & { via?: "pickUp" | "counter" | "scale" | "clock"; implicit?: true };
+/** `set`: `setFlag`, `pickUp`, `advance`, Waage und Sanduhr, `cleared`: `clearFlag`, `resetCounter`, Waage und Sanduhr, `read`: Bedingungen (`flag`). */
 export type FlagEntry = { set: FlagSetSite[]; cleared: Site[]; read: Site[] };
 /** `set`: `addItem`, `pickUp`, Platzierung im Raum, Rezept (`craft`), `takeOff` und `clearScale`. `read`: `hasItem`, `removeItem`, `putOn`, `useItem`, `give`, `combine`. */
 export type ItemEntry = { set: ItemSite[]; read: ItemSite[] };

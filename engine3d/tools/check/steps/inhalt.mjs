@@ -1,5 +1,6 @@
 // Inhalt der Spiele neben der Demo: die Prüfung des Kerns, der Lösungsweg, die Figuren gegen ihre Quelle und eigene Dateien
 // neben dem Vorrat (Figuren und ihr dunkles Aussehen). Fehlende Zeichnungen ersetzt loadGame. Die Demo prüfen die Tests unter tools/content3d.
+import { clockWarnings } from "../../../../src/engine/core/content/clockChecks.ts";
 import { playWalkthrough, WALKTHROUGH_FILE } from "../../../../tools/content/demoPlay.mjs";
 import { loadGame } from "../../../src/world/loadGame.ts";
 import { gameDirs, GAMES } from "../../lib/games.mjs";
@@ -21,7 +22,7 @@ function checkGame(root, game) {
   const broken = [...errors.map((e) => `${e.file}: ${line(e)}`), ...staleErrors(root, game), ...stockErrors(own)];
   // Mit kaputtem Inhalt nennt der Lösungsweg nur Folgefehler.
   const way = errors.length ? { errors: [], warnings: [], info: "Lösungsweg nicht gespielt" } : play(files);
-  return { errors: [...broken, ...way.errors], warnings: way.warnings, info: `${content.rooms.size} Räume, ${content.characters.size} Figuren, ${way.info}` };
+  return { errors: [...broken, ...way.errors], warnings: [...clockWarnings(content).map((w) => `${w.file}: ${line(w)}`), ...way.warnings], info: `${content.rooms.size} Räume, ${content.characters.size} Figuren, ${way.info}` };
 }
 
 export default {

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Group } from "three";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
-import { toCommand, type WalkthroughStep } from "@engine/core/walkthrough/steps.ts";
-import { DEFAULTS, settle } from "../../../tools/content/demoPlay.mjs";
+import type { WalkthroughStep } from "@engine/core/walkthrough/steps.ts";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { createDriveTarget } from "./applyDrives.ts";
 import { createRoomDrives } from "./drives.ts";
@@ -25,7 +25,7 @@ function play(steps: readonly WalkthroughStep[]) {
   runtime.events.on("error", (e) => failed.push(e.code));
   runtime.start();
   /** `false`, wenn es diesen Schritt gerade nicht gibt */
-  const step = (s: WalkthroughStep) => { const c = toCommand(s), ok = c.ok && runtime.dispatch(c.command).ok; assert.ok(settle(runtime, { ...DEFAULTS, tickMs: 500 })); return ok; };
+  const step = (s: WalkthroughStep) => { const { ok } = playStep(runtime, s, DEFAULTS); assert.ok(settle(runtime, { ...DEFAULTS, tickMs: 500 })); return ok; };
   // Zu Beginn spricht Gutta (`onEnter`)
   assert.ok(settle(runtime, { ...DEFAULTS, tickMs: 500 }));
   for (const s of steps) assert.ok(step(s), JSON.stringify(s));

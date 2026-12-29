@@ -6,7 +6,7 @@ import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { placementsOf } from "@engine/core/scene/placement.ts";
 import type { Condition } from "@engine/core/schema/index.ts";
 import { isVisible } from "@engine/core/state/conditions.ts";
-import { DEFAULTS, settle, toCommand } from "../../../tools/content/demoPlay.mjs";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { readWays } from "../../tools/lib/ways.mjs";
 import { applySavedState } from "@engine/core/save/loadState.ts";
@@ -109,7 +109,7 @@ export function everythingSaid(): Said[] {
     const rest = (after: string) => { if (!settle(watched, DEFAULTS)) throw new Error(`Nach ${after} hängt der Weg in „${state.room}“, die Sätze danach blieben ungeprüft`); };
     rt.start(); rest("dem Start");
     if (from) applySavedState(rt, { schemaVersion: 1, flags: [], inventory: [], ...from } as never);
-    for (const step of steps) { const mapped = toCommand(step); if (mapped.ok) rt.dispatch(mapped.command as never); rest(JSON.stringify(step)); }
+    for (const step of steps) { playStep(watched, step, DEFAULTS); rest(JSON.stringify(step)); }
   }
   return [...seen.values()];
 }

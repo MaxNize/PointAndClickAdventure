@@ -9,6 +9,8 @@
     { "do": "interact", "target": "oelkanne", "verb": "take" },
     { "do": "combine", "a": "oelkanne", "b": "zahnrad" },
     { "do": "useItem", "item": "oelkanne", "target": "hubert" },
+    { "do": "interact", "target": "hotspot-schild-dinge", "verb": "use" },
+    { "do": "wait", "ms": 11000 },
     { "do": "exit", "target": "hotspot-tuer-foyer" },
     { "do": "exit", "target": "hotspot-tuer-maschinenraum" },
     { "do": "interact", "target": "hotspot-hebel-a", "verb": "use" },
