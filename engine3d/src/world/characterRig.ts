@@ -13,6 +13,7 @@ import { createFigureLiquids, type FigureLiquids } from "./figureLiquids.ts";
 import type { Posture, Rest } from "./restPose.ts";
 import { createSeating } from "./seating.ts";
 import { createSprings, type Springs } from "./springs.ts";
+import { trackFor } from "./clipTracks.ts";
 
 const range = z.tuple([z.number().min(0), z.number().min(0)]), part = z.number().min(0).max(1);
 export const figureSchema = z.strictObject({
@@ -31,7 +32,7 @@ export const figureSchema = z.strictObject({
 }).refine((f) => !f.mirrorDelay || !(f.acquaintance?.met || f.acquaintance?.known), "`mirrorDelay` geht nur bei Figuren, die man sofort kennt: Die Augenpunkte Fremder sind starr und blieben ohne Verzug");
 export type FigureSpec = z.infer<typeof figureSchema>;
 
-export type PlayOptions = { /** Überblendung in Sekunden. */ fade?: number; /** Einmal abspielen und auf dem letzten Bild bleiben. */ once?: boolean; /** Von vorn, auch wenn der Clip schon läuft. */ restart?: boolean; /** Beginn in Sekunden. */ from?: number };
+export type PlayOptions = { /** Überblendung in Sekunden. */ fade?: number; /** Einmal abspielen und auf dem letzten Bild bleiben. */ once?: boolean; /** Von vorn, auch wenn der Clip schon läuft. */ restart?: boolean; /** Beginn in Sekunden. */ from?: number; /** Beginnt auch dann bei `from`, wenn der Clip noch ausblendet. Sein Rest blendet daneben weiter aus. */ fresh?: boolean };
 export type Playing = { clip: string; time: number };
 export type CharacterRig = {
   readonly bones: ReadonlyMap<string, Object3D>;
@@ -134,11 +135,10 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
   const rig: CharacterRig = {
     bones, springs, liquids,
     get playing() { const time = actions.get(current)?.time; return time === undefined ? undefined : { clip: current, time }; },
-    play(name, { fade = FADE, once = false, restart = false, from = 0 } = {}) {
+    play(name, { fade = FADE, once = false, restart = false, from = 0, fresh } = {}) {
       if (name === current && !restart) return;
       const clip = clipOf(name);
-      let action = actions.get(name);
-      if (!action) actions.set(name, (action = mixer.clipAction(clip)));
+      const action = trackFor({ mixer, actions, weights }, clip, fresh && name !== current);
       // Ist der Clip noch halb da, läuft er weiter, statt mitten im Übergang von vorn zu beginnen
       if (restart || !weights.get(name)) { action.reset(); action.time = from; }
       action.setLoop(once ? LoopOnce : LoopRepeat, once ? 1 : Infinity).play();

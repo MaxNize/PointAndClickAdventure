@@ -158,10 +158,10 @@ Eine Figur erscheint, sobald `assets-out/<id>.glb` und `world3d/figuren/<id>.jso
 
 | Datei | Aufgabe |
 |---|---|
-| `src/world/follow.ts` | Weg und Drehung: Der Kern läuft mit festem Tempo und Knicken, der Körper folgt 18 cm dahinter mit Anlauf, Bogen und Auslauf. Aus dem Stand wendet er erst und läuft dann los |
+| `src/world/follow.ts` | Weg und Drehung: Der Kern läuft mit festem Tempo und Knicken, der Körper folgt 18 cm dahinter mit Anlauf, Bogen und Auslauf. Aus dem Stand und bei einer Kehre im Gehen wendet er erst und läuft dann los |
 | `src/world/aroundFigures.ts` | Weg der Spielfigur um andere Figuren herum, mindestens 0,75 m von Mitte zu Mitte. Wo es enger ist, geht sie näher vorbei, statt nicht anzukommen. Wer im Gespräch schon näher steht, tritt erst zur Seite |
 | `src/app/walkAround.ts` | gibt diesen Weg bei jedem Klick an den Kern: Er sieht nur für diesen einen Befehl einen schmalen Streifen als begehbare Fläche. Wege aus Effekten und Zwischensequenzen bleiben, wie der Inhalt sie vorgibt. `walkAround.test.ts` geht jeden Weg beider Spiele |
-| `src/world/feet.ts` | hält aufgesetzte Füße fest. Steht ein Fuß nach dem Halt oder einer Drehung falsch, setzt er mit einem eigenen kleinen Schritt um |
+| `src/world/feet.ts` | hält aufgesetzte Füße fest. Steht ein Fuß nach dem Halt oder einer Drehung falsch, setzt er mit einem eigenen kleinen Schritt um. Dreht sich der Körper über einem stehenden Fuß weiter, als ein Bein reicht, setzt der andere schneller auf |
 | `src/world/hipDrop.ts` | senkt die Hüfte, wenn ein Bein sonst nicht zum Boden reicht, höchstens 5 cm und nie als Sprung. Geht eine Figur schneller als ihr Clip (`stride` durch Länge), macht sie größere Schritte und sinkt stärker. Reicht auch das nicht, hebt der hintere Fuß früher ab |
 | `src/world/rigFigure.ts` | wählt den Clip: `walk` nach dem wirklichen Tempo, sonst die Aktivität des Kerns. Jede Animation aus `playAnimation` spielt den gleichnamigen Clip einmal. Statt `idle` und `talk` gilt, was `actors` in `world3d/<raum>/figuren.json` nennt |
 | `src/world/actors.ts` | dreht den Körper bis 50° zum Ziel, führt Blick und Griff |
