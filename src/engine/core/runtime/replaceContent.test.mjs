@@ -19,7 +19,7 @@ function content({ speed = 100, walkable = WALKABLE, itemX = 1200, withRoom = tr
     game: { player: "figur-a", startRoom: "r", startSpawn: "start" },
     rooms: new Map(withRoom ? [["r", { def, svg: "", file: "content/rooms/r/room.json" }]] : []),
     characters: new Map([["figur-a", { def: { id: "figur-a", speed }, file: "" }]]),
-    items: new Map(), dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
+    items: new Map(), dialogs: new Map(), clocks: new Map(), rounds: new Map(), cutscenes: new Map(),
   };
 }
 

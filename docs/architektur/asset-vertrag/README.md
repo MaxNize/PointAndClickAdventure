@@ -73,6 +73,7 @@ content/
   books/<buch-id>.json                 (FA-E-78)
   clocks/<uhr-id>.json                 (FA-E-65)
   boards/<brett-id>.json               (FA-E-68)
+  rounds/<runden-id>.json              (FA-E-71, FA-E-72)
   walkthrough.json
   states/<checkpoint-id>.json
   states/manual/<id>.json

@@ -22,7 +22,7 @@ function content() {
         { licht: { visibleIf: { flag: "offen" } }, dunkel: { visibleIf: { not: { flag: "offen" } } } })],
     ]),
     characters: new Map([["figur-a", { def: { id: "figur-a", speed: 300 }, file: "" }]]),
-    items: new Map(), dialogs: new Map(), clocks: new Map(), cutscenes: new Map(),
+    items: new Map(), dialogs: new Map(), clocks: new Map(), rounds: new Map(), cutscenes: new Map(),
   };
 }
 

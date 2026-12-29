@@ -19,7 +19,7 @@ const figure = (id) => [id, { file: id, def: { schemaVersion: 1, id, name: id, h
 
 function setup(characters = ENTRIES) {
   const none = () => new Map(), rooms = new Map([["r", { file: "r", def: roomOf("r", characters) }], ["s", { file: "s", def: roomOf("s", []) }]]);
-  const content = { game: { player: "held", defaults: {}, text: { minMs: 1, msPerChar: 1 } }, clocks: new Map(), rooms, characters: new Map([figure("held"), figure("gast")]), items: none(), dialogs: none(), cutscenes: none(), props: none(), recipes: none() };
+  const content = { game: { player: "held", defaults: {}, text: { minMs: 1, msPerChar: 1 } }, clocks: new Map(), rounds: new Map(), rooms, characters: new Map([figure("held"), figure("gast")]), items: none(), dialogs: none(), cutscenes: none(), props: none(), recipes: none() };
   const rt = createRuntime(content, { room: "r", spawn: "start" });
   const spots = () => sceneActors(content, "r", "start", rt.state).actors.filter((a) => a.ref === "gast").map(({ x, y, facing }) => ({ x, y, facing }));
   const run = (...effects) => { rt.runEffects(effects); for (let i = 0; i < 200 && rt.busy; i++) rt.tick(100); };

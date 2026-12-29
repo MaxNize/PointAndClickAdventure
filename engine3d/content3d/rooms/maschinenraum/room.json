@@ -175,6 +175,18 @@
       "walkTo": { "x": 1690, "y": 380 },
       "facing": "back",
       "verbs": {
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "round.probegang.step.1" },
+            "then": [],
+            "else": [
+              { "type": "say", "text": "Ein Knopf: „Rundgang anfordern. Jeder Druck ist ein Schritt.“" },
+              { "type": "startTask", "round": "probegang", "task": "lampe" }
+            ]
+          },
+          { "type": "stepRound", "round": "probegang" }
+        ],
         "look": [
           {
             "type": "say",
