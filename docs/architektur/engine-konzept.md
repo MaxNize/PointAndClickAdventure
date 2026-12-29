@@ -58,6 +58,7 @@ Die Darstellung übersetzt Klicks in **semantische Befehle**. Der Kern kennt kei
 | `place(piece, place)` / `turnPiece(piece, by)` | Stück auf dem offenen Brett legen (`null`: daneben), um einen Schritt drehen (FA-E-62, FA-E-68) |
 | `confirmBoard()` / `closeBoard()` | die Lage auf dem Brett werten, das Brett weglegen (FA-E-68) |
 | `hit(after)` / `call(call, after)` | im offenen Zeitspiel schlagen oder rufen. `after`: Millisekunden seit dem letzten `tick` (−250 bis 300), damit die Bildrate nicht mitzählt (FA-E-63, FA-E-64) |
+| `calmTiming()` / `recueTiming()` | das offene Zeitspiel als Gespräch ohne Zeitdruck weiterführen, nach einer Pause oder einem Ruckler ohne Fehler neu einsteigen (FA-E-63, FA-E-64) |
 | `craft(recipe)` | Alchemiegegenstand aus einem freigeschalteten Rezept herstellen (FA-G-01) |
 | `choose(option)` | Dialogoption wählen |
 | `skip(line?)` | Sprechtext oder Zwischensequenz überspringen. Mit `line: true` endet auch in einer Zwischensequenz nur der laufende Sprechtext |

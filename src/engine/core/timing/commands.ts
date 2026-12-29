@@ -35,3 +35,15 @@ export const callTiming = (ctx: TimingContext, { call, after }: { call: string; 
   session.press(after, call);
   return undefined;
 });
+
+/** Befehl `calmTiming`: ohne Zeitdruck weiter (FA-E-85), jederzeit, auch während einer Liste */
+export const calmTiming = (ctx: TimingContext): CommandResult => atTiming(ctx, "calmTiming", (session) => {
+  session.calm();
+  return undefined;
+});
+
+/** Befehl `recueTiming`: nach Pause, Ruckler oder verdecktem Fenster neu einsteigen */
+export const recueTiming = (ctx: TimingContext): CommandResult => atTiming(ctx, "recueTiming", (session) => {
+  session.recue();
+  return undefined;
+});

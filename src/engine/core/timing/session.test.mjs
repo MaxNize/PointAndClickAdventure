@@ -194,3 +194,11 @@ test("FA-E-63: Die Folgen laufen nur einmal, auch wenn startTiming noch einmal k
   g.run(OPEN);
   assert.deepEqual([g.count("say"), g.rt.busy], [1, false]);
 });
+
+test("FA-E-63, FA-E-64: Jedes Überkochen kommt als Ereignis, auch wenn seine Effektlisten leer sind oder fehlen", () => {
+  for (const make of [beat, call]) for (const restart of ["round", "all"]) {
+    const g = start(make({ boiled: [], restart }, [{}]));
+    for (let i = 0; i < 4; i++) g.boil();
+    assert.deepEqual([g.verdicts(), g.open().phase], [Array(4).fill("miss miss boiled").join(" "), "play"]);
+  }
+});

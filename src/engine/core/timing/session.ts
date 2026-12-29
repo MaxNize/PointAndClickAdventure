@@ -1,6 +1,7 @@
 // Ablauf eines Zeitspiels (FA-E-63, FA-E-64): je Runde `before`, spielen, dann `solved` oder `boiled`. Zeit kommt nur aus `tick`, eine
 // Uhr kennt der Kern nicht. Die Listen laufen in einem eigenen Läufer, währenddessen ruht die Wertung. Ist alles geschafft, schließt das
 // Spiel zuerst, dann laufen seine Folgen: So trifft nie ein Gespräch oder Raumwechsel auf ein offenes Spiel.
+import { dialogAt } from "../dialog/startDialog.ts";
 import type { EffectRunner } from "../effects/runner.ts";
 import type { EffectContext } from "../effects/types.ts";
 import type { Effect, Timing } from "../schema/index.ts";
@@ -17,6 +18,10 @@ export type TimingSession = {
   readonly def: Timing;
   /** Schlag oder, mit `name`, Ruf. `after`: ms seit dem letzten Tick. Außerhalb von `play` ohne Wirkung */
   press(after: number, name?: string): void;
+  /** Noch einmal einsteigen nach einer Unterbrechung. Kostet nichts, Fehler bleiben. */
+  recue(): void;
+  /** Schließt und erzählt den Rest im Gespräch `calm`, danach gilt alles als geschafft (FA-E-85). */
+  calm(): void;
   /** Wie `Blocker.advance`: übrige Zeit, sobald das Spiel zu ist und seine Folgen fertig sind */
   advance(dtMs: number): number | undefined;
 };
@@ -53,7 +58,7 @@ export function createSession(ctx: EffectContext, first: Timing, sub: EffectRunn
   const judged = (verdict: TimingJudged["verdict"], beat?: number) => events.emit("timingJudged", { timing: id, round, verdict, ...(beat !== undefined && { beat }) });
   const play = (list: OpenTiming["phase"], effects: readonly Effect[] = []) => { phase = list; sub.run(effects); };
 
-  /** Alles geschafft */
+  /** Alles geschafft. In der ruhigen Fassung fehlen noch die Flags der übersprungenen Runden. */
   function finish(): void {
     def = load() ?? def;
     for (const flag of [...timingRoundFlags(def), timingSolvedFlag(id)]) world.setFlag(flag);
@@ -116,6 +121,20 @@ export function createSession(ctx: EffectContext, first: Timing, sub: EffectRunn
     view,
     get def() { return def; },
     press(after, name) { if (inPlay()) settle(attempt.press(now + after, name), now + after); },
+    recue() {
+      if (!inPlay()) return;
+      attempt = attempt.recue(now);
+      now = 0;
+      run++;
+    },
+    calm() {
+      // Ist die Runde schon geschafft, geht es an der nächsten weiter, nach der letzten ganz ohne Gespräch.
+      const talk = def.rounds[phase === "solved" ? round + 1 : round], { calm } = def;
+      sub.fastForward();
+      shutTiming(ctx);
+      if (talk) sub.runTask(dialogAt(calm, talk.calm));
+      sub.runTask(finish);
+    },
     advance(dtMs) {
       if (run === 0) begin(round);
       if (isOpen() && !load()) shutTiming(ctx); // Neuer Inhalt ohne dieses Spiel

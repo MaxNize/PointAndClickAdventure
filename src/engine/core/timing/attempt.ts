@@ -1,8 +1,8 @@
 // Ein Versuch an einer Runde, für Takt und Rufen mit derselben Schnittstelle (FA-E-63, FA-E-64). Die Regeln stehen in beat.ts und call.ts,
 // den Ablauf darum führt session.ts. Zeiten in ms ab Beginn des Versuchs.
 import type { BeatTiming, CallTiming, Timing } from "../schema/index.ts";
-import { createBeatJudge, passMs, planBeats, type Beat, type Verdict } from "./beat.ts";
-import { createCallJudge } from "./call.ts";
+import { createBeatJudge, passMs, planBeats, recueBeats, type Beat, type Verdict } from "./beat.ts";
+import { createCallJudge, recueCall } from "./call.ts";
 import type { OpenTiming } from "./types.ts";
 
 export type Attempt = {
@@ -15,6 +15,8 @@ export type Attempt = {
   look(nowMs: number): Pick<OpenTiming, "beat" | "call">;
   /** Der nächste Schlag, Stelle in `beats` */
   nearest?(atMs: number): number;
+  /** Neuer Versuch nach einer Unterbrechung bei `nowMs` */
+  recue(nowMs: number): Attempt;
 };
 
 const nearestOf = (beats: readonly Beat[], atMs: number) =>
@@ -29,6 +31,7 @@ function beatAttempt(def: BeatTiming, round: BeatTiming["rounds"][number], easy:
     pass: (nowMs) => judge.pass(nowMs),
     look: (nowMs) => ({ beat: { pass: nowMs / turnMs, beats } }),
     nearest: (atMs) => nearestOf(beats, atMs),
+    recue: (nowMs) => beatAttempt(def, { ...round, ...recueBeats(round, rules.pace, nowMs) }, easy),
   };
 }
 
@@ -39,6 +42,7 @@ function callAttempt(def: CallTiming, round: CallTiming["rounds"][number], easy:
     press: (atMs, name = "") => judge.call(name, atMs),
     pass: (nowMs) => judge.pass(nowMs),
     look: (nowMs) => ({ call: { act: round.act, wrong: judge.wrong(nowMs), shownAt: judge.shownAt } }),
+    recue: () => callAttempt(def, { ...round, ...recueCall(round, rules) }, easy),
   };
 }
 
