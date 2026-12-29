@@ -34,6 +34,8 @@ const resetBoard = z.strictObject({ type: z.literal("resetBoard"), board: id });
 const startTask = z.strictObject({ type: z.literal("startTask"), round: id, task: id });
 const stepRound = z.strictObject({ type: z.literal("stepRound"), round: id });
 const resetRound = z.strictObject({ type: z.literal("resetRound"), round: id });
+/** Epilog (FA-E-79): Schattenbilder mit Text zeigen, wartet bis zum letzten, dann laufen seine Folgen */
+const startEpilog = z.strictObject({ type: z.literal("startEpilog"), epilog: id });
 /** Zeitspiel (FA-E-63, FA-E-64) öffnen, wartet, bis es zu ist und seine Folgen fertig sind */
 const startTiming = z.strictObject({ type: z.literal("startTiming"), timing: id });
 const endGame = z.strictObject({ type: z.literal("endGame") });
@@ -56,7 +58,7 @@ const simpleEffects = [
   say, setFlag, clearFlag, addItem, removeItem, pickUp, walkTo, face,
   playAnimation, changeRoom, startDialog, startCutscene, wait, endGame, advance, resetCounter,
   putOn, takeOff, clearScale, openBook, startClock, stopClock, openBoard, resetBoard,
-  startTask, stepRound, resetRound, startTiming,
+  startTask, stepRound, resetRound, startEpilog, startTiming,
 ] as const;
 
 type SimpleEffect = z.infer<(typeof simpleEffects)[number]>;

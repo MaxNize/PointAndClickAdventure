@@ -6,6 +6,7 @@
     "pult": { "position": [7, 1.5, 3.5], "target": [7.8, 1.35, 1.95], "fov": 32 },
     "tisch": { "position": [5.7, 1.65, 4.1], "target": [5.05, 0.95, 2.1], "fov": 32 },
     "kessel": { "position": [3.9, 1.6, 3.6], "target": [2.35, 1, 2.1], "fov": 32 },
+    "kessel-nah": { "position": [1.65, 3.8, 5.4], "target": [2.35, 0.98, 2.1], "fov": 11 },
     "gespraech-sitznachbarn-player": { "position": [3.7, 1.5, 5.9], "target": [4.85, 1.35, 4.45], "fov": 30 },
     "gespraech-sitznachbarn-audacia-ferrum-neue-freundin": {
       "position": [5.35, 1.35, 5.75],

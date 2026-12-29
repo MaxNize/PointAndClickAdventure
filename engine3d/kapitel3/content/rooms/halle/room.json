@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "halle",
+  "parts": {
+    "k3-sockel": {
+      "visibleIf": { "all": [{ "flag": "kapitel3.begonnen" }, { "not": { "flag": "rettung.regina" } }] }
+    },
+    "k3-haufen": { "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] } }
+  },
+  "hotspots": {
+    "hotspot-statue": { "verbs": { "look": [{ "type": "say", "text": "Er steht noch genauso gerade." }] } },
+    "hotspot-flugblatt": {
+      "verbs": { "look": [{ "type": "say", "text": "Dieselben vier Zeilen. Jemand hängt sie immer wieder auf." }] }
+    },
+    "hotspot-bueste": {},
+    "hotspot-posttisch": {},
+    "hotspot-sockel": {
+      "name": "Statue",
+      "walkTo": { "x": 1130, "y": 330 },
+      "facing": "back",
+      "visibleIf": { "not": { "flag": "rettung.regina" } },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Es sind jetzt zwei." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "k3.abschied" } }] },
+            "then": [{ "type": "startDialog", "dialog": "s6w4-sockel" }],
+            "else": [{ "type": "say", "text": "Aus ihrer Tasche hängt ein Faden." }]
+          }
+        ]
+      }
+    },
+    "hotspot-haufen": {
+      "name": "Haufen",
+      "walkTo": { "x": 400, "y": 640 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] },
+      "verbs": { "look": [{ "type": "say", "text": "Schlamm, der noch warm ist. Und ein Schlüsselbund." }] }
+    },
+    "hotspot-kellertuer": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "„Gesperrt.“ Das glaubt inzwischen keiner mehr." }],
+        "use": [{ "type": "say", "text": "Einfach durchgehen." }]
+      },
+      "exit": { "if": { "flag": "zeit.s5ferien" }, "else": [{ "type": "say", "text": "Nicht jetzt." }] }
+    },
+    "hotspot-treppe": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinauf." }] },
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s6w2" },
+              { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.abschied" }] },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "zeit-s6w4-nacht" },
+                  { "type": "changeRoom", "room": "korridor", "spawn": "von-zimmer" }
+                ],
+                "else": [{ "type": "say", "text": "Erst das andere." }]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 400,
+      "y": 520,
+      "facing": "left",
+      "walkTo": { "x": 540, "y": 600 },
+      "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "not": { "flag": "k3.w1.vorbei" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Er trifft das Schloss nicht." }],
+        "talk": [{ "type": "startCutscene", "cutscene": "s6w1-halle" }]
+      }
+    }
+  ]
+}

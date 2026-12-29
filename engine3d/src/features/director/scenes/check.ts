@@ -6,6 +6,7 @@ import type { BlockSpecs } from "../../../world/blockSpec.ts";
 import { suggest, type Issue } from "../../../world/issues.ts";
 import type { ComposedRoom } from "../../../world/room3d.ts";
 import type { AssetNodes } from "../../../world/roomChecks.ts";
+import { timingMarks } from "../../../world/timingChecks.ts";
 import { curveAt, markFlag, type Curve, type Play, type PlayOf, type Scene, type Trigger } from "../../../world/sceneSchema.ts";
 import { signalPlaces } from "../../../world/signalHome.ts";
 import { checkCalm } from "./checkCalm.ts";
@@ -146,7 +147,7 @@ function homeOf({ room, origins }: ComposedRoom, path: string, file: string): { 
 
 export function checkScenes(rooms: Rooms, content: ContentIndex, options: SceneCheckOptions = {}): Issue[] {
   const issues: Issue[] = [], all = [...rooms.values()].flatMap(({ room }) => Object.entries(room.scenes)), scenes = new Set(all.map(([id]) => id));
-  const flags = all.flatMap(([id, s]) => Object.keys(s.marks ?? {}).map((m) => markFlag(id, m))), lists = effectLists(effectSources(content));
+  const flags = all.flatMap(([id, s]) => Object.keys(s.marks ?? {}).map((m) => markFlag(id, m))).concat([...rooms.values()].flatMap(({ room }) => timingMarks(room))), lists = effectLists(effectSources(content));
   const graph = contentGraph(content);
   for (const [id, { room, origins }] of rooms) {
     const def = content.rooms.get(id)?.def, file = `world3d/${id}/szenen.json`;

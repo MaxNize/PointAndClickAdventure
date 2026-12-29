@@ -18,7 +18,7 @@ type Now = { room: string; on: readonly string[]; open: boolean };
 type Ways = readonly Now[];
 
 /** Diese Effekte halten die Schlange an (HANDLERS im Kern). Ein Dialog hält mit seinem ersten Satz an. */
-const SLOW: ReadonlySet<Effect["type"]> = new Set(["say", "wait", "walkTo", "playAnimation", "openBoard", "stepRound", "startTiming"]);
+const SLOW: ReadonlySet<Effect["type"]> = new Set(["say", "wait", "walkTo", "playAnimation", "openBoard", "stepRound", "startEpilog", "startTiming"]);
 const isEffects = (v: unknown): v is Effect[] => Array.isArray(v) && v.length > 0 && v.every((e) => typeof (e as { type?: unknown } | null)?.type === "string");
 const keyOf = ({ room, on, open }: Now) => `${room} ${on.join()} ${open}`;
 const distinct = (ways: Ways): Now[] => [...new Map(ways.map((w) => [keyOf(w), w])).values()];

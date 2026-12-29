@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-sockel",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Ich habe eine Lampe mitgebracht. Eine aus Messing." }],
+      "options": [
+        { "id": "zettel", "text": "Ich habe deinen Notenzettel noch.", "next": "ende" },
+        { "id": "frage", "text": "Was würdest du tun?", "next": "ende" }
+      ]
+    },
+    "ende": {
+      "lines": [{ "speaker": "vita", "text": "Ich lasse dir das Licht an." }],
+      "options": [
+        { "id": "gehen", "text": "Gehen.", "effects": [{ "type": "setFlag", "flag": "k3.abschied" }], "end": true }
+      ]
+    }
+  }
+}

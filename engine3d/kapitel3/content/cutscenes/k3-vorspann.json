@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-vorspann",
+  "steps": [
+    { "type": "say", "text": "„Die einen tragen Kronen, die andern knien im Staub.“" },
+    { "type": "say", "text": "„So schickt mich an das Feuer, dann seht ihr, wer ich bin.“" }
+  ]
+}

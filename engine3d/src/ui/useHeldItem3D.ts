@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { heldClickCommand } from "@engine/core/interaction/items/itemMenu.ts";
 import { leftClickAction } from "@engine/render/input/rightClick.ts";
+import { onTakeOver } from "@engine/render/input/takeOver.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import type { PickAt } from "../input/pick.ts";
 
@@ -13,11 +14,8 @@ export function useHeldItem3D(host: RuntimeHost, pickAt: PickAt, canvas: HTMLCan
   const [held, setHeld] = useState<string>();
   const cancel = useCallback(() => setHeld(undefined), []);
 
-  useEffect(() => {
-    const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened", "boardOpened", "timingOpened"] as const).map((type) => runtime.events.on(type, cancel));
-    offs.push(runtime.events.on("inventoryChanged", (e) => { if (e.count === 0) setHeld((h) => (h === e.item ? undefined : h)); }));
-    return () => offs.forEach((off) => off());
-  }, [runtime, cancel]);
+  useEffect(() => onTakeOver(runtime, cancel), [runtime, cancel]);
+  useEffect(() => runtime.events.on("inventoryChanged", (e) => { if (e.count === 0) setHeld((h) => (h === e.item ? undefined : h)); }), [runtime]);
 
   useEffect(() => {
     if (held === undefined) return;

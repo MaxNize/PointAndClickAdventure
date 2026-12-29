@@ -55,7 +55,7 @@ Mit `near` löst eine Ansicht die Standardansicht ab, solange im freien Spiel et
 
 ## Gespräche
 
-Jeder Dialog braucht je Sprecher eine Ansicht. Der Name ist `gespraech-<dialog>-<sprecher>`.
+Jeder Dialog braucht je Sprecher eine Ansicht. Der Name ist `gespraech-<dialog>-<sprecher>`. Das gilt auch für das Gespräch ohne Zeitdruck eines Zeitspiels, das man bei einer Figur beginnt.
 
 - Die Spielfigur heißt `player` und braucht **immer** eine Ansicht. Die Auswahl der Antworten zeigt sie.
 - Eine einzelne Antwort darf eine eigene Ansicht haben: `gespraech-<dialog>-knoten-<knoten>`.
