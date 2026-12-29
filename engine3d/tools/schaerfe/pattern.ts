@@ -1,9 +1,13 @@
 // Wie groß ist ein Punkt des feinsten Musters, das man auf einer Oberfläche sieht? Reine Rechnung, läuft im Browser und in Node.
 
-/** Ohne Zeichnung auf der Fläche: durchsichtig, leuchtend, unbeleuchtet. Figuren haben eigene Regeln (docs/figuren-bauen.md). */
-export const SKIP = /^(glas|leuchten|schnitt|wasser|himmel|bild|figur)/;
-/** Millimeter je Bildpunkt, in denen gemessen wird: von der Nahaufnahme bis ganz hinten im Raum. Feines blendet mit der Entfernung aus (`sharp`), dann zählt das Gröbere. */
-export const FOOTPRINTS = [0.5, 1, 2, 3, 4, 6, 8, 12] as const;
+/**
+ * Ohne Zeichnung auf der Fläche: durchsichtig, leuchtend, Himmel, reine Farbe. Figuren haben eigene Regeln (docs/figuren-bauen.md).
+ * Ganze Familien nur bei Glas, Leuchtendem und Figuren. Sonst gilt der genaue Name: `bild-fels` und `wasser-schnee` sind deckend und
+ * haben Korn, sie heißen nur so. Ein neues `bild-…` wird damit von selbst gemessen.
+ */
+export const SKIP = /^(?:(?:glas|leuchten|figur)(?:-.*)?|schnitt|wasser|himmel|bild)$/;
+/** Millimeter je Bildpunkt, in denen gemessen wird: von der Nahaufnahme bis zum Fels, der über 30 m entfernt steht. Feines blendet mit der Entfernung aus (`sharp`), dann zählt das Gröbere. */
+export const FOOTPRINTS = [0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32] as const;
 /** Ab diesem Unterschied zur Nachbarschaft sieht man eine Zeichnung (Webersches Gesetz, rund 1 % der Helligkeit). */
 const VISIBLE = 0.01;
 /** Blockgrößen in Punkten, jede Verdopplung mit drei Stufen. */

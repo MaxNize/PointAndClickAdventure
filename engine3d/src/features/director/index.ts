@@ -11,7 +11,7 @@ import { createCutWatch } from "../../render/cut.ts";
 import { DARK } from "../../world/darkEnd.ts";
 import { doorFrom } from "../../world/doors.ts";
 import { applySway, createSway } from "../../world/sway.ts";
-import { applyFov, lifted, type CameraGoal } from "../../world/viewCamera.ts";
+import { applyFov, lifted, standardGoal, type CameraGoal } from "../../world/viewCamera.ts";
 import { createBird } from "./bird.ts";
 import { createBustCamera } from "./bust.ts";
 import { createCatchUp, standAtHome } from "./catchUp.ts";
@@ -25,6 +25,8 @@ import { createFreeLook } from "./freeLook.ts";
 import { createGalleryCamera } from "./gallery.ts";
 import { createGrab } from "./grab.ts";
 import { createLens } from "./lens.ts";
+import { nearWanted } from "./nearPlace.ts";
+import type { NearGoal, NearNow } from "./nearView.ts";
 import { createNeedle } from "./needle.ts";
 import { createPaintShadow } from "./paintShadow.ts";
 import { createPaintingCamera } from "./painting.ts";
@@ -43,10 +45,18 @@ const director: Feature = (ctx) => {
   const { state } = ctx.host.runtime;
   let riding = false, /** Der Raum wechselt ohne Fahrt, und die Belichtung gehört dem Wechsel. */ veiled = false, /** Bild, auf dem ein Wechsel ohne Tür endet, wenn es nicht die Ansicht des Raums ist */ arrival: Shot | undefined;
   const follow = createFollowCamera();
-  /** Neu ansetzen, genau auf der Standardansicht. Hier zählt der Ort im Kern: Dort endet auch die Türfahrt, außer der Raum hat eine `einfahrt`. */
-  const start = () => { follow.snap(); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
-  let followed = start(), shown: CameraGoal = followed;
+  /** Nahe Ansicht, die jetzt gelten soll. Lädt der Raum hinter einer Tür noch, steht die Figur im Kern schon dort: Bis er zu sehen ist, bleibt, was gilt. */
+  const nearNow = (loaded = false): NearGoal | undefined => {
+    const { id, frame, view: standard, world, def } = stage.active, name = state.room === id ? nearWanted(world, def, state, follow.near.wanted, loaded) : follow.near.wanted;
+    return name === undefined ? undefined : { name, goal: standardGoal(frame, { ...standard, ...world.cameras[name]!, follow: { center: 0, deadZone: 0, factor: 0 } }) };
+  };
+  /** Neu ansetzen, genau auf der Standardansicht, `near` gleich auf der nahen. Hier zählt der Ort im Kern: Dort endet auch die Türfahrt, außer der Raum hat eine `einfahrt`. */
+  const start = (near?: NearGoal) => { follow.snap(near); return lifted(follow.update(0, stage.active, stage.active.frame.toWorld([state.player.x, state.player.y])), camera.aspect); };
+  let followed = start(nearNow(true)), shown: CameraGoal = followed;
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
+  /** Einstellung, die gerade zu sehen ist. Auch die nahe Ansicht zählt: Eine Türfahrt schneidet dann, sonst spränge der Bildwinkel. */
+  const shotName = () => desk.owner ?? follow.near.name;
+  const nearing = (): NearNow => ({ wanted: nearNow(), mode: desk.covered ? "cover" : desk.owner !== undefined || desk.returning ? "hold" : "free", still: calmMotion() });
   const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx);
   const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise();
   const catchUp = createCatchUp(ctx, (cutscene) => scenes.some((s) => s.cutscene === cutscene));
@@ -107,10 +117,10 @@ const director: Feature = (ctx) => {
       fade.update(t.dt, camera.position, lio.position);
       const due = catchUp.due(), stood = due && standAtHome(ctx, riding);
       if (riding) return between(t.dt, due);
-      if (stood) follow.snap();
+      if (stood) follow.snap(nearNow(true));
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.
-      followed = lifted(follow.update(t.dt, stage.active, lio.position), camera.aspect);
+      followed = lifted(follow.update(t.dt, stage.active, lio.position, nearing()), camera.aspect);
       dialog.update(t.dt);
       for (const s of scenes) s.update(t.dt);
       gallery.update(t.dt);
@@ -121,7 +131,7 @@ const director: Feature = (ctx) => {
       view.exposure = Math.min(view.exposure, rise.limit(t.dt) ?? Infinity);
       settle(due);
       swing(t.dt); // vor `opening.draw` und den Effekten, alle sehen dieselbe Kamera
-      camera.userData.shot = desk.owner;
+      camera.userData.shot = shotName();
       opening?.draw?.();
     },
     warmed(room) { player.warmed(room); gives.warmed(room); return undefined; },

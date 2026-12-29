@@ -74,6 +74,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
 | [kamera.md](docs/kamera.md) | Regie, Dialogkamera, Auffaltung |
+| [nahe-ansicht.md](docs/nahe-ansicht.md) | Wie die Folgekamera zeitweise dicht an etwas heranfährt |
 | [szene-bauen.md](docs/szene-bauen.md) | eine Szene aus Textdateien bauen, mit Beispiel, auch für Creative |
 | [eroeffnung.md](docs/eroeffnung.md) | Eröffnung des Hauptspiels: Fahrt, Titel, Kulisse, Aufnahme |
 | [hauptmenue.md](docs/hauptmenue.md) | Hauptmenü von Hauptspiel und Kapitel 1: Ablauf, Licht, Punkte, Ton |

@@ -56,7 +56,7 @@ Jeder Hotspot aus `room.json` braucht genau einen Klickkörper in einem Asset. F
 | `node` | der Klickkörper, `hotspot:<id>` |
 | `grip` | wohin die Figur greift, `anchor:…` |
 | `lookAt` | wohin sie schaut. Vorgabe: Mitte des Klickkörpers |
-| `closeup` | Ansicht aus `cameras.json` |
+| `closeup` | Ansicht aus `cameras.json`. Ohne Wirkung, die Engine liest sie nicht. Nah heran fährt die Kamera mit [`near`](kamera.md#nahe-ansicht) |
 
 | Regel | Prüfung |
 |---|---|

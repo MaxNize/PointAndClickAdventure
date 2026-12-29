@@ -1,6 +1,6 @@
 # Kamera
 
-**Folgekamera** (`src/features/director/follow.ts`): Standardansicht des Raums (`cameras.standard` in `base.json`). Sie folgt Lios Körper, nicht dem Ort im Kern, der 18 cm voraus ist. In Ruhe steht sie genau auf der Standardansicht, ohne Atmen. Hat ein Raum einen Anbau (`annex`, das Gemälde der Galerie), gilt dort dessen eigene Ansicht und Drehgrenze. Zwischen beiden schneidet sie, denn dazwischen liegt eine Wand. Darüber liegt im Spiel die Fahrt durch das Gemälde (unten).
+**Folgekamera** (`src/features/director/follow.ts`): Standardansicht des Raums (`cameras.standard` in `base.json`). Sie folgt Lios Körper, nicht dem Ort im Kern, der 18 cm voraus ist. In Ruhe steht sie genau auf der Standardansicht, ohne Atmen. Hat ein Raum einen Anbau (`annex`, das Gemälde der Galerie), gilt dort dessen eigene Ansicht und Drehgrenze. Zwischen beiden schneidet sie, denn dazwischen liegt eine Wand. Darüber liegt im Spiel die Fahrt durch das Gemälde (unten). Mit `near` fährt sie zeitweise dicht an etwas heran, siehe [Nahe Ansicht](nahe-ansicht.md).
 
 **Drehen und Zoomen:** ziehen mit linker oder mittlerer Taste, Rad, Q und E, Plus und Minus. Grenzen in `LIMITS`: ±18° seitlich, −4° bis +14°, Abstand × 0,5 bis × 1,08. Nach 3 s ohne Maus und Tasten kehrt die Kamera zurück, beim Klick auf eine Tür sofort.
 
@@ -154,12 +154,12 @@ if (claim.arrived) claim.release(1.2);                // zurück zur Folgekamera
 - Der höchste Rang führt. Ein Platz ohne Bild führt nicht, man kann ihn also früh nehmen.
 - Jeder Raumwechsel räumt am Anfang und am Ende alle Plätze ab. Danach ist ein alter Platz wirkungslos, und jede Szene bekommt `reset()`. Einen neuen Platz nimmt sie erst im nächsten `update`. Wer selbst auf `transit` hört, käme zu früh dran und verlöre ihn gleich wieder.
 - Räume kommen und gehen, während das Spiel läuft. Was eine Szene an Netzen oder Knoten eines Raums baut, entsteht in `room(room)`, und das `dispose` des Ergebnisses nimmt es zurück, bevor der Raum geht. Spielt sie nur in einem Raum, genügt `inRoom("<raum>", (room) => …)` aus `scene.ts`. Alles andere fragt je Bild `stage.active`. Die Eröffnung gehört dem Startraum und wird mit ihm abgeräumt.
-- `desk.claim(name, rang, { still: true })`: Solange dieser Platz führt, schwankt die Kamera nicht. Das braucht ein Bild, auf das etwas Gezeichnetes genau passen muss (Auffaltung, Vergleich).
+- `desk.claim(name, rang, { still: true })`: Solange dieser Platz führt, schwankt die Kamera nicht. Das braucht ein Bild, auf das etwas Gezeichnetes genau passen muss (Auffaltung, Vergleich). Mit `covers` sagt er, ob sein Bild die Folgekamera ganz verdeckt. Das braucht nur, wer mit `under()` über das alte Bild wächst.
 - Das Pult sperrt keine Eingaben. Wer das braucht, nimmt `host.hold(…)` und gibt es am Ende frei.
 - Zeit einer Szene ist `host.clock` (ms), die Zeit, die der Spielkern wirklich bekommen hat. Sie steht im Menü und beim Raumwechsel. Lange Bilder bekommt der Kern in Stücken von höchstens 50 ms, je Bild höchstens 10 s. Nach einer längeren Pause (Tab im Hintergrund) verfällt der Rest.
 - Erreichte Marken einer Szene stehen in `stage.marks` und gelten für `signals` und `actors` als Flags `szene.<id>.<marke>`, nie im Spielstand ([Marken](vertrag/szene.md#marken)). Setzen darf sie nur der Abspieler.
 - Ob eine Fahrt frei ist, prüft ein Test: `inWall` aus `follow.ts` für Wände, `insideBox` mit `PLAN` für Möbel, siehe `director.test.ts`.
-- `camera.userData.shot` nennt den Platz, der führt. Beginnt eine Türfahrt aus einer Einstellung, schneidet sie zuerst auf die Standardansicht.
+- `camera.userData.shot` nennt den Platz, der führt, sonst die nahe Ansicht. Beginnt eine Türfahrt aus einer Einstellung, schneidet sie zuerst auf die Standardansicht.
 
 ### Szenen aus `szenen.json`
 
