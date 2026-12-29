@@ -99,7 +99,7 @@ const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); aw
 - **Bedienung:** Im Takt schlägt ein Klick ins Bild, die Leertaste oder die Eingabe. Beim Rufen gibt es je Ruf einen Knopf, dazu die Ziffern, oder Pfeile und Eingabe. „Ohne Zeitdruck“ ist immer da, auch während eines Satzes, und leuchtet einmal auf, wenn das Spiel leichter wird. Gewertet wird das Drücken mit `event.timeStamp`, nicht das nächste Bild.
 - **Schlichte Ansicht:** ein Ring, der auf dem Schlag voll ist, oder der Satz aus `seen`, dazu die Fehler als Punkte. Zeigt der Raum das Zeitspiel selbst, schaltet `drawn` sie ab. Für Vorleser bleibt der Satz.
 - **Unterbrechung:** Pause, verdeckter Tab, Fokusverlust und ein Bild über 250 ms kosten nichts (`pace.ts`). Der Kern bekommt so lange keine Zeit, danach `recueTiming` und höchstens 50 ms. Ein Klick in dieser Lücke zählt nicht.
-- **Prüfung:** `npm run e2e:zeitspiel` spielt beide Zeitspiele der Demo nur mit der Maus, nur mit Tasten und ohne Zeitdruck.
+- **Prüfung:** `npm run e2e:zeitspiel` spielt beide Zeitspiele der Demo nur mit der Maus, nur mit Tasten und ohne Zeitdruck. `node e2e/kettle.mjs takt` und `… rufen` spielen die beiden am Kessel von Kapitel 1.
 
 **Gesperrte Antwort** (FA-E-46): ein Schloss statt der Nummer, der Satz bleibt lesbar, ein Grund steht nie da. Pfeiltasten und Vorlesehilfe erreichen sie.
 

@@ -17,7 +17,7 @@ export function createDialogCamera({ host, stage, actor }: WorldContext, desk: D
   const { state } = host.runtime;
   let claim: Claim | undefined, speaker: string | undefined, /** wer zuletzt zu Lio sprach */ other: string | undefined, shown = "", time = 0;
 
-  const talkNow = () => talksOf(stage.active.def, state).find((t) => t.dialog === state.dialog?.dialog);
+  const talkNow = () => talksOf(stage.active.def, state, host.runtime.content.timings).find((t) => t.dialog === state.dialog?.dialog);
   /** Szene des Gesprächs, gesucht wie in scenes/turns.ts */
   const staged = () => stage.worlds.get(state.room)?.scenes?.[state.dialog!.dialog]?.on === "dialog";
   const release = () => { claim?.release(0); claim = undefined; };

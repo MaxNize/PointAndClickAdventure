@@ -34,6 +34,7 @@
     { "do": "choose", "option": "dunkel" },
     { "do": "choose", "option": "dominae" },
     { "do": "interact", "target": "hotspot-kessel", "verb": "use" },
+    { "do": "calmTiming" },
     { "do": "choose", "option": "warten" },
     { "do": "choose", "option": "warten" },
     { "do": "choose", "option": "ruehren" },
