@@ -21,7 +21,7 @@ const partsOf = ({ content }: typeof game, room: string) => content.rooms.get(ro
 test("FA-E-52: Drei Ebenen laden ohne Fehler, Räume ohne neue Ergänzung bleiben Datei für Datei die von Kapitel 1", () => {
   assert.deepEqual([game.errors, game.issues, game.world.issues, game.layer!.since], [[], [], [], "pruefspiel.begonnen"]);
   assert.deepEqual([[...game.own], [...game.worlds.keys()].sort()], [["pruefspiel-flur"], [...kapitel1.worlds.keys(), "pruefspiel-flur"].sort()]);
-  const touched = (file: string) => [GAME, WAY].includes(file) || ["rooms/zimmer/", "rooms/lehrsaal/", "world3d/zimmer/base", "world3d/lehrsaal/base"].some((name) => file.includes(name));
+  const touched = (file: string) => [GAME, WAY].includes(file) || ["rooms/zimmer/", "rooms/lehrsaal/", "world3d/zimmer/base", "world3d/lehrsaal/base", "world3d/lehrsaal/sounds"].some((name) => file.includes(name));
   for (const [mine, theirs] of [[game.files, kapitel1.files], [game.world.files, kapitel1.world.files]] as const)
     for (const [file, json] of Object.entries(theirs)) if (!touched(file)) assert.deepEqual(mine[file], json, file);
   for (const id of ["zimmer", "lehrsaal"]) assert.deepEqual([...checkRoom(game.rooms.get(id)!, game.content.rooms.get(id)!.def), ...checkGrey(game.rooms.get(id)!, game.content.rooms.get(id)!.def)].filter((i) => i.level === "error"), [], id);
@@ -42,6 +42,20 @@ test("FA-E-52: Ein geerbtes Raumteil im Lehrsaal ist im Prüfspiel weg, in Kapit
     assert.ok(holds(now!.klasse!.visibleIf, [...flags, ON, "pruefspiel.klasse"]));
   }
   assert.ok(holds(before!.klasse!.visibleIf, ["kapitel1.begonnen"]), "in Kapitel 1 sitzt die Klasse da");
+});
+
+test("FA-E-87: Ein geerbtes Signal im Lehrsaal folgt im Prüfspiel nur dessen Bedingung, davor allen Bedingungen von Kapitel 1", () => {
+  const [now, before] = [game, kapitel1].map((g) => g.worlds.get("lehrsaal")!.signals), name = "klang-saal", ON = "pruefspiel.begonnen";
+  assert.deepEqual([Object.keys(now!), now![name]!.drives], [Object.keys(before!), before![name]!.drives]);
+  for (const signal of Object.keys(before!)) if (signal !== name) assert.deepEqual(now![signal], before![signal], signal);
+  const seen = new Set<boolean>();
+  for (const time of [[], ["zeit.s1w1"], ["zeit.s1w2"], ["zeit.s1w2", "k1.w2.freunde"], ["zeit.s1w4"], ["zeit.s2w10"], ["k1.r01.geloest"]]) {
+    const flags = ["kapitel1.begonnen", ...time], old = holds(before![name]!.when, flags);
+    seen.add(old);
+    assert.equal(holds(now![name]!.when, flags), old, flags.join(", "));
+    assert.deepEqual([[ON], [ON, "pruefspiel.klasse"]].map((more) => holds(now![name]!.when, [...flags, ...more])), [false, true], flags.join(", "));
+  }
+  assert.equal(seen.size, 2, "in Kapitel 1 klingt der Saal mal und mal nicht");
 });
 
 test("FA-E-52: Kapitel 1 spielt sich unter dem Prüfspiel bis zum selben Endstand", () => {

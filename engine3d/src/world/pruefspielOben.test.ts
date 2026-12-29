@@ -22,7 +22,7 @@ test("FA-E-52: Vier Ebenen laden ohne Fehler, Räume ohne neue Ergänzung bleibe
   assert.equal(stackOf(gameNamed("pruefspiel-oben")).length, 4);
   assert.deepEqual([game.errors, game.issues, game.world.issues, game.layer!.since], [[], [], [], SINCE[2]]);
   assert.deepEqual([[...game.own], [...game.worlds.keys()].sort()], [["pruefspiel-dachboden"], [...under.worlds.keys(), "pruefspiel-dachboden"].sort()]);
-  const touched = (file: string) => file === GAME || ["rooms/zimmer/", "world3d/zimmer/base"].some((name) => file.includes(name));
+  const touched = (file: string) => file === GAME || ["rooms/zimmer/", "world3d/zimmer/base", "world3d/zimmer/effekte"].some((name) => file.includes(name));
   for (const [mine, theirs] of [[game.files, under.files], [game.world.files, under.world.files]] as const)
     for (const [file, json] of Object.entries(theirs)) if (!touched(file)) assert.deepEqual(mine[file], json, file);
   assert.deepEqual([...checkRoom(game.rooms.get("zimmer")!, zimmer), ...checkGrey(game.rooms.get("zimmer")!, zimmer)].filter((i) => i.level === "error"), []);
@@ -34,6 +34,15 @@ test("FA-E-52: Im Zimmer gilt in jedem Abschnitt nur der Eintrag seiner Ebene", 
     [true, true, false, false], [false, true, false, false], [false, false, true, false], [false, false, false, true],
   ], "die Schublade haben Prolog und Kapitel 1");
   assert.deepEqual(TIMES.map((flags) => ["pruefspiel-krug", "pruefspiel-schale"].filter((name) => holds(zimmer.parts![name]!.visibleIf, [...flags, "pruefspiel.zettel", "pruefspiel-oben.schale"]))), [[], [], ["pruefspiel-krug"], ["pruefspiel-schale"]]);
+});
+
+test("FA-E-87: Die Abendstimmung im Zimmer gilt auf drei Ebenen wie im Prolog, die vierte schaltet sie ab. Was die dritte neu setzt, bleibt", () => {
+  const evening = game.worlds.get("zimmer")!.signals.abend!.when, hall = (g: typeof game) => g.worlds.get("lehrsaal")!.signals["klang-saal"];
+  assert.deepEqual(TIMES.map((flags) => holds(evening, [...flags, "tag.abend"])), [true, true, true, false]);
+  assert.deepEqual(TIMES.map((flags) => holds(evening, flags)), [false, false, false, false]);
+  assert.deepEqual(hall(game), hall(under));
+  const room = "world3d/lehrsaal/effekte.json", key = "inheritedSignals.klang-saal.pruefspiel.begonnen";
+  assert.deepEqual([under, game].map((g) => g.world.origins.get("lehrsaal")!.get(key)), [room, `e2e/fixtures/pruefspiel/${room}`], "darunter nennt eine Meldung den ganzen Pfad");
 });
 
 test("FA-E-53: Im Zimmer stehen die Beigaben aller drei Schichten", () => {

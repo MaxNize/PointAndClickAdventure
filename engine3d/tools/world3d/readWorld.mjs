@@ -53,8 +53,9 @@ function readFiles(all) {
 
 const roomsIn = (files) => Object.keys(files).filter((f) => f.endsWith("/base.json")).map((f) => f.split("/")[1]);
 
-/** `since` jeder Schicht, die unterste zuerst. Was an einer `schicht.json` nicht stimmt, meldet joinStack in layerStack.ts, hier steht dann `undefined`. */
-const sincesOf = (root, game) => (game.over === undefined || game.content === undefined ? [] : levelsOf(game, root).slice(1).map(({ layer }) => parseLayer(layer.text, layer.file).layer?.since));
+/** Je Schicht, die unterste zuerst, ihr `since` und der Ordner für Meldungen, bei der obersten keiner. Was an einer `schicht.json` nicht stimmt, meldet joinStack in layerStack.ts, hier fehlt dann `since`. */
+const infosOf = (root, game) => (game.over === undefined || game.content === undefined ? [] : levelsOf(game, root).slice(1)
+  .map(({ world, layer }, i, { length }) => ({ since: parseLayer(layer.text, layer.file).layer?.since, world: i === length - 1 ? undefined : world })));
 
 /**
  * Alle 3D-Dateien eines Spiels samt Vorrat. `over`: das Spiel unter einer Schicht. `own`: Räume mit eigener `base.json`,
@@ -63,10 +64,10 @@ const sincesOf = (root, game) => (game.over === undefined || game.content === un
  */
 export function readWorld(root, { content, world = "world3d", over } = {}) {
   const lists = stackOf({ world, over }).map((level) => listJson(path.resolve(root, level.world))), named = Object.assign({}, ...lists);
-  const levels = lists.map(readFiles), mine = levels.at(-1), joined = joinWorlds(levels.map((l) => l.files));
+  const levels = lists.map(readFiles), mine = levels.at(-1), infos = infosOf(root, { content, world, over }), joined = joinWorlds(levels.map((l) => l.files), infos);
   // Der Vorrat kommt erst nach dem Zusammenführen dazu, sonst gälte er als Datei beider Seiten.
   const stock = readFiles(world === "world3d" ? {} : Object.fromEntries(Object.entries(withStock(listJson(path.join(root, "world3d")), {})).filter(([file]) => !(file in named))));
-  return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...levels.flatMap((l) => l.issues), ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, origins: joined.origins, ownFiles: mine.files, sinces: sincesOf(root, { content, world, over }) };
+  return { files: { ...stock.files, ...joined.files }, issues: [...stock.issues, ...levels.flatMap((l) => l.issues), ...joined.issues], own: new Set(roomsIn(mine.files)), extras: joined.extras, origins: joined.origins, ownFiles: mine.files, sinces: infos.map(({ since }) => since) };
 }
 
 /** Knotenbaum aus `assets-out/<asset>.glb`, `undefined`, wenn die Datei fehlt */

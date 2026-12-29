@@ -2,7 +2,7 @@
 
 Ein späteres Kapitel benutzt Räume des Prologs, aber mit anderen Figuren, Sätzen und Dingen. Dafür liegt es als **Schicht** über dem Prolog: Das Spiel lädt beide und führt sie zusammen, bevor der Spielkern sie sieht. Bis zu einem Flag gelten die Einträge des Prologs, danach die der Schicht. Der Prolog bleibt dabei Datei für Datei gleich.
 
-**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerStack.ts`, `layerWorld.ts`, `extraChecks.ts` und diese Seite. [Beigaben](#beigaben) stehen dann in den Dateien ihres Raums, die Räume werden dabei einmal neu gebacken. Die Angaben der [Figuren nur für das Kapitel](#figuren-nur-für-das-kapitel) wandern aus `kapitel1/world3d/figuren/` in den gemeinsamen Vorrat `world3d/figuren/`. `tools/figuren/specFile.ts` kennt dann nur noch den Vorrat. Das Hauptspiel nimmt dann auch Spielstände von Kapitel 1 an, also dessen Schlüssel und `game` ([Spielstand](spielstand.md#wenn-kapitel-1-ins-hauptspiel-umzieht)).
+**Die Schicht ist ein Baugerüst.** Zieht das Kapitel ins Hauptspiel um, schreibt der Umzug das zusammengeführte Ergebnis einmal in dessen Dateien und setzt `since`, bevor der Prolog in den Startraum des Kapitels wechselt. Danach entfallen `over`, `schicht.json`, `beigabe.json`, `src/world/layer.ts`, `layerRules.ts`, `layerHotspots.ts`, `layerStack.ts`, `layerWorld.ts`, `layerSignals.ts`, `signalHome.ts`, `extraChecks.ts` und diese Seite. [Beigaben](#beigaben) stehen dann in den Dateien ihres Raums, die Räume werden dabei einmal neu gebacken. Die Angaben der [Figuren nur für das Kapitel](#figuren-nur-für-das-kapitel) wandern aus `kapitel1/world3d/figuren/` in den gemeinsamen Vorrat `world3d/figuren/`. `tools/figuren/specFile.ts` kennt dann nur noch den Vorrat. Das Hauptspiel nimmt dann auch Spielstände von Kapitel 1 an, also dessen Schlüssel und `game` ([Spielstand](spielstand.md#wenn-kapitel-1-ins-hauptspiel-umzieht)).
 
 Unten heißt **Grundspiel**, was unter der Schicht liegt. Für Kapitel 1 ist das der Prolog. Ein Kapitel darüber hat den Prolog samt Kapitel 1 als Grundspiel, siehe [Mehrere Schichten](#mehrere-schichten).
 
@@ -73,24 +73,46 @@ Ein Raumteil des Grundspiels gilt im Kapitel weiter. Wer nur verlangt, dass ein 
 
 ### Hotspot auf beiden Seiten
 
-Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `exit.if`, `exit.else`.
+Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `useItem`, `exit.if`, `exit.else`.
 
-- **Fehlt ein Feld in der Schicht, gilt das des Grundspiels vor und nach `A`.** Eine Tür ohne `exit` in der Ergänzung öffnet sich also im Kapitel unter der Bedingung des Prologs. Auch `useItem` bleibt immer das des Grundspiels.
+- **Fehlt ein Feld in der Schicht, gilt das des Grundspiels vor und nach `A`.** Eine Tür ohne `exit` in der Ergänzung öffnet sich also im Kapitel unter der Bedingung des Prologs.
 - **Steht ein Feld da, ersetzt es das alte ab `A` ganz.** Die alte Bedingung zählt dann nicht mehr mit.
 - `verbs` nennt dieselben Verben wie im Grundspiel, sonst stünde ein leeres Verb im Menü (`layer.verbs-differ`).
+- **`useItem` gilt je Gegenstand.** Ein genannter bekommt ab `A` die neuen Effekte, ein nicht genannter behält seine. Kannte das Grundspiel den Gegenstand dort nicht, gilt davor der Standardsatz `defaults.useItem`. Soll ein alter Eintrag weg, steht dort derselbe Standardsatz als `say`.
 - `name`, `walkTo`, `facing`, `exit.room` und `exit.spawn` bleiben (`layer.shape-fixed`).
 
 ```json ergaenzung
 { "schemaVersion": 1, "id": "zimmer",
   "parts": { "waage": { "visibleIf": { "flag": "zimmer.waage" } } },
   "hotspots": {
-    "hotspot-tuer-korridor": { "exit": { "if": { "flag": "zeit.morgen" } } },
+    "hotspot-tuer-korridor": { "exit": { "if": { "flag": "zeit.morgen" } }, "useItem": { "bindeleim": [{ "type": "say", "text": "Die Tür klemmt nicht." }] } },
     "hotspot-waage": { "name": "Waage", "walkTo": { "x": 850, "y": 285 }, "verbs": { "look": [{ "type": "say", "text": "Eine Waage." }] } } } }
 ```
 
 ## 3D-Seite
 
-Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `figuren.json`, `effekte.json` und `szenen.json` haben. Sie zählen nicht zum gebackenen Licht. Gleichnamige Dateien wachsen Abschnitt für Abschnitt zusammen, denselben Schlüssel gibt es nur auf einer Seite (`room3d.duplicate-key`). Jede andere Datei dort, auch `base.json`, ist ein Fehler (`game.base-light`), ebenso in `sounds.json`, `cameras.json` und `figuren.json` jeder Abschnitt, der nicht dorthin gehört, etwa eine Lampe. 3D-Einträge beider Seiten gelten unabhängig von `since`: Was erst im Kapitel wirken soll, braucht eine eigene Bedingung. Schneefall des Grundspiels hört im Kapitel auf, wenn `effekte.json` der Schicht seinen Emitter mit `emit` schaltet, unter `when` mit dem Gegenteil von `since`. In `effekte/stimmungen.json` und `effekte/farbwelten.json` gelten die Einträge beider Seiten, die Regeln der Schicht folgen auf die des Grundspiels. Bei den [Farbwelten](farbwelten.md) gewinnt die letzte erfüllte Regel, also das Kapitel.
+Zu einem Raum des Grundspiels darf die Schicht `sounds.json`, `cameras.json`, `figuren.json`, `effekte.json` und `szenen.json` haben. Sie zählen nicht zum gebackenen Licht. Gleichnamige Dateien wachsen Abschnitt für Abschnitt zusammen, denselben Schlüssel gibt es nur auf einer Seite (`room3d.duplicate-key`). Jede andere Datei dort, auch `base.json`, ist ein Fehler (`game.base-light`), ebenso in `sounds.json`, `cameras.json` und `figuren.json` jeder Abschnitt, der nicht dorthin gehört, etwa eine Lampe. 3D-Einträge beider Seiten gelten unabhängig von `since`: Was erst im Kapitel wirken soll, braucht eine eigene Bedingung. Ausgenommen sind [geerbte Signale](#geerbte-signale), die die Schicht neu setzt. Schneefall des Grundspiels hört im Kapitel auf, wenn `effekte.json` der Schicht seinen Emitter mit `emit` schaltet, unter `when` mit dem Gegenteil von `since`. In `effekte/stimmungen.json` und `effekte/farbwelten.json` gelten die Einträge beider Seiten, die Regeln der Schicht folgen auf die des Grundspiels. Bei den [Farbwelten](farbwelten.md) gewinnt die letzte erfüllte Regel, also das Kapitel.
+
+### Geerbte Signale
+
+Ein Signal des Grundspiels schaltet im Kapitel weiter nach seinen alten Flags. Soll es sich ändern, nennt `effekte.json` der Schicht es unter `inheritedSignals`, mit neuer Bedingung. Das ist `inheritedParts` für die 3D-Seite:
+
+```json geerbt
+{ "schemaVersion": 1,
+  "inheritedSignals": {
+    "regen": { "when": { "flag": "zeit.herbst" } },
+    "wind": { "when": { "not": { "flag": "kapitel.begonnen" } } } } }
+```
+
+- **Nur in `effekte.json` einer Schicht, zu einem Raum des Grundspiels,** egal in welcher Datei das Signal dort steht. Anderswo ist der Schlüssel unbekannt (`room3d.invalid`).
+- **Ab `A` zählt nur die neue Bedingung,** davor nur die alte. Setzen zwei Schichten dasselbe Signal, gilt die obere ab ihrem Flag, bis dahin die darunter.
+- **Nur `when` lässt sich setzen.** Was das Signal schaltet, bleibt. Jedes andere Feld ist ein Fehler (`room3d.invalid`).
+- **Nur Namen, die es im Grundspiel gibt** (`layer.signal-unknown`). Ein neues Signal steht unter `signals`, dort ist ein vorhandener Name ein Fehler (`room3d.duplicate-key`).
+- **Soll das Signal ganz weg,** nimm das Gegenteil des eigenen `since` wie oben bei `wind`.
+- **Eine Sonne schaltet man ganz um:** Nennt die Schicht einen Stand, nennt sie alle, auch die an Raumteilen (`inheritedParts`). Sonst sind zwei zugleich an oder keiner ([licht.md](licht.md)).
+- **Was ohne Signal läuft,** etwa ein Klang ohne Antrieb, lässt sich so nicht ändern. Dafür legt die Schicht ein eigenes Signal an.
+- **Ein Signal, das eine Flasche am Prüfungstisch zeigt, nicht neu setzen:** Die nahe Kamera dort liest den Gegenstand direkt aus `when`.
+- **Beim Umzug** stehen alte und neue Bedingung zusammen im Signal. Liegt es in einer Datei, die zum gebackenen Licht zählt, wird der Raum dabei einmal neu gebacken.
 
 ### Figuren nur für das Kapitel
 
