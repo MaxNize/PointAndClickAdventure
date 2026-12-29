@@ -25,14 +25,15 @@ const figureSnow: Feature = ({ stage, events, host, actor, resumed = false }) =>
       const places = placesOf(room.world), keys = [PLAYER, ...castOf(room.def).map((id) => `figur-${id}`)];
       if (!places.length) return undefined;
       const mostAt = ([x, y]: readonly [number, number]) => places.reduce((most, p) => (p.most > most && x >= p.from[0] && x <= p.to[0] && y >= p.from[1] && y <= p.to[1] && room.drives.isOn("emitters", p.emitter) ? p.most : most), 0);
+      /** Wer gerade hier zu sehen ist. Die Spielfigur steht nur im aktiven Raum, alle anderen in ihrem. */
+      const here = (key: string) => { const who = key !== PLAYER ? actor(key, room.id) : stage.active.id === room.id ? actor(key) : undefined; return who?.root.visible ? who : undefined; };
       return {
         update() {
           if (!room.group.visible) return;
           const share = full ? 1 : (host.clock - clock) / 1000 / GROW_SEC;
           for (const key of keys) {
-            // Die Spielfigur steht nur im aktiven Raum, alle anderen in ihrem.
-            const who = key !== PLAYER ? actor(key, room.id) : stage.active.id === room.id && !falling ? actor(key) : undefined;
-            if (!who?.snow || !who.root.visible) continue;
+            const who = here(key);
+            if (!who?.snow) continue;
             const { snow } = who, most = mostAt(room.frame.toPlan(who.root.position));
             // Wer hinausgeht, behält seinen, und Ausschalten lässt ihn liegen.
             if (share > 0 && most > snow.amount) snow.set(Math.min(most, snow.amount + most * share));

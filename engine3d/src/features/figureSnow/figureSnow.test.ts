@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Object3D, Vector3 } from "three";
+import { Object3D, type Vector3 } from "three";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import type { SceneEvents, WorldContext } from "../../world/context.ts";
@@ -64,6 +64,8 @@ test("FA-E-32: Wer drinnen ankommt, trägt nichts: mit Schnitt oder Blende sofor
   door.leave(); assert.equal(door.me.snow.amount, MOST);
   assert.ok(door.run(FALL_SEC, { play: false }) < 0.05); assert.equal(door.me.snow.amount, 0); assert.equal(door.me.snow.clears, 1);
   assert.equal(door.guest.snow.amount, MOST, "wer draußen bleibt, behält seinen");
+  // In einen Raum, in dem es auch schneit: erst ab, dann von vorn
+  const next = yard(); next.me.snow.set(MOST); next.leave(); next.stage.active = next.room; next.run(FALL_SEC); near(next.me.snow.amount, 0);
   const same = yard(); same.run(10); same.events.emit("transit", { phase: "threshold", from: "hof", to: "hof", passage: { how: "schnitt" } }); assert.ok(same.me.snow.amount > 0);
 });
 

@@ -20,7 +20,7 @@ Was es gibt, steht in `world3d/<raum>/emitters.json`, wie es aussieht, in einer 
 | `firework` ohne `burst` | Wunderkerze: Funken je Sekunde | Fuß des Drahts, Richtung des Drahts |
 | `dust` | Teilchen je m³ im ganzen Raum | beliebig |
 | `heat` | Stärke des Flimmerns, dazu `size`, `offset`, `rest`. Steht in `effekte.json`, siehe [Effekte](effekte.md#hitzeflimmern) | Fuß der heißen Luft |
-| `snow` | Flocken je m³, dazu `area`, `top`, `bottom`, `wind`. Steht in `effekte.json`, siehe [Schneefall](vertrag/effekte.md#schneefall) | beliebig |
+| `snow` | Flocken je m³, dazu `area`, `top`, `bottom`, `wind`, `figures`. Steht in `effekte.json`, siehe [Schneefall](vertrag/effekte.md#schneefall) | beliebig |
 
 - **Zeit statt Bildrate:** Der Hauptprozessor schreibt ein Teilchen nur bei der Geburt und beim Aufprall (`ballistics.ts`), dazwischen rechnet das Vertex-Programm. Stöße kommen genau zum Zeitpunkt der Phase, auch mitten im Bild.
 - **Blitz:** Ein Effekt mit `burst` bringt sein Licht mit. Farbe, Stärke und Reichweite stehen unter `lights.<name>` in `emitters.json`. Wer die Lichter des Raums baut, lässt Einträge aus, die wie ein Effekt mit `burst` heißen.
