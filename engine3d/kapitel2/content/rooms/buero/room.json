@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "buero",
+  "name": "Büro von Ordo Cera",
+  "walkable": {
+    "outer": [[160, 220], [1100, 220], [1100, 880], [160, 880]],
+    "holes": [[[420, 250], [780, 250], [780, 410], [420, 410]]]
+  },
+  "depth": { "far": { "y": 220, "scale": 1 }, "near": { "y": 880, "scale": 1 } },
+  "spawns": { "start": { "x": 300, "y": 700, "facing": "right" } },
+  "hotspots": {
+    "hotspot-pult": {
+      "name": "Pult",
+      "walkTo": { "x": 600, "y": 520 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Ein leeres Pult. Alles liegt in den Schubladen." }] }
+    },
+    "hotspot-regal": {
+      "name": "Aktenregal",
+      "walkTo": { "x": 980, "y": 240 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Akten. Auf jedem Rücken ein Name." }] }
+    },
+    "hotspot-wappen": {
+      "name": "Wappen",
+      "walkTo": { "x": 320, "y": 240 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Das Wappen der Gründerfamilie." }] }
+    },
+    "hotspot-tuer": {
+      "name": "Tür",
+      "walkTo": { "x": 180, "y": 800 },
+      "facing": "left",
+      "verbs": { "look": [{ "type": "say", "text": "Sie ist nicht ganz zu." }] },
+      "exit": {
+        "room": "tore",
+        "spawn": "von-zimmer",
+        "if": {
+          "any": [
+            { "flag": "k2.gemeldet.fabula" },
+            { "flag": "k2.gemeldet.redire" },
+            { "flag": "k2.gemeldet.fides" }
+          ]
+        },
+        "else": [{ "type": "say", "text": "Er wartet auf einen Namen." }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 600,
+      "y": 200,
+      "facing": "front",
+      "walkTo": { "x": 600, "y": 520 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er lächelt, bevor man etwas gesagt hat." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": {
+              "any": [
+                { "flag": "k2.gemeldet.fabula" },
+                { "flag": "k2.gemeldet.redire" },
+                { "flag": "k2.gemeldet.fides" }
+              ]
+            },
+            "then": [
+              { "type": "say", "text": "Danke. Das war sehr ordentlich.", "speaker": "ordo-cera-kommunikator" }
+            ],
+            "else": [{ "type": "startDialog", "dialog": "s4w19-meldung" }]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 240,
+      "y": 420,
+      "facing": "right",
+      "walkTo": { "x": 360, "y": 520 },
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k2.gemeldet.fabula" },
+            { "flag": "k2.gemeldet.redire" },
+            { "flag": "k2.gemeldet.fides" }
+          ]
+        }
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Professor Gutta. Er steht am Rand." }],
+        "talk": [
+          { "type": "say", "text": "Ich bin nur zufällig hier. Zur Zierde.", "speaker": "cognitio-gutta-professor" }
+        ]
+      }
+    }
+  ]
+}

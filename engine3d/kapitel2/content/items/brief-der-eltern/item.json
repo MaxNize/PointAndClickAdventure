@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "brief-der-eltern",
+  "name": "Brief",
+  "description": "Ein Umschlag, lange getragen.",
+  "type": "quest",
+  "maxCount": 1
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "wache-am-incendium",
+  "name": "Wache",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#8fa0b8",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "passages": {
+    "krankenfluegel": { "how": "schnitt" },
+    "anwesen": { "how": "schnitt" },
+    "zimmer": { "how": "schnitt" }
+  },
+  "assets": [
+    {
+      "id": "lehrsaal-flaeschchen",
+      "at": [1180, 500],
+      "elevation": 0.85,
+      "grey": [
+        {
+          "box": [0.3, 0.16, 0.12],
+          "at": [0, 0.08, 0],
+          "hotspot": "hotspot-flaeschchen",
+          "part": "s3w1-flaeschchen",
+          "color": "#7fc6d8"
+        }
+      ]
+    }
+  ],
+  "hotspots": { "hotspot-flaeschchen": { "node": "hotspot:hotspot-flaeschchen" } }
+}

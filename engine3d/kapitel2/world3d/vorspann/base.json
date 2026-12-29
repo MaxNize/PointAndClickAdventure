@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "vorspann",
+  "frame": {
+    "position": [200, 0, 200],
+    "rotationY": 0,
+    "height": 3,
+    "outline": [[0, 0], [800, 0], [800, 800], [0, 800]]
+  },
+  "cameras": { "standard": { "position": [2, 2.3, 7], "target": [2, 1.2, 1], "fov": 34 } },
+  "passages": { "zimmer": { "how": "schnitt" } },
+  "assets": [
+    {
+      "id": "vorspann-dunkel",
+      "at": [400, 700], "elevation": -6,
+      "grey": [{ "box": [6, 4, 0.1], "at": [0, 2, 0], "color": "#000000" }]
+    }
+  ],
+  "hotspots": {}
+}

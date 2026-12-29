@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "es-schneit": {
+      "when": { "not": { "flag": "kapitel2.begonnen" } },
+      "drives": [
+        { "do": "emit", "emitter": "schnee-hof" },
+        { "do": "emit", "emitter": "schnee-draussen" }
+      ]
+    }
+  }
+}

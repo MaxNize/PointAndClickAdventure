@@ -17,7 +17,7 @@
 //    `rotate` dreht eine Lampe mit einer Bewegung mit, samt Schatten (turning.ts), `carried` trägt sie in der Hand (carried.ts).
 // 4. Je Raum: Kommt er, gibt er Werte auf seinen Platz (src/world/seats.ts), geht er, bleiben Lampen, Ziele und Knoten dort für
 //    den nächsten stehen. Nur `bakeRoom`, Pegel und Messpunkte gehören dem Raum.
-// 5. Farbwelten (palette.ts) färben Lampen mit `role` und die Lichtkante aller Räume je Kapitel um: einmal je Bild gefragt, nur beim Wechsel gerechnet.
+// 5. Farbwelten (palette.ts) färben Lampen mit `role`, den Putz und die Lichtkante aller Räume je Kapitel um: einmal je Bild gefragt, nur beim Wechsel gerechnet.
 // 6. Flackern und Dimmen im Betrieb ändert nur Werte (`intensity`, `color`, Lage) oder das Gewicht einer Schicht
 //    (`mixer.set`). `castShadow`, `visible`, `setLights` und `needsUpdate` bauen Programme neu und lassen das Bild stocken.
 import { Color, Vector3, type Mesh, type Object3D } from "three/webgpu";
@@ -109,6 +109,7 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
       yield "Licht: Datei";
       const levels = createLevels(values, drives, { lights: lamps, ...(bake ? { mixer: bake.mixer, layers: file.file.layers } : {}), shown: () => group.visible, seat: (host, before, spec) => attached.seat(id, host, before, spec), move: (host, position, target) => attached.move(id, specs.get(host)!, position, target), night: (now) => node("pivot:himmel")?.traverse((o) => { o.userData.night = now; }) });
       levels.update(0, true);
+      later(palette.followPlaster(raw, () => stage.library(id).params("putz").tint.value));
       later(palette.follow(raw, version, () => { attached.paint(values); levels.paint(); bake?.dye(); }));
       bake?.mixer.update();
       // Alles andere nimmt die Messpunkte: Bewegtes und Graukästen je Netz.

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w4-suppe",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Der Herr Professor leitet jetzt den Flügel. Wie schön. Die Bettpfannen leert er NICHT."
+        },
+        { "speaker": "sanare-spina-heilkunde-professorin", "text": "Du kannst die Suppe verteilen, Liebes." }
+      ]
+    }
+  }
+}
