@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "zimmer",
+  "parts": { "pruefspiel-krug": { "visibleIf": { "flag": "pruefspiel.zettel" } } },
+  "hotspots": {
+    "hotspot-tuer-korridor": {},
+    "hotspot-pruefspiel-krug": { "name": "Krug", "walkTo": { "x": 850, "y": 285 }, "verbs": { "look": [{ "type": "say", "text": "Ein Krug." }] } }
+  }
+}
