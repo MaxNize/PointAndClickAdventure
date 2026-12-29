@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r05",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Solange hier Licht ist, sind sie nicht allein." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Die Fackeln löschen und die Losung sagen.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r05.eigen" },
+            { "type": "setFlag", "flag": "k2.r05.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "falsch", "text": "Einfach vorbeischleichen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r05.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r05.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "falsch": {
+      "lines": [{ "speaker": "wache-am-incendium", "text": "Halt! Zurück auf Anfang, wer immer das ist." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Die Fackeln löschen und die Losung sagen.",
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r05.eigen" },
+            { "type": "setFlag", "flag": "k2.r05.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "falsch", "text": "Einfach vorbeischleichen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r05.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k2.r05.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

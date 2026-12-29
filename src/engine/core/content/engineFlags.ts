@@ -1,12 +1,13 @@
-// Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr, Brett), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
+// Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr, Brett, Schrittrunde), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
 // Effektlisten aus den Dateien dieser Arten. Aufgerufen am Ende von `collectUses` (references.ts), wenn alle Stellen bekannt sind.
 import type { Board } from "../schema/index.ts";
 import { boardFlags, layFlags, wrongFlags } from "../state/boards.ts";
 import { onFlag, runsFlag, tenthFlags } from "../state/clocks.ts";
 import { counterFlags } from "../state/counters.ts";
+import { figuresOf, roundAtFlag, roundFlags, seenFlag, spotsOf, steppedFlags, taskFlag } from "../state/rounds.ts";
 import { equalFlag, onScaleFlag, overFlag } from "../state/scales.ts";
-import { boardLists } from "./laterLists.ts";
-import type { ContentIndex } from "./load.ts";
+import { boardLists, roundLists } from "./laterLists.ts";
+import type { ContentIndex, RoundEntry } from "./load.ts";
 import { at, ref, walkCondition, walkEffects, type At, type FlagSite, type Uses } from "./uses.ts";
 
 type Start = (file: string) => At;
@@ -79,9 +80,37 @@ function collectBoards(content: ContentIndex, uses: Uses, start: Start) {
   }
 }
 
+/** Verweise einer Schrittrunde und ihre Plätze (roundPlaces.ts): Der Eintrag, aus dem sie entstehen, liest die Flags der Punkte. */
+function collectRound(content: ContentIndex, { def, file }: RoundEntry, a: At) {
+  ref(at(a, "room"), "room", def.room);
+  figuresOf(def).forEach((figure, i) => ref(at(a, def.rule === "walk" ? "figure" : `figures.${i}.figure`), "character", figure));
+  for (const [where, list] of roundLists(def)) walkEffects(list, at(a, where));
+  if (def.rule === "post") a.uses.flagsSet.push({ flag: seenFlag(def.id), file, where: "spotted", via: "round" });
+  const room = content.rooms.get(def.room);
+  (room?.written ?? room?.def)?.characters?.forEach(({ character }, i) => {
+    if (figuresOf(def).includes(character)) a.uses.flagsRead.push(...spotsOf(def).map(({ id }): FlagSite => ({ flag: roundAtFlag(def.id, character, id), file: room!.file, where: `characters.${i}`, via: "round" })));
+  });
+}
+
+/** Flags, die ein Schritt löschen kann: Die Figur geht weiter, eine Aufgabe wird fertig. */
+const PASSING = /^round\.[^.]+\.(?:at|task|work)\./;
+
+/** Schrittrunden (FA-E-71, FA-E-72), nach demselben Muster. `resetRound` löscht alles. */
+function collectRounds(content: ContentIndex, uses: Uses, start: Start) {
+  for (const entry of content.rounds.values()) collectRound(content, entry, start(entry.file));
+  for (const { type, round, task, file, where } of uses.rounds) {
+    const def = content.rounds.get(round)?.def, here = (flag: string): FlagSite => ({ flag, file, where, via: "round" });
+    if (!def) continue;
+    if (type === "startTask" && Object.hasOwn(def.tasks, task!)) uses.flagsSet.push(here(taskFlag(round, task!)));
+    if (type === "stepRound") uses.flagsSet.push(...steppedFlags(def).map(here));
+    if (type !== "startTask") uses.flagsCleared.push(...roundFlags(def).filter((f) => type === "resetRound" || PASSING.test(f)).map(here));
+  }
+}
+
 export function collectEngineFlags(content: ContentIndex, uses: Uses, start: Start) {
   collectCounters(content, uses, start);
   collectScales(content, uses, start);
   collectClocks(content, uses, start);
   collectBoards(content, uses, start);
+  collectRounds(content, uses, start);
 }

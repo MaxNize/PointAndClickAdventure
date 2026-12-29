@@ -4,7 +4,6 @@ import { ContextMenu } from "@engine/render/ContextMenu/index.ts";
 import { DialogChoices } from "@engine/render/DialogChoices/index.ts";
 import { ReadingBook } from "@engine/render/ReadingBook/index.ts";
 import { RecipeBook } from "@engine/render/RecipeBook/index.ts";
-import { Board } from "@engine/render/Board/index.ts";
 import { BOOK } from "./app/afterBook.ts";
 import { Captions } from "./features/sound/captions/Captions.tsx";
 import type { Autosave } from "./app/saving/autosave.ts";
@@ -24,6 +23,7 @@ import { createHover } from "./ui/hover/hover.ts";
 import { HoverLayer } from "./ui/hover/HoverLayer.tsx";
 import { TargetList } from "./ui/hover/TargetList.tsx";
 import { ItemActions3D } from "./ui/ItemActions3D.tsx";
+import { Board3D } from "./ui/Board3D.tsx";
 import { boardSpots } from "./ui/boardSpots.ts";
 import { bookStageOf } from "./ui/book/stage.ts";
 import { ItemView } from "./ui/items/ItemView.tsx";
@@ -91,7 +91,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
           <RecipeBook runtime={runtime} ready={bookReady} hold={holdForBook} stage={bookStage} />
           {/* Wie die Antworten erst nach der Fahrt durch die Tür */}
           {!held && <ReadingBook runtime={runtime} />}
-          {!held && <Board runtime={runtime} spots={spots} />}
+          {!held && <Board3D runtime={runtime} spots={spots} />}
           <Captions game={game} />
           <SpeechBubble3D host={host} scene={speech} />
           <HoverLayer hover={hover} content={runtime.content} />

@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "lehrsaal",
+  "parts": {
+    "s3w1-flaeschchen": {
+      "visibleIf": { "all": [{ "flag": "zeit.s3w1" }, { "not": { "flag": "k2.r01.geloest" } }] }
+    }
+  },
+  "inheritedParts": {
+    "tafel-geschichte": { "visibleIf": { "not": { "flag": "kapitel2.begonnen" } } },
+    "tafel-techniken": { "visibleIf": { "not": { "flag": "kapitel2.begonnen" } } },
+    "tafel-grundlagen": { "visibleIf": { "not": { "flag": "kapitel2.begonnen" } } },
+    "klasse": { "visibleIf": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }] } }
+  },
+  "hotspots": {
+    "hotspot-flaeschchen": {
+      "name": "Fläschchen",
+      "walkTo": { "x": 1180, "y": 560 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "zeit.s3w1" }, { "not": { "flag": "k2.r01.geloest" } }] },
+      "verbs": { "look": [{ "type": "say", "text": "Drei Fläschchen Klärwasser. Mehr gibt es nicht." }] }
+    },
+    "hotspot-tafel": { "verbs": { "look": [{ "type": "say", "text": "Die Tafel. Frisch gewischt." }] } },
+    "hotspot-pult": {
+      "verbs": { "look": [{ "type": "say", "text": "Das Pult. Zettel, Kreide, noch mehr Zettel." }] }
+    },
+    "hotspot-fenster": { "verbs": { "look": [{ "type": "say", "text": "Die Fenster zum Hof." }] } },
+    "hotspot-planetenwerk": {
+      "verbs": { "look": [{ "type": "say", "text": "Das Planetenwerk. Es geht immer ein wenig nach." }] }
+    },
+    "hotspot-regal": {
+      "verbs": { "look": [{ "type": "say", "text": "Das Regal. Alles steht, wo es im ersten Jahr stand." }] }
+    },
+    "hotspot-athanor": { "verbs": { "look": [{ "type": "say", "text": "Der Ofen. Er geht nie aus." }] } },
+    "hotspot-tuer-gang": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Tür zum Lehrgang." }] },
+      "exit": {
+        "if": { "any": [{ "flag": "zeit.s4w1" }, { "flag": "zeit.s4w10" }] },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w1" }, { "flag": "k2.r01.geloest" }] },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s3w4" },
+              { "type": "changeRoom", "room": "krankenfluegel", "spawn": "start" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s3w20" }, { "flag": "k2.s3.noten" }] },
+                "then": [{ "type": "changeRoom", "room": "anwesen", "spawn": "start" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "zeit.s4w20" }, { "flag": "k2.w20.noten" }] },
+                    "then": [{ "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }],
+                    "else": [{ "type": "say", "text": "Erst noch zu Iuvare Sal." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "iuvare-sal-professor-alchemie",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "flag": "zeit.s3w1" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Iuvare Sal. Halb im Schatten, und das mit Absicht." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r01.geloest" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Schattentinktur und Tarnlack. Steht jetzt in euren Büchern.",
+                "speaker": "iuvare-sal-professor-alchemie"
+              }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "raetsel-r01" },
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r01.geloest" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.splitter.jetzt" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                      { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                    ]
+                  },
+                  {
+                    "type": "say",
+                    "text": "Schattentinktur und Tarnlack. Steht jetzt in euren Büchern.",
+                    "speaker": "iuvare-sal-professor-alchemie"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "iuvare-sal-professor-alchemie",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "flag": "zeit.s3w20" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Iuvare Sal. Er sortiert Zettel." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.s3.noten" },
+            "then": [
+              { "type": "say", "text": "Lass sie nicht warten.", "speaker": "iuvare-sal-professor-alchemie" }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "s3w20-noten" },
+              { "type": "setFlag", "flag": "k2.s3.noten" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "iuvare-sal-professor-alchemie",
+      "x": 1060,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 1060, "y": 560 },
+      "visibleIf": { "flag": "zeit.s4w20" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Iuvare Sal. Ein Stapel weniger als sonst." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w20.noten" },
+            "then": [{ "type": "say", "text": "Schöne Ferien, Vita.", "speaker": "iuvare-sal-professor-alchemie" }],
+            "else": [
+              { "type": "startDialog", "dialog": "s4w20-noten" },
+              { "type": "setFlag", "flag": "k2.w20.noten" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "audacia-ferrum-neue-freundin",
+      "x": 735,
+      "y": 923,
+      "facing": "back",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eisen. Sie sitzt ganz vorn auf der Kante." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Das schafft Fides nie. Den hört man immer.",
+            "speaker": "audacia-ferrum-neue-freundin"
+          }
+        ]
+      }
+    },
+    {
+      "character": "fides-stannum-neuer-freund",
+      "x": 538,
+      "y": 923,
+      "facing": "back",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": {
+        "any": [{ "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w1" }] }, { "flag": "zeit.s4w10" }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zinn. Er sieht zur Tür." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w10" },
+            "then": [
+              { "type": "startDialog", "dialog": "s4w10-fides" },
+              { "type": "setFlag", "flag": "k2.w10.fides" },
+              { "type": "startCutscene", "cutscene": "s4w10-verdaechtige" }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Das glaubst du mir nie: Ich kann auch flüstern.",
+                "speaker": "fides-stannum-neuer-freund"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 1320,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1130, "y": 560 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "flag": "rettung.honor" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Blei. Er hat Ringe unter den Augen und lächelt." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Gute Arbeit. Neun Punkte. Den zehnten gibt es, wenn du mal schläfst.",
+            "speaker": "honor-plumbum-mitschueler"
+          }
+        ]
+      }
+    },
+    {
+      "character": "semper-filum-freund-des-verletzten",
+      "x": 280,
+      "y": 560,
+      "facing": "right",
+      "walkTo": { "x": 620, "y": 560 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "flag": "rettung.semper" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Semper. Er hält ein Buch." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Wir lernen. Also, Cautus lernt. Wir schauen zu.",
+            "speaker": "semper-filum-freund-des-verletzten"
+          }
+        ]
+      }
+    },
+    {
+      "character": "venia-argilla-armes-maedchen",
+      "x": 840,
+      "y": 1015,
+      "facing": "right",
+      "walkTo": { "x": 1000, "y": 880 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "flag": "rettung.venia" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ton. Sie sitzt nicht mehr hinten." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Ich sitze jetzt vorn. Entschuldigung. Nein. Ich sitze einfach vorn.",
+            "speaker": "venia-argilla-armes-maedchen"
+          }
+        ]
+      }
+    },
+    {
+      "character": "gloria-vitrum-ehrgeiziger-mitschueler",
+      "x": 636,
+      "y": 290,
+      "facing": "front",
+      "walkTo": { "x": 650, "y": 560 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "flag": "rettung.gloria" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Glas. Sie meldet sich schon." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Erster! Vor dir! Was wird hier eigentlich bewertet?",
+            "speaker": "gloria-vitrum-ehrgeiziger-mitschueler"
+          }
+        ]
+      }
+    }
+  ]
+}

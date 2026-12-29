@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "schattentinktur",
+  "name": "Schattentinktur",
+  "result": "schattentinktur",
+  "unlockedBy": "k2.r01.geloest",
+  "ingredients": ["Lampenruß", "Harz"],
+  "summary": "Verbirgt, wer im Dunkeln steht.",
+  "page": 5,
+  "note": "Licht hebt sie auf. Zittern auch."
+}

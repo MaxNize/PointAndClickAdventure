@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "zweite-wache-am-incendium",
+  "name": "Zweite Wache",
+  "height": 326,
+  "speed": 189,
+  "textColor": "#8f9aa0",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

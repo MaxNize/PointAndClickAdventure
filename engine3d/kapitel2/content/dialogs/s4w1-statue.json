@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w1-statue",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Regina bleibt stehen, bevor sie da ist." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich will wissen, was er gemacht hat, Vita. Zuletzt." }
+      ]
+    }
+  }
+}

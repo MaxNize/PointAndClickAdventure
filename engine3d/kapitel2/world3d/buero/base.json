@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "buero",
+  "frame": {
+    "position": [440, 0, 200],
+    "rotationY": 0,
+    "height": 3.4,
+    "outline": [[0, 0], [1200, 0], [1200, 1000], [0, 1000]]
+  },
+  "cameras": {
+    "standard": {
+      "position": [3, 2.3, 8],
+      "target": [3, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 3, "deadZone": 0.5, "factor": 1 }
+    }
+  },
+  "passages": { "tore": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "buero-pult",
+      "at": [600, 330],
+      "grey": [{ "box": [1.7, 0.78, 0.7], "at": [0, 0.39, 0], "hotspot": "hotspot-pult", "color": "#4b3226" }]
+    },
+    {
+      "id": "buero-regal",
+      "at": [1000, 60],
+      "grey": [{ "box": [1.6, 2.2, 0.4], "at": [0, 1.1, 0], "hotspot": "hotspot-regal", "color": "#6d5138" }]
+    },
+    {
+      "id": "buero-wappen",
+      "at": [600, 14],
+      "elevation": 1.7,
+      "grey": [{ "box": [0.8, 0.9, 0.06], "at": [0, 0.45, 0], "hotspot": "hotspot-wappen", "color": "#c79a34" }]
+    },
+    {
+      "id": "buero-tuer",
+      "at": [60, 800],
+      "grey": [{ "box": [0.12, 2.3, 1.1], "at": [0, 1.15, 0], "hotspot": "hotspot-tuer", "color": "#5a4632" }]
+    }
+  ],
+  "hotspots": {
+    "hotspot-pult": { "node": "hotspot:hotspot-pult" },
+    "hotspot-regal": { "node": "hotspot:hotspot-regal" },
+    "hotspot-wappen": { "node": "hotspot:hotspot-wappen" },
+    "hotspot-tuer": { "node": "hotspot:hotspot-tuer" }
+  }
+}

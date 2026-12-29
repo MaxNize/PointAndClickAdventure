@@ -8,6 +8,7 @@ export const GAMES = {
   demo: { content: "content3d", world: "world3d", title: "Das Kabinett der Kunststücke", help: "Besucherordnung", extras: "src/demo/index.ts" },
   hauptspiel: { content: "hauptspiel/content", world: "hauptspiel/world3d", title: "Memento Auri", page: "Memento Auri", chapter: "Prolog", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", extras: "src/hauptspiel/index.ts", blocks: "src/hauptspiel/blocks.ts" },
   kapitel1: { content: "kapitel1/content", world: "kapitel1/world3d", title: "Kapitel 1", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", over: "hauptspiel", extras: "src/kapitel1/index.ts", blocks: "src/hauptspiel/blocks.ts", draft: true },
+  kapitel2: { content: "kapitel2/content", world: "kapitel2/world3d", title: "Kapitel 2", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", over: "kapitel1", extras: "src/kapitel2/index.ts", blocks: "src/hauptspiel/blocks.ts", draft: true },
 };
 
 export function gameNamed(id) {

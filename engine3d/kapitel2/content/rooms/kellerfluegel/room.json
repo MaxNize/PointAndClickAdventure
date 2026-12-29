@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "kellerfluegel",
+  "name": "Kellerflügel",
+  "walkable": { "outer": [[170, 240], [1630, 240], [1630, 1480], [170, 1480]] },
+  "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1480, "scale": 1 } },
+  "spawns": { "start": { "x": 420, "y": 1250, "facing": "back" } },
+  "hotspots": {
+    "hotspot-muendung-links": {
+      "name": "Gang links",
+      "walkTo": { "x": 300, "y": 260 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Stehen bleiben. Nicht atmen. Woher kommt er?" }] }
+    },
+    "hotspot-muendung-mitte": {
+      "name": "Gang geradeaus",
+      "walkTo": { "x": 900, "y": 260 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Stehen bleiben. Nicht atmen. Woher kommt er?" }] }
+    },
+    "hotspot-muendung-rechts": {
+      "name": "Gang rechts",
+      "walkTo": { "x": 1500, "y": 260 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Stehen bleiben. Nicht atmen. Woher kommt er?" }] }
+    },
+    "hotspot-nische": {
+      "name": "Nische",
+      "walkTo": { "x": 1610, "y": 900 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Platz für zwei, wenn beide wollen." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.geloest" },
+            "then": [{ "type": "say", "text": "Er ist weg." }],
+            "else": [
+              { "type": "startDialog", "dialog": "raetsel-r07" },
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r07.geloest" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.splitter.jetzt" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+                      { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                    ]
+                  },
+                  { "type": "setFlag", "flag": "k2.werkzeuge" },
+                  {
+                    "type": "if",
+                    "cond": {
+                      "atLeast": {
+                        "count": 3,
+                        "of": [
+                          { "flag": "k2.r04.eigen" },
+                          { "flag": "k2.r05.eigen" },
+                          { "flag": "k2.r06.eigen" },
+                          { "flag": "k2.r07.eigen" }
+                        ]
+                      }
+                    },
+                    "then": [{ "type": "setFlag", "flag": "rettung.regina" }]
+                  },
+                  { "type": "say", "text": "Hinter der Tür liegen Werkzeuge. Keines davon ist zum Wischen." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-tuer": {
+      "name": "Schwere Tür",
+      "walkTo": { "x": 190, "y": 900 },
+      "facing": "left",
+      "verbs": { "look": [{ "type": "say", "text": "Dahinter hat er etwas abgestellt." }] }
+    },
+    "hotspot-treppe": {
+      "name": "Treppe hinauf",
+      "walkTo": { "x": 330, "y": 1330 },
+      "facing": "front",
+      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinauf in die Halle." }] },
+      "exit": {
+        "room": "halle",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r07.geloest" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s4w9" },
+              { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
+            ],
+            "else": [{ "type": "say", "text": "Zurück? Jetzt? Nein.", "speaker": "regina-aurum-zimmerpartnerin" }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 700,
+      "y": 820,
+      "facing": "back",
+      "walkTo": { "x": 840, "y": 880 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Ihre Hand ist kalt." }],
+        "talk": [{ "type": "say", "text": "Zurück? Jetzt? Nein.", "speaker": "regina-aurum-zimmerpartnerin" }]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1150,
+      "y": 420,
+      "facing": "back",
+      "walkTo": { "x": 1150, "y": 560 },
+      "visibleIf": { "not": { "flag": "k2.r07.geloest" } },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Ohne Lampe." }],
+        "talk": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    }
+  ]
+}
