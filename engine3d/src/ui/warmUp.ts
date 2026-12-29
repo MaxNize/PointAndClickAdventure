@@ -3,6 +3,8 @@
 // Neue Teile der Oberfläche mit eigenen Verläufen gehören in `PARTS`.
 import { loadOriginal, showDrawing } from "../features/compare/drawing.ts";
 import type { WorldContext } from "../world/context.ts";
+import type { Opening } from "../world/layer.ts";
+import { createBag, type Bag } from "./items/bag.ts";
 
 const ENTRY = `<span class="inventory__icon"><canvas class="item-3d" width="96" height="96"></canvas></span><span class="inventory__name">M</span>`;
 const PARTS = `
@@ -42,8 +44,14 @@ async function stand(html: string, { fill, step }: { fill(box: HTMLElement): (()
   box.remove();
 }
 
+/** Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und beim Laden stört das niemanden. Ohne Oberfläche geschieht nichts. */
+export const startSurface = (ctx: WorldContext, { ui, drawings, ...items }: { ui: boolean; drawings: boolean; built: readonly string[]; opening: Opening | undefined }): { surface: Promise<void>; bag: Bag | undefined } => ({
+  surface: ui ? warmUp(ctx, { drawings }).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve(),
+  bag: ui ? createBag(ctx, items) : undefined,
+});
+
 /** Danach trägt `<html>` das Attribut `data-warm-surface`, darauf wartet die Auffaltung. Mit den Gegenständen (items/studio.ts) kommt `data-warm` dazu. */
-export async function warmUp(ctx: WorldContext, { drawings }: { /** Hat das Spiel Zeichnungen? Sonst gibt es keinen Vergleich vorzubereiten. */ drawings: boolean }): Promise<void> {
+async function warmUp(ctx: WorldContext, { drawings }: { /** Hat das Spiel Zeichnungen? Sonst gibt es keinen Vergleich vorzubereiten. */ drawings: boolean }): Promise<void> {
   await stand(PARTS, { fill: (box) => { for (const c of box.querySelectorAll("canvas")) c.getContext("2d")!.fillRect(20, 20, 50, 50); } });
   if (drawings) {
     const original = await loadOriginal(ctx.stage.active.id);

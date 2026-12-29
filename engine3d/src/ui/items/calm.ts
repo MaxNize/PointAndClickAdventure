@@ -5,7 +5,7 @@ import type { TitlePhase } from "../title/gate.ts";
 /** So lange (ms) muss der Titel ruhig stehen. Wer gleich eintritt, hat dann schon geklickt. */
 export const REST_MS = 3000;
 
-/** `wanted`: Es liegt schon ein Gegenstand in der Tasche, dann zählt jede Sekunde. `moving`: Lio fährt durch eine Tür oder wartet davor, dann ist der Saal dringender. */
+/** `wanted`: In der Tasche liegt etwas ohne Bildchen, dann zählt jede Sekunde. `moving`: Lio fährt durch eine Tür oder wartet davor, dann ist der Saal dringender. */
 export function createCalm({ phase, wanted, moving, now = () => performance.now() }: { phase(): TitlePhase; wanted(): boolean; moving(): boolean; now?(): number }): () => boolean {
   let seen: TitlePhase | undefined, since = 0;
   return () => {

@@ -24,7 +24,7 @@ import { createViewCamera, goalAt, lifted } from "../world/viewCamera.ts";
 import { createWarmup } from "../world/warmup.ts";
 import { warmPass } from "../world/warmPass.ts";
 import { visibleMeshes } from "../ui/hover/parts.ts";
-import { warmUp } from "../ui/warmUp.ts";
+import { startSurface } from "../ui/warmUp.ts";
 import { createAfterBook } from "./afterBook.ts"; import { restBehindTitle } from "./behindTitle.ts"; import { placeOfStart, setBeginning, startsAnew } from "./beginning.ts"; import { watchCanvasSize } from "./canvasSize.ts";
 import type { GameContent } from "./content.ts";
 import { keepDisplay } from "./displayStore.ts";
@@ -131,8 +131,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   // Bis zum Ende des Aufwärmens darf nichts zeichnen, sonst baut three die Programme nacheinander statt im Hintergrund.
   const previews = createPreviews({ renderer, stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); pipeline.render(); } });
   const turns: (() => void)[] = [];
-  // Zugleich mit dem Startraum: Das Übersetzen der Oberfläche hält das Bild an, und hier stört das niemanden.
-  const surface = options.ui ? warmUp(ctx, { drawings }).catch((e: unknown) => console.warn(`ui.warm-up-failed: Beim ersten Öffnen kann das Bild kurz stehen: ${String(e)}`)) : Promise.resolve();
+  const { surface, bag } = startSurface(ctx, { ui: options.ui, drawings, built, opening: palettes.opening });
   const warmup = await createWarmup({
     stage, first: shownRoom, ...warmPass(renderer, () => pipeline.scenePass), warmed: features.warmed, reveal: previews.reveal, slice: () => sliceOf(transit),
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));
@@ -140,6 +139,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   files.calmly(() => new Promise((go) => turns.push(go)));
   const rooms = startRooms({ ...files, content, built, baked, runtime, stage, actors, features, exit, warmup, newLamps: rebuild.newLamps, renderer, transit, rebuild, shown: () => shownRoom, limit: options.rooms }, turns);
   rooms.after(surface);
+  await bag?.packed;
   floorMirror();
   // Mindestens zwei Bilder, dazu so viele, bis der Kantenfilter übersetzt und sein Verlauf gefüllt ist.
   // Im ersten zeichnen auch dunkle Lampen ihre Schattenkarte: Den Startraum wärmt sonst niemand mit Schatten auf.
@@ -186,7 +186,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   });
 
   return {
-    ctx, info, actors, transit, warmup: rooms, surface, highlight, rebuild, player, output: () => output,
+    ctx, info, actors, transit, warmup: rooms, surface, bag, highlight, rebuild, player, output: () => output,
     pickAt: createPick({
       camera, rect: () => canvas.getBoundingClientRect(), room: () => ({ frame: stage.active.frame, height: clearHeight(stage.active.world.frame), annex: stage.active.world.annex }),
       actors: actors.targets, hotspots: () => shownHotspots(stage.active, runtime.state),
