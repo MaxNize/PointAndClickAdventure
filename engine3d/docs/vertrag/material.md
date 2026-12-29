@@ -126,12 +126,13 @@ Sie leuchten von selbst. Wie hell, sagt der Antrieb `glow` im [Raum](raum.md#zus
 
 ## Schnee
 
-`wasser-schnee` ist liegender Schnee: Wehen, Hauben auf Simsen, der Rand einer gefegten Gasse. Fallender Schnee ist ein [Effekt](effekte.md#schneefall).
+`wasser-schnee` ist liegender Schnee: Wehen, Hauben auf Simsen, der Rand einer gefegten Gasse. Fallender Schnee ist ein [Effekt](effekte.md#schneefall). Schnee auf Figuren braucht kein Material in der GLB: Die Engine legt ihn auf `figur-stoff`, `figur-haar`, `figur-leder`, `figur` und `figur-hell` ([Regeln](effekte.md#schnee-auf-figuren)).
 
 - **Kurze Netze:** höchstens 2,5 m lang, jedes in einem eigenen Knoten `part:`. Ohne ihn fasst der Bau alles aus demselben Material zu einem Netz zusammen. Schnee steht nicht in der Lichtdatei, jedes Netz bekommt das gebackene Licht nur an zwei Stellen, unten und oben. Eine lange Wehe läge ganz in einer Farbe.
 - **Keine sichtbare Naht:** Zwei Netze, die sich berühren, haben verschiedene Farben, auch bei 1,7 m Länge sieht man die Kante. Jede Wehe ist deshalb ein Netz für sich und läuft vor der nächsten flach aus, oder die Naht liegt hinter einem Pfeiler. Einzige Ausnahme ist die flache Decke im [Hof der Tore](../licht-tore.md#boden), dort liegt ein Netz über dem ganzen Hof.
 - **Licht:** Lampen in Echtzeit treffen ihn mit Schatten. Er selbst wirft keinen, und beim Backen gibt er kein Licht zurück. Wird es neben einer großen Fläche zu dunkel, hilft eine Lampe mit `"bake": "full"` im [Licht](licht.md).
 - **Verdeckung rechnet der Bau hier nicht.** Dunkle Kehlen malst du mit der Tönung.
+- **Korn von selbst:** nah lockere Körnung von wenigen Millimetern, ab rund 3,5 mm je Bildpunkt Klümpchen von ein bis zwei Zentimetern. So wirken auch Wehen in der Standardansicht nicht glatt. Feines Rauschen in der Tönung braucht es nicht.
 - **Vertexfarbe:** Tönung (A) von Schattenblau bis hell, Abnutzung (G) gibt verharschten, glatteren Schnee, Schmutz (B) nimmt Grün und Blau weg: zertretener Schnee, und unter eisblauem Licht bleibt er damit silbern statt türkis. Viel Schmutz passt nur unter solches Licht: In weißem oder warmem wird der Schnee davon rosa und deutlich dunkler.
 - **Kein Spiegelbild darauf.** Auf einem [polierten Boden](raum.md#polierter-boden) verdeckt er es, dort bleibt also Eis frei. Der Rand der Wehe liegt mindestens 1,5 cm über dem Boden oder taucht in ihn ein, sonst flackert er.
 - **Warum der Name:** Was mit `wasser` beginnt, übergeht das Backen. Unter eigenem Namen bräuchte Schnee eine gemessene Farbe, und die macht das fertige Licht aller Räume ungültig. Beim nächsten vollen Backen wird er umbenannt.

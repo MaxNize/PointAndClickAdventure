@@ -18,6 +18,7 @@ import { createCatchUp, standAtHome } from "./catchUp.ts";
 import { createCompareCamera } from "./compareCamera.ts";
 import { createDesk, type Shot } from "./desk.ts";
 import { createDialogCamera } from "./dialog.ts";
+import { createDip } from "./dip.ts";
 import { createFade } from "./fade.ts";
 import { createFinaleCamera } from "./finale.ts";
 import { createFollowCamera } from "./follow.ts";
@@ -58,7 +59,7 @@ const director: Feature = (ctx) => {
   const shotName = () => desk.owner ?? follow.near.name;
   const nearing = (): NearNow => ({ wanted: nearNow(), mode: desk.covered ? "cover" : desk.owner !== undefined || desk.returning ? "hold" : "free", still: calmMotion() });
   const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx);
-  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise();
+  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise(), dip = createDip();
   const catchUp = createCatchUp(ctx, (cutscene) => scenes.some((s) => s.cutscene === cutscene));
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
@@ -82,7 +83,7 @@ const director: Feature = (ctx) => {
   const settle = (due: boolean) => { const jump = cut(); gives.update(catchUp.update(jump || due)); };
   /** Nach einer Abblende wird es an einer Tür wieder hell: mit der Fahrt oder nach dem Schnitt. Eine Blende rechnet selbst, und Räume ohne Tür schneiden hart. */
   const brighten = ({ phase, passage, from, to }: SceneEvents["transit"]) => {
-    if (phase === "start") rise.begin(passage ? 1 : view.exposure);
+    if (phase === "start") { rise.begin(passage ? 1 : view.exposure); dip.reset(); }
     else if (phase === "threshold" && passage?.how === "schnitt" && view.exposure <= DARK && doorFrom(stage.worlds, from, to)) rise.begin(view.exposure);
   };
   const off = events.on("transit", (e) => {
@@ -105,7 +106,7 @@ const director: Feature = (ctx) => {
   const between = (dt: number, due: boolean) => {
     if (arrival) { const { exposure } = view; show(arrival); view.exposure *= exposure; } // Die Blende läuft weiter.
     if (due) rise.end(); // Nach dem Überspringen ist der Raum sofort hell.
-    if (!veiled) view.exposure = rise.limit(dt) ?? 1;
+    if (!veiled) view.exposure = dip.apply(dt, rise.limit(dt) ?? 1, player.opens(), view.rideLeft ?? Infinity);
     settle(due); swing(dt);
   };
 

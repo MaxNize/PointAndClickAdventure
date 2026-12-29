@@ -52,7 +52,7 @@ export function createTravel(deps: PassageDeps): Omit<PassageRide, "before"> {
       else { ride.finish(); passage.start(from, to, { way }); }
     },
     hurry() { for (const w of both) w.hurry(); },
-    update(dtSec) { for (const w of both) w.update(dtSec); },
+    update(dtSec) { for (const w of both) w.update(dtSec); deps.look.rideLeft = ride.left; },
     finish() { for (const w of both) w.finish(); },
     applyCamera() { for (const w of both) w.applyCamera(); },
   };
