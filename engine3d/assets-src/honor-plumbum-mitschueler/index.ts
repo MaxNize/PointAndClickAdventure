@@ -22,16 +22,16 @@ const SOUL = "#8fa3c7", ID = "honor-plumbum-mitschueler";
 type Look = NetLook & { parts: readonly string[]; stoff?: string };
 /** Neue Netze: je Stofffamilie eines. Züge im Gesicht und Augen bleiben die Netze der Lieferung. */
 const NETS: readonly Look[] = [
-  { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar"], stoff: "haar-blei" },
-  { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut"], stoff: "hand-blei" },
-  { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste", "futter", "leiste", "spange"], stoff: "schultuch-blei" },
-  { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose"], stoff: "hosentuch-blei" },
-  { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["aermel", "hemdbrust", "kragen", "manschette", "hemdknopf", "plakettenfeld", "seiten", "seiten2", "schild", "schild2"], stoff: "hemdleinen-blei" },
-  { name: "krawatte", material: "figur-stoff", dark: "figur-hell", parts: ["krawatte", "krawattenband"], stoff: "krawatte-blei" },
-  { name: "flicken", material: "figur-stoff", dark: "figur-hell", parts: ["flicken", "stiche"], stoff: "flicken-blei" },
-  { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle", "senkel", "oesen", "leder"], stoff: "leder-blei" },
-  { name: "buecher", material: "figur-stoff", dark: "figur", parts: ["einband", "einband2", "leseband"], stoff: "buchleinen-blei" },
-  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["messing", "spangenschnalle", "schnalle", "fassung", "plakettenrahmen", "plakette"], stoff: "messing-blei" },
+  { name: "haar", material: "figur-haar", dark: "figur", parts: ["haar"], stoff: "haar-schulbank" },
+  { name: "haut", material: "figur-haut", dark: "figur", parts: ["haut"], stoff: "hand-schulbank" },
+  { name: "weste", material: "figur-stoff", dark: "figur", parts: ["weste", "futter", "leiste", "spange"], stoff: "schultuch-schulbank" },
+  { name: "hose", material: "figur-stoff", dark: "figur", parts: ["hose"], stoff: "hosentuch-schulbank" },
+  { name: "hemd", material: "figur-stoff", dark: "figur-hell", parts: ["aermel", "hemdbrust", "kragen", "manschette", "hemdknopf", "plakettenfeld", "seiten", "seiten2", "schild", "schild2"], stoff: "hemdleinen-schulbank" },
+  { name: "krawatte", material: "figur-stoff", dark: "figur-hell", parts: ["krawatte", "krawattenband"], stoff: "krawatte-schulbank" },
+  { name: "flicken", material: "figur-stoff", dark: "figur-hell", parts: ["flicken", "stiche"], stoff: "flicken-schulbank" },
+  { name: "leder", material: "figur-leder", dark: "figur", parts: ["schuh", "sohle", "senkel", "oesen", "leder"], stoff: "leder-schulbank" },
+  { name: "buecher", material: "figur-stoff", dark: "figur", parts: ["einband", "einband2", "leseband"], stoff: "buchleinen-schulbank" },
+  { name: "metall", material: "figur-glanz", dark: "figur-hell", parts: ["messing", "spangenschnalle", "schnalle", "fassung", "plakettenrahmen", "plakette"], stoff: "messing-schulbank" },
   { name: "brille-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, color: SOUL, own: true, castShadow: false, parts: ["brillenrand"] },
   { name: "punkte-leuchtend", material: "figur-glanz", dark: FIGURE_GLOW, color: SOUL, own: true, glow: 0.35, castShadow: false, parts: ["punkte"] },
 ];
@@ -66,7 +66,7 @@ export default defineAsset({
     counted(PLAN, slims.values(), "normal");
     const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, shade); addData(geometry, own); return { net, geometry }; };
     const figure = bindFigure(kit, source, [...kept, ...NETS].map(make));
-    figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-blei" : undefined); if (stoff) o.userData.stoff = stoff; });
+    figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-schulbank" : undefined); if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, source.bones, (delivery.figure.height as number) + 0.08);
     clips = moved;
     return figure;
