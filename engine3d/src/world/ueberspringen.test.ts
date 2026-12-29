@@ -1,5 +1,5 @@
-// Jede Zwischensequenz aus Demo, Prolog und Kapitel 1 mit ihren echten Räumen (FA-E-41): Wird sie übersprungen und schneidet das Bild,
-// kommt danach nichts mehr nach. Ohne Modelle, jeder Clip gilt als 5 s lang. Was dauernd läuft (Räder, Pendel, Flackern, Schleifen),
+// Jede Zwischensequenz aus Demo, Prolog und Kapitel 1 mit ihren echten Räumen (FA-E-41): Wird sie übersprungen und kommt der Raum
+// ans Ziel (`stage.catchUp`), kommt danach nichts mehr nach. Wann das gilt, prüft features/director/skipScenes.test.ts. Ohne Modelle, jeder Clip gilt als 5 s lang. Was dauernd läuft (Räder, Pendel, Flackern, Schleifen),
 // zählt nicht mit.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -73,6 +73,7 @@ for (const game of ["demo", "kapitel1"] as const) test(`FA-E-41: Nach jeder übe
   const { content, worlds: all } = loadGame(GAMES[game]), worlds = new Map([...all].map(([id, w]) => [id, steady(w)])), ids = [...content.cutscenes.keys()];
   const flags = new Set([...JSON.stringify([...content.rooms.values(), ...content.cutscenes.values(), ...content.dialogs.values()]).matchAll(/"flag":"([^"]+)"/g)].map((m) => m[1]!));
   assert.ok(ids.length > 3 && flags.size > 10);
+  if (game === "kapitel1") assert.ok(ids.some((id) => id.startsWith("r08-")), "auch die Szenen mit der Waage");
   const lateIn = (how: { arrive?: boolean }) => ids.flatMap((id) => [...late(content, worlds, id, flags, how)].map(([room, what]) => ({ room, text: `${id}: in ${room} kommt noch ${what.slice(0, 5).join(", ")}` })));
   assert.deepEqual(lateIn({ arrive: true }).map((l) => l.text), []);
   const without = new Set(lateIn({}).map((l) => l.room));

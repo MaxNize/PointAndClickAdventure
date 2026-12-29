@@ -31,7 +31,7 @@ Für Dinge, die auf Beinen laufen: einen Weg entlang, anhalten, hinknien. Du nen
 
 **Zustand:** Der Antrieb `walk` an einem Raumteil oder Signal schickt es los. Am Ziel bleibt es stehen, mit `kneel` kniet es sich hin. Ist das Teil aus, steht es am Anfang.
 
-- **Sofort am Ziel** steht es nach dem Laden eines Spielstands, beim Wiederkommen in den Raum und wenn jemand eine Szene überspringt, anders als der übrige Raum auch ohne Schnitt ([Überspringen](szene.md#überspringen)).
+- **Sofort am Ziel** steht es nach dem Laden eines Spielstands, beim Wiederkommen in den Raum und wenn jemand eine Szene überspringt, anders als der übrige Raum auch dann, wenn sie kein eigenes Bild hat ([Überspringen](szene.md#überspringen)).
 - **Ohne Antrieb** läuft es beim Betreten los, jedes Mal von vorn, sobald der Raum zu sehen ist. Das Überspringen einer Szene ändert daran nichts.
 - **Nimm ein Flag, das bleibt.** Setz es in der Szene mit `setFlag` und häng `walk` daran. An `szene.<id>` hängt es nur, solange die Szene läuft: Danach ist das Teil aus, und es spränge an den Anfang.
 

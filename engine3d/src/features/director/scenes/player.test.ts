@@ -200,15 +200,12 @@ test("FA-E-41: übersprungen steht zu jedem Zeitpunkt sofort derselbe Endstand",
   }
 });
 
-test("FA-E-41: übersprungen und gleich die nächste Szene: ohne Schnitt weiter", (t) => {
+test("FA-E-41: übersprungen und gleich die nächste Szene: Schnitt auf ihr Bild, auch wenn sie mit `gleiten` anschließt", (t) => {
   const game = playScenes(t, { hof: { eins: cutscene(), zwei: cutscene({ shots: [{ path: [C] }] }) }, cutscenes: { eins: [wait(7)], zwei: [wait(9)] } });
   game.begin(run("eins"), run("zwei"));
   game.wait(4);
-  const before = game.pose().position;
   game.skip();
   game.step();
-  near(game.pose().position, before);
-  game.wait(6);
   near(game.pose().position, C.position);
 });
 
