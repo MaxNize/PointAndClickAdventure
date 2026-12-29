@@ -15,13 +15,13 @@ type Add = (code: string, file: string, message: string) => void;
 type Tour = { def: Counter; file: string; figure: string; rooms: RoomEntry[]; unclear: Set<string> };
 
 /**
- * Den Stand von Zähler, Waage, Sanduhr, Brett und Schrittrunde führt der Kern. Ein `setFlag` daneben ergäbe eine Station, zu der niemand gegangen ist.
+ * Den Stand von Zähler, Waage, Sanduhr, Brett, Schrittrunde und Zeitspiel führt der Kern. Ein `setFlag` daneben ergäbe eine Station, zu der niemand gegangen ist.
  * `carried` stellt dagegen einen Stand nach, den der Kern schon geführt hat.
  */
 function reservedErrors({ flagsSet, flagsCleared }: Uses, carried: CarriedState | undefined, add: Add) {
   const isCarried = (file: string, where: string) => file === carried?.file && where.startsWith(`${carried.where}.`);
   for (const { flag, file, where, via } of [...flagsSet, ...flagsCleared])
-    if (via === undefined && RESERVED_FLAG.test(flag) && !isCarried(file, where)) add("content.flag-reserved", file, `${where}: Flag „${flag}“ setzt und löscht nur die Engine. Zähler rücken mit advance weiter und beginnen mit resetCounter neu, Waagen ändern sich mit putOn, takeOff und clearScale, Sanduhren mit startClock und stopClock, Bretter mit openBoard und resetBoard, Schrittrunden mit startTask, stepRound und resetRound`);
+    if (via === undefined && RESERVED_FLAG.test(flag) && !isCarried(file, where)) add("content.flag-reserved", file, `${where}: Flag „${flag}“ setzt und löscht nur die Engine. Zähler rücken mit advance weiter und beginnen mit resetCounter neu, Waagen ändern sich mit putOn, takeOff und clearScale, Sanduhren mit startClock und stopClock, Bretter mit openBoard und resetBoard, Schrittrunden mit startTask, stepRound und resetRound, Zeitspiele mit startTiming`);
 }
 
 /** Ansehen ist frei (FA-E-69). */

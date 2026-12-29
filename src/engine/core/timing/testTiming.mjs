@@ -6,7 +6,7 @@ import { readContent } from "../../../../tools/content/readContent.mjs";
 import { validateContent } from "../content/validate.ts";
 import { createRuntime } from "../runtime/runtime.ts";
 
-const FILES = readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files;
+export const FILES = readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files;
 export const OPEN = { type: "startTiming", timing: "spiel" };
 export const set = (flag) => ({ type: "setFlag", flag }), wait = (ms) => ({ type: "wait", ms }), say = (text) => ({ type: "say", text });
 /** Listen einer Runde, die nur ihren Namen melden */
@@ -25,12 +25,15 @@ export const call = (extra = {}, rounds = [{}, {}]) => ({
   rounds: rounds.map((r, i) => ({ act: "zu-laut", call: "leiser", leadMs: 3000, showMs: 150, calm: `k${i + 1}`, ...r })), ...extra,
 });
 /** Gespräch mit einem Knoten je Runde, der bis zum letzten weiterführt */
-const calmTalk = (rounds) => ({
+export const calmTalk = (rounds) => ({
   schemaVersion: 1, id: "ruhig", start: "k1",
   nodes: Object.fromEntries(Array.from({ length: rounds }, (_, i) => [`k${i + 1}`, {
     lines: [{ speaker: "player", text: `Ruhig ${i + 1}` }], effects: [set(`ruhig${i + 1}`)], options: [{ id: "weiter", text: "Weiter", ...(i + 1 < rounds ? { next: `k${i + 2}` } : { end: true }) }],
   }])),
 });
+
+/** Manche Tests brechen im Inhalt absichtlich eine Regel, damit der Kern zeigt, was er dann tut. */
+const ON_PURPOSE = ["content.flag-never-set", "timing.in-scene", "timing.effect-inside"];
 
 /** `log`: gesetzte Flags des Inhalts, Wertungen und Ereignisse in ihrer Reihenfolge. `frame`: Länge eines Bilds */
 export function start(def, { edit = () => {}, store, frame = 50, open = true } = {}) {
@@ -38,7 +41,7 @@ export function start(def, { edit = () => {}, store, frame = 50, open = true } =
   files["content/timings/spiel.json"] = def;
   files["content/dialogs/ruhig.json"] = calmTalk(def.rounds.length);
   edit(files);
-  const load = () => { const { content, errors } = validateContent(files); assert.deepEqual(errors.filter((e) => e.code !== "content.flag-never-set"), []); return content; };
+  const load = () => { const { content, errors } = validateContent(files); assert.deepEqual(errors.filter((e) => !ON_PURPOSE.includes(e.code)), []); return content; };
   const rt = createRuntime(load(), { room: "testraum", spawn: "start" }, [], store), log = [], judged = [];
   rt.events.on("flagChanged", ({ flag, on }) => on && !flag.startsWith("timing.") && log.push(flag));
   rt.events.on("timingJudged", (e) => { judged.push(e); log.push(e.verdict); });
