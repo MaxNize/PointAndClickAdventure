@@ -44,3 +44,12 @@ test("FA-E-55: Kein Raum von Kapitel 2 gibt Leuchtsteinen, Kolben oder Splittern
     if (role === "lampe" && room.look?.palette) { const [r, g, b] = factorOf(yellow, palettes.get(room.look.palette)!, role); assert.ok(r === g && g === b, `${id}, ${name}, ${color}`); }
   }
 });
+
+test("FA-E-55: Bibliothek und Professorenzimmer folgen der Farbwelt von Kapitel 2 und bleiben in Kapitel 1 zu jeder Zeit, in der man hineinkommt, unverändert", () => {
+  // Bibliothek nur im Herbst (`albedo`), Professorenzimmer auch im Frühling
+  for (const [id, times] of [["bibliothek", ["zeit.s1w4"]], ["professorenzimmer", ["zeit.s1w1-techniken", "zeit.s2w5"]]] as const) {
+    const room = worlds.get(id)!, home = palettes.get(room.look!.palette!)!, used = new Set<Role>(["schatten", "dunst", ...Object.values(room.lights).flatMap((l) => (l as { role?: Role }).role ?? [])]);
+    for (const time of times) for (const role of used) assert.deepEqual(factorOf(palettes.get(now(...begun(1), time)!)!, home, role), [1, 1, 1], `${id}, ${time}, ${role}`);
+    assert.ok([...used].some((role) => factorOf(yellow, home, role)[0] > 1.5), id);
+  }
+});
