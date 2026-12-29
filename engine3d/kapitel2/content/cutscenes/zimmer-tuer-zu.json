@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "zimmer-tuer-zu",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "zeit.s3w1" },
+      "then": [{ "type": "say", "text": "Erst muss ich es ihr erzählen." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "zeit.s3w17" },
+          "then": [{ "type": "say", "text": "Nicht jetzt. Nicht mit Scherben auf dem Boden." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "zeit.s4w1" },
+              "then": [{ "type": "say", "text": "Sie holt gerade Luft. Ich gehe jetzt nicht." }],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "flag": "zeit.s4w2" },
+                  "then": [{ "type": "say", "text": "Erst das Notizbuch." }],
+                  "else": [
+                    {
+                      "type": "if",
+                      "cond": { "all": [{ "flag": "zeit.s4w20" }, { "flag": "k2.w20.box" }] },
+                      "then": [
+                        { "type": "say", "text": "Wer ist da?" },
+                        { "type": "wait", "ms": 700 },
+                        {
+                          "type": "say",
+                          "text": "Niemand. Der Boden ist noch nass. Die Spuren hören an der Treppe auf."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "if",
+                          "cond": { "flag": "zeit.s4w20" },
+                          "then": [{ "type": "say", "text": "Heute nicht. Heute bin ich hier verabredet." }],
+                          "else": [{ "type": "say", "text": "Erst reden wir zu Ende." }]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

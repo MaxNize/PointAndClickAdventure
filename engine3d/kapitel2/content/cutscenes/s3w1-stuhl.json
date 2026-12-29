@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w1-stuhl",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Er grüßt mich jeden Morgen. Immer mit demselben Satz.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Den höre ich ab morgen anders.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Was würde er tun … Abschließen. Und den Stuhl vor die Tür.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Dann kommt der Hausmeister morgens nicht herein." },
+    { "type": "say", "text": "Genau.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "setFlag", "flag": "k2.w1.erzaehlt" }
+  ]
+}

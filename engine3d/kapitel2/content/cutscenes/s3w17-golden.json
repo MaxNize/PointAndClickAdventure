@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w17-golden",
+  "steps": [
+    { "type": "say", "text": "Ich hole wenigstens etwas für die Scherben." },
+    { "type": "walkTo", "x": 300, "y": 350 },
+    { "type": "face", "facing": "left" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Nur noch dieses eine Mal. Was würde er …", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "wait", "ms": 900 },
+    { "type": "setFlag", "flag": "k2.w17.lampe" },
+    { "type": "face", "facing": "right" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Die Scherben finden von allein zurück." },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Siehst du? Wie neu.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "walkTo", "x": 620, "y": 350 },
+    { "type": "say", "text": "Das war ein Splitter. Für eine Lampe." },
+    { "type": "say", "text": "Es ist meine Lampe.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "wait", "ms": 1600 },
+    { "type": "say", "text": "Mir geht es gut.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Danach hatte ich gar nicht gefragt." }
+  ]
+}
