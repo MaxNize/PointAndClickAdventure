@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "rampe",
+  "name": "Lieferrampe",
+  "walkable": { "outer": [[160, 220], [1260, 220], [1260, 880], [160, 880]] },
+  "depth": { "far": { "y": 220, "scale": 1 }, "near": { "y": 880, "scale": 1 } },
+  "spawns": { "start": { "x": 320, "y": 700, "facing": "right" } },
+  "hotspots": {
+    "hotspot-kisten": {
+      "name": "Kisten",
+      "walkTo": { "x": 500, "y": 260 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "setFlag", "flag": "k3.w4.rampe" },
+          { "type": "say", "text": "Leere Kisten. Hier kommt alles an, was oben nie Ware genannt wird." }
+        ]
+      }
+    },
+    "hotspot-tor": {
+      "name": "Tor",
+      "walkTo": { "x": 960, "y": 260 },
+      "facing": "back",
+      "exit": {
+        "room": "druckerei",
+        "spawn": "start",
+        "if": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.geloest" }] },
+        "else": [{ "type": "say", "text": "Erst das andere." }]
+      },
+      "verbs": { "look": [{ "type": "say", "text": "Ein Tor. Dahinter ist es sehr dunkel und sehr groß." }] }
+    }
+  }
+}

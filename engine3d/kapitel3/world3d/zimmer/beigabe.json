@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "zimmer-tischbrief",
+      "at": [620, 190],
+      "grey": [
+        {
+          "box": [0.34, 0.5, 0.28],
+          "at": [0, 0.25, 0],
+          "hotspot": "hotspot-tischbrief",
+          "part": "k3-tischbrief",
+          "color": "#e8dcc0"
+        }
+      ]
+    },
+    {
+      "id": "zimmer-bett-zettel",
+      "at": [980, 150],
+      "elevation": 0.62,
+      "grey": [
+        {
+          "box": [0.4, 0.06, 0.3],
+          "at": [0, 0.03, 0],
+          "hotspot": "hotspot-bett",
+          "part": "k3-bett",
+          "color": "#d8d0bc"
+        }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-tischbrief": { "node": "hotspot:hotspot-tischbrief" },
+    "hotspot-bett": { "node": "hotspot:hotspot-bett" }
+  },
+  "parts": {
+    "k3-tischbrief": { "drives": [{ "do": "show", "node": "part:k3-tischbrief" }] },
+    "k3-bett": { "drives": [{ "do": "show", "node": "part:k3-bett" }] }
+  }
+}

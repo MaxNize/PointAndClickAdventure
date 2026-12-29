@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "id": "kellerraum",
+  "name": "Labor",
+  "walkable": {
+    "outer": [[160, 220], [1460, 220], [1460, 1080], [160, 1080]],
+    "holes": [[[600, 300], [1000, 300], [1000, 500], [600, 500]]]
+  },
+  "depth": { "far": { "y": 220, "scale": 1 }, "near": { "y": 1080, "scale": 1 } },
+  "spawns": { "start": { "x": 320, "y": 860, "facing": "right" } },
+  "parts": {
+    "hefte": { "visibleIf": { "flag": "k3.r01.geloest" } },
+    "licht": { "visibleIf": { "flag": "zeit.s5ferien" } }
+  },
+  "hotspots": {
+    "hotspot-becken": {
+      "name": "Becken",
+      "walkTo": { "x": 800, "y": 560 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Becken voll Schlamm. Grau, glatt, und er riecht nach nichts." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [
+              { "type": "say", "text": "Bitte nicht. Das ist … Material.", "speaker": "cognitio-gutta-professor" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.geloest" },
+                "then": [{ "type": "say", "text": "Leer." }],
+                "else": [
+                  { "type": "startDialog", "dialog": "k3-raetsel-r01" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r01.geloest" },
+                    "then": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k3.splitter.jetzt" },
+                        "then": [
+                          { "type": "clearFlag", "flag": "k3.splitter.jetzt" },
+                          { "type": "startCutscene", "cutscene": "k3-splitter-nehmen" },
+                          { "type": "startCutscene", "cutscene": "stufen" }
+                        ]
+                      },
+                      { "type": "say", "text": "Unten liegt ein Heft. Und noch eins." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-hefte": {
+      "name": "Hefte",
+      "walkTo": { "x": 1080, "y": 560 },
+      "facing": "back",
+      "visibleIf": { "flag": "k3.r01.geloest" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Papier und Schlamm. Das gehört nicht zusammen." }],
+        "use": [
+          { "type": "openBook", "book": "k3-hefte" },
+          { "type": "setFlag", "flag": "k3.notizen" },
+          { "type": "say", "text": "Zu ihm gehe ich damit nicht. Ich weiß, zu wem." }
+        ]
+      }
+    },
+    "hotspot-zylinder": {
+      "name": "Glaszylinder",
+      "walkTo": { "x": 1300, "y": 300 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Ein Glas, so hoch wie ein Mensch. Es ist leer." }] }
+    },
+    "hotspot-regal": {
+      "name": "Regal",
+      "walkTo": { "x": 420, "y": 260 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Gläser mit Namen. Fast alle sind umgedreht." }] }
+    },
+    "hotspot-tuer": {
+      "name": "Tür",
+      "walkTo": { "x": 180, "y": 860 },
+      "facing": "left",
+      "exit": {
+        "room": "kellerfluegel",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s5ferien" }, { "flag": "k3.gespraech" }] },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s5w1" },
+              { "type": "changeRoom", "room": "druckerei", "spawn": "start" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s6w2" }, { "flag": "k3.notizen" }] },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "zeit-s6w4" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "rettung.regina" },
+                    "then": [{ "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }],
+                    "else": [{ "type": "changeRoom", "room": "halle", "spawn": "start" }]
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "zeit.s5ferien" },
+                    "then": [
+                      {
+                        "type": "say",
+                        "text": "Wenn du jetzt gehst, weißt du die Hälfte. Das ist die gefährliche Hälfte.",
+                        "speaker": "cognitio-gutta-professor"
+                      }
+                    ],
+                    "else": [{ "type": "say", "text": "Erst das andere." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "verbs": { "look": [{ "type": "say", "text": "Zurück in den Gang." }] }
+    }
+  },
+  "characters": [
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1000,
+      "y": 720,
+      "facing": "left",
+      "walkTo": { "x": 820, "y": 780 },
+      "visibleIf": { "flag": "zeit.s5ferien" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kupfer, matt. Früher dachte ich, das ist das Licht." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.gespraech" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Erste Woche. Und lächle nicht so klug.",
+                "speaker": "cognitio-gutta-professor"
+              }
+            ],
+            "else": [
+              { "type": "startDialog", "dialog": "s5f-gespraech" },
+              {
+                "type": "if",
+                "cond": { "flag": "k3.bild.1" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k3.bild.1" },
+                  { "type": "startCutscene", "cutscene": "schattenbild-1" }
+                ]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k3.bild.2" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k3.bild.2" },
+                  { "type": "startCutscene", "cutscene": "schattenbild-2" }
+                ]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k3.bild.3" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k3.bild.3" },
+                  { "type": "startCutscene", "cutscene": "schattenbild-3" }
+                ]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k3.bild.4" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k3.bild.4" },
+                  { "type": "startCutscene", "cutscene": "schattenbild-4" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

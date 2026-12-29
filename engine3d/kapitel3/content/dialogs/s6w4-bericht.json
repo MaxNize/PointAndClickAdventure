@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-bericht",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Gutta hat nicht alles gesagt." },
+        { "speaker": "assentior-atramentum", "text": "„Hast du alles?“ Damit fängt sie an. Vor allem anderen." }
+      ],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Es hat geklopft.",
+          "effects": [{ "type": "setFlag", "flag": "k3.w4.bericht" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

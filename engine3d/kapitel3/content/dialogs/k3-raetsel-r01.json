@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-raetsel-r01",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Kupfer, Zinn, Blei, Eisen, Silber, Messing. Nicht jeder führt hinaus." }
+      ],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Den Spuren folgen.",
+          "effects": [{ "type": "setFlag", "flag": "k3.r01.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Auf gut Glück drehen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r01.splitter" },
+            { "type": "setFlag", "flag": "k3.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k3.r01.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "falsch": {
+      "lines": [{ "speaker": "vita", "text": "Voll. Von vorn." }],
+      "options": [
+        {
+          "id": "richtig",
+          "text": "Den Spuren folgen.",
+          "effects": [{ "type": "setFlag", "flag": "k3.r01.geloest" }],
+          "end": true
+        },
+        { "id": "falsch", "text": "Auf gut Glück drehen.", "next": "falsch" },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r01.splitter" },
+            { "type": "setFlag", "flag": "k3.splitter.jetzt" },
+            { "type": "setFlag", "flag": "k3.r01.geloest" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

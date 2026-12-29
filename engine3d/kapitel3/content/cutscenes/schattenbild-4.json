@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenbild-4",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Eine Frau trägt ein Kind im Leinentuch durch die Nacht. Es schreit nicht.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    {
+      "type": "say",
+      "text": "Sie bittet ein einziges Mal, und sie gibt alles. Dann schreit es.",
+      "speaker": "cognitio-gutta-professor"
+    }
+  ]
+}

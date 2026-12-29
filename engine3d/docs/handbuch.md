@@ -39,6 +39,7 @@ Du bist im Ordner `engine3d`. Wähl einen Befehl:
 | Prolog | `npm run spiel -- hauptspiel` |
 | Kapitel 1 (im Aufbau) | `npm run spiel -- kapitel1` |
 | Kapitel 2 (graues Skelett) | `npm run spiel -- kapitel2` |
+| Kapitel 3 (graues Skelett) | `npm run spiel -- kapitel3` |
 | Demo der Engine, „Das Kabinett der Kunststücke“ | `npm run dev` |
 
 Öffne dann `http://127.0.0.1:5301/` im Browser und warte, bis der Titel fertig geladen ist. Lass das Terminal offen, solange du spielst. `Strg + C` beendet das Spiel. Es läuft immer nur eines zur selben Zeit.

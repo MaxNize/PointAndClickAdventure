@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "platz-abend",
+  "name": "Am Incendium",
+  "walkable": {
+    "outer": [[200, 240], [2200, 240], [2200, 1480], [200, 1480]],
+    "holes": [[[900, 520], [1500, 520], [1500, 780], [900, 780]]]
+  },
+  "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1480, "scale": 1 } },
+  "spawns": { "start": { "x": 500, "y": 1200, "facing": "right" } },
+  "hotspots": {
+    "hotspot-stein": {
+      "name": "Incendium",
+      "walkTo": { "x": 1200, "y": 860 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Er ist so klein geworden. Die Mulde passt ihm nicht mehr." }] }
+    },
+    "hotspot-stadt": {
+      "name": "Stadt",
+      "walkTo": { "x": 600, "y": 280 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Die Stadt. Von hier ist sie sehr leise." }] }
+    }
+  },
+  "characters": [
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1560,
+      "y": 820,
+      "facing": "left",
+      "walkTo": { "x": 1420, "y": 940 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Mantel ist falsch geknöpft." }],
+        "talk": [
+          { "type": "startDialog", "dialog": "s6w5-wahl" },
+          {
+            "type": "if",
+            "cond": { "flag": "k3.wahl.a" },
+            "then": [{ "type": "startCutscene", "cutscene": "schluss-a" }, { "type": "endGame" }]
+          },
+          {
+            "type": "if",
+            "cond": { "flag": "k3.wahl.b" },
+            "then": [{ "type": "startCutscene", "cutscene": "schluss-b" }, { "type": "endGame" }]
+          }
+        ]
+      }
+    },
+    {
+      "character": "assentior-atramentum",
+      "x": 780,
+      "y": 1000,
+      "facing": "right",
+      "walkTo": { "x": 900, "y": 1080 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Er steht ganz nah bei mir." }],
+        "talk": [
+          { "type": "say", "text": "Ich war seit achtzehn Jahren nicht hier.", "speaker": "assentior-atramentum" }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "flag": "k3.w4.rampe" },
+      "then": [{ "type": "say", "text": "Von den Kisten hinter dem Keller bis hierher. Weiter geht es nicht." }]
+    },
+    { "type": "say", "text": "Er ist so klein geworden." },
+    { "type": "say", "text": "Vita. Du siehst müde aus.", "speaker": "cognitio-gutta-professor" }
+  ]
+}
