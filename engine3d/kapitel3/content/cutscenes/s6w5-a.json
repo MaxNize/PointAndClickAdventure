@@ -35,6 +35,7 @@
     { "type": "wait", "ms": 1000 },
     { "type": "say", "text": "Das hatte ich notiert.", "speaker": "cognitio-gutta-professor" },
     { "type": "wait", "ms": 2500 },
+    { "type": "setFlag", "flag": "k3.platz.a4" },
     {
       "type": "say",
       "text": "Assentior nimmt ihre andere Hand. Er lässt sie auch nicht los, als seine aus Gold ist."

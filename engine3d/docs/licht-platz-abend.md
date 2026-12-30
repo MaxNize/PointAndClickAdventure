@@ -52,10 +52,11 @@ Beim Betreten zeigt `s6w5-ankommen` 2,5 s lang den Platz, wie er früher war, au
 
 Kamera und Wege der Sequenzen `s6w5-*` stehen in `szenen.json`, Sätze, Pausen und Flags im Inhalt.
 
-- **Flags setzt nur der Ablauf,** nie eine Marke: `k3.platz.a` bis `.a3`, `.b`, `.c` bis `.c4`, `.d`, `.e`, `.f` und `.m`. So steht der Raum auch nach Laden und Überspringen richtig.
+- **Flags setzt nur der Ablauf,** nie eine Marke: `k3.platz.a` bis `.a4`, `.b`, `.c` bis `.c4`, `.d`, `.e`, `.f` und `.m`. So steht der Raum auch nach Laden und Überspringen richtig.
 - **Kamera:** Je Einstellung höchstens eine Bewegung, gerade auf der Blickachse und höchstens 0,2 m/s, sonst Schnitte mit mindestens 1,5 s Abstand. Alle Kameras stehen vor den Figuren (z größer).
 - **Nahaufnahme:** `platz-abend-nah` steht 20 m hoch hinter der Ansicht `schattenbild`, die Ansicht `nah` zeigt es vor freiem Himmel. Keine andere Kamera sieht es.
 - **Kleines auf dem Pflaster:** `platz-abend-rest` mit den Raumteilen `rest-1` bis `rest-3`.
+- **Feste Figuren:** `platz-abend-figur-1` und `-figur-2` sind aus den Lieferungen der Figuren gebaut und stehen auf deren Platz (`src/world/platzAbendFiguren.test.ts`). `k3.platz.a4` schaltet sie. Wer in `s6w5-a` Weg oder Blick einer Figur ändert, zieht `at` und `rotationY` in `base.json` nach. Eine Figur, die gerade nicht da ist, kann keinen Satz sagen (`effect.speaker-missing`): Ihr letzter Satz liegt vor dem Flag.
 - **Pausen** stehen nur in Sequenzen, nie im Gespräch.
 
 `src/world/platzAbendAblauf.test.ts` prüft, dass im Bild ist, wer spricht, dazu Abstand der Schnitte und Tempo der Fahrten. Dass jeder Weg genau einmal endet, prüft `src/world/kapitel3Schluss.test.ts`.

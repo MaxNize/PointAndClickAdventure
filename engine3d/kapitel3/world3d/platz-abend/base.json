@@ -134,7 +134,9 @@
         { "box": [0.21, 0.01, 0.15], "at": [0, 0.005, 0], "turn": 15, "part": "rest-2", "color": "#b8aa94" },
         { "box": [0.008, 0.18, 0.008], "at": [-0.2, 0.09, 0.08], "part": "rest-3", "color": "#5a6b3c" }
       ]
-    }
+    },
+    { "id": "platz-abend-figur-1", "at": [1560, 820], "rotationY": -90 },
+    { "id": "platz-abend-figur-2", "at": [1044, 892], "rotationY": 101.6 }
   ],
   "hotspots": {
     "hotspot-stein": { "node": "hotspot:hotspot-stein" },
