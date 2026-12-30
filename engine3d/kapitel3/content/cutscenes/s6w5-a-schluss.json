@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-a-schluss",
+  "steps": [
+    { "type": "wait", "ms": 2000 }
+  ]
+}

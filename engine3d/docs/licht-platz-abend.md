@@ -48,6 +48,18 @@ Beim Betreten zeigt `s6w5-ankommen` 2,5 s lang den Platz, wie er früher war, au
 - **Der Stein von früher zählt nicht zum gebackenen Licht:** Er ist gemalt und steht beim Betreten nicht da. Das prüft `platzAbendLicht.test.ts`. Die Spiegelung nimmt der Raum nach dem Schnitt von selbst neu auf.
 - **Überspringen löscht das Flag auch.** Die Sequenz steht allein in `onEnter`: Ohne diesen einen Eintrag beginnt der Raum gleich heute.
 
+## Szenen
+
+Kamera und Wege der Sequenzen `s6w5-*` stehen in `szenen.json`, Sätze, Pausen und Flags im Inhalt.
+
+- **Flags setzt nur der Ablauf,** nie eine Marke: `k3.platz.a` bis `.a3`, `.b`, `.c` bis `.c4`, `.d`, `.e`, `.f` und `.m`. So steht der Raum auch nach Laden und Überspringen richtig.
+- **Kamera:** Je Einstellung höchstens eine Bewegung, gerade auf der Blickachse und höchstens 0,2 m/s, sonst Schnitte mit mindestens 1,5 s Abstand. Alle Kameras stehen vor den Figuren (z größer).
+- **Nahaufnahme:** `platz-abend-nah` steht 20 m hoch hinter der Ansicht `schattenbild`, die Ansicht `nah` zeigt es vor freiem Himmel. Keine andere Kamera sieht es.
+- **Kleines auf dem Pflaster:** `platz-abend-rest` mit den Raumteilen `rest-1` bis `rest-3`.
+- **Pausen** stehen nur in Sequenzen, nie im Gespräch.
+
+`src/world/platzAbendAblauf.test.ts` prüft, dass im Bild ist, wer spricht, dazu Abstand der Schnitte und Tempo der Fahrten. Dass jeder Weg genau einmal endet, prüft `src/world/kapitel3Schluss.test.ts`.
+
 ## Klang
 
 `sounds.json`, nur vorhandene Bausteine, keine Musik: der Nachtwind immer, `boden-stein` für Schritte und `glut-summt` für den Stein. In der Erinnerung summt er so laut wie in Kapitel 1, sein Rest halb so laut, ohne Ort und gleichmäßig. In Zustand b verstummt er, der Wind bleibt.

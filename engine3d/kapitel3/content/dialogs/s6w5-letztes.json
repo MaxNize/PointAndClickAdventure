@@ -34,7 +34,8 @@
               "type": "say",
               "text": "Laut. Sie hat beim Kochen gesungen, immer dasselbe Lied, immer falsch.",
               "speaker": "assentior-atramentum"
-            }
+            },
+            { "type": "setFlag", "flag": "k3.platz.e" }
           ],
           "next": "platz"
         },
@@ -46,7 +47,8 @@
               "type": "say",
               "text": "Ein Dach. Irgendjemand braucht morgen ein Dach. Ich kann gar keine Dächer.",
               "speaker": "assentior-atramentum"
-            }
+            },
+            { "type": "setFlag", "flag": "k3.platz.e" }
           ],
           "next": "platz"
         },
@@ -58,7 +60,8 @@
               "type": "say",
               "text": "„Ich schrieb ein Lied für ein Kind …“ Weiter komme ich nicht.",
               "speaker": "assentior-atramentum"
-            }
+            },
+            { "type": "setFlag", "flag": "k3.platz.e" }
           ],
           "next": "platz"
         }

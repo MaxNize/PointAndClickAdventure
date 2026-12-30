@@ -1,5 +1,245 @@
 {
   "schemaVersion": 1,
+  "scenes": {
+    "s6w5-a": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "m1": { "when": { "says": "cognitio-gutta-professor" } },
+        "m2": { "when": { "says": "assentior-atramentum" } },
+        "m3": { "when": { "flag": "k3.platz.a" } },
+        "m4": { "when": { "flag": "k3.platz.a2" } },
+        "m5": { "when": { "says": "player", "nth": 6 } },
+        "m6": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } },
+        "m7": { "when": { "says": "player", "nth": 7 } },
+        "m8": { "when": { "says": "cognitio-gutta-professor", "nth": 4 } },
+        "m9": { "when": { "says": "player", "nth": 9 } },
+        "m10": { "mark": "m9", "after": 7 }
+      },
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [6, 1.35, 10.4], "target": [6, 1.7, 3], "fov": 36 },
+            { "t": 5, "position": [6, 1.35, 9.8], "target": [6, 1.7, 3], "fov": 36 }
+          ]
+        },
+        {
+          "mark": "m1",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [7.3, 1.35, 6.1], "target": [6, 1.1, 3.75], "fov": 24 }]
+        },
+        { "mark": "m2", "how": "schnitt", "path": [{ "t": 0, "position": [5.6, 1.5, 7.6], "target": [3.95, 1.5, 5], "fov": 28 }] },
+        {
+          "mark": "m2",
+          "after": 2.1,
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.35, 1.5, 6.9], "target": [5.98, 1.38, 3.9], "fov": 22 }]
+        },
+        {
+          "mark": "m3",
+          "after": 2,
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6, 0.7, 10.5], "target": [6, 1.3, 3], "fov": 34 },
+            { "t": 9, "position": [6, 0.7, 12], "target": [6, 1.3, 3], "fov": 34 }
+          ]
+        },
+        { "mark": "m4", "how": "schnitt", "path": [{ "t": 0, "position": [3.4, 1.5, 5.2], "target": [-8, 2.1, -34], "fov": 30 }] },
+        {
+          "mark": "m5",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [8.4, 1.5, 6.4], "target": [6.05, 1.5, 4.3], "fov": 18 }]
+        },
+        {
+          "mark": "m6",
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6.2, 1.5, 8], "target": [7.6, 1.5, 4.1], "fov": 26 },
+            { "t": 6, "position": [6.36, 1.5, 7.52], "target": [7.6, 1.5, 4.1], "fov": 26 }
+          ]
+        },
+        {
+          "mark": "m7",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [8.4, 1.5, 6.4], "target": [6.05, 1.5, 4.3], "fov": 18 }]
+        },
+        {
+          "mark": "m8",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [6.36, 1.5, 7.52], "target": [7.6, 1.5, 4.1], "fov": 26 }]
+        },
+        { "mark": "m9", "how": "schnitt", "path": "nah" },
+        { "mark": "m10", "how": "schnitt", "path": [{ "t": 0, "position": [6, 1.35, 13.6], "target": [6, 1.8, 1.6], "fov": 34 }] }
+      ],
+      "look": { "letterbox": [[0, 0], [2, 1]] },
+      "plays": [
+        {
+          "do": "figure",
+          "who": "player",
+          "points": [[6, 4.3]],
+          "mark": "m1",
+          "turn": { "mark": "m7", "keys": [[0.3, 0], [2.3, -55], [8.4, -55], [10, 0]] },
+          "clips": [["reach", 2.65, 3.35]]
+        },
+        {
+          "do": "figure",
+          "who": "assentior-atramentum",
+          "points": [[3.9, 5], [4.3, 4.86]],
+          "mark": "m2",
+          "speed": 0.6,
+          "go": [[0.2, 0.92]],
+          "faces": "player"
+        },
+        {
+          "do": "figure",
+          "who": "assentior-atramentum",
+          "points": [[4.8, 4.72], [5.22, 4.46]],
+          "mark": "m9",
+          "speed": 0.6,
+          "go": [[0, 0.84]],
+          "faces": "player"
+        }
+      ]
+    },
+    "s6w5-a-schluss": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "how": "schnitt", "path": [{ "t": 0, "position": [6, 1.35, 13.6], "target": [6, 1.8, 1.6], "fov": 34 }] }],
+      "look": { "exposure": [[0, 0]], "letterbox": [[0, 1]] },
+      "back": "stay"
+    },
+    "s6w5-b": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "m1": { "when": { "says": "cognitio-gutta-professor" } },
+        "m2": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } },
+        "gibt": { "mark": "m2", "after": 0.9 },
+        "m3": { "when": { "says": "assentior-atramentum" } },
+        "m4": { "when": { "says": "cognitio-gutta-professor", "nth": 3 } },
+        "m5": { "when": { "says": "player", "nth": 4 } },
+        "m6": { "when": { "says": "cognitio-gutta-professor", "nth": 6 } },
+        "m9": { "when": { "flag": "k3.platz.c" } },
+        "m10": { "when": { "says": "assentior-atramentum", "nth": 2 } },
+        "m11": { "when": { "flag": "k3.platz.d" } }
+      },
+      "shots": [
+        {
+          "path": [
+            { "t": 0, "position": [6, 1.35, 10.4], "target": [6, 1.7, 3], "fov": 36 },
+            { "t": 9, "position": [6, 1.35, 9.4], "target": [6, 1.7, 3], "fov": 36 }
+          ]
+        },
+        { "mark": "m1", "how": "schnitt", "path": [{ "t": 0, "position": [6.2, 1.5, 8], "target": [7.6, 1.5, 4.1], "fov": 28 }] },
+        {
+          "mark": "m2",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [7.4, 1.3, 7.6], "target": [7.4, 1.2, 4.4], "fov": 28 }]
+        },
+        { "mark": "m3", "how": "schnitt", "path": [{ "t": 0, "position": [5.6, 1.5, 7.6], "target": [3.95, 1.5, 5], "fov": 28 }] },
+        { "mark": "m4", "how": "schnitt", "path": [{ "t": 0, "position": [6, 1.35, 9.4], "target": [6, 1.7, 3], "fov": 36 }] },
+        {
+          "mark": "m5",
+          "after": 2,
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [5, 1.45, 7.2], "target": [6.9, 1.45, 3.9], "fov": 24 },
+            { "t": 10, "position": [5.3, 1.45, 6.68], "target": [6.9, 1.45, 3.9], "fov": 24 }
+          ]
+        },
+        { "mark": "m9", "how": "schnitt", "path": [{ "t": 0, "position": [3.4, 1.5, 5.2], "target": [-8, 2.1, -34], "fov": 30 }] },
+        {
+          "mark": "m10",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.2, 1.45, 9], "target": [5.2, 1.45, 4.9], "fov": 30 }]
+        },
+        { "mark": "m11", "how": "schnitt", "path": "haende" }
+      ],
+      "look": { "letterbox": [[0, 0], [2, 1]] },
+      "plays": [
+        { "do": "figure", "who": "player", "points": [[7.15, 4.55]], "mark": "m2", "faces": "cognitio-gutta-professor" },
+        {
+          "do": "figure",
+          "who": "player",
+          "points": [[7.15, 4.55], [4.55, 5.1]],
+          "mark": "m9",
+          "speed": 1.1,
+          "go": [[0.5, 2.92]],
+          "faces": "assentior-atramentum"
+        },
+        { "do": "figure", "who": "cognitio-gutta-professor", "points": [[7.8, 4.1]], "mark": "m2", "faces": "player" },
+        {
+          "do": "figure",
+          "who": "cognitio-gutta-professor",
+          "points": [[7.8, 4.1], [6.98, 3.95]],
+          "mark": "m4",
+          "speed": 0.75,
+          "go": [[0.3, 1.42]],
+          "turn": { "mark": "m6", "keys": [[0, 0], [1.6, 35]] },
+          "clips": [["reach", 2.4, 3.1]]
+        }
+      ]
+    },
+    "s6w5-letztes": {
+      "on": "dialog",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.96, 1.45, 8.2], "target": [3.96, 1.45, 5], "fov": 26 },
+            { "t": 60, "position": [3.96, 1.45, 7.6], "target": [3.96, 1.45, 5], "fov": 26 }
+          ]
+        }
+      ],
+      "look": { "letterbox": [[0, 1]] },
+      "plays": [
+        { "do": "figure", "who": "player", "points": [[4.55, 5.1]], "faces": "assentior-atramentum" },
+        { "do": "figure", "who": "assentior-atramentum", "points": [[3.9, 5]], "faces": "player" }
+      ]
+    },
+    "s6w5-b-still": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "m0": 0, "m1": { "when": { "flag": "k3.platz.f" } }, "m2": { "mark": "m1", "after": 10 } },
+      "shots": [
+        { "sec": 2.8, "path": [{ "t": 0, "position": [3.96, 1.45, 7.75], "target": [3.96, 1.45, 5], "fov": 26 }] },
+        { "mark": "m1", "how": "schnitt", "path": "nah" },
+        { "mark": "m2", "how": "schnitt", "path": [{ "t": 0, "position": [6, 1.35, 13.6], "target": [6, 1.8, 1.6], "fov": 34 }] }
+      ],
+      "look": { "exposure": { "mark": "m2", "keys": [[0, 1], [5, 1], [7, 0.15]] }, "letterbox": [[0, 1]] },
+      "plays": [
+        { "do": "figure", "who": "player", "points": [[4.55, 5.1]], "faces": "assentior-atramentum" },
+        { "do": "figure", "who": "assentior-atramentum", "points": [[3.9, 5]], "faces": "player" }
+      ]
+    },
+    "s6w5-b-morgen": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "m1": 10 },
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [6, 1.35, 13.6], "target": [6, 1.8, 1.6], "fov": 34 }] },
+        {
+          "mark": "m1",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.2, 0.5, 7.4], "target": [4.75, 0.05, 5.1], "fov": 26 }]
+        }
+      ],
+      "look": { "exposure": [[0, 0], [3, 1]], "letterbox": [[0, 1]] },
+      "back": "stay"
+    }
+  },
+  "gives": {
+    "notizbuch": {
+      "asset": "notizbuch-bruder",
+      "from": "cognitio-gutta-professor",
+      "to": "player",
+      "hands": ["rechts", "links"],
+      "held": { "flag": "szene.s6w5-b.m2" },
+      "given": { "flag": "szene.s6w5-b.gibt" },
+      "stowed": 2.6
+    }
+  },
   "epilogs": {
     "schluss-a": {
       "position": [6, 20.45, 0.03],

@@ -14,6 +14,11 @@
     "stein-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a" }, { "flag": "k3.platz.b" }, { "flag": "k3.platz.frueher" }] } } },
     "stein-2": { "visibleIf": { "flag": "k3.platz.a" } },
     "stein-3": { "visibleIf": { "flag": "k3.platz.b" } },
+    "nah-1": { "visibleIf": { "any": [{ "flag": "k3.platz.a3" }, { "flag": "k3.platz.e" }] } },
+    "nah-2": { "visibleIf": { "any": [{ "flag": "k3.platz.a3" }, { "flag": "k3.platz.e" }] } },
+    "rest-1": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "flag": "rettung.regina" }] } },
+    "rest-2": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "not": { "flag": "rettung.regina" } }] } },
+    "rest-3": { "visibleIf": { "flag": "k3.platz.m" } },
     "stadt-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.c" }, { "flag": "k3.platz.frueher" }] } } }
   },
   "hotspots": {
@@ -92,6 +97,7 @@
             "then": [
               { "type": "startCutscene", "cutscene": "s6w5-b" },
               { "type": "startDialog", "dialog": "s6w5-letztes" },
+              { "type": "startCutscene", "cutscene": "s6w5-b-still" },
               { "type": "startCutscene", "cutscene": "s6w5-b-bilder" }
             ]
           }
@@ -100,10 +106,22 @@
     },
     {
       "character": "assentior-atramentum",
+      "x": 1044,
+      "y": 892,
+      "facing": "right",
+      "walkTo": { "x": 900, "y": 1080 },
+      "visibleIf": { "all": [{ "flag": "k3.platz.a3" }, { "not": { "flag": "k3.platz.m" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }]
+      }
+    },
+    {
+      "character": "assentior-atramentum",
       "x": 780,
       "y": 1000,
       "facing": "right",
       "walkTo": { "x": 900, "y": 1080 },
+      "visibleIf": { "not": { "flag": "k3.platz.m" } },
       "verbs": {
         "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }],
         "talk": [
