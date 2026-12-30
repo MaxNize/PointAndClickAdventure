@@ -8,12 +8,16 @@
         { "do": "light", "light": "lampe", "ms": 900, "offMs": 900 },
         { "do": "light", "light": "lampenschein", "ms": 900, "offMs": 900 },
         { "do": "light", "light": "lampenluft", "ms": 900, "offMs": 900 },
-        { "do": "light", "light": "saum-lampe", "ms": 900, "offMs": 900 }
+        { "do": "light", "light": "saum-lampe", "ms": 900, "offMs": 900 },
+        { "do": "light", "light": "gesichtsschein", "ms": 900, "offMs": 900 }
       ]
     },
     "dunkel": {
       "when": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.licht" } }] },
-      "drives": [{ "do": "mood", "mood": "labor-dunkel", "ms": 900, "offMs": 900 }]
+      "drives": [
+        { "do": "mood", "mood": "labor-dunkel", "ms": 900, "offMs": 900 },
+        { "do": "light", "light": "streif", "ms": 900, "offMs": 900 }
+      ]
     },
     "stein": {
       "when": { "all": [{ "flag": "zeit.s6w2" }, { "flag": "k3.r01.licht" }] },
@@ -31,10 +35,7 @@
     },
     "abend": {
       "when": { "flag": "zeit.s6w2" },
-      "drives": [
-        { "do": "light", "light": "streif", "ms": 900, "offMs": 900 },
-        { "do": "light", "light": "saum-kalt", "ms": 900, "offMs": 900 }
-      ]
+      "drives": [{ "do": "light", "light": "saum-kalt", "ms": 900, "offMs": 900 }]
     }
   }
 }

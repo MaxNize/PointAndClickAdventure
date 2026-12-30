@@ -12,11 +12,13 @@ Geschaltet wird in `licht.json`. Je Spielstand gilt höchstens einer der ersten 
 |---|---|---|---|
 | `gespraech` | `lampe` auf dem Ständer, vorn rechts | `lampe`, `lampe-luft` | – |
 | `dunkel` | keine, nur `streif` von links vorn | `dunkel` | `labor-dunkel` |
-| `stein` | Leuchtstein in der Hand der Spielfigur | `stein`, `dunkel` | `labor-stein` |
+| `stein` | Leuchtstein in der Hand der Spielfigur | `stein` | `labor-stein` |
 | `stein-hand` | kleiner Schein um den Stein, bevor er hell wird | – | – |
-| `abend` | hält `streif` und die kalte Kante der Figuren an | `dunkel` | – |
+| `abend` | hält die kalte Kante der Figuren an | – | – |
 
 - **Die Lampe** (`lampe`) sitzt in ihrer Flamme, 1,25 m über dem Boden und schräg vor den Figuren. So wirft sie große Schatten an die Rückwand, links neben die freie Fläche. Ein Test rechnet die Richtung nach. Sie flackert nicht: Bei Schatten dieser Größe wäre jede Regung unruhig.
+- **`streif` geht aus, sobald der Stein leuchtet.** Er zeigt im Dunkeln nur Kanten. Danach ist der Stein das einzige Licht, `stein-fuell` ahmt dessen Abpraller über dem Becken nach, damit man bis auf den Grund sieht.
+- **`gesichtsschein`** steht zwischen den beiden Figuren und gilt nur ihnen. Dunkle Figuren antworten kaum auf Licht: Ohne ihn wären Gesicht und Hand im Gespräch schwarz. Er braucht einen Figurenplatz, deshalb ist `lampenschein` `roomOnly`.
 - **Das Hauptlicht darf ganz aus sein.** Dann bleiben nur gebackenes Licht, getragenes Licht und der Schein auf den Figuren.
 
 ## Getragenes Licht

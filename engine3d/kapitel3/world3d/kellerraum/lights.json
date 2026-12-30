@@ -37,6 +37,7 @@
       "intensity": 3,
       "range": 2.2,
       "decay": 1.4,
+      "roomOnly": true,
       "bake": "none"
     },
     "lampenluft": {
@@ -84,7 +85,7 @@
       "angle": 52,
       "soft": 0.5,
       "color": "#8c94c8",
-      "intensity": 16,
+      "intensity": 60,
       "range": 10,
       "decay": 1.2,
       "bake": "full",
@@ -118,9 +119,9 @@
     },
     "stein-fuell": {
       "type": "point",
-      "position": [4, 1.1, 2.9],
+      "position": [4.3, 1.4, 2.4],
       "color": "#58e8a0",
-      "intensity": 1.6,
+      "intensity": 2.4,
       "range": 4,
       "decay": 1.4,
       "bake": "full",
@@ -153,7 +154,17 @@
       "position": [6, 4, 12],
       "target": [4, 1.1, 3],
       "color": "#a0a8dc",
-      "intensity": 0.65,
+      "intensity": 0.4,
+      "figures": true
+    },
+    "gesichtsschein": {
+      "type": "point",
+      "role": "lampe",
+      "position": [4.5, 1.4, 3.95],
+      "color": "#ffa050",
+      "intensity": 5,
+      "range": 1.5,
+      "decay": 1.4,
       "figures": true
     }
   }
