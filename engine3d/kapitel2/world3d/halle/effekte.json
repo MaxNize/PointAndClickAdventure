@@ -3,11 +3,11 @@
   "shades": {
     "vita-bei-fides": {
       "actor": "player",
-      "if": { "all": [{ "flag": "k2.r09.tinktur" }, { "not": { "flag": "k2.r09.geloest" } }] }
+      "when": { "all": [{ "flag": "k2.r09.tinktur" }, { "not": { "flag": "k2.r09.geloest" } }] }
     },
     "fides": {
       "actor": "fides-stannum-neuer-freund",
-      "if": {
+      "when": {
         "all": [
           { "flag": "k2.r09.tinktur" },
           { "not": { "flag": "k2.r09.geloest" } },

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "shades": {
-    "vita-lauscht": { "actor": "player", "if": { "flag": "k2.r02.schatten" } }
+    "vita-lauscht": { "actor": "player", "when": { "flag": "k2.r02.schatten" } }
   },
   "signals": {
     "schwarz": {

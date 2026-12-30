@@ -3,7 +3,7 @@
   "shades": {
     "vita-getarnt": {
       "actor": "player",
-      "if": { "all": [{ "flag": "zeit.s4w4" }, { "flag": "k2.r05.getarnt" }, { "not": { "flag": "k2.r05.geloest" } }] }
+      "when": { "all": [{ "flag": "zeit.s4w4" }, { "flag": "k2.r05.getarnt" }, { "not": { "flag": "k2.r05.geloest" } }] }
     }
   },
   "signals": {
