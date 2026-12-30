@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Box3, type BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, type Object3D, Raycaster, Vector3 } from "three";
+import room from "../../kapitel3/content/rooms/halle/room.json" with { type: "json" };
 import { createKit } from "../kit/index.ts";
 import { statue } from "./figur.ts";
 import def, { base, FLOOR, GAP, LABEL, PLINTH } from "./index.ts";
@@ -39,5 +40,9 @@ test("FA-E-32: Die Statue bleibt über ihrem Sockel, und alles zusammen hält Ma
   for (const o of all) box.expandByObject(o);
   assert.ok(Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z) < PLINTH.w / 2, `ragt über: ${[...box.min.toArray(), ...box.max.toArray()].map((v) => v.toFixed(2)).join(" ")}`);
   assert.ok(box.max.y + PLINTH.h <= 2.1 && def.budget.triangles <= 45000 && def.budget.size.every((v, i) => v <= [0.7, 2.1, 0.7][i]!));
-  assert.equal(LABEL.length, 3);
+});
+
+test("FA-E-32: Auf dem Schild des zweiten Sockels steht Satz für Satz, was der Klick vorliest", () => {
+  const read = String(room.hotspots["hotspot-sockel"].verbs.use[0]!.else![0]!.text).replace(/[„“]/g, "").split(".").map((s) => s.trim().toUpperCase()).filter(Boolean);
+  assert.deepEqual(LABEL, read);
 });

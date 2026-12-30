@@ -1,7 +1,6 @@
 // Zweiter Sockel in der Nische der Halle (Kapitel 3), neben der Gedenkstatue: gleicher Stein, gleiches Schild, gleiches Gold, aber niedriger.
 // Unter der Sockelplatte bleibt vorn ein schmaler Spalt. Alles hängt an `part:halle-sockel`. Ursprung: Mitte der Standfläche.
 import type { Object3D } from "three";
-import room from "../../kapitel3/content/rooms/halle/room.json" with { type: "json" };
 import { defineAsset } from "../kit/index.ts";
 import { plinth } from "../kit/statue.ts";
 import type { Kit } from "../kit/types.ts";
@@ -15,8 +14,8 @@ export const GAP = { w: 0.36, h: 0.017, d: 0.3 } as const;
 /** Dunkler Streifen auf dem Boden des Spalts: Das gebackene Licht kennt den Sockel nicht und ließe den Boden darin hell */
 export const FLOOR = 0.004;
 
-/** Zeilen des Schilds: Satz für Satz, was der Klick auf den Sockel vorliest */
-export const LABEL = String(room.hotspots["hotspot-sockel"].verbs.use[0]!.else![0]!.text).replace(/[„“]/g, "").split(".").map((s) => s.trim().toUpperCase()).filter(Boolean);
+/** Zeilen des Schilds. Sie stehen so in `kapitel3/content/rooms/halle/room.json` (Klick auf den Sockel), ein Test vergleicht beides. */
+export const LABEL: string[] = ["REGINA AURUM", "HEILIG GEWORDEN", "REPLIKA"];
 
 export function base(kit: Kit): Object3D[] {
   const { w, h, d } = PLINTH, side = (w - GAP.w) / 2 - 0.004, deep = d - 0.008;
