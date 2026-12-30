@@ -12,8 +12,22 @@ export const GAMES = {
   kapitel3: { content: "kapitel3/content", world: "kapitel3/world3d", title: "Kapitel 3", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", over: "kapitel2", extras: "src/kapitel3/index.ts", blocks: "src/hauptspiel/blocks.ts", draft: true },
 };
 
+/** Durchgehende Spiele: Ordner und Schichten wie beim letzten der `chapters`, aber sie beginnen beim ersten (docs/vertrag/kapitelwechsel.md).
+ *  Eine eigene Liste: Jede Prüfung über `GAMES` sähe das letzte Kapitel sonst doppelt. */
+export const CHAINS = {
+  gesamt: { chapters: ["hauptspiel", "kapitel1", "kapitel2", "kapitel3"], title: "Memento Auri", page: "Memento Auri", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", extras: "src/hauptspiel/index.ts", draft: true },
+};
+
+/** Ein durchgehendes Spiel. `chapters` muss genau der Stapel des letzten Kapitels sein, sonst fehlte eines oder begänne zur falschen Zeit. */
+export function chainNamed(id, chains = CHAINS) {
+  const { chapters, ...own } = chains[id], last = chapters.at(-1), stack = Object.hasOwn(GAMES, last) ? stackOf(gameNamed(last)).map((g) => g.id) : [];
+  if (!stack.length || stack.join() !== chapters.join()) throw new Error(`game.chain-broken: „${id}“ nennt die Kapitel ${chapters.join(", ")}, „${last}“ liegt aber auf ${stack.slice(0, -1).join(", ") || "keinem Spiel"}. Gleich „chapters“ in CHAINS mit „over“ in GAMES ab`);
+  return { ...GAMES[last], ...own, id, chapters };
+}
+
 export function gameNamed(id) {
-  if (!Object.hasOwn(GAMES, id)) throw new Error(`game.unknown: Spiel „${id}“ gibt es nicht. Es gibt: ${Object.keys(GAMES).join(", ")}`);
+  if (Object.hasOwn(CHAINS, id)) return chainNamed(id);
+  if (!Object.hasOwn(GAMES, id)) throw new Error(`game.unknown: Spiel „${id}“ gibt es nicht. Es gibt: ${[...Object.keys(GAMES), ...Object.keys(CHAINS)].join(", ")}`);
   return { id, ...GAMES[id] };
 }
 
@@ -40,15 +54,20 @@ export function levelsOf(game, root) {
   });
 }
 
-/** Das Spiel aus `GAME`, Vorgabe ist die Demo. `CONTENT_DIR` und `WORLD_DIR` gehen vor, damit Tests ein eigenes Spiel laden können. Zu fremdem Inhalt passt der Code des Spiels nicht, er entfällt. Auch die Schicht (`over`) gehört nur zu den eigenen Ordnern. */
+/** Das Spiel aus `GAME`, Vorgabe ist die Demo. `CONTENT_DIR` und `WORLD_DIR` gehen vor, damit Tests ein eigenes Spiel laden können. Zu fremdem Inhalt passt der Code des Spiels nicht, er entfällt. Auch die Schicht (`over`) und die Kapitel gehören nur zu den eigenen Ordnern. */
 export function gameOf(env) {
   const game = gameNamed(env.GAME || "demo");
-  const { extras, blocks, over, ...data } = { ...game, content: env.CONTENT_DIR || game.content, world: env.WORLD_DIR || game.world };
-  return data.content === game.content && data.world === game.world ? { ...data, ...(over && { over }), ...(extras && { extras }), ...(extras && blocks && { blocks }) } : data;
+  const content = env.CONTENT_DIR || game.content, world = env.WORLD_DIR || game.world;
+  if (content === game.content && world === game.world) return game;
+  const own = ["extras", "blocks", "over", "chapters"];
+  return { ...Object.fromEntries(Object.entries(game).filter(([key]) => !own.includes(key))), content, world };
 }
 
-/** Was die Oberfläche vom Spiel nennt: `title` auf dem Titelbild, `page` im Browser-Tab, `help` über der Hilfe, `chapter` im Spielstand */
-export const namesOf = ({ id, title, page = `${title} in 3D`, help = "Hilfe", chapter = title }) => ({ id, title, page, help, chapter });
+/** Kennung und Name jedes Kapitels, das erste zuerst */
+export const chapterNames = (chapters) => chapters.map(gameNamed).map(({ id, title, chapter = title }) => ({ id, name: chapter }));
+
+/** Was die Oberfläche vom Spiel nennt: `title` auf dem Titelbild, `page` im Browser-Tab, `help` über der Hilfe, `chapter` im Spielstand, `chapters` nur bei einem durchgehenden Spiel */
+export const namesOf = ({ id, title, page = `${title} in 3D`, help = "Hilfe", chapter = title, chapters }) => ({ id, title, page, help, chapter, ...(chapters && { chapters: chapterNames(chapters) }) });
 
 /** Ein vorläufiges Spiel kommt nie in eine ausgelieferte Seite. Ruft vite.config.ts vor jedem Build. */
 export function refuseDraft({ id, draft }) {
