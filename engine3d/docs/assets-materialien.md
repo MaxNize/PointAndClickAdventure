@@ -66,6 +66,7 @@ Alle Töne gekalkter Räume stehen in `KALK` in `assets-src/kit/kalk.ts` und nir
 - `cladding` baut eine Wand als gleichmäßiges Netz mit Feldern von 25 cm. Nur wo Kalk abgeplatzt ist (`flakes`), wird das Netz fein, dahinter liegen Ziegel. Ein `plaster` mit Löchern über eine ganze Wand ergibt lange, dünne Dreiecke und fast dreimal so viele.
 - `limewash` bemalt sie: wolkig, in den Ecken dunkel, unten nass. `fresh` nimmt eine Stelle aus, die glatt und hell bleiben soll.
 - Pfeiler aus `stein` bekommen höchstens 0,1 `dirt`. Darüber wird der Kalkrand auf den kleinen Quadern zu einem Tupfenmuster.
+- **Kalkfahnen** sind ein eigenes Modell aus flachen Läufern (`kellerraum-kalk`), denn das Netz der Wand ist dafür zu grob. Es ruft `uneven` mit Länge und Saat der Wand auf und folgt so ihren Beulen.
 
 ### Flecken im Belag auf großem Glas
 

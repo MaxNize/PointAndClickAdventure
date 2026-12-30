@@ -20,9 +20,14 @@
       "drives": [
         { "do": "mood", "mood": "labor-stein", "ms": 900, "offMs": 900 },
         { "do": "light", "light": "stein", "ms": 900, "offMs": 900 },
-        { "do": "light", "light": "steinschein", "ms": 900, "offMs": 900 },
         { "do": "light", "light": "stein-fuell", "ms": 900, "offMs": 900 }
       ]
+    },
+    "stein-hand": {
+      "when": {
+        "all": [{ "flag": "zeit.s6w2" }, { "any": [{ "flag": "k3.r01.stein" }, { "flag": "k3.r01.licht" }] }]
+      },
+      "drives": [{ "do": "light", "light": "steinschein", "ms": 1800, "offMs": 900 }]
     },
     "abend": {
       "when": { "flag": "zeit.s6w2" },

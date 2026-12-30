@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "motions": {
-    "schlamm-1": { "type": "pose", "node": "pivot:schlamm-1", "a": {}, "b": { "y": -0.1 }, "hz": 1, "damping": 1 },
-    "schlamm-2": { "type": "pose", "node": "pivot:schlamm-2", "a": {}, "b": { "y": -0.12 }, "hz": 1, "damping": 1 },
-    "schlamm-3": { "type": "pose", "node": "pivot:schlamm-3", "a": {}, "b": { "y": -0.14 }, "hz": 1, "damping": 1 },
-    "schlamm-4": { "type": "pose", "node": "pivot:schlamm-4", "a": {}, "b": { "y": -0.13 }, "hz": 1, "damping": 1 },
+    "schlamm-1": { "type": "pose", "node": "pivot:schlamm-1", "a": {}, "b": { "y": -0.1 }, "hz": 0.5, "damping": 1 },
+    "schlamm-2": { "type": "pose", "node": "pivot:schlamm-2", "a": {}, "b": { "y": -0.12 }, "hz": 0.5, "damping": 1 },
+    "schlamm-3": { "type": "pose", "node": "pivot:schlamm-3", "a": {}, "b": { "y": -0.14 }, "hz": 0.5, "damping": 1 },
+    "schlamm-4": { "type": "pose", "node": "pivot:schlamm-4", "a": {}, "b": { "y": -0.13 }, "hz": 0.35, "damping": 1 },
     "griff-kupfer": { "type": "pose", "node": "pivot:griff-kupfer", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 },
     "griff-zinn": { "type": "pose", "node": "pivot:griff-zinn", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 },
     "griff-blei": { "type": "pose", "node": "pivot:griff-blei", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 },
