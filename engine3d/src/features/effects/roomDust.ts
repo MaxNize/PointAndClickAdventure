@@ -20,11 +20,12 @@ type Running = { source: DustSource; lights: Lamps; falling: Falling[]; clouds: 
 export type RoomDust = { /** Wolken im Durchgang „glow“, raumlokal */ readonly root: Group; /** Gibt zurück, ob dort etwas zu zeichnen ist */ update(time: number): boolean; dispose(): void };
 type Options = { stage: Pick<Stage, "lights" | "prepare">; room: Pick<StageRoom, "id" | "group" | "dissolves">; shading: Shading; /** Anteil der Teilchen je Stufe */ amount: number };
 
-const shown = (o: Object3D | null): boolean => !o || (o.visible && shown(o.parent)), belongs = (o: Object3D | null, to: Object3D): boolean => o !== null && (o === to || belongs(o.parent, to));
-/** Fläche unter einem Modell, auch die, auf der es steht. Einmal beim Aufbau, der Strahl geht durch den ganzen Raum. */
+/** Zu sehen, bis hinauf zu `top`, sonst bis zur Szene? */
+const shown = (o: Object3D | null, top: Object3D | null = null): boolean => !o || o === top || (o.visible && shown(o.parent, top)), belongs = (o: Object3D | null, to: Object3D): boolean => o !== null && (o === to || belongs(o.parent, to));
+/** Fläche unter einem Modell, auch die, auf der es steht. Einmal beim Aufbau, der Strahl geht durch den ganzen Raum. Nachgeladene Räume sind dabei noch ausgeblendet. */
 function floorUnder(root: Object3D, group: Group): number {
   const box = new Box3().setFromObject(root), ray = new Raycaster(box.getCenter(new Vector3()).setY(box.min.y + 0.05), new Vector3(0, -1, 0));
-  const hit = box.isEmpty() ? undefined : ray.intersectObject(group, true).find(({ object }) => shown(object) && !belongs(object, root));
+  const hit = box.isEmpty() ? undefined : ray.intersectObject(group, true).find(({ object }) => shown(object, group) && !belongs(object, root));
   return hit ? group.worldToLocal(hit.point).y : 0;
 }
 /** Diese Fassung eines Netzes hängt am Netz der Figur, das je nach Aussehen fehlt. */

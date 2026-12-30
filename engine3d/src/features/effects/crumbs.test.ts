@@ -22,11 +22,12 @@ const STAUB: DissolveStuff = { color: "#9a9186", dark: "#3b3630", cracks: { scal
 const SEC = 4, near = (found: number, wanted: number, what: string, by = 1e-5) => assert.ok(Math.abs(found - wanted) < by, `${what}: ${found} statt ${wanted}`);
 
 /** Kiste (Kante 1 m) auf einem Tisch (Platte bei 0,8 m) in einem verschobenen, gedrehten Raum. `f1` löst sie halb auf, `f2` ganz. */
-function crate({ entry = true, calm = (): boolean => false, perM2 = 100 } = {}) {
+function crate({ entry = true, calm = (): boolean => false, perM2 = 100, hidden = false } = {}) {
   const library = createLibrary(), group = new Group(), box = new Group(), mesh = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicNodeMaterial({ name: "mat:stein" })), table = new Mesh(new BoxGeometry(2, 0.1, 2), new MeshBasicNodeMaterial());
   group.position.set(5, 0, 2); group.rotation.y = 1; box.position.y = 1.3; table.position.y = 0.75; box.add(mesh); group.add(box, table); library.apply(box);
   const room = { id: "probe", parts: {}, dissolves: entry ? { kiste: { asset: "kiste", to: "staub", from: "oben", sec: SEC } } : {}, signals: entry ? Object.fromEntries([0.5, 1].map((share, i) => [`s${i}`, { when: { flag: `f${i + 1}` }, drives: [{ do: "dissolve", dissolve: "kiste", share }] }])) : {} } as unknown as Room3D;
   const look = { ...STAUB, dust: { ...STAUB.dust, perM2 } }, dissolves = createDissolves(room, new Map([["staub", look]]), { calm, base: group, node: () => undefined, asset: () => box, material: (name) => library.dissolving(name), changed() {} });
+  group.visible = !hidden;
   const lights = [new AmbientLight(0xffffff, 1)], dust = createRoomDust({ stage: { lights: () => lights, prepare() {} }, room: { id: "probe", group, dissolves }, shading: createShading(texture(new DepthTexture(4, 4))), amount: 1 });
   let time = 10;
   const sync = (flags: string[], snap = false) => dissolves.sync({ flags: new Set(flags), inventory: new Map() }, { snap });
@@ -95,10 +96,19 @@ test("FA-E-91: Flocken entstehen, wo die Front gerade ist, und fallen bis zur Fl
   assert.equal(all.length, 600);
   assert.ok(Math.min(...all.map((b) => b.y)) < 0.85, "am Ende unten");
   assert.equal(flakes()!.visible, true);
-  // Vom Tisch ist es kein weiter Weg: Läge der Boden bei 0, dauerte es länger
-  wait(longest(1, STAUB.dust) + 0.1);
+  // Die letzten lösen sich knapp über dem Tisch: Läge der Boden bei 0, fielen sie noch 0,8 m und wären länger da
+  wait(longest(0.2, STAUB.dust));
   assert.equal(flakes()!.visible, false);
   assert.ok(dust);
+});
+
+test("FA-E-91: Auch in einem nachgeladenen Raum, der beim Aufbau noch ausgeblendet ist, endet der Fall auf dem Tisch", () => {
+  const { sync, wait, births, flakes, group } = crate({ hidden: true });
+  group.visible = true;
+  sync(["f2"]); wait(SEC * 1.05);
+  assert.equal(births().length, 600);
+  wait(longest(0.2, STAUB.dust));
+  assert.equal(flakes()!.visible, false, "Der Weg endet bei 0,8 m, nicht am Boden darunter");
 });
 
 test("FA-E-91: Hält die Front auf halbem Weg, setzt sich der Staub trotzdem", () => {
