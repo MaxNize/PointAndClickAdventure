@@ -182,6 +182,10 @@
     "s3w17-scherben": { "drives": [{ "do": "show", "node": "part:lampe-scherben" }] },
     "s3w17-lampe-gold": { "drives": [{ "do": "show", "node": "part:lampe-golden" }] },
     "s4w20-handschuh": { "drives": [{ "do": "show", "node": "part:handschuh-links" }] },
-    "s4w20-brief": { "drives": [{ "do": "show", "node": "part:zimmer-brief" }] }
+    "s4w20-brief": { "drives": [{ "do": "show", "node": "part:zimmer-brief" }] },
+    "s4w2-kiste": { "drives": [{ "do": "show", "node": "part:zimmer-kiste" }] },
+    "kiste-unterm-bett": { "drives": [{ "do": "show", "node": "part:kiste-unterm-bett" }] },
+    "s4w20-karte": { "drives": [{ "do": "show", "node": "part:karte" }] },
+    "s4w20-notenzettel": { "drives": [{ "do": "show", "node": "part:notenzettel" }] }
   }
 }
