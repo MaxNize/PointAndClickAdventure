@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-blick",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Von hier sieht die Akademie aus wie ein Haus, in dem jemand Licht angelassen hat."
+    }
+  ]
+}

@@ -4,6 +4,7 @@
   "steps": [
     { "type": "setFlag", "flag": "k3.r01.eisen" },
     { "type": "setFlag", "flag": "k3.r01.geloest" },
+    { "type": "wait", "ms": 1400 },
     { "type": "say", "text": "Eisen. Das Becken läuft leer, bis auf den Grund." },
     { "type": "say", "text": "Unten liegt ein Heft. Und noch eins. Man liest kein Wort." },
     {

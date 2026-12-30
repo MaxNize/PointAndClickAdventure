@@ -114,12 +114,7 @@
           {
             "type": "if",
             "cond": { "flag": "k3.r03.geloest" },
-            "then": [
-              {
-                "type": "say",
-                "text": "Von hier sieht die Akademie aus wie ein Haus, in dem jemand Licht angelassen hat."
-              }
-            ],
+            "then": [{ "type": "startCutscene", "cutscene": "k3-r03-blick" }],
             "else": [
               {
                 "type": "if",

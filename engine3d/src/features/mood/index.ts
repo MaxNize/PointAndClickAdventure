@@ -31,6 +31,7 @@ const mood: Feature = ({ stage, host, pipeline, view, events }) => {
       holdSoul(grading); // Seelenfarben behalten ihren Ton, nur die neuen Figuren lesen das
       view.sway = grading.sway;
       view.light = picture.exposure;
+      view.graded = grading.exposure;
       controls.bloomStrength.value = picture.bloom;
       controls.vignette.value = picture.vignette;
       controls.aoStrength.value = picture.occlusion;
