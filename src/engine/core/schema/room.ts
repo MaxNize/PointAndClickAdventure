@@ -20,6 +20,8 @@ const hotspot = z.strictObject({
   visibleIf: condition.optional(),
   walkTo: position,
   facing: facing.optional(),
+  /** „Ansehen“ geht von dort, wo die Spielfigur steht (FA-E-89). */
+  lookFromAfar: z.boolean().optional(),
   exit: z
     .strictObject({ room: id, spawn: id, if: condition.optional(), else: effectList.optional() })
     .optional(),
@@ -32,6 +34,8 @@ const itemPlacement = z.strictObject({
   x: z.number(),
   y: z.number(),
   walkTo: position,
+  /** „Ansehen“ geht von dort, wo die Spielfigur steht (FA-E-89). */
+  lookFromAfar: z.boolean().optional(),
   visibleIf: condition.optional(),
   verbs: z.strictObject({ look: effectList.optional(), ...optionalVerbs }).optional(),
 });
@@ -44,6 +48,8 @@ const characterPlacement = z.strictObject({
   /** Ruheplatz (FA-E-51): Hier sitzt sie, `x`/`y` ist die Mitte der Sitzfläche. Seine Maße stehen in `world3d` unter `rests`. */
   rest: id.optional(),
   walkTo: position,
+  /** „Ansehen“ geht von dort, wo die Spielfigur steht (FA-E-89). */
+  lookFromAfar: z.boolean().optional(),
   visibleIf: condition.optional(),
   verbs,
   give: itemEffects.optional(),
