@@ -11,7 +11,7 @@ import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs"
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { gameNamed } from "../../tools/lib/games.mjs";
 import { readWays } from "../../tools/lib/ways.mjs";
-import { placeOfStart, setBeginning } from "../app/beginning.ts";
+import { placeOfStart, setBeginning, startsAnew } from "../app/beginning.ts";
 import { fitState } from "../app/saving/fit.ts";
 import { readRecord } from "../app/saving/record.ts";
 import { recordOf } from "../app/saving/testing.ts";
@@ -38,12 +38,12 @@ export function fullWays(chapter: number): FullWay[] {
   return [{ name: "Lösungsweg", steps: json(`${id}/content/walkthrough.json`).steps }, ...own.filter(({ way }) => !way.from && way.expect.ended).map(({ name, way }) => ({ name, steps: way.steps }))];
 }
 
-/** Beginnt ein Kapitel mit `from` oder ohne ihn das Spiel und wartet auf Ruhe. Das ist kein Fortsetzen: `onEnter` des Startraums läuft. */
+/** Beginnt ein Kapitel mit `from` oder ohne ihn das Spiel und wartet auf Ruhe. Der Anfang trägt `opens` (`carryOver`), deshalb läuft `onEnter` des Startraums. */
 export function begin(from: SavedState | undefined, errors: string[]): Runtime {
   const { content } = chain, runtime = createRuntime(content, placeOfStart(content, from ? { saved: from } : {}));
   runtime.events.on("error", (e) => errors.push(`${e.code} ${e.message}`));
   if (from) setBeginning(runtime, { flags: [], items: [], saved: from }, undefined);
-  runtime.start();
+  if (startsAnew(from ? { saved: from, opens: true } : {})) runtime.start();
   if (!settle(runtime, DEFAULTS)) errors.push("Der Startraum kommt nicht zur Ruhe");
   return runtime;
 }
@@ -65,8 +65,8 @@ export function play(steps: readonly Step[], from: SavedState | undefined, after
 export function carryOver(end: SavedState): SavedState {
   const next = nextStart(chain.content, chapters, end);
   assert.ok(next?.ok, next && !next.ok ? next.error.message : "kein nächstes Kapitel");
-  const record = readRecord(JSON.stringify({ ...recordOf(next.state), game: "gesamt" }), "gesamt");
-  assert.ok(record.ok);
+  const record = readRecord(JSON.stringify({ ...recordOf(next.state), game: "gesamt", opens: true }), "gesamt");
+  assert.ok(record.ok && record.record.opens);
   const fitted = fitState(chain.content, record.record.state);
   assert.ok(fitted.ok);
   return fitted.state;

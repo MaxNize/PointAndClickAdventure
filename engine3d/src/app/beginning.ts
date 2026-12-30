@@ -24,5 +24,5 @@ export function setBeginning(runtime: Pick<Runtime, "runEffects" | "state" | "ev
   ]);
 }
 
-/** `onEnter` läuft nur am Anfang des Spiels: Ein Spielstand hat ihn hinter sich, ein Raum aus der Adresse beginnt in Ruhe. */
-export const startsAnew = ({ room, saved }: Pick<GameOptions, "room" | "saved">): boolean => !room && !saved;
+/** `onEnter` läuft nur am Anfang des Spiels und eines Kapitels (`opens`): Jeder andere Spielstand hat ihn hinter sich, ein Raum aus der Adresse beginnt in Ruhe. */
+export const startsAnew = ({ room, saved, opens }: Pick<GameOptions, "room" | "saved" | "opens">): boolean => !room && (!saved || opens === true);

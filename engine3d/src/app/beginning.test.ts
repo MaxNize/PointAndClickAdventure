@@ -29,6 +29,7 @@ test("FA-E-57: Mit einem Spielstand steht genau dieser, ohne den Anfang der Schi
   const options = { ...readGameOptions(""), saved }, runtime = createRuntime(content, placeOfStart(content, options));
   setBeginning(runtime, options, layer);
   assert.equal(startsAnew(options), false);
+  assert.equal(startsAnew({ ...options, opens: true }), true, "Kapitelanfang (FA-E-94)");
   assert.deepEqual(toSavedState(runtime.state), saved);
   assert.deepEqual([startsAnew(readGameOptions("")), startsAnew(readGameOptions("?room=zimmer"))], [true, false]);
 });
