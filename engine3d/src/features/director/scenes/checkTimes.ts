@@ -56,11 +56,11 @@ export function effectLists(value: unknown): Effect[][] {
 export const effectSources = ({ rooms, dialogs, cutscenes, items, counters, scales, clocks, boards, rounds, timings, epilogs }: Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "items"> & LaterContent): unknown[] =>
   [...dialogs.values(), ...cutscenes.values(), ...[rooms, items, counters, scales, clocks, boards, rounds, timings, epilogs].flatMap((files) => [...files.values()].map(({ def }) => def))];
 
-/** Sanduhren, die ein Gespräch oder eine Sequenz startet, auch in Gesprächen und Sequenzen darin */
-const clocksIn = (value: unknown, content: Pick<ContentIndex, "dialogs" | "cutscenes">, seen = new Set<unknown>()): Effect[] =>
+/** Sanduhren, die ein Gespräch oder eine Sequenz startet, auch in Gesprächen und Sequenzen darin und nach einem Epilog */
+const clocksIn = (value: unknown, content: Pick<ContentIndex, "dialogs" | "cutscenes" | "epilogs">, seen = new Set<unknown>()): Effect[] =>
   effectLists(value).flat().flatMap((e) => {
     if (e.type === "startClock") return [e];
-    const inner = e.type === "startDialog" ? content.dialogs.get(e.dialog) : e.type === "startCutscene" ? content.cutscenes.get(e.cutscene) : undefined;
+    const inner = e.type === "startDialog" ? content.dialogs.get(e.dialog) : e.type === "startCutscene" ? content.cutscenes.get(e.cutscene) : e.type === "startEpilog" ? content.epilogs.get(e.epilog)?.def.after : undefined;
     return !inner || seen.has(inner) ? [] : clocksIn(inner, content, seen.add(inner));
   });
 /**
