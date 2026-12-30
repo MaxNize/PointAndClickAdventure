@@ -13,8 +13,6 @@
       "cond": { "not": { "hasItem": "klaerwasser" } },
       "then": [{ "type": "addItem", "item": "klaerwasser" }]
     },
-    { "type": "say", "text": "Nicht abgeschlossen. Seit zwei Wochen wird hier abends nichts mehr." },
-    { "type": "say", "text": "Oben hält er Vorlesung. Man hört ihn durch zwei Stockwerke. Siebenfach verbessert." },
     { "type": "say", "text": "Dunkel. Es riecht nach nichts, und davon viel." },
     { "type": "say", "text": "Er hat mir vier Sätze über das Incendium gegeben. Irgendwo liegt der Rest." }
   ]

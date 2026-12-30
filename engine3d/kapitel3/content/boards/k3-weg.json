@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-weg",
+  "rule": "plan",
+  "go": "Losgehen.",
+  "pieces": {
+    "dominae": {
+      "text": "Dominae",
+      "if": { "flag": "rettung.dominae" },
+      "refused": "Digga, da muss man leise sein. Ich und leise? Gib mir einen Flur mit Publikum."
+    },
+    "placere": {
+      "text": "Placere",
+      "if": { "flag": "rettung.placere" },
+      "refused": "Da steht ja keiner. Wem soll ich denn da schmeicheln?"
+    },
+    "plus": {
+      "text": "Plus",
+      "if": { "flag": "rettung.plus" },
+      "refused": "Verzeih, dort ist es feucht. Mein Name wirkt nur, wo man ihn hört."
+    },
+    "honor": {
+      "text": "Honor",
+      "if": { "flag": "rettung.honor" },
+      "refused": "Da gibt es Abzug. Gib mir etwas mit einem Schloss."
+    },
+    "semper": {
+      "text": "Semper",
+      "if": { "flag": "rettung.semper" },
+      "refused": "Das können wir nicht. Türen können wir."
+    },
+    "gloria": {
+      "text": "Gloria",
+      "if": { "flag": "rettung.gloria" },
+      "refused": "Ich! … Was war das für eine Stelle? Nein. Lieber die Tür."
+    },
+    "venia": {
+      "text": "Venia",
+      "if": { "flag": "rettung.venia" },
+      "refused": "Entschuldigung, da kenne ich mich nicht aus. Hinten, bei den Kisten, schon."
+    },
+    "fortuna": {
+      "text": "Fortuna",
+      "if": { "flag": "rettung.fortuna" },
+      "refused": "Wetten, das geht schief? Den Lieferweg, den kenne ich."
+    },
+    "salus": {
+      "text": "Salus",
+      "if": { "flag": "rettung.salus" },
+      "refused": "Da kriegt man ja nichts zu essen. Ich weiß, wo die Küche ihre Ware holt."
+    }
+  },
+  "places": [
+    { "id": "flur", "accepts": ["dominae", "placere", "plus"], "text": "Wohnflur" },
+    { "id": "keller", "accepts": ["honor", "semper", "gloria"], "text": "Keller" },
+    { "id": "ausgang", "accepts": ["venia", "fortuna", "salus"], "text": "Ausgang" }
+  ],
+  "taken": {
+    "flur": [{ "type": "setFlag", "flag": "k3.r03.s1.hilfe" }],
+    "keller": [{ "type": "setFlag", "flag": "k3.r03.s2.hilfe" }],
+    "ausgang": [{ "type": "setFlag", "flag": "k3.r03.s3.hilfe" }]
+  },
+  "empty": {
+    "flur": [{ "type": "setFlag", "flag": "k3.r03.s1.umweg" }],
+    "keller": [{ "type": "setFlag", "flag": "k3.r03.s2.umweg" }],
+    "ausgang": [{ "type": "setFlag", "flag": "k3.r03.s3.umweg" }]
+  }
+}

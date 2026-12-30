@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-neu",
+  "steps": [
+    { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.neu-2" },
+      "then": [{ "type": "say", "text": "Nische: hinein. Wind: abbiegen. Beides nicht: Licht." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r03.neu-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r03.neu-2" },
+            { "type": "say", "text": "Erst sehen, dann hören, dann laufen." }
+          ],
+          "else": [{ "type": "setFlag", "flag": "k3.r03.neu-1" }, { "type": "say", "text": "Noch einmal, ab hier." }]
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,107 @@
 {
   "schemaVersion": 1,
-  "passages": { "halle": { "how": "blende", "ms": 900 }, "kellerfluegel": { "how": "blende", "ms": 900 } },
+  "passages": { "halle": { "how": "blende", "ms": 900 }, "rampe": { "how": "schnitt" } },
   "assets": [
     {
       "id": "korridor-fackel",
-      "at": [1250, 112],
+      "at": [1794, 90],
       "elevation": 1.5,
-      "grey": [{ "box": [0.12, 0.5, 0.12], "at": [0, 0.25, 0], "part": "k3-fackel", "color": "#ff9a3c" }]
+      "grey": [
+        {
+          "box": [0.12, 0.5, 0.12],
+          "at": [0, 0.25, 0],
+          "hotspot": "hotspot-fackel",
+          "part": "k3-fackel",
+          "color": "#ff9a3c"
+        }
+      ]
+    },
+    {
+      "id": "korridor-karte",
+      "at": [2188, 80],
+      "elevation": 1.35,
+      "grey": [
+        {
+          "box": [0.4, 0.3, 0.03],
+          "at": [0, 0.15, 0],
+          "hotspot": "hotspot-karte",
+          "part": "k3-nacht",
+          "color": "#d9c9a0"
+        }
+      ]
+    },
+    {
+      "id": "korridor-nische",
+      "at": [1006, 80],
+      "grey": [
+        {
+          "box": [0.7, 2, 0.1],
+          "at": [0, 1.0, 0],
+          "hotspot": "hotspot-nische",
+          "part": "k3-nacht",
+          "color": "#17141c"
+        }
+      ]
+    },
+    {
+      "id": "korridor-riegel",
+      "at": [1991, 12],
+      "elevation": 1.2,
+      "grey": [
+        {
+          "box": [0.25, 0.3, 0.08],
+          "at": [0, 0.15, 0],
+          "hotspot": "hotspot-fenster",
+          "part": "k3-nacht",
+          "color": "#a08a5c"
+        }
+      ]
+    },
+    {
+      "id": "korridor-bild",
+      "at": [1850, 12],
+      "elevation": 1.5,
+      "grey": [
+        {
+          "box": [0.26, 0.36, 0.04],
+          "at": [0, 0.18, 0],
+          "hotspot": "hotspot-bild",
+          "part": "k3-nacht",
+          "color": "#6e5a48"
+        }
+      ]
+    },
+    {
+      "id": "korridor-eimer",
+      "at": [1850, 140],
+      "grey": [
+        {
+          "box": [0.32, 0.34, 0.32],
+          "at": [0, 0.17, 0],
+          "hotspot": "hotspot-eimer",
+          "part": "k3-nacht",
+          "color": "#7d8288"
+        }
+      ]
+    },
+    {
+      "id": "korridor-fenster-offen",
+      "at": [1960, 60],
+      "elevation": 1.0,
+      "grey": [{ "box": [0.06, 1.2, 0.5], "at": [0, 0.6, 0], "part": "k3-fenster-offen", "color": "#8fa3b8" }]
     }
   ],
-  "hotspots": {},
-  "parts": { "k3-fackel": { "drives": [{ "do": "show", "node": "part:k3-fackel" }] } }
+  "hotspots": {
+    "hotspot-karte": { "node": "hotspot:hotspot-karte" },
+    "hotspot-fackel": { "node": "hotspot:hotspot-fackel" },
+    "hotspot-nische": { "node": "hotspot:hotspot-nische" },
+    "hotspot-fenster": { "node": "hotspot:hotspot-fenster" },
+    "hotspot-bild": { "node": "hotspot:hotspot-bild" },
+    "hotspot-eimer": { "node": "hotspot:hotspot-eimer" }
+  },
+  "parts": {
+    "k3-fackel": { "drives": [{ "do": "show", "node": "part:k3-fackel" }] },
+    "k3-nacht": { "drives": [{ "do": "show", "node": "part:k3-nacht" }] },
+    "k3-fenster-offen": { "drives": [{ "do": "show", "node": "part:k3-fenster-offen" }] }
+  }
 }

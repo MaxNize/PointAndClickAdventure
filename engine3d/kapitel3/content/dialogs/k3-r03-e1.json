@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-e1",
+  "start": "nah-1",
+  "nodes": {
+    "nah-1": {
+      "lines": [{ "speaker": "vita", "text": "Schritte. Noch weit." }],
+      "options": [
+        {
+          "id": "nische",
+          "text": "In die Nische.",
+          "effects": [{ "type": "setFlag", "flag": "k3.r03.e1.fertig" }],
+          "end": true
+        },
+        {
+          "id": "seite",
+          "text": "In den Seitengang.",
+          "effects": [{ "type": "say", "text": "Eine Wand. Der Gang hört einfach auf." }],
+          "next": "nah-2"
+        },
+        {
+          "id": "licht",
+          "text": "Den Leuchtstein heben.",
+          "if": { "flag": "k3.r03.licht" },
+          "effects": [{ "type": "say", "text": "Licht! Da vorn ist jemand!", "speaker": "zweite-wache-am-incendium" }],
+          "next": "nah-2"
+        },
+        {
+          "id": "licht-matt",
+          "text": "Den Leuchtstein heben.",
+          "if": { "not": { "flag": "k3.r03.licht" } },
+          "effects": [{ "type": "say", "text": "Er glimmt nur. Damit könnte ich ihm höchstens etwas vorlesen." }],
+          "next": "nah-2"
+        },
+        {
+          "id": "horchen",
+          "text": "Horchen.",
+          "if": { "not": { "flag": "k3.r03.e1.gehorcht" } },
+          "effects": [
+            { "type": "say", "text": "Die Wand hat eine Nische. Kein Wind im Gang daneben." },
+            { "type": "setFlag", "flag": "k3.r03.e1.gehorcht" }
+          ],
+          "next": "nah-2"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "all": [{ "hasItem": "splitter" }, { "flag": "k3.r03.neu-1" }] },
+          "effects": [{ "type": "setFlag", "flag": "k3.splitter.jetzt" }],
+          "end": true
+        }
+      ]
+    },
+    "nah-2": {
+      "lines": [{ "speaker": "vita", "text": "Schritte. An der Ecke." }],
+      "effects": [{ "type": "walkTo", "x": 1950, "y": 420, "character": "zweite-wache-am-incendium" }],
+      "options": [
+        {
+          "id": "nische",
+          "text": "In die Nische.",
+          "effects": [{ "type": "setFlag", "flag": "k3.r03.e1.fertig" }],
+          "end": true
+        },
+        {
+          "id": "seite",
+          "text": "In den Seitengang.",
+          "effects": [{ "type": "say", "text": "Eine Wand. Der Gang hört einfach auf." }],
+          "next": "nah-3"
+        },
+        {
+          "id": "licht",
+          "text": "Den Leuchtstein heben.",
+          "if": { "flag": "k3.r03.licht" },
+          "effects": [{ "type": "say", "text": "Licht! Da vorn ist jemand!", "speaker": "zweite-wache-am-incendium" }],
+          "next": "nah-3"
+        },
+        {
+          "id": "licht-matt",
+          "text": "Den Leuchtstein heben.",
+          "if": { "not": { "flag": "k3.r03.licht" } },
+          "effects": [{ "type": "say", "text": "Er glimmt nur. Damit könnte ich ihm höchstens etwas vorlesen." }],
+          "next": "nah-3"
+        },
+        {
+          "id": "horchen",
+          "text": "Horchen.",
+          "if": { "not": { "flag": "k3.r03.e1.gehorcht" } },
+          "effects": [
+            { "type": "say", "text": "Die Wand hat eine Nische. Kein Wind im Gang daneben." },
+            { "type": "setFlag", "flag": "k3.r03.e1.gehorcht" }
+          ],
+          "next": "nah-3"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "all": [{ "hasItem": "splitter" }, { "flag": "k3.r03.neu-1" }] },
+          "effects": [{ "type": "setFlag", "flag": "k3.splitter.jetzt" }],
+          "end": true
+        }
+      ]
+    },
+    "nah-3": {
+      "lines": [{ "speaker": "vita", "text": "Schritte. Man hört das Leder." }],
+      "effects": [{ "type": "walkTo", "x": 1680, "y": 440, "character": "zweite-wache-am-incendium" }],
+      "options": [
+        {
+          "id": "nische",
+          "text": "In die Nische.",
+          "effects": [{ "type": "setFlag", "flag": "k3.r03.e1.fertig" }],
+          "end": true
+        },
+        {
+          "id": "seite",
+          "text": "In den Seitengang.",
+          "effects": [{ "type": "say", "text": "Eine Wand. Der Gang hört einfach auf." }],
+          "end": true
+        },
+        {
+          "id": "licht",
+          "text": "Den Leuchtstein heben.",
+          "if": { "flag": "k3.r03.licht" },
+          "effects": [{ "type": "say", "text": "Licht! Da vorn ist jemand!", "speaker": "zweite-wache-am-incendium" }],
+          "end": true
+        },
+        {
+          "id": "licht-matt",
+          "text": "Den Leuchtstein heben.",
+          "if": { "not": { "flag": "k3.r03.licht" } },
+          "effects": [{ "type": "say", "text": "Er glimmt nur. Damit könnte ich ihm höchstens etwas vorlesen." }],
+          "end": true
+        },
+        {
+          "id": "horchen",
+          "text": "Horchen.",
+          "if": { "not": { "flag": "k3.r03.e1.gehorcht" } },
+          "effects": [
+            { "type": "say", "text": "Die Wand hat eine Nische. Kein Wind im Gang daneben." },
+            { "type": "setFlag", "flag": "k3.r03.e1.gehorcht" }
+          ],
+          "end": true
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "all": [{ "hasItem": "splitter" }, { "flag": "k3.r03.neu-1" }] },
+          "effects": [{ "type": "setFlag", "flag": "k3.splitter.jetzt" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

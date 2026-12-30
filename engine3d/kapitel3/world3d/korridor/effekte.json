@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "k3-schwarz": {
+      "when": { "flag": "k3.r03.schwarz" },
+      "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 600 }]
+    }
+  }
+}

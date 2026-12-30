@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-s3",
+  "steps": [
+    { "type": "face", "facing": "right" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.s3.hilfe" },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.venia.ausgang" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Entschuldigung, da lang. Nein. Keine Entschuldigung. Da lang.",
+              "speaker": "venia-argilla-armes-maedchen"
+            },
+            { "type": "say", "text": "Woher kennst du den Weg?", "speaker": "vita" },
+            {
+              "type": "say",
+              "text": "Ich bin so hereingekommen. Vorn war nur für die mit Koffer.",
+              "speaker": "venia-argilla-armes-maedchen"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.fortuna.ausgang" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Wetten, du bist draußen, bevor die Wache gähnt? Diesmal zahle ich.",
+              "speaker": "fortuna-cuprum-schueler-mit-schulden"
+            },
+            { "type": "say", "text": "Und wenn ich gewinne?", "speaker": "vita" },
+            {
+              "type": "say",
+              "text": "Dann kommst du zurück und holst es dir ab. Das ist der Trick.",
+              "speaker": "fortuna-cuprum-schueler-mit-schulden"
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.salus.ausgang" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Hast du schon gegessen? Hier, für unterwegs. Und jetzt da hinten raus.",
+              "speaker": "salus-herba-schueler-mit-kranker-mutter"
+            },
+            { "type": "say", "text": "Brot, noch warm. Und ein Zweig Thymian, für alle Fälle." }
+          ]
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "rettung.fortuna" } },
+          "then": [
+            { "type": "say", "text": "Wohin gehst du?", "speaker": "fortuna-cuprum-schueler-mit-schulden" },
+            { "type": "say", "text": "Der echte hätte gewettet, wohin." }
+          ],
+          "else": [{ "type": "say", "text": "Niemand da. Dann eben mit Worten." }]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.s3.hilfe" },
+      "then": [{ "type": "startCutscene", "cutscene": "k3-r03-draussen" }]
+    }
+  ]
+}
