@@ -35,11 +35,14 @@ const DEEP: Readonly<Record<string, readonly [fine: number, broad: number, washe
 const hanging = (part: string, y: number): number => (part === "schal" ? smooth(1.405, 1.37, y) : 0), LOOSE = 0.86;
 /** Rund um die Naht am Armloch liegt der Ärmel auf dem Kittel. Was Strahlen dort als Tiefe messen, ist nur das Tuch darunter: So dunkel wie hier wird es höchstens */
 const SEAM = 0.78, SEWN = ["mantel", "aermel", "revers"];
+/** Unter der Achsel des freien Arms verdeckt der hängende Arm das Tuch. Zu sehen ist es nur, wenn er ihn hebt, und dann liegt es offen */
+const ARMPIT = 0.66;
+const bared = (sleeve: boolean, x: number, y: number, seam: number): number => (x < 0 ? 0 : sleeve ? smooth(0.158, 0.132, x) * smooth(1.13, 1.22, y) : seam);
 export function seamLight(part: Pick<FreshPart, "name" | "position">, i: number, light: number): number {
   if (part.name === "schal") return light + hanging(part.name, part.position[i * 3 + 1]!) * Math.max(0, LOOSE * (0.6 + 0.4 * light) - light);
   if (!SEWN.includes(part.name)) return light;
-  const [x, y, z] = part.position.subarray(i * 3, i * 3 + 3) as unknown as [number, number, number], near = smooth(1.75, 1.15, holeShare(Math.atan2(x, z), y)) * smooth(1.285, 1.32, y);
-  return light + near * Math.max(0, SEAM - light);
+  const [x, y, z] = part.position.subarray(i * 3, i * 3 + 3) as unknown as [number, number, number], seam = smooth(1.75, 1.15, holeShare(Math.atan2(x, z), y)), near = seam * smooth(1.285, 1.32, y);
+  return light + Math.max(near * Math.max(0, SEAM - light), bared(part.name === "aermel", x, y, seam) * Math.max(0, ARMPIT - light));
 }
 /** Faktor auf die gemalte Verdeckung je Punkt. Den Abrieb trägt die Funktion gleich in das Teil ein. */
 export function foldLight(part: FreshPart): Float32Array | undefined {

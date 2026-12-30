@@ -17,6 +17,7 @@ import { foldLight, seamLight } from "./folds.ts";
 import { withFreeHand } from "./freehand.ts";
 import { freshParts } from "./parts.ts";
 import { withPocketHand } from "./pockethand.ts";
+import { withShoulder } from "./shoulder.ts";
 
 const SOUL = "#d6f5ea", ID = "iuvare-sal-professor-alchemie";
 type Look = NetLook & { parts: readonly string[]; stoff?: string };
@@ -42,7 +43,7 @@ const SMILES = ["daumen-hoch", "winken"];
 
 const { delivery, changes } = readAdopted(ID, new URL("./", import.meta.url));
 const plan = await planFigure(delivery, changes);
-const source = withFreeHand(withPocketHand(withSmile(plan.source))), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
+const source = withShoulder(withFreeHand(withPocketHand(withSmile(plan.source)))), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
 for (const name of ["haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, parts: net.parts.filter((name) => parts.has(name)), ...(net.parts.includes("gesicht") ? {} : { castShadow: false }), ...(net.darkOnly ? { color: SOUL } : {}) }));
 const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), open = occlusion({ parts }, free);
