@@ -43,3 +43,15 @@ Dauer, Deckung und Farbe sind fest, es gibt genau einen Look.
 | Jedes Flag darin setzt der Inhalt irgendwo | `room3d.flag-never` |
 
 Die Prüfung probiert dafür alle Belegungen durch, bei zusammen mehr als 12 Flags und Gegenständen meldet sie `shade.conflict`.
+
+## Einsatz in Kapitel 2
+
+| Raum | Wer | Ende |
+|---|---|---|
+| `krankenfluegel` | Vita | Licht. In `r02-verscheucht` fällt das Flag vor dem ersten Satz, sonst sähe man das Ende nicht, weil das Bild danach schwarz wird |
+| `wachgang` | Vita, nur in der Nacht des Wachwechsels. `k2.r05.getarnt` fällt nie weg | Licht, im schwarzen Bild vor dem Schluss |
+| `kellerfluegel` | Vita und Regina zugleich | Licht, im schwarzen Bild |
+| `halle` | Vita | Licht am Ende des Gesprächs |
+| `halle` | Fides | Angst, sobald seine Hand groß im Bild ist (`k2.r09.hell-2`), und beim Splitter. Beruhigt er sich, ist er wieder verborgen. Sonst Licht am Ende |
+
+`kapitel2Tinktur.test.ts` spielt alle Wege durch und vergleicht mit dem Baustein. Wer ein neues Flag für die Tinktur einführt, ergänzt dort den Weg.
