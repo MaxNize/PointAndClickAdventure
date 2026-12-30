@@ -22,7 +22,7 @@ export type DissolveRun = {
   /** Nur mit Richtung und nur für Netze mit `arm`: Arme gehen von ihrem Ende her, sonst schwebte es bei einem gehobenen Arm noch allein in der Luft. Gilt gespiegelt für beide Seiten. */ readonly limb: Limb;
   /** Weg der ersten und der letzten Stelle (m) */ start: number; end: number;
 };
-export type DissolveState = { readonly run: DissolveRun; /** Vom Netz in die Achsen der Ruhelage, in Metern. Bei Figuren ist das die Bindehaltung. */ readonly toRest: Matrix4; /** Das Netz ist ein Arm (world/dissolveParts.ts teilt Figuren so auf) */ readonly arm: boolean };
+export type DissolveState = { readonly run: DissolveRun; /** Vom Netz in die Achsen der Ruhelage, in Metern. Bei Figuren ist das die Bindehaltung. */ readonly toRest: Matrix4; /** Das Netz ist ein Arm (world/dissolveParts.ts teilt Figuren so auf) */ readonly arm: boolean; /** So weit ist die Front seit dem Bild davor gelaufen (m), 0, sobald sie steht */ stride: number };
 
 export function createDissolve(look: DissolveLook, from: { origins: readonly Vector3[] } | { axis: Vector4 }): DissolveRun {
   const points = "origins" in from ? from.origins : [];
@@ -45,18 +45,25 @@ export function wayOf({ axis, origins, limb: { tip, up } }: DissolveRun, at: Vec
   return arm ? Math.min(line, (Math.abs(at.x) - tip.x) * up.x + (at.y - tip.y) * up.y + (at.z - tip.z) * up.z) : line;
 }
 
-const NOTHING: DissolveState = { run: createDissolve({ color: "#808080", dark: "#404040", cracks: { scale: 1, ahead: 0 }, edge: { width: 0.01, ragged: 0, plates: 0 } }, { origins: [] }), toRest: new Matrix4(), arm: false };
+/** Marke im Band um die laufende Front, in w der Bewegung: Dort steht im nächsten Bild vielleicht nichts mehr (render/uncovered.ts). Sonst steht dort die Deckkraft 1. Flocken und Schnee mischen mit Deckkraft 0 und lassen w stehen, jedes Teilchen Staub in der Luft zählt 1 dazu: So weit unter 0 übersteht die Marke viele davon. */
+export const FRONT_MARK = -64;
+
+const NOTHING: DissolveState = { run: createDissolve({ color: "#808080", dark: "#404040", cracks: { scale: 1, ahead: 0 }, edge: { width: 0.01, ragged: 0, plates: 0 } }, { origins: [] }), toRest: new Matrix4(), arm: false, stride: 0 };
 const states = new Map<number, DissolveState>();
 let next = 1;
 /** Für Netze ohne Eintrag: heil */
 export const readDissolve = (object: Object3D | null): DissolveState => states.get(object?.userData.dissolve as number) ?? NOTHING;
 /** Schreibt den Stand ans Netz, daran erkennt der Schatten, ob sich etwas bewegt (render/casters.ts). Nach jeder Änderung am Lauf. */
-export function showGone(mesh: Object3D): void { const { level, fade } = readDissolve(mesh).run; mesh.userData.gone = level + 1 - fade; }
+export function showGone(mesh: Object3D): void {
+  const state = readDissolve(mesh), { run } = state, before = (mesh.userData.gone as number | undefined) ?? 0;
+  mesh.userData.gone = run.level + 1 - run.fade;
+  state.stride = run.level > 0 ? Math.max(0, (mesh.userData.gone - before) * path(run).long) : 0;
+}
 /** Merkt ein Netz vor. Ergebnis: Rückweg. */
 export function markDissolve(mesh: Object3D, run: DissolveRun, toRest: Matrix4, arm = false): () => void {
   const key = next++;
-  states.set(key, { run, toRest, arm });
+  states.set(key, { run, toRest, arm, stride: 0 });
   mesh.userData.dissolve = key;
-  showGone(mesh);
+  mesh.userData.gone = run.level + 1 - run.fade; // kein Schritt: Vorher war hier nichts
   return () => { states.delete(key); delete mesh.userData.dissolve; delete mesh.userData.gone; };
 }

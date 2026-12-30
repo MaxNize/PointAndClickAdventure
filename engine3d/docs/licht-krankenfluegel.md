@@ -45,3 +45,5 @@ Nachts gibt es nur eine Öllampe. `lampenstrahl` (mit Schatten) und `lampenschei
 | `schreibtisch` | nahe Ansicht an Schreibtisch und Lampe |
 | `plakette` | nahe Ansicht der Plakette an Bett 6. Ihr Laufziel liegt abseits der anderen, sonst führe die Kamera bei jedem Klick an Bett 6 dorthin |
 | `bett-redire` | Gespräche an Bett 6. Die Szene `r08-geloest` rückt von dort in 8 s 25 cm näher |
+
+Wird Vita beim Lauschen verscheucht (`r02-verscheucht`), wechselt sie den Platz unter Schwarz (`k2.r02.schwarz` in `effekte.json`).

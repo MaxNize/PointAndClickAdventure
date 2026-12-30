@@ -1,6 +1,6 @@
 // Auflösen im Browser: `npm run e2e:aufloesen`, mit `-- --backend webgl` in WebGL2. Der Brunnen der Rotunde zerfällt samt Putto (den Eintrag
 // dazu gibt es nur im Test, dissolvePage.mjs). Rot, wenn Stand 0 anders aussieht als ohne Eintrag, wenn hinter der Front noch etwas steht,
-// wenn der Lauf ein Programm baut oder wenn das Modell beim Laden mit gesetztem Flag auch nur einmal gezeichnet wird.
+// wenn zehn Bilder nach der Front noch ein Abbild des alten Stoffs steht, wenn der Lauf ein Programm baut oder wenn das Modell beim Laden mit gesetztem Flag auch nur einmal gezeichnet wird.
 // `--shots <ordner>` speichert die Bilder, `--film <ordner>` den Lauf mit 30 Bildern je Sekunde.
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +13,9 @@ const CLIP = { x: 460, y: 0, width: 1000, height: 1080 };
 
 /** Rechtecke im Ausschnitt: Kopf und Lupe, Putto mit Schale, Beckenrand vorn. Das Wasser und seine Ringe sehen bei jedem Laden anders aus. */
 const HEAD = [440, 290, 180, 60], PUTTO = [430, 280, 240, 290], RIM = [180, 920, 640, 140], STONE = [PUTTO, RIM];
+
+/** So viele Stufen darf das Bild kurz nach der Front im Mittel vom ausgeschwungenen abweichen: gemessen 0,4 am Kopf, ohne die Marke der Front 1,1 */
+const GHOST = 0.7;
 
 /** Abstand zweier Bilder (größter Kanal). `spot`: nur Bildpunkte, an denen sich diese beiden um mehr als 24 Stufen unterscheiden, also die des Modells. `areas`: nur in diesen Rechtecken. `near`: Anteil bis 12 Stufen in Prozent */
 const distance = async ([a, b, spot, areas]) => {
@@ -80,6 +83,23 @@ async function checkRun({ expect, film }, page) {
   expect("Der Lauf baut keine Programme", programs === 0, programs);
 }
 
+/** Kein Geisterbild: Die Front läuft Bild für Bild bis `to` und hält. Zehn Bilder später sieht es dort, wo Stoff war, aus wie ausgeschwungen. `force` zeigt sie ohne Staub. */
+async function checkGhost({ shot, expect }, page, heal, gone) {
+  for (const [from, to, area, what] of [[0, 0.4, HEAD, "am Kopf"], [0.4, 1, RIM, "am Becken"]]) {
+    await page.evaluate(async ([name, start, end, sec]) => {
+      const { game } = window.__spiel, { dissolves } = game.ctx.stage.active, n = Math.round((end - start) * sec * 60), step = async (level) => { await new Promise(requestAnimationFrame); dissolves.force(name, level); game.step(1 / 60); };
+      dissolves.force(name, start);
+      await window.__k3d.settle(70);
+      for (let i = 1; i <= n; i++) await step(start + ((end - start) * i) / n);
+      for (let i = 0; i < 10; i++) await step(end);
+    }, [ENTRY, from, to, SEC]);
+    const soon = await shot(page, `geist-${to}`);
+    await settle(page, 70);
+    const left = await page.evaluate(distance, [soon, await shot(page, `geist-${to}-ruhe`), [heal, gone], [area]]);
+    expect(`Kein Geisterbild ${what}, 10 Bilder nach der Front`, left.count > 1000 && left.mean < GHOST, `${text(left)}, ${left.count} Bildpunkte`);
+  }
+}
+
 async function withEntry(test, { usual, again }) {
   const { open, shot, expect } = test, { page, errors } = await open({ entry: true }), compare = (...images) => page.evaluate(distance, images);
   await settle(page);
@@ -94,6 +114,7 @@ async function withEntry(test, { usual, again }) {
   expect("Bei 1 ist der Brunnen weg", model.count > 50_000, `${model.count} Bildpunkte anders als heil`);
   expect("Bei 0,4 fehlt der Kopf", head.count > 1000 && head.near > 80, `${text(head)} wie weg, ${head.count} Bildpunkte`);
   expect("Bei 0,4 steht das Becken noch heil da", rim.count > 1000 && rim.near > 95, `${text(rim)} wie heil, ${rim.count} Bildpunkte`);
+  await checkGhost(test, page, heal, gone);
   quiet(expect, "Mit Eintrag", errors);
   await page.close();
   return gone;

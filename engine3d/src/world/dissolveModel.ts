@@ -13,7 +13,7 @@ export type DissolvePlace = {
   /** Fassung zum Auflösen, mit `changes` auch noch verwandelt */ material(name: MaterialName, mesh: Mesh, changes: boolean): Material;
   /** Nach dem Tausch, etwa für die Lichter (stage.ts: `prepare`) */ changed(mesh: Mesh): void;
 };
-export type Worn = { readonly run: DissolveRun; /** Schreibt den Stand an die Netze, danach richtet sich der Schatten */ show(): void; undo(): void };
+export type Worn = { readonly run: DissolveRun; /** Netze, die sich auflösen */ readonly parts: readonly DissolvePart[]; /** Schreibt den Stand an die Netze, danach richtet sich der Schatten */ show(): void; undo(): void };
 
 /** Ausgangspunkte in den Achsen des Raums, `undefined`, wenn keiner da ist */
 function startOf({ from }: DissolveDef, { node }: DissolvePlace, inverse: Matrix4): Parameters<typeof createDissolve>[1] | undefined {
@@ -43,5 +43,5 @@ export function wearDissolve(root: Object3D, def: DissolveDef, look: DissolveStu
     place.changed(mesh);
     return () => { undo(); mesh.material = before; };
   });
-  return { run, show() { for (const { mesh } of parts) showGone(mesh); }, undo() { for (const undo of undos.splice(0)) undo(); } };
+  return { run, parts, show() { for (const { mesh } of parts) showGone(mesh); }, undo() { for (const undo of undos.splice(0)) undo(); } };
 }
