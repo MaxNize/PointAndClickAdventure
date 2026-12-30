@@ -38,6 +38,12 @@ test("FA-E-86: Auf jedem Weg durch Kapitel 3 gilt nach jedem Schritt genau eine 
   assert.deepEqual(out, []);
 });
 
+test("FA-E-86: Jeder Zeitsprung in Kapitel 3 zeigt erst die Einblendung und tauscht danach Figuren und Licht", () => {
+  const jumps = Object.entries(game.files).filter(([file]) => /cutscenes\/zeit-s[56]w/.test(file)).map(([file, json]) => [file, (json as { steps: { type: string }[] }).steps[0]!.type]);
+  assert.ok(jumps.length >= 7);
+  assert.deepEqual(jumps.filter(([, type]) => type !== "say"), []);
+});
+
 test("FA-E-86: Die zweite Antwort am Schluss ist nur in den Ständen „knapp-zu“ und „dunkel“ gesperrt", () => {
   const open = (name: string) => {
     const way = wayNamed(name), steps = way.steps!;
