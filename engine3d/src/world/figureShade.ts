@@ -1,0 +1,101 @@
+// Figur im Schatten (FA-E-96), Griff am Körper: welche ihrer Netze die Tusche tragen, und der Ruß um sie. Wie weit sie deckt, sagt das
+// Feature (features/figureShade). Ohne `prepare` entsteht nichts, die Figur behält ihre gewöhnlichen Materialien.
+import { Matrix4, Mesh, SkinnedMesh, Vector3, type Material, type NodeMaterial, type Object3D } from "three/webgpu";
+import type { Library } from "../materials/library.ts";
+import type { MaterialName } from "../materials/names.ts";
+import { isShaded, isSooty, sootMaterial } from "../materials/shade.ts";
+import { coveredBy, createShade, type Shade, type ShadeLevels } from "../materials/shadeState.ts";
+
+/** Endungen der Netze, die `prepare` anhängt. Alle anderen, die über die Netze einer Figur gehen, übergehen sie. */
+export const SHADE_TWIN = "-schatten", SHADE_SOOT = "-russ";
+
+export type FigureShade = {
+  /** Vor dem Aufwärmen des Raums: ausgeblendete Zwillinge mit der Fassung und der Ruß, einmal je Körper. Sonst übersetzte die Grafik beim ersten Mal, und das Bild stockte. */
+  prepare(): void;
+  /** Ab jetzt trägt sie die Fassung, so weit gedeckt */
+  show(levels: ShadeLevels): void;
+  /** Wieder die gewöhnlichen Materialien und ihr Schattenwurf */
+  rest(): void;
+};
+type Part = { mesh: Mesh; hidden: Material; plain: Material; casts: boolean; soot: Mesh | undefined };
+
+/** Gelenk in Bindehaltung: Von dort laufen die Fronten, egal wie die Figur gerade steht. */
+function jointIn(meshes: readonly Mesh[], name: string): Vector3 | undefined {
+  for (const { skeleton } of meshes as readonly SkinnedMesh[]) {
+    const i = skeleton?.bones.findIndex((b) => b.name === name) ?? -1;
+    if (i >= 0) return new Vector3().setFromMatrixPosition(new Matrix4().copy(skeleton.boneInverses[i]!).invert());
+  }
+  return undefined;
+}
+/** Höhe und weitester Weg von den Händen, über alle Netze mit Skelett. Sonst bliebe ein Fuß frei. */
+function extentOf(meshes: readonly Mesh[], hands: readonly Vector3[]): { height: number; reach: number } | undefined {
+  const p = new Vector3();
+  let height = 0, far = 0;
+  for (const { geometry } of meshes.filter((m) => (m as SkinnedMesh).isSkinnedMesh)) {
+    const at = geometry.attributes.position!, stride = at.count > 4096 ? 16 : 1;
+    for (let i = 0; i < at.count; i += stride) { p.fromBufferAttribute(at, i); height = Math.max(height, p.y); far = Math.max(far, Math.min(...hands.map((h) => h.distanceTo(p)))); }
+  }
+  return height > 0 ? { height, reach: far / height } : undefined;
+}
+/** Maße der Figur für den Shader. Wer kein solches Gelenk hat, behält die Vorgabe. */
+function measure(meshes: readonly Mesh[]): Shade {
+  const shade = createShade(), [left, right] = shade.hands, head = jointIn(meshes, "head");
+  left.copy(jointIn(meshes, "hand_l") ?? left); right.copy(jointIn(meshes, "hand_r") ?? right);
+  const [l, r] = [jointIn(meshes, "eye_l"), jointIn(meshes, "eye_r")];
+  if (l && r) shade.eyes.copy(l).add(r).multiplyScalar(0.5); else if (head) shade.eyes.copy(head).add(new Vector3(0, 0.08, 0.09));
+  return Object.assign(shade, extentOf(meshes, shade.hands));
+}
+
+/** Dieselbe Form am selben Skelett. `under`: Kind seines Netzes, damit es dessen Wechsel zwischen farbig und dunkel mitmacht */
+function copyOf(mesh: Mesh, material: Material, suffix: string, userData: object): Mesh {
+  const skin = mesh as SkinnedMesh, copy = skin.isSkinnedMesh ? new SkinnedMesh(mesh.geometry, material) : new Mesh(mesh.geometry, material);
+  if (skin.isSkinnedMesh) (copy as SkinnedMesh).bind(skin.skeleton, skin.bindMatrix);
+  if (mesh.morphTargetInfluences) Object.assign(copy, { morphTargetInfluences: mesh.morphTargetInfluences, morphTargetDictionary: mesh.morphTargetDictionary });
+  mesh.add(Object.assign(copy, { name: `${mesh.name}${suffix}`, userData, visible: false, castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, frustumCulled: mesh.frustumCulled }));
+  return copy;
+}
+
+/** Nach `stage.prepare` aufrufen: Erst dann tragen die Netze ihre Oberflächen. `library` ist dieselbe wie dort. */
+export function createFigureShade(root: Object3D, library: Library): FigureShade {
+  const parts: Part[] = [];
+  let shade: Shade | undefined, soot: NodeMaterial | undefined, on = false;
+  const add = (mesh: Mesh) => {
+    const plain = mesh.material as Material, hidden = library.shaded(plain.name as MaterialName);
+    copyOf(mesh, hidden, SHADE_TWIN, mesh.userData);
+    const cloud = isSooty(plain.name) && (mesh as SkinnedMesh).isSkinnedMesh ? copyOf(mesh, (soot ??= sootMaterial()), SHADE_SOOT, { shade }) : undefined;
+    if (cloud) Object.assign(cloud, { castShadow: false, receiveShadow: false, frustumCulled: false, renderOrder: 1 });
+    parts.push({ mesh, hidden, plain, casts: mesh.castShadow, soot: cloud });
+  };
+  const handle: FigureShade = {
+    prepare() {
+      if (shade) return;
+      const meshes: Mesh[] = [];
+      root.traverse((o) => { const m = o as Mesh; if (m.isMesh && !Array.isArray(m.material) && m.userData.target === undefined && m.userData.liquid === undefined && isShaded(m.material.name)) meshes.push(m); });
+      shade = measure(meshes);
+      meshes.forEach(add);
+    },
+    show(levels) {
+      handle.prepare();
+      Object.assign(shade!, { ...levels, lift: Math.max(levels.lift, levels.crumble), crumble: 0 }); // Solange die Splitter fehlen, sieht Angst aus wie Licht, nur langsamer.
+      const seen = coveredBy(levels) < 0.5; // Im Dunkeln fiele der Wechsel nicht auf, im Lampenlicht läuft er unter dem Übergang mit.
+      for (const part of parts) {
+        const { mesh, hidden } = part;
+        if (!on) part.casts = mesh.castShadow;
+        if (mesh.material !== hidden) { part.plain = mesh.material as Material; mesh.material = hidden; } // auch wenn der Schnee ihr inzwischen ein anderes gab
+        mesh.userData.shade = shade; mesh.castShadow = part.casts && seen;
+        if (part.soot) part.soot.visible = true;
+      }
+      on = true;
+    },
+    rest() {
+      if (!on) return;
+      on = false;
+      for (const { mesh, hidden, plain, casts, soot: cloud } of parts) {
+        if (mesh.material === hidden) mesh.material = plain;
+        delete mesh.userData.shade; mesh.castShadow = casts;
+        if (cloud) cloud.visible = false;
+      }
+    },
+  };
+  return handle;
+}

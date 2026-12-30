@@ -6,21 +6,22 @@ import { float, luminance, mrt, normalView, packNormalToRGB, vec3, vec4 } from "
 import { changing } from "./change.ts";
 import { CHANGING, staysAsIs } from "./changeState.ts";
 import { alsoWrites, dissolving } from "./dissolve.ts";
-import { FigureMaterial } from "./figureMaterial.ts";
+import { figureMaterial, isColored } from "./figureParts.ts";
 import { evenOut } from "./fabrics.ts";
 import { ember, quiet } from "./glints.ts";
 import { isKept, keep } from "./kept.ts";
 import { flatten, glowOf, lookOf } from "./looks.ts";
 import { liquidMaterial, type LiquidShape } from "./liquid.ts";
 import { mirrorMask } from "./mirror.ts";
-import { FIGURE_COLORS, FIGURE_GLOW, isMaterialName, MATERIAL_NAMES, MATERIAL_PREFIX, MATERIALS, SHARD, type GlowName, type MaterialName } from "./names.ts";
+import { FIGURE_GLOW, isMaterialName, MATERIAL_NAMES, MATERIAL_PREFIX, MATERIALS, SHARD, type GlowName, type MaterialName } from "./names.ts";
 import { isFlat, withoutLookups } from "./patterns.ts";
-import type { HallLook } from "./recipes-halls.ts";
 import { refract } from "./glass.ts";
 import { checkFacets } from "./facets.ts";
 import { RoomMaterial, VelvetMaterial } from "./roomMaterial.ts";
 import { screened } from "./screened.ts";
 import { isRaised, raised, settle, type SnowyName } from "./settled.ts";
+import { shading } from "./shade.ts";
+import { castsShadow, receives } from "./shadowRules.ts";
 import { onSheen } from "./switches.ts";
 import { blend, createParams, edgeGlow, readSurface, type F, type Params, type V3 } from "./surface.ts";
 
@@ -39,6 +40,8 @@ export type Library = {
   dissolving(name: MaterialName, changes?: boolean): NodeMaterial;
   /** Fassung von `name`, auf der Schnee liegt (settled.ts), wie viel sagt `userData.snow` am Netz. Ein eigenes Programm, das nur entsteht, wo sie ein Netz trägt. */
   settled(name: SnowyName): NodeMaterial;
+  /** Fassung von `name` für eine Figur im Schatten (shade.ts), wie weit sagt `userData.shade` am Netz. Ein eigenes Programm wie bei `settled`. */
+  shaded(name: MaterialName): NodeMaterial;
   /** Fassung zum Ausblenden (screened.ts). Für eigene Materialien immer dieselbe, für fremde jedes Mal eine neue. */
   screened(material: Material): NodeMaterial;
   /** Ersetzt Platzhalter, setzt Schatten nach `extras.castShadow`, nimmt für Flüssigkeiten (`userData.liquid`, src/world/liquids.ts) `liquid`. Klickkörper (`hotspot:`) bleiben unberührt. */
@@ -55,24 +58,8 @@ const checkShard = (name: MaterialName, mesh: Mesh): void => { if (name === SHAR
 const PLAIN = /^(figur|glas|leuchten|schnitt|wasser|himmel|bild)/;
 const crumbled = (m: NodeMaterial, wanted?: boolean): void => { if (wanted) dissolving(m); };
 
-/** Werfen und fangen keinen Schatten. */
-const SHADOWLESS = /^(glas|leuchten|schnitt|wasser|himmel|bild)/;
-
-/** Im Gesicht liegt kein Schlagschatten, sonst zeichnen Pony und Mütze harte Kanten hinein. */
-const UNSHADED = /^figur-(gesicht|glanz)$/;
-/** Liegender Schnee wirft keinen, fängt aber jeden: Sonst fehlten auf ihm die Schatten von Tor und Figuren. */
-const receives = (name: MaterialName) => name === "wasser-schnee" || (!SHADOWLESS.test(name) && !UNSHADED.test(name));
-/** Farbig wie bei Vita: eigene Antwort auf das Licht (figureMaterial.ts) */
-const FIGURE = new Set<string>(FIGURE_COLORS);
-
-/** Material einer Figur mit ihren Antworten im Dunkeln: neuer Stoff und die bisherige */
-function figureMaterial(name: MaterialName, params: { dark: object }, { weave, ao }: HallLook, own: F): RoomMaterial | FigureMaterial | undefined {
-  const m = FIGURE.has(name) ? Object.assign(new FigureMaterial(), { darkNode: params.dark as F }) : name === "figur" || name === "figur-hell" ? new RoomMaterial() : undefined;
-  return m && Object.assign(m, { nightAo: ao ?? own }, weave ? { weave } : {});
-}
-
 export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library {
-  const made = new Map<MaterialName, { material: NodeMaterial; params: ReturnType<typeof createParams> }>(), liquids = new Map<string, NodeMaterial>(), changed = new Map<MaterialName, NodeMaterial>(), dissolved = new Map<string, NodeMaterial>(), snowed = new Map<SnowyName, NodeMaterial>(), faded = new Map<Material, NodeMaterial>();
+  const made = new Map<MaterialName, { material: NodeMaterial; params: ReturnType<typeof createParams> }>(), liquids = new Map<string, NodeMaterial>(), changed = new Map<MaterialName, NodeMaterial>(), dissolved = new Map<string, NodeMaterial>(), snowed = new Map<SnowyName, NodeMaterial>(), faded = new Map<Material, NodeMaterial>(), hidden = new Map<MaterialName, NodeMaterial>();
 
   function make(name: MaterialName, params = createParams(PLAIN.test(name) ? 0 : 0.1), changes = false, old?: NodeMaterial, dissolves?: boolean) {
     if (name === "schnitt") {
@@ -151,7 +138,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
       return m;
     },
     changing(name) {
-      if (staysAsIs(name) || FIGURE.has(name)) throw new Error(`change.stays: „${name}“ verwandelt sich nicht`);
+      if (staysAsIs(name) || isColored(name)) throw new Error(`change.stays: „${name}“ verwandelt sich nicht`);
       let m = changed.get(name);
       if (!m) changed.set(name, (m = keep(make(name, entry(name).params as ReturnType<typeof createParams>, true).material)));
       return m;
@@ -173,6 +160,14 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
       }
       return m;
     },
+    shaded(name) {
+      let m = hidden.get(name);
+      if (!m) {
+        const { material, params } = entry(name), { bakedNode, allBaked } = material as RoomMaterial, own = shading(make(name, params as ReturnType<typeof createParams>).material);
+        hidden.set(name, (m = keep(bakedNode ? Object.assign(own, { bakedNode, allBaked }) : own)));
+      }
+      return m;
+    },
     screened(material) {
       if (!isKept(material)) return screened(material);
       const known = faded.get(material) ?? keep(screened(material));
@@ -190,11 +185,11 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
         if (shape && !canFlow(name)) throw new Error(`liquid.not-glowing: Die Flüssigkeit „${mesh.name}“ trägt „${name}“, sie braucht „leuchten-…“`);
         mesh.material = shape ? library.liquid(name as GlowName, shape) : entry(name).material;
         evenOut(mesh.geometry, name);
-        mesh.castShadow = mesh.userData.castShadow !== false && !SHADOWLESS.test(name);
+        mesh.castShadow = mesh.userData.castShadow !== false && castsShadow(name);
         mesh.receiveShadow = receives(name);
       });
     },
-    dispose() { stop(); for (const { material } of made.values()) material.dispose(); for (const m of [...liquids.values(), ...changed.values(), ...dissolved.values(), ...snowed.values(), ...faded.values()]) m.dispose(); for (const all of [made, liquids, changed, dissolved, snowed, faded]) all.clear(); },
+    dispose() { stop(); for (const { material } of made.values()) material.dispose(); for (const m of [...liquids.values(), ...changed.values(), ...dissolved.values(), ...snowed.values(), ...faded.values(), ...hidden.values()]) m.dispose(); for (const all of [made, liquids, changed, dissolved, snowed, faded, hidden]) all.clear(); },
   };
   return library;
 }

@@ -122,6 +122,16 @@ Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reiß
 - **Kein Abbild hinter der Front:** Das Band um die laufende Front meldet der Kantenglättung, dass dort gleich nichts mehr steht, siehe [Kantenglättung](kantenglaettung.md). Dafür merkt sich `showGone` den letzten Schritt der Front (`stride`).
 - **Kein Varying mehr:** Der Bruch rechnet mit dem Ort in Ruhe, den die Muster der Materialien schon führen.
 
+## Figur im Schatten
+
+Wie eine Figur im Schatten steht (FA-E-96), Einträge siehe [Vertrag](vertrag/figur-im-schatten.md).
+
+- **Kopie statt Raster:** `src/materials/shade.ts` zeichnet die Figur nach allem Undurchsichtigen und liest dabei die Kopie des Bildes hinter ihr, dieselbe wie Glas (`behind.ts`). Sie schreibt weiter Tiefe. So sieht man nur ihre vorderste Fläche, ohne Punktraster und ohne Sortieren. Die Kopie entsteht auch mit abgeschalteter Brechung, solange jemand im Schatten ist (`shadow.shown`).
+- **Mischen im Shader:** Das Material gilt als durchsichtig, mischt aber nicht (`NoBlending`). Sonst bliebe im Hauptpass die Normale der Fläche dahinter stehen, bei der Tiefe der Figur, und die Verdeckung rechnete falsch.
+- **Deckung:** 0,8 in der Fläche (`COVER`), am Rand weniger. Vor hellem Grund bleibt etwas vom Hintergrund stehen, sonst wäre sie ein Loch im Bild.
+- **Zwillinge:** Beim Aufbau des Raums hängt an jedem Netz ein ausgeblendeter Zwilling mit der Fassung (`-schatten`), an Stoff, Haar und Leder dazu der Ruß (`-russ`). An ihnen findet das Aufwärmen die Programme. Der Beginn tauscht nur noch Materialien. Wer in keinem Raum einen Eintrag hat, bekommt keine.
+- **Fronten:** Stand und Dauer rechnet `shadeState.ts`, ohne Shader. Alle Muster hängen an der Figur in Bindehaltung und wandern beim Gehen nicht.
+
 ## In der Demo
 
 | Stelle | Auslöser | Was passiert |

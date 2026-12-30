@@ -2,7 +2,7 @@
 
 Eine Figur steht im Raum und ist im Schatten verborgen: Schwarze Tusche deckt sie, am Rand läuft sie in Fäden aus, was leuchtet, leuchtet weiter (FA-E-96). Der Spielstand sagt, wann das beginnt und endet.
 
-**Stand:** Das Format steht und wird geprüft. Im Bild kommt das Verhalten unten noch dazu.
+**Stand:** Figuren verbergen sich und kommen durch Licht zurück. `fear` wird geprüft und ausgewertet, im Bild sieht dieses Ende noch aus wie Licht, nur mit 2,4 s langsamer.
 
 ## Einträge im Raum
 
