@@ -2,7 +2,10 @@
   "schemaVersion": 1,
   "id": "druckerei",
   "name": "Versteck",
-  "walkable": { "outer": [[160, 220], [1460, 220], [1460, 1080], [160, 1080]] },
+  "walkable": {
+    "outer": [[160, 220], [1460, 220], [1460, 1080], [160, 1080]],
+    "holes": [[[240, 280], [820, 280], [820, 490], [460, 490], [460, 400], [240, 400]]]
+  },
   "depth": { "far": { "y": 220, "scale": 1 }, "near": { "y": 1080, "scale": 1 } },
   "spawns": { "start": { "x": 320, "y": 860, "facing": "right" } },
   "parts": { "brief": { "visibleIf": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.w4.bericht" }] } } },
@@ -29,7 +32,7 @@
     },
     "hotspot-wand": {
       "name": "Wandzettel",
-      "walkTo": { "x": 1180, "y": 240 },
+      "walkTo": { "x": 1000, "y": 240 },
       "facing": "back",
       "verbs": {
         "look": [
@@ -65,7 +68,7 @@
     },
     "hotspot-laterne": {
       "name": "Laterne",
-      "walkTo": { "x": 1340, "y": 500 },
+      "walkTo": { "x": 1360, "y": 680 },
       "facing": "right",
       "verbs": { "look": [{ "type": "say", "text": "Eine Laterne mit einer Klappe. Zu heißt: Man wird gesucht." }] }
     },
