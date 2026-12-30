@@ -24,9 +24,9 @@
       "at": [460, 96],
       "elevation": 0.4,
       "grey": [
-        { "box": [0.62, 0.42, 0.5], "at": [-0.36, 0.21, 0.08], "hotspot": "hotspot-kisten", "color": "#6b5236" },
-        { "box": [0.62, 0.5, 0.52], "at": [0.36, 0.25, 0.04], "turn": 6, "hotspot": "hotspot-kisten", "color": "#5f4a34" },
-        { "box": [0.6, 0.42, 0.46], "at": [0.3, 0.72, 0], "turn": -8, "hotspot": "hotspot-kisten", "color": "#6b5236" }
+        { "box": [0.66, 0.6, 0.86], "at": [-0.37, 0.3, 0], "hotspot": "hotspot-kisten", "color": "#6b5236" },
+        { "box": [0.6, 0.46, 0.5], "at": [0.35, 0.23, 0.02], "turn": 5, "hotspot": "hotspot-kisten", "color": "#5f4a34" },
+        { "box": [0.52, 0.36, 0.42], "at": [0.31, 0.64, -0.01], "turn": -9, "hotspot": "hotspot-kisten", "color": "#6b5236" }
       ]
     },
     {
@@ -36,20 +36,20 @@
     },
     {
       "id": "rampe-fackel",
-      "at": [200, 20],
+      "at": [200, 5],
       "elevation": 1.5,
       "grey": [
-        { "box": [0.08, 0.42, 0.08], "at": [0, 0.21, 0.04], "color": "#3a2e28" },
-        { "box": [0.18, 0.22, 0.18], "at": [0, 0.5, 0.06], "hotspot": "hotspot-fackel", "color": "#ff9a3c" }
+        { "box": [0.06, 0.34, 0.08], "at": [0, 0.17, 0.08], "color": "#3a2e28" },
+        { "box": [0.25, 0.37, 0.25], "at": [0, 0.53, 0.15], "hotspot": "hotspot-fackel", "color": "#ff9a3c" }
       ]
     },
     {
       "id": "rampe-karren",
       "at": [1270, 500],
       "grey": [
-        { "box": [1.1, 0.3, 0.6], "at": [0.02, 0.65, 0], "hotspot": "hotspot-karren", "color": "#5f4a34" },
-        { "box": [0.62, 0.62, 0.06], "at": [0.05, 0.31, 0.37], "hotspot": "hotspot-karren", "color": "#4c3b2a" },
-        { "box": [0.62, 0.62, 0.06], "at": [0.05, 0.31, -0.37], "hotspot": "hotspot-karren", "color": "#4c3b2a" }
+        { "box": [0.98, 0.3, 0.56], "at": [0.03, 0.62, 0], "hotspot": "hotspot-karren", "color": "#5f4a34" },
+        { "box": [0.66, 0.66, 0.05], "at": [0.06, 0.33, 0.36], "hotspot": "hotspot-karren", "color": "#4c3b2a" },
+        { "box": [0.66, 0.66, 0.05], "at": [0.06, 0.33, -0.36], "hotspot": "hotspot-karren", "color": "#4c3b2a" }
       ]
     },
     {

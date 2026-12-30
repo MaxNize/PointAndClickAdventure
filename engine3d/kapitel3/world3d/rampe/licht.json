@@ -5,6 +5,8 @@
     "tor-weit": { "type": "pose", "node": "pivot:rampe-tor-weit", "a": {}, "b": { "ry": -54 }, "hz": 6, "damping": 1 }
   },
   "signals": {
+    "fackel-brennt": { "when": { "flag": "kapitel3.begonnen" }, "drives": [{ "do": "clip", "asset": "rampe-fackel", "clip": "flackern", "mode": "loop" }] },
+    "fackelschein-innen": { "when": { "not": { "any": [{ "flag": "szene.k3-r03-draussen.aussen" }, { "flag": "szene.k3-r03-blick.aussen" }] } }, "drives": [{ "do": "light", "light": "fackelschein", "ms": 0 }] },
     "tor-angelehnt": {
       "when": {
         "any": [
