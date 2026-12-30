@@ -1,5 +1,22 @@
 {
   "schemaVersion": 1,
+  "shades": {
+    "vita-bei-fides": {
+      "actor": "player",
+      "if": { "all": [{ "flag": "k2.r09.tinktur" }, { "not": { "flag": "k2.r09.geloest" } }] }
+    },
+    "fides": {
+      "actor": "fides-stannum-neuer-freund",
+      "if": {
+        "all": [
+          { "flag": "k2.r09.tinktur" },
+          { "not": { "flag": "k2.r09.geloest" } },
+          { "not": { "any": [{ "flag": "k2.r09.hell-2" }, { "flag": "k2.r09.stumm" }, { "flag": "k2.r09.splitter" }] } }
+        ]
+      },
+      "fear": { "any": [{ "flag": "k2.r09.hell-2" }, { "flag": "k2.r09.stumm" }, { "flag": "k2.r09.splitter" }] }
+    }
+  },
   "signals": {
     "halle-mond": {
       "when": {

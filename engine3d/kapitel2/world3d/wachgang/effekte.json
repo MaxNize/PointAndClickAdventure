@@ -1,5 +1,11 @@
 {
   "schemaVersion": 1,
+  "shades": {
+    "vita-getarnt": {
+      "actor": "player",
+      "if": { "all": [{ "flag": "zeit.s4w4" }, { "flag": "k2.r05.getarnt" }, { "not": { "flag": "k2.r05.geloest" } }] }
+    }
+  },
   "signals": {
     "nacht": {
       "when": { "not": { "any": [{ "flag": "k2.r05.erinnerung" }, { "flag": "k2.r05.schwarz" }] } },

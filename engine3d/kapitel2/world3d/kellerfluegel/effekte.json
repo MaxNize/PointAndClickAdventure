@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "mood": "keller-tief",
+  "shades": {
+    "vita-nische": { "actor": "player", "if": { "flag": "k2.r07.versteckt" } },
+    "regina-nische": { "actor": "regina-aurum-zimmerpartnerin", "if": { "flag": "k2.r07.versteckt" } }
+  },
   "signals": {
     "schwarz": {
       "when": { "flag": "k2.r07.schwarz" },
