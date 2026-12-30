@@ -19,6 +19,7 @@
     },
     "s4w19-schatten": {
       "on": "cutscene",
+      "marks": { "feder": 0.15 },
       "shots": [
         {
           "how": "schnitt",

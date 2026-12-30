@@ -33,4 +33,15 @@ Das Büro (`kapitel2/world3d/buero/`) hat zwei Hälften: rechts fällt flache So
 - **Lampen stehen in ihren Dingen:** Die Flamme der Pultlampe (`buero-pultlampe`) und die Kerze zum Siegeln (Knoten im `buero-pult`) liegen genau dort, wo `lights.json` leuchtet. Wer eins verschiebt, verschiebt beides.
 - **Flamme der Pultlampe:** `part:pultlampe-brennt` hängt am Signal `pultlampe`, das auch das Licht schaltet. Am Tag steht die Lampe kalt da.
 - **Lücke im Regal:** `GAP` in `assets-src/buero-regal/files.ts` und die grauen Kästen in `base.json` nennen dieselbe Stelle. Dort trifft abends die Sonne. In Kapitel 3 füllt `buero-regal-voll` sie.
+- **Feuer flackert mit seinem Licht:** Bei Kerze (`feuer.json`) und Pultlampe (`licht.json`) stehen `glow` und Lampe im selben Signal, so bewegt sich beides im selben Takt. Das Ganglicht steht still, sonst zitterten die Schatten der Schuhe.
 - **Metall ist Silber, kein Gold.** Das Wappen kommt aus `assets-src/kit/crest.ts` und ist dort an einer Stelle zu tauschen.
+
+## Klang
+
+`sounds.json` nutzt nur vorhandene Bausteine.
+
+- **Von der Tür:** die Luft im Gang, die Klinke, wenn Gutta geht, das Zufallen und seine Schritte davor. Rückt der Schatten, knarrt eine Diele.
+- **Vom Pult:** jedes Beweisstück beim Hinlegen, dazu die Feder. Sie setzt mit der Marke `feder` in `szenen.json` an und ist fertig, bevor die Diele knarrt.
+- **Dauernd:** Kerze und Raumton. Abendwind und Pultlampe kommen aus `kapitel3/world3d/buero/sounds.json`, weil es sie nur dort gibt.
+
+`src/world/bueroKlang.test.ts` prüft Orte, Reihenfolge, Flackern, den Schatten vor der Tür und den Platz auf dem Pult in Kapitel 3.
