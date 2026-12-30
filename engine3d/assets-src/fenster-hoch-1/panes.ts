@@ -7,7 +7,7 @@ import { PLANE, WINDOW } from "../korridor-huelle/measures.ts";
 
 export type Element = "feuer" | "wasser" | "luft" | "erde";
 export type Hour = "tag" | "abend";
-export type World = "nigredo" | "albedo" | "citrinitas";
+export type World = "nigredo" | "albedo" | "citrinitas" | "rubedo";
 type Tone = readonly [number, number, number];
 /** Scheibe mit dem Zeichen im Kopf des Fensters */
 export const DISC = { y: WINDOW.height - 0.8, r: 0.36 } as const;
@@ -27,6 +27,7 @@ const BEHIND: Record<World, Record<Hour, Behind>> = {
   nigredo: { tag: { wash: [190, 58, 44], share: 0.12, light: 0.62, rise: 0.34, line: [168, 74, 58] }, abend: { wash: [92, 78, 186], share: 0.14, light: 0.4, rise: 0.12, line: [86, 80, 158] } },
   albedo: { tag: { wash: [228, 238, 248], share: 0.3, light: 0.96, rise: 0.05, line: [176, 194, 212] }, abend: { wash: [120, 146, 214], share: 0.2, light: 0.52, rise: 0.06, line: [128, 146, 196] } },
   citrinitas: { tag: { wash: [250, 222, 160], share: 0.3, light: 0.96, rise: 0.05, line: [214, 186, 128] }, abend: { wash: [158, 138, 112], share: 0.2, light: 0.52, rise: 0.06, line: [156, 138, 114] } },
+  rubedo: { tag: { wash: [242, 142, 92], share: 0.26, light: 0.84, rise: 0.12, line: [206, 122, 84] }, abend: { wash: [134, 82, 64], share: 0.2, light: 0.48, rise: 0.1, line: [148, 98, 78] } },
 };
 const mix = (a: Tone, b: Tone, t: number): Tone => a.map((v, i) => v + (b[i] - v) * Math.min(1, Math.max(0, t))) as unknown as Tone;
 const times = (a: Tone, k: number): Tone => a.map((v) => v * k) as unknown as Tone;

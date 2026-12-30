@@ -42,7 +42,7 @@ export function createLightShafts(stage: Stage, pipeline: Pick<Pipeline, "contro
       return lampLevel(values, drives, lamp);
     }
     const others = values.lights.filter((l) => partnerOf(l) === lamp.name);
-    if (!others.length) { dust(values); return 1; }
+    if (!others.length) { dust(values); return lampLevel(values, drives, lamp); }
     sharedLight(values, drives, lamp, tint);
     const power = lampLevel(values, drives, lamp) + others.reduce((sum, l) => sum + (lampLevel(values, drives, l) * l.intensity * shaftOf(l)) / lamp.intensity, 0);
     dust(values).lerp(tint, 1 - Math.min(1, drives.lightLevel(lamp.name)));

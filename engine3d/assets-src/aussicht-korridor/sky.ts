@@ -14,6 +14,8 @@ const STOPS: Record<Hour, readonly (readonly [number, number])[]> = {
   silbernacht: [[-20, 0x7484a8], [0, 0x6e7fa6], [1.4, 0x566892], [3.6, 0x3e4f7c], [7.5, 0x2a3862], [13, 0x1b264a], [34, 0x101830]],
   schwefel: [[-20, 0xfff0c6], [0, 0xffe8b2], [1.2, 0xfcdb96], [3.2, 0xf2c67c], [5.6, 0xe0b06e], [8.4, 0xc89c68], [12.5, 0xaa8c62], [18, 0x928068], [34, 0x78706e]],
   schwefelnacht: [[-20, 0xa8925e], [0, 0xa08a5c], [1.4, 0x82705a], [3.6, 0x5f5558], [7.5, 0x413e52], [13, 0x2a2a40], [34, 0x191a2c]],
+  kupfer: [[-20, 0xffb87c], [0, 0xffaa6c], [1.2, 0xf28450], [3.2, 0xd45e3a], [5.6, 0xa84532], [8.4, 0x7e3630], [12.5, 0x5a2c2c], [18, 0x402426], [34, 0x2c1e20]],
+  kupfernacht: [[-20, 0x94503a], [0, 0x8a4a38], [1.4, 0x683830], [3.6, 0x482a25], [7.5, 0x32211d], [13, 0x211815], [34, 0x151010]],
 };
 /** `cloud`, `lit`: Wolke und ihr beschienener Rand. `glow`: Schein um Sonne oder Mond, `wide` je kleiner desto weiter. `cover`: Deckung, `from`: ab hier wird aus dem Muster Wolke, `hard`: Kante, `gleam`: Anteil des Rands, `rim`: seine Schärfe */
 type Look = { cloud: number; lit: number; glow: number; wide: number; strong: number; cover: number; from: number; hard: number; gleam: number; rim: number };
@@ -26,6 +28,8 @@ const LOOK: Record<Hour, Look> = {
   silbernacht: { cloud: 0x2a3654, lit: 0xccd8f4, glow: 0xdce6fc, wide: 0.5, strong: 0.65, ...SOFT },
   schwefel: { cloud: 0xb0965c, lit: 0xfdf3cc, glow: 0xfff8dc, wide: 0.36, strong: 0.85, ...SOFT },
   schwefelnacht: { cloud: 0x34303e, lit: 0xeadaa6, glow: 0xf4e8c0, wide: 0.5, strong: 0.65, ...SOFT },
+  kupfer: { cloud: 0x64302c, lit: 0xffb070, glow: 0xffd49a, wide: 0.42, strong: 0.75, ...SOFT },
+  kupfernacht: { cloud: 0x281d1a, lit: 0xd09c7c, glow: 0xf0ccaa, wide: 0.55, strong: 0.55, ...SOFT },
 };
 const BASE = heightAt(HORIZON, SKY);
 
@@ -60,7 +64,7 @@ function stars(kit: Kit, p: Painting, hour: Hour): void {
 }
 
 /** Halbmesser im Fenster. Die Glut steht groß und tief hinter dem Dunst */
-const RADIUS: Record<Hour, number> = { tag: 0.075, glut: 0.105, abend: 0.115, silber: 0.075, silbernacht: 0.115, schwefel: 0.075, schwefelnacht: 0.115 };
+const RADIUS: Record<Hour, number> = { tag: 0.075, glut: 0.105, abend: 0.115, silber: 0.075, silbernacht: 0.115, schwefel: 0.075, schwefelnacht: 0.115, kupfer: 0.075, kupfernacht: 0.115 };
 /** Die Sonne im Prolog, gemalt statt leuchtend: So bleibt sie tiefrot, oben heller als unten im Dunst. */
 export function ember(p: Painting): void {
   const size = RADIUS.glut, n = 48, low = heightAt(SUN[1] - size, SUN_AT), high = heightAt(SUN[1] + size, SUN_AT);

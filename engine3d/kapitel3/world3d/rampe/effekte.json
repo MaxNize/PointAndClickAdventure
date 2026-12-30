@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "mood": "halle-nacht",
+  "mood": "rampe-nacht",
   "signals": {
     "k3-schwarz": {
       "when": { "flag": "k3.r03.schwarz" },

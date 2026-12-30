@@ -1,5 +1,19 @@
 {
   "schemaVersion": 1,
+  "scenes": {
+    "s6w2-leer": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 },
+    "s6w2-splitter": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 }
+  },
+  "gives": {
+    "leuchtstein": {
+      "asset": "leuchtstein-hand",
+      "from": "player",
+      "hands": "rechts",
+      "held": {
+        "all": [{ "flag": "zeit.s6w2" }, { "any": [{ "flag": "k3.r01.stein" }, { "flag": "k3.r01.licht" }] }]
+      }
+    }
+  },
   "epilogs": {
     "schattenbild-1": {
       "position": [4.5, 1.95, 0.03],

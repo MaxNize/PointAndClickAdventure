@@ -6,9 +6,9 @@ import type { V2, V3 } from "../kit/solid.ts";
 
 /** Je Himmel eine Fassung. `tag`: Abendrot im Lehrsaal. `glut` und `abend`: Prolog, rote Glut hinter schwarzvioletten Wolken und die Nacht
  * danach. `silber` und `silbernacht`: Kapitel 1, heller Dunst ohne Sonnenscheibe und klare Mondnacht. `schwefel` und `schwefelnacht`:
- * Kapitel 2, gelber Dunst und eine Mondnacht, die am Horizont noch gelb ist */
-export type Hour = "tag" | "glut" | "abend" | "silber" | "silbernacht" | "schwefel" | "schwefelnacht";
-export const isDay = (hour: Hour): boolean => hour !== "abend" && hour !== "silbernacht" && hour !== "schwefelnacht";
+ * Kapitel 2, gelber Dunst und eine Mondnacht, die am Horizont noch gelb ist. `kupfer` und `kupfernacht`: Kapitel 3, rostroter Abendhimmel und eine braune Nacht */
+export type Hour = "tag" | "glut" | "abend" | "silber" | "silbernacht" | "schwefel" | "schwefelnacht" | "kupfer" | "kupfernacht";
+export const isDay = (hour: Hour): boolean => hour !== "abend" && !hour.endsWith("nacht");
 export type Tone = readonly [number, number, number];
 export const rgb = (hex: number): Tone => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
 export const clamp = (t: number) => Math.min(1, Math.max(0, t));
@@ -37,6 +37,8 @@ export const PALETTE: Record<Hour, Palette> = {
   silbernacht: { haze: 0x5b6c90, near: 0x101724, town: 0x28334e, stone: 0x1e283e, lamp: 0xffd49a, lit: 0.5, rim: 0xb4c6ee },
   schwefel: { haze: 0xecc88c, near: 0x504a58, town: 0x8a725f, stone: 0x74604e, lamp: 0xf6ecce, lit: 0.12, rim: 0xf4e4b0 },
   schwefelnacht: { haze: 0x85745f, near: 0x16151f, town: 0x383444, stone: 0x292635, lamp: 0xffd49a, lit: 0.5, rim: 0xdcc890 },
+  kupfer: { haze: 0xd47a50, near: 0x2c1c1e, town: 0x7a4638, stone: 0x5c342e, lamp: 0xffdca0, lit: 0.3, rim: 0xffc890 },
+  kupfernacht: { haze: 0x6c4438, near: 0x140e10, town: 0x3a2624, stone: 0x281a1a, lamp: 0xffc880, lit: 0.55, rim: 0xd8a07c },
 };
 
 type Paint = Tone | ((p: V3) => Tone);
