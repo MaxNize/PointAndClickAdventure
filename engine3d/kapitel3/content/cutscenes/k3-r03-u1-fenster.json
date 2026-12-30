@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-u1-fenster",
+  "steps": [
+    { "type": "say", "text": "Ein Riegel. Offen klappert das Fenster bei jedem Windstoß." },
+    { "type": "setFlag", "flag": "k3.r03.u1.offen" },
+    { "type": "walkTo", "x": 2200, "y": 460 },
+    { "type": "walkTo", "x": 1991, "y": 250, "character": "wache-am-incendium" },
+    { "type": "say", "text": "Wer ist da? … Zugluft.", "speaker": "wache-am-incendium" },
+    { "type": "setFlag", "flag": "k3.r03.s1.frei" },
+    { "type": "say", "text": "Jetzt. Ihr Rücken ist breit genug für zwei Treppen." }
+  ]
+}

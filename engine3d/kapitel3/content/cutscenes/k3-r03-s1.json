@@ -111,9 +111,14 @@
     },
     {
       "type": "if",
-      "cond": { "flag": "k3.r03.s1.umweg" },
-      "then": [{ "type": "walkTo", "x": 1991, "y": 250, "character": "wache-am-incendium" }]
-    },
-    { "type": "setFlag", "flag": "k3.r03.s1.frei" }
+      "cond": { "flag": "k3.r03.s1.hilfe" },
+      "then": [{ "type": "setFlag", "flag": "k3.r03.s1.frei" }],
+      "else": [
+        {
+          "type": "say",
+          "text": "Der Hausmeister wäre jetzt gegangen und hätte es weggewischt. Die hier geht nachsehen."
+        }
+      ]
+    }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "k3-glocke": { "when": { "flag": "k3.r03.s3.schlag" }, "drives": [{ "do": "sound", "sound": "glocke-elf" }] }
+  },
+  "sounds": { "glocke-elf": { "sound": "glocke-fern", "gain": 0.6 } }
+}

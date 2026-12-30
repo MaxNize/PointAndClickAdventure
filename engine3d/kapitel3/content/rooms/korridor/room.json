@@ -3,7 +3,8 @@
   "id": "korridor",
   "parts": {
     "k3-fackel": { "visibleIf": { "flag": "k3.w4.nacht" } },
-    "k3-nacht": { "visibleIf": { "flag": "k3.w4.nacht" } }
+    "k3-nacht": { "visibleIf": { "flag": "k3.w4.nacht" } },
+    "k3-fenster-offen": { "visibleIf": { "flag": "k3.r03.u1.offen" } }
   },
   "onEnter": [
     {
@@ -49,7 +50,14 @@
                 "type": "if",
                 "cond": { "flag": "k3.r03.s1.frei" },
                 "then": [{ "type": "startCutscene", "cutscene": "k3-r03-e1" }],
-                "else": [{ "type": "say", "text": "Erst das andere." }]
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "board.k3-weg.solved" },
+                    "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u1-fehler" }],
+                    "else": [{ "type": "say", "text": "Erst das andere." }]
+                  }
+                ]
               }
             ],
             "else": [{ "type": "changeRoom", "room": "halle", "spawn": "start" }]
@@ -142,6 +150,45 @@
       "facing": "back",
       "visibleIf": { "flag": "k3.w4.nacht" },
       "verbs": { "look": [{ "type": "say", "text": "Tief genug für eine Person und ihren Atem." }] }
+    },
+    "hotspot-fenster": {
+      "name": "Fenster",
+      "walkTo": { "x": 1991, "y": 215 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "k3.r03.s1.frei" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Riegel. Offen klappert das Fenster bei jedem Windstoß." }],
+        "use": [{ "type": "startCutscene", "cutscene": "k3-r03-u1-fenster" }]
+      }
+    },
+    "hotspot-bild": {
+      "name": "Bild",
+      "walkTo": { "x": 1850, "y": 215 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "k3.r03.s1.frei" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Schief hängt es leise. Leise hilft mir nicht." }],
+        "use": [{ "type": "say", "text": "Schief hängt es leise. Leise hilft mir nicht." }]
+      }
+    },
+    "hotspot-eimer": {
+      "name": "Eimer",
+      "walkTo": { "x": 1640, "y": 330 },
+      "facing": "left",
+      "visibleIf": {
+        "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "k3.r03.s1.frei" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sein letzter Eimer. Er steht zu nah an der Treppe." }],
+        "use": [
+          { "type": "say", "text": "Sein letzter Eimer. Er steht zu nah an der Treppe." },
+          { "type": "startCutscene", "cutscene": "k3-r03-u1-fehler" }
+        ]
+      }
     }
   },
   "characters": [

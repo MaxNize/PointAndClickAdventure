@@ -100,7 +100,14 @@
         "room": "druckerei",
         "spawn": "start",
         "if": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.geloest" }] },
-        "else": [{ "type": "say", "text": "Erst das andere." }]
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.s3.elf" },
+            "then": [{ "type": "startCutscene", "cutscene": "k3-r03-tor" }],
+            "else": [{ "type": "say", "text": "Erst das andere." }]
+          }
+        ]
       },
       "verbs": {
         "look": [
@@ -113,8 +120,31 @@
                 "text": "Von hier sieht die Akademie aus wie ein Haus, in dem jemand Licht angelassen hat."
               }
             ],
-            "else": [{ "type": "say", "text": "Ein Tor. Dahinter ist es sehr dunkel und sehr groß." }]
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "k3.r03.s3.umweg" }, { "flag": "k3.r03.s3.elf" }] },
+                "then": [{ "type": "say", "text": "Zwei Umrisse nicken sich zu. Einer geht." }],
+                "else": [{ "type": "say", "text": "Ein Tor. Dahinter ist es sehr dunkel und sehr groß." }]
+              }
+            ]
           }
+        ]
+      }
+    },
+    "hotspot-dienstplan": {
+      "name": "Dienstplan",
+      "walkTo": { "x": 760, "y": 260 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.s3.umweg" }] },
+      "verbs": {
+        "look": [
+          { "type": "openBook", "book": "k3-dienstplan" },
+          { "type": "say", "text": "Zu jeder Wache ein Wort. Es ist wieder das Kinderlied." },
+          { "type": "setFlag", "flag": "k3.r03.s3.schlag" },
+          { "type": "say", "text": "Die Glocke schlägt elf." },
+          { "type": "clearFlag", "flag": "k3.r03.s3.schlag" },
+          { "type": "setFlag", "flag": "k3.r03.s3.elf" }
         ]
       }
     }
@@ -227,6 +257,21 @@
       "walkTo": { "x": 840, "y": 420 },
       "visibleIf": { "flag": "k3.r03.e3.laeuft" },
       "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 1120,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1010, "y": 400 },
+      "visibleIf": {
+        "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.s3.umweg" }, { "not": { "flag": "k3.r03.geloest" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }],
+        "talk": [{ "type": "say", "text": "Ich gehe hier nur vorbei. Leise." }]
+      },
+      "give": { "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }] }
     }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-u2-3",
+  "steps": [
+    { "type": "say", "text": "Es riecht nach Regen. Unten im Keller." },
+    { "type": "setFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 600 },
+    { "type": "clearFlag", "flag": "k3.r03.u2.kreuzung-3" },
+    { "type": "setFlag", "flag": "k3.r03.s2.frei" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 500 }
+  ]
+}

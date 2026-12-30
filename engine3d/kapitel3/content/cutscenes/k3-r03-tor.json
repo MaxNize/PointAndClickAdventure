@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-tor",
+  "steps": [
+    { "type": "say", "text": "Wer da?", "speaker": "wache-am-incendium" },
+    { "type": "startDialog", "dialog": "k3-r03-losung" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.s3.falsch" },
+      "then": [
+        { "type": "clearFlag", "flag": "k3.r03.s3.falsch" },
+        { "type": "setFlag", "flag": "k3.r03.schwarz" },
+        { "type": "wait", "ms": 600 },
+        { "type": "changeRoom", "room": "rampe", "spawn": "start" },
+        { "type": "wait", "ms": 300 },
+        { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+        { "type": "wait", "ms": 500 },
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r03.s3.falsch-1" },
+          "then": [
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "k3.r03.s3.falsch-2" } },
+              "then": [{ "type": "setFlag", "flag": "k3.r03.s3.falsch-2" }]
+            },
+            { "type": "say", "text": "Elf Schläge. Die erste Wache liegt jetzt im Bett." }
+          ],
+          "else": [{ "type": "setFlag", "flag": "k3.r03.s3.falsch-1" }]
+        }
+      ],
+      "else": [{ "type": "startCutscene", "cutscene": "k3-r03-draussen" }]
+    }
+  ]
+}

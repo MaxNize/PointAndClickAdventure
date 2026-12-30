@@ -61,7 +61,15 @@
         }
       ]
     },
-    { "type": "setFlag", "flag": "k3.r03.s2.frei" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.s2.hilfe" },
+      "then": [{ "type": "setFlag", "flag": "k3.r03.s2.frei" }],
+      "else": [
+        { "type": "say", "text": "Der Kohlenschacht. Eng, schwarz, und irgendwo unten zieht es." },
+        { "type": "setFlag", "flag": "k3.r03.u2.kreuzung-1" }
+      ]
+    },
     { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }
   ]
 }

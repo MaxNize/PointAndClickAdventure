@@ -6,6 +6,7 @@ import { shownBoard } from "@engine/core/board/plan.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { applySavedState } from "@engine/core/save/loadState.ts";
 import { laidOf } from "@engine/core/state/boards.ts";
+import { evalCondition } from "@engine/core/state/conditions.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { loadGame } from "./loadGame.ts";
 
@@ -22,7 +23,15 @@ const FIRST: Record<string, string> = {
 };
 const touch = (target: string) => ({ do: "interact", target, verb: "use" }), exit = (target: string) => ({ do: "exit", target }), choose = (option: string) => ({ do: "choose", option });
 const LOAD = { do: "useItem", item: "leuchtstein", target: "hotspot-fackel" }, OPEN = [touch("hotspot-karte"), choose("karte")], place = (piece: string, at: string) => ({ do: "place", piece, place: at });
-const WALK = [LOAD, exit("hotspot-treppe"), choose("nische"), exit("hotspot-kellertuer"), exit("hotspot-muendung-links"), choose("seite"), touch("hotspot-gang"), choose("licht")];
+/** Was an einer Station ohne Hilfe zu tun ist */
+const ALONE: Record<Place, readonly object[]> = {
+  flur: [touch("hotspot-fenster")], keller: ["rechts", "links", "mitte"].map((side) => exit(`hotspot-muendung-${side}`)),
+  ausgang: [{ do: "interact", target: "hotspot-dienstplan", verb: "look" }, exit("hotspot-tor"), choose("ernte")],
+};
+const walk = (alone: readonly Place[]) => {
+  const at = (place: Place) => (alone.includes(place) ? ALONE[place] : []);
+  return [LOAD, ...at("flur"), exit("hotspot-treppe"), choose("nische"), exit("hotspot-kellertuer"), ...at("keller"), exit("hotspot-muendung-links"), choose("seite"), touch("hotspot-gang"), choose("licht"), ...at("ausgang")];
+};
 
 /** Laufzeit in der Nacht, an dieser Stelle und mit diesen Flags */
 function night(room: string, spawn: string, flags: readonly string[]) {
@@ -42,7 +51,7 @@ test("FA-E-74: Jede der 64 Besetzungen der Karte führt hinaus, und an jeder Sta
   let count = 0;
   for (const flur of picks("flur")) for (const keller of picks("keller")) for (const ausgang of picks("ausgang")) {
     const set = { flur, keller, ausgang }, name = JSON.stringify(set), { said, errors, run, has } = night("korridor", "von-zimmer", rescued(ALL));
-    run([...OPEN, ...PLACES.flatMap((at) => (set[at] ? [place(set[at]!, at)] : [])), { do: "confirmBoard" }, ...WALK]);
+    run([...OPEN, ...PLACES.flatMap((at) => (set[at] ? [place(set[at]!, at)] : [])), { do: "confirmBoard" }, ...walk(PLACES.filter((at) => !set[at]))]);
     assert.deepEqual([errors, has("geloest")], [[], true], name);
     PLACES.forEach((at, i) => assert.deepEqual([has(`s${i + 1}.hilfe`), has(`s${i + 1}.umweg`)], [!!set[at], !set[at]], name));
     const heard = Object.keys(FIRST).filter((who) => said.some((s) => s.startsWith(FIRST[who]!)));
@@ -65,6 +74,61 @@ test("FA-E-74: Auf der Karte liegt nur, wer gerettet ist, und sagt auf jedem fal
     }
     run([place(name, PLACES.find((at) => !wrong.includes(at))!)]);
     assert.deepEqual([rt.state.board!.refused, errors], [undefined, []], name);
+  }
+});
+
+/** Wer ohne Hilfe an einer Station steht, solange er nicht gerettet ist */
+const FIXED = [
+  { at: "flur", name: "dominae", id: "dominae-feroces-klassenclown", room: "korridor", second: "Er hält Stille so gut aus." },
+  { at: "keller", name: "honor", id: "honor-plumbum-mitschueler", room: "halle", second: "Er zählt nicht, wie lange ich brauche." },
+  { at: "ausgang", name: "fortuna", id: "fortuna-cuprum-schueler-mit-schulden", room: "rampe", second: "Der echte hätte gewettet, wohin." },
+] as const;
+
+test("FA-E-86: Mit leerer Karte steht an jeder Station, wer nicht gerettet ist, sonst niemand", () => {
+  for (let mask = 0; mask < 8; mask++) {
+    const names = FIXED.filter((_, i) => mask & (1 << i)).map((f) => f.name), { rt, said, errors, run, has } = night("korridor", "von-zimmer", rescued(names));
+    const seen = new Map<string, boolean>(), shown = (id: string) => content.rooms.get(rt.state.room)!.def.characters!.some((c) => c.character === id && (!c.visibleIf || evalCondition(c.visibleIf, rt.state)));
+    run([...OPEN, { do: "confirmBoard" }]);
+    for (const step of [undefined, ...walk(PLACES)]) {
+      if (step) run([step]);
+      for (const { id, room } of FIXED) if (rt.state.room === room && shown(id)) seen.set(id, true);
+    }
+    for (const { at, name, id, second } of FIXED) {
+      const free = names.includes(name);
+      assert.deepEqual([seen.has(id), said.some((s) => s.startsWith(second)), said.some((s) => s.startsWith(FIRST[`leer-${at}`]!))], [!free, !free, free], `${name}, gerettet: ${names.join(", ")}`);
+    }
+    assert.deepEqual([errors, has("geloest")], [[], true]);
+  }
+});
+
+test("FA-E-86: Die Treppe in der Halle führt nachts nirgends hin", () => {
+  const { rt, run, errors } = night("halle", "k3-vor-keller", ["k3.r03.s1.frei", "k3.r03.s2.umweg"]);
+  run([exit("hotspot-treppe")]);
+  assert.deepEqual([rt.state.room, errors], ["halle", []]);
+});
+
+test("FA-E-86: Von den neun Gängen des Umwegs führen drei weiter, die anderen zurück an dieselbe Kreuzung", () => {
+  const right = ["rechts", "links", "mitte"];
+  for (const n of [1, 2, 3]) for (const side of ["links", "mitte", "rechts"]) {
+    const { rt, run, has, errors } = night("kellerfluegel", "start", ["k3.r03.s2.umweg", `k3.r03.u2.kreuzung-${n}`]), good = right[n - 1] === side, name = `Kreuzung ${n}, ${side}`;
+    run([exit(`hotspot-muendung-${side}`)]);
+    const next = good ? n + 1 : n;
+    assert.deepEqual([1, 2, 3].filter((k) => has(`u2.kreuzung-${k}`)), next > 3 ? [] : [next], name);
+    assert.deepEqual([has("s2.frei"), has("u2.falsch-1"), has("schwarz"), rt.state.room, errors], [next > 3, !good, false, "kellerfluegel", []], name);
+  }
+});
+
+test("FA-E-86: Jede Station fragt nur nach ihren eigenen Flags", () => {
+  const scene = (id: string) => content.cutscenes.get(id)!, spot = (room: string, id: string) => content.rooms.get(room)!.def.hotspots![id]!;
+  /** Wer die ganze Karte bewertet, darf alle Stationen kennen: der erste Satz nach dem Losgehen */
+  const own: [number, unknown][] = [
+    [1, [scene("k3-r03-s1").steps.slice(1), scene("k3-r03-u1-fenster"), scene("k3-r03-u1-fehler"), scene("k3-r03-e1"), spot("korridor", "hotspot-treppe"), spot("korridor", "hotspot-fenster")]],
+    [2, [scene("k3-r03-s2"), scene("k3-r03-e2"), ...["links", "mitte", "rechts"].map((s) => spot("kellerfluegel", `hotspot-muendung-${s}`))]],
+    [3, [scene("k3-r03-s3"), scene("k3-r03-tor"), scene("k3-r03-e3"), spot("rampe", "hotspot-tor"), spot("rampe", "hotspot-dienstplan"), spot("rampe", "hotspot-gang")]],
+  ];
+  for (const [n, parts] of own) {
+    const read = [...JSON.stringify(parts).matchAll(/k3\.r03\.s(\d)\./g)].map((m) => Number(m[1]));
+    assert.ok(read.length > 0 && read.every((k) => k === n), `Station ${n}: ${read.join(", ")}`);
   }
 });
 

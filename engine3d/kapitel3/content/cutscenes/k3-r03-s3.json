@@ -65,6 +65,10 @@
         }
       ]
     },
-    { "type": "startCutscene", "cutscene": "k3-r03-draussen" }
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.s3.hilfe" },
+      "then": [{ "type": "startCutscene", "cutscene": "k3-r03-draussen" }]
+    }
   ]
 }

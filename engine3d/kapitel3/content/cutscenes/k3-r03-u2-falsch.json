@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-u2-falsch",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 600 },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.u2.falsch-2" },
+      "then": [{ "type": "say", "text": "Nur der Wind. Alles andere hier unten ist jemand." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r03.u2.falsch-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r03.u2.falsch-2" },
+            { "type": "say", "text": "Schritte sind diesmal nichts, dem ich folgen will." }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k3.r03.u2.falsch-1" },
+            { "type": "say", "text": "Hier steht die Luft. Zurück." }
+          ]
+        }
+      ]
+    }
+  ]
+}
