@@ -59,6 +59,13 @@ Ein eigenes Material braucht er nicht (Vorlage: `assets-src/kellerraum-becken`).
 - **Pegel:** Er sinkt über ineinanderliegende `pivot:`, jedes um eine Stufe. So bewegt ein Signal je Stufe genau ein Gelenk.
 - **Kalkränder** und andere feine waagerechte Linien brauchen waagerechte Reihen im Netz. Laufen die Reihen schräg, zerfällt die Linie in Striche.
 
+### Flecken im Belag auf großem Glas
+
+Ein Fleck von wenigen Zentimetern braucht dichte Ecken, die ganze Glaswand nicht (Vorlage: `assets-src/kellerraum-zylinder`). `blot` in `film.ts` legt ihn als eigenes feines Netz knapp hinter die Wand, nur so weit, wie er reicht.
+
+- **Zwei Lagen:** Eine Lage Belag deckt höchstens rund ein Viertel. Soll der Fleck auf Abstand zu sehen sein, liegt dahinter eine zweite.
+- **Gemalt wird nach der Lage der Ecke,** nicht nach ihrer Nummer: Beim Glätten der Kanten entstehen neue Ecken.
+
 ### `bild`: gemalte Farbe ohne Raumlicht
 
 **Bei `bild` bedeutet `COLOR_0` etwas anderes als überall sonst:** RGB ist die sichtbare Farbe selbst, als sRGB-Bytes wie in `#e0a84f`, und A der Anteil der Umgebungsverdeckung (1 ganz, 0 gar nicht). Verdeckung, Abnutzung, Schmutz und Tönung gibt es dort nicht.
