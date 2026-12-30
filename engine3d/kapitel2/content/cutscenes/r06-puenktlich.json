@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-puenktlich",
+  "steps": [
+    { "type": "say", "text": "Er rüttelt an der Tür. Dreimal. Dann bückt er sich." },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Ein Keil. Keile gehören ins Lager.", "speaker": "domus-lignum-hausmeister" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r06.misslungen-2" },
+      "then": [{ "type": "say", "text": "Er lässt nichts liegen. Dann muss eben mehr herumliegen." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": {
+            "atLeast": {
+              "count": 2,
+              "of": [
+                { "flag": "round.r06-runde.done.hahn" },
+                { "flag": "round.r06-runde.done.eimer" },
+                { "flag": "round.r06-runde.done.bueste" }
+              ]
+            }
+          },
+          "then": [{ "type": "say", "text": "Fast. Es hat nur ein bisschen gefehlt." }],
+          "else": [{ "type": "say", "text": "Pünktlich. Er hatte Zeit für die ganze Tür." }]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r06.misslungen" },
+      "then": [{ "type": "setFlag", "flag": "k2.r06.misslungen-2" }]
+    },
+    { "type": "setFlag", "flag": "k2.r06.misslungen" },
+    { "type": "setFlag", "flag": "k2.r06.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r06.runde" },
+    { "type": "resetRound", "round": "r06-runde" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r06.schwarz" },
+    { "type": "wait", "ms": 500 },
+    { "type": "startDialog", "dialog": "raetsel-r06" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.splitter.jetzt" },
+      "then": [{ "type": "startCutscene", "cutscene": "r06-splitter" }],
+      "else": [{ "type": "startCutscene", "cutscene": "zeit-s4w6-morgen" }]
+    }
+  ]
+}

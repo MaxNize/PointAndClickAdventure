@@ -90,6 +90,7 @@
                 "then": [{ "type": "startDialog", "dialog": "s4w19-gutta-a" }],
                 "else": [{ "type": "startDialog", "dialog": "s4w19-gutta-b" }]
               },
+              { "type": "setFlag", "flag": "k2.w19.tore" },
               { "type": "changeRoom", "room": "tore", "spawn": "von-zimmer" }
             ],
             "else": [{ "type": "say", "text": "Noch habe ich nichts gesagt." }]
@@ -105,6 +106,7 @@
       "y": 200,
       "facing": "front",
       "rest": "amtsstuhl",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w19" }, { "not": { "flag": "k2.w19.tore" } }] },
       "walkTo": { "x": 700, "y": 500 },
       "verbs": {
         "look": [{ "type": "say", "text": "Siegelwachs. Er rückt den Stuhl zurecht, bis ich nah genug sitze." }],
@@ -179,7 +181,7 @@
       "y": 290,
       "facing": "left",
       "walkTo": { "x": 860, "y": 420 },
-      "visibleIf": { "not": { "flag": "k2.w19.allein" } },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w19" }, { "not": { "flag": "k2.w19.allein" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Professor Gutta. Er steht am Regal." }],
         "talk": [

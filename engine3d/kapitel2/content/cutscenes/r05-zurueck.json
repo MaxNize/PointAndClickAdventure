@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-zurueck",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r05.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "resetRound", "round": "r05-wache" },
+    { "type": "changeRoom", "room": "wachgang", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r05.schwarz" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r05.entdeckt-2" },
+      "then": [{ "type": "say", "text": "Lösche ich die weiter hinten, ist er länger weg." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r05.entdeckt-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r05.entdeckt-2" },
+            { "type": "say", "text": "Er geht immer zur nächsten Fackel. Immer er, nie der andere." }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r05.entdeckt-1" },
+            { "type": "say", "text": "Und?", "speaker": "regina-aurum-zimmerpartnerin" },
+            { "type": "say", "text": "Sie sehen gut." }
+          ]
+        }
+      ]
+    },
+    { "type": "startCutscene", "cutscene": "r05-angebot" }
+  ]
+}

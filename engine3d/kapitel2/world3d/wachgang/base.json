@@ -5,7 +5,8 @@
     "position": [360, 0, 200],
     "rotationY": 0,
     "height": 5,
-    "outline": [[0, 0], [3200, 0], [3200, 1400], [0, 1400]]
+    "outline": [[0, 0], [3200, 0], [3200, 1400], [0, 1400]],
+    "open": { "walls": [{ "from": [3200, 0], "to": [3200, 1400] }, { "from": [0, 1400], "to": [0, 0] }] }
   },
   "cameras": {
     "standard": {
@@ -20,7 +21,7 @@
     {
       "id": "wachgang-bogen-1",
       "at": [200, 150],
-      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "color": "#5d5866" }]
+      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "hotspot": "hotspot-bogen-1", "color": "#3a3642" }]
     },
     {
       "id": "wachgang-bogen-2",
@@ -30,7 +31,7 @@
     {
       "id": "wachgang-bogen-3",
       "at": [1600, 150],
-      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "color": "#5d5866" }]
+      "grey": [{ "box": [0.6, 3.6, 0.6], "at": [0, 1.8, 0], "hotspot": "hotspot-bogen-3", "color": "#3a3642" }]
     },
     {
       "id": "wachgang-bogen-4",
@@ -45,44 +46,97 @@
     {
       "id": "wachgang-fackel-1",
       "at": [550, 130],
-      "grey": [{ "box": [0.16, 1.9, 0.16], "at": [0, 0.95, 0], "hotspot": "hotspot-fackel-1", "color": "#d9772b" }]
+      "grey": [
+        { "box": [0.16, 1.6, 0.16], "at": [0, 0.8, 0], "hotspot": "hotspot-fackel-1", "color": "#6a4a35" },
+        { "box": [0.22, 0.34, 0.22], "at": [0, 1.8, 0], "part": "fackel-1-brennt", "color": "#ffb04a" }
+      ]
     },
     {
       "id": "wachgang-fackel-2",
       "at": [1250, 130],
-      "grey": [{ "box": [0.16, 1.9, 0.16], "at": [0, 0.95, 0], "hotspot": "hotspot-fackel-2", "color": "#d9772b" }]
+      "grey": [
+        { "box": [0.16, 1.6, 0.16], "at": [0, 0.8, 0], "hotspot": "hotspot-fackel-2", "color": "#6a4a35" },
+        { "box": [0.22, 0.34, 0.22], "at": [0, 1.8, 0], "part": "fackel-2-brennt", "color": "#ffb04a" }
+      ]
     },
     {
       "id": "wachgang-fackel-3",
       "at": [1950, 130],
-      "grey": [{ "box": [0.16, 1.9, 0.16], "at": [0, 0.95, 0], "hotspot": "hotspot-fackel-3", "color": "#d9772b" }]
+      "grey": [
+        { "box": [0.16, 1.6, 0.16], "at": [0, 0.8, 0], "hotspot": "hotspot-fackel-3", "color": "#6a4a35" },
+        { "box": [0.22, 0.34, 0.22], "at": [0, 1.8, 0], "part": "fackel-3-brennt", "color": "#ffb04a" }
+      ]
     },
     {
       "id": "wachgang-fackel-4",
       "at": [2650, 130],
-      "grey": [{ "box": [0.16, 1.9, 0.16], "at": [0, 0.95, 0], "hotspot": "hotspot-fackel-4", "color": "#d9772b" }]
+      "grey": [
+        { "box": [0.16, 1.6, 0.16], "at": [0, 0.8, 0], "hotspot": "hotspot-fackel-4", "color": "#6a4a35" },
+        { "box": [0.22, 0.34, 0.22], "at": [0, 1.8, 0], "part": "fackel-4-brennt", "color": "#ffb04a" }
+      ]
+    },
+    {
+      "id": "wachgang-posten-1",
+      "at": [900, 200],
+      "grey": [
+        {
+          "box": [0.5, 1.5, 0.06],
+          "at": [0, 0.9, 0.12],
+          "hotspot": "hotspot-posten-1",
+          "part": "posten-1-leer",
+          "color": "#7a6a68"
+        }
+      ]
+    },
+    {
+      "id": "wachgang-posten-2",
+      "at": [2300, 200],
+      "grey": [
+        {
+          "box": [0.5, 1.5, 0.06],
+          "at": [0, 0.9, 0.12],
+          "hotspot": "hotspot-posten-2",
+          "part": "posten-2-leer",
+          "color": "#7a6a68"
+        }
+      ]
     },
     {
       "id": "wachgang-meteor",
       "at": [1600, -500],
-      "grey": [{ "box": [9, 4.5, 2], "at": [0, 2.25, 0], "color": "#3a262d" }]
+      "grey": [
+        { "box": [13, 4.5, 2], "at": [0, 2.25, 0], "hotspot": "hotspot-incendium", "color": "#3a262d" },
+        { "box": [0.25, 3.4, 0.1], "at": [-3.6, 2, 1.02], "color": "#ff8a3a" },
+        { "box": [0.18, 2.6, 0.1], "at": [0.6, 2.4, 1.02], "color": "#ff8a3a" },
+        { "box": [0.22, 3, 0.1], "at": [4.4, 1.8, 1.02], "color": "#ff8a3a" }
+      ]
+    },
+    {
+      "id": "wachgang-mauer",
+      "at": [1600, 1020],
+      "grey": [{ "box": [14.4, 0.25, 0.2], "at": [0, 0.125, 0], "color": "#5d5866" }]
     },
     {
       "id": "wachgang-luecke",
-      "at": [2700, 1180],
-      "grey": [{ "box": [0.8, 1.2, 0.4], "at": [0, 0.6, 0], "hotspot": "hotspot-luecke", "color": "#26222c" }]
+      "at": [2830, 150],
+      "grey": [{ "box": [0.8, 2.2, 0.4], "at": [0, 1.1, 0], "hotspot": "hotspot-luecke", "color": "#26222c" }]
     },
     {
       "id": "wachgang-ausgang",
-      "at": [60, 900],
+      "at": [60, 860],
       "grey": [{ "box": [0.12, 2.6, 1.4], "at": [0, 1.3, 0], "hotspot": "hotspot-ausgang", "color": "#5a4632" }]
     }
   ],
   "hotspots": {
+    "hotspot-bogen-1": { "node": "hotspot:hotspot-bogen-1" },
+    "hotspot-bogen-3": { "node": "hotspot:hotspot-bogen-3" },
     "hotspot-fackel-1": { "node": "hotspot:hotspot-fackel-1" },
     "hotspot-fackel-2": { "node": "hotspot:hotspot-fackel-2" },
     "hotspot-fackel-3": { "node": "hotspot:hotspot-fackel-3" },
     "hotspot-fackel-4": { "node": "hotspot:hotspot-fackel-4" },
+    "hotspot-posten-1": { "node": "hotspot:hotspot-posten-1" },
+    "hotspot-posten-2": { "node": "hotspot:hotspot-posten-2" },
+    "hotspot-incendium": { "node": "hotspot:hotspot-incendium" },
     "hotspot-luecke": { "node": "hotspot:hotspot-luecke" },
     "hotspot-ausgang": { "node": "hotspot:hotspot-ausgang" }
   }

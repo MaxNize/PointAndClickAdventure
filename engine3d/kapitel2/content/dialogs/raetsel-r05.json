@@ -4,58 +4,28 @@
   "start": "start",
   "nodes": {
     "start": {
-      "lines": [{ "speaker": "vita", "text": "Solange hier Licht ist, sind sie nicht allein." }],
-      "options": [
+      "lines": [
         {
-          "id": "richtig",
-          "text": "Die Fackeln löschen und die Losung sagen.",
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r05.eigen" },
-            { "type": "setFlag", "flag": "k2.r05.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "falsch", "text": "Einfach vorbeischleichen.", "next": "falsch" },
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Hier, nimm meinen. Dann hörst du sie, ohne hinzugehen."
+        }
+      ],
+      "options": [
+        { "id": "weiter", "text": "Noch nicht. Ich habe eine Lücke gesehen.", "next": "weiter" },
         {
           "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
+          "text": "Gib her.",
           "effects": [
+            { "type": "addItem", "item": "splitter" },
             { "type": "setFlag", "flag": "k2.r05.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r05.geloest" }
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" }
           ],
           "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+        }
       ]
     },
-    "falsch": {
-      "lines": [{ "speaker": "wache-am-incendium", "text": "Halt! Zurück auf Anfang, wer immer das ist." }],
-      "options": [
-        {
-          "id": "richtig",
-          "text": "Die Fackeln löschen und die Losung sagen.",
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r05.eigen" },
-            { "type": "setFlag", "flag": "k2.r05.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "falsch", "text": "Einfach vorbeischleichen.", "next": "falsch" },
-        {
-          "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r05.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r05.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
-      ]
+    "weiter": {
+      "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Gut. Ich zähle bis dahin die Sterne." }]
     }
   }
 }

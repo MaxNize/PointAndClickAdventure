@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-dichter",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r09.hell-2" },
+      "then": [
+        { "type": "clearFlag", "flag": "k2.r09.hell-2" },
+        { "type": "setFlag", "flag": "k2.r09.hell-1" },
+        { "type": "say", "text": "Der Schatten schließt sich um ihn." }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r09.hell-1" },
+          "then": [
+            { "type": "clearFlag", "flag": "k2.r09.hell-1" },
+            { "type": "say", "text": "Der Schatten schließt sich um ihn." }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k2.r09.dicht-2" },
+              "then": [{ "type": "wait", "ms": 200 }],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "flag": "k2.r09.dicht-1" },
+                  "then": [
+                    { "type": "clearFlag", "flag": "k2.r09.dicht-1" },
+                    { "type": "setFlag", "flag": "k2.r09.dicht-2" },
+                    { "type": "say", "text": "Man sieht nur noch, wo er spricht." }
+                  ],
+                  "else": [
+                    { "type": "setFlag", "flag": "k2.r09.dicht-1" },
+                    { "type": "say", "text": "Der Schatten schließt sich um ihn." }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

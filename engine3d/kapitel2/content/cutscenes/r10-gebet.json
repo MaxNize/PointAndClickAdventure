@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-gebet",
+  "steps": [
+    { "type": "say", "text": "Eine steht." },
+    { "type": "say", "text": "Neben ihr der Hausmeister." },
+    { "type": "say", "text": "Sie sieht den anderen zu. Freundlich. Sie weiß nicht, was man hier macht." },
+    { "type": "say", "text": "Er betet nie. Und sie jetzt auch nicht mehr." },
+    { "type": "startCutscene", "cutscene": "r10-heimweg" }
+  ]
+}

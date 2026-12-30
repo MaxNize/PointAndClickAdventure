@@ -8,7 +8,12 @@
     "k3-haufen": { "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] } }
   },
   "hotspots": {
-    "hotspot-statue": { "verbs": { "look": [{ "type": "say", "text": "Er steht noch genauso gerade." }] } },
+    "hotspot-statue": {
+      "verbs": {
+        "look": [{ "type": "say", "text": "Er steht noch genauso gerade." }],
+        "use": [{ "type": "say", "text": "Kalt. Gold ist immer kalt." }]
+      }
+    },
     "hotspot-flugblatt": {
       "verbs": { "look": [{ "type": "say", "text": "Dieselben vier Zeilen. Jemand hängt sie immer wieder auf." }] }
     },

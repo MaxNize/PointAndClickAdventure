@@ -19,7 +19,9 @@ const AWAY = ["k2.anwesen.gutta-auf", "k2.anwesen.gutta-fort"], DOOR = ["k2.w19.
   "s4w19-beweise": ["k2.w19.allein"], "s4w19-meldung": ["k2.w19.allein"], "s4w19-gutta": DOOR, "s4w19-gutta-a": DOOR, "s4w19-gutta-b": DOOR,
   "s4w19-tor-fabula": ["k2.gemeldet.fabula"], "s4w19-tor-redire": ["k2.gemeldet.redire"], "s4w19-tor-fides": ["k2.gemeldet.fides"],
 };
-const stateOf = (dialog: string) => ({ flags: new Set(["kapitel2.begonnen", ...(DURING[dialog] ?? [])]), inventory: new Map<string, number>() });
+/** Woche und Ort: Wer in zwei Räumen vorkommt, steht nur in dem, in dem es gerade spielt */
+const whenOf = (dialog: string) => dialog.startsWith("s3w20-") ? ["zeit.s3w20", "k2.anwesen.fahrt"] : ["zeit.s4w19", ...(dialog.startsWith("s4w19-tor-") ? ["k2.w19.tore"] : [])];
+const stateOf = (dialog: string) => ({ flags: new Set(["kapitel2.begonnen", ...whenOf(dialog), ...(DURING[dialog] ?? [])]), inventory: new Map<string, number>() });
 const TALKS = ["anwesen", "buero", "tore"].flatMap((room) => {
   const { def } = content.rooms.get(room)!, all = new Set(talksOf(def).map((t) => t.dialog).filter((d) => /^s(3w20|4w19)-/.test(d)));
   return [...all].map((dialog) => ({ room, talk: talksOf(def, stateOf(dialog)).find((t) => t.dialog === dialog)! }));

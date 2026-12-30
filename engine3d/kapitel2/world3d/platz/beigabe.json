@@ -2,18 +2,167 @@
   "schemaVersion": 1,
   "assets": [
     {
-      "id": "platz-menge",
-      "at": [3840, 700],
+      "id": "platz-mantel-1",
+      "at": [3000, 560],
       "grey": [
         {
-          "box": [5, 1.1, 0.9],
-          "at": [0, 0.55, 0],
-          "hotspot": "hotspot-menge",
-          "part": "s4w16-menge",
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-1",
+          "part": "s4w16-steht",
           "color": "#2f2b36"
+        },
+        { "box": [0.5, 0.85, 0.6], "at": [0, 0.425, 0], "part": "s4w16-kniet", "color": "#2f2b36" }
+      ]
+    },
+    {
+      "id": "platz-mantel-2",
+      "at": [3400, 560],
+      "grey": [
+        {
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-2",
+          "part": "s4w16-steht",
+          "color": "#2f2b36"
+        },
+        { "box": [0.5, 0.85, 0.6], "at": [0, 0.425, 0], "part": "s4w16-kniet", "color": "#2f2b36" }
+      ]
+    },
+    {
+      "id": "platz-mantel-3",
+      "at": [3800, 560],
+      "grey": [
+        {
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-3",
+          "part": "s4w16-steht",
+          "color": "#2f2b36"
+        }
+      ]
+    },
+    {
+      "id": "platz-mantel-4",
+      "at": [4200, 560],
+      "grey": [
+        {
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-4",
+          "part": "s4w16-steht",
+          "color": "#2f2b36"
+        }
+      ]
+    },
+    {
+      "id": "platz-mantel-5",
+      "at": [4600, 560],
+      "grey": [
+        {
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-5",
+          "part": "s4w16-steht",
+          "color": "#2f2b36"
+        },
+        { "box": [0.5, 0.85, 0.6], "at": [0, 0.425, 0], "part": "s4w16-kniet", "color": "#2f2b36" }
+      ]
+    },
+    {
+      "id": "platz-mantel-6",
+      "at": [3200, 1000],
+      "grey": [
+        {
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-6",
+          "part": "s4w16-steht",
+          "color": "#2f2b36"
+        },
+        { "box": [0.5, 0.85, 0.6], "at": [0, 0.425, 0], "part": "s4w16-kniet", "color": "#2f2b36" }
+      ]
+    },
+    {
+      "id": "platz-mantel-7",
+      "at": [3600, 1000],
+      "grey": [
+        {
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-7",
+          "part": "s4w16-steht",
+          "color": "#2f2b36"
+        },
+        { "box": [0.5, 0.85, 0.6], "at": [0, 0.425, 0], "part": "s4w16-kniet", "color": "#2f2b36" }
+      ]
+    },
+    {
+      "id": "platz-mantel-8",
+      "at": [4080, 1000],
+      "grey": [
+        {
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-8",
+          "part": "s4w16-steht",
+          "color": "#2f2b36"
+        },
+        { "box": [0.5, 0.85, 0.6], "at": [0, 0.425, 0], "part": "s4w16-kniet", "color": "#2f2b36" }
+      ]
+    },
+    {
+      "id": "platz-mantel-9",
+      "at": [4480, 1000],
+      "grey": [
+        {
+          "box": [0.46, 1.58, 0.34],
+          "at": [0, 0.79, 0],
+          "hotspot": "hotspot-mantel-9",
+          "part": "s4w16-steht",
+          "color": "#2f2b36"
+        },
+        { "box": [0.5, 0.85, 0.6], "at": [0, 0.425, 0], "part": "s4w16-kniet", "color": "#2f2b36" }
+      ]
+    },
+    {
+      "id": "platz-eigener-platz",
+      "at": [3840, 1240],
+      "grey": [
+        {
+          "box": [0.6, 0.03, 0.5],
+          "at": [0, 0.015, 0],
+          "hotspot": "hotspot-eigener-platz",
+          "part": "s4w16-kniet",
+          "color": "#6a5b4c"
+        }
+      ]
+    },
+    {
+      "id": "platz-leere-stelle",
+      "at": [2700, 760],
+      "grey": [
+        {
+          "box": [1, 0.03, 0.6],
+          "at": [0, 0.015, 0],
+          "hotspot": "hotspot-leere-stelle",
+          "part": "s4w16-boden",
+          "color": "#6a5b4c"
         }
       ]
     }
   ],
-  "hotspots": { "hotspot-menge": { "node": "hotspot:hotspot-menge" } }
+  "hotspots": {
+    "hotspot-mantel-1": { "node": "hotspot:hotspot-mantel-1" },
+    "hotspot-mantel-2": { "node": "hotspot:hotspot-mantel-2" },
+    "hotspot-mantel-3": { "node": "hotspot:hotspot-mantel-3" },
+    "hotspot-mantel-4": { "node": "hotspot:hotspot-mantel-4" },
+    "hotspot-mantel-5": { "node": "hotspot:hotspot-mantel-5" },
+    "hotspot-mantel-6": { "node": "hotspot:hotspot-mantel-6" },
+    "hotspot-mantel-7": { "node": "hotspot:hotspot-mantel-7" },
+    "hotspot-mantel-8": { "node": "hotspot:hotspot-mantel-8" },
+    "hotspot-mantel-9": { "node": "hotspot:hotspot-mantel-9" },
+    "hotspot-eigener-platz": { "node": "hotspot:hotspot-eigener-platz" },
+    "hotspot-leere-stelle": { "node": "hotspot:hotspot-leere-stelle" }
+  }
 }

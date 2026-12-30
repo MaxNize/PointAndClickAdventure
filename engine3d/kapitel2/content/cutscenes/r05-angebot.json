@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-angebot",
+  "steps": [
+    { "type": "startDialog", "dialog": "raetsel-r05" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.splitter.jetzt" },
+      "then": [{ "type": "startCutscene", "cutscene": "r05-erinnerung" }]
+    }
+  ]
+}

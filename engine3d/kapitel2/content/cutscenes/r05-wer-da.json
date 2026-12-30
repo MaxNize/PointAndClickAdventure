@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-wer-da",
+  "steps": [
+    { "type": "say", "text": "Wer da?", "speaker": "zweite-wache-am-incendium" },
+    { "type": "say", "text": "Der Bauer fand das Feuer?", "speaker": "zweite-wache-am-incendium" },
+    { "type": "startDialog", "dialog": "r05-losung" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r05.falsch" },
+      "then": [
+        { "type": "clearFlag", "flag": "k2.r05.falsch" },
+        { "type": "say", "text": "Falsche Zeile. Komm da raus.", "speaker": "zweite-wache-am-incendium" },
+        { "type": "startCutscene", "cutscene": "r05-zurueck" }
+      ],
+      "else": [
+        { "type": "say", "text": "Feld. Gut. Geh weiter.", "speaker": "zweite-wache-am-incendium" },
+        { "type": "setFlag", "flag": "k2.r05.schwarz" },
+        { "type": "wait", "ms": 700 },
+        { "type": "resetRound", "round": "r05-wache" },
+        { "type": "setFlag", "flag": "k2.r05.reden" },
+        { "type": "wait", "ms": 300 },
+        { "type": "clearFlag", "flag": "k2.r05.schwarz" },
+        { "type": "wait", "ms": 700 },
+        { "type": "startCutscene", "cutscene": "r05-gespraech" },
+        { "type": "say", "text": "In den Kellerflügel." },
+        { "type": "setFlag", "flag": "k2.r05.schwarz" },
+        { "type": "wait", "ms": 700 },
+        { "type": "setFlag", "flag": "k2.r05.eigen" },
+        { "type": "setFlag", "flag": "k2.r05.geloest" },
+        { "type": "clearFlag", "flag": "k2.r05.reden" },
+        { "type": "changeRoom", "room": "wachgang", "spawn": "start" },
+        { "type": "wait", "ms": 300 },
+        { "type": "clearFlag", "flag": "k2.r05.schwarz" },
+        { "type": "wait", "ms": 700 },
+        { "type": "startCutscene", "cutscene": "r05-ende" }
+      ]
+    }
+  ]
+}

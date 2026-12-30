@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-suche",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r09.begonnen" },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "„Bei dem, der nichts weitererzählt.“ Hier reden sonst alle." }
+  ]
+}

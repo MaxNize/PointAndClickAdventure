@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-wache",
+  "room": "wachgang",
+  "rule": "post",
+  "figures": [
+    { "figure": "wache-am-incendium", "zone": { "x": 900, "y": 615, "radius": 375 } },
+    { "figure": "zweite-wache-am-incendium", "zone": { "x": 2300, "y": 615, "radius": 375 } }
+  ],
+  "tasks": {
+    "fackel-1": {
+      "x": 550,
+      "y": 290,
+      "facing": "back",
+      "walkTo": { "x": 440, "y": 620 },
+      "steps": 1,
+      "done": [
+        {
+          "type": "if",
+          "cond": { "flag": "round.r05-wache.at.wache-am-incendium.fackel-1" },
+          "then": [{ "type": "say", "text": "So. Brennt.", "speaker": "wache-am-incendium" }]
+        }
+      ]
+    },
+    "fackel-2": {
+      "x": 1250,
+      "y": 290,
+      "facing": "back",
+      "walkTo": { "x": 470, "y": 760 },
+      "steps": 2,
+      "done": [
+        {
+          "type": "if",
+          "cond": { "flag": "round.r05-wache.at.wache-am-incendium.fackel-2" },
+          "then": [{ "type": "say", "text": "So. Brennt.", "speaker": "wache-am-incendium" }]
+        }
+      ]
+    },
+    "fackel-3": {
+      "x": 1950,
+      "y": 290,
+      "facing": "back",
+      "walkTo": { "x": 1600, "y": 640 },
+      "steps": 1,
+      "done": [
+        {
+          "type": "if",
+          "cond": { "flag": "round.r05-wache.at.wache-am-incendium.fackel-3" },
+          "then": [{ "type": "say", "text": "So. Brennt.", "speaker": "wache-am-incendium" }]
+        }
+      ]
+    },
+    "fackel-4": {
+      "x": 2650,
+      "y": 290,
+      "facing": "back",
+      "walkTo": { "x": 1680, "y": 760 },
+      "steps": 2,
+      "done": [
+        {
+          "type": "if",
+          "cond": { "flag": "round.r05-wache.at.wache-am-incendium.fackel-4" },
+          "then": [{ "type": "say", "text": "So. Brennt.", "speaker": "wache-am-incendium" }]
+        }
+      ]
+    }
+  },
+  "spotted": [{ "type": "startCutscene", "cutscene": "r05-entdeckt" }]
+}
