@@ -16,7 +16,7 @@ export function floor(m: Masonry, roll: Roll): void {
     const deep = Math.min(z, 0.82 + 0.3 * roll());
     for (let x = WALL.left - (k % 2) * 0.25; x < WALL.right; ) {
       const wide = Math.min(1.05 + 0.65 * roll(), WALL.right + 0.25 - x), mid = worn(x + wide / 2, z - deep / 2);
-      ashlar(m, f, [x + 0.006, x + wide - 0.006], [FLOOR.front - z, FLOOR.front - z + deep - 0.012] as V2, { from: -0.2, to: -0.014 * roll() - 0.02 * mid, tone: -0.55 + 0.4 * (roll() - 0.5), dirt: 0.12 * roll(), edge: 0.014 });
+      ashlar(m, f, [x + 0.006, x + wide - 0.006], [FLOOR.front - z, FLOOR.front - z + deep - 0.012] as V2, { from: -0.2, to: -0.014 * roll() - 0.02 * mid, tone: -0.55 + 0.4 * (roll() - 0.5), edge: 0.014 });
       x += wide;
     }
     z -= deep;

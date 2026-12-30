@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "signals": {
-    "erinnerung": {
-      "when": { "flag": "k2.r05.erinnerung" },
-      "drives": [{ "do": "mood", "mood": "stein-gold", "ms": 500, "offMs": 600 }]
+    "nacht": {
+      "when": { "not": { "any": [{ "flag": "k2.r05.erinnerung" }, { "flag": "k2.r05.schwarz" }] } },
+      "drives": [{ "do": "mood", "mood": "wachgang-nacht", "ms": 500, "offMs": 600 }]
     },
-    "schwarz": {
-      "when": { "flag": "k2.r05.schwarz" },
-      "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 600 }]
-    }
+    "erinnerung": {
+      "when": { "all": [{ "flag": "k2.r05.erinnerung" }, { "not": { "flag": "k2.r05.schwarz" } }] },
+      "drives": [{ "do": "mood", "mood": "wachgang-erinnerung", "ms": 500, "offMs": 600 }]
+    },
+    "schwarz": { "when": { "flag": "k2.r05.schwarz" }, "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 600 }] }
   }
 }

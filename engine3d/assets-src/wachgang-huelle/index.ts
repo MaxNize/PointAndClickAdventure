@@ -23,8 +23,8 @@ function weather(kit: Kit, g: BufferGeometry): BufferGeometry {
   return kit.paint(g, { tone: 0.5, wear: 0.25, where: ([x, y, z]) => (z > PIER.front - 0.04 ? Math.max(near(x, PIERS[1], 0.3), near(x, PIERS[3], 0.3)) * near(y, 1.15, 0.62) * 1.3 : 0) });
 }
 const ground = (kit: Kit, g: BufferGeometry): BufferGeometry => {
-  kit.paint(g, { tone: -0.9, dirt: 0.2, where: ([x, , z]) => rise((kit.noise(x * 0.9, z * 0.9, 13) - 0.45) * 2.4) * 0.7 });
-  return kit.paint(g, { tone: 0.15, wear: 0.2, where: ([x, , z]) => worn(x, z) * (0.6 + 0.6 * kit.noise(x * 2.2, z * 2.2, 17)) });
+  kit.paint(g, { tone: -0.9, where: ([x, , z]) => rise((kit.noise(x * 0.9, z * 0.9, 13) - 0.45) * 2.4) * 0.7 });
+  return kit.paint(g, { tone: 0.25, where: ([x, , z]) => worn(x, z) * (0.6 + 0.6 * kit.noise(x * 2.2, z * 2.2, 17)) });
 };
 const solid = (g: BufferGeometry): BufferGeometry => { g.userData.uv = "wall"; return g; };
 /** Dichte Haut in der Mauer und unter dem Boden: Durch die Fugen fiele sonst Licht. */
@@ -46,7 +46,7 @@ export default defineAsset({
     arcade(wall, kit.rng("bogen")); ends(wall, kit.rng("enden")); lowWall(wall, kit.rng("mauer")); floor(under, kit.rng("platten"));
     const spot = (x: number) => kit.place(kit.bevelBox(2 * NICHE.half + 0.1, NICHE.high + 0.1, NICHE.deep + 0.05, { bevel: 0, segments: 1 }), { at: [x, NICHE.high / 2, PIER.front - NICHE.deep / 2 + 0.03] });
     return kit.group(
-      kit.mesh(solid(weather(kit, wall.done())), "putz"), kit.mesh(solid(ground(kit, under.done())), "putz", { castShadow: false }), kit.mesh(kit.merge(skin(kit)), "holz-dunkel"),
+      kit.mesh(solid(weather(kit, wall.done())), "putz"), kit.mesh(solid(ground(kit, under.done())), "stein", { castShadow: false }), kit.mesh(kit.merge(skin(kit)), "holz-dunkel"),
       kit.hotspot("hotspot-bogen-1", spot(PIERS[0])), kit.hotspot("hotspot-bogen-3", spot(PIERS[2])),
     );
   },

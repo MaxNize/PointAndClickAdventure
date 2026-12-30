@@ -9,6 +9,8 @@
     "halle-hell-1": { "tint": "#d6dcf0", "exposure": 0.66, "contrast": 1.04, "saturation": 0.8 },
     "halle-hell-2": { "tint": "#e6e8f0", "exposure": 0.88, "saturation": 0.9 },
     "platz-gebet": { "exposure": 1, "contrast": 1.2 },
+    "wachgang-nacht": { "exposure": 0.9, "contrast": 1.05 },
+    "wachgang-erinnerung": { "exposure": 1.1, "contrast": 0.95 },
     "vorspann-schwarz": { "exposure": 0.0001 }
   }
 }
