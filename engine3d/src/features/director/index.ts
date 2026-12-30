@@ -27,6 +27,7 @@ import { createFollowCamera } from "./follow.ts";
 import { createFreeLook } from "./freeLook.ts";
 import { createGalleryCamera } from "./gallery.ts";
 import { createGrab } from "./grab.ts";
+import { createHardSwitch } from "./hardSwitch.ts";
 import { createLens } from "./lens.ts";
 import { nearWanted } from "./nearPlace.ts";
 import type { NearGoal, NearNow } from "./nearView.ts";
@@ -63,7 +64,7 @@ const director: Feature = (ctx) => {
   const nearing = (): NearNow => ({ wanted: nearNow(), mode: desk.covered ? "cover" : desk.owner !== undefined || desk.returning ? "hold" : "free", still: calmMotion() });
   const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx);
   const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), createBoards(ctx, desk), createEpilogs(ctx, desk), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player, createTimings(ctx, desk)], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise(), dip = createDip();
-  const catchUp = createCatchUp(ctx, (cutscene) => scenes.some((s) => s.cutscene === cutscene));
+  const catchUp = createCatchUp(ctx, (cutscene) => scenes.some((s) => s.cutscene === cutscene)), hardSwitch = createHardSwitch(ctx);
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
   const shadow = createPaintShadow(ctx, lio);
@@ -83,7 +84,7 @@ const director: Feature = (ctx) => {
   /** Schneidet die Kamera, und sei es ein kurzes Stück? Mit eigener Ablage, `userData.cut` gehört der Bildkette. */
   const cut = createCutWatch(Object.create(camera, { userData: { value: {} } }) as typeof camera, { meters: 0.25, degrees: 4, zoom: 1.05 });
   /** Zuletzt im Bild, nach allem, was Figuren bewegt, und mit seiner Kamera. `due`: Nach dem Überspringen steht alles am Ziel, auch ohne Schnitt. */
-  const settle = (due: boolean) => { const jump = cut(); gives.update(catchUp.update(jump || due)); };
+  const settle = (due: boolean) => { const jump = cut(); hardSwitch(); gives.update(catchUp.update(jump || due)); };
   /** Nach einer Abblende wird es an einer Tür wieder hell: mit der Fahrt oder nach dem Schnitt. Eine Blende rechnet selbst, und Räume ohne Tür schneiden hart. */
   const brighten = ({ phase, passage, from, to }: SceneEvents["transit"]) => {
     if (phase === "start") { rise.begin(passage ? 1 : view.exposure); dip.reset(); }
