@@ -1,5 +1,6 @@
 // Zeichnet ein Schattenbild (FA-E-79). Ohne `light`: ein heller Fleck mit weichem Rand, davor flache Figuren nebeneinander. Mit `light` nur
 // Masken: Rot ist die Kulisse, Grün sind Figuren, Blau ist Gold, den Rest rechnet light.ts.
+// Die weichen Ränder kommen aus `ctx.filter`. Safari und WebKit kennen das nicht in jeder Fassung: Dann sind die Kanten hart, mehr geschieht nicht.
 import type { EpilogLook } from "../../../world/epilogSchema.ts";
 import { EDGE, GROUND, type Layout, layoutOf, type Piece, type Want } from "./layout.ts";
 import { readPath, type Outline, type Point } from "./path.ts";

@@ -42,6 +42,8 @@ export function createBlend(paint: Paint, { keyOf = (want) => JSON.stringify(wan
     else age += dt;
   };
   return {
+    /** Licht sofort aus, ohne auszulaufen */
+    cut() { light = 0; },
     /** Licht auf der Wand, Anteil von `now` gegen `before`, Anteil der eigenen Farben, je 0 bis 1 */
     get light() { return light; }, get blend() { return blend; }, get own() { return own; },
     /** Wie weit das Gold gestiegen und das Bild zur Ruhe gekommen ist, je 0 bis 1. `…Before`: Das alte Bild behält seinen Stand. */

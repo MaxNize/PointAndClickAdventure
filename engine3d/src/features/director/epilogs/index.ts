@@ -48,7 +48,13 @@ export function createRide(desk: Desk, /** Läuft gerade ein Gespräch oder eine
       else if (back > 0) back = secFor(claim.goal(), shot);
       at = { epilog, shot };
     },
-    end() { claim?.release(back); claim = at = undefined; },
+    /** Rückgabe: Hat sie gerade geschnitten? Eine Fahrt zurück ist kein Schnitt. */
+    end(): boolean {
+      const cut = claim !== undefined && back === 0;
+      claim?.release(back);
+      claim = at = undefined;
+      return cut;
+    },
     forget() { claim = at = undefined; },
   };
 }
@@ -72,7 +78,7 @@ export function createEpilogs({ host: { runtime }, stage, renderer }: Pick<World
     update(dt) {
       if (hung.size === 0) return;
       const view = now(), on = [...hung].find((h) => h.id === view?.id && h.room.id === stage.active.id);
-      if (on) ride.begin(on.id, shotOf(on.room, on.look.camera)); else ride.end();
+      if (on) ride.begin(on.id, shotOf(on.room, on.look.camera)); else if (ride.end()) for (const h of hung) h.wall.cut();
       for (const h of hung) h.wall.update(dt, h === on ? view : undefined);
     },
     reset() { ride.forget(); },

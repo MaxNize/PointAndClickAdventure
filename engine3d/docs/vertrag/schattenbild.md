@@ -54,7 +54,15 @@ Die Figuren stehen in der Reihenfolge des Bilds von links nach rechts, jede beko
 
 ### Pfade
 
-Ein Pfad ist geschrieben wie das `d` einer SVG: nur `M`, `L`, `C` und `Z`, absolut, höchstens 6.000 Zeichen, y zeigt nach oben. Mehrere Linien sind erlaubt, eine Linie in einer anderen ist ein Loch (Gerade-ungerade-Regel). Die Griffe einer Kurve dürfen den Bereich verlassen, die Kurve nicht. Ohne `light` sieht ein Pfad aus wie eine Punktliste.
+Ein Pfad ist geschrieben wie das `d` einer SVG, aber in genau einer Schreibweise, etwa `M-0.2 0L0.2 0C0.2 0.5 0.1 1 0 1Z`:
+
+- Nur `M`, `L`, `C` und `Z`, groß geschrieben (absolut), y zeigt nach oben. Höchstens 6.000 Zeichen.
+- Jede Linie beginnt mit `M`, hat danach mindestens ein `L` oder `C` und endet mit `Z`.
+- Der Buchstabe steht vor jedem Punkt (`M`, `L`) und vor jeder Kurve (`C`, drei Punkte), auch wenn er sich wiederholt.
+- Zwischen zwei Zahlen steht genau ein Leerzeichen, sonst nirgends eines: `M0 0`, nicht `M0,0` oder `M 0 0`.
+- Zahlen haben eine Ziffer vor dem Punkt, kein Plus und kein `e`: `0.5` und `-0.5`, nicht `.5`, `-.5` oder `5.`.
+
+Mehrere Linien sind erlaubt, eine Linie in einer anderen ist ein Loch (Gerade-ungerade-Regel). Die Griffe einer Kurve dürfen den Bereich verlassen, die Kurve nicht. Ohne `light` sieht ein Pfad aus wie eine Punktliste.
 
 Quelle ist `assets-src/schatten/<name>.svg` ([Umrisse](../schattenumrisse.md)). In `shapes` steht derselbe Name, `npm run schatten` trägt den Pfad ein.
 
@@ -85,7 +93,7 @@ Ohne `ground` hellt der Kegel die echte Wand auf, daneben wird sie dunkler, Korn
 ## Im Spiel
 
 - **Kamera:** Aus dem freien Spiel fährt sie ruhig zur Ansicht und am Ende zurück. Aus einem Gespräch oder einer Szene schneidet sie, ebenso bei „Bewegung verringern“. Startet ein Epilog gleich den nächsten an einer anderen Wand, fährt sie dorthin weiter, und ist sie noch unterwegs, schneidet sie. Eine gerade Zufahrt wirkt am ruhigsten, deshalb liegt die Ansicht am besten vor der des Raums.
-- **Bilder:** Das Licht auf der Wand geht weich an. Von Bild zu Bild wird überblendet, zwei gleiche Bilder hintereinander bleiben stehen. Goldene Figuren mit `own` zeigen nach gut einer Sekunde kurz ihre eigene Farbe. Ist das Licht aus, gibt die Wand ihre Zeichenflächen frei.
+- **Bilder:** Das Licht auf der Wand geht weich an. Von Bild zu Bild wird überblendet, zwei gleiche Bilder hintereinander bleiben stehen. Goldene Figuren mit `own` zeigen nach gut einer Sekunde kurz ihre eigene Farbe. Schneidet die Kamera zurück, ist das Licht sofort aus, fährt sie, läuft es weich aus. Ist es aus, gibt die Wand ihre Zeichenflächen frei.
 - **Mit `light`:** Ein neues Bild kommt 5 % größer an und in 1,4 s zur Ruhe, was gleich bleibt, steht still. Gold steigt in 3,5 s von unten auf, wenn die Figur im Bild davor noch nicht golden war, danach folgt die eigene Farbe. Schaltet jemand vorher weiter, behält das alte Bild beim Überblenden seinen Stand.
 - **Ruhe:** Das Licht atmet um höchstens 4 % und 10 % je Sekunde. Figuren und Kulisse schwanken gegeneinander, höchstens 6 mm nach jeder Seite und langsamer als 1 cm je Sekunde. Zeigt ein Bild einen leeren Umriss (`outline`), stehen seine Figuren. Bei „Bewegung verringern“ bleibt nur das Überblenden.
 - **Bedienung:** Klick, Leertaste, Eingabe oder der Knopf „Weiter“ zeigen das nächste Bild. Gedrückt halten überspringt den Rest, wie in jeder Szene.
