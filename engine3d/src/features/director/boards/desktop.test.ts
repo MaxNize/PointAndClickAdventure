@@ -69,16 +69,17 @@ function setup(t: TestContext) {
     win.addEventListener(type, heard); win.dispatchEvent(e); win.removeEventListener(type, heard);
     return reached;
   };
+  /** Wo ein Stück des ersten Bretts im Fenster liegt */
+  const spotOf = (id: string) => { const p = roots.get(FIRST)!.getObjectByName(look.pieces[id]!.node)!.getWorldPosition(new Vector3()).project(camera); return { clientX: ((p.x + 1) / 2) * SIZE, clientY: ((1 - p.y) / 2) * SIZE }; };
   const click = (id: string) => {
-    const p = roots.get(FIRST)!.getObjectByName(look.pieces[id]!.node)!.getWorldPosition(new Vector3()).project(camera), spot = { button: 0, clientX: ((p.x + 1) / 2) * SIZE, clientY: ((1 - p.y) / 2) * SIZE };
-    const reached = send("pointerdown", spot); send("pointerup", spot); return reached;
+    const spot = { button: 0, ...spotOf(id) }, reached = send("pointerdown", spot); send("pointerup", spot); return reached;
   };
   const open = (board = FIRST) => { void runtime.runEffects([{ type: "openBoard", board }]); run(0.3); };
   /** Alles liegt, wenn auch verdreht: Der Leim läuft. */
   const glue = () => { for (const [place, { piece }] of Object.entries(def.solution)) runtime.dispatch({ type: "place", piece, place }); run(0.5); made.find((e) => e.textContent === def.confirm)!.dispatchEvent(new Event("click")); run(0.3); };
   const button = (text: string) => made.find((e) => e.textContent === text)!;
   t.after(() => { boards.dispose(); Object.assign(globalThis, { window, document, Node, matchMedia, location }); });
-  return { button, said: () => element("room-board__said").textContent, help: () => element("room-board__help").textContent, state, runtime, boards, desk, part, roots, run, open, glue, click, send, told: () => element("room-board__told").textContent, dusk: () => !element("room-board-dusk").hidden, buttons: () => !element("room-board").hidden };
+  return { button, said: () => element("room-board__said").textContent, help: () => element("room-board__help").textContent, state, runtime, boards, desk, part, roots, run, open, glue, click, send, spotOf, told: () => element("room-board__told").textContent, dusk: () => !element("room-board-dusk").hidden, buttons: () => !element("room-board").hidden };
 }
 
 test("FA-E-62: Solange der Leim läuft, greift die Hand nichts, und ein anderes Brett beginnt mit leerer Hand", (t) => {
@@ -129,4 +130,14 @@ test("FA-E-74: Karte im Raum: Losgehen geht auch leer, wer nicht passt, sagt sei
   assert.deepEqual([s.said(), s.told()], ["", "Zofe, Platz 1"]);
   s.button("Losgehen").dispatchEvent(new Event("click")); s.run(0.3);
   assert.deepEqual([s.state.board, s.state.flags.has("k1.kurz"), s.state.flags.has("k1.umweg"), s.buttons(), height("zofe") < 0], [undefined, true, true, false, true]);
+});
+
+test("FA-E-62: Schlüsselbrett: Ein gezogenes Stück folgt der Maus an dieselben Orte wie abgenommen", (t) => {
+  const s = setup(t), node = (id: string) => s.roots.get(FIRST)!.getObjectByName(look.pieces[id]!.node)!, seen: number[][] = [];
+  const where = () => { const p = node(IDS[0]!).getWorldPosition(new Vector3()); seen.push([p.x, p.y, p.z].map((v) => Math.round(v * 1e4) / 10)); };
+  s.run(STEP); where(); // Noch nicht geöffnet: unter der Platte
+  s.open(); s.run(1); where();
+  s.send("pointerdown", { button: 0, ...s.spotOf(IDS[0]!) }); s.send("pointermove", { clientX: 600, clientY: 420 }); s.run(1); where();
+  s.send("pointerup", { button: 0 }); s.run(1); where();
+  assert.deepEqual(seen, [[4665, 719.4, 3195], [4665, 813.6, 3195], [4608.1, 831.6, 3226.7], [4635, 813.6, 3226.7]]);
 });
