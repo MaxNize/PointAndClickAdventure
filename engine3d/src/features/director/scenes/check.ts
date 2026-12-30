@@ -15,10 +15,11 @@ import { checkGives } from "./checkGives.ts";
 import { checkNever, type Self } from "./checkNever.ts";
 import { checkEnds, checkLength, effectLists, effectSources, type Add } from "./checkTimes.ts";
 import { flowsOf, type Flow } from "./flow.ts";
+import { closedAtStart } from "./starts.ts";
 
 type Rooms = ReadonlyMap<string, ComposedRoom>;
-export type SceneCheckOptions = { blocks?: BlockSpecs; /** Asset oder Figur → Clips aus dem Bericht */ clips?: AssetNodes; /** Asset → Knoten, nur gebaute */ nodes?: AssetNodes };
-export type Ctx = SceneCheckOptions & { room: ComposedRoom["room"]; content: ContentIndex; graph: ContentGraph; add: Add; open: Add; /** Figuren, die hier vorkommen dürfen */ people: readonly string[] };
+export type SceneCheckOptions = { blocks?: BlockSpecs; /** Asset oder Figur → Clips aus dem Bericht */ clips?: AssetNodes; /** Asset → Knoten, nur gebaute */ nodes?: AssetNodes; /** Ab welchem Flag jede Schicht gilt, die unterste zuerst (`readWorld`) */ sinces?: readonly string[] };
+export type Ctx = SceneCheckOptions & { room: ComposedRoom["room"]; content: ContentIndex; graph: ContentGraph; closed: ReturnType<typeof closedAtStart>; add: Add; open: Add; /** Figuren, die hier vorkommen dürfen */ people: readonly string[] };
 
 const known = (content: ContentIndex, id: string) => content.cutscenes.has(id) || content.dialogs.has(id);
 
@@ -127,8 +128,10 @@ function checkScene(id: string, scene: Scene, ctx: Ctx, scenes: ReadonlySet<stri
   for (const name of nested(scene, flows, content, scenes)) add("scene.nested", "", `${sequence ? "die Sequenz" : "das Gespräch"} startet „${name}“, und das hat eine eigene Szene. Es läuft immer nur eine: nacheinander starten oder eine der beiden weglassen`);
   if (!checkNames(id, scene, flows, ctx)) return;
   checkLength(scene, room, flows, add);
-  checkEnds(scene, room.id, content, flows, next.some((n) => n.room !== undefined), add);
-  checkDoors(scene, room, flows, next, add);
+  // Am Ende zählt nur, was in dem Kapitel gelten kann, in dem die Szene startet.
+  const closed = ctx.closed(scene.on, id), ends = closed.length ? flowsOf(content, scene.on, id, closed) : flows;
+  checkEnds(scene, room.id, content, ends, next.some((n) => n.room !== undefined), add);
+  checkDoors(scene, room, ends, next, add);
   checkCalm(scene, room, flows, next.length === 0 || next.some((n) => n.room === undefined && n.scene === undefined), add);
 }
 
@@ -148,12 +151,12 @@ function homeOf({ room, origins }: ComposedRoom, path: string, file: string): { 
 export function checkScenes(rooms: Rooms, content: ContentIndex, options: SceneCheckOptions = {}): Issue[] {
   const issues: Issue[] = [], all = [...rooms.values()].flatMap(({ room }) => Object.entries(room.scenes)), scenes = new Set(all.map(([id]) => id));
   const flags = all.flatMap(([id, s]) => Object.keys(s.marks ?? {}).map((m) => markFlag(id, m))).concat([...rooms.values()].flatMap(({ room }) => timingMarks(room))), lists = effectLists(effectSources(content));
-  const graph = contentGraph(content);
+  const graph = contentGraph(content), closed = closedAtStart(content, options.sinces);
   for (const [id, { room, origins }] of rooms) {
     const def = content.rooms.get(id)?.def, file = `world3d/${id}/szenen.json`;
     if (!def) continue; // meldet room3d.room-unknown
     const to = (level: Issue["level"], prefix = ""): Add => (code, path, message) => void issues.push({ level, code, file, path: [prefix, path].filter(Boolean).join("."), message });
-    const ctx: Ctx = { ...options, room, content, graph, add: to("error"), open: to("open"), people: ["player", ...(def.characters ?? []).map((c) => c.character)] };
+    const ctx: Ctx = { ...options, room, content, graph, closed, add: to("error"), open: to("open"), people: ["player", ...(def.characters ?? []).map((c) => c.character)] };
     for (const [name, scene] of Object.entries(room.scenes)) checkScene(name, scene, { ...ctx, add: to("error", `scenes.${name}`), open: to("open", `scenes.${name}`) }, scenes, lists);
     checkGives(ctx);
     for (const { flag, path } of markFlags(room)) if (!flags.includes(flag)) issues.push({ level: "error", code: "scene.mark-missing", ...homeOf({ room, origins }, path, file), message: `die Marke zum Flag „${flag}“ gibt es in keiner Szene. ${suggest(flag, flags)}` });
