@@ -24,6 +24,8 @@
   "assets": [
     { "id": "buero-huelle", "at": [0, 0] },
     { "id": "buero-gegenueber", "at": [0, 0] },
+    { "id": "buero-kram", "at": [0, 0] },
+    { "id": "buero-pultlampe", "at": [470, 300], "elevation": 0.78 },
     {
       "id": "buero-pult",
       "at": [600, 330],

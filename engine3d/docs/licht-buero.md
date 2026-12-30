@@ -26,4 +26,11 @@ Das Büro (`kapitel2/world3d/buero/`) hat zwei Hälften: rechts fällt flache So
 | `s4w19-schatten` | dieselbe Einstellung mitten im Gespräch. Erst stehen die Schuhe, dann rücken sie. Das Flag dafür setzt die Sequenz, nicht das Gespräch, sonst wären sie vor dem Schnitt schon gerückt |
 | `s4w19-gutta` | offene Tür mit dem Keil aus dem Gang, danach nah |
 
-`src/world/buero.test.ts` rechnet Sonne, Strich, Tageszeiten und die verdeckte Stelle nach. Das gebackene Licht ist noch ein Entwurf und liegt nicht im Git, die Möbel sind noch grau.
+`src/world/buero.test.ts` rechnet Sonne, Strich, Tageszeiten und die verdeckte Stelle nach. Das gebackene Licht ist noch ein Entwurf und liegt nicht im Git.
+
+## Möbel und Licht
+
+- **Lampen stehen in ihren Dingen:** Die Flamme der Pultlampe (`buero-pultlampe`) und die Kerze zum Siegeln (Knoten im `buero-pult`) liegen genau dort, wo `lights.json` leuchtet. Wer eins verschiebt, verschiebt beides.
+- **Flamme der Pultlampe:** `part:pultlampe-brennt` hängt am Signal `pultlampe`, das auch das Licht schaltet. Am Tag steht die Lampe kalt da.
+- **Lücke im Regal:** `GAP` in `assets-src/buero-regal/files.ts` und die grauen Kästen in `base.json` nennen dieselbe Stelle. Dort trifft abends die Sonne. In Kapitel 3 füllt `buero-regal-voll` sie.
+- **Metall ist Silber, kein Gold.** Das Wappen kommt aus `assets-src/kit/crest.ts` und ist dort an einer Stelle zu tauschen.

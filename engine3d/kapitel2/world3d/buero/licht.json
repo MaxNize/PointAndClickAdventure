@@ -16,7 +16,7 @@
     },
     "pultlampe": {
       "when": { "all": [{ "flag": "zeit.s4w19" }, { "not": { "flag": "zeit.s4w19" } }] },
-      "drives": [{ "do": "light", "light": "pultlampe" }, { "do": "light", "light": "pultschein" }]
+      "drives": [{ "do": "light", "light": "pultlampe" }, { "do": "light", "light": "pultschein" }, { "do": "show", "node": "part:pultlampe-brennt" }]
     }
   }
 }
