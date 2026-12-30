@@ -4,7 +4,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Raum `platz-abend` aus Kapit
 
 **Bildidee:** dieselbe Blickrichtung und Kamerahöhe wie am [Platz in Kapitel 1](licht-platz.md), aber der Himmel ist frei. Die letzte Sonne steht genau hinter dem Rest des Steins. Alle Figuren sind dunkle Umrisse mit feinem Lichtrand, ihre Schatten laufen auf die Kamera zu.
 
-**Stand:** Stein, Boden, Schalenstücke und Krater sind fertig modelliert. Der Ring besteht aus Graukästen in echter Größe, das Licht ist ein Entwurf und noch nicht gebacken.
+**Stand:** Stein, Boden, Schalenstücke, Krater und Ring sind fertig modelliert. Das Licht ist ein Entwurf und noch nicht gebacken.
 
 ## Lampen
 
@@ -33,7 +33,7 @@ Der Raum kennt genau drei Lichtzustände, geschaltet in `licht.json`:
 | a | `k3.platz.a` | `schein-a`, `luft-a`, `saum-a`, Stimmung `platz-a` |
 | b | `k3.platz.b` | kein eigenes Licht, Stimmung `platz-b` |
 
-Der Krater ist gemalt und nimmt die Lampen nicht an. In Zustand a blendet deshalb seine zweite Fassung `part:krater-a` in 6 s vor die erste. Steht sie voll, wird die erste nicht mehr gezeichnet (`covers` in `effekte.json`).
+Krater und Ring sind gemalt und nehmen die Lampen nicht an. In Zustand a blendet deshalb je eine zweite Fassung (`part:krater-a`, `part:ring-a`) in 6 s vor die erste. Steht sie voll, wird die erste nicht mehr gezeichnet (`covers` in `effekte.json`).
 
 Die Stimmungen ändern nur Belichtung und Kontrast. Tönen dürfen sie nicht ([Farbwelten](vertrag/farbwelten.md#im-raum)).
 

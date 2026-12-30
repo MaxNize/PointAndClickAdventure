@@ -1,4 +1,4 @@
 {
   "schemaVersion": 1,
-  "covers": { "krater": ["part:krater-a", "part:krater"] }
+  "covers": { "krater": ["part:krater-a", "part:krater"], "ring": ["part:ring-a", "part:heute-ring"] }
 }
