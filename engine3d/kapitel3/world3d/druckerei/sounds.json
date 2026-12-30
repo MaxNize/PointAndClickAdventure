@@ -27,7 +27,7 @@
     "hall": { "sound": "hall-kabinett", "gain": 0.2 },
     "boden": { "sound": "boden-stein", "gain": 0.42 },
     "laterne": { "sound": "lampe-brennt", "node": "hotspot:hotspot-laterne", "gain": 0.5 },
-    "laterne-erlischt": { "sound": "flamme-erlischt", "node": "hotspot:hotspot-laterne", "gain": 0.9 },
+    "laterne-erlischt": { "sound": "flamme-erlischt", "node": "hotspot:hotspot-laterne", "gain": 2.5 },
     "zettel": { "sound": "aushang-raschelt", "node": "hotspot:hotspot-wand", "gain": 0.5 },
     "klopfen": { "sound": "professor-klopft", "node": "hotspot:hotspot-tuer", "gain": 0.55 },
     "treppentuer": { "sound": "tuer-zu", "node": "hotspot:hotspot-tuer", "gain": 0.4 },

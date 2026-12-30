@@ -1,5 +1,5 @@
 // Klänge im Krankenflügel: Schlafende atmen, Geschirr aus Zinn, ein altes Bett, Leinen und die Lampe, die jemand herumträgt.
-// Noch in keinem Raum eingesetzt.
+// Die Klangfarben sind nach Hörprobe angenommen. Wann etwas erklingt, steht in `kapitel2/world3d/krankenfluegel/sounds.json`.
 import { bandNoise, createRng, filter, mix, modes, puff, shape, squeal, thud, type Take } from "../dsp.ts";
 import { creak, hit, type Brush } from "./hits.ts";
 import { wide } from "./journey.ts";

@@ -1,5 +1,5 @@
 // Klänge im Keller mit dem großen Becken: Der Abfluss gurgelt und schluckt, ein hohles Rohr, ein sehr tiefer Laut.
-// Noch in keinem Raum eingesetzt.
+// Die Klangfarben sind nach Hörprobe angenommen. Wann etwas erklingt, steht in `kapitel3/world3d/kellerraum/sounds.json`.
 import { bandNoise, clamp01, modes, puff, shape, thud } from "../dsp.ts";
 import { hit, type Brush } from "./hits.ts";
 import { gurgle } from "./kesselspiele.ts";
@@ -31,17 +31,20 @@ function moan(b: Brush): void {
   b.add(shape(bandNoise(n, r, b.rng, [90, 380]), r, (s) => swells(s) ** 1.4 * (0.7 + 0.3 * Math.sin(2 * Math.PI * (17 * s + 0.6 * Math.sin(5 * s))))), 0, 1.1);
 }
 
+/** Erst gurgelt der Abfluss, dann schluckt er den Rest (s): so spät nach demselben Anlass */
+const REST_AT = 3.4;
+
 export const CELLAR: BlockSet = {
   "becken-gurgelt": hit("Der Abfluss eines großen Beckens gurgelt lange", 3.6, 0.3, (b) => {
     air(b, 0, 3.4, [180, 850], 0.2, (x) => Math.sin(Math.PI * x ** 0.6) ** 1.2); gurgle(b, 0.05, 3.2, 90, [170, 620], 0.3, (x) => Math.sin(Math.PI * x ** 0.7));
     for (let s = 0.08; s < 3.1; s += b.pick(0.13, 0.36)) glug(b, s, b.pick(105, 185) * (1 + 0.12 * s), b.pick(0.45, 1) * Math.min(1, 0.4 + s) * Math.min(1, (3.5 - s) / 1.1));
   }, 2),
-  "becken-schluckt": hit("Das Becken schluckt den Rest: drei große Schlucke, ein Sog, dann hohl das Rohr", 2.3, 0.36, (b) => {
+  "becken-schluckt": { after: REST_AT, ...hit("Das Becken schluckt den Rest: drei große Schlucke, ein Sog, dann hohl das Rohr", 2.3, 0.36, (b) => {
     [0, b.pick(0.27, 0.33), b.pick(0.5, 0.58)].forEach((at, i) => glug(b, at, [112, 128, 150][i]!, [0.8, 1, 0.75][i]!));
     // Sog: Luft wird mitgerissen, es wird heller und bricht ab.
     air(b, 0.6, 0.62, [280, 900], 0.55, (x) => x ** 1.4 * clamp01((1 - x) / 0.12)); air(b, 0.75, 0.47, [900, 2400], 0.32, (x) => x ** 2 * clamp01((1 - x) / 0.12)); gurgle(b, 0.65, 0.56, 34, [300, 1100], 0.35, (x) => x);
     b.add(drop(b.r, b.pick(84, 96), 0.075), 1.24, 1); drain(b, 1.25, 0.75); gurgle(b, 1.45, 0.6, 7, [260, 600], 0.18, (x) => 1 - x);
-  }, 2),
+  }, 2) },
   "rohr-klopft": hit("Zwei Mal an ein hohles Rohr geklopft", 1.3, 0.24, (b) => { const hz = b.pick(148, 156); pipe(b, 0, b.pick(0.8, 1), hz); pipe(b, b.pick(0.24, 0.32), b.pick(0.7, 0.95), hz); }, 3),
   "tiefer-laut": hit("Ein sehr tiefer Laut schwillt an und sinkt zurück", 4, 0.2, moan, 3),
 };

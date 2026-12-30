@@ -1,5 +1,5 @@
 // Klänge für stille Augenblicke: feiner Staub, der lange rieselt, ein Lied, das mitten im Ton abbricht, und ein Grollen, das abreißt.
-// Noch in keinem Raum eingesetzt.
+// Die Klangfarben sind nach Hörprobe angenommen. Das `-b` im Namen bleibt: Der Name ist der Startwert des Zufalls, umbenannt klängen sie anders.
 import { bandNoise, between, filter, mix, modes, puff, shape, swell, thud, type Rng, type Take } from "../dsp.ts";
 import { hit, type Brush } from "./hits.ts";
 import { bed, loop } from "./loops.ts";
@@ -59,23 +59,6 @@ function musicBox(b: Brush): void {
   for (let s = 0; s < BREAKS_AT; s += BEAT / 4) inner.add(modes(b.r, [[b.pick(1700, 1900), 0.5, 0.004], [4100, 0.2, 0.002]]), s, 0.012);
   b.add(shape(all, b.r, cutAt(BREAKS_AT + 0.05)), 0, 1);
 }
-/** Wie aus der Ferne gesummt: nur weiche Töne, die ineinander gleiten, keine Stimme. Derselbe Weg wie bei `lied-fern`. */
-function hummed(b: Brush): void {
-  const { r } = b, dry = new Float32Array(b.t.length), root = 220;
-  let phase = 0, step = TUNE[0]![0], wave = 0;
-  for (let i = 0, k = 0; i < dry.length; i++) {
-    const s = i / r; while (k + 1 < TUNE.length && s >= STARTS[k + 1]!) k++;
-    const [aim, beats] = TUNE[k]!, on = s - STARTS[k]!, left = beats * BEAT - on;
-    step += (aim - step) * (1 - Math.exp(-1 / (0.028 * r)));
-    // Der Atem schwankt langsam, das Beben kommt erst, wenn ein Ton steht.
-    wave += (5.1 * (1 + 0.06 * Math.sin(1.7 * s))) / r;
-    phase += (root * 2 ** ((step + 0.16 * Math.min(1, Math.max(0, on - 0.35) / 0.5) * Math.sin(2 * Math.PI * wave)) / 12)) / r;
-    const p = 2 * Math.PI * phase, level = Math.min(1, 0.3 + on / 0.12, s / 0.09) * Math.min(1, 0.3 + left / 0.16) * (0.86 + 0.14 * Math.sin(0.9 * s + 1));
-    dry[i] = level * (Math.sin(p) + 0.24 * Math.sin(2 * p) + 0.09 * Math.sin(3 * p) + 0.03 * Math.sin(4 * p));
-  }
-  shape(dry, r, cutAt(BREAKS_AT));
-  for (const [late, gain] of [[0, 1], [0.13, 0.22], [0.29, 0.1]] as const) b.add(dry, late, gain);
-}
 
 /** So lange wächst das Grollen, dann ist es weg (s). */
 export const GROWS = 2.5;
@@ -91,11 +74,8 @@ function rumble(b: Brush): void {
 }
 
 export const FADING: BlockSet = {
-  "staub-rieselt-a": dust("Feiner Staub rieselt, trocken wie Sand", 0),
   "staub-rieselt-b": dust("Feiner Staub rieselt, darin ein kaum hörbarer Schimmer von Metall", 34),
-  "staub-setzt-sich-a": settle("Der Staub kommt zur Ruhe: immer weniger Körner, trocken", 0.13, 0),
   "staub-setzt-sich-b": settle("Der Staub kommt zur Ruhe: immer weniger Körner, ein letzter Schimmer", 0.13, 6),
-  "lied-bricht-ab-a": hit("Ein ruhiges Lied, wie von fern gesummt, nur die Töne. Es bricht mitten im Ton ab", SONG_SECONDS, 0.16, hummed),
   "lied-bricht-ab-b": hit("Ein ruhiges Lied aus einer Spieldose. Es bricht mitten im Ton ab", SONG_SECONDS, 0.16, musicBox),
   "grollen-reisst-ab": hit("Tiefes Grollen wächst und reißt hart ab", GROWS, 0.8, rumble),
 };
