@@ -7,6 +7,7 @@ import { inflateSync } from "node:zlib";
 import { ROOT } from "../lib/alias.mjs";
 import { pathRings } from "../check/silhouette.ts";
 import { pairs, pathMask, similarity } from "./compare.ts";
+import { enter, pathsIn, sceneFiles } from "./enter.ts";
 import { deliveredFile, flatten, readModel, setPose, type Flat } from "./figure.ts";
 import { blank, close, drop, fillRings, fillTriangle, span, type P } from "./mask.ts";
 import { outline } from "./outline.ts";
@@ -126,4 +127,13 @@ test("Das Blatt zeigt je Umriss eine dunkle Fläche auf hellem Grund (FA-E-79)",
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [92, 70]);
   const dark = (x: number) => rows[35 * 93 + 1 + x] < 20;
   assert.deepEqual([dark(23), dark(69), dark(46), dark(2)], [true, true, false, false]);
+});
+
+test("Jeder Pfad in einer szenen.json stimmt mit seinem SVG überein, eingetragen wird nur er (FA-E-79)", () => {
+  const all = readShadows(), found = sceneFiles().flatMap((file) => pathsIn(fs.readFileSync(path.join(ROOT, file), "utf8")).map(([epilog, name, d]) => ({ at: `${file} ${epilog} ${name}`, name, d })));
+  assert.ok(found.length > 0, "mindestens ein Umriss kommt aus einem SVG");
+  for (const { at, name, d } of found) assert.equal(d, all.get(name), `${at}: npm run schatten`);
+  const text = (d: string) => `{\n "epilogs": { "a": { "shapes": { "alt": [[0, 0]], "neu": "${d}" }, "figures": { "neu": { "shape": "neu" } } } }\n}`;
+  assert.equal(enter(text(""), new Map([["neu", "M0 0L1 1Z"]])), text("M0 0L1 1Z"));
+  assert.throws(() => enter(text(""), new Map()), /neu\.svg fehlt/);
 });

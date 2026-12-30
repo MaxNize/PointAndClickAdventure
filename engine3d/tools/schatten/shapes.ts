@@ -3,11 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { strict } from "../../src/world/strict.ts";
+export { LONGEST, pathFault } from "../../src/features/director/epilogs/path.ts";
 import { ROOT } from "../lib/alias.mjs";
 
 export const SHADOWS = path.join(ROOT, "assets-src/schatten");
-/** Zeichen im Pfad, mehr nimmt ein Schattenbild nicht an. */
-export const LONGEST = 6000;
 
 const number = z.number(), triple = z.tuple([number, number, number]);
 const hand = strict({ /** Handgelenk in Metern, die Figur steht bei 0 und blickt nach +z */ at: triple, /** Richtung der Finger */ fingers: triple, /** Wohin die Handfläche zeigt */ palm: triple, /** Wohin der Ellbogen zeigt */ elbow: triple });
@@ -29,15 +28,6 @@ export type Shape = z.infer<typeof shape>;
 export type Hand = z.infer<typeof hand>;
 
 export const readShapes = (file: string): Record<string, Shape> => list.parse(JSON.parse(fs.readFileSync(file, "utf8"))).shapes;
-
-const NUMBER = "-?\\d+(?:\\.\\d+)?", PAIR = `${NUMBER} ${NUMBER}`, PATH = new RegExp(`^(?:M${PAIR}(?:L${PAIR}|C${PAIR} ${PAIR} ${PAIR})+Z)+$`);
-
-/** Was an einem Pfad nicht passt, sonst nichts. */
-export function pathFault(d: string): string | undefined {
-  if (!PATH.test(d)) return "andere Befehle als M, L, C und Z oder andere Schreibweise";
-  if (d.length > LONGEST) return `${d.length} Zeichen, erlaubt sind ${LONGEST}`;
-  return undefined;
-}
 
 /** Der Pfad zeigt nach oben wie im Schattenbild, die Datei dreht ihn nur für die Ansicht um. */
 export const svgOf = (d: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.75 -1.05 1.5 1.1"><path transform="scale(1 -1)" fill-rule="evenodd" d="${d}"/></svg>\n`;
