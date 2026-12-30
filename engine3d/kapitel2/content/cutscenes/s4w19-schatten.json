@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-schatten",
+  "steps": [
+    { "type": "wait", "ms": 1100 },
+    { "type": "setFlag", "flag": "k2.w19.gebetstag" },
+    { "type": "wait", "ms": 1500 },
+    { "type": "say", "text": "Der Schatten unter der Tür bewegt sich." },
+    { "type": "wait", "ms": 400 }
+  ]
+}

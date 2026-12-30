@@ -5,6 +5,8 @@
     "keller-tief": { "exposure": 0.65, "contrast": 1.06 },
     "halle-nacht": { "tint": "#c3cdf0", "exposure": 0.5, "contrast": 1.05, "saturation": 0.7 },
     "platz-gebet": { "exposure": 1, "contrast": 1.2 },
+    "wachgang-nacht": { "exposure": 0.9, "contrast": 1.05 },
+    "wachgang-erinnerung": { "exposure": 1.1, "contrast": 0.95 },
     "vorspann-schwarz": { "exposure": 0.0001 },
     "halle-mond": { "exposure": 0.85, "contrast": 1.04 },
     "halle-tiefer-1": { "exposure": 0.8, "contrast": 1.07 },

@@ -11,11 +11,17 @@
         { "box": [0.34, 0.01, 0.3], "at": [0.5, 0.005, 0.1], "part": "k3-foerderung", "color": "#3a2c3e" },
         { "box": [0.38, 0.02, 0.16], "at": [-0.42, 0.01, 0.14], "part": "k3-siegel", "color": "#c9b68c" }
       ]
+    },
+    {
+      "id": "buero-regal-voll",
+      "at": [1000, 60],
+      "grey": [{ "box": [0.59, 0.33, 0.28], "at": [0.065, 0.68, 0.02], "part": "k3-regal-voll", "color": "#7a6b55" }]
     }
   ],
   "hotspots": { "hotspot-foerderung": { "node": "hotspot:hotspot-foerderung" } },
   "parts": {
     "k3-foerderung": { "drives": [{ "do": "show", "node": "part:buero-foerderung" }] },
-    "k3-siegel": { "drives": [{ "do": "show", "node": "part:buero-siegel" }] }
+    "k3-siegel": { "drives": [{ "do": "show", "node": "part:buero-siegel" }] },
+    "k3-regal-voll": { "drives": [{ "do": "show", "node": "part:buero-regal-voll" }] }
   }
 }

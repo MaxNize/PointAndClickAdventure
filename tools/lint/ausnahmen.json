@@ -842,11 +842,6 @@
         "Function 'placeIslands'": [14]
       }
     },
-    "engine3d/tools/licht/key.mjs": {
-      "complexity": {
-        "Function 'lightKey'": [11]
-      }
-    },
     "engine3d/tools/licht/samples.ts": {
       "complexity": {
         "Function 'placeSamples'": [12]

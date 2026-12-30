@@ -53,5 +53,7 @@ export function markChange(mesh: Object3D, state: ChangeState): () => void {
   return () => { states.delete(key); delete mesh.userData.change; };
 }
 
+/** Endung am Namen der Fassung, die sich verwandelt (library.ts): `stein-wandel` */
+export const CHANGING = "-wandel";
 /** Diese Materialien verwandeln sich nicht: Leuchtendes, Glas und Unbeleuchtetes nie, Figuren erst mit eigener Fassung. */
 export const staysAsIs = (material: string): boolean => /^(figur|glas|leuchten|schnitt|wasser|himmel|bild)/.test(material);

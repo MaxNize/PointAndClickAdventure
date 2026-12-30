@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "inheritedSignals": {
+    "tag": { "when": { "not": { "flag": "zeit.s5w10" } } },
+    "abend": { "when": { "flag": "zeit.s5w10" } },
+    "pultlampe": { "when": { "flag": "zeit.s5w10" } }
+  }
+}

@@ -69,7 +69,7 @@ test("FA-E-39: der Browser bekommt dieselben Dateien wie Node, für die Demo und
     assert.deepEqual(files, node);
     assert.ok(figures.includes("vita") && figures.includes("lio"));
     assert.deepEqual(look, read("world3d/figurenlook/stufen.json"));
-    assert.deepEqual(effects.sort(), ["world3d/effekte/stimmungen.json", "world3d/effekte/verwandlungen.json"]);
+    assert.deepEqual(effects.sort(), ["world3d/effekte/aufloesungen.json", "world3d/effekte/stimmungen.json", "world3d/effekte/verwandlungen.json"]);
   }
 });
 
