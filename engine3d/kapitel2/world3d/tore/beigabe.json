@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "passages": { "lehrsaal": { "how": "schnitt" } },
+  "passages": { "lehrsaal": { "how": "blende", "ms": 900 } },
   "assets": [
     {
       "id": "tore-gruen",
