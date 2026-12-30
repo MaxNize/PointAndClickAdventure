@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "palettes": {
+    "rubedo": {
+      "base": "albedo",
+      "sonne": ["#f29056", 1.05],
+      "himmel": ["#da8660", 0.9],
+      "nacht": ["#d48a5a", 0.8],
+      "schatten": ["#54302a", 1.15],
+      "dunst": ["#dc8c60", 0.85],
+      "lampe": 0.5,
+      "glas": 0.5,
+      "kante": ["#e0a078", 0.6],
+      "putz": ["#d3efff", 1.5]
+    }
+  },
+  "rules": [{ "palette": "rubedo", "when": { "flag": "kapitel3.begonnen" } }]
+}
