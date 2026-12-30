@@ -33,7 +33,7 @@ import { studioOf } from "./ui/items/studio.ts";
 import { PerformanceMeter } from "./ui/leistung/PerformanceMeter.tsx";
 import { MenuFrame } from "./ui/MenuFrame.tsx";
 import { PauseButton, PauseMenu } from "./ui/pause/PauseMenu.tsx";
-import { headsBeside } from "./ui/bubbleRoom.ts";
+import { headsBeside, inPicture, isCloseUp } from "./ui/bubbleRoom.ts";
 import { SavedSign } from "./ui/saving/SavedSign.tsx";
 import { SpeechBubble3D } from "./ui/SpeechBubble3D.tsx";
 import { Toolbar } from "./ui/toolbar/Toolbar.tsx";
@@ -58,12 +58,12 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
   const held = useSyncExternalStore(host.onHeld, () => host.held);
   const dismissed = useMemo(() => createDismissed(), []);
   const speech = useMemo<SpeechScene>(() => ({
-    headAt: (actor) => { const head = actors.headOf(actor); return head && game.toScreen(head); },
+    headAt: (actor) => { const head = actors.headOf(actor), at = head && game.toScreen(head); return at && (inPicture(at) || !isCloseUp(runtime.state.timing)) ? at : undefined; },
     headsBeside: (actor) => headsBeside(ctx, actors, actor).flatMap((head) => game.toScreen(head) ?? []),
     textColorOf: actors.textColorOf,
     onFrame: game.onFrame,
     dismissed,
-  }), [game, ctx, actors, dismissed]);
+  }), [game, ctx, actors, runtime, dismissed]);
 
   useLayoutEffect(() => { room.current?.replaceChildren(canvas); }, [canvas]);
   useEffect(() => bindHold(sequenceHold(ctx, dismissed)), [ctx, dismissed]);

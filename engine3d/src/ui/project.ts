@@ -42,6 +42,14 @@ export function clearOf(at: { left: number; top: number }, bubble: Size, blocks:
   return { left: clamp(left, 0, Math.max(0, view.width - bubble.width)), top };
 }
 
+/** Schmaler als so viele Einheiten wird eine Blase nicht, sonst stünde sie als Turm im Bild. */
+const SLIM = 420;
+/** Freie Breite zwischen Inventar und Knöpfen, wenn eine Blase von `width` dort nicht hineinpasst. Sonst, oder wenn es zu eng ist, `Infinity`: Dann bleibt sie, wie sie ist. */
+export function widthBeside(width: number, blocks: readonly Block[], view: Size): number {
+  const unit = bubbleScale(view), gap = BUBBLE.gap * unit, from = Math.max(0, ...blocks.filter((b) => !onRight(b, view)).map((b) => b.right + gap)), to = Math.min(view.width, ...blocks.filter((b) => onRight(b, view)).map((b) => b.left - gap));
+  return to - from < width && to - from >= SLIM * unit ? Math.floor(to - from) : Infinity;
+}
+
 /** Breiteste Blase in Einheiten. Zwischen Inventar und Knöpfen ist in Full HD gut 1300 frei. */
 const WIDE = 1200;
 /** Größte Breite, bis zu der die Blase umbrechen darf: die übliche, solange sie damit über `head` ins Bild passt. `roof`: oberster Platz */
