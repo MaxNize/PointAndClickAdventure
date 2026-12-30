@@ -31,6 +31,7 @@ Einträge und Antrieb stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`
 | `share` am Antrieb | Anteil des Wegs, über 0 bis 1, Vorgabe 1 (ganz weg) |
 
 - **In Stufen:** Im Beispiel reißt die Kiste erst zu 40 % auf und verschwindet mit dem zweiten Flag ganz. Gelten mehrere Signale, zählt der größte `share`. Bei 0,5 und `sec` 10 läuft die Front 5 s.
+- **In einer Zwischensequenz:** Eine Sequenz löst über ein Spielflag aus, das sie setzt. `szene.<id>` und Marken gelten nur, solange sie läuft, danach stünde alles wieder heil da.
 - **Die Figur muss weg sein:** Löst ein Flag sie ganz auf, nimmst du es in `room.json` mit `not` in ihr `visibleIf` auf. Sonst stünde sie danach wieder da.
 - **`player`** verschwindet nur im Bild, das Spiel kennt sie weiter. Nimm das nur, wenn danach Epilog oder Spielende folgt. Eine Prüfung dafür gibt es nicht.
 
@@ -77,10 +78,10 @@ Einträge und Antrieb stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`
 
 ## Licht
 
-Modelle und Knoten unter `dissolves` werden [nicht mitgebacken](licht.md#gebackenes-licht), weder als Empfänger noch als Schattenwerfer. Sie bekommen ihr Licht aus den Messpunkten wie alles Bewegte. Deshalb gilt:
+Modelle und Knoten unter `dissolves`, auch die aus `leaves`, werden [nicht mitgebacken](licht.md#gebackenes-licht), weder als Empfänger noch als Schattenwerfer. Sie bekommen ihr Licht aus den Messpunkten wie alles Bewegte. Deshalb gilt:
 
 - Kommt ein Ziel dazu oder fällt eins weg, meldet die Prüfung `light.stale`: Der Raum braucht neues Licht.
-- `sec`, `to`, `from` und `share` kannst du ändern, ohne neu zu backen. Einträge mit `actor` zählen nie dazu, Figuren sind nicht gebacken.
+- `sec`, `to`, `from` und `share` kannst du ändern, ohne neu zu backen. Von Einträgen mit `actor` zählt nur `leaves`, Figuren sind nicht gebacken.
 - Eine [Schicht](schicht.md) darf in einem Raum des Spiels darunter nur Figuren auflösen und Modelle, die sie selbst in `beigabe.json` hineinstellt. Alles andere ist dort mitgebacken, sein Schatten bliebe stehen (`dissolve.inherited`).
 
 ## Regeln
@@ -91,10 +92,11 @@ Modelle und Knoten unter `dissolves` werden [nicht mitgebacken](licht.md#gebacke
 | Figur, Modell oder Knoten gibt es im Raum | `dissolve.target-missing` |
 | Knoten und Gelenke aus `from` gibt es | `dissolve.origin-missing` |
 | `leaves` steht im Raum, höchstens 2 cm neben einem Platz der Figur | `dissolve.leaves-missing` |
-| Je Ziel ein Eintrag, auch nicht ein Modell und ein Teil davon | `dissolve.twice` |
+| Je Ziel ein Eintrag. Ziele liegen nicht ineinander: kein Teil eines Modells, das selbst ein Ziel ist, und kein Knoten unter einem anderen Ziel | `dissolve.twice` |
 | Eine Figur, die ganz weg ist, hat keinen Platz mehr, der dann noch gelten kann | `dissolve.still-there` |
 | Das Ziel blendet nicht aus (`fade`) und steht nicht in `covers` | `dissolve.conflict` |
 | In einer Schicht: Modell oder Knoten kommt nicht aus dem Spiel darunter | `dissolve.inherited` |
+| `when` eines Signals, das auflöst, fragt nie `szene.<id>` oder eine Marke, auch nicht in `all`, `any` und `not` | `room3d.invalid` |
 | Der Eintrag, den ein Antrieb nennt, steht unter `dissolves` | `room3d.ref-missing` |
 
 `dissolve.still-there` probiert alle Flags durch, die das Signal und `visibleIf` nennen, bis zu 12. Flags, die im Spiel nur zusammen vorkommen, kennt die Prüfung nicht: Nenn das Flag des Signals deshalb selbst in `visibleIf`.

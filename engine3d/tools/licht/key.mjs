@@ -26,12 +26,12 @@ function bakedPart(file) {
 }
 
 /**
- * Modelle und Knoten, die sich auflösen (`dissolves` in effekte.json). Sie werden nicht mitgebacken (buildTargets.ts). Figuren
- * sind es nie. @param {Readonly<Record<string, { asset?: string; node?: string }>>} [dissolves]
+ * Modelle und Knoten, die sich auflösen (`dissolves` in effekte.json), und was von einer Figur zurückbleibt (`leaves`): Es steht erst
+ * danach da. Sie werden nicht mitgebacken (buildTargets.ts), Figuren nie. @param {Readonly<Record<string, { asset?: string; node?: string; leaves?: string }>>} [dissolves]
  */
 export function dissolveTargets(dissolves = {}) {
   const all = Object.values(dissolves), sorted = (names) => [...new Set(names.filter((n) => n !== undefined))].sort();
-  return { assets: sorted(all.map((d) => d.asset)), nodes: sorted(all.map((d) => d.node)) };
+  return { assets: sorted(all.flatMap((d) => [d.asset, d.leaves])), nodes: sorted(all.map((d) => d.node)) };
 }
 
 /** Ziele eines Raumordners als Text, leer, wenn es keine gibt */

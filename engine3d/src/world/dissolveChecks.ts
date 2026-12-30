@@ -29,6 +29,7 @@ export function checkDissolves({ room, origins }: ComposedRoom, def: Def, { diss
   };
   for (const { drive, key, path } of allDrives(room)) if (drive.do === "dissolve" && !Object.hasOwn(room.dissolves, drive.dissolve))
     ctx.add("room3d.ref-missing", key, `${path}.dissolve`, `„${drive.dissolve}“ steht nicht unter „dissolves“. ${suggest(drive.dissolve, Object.keys(room.dissolves))}`);
+  checkWhen(ctx);
   const seen = new Map<string, string>();
   for (const [name, d] of Object.entries(room.dissolves)) {
     const key = `dissolves.${name}`;
@@ -40,16 +41,32 @@ export function checkDissolves({ room, origins }: ComposedRoom, def: Def, { diss
   return issues;
 }
 
+/** Endet die Sequenz, fallen ihre Flags, und was sich auflöst, stünde wieder heil da (wie bei `near.when` in features/director/nearCheck.ts). */
+function checkWhen({ room, add }: Ctx) {
+  for (const [name, { when, drives }] of Object.entries(room.signals)) {
+    const scene = drives.some((d) => d.do === "dissolve") && atoms(when).find((n) => n.startsWith("f:szene."));
+    if (scene) add("room3d.invalid", `signals.${name}`, `signals.${name}.when`, `„${scene.slice(2)}“ gilt nur, solange die Sequenz läuft, danach stünde das Aufgelöste wieder da. Setz im Ablauf ein eigenes Flag und lös darüber aus`);
+  }
+}
+
 /** Asset, zu dem das Ziel gehört, `undefined` bei Figuren und solange es nicht gebaut ist */
 const ownerOf = ({ room, nodes }: Ctx, { asset, node }: DissolveDef): string | undefined => asset ?? (node === undefined ? undefined : room.assets.find((a) => nodes.get(a.id)?.includes(node))?.id);
 
-/** Dasselbe Ziel, oder ein Teil eines Modells, das sich als Ganzes auflöst */
+/** Eintrag, dessen Knoten im Modell über oder unter diesem liegt. Meldet ihn. */
+function checkNested(ctx: Ctx, key: string, d: DissolveDef, seen: ReadonlyMap<string, string>) {
+  if (d.node === undefined) return;
+  const [other] = family(ctx.models.tree?.(ownerOf(ctx, d) ?? "")?.nodes ?? [], d.node).flatMap(({ name }) => seen.get(name ?? "") ?? []);
+  if (other) ctx.add("dissolve.twice", key, `${key}.node`, `„${d.node}“ und das Ziel von „${other}“ liegen im Modell ineinander. Lös nur den oberen Knoten auf oder nimm zwei, die nebeneinander liegen`);
+}
+
+/** Dasselbe Ziel, ein Teil eines Modells, das sich als Ganzes auflöst, oder ein Knoten unter einem anderen Ziel */
 function checkTwice(ctx: Ctx, key: string, d: DissolveDef, name: string, seen: Map<string, string>) {
   const own = d.actor ? `actor:${d.actor}` : d.node ?? `asset:${d.asset}`, whole = d.node && `asset:${ownerOf(ctx, d)}`;
   const part = d.asset && Object.entries(ctx.room.dissolves).find(([other, o]) => other !== name && o.node && seen.get(o.node) === other && ownerOf(ctx, o) === d.asset)?.[0];
   const other = seen.get(own) ?? (whole && seen.get(whole)) ?? part;
-  if (other) ctx.add("dissolve.twice", key, key, `löst dasselbe auf wie „${other}“. Je Ziel gibt es einen Eintrag, Stufen gehen über „share“`);
-  else seen.set(own, name);
+  if (other) { ctx.add("dissolve.twice", key, key, `löst dasselbe auf wie „${other}“. Je Ziel gibt es einen Eintrag, Stufen gehen über „share“`); return; }
+  checkNested(ctx, key, d, seen);
+  seen.set(own, name);
 }
 
 function checkActor(ctx: Ctx, key: string, name: string, d: DissolveDef, actor: string) {

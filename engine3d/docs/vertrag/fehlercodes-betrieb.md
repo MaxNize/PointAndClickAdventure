@@ -32,7 +32,7 @@ Alle Regeln mit Beispiel: [aufloesung.md](aufloesung.md).
 | `dissolve.target-missing` | Figur, Modell oder Knoten gibt es im Raum nicht |
 | `dissolve.origin-missing` | Ein Knoten oder Gelenk aus `from` fehlt |
 | `dissolve.leaves-missing` | Das Modell aus `leaves` fehlt im Raum oder steht weiter als 2 cm neben der Figur |
-| `dissolve.twice` | Zwei Einträge lösen dasselbe auf |
+| `dissolve.twice` | Zwei Einträge lösen dasselbe auf, oder ein Ziel liegt im anderen |
 | `dissolve.still-there` | Die Figur ist ganz weg, hat aber in `room.json` einen Platz, der dann noch gelten kann |
 | `dissolve.conflict` | Das Ziel blendet schon aus (`fade`) oder steht in `covers` |
 | `dissolve.inherited` | Eine Schicht löst ein Modell oder einen Knoten aus einem Raum des Spiels darunter auf. Der gebackene Schatten bliebe stehen |

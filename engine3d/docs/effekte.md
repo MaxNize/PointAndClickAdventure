@@ -111,7 +111,7 @@ Heiße Luft verschiebt das Bild dahinter ein wenig, das Muster steigt auf (`src/
 
 ## Auflösung
 
-Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Das Aussehen rechnet `src/materials/dissolve.ts`, den Stand `dissolveState.ts`. Auf ein Flag hin lösen sich bisher nur Modelle auf (`src/world/dissolves.ts`, Regeln im [Vertrag](vertrag/aufloesung.md)), noch in keinem Raum. Figuren und Staub gibt es erst in der Ansicht.
+Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Das Aussehen rechnet `src/materials/dissolve.ts`, den Stand `dissolveState.ts`. Auf ein Flag hin lösen sich Figuren und Modelle auf (`src/world/dissolves.ts`, für Figuren `dissolveActor.ts`, Regeln im [Vertrag](vertrag/aufloesung.md)), noch in keinem Raum. Den Staub gibt es erst in der Ansicht.
 
 - **Ausprobieren:** `viewer.html?scene=aufloesung`. `ziel=figur` (`figur=<id>`), `nah` (Ausschnitt, `knochen=<name>` ist Pflicht) oder `modell` (`asset=<id>`). Dazu `yaw`, `clip`, `quality` und `backend=webgl`. `heil=1` zeigt dasselbe Ziel ohne Vorbereitung, zum Vergleich mit Stand 0.
 - **Ein Stand** von 0 bis 1 sagt, welchen Anteil ihres Wegs die Front hinter sich hat. Er darf unterwegs stehen bleiben, nichts wird simuliert. Was danach kommt, zählt in Sekunden (`settled`). Bei „Bewegung verringern“ blendet stattdessen das Ganze aus (`fade`).

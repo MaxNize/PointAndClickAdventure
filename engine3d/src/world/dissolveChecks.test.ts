@@ -56,7 +56,21 @@ test("FA-E-91, FA-E-77: Das Zurückbleibende gibt es, und es steht höchstens 2 
 test("FA-E-91: Dasselbe Ziel zweimal ist ein Fehler, auch ein Teil eines ganzen Modells, egal in welcher Reihenfolge", () => {
   const arm = { ...PUTTO, asset: undefined, node: "part:arm" };
   for (const [a, b] of [[PUTTO, PUTTO], [FIGURE, FIGURE], [PUTTO, arm], [arm, PUTTO]]) assert.deepEqual(find({ dissolves: { a, b } }), ["dissolve.twice dissolves.b"]);
-  assert.deepEqual(find({ dissolves: { a: arm, b: { ...arm, node: "part:putto" } } }), []);
+});
+
+test("FA-E-91: Ein Knoten unter einem anderen Ziel ist ein Fehler, auch über mehrere Ebenen. Geschwister dürfen", () => {
+  const part = (node: string) => ({ node, to: "staub", from: "oben", sec: 2 }), tree = { nodes: [{ name: "part:kiste", children: [1, 3] }, { name: "part:deckel", children: [2] }, { name: "part:griff" }, { name: "part:boden" }] };
+  const models = { ...MODELS, nodes: new Map([...MODELS.nodes!, ["kiste", ["part:kiste", "part:deckel", "part:griff", "part:boden"]]]), tree: () => tree }, both = (a: string, b: string) => find({ dissolves: { a: part(a), b: part(b) } }, undefined, models);
+  for (const [a, b] of [["part:kiste", "part:griff"], ["part:griff", "part:kiste"], ["part:deckel", "part:griff"]] as const) assert.deepEqual(both(a, b), ["dissolve.twice dissolves.b.node"], `${a}, ${b}`);
+  assert.deepEqual([both("part:deckel", "part:boden"), both("part:griff", "part:boden")], [[], []]);
+});
+
+test("FA-E-91: Eine laufende Sequenz oder ihre Marke löst nichts auf, auch nicht verschachtelt: Danach stünde alles wieder da", () => {
+  const check = (when: object, share?: number) => find({ ...one(PUTTO), ...signal("eins", share, when) });
+  for (const flag of ["szene.ende", "szene.ende.riss"]) for (const when of [{ flag }, { all: [{ flag: "weg" }, { not: { flag } }] }, { any: [{ flag: "weg" }, { all: [{ flag }] }] }])
+    assert.deepEqual([check(when), check(when, 0.5)], [["room3d.invalid signals.probe.when"], ["room3d.invalid signals.probe.when"]], JSON.stringify(when));
+  assert.deepEqual(check({ all: [{ flag: "weg" }, { not: { flag: "szenen.aus" } }] }), []);
+  assert.deepEqual(find({ ...one(PUTTO), signals: { probe: { when: { flag: "szene.ende" }, drives: [{ do: "mood", mood: "nacht", ms: 100 }] } } }), [], "andere Antriebe dürfen");
 });
 
 test("FA-E-91, FA-E-77: Eine Figur, die ganz weg ist, darf keinen Platz mehr haben, der dann noch gelten kann", () => {

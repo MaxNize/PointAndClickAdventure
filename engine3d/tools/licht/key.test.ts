@@ -74,6 +74,7 @@ test("FA-E-91: der Schlüssel ändert sich mit den Zielen unter „dissolves“,
   assert.equal(key({ b: { ...fass, sec: 9, to: "schlamm" } }), one);
   const lid = { node: "part:deckel", to: "staub", from: "oben", sec: 4 };
   assert.notEqual(key({ a: fass, b: lid }), one);
+  assert.equal(key({ a: { actor: "testfigur", leaves: "fass", to: "staub", from: "oben", sec: 4 } }), one, "Was zurückbleibt, zählt wie ein Ziel");
   assert.equal(key({ a: lid, b: fass }), key({ a: fass, b: lid }), "Reihenfolge");
 });
 
