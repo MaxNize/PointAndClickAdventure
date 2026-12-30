@@ -85,3 +85,12 @@ test("FA-E-37: Gespräche, die niemand anspricht, haben ihre Kamera in einer Sze
     assert.deepEqual([kind, shots.every((s) => s.how === "schnitt"), back], ["dialog", true, 0], id);
   }
 });
+test("FA-E-37: Bei der Ankunft zeigt jeder Schnitt frei, wer gerade spricht", () => {
+  const { x, y } = def.spawns.start!, { shots, marks } = room.scenes!["s5w1-ankunft"]!, door = metres({ x, y });
+  const found = shots.flatMap((shot) => {
+    const view = (typeof shot.path === "string" ? room.cameras[shot.path] : shot.path[0]) as View, says = shot.mark ? (marks![shot.mark] as { when: { says?: string } }).when.says : "player";
+    return faults(view, ...(says === HOST ? [HIM, door] as const : [door, HIM] as const)).map((f) => `${shot.mark ?? "Anfang"}: ${f}`);
+  });
+  assert.equal(shots.length, 4);
+  assert.deepEqual(found, []);
+});
