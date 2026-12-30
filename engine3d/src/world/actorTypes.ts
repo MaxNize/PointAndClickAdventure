@@ -38,13 +38,15 @@ export type Entry = ActorView & {
   /** Höhe der Sprechblase und der Augen über dem Boden, im Sitzen tiefer */
   readonly bubble: number; readonly eyes: number;
   target?: Object3D;
+  /** Wohin sie gerade sieht (`lookAt`), bei Gegenständen nichts */
+  readonly look?: Vector3 | undefined;
   /** Angemeldete Formen (freeRoom.ts): Dieselbe Figur steht in mehreren Räumen und als Spielfigur, alle teilen sich ihre Netze. */
   readonly held: readonly BufferGeometry[];
   readonly known?: Known | undefined;
   /** Haltung im spiegelnden Boden, wenn sie eine eigene hat */
   readonly lag?: LagPose | undefined;
-  /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50° */
-  turnTo(v?: Vector3): void;
+  /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50°. Mit `whole` ganz hin, bis zur nächsten Lage aus dem Kern (FA-E-89). */
+  turnTo(v?: Vector3, whole?: boolean): void;
   reach?(v: Vector3): void;
   /** Zieht um, wenn nach dem Spielstand ein anderer ihrer Plätze gilt (seat.ts). Weich, wenn er nah liegt, außer mit `snap`. */
   reseat?(snap: boolean): void;
@@ -81,8 +83,8 @@ export type Actors = {
   refresh(): void;
   /** Stellt alle Figuren eines Raums an ihre Platzierung, Lio nur mit `player`. Mit `"walked"` läuft er sein letztes Stück selbst aus. */
   reset(room: string, options?: { player?: boolean | "walked" }): void;
-  /** Lio wendet sich dem Ziel einer Aktion zu. */
-  faceTarget(target: string): void;
+  /** Lio wendet sich dem Ziel einer Aktion zu, mit `afar` ganz. Mit `afar` blickt niemand zu ihm hin, auch nicht bei seinem Satz (speakerGaze.ts). */
+  faceTarget(target: string, afar?: boolean): void;
   /**
    * Tauscht den Körper der Spielfigur, vor dem Kapitel (Titel). `view("player")` und ihr `root` bleiben dieselben, Regie, Klang
    * und Türfahrt halten sie fest. Alle Körper aus `players` gibt es von Anfang an, sonst stockte der Wechsel.

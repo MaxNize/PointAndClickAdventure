@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-zeichen-ruecken",
+  "steps": [
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.r04.klar" } },
+      "then": [{ "type": "say", "text": "Der Glanz läuft in Tropfen vom Papier." }]
+    },
+    { "type": "say", "text": "Die Zeichen rücken von selbst an ihren Platz." },
+    { "type": "setFlag", "flag": "k2.r04.splitter" },
+    { "type": "setFlag", "flag": "k2.r04.geloest" },
+    { "type": "addItem", "item": "notizbuch-bruder" },
+    { "type": "openBook", "book": "r04-seite-eintrag" },
+    { "type": "say", "text": "Und? Wie geht es aus? Das Lied?", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Das weiß ich nicht. Es hat keinen Ton gemacht." },
+    { "type": "say", "text": "Ach so.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Er war nachts am Incendium. Und dort reden die Wächter." },
+    { "type": "say", "text": "Dann fragen wir sie.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Fragen hilft nicht. Sie müssen glauben, dass keiner da ist." }
+  ]
+}

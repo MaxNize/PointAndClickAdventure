@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-b-bilder",
+  "steps": [{ "type": "startEpilog", "epilog": "schluss-b" }]
+}

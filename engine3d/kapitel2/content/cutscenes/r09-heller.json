@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-heller",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r09.nicht-behutsam" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r09.hell-2" },
+      "then": [{ "type": "clearFlag", "flag": "k2.r09.hell-2" }, { "type": "setFlag", "flag": "k2.r09.stumm" }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r09.hell-1" },
+          "then": [
+            { "type": "clearFlag", "flag": "k2.r09.hell-1" },
+            { "type": "setFlag", "flag": "k2.r09.hell-2" },
+            { "type": "say", "text": "Seine Hand ist zu sehen. Sie zittert." }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k2.r09.dicht-2" },
+              "then": [
+                { "type": "clearFlag", "flag": "k2.r09.dicht-2" },
+                { "type": "setFlag", "flag": "k2.r09.dicht-1" },
+                { "type": "say", "text": "Ruß rieselt auf den Boden." }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "flag": "k2.r09.dicht-1" },
+                  "then": [
+                    { "type": "clearFlag", "flag": "k2.r09.dicht-1" },
+                    { "type": "say", "text": "Ruß rieselt auf den Boden." }
+                  ],
+                  "else": [
+                    { "type": "setFlag", "flag": "k2.r09.hell-1" },
+                    { "type": "say", "text": "Ruß rieselt auf den Boden." }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -41,7 +41,7 @@ test("FA-E-86: Auf jedem Weg durch Kapitel 3 gilt nach jedem Schritt genau eine 
 test("FA-E-86: Die zweite Antwort am Schluss ist nur in den Ständen „knapp-zu“ und „dunkel“ gesperrt", () => {
   const open = (name: string) => {
     const way = wayNamed(name), steps = way.steps!;
-    return playWay(game, { ...way, steps: [...steps.slice(0, -1), { ...steps.at(-1), option: "b" }], expect: { flags: ["k3.wahl.b"], ended: true } }).failure === undefined;
+    return playWay(game, { ...way, steps: [...steps.slice(0, steps.findLastIndex(({ option }) => option === "alles") + 1), { do: "choose", option: "b" }, { do: "choose", option: "wie" }], expect: { flags: ["k3.wahl.b"], ended: true } }).failure === undefined;
   };
   assert.deepEqual(["stand-hell", "stand-gemischt", "stand-knapp-zu", "stand-dunkel"].map(open), [true, true, false, false]);
 });

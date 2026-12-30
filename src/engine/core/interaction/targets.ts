@@ -19,10 +19,12 @@ export type InteractionTarget = {
   kind: "hotspot" | "character" | "item";
   /** Anzeigename: Hotspot `name`, Figur `displayName` (FA-E-48), Gegenstand `name` aus item.json */
   name: string;
-  /** Hier steht die Spielfigur bei jeder Aktion. */
+  /** Hier steht die Spielfigur bei jeder Aktion, außer bei `looksFromAfar`. */
   walkTo: Position;
   /** Blickrichtung der Spielfigur bei der Aktion, nur Hotspots */
   facing?: Facing;
+  /** „Ansehen“ ohne Hinlaufen (FA-E-89) */
+  lookFromAfar?: boolean | undefined;
   /** Effekte je Verb. `look` gibt es immer, Vorgaben für fehlende Einträge sind eingesetzt. */
   verbs: VerbEffects;
   /** Hotspot mit `exit`: Linksklick heißt Raumwechsel (FA-E-16). */
@@ -30,6 +32,9 @@ export type InteractionTarget = {
   /** Einsatzorte (FA-E-14): `useItem` am Hotspot, `give` an der Figur, je Gegenstands-ID eine Effektliste */
   itemEffects?: Readonly<Record<string, readonly Effect[]>> | undefined;
 };
+
+/** Geht diese Handlung von dort, wo die Spielfigur steht? Nur „Ansehen“, und nur mit `lookFromAfar` (FA-E-89). */
+export const looksFromAfar = (target: InteractionTarget, verb: Verb): boolean => verb === "look" && target.lookFromAfar === true;
 
 /** Zustand, den die Suche braucht: aktueller Raum, Flags und Inventar. `GameState` erfüllt ihn. */
 export type TargetState = WorldState & { room: string };
@@ -48,13 +53,13 @@ function defaultLook(content: ContentIndex, item: string): Effect[] {
 function hotspotTarget({ room, state, id }: Lookup): InteractionTarget | undefined {
   const h = room.hotspots?.[id];
   if (!h || !isVisible(h.visibleIf, state)) return undefined;
-  return { id, kind: "hotspot", name: h.name, walkTo: h.walkTo, facing: h.facing, verbs: h.verbs, exit: h.exit !== undefined, itemEffects: h.useItem };
+  return { id, kind: "hotspot", name: h.name, walkTo: h.walkTo, facing: h.facing, lookFromAfar: h.lookFromAfar, verbs: h.verbs, exit: h.exit !== undefined, itemEffects: h.useItem };
 }
 
 function characterTarget({ content, room, state, id }: Lookup): InteractionTarget | undefined {
   const p = placementOf(room, id, state);
   if (!p) return undefined;
-  return { id, kind: "character", name: displayName(content, id, state), walkTo: p.walkTo, verbs: p.verbs, exit: false, itemEffects: p.give };
+  return { id, kind: "character", name: displayName(content, id, state), walkTo: p.walkTo, lookFromAfar: p.lookFromAfar, verbs: p.verbs, exit: false, itemEffects: p.give };
 }
 
 /** Ohne eigene `verbs` gilt: Ansehen sagt `description`, Nehmen führt `pickUp` aus (Asset-Vertrag: Raum). */
@@ -63,7 +68,7 @@ function itemTarget({ content, room, state, id }: Lookup): InteractionTarget | u
   if (!p || !isPlacedItemShown(room.id, p, state)) return undefined;
   const own: Partial<VerbEffects> = p.verbs ?? { take: [{ type: "pickUp", item: id }] };
   const name = content.items.get(id)?.def.name ?? id;
-  return { id, kind: "item", name, walkTo: p.walkTo, verbs: { ...own, look: own.look ?? defaultLook(content, id) }, exit: false };
+  return { id, kind: "item", name, walkTo: p.walkTo, lookFromAfar: p.lookFromAfar, verbs: { ...own, look: own.look ?? defaultLook(content, id) }, exit: false };
 }
 
 /**

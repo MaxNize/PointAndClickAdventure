@@ -56,7 +56,7 @@ export type EngineEvents = {
   pieceRefused: { board: string; piece: string; place: string; text: string };
   /** Das Brett ist zu: weggelegt, gelöst, gescheitert, zurückgesetzt oder durch eine abgelaufene Sanduhr. */
   boardClosed: { board: string };
-  /** Ein Epilog zeigt ein Bild (FA-E-79), das erste beim Start. `step`: Stelle in `steps`, ab 0. */
+  /** Ein Epilog zeigt ein Bild (FA-E-79), das erste beim Start. `step`: Stelle in `steps`, ab 0. Schritte können ausfallen (FA-E-90), auch der erste. */
   epilogStep: { epilog: string; step: number };
   /** Der Epilog ist vorbei: nach dem letzten Bild oder übersprungen. Danach laufen seine Folgen. */
   epilogEnded: { epilog: string };

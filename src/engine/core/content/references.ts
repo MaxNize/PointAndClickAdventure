@@ -51,10 +51,11 @@ function walkRecipe(recipe: Recipe, a: At) {
   walkCondition({ flag: recipe.unlockedBy }, at(a, "unlockedBy"));
 }
 
-/** Epilog (FA-E-79): Bedingungen der Schatten und was nach dem letzten Bild läuft */
-function walkEpilog({ pictures, after }: Epilog, a: At) {
+/** Epilog (FA-E-79): Bedingungen der Schatten und der Schritte (FA-E-90) und was nach dem letzten Bild läuft */
+function walkEpilog({ pictures, steps, after }: Epilog, a: At) {
   for (const [name, { figures }] of Object.entries(pictures))
     figures.forEach(({ shades }, f) => shades.forEach((s, i) => walkCondition(s.if, at(a, `pictures.${name}.figures.${f}.shades.${i}.if`))));
+  steps.forEach((s, i) => walkCondition(s.if, at(a, `steps.${i}.if`)));
   walkEffects(after, at(a, "after"));
 }
 

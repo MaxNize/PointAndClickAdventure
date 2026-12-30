@@ -2,40 +2,6 @@
   "schemaVersion": 1,
   "id": "r03-handlung",
   "steps": [
-    {
-      "type": "if",
-      "cond": { "flag": "counter.r03-runde.5" },
-      "then": [{ "type": "walkTo", "character": "ordo-cera-kommunikator", "x": 1560, "y": 640 }],
-      "else": [
-        {
-          "type": "if",
-          "cond": { "flag": "counter.r03-runde.4" },
-          "then": [{ "type": "walkTo", "character": "ordo-cera-kommunikator", "x": 1450, "y": 640 }],
-          "else": [
-            {
-              "type": "if",
-              "cond": { "flag": "counter.r03-runde.3" },
-              "then": [{ "type": "walkTo", "character": "ordo-cera-kommunikator", "x": 1150, "y": 640 }],
-              "else": [
-                {
-                  "type": "if",
-                  "cond": { "flag": "counter.r03-runde.2" },
-                  "then": [{ "type": "walkTo", "character": "ordo-cera-kommunikator", "x": 850, "y": 640 }],
-                  "else": [
-                    {
-                      "type": "if",
-                      "cond": { "flag": "counter.r03-runde.1" },
-                      "then": [{ "type": "walkTo", "character": "ordo-cera-kommunikator", "x": 550, "y": 640 }],
-                      "else": [{ "type": "walkTo", "character": "ordo-cera-kommunikator", "x": 250, "y": 640 }]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
     { "type": "advance", "counter": "r03-runde" },
     {
       "type": "if",

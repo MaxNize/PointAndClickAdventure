@@ -91,6 +91,7 @@
       "x": 1180,
       "y": 330,
       "facing": "right",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w19" }, { "flag": "k2.w19.tore" }] },
       "walkTo": { "x": 1250, "y": 480 },
       "verbs": {
         "look": [{ "type": "say", "text": "Ordo Cera. Er hat ein Blatt dabei." }],

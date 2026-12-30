@@ -3,14 +3,15 @@
   "palettes": {
     "citrinitas": {
       "base": "albedo",
-      "sonne": ["#ffe9b0", 1],
-      "himmel": ["#e6d6a8", 1],
-      "nacht": ["#a8a0d8", 1],
-      "schatten": ["#6a5a9c", 1],
-      "dunst": ["#ecd9a0", 1],
-      "lampe": 0.7,
+      "sonne": ["#f6d588", 1.05],
+      "himmel": ["#e7bc84", 1],
+      "nacht": ["#dab4b5", 0.8],
+      "schatten": ["#464466", 1.2],
+      "dunst": ["#d4c684", 1],
+      "lampe": 0.5,
       "glas": 0.5,
-      "kante": ["#e2c98a", 0.62]
+      "kante": ["#d2c48c", 0.62],
+      "putz": ["#c9ffea", 1.4]
     }
   },
   "rules": [{ "palette": "citrinitas", "when": { "flag": "kapitel2.begonnen" } }]

@@ -126,7 +126,7 @@ Mit `room` beginnt der Raum in Ruhe: Was sonst beim Betreten geschieht, etwa ein
 
 `npm run auslieferung:vorschau` baut den Prolog so, wie er später online steht, und startet ihn unter `http://127.0.0.1:5310/PointAndClickAdventure/`. Veröffentlicht wird dabei nichts, das geht nur über [Online stellen](04-online-stellen.md).
 
-- **Was mitgeht:** nur die Spielseite und die Modelle und das Licht, die der Prolog laden kann, zusammen rund 230 MB. Der Befehl nennt die Größe, auch die bis zum Titel. Das Ergebnis liegt in `dist/pages`.
+- **Was mitgeht:** nur die Spielseite und die Modelle und das Licht, die der Prolog laden kann, zusammen rund 230 MB. Der Befehl nennt die Größe, auch die bis zum Titel. Das Ergebnis liegt in `dist/pages`. Daneben steht `lizenzen.txt` mit den Lizenztexten aller Bibliotheken.
 - **Es bricht ab?** Die Meldung nennt jede fehlende Datei und den Befehl, der sie holt.
 - **Anderer Pfad:** Umgebungsvariable `BASE_PATH`, z. B. `BASE_PATH=spiel`. Der Entwicklungs-Server und `npm run build` bleiben ohne sie unter `/`.
 - **Nur ansehen, nicht neu bauen:** `npm run auslieferung:vorschau -- --ohne-bau`.

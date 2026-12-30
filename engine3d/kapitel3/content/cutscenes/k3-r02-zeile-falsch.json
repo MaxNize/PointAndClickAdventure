@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-zeile-falsch",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r02.zeile-falsch-2" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Am Ende steht eine Hand. Der Rest reimt sich darauf.",
+          "speaker": "assentior-atramentum"
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r02.zeile-falsch-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r02.zeile-falsch-2" },
+            {
+              "type": "say",
+              "text": "Vier Zeilen. Die zweite wartet auf die letzte.",
+              "speaker": "assentior-atramentum"
+            }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k3.r02.zeile-falsch-1" },
+            { "type": "say", "text": "Nein. So hätte ich es nicht ausgehalten.", "speaker": "assentior-atramentum" }
+          ]
+        }
+      ]
+    }
+  ]
+}

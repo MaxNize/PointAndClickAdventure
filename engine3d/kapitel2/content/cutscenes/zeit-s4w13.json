@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "zeit-s4w13",
   "steps": [
+    { "type": "say", "text": "Woche 13" },
     { "type": "clearFlag", "flag": "zeit.s4w11" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
-    { "type": "setFlag", "flag": "zeit.s4w13" },
-    { "type": "say", "text": "Woche 13" }
+    { "type": "setFlag", "flag": "zeit.s4w13" }
   ]
 }

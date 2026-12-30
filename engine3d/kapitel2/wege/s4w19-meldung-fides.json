@@ -75,6 +75,7 @@
     { "do": "interact", "target": "iuvare-sal-professor-alchemie", "verb": "talk" },
     { "do": "exit", "target": "hotspot-tuer-gang" },
     { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "sommer" },
     { "do": "interact", "target": "hotspot-schublade", "verb": "open" },
     { "do": "interact", "target": "hotspot-brief", "verb": "take" }
   ],

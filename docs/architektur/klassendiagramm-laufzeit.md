@@ -125,13 +125,13 @@ classDiagram
     }
     class InteractionTarget {
         <<type>>
-        id, kind, name, walkTo, facing?, verbs, exit
+        id, kind, name, walkTo, facing?, lookFromAfar?, verbs, exit
         itemEffects?: useItem am Hotspot, give an der Figur
     }
     class CommandContext {
         <<type>>
         content, state, effects: skip
-        busy, approach, runEffects(effects)
+        busy, approach, runEffects(effects), halt()
         saveStore: SaveStore, events
     }
     class Approach {

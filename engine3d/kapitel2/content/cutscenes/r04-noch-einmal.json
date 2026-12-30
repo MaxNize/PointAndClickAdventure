@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-noch-einmal",
+  "steps": [
+    { "type": "say", "text": "Summst du es noch einmal?" },
+    { "type": "startCutscene", "cutscene": "r04-summen" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r04.tipp-2" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Ich könnte das den ganzen Tag. Komisch, oder?",
+          "speaker": "regina-aurum-zimmerpartnerin"
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r04.tipp-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r04.tipp-2" },
+            {
+              "type": "say",
+              "text": "Schau auf das Blatt, nicht auf mich.",
+              "speaker": "regina-aurum-zimmerpartnerin"
+            }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r04.tipp-1" },
+            { "type": "say", "text": "Noch einmal. Gut.", "speaker": "regina-aurum-zimmerpartnerin" }
+          ]
+        }
+      ]
+    }
+  ]
+}

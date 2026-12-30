@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-liste-ende",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "rettung.honor" },
+          { "flag": "rettung.dominae" },
+          { "flag": "rettung.venia" },
+          { "flag": "rettung.salus" },
+          { "flag": "rettung.gloria" },
+          { "flag": "rettung.fortuna" },
+          { "flag": "rettung.semper" },
+          { "flag": "rettung.plus" },
+          { "flag": "rettung.placere" },
+          { "flag": "rettung.regina" },
+          { "flag": "rettung.fall" }
+        ]
+      },
+      "then": [
+        { "type": "say", "text": "Elf Namen. Elf Striche.", "speaker": "cognitio-gutta-professor" },
+        { "type": "say", "text": "Wer hat sie durchgestrichen?", "speaker": "vita" },
+        { "type": "say", "text": "Du. Ich hatte nur die Feder.", "speaker": "cognitio-gutta-professor" }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": {
+            "any": [
+              { "flag": "rettung.honor" },
+              { "flag": "rettung.dominae" },
+              { "flag": "rettung.venia" },
+              { "flag": "rettung.salus" },
+              { "flag": "rettung.gloria" },
+              { "flag": "rettung.fortuna" },
+              { "flag": "rettung.semper" },
+              { "flag": "rettung.plus" },
+              { "flag": "rettung.placere" },
+              { "flag": "rettung.regina" },
+              { "flag": "rettung.fall" }
+            ]
+          },
+          "then": [
+            { "type": "say", "text": "Die durchgestrichenen. Was ist mit denen passiert?", "speaker": "vita" },
+            {
+              "type": "say",
+              "text": "Jemand kam mir zuvor. Mit Nachhilfe, mit Suppe. Ich musste zweimal nachsehen, wer.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "say", "text": "Ich frage nicht nach den anderen. Er sieht, dass ich nicht frage." }
+          ],
+          "else": [
+            { "type": "say", "text": "Es ist keiner durchgestrichen.", "speaker": "vita" },
+            { "type": "say", "text": "Nein.", "speaker": "cognitio-gutta-professor" },
+            { "type": "say", "text": "Ich kannte sie alle. Ich habe mit ihnen gegessen." }
+          ]
+        }
+      ]
+    }
+  ]
+}

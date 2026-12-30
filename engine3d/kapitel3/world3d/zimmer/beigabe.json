@@ -1,16 +1,25 @@
 {
   "schemaVersion": 1,
+  "passages": { "halle": { "how": "blende", "ms": 900 } },
   "assets": [
     {
       "id": "zimmer-tischbrief",
       "at": [620, 190],
       "grey": [
+        { "box": [0.6, 0.5, 0.28], "at": [0, 0.25, 0], "part": "k3-tischbrief", "color": "#5a4238" },
         {
-          "box": [0.34, 0.5, 0.28],
-          "at": [0, 0.25, 0],
+          "box": [0.2, 0.14, 0.04],
+          "at": [-0.16, 0.57, 0.04],
           "hotspot": "hotspot-tischbrief",
           "part": "k3-tischbrief",
           "color": "#e8dcc0"
+        },
+        {
+          "box": [0.2, 0.14, 0.04],
+          "at": [0.16, 0.57, 0.04],
+          "hotspot": "hotspot-blatt",
+          "part": "k3-tischbrief",
+          "color": "#f2ecdc"
         }
       ]
     },
@@ -25,16 +34,74 @@
           "hotspot": "hotspot-bett",
           "part": "k3-bett",
           "color": "#d8d0bc"
+        },
+        {
+          "box": [0.18, 0.12, 0.03],
+          "at": [0.4, 0.06, 0],
+          "hotspot": "hotspot-zettel",
+          "part": "k3-zettel",
+          "color": "#f2ecdc"
+        }
+      ]
+    },
+    {
+      "id": "zimmer-schlafplatz",
+      "at": [500, 120],
+      "elevation": 0.52,
+      "grey": [
+        {
+          "box": [0.4, 0.1, 0.3],
+          "at": [0, 0.05, 0],
+          "hotspot": "hotspot-schlafplatz",
+          "part": "k3-schlafplatz",
+          "color": "#8d8574"
+        }
+      ]
+    },
+    {
+      "id": "zimmer-fensterbank",
+      "at": [792, 28],
+      "elevation": 0.98,
+      "grey": [
+        {
+          "box": [0.8, 0.1, 0.08],
+          "at": [0, 0.05, 0],
+          "hotspot": "hotspot-nachtfenster",
+          "part": "k3-fensterbank",
+          "color": "#6d5138"
+        }
+      ]
+    },
+    {
+      "id": "zimmer-buch",
+      "at": [410, 150],
+      "elevation": 0.52,
+      "grey": [
+        {
+          "box": [0.2, 0.1, 0.27],
+          "at": [0, 0.05, 0],
+          "hotspot": "hotspot-buecher",
+          "part": "k3-buch",
+          "color": "#6b3a2a"
         }
       ]
     }
   ],
   "hotspots": {
     "hotspot-tischbrief": { "node": "hotspot:hotspot-tischbrief" },
-    "hotspot-bett": { "node": "hotspot:hotspot-bett" }
+    "hotspot-blatt": { "node": "hotspot:hotspot-blatt" },
+    "hotspot-bett": { "node": "hotspot:hotspot-bett" },
+    "hotspot-zettel": { "node": "hotspot:hotspot-zettel" },
+    "hotspot-schlafplatz": { "node": "hotspot:hotspot-schlafplatz" },
+    "hotspot-nachtfenster": { "node": "hotspot:hotspot-nachtfenster" },
+    "hotspot-buecher": { "node": "hotspot:hotspot-buecher" }
   },
   "parts": {
     "k3-tischbrief": { "drives": [{ "do": "show", "node": "part:k3-tischbrief" }] },
-    "k3-bett": { "drives": [{ "do": "show", "node": "part:k3-bett" }] }
+    "k3-bett": { "drives": [{ "do": "show", "node": "part:k3-bett" }] },
+    "k3-zettel": { "drives": [{ "do": "show", "node": "part:k3-zettel" }] },
+    "k3-schlafplatz": { "drives": [{ "do": "show", "node": "part:k3-schlafplatz" }] },
+    "k3-fensterbank": { "drives": [{ "do": "show", "node": "part:k3-fensterbank" }] },
+    "k3-buch": { "drives": [{ "do": "show", "node": "part:k3-buch" }] }
   }
 }
