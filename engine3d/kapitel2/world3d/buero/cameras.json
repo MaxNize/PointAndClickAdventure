@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "cameras": {
+    "fenster": {
+      "position": [3.4, 1.7, 5.9],
+      "target": [5.2, 1.5, 2.9],
+      "fov": 34,
+      "near": { "when": { "flag": "k2.w19.allein" }, "at": ["hotspot-fenster"] }
+    },
+    "tuer-offen": { "position": [4.3, 1.6, 2.1], "target": [1.3, 1, 3.75], "fov": 36 },
     "gespraech-s4w19-ankunft-ordo-cera-kommunikator": {
       "position": [2.4, 1.15, 2.91],
       "target": [3.04, 0.96, 1.11],

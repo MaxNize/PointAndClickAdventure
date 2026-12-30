@@ -4,7 +4,38 @@
     "s4w19-gutta-geht": {
       "on": "cutscene",
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [5.3, 1.8, 4.6], "target": [1.8, 1.0, 2.7], "fov": 44 }] }
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.3, 1.8, 4.6], "target": [1.8, 1.0, 2.7], "fov": 44 }]
+        },
+        {
+          "mark": "weg",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [1.75, 1.05, 3], "target": [0.15, 0.06, 3.98], "fov": 24 }]
+        }
+      ],
+      "back": 0,
+      "marks": { "auf": 3.8, "weg": { "when": { "flag": "k2.w19.allein" } } }
+    },
+    "s4w19-schatten": {
+      "on": "cutscene",
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [1.75, 1.05, 3], "target": [0.15, 0.06, 3.98], "fov": 24 },
+            { "t": 3, "position": [1.68, 1.01, 3.035], "target": [0.15, 0.06, 3.98], "fov": 24 }
+          ]
+        }
+      ],
+      "back": 0
+    },
+    "s4w19-gutta": {
+      "on": "dialog",
+      "marks": { "antwort": { "when": { "says": "cognitio-gutta-professor" } } },
+      "shots": [
+        { "how": "schnitt", "path": "tuer-offen" },
+        { "mark": "antwort", "how": "schnitt", "path": "gespraech-s4w19-gutta-cognitio-gutta-professor" }
       ],
       "back": 0
     }

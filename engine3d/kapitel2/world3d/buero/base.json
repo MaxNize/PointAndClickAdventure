@@ -290,12 +290,12 @@
   "signals": {
     "buero-tuer-auf": {
       "when": {
-        "all": [{ "flag": "k2.w19.tuer-auf" }, { "flag": "zeit.s4w19" }]
+        "any": [
+          { "all": [{ "flag": "k2.w19.tuer-auf" }, { "flag": "zeit.s4w19" }] },
+          { "all": [{ "flag": "szene.s4w19-gutta-geht.auf" }, { "not": { "flag": "k2.w19.allein" } }] }
+        ]
       },
-      "drives": [{ "do": "pose", "motion": "buero-tuerblatt" }]
+      "drives": [{ "do": "pose", "motion": "buero-tuerblatt" }, { "do": "light", "light": "saum-gang" }]
     }
-  },
-  "rests": {
-    "amtsstuhl": { "height": 0.5, "desk": { "height": 0.78, "edge": 0.3 } }
   }
 }

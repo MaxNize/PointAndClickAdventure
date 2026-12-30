@@ -65,6 +65,9 @@ test("FA-E-55: Auf allen Wegen durch Kapitel 3 steht hinter jedem Fenster eine k
   // Das Labor liegt im Keller und hat kein Fenster
   assert.equal(seen.get("kellerraum")?.size, 0);
   seen.delete("kellerraum");
+  // Die Aussicht im Büro ist gebaut, nicht gemalt: Sie färbt sich über ihre Lampen.
+  assert.equal(seen.get("buero")?.size, 0);
+  seen.delete("buero");
   // Der Ausgang hat kein Fenster nach draußen, dort ist nichts gemalt.
   assert.deepEqual([...(seen.get("rampe") ?? ["fehlt"])], []);
   seen.delete("rampe");
