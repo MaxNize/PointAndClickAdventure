@@ -66,6 +66,18 @@ test("FA-E-34: nach Änderung eines Klangs meldet der Prüfschritt keinen Raum",
   assert.deepEqual(await reported(), []);
 });
 
+test("FA-E-91: der Schlüssel ändert sich mit den Zielen unter „dissolves“, nicht mit Dauer oder Stoff, und ohne Ziel gar nicht", (t) => {
+  const { root, write } = project(t), key = (dissolves?: object) => { write("world3d/keller/effekte.json", { schemaVersion: 1, ...(dissolves && { dissolves }) }); return lightKey("keller", { root }); };
+  const before = lightKey("keller", { root }), fass = { asset: "fass", to: "staub", from: "oben", sec: 4 }, one = key({ a: fass });
+  assert.deepEqual([key(), key({}), key({ a: { actor: "testfigur", to: "staub", from: "oben", sec: 4 } })], [before, before, before]);
+  assert.notEqual(one, before);
+  assert.equal(key({ b: { ...fass, sec: 9, to: "schlamm" } }), one);
+  const lid = { node: "part:deckel", to: "staub", from: "oben", sec: 4 };
+  assert.notEqual(key({ a: fass, b: lid }), one);
+  assert.equal(key({ a: { actor: "testfigur", leaves: "fass", to: "staub", from: "oben", sec: 4 } }), one, "Was zurückbleibt, zählt wie ein Ziel");
+  assert.equal(key({ a: lid, b: fass }), key({ a: fass, b: lid }), "Reihenfolge");
+});
+
 test("FA-E-34: base.json zählt als Ganzes: ein neues `fov` der Standardkamera macht das Licht veraltet, cameras.json nicht", async (t) => {
   const { root, write } = project(t), errors = async () => (await step.run({ root })).errors;
   write("world3d/keller/cameras.json", { cameras: { nah: { fov: 20 } } });

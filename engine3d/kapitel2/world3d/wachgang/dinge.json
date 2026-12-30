@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "fackel-1-brennt": { "drives": [{ "do": "show", "node": "part:fackel-1-brennt" }] },
+    "fackel-2-brennt": { "drives": [{ "do": "show", "node": "part:fackel-2-brennt" }] },
+    "fackel-3-brennt": { "drives": [{ "do": "show", "node": "part:fackel-3-brennt" }] },
+    "fackel-4-brennt": { "drives": [{ "do": "show", "node": "part:fackel-4-brennt" }] },
+    "posten-1-leer": { "drives": [{ "do": "show", "node": "part:posten-1-leer" }] },
+    "posten-2-leer": { "drives": [{ "do": "show", "node": "part:posten-2-leer" }] }
+  }
+}

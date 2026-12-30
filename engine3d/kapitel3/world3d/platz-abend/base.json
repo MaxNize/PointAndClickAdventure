@@ -4,66 +4,116 @@
   "frame": {
     "position": [400, 0, 200],
     "rotationY": 0,
-    "height": 6,
-    "outline": [[0, 0], [2400, 0], [2400, 1680], [0, 1680]]
+    "height": 24,
+    "outline": [
+      [0, 0],
+      [2400, 0],
+      [2400, 1680],
+      [0, 1680]
+    ],
+    "open": { "walls": [] }
   },
   "cameras": {
     "standard": {
-      "position": [6, 2.3, 12.5],
-      "target": [6, 1.2, 1],
+      "position": [6, 1.35, 13.6],
+      "target": [6, 1.8, 1.6],
       "fov": 34,
-      "follow": { "center": 6, "deadZone": 1, "factor": 1 }
+      "follow": { "center": 6, "deadZone": 1, "factor": 0.5 }
     },
     "schattenbild": { "position": [6, 20, 7], "target": [6, 20, 0], "fov": 30 }
   },
   "passages": {},
   "assets": [
     {
-      "id": "platz-abend-stein",
-      "at": [1200, 650],
+      "id": "platz-abend-huelle",
+      "at": [0, 0],
       "grey": [
-        {
-          "box": [1.3, 1.5, 1.1],
-          "at": [0, 0.75, 0],
-          "part": "stein-1",
-          "hotspot": "hotspot-stein",
-          "color": "#b0452c"
-        },
-        { "box": [1.3, 1.5, 1.1], "at": [0, 0.75, 0], "part": "stein-2", "color": "#d99a1c" },
-        { "box": [1.3, 1.5, 1.1], "at": [0, 0.75, 0], "part": "stein-3", "color": "#2a2624" }
+        { "box": [3, 0.06, 1.3], "at": [6, 0.03, 3.25], "hotspot": "hotspot-mulde", "color": "#3a363a" },
+        { "box": [26, 2.6, 1.2], "at": [6, -2.4, -30.9], "hotspot": "hotspot-mulde", "color": "#3c383e" },
+        { "box": [7, 0.3, 8.4], "at": [-3.5, -0.15, 4.2], "color": "#5a5458" },
+        { "box": [7, 0.3, 8.4], "at": [15.5, -0.15, 4.2], "color": "#5a5458" },
+        { "box": [26, 0.3, 5.6], "at": [6, -0.15, 11.2], "color": "#5a5458" },
+        { "box": [26, 5.6, 0.5], "at": [6, -3.1, 0.25], "color": "#3c383e" }
       ]
     },
     {
-      "id": "platz-abend-mulde",
+      "id": "platz-abend-stein",
       "at": [1200, 650],
       "grey": [
-        { "box": [3, 0.1, 1.3], "at": [0, 0.05, 0], "hotspot": "hotspot-mulde", "color": "#5a4038" },
-        { "box": [3.6, 0.12, 1.9], "at": [0, 0.01, 0], "part": "stein-2", "color": "#d99a1c" }
+        { "box": [1.5, 0.9, 0.35], "at": [0, 0.45, 0.47], "hotspot": "hotspot-stein", "color": "#4a464c", "part": "heute" },
+        { "box": [0.35, 1.75, 1.1], "at": [-0.57, 0.87, -0.05], "hotspot": "hotspot-stein", "color": "#4a464c", "part": "heute" },
+        { "box": [0.35, 1.45, 1.1], "at": [0.57, 0.72, -0.05], "hotspot": "hotspot-stein", "color": "#4a464c", "part": "heute" },
+        { "box": [1.1, 2.1, 0.3], "at": [-0.1, 1.05, -0.5], "hotspot": "hotspot-stein", "color": "#4a464c", "part": "heute" },
+        { "box": [0.05, 0.85, 0.02], "at": [-0.3, 0.45, 0.655], "turn": 0, "part": "stein-1", "color": "#8a4a20" },
+        { "box": [0.04, 0.6, 0.02], "at": [0.35, 0.4, 0.655], "part": "stein-1", "color": "#8a4a20" },
+        { "box": [0.8, 0.3, 0.6], "at": [0, 0.62, 0], "part": "stein-1", "color": "#8a4a20" },
+        { "box": [0.05, 0.85, 0.02], "at": [-0.3, 0.45, 0.655], "turn": 0, "part": "stein-2", "color": "#d99a1c" },
+        { "box": [0.04, 0.6, 0.02], "at": [0.35, 0.4, 0.655], "part": "stein-2", "color": "#d99a1c" },
+        { "box": [0.8, 0.3, 0.6], "at": [0, 0.62, 0], "part": "stein-2", "color": "#d99a1c" },
+        { "box": [0.05, 0.85, 0.02], "at": [-0.3, 0.45, 0.655], "turn": 0, "part": "stein-3", "color": "#2a2624" },
+        { "box": [0.04, 0.6, 0.02], "at": [0.35, 0.4, 0.655], "part": "stein-3", "color": "#2a2624" },
+        { "box": [0.8, 0.3, 0.6], "at": [0, 0.62, 0], "part": "stein-3", "color": "#2a2624" }
+      ]
+    },
+    {
+      "id": "platz-abend-scherben",
+      "at": [0, 0],
+      "grey": [
+        { "box": [2.4, 9.5, 1.2], "at": [18.9, -1.75, -16.2], "turn": 119, "color": "#3c383e", "part": "heute" },
+        { "box": [2.2, 9.5, 1.2], "at": [-7.9, -1.75, -8.4], "turn": -86, "color": "#3c383e", "part": "heute" },
+        { "box": [5, 3.6, 2.4], "at": [7.9, -2.2, -23.5], "turn": 0, "color": "#3c383e", "part": "heute" },
+        { "box": [1.6, 6, 1], "at": [-5.2, -2.85, -13], "turn": -31, "color": "#3c383e", "part": "heute" },
+        { "box": [1.8, 6, 1], "at": [0.8, -2.6, -12], "turn": -30, "color": "#3c383e", "part": "heute" },
+        { "box": [1.6, 6, 1], "at": [15, -2.1, -7], "turn": 27, "color": "#3c383e", "part": "heute" }
+      ]
+    },
+    {
+      "id": "platz-abend-krater",
+      "at": [0, 0],
+      "grey": [
+        { "box": [70, 0.4, 32], "at": [6, -6.2, -15], "color": "#332f34" },
+        { "box": [70, 5, 1], "at": [6, -3.7, -31.5], "color": "#3c383e" },
+        { "box": [10, 5, 14], "at": [-20, -3.7, -24], "turn": 35, "color": "#3c383e" },
+        { "box": [10, 5, 14], "at": [-26, -3.3000000000000003, -14], "turn": 35, "color": "#3c383e" },
+        { "box": [10, 5, 14], "at": [32, -3.7, -24], "turn": -35, "color": "#3c383e" },
+        { "box": [10, 5, 14], "at": [38, -3.3000000000000003, -14], "turn": -35, "color": "#3c383e" }
+      ]
+    },
+    {
+      "id": "platz-abend-ring",
+      "at": [0, 0],
+      "grey": [
+        { "box": [1.3, 10, 1.9], "at": [19.4, 3.6, -30.8], "turn": -8.3, "color": "#5a5458", "part": "heute" },
+        { "box": [1.3, 8.9, 1.9], "at": [24.3, 3.05, -29.8], "turn": -12, "color": "#5a5458", "part": "heute" },
+        { "box": [1.3, 6.7, 1.9], "at": [29.2, 1.95, -28.3], "turn": -18, "color": "#5a5458", "part": "heute" },
+        { "box": [1.3, 3.7, 1.9], "at": [33.6, 0.45, -26.3], "turn": -24.4, "color": "#5a5458", "part": "heute" },
+        { "box": [2.4, 0.9, 1.9], "at": [18.2, 3.95, -31], "turn": -8.3, "color": "#5a5458", "part": "heute" },
+        { "box": [4.9, 0.9, 1.9], "at": [21.9, 3.95, -30.3], "turn": -11.8, "color": "#5a5458", "part": "heute" },
+        { "box": [4.9, 0.9, 1.9], "at": [21.9, 7.05, -30.3], "turn": -11.8, "color": "#5a5458", "part": "heute" },
+        { "box": [4.9, 0.9, 1.9], "at": [26.7, 3.95, -29.1], "turn": -17.7, "color": "#5a5458", "part": "heute" },
+        { "box": [2.4, 0.9, 1.9], "at": [30.4, 3.95, -27.8], "turn": -24.4, "color": "#5a5458", "part": "heute" },
+        { "box": [1.3, 7, 1.9], "at": [-21.9, 2.1, -26], "turn": 24.4, "color": "#5a5458", "part": "heute" },
+        { "box": [2.6, 0.8, 1.9], "at": [-21.9, 3.8, -26], "turn": 24.4, "color": "#5a5458", "part": "heute" }
       ]
     },
     {
       "id": "platz-abend-stadt",
-      "at": [600, 30],
-      "grey": [
-        {
-          "box": [4, 1.8, 0.2],
-          "at": [0, 0.9, 0],
-          "part": "stadt-1",
-          "hotspot": "hotspot-stadt",
-          "color": "#4a2f38"
-        }
-      ]
+      "at": [0, 0],
+      "grey": [{ "box": [20, 4, 5], "at": [-8, 0.2, -35.3], "part": "stadt-1", "hotspot": "hotspot-stadt", "color": "#4a4148" }]
     },
     {
       "id": "platz-abend-bruestung",
       "at": [1900, 120],
-      "grey": [{ "box": [4, 0.9, 0.2], "at": [0, 0.45, 0], "hotspot": "hotspot-bruestung", "color": "#6a5a54" }]
+      "grey": [{ "box": [4, 0.78, 0.5], "at": [0, 0.39, 0], "hotspot": "hotspot-bruestung", "color": "#6a6264" }]
     },
     {
       "id": "platz-abend-weg",
       "at": [60, 500],
-      "grey": [{ "box": [0.2, 2.2, 1.4], "at": [0, 1.1, 0], "hotspot": "hotspot-zurueck", "color": "#3a3034" }]
-    }
+      "grey": [{ "box": [1.4, 2.5, 1.9], "at": [-0.2, 1.25, 0], "hotspot": "hotspot-zurueck", "color": "#4a464c" }]
+    },
+    { "id": "platz-abend-kleines", "at": [0, 0] },
+    { "id": "platz-abend-himmel", "at": [0, 0] },
+    { "id": "platz-abend-frueher", "at": [0, 0] }
   ],
   "hotspots": {
     "hotspot-stein": { "node": "hotspot:hotspot-stein" },

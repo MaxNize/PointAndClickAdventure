@@ -8,6 +8,29 @@
       "held": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] }
     }
   },
+  "boards": {
+    "r02-lauschen": {
+      "asset": "lauschblatt",
+      "material": "papier",
+      "position": [4.6, 1.87, 9.339],
+      "tilt": 52,
+      "camera": "r02-blatt",
+      "when": { "all": [{ "flag": "k2.r02.lauscht" }, { "not": { "flag": "k2.r02.gehoert" } }] },
+      "mat": {
+        "node": "part:unterlage",
+        "size": [0.38, 0.11],
+        "round": 0.004,
+        "thick": 0.0078,
+        "when": { "all": [{ "flag": "k2.r02.lauscht" }, { "not": { "flag": "k2.r02.gehoert" } }] }
+      },
+      "column": { "foot": 0.051, "empty": 0.021, "wide": 0.149 },
+      "pieces": {
+        "satz-a": { "node": "part:streifen-satz-a", "long": 0.021, "wide": 0.104, "at": [-0.132, -0.029], "outline": [[-0.0462, 0.0042, 0.0462, 0.0042, 0.0058], [-0.0462, -0.0042, 0.0462, -0.0042, 0.0058]] },
+        "satz-b": { "node": "part:streifen-satz-b", "long": 0.021, "wide": 0.103, "at": [0.132, 0.031], "outline": [[-0.0457, 0.0042, 0.0457, 0.0042, 0.0058], [-0.0457, -0.0042, 0.0457, -0.0042, 0.0058]] },
+        "satz-c": { "node": "part:streifen-satz-c", "long": 0.021, "wide": 0.056, "at": [0.112, -0.008], "outline": [[-0.0222, 0.0042, 0.0222, 0.0042, 0.0058], [-0.0222, -0.0042, 0.0222, -0.0042, 0.0058]] }
+      }
+    }
+  },
   "scenes": {
     "r02-tinktur": {
       "on": "cutscene",

@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-nacht": {
+      "when": {
+        "not": {
+          "flag": "k2.r05.schwarz"
+        }
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "wind-nacht"
+        }
+      ]
+    },
+    "klang-fackel-1": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-1"
+        }
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "flamme-1"
+        }
+      ]
+    },
+    "klang-fackel-1-aus": {
+      "when": {
+        "flag": "round.r05-wache.task.fackel-1"
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "flamme-1-erlischt"
+        }
+      ]
+    },
+    "klang-fackel-2": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-2"
+        }
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "flamme-2"
+        }
+      ]
+    },
+    "klang-fackel-2-aus": {
+      "when": {
+        "flag": "round.r05-wache.task.fackel-2"
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "flamme-2-erlischt"
+        }
+      ]
+    },
+    "klang-fackel-3": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-3"
+        }
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "flamme-3"
+        }
+      ]
+    },
+    "klang-fackel-3-aus": {
+      "when": {
+        "flag": "round.r05-wache.task.fackel-3"
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "flamme-3-erlischt"
+        }
+      ]
+    },
+    "klang-fackel-4": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-4"
+        }
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "flamme-4"
+        }
+      ]
+    },
+    "klang-fackel-4-aus": {
+      "when": {
+        "flag": "round.r05-wache.task.fackel-4"
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "flamme-4-erlischt"
+        }
+      ]
+    },
+    "klang-lanze-1": {
+      "when": {
+        "any": [
+          {
+            "flag": "round.r05-wache.at.wache-am-incendium.fackel-1"
+          },
+          {
+            "flag": "round.r05-wache.at.wache-am-incendium.fackel-2"
+          },
+          {
+            "flag": "round.r05-wache.at.wache-am-incendium.fackel-3"
+          },
+          {
+            "flag": "round.r05-wache.at.wache-am-incendium.fackel-4"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "lanze-1"
+        }
+      ]
+    },
+    "klang-lanze-2": {
+      "when": {
+        "any": [
+          {
+            "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-1"
+          },
+          {
+            "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-2"
+          },
+          {
+            "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-3"
+          },
+          {
+            "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-4"
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "sound",
+          "sound": "lanze-2"
+        }
+      ]
+    }
+  },
+  "sounds": {
+    "wind-nacht": {
+      "sound": "nacht-platz-a-nur-wind",
+      "gain": 1
+    },
+    "hall": {
+      "sound": "hall-gang",
+      "gain": 0.14
+    },
+    "boden": {
+      "sound": "boden-stein",
+      "gain": 0.5
+    },
+    "flamme-1": {
+      "sound": "feuer",
+      "node": "emit:flamme-1",
+      "gain": 0.16
+    },
+    "flamme-1-erlischt": {
+      "sound": "flamme-erlischt",
+      "node": "emit:flamme-1",
+      "gain": 0.8
+    },
+    "flamme-2": {
+      "sound": "feuer-2",
+      "node": "emit:flamme-2",
+      "gain": 0.16
+    },
+    "flamme-2-erlischt": {
+      "sound": "flamme-erlischt",
+      "node": "emit:flamme-2",
+      "gain": 0.8
+    },
+    "flamme-3": {
+      "sound": "feuer-3",
+      "node": "emit:flamme-3",
+      "gain": 0.16
+    },
+    "flamme-3-erlischt": {
+      "sound": "flamme-erlischt",
+      "node": "emit:flamme-3",
+      "gain": 0.8
+    },
+    "flamme-4": {
+      "sound": "feuer-4",
+      "node": "emit:flamme-4",
+      "gain": 0.16
+    },
+    "flamme-4-erlischt": {
+      "sound": "flamme-erlischt",
+      "node": "emit:flamme-4",
+      "gain": 0.8
+    },
+    "lanze-1": {
+      "sound": "lanze-setzt-auf",
+      "gain": 0.3
+    },
+    "lanze-2": {
+      "sound": "lanze-setzt-auf",
+      "gain": 0.3
+    }
+  }
+}

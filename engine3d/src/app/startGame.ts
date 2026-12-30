@@ -10,7 +10,7 @@ import { NEUTRAL } from "../render/grade.ts";
 import { deviceLoss } from "../render/deviceLoss.ts";
 import { createHighlight } from "../render/highlight.ts";
 import type { FrameMeter } from "../render/frameMeter.ts";
-import { createPipeline } from "../render/pipeline.ts";
+import { ownPicture } from "../render/ownPicture.ts"; import { createPipeline } from "../render/pipeline.ts";
 import { setShadowCache, withoutShadowCache } from "../render/shadowCache.ts";
 import { createRenderer, setOutputSize } from "../render/renderer.ts";
 import { createActors } from "../world/actors.ts";
@@ -52,7 +52,7 @@ export type { Game } from "./game.ts";
 /** Nach einem langen Bild rechnet die Darstellung höchstens so viel nach. Der Kern bekommt bis zu 10 s (runtimeHost.ts). */
 const MAX_STEP = 0.1;
 
-export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, palettes, figures: specs, nightLook, looks, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
+export async function startGame(canvas: HTMLCanvasElement, { content, variants, worlds, lit, palettes, figures: specs, nightLook, looks, stuffs, layer, drawings }: GameContent, options: GameOptions, player: PlayerStore, onProgress: (share: number, text: string) => void = () => {}): Promise<Game> {
   const startAt = placeOfStart(content, options), startRoom = startAt.room;
   const host = createRuntimeHost(createRuntime(variants.get(player.value)!, startAt));
   const { runtime } = host, pace = createTimingPace({ runtime, held: () => host.held });
@@ -76,7 +76,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const { assets, baked } = await files.start(startRoom, [...variants.keys()], (share) => onProgress(0.25 + 0.4 * share, "Die Exponate werden aufgestellt"));
   onProgress(0.65, "Die Räume werden eingerichtet");
   await new Promise(requestAnimationFrame);
-  const stage = createStage({ scene, content, worlds, assets, rooms: [startRoom], looks: options.change?.at === "aus" ? new Map() : looks, bakedRoom: (room) => !options.oldLight && room in lights, onHit: (hit) => events.emit("phaseHit", hit) });
+  const stage = createStage({ scene, content, worlds, assets, rooms: [startRoom], looks: options.change?.at === "aus" ? new Map() : looks, stuffs, bakedRoom: (room) => !options.oldLight && room in lights, onHit: (hit) => events.emit("phaseHit", hit) });
   const figureSpecs = options.oldLiquids ? new Map([...specs].map(([id, spec]) => [id, { ...spec, liquids: undefined }])) : specs;
   const actors = createActors({ host, stage, events, assets, players: [...variants.keys()], figures: figureSpecs, nightLook, camera });
   const dressFigures = () => actors.setLook(settings.values.figures);
@@ -203,6 +203,6 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
       if (startsAnew(options)) runtime.start();
     },
     freeze(at) { frozen = at !== undefined; if (at !== undefined) frame(Math.max(0, at - time), 0); },
-    step: (dtSec) => frame(dtSec, dtSec * 1000),
+    step: ownPicture(renderer, (dtSec: number) => frame(dtSec, dtSec * 1000)),
   };
 }

@@ -65,13 +65,16 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
 | [licht-krankenfluegel.md](docs/licht-krankenfluegel.md) | Licht im Krankenflügel: Tag, eine wandernde Lampe, zugezogene Vorhänge |
+| [licht-halle.md](docs/licht-halle.md) | Licht in der Halle: Tag, Abend und Mond, die Statue im Sonnenfleck |
 | [licht-rampe.md](docs/licht-rampe.md) | Licht im Ausgang: eine Fackel, die Blendung, das Bild von draußen |
+| [licht-versteck.md](docs/licht-versteck.md) | Licht im Versteck: eine Laterne hinter den Figuren, der Türspalt danach |
 | [licht-tore.md](docs/licht-tore.md) | Licht an den Toren: Das Tor geht auf wie der Mond |
 | [licht-korridor.md](docs/licht-korridor.md) | Licht im Korridor: Schichten, Aussicht und Buntglas in beiden Farbwelten |
 | [licht-bibliothek.md](docs/licht-bibliothek.md) | Licht in der Bibliothek: Abglanz des Buchs, Seite, Gitter zum Magazin |
 | [licht-festsaal.md](docs/licht-festsaal.md) | Licht im Festsaal: Namenslampen, Inseln aus Licht, Regen und Sommernacht |
 | [licht-professorenzimmer.md](docs/licht-professorenzimmer.md) | Licht im Professorenzimmer, Regeln für alles, was dort dazukommt |
 | [licht-platz.md](docs/licht-platz.md) | Licht am Platz am Incendium: Tag, Nacht, Mondfleck, gemaltes Licht |
+| [licht-platz-abend.md](docs/licht-platz-abend.md) | Licht am Abendplatz: Gegenlicht, drei Zustände, Ansichten der Gespräche |
 | [licht-vorplatz.md](docs/licht-vorplatz.md) | Licht am Vorplatz: Farben von Eröffnung und Abschied |
 | [licht-zimmer.md](docs/licht-zimmer.md) | Licht im Zimmer: Schichten, Abend und Aussicht in beiden Farbwelten |
 | [licht-saal.md](docs/licht-saal.md) | Licht im Prüfungssaal: Schichten, Himmel und Landschaft in beiden Farbwelten |
