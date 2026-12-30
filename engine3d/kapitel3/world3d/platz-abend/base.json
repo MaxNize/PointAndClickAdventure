@@ -14,7 +14,7 @@
       "fov": 34,
       "follow": { "center": 6, "deadZone": 1, "factor": 1 }
     },
-    "schattenbild": { "position": [6, 3.3, 7], "target": [6, 3.3, 0], "fov": 30 }
+    "schattenbild": { "position": [6, 20, 7], "target": [6, 20, 0], "fov": 30 }
   },
   "passages": {},
   "assets": [
