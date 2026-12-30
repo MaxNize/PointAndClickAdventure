@@ -4,7 +4,7 @@ Ergänzt die [Bildkette](bildkette.md) um das Licht, das im Dunst eines Raums st
 
 `src/render/shafts.ts` geht je Bildpunkt durch die Schattenkarte des Hauptlichts und sammelt Licht im Dunst. `src/app/lightShafts.ts` setzt die Quelle je Raum: `mainLight(raum)` und den Kasten um den Grundriss. Außerhalb des Kastens gibt es keinen Dunst, deshalb braucht es kein unsichtbares Dach vor der Bühne und keine Scheibe, die Tiefe schreibt. Die Schattenkarte gehört der Lampe, sie wird nicht noch einmal gezeichnet.
 
-Räume ohne Hauptlicht zeichnen keinen der drei Durchgänge. Sobald ein Raum ein `look` und eine Lampe mit `shadow` hat, hat er Bahnen, Sonne und Kegel gehen beide. Stärke und Farbe: `picture.godrays`, `picture.haze`.
+Räume ohne Hauptlicht zeichnen keinen der drei Durchgänge. Sobald ein Raum ein `look` und eine Lampe mit `shadow` hat, hat er Bahnen, Sonne und Kegel gehen beide. Stärke und Farbe: `picture.godrays`, `picture.haze`. Schaltet der Raum sein Hauptlicht und löst es keine andere Lampe mit `with` oder `seat` ab, geht der Dunst mit ihm aus.
 
 ## Fenster
 

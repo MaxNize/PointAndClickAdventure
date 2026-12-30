@@ -19,7 +19,7 @@ Geschaltet wird in `licht.json`. Je Spielstand gilt höchstens einer der ersten 
 - **Die Lampe** (`lampe`) sitzt in ihrer Flamme, 1,25 m über dem Boden und schräg vor den Figuren. So wirft sie große Schatten an die Rückwand, links neben die freie Fläche. Ein Test rechnet die Richtung nach. Sie flackert nicht: Bei Schatten dieser Größe wäre jede Regung unruhig.
 - **`streif` geht aus, sobald der Stein leuchtet.** Er zeigt im Dunkeln nur Kanten. Danach ist der Stein das einzige Licht, `stein-fuell` ahmt dessen Abpraller über dem Becken nach, damit man bis auf den Grund sieht.
 - **`gesichtsschein`** steht zwischen den beiden Figuren und gilt nur ihnen. Dunkle Figuren antworten kaum auf Licht: Ohne ihn wären Gesicht und Hand im Gespräch schwarz. Er braucht einen Figurenplatz, deshalb ist `lampenschein` `roomOnly`.
-- **Das Hauptlicht darf ganz aus sein.** Dann bleiben nur gebackenes Licht, getragenes Licht und der Schein auf den Figuren.
+- **Das Hauptlicht darf ganz aus sein.** Dann bleiben nur gebackenes Licht, getragenes Licht und der Schein auf den Figuren. Der Dunst geht mit der Lampe aus.
 
 ## Getragenes Licht
 
