@@ -6,8 +6,9 @@
     "laub-voll": { "visibleIf": { "flag": "zeit.s3w1" } },
     "herbst-tag": { "visibleIf": { "flag": "kapitel2.begonnen" } },
     "jahr-fruehling": { "visibleIf": { "not": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w6" }] } } },
-    "jahr-sommernacht": { "visibleIf": { "flag": "zeit.s4w6" } },
-    "fenster-abend": { "visibleIf": { "not": { "flag": "kapitel2.begonnen" } } }
+    "jahr-sommernacht": { "visibleIf": { "not": { "flag": "kapitel2.begonnen" } } },
+    "herbst-abend": { "visibleIf": { "flag": "zeit.s4w6" } },
+    "fenster-abend": { "visibleIf": { "flag": "zeit.s4w6" } }
   },
   "hotspots": {
     "hotspot-bank": {

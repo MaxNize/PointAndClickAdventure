@@ -17,13 +17,16 @@ const times = (a: Rgb, b: Rgb) => a.map((v, i) => v * b[i]!) as unknown as Rgb;
 /** Lampe mal Faktor von Kapitel 2, linear */
 const shown = (home: string, color: string, role: Role): Rgb => times(linearOf(color), factorOf(yellow, palettes.get(home)!, role));
 
-test("FA-E-55: In Kapitel 2 gilt überall Citrinitas, auch mit den Zeitflags, die von Kapitel 1 übrig sind, in Kapitel 1 nie", () => {
+/** Diese Woche hat eine eigene Abstufung der Farbwelt: Abend */
+const SHADES: Record<string, string> = { "zeit.s4w6": "citrinitas-abend" };
+
+test("FA-E-55: In Kapitel 2 gilt überall Citrinitas oder ihre Abstufung der Woche, auch mit den Zeitflags, die von Kapitel 1 übrig sind, in Kapitel 1 nie", () => {
   assert.deepEqual(issues, []);
   const times = new Set(JSON.stringify(rules).match(/zeit\.[\w-]+/g));
   assert.ok(times.size >= 7, [...times].join());
   for (const time of ["", ...times]) {
-    assert.equal(now(...begun(1, 2), time), "citrinitas", time);
-    assert.notEqual(now(...begun(1), time), "citrinitas", time);
+    assert.equal(now(...begun(1, 2), time), SHADES[time] ?? "citrinitas", time);
+    if (!(time in SHADES)) assert.ok(!now(...begun(1), time)?.startsWith("citrinitas"), time);
   }
 });
 
@@ -80,15 +83,22 @@ test("FA-E-55: Lehrgang und Platz bleiben in Kapitel 1 unverändert: Was dort ei
   }
 });
 
+test("FA-E-55: Am Abend von Woche 6 scheint im Lehrgang nur noch das Abendlicht, vor dem Fenster ist es Abend", () => {
+  const evenings = visits("kapitel2", "lehrgang").out.filter(({ flags }) => flags.has("zeit.s4w6"));
+  assert.ok(evenings.length > 0);
+  for (const { palette, lit, shown: seen } of evenings) {
+    assert.equal(palette, "citrinitas-abend");
+    assert.deepEqual(["sonne", "mond", "mond-sommer"].filter((name) => lit.includes(name)), ["mond"]);
+    assert.ok(seen("part:aussicht-abend"));
+  }
+});
+
 test("FA-E-55: In Kapitel 2 leuchtet das Tageslicht in Lehrgang und auf dem Platz gelb, außer am Abend von Woche 6. Hinter dem Fenster des Lehrgangs steht immer eine gemalte Aussicht", () => {
   for (const [id, daylight] of [["lehrgang", ["sonne", "himmel-herbst"]], ["platz", ["himmel", "torlicht"]]] as const) {
     const { room, out } = visits("kapitel2", id);
     for (const { flags, palette, lit, shown: seen } of out) {
+      if (flags.has("zeit.s4w6")) continue;
       assert.equal(palette, "citrinitas");
-      if (id === "lehrgang" && flags.has("zeit.s4w6")) {
-        assert.ok(lit.includes("mond-sommer") && !lit.includes("sonne") && seen("part:aussicht-sommernacht"), "Mondnacht");
-        continue;
-      }
       for (const name of daylight) { const [r, g, b] = shown("albedo", (room.lights[name] as { color: string }).color, roleOf(room.lights[name])!); assert.ok(lit.includes(name) && b < 0.6 * Math.min(r, g), `${id}, ${name}: ${r} ${g} ${b}`); }
       if (id === "lehrgang") assert.ok(["part:aussicht-herbst", "part:aussicht-fruehling"].some(seen), "schwarzes Fenster");
     }
@@ -103,5 +113,18 @@ test("FA-E-55: An den Toren hat jede Lampe eine Rolle, im Winter von Kapitel 1 �
     assert.deepEqual(factorOf(winter, palettes.get(home)!, role).map((v) => +v.toFixed(6)), [1, 1, 1], name);
     const [r, g, b] = shown(home, color, role);
     assert.ok(r > g && g > b, `${name}: ${r} ${g} ${b}`);
+  }
+});
+
+test("FA-E-55: Die Abendlampen von Lehrgang und Professorenzimmer sehen in jeder Jahreszeit von Kapitel 1 aus wie gebacken, am Abend von Woche 6 werden sie orange und dunkler", () => {
+  for (const [id, names] of [["lehrgang", ["mond", "himmel-abend", "wand-abend", "saum-abend"]], ["professorenzimmer", ["lagerlampe", "fensterschein", "netzschein", "raumluft", "saum-lager"]]] as const) {
+    const { lights, look } = worlds.get(id)!, home = palettes.get(look!.palette!)!;
+    for (const name of names) {
+      const role = roleOf(lights[name])!;
+      assert.equal(role, "nacht", name);
+      for (const time of ["", "zeit.s1w19", "zeit.s1w20", "zeit.s2w1", "zeit.s2w14"]) assert.deepEqual(factorOf(palettes.get(now(...begun(1), time)!)!, home, role).map((v) => +v.toFixed(6)), [1, 1, 1], `${name} ${time}`);
+      const [r, g, b] = factorOf(palettes.get("citrinitas-abend")!, home, role);
+      assert.ok(r! > 1 && g! < 0.6 && b! < 0.2, `${name}: ${r} ${g} ${b}`);
+    }
   }
 });
