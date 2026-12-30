@@ -36,6 +36,12 @@ Diese Stimmungen tönen nicht, in einem Raum mit Farbwelt ist das verboten (`pal
 
 Kapitel 3 setzt `tag`, `abend`, `nacht` und `nacht-luft` unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale) neu, immer zusammen.
 
+## Kellertür und Treppe
+
+- **Drei Stellungen der Kellertür** schaltet `moebel.json` über die Raumteile aus `room.json`: `halle-tuer-zu`, dazu im Spalt `halle-spalt` (dreht das geschlossene Blatt um 6 Grad und zeigt den Keil), und `halle-tuer-offen`. Ganz offen steht sie in Kapitel 2 nie. Das Blatt liegt vor dem Gewände auf: Säße es darin, verdeckte die Laibung aus der Kamera der Runde den Spalt.
+- **Der Gang hinter der Treppe** gehört zu `halle-treppe`, die Hülle hat dort nur ein Loch. Er wird nach oben dunkler gemalt, denn eine eigene Lampe hat er nicht.
+- `src/world/halleMoebel.test.ts` prüft beides an den gebauten Möbeln, dazu die freien Wege.
+
 ## Fallen
 
 - **Alle Stände der Sonne brauchen denselben Abstand zwischen `position` und `target`,** hier 12,5 m. `src/features/light/stands.ts` stellt jeden Stand in den Abstand des ersten. Sonst schneidet die Schattenkarte Schattenwerfer weg, und Licht läuft über den Boden. Das gilt für jeden Raum mit mehreren Ständen.
