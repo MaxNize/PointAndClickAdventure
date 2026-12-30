@@ -10,7 +10,7 @@ import { NEUTRAL } from "../render/grade.ts";
 import { deviceLoss } from "../render/deviceLoss.ts";
 import { createHighlight } from "../render/highlight.ts";
 import type { FrameMeter } from "../render/frameMeter.ts";
-import { createPipeline } from "../render/pipeline.ts";
+import { ownPicture } from "../render/ownPicture.ts"; import { createPipeline } from "../render/pipeline.ts";
 import { setShadowCache, withoutShadowCache } from "../render/shadowCache.ts";
 import { createRenderer, setOutputSize } from "../render/renderer.ts";
 import { createActors } from "../world/actors.ts";
@@ -203,6 +203,6 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
       if (startsAnew(options)) runtime.start();
     },
     freeze(at) { frozen = at !== undefined; if (at !== undefined) frame(Math.max(0, at - time), 0); },
-    step: (dtSec) => frame(dtSec, dtSec * 1000),
+    step: ownPicture(renderer, (dtSec: number) => frame(dtSec, dtSec * 1000)),
   };
 }
