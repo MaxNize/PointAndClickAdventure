@@ -1,5 +1,5 @@
 // Das durchgehende Spiel (`gesamt`) als Ganzes: Es ist gültig, zeigt in jedem Kapitel dasselbe wie das Einzelspiel, braucht keinen festen
-// Anfang und lässt sich an jeder Ruhestelle fortsetzen. Die Übergänge prüfen durchgehend1 bis durchgehend3.test.ts.
+// Anfang und lässt sich an jeder Ruhestelle fortsetzen. Die Übergänge prüfen durchgehendKapitel1 bis durchgehendKapitel3.test.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { collectUses } from "@engine/core/content/references.ts";

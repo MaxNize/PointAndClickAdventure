@@ -57,13 +57,15 @@ Der Übergang wirkt genau einmal. Ohne Sichern (`title=0`, `flags=` und die ande
 
 - **Flags aus früheren Kapiteln nie umbenennen.** Alte Stände kennen nur den alten Namen, und ein späteres Kapitel liest ihn vielleicht.
 - **Jeder Weg endet mit genau einem `endGame`,** und `game.json` nennt einen Startraum, der nur diesem Kapitel gehört.
+- **Keine Sanduhr läuft über das Kapitelende hinaus,** sie liefe im nächsten weiter.
+- **Solange `gesamt` vorläufig ist, hält kein Stand auf Dauer.** Ältere Fassungen kennen spätere Felder des Spielstands nicht.
 - **Beim Übergang wird nichts gelöscht.** Was im neuen Kapitel stört, etwa eine alte Zeit, räumt das Kapitel an seinem Anfang selbst ab.
 - **Ein Kapitel liest nur Flags, die der Spieler wirklich setzen kann,** nicht welche, die nur in `start` stehen.
 - **`schicht.json` bleibt nötig** für den Start des Einzelspiels und für Tests einzelner Szenen.
 
 ## Prüfen
 
-`src/world/durchgehend.test.ts` und `durchgehend1.test.ts` bis `durchgehend3.test.ts` spielen das durchgehende Spiel ohne Browser. Jeder Weg in `kapitel…/wege/` ohne `from` und mit `ended: true` zählt von selbst mit.
+`src/world/durchgehend.test.ts` und `durchgehendKapitel1.test.ts` bis `durchgehendKapitel3.test.ts` spielen das durchgehende Spiel ohne Browser. Jeder Weg in `kapitel…/wege/` ohne `from` und mit `ended: true` zählt von selbst mit.
 
 - **Nach dem Laden** fehlt kein Flag und kein Gegenstand des Endstands.
 - **Jeder ganze Weg durch Kapitel 1 und 2** geht nach jedem Endstand davor. Ausnahme: Ohne Splitter im Gepäck darf ein Weg daran scheitern, dass er einen benutzt.

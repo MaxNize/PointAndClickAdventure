@@ -38,11 +38,17 @@ export function fullWays(chapter: number): FullWay[] {
   return [{ name: "Lösungsweg", steps: json(`${id}/content/walkthrough.json`).steps }, ...own.filter(({ way }) => !way.from && way.expect.ended).map(({ name, way }) => ({ name, steps: way.steps }))];
 }
 
-/** Beginnt ein Kapitel mit `from` oder ohne ihn das Spiel und wartet auf Ruhe. Der Anfang trägt `opens` (`carryOver`), deshalb läuft `onEnter` des Startraums. */
-export function begin(from: SavedState | undefined, errors: string[]): Runtime {
+/** Das Spiel mit `from` geladen, noch vor dem ersten Schritt */
+export function opened(from: SavedState | undefined, errors: string[]): Runtime {
   const { content } = chain, runtime = createRuntime(content, placeOfStart(content, from ? { saved: from } : {}));
   runtime.events.on("error", (e) => errors.push(`${e.code} ${e.message}`));
   if (from) setBeginning(runtime, { flags: [], items: [], saved: from }, undefined);
+  return runtime;
+}
+
+/** Beginnt ein Kapitel mit `from` oder ohne ihn das Spiel und wartet auf Ruhe. Der Anfang trägt `opens` (`carryOver`), deshalb läuft `onEnter` des Startraums. */
+export function begin(from: SavedState | undefined, errors: string[]): Runtime {
+  const runtime = opened(from, errors);
   if (startsAnew(from ? { saved: from, opens: true } : {})) runtime.start();
   if (!settle(runtime, DEFAULTS)) errors.push("Der Startraum kommt nicht zur Ruhe");
   return runtime;
@@ -79,9 +85,12 @@ export function distinct(ends: readonly End[]): End[] {
   return [...seen.values()];
 }
 
+/** Einziger Fehler ist die Ablehnung selbst, sie meldet sich auch als Ereignis. */
+export const onlyRejected = ({ errors, rejected }: Played): boolean => rejected !== undefined && errors.length === 1 && errors[0]!.startsWith(`${rejected.code} `);
+
 /** Wer keinen Splitter mitbringt, kann keinen benutzen. Nur dann darf ein Weg daran scheitern. */
-export const lacksSplitter = ({ rejected }: Played, from: SavedState | undefined): boolean =>
-  rejected?.code === "item.not-in-inventory" && rejected.step.item === "splitter" && from !== undefined && !from.inventory.some(({ item }) => item === "splitter");
+export const lacksSplitter = (played: Played, from: SavedState | undefined): boolean =>
+  onlyRejected(played) && played.rejected?.code === "item.not-in-inventory" && played.rejected.step.item === "splitter" && from !== undefined && !from.inventory.some(({ item }) => item === "splitter");
 
 /** Spielt jeden Weg des Kapitels ab jedem Anfang bis zum Ende. Von jedem Anfang aus muss einer gehen, und jeder Weg von einem Anfang aus. */
 export function endsOf(chapter: number, starts: readonly End[]): End[] {

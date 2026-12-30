@@ -1,5 +1,5 @@
 // Was Kapitel 3 aus den Kapiteln davor liest: feste Flag-Namen und sein fester Anfang. Den Anfang aus echten
-// Endständen prüft durchgehend3.test.ts.
+// Endständen prüft durchgehendKapitel3.test.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { collectUses } from "@engine/core/content/references.ts";
