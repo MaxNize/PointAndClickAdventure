@@ -110,26 +110,34 @@ function top({ add, between, id }: Hand): void {
   // Einzelne schmale Haare kreuzen die Bahnen
   for (let i = 0; i < 12; i++) { const turn = between(-1.15, 1.15); if (Math.abs(turn - LIGHT) > 0.09) add({ flat: true, path: combed({ turn, from: between(-0.004, 0.004), layer: between(0.0024, 0.0042), hug: true, rise: 0.0128 * hill(turn), sway: between(-0.014, 0.014), spread: turn * 0.1, end: between(0.45, 0.85), kick: between(-0.002, 0.002), id: id() }), width: between(0.0032, 0.0052), thick: 0.0026, size: "mid", born: 0.2, slim: 0.4, steps: 13, glint: between(-0.2, 0.2) }); }
 }
+/** Höhe der Spitzen im Nacken, `near`: Winkel von vorn. Zur Mitte hin hängen sie tiefer */
+const ends = (near: number): number => mix(1.527, 1.488, smooth(1.75, 2.7, near));
 /** Unter der Linie von der Schläfe zum Knoten fällt das Haar lose. Ungleich lang, die Spitzen drehen sich ein wenig nach außen */
-function rear({ add, between, id }: Hand): void {
-  const ends = (near: number) => mix(1.527, 1.488, smooth(1.75, 2.7, near)), LOW = 20, COUNT = 17;
+function loose({ add, between, id }: Hand): void {
+  const LOW = 20, COUNT = 17;
   for (let i = 0; i < LOW; i++) { const a = 1.72 + ((i + 0.5) / LOW) * 2 * (Math.PI - 1.72), near = Math.min(a, 2 * Math.PI - a); add({ path: falling({ turn: a, to: ends(near) + 0.014 + (i % 3) * 0.004, layer: -0.0045, lean: 0, bow: 0, kick: 0, hang: 0, id: id() }), width: 0.045, thick: 0.0032, size: "under", born: 0.9, slim: 0.74, steps: 10 }); }
   for (let i = 0; i < COUNT; i++) {
     const a = 1.78 + ((i + between(0.25, 0.75)) / COUNT) * 2 * (Math.PI - 1.78), near = Math.min(a, 2 * Math.PI - a), to = ends(near) + between(-0.011, 0.012), own = { lean: between(-0.05, 0.08), bow: between(-0.17, 0.2), kick: between(0.001, 0.007), hang: between(0, 0.32), id: id() }, layer = 0.0008 + (i % 2) * 0.0026;
     add({ path: falling({ turn: a, to, layer, ...own }), width: between(0.028, 0.04), thick: 0.0062, size: "wide", born: 0.7, slim: between(0.48, 0.62), steps: 16, glint: between(-0.2, 0.2) });
     for (let k = 0; k < 2; k++) add({ path: falling({ turn: a + (k ? 1 : -1) * between(0.07, 0.17), to: to + between(-0.004, 0.02), from: between(1.597, 1.618), layer: layer + between(0.002, 0.0045), ...own, bow: own.bow * between(0.6, 1.4) }), width: between(0.008, 0.014), thick: 0.0044, size: "mid", born: 0.5, slim: 0.42, steps: 13, glint: between(-0.26, 0.26) });
   }
-  // Von der Schläfe streicht es über das Ohr nach hinten und fällt dann in den Nacken: So geht oben in unten über, ohne gerade Kante
+}
+/** Von der Schläfe streicht es über das Ohr nach hinten und fällt dann in den Nacken: So geht oben in unten über, ohne gerade Kante */
+function overEar({ add, between, id }: Hand): void {
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) {
     const end = mix(1.82, 3.02, (i + between(0.1, 0.9)) / 9);
     add({ path: swept({ side: s, begin: mix(1.36, 1.95, i / 8) + between(-0.05, 0.05), top: mix(1.598, 1.63, i / 8) + between(-0.005, 0.005), end, to: ends(end) + between(0.004, 0.026), layer: between(0.003, 0.0065), fall: between(1.7, 2.5), id: id() }), width: i % 3 ? between(0.011, 0.018) : between(0.021, 0.027), thick: 0.0054, size: i % 3 ? "mid" : "wide", born: 0.25, slim: between(0.45, 0.6), steps: 18, glint: between(-0.24, 0.24) });
   }
-  // Über dem Ohr streicht es nach hinten, davor bleibt ein kurzes, spitzes Stück stehen
+}
+/** Über dem Ohr streicht es nach hinten, davor bleibt ein kurzes, spitzes Stück stehen */
+function temples({ add, between, id }: Hand): void {
   for (const s of [-1, 1]) {
     for (const [y, end, w] of [[-0.004, 0.86, 0.024], [-0.013, 0.7, 0.019], [0.008, 0.95, 0.022]] as const) add({ path: combed({ turn: s * 1.44, from: y, layer: 0.0026, rise: 0, sway: 0.004 * s, spread: s * 0.55, end, kick: 0.002, id: id() }), width: w, thick: 0.0052, size: "wide", born: 0.35, slim: 0.55, steps: 14, glint: between(-0.2, 0.2) });
     for (const [at, to, w] of [[1.33, 1.558, 0.012], [1.25, 1.572, 0.01], [1.41, 1.566, 0.012]] as const) add({ path: falling({ turn: s * at, to, from: 1.608, layer: -0.0035, lean: 0.03 * s, bow: 0.05 * s, kick: -0.002, hang: 0, id: id() }), width: w, thick: 0.0036, size: "mid", born: 0.6, slim: 0.4, steps: 9, glint: between(-0.2, 0.2) });
   }
 }
+/** Nacken und Seiten. Die Reihenfolge zählt: Alle ziehen aus demselben Zufall */
+function rear(hand: Hand): void { loose(hand); overEar(hand); temples(hand); }
 /** Gelöste Strähnen im Gesicht: Ansatz als Winkel und Höhe darüber in Millimetern, dann zwei Punkte des Bogens und die Spitze (Winkel, Höhe über 1,5 m, Abstand von der Mitte), Breite und Dicke */
 const FALLEN = [
   [0.66, 4, [0.76, 160, 104], [0.98, 126, 128], [1.08, 62, 121], 17, 6.5], [0.8, 3, [0.92, 152, 108], [1.14, 118, 131], [1.2, 80, 128], 13, 5.5], [0.54, 3, [0.62, 162, 105], [0.82, 134, 122], [0.9, 92, 118], 9, 4], [0.92, 2, [1.02, 144, 110], [1.2, 104, 126], [1.26, 40, 117], 8, 4],

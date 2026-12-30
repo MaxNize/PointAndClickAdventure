@@ -52,13 +52,21 @@ function clothAt(s: number, a: number, y: number) {
 }
 /** Reihen: an Schritt, Knie und Saum dicht */
 const rows = keyed([[0, WAIST], [0.08, 0.98], [0.22, 0.85], [0.36, 0.68], [0.55, 0.5], [0.7, 0.33], [0.84, 0.2], [1, HEM]]);
+/** Gewichte eines Punkts, das andere Bein auf das eigene übertragen: Gelenk und Summe */
+function gathered({ joint, weight }: FreshPart, i: number, other: ReadonlyMap<number, number>): Map<number, number> {
+  const sum = new Map<number, number>();
+  for (let k = i * 4; k < i * 4 + 4; k++) { const j = other.get(joint[k]!) ?? joint[k]!; sum.set(j, (sum.get(j) ?? 0) + weight[k]!); }
+  return sum;
+}
+/** Höchstens vier Gewichte: Die Hüfte hält mit `hold`, den Rest teilen sich die drei stärksten anderen Gelenke */
+function fourOf(sum: ReadonlyMap<number, number>, hips: number, hold: number): (readonly [number, number])[] {
+  const all = [...sum].filter(([j, w]) => j !== hips && w > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), whole = all.reduce((n, [, w]) => n + w, 0);
+  return whole ? [[hips, hold], ...all.map(([j, w]) => [j, (w / whole) * (1 - hold)] as const)] : [[hips, 1]];
+}
 /** Jede Hälfte folgt nur dem eigenen Bein. Schreitet es aus, schiebt sie sich an der anderen vorbei, statt neben der Naht eine Wand aufzuspannen. Den Bund hält die Hüfte */
 function ownLeg(part: FreshPart, other: ReadonlyMap<number, number>, hips: number): FreshPart {
   for (let i = 0; i < part.position.length / 3; i++) {
-    const sum = new Map<number, number>();
-    for (let k = i * 4; k < i * 4 + 4; k++) { const j = other.get(part.joint[k]!) ?? part.joint[k]!; sum.set(j, (sum.get(j) ?? 0) + part.weight[k]!); }
-    const hold = Math.max(sum.get(hips) ?? 0, smooth(0.93, 1.02, part.position[i * 3 + 1]!)), all = [...sum].filter(([j, w]) => j !== hips && w > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), whole = all.reduce((n, [, w]) => n + w, 0);
-    const four: readonly (readonly [number, number])[] = whole ? [[hips, hold], ...all.map(([j, w]) => [j, (w / whole) * (1 - hold)] as const)] : [[hips, 1]];
+    const sum = gathered(part, i, other), four = fourOf(sum, hips, Math.max(sum.get(hips) ?? 0, smooth(0.93, 1.02, part.position[i * 3 + 1]!)));
     for (let k = 0; k < 4; k++) { part.joint[i * 4 + k] = four[k]?.[0] ?? 0; part.weight[i * 4 + k] = four[k]?.[1] ?? 0; }
   }
   return part;

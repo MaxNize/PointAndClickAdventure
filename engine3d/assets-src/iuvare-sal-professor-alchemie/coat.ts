@@ -114,13 +114,19 @@ const LANES = [1.211, 1.763, 2.313, 2.865, TAU - 2.865, TAU - 2.313, TAU - 1.763
 export const heldAt = (turn: number, y: number): number => { const a = wrap(turn); return a > 0 ? 0 : within(-2.17, -0.85, 0.36, a) * smooth(0.68, 0.908, y); };
 /** Seitlich geht der Schoß mit dem Oberschenkel mit. Sonst schöbe das Bein nur die hintere Bahn, und zwischen beiden spannte sich eine Wand */
 const WITH_LEG = 0.3;
+/** Feld zwischen zwei Ketten: Nummer der ersten und wie weit der Winkel darin zur zweiten reicht */
+function laneAt(arc: number, y: number): { k: number; next: number } {
+  let k = 0; while (k < 6 && arc > LANES[k + 1]!) k++;
+  const t = clamp((arc - LANES[k]!) / (LANES[k + 1]! - LANES[k]!));
+  return { k, next: k === 3 ? t - 0.24 * t * (1 - t) * smooth(0.64, HEM, y) : t };
+}
+/** Auf der Taschenseite beginnt das Mitgehen erst unter der Hand: Hüfte und Bein ziehen nie an derselben Stelle */
+const legAt = (a: number, y: number): number => WITH_LEG * bell(Math.abs(a), 1.72, 0.62) * (a > 0 ? smooth(0.94, 0.6, y) : smooth(0.68, 0.48, y));
 /** Gewichte des Schoßes an einer Stelle. `half`: Hälfte am Schlitz. Beide folgen denselben Ketten und bleiben übereinander, erst unten zieht jede ein wenig zu ihrer Seite */
 export function skirtWeights(bone: Bones, turn: number, y: number, half: 1 | -1 | 0 = 0): (readonly [number, number])[] {
   const a = wrap(turn), side = half || (a >= 0 ? 1 : -1), arc = side * a < -Math.PI / 2 ? TAU - Math.abs(a) : Math.abs(a), held = heldAt(turn, y);
-  let k = 0; while (k < 6 && arc > LANES[k + 1]!) k++;
-  const t = clamp((arc - LANES[k]!) / (LANES[k + 1]! - LANES[k]!)), next = k === 3 ? t - 0.24 * t * (1 - t) * smooth(0.64, HEM, y) : t, down = smooth(0.98, 0.77, y) + smooth(0.77, 0.56, y), n = Math.min(1, Math.floor(down)), low = down - n;
-  // Auf der Taschenseite beginnt das Mitgehen erst unter der Hand: Hüfte und Bein ziehen nie an derselben Stelle
-  const leg = WITH_LEG * bell(Math.abs(a), 1.72, 0.62) * (a > 0 ? smooth(0.94, 0.6, y) : smooth(0.68, 0.48, y)), rest = 1 - held - leg, joint = (chain: number, part: number) => bone(`schoss_${side > 0 ? chain : 7 - chain}_${part}`);
+  const { k, next } = laneAt(arc, y), down = smooth(0.98, 0.77, y) + smooth(0.77, 0.56, y), n = Math.min(1, Math.floor(down)), low = down - n;
+  const leg = legAt(a, y), rest = 1 - held - leg, joint = (chain: number, part: number) => bone(`schoss_${side > 0 ? chain : 7 - chain}_${part}`);
   // Drei Gelenke statt vier je Feld aus zwei Ketten und zwei Gliedern: Mit Hüfte oder Bein bleiben es vier, mehr trägt kein Punkt. Fiele das schwächste weg, spränge das Tuch
   const three = next + low <= 1 ? [[joint(k, n), 1 - next - low], [joint(k + 1, n), next], [joint(k, n + 1), low]] as const : [[joint(k + 1, n + 1), next + low - 1], [joint(k, n + 1), 1 - next], [joint(k + 1, n), 1 - low]] as const;
   return [[bone("hips"), held], [bone(a > 0 ? "thigh_r" : "thigh_l"), leg], ...three.map(([j, w]) => [j, w * rest] as const)];
