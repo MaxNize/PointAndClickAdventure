@@ -207,7 +207,7 @@
         { "mark": "m1", "how": "schnitt", "path": "nah" },
         { "mark": "m2", "how": "schnitt", "path": [{ "t": 0, "position": [6, 1.35, 13.6], "target": [6, 1.8, 1.6], "fov": 34 }] }
       ],
-      "look": { "exposure": { "mark": "m2", "keys": [[0, 1], [5, 1], [7, 0.15]] }, "letterbox": [[0, 1]] },
+      "look": { "letterbox": [[0, 1]] },
       "plays": [
         { "do": "figure", "who": "player", "points": [[4.55, 5.1]], "faces": "assentior-atramentum" },
         { "do": "figure", "who": "assentior-atramentum", "points": [[3.9, 5]], "faces": "player" }
