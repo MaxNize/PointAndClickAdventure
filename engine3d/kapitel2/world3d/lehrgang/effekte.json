@@ -3,13 +3,14 @@
   "inheritedSignals": {
     "gang-tag-herbst": { "when": { "not": { "flag": "zeit.s4w6" } } },
     "klang-herbst": { "when": { "all": [{ "flag": "zeit.s3w1" }, { "not": { "flag": "zeit.s4w6" } }] } },
-    "laub-schatten": { "when": { "all": [{ "flag": "zeit.s3w1" }, { "not": { "flag": "zeit.s4w6" } }] } },
+    "laub-schatten": { "when": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w6" }] } },
     "klang-fruehling": { "when": { "not": { "any": [{ "flag": "zeit.s3w1" }, { "flag": "zeit.s4w6" }] } } },
-    "gang-mondnacht": { "when": { "flag": "zeit.s4w6" } },
-    "sommernacht": { "when": { "flag": "zeit.s4w6" } },
+    "gang-mondnacht": { "when": { "not": { "flag": "kapitel2.begonnen" } } },
+    "abend": { "when": { "flag": "zeit.s4w6" } },
+    "sommernacht": { "when": { "not": { "flag": "kapitel2.begonnen" } } },
     "klang-sommernacht": { "when": { "flag": "zeit.s4w6" } },
     "laternen": { "when": { "flag": "zeit.s4w6" } },
-    "laternen-sommer": { "when": { "flag": "zeit.s4w6" } },
+    "laternen-sommer": { "when": { "not": { "flag": "kapitel2.begonnen" } } },
     "gang-silber": { "when": { "not": { "flag": "zeit.s4w6" } } },
     "klang-tag": { "when": { "not": { "flag": "zeit.s4w6" } } },
     "klang-gutta": {
