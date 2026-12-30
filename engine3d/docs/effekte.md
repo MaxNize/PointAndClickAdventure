@@ -108,6 +108,17 @@ Heiße Luft verschiebt das Bild dahinter ein wenig, das Muster steigt auf (`src/
 - **Eine Bildkopie** für Glas und Hitze (`src/materials/behind.ts`), aufgenommen vor allem Durchsichtigen. Heiße Luft kommt zuerst, Glas, Wasser und Staub liegen unverzerrt darüber, Dampf und Funken erst über dem fertigen Bild.
 - **Schalter** „Hitzeflimmern“ (`heat`), in Mittel aus. Bei „Bewegung verringern“ ist es immer aus. Das Umschalten baut kein Programm.
 
+## Auflösung
+
+Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Noch löst kein Raum das aus, es gibt nur den Kern (`src/materials/dissolve.ts`, `dissolveState.ts`) und eine Ansicht.
+
+- **Ausprobieren:** `viewer.html?scene=aufloesung`. `ziel=figur` (`figur=<id>`), `nah` (Ausschnitt, `knochen=<name>` ist Pflicht) oder `modell` (`asset=<id>`). Dazu `yaw`, `clip`, `quality` und `backend=webgl`. `heil=1` zeigt dasselbe Ziel ohne Vorbereitung, zum Vergleich mit Stand 0.
+- **Ein Stand** von 0 bis 1 sagt, welchen Anteil ihres Wegs die Front hinter sich hat. Er darf unterwegs stehen bleiben, nichts wird simuliert. Was danach kommt, zählt in Sekunden (`settled`). Bei „Bewegung verringern“ blendet stattdessen das Ganze aus (`fade`).
+- **Arme** gehen von ihrem Ende her, der Rumpf von oben, an der Schulter treffen sie sich. `dissolveParts(root, { arms: true })` (`src/world/dissolveParts.ts`) teilt dafür jedes Netz, an dem beides hängt, nach Knochen: dieselben Ecken, dasselbe Skelett, ein Zeichenaufruf mehr. Aufrufen, solange die Figur in Ruhelage steht, und erst, wenn sie sich auflösen soll. `undo` stellt die Netze wieder her. Den Weg der Arme gibt `limbOf`, `markDissolve` bekommt je Teil `arm`.
+- **Material:** `library.dissolving(name)` ist eine eigene Fassung, mit `dissolving(name, true)` auch noch verwandelt. Nur vorgemerkte Netze bekommen sie (`markDissolve`), und vor dem Lauf zeichnet sie dasselbe Bild wie das heile Material.
+- **Schatten:** `showGone` schreibt den Stand ans Netz (`userData.gone`), nach jeder Änderung am Lauf. Nur solange er sich ändert, zählt das Netz als bewegt.
+- **Kein Varying mehr:** Der Bruch rechnet mit dem Ort in Ruhe, den die Muster der Materialien schon führen.
+
 ## In der Demo
 
 | Stelle | Auslöser | Was passiert |
