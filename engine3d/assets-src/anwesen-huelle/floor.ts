@@ -11,6 +11,9 @@ const near = (d: number, r: number) => Math.max(0, 1 - Math.abs(d) / r);
 const { x: [X0, X1], z: [Z0, Z1], y: HIGH } = CARPET;
 const covered = (x: number, z: number) => x > X0 + 0.4 && x < X1 - 0.4 && z > Z0 + 0.4 && z < Z1 - 0.4;
 
+/** Der helle Saum der Farbwelt ist gelbgrün. Auf dem flach gesehenen Boden legte er sich als Olivton über das Holz: Mehr Verdeckung nimmt ihn zurück. */
+const matt = (g: BufferGeometry): BufferGeometry => { const { array } = g.attributes.color!; for (let i = 0; i < array.length; i += 4) array[i] = array[i]! * 0.45; return g; };
+
 /** Stäbe im Fischgrät. Ein Paar (`k`) rückt je eine Breite schräg weiter, eine Bahn (`m`) zwei Längen zur Seite. */
 export function herringbone(kit: Kit): BufferGeometry[] {
   const random = kit.rng("fischgraet-salon"), out: BufferGeometry[] = [], cos = Math.cos(TURN), sin = Math.sin(TURN);
@@ -20,7 +23,7 @@ export function herringbone(kit: Kit): BufferGeometry[] {
     const [dx, dz] = across ? [cos, sin] : [-sin, cos], turn = (Math.atan2(-dx, -dz) * 180) / Math.PI, r = random();
     const g = kit.uv(slab(kit, WIDE - 0.0015, LONG - 0.0015, 0.02, { bevel: 0.0022, ends: false, sides: false }), "grain", { along: "y", offset: [r * 7, r * 3] });
     const worn = near(z - 5.6, 1.1) * near(x - 4.5, 5), edge = Math.max(near(x, 0.7), near(ROOM.w - x, 0.7), near(z, 0.6));
-    out.push(own(kit.paint(kit.place(g, { at: [x, -0.01 + random() * 0.0006, z], rotate: [-90, 0, turn] }), { tone: -0.25 + (across ? 0.12 : -0.08) + (random() - 0.5) * 0.5 - edge * 0.4, wear: 0.1 + worn * 0.25, dirt: edge * 0.25 })));
+    out.push(matt(own(kit.paint(kit.place(g, { at: [x, -0.01 + random() * 0.0006, z], rotate: [-90, 0, turn] }), { tone: 0.05 + (across ? 0.12 : -0.08) + (random() - 0.5) * 0.5 - edge * 0.4, wear: 0.1 + worn * 0.25, dirt: edge * 0.25 }))));
   };
   const reach = Math.ceil((ROOM.w + FRONT) / WIDE), lanes = Math.ceil((ROOM.w + FRONT) / LONG);
   for (let k = -reach; k <= reach; k++) for (let m = -lanes; m <= lanes; m++) {

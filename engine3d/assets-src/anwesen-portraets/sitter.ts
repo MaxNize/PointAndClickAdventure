@@ -1,7 +1,8 @@
 // Wer auf den Porträts sitzt: fünfmal dasselbe Gesicht wie an der Tafel (`anwesen-familie/head.ts`), jedes Mal in der Tracht einer anderen
 // Zeit. Gebaut als flaches Relief, damit das Licht des Raums darüber läuft: warm vom Leuchter, blau aus den Ritzen der Vorhänge.
 import type { BufferGeometry } from "three";
-import { bare, CHIN, hair, SIZE } from "../anwesen-familie/head.ts";
+import { combed } from "../anwesen-familie/hair.ts";
+import { bare, CHIN, SIZE } from "../anwesen-familie/head.ts";
 import type { SculptPart } from "../kit/sculpt.ts";
 import type { Shape } from "../kit/shapes.ts";
 import { handParts } from "../kit/statue.ts";
@@ -47,7 +48,7 @@ const onCanvas = (kit: Kit, g: BufferGeometry): BufferGeometry => kit.place(g, {
 export function heads(kit: Kit): Pick<Sitter, "skin" | "hair"> {
   const { sculpt } = kit, put = { at: [0, EARS, 0] as [number, number, number], scale: [SIZE, SIZE, SIZE * FLAT] as [number, number, number] };
   const skin = sculpt.mesh(bare(kit, 0.2), { min: [-0.13, -0.2, -CUT], max: [0.13, 0.17, 0.16], cell: 0.0066, triangles: 1470, weight: (_, y, z) => (z > 0.05 && y > -0.13 && y < 0.05 ? 5 : 0.5) });
-  const cap = sculpt.mesh(hair(kit), { min: [-0.12, -0.13, -CUT], max: [0.12, 0.19, 0.12], cell: 0.0066, triangles: 700 });
+  const cap = combed(kit, { strands: 28, rows: 7, from: 96 });
   // Zwei Hände voreinander, Rücken nach vorn, Finger zur Mitte
   const palm = sculpt.join(handParts(kit, 1, 0.25)), one: Shape = (x, y, z) => palm((z - 0.13) / 0.82, (x - 0.082) / 0.82, (y - WRIST) / 0.82) * 0.82, other: Shape = (x, y, z) => one(-x, y + 0.022, z + 0.02);
   const hands = [one, other].map((shape) => kit.place(sculpt.mesh(shape, { min: [-0.13, WRIST - 0.09, 0.06], max: [0.13, WRIST + 0.08, 0.2], cell: 0.0066, triangles: 240 }), { scale: [1, 1, FLAT] }));

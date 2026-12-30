@@ -2,6 +2,7 @@
 // die Seiten hinunter, an den Ecken liegt das Tuch in spitzen Taschen. Ursprung: Tischmitte am Boden. Unter das Tuch sieht keine Kamera.
 import type { BufferGeometry } from "three";
 import { TABLE } from "../anwesen-gedeck/plan.ts";
+import { finer } from "../kit/finer.ts";
 import { defineAsset, type Kit } from "../kit/index.ts";
 import { finish, type V2, type V3 } from "../kit/solid.ts";
 import { linen } from "../krankenfluegel-bett-1/bedding.ts";
@@ -63,6 +64,7 @@ export default defineAsset({
     const X = { of: 0, half: IN[0], n: FOLDS.x } as const, Z = { of: 0, half: IN[1], n: FOLDS.z } as const, turn = (g: BufferGeometry, deg: number) => kit.place(g, { rotate: [0, deg, 0] });
     const long = pressed(kit, side(IN[0], FOLDS.x, IN[1], 4), [X]), short = pressed(kit, side(IN[1], FOLDS.z, IN[0], 3), [Z]), corners = ([1, -1] as const).map((s) => linen(kit, pocket(kit, s), 0.04));
     const cloth = [pressed(kit, top(), [X, { ...Z, of: 2 }]), long, turn(long, 180), turn(short, 90), turn(short, -90), ...corners.flatMap((g) => [g, turn(g, 180)])];
-    return kit.group(...cloth.map((g) => { g.userData.painted = true; return kit.mesh(g, "stein"); }), kit.hotspot("hotspot-tisch", kit.place(kit.bevelBox(TABLE.x * 2, TABLE.y, TABLE.z * 2, { bevel: 0 }), { at: [0, TABLE.y / 2, 0] })));
+    // Das Korn von `stein` ist für Wände gemacht. Dreimal so fein liest es sich als Gewebe statt als Frottee.
+    return kit.group(finer(kit, "leinen", 3, ...cloth.map((g) => { g.userData.painted = true; return kit.mesh(g, "stein"); })), kit.hotspot("hotspot-tisch", kit.place(kit.bevelBox(TABLE.x * 2, TABLE.y, TABLE.z * 2, { bevel: 0 }), { at: [0, TABLE.y / 2, 0] })));
   },
 });

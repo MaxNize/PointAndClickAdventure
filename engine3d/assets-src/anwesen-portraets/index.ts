@@ -38,8 +38,8 @@ export default defineAsset({
       parts.coat.push(hang(worn.coat)); parts.linen.push(hang(worn.linen)); parts.silver.push(...[...border.silver, ...worn.silver].map(hang));
     });
     return kit.group(
-      kit.mesh(kit.merge(parts.black), "holz-dunkel"), kit.mesh(kit.merge(parts.back), "leder", { castShadow: false }), kit.mesh(kit.paint(kit.merge(parts.skin), { tone: -0.75 }), "eisen-matt", { castShadow: false }),
-      kit.mesh(kit.merge([...parts.hair, ...parts.coat]), "gummi", { castShadow: false }), kit.mesh(kit.paint(kit.merge(parts.linen), { tone: -0.35 }), "eisen-matt", { castShadow: false }), kit.mesh(kit.merge(parts.silver), "stahl-blank", { castShadow: false }),
+      kit.mesh(own(kit.merge([...parts.black, ...parts.hair])), "holz-dunkel"), kit.mesh(kit.merge(parts.back), "leder", { castShadow: false }), kit.mesh(kit.paint(kit.merge(parts.skin), { tone: -0.75 }), "eisen-matt", { castShadow: false }),
+      kit.mesh(kit.merge(parts.coat), "gummi", { castShadow: false }), kit.mesh(kit.paint(kit.merge(parts.linen), { tone: -0.35 }), "eisen-matt", { castShadow: false }), kit.mesh(kit.merge(parts.silver), "stahl-blank", { castShadow: false }),
       kit.hotspot("hotspot-portraets", kit.place(kit.bevelBox(2.46, 1.2, 0.05, { bevel: 0 }), { at: [0, 0.6, 0.02] })),
     );
   },

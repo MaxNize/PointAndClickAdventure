@@ -7,7 +7,7 @@ import type { Kit } from "../kit/types.ts";
 
 /** Scheitel und Kinn ab der Mitte zwischen den Ohren, in Einheiten des Kopfs vor `SIZE` */
 export const SIZE = 0.87, CROWN = 0.17, CHIN = 0.138;
-const both = (f: (s: number) => SculptPart[]) => [-1, 1].flatMap(f), clamp = (v: number) => Math.min(1, Math.max(0, v));
+const both = (f: (s: number) => SculptPart[]) => [-1, 1].flatMap(f);
 
 /** Ohr: Muschel mit Rand, Mulde und Läppchen */
 const ear = ({ sdf }: Kit, s: number): SculptPart[] => [
@@ -31,24 +31,22 @@ export function face(kit: Kit, long = 0.23): SculptPart[] {
     { shape: sdf.limb([[0, -0.05, -0.02], [0, -0.14, -0.022], [0, -long, -0.03]], [0.05, 0.046, 0.052], 0.02), k: 0.022 },
   ];
 }
-/** Haar: liegt eng am Kopf, mit klarer Kante über Stirn und Schläfe. Kämmspuren laufen von der Stirn zum Knoten. */
-export function hair({ sdf, sculpt }: Kit): Shape {
-  const KNOT = [0, 0.004, -0.147] as const;
-  // Strähnen mit rundem Rücken und scharfem Tal, etwa zwei Fingerbreit
-  const comb: Shape = (x, y, z) => { const a = Math.atan2(x, y - KNOT[1] + 0.03), back = clamp((0.114 - z) / 0.03) * clamp((z + 0.15) / 0.03); return 0.0046 * back * (sculpt.pleat(a * 4.3 + 0.25 * Math.sin(a * 3) + 0.5) - 0.55); };
-  const coil: Shape = (x, y, z) => 0.0022 * Math.sin(Math.atan2(x, y - KNOT[1]) + Math.hypot(x, y - KNOT[1]) * 380 + z * 40);
-  const cap = sculpt.join([
-    { shape: sdf.egg([0, 0.041, -0.016], [0.1045, 0.1235, 0.1265]) }, { shape: sdf.egg([0, 0.056, -0.034], [0.097, 0.107, 0.1125]), k: 0.03 }, { shape: sdf.egg([0, -0.04, -0.056], [0.084, 0.074, 0.062]), k: 0.05 },
-    { shape: sdf.egg([0, -0.024, 0.128], [0.092, 0.111, 0.108]), k: 0.006, cut: true }, ...both((s) => [{ shape: sdf.egg([s * 0.108, -0.034, 0.012], [0.034, 0.046, 0.034]), k: 0.012, cut: true }]),
-  ]);
-  return sculpt.join([{ shape: sdf.bump(cap, comb) }, { shape: sdf.bump(sdf.egg([...KNOT], [0.05, 0.047, 0.031]), coil), k: 0.005 }]);
+/** Mitte des Knotens */
+export const KNOT = [0, 0.004, -0.149] as const;
+/** Glatte Form des Haars ohne Haarkante. Die Strähnen darauf baut `hair.ts`. */
+export const crown = ({ sdf, sculpt }: Kit): Shape => sculpt.join([
+  { shape: sdf.egg([0, 0.041, -0.016], [0.1045, 0.1235, 0.1265]) }, { shape: sdf.egg([0, 0.056, -0.034], [0.097, 0.107, 0.1125]), k: 0.03 }, { shape: sdf.egg([0, -0.04, -0.056], [0.084, 0.074, 0.062]), k: 0.05 },
+]);
+/** Was frei bleibt: das Gesicht bis zur Stirn und die Schläfen vor den Ohren */
+export const parting = ({ sdf, sculpt }: Kit): Shape => sculpt.join([{ shape: sdf.egg([0, -0.024, 0.128], [0.092, 0.111, 0.108]) }, ...both((s) => [{ shape: sdf.egg([s * 0.108, -0.034, 0.012], [0.034, 0.046, 0.034]), k: 0.03 }])]);
+/** Gesicht ohne das, was unter dem Haar steckt: Sonst stieße nach dem Ausdünnen die Kopfhaut durch. Hinter Haaransatz und Ohr reicht die Haut
+ * noch drei Zentimeter weiter, damit man unter der Haarkante nicht in den Kopf sieht. */
+export function bare(kit: Kit, long?: number): Shape {
+  const cap = crown(kit), edge = kit.sculpt.join([{ shape: parting(kit) }, ...both((s) => [{ shape: kit.sdf.egg([s * 0.1, 0, -0.012], [0.03, 0.045, 0.04]), k: 0.01 }])]), hidden: Shape = (x, y, z) => Math.max(cap(x, y, z) + 0.0045, 0.03 - edge(x, y, z));
+  return kit.sculpt.join([{ shape: kit.sculpt.join(face(kit, long)) }, { shape: hidden, k: 0.003, cut: true }]);
 }
-/** Gesicht ohne das, was unter dem Haar steckt: Sonst stieße nach dem Ausdünnen die Kopfhaut durch die dünne Haarkante. */
-export function bare(kit: Kit, long?: number): Shape { const cap = hair(kit); return kit.sculpt.join([{ shape: kit.sculpt.join(face(kit, long)) }, { shape: (x, y, z) => cap(x, y, z) + 0.0045, k: 0.003, cut: true }]); }
-/** Beide Netze, Ursprung zwischen den Ohren, Blick nach +Z, schon in Lebensgröße */
-export function headMeshes(kit: Kit, triangles: { skin: number; hair: number }): { skin: BufferGeometry; hair: BufferGeometry } {
-  const { sculpt } = kit, at = { scale: SIZE };
-  const skin = sculpt.mesh(bare(kit), { min: [-0.13, -0.24, -0.15], max: [0.13, 0.17, 0.16], cell: 0.0062, triangles: triangles.skin, weight: (x, y, z) => (z > 0.05 && y > -0.15 && y < 0.06 ? 5 : Math.abs(x) > 0.085 ? 2 : 0.4) });
-  const cap = sculpt.mesh(hair(kit), { min: [-0.12, -0.13, -0.19], max: [0.12, 0.19, 0.12], cell: 0.0062, triangles: triangles.hair, weight: (_, y, z) => (z > 0.02 || y > 0.1 ? 1.6 : 1) });
-  return { skin: kit.place(skin, at), hair: kit.place(cap, at) };
+/** Gesicht als Netz, Ursprung zwischen den Ohren, Blick nach +Z, schon in Lebensgröße */
+export function faceMesh(kit: Kit, triangles: number): BufferGeometry {
+  const skin = kit.sculpt.mesh(bare(kit), { min: [-0.13, -0.24, -0.15], max: [0.13, 0.17, 0.16], cell: 0.0062, triangles, weight: (x, y, z) => (z > 0.05 && y > -0.15 && y < 0.06 ? 5 : Math.abs(x) > 0.085 ? 2 : 0.4) });
+  return kit.place(skin, { scale: SIZE });
 }

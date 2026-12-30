@@ -24,7 +24,7 @@ export function leaf(kit: Kit, x: number, seed: number): { wood: BufferGeometry[
   for (const [a, b] of rails) wood.push(waxed(put(lying(kit, plankOf(kit, b - a, gap, thick, { bevel: 0.005, rows: 2, ends: false }), [0, 0, 0]), [0, (a + b) / 2, 0]), 0.25));
   const silver = FIELDS.flatMap(([a, b], i) => {
     wood.push(waxed(put(fielded(kit, gap, b - a, b - a > gap ? "y" : "x", seed + i * 1.3), [0, (a + b) / 2, SUNK]), 0.5));
-    return [put(border(gap + 0.034, b - a + 0.034, 0.009, 0.005), [0, (a + b) / 2, FACE - 0.0008]), put(border(gap - 0.2, b - a - 0.2 > 0.04 ? b - a - 0.2 : 0.04, 0.005, 0.003), [0, (a + b) / 2, SUNK + 0.0295])];
+    return [put(border(gap + 0.034, b - a + 0.034, 0.013, 0.005), [0, (a + b) / 2, FACE - 0.0008]), put(border(gap - 0.2, b - a - 0.2 > 0.04 ? b - a - 0.2 : 0.04, 0.008, 0.003), [0, (a + b) / 2, SUNK + 0.0295])];
   });
   return { wood, silver };
 }

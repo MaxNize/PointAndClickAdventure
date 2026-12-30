@@ -35,7 +35,7 @@ export function coat(kit: Kit, top: number, triangles: number): BufferGeometry {
   const falling = sdf.bump(cape, (x, y, z) => 0.0034 * Math.min(1, Math.max(0, (S - y) / 0.06)) * Math.sin(Math.atan2(x, z * 1.6) * 15));
   const sleeve = (s: number): SculptPart[] => {
     const elbow: V3 = [s * 0.216, TABLE.top + 0.041, 0.035], arm = sdf.limb([[s * 0.165, S - 0.05, -0.012], [s * 0.192, (S + elbow[1]) / 2 - 0.02, 0], elbow, [s * 0.105, TABLE.top + 0.036, 0.2]], [0.042, 0.042, 0.041, 0.03], 0.02);
-    const creased = sdf.bump(arm, (x, y, z) => 0.0028 * Math.exp(-(((x - elbow[0]) / 0.07) ** 2 + ((z - elbow[2]) / 0.07) ** 2)) * Math.sin(y * 210 + z * 130));
+    const creased = sdf.bump(arm, (x, y, z) => 0.0011 * Math.exp(-(((x - elbow[0]) / 0.07) ** 2 + ((z - elbow[2]) / 0.07) ** 2)) * Math.sin(y * 210 + z * 130));
     return [{ shape: creased, k: 0.018 }, { shape: sdf.limb([[s * 0.075, 0.5, 0], [s * 0.082, 0.51, 0.29], [s * 0.08, 0.09, 0.31], [s * 0.084, 0.04, 0.39]], [0.082, 0.062, 0.045, 0.036], 0.03), k: 0.03 }];
   };
   const form = sculpt.join([{ shape: careful(trunk) }, ...pair(sleeve), { shape: careful(falling), k: 0.005 }]);
