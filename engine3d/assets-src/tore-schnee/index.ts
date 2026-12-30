@@ -13,10 +13,11 @@ export default defineAsset({
   build(kit) {
     kit.ambient(false);
     const snow = (name: string, g: Parameters<typeof kit.mesh>[0]) => kit.part(name, kit.mesh(g, "wasser-schnee", { castShadow: false }));
-    return kit.group(
+    // Ein Teil um alles: Im Sommer von Kapitel 2 blendet `winter` (tor.json) den ganzen Schnee aus.
+    return kit.group(kit.part("schnee",
       snow("decke", carpet(kit)), ...DRIFTS.map((one) => snow(one.name, drift(kit, one))), ...caps(kit).map(([name, g]) => snow(name, g)),
       ...onWheel(kit),
-    );
+    ));
   },
   clips: () => [falling()],
 });

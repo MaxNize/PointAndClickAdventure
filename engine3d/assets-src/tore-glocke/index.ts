@@ -57,7 +57,7 @@ export default defineAsset({
     kit.ambient({ distance: 0.14, ground: false, wall: false });
     const { hemp, grip } = rope(kit);
     return kit.group(
-      kit.mesh(bell(kit), "messing"), kit.mesh(kit.merge(iron(kit), bracket(kit, ARM, 0.5, 0.3)), "gusseisen"), kit.mesh(hemp, "papier"), kit.mesh(grip, "holz"), kit.mesh(ice(kit), "glas", { castShadow: false }),
+      kit.mesh(bell(kit), "messing"), kit.mesh(kit.merge(iron(kit), bracket(kit, ARM, 0.5, 0.3)), "gusseisen"), kit.mesh(hemp, "papier"), kit.mesh(grip, "holz"), kit.part("glocken-eis", kit.mesh(ice(kit), "glas", { castShadow: false })),
       kit.hotspot("hotspot-glocke", kit.place(kit.bevelBox(0.3, 0.34, 0.3, { bevel: 0 }), { at: [0, 2.75, Z] })),
     );
   },

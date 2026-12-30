@@ -27,13 +27,16 @@ export default defineAsset({
     const { body, flame } = lantern(kit, [0, 0, 0]), at: V3 = [0, FOOT, Z], sized = (g: Group): Group => { g.position.set(...at); g.scale.setScalar(SIZE); g.rotation.y = 0.14; return g; };
     const glow = kit.mesh(kit.merge(...flowers(kit, -0.003, 0.9)), "leuchten-orange", { castShadow: false });
     glow.userData.glow = 0.16;
+    // Vorn traf der gebackene Schein die Eisblumen. Seit `winter` sie schaltet, fehlt er ihnen, deshalb liegt er hier als eigenes Netz davor.
+    const front = kit.mesh(flowers(kit, 0.0055, 1.1)[0]!, "leuchten-gold", { castShadow: false });
+    front.userData.glow = 1.8;
     flame.userData.glow = 2.4;
     const hook = cast(kit.tube([[0, ARM + 0.01, Z], [0, ARM - 0.02, Z], [0.016, ARM - 0.032, Z], [0, ARM - 0.05, Z], [-0.012, ARM - 0.036, Z]], 0.0055, { radial: 6, bend: 0.01 }), { wear: 0.6 }), link = kit.chain({ path: [[0, ARM - 0.036, Z], [0, TOP - 0.004, Z]], length: 0.036 });
     const ice = icicles(kit, [[[-0.13, FOOT + 0.302, Z + 0.12], 0.07, 0.007], [[-0.06, FOOT + 0.302, Z + 0.135], 0.045, 0.006], [[0.1, FOOT + 0.302, Z + 0.13], 0.085, 0.008], [[0.004, ARM, 0.24], 0.1, 0.008], [[-0.004, ARM, 0.3], 0.055, 0.006], [[0.15, FOOT + 0.302, Z - 0.02], 0.06, 0.006]], "zapfen");
     return kit.group(
-      sized(kit.group(...body, kit.mesh(own(kit.paint(kit.merge(...flowers(kit, 0.003, 1.1)), { tone: 0.8 })), "eisen-matt", { castShadow: false }))),
-      kit.mesh(bracket(kit, ARM, 0.46, 0.27), "gusseisen"), kit.mesh(kit.merge(hook, link), "gusseisen"), kit.mesh(ice, "glas", { castShadow: false }),
-      kit.part("laterne-an", sized(kit.group(flame, glow))),
+      sized(kit.group(...body)), kit.part("eisblumen", sized(kit.group(kit.mesh(own(kit.paint(kit.merge(...flowers(kit, 0.003, 1.1)), { tone: 0.8 })), "eisen-matt", { castShadow: false })))),
+      kit.mesh(bracket(kit, ARM, 0.46, 0.27), "gusseisen"), kit.mesh(kit.merge(hook, link), "gusseisen"), kit.part("laternen-eis", kit.mesh(ice, "glas", { castShadow: false })),
+      kit.part("laterne-an", sized(kit.group(flame, kit.part("eisblumen-schein", glow, front)))),
       kit.hotspot("hotspot-laterne", kit.place(kit.bevelBox(0.26, 0.36, 0.26, { bevel: 0 }), { at: [0, 2.5, Z] })),
     );
   },
