@@ -16,6 +16,7 @@
   "lights": {
     "sonne": {
       "type": "sun",
+      "role": "sonne",
       "position": [16.354, 6.599, 2.3],
       "target": [6.2, 1.2, 2.3],
       "color": "#a8d0ff",
@@ -92,6 +93,7 @@
     },
     "himmel-herbst": {
       "type": "point",
+      "role": "sonne",
       "position": [11.55, 2.1, 2.3],
       "color": "#84b4f0",
       "intensity": 17,
@@ -104,6 +106,7 @@
     },
     "fleck-herbst": {
       "type": "point",
+      "role": "sonne",
       "position": [8.4, 0.5, 2.2],
       "color": "#6c9ce4",
       "intensity": 5,
@@ -116,6 +119,7 @@
     },
     "wand-herbst": {
       "type": "point",
+      "role": "sonne",
       "position": [6.4, 1.3, 1.9],
       "color": "#6c90e4",
       "intensity": 4,
@@ -323,6 +327,7 @@
     },
     "vorfeld": {
       "type": "point",
+      "role": "schatten",
       "position": [7, 2.2, 4.6],
       "color": "#4c70e4",
       "intensity": 1.8,
@@ -334,6 +339,7 @@
     },
     "schildlicht": {
       "type": "point",
+      "role": "schatten",
       "position": [4.15, 1.85, 1.05],
       "color": "#6c90e4",
       "intensity": 4,
@@ -417,6 +423,7 @@
     },
     "vitrine-innen": {
       "type": "point",
+      "role": "schatten",
       "position": [3.85, 1.4, 0.68],
       "color": "#b8c4e0",
       "intensity": 0.5,
@@ -437,6 +444,7 @@
     },
     "saum-silber": {
       "type": "point",
+      "role": "dunst",
       "position": [11.7, 2.3, 1.9],
       "color": "#c4dcff",
       "intensity": 6,
@@ -455,6 +463,7 @@
     },
     "saum-links": {
       "type": "sun",
+      "role": "schatten",
       "position": [-6, 4, -3],
       "target": [6, 1.1, 2],
       "color": "#8c9ce8",
@@ -463,6 +472,7 @@
     },
     "figurenschein": {
       "type": "sun",
+      "role": "schatten",
       "position": [8, 4, 12],
       "target": [6, 1.1, 2],
       "color": "#8c9ce8",

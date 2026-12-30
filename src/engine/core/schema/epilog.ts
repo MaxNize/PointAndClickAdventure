@@ -30,12 +30,21 @@ const picture = z.strictObject({
     .refine((list) => new Set(list.map((f) => f.figure)).size === list.length, "jede Figur steht höchstens einmal im Bild"),
 });
 
+const step = z.strictObject({
+  /** Gilt sie nicht, wenn der Schritt an der Reihe ist, entfällt er (FA-E-90). */
+  if: condition.optional(),
+  picture: id,
+  text: text.max(240),
+});
+
 export const epilog = z.strictObject({
   schemaVersion,
   id,
   pictures: z.record(id, picture),
   /** In dieser Reihenfolge. Dasselbe Bild darf mehrmals vorkommen, dann wechselt nur der Text. */
-  steps: z.array(z.strictObject({ picture: id, text: text.max(240) })).min(1).max(30),
+  steps: z.array(step).min(1).max(60)
+    // Die leere Liste meldet schon `min`, sie soll nicht zwei Fehler ergeben.
+    .refine((list) => list.length === 0 || list.some((s) => s.if === undefined), "mindestens ein Schritt braucht kein if, sonst bliebe die Folge je nach Spielstand leer"),
   /** Läuft nach dem letzten Bild, auch wenn jemand die Folge überspringt */
   after: effectList,
 });

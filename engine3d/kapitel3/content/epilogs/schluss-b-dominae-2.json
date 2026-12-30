@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "schluss-b-dominae-2",
-  "pictures": { "umriss": { "figures": [{ "figure": "dominae", "shades": [{ "as": "outline" }] }] } },
-  "steps": [{ "picture": "umriss", "text": "…" }],
-  "after": []
-}
