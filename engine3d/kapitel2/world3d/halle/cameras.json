@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "runde": {
+      "position": [5.5, 2.4, 13.2],
+      "target": [5.5, 1.3, 1],
+      "fov": 36,
+      "near": { "when": { "all": [{ "flag": "k2.r06.runde" }, { "not": { "flag": "k2.r06.geloest" } }] } }
+    },
+    "vor-der-statue": {
+      "position": [5.2, 1.35, 5.6],
+      "target": [7.5, 1.42, 0.8],
+      "fov": 35,
+      "near": {
+        "when": {
+          "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "k2.halle.statue" } }, { "not": { "flag": "k2.r06.runde" } }]
+        },
+        "at": ["hotspot-statue", "hotspot-flugblatt"]
+      }
+    },
+    "treffpunkt": {
+      "position": [4.6, 1.3, 6.4],
+      "target": [7.6, 1.38, 0.9],
+      "fov": 29,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.w13.nacht" },
+            { "flag": "zeit.s4w13" },
+            { "not": { "flag": "zeit.s4w6" } },
+            { "not": { "flag": "zeit.s4w1" } },
+            { "not": { "flag": "k2.r06.runde" } }
+          ]
+        },
+        "at": ["hotspot-statue"]
+      }
+    }
+  }
+}

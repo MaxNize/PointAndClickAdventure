@@ -9,6 +9,10 @@
     "halle-hell-1": { "tint": "#d6dcf0", "exposure": 0.66, "contrast": 1.04, "saturation": 0.8 },
     "halle-hell-2": { "tint": "#e6e8f0", "exposure": 0.88, "saturation": 0.9 },
     "platz-gebet": { "exposure": 1, "contrast": 1.2 },
-    "vorspann-schwarz": { "exposure": 0.0001 }
+    "vorspann-schwarz": { "exposure": 0.0001 },
+    "halle-mond": { "exposure": 0.85, "contrast": 1.04 },
+    "halle-tiefer-1": { "exposure": 0.8, "contrast": 1.07 },
+    "halle-tiefer-2": { "exposure": 0.62, "contrast": 1.1 },
+    "halle-lichter": { "exposure": 1.05 }
   }
 }

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "tag": {
+      "when": {
+        "not": {
+          "any": [
+            { "flag": "zeit.s4w6" },
+            { "all": [{ "flag": "k2.w13.nacht" }, { "flag": "zeit.s4w13" }, { "not": { "flag": "zeit.s4w6" } }] }
+          ]
+        }
+      },
+      "drives": [
+        { "do": "light", "light": "sonne", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "fleckschein", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "fensterlicht", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "scheibenlicht", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "saum-fenster", "ms": 1500, "offMs": 1500 }
+      ]
+    },
+    "abend": {
+      "when": { "flag": "zeit.s4w6" },
+      "drives": [
+        { "do": "light", "light": "abendsonne", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "abendscheibe", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "abendfleck", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "tuerlampe", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "lampenschein", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "tuerhof", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "leuchter-1", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "leuchter-2", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "saum-lampe", "ms": 1500, "offMs": 1500 }
+      ]
+    },
+    "nacht": {
+      "when": { "all": [{ "flag": "k2.w13.nacht" }, { "flag": "zeit.s4w13" }, { "not": { "flag": "zeit.s4w6" } }] },
+      "drives": [
+        { "do": "light", "light": "mond", "ms": 900, "offMs": 900 },
+        { "do": "light", "light": "saum-mond", "ms": 900, "offMs": 900 }
+      ]
+    },
+    "nacht-luft": {
+      "when": {
+        "all": [
+          { "flag": "k2.w13.nacht" },
+          { "flag": "zeit.s4w13" },
+          { "not": { "flag": "zeit.s4w6" } },
+          { "not": { "any": [{ "flag": "k2.r09.dicht-1" }, { "flag": "k2.r09.dicht-2" }] } }
+        ]
+      },
+      "drives": [
+        { "do": "light", "light": "nachtscheibe", "ms": 900, "offMs": 900 },
+        { "do": "light", "light": "nachtluft", "ms": 900, "offMs": 900 }
+      ]
+    },
+    "vertrauen": {
+      "when": {
+        "all": [
+          { "flag": "k2.w13.nacht" },
+          { "flag": "zeit.s4w13" },
+          { "not": { "flag": "zeit.s4w6" } },
+          { "any": [{ "flag": "k2.r09.hell-1" }, { "flag": "k2.r09.hell-2" }, { "flag": "k2.r09.stumm" }] }
+        ]
+      },
+      "drives": [{ "do": "light", "light": "vertrauensschein", "ms": 900, "offMs": 900 }]
+    },
+    "sockellampe": {
+      "when": { "all": [{ "flag": "kapitel2.begonnen" }, { "not": { "flag": "kapitel2.begonnen" } }] },
+      "drives": [{ "do": "light", "light": "sockellampe", "ms": 900, "offMs": 900 }]
+    },
+    "schwellenglut": {
+      "when": { "all": [{ "flag": "kapitel2.begonnen" }, { "not": { "flag": "kapitel2.begonnen" } }] },
+      "drives": [{ "do": "light", "light": "schwellenglut", "ms": 900, "offMs": 900 }]
+    }
+  }
+}
