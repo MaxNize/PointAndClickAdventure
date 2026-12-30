@@ -1,6 +1,26 @@
 {
   "schemaVersion": 1,
   "signals": {
+    "aussicht": {
+      "when": {
+        "any": [
+          {
+            "flag": "kapitel1.begonnen"
+          },
+          {
+            "not": {
+              "flag": "kapitel1.begonnen"
+            }
+          }
+        ]
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:aussicht"
+        }
+      ]
+    },
     "fenster-1-hell": {
       "when": {
         "not": {
