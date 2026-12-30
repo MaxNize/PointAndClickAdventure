@@ -13,7 +13,7 @@ const RUN = { hide: 100, show: 65, fear: 160 };
 
 /** `seen` sagt, ob die Seite die Datei mit dem Eintrag wirklich geladen hat. */
 const withEntry = async (page, seen) => page.route((url) => url.pathname.endsWith(`/${FILE}`), (route) => {
-  const room = JSON.parse(fs.readFileSync(path.join(ROOT, FILE), "utf8")), text = JSON.stringify({ ...room, shades: { test: { actor: "player", if: { flag: FLAG }, fear: { flag: FEAR } } } });
+  const room = JSON.parse(fs.readFileSync(path.join(ROOT, FILE), "utf8")), text = JSON.stringify({ ...room, shades: { test: { actor: "player", when: { flag: FLAG }, fear: { flag: FEAR } } } });
   seen.add(FILE);
   return route.fulfill({ contentType: "text/javascript", body: `export default ${new URL(route.request().url()).searchParams.has("raw") ? JSON.stringify(text) : text};` });
 });

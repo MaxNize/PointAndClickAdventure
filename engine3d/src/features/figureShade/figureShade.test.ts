@@ -13,7 +13,7 @@ const DARK = { flag: "test.schatten" }, FEAR = { flag: "test.angst" };
 /** Zwei Räume mit eigenen Einträgen, die Spielfigur beginnt in `eins` */
 function world(eins: object[], zwei: object[] = []) {
   const events = createEventBus<SceneEvents>(), flags = new Set<string>(), stage = { active: { id: "eins" } };
-  const figure = () => { let now: ShadeLevels | undefined, rests = 0; return { root: new Object3D(), get now() { return now; }, get amount() { return now ? coveredBy(now) : 0; }, get rests() { return rests; }, shade: { prepare() {}, show(l: ShadeLevels) { now = { ...l }; }, rest() { now = undefined; rests++; } } }; };
+  const figure = () => { let now: ShadeLevels | undefined, rests = 0; return { root: new Object3D(), get now() { return now; }, get amount() { return now ? coveredBy(now) : 0; }, get rests() { return rests; }, shade: { dissolving: false, prepare() {}, show(l: ShadeLevels) { now = { ...l }; }, rest() { now = undefined; rests++; } } }; };
   const me = figure(), guest = figure();
   const feature = figureShade({ stage, events, host: { runtime: { state: { flags, inventory: new Map() } } }, actor: (key: string, room?: string) => (key === PLAYER ? me : key === "figur-testfigur" && room === "eins" ? guest : undefined) } as unknown as WorldContext);
   const room = (id: string, shades: object[]) => { const group = { visible: true }, part = feature.room!({ id, group, world: { shades: Object.fromEntries(shades.map((s, i) => [`s-${i}`, s])) } } as unknown as StageRoom); return { group, part: part as { update(t: object): void; dispose(): void } | undefined }; };
@@ -29,7 +29,7 @@ const calm = (t: TestContext) => {
     t.after(() => { if (had) Object.defineProperty(globalThis, key, had); else Reflect.deleteProperty(globalThis, key); });
   }
 };
-const P = { actor: "player", if: DARK };
+const P = { actor: "player", when: DARK };
 
 test("FA-E-96: Setzt der Spielstand das Flag, läuft das Auftragen, fällt es, endet es durch Licht. Danach ruhen Figur und Kopie", () => {
   const { me, flags, step, run } = world([P]);
@@ -42,7 +42,7 @@ test("FA-E-96: Setzt der Spielstand das Flag, läuft das Auftragen, fällt es, e
 
 test("FA-E-96: Fallen beide Flags zusammen, zählt `fear` in diesem Bild. Gilt es, endet es aus Angst", () => {
   for (const [fear, kind] of [[true, "crumble"], [false, "lift"]] as const) {
-    const { guest, flags, step } = world([{ actor: "testfigur", if: { all: [DARK, { not: FEAR }] }, fear: FEAR }]);
+    const { guest, flags, step } = world([{ actor: "testfigur", when: { all: [DARK, { not: FEAR }] }, fear: FEAR }]);
     flags.add(DARK.flag); step(); assert.equal(guest.amount, 1);
     flags.delete(DARK.flag); if (fear) flags.add(FEAR.flag);
     step(); assert.ok(guest.now![kind] > 0, kind);
@@ -57,9 +57,9 @@ test("FA-E-96: Nach Laden, Überspringen und Rückkehr steht der Endstand nach e
   rooms[0].group.visible = true; step(); assert.equal(me.amount, 1, "zurück");
 });
 
-test("FA-E-96: Durch eine Tür ist die Spielfigur sofort normal, ohne Tür endet es im nächsten Raum durch Licht", () => {
+test("FA-E-96: Bei Blende oder Schnitt ist die Spielfigur sofort normal, bei der Fahrt durch die Tür endet es im nächsten Raum durch Licht", () => {
   for (const passage of [{ how: "schnitt" }, undefined]) {
-    const { me, flags, go, step, run } = world([P], [{ actor: "player", if: FEAR }]);
+    const { me, flags, go, step, run } = world([P], [{ actor: "player", when: FEAR }]);
     flags.add(DARK.flag); step(); go("zwei", passage); step();
     if (passage) assert.equal(me.now, undefined); else { assert.ok(me.now!.lift > 0 && me.now!.lift < 0.1); run(SHADE_SEC.lift + 0.1); assert.equal(me.now, undefined); }
     go("eins", passage); step(); assert.equal(me.amount, 1, "zurück und das Flag gilt noch");
@@ -70,7 +70,7 @@ test("FA-E-96: Zwei Räume mit Einträgen für die Spielfigur: Nur der aktive f�
   const { me, flags, go, step, run } = world([P], [P]);
   flags.add(DARK.flag); step(); go("zwei"); step(); assert.equal(me.amount, 1);
   run(1); assert.deepEqual([me.amount, me.now!.lift], [1, 0]);
-  const other = world([P], [{ actor: "player", if: FEAR }]);
+  const other = world([P], [{ actor: "player", when: FEAR }]);
   other.flags.add(FEAR.flag); other.step(); assert.equal(other.me.now, undefined, "der andere Raum verbirgt sie hier nicht");
 });
 
@@ -88,8 +88,17 @@ test("FA-E-96: Bei „Bewegung verringern“ läuft keine Front, sie blendet in 
 });
 
 test("FA-E-96: Ein Raum ohne Einträge tut nichts, und wer nicht zu sehen ist, bleibt unberührt", () => {
-  const { me, guest, flags, rooms, step } = world([{ actor: "testfigur", if: DARK }]);
+  const { me, guest, flags, rooms, step } = world([{ actor: "testfigur", when: DARK }]);
   assert.equal(rooms[1].part, undefined);
   guest.root.visible = false; flags.add(DARK.flag); step();
   assert.deepEqual([me.now, guest.now], [undefined, undefined]);
+});
+
+test("FA-E-96: Beginnt ein Auflösen, während das Ende läuft, ist die Tusche sofort weg, im selben Raum und nach der Tür", () => {
+  for (const door of [false, true]) {
+    const { me, flags, go, step } = world([P]);
+    flags.add(DARK.flag); step(); flags.delete(DARK.flag); if (door) go("zwei");
+    step(); assert.ok(me.now!.lift > 0 && me.now!.lift < 0.1);
+    me.shade.dissolving = true; step(); step(); assert.deepEqual([me.now, me.rests, shadow.shown], [undefined, 1, false]);
+  }
 });

@@ -23,8 +23,8 @@ export function checkShades({ room, origins }: ComposedRoom, def: Pick<Room, "ch
 }
 
 /** Endet die Sequenz, fallen ihre Flags: Die Figur käme mit ihr aus dem Schatten, und nach dem Laden wäre sie nie darin gewesen. */
-function checkScene(key: string, { if: when, fear }: ShadeDef, add: Add) {
-  for (const [field, c] of [["if", when], ["fear", fear]] as const) {
+function checkScene(key: string, { when, fear }: ShadeDef, add: Add) {
+  for (const [field, c] of [["when", when], ["fear", fear]] as const) {
     const scene = c && atoms(c).find((n) => n.startsWith("f:szene."));
     if (scene) add("room3d.invalid", `${key}.${field}`, `„${scene.slice(2)}“ gilt nur, solange die Sequenz läuft. Setz im Ablauf ein eigenes Flag und frag danach`);
   }
@@ -34,9 +34,9 @@ function checkScene(key: string, { if: when, fear }: ShadeDef, add: Add) {
 const dissolvesOf = ({ dissolves, signals }: Room3D, actor: string): [string, Condition][] =>
   Object.values(signals).flatMap(({ when, drives }) => drives.flatMap((d): [string, Condition][] => (d.do === "dissolve" && dissolves[d.dissolve]?.actor === actor ? [[`dissolves.${d.dissolve}`, when]] : [])));
 
-function checkConflict(room: Room3D, key: string, { actor, if: when }: ShadeDef, before: readonly [string, ShadeDef][], add: Add) {
+function checkConflict(room: Room3D, key: string, { actor, when }: ShadeDef, before: readonly [string, ShadeDef][], add: Add) {
   if (snowsOnFigures(room)) add("shade.conflict", key, "in diesem Raum bleibt Schnee auf Figuren liegen („figures“ unter „emitters“). Beides zugleich trägt ihr Material nicht");
-  const twins = before.filter(([, other]) => other.actor === actor).map(([name, other]): [string, Condition] => [`shades.${name}`, other.if]);
+  const twins = before.filter(([, other]) => other.actor === actor).map(([name, other]): [string, Condition] => [`shades.${name}`, other.when]);
   for (const [other, also] of [...twins, ...dissolvesOf(room, actor)])
     if (together(when, also) !== false) add("shade.conflict", key, `kann zugleich mit „${other}“ für „${actor}“ gelten. Schließ das in der Bedingung mit „not“ aus, sie darf dafür höchstens 12 Flags nennen`);
 }

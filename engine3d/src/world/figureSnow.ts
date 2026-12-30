@@ -5,6 +5,8 @@ import { castOf } from "@engine/core/scene/placement.ts";
 import type { Library } from "../materials/library.ts";
 import { addSnowBed } from "../materials/snowBed.ts";
 import { isSnowy, type SnowData, type SnowyName } from "../materials/settled.ts";
+import { SNOW_TWIN } from "./figureNames.ts";
+import { dress } from "./figureShade.ts";
 import type { Room3D } from "./schema.ts";
 
 export type FigureSnow = {
@@ -50,7 +52,7 @@ export function createFigureSnow(root: Object3D, library: Library): FigureSnow {
     parts.push({ mesh, name: material.name, plain: material, from: fromOf(mesh) });
   });
   let amount = 0, always = false, twins = false;
-  const wear = () => { for (const { mesh, name } of parts) mesh.material = library.settled(name); };
+  const wear = () => { for (const { mesh, name } of parts) dress(mesh, library.settled(name)); };
   return {
     get amount() { return amount; },
     set(next) {
@@ -60,7 +62,7 @@ export function createFigureSnow(root: Object3D, library: Library): FigureSnow {
     },
     clear() {
       amount = 0;
-      for (const { mesh, plain } of parts) { delete mesh.userData.snow; delete mesh.userData.snowFrom; if (!always) mesh.material = plain; }
+      for (const { mesh, plain } of parts) { delete mesh.userData.snow; delete mesh.userData.snowFrom; if (!always) dress(mesh, plain); }
     },
     *lay() {
       yield "Körper"; // Den zu bauen dauert selbst seine Zeit.
@@ -74,7 +76,7 @@ export function createFigureSnow(root: Object3D, library: Library): FigureSnow {
         if (!(mesh as SkinnedMesh).isSkinnedMesh) continue;
         const { skeleton, bindMatrix, geometry, castShadow, receiveShadow, frustumCulled } = mesh as SkinnedMesh, twin = new SkinnedMesh(geometry, library.settled(name));
         // Dieselben Angaben wie das Netz: Licht und Aufwärmen sollen keinen Unterschied sehen.
-        Object.assign(twin, { name: `${mesh.name}-schnee`, userData: mesh.userData, visible: false, castShadow, receiveShadow, frustumCulled });
+        Object.assign(twin, { name: `${mesh.name}${SNOW_TWIN}`, userData: mesh.userData, visible: false, castShadow, receiveShadow, frustumCulled });
         twin.bind(skeleton, bindMatrix);
         mesh.parent!.add(twin);
       }

@@ -13,7 +13,7 @@ function probe({ fear = true, hiddenTwin = false } = {}) {
   box.position.y = twin.position.y = 0.85; twin.position.x = hiddenTwin ? 9 : 0; twin.visible = !hiddenTwin; root.position.set(1, 0.2, 0); root.add(box, twin); group.add(root); group.updateMatrixWorld(true);
   // Die Kiste hat keine Knochen, ihre Haltung ist die Ruhelage.
   const seat = createSeats().take("shared", "free"), stage = { active: { id: "eins" }, lights: () => [], prepare: (o: never) => seat.prepare(o), seat: () => seat };
-  const made = createRoomShards({ stage, actor: (key: string) => (key === "player" ? { root, shade } : undefined), room: { id: "eins", group, world: { shades: { s: { actor: "player", if: DARK, ...(fear ? { fear: FEAR } : {}) } } } }, shading: createShading(texture(new DepthTexture(4, 4))), amount: 1 } as unknown as Parameters<typeof createRoomShards>[0]);
+  const made = createRoomShards({ stage, actor: (key: string) => (key === "player" ? { root, shade } : undefined), room: { id: "eins", group, world: { shades: { s: { actor: "player", when: DARK, ...(fear ? { fear: FEAR } : {}) } } } }, shading: createShading(texture(new DepthTexture(4, 4))), amount: 1 } as unknown as Parameters<typeof createRoomShards>[0]);
   const flakes = group.children.find((o) => o.name === "flocken") as Mesh | undefined;
   let time = 5;
   const step = (sec: number, to?: number, calm = false) => { const n = Math.round(sec * 60), from = shade.crumble; for (let i = 1; i <= n; i++) { time += 1 / 60; if (to !== undefined) shade.crumble = from + ((to - from) * i) / n; made!.update(time, calm); } };

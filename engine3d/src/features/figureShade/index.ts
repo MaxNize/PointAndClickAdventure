@@ -15,9 +15,10 @@ type Post = { key: string; entries: readonly ShadeDef[]; run: ShadeRun; /** Eint
 
 const figureShade: Feature = ({ stage, events, host, actor }) => {
   const worn = new Set<FigureShade>(), posts = new Set<Post>();
-  /** Die Spielfigur ging ohne Tür hinaus, das Ende läuft im nächsten Raum weiter. */
+  /** Die Spielfigur fuhr durch eine Tür hinaus, das Ende läuft im nächsten Raum weiter. Bei Blende und Schnitt (`passage`) endet es sofort. */
   let leaving: ShadeRun | undefined;
   const wear = (body: FigureShade, run: ShadeRun) => {
+    if (body.dissolving) run.aim(false, { fear: false, calm: false, snap: true }); // Der Staub zeigt ihren Stoff, darüber stünde nur noch Ruß.
     if (run.worn) { body.show(run.levels); worn.add(body); } else if (worn.delete(body)) body.rest();
     shadow.shown = worn.size > 0;
   };
@@ -29,7 +30,7 @@ const figureShade: Feature = ({ stage, events, host, actor }) => {
   /** Einer Figur, die geht, bleibt nichts. Kommt sie wieder, steht sie sofort am Ziel. */
   const away = (post: Post) => { if (post.key !== PLAYER || !leaving) drop(post.body); post.body = undefined; post.fresh = true; };
   const follow = (post: Post, body: FigureShade, dt: number) => {
-    const { state } = host.runtime, now = post.entries.find((e) => evalCondition(e.if, state)), calm = calmMotion();
+    const { state } = host.runtime, now = post.entries.find((e) => evalCondition(e.when, state)), calm = calmMotion();
     if (post.body !== body) { drop(post.body); post.body = body; post.fresh = true; }
     post.run.aim(now !== undefined, { fear: post.last?.fear !== undefined && evalCondition(post.last.fear, state), calm, snap: post.fresh });
     post.last = now ?? post.last; post.fresh = false;
