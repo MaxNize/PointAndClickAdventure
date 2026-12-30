@@ -1,0 +1,94 @@
+# Auflösen von Figuren und Modellen
+
+Eine Figur, ein Modell oder ein Teil davon zerfällt zu Staub (FA-E-77, FA-E-91): Eine Front läuft über die Oberfläche, davor wird der Stoff stumpf und reißt, dahinter ist er weg.
+
+**Stand:** Schema, Prüfung und gebackenes Licht sind fertig. Im Spiel löst der Antrieb noch nichts aus. Ansehen lässt sich der Effekt in der [Ansicht zum Ausprobieren](../effekte.md#auflösung).
+
+## Einträge im Raum
+
+Einträge und Antrieb stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`room3d.effects-only`).
+
+```json fragment
+{ "schemaVersion": 1,
+  "dissolves": {
+    "aufloesen-1": { "actor": "testfigur", "to": "staub", "from": "oben", "sec": 4, "leaves": "test-haufen" },
+    "aufloesen-2": { "asset": "putto", "to": "staub", "from": ["anchor:putto-kopf"], "sec": 6 },
+    "aufloesen-3": { "node": "part:kiste", "to": "staub", "from": "unten", "sec": 3 }
+  },
+  "signals": {
+    "kiste-reisst": { "when": { "flag": "test.riss" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-3", "share": 0.4 }] },
+    "kiste-weg": { "when": { "flag": "test.weg" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-3" }] }
+  } }
+```
+
+| Feld | Regel |
+|---|---|
+| `actor`, `asset`, `node` | genau eins. `actor` ist eine Figur aus `room.json` oder `player`, `asset` ein ganzes Modell, `node` ein Teil davon (`part:` oder `pivot:`) |
+| `to` | Stoff aus `world3d/effekte/aufloesungen.json` |
+| `from` | `oben`, `unten` oder eine Liste mit 1 bis 4 Knoten, bei Figuren Gelenken wie `hand_l` |
+| `sec` | Dauer des ganzen Wegs der Front, 0,5 bis 30. Der Staub setzt sich danach noch |
+| `leaves` | Modell aus `assets`, das von der Figur zurückbleibt. Freiwillig, nur mit `actor` |
+| `share` am Antrieb | Anteil des Wegs, über 0 bis 1, Vorgabe 1 (ganz weg) |
+
+- **In Stufen:** Im Beispiel reißt die Kiste erst zu 40 % auf und verschwindet mit dem zweiten Flag ganz. Gelten mehrere Signale, zählt der größte `share`. Bei 0,5 und `sec` 10 läuft die Front 5 s.
+- **Die Figur muss weg sein:** Löst ein Flag sie ganz auf, nimmst du es in `room.json` mit `not` in ihr `visibleIf` auf. Sonst stünde sie danach wieder da.
+- **`player`** verschwindet nur im Bild, das Spiel kennt sie weiter. Nimm das nur, wenn danach Epilog oder Spielende folgt. Eine Prüfung dafür gibt es nicht.
+
+## Stoffe
+
+`world3d/effekte/aufloesungen.json` gilt für alle Räume. Neue Stoffe brauchen keinen Code. Es gibt `staub`.
+
+```json aufloesungen
+{ "schemaVersion": 1,
+  "looks": {
+    "staub": {
+      "color": "#9a9186", "dark": "#3b3630",
+      "cracks": { "scale": 42, "ahead": 0.42 },
+      "edge": { "width": 0.05, "ragged": 0.07, "plates": 0.25 },
+      "dust": { "perM2": 2500, "size": [0.002, 0.007], "fall": 1.1, "wind": [0.05, 0.03] },
+      "cloud": 0.3 } } }
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `color`, `dark` | Farbe des müden Stoffs und des Staubs, Farbe von Bruch und hohler Innenseite |
+| `cracks` | `scale`: Platten je Meter. `ahead`: So weit vor der Front reißt es (m) |
+| `edge` | `width`: Breite des rauen Rands (m). `ragged`: So weit franst er aus (m). `plates`: Bei 0 rieselt der Rand, bei 1 lösen sich ganze Schollen |
+| `dust` | `perM2`: Flocken je m² Oberfläche. `size`: Größe von und bis (m). `fall`: Endtempo (m/s). `wind`: nach x und z (m/s) |
+| `cloud` | Dichte der weichen Wolken, 0 bis 1 |
+
+`dust` und `cloud` liest noch nichts, der Staub im Spiel fehlt noch.
+
+## So soll es sich im Spiel verhalten
+
+| Fall | Was geschieht |
+|---|---|
+| Laden, Rückkehr in den Raum | sofort am Ziel, ohne Staub. `leaves` steht da |
+| [Überspringen](szene.md#überspringen) mit eigenem Bild | im selben Bild am Ziel |
+| Überspringen ohne eigenes Bild | läuft zu Ende |
+| Flag wieder gelöscht (Wiederholung, Testraum) | sofort heil, ein Rückwärts gibt es nicht |
+| Pause, Menü | steht still, auch der Staub |
+| „Bewegung verringern“ | ganz weg: ruhiges Ausblenden in 1 s. Teilweise: springt. Keine Front, kein Staub |
+
+## Licht
+
+Modelle und Knoten unter `dissolves` werden [nicht mitgebacken](licht.md#gebackenes-licht), weder als Empfänger noch als Schattenwerfer. Sie bekommen ihr Licht aus den Messpunkten wie alles Bewegte. Deshalb gilt:
+
+- Kommt ein Ziel dazu oder fällt eins weg, meldet die Prüfung `light.stale`: Der Raum braucht neues Licht.
+- `sec`, `to`, `from` und `share` kannst du ändern, ohne neu zu backen. Einträge mit `actor` zählen nie dazu, Figuren sind nicht gebacken.
+- Nennt eine [Schicht](schicht.md) ein Modell aus einem Raum des Spiels darunter, bleibt dessen Licht, wie es ist: Der gebackene Schatten des Modells steht dann noch da, wenn es weg ist. Lös dort nur auf, was die Schicht selbst mitbringt.
+
+## Regeln
+
+| Regel | Fehlercode |
+|---|---|
+| Den Stoff gibt es | `dissolve.look-unknown` |
+| Figur, Modell oder Knoten gibt es im Raum | `dissolve.target-missing` |
+| Knoten und Gelenke aus `from` gibt es | `dissolve.origin-missing` |
+| `leaves` steht im Raum, höchstens 2 cm neben einem Platz der Figur | `dissolve.leaves-missing` |
+| Je Ziel ein Eintrag, auch nicht ein Modell und ein Teil davon | `dissolve.twice` |
+| Eine Figur, die ganz weg ist, hat keinen Platz mehr, der dann noch gelten kann | `dissolve.still-there` |
+| Das Ziel blendet nicht aus (`fade`) und steht nicht in `covers` | `dissolve.conflict` |
+| Der Eintrag, den ein Antrieb nennt, steht unter `dissolves` | `room3d.ref-missing` |
+
+`dissolve.still-there` probiert alle Flags durch, die das Signal und `visibleIf` nennen, bis zu 12. Flags, die im Spiel nur zusammen vorkommen, kennt die Prüfung nicht: Nenn das Flag des Signals deshalb selbst in `visibleIf`.

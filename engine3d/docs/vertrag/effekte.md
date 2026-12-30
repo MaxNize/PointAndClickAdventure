@@ -12,6 +12,7 @@ Effekte löst du in jedem Raum über Daten aus. Ein ganz **neuer** Effekt ist ei
 | Farbwelt je Kapitel | `world3d/effekte/farbwelten.json` | Silber in Kapitel 1, siehe [Farbwelten](farbwelten.md) |
 | Bildstimmung (`mood`) | Stimmungen in `world3d/effekte/stimmungen.json` | Farben verblassen, das Bild schwankt |
 | Verwandlung (`changes`) | Stoffe in `world3d/effekte/verwandlungen.json` | ein Putto wird zu Gold |
+| Auflösen (`dissolves`) | Stoffe in `world3d/effekte/aufloesungen.json` | eine Kiste zerfällt zu Staub, siehe [Auflösen](aufloesung.md) |
 | Flüssigkeit (`liquids`) | `world3d/<raum>/effekte.json` oder Figur | ein Glas füllt sich und schwappt |
 | Kulissen hintereinander (`covers`) | `world3d/<raum>/effekte.json` | neun Landschaften vor einem Fenster, gezeichnet wird nur die sichtbare |
 
@@ -137,7 +138,7 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 
 | Regel | Fehlercode |
 |---|---|
-| In `world3d/effekte/` liegen nur `stimmungen.json`, `verwandlungen.json` und `farbwelten.json` | `effects.file-unknown` |
+| In `world3d/effekte/` liegen nur `stimmungen.json`, `verwandlungen.json`, `aufloesungen.json` und `farbwelten.json` | `effects.file-unknown` |
 | Die Stimmung gibt es | `mood.unknown` |
 | Den Stoff gibt es | `change.look-unknown` |
 | Was sich verwandelt, gibt es im Raum | `change.node-missing` |
@@ -146,9 +147,9 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 | Mischen (`mix`) braucht eine zweite Farbe (`second`) | `liquid.second-missing` |
 | Der Eintrag, den ein Antrieb nennt, steht im Raum | `room3d.ref-missing` |
 | Jede Kulisse aus `covers` ist im Raum | `room3d.node-missing` |
-| `effekte.json` enthält nur, was das gebackene Licht nicht ändert, und nur sie enthält `covers` und `snow` | `room3d.effects-only` |
+| `effekte.json` enthält nur, was das gebackene Licht nicht ändert, und nur sie enthält `covers`, `dissolves` und `snow` | `room3d.effects-only` |
 
-Die letzte Regel hat einen Grund: `effekte.json` zählt nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ändern, ohne neu zu backen. Deshalb darf dort nichts stehen, was leuchtet.
+Die letzte Regel hat einen Grund: `effekte.json` zählt nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ändern, ohne neu zu backen. Einzige Ausnahme: welche Modelle sich [auflösen](aufloesung.md#licht). Deshalb darf dort nichts stehen, was leuchtet.
 
 Erst im Spiel fällt auf, wenn das Netz für `kugel` nicht rund ist (`liquid.not-round`) oder das Material nicht leuchtet (`liquid.not-glowing`). Sieh dir jede neue Flüssigkeit im Spiel an.
 

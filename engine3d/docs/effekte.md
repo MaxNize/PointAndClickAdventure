@@ -8,10 +8,11 @@ Vier Effekte der Grafikengine, die jeder Raum über Daten auslöst. Kein Raum st
 |---|---|
 | `world3d/effekte/stimmungen.json` | alle Bildstimmungen mit Namen, dazu `rules` für das ganze Spiel |
 | `world3d/effekte/verwandlungen.json` | alle Stoffe (`looks`): `gold`, `stein`, `asche` |
-| `world3d/<raum>/effekte.json` | was dieser Raum benutzt: `mood`, `floor` ([polierter Boden](vertrag/raum.md#polierter-boden)), `changes`, `liquids`, `signals`, `covers` ([Kulissen hintereinander](vertrag/effekte.md#kulissen-hintereinander)), dazu `emitters` mit heißer Luft |
+| `world3d/effekte/aufloesungen.json` | Stoffe zum [Auflösen](vertrag/aufloesung.md) (`looks`): `staub` |
+| `world3d/<raum>/effekte.json` | was dieser Raum benutzt: `mood`, `floor` ([polierter Boden](vertrag/raum.md#polierter-boden)), `changes`, `dissolves`, `liquids`, `signals`, `covers` ([Kulissen hintereinander](vertrag/effekte.md#kulissen-hintereinander)), dazu `emitters` mit heißer Luft |
 | `world3d/figuren/<id>.json` | `liquids` und `changes` einer Figur, beide dürfen fehlen |
 
-`effekte.json` ist ein gewöhnliches Fragment des Raums, zählt aber nicht zum Fingerabdruck des gerechneten Lichts. Der Raum muss also nicht neu gerechnet werden. Damit das stimmt, sind dort nur die drei Antriebe unten erlaubt, dazu `emit` für heiße Luft und Schnee aus derselben Datei, sonst `room3d.effects-only`.
+`effekte.json` ist ein gewöhnliches Fragment des Raums, zählt aber nicht zum Fingerabdruck des gerechneten Lichts, außer den Modellen und Knoten unter `dissolves`. Der Raum muss also nicht neu gerechnet werden. Damit das stimmt, sind dort nur die drei Antriebe unten erlaubt, dazu `emit` für heiße Luft und Schnee aus derselben Datei, sonst `room3d.effects-only`.
 
 ```json
 { "schemaVersion": 1,
@@ -110,7 +111,7 @@ Heiße Luft verschiebt das Bild dahinter ein wenig, das Muster steigt auf (`src/
 
 ## Auflösung
 
-Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Noch löst kein Raum das aus, es gibt nur den Kern (`src/materials/dissolve.ts`, `dissolveState.ts`) und eine Ansicht.
+Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Noch löst kein Raum das aus: Es gibt den Kern (`src/materials/dissolve.ts`, `dissolveState.ts`), die [Daten samt Prüfung](vertrag/aufloesung.md) und eine Ansicht.
 
 - **Ausprobieren:** `viewer.html?scene=aufloesung`. `ziel=figur` (`figur=<id>`), `nah` (Ausschnitt, `knochen=<name>` ist Pflicht) oder `modell` (`asset=<id>`). Dazu `yaw`, `clip`, `quality` und `backend=webgl`. `heil=1` zeigt dasselbe Ziel ohne Vorbereitung, zum Vergleich mit Stand 0.
 - **Ein Stand** von 0 bis 1 sagt, welchen Anteil ihres Wegs die Front hinter sich hat. Er darf unterwegs stehen bleiben, nichts wird simuliert. Was danach kommt, zählt in Sekunden (`settled`). Bei „Bewegung verringern“ blendet stattdessen das Ganze aus (`fade`).

@@ -24,6 +24,8 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt, dazu die Prüfung zu
 
 ## Prüfung: Auflösen
 
+Alle Regeln mit Beispiel: [aufloesung.md](aufloesung.md).
+
 | Code | Bedeutung |
 |---|---|
 | `dissolve.look-unknown` | Den Stoff aus `to` gibt es in `world3d/effekte/aufloesungen.json` nicht |

@@ -19,6 +19,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 | eine Figur bauen oder einbinden | [figur.md](figur.md) |
 | eine Figur hinsetzen | [ruheplatz.md](ruheplatz.md) |
 | Stimmung, Verwandlung, Flüssigkeit, Funken oder Dampf einsetzen | [effekte.md](effekte.md) |
+| Eine Figur oder ein Modell zu Staub zerfallen lassen | [aufloesung.md](aufloesung.md) |
 | Licht je Kapitel färben | [farbwelten.md](farbwelten.md) |
 | eine Waage kippen oder einen Zeiger wandern lassen | [messwert.md](messwert.md) |
 | etwas auf Beinen laufen lassen | [laufwerk.md](laufwerk.md) |

@@ -151,6 +151,8 @@ Wird eine Zwischensequenz übersprungen, steht der Spielstand sofort auf ihrem E
 | Gegenstände einer [Übergabe](#übergaben) | beim Richtigen |
 | Figuren | an ihrem Platz, in ihrer Richtung. Nur die Haltung blendet noch 0,18 s über |
 
+Was sich [auflöst](aufloesung.md#so-soll-es-sich-im-spiel-verhalten), soll im nächsten Bild ebenfalls am Ziel stehen, ohne Staub. Im Spiel fehlt der Antrieb dafür noch.
+
 - **Ein eigenes Bild** hat eine Sequenz, wenn ihre Szene mindestens eine Einstellung außer `"standard"` hat oder im Code steht (wie `finale` in der Demo). Es zählt auch, wenn die noch gar nicht dran war, und auch auf dem letzten Bild des Spiels (`endGame`).
 - **Die Endansicht** ist die normale Kamera am Platz der Spielfigur. Schließt gleich die nächste Szene an, ist es deren erstes Bild, auch mit `gleiten`. `exposure` und `letterbox` stehen dann auf dem letzten Wert der übersprungenen Szene, bis die nächste eine eigene Kurve hat.
 - **Ohne eigenes Bild** bleibt die Kamera, wo sie ist, und alles läuft in Ruhe zu Ende, etwa eine Tür. Schneidet die Kamera in diesem Bild trotzdem, etwa weil gleich eine Szene mit `schnitt` beginnt, steht der Raum auch dann am Ziel.
