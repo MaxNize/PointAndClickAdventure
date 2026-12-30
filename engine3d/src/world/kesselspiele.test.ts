@@ -72,3 +72,12 @@ test("FA-E-64: Man hört, wie Dominae rührt: ruhig, zu schnell, mit Zinn", () =
   assert.deepEqual([spoon("play"), spoon("solved"), spoon("play", "verkehrt")], [["holz-ruehrt"], ["holz-ruehrt"], ["holz-ruehrt"]]);
   assert.deepEqual([spoon("play", "zu-schnell"), spoon("play", "falscher-loeffel")], [["holz-schnell"], ["holz-ruehrt", "zinn-im-kessel"]]);
 });
+
+test("FA-E-63, FA-E-64: Die Schlusssätze fallen noch am Kessel und in derselben Folge wie ohne Zeitdruck, danach redet niemand mehr", () => {
+  for (const [spiel, first] of [[beat, "Digga! Er schnurrt!"], [call, "Voll das Team, wir zwei."]] as const) {
+    const end = [first, "Kohle hinein. Deckel drauf."], { nodes } = content.dialogs.get(spiel.calm)!;
+    assert.deepEqual([said(spiel.rounds.at(-1)!.solved).slice(-2), said(spiel.solved)], [end, []], spiel.id);
+    assert.deepEqual(nodes["fertig"]!.lines.map((l) => l.text), end, spiel.id);
+    assert.ok(Object.values(nodes).every((n) => (n.options ?? []).every((o) => !("end" in o) || o.end !== true)), `${spiel.id}: Ein Knoten endet ohne Schlusssätze`);
+  }
+});
