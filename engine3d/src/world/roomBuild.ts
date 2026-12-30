@@ -8,6 +8,8 @@ import { copyAsset, type LoadedAsset } from "./assets.ts";
 import type { Between } from "./betweenRooms.ts";
 import { createChanges } from "./changes.ts";
 import { createClipPlayer } from "./clipPlayer.ts";
+import type { DissolveStuff } from "./dissolveSchema.ts";
+import { createDissolves, type Dissolves } from "./dissolves.ts";
 import { createRoomDrives, type PhaseHit } from "./drives.ts";
 import type { ChangeLook } from "./effects.ts";
 import { freeTree } from "./freeRoom.ts";
@@ -27,7 +29,7 @@ import { createWalkers } from "./walkers.ts";
 const PLAIN = ["werkstatt", "maschinenraum"];
 
 export type BuiltRoom = Furnishings & { room: StageRoom; seat: Seat; /** Überträgt die Antriebe auf die Szene */ apply(dtSec: number): void; /** Gibt alles frei. Danach steht der Platz leer. */ free(): void };
-export type RoomBuildDeps = { between: Between; looks: ReadonlyMap<string, ChangeLook>; onHit(hit: PhaseHit): void; /** Wert des Kerns für ein `gauge` */ read: ReadGauge; /** Wie oft ein Asset gebraucht wird: in Räumen, als Übergabe, als liegender Gegenstand */ usesOf(asset: string): number };
+export type RoomBuildDeps = { between: Between; looks: ReadonlyMap<string, ChangeLook>; /** Stoffe zum Auflösen */ stuffs: ReadonlyMap<string, DissolveStuff>; onHit(hit: PhaseHit): void; /** Wert des Kerns für ein `gauge` */ read: ReadGauge; /** Wie oft ein Asset gebraucht wird: in Räumen, als Übergabe, als liegender Gegenstand */ usesOf(asset: string): number };
 
 /** Lampen für den Graukasten. Auf einem Platz für gebackene Räume bleiben die Lampen stehen, das Licht schreibt Werte hinein. */
 function light(seat: Seat, world: Room3D): void {
@@ -42,12 +44,13 @@ function groupOf({ frame }: Room3D): Group {
 }
 
 /** Was der Aufbau hinstellt und `free` wieder wegnimmt, auch wenn er mittendrin scheitert */
-type Site = { group: Group; things: Furnishings; /** Türflügel, die sich mit diesem Raum verwandeln */ borrowed: { mesh: Mesh; material: Mesh["material"] }[] };
+type Site = { group: Group; things: Furnishings; /** Türflügel, die sich mit diesem Raum verwandeln */ borrowed: { mesh: Mesh; material: Mesh["material"] }[]; dissolves?: Dissolves };
 
 /** In Schritten, einer je Asset. Wirft der Aufbau oder bricht ihn jemand ab, ist danach alles wieder weg. Den Platz gibt die Bühne zurück. */
 export function* buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, deps: RoomBuildDeps): Generator<string, BuiltRoom> {
   const site: Site = { group: groupOf(plan.world), things: noFurnishings(), borrowed: [] };
   const free = () => {
+    site.dissolves?.dispose(); // zuerst: Danach tragen die Netze wieder, was sie vorher hatten
     // Eine Tür kann stehen bleiben, die Verwandlung gehört aber diesem Raum.
     for (const { mesh, material: before } of site.borrowed) { mesh.material = before; delete mesh.userData.change; }
     deps.between.leave(plan.id);
@@ -58,8 +61,8 @@ export function* buildRoom(plan: RoomPlan, assets: ReadonlyMap<string, LoadedAss
   return { ...site.things, seat, ...(yield* undoing(assemble(plan, assets, seat, deps, site), free)), free };
 }
 
-function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, onHit, read, usesOf }: RoomBuildDeps, { group, things, borrowed }: Site): Generator<string, Pick<BuiltRoom, "room" | "apply">> {
-  const placed = new Map<string, LoadedAsset>();
+function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMap<string, LoadedAsset>, seat: Seat, { between, looks, stuffs, onHit, read, usesOf }: RoomBuildDeps, site: Site): Generator<string, Pick<BuiltRoom, "room" | "apply">> {
+  const { group, things, borrowed } = site, placed = new Map<string, LoadedAsset>();
   light(seat, world);
   seat.root.position.copy(group.position); seat.root.rotation.copy(group.rotation);
   if (!assets.has(`${id}-huelle`)) { const shell = PLAIN.includes(id) ? buildGreyShell(seat.kit, id, world.frame.height) : buildGreyOutline(world); seat.prepare(shell); group.add(shell); }
@@ -99,9 +102,12 @@ function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMa
   };
   // Zuletzt, wenn alles in Ruhe an seinem Platz steht: Ausgangspunkte dürfen in jedem Asset des Raums liegen.
   const changes = createChanges(world.changes, looks, { calm: calmMotion, base: group, node, asset: (a) => placed.get(a)?.root, material, changed: (mesh) => (between.seatOf(mesh) ?? seat).prepare(mesh) });
+  const dissolves = (site.dissolves = createDissolves(world, stuffs, {
+    calm: calmMotion, base: group, node, asset: (a) => placed.get(a)?.root, material: (name, mesh, changed) => (between.seatOf(mesh) ?? seat).library.dissolving(name, changed), changed: (mesh) => (between.seatOf(mesh) ?? seat).prepare(mesh),
+  }));
   const walkers = createWalkers(world, frame, (a) => placed.get(a));
   return {
-    room: { id, def, world, frame, view, group, drives, changes, walkers, node, asset: (a) => placed.get(a), given, boards, ownTimings: new Set(), targets },
-    apply(dtSec) { move(); play(); walkers.update(dtSec); walkers.apply(); changes.update(drives.changed); },
+    room: { id, def, world, frame, view, group, drives, changes, dissolves, walkers, node, asset: (a) => placed.get(a), given, boards, ownTimings: new Set(), targets },
+    apply(dtSec) { move(); play(); walkers.update(dtSec); walkers.apply(); changes.update(drives.changed); dissolves.apply(dtSec); }, // zuletzt: `move` schaltet, was sich noch auflöst
   };
 }
