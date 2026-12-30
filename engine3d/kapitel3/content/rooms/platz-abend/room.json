@@ -16,6 +16,8 @@
     "stein-3": { "visibleIf": { "flag": "k3.platz.b" } },
     "nah-1": { "visibleIf": { "any": [{ "flag": "k3.platz.a3" }, { "flag": "k3.platz.e" }] } },
     "nah-2": { "visibleIf": { "any": [{ "flag": "k3.platz.a3" }, { "flag": "k3.platz.e" }] } },
+    "figur-1": { "visibleIf": { "flag": "k3.platz.a4" } },
+    "figur-2": { "visibleIf": { "flag": "k3.platz.a4" } },
     "rest-1": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "flag": "rettung.regina" }] } },
     "rest-2": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "not": { "flag": "rettung.regina" } }] } },
     "rest-3": { "visibleIf": { "flag": "k3.platz.m" } },
@@ -70,7 +72,7 @@
       "y": 820,
       "facing": "left",
       "walkTo": { "x": 1420, "y": 940 },
-      "visibleIf": { "not": { "flag": "k3.platz.b" } },
+      "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a4" }, { "flag": "k3.platz.b" }] } },
       "verbs": {
         "look": [{ "type": "say", "text": "Kupfer. Die Tinte ist fort. Er hat heute nichts geschrieben." }],
         "talk": [
@@ -110,7 +112,7 @@
       "y": 892,
       "facing": "right",
       "walkTo": { "x": 900, "y": 1080 },
-      "visibleIf": { "all": [{ "flag": "k3.platz.a3" }, { "not": { "flag": "k3.platz.m" } }] },
+      "visibleIf": { "all": [{ "flag": "k3.platz.a3" }, { "not": { "any": [{ "flag": "k3.platz.a4" }, { "flag": "k3.platz.m" }] } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }]
       }
@@ -121,7 +123,7 @@
       "y": 1000,
       "facing": "right",
       "walkTo": { "x": 900, "y": 1080 },
-      "visibleIf": { "not": { "flag": "k3.platz.m" } },
+      "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a4" }, { "flag": "k3.platz.m" }] } },
       "verbs": {
         "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }],
         "talk": [
