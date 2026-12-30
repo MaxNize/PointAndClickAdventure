@@ -1,7 +1,7 @@
 // Staub beim Auflösen (FA-E-91): Formel der Flocken, Vorrat, Plätze und wann im Raum etwas fällt. Die Bühne ist echt, die Grafik fehlt.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AmbientLight, BoxGeometry, DepthTexture, Group, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type InstancedBufferGeometry, type Object3D } from "three/webgpu";
+import { AmbientLight, BoxGeometry, DepthTexture, Group, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type InstancedBufferGeometry, type Node, type NodeMaterial, type Object3D } from "three/webgpu";
 import { texture, uniform } from "three/tsl";
 import { evalNode } from "../../../tools/lib/evalNode.ts";
 import { createLibrary } from "../../materials/library.ts";
@@ -12,7 +12,7 @@ import type { Room3D } from "../../world/schema.ts";
 import { finish } from "../../world/steps.ts";
 import { body } from "../../world/testFigure.ts";
 import { cloudsOf } from "./crumbClouds.ts";
-import { coverAt, crumbAt, longest, MOST, placeOf, scatter, shareOut, surfaceOf, type Seed } from "./crumbField.ts";
+import { coverAt, crumbAt, longest, MOST, placeOf, scatter, shareOut, spreadOf, surfaceOf, type Seed } from "./crumbField.ts";
 import { crumbNode } from "./crumbs.ts";
 import { createRandom } from "./emission.ts";
 import { createRoomDust } from "./roomDust.ts";
@@ -39,16 +39,29 @@ test("FA-E-91: Das Programm rechnet Ort, Weg und Deckung jeder Flocke genau wie 
   const random = createRandom(5), floor = 0.2;
   for (let i = 0; i < 60; i++) {
     const seed: Seed = [random(), random(), random(), random()], from = [random(), floor + 2 * random(), random()] as const, age = i * 0.23, step = Math.min(age, 1 / 30);
-    const n = crumbNode(uniform(new Vector4(...from, 7)) as never, uniform(new Vector4(...seed)) as never, STAUB.dust, uniform(floor) as never, uniform(7 + age) as never, uniform(7 + age - step) as never);
-    const at = crumbAt(from, seed, STAUB.dust, floor, age), before = crumbAt(from, seed, STAUB.dust, floor, age - step), got = [...evalNode(n.at), ...evalNode(n.moved), ...evalNode(n.cover)];
+    const n = crumbNode(uniform(new Vector4(...from, 7)) as never, uniform(new Vector4(...seed)) as never, { dust: STAUB.dust, floor: uniform(floor) as never, spread: 0.3 }, uniform(7 + age) as never, uniform(7 + age - step) as never);
+    const at = crumbAt(from, seed, { dust: STAUB.dust, floor, spread: 0.3 }, age), before = crumbAt(from, seed, { dust: STAUB.dust, floor, spread: 0.3 }, age - step), got = [...evalNode(n.at), ...evalNode(n.moved), ...evalNode(n.cover)];
     [...at, ...at.map((v, k) => v - before[k]!), coverAt(from[1] - floor, seed, STAUB.dust, age)].forEach((v, k) => near(got[k]!, v, `Flocke ${i}, Wert ${k}`));
   }
+});
+
+test("FA-E-91: Die Streuung richtet sich nach dem Ziel: an Figur und Kiste 0,3 m, an einer Hand wenige Zentimeter, nie weiter als ihr Wert", () => {
+  assert.deepEqual([spreadOf(2.5), spreadOf(20)], [0.3, 0.3]);
+  assert.ok(spreadOf(0.05) > 0.02 && spreadOf(0.05) < 0.06, String(spreadOf(0.05)));
+  const random = createRandom(3), spread = spreadOf(0.05), calm = { ...STAUB.dust, wind: [0, 0] as [number, number] };
+  for (let i = 0; i < 40; i++) { const [x, , z] = crumbAt([0, 1, 0], [random(), random(), random(), random()], { dust: calm, floor: 0, spread }, 9); assert.ok(Math.hypot(x, z) <= spread); }
+});
+
+test("FA-E-91: Die Maske für die Kantenglättung folgt der Deckung, nicht dem Licht: Auch dunkle Flocken melden sich", () => {
+  const { velocity } = ((crate().flakes()!.material as NodeMaterial).mrtNode as unknown as { outputNodes: { velocity: Node } }).outputNodes, seen = new Set<Node>();
+  const reads = (n: Node): boolean => !seen.has(n) && Boolean(seen.add(n)) && ((n as { name?: string }).name === "staublicht" || [...n.getChildren()].some((c) => reads(c as Node)));
+  assert.equal(reads(velocity), false);
 });
 
 test("FA-E-91: Eine Flocke fällt nur abwärts, bleibt auf dem Boden liegen und ist nach der längsten Zeit vergangen", () => {
   const random = createRandom(9);
   for (let i = 0; i < 40; i++) {
-    const seed: Seed = [random(), random(), random(), random()], high = 2 * random(), y = (age: number) => crumbAt([0, high, 0], seed, STAUB.dust, 0, age)[1];
+    const seed: Seed = [random(), random(), random(), random()], high = 2 * random(), y = (age: number) => crumbAt([0, high, 0], seed, { dust: STAUB.dust, floor: 0, spread: 0.3 }, age)[1];
     let last = y(0);
     near(last, high, "am Anfang");
     for (let t = 0.05; t < 6; t += 0.05) { const now = y(t); assert.ok(now <= last + 1e-9 && now >= 0, `Höhe ${now} nach ${last}`); last = now; }

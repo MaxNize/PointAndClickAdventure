@@ -5,7 +5,7 @@ import { AddEquation, Color, CustomBlending, InstancedBufferAttribute, Instanced
 import { attribute, bool, cameraProjectionMatrix, cos, exp, float, luminance, mix, modelViewMatrix, mrt, positionGeometry, property, select, sin, smoothstep, uniform, vec2, vec3, vec4 } from "three/tsl";
 import { skipLamps } from "../../materials/skipLamps.ts";
 import type { DissolveStuff } from "../../world/dissolveSchema.ts";
-import { FALL, FLAT, LIFE, SPREAD, type Dust } from "./crumbField.ts";
+import { FALL, FLAT, LIFE, type Fall } from "./crumbField.ts";
 import { quad } from "./pool.ts";
 import type { Shading } from "./shading.ts";
 import { snowMask, trailNode } from "./snow.ts";
@@ -38,9 +38,9 @@ class CrumbMaterial extends NodeMaterial {
 
 const within = ([from, to]: readonly [number, number], x: F): F => x.mul(to - from).add(from) as F;
 /** `crumbAt` und `coverAt` (crumbField.ts) als Programm. `from`: Ort und in w die Zeit der Geburt */
-export function crumbNode(from: V4, seed: V4, dust: Dust, floor: F, time: F, before: F): { at: V3; moved: V3; cover: F; covered: F; turn: F } {
+export function crumbNode(from: V4, seed: V4, { dust, floor, spread }: Fall<F>, time: F, before: F): { at: V3; moved: V3; cover: F; covered: F; turn: F } {
   const slow = within(FALL.slow, seed.x).toVar(), pace = within(FALL.pace, seed.y).mul(dust.fall).toVar(), high = from.y.sub(floor).max(0).toVar(), land = high.div(pace).add(slow).toVar();
-  const around = seed.z.mul(2 * Math.PI), out = within([0.1, 1], seed.w).mul(SPREAD), gone = land.add(within(LIFE.lie, seed.w.mul(13).fract() as F));
+  const around = seed.z.mul(2 * Math.PI), out = within([0.1, 1], seed.w).mul(spread), gone = land.add(within(LIFE.lie, seed.w.mul(13).fract() as F));
   const way = (t: F): V3 => {
     const flown = t.min(land), wide = out.mul(flown.div(flown.add(FALL.half))), dropped = pace.mul(t.sub(slow.mul(exp(t.div(slow).negate()).oneMinus())));
     return vec3(cos(around).mul(wide).add(flown.mul(dust.wind[0])), dropped.min(high).negate(), sin(around).mul(wide).add(flown.mul(dust.wind[1]))) as V3;
@@ -52,7 +52,7 @@ export function crumbNode(from: V4, seed: V4, dust: Dust, floor: F, time: F, bef
 
 export type Crumbs = { readonly mesh: Mesh; /** Licht ohne Richtung am Ort des Staubs */ readonly air: Color; /** Schreibt die Geburt der Flocke `i` (raumlokal). Sie kommen der Reihe nach. */ birth(i: number, x: number, y: number, z: number, time: number): void; /** Ab hier gibt es keine mehr */ clear(): void; floor: number; dispose(): void };
 
-export function createCrumbs({ look, count, shading, random }: { look: DissolveStuff; count: number; shading: Shading; random: () => number }): Crumbs {
+export function createCrumbs({ look, count, spread, shading, random }: { look: DissolveStuff; count: number; /** m */ spread: number; shading: Shading; random: () => number }): Crumbs {
   const { dust } = look, geometry = new InstancedBufferGeometry(), shape = quad();
   geometry.setIndex(shape.getIndex());
   geometry.setAttribute("position", shape.getAttribute("position"));
@@ -61,7 +61,7 @@ export function createCrumbs({ look, count, shading, random }: { look: DissolveS
   geometry.setAttribute("aSeed", new InstancedBufferAttribute(Float32Array.from({ length: count * 4 }, random), 4));
   geometry.instanceCount = 1;
   const seed = attribute<"vec4">("aSeed", "vec4"), floor = uniform(0), air = uniform(new Color(0));
-  const flying = crumbNode(attribute<"vec4">("aFrom", "vec4"), seed, dust, floor as unknown as F, shading.time, shading.before), dice = seed.w.mul(17).fract();
+  const flying = crumbNode(attribute<"vec4">("aFrom", "vec4"), seed, { dust, floor: floor as unknown as F, spread }, shading.time, shading.before), dice = seed.w.mul(17).fract();
   const size = mix(float(dust.size[0]), float(dust.size[1]), dice.mul(dice)).toVar(), at = flying.at.add(vec3(0, size.mul(0.5), 0)).toVar(), turn = flying.turn.toVar();
   const widen = (far: F) => size.max(far.mul(shading.pixel).mul(shading.blur.add(1)).mul(LEAST)).mul(0.5) as F;
   const trail = trailNode({ ...flying, at: at as V3, size } as never, (p) => modelViewMatrix.mul(vec4(p, 1)).xyz as V3, widen, positionGeometry);
@@ -80,9 +80,9 @@ export function createCrumbs({ look, count, shading, random }: { look: DissolveS
   material.colorNode = vec3(1);
   (material as unknown as { emissiveNode: Node }).emissiveNode = air;
   material.opacityNode = smoothstep(1, 0.45, shaped.length()).mul(strength).mul(COVER);
-  // Deckkraft 0 und Maske in z wie beim Schnee. Wer liegt, gehört zur ruhenden Fläche: keine Maske, sonst wäre der Boden dort unruhig.
+  // Deckkraft 0 und Maske in z wie beim Schnee. Hier zählt die Deckung, nicht das Licht: Auch eine dunkle Flocke verdeckt die Wand, und ohne Maske mittelte sie der Ersatzfilter weg. Wer liegt, gehört zur ruhenden Fläche: keine Maske, sonst wäre der Boden dort unruhig.
   const moving = place.z.mul(4).clamp(0, 1);
-  material.mrtNode = mrt({ normal: vec4(0), velocity: vec4(0, 0, snowMask(luminance(lit).mul(felt) as F, place.y as F).mul(moving), 0) });
+  material.mrtNode = mrt({ normal: vec4(0), velocity: vec4(0, 0, snowMask(felt as F, place.y as F).mul(moving), 0) });
   const mesh = new Mesh(geometry, material);
   Object.assign(mesh, { name: "flocken", frustumCulled: false, receiveShadow: true, renderOrder: 10, visible: false, raycast() {} });
   return {

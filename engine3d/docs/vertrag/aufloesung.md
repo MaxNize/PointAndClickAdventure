@@ -63,7 +63,7 @@ Einträge und Antrieb stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`
 - Flocken lösen sich, wo die Front gerade ist, bei Figuren in der Haltung dieses Bildes. Sie fallen bis zur Fläche unter dem Ziel, bleiben 2 bis 6 s liegen und vergehen. Was von einer Figur bleiben soll, steht unter `leaves`.
 - Ein Raum hat höchstens 12.000 Flocken, mal Anteil der Teilchen je Qualitätsstufe. Reicht das nicht, werden alle Einträge gleich viel dünner. Große Ziele bekommen größere Wolken, nicht mehr.
 - Leuchtendes und Glas geben keinen Staub.
-- Streuung und Dicke der Flocken stehen fest im Code (`src/features/effects/crumbField.ts`).
+- Wie weit die Flocken streuen, folgt aus der Fläche des Ziels: ab 2,25 m² (jede Figur) bis 0,3 m, an einer Hand wenige Zentimeter. Ein Feld gibt es dafür nicht. Die Dicke der Flocken steht fest im Code (`src/features/effects/crumbField.ts`).
 - Hinter der Front ist sofort frei, was dahinter liegt, auch bei einer stehenden Figur. Liegt es weniger als 5 cm dahinter, kann der alte Stoff in WebGPU einige Bilder lang nachleuchten.
 
 ## So verhält es sich im Spiel

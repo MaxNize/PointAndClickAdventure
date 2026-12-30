@@ -8,7 +8,7 @@ import { seedOf } from "../../world/motions.ts";
 import type { Stage, StageRoom } from "../../world/stage.ts";
 import { FLASH } from "../light/slots.ts";
 import { cloudsOf, createClouds, type Clouds } from "./crumbClouds.ts";
-import { longest, placeOf, scatter, shareOut, surfaceOf, type Spot, type Surface } from "./crumbField.ts";
+import { longest, placeOf, scatter, shareOut, spreadOf, surfaceOf, type Spot, type Surface } from "./crumbField.ts";
 import { createCrumbs, type Crumbs } from "./crumbs.ts";
 import { createRandom } from "./emission.ts";
 import { createLightSample, sampleLights } from "./lightSample.ts";
@@ -52,7 +52,7 @@ export function createRoomDust({ stage, room, shading, amount }: Options): RoomD
     // Staub einer Figur hat deren Licht, sonst wäre er neben ihr viel dunkler.
     const group = source.def.actor === undefined ? room.id : "shared", random = createRandom(seedOf(source.name) * 1e6), { look, def } = source, area = most(surfaces[i]!), puffs = cloudsOf(area, def.sec, amount), cloudy = look.cloud > 0 && puffs.count > 0;
     const falling = surfaces[i]!.filter((s) => s.area > 0).map((surface): Falling => {
-      const spots = scatter(surface, Math.round(counts[i]! * surface.area / area), random), crumbs = createCrumbs({ look, count: Math.max(1, spots.length), shading, random });
+      const spots = scatter(surface, Math.round(counts[i]! * surface.area / area), random), crumbs = createCrumbs({ look, count: Math.max(1, spots.length), spread: spreadOf(area), shading, random });
       room.group.add(crumbs.mesh); stage.prepare(crumbs.mesh, group);
       return { body: surface.body, spots, crumbs, next: 0, used: 0, every: cloudy ? Math.max(1, Math.floor(spots.length / puffs.count)) : Infinity, seen: false, until: -Infinity };
     });

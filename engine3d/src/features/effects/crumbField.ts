@@ -10,8 +10,11 @@ export type Dust = DissolveStuff["dust"];
 export type Seed = readonly [number, number, number, number];
 /** So viele Flocken hat ein Raum höchstens, mal Anteil der Teilchen je Qualitätsstufe */
 export const MOST = 12000;
-/** So flach ist eine Flocke, wenn sie die Kante zeigt, und so weit streut sie bis zum Boden (m) */
-export const FLAT = 0.35, SPREAD = 0.3;
+/** So flach ist eine Flocke, wenn sie die Kante zeigt */
+export const FLAT = 0.35;
+/** Streuung bis zum Boden (m) nach der Kante eines Quadrats mit der Fläche des Ziels. Ab 2,25 m² (jede Figur) gilt der volle Wert, an einer Hand sind es wenige Zentimeter. */
+const SPREAD = { most: 0.3, share: 0.2 };
+export const spreadOf = (area: number): number => Math.min(SPREAD.most, SPREAD.share * Math.sqrt(area));
 /** Eine Flocke rutscht erst (`slow`, s), dann fällt sie mit einem Anteil des Endtempos (`pace`). Bis sie liegt, streut sie halb so weit wie ganz nach `half` Sekunden. */
 export const FALL = { slow: [0.12, 0.47], pace: [0.55, 1.25], half: 0.5 } as const;
 /** Am Boden bleibt sie so lange liegen, dann vergeht sie. `rise`: So schnell ist sie nach der Geburt da (s). */
@@ -76,10 +79,12 @@ export function placeOf({ mesh, corners, weights }: Spot, out: Vector3): Vector3
 const within = ([from, to]: readonly [number, number], x: number): number => from + (to - from) * x, part = (x: number, m: number): number => (x * m) % 1;
 /** Fall einer Flocke aus der Höhe `high` über dem Boden: Endtempo, Zeit des Rutschens und Zeit bis zum Boden */
 const fallOf = (seed: Seed, dust: Dust, high: number) => { const slow = within(FALL.slow, seed[0]), pace = dust.fall * within(FALL.pace, seed[1]); return { slow, pace, land: high / pace + slow }; };
+/** Wie die Flocken eines Körpers fallen: Stoff, Boden und Streuung (m) */
+export type Fall<T> = { dust: Dust; floor: T; spread: number };
 /** Ort `age` Sekunden nach der Geburt bei `from`. Unter den Boden fällt keine. */
-export function crumbAt(from: readonly [number, number, number], seed: Seed, dust: Dust, floor: number, age: number): [number, number, number] {
+export function crumbAt(from: readonly [number, number, number], seed: Seed, { dust, floor, spread }: Fall<number>, age: number): [number, number, number] {
   const high = Math.max(0, from[1] - floor), { slow, pace, land } = fallOf(seed, dust, high), t = Math.max(0, age), flown = Math.min(t, land);
-  const dropped = pace * (t - slow * (1 - Math.exp(-t / slow))), out = SPREAD * within([0.1, 1], seed[3]) * (flown / (flown + FALL.half)), turn = seed[2] * 2 * Math.PI;
+  const dropped = pace * (t - slow * (1 - Math.exp(-t / slow))), out = spread * within([0.1, 1], seed[3]) * (flown / (flown + FALL.half)), turn = seed[2] * 2 * Math.PI;
   return [from[0] + Math.cos(turn) * out + flown * dust.wind[0], from[1] - Math.min(dropped, high), from[2] + Math.sin(turn) * out + flown * dust.wind[1]];
 }
 /** Deckung: 0 vor der Geburt und wenn sie vergangen ist */
