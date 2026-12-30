@@ -31,9 +31,12 @@ const between = (x: number, y: number): number => 1 - 0.88 * smooth(0.034, 0.008
 const DEEP: Readonly<Record<string, readonly [fine: number, broad: number, washed: number, worn: number]>> = {
   mantel: [0.5, 0.34, 0.82, 0.25], aermel: [0.52, 0.34, 0.82, 0.25], revers: [0.45, 0.25, 0.9, 0.2], tasche: [0.42, 0.2, 0.86, 0.25], umschlag: [0.48, 0.22, 0.92, 0.2], hose: [0.5, 0.5, 0, 0.5], schal: [0.5, 0.45, 0, 0], weste: [0.35, 0, 0, 0.4],
 };
+/** Die Enden des Halstuchs hängen dicht vor der dunklen Weste. Dort ist das Tuch heller ausgewaschen als am Hals und wird höchstens so dunkel: Sonst sähe man vor der Weste nur seinen Rand */
+const hanging = (part: string, y: number): number => (part === "schal" ? smooth(1.405, 1.37, y) : 0), LOOSE = 0.86;
 /** Rund um die Naht am Armloch liegt der Ärmel auf dem Kittel. Was Strahlen dort als Tiefe messen, ist nur das Tuch darunter: So dunkel wie hier wird es höchstens */
 const SEAM = 0.78, SEWN = ["mantel", "aermel", "revers"];
 export function seamLight(part: Pick<FreshPart, "name" | "position">, i: number, light: number): number {
+  if (part.name === "schal") return light + hanging(part.name, part.position[i * 3 + 1]!) * Math.max(0, LOOSE * (0.6 + 0.4 * light) - light);
   if (!SEWN.includes(part.name)) return light;
   const [x, y, z] = part.position.subarray(i * 3, i * 3 + 3) as unknown as [number, number, number], near = smooth(1.75, 1.15, holeShare(Math.atan2(x, z), y)) * smooth(1.285, 1.32, y);
   return light + near * Math.max(0, SEAM - light);
@@ -44,6 +47,6 @@ export function foldLight(part: FreshPart): Float32Array | undefined {
   if (!deep) return undefined;
   const [fine, broad, washed, worn] = deep, small = heights(part, 14), large = heights(part, 90), count = small.length;
   part.second ??= Float32Array.from({ length: count * 2 }, (_, i) => (i % 2 ? 0.5 : 0));
-  for (let i = 0; i < count; i++) part.second[i * 2] = Math.max(part.second[i * 2]!, washed * (1 - 0.9 * smooth(0.0001, -0.0014, small[i]!)) * (1 - 0.6 * smooth(0, -0.007, large[i]!)) + worn * smooth(0.0004, 0.0021, small[i]!));
+  for (let i = 0; i < count; i++) part.second[i * 2] = Math.max(part.second[i * 2]!, 0.9 * hanging(part.name, part.position[i * 3 + 1]!), washed * (1 - 0.9 * smooth(0.0001, -0.0014, small[i]!)) * (1 - 0.6 * smooth(0, -0.007, large[i]!)) + worn * smooth(0.0004, 0.0021, small[i]!));
   return small.map((d, i) => (1 - fine * smooth(0.0001, -0.0016, d)) * (1 - broad * smooth(0, -0.0075, large[i]!)) * (part.name === "mantel" ? stained(part.position[i * 3]!, part.position[i * 3 + 1]!, part.position[i * 3 + 2]!) : part.name === "hose" ? between(part.position[i * 3]!, part.position[i * 3 + 1]!) : 1));
 }

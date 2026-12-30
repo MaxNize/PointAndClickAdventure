@@ -31,8 +31,8 @@ function endAt({ x, z, half, top, low, drop, seed }: End): (w: number, t: number
   const [fx, fz, fw] = [x, z, half].map((k) => keyed(k)) as [(y: number) => number, (y: number) => number, (y: number) => number];
   return (w, t, lift = 0) => {
     const y = mix(top, low, t) + drop * w * smooth(0.55, 1, t) + 0.002 * Math.sin(w * 4 + seed) * smooth(0.8, 1, t), wild = noise3(w * 1.2 + seed, y * 16, 3), open = smooth(0.1, 1, t);
-    // Zwei tiefe Längsfalten, dazwischen feinere. Die Ränder rollen nach hinten ein
-    const pleat = mix(0.0062, 0.0085, open) * fold(w * mix(2.5, 2.1, open) + 0.5 + 0.35 * Math.sin(t * 4 + seed) + 0.3 * wild) + 0.0021 * fold(w * 5.4 + t * 2 + wild) + 0.0016 * wild * open, curl = -0.0058 * Math.abs(w) ** 3.2 * mix(1, 0.5, open);
+    // Oben zwei tiefe Längsfalten, dazwischen feinere. Unter dem Dreieck gehen sie in drei runde, steile auf: Nur ihre Flanken fangen vor der dunklen Weste Licht. Die Ränder rollen nach hinten ein
+    const wave = Math.sin(t * 4 + seed), steep = smooth(0.36, 0.56, t), pleat = mix(mix(0.0062, 0.0085, open) * fold(w * mix(2.5, 2.1, open) + 0.5 + 0.35 * wave + 0.3 * wild) + 0.0021 * fold(w * 5.4 + t * 2 + wild), fw(y) * 0.42 * (0.24 - fold(w * mix(4.7, 4.2, t) + 0.3 * wave + 0.4 * wild + 0.5)), steep) + 0.0016 * wild * open, curl = -0.0058 * Math.abs(w) ** 3.2 * mix(1, 0.5, open);
     return v3(fx(y) + w * fw(y) * (1 - 0.05 * wild), y, fz(y) + pleat + curl + 0.0018 * Math.sin(t * 9 + seed) * open + lift);
   };
 }
