@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "zeit-s4w6": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
     "r05-wachwechsel": {
       "on": "cutscene",
       "marks": { "wachen": { "when": { "says": "wache-am-incendium" } } },
