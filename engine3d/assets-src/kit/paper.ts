@@ -69,7 +69,7 @@ const split = (raw: readonly V2[]): V2[] => raw.flatMap((p, i): V2[] => {
 export function ribbons(list: readonly (readonly V2[])[], wide: number): BufferGeometry {
   const points: number[] = [], index: number[] = [];
   for (const raw of list) {
-    const [from, to] = [raw[0]!, raw.at(-1)!], dot = raw.length < 3 && Math.hypot(to[0] - from[0], to[1] - from[1]) < wide * 4, line = dot ? [from, [from[0] + wide * 2.4, from[1] + wide * 0.6] as V2] : split(raw), first = points.length / 3;
+    const [from, to] = [raw[0]!, raw.at(-1)!], dot = raw.length < 3 && Math.hypot(to[0] - from[0], to[1] - from[1]) < wide * 2, line = dot ? [from, [from[0] + wide * 2.4, from[1] + wide * 0.6] as V2] : split(raw), first = points.length / 3;
     line.forEach(([x, y], i) => {
       const a = line[Math.max(0, i - 1)]!, b = line[Math.min(line.length - 1, i + 1)]!, dx = b[0] - a[0], dy = b[1] - a[1], w = (wide * (dot ? 1.5 : 0.6 + 0.7 * Math.sin(Math.PI * Math.min(1, (i / (line.length - 1)) * 1.1 + 0.08)))) / (Math.hypot(dx, dy) || 1);
       points.push(x - dy * w, y + dx * w, 0, x + dy * w, y - dx * w, 0);

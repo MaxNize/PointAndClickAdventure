@@ -16,7 +16,7 @@ import shade from "../schattentinktur/index.ts";
 import lacquer from "../tarnlack/index.ts";
 import slip, { HAND } from "../zettel-fides/index.ts";
 import { createKit } from "./index.ts";
-import { paper, ribbons } from "./paper.ts";
+import { paper, pen, ribbons } from "./paper.ts";
 
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(new URL(`../../kapitel2/content/${file}`, import.meta.url), "utf8")) as T;
 const page = (book: string, nr: number): string => read<{ pages: { text: string }[] }>(`books/${book}.json`).pages[nr]!.text;
@@ -50,4 +50,9 @@ test("FA-E-32: Schrift liegt vor dem Blatt, auch im Knick, und gerade Striche bl
     for (let k = 0; k < from.count; k++) { const d = Math.hypot(from.getX(k) - at.getX(i), from.getY(k) - at.getY(i)); if (d < near - 1e-6 || (d < near + 1e-6 && from.getZ(k) > z)) { near = d; z = from.getZ(k); } }
     assert.ok(at.getZ(i) > z - 0.0012, `Punkt ${i}: ${at.getZ(i)} vor ${z}`);
   }
+});
+
+test("FA-E-32: Ein Komma ist auch in kleiner Schrift ein Strich nach unten, kein Punkt", () => {
+  const { kit } = createKit("kommatest"), low = (text: string) => { const g = pen(kit, [text], [0, 0], { size: 0.01, wide: 0.00095, seed: "satz" }); g.computeBoundingBox(); return g.boundingBox!.min.y; };
+  assert.ok(low(",") < low(".") - 0.0005, `Komma ${low(",")}, Punkt ${low(".")}`);
 });
