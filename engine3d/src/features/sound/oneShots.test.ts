@@ -5,7 +5,7 @@ import { createEventBus, type EngineEvents } from "@engine/core/runtime/events.t
 import type { Runtime } from "@engine/core/runtime/runtime.ts";
 import type { SceneEvents } from "../../world/context.ts";
 import type { Voice } from "./mixer.ts";
-import { createOneShots, HUSH_SEC } from "./oneShots.ts";
+import { createArrivals, createOneShots, HUSH_SEC } from "./oneShots.ts";
 
 function setup() {
   const cutscenes: string[] = [], core = createEventBus<EngineEvents>(), events = createEventBus<SceneEvents>(), stops: string[] = [];
@@ -57,4 +57,20 @@ test("FA-E-41: Läuft eine Sequenz zu Ende, endet nichts, und nach `dispose` hö
   start("a"); sound("rollen"); end("a", false); caughtUp();
   start("b"); sound("knarren"); end("b", true); shots.dispose(); caughtUp();
   assert.deepEqual(stops, []);
+});
+
+test("FA-E-36: Beginnt eine Sequenz mit dem Betreten, kommt ihr Geräusch erst mit dem Bild des neuen Raums, sonst sofort", () => {
+  const core = createEventBus<EngineEvents>(), events = createEventBus<SceneEvents>(), state = { room: "neu", cutscenes: ["ankunft"] }, calls: string[] = [];
+  let shown = "alt";
+  const off = createArrivals({ state, events: core } as unknown as Runtime, events, () => shown, (name, late) => { calls.push(`${name} ${late}`); });
+  const ride = (phase: SceneEvents["transit"]["phase"]) => events.emit("transit", { phase, from: "alt", to: "neu" });
+  core.emit("cutsceneStarted", { cutscene: "ankunft" }); ride("start"); ride("threshold");
+  assert.deepEqual(calls, []);
+  shown = "neu"; ride("end"); ride("end");
+  assert.deepEqual(calls.splice(0), ["ankunft true"]);
+  core.emit("cutsceneStarted", { cutscene: "danach" });
+  assert.deepEqual(calls.splice(0), ["danach false"]);
+  shown = "alt"; core.emit("cutsceneStarted", { cutscene: "ankunft" }); core.emit("cutsceneEnded", { cutscene: "ankunft", skipped: true }); ride("end");
+  assert.deepEqual(calls, [], "übersprungen, bevor der Raum stand");
+  off();
 });

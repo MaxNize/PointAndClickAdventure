@@ -1,12 +1,17 @@
 {
   "schemaVersion": 1,
   "phases": {
-    "klang-gebaelk": { "rpm": 0.9, "upSec": 0, "downSec": 0 }
+    "klang-gebaelk": { "rpm": 0.9, "upSec": 0, "downSec": 0 },
+    "klang-henkel": { "rpm": 2, "upSec": 0, "downSec": 0 }
   },
   "signals": {
     "klang-nacht": {
       "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.nacht" }, { "not": { "flag": "k2.r03.vorbei" } }] },
-      "drives": [{ "do": "sound", "sound": "nacht" }]
+      "drives": [
+        { "do": "sound", "sound": "raumton" },
+        { "do": "sound", "sound": "bett" },
+        { "do": "sound", "sound": "leinen" }
+      ]
     },
     "klang-lampe-getragen": {
       "when": {
@@ -17,7 +22,10 @@
           { "flag": "k2.w4.runde" }
         ]
       },
-      "drives": [{ "do": "sound", "sound": "lampe" }]
+      "drives": [
+        { "do": "sound", "sound": "lampe" },
+        { "do": "sound", "sound": "henkel" }
+      ]
     },
     "klang-lampe-tisch": {
       "when": {
@@ -34,6 +42,11 @@
       "when": { "all": [{ "flag": "zeit.s4w11" }, { "not": { "flag": "zeit.s3w4" } }] },
       "drives": [{ "do": "sound", "sound": "wind" }]
     },
+    "klang-schale-1": { "when": { "flag": "k2.w4.schale-1" }, "drives": [{ "do": "sound", "sound": "schale-1" }] },
+    "klang-schale-3": { "when": { "flag": "k2.w4.schale-3" }, "drives": [{ "do": "sound", "sound": "schale-3" }] },
+    "klang-schale-4": { "when": { "flag": "k2.w4.schale-4" }, "drives": [{ "do": "sound", "sound": "schale-4" }] },
+    "klang-schale-6": { "when": { "flag": "k2.w4.schale-6" }, "drives": [{ "do": "sound", "sound": "schale-6" }] },
+    "klang-suppe": { "when": { "flag": "k2.r08.suppe" }, "drives": [{ "do": "sound", "sound": "suppe" }] },
     "klang-mappe": { "when": { "flag": "k2.r03.mappe" }, "drives": [{ "do": "sound", "sound": "mappe" }] },
     "klang-plakette": { "when": { "flag": "k2.r08.plakette" }, "drives": [{ "do": "sound", "sound": "plakette" }] },
     "klang-splitter": {
@@ -44,10 +57,24 @@
   "sounds": {
     "hall": { "sound": "hall-holzraum", "gain": 0.2 },
     "boden": { "sound": "boden-fliese", "gain": 0.6 },
-    "nacht": { "sound": "nacht-am-fenster", "node": "hotspot:hotspot-fenster", "gain": 0.6 },
+    "raumton": { "sound": "raumton-krankenfluegel", "gain": 0.9 },
     "wind": { "sound": "fenster-abend", "node": "hotspot:hotspot-fenster", "gain": 0.4 },
     "lampe": { "sound": "lampe-brennt", "node": "hotspot:hotspot-lampe-runde", "gain": 0.45 },
     "tischlampe": { "sound": "lampe-brennt", "node": "hotspot:hotspot-lampe", "gain": 0.55 },
+    "schale-1": { "sound": "schale-abgestellt", "node": "hotspot:hotspot-bett-1", "gain": 0.6 },
+    "schale-3": { "sound": "schale-abgestellt", "node": "hotspot:hotspot-bett-3", "gain": 0.6 },
+    "schale-4": { "sound": "schale-abgestellt", "node": "hotspot:hotspot-bett-4", "gain": 0.6 },
+    "schale-6": { "sound": "schale-abgestellt", "node": "hotspot:hotspot-bett-6", "gain": 0.6 },
+    "suppe": { "sound": "loeffel-klappert", "node": "hotspot:hotspot-suppe", "gain": 0.6 },
+    "bett": { "sound": "bett-knarrt", "node": "hotspot:hotspot-bett-4", "gain": 0.65, "phase": "klang-gebaelk", "at": [0.15] },
+    "leinen": { "sound": "leinen-raschelt", "node": "hotspot:hotspot-bett-1", "gain": 0.7, "phase": "klang-gebaelk", "at": [0.58] },
+    "henkel": {
+      "sound": "lampenhenkel-quietscht",
+      "node": "hotspot:hotspot-lampe-runde",
+      "gain": 0.6,
+      "phase": "klang-henkel",
+      "at": [0.3, 0.32, 0.34, 0.36, 0.38, 0.4]
+    },
     "mappe": { "sound": "buch-blatt", "node": "hotspot:hotspot-schreibtisch", "gain": 0.6 },
     "plakette": { "sound": "klaerwasser-nehmen", "node": "hotspot:hotspot-plakette", "gain": 0.5 },
     "holz-arbeitet": { "sound": "balken-setzt-sich", "gain": 0.3, "phase": "klang-gebaelk", "at": [0.37, 0.81] },
