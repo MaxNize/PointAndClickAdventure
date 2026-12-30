@@ -1,29 +1,21 @@
 // Fläche an der Wand, auf der die Schattenbilder liegen (FA-E-79). Sie steht mit ihrem Raum schon da, unsichtbar: So sind ihre Programme
-// fertig, bevor das erste Bild kommt. Gezeichnet wird erst dann, und nur, wenn sich ein Bild ändert.
-import { CanvasTexture, DataTexture, LinearFilter, Mesh, MeshBasicNodeMaterial, PlaneGeometry, SRGBColorSpace, type Texture } from "three/webgpu";
-import { mix, texture, uniform } from "three/tsl";
+// fertig, bevor das erste Bild kommt. Gezeichnet wird erst dann, und nur, wenn sich ein Bild ändert. Ist das Licht aus, gibt sie ihre
+// Zeichenflächen frei.
+import { CanvasTexture, Mesh, PlaneGeometry } from "three/webgpu";
 import type { EpilogLook } from "../../../world/epilogSchema.ts";
 import { createBlend, type Slot } from "./blend.ts";
-import { drawPicture, sizeOf } from "./draw.ts";
+import { spread } from "./ground.ts";
+import type { Want } from "./layout.ts";
+import { flatSkin } from "./flatSkin.ts";
+import { litSkin } from "./litSkin.ts";
 
-/** Helligkeit des Lichtflecks. Er leuchtet nicht, er liegt im dunklen Raum. */
-const POWER = 0.62;
-const smooth = (x: number) => x * x * (3 - 2 * x);
+type View = Parameters<typeof spread>[1];
+/** `sharp`: Anteil der vollen Schärfe, kleinere Bilder brauchen weniger. `calm`: „Bewegung verringern“ */
+export type WallOptions = { sharp?: () => number; calm?: () => boolean };
 
-function blank(): Texture {
-  const t = new DataTexture(new Uint8Array(4), 1, 1);
-  t.colorSpace = SRGBColorSpace;
-  t.needsUpdate = true;
-  return t;
-}
-
-export function createWall(look: EpilogLook) {
-  const nodes = { before: texture(blank()), now: texture(blank()), own: texture(blank()) }, canvases = new Map<Slot, CanvasTexture<HTMLCanvasElement>>();
-  const light = uniform(0), blend = uniform(1), own = uniform(0);
-  const shown = mix(nodes.before, mix(nodes.now, nodes.own, own), blend), material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-  material.colorNode = shown.rgb.mul(POWER);
-  material.opacityNode = shown.a.mul(light);
-  const mesh = new Mesh(new PlaneGeometry(...look.size), material);
+export function createWall(look: EpilogLook, view: View, { sharp = () => 1, calm = () => false }: WallOptions = {}) {
+  const skin = look.light ? litSkin(look, sharp, calm) : flatSkin(look), { maps } = skin, canvases = new Map<Slot, CanvasTexture<HTMLCanvasElement>>();
+  const mesh = new Mesh(new PlaneGeometry(...spread(look, view)), skin.material);
   mesh.name = "schattenbild";
   mesh.position.set(...look.position);
   mesh.rotation.y = ((look.rotationY ?? 0) * Math.PI) / 180;
@@ -31,25 +23,46 @@ export function createWall(look: EpilogLook) {
   const canvasOf = (slot: Slot) => {
     const known = canvases.get(slot);
     if (known) return known;
-    const made = new CanvasTexture(Object.assign(document.createElement("canvas"), sizeOf(look)));
-    made.colorSpace = SRGBColorSpace; made.minFilter = LinearFilter; made.generateMipmaps = false;
-    nodes[slot].value.dispose();
-    nodes[slot].value = made;
+    const made = new CanvasTexture(Object.assign(document.createElement("canvas"), skin.canvas(slot))), empty = maps[slot].value;
+    skin.prepare(made, slot);
+    maps[slot].value = made;
+    empty.dispose();
     canvases.set(slot, made);
     return made;
   };
-  const flow = createBlend((slot, figures) => {
+  /** Das alte Bild ist schon gezeichnet: Die beiden Flächen tauschen den Platz. */
+  const swap = () => {
+    const { now, before } = maps, kept = canvases.get("before");
+    [now.value, before.value] = [before.value, now.value];
+    canvases.set("before", canvases.get("now")!);
+    if (kept) canvases.set("now", kept); else canvases.delete("now");
+    skin.keep();
+  };
+  const flow = createBlend((slot, want, last) => {
+    if (slot === "before") return swap();
     const t = canvasOf(slot);
-    drawPicture(t.image.getContext("2d")!, look, figures, slot === "own");
+    skin.paint(slot, t.image.getContext("2d")!, want, last);
     t.needsUpdate = true;
-  });
+  }, skin.rules);
+  /** Erst die Platzhalter einsetzen, dann wegwerfen: Sonst läse das nächste Bild eine Fläche, die es nicht mehr gibt. */
+  const release = () => {
+    const old = [...canvases];
+    for (const [slot] of old) maps[slot].value = skin.blank(slot);
+    for (const [, t] of old) t.dispose();
+    canvases.clear();
+  };
   return {
-    mesh,
-    update(dt: number, want: Parameters<typeof flow.update>[1]) {
+    mesh, maps,
+    /** Belegte Zeichenflächen */
+    get held() { return canvases.size; },
+    update(dt: number, want: Want | undefined) {
       flow.update(dt, want);
-      light.value = smooth(flow.light); blend.value = smooth(flow.blend); own.value = smooth(flow.own);
+      skin.follow(flow, dt);
+      if (!want && flow.light === 0 && canvases.size > 0) release();
     },
-    dispose() { mesh.removeFromParent(); mesh.geometry.dispose(); material.dispose(); for (const n of Object.values(nodes)) n.value.dispose(); },
+    /** Die Kamera schneidet weg: Licht sofort aus. Aus einer anderen Ansicht sähe man sonst die Ränder der Fläche. */
+    cut() { flow.cut(); },
+    dispose() { mesh.removeFromParent(); mesh.geometry.dispose(); skin.material.dispose(); for (const n of Object.values(maps)) n.value.dispose(); },
   };
 }
 export type Wall = ReturnType<typeof createWall>;

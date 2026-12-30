@@ -1,14 +1,14 @@
 // Die Dinge, die Kapitel 2 auf den Platz, in den Lehrsaal und ins Professorenzimmer stellt: Jedes hat ein Modell und einen Klickkörper in der
 // Größe seines Graukastens. Die Betenden am Platz tragen denselben Mantel.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { type BufferAttribute, Matrix4, type Mesh, type Object3D, Quaternion, Vector3 } from "three";
 import type { AssetDef } from "../../assets-src/kit/index.ts";
 import { createKit } from "../../assets-src/kit/index.ts";
 import { PLACES } from "../../assets-src/platz-mantel-1/coat.ts";
-import { shell } from "../../assets-src/professorenzimmer-huelle/box.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
+import { hasModel, looseBodies } from "./greyExtras.ts";
 import { loadGame } from "./loadGame.ts";
 
 const { worlds } = loadGame(GAMES.kapitel2), source = (id: string) => new URL(`../../assets-src/${id}/index.ts`, import.meta.url);
@@ -24,17 +24,10 @@ for (const [room, many] of Object.entries(ROOMS)) {
   test(`FA-E-32: Jedes Ding aus Kapitel 2 im Raum „${room}“ hat ein Modell`, () => {
     const things = thingsOf(room);
     assert.equal(things.length, many);
-    assert.deepEqual(things.filter(({ id }) => !existsSync(source(id))).map(({ id }) => id), []);
+    assert.deepEqual(things.filter(({ id }) => !hasModel(id)).map(({ id }) => id), []);
   });
   test(`FA-E-32: Im Raum „${room}“ deckt jeder Klickkörper seinen Graukasten und ist höchstens 8 cm größer`, async () => {
-    for (const { id, grey } of thingsOf(room)) for (const { box, at, hotspot } of grey!) {
-      if (!hotspot) continue;
-      const body = shell(await load(id), `hotspot:${hotspot}`);
-      for (const k of [0, 1, 2] as const) {
-        const low = at[k] - box[k] / 2 - body.min[k], high = body.max[k] - at[k] - box[k] / 2;
-        assert.ok(low >= -1e-6 && high >= -1e-6 && low + high <= 0.08 + 1e-6, `${id}, Achse ${k}: ${low.toFixed(3)} und ${high.toFixed(3)} m`);
-      }
-    }
+    assert.deepEqual(await looseBodies(thingsOf(room)), []);
   });
 }
 
