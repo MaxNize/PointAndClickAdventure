@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "notizbuch-nah": { "position": [2.35, 1.13, 0.92], "target": [2.35, 0.523, 0.722], "fov": 26 }
+  }
+}

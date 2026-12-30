@@ -11,7 +11,7 @@ import { loadGame } from "./loadGame.ts";
 
 const { worlds, content } = loadGame(GAMES.kapitel2), hasModel = (id: string) => existsSync(new URL(`../../assets-src/${id}/index.ts`, import.meta.url));
 /** Fertige Räume, dazu die Dinge, die dort noch als Graukasten stehen dürfen */
-const ROOMS: Readonly<Record<string, readonly string[]>> = { zimmer: ["zimmer-notizbuch", "melodie"] };
+const ROOMS: Readonly<Record<string, readonly string[]>> = { zimmer: [] };
 
 const flagsOf = (cond: Condition): string[] => ("flag" in cond ? [cond.flag] : subConditions(cond).flatMap(flagsOf));
 /** Unsichtbar bei jeder Mischung der Merker, die seine Bedingung liest. So stehen reine Klickkörper im Raum. */

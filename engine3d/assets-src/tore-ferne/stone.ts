@@ -1,14 +1,13 @@
 // Der Stein in der Ferne, gemalt: aus einer Kugel gebrochen, große Schollen mit scharfen Graten, darin kleinere Abschläge. Schnee liegt nur auf
-// dem, was nach oben zeigt, darunter steht dunklerer Fels. Die Risse sind dieselben wie auf dem Vorplatz (platz-huelle/cracks.ts).
+// dem, was nach oben zeigt (im Sommer nur mehr Licht), darunter steht dunklerer Fels. Die Risse sind dieselben wie auf dem Vorplatz (platz-huelle/cracks.ts).
 import { Vector3 } from "three";
-import { clamp, mix, type Painting, rgb, type Tone } from "../aussicht-korridor/brush.ts";
+import { clamp, mix, type Painting, type Tone } from "../aussicht-korridor/brush.ts";
 import type { Kit, V2 } from "../kit/index.ts";
 import { cracks } from "../platz-huelle/cracks.ts";
 import { along, cells, type Flake, overlay, refine } from "../platz-stein/facets.ts";
 import { onto, RING, STONE } from "../tore-huelle/plan.ts";
-import { AIR, quad, SUN } from "./tones.ts";
+import { quad, type Season, SUN } from "./tones.ts";
 
-const DEEP = rgb(0x2b3052), ROCK = rgb(0x66749c), PALE = rgb(0xb9c6e0), COLD = rgb(0xa9badf), WHITE = rgb(0xf7fbff), GAP = rgb(0x1f2342);
 const ease = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** Umriss: Halbmesser je Winkel, von großen Ebenen rundum abgeschlagen */
 function outline(kit: Kit): (a: number) => number {
@@ -20,8 +19,8 @@ function outline(kit: Kit): (a: number) => number {
   return (a) => { const t = ((a / (2 * Math.PI) + 1) % 1) * n, i = Math.floor(t); return far[i % n]! + (far[(i + 1) % n]! - far[i % n]!) * (t - i); };
 }
 
-export function boulder(kit: Kit, p: Painting): void {
-  const edge = outline(kit), roll = kit.rng("schollen"), wide = Math.PI / 2, normal = new Vector3();
+export function boulder(kit: Kit, p: Painting, season: Season): void {
+  const { air, cover, rock: [deep, middling, pale], top: [cold, white] } = season, edge = outline(kit), roll = kit.rng("schollen"), wide = Math.PI / 2, normal = new Vector3();
   // Gezeichnet in Bogenmaß ab der Mitte: Zum Rand hin verkürzen sich die Schollen von selbst.
   const box = [-1.65, -0.7, 1.65, 1.65] as const, big = cells(roll, box, 0.36, 0.52, 0.09, along(0.5, [0.9, -0.44], 0.4)), small = cells(roll, box, 0.1, 0.55, 0.008, along(3.4, [0.95, 0.3], 0.55));
   const place = (x: number, y: number) => { const q = Math.min(wide, Math.hypot(x, y)), a = Math.atan2(y, x), r = Math.sin(q); return { q, a, u: Math.cos(a) * r * edge(a), v: Math.sin(a) * r * edge(a) }; };
@@ -31,10 +30,10 @@ export function boulder(kit: Kit, p: Painting): void {
     normal.set(c * Math.sin(q) - out * c * Math.cos(q) + round * s, s * Math.sin(q) - out * s * Math.cos(q) - round * c, Math.cos(q) + out * Math.sin(q)).normalize();
     const grain = kit.noise(mx * 14, my * 14, 3, 3) - 0.5, fine = kit.noise(x * 30, y * 30, 4, 5) - 0.5, sun = normal.dot(SUN), light = clamp(0.25 + 0.66 * sun + 0.12 * grain + 0.34 * (own - 0.5));
     // Fels: Schatten blau, zur Sonne hin silbern, mit schrägen Schichten
-    const band = Math.sin((x * 0.34 + y * 0.93) * 46 + 5 * grain) * 0.5 + 0.5, rock = mix(mix(DEEP, ROCK, 1.7 * light), PALE, ease(0.5, 0.98, light + 0.1 * fine) * (0.86 + 0.14 * band));
-    const lies = ease(0.5, 0.6, normal.y + 0.3 * grain + 0.05 * fine + 0.2 * (own - 0.5) + 0.12 * ease(0.5, 1.3, y)), snow = mix(COLD, WHITE, ease(0.2, 0.86, sun + 0.16 * grain + 0.12 * (own - 0.5)));
+    const band = Math.sin((x * 0.34 + y * 0.93) * 46 + 5 * grain) * 0.5 + 0.5, rock = mix(mix(deep, middling, 1.7 * light), pale, ease(0.5, 0.98, light + 0.1 * fine) * (0.86 + 0.14 * band));
+    const lies = cover * ease(0.5, 0.6, normal.y + 0.3 * grain + 0.05 * fine + 0.2 * (own - 0.5) + 0.12 * ease(0.5, 1.3, y)), snow = mix(cold, white, ease(0.2, 0.86, sun + 0.16 * grain + 0.12 * (own - 0.5)));
     // Unten steht er im Dunst des Tals, am Rand liegt Luft davor.
-    return mix(mix(rock, snow, lies), AIR, 0.05 + 0.5 * ease(0.35, -0.35, y) + 0.12 * Math.sin(q) ** 6);
+    return mix(mix(rock, snow, lies), air, 0.05 + 0.5 * ease(0.35, -0.35, y) + 0.12 * Math.sin(q) ** 6);
   };
   for (const { corners, one, two } of overlay(big, small)) {
     if (corners.every(([x, y]) => Math.hypot(x, y) > wide)) continue;
@@ -48,11 +47,11 @@ export function boulder(kit: Kit, p: Painting): void {
       if (Math.abs((n[0] - m[0]) * (o[1] - m[1]) - (o[0] - m[0]) * (n[1] - m[1])) > 1e-7) p.poly(spots, () => { const [x, y] = t[k++]!; return paint(x, y, mx, my, one, two, own); });
     }
   }
-  fissures(p);
+  fissures(p, season);
 }
 
 /** Risse: ein dunkler Spalt, seine untere linke Lippe fängt das Licht. In den breitesten ahnt man die Tiefe. */
-function fissures(p: Painting): void {
+function fissures(p: Painting, { air, gap, top: [, white] }: Season): void {
   const k = STONE / 50, z = -26.95;
   for (const { points, sizes } of cracks()) {
     // Der Vorplatz zeigt den Stein bis zum Boden, hier taucht er tiefer in den Dunst: Der große Riss läuft darin aus.
@@ -60,8 +59,8 @@ function fissures(p: Painting): void {
     const strip = (i: number, from: number, to: number, tone: Tone) => { const [a, b, s, t] = [at[i]!, at[i + 1]!, side(i), side(i + 1)], q = ([x, y]: V2, [nx, ny]: V2, o: number): V2 => [x + nx * o, y + ny * o], ring = [q(a, s, from * half(i)), q(b, t, from * half(i + 1)), q(b, t, to * half(i + 1)), q(a, s, to * half(i))]; const area = (ring[2]![0] - ring[0]![0]) * (ring[3]![1] - ring[1]![1]) - (ring[3]![0] - ring[1]![0]) * (ring[2]![1] - ring[0]![1]); quad(p, area > 0 ? ring : ring.reverse(), z + (from > 0.9 || to < -0.9 ? 0 : 0.03), tone); };
     for (let i = 0; i < at.length - 1; i++) {
       const [nx, ny] = side(i), sunny = nx * SUN.x + ny * SUN.y > 0 ? -1 : 1, fog = 0.5 * ease(1.1, -0.9, at[i]![1]);
-      strip(i, sunny > 0 ? 1 : -1.9, sunny > 0 ? 1.9 : -1, mix(WHITE, AIR, 0.15 + fog));
-      strip(i, -1, 1, mix(GAP, AIR, 0.12 + fog));
+      strip(i, sunny > 0 ? 1 : -1.9, sunny > 0 ? 1.9 : -1, mix(white, air, 0.15 + fog));
+      strip(i, -1, 1, mix(gap, air, 0.12 + fog));
     }
   }
 }

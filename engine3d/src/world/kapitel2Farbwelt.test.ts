@@ -94,3 +94,14 @@ test("FA-E-55: In Kapitel 2 leuchtet das Tageslicht in Lehrgang und auf dem Plat
     }
   }
 });
+
+test("FA-E-55: An den Toren hat jede Lampe eine Rolle, im Winter von Kapitel 1 ändert keine etwas, in Kapitel 2 wird Silber warm", () => {
+  const { lights, look } = worlds.get("tore")!, home = look!.palette!, winter = palettes.get(now(...begun(1), "zeit.s1w20-morgen")!)!;
+  for (const time of ["zeit.s1w19", "zeit.s1w20", "zeit.s1w20-morgen"]) assert.equal(now(...begun(1), time), home, time);
+  for (const [name, { role, color }] of Object.entries(lights)) {
+    assert.ok(role, name);
+    assert.deepEqual(factorOf(winter, palettes.get(home)!, role).map((v) => +v.toFixed(6)), [1, 1, 1], name);
+    const [r, g, b] = shown(home, color, role);
+    assert.ok(r > g && g > b, `${name}: ${r} ${g} ${b}`);
+  }
+});

@@ -27,6 +27,7 @@
   "lights": {
     "morgen": {
       "type": "spot",
+      "role": "sonne",
       "position": [
         7,
         8.4,
@@ -48,6 +49,7 @@
     },
     "laterne": {
       "type": "spot",
+      "role": "lampe",
       "position": [
         10.2,
         2.45,
@@ -68,6 +70,7 @@
     },
     "himmel": {
       "type": "point",
+      "role": "himmel",
       "position": [
         7,
         2.2,
@@ -80,6 +83,7 @@
     },
     "daemmerung": {
       "type": "sun",
+      "role": "himmel",
       "position": [
         4.5,
         11,
@@ -96,6 +100,7 @@
     },
     "hofschein": {
       "type": "point",
+      "role": "sonne",
       "position": [
         7,
         3.2,
@@ -109,6 +114,7 @@
     },
     "mauerschein": {
       "type": "point",
+      "role": "sonne",
       "position": [
         7,
         0.35,
@@ -122,6 +128,7 @@
     },
     "laternenschein": {
       "type": "point",
+      "role": "lampe",
       "position": [
         10.2,
         2.45,
@@ -135,6 +142,7 @@
     },
     "saum": {
       "type": "sun",
+      "role": "sonne",
       "position": [
         7,
         5,

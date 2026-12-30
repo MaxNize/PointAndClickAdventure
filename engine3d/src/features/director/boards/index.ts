@@ -2,6 +2,7 @@
 // szenen.json unter `boards`. Hier hängen Hand, Knöpfe und die Tische der stehenden Räume aneinander.
 import { confirmLabel, refusedLine } from "@engine/core/board/plan.ts";
 import type { Board } from "@engine/core/schema/index.ts";
+import { turnsIn } from "@engine/core/state/boards.ts";
 import type { WorldContext } from "../../../world/context.ts";
 import type { StageRoom } from "../../../world/stage.ts";
 import type { Desk } from "../desk.ts";
@@ -43,7 +44,7 @@ export function createBoards(ctx: WorldContext, desk: Desk): SceneCamera {
   const draw = ({ panel, hand }: NonNullable<typeof desktop>, now: Table | undefined) => {
     panel.dusk([...tables].some((t) => t.near));
     if (!now) return;
-    const { def, layout } = now, turns = def.rule !== "plan", refused = hand.hand.held === undefined ? refusedLine(def, state.board?.refused) : undefined;
+    const { def, layout } = now, turns = turnsIn(def) > 1, refused = hand.hand.held === undefined ? refusedLine(def, state.board?.refused) : undefined;
     panel.label(confirmLabel(def)); panel.help(turns); panel.known(hand.known(turns)); panel.say(state.speech?.text ?? refused); panel.tell(toldOf(now, hand.hand, runtime));
     panel.ready(mayGo(def, layout));
   };
