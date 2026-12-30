@@ -109,6 +109,7 @@ const director: Feature = (ctx) => {
 
   /** Neuer Platz im selben Raum: Unter Schwarz, unter einer Einstellung und wenn eine andere Ansicht gilt, ist auch das ein Schnitt. Im hellen Bild mit derselben Ansicht gleitet sie, ein kurzer Sprung ruckte nur. Scheint sie durch eine Einstellung noch durch, läuft sie ebenso ruhig weiter. */
   const arrive = () => {
+    if (!catchUp.back) return;
     const to = nearNow(true), seen = desk.owner === undefined;
     if (!dark() && !desk.covered && !(seen && to?.name !== follow.near.wanted)) return;
     follow.snap(to);
@@ -132,7 +133,7 @@ const director: Feature = (ctx) => {
       fade.update(t.dt, camera.position, lio.position);
       const due = catchUp.due(), stood = due && standAtHome(ctx, riding);
       if (riding) return between(t.dt, due);
-      if (catchUp.back) arrive();
+      arrive();
       if (stood) follow.snap(nearNow(true));
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.
