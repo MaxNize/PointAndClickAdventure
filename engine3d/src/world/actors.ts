@@ -61,7 +61,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const follow = createFollow();
     let { id, model, known, snow } = body; // die Spielfigur tauscht sie in `wear`
     root.add(at); if (room) at.visible = false; // Bis der ganze Raum steht (`refresh`): Dazwischen laufen Bilder, und sie stünde am Nullpunkt der Welt.
-    let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false, led = false, facing = 0;
+    let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false, led = false, whole = false, facing = 0;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
     const rest = room && createActorRest(room, id, state, model, known), stance = stanceOf(rest), seat = room && createSeat(room.def, id, state, (snap) => { const to = entry.home!(); if (!moving) entry.place(to, { snap: snap || to.position.distanceTo(follow.position) > APART }); }); // Nach `walkTo` hängt der Körper noch hinter dem Kern und läuft weich aus.
@@ -71,14 +71,14 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         led = leads; ({ moving = false, backwards = false } = pose);
         const now = stance(pose, { led, snap, from: follow.position, look: lookTarget });
         ({ yaw: facing, look: lookTarget } = now);
-        if (moving || now.snap) bodyTarget = undefined;
+        if (moving || now.snap || whole) bodyTarget = undefined;
         if (follow.goTo(pose.position, facing, { snap: now.snap, backwards })) { show(); model.settle(); }
       },
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
       reseat(snap) { seat?.look(); seat?.settle(!led, snap); if (!led && rest?.stale()) entry.place(entry.home!(), { snap }); },
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); },
-      turnTo(v) { bodyTarget = v?.clone(); lookTarget = v?.clone(); },
+      turnTo(v, all = false) { bodyTarget = v?.clone(); lookTarget = v?.clone(); whole = all; },
       reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; }, get led() { return led; }, get snow() { return snow; },
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
@@ -92,7 +92,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         model.settle();
       },
       update(dt) {
-        seat?.settle(!led); led = false; follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), MAX_BODY) : 0));
+        seat?.settle(!led); led = false; follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), whole ? Math.PI : MAX_BODY) : 0));
         show();
         model.lookAt(moving ? undefined : lookTarget); model.update(dt, { speed: backwards ? 0 : follow.speed, turnLeft: follow.turnLeft }); // Rückwärts gilt ihr Clip für „steht“, auch wenn ein langes Bild sie kurz schneller macht.
         known?.update(dt);
@@ -198,10 +198,10 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       return e && e.root.position.clone().add(new Vector3(0, e.bubble, 0));
     },
     lagging: () => entries.flatMap((e) => (e.lag && e.root.visible ? [e.lag] : [])), targets: () => entries.flatMap((e) => (e.target && e.room === stage.active.id && e.root.visible ? [e.target] : [])),
-    faceTarget(target) {
+    faceTarget(target, afar) {
       const at = spotOf(target, "lookAt");
-      if (at) player.turnTo(at);
-      targetEntry(target)?.lookAt(eyesOf(player));
+      if (at) player.turnTo(at, afar);
+      if (!afar) targetEntry(target)?.lookAt(eyesOf(player));
     },
     setPlayer(id) {
       const next = bodies.get(id);

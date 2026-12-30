@@ -406,3 +406,18 @@ test("FA-DEV-11: Aufnahme mitten im Laufen ist nicht in Ruhe, der Zustand stimmt
   assert.equal(rec.atRest, false);
   assert.deepEqual(rec.state, snapshotState(rt.state));
 });
+
+test("FA-E-89: unterwegs etwas aus der Ferne ansehen: walkTo auf die Haltestelle, dann interact, 0 abweichende Felder", () => {
+  const files = demoFiles(), brunnen = files["content/rooms/foyer/room.json"].hotspots["hotspot-brunnen"];
+  Object.assign(brunnen, { lookFromAfar: true, verbs: { ...brunnen.verbs, look: [{ type: "setFlag", flag: "brunnen.gesehen" }] } });
+  const session = live(files), { rt, frames, wait } = session;
+  ok(rt.dispatch({ type: "walkTo", point: [1700, 760] }));
+  frames(20);
+  assert.equal(walking(rt), true);
+  ok(rt.dispatch({ type: "interact", target: "hotspot-brunnen", verb: "look" }));
+  assert.equal(walking(rt), false);
+  wait();
+  const { rec, diff } = replay(session, { complete: false }); // prüft auch, dass `untracked` leer ist
+  assert.deepEqual(diff, []);
+  assert.deepEqual(rec.walkthrough.steps.map((s) => s.do), ["walkTo", "interact"]);
+});
