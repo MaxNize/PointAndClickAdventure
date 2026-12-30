@@ -50,7 +50,8 @@
             "then": [{ "type": "say", "text": "Die Gründer, so groß wie Brote. Jetzt weiß ich, warum sie lächeln." }],
             "else": [{ "type": "say", "text": "Der schweigt auch. Aber hinter ihn passt höchstens eine Maus." }]
           }
-        ]
+        ],
+        "use": [{ "type": "say", "text": "Lieber nicht." }]
       }
     },
     "hotspot-posttisch": {},
