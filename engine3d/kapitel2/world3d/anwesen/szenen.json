@@ -32,7 +32,10 @@
     },
     "s3w20-gutta-geht": {
       "on": "cutscene",
-      "marks": { "fort": { "when": { "flag": "k2.anwesen.gutta-fort" } } },
+      "marks": {
+        "fort": { "when": { "flag": "k2.anwesen.gutta-fort" } },
+        "draussen": { "mark": "fort", "after": 2.3 }
+      },
       "shots": [
         { "how": "schnitt", "path": [{ "t": 0, "position": [7.2, 1.75, 8.2], "target": [2.3, 1.2, 5.0], "fov": 30 }] },
         {
