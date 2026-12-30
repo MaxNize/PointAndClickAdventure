@@ -6,7 +6,7 @@ import type { Source, SourcePart } from "../kit/import/read.ts";
 import { bell, polished } from "./body.ts";
 import { buildBooks } from "./books.ts";
 import { buildHair } from "./hair.ts";
-import { buildTrousers } from "./legs.ts";
+import { buildTrousers, creaseAt } from "./legs.ts";
 import { buildGlasses, calmFace, cleanLashes, hands } from "./sculpt.ts";
 import { buildCollar, buildFront, buildTie } from "./shirt.ts";
 import { buildShoes } from "./shoes.ts";
@@ -18,8 +18,8 @@ const rgb = (hex: string): RGB => { const { r, g, b } = new Color(hex); return [
 /** Farben der farbigen Fassung, aus der Lieferung */
 const VEST = rgb("#5c6274"), LINEN = rgb("#eee6da"), CLOTH = rgb("#454350"), PATCH = rgb("#8a7a66"), SHOE = rgb("#4a3a32"), SOLE = rgb("#1e1614"), BELT = rgb("#6a3f28"), BRASS = rgb("#e6b04a"), PAPER = rgb("#efe6cf"), PLATE = rgb("#7d8596"), HAIR = rgb("#4d4a58"), BLUE = rgb("#4a5a7a"), BROWN = rgb("#7a4a3a");
 
-/** Dünn getragen: an den Knien, an der Bügelfalte und seitlich, wo die Bücher anliegen, ist das Tuch blank. Vorn auf der Mitte des Oberschenkels und auf dem Schienbein liegt ein matter Schimmer, darüber bleibt es stumpf */
-const wornLegs = (x: number, y: number, z: number): number => Math.max(0.62 * smooth(0.004, 0.026, z) * Math.max(bell(y, 0.655, 0.072), bell(y, 0.33, 0.08)) * smooth(0.785, 0.73, y), 0.85 * bell(y, 0.507, 0.034) * smooth(0.012, 0.03, z), 0.5 * bell(Math.abs(x), 0.0525, 0.0035) * smooth(0.02, 0.032, z) * smooth(0.1, 0.2, y) * smooth(0.8, 0.62, y), 0.62 * smooth(-0.078, -0.09, x) * bell(y, 0.82, 0.05));
+/** Dünn getragen: an den Knien, an der Bügelfalte und seitlich, wo die Bücher anliegen, ist das Tuch blank. Vorn auf der Mitte des Oberschenkels und auf dem Schienbein liegt ein matter Schimmer, darüber bleibt es stumpf. Auf den Rücken der Falten reibt sich das Tuch zuerst ab */
+const wornLegs = (x: number, y: number, z: number): number => Math.max(0.7 * smooth(0.0003, 0.002, creaseAt(x, y, z)) * smooth(0.6, 0.55, y), 0.62 * smooth(0.004, 0.026, z) * Math.max(bell(y, 0.655, 0.072), bell(y, 0.33, 0.08)) * smooth(0.785, 0.73, y), 0.85 * bell(y, 0.507, 0.034) * smooth(0.012, 0.03, z), 0.5 * bell(Math.abs(x), 0.0525, 0.0035) * smooth(0.02, 0.032, z) * smooth(0.1, 0.2, y) * smooth(0.8, 0.62, y), 0.62 * smooth(-0.078, -0.09, x) * bell(y, 0.82, 0.05));
 /** An der Weste sind es der Saum, die Knopfleiste und die Stelle unter dem rechten Arm */
 const wornVest = (x: number, y: number, z: number): number => Math.max(0.55 * smooth(0.93, 0.915, y), 0.5 * bell(x, 0.008, 0.004) * smooth(0.03, 0.045, z) * smooth(1.12, 1.1, y), 0.45 * smooth(-0.06, -0.074, x) * bell(y, 1.0, 0.05));
 

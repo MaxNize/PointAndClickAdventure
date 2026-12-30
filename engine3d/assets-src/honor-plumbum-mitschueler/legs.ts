@@ -34,21 +34,37 @@ function angle(u: number, y: number): number {
 const fallFront = keyed([[0.81, 0], [0.82, 0.7], [0.83, 1.2], [0.84, 2.1], [0.85, 2.9], [0.86, 3], [0.87, 2.4], [0.88, 2.2], [0.89, 2.4], [0.9, 2.4], [0.91, 1.3], [0.92, 0.5], [0.93, 0]]);
 const fallBack = keyed([[0.62, 0], [0.7, 0.55], [0.76, 1.5], [0.8, 0.96], [0.82, 1.45], [0.84, 2.2], [0.85, 2.9], [0.86, 2.9], [0.87, 2.5], [0.88, 2.8], [0.89, 3.2], [0.9, 2.8], [0.91, 1.2], [0.92, 0.4], [0.93, 0]]);
 const HEM = 0.0875, WAIST = 0.955, BREAK = 0.1465;
+/** Bügelfalte: schmal und weich */
+const pressed = (turn: number, at: number): number => Math.exp((0.03 - Math.hypot(wrap(turn - at), 0.03)) / 0.085);
+const wildAt = (turn: number, y: number, s: number): number => noise3(Math.sin(turn) * 1.6 + s * 4, y * 15, Math.cos(turn) * 1.6);
+/** Stauchfalte: runder Rücken, enges, aber nicht spitzes Tal. −0,6 bis 0,4 */
+const tuck = (x: number): number => Math.abs(Math.sin(x)) ** 1.15 - 0.6;
+/** Falten, die das Tragen macht. In der Kniekehle wenige tiefe Querfalten, die schräg nach vorn unten auslaufen, am Saum die Stauchung über dem Schuh, dazwischen lange weiche Züge */
+function creases(turn: number, y: number, s: number): number {
+  const front = Math.max(0, Math.cos(turn)), back = Math.max(0, -Math.cos(turn)), flank = Math.abs(Math.sin(turn)), wild = wildAt(turn, y, s);
+  const hollow = 0.0066 * bell(y, 0.486, 0.046) * tuck(y * 98 + 0.8 * Math.sin(turn) * s + 0.8 * wild) * back ** 0.7 + 0.0034 * bell(y, 0.474, 0.05) * tuck(y * 82 + 1.5 * Math.abs(turn) + wild) * flank * (1 - back);
+  const snap = -0.0072 * bell(y, BREAK + 0.008 * Math.sin(turn + s), 0.011) * front ** 1.5 + 0.0046 * bell(y, BREAK - 0.024, 0.014) * front, stack = 0.0052 * smooth(0.225, 0.14, y) * smooth(HEM, HEM + 0.02, y) * tuck(y * 86 + 1.5 * Math.sin(turn + s * 0.8) + 0.6 * wild) * (0.45 + 0.55 * flank);
+  const drape = 0.0044 * smooth(0.79, 0.68, y) * smooth(0.2, 0.3, y) * fold(turn * 1.5 + y * 13 * s + wild * 0.9) * (1 - 0.7 * pressed(turn, 0) - 0.7 * pressed(turn, Math.PI));
+  return hollow + snap + stack + drape;
+}
+/** Höhe der Falte an einem Punkt der fertigen Hose, in Metern: über 0 ein Rücken, darunter ein Tal */
+export function creaseAt(x: number, y: number, z: number): number {
+  const s = x < 0 ? -1 : 1, a = Math.atan2(Math.abs(x) - midX(y), z - midZ(y)), high = y - smooth(0.16, HEM, y) * (0.0085 * Math.cos(a) - 0.0015);
+  return creases(a, high, s);
+}
 /** Falten und Nähte, `a` wie oben, `s` 1 für das Bein bei +x */
 function relief(a: number, y: number, s: number): number {
-  const turn = wrap(a), front = Math.max(0, Math.cos(turn)), back = Math.max(0, -Math.cos(turn)), out = Math.max(0, Math.sin(turn)), inner = Math.max(0, -Math.sin(turn)), wild = noise3(Math.sin(turn) * 1.6 + s * 4, y * 15, Math.cos(turn) * 1.6), leg = smooth(0.9, 0.84, y);
-  // Bügelfalte: schmal und weich, am Knie flacher. Über dem Oberschenkel läuft sie aus
-  const line = (at: number) => Math.exp((0.03 - Math.hypot(wrap(turn - at), 0.03)) / 0.085), worn = 1 - 0.45 * bell(y, 0.497, 0.035), press = 0.003 * worn * smooth(0.83, 0.62, y) * (line(0) + 0.85 * line(Math.PI)) - 0.0004 * leg;
-  // Knie: vorn leicht ausgebeult. In der Kehle staucht sich das Tuch in wenigen tiefen Querfalten, sie laufen schräg nach vorn unten aus
-  const knee = 0.0032 * bell(y, 0.512, 0.044) * front ** 1.4 - 0.0016 * bell(y, 0.462, 0.02) * front, flank = out + inner, hollow = 0.0066 * bell(y, 0.486, 0.046) * fold(y * 98 + 0.8 * Math.sin(turn) * s + 0.8 * wild) * back ** 0.7 + 0.0034 * bell(y, 0.474, 0.05) * fold(y * 82 + 1.5 * Math.abs(turn) + wild) * flank * (1 - back);
+  const turn = wrap(a), front = Math.max(0, Math.cos(turn)), back = Math.max(0, -Math.cos(turn)), wild = wildAt(turn, y, s), leg = smooth(0.9, 0.84, y);
+  // Am Knie ist die Bügelfalte flacher. Über dem Oberschenkel läuft sie aus
+  const worn = 1 - 0.45 * bell(y, 0.497, 0.035), press = 0.003 * worn * smooth(0.83, 0.62, y) * (pressed(turn, 0) + 0.85 * pressed(turn, Math.PI)) - 0.0004 * leg;
+  // Knie: vorn leicht ausgebeult
+  const knee = 0.0032 * bell(y, 0.512, 0.044) * front ** 1.4 - 0.0016 * bell(y, 0.462, 0.02) * front;
   // Das Tuch fällt vom Bund gerade am Bein hinab, ohne Falte dazwischen
   const plain = (front * fallFront(y) + back * fallBack(y)) / 1000;
   // Seitennaht bis zum Saum
   const side = -0.0009 * bell(turn, 1.62, 0.028) * smooth(0.9, 0.88, y);
-  // Unten bricht die Falte über dem Schuh und der Saum staucht sich
-  const snap = -0.0072 * bell(y, BREAK + 0.008 * Math.sin(turn + s), 0.011) * front ** 1.5 + 0.0046 * bell(y, BREAK - 0.024, 0.014) * front, stack = 0.0054 * smooth(0.225, 0.14, y) * smooth(HEM, HEM + 0.02, y) * fold(y * 86 + 1.5 * Math.sin(turn + s * 0.8) + 0.6 * wild) * (0.45 + 0.55 * (out + inner));
-  const hem = -0.001 * bell(y, HEM + 0.0155, 0.0012) + 0.0006 * smooth(HEM + 0.0155, HEM + 0.012, y), drape = 0.0044 * smooth(0.79, 0.68, y) * smooth(0.2, 0.3, y) * fold(turn * 1.5 + y * 13 * s + wild * 0.9) * (1 - 0.7 * line(0) - 0.7 * line(Math.PI));
-  return press + knee + hollow + plain + side + snap + stack + hem + drape + 0.0006 * wild;
+  const hem = -0.001 * bell(y, HEM + 0.0155, 0.0012) + 0.0006 * smooth(HEM + 0.0155, HEM + 0.012, y);
+  return press + knee + plain + side + hem + creases(turn, y, s) + 0.0006 * wild;
 }
 /** Punkt auf der Hose: `a` Winkel um das Bein, 0 vorn, π/2 außen */
 function clothAt(s: number, a: number, y: number, lift = 0): Vector3 {

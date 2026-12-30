@@ -16,6 +16,7 @@ import { FIGURE_GLOW } from "../../src/materials/names.ts";
 import { withBooks } from "./carry.ts";
 import { PLAN } from "./density.ts";
 import { withFreeHand } from "./freehand.ts";
+import { creaseAt } from "./legs.ts";
 import { freshParts } from "./parts.ts";
 
 const SOUL = "#8fa3c7", ID = "honor-plumbum-mitschueler";
@@ -48,11 +49,15 @@ const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatM
 /** Wo eine Haarspitze in der Strähne darunter steckt, wäre sie sonst ein schwarzer Fleck. Tiefer als so dunkel wird das Haar nicht. */
 const HAIR_DARKEST = 0.66;
 /** Unter dem Westensaum liegt die Leiste im Schatten: Dort fängt das Tuch auch im Schritt kein Streiflicht */
-const shaded = (x: number, y: number): number => 1 - 0.7 * smooth(0.795, 0.862, y) * smooth(0.066, 0.03, Math.abs(x));
+const shaded = (x: number, y: number): number => (1 - 0.7 * smooth(0.795, 0.862, y) * smooth(0.066, 0.03, Math.abs(x))) * /* Der matte Schimmer endet am Oberschenkel, vom Schritt aufwärts bleibt das Tuch vorn und hinten stumpf */ (1 - 0.5 * smooth(0.66, 0.815, y) * smooth(0.1, 0.08, Math.abs(x)));
+/** Außen am Oberschenkel schwingen Hand und Bücher vorbei. Ihr Schatten aus dem Stand bleibt nicht als Fleck im Tuch */
+const swept = (x: number, y: number): number => 0.86 * smooth(0.05, 0.066, Math.abs(x)) * smooth(0.6, 0.65, y) * smooth(0.89, 0.86, y);
+/** In den engen Tälern der Falten kommt weniger Licht an */
+const valley = (x: number, y: number, z: number): number => 1 - 0.4 * smooth(0.0002, 0.0034, -creaseAt(x, y, z)) * smooth(0.79, 0.68, y);
 const shade: typeof open = (own) => {
   const { part, keep } = own, light = open(own);
   if (part.name === "haar") return light.map((v) => Math.max(HAIR_DARKEST, v));
-  return part.name === "hose" ? light.map((v, i) => v * shaded(part.position[keep[i]! * 3]!, part.position[keep[i]! * 3 + 1]!)) : light;
+  return part.name === "hose" ? light.map((v, i) => { const [x, y, z] = part.position.subarray(keep[i]! * 3, keep[i]! * 3 + 3) as unknown as [number, number, number]; return Math.max(v, swept(x, y), y < 0.6 ? 0.62 : 0) * shaded(x, y) * valley(x, y, z); }) : light;
 };
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
