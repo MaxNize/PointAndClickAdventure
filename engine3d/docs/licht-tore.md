@@ -94,6 +94,18 @@ In s4w19 ist es Tag und Frühsommer. Derselbe Raum, dasselbe gebackene Licht, um
 - **Zwei Fassungen** haben Ferne (`part:ferne`) und Laibung (`part:laibung`): Silber und Gelb, dieselben Formen in anderen Farben. Das Signal `fassungen` hält sie immer an, der Vertrag verlangt das für [Fassungen](vertrag/farbwelten.md#aussicht-und-buntglas).
 - **Die Inschrift** hat ohne Reif nur ihre Kerben. Am Tag liest man sie auch so.
 
+### Grün
+
+`tore-gruen` ist eine [Beigabe](vertrag/schicht.md#beigaben) von Kapitel 2: Efeu, Gras, Moos und eine Linde hinter der Mauer. Kapitel 1 lädt es nicht, das gebackene Licht bleibt gültig.
+
+- **Alles ist gemalt** (`bild`) und nimmt kein Licht vom Raum an. Deshalb darf es größer sein, als eine Beigabe sonst sein sollte. Die Helligkeit am Ort rechnet `light.ts` aus.
+- **Zwei Lagen:** `part:gruen` steht immer da und ist so dunkel wie der Hof bei geschlossenem Tor. `part:gruen-licht` sind helle Blätter knapp davor, sie blenden mit dem offenen Tor in 7,5 s ein. Ohne sie leuchtete der Efeu, wenn das Tor zugeht.
+- **Orte stehen in `plan.ts`:** Polster (`PATCHES`) und Ranken (`TENDRILS`). An der Torwand ist Efeu höchstens 17 cm dick, davor rollt das Rad. Frei bleiben Klickziele, Gegengewicht und Gasse. `src/world/toreGruen.test.ts` wacht darüber.
+- **Lieber wenige große Blätter:** Eines ist aus der Standardkamera rund 15 Bildpunkte lang. Schmaleres flimmert. Nichts bewegt sich.
+- **Büschel statt Tapete:** Helle Blätter stehen in Gruppen (`clump`), dazwischen bleiben dunkle Mulden.
+- **Moos bleibt unter den Steinen.** Höher läse es sich als grüne Pfütze.
+- **Die Ranken im Torbogen werfen Schatten** in den Lichtfleck. Weil `bild` keinen wirft, hängen dunkle Zwillinge dahinter (`shades`).
+
 ## Klang
 
 - **Das Rad hat zwei eigene Klänge** (`src/features/sound/blocks/tore.ts`): `tor-rollt` beim Öffnen, `tor-rollt-zu` beim Schließen. Schwer und tief: Keil, Ruck, Grollen, Zahn um Zahn, Anschlag. Dahinter wird der Wind mit der Öffnung lauter.

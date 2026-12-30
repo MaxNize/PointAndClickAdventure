@@ -1,7 +1,29 @@
 {
   "schemaVersion": 1,
   "signals": {
-    "k3-glocke": { "when": { "flag": "k3.r03.s3.schlag" }, "drives": [{ "do": "sound", "sound": "glocke-elf" }] }
+    "k3-glocke": { "when": { "flag": "k3.r03.s3.schlag" }, "drives": [{ "do": "sound", "sound": "glocke-elf" }] },
+    "klang-drinnen": {
+      "when": { "not": { "flag": "k3.r03.geloest" } },
+      "drives": [{ "do": "sound", "sound": "raumton" }]
+    },
+    "klang-draussen": { "when": { "flag": "k3.r03.geloest" }, "drives": [{ "do": "sound", "sound": "wind" }] },
+    "klang-schritte": {
+      "when": { "flag": "k3.r03.e3.laeuft" },
+      "drives": [{ "do": "sound", "sound": "schritte-gang" }]
+    },
+    "klang-stein": {
+      "when": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.e3.laeuft" }] },
+      "drives": [{ "do": "sound", "sound": "stein-klingt" }]
+    }
   },
-  "sounds": { "glocke-elf": { "sound": "glocke-fern", "gain": 0.6 } }
+  "sounds": {
+    "hall": { "sound": "hall-gewoelbe", "gain": 0.3 },
+    "boden": { "sound": "boden-stein", "gain": 0.5 },
+    "raumton": { "sound": "raumton-gewoelbe", "gain": 0.5 },
+    "fackel": { "sound": "fackel", "node": "hotspot:hotspot-fackel", "gain": 0.6 },
+    "schritte-gang": { "sound": "schritte-vor-tuer", "node": "hotspot:hotspot-karren", "gain": 0.6 },
+    "stein-klingt": { "sound": "leuchtstein-hell", "gain": 0.8 },
+    "wind": { "sound": "wind-weite", "gain": 0.7 },
+    "glocke-elf": { "sound": "glocke-fern", "gain": 0.6 }
+  }
 }

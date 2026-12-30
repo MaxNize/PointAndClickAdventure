@@ -64,6 +64,9 @@ test("FA-E-55: Auf allen Wegen durch Kapitel 3 steht hinter jedem Fenster eine k
     const parts = seen.get(room) ?? seen.set(room, new Set()).get(room)!;
     for (const [node, shown] of drives.shown) if (shown > 0 && versions(room, node).length) parts.add(node);
   });
+  // Der Ausgang hat kein Fenster nach draußen, dort ist nichts gemalt.
+  assert.deepEqual([...(seen.get("rampe") ?? ["fehlt"])], []);
+  seen.delete("rampe");
   assert.deepEqual([...seen.keys()].sort(), ["korridor", ONLY_HERE, "zimmer"], "Ein weiterer Raum mit Farbwelt: Hat seine Aussicht eine Fassung?");
   for (const [room, parts] of seen) {
     if (room === ONLY_HERE) { assert.equal(parts.size, 0, "Der Abendplatz ist gleich in Kupfer gemalt und braucht keine Fassung"); continue; }

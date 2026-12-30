@@ -34,14 +34,14 @@ const noise = (p: V2, cells: number) => mx_noise_float(p.mul(cells)) as unknown 
 export function createLight({ size: [wide, high], light }: EpilogLook, blank: (slot: Slot) => Texture) {
   const { at, size, ground = false } = light!, floor = high * (GROUND - 0.5);
   const maps = { before: texture(blank("before")), now: texture(blank("now")), own: texture(blank("own")) }, slots = { before: values(), now: values() };
-  const on = uniform(0), blend = uniform(1), own = uniform(0), breath = uniform(1), figures = uniform(new Vector2()), set = uniform(new Vector2());
+  const on = uniform(0), blend = uniform(1), own = uniform(0), breath = uniform(1), /** 0: Ein neues Bild steht gleich am Ort (`still`). Was sich ändert, meldet es trotzdem */ travel = uniform(1), figures = uniform(new Vector2()), set = uniform(new Vector2());
 
   /** Maske einer Ebene: verschoben, beim Ankommen größer und weicher, jenseits der Fläche leer */
   const layer = (slot: "before" | "now", p: V2, which: "x" | "y") => {
-    const v = slots[slot], coming = v.arrive.oneMinus().mul(v.moves[which]) as unknown as F, by = (which === "x" ? set : figures).mul(v.sways[which]) as unknown as V2;
-    const q = p.sub(by).sub(vec2(0, floor)).div(coming.mul(ARRIVE).add(1)).add(vec2(0, floor)).toVar() as unknown as V2, uv = q.div(vec2(wide, high)).add(0.5) as unknown as V2;
+    const v = slots[slot], coming = v.arrive.oneMinus().mul(v.moves[which]) as unknown as F, off = coming.mul(travel) as unknown as F, by = (which === "x" ? set : figures).mul(v.sways[which]) as unknown as V2;
+    const q = p.sub(by).sub(vec2(0, floor)).div(off.mul(ARRIVE).add(1)).add(vec2(0, floor)).toVar() as unknown as V2, uv = q.div(vec2(wide, high)).add(0.5) as unknown as V2;
     const inside = smoothstep(0, 0.04, vec2(wide / 2, high / 2).sub(q.abs()).x.min(vec2(wide / 2, high / 2).sub(q.abs()).y)) as unknown as F;
-    return { rgb: maps[slot].sample(uv).bias(coming.mul(COARSE)).rgb.mul(inside).toVar() as unknown as V3, uv, coming };
+    return { rgb: maps[slot].sample(uv).bias(off.mul(COARSE)).rgb.mul(inside).toVar() as unknown as V3, uv, coming };
   };
   const shadeOf = (slot: "before" | "now", p: V2): Shade => {
     const v = slots[slot], back = layer(slot, p, "x"), front = layer(slot, p, "y"), dark = front.rgb.y, gold = front.rgb.z;
@@ -81,5 +81,5 @@ export function createLight({ size: [wide, high], light }: EpilogLook, blank: (s
   // Normale und Bewegung der Wand bleiben stehen. In z meldet sich, was sich im Bild gerade bewegt (uncovered.ts), sonst zöge es Schlieren.
   const stir = Fn(() => { const out = float(0).toVar(); If(on.greaterThan(0), () => { out.assign(shadeOf("now", positionGeometry.xy as unknown as V2).stir.mul(on).mul(0.9)); }); return out; })();
   material.mrtNode = mrt({ normal: vec4(0), velocity: vec4(vec3(0, 0, stir), 0) });
-  return { material, maps, slots, on, blend, own, breath, figures, set };
+  return { material, maps, slots, on, blend, own, breath, travel, figures, set };
 }

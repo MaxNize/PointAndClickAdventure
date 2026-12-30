@@ -51,6 +51,7 @@ Mit `near` löst eine Ansicht die Standardansicht ab, solange im freien Spiel et
 - Es zählt, wohin die Spielfigur geht, sonst wo sie steht: höchstens 45 cm neben einem Laufziel aus `at`. Ein Klick auf etwas anderes wirkt sofort. Nach einem Klick auf den Boden bleibt die Kamera nah, bis die Figur mehr als 1 m weg ist. Nach einem Fehlklick bleibt also etwa eine Sekunde, um zurückzuklicken, danach fährt sie zurück.
 - Zeig alles, was die Aufgabe braucht. Was daneben liegt, erreicht man erst nach der Rückfahrt: Lass `when` enden, sobald die Figur dorthin muss.
 - Gut geht es aus 4 bis 9 m Abstand mit kleinem `fov`. Von ganz nah kommt die Kamera nicht mehr ruhig zurück.
+- Führt `changeRoom` in denselben Raum und gilt danach eine andere Ansicht, schneidet die Kamera sofort dorthin. Unter einer schwarzen Bildstimmung zählt auch ein Flag, das erst danach kommt, im hellen Bild sieht man den Schnitt.
 - Ändert sich nur `near`, muss das Licht nicht neu gerechnet werden.
 
 ## Gespräche
