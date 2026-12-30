@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { Box3, BoxGeometry, Mesh, PerspectiveCamera, Raycaster, Vector3 } from "three/webgpu";
+import { Box3, BoxGeometry, Frustum, Matrix4, Mesh, PerspectiveCamera, Raycaster, Vector3 } from "three/webgpu";
 import type { Vec3 } from "./schema.ts";
 import { followed, standardView } from "./standardView.ts";
 
@@ -44,6 +44,16 @@ test("FA-E-31: Aus der Standardkamera ist jedes Klickziel des Salons zu treffen,
   const eyes = [250, 1200, 2150].map((x) => { const view = standardView(base); return eye({ ...followed(view, [x, 1200]), fov: view.fov }); });
   const hits = (id: string) => things.filter((t) => t.hotspot === id).some(({ mesh, box, asset }) => inside(mesh.position, box).some((p) => eyes.some((c) => inFrame(c, p) && first(c.position, p)?.asset === asset)));
   assert.deepEqual(Object.keys(room.hotspots).filter((id) => !hits(id)), []);
+});
+
+test("FA-E-31: Während der Fahrt auf die Fassade ist kein Stück des Salons im Bild", () => {
+  // Die Hülle hat keinen Graukasten, ihre Maße nennt der Bericht des Modells. Sie steht im Ursprung des Raums.
+  const { min, max } = JSON.parse(readFileSync(new URL("../../assets-out/anwesen-huelle.report.json", import.meta.url), "utf8")) as { min: Vec3; max: Vec3 };
+  const salon = [{ asset: "anwesen-huelle", box: new Box3(new Vector3(...min), new Vector3(...max)) }, ...things.map(({ asset, mesh }) => ({ asset, box: new Box3().setFromObject(mesh) }))];
+  for (const view of scenes["s3w20-fassade"]!.shots.flatMap((s) => s.path)) {
+    const c = eye(view), sight = new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem);
+    assert.deepEqual(salon.filter(({ box }) => sight.intersectsBox(box)).map((s) => s.asset), [], `${view.t} s`);
+  }
 });
 
 test("FA-E-37: Die Fahrt über die Tafel ist frei vom Vordergrund, zeigt Aeternitas und mindestens drei der Familie", () => {

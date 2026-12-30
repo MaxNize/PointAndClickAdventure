@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { findPath } from "@engine/core/pathfinding/findPath.ts";
 import { CARPET, CURTAIN, DOOR, WINDOW } from "../../assets-src/anwesen-huelle/measures.ts";
 
 type V2 = [number, number];
@@ -13,6 +14,15 @@ const base = read("kapitel2/world3d/anwesen/base.json"), room = read("kapitel2/c
 const assets = base.assets as Asset[], asset = (id: string) => assets.find((a) => a.id === id)!;
 /** Grauer Kasten in Metern im Raum, als Grenzen in x und z. Gedrehte Kästen gibt es nur am Leuchter. */
 const footprint = (a: Asset, { box, at }: Grey) => { const x = a.at[0] / 200 + at[0], z = a.at[1] / 200 + at[2]; return { x: [x - box[0] / 2, x + box[0] / 2], z: [z - box[2] / 2, z + box[2] / 2], low: (a.elevation ?? 0) + at[1] - box[1] / 2 }; };
+/** Alles, woran man stoßen kann. Der Leuchter hängt höher. */
+const low = assets.filter((a) => a.id !== "anwesen-fassade").flatMap((a) => (a.grey ?? []).map((g) => ({ id: a.id, ...footprint(a, g) }))).filter((b) => b.low < 1.8);
+/** Um den Punkt (Raumeinheiten) sind 20 cm frei */
+function assertFree(x: number, y: number) {
+  for (const b of low) {
+    const away = Math.hypot(Math.max(0, b.x[0]! - x / 200, x / 200 - b.x[1]!), Math.max(0, b.z[0]! - y / 200, y / 200 - b.z[1]!));
+    assert.ok(away > 0.2, `${b.id} steht ${away.toFixed(2)} m neben ${x.toFixed()}/${y.toFixed()}`);
+  }
+}
 
 test("FA-E-32 Im Salon gibt es kein Gold: Kein Modell benutzt Gold, Messing oder Kupfer", () => {
   const reports = readdirSync(new URL("../../assets-out/", import.meta.url)).filter((name) => /^anwesen-.*\.report\.json$/.test(name)).map((name) => read(`assets-out/${name}`));
@@ -34,10 +44,19 @@ test("FA-E-32 Hinter jedem Vorhang steht ein Fenster, das er bis auf eine schmal
 
 test("FA-E-71 Alle Laufziele und die Plätze der Figuren sind frei von Möbeln", () => {
   const spots = [...Object.values(room.hotspots as Record<string, { walkTo: { x: number; y: number } }>).map((h) => h.walkTo), ...room.characters.flatMap((c: { walkTo?: { x: number; y: number } }) => (c.walkTo ? [c.walkTo] : [])), room.spawns.start, { x: room.onEnter[0].then.find((e: { type: string }) => e.type === "walkTo").x, y: 985 }];
-  const low = assets.filter((a) => a.id !== "anwesen-fassade").flatMap((a) => (a.grey ?? []).map((g) => ({ id: a.id, ...footprint(a, g) }))).filter((b) => b.low < 1.8);
-  for (const { x, y } of spots) for (const b of low) {
-    const away = Math.hypot(Math.max(0, b.x[0]! - x / 200, x / 200 - b.x[1]!), Math.max(0, b.z[0]! - y / 200, y / 200 - b.z[1]!));
-    assert.ok(away > 0.2, `${b.id} steht ${away.toFixed(2)} m neben ${x}/${y}`);
+  for (const { x, y } of spots) assertFree(x, y);
+});
+
+test("FA-E-71 Der Weg von der Tür zum Platz am Tisch ist frei von Möbeln, und zurück auch", () => {
+  const seat = room.onEnter[0].then.find((e: { type: string }) => e.type === "walkTo"), door = room.hotspots["hotspot-tuer"].walkTo;
+  for (const [from, to] of [[room.spawns.start, seat], [seat, door]]) {
+    const way = findPath(room.walkable, [from.x, from.y], [to.x, to.y]);
+    assert.ok(way.ok, `Kein Weg von ${from.x}/${from.y} nach ${to.x}/${to.y}`);
+    // Alle 5 cm ein Punkt
+    way.path.slice(1).forEach(([x, y], i) => {
+      const [ax, ay] = way.path[i]!, steps = Math.ceil(Math.hypot(x - ax, y - ay) / 10);
+      for (let k = 0; k <= steps; k++) assertFree(ax + ((x - ax) * k) / steps, ay + ((y - ay) * k) / steps);
+    });
   }
 });
 
