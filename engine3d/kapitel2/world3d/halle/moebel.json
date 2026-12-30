@@ -12,5 +12,12 @@
         { "do": "pose", "motion": "kellertuer-spalt" }
       ]
     }
+  },
+  "signals": {
+    "abend-flammen": { "when": { "flag": "zeit.s4w6" }, "drives": [{ "do": "show", "node": "part:halle-flammen" }] },
+    "brief-salus": {
+      "when": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "rettung.salus" } }] },
+      "drives": [{ "do": "show", "node": "part:halle-brief-salus" }]
+    }
   }
 }

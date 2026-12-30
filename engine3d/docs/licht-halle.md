@@ -42,6 +42,13 @@ Kapitel 3 setzt `tag`, `abend`, `nacht` und `nacht-luft` unter [`inheritedSignal
 - **Der Gang hinter der Treppe** gehört zu `halle-treppe`, die Hülle hat dort nur ein Loch. Er wird nach oben dunkler gemalt, denn eine eigene Lampe hat er nicht.
 - `src/world/halleMoebel.test.ts` prüft beides an den gebauten Möbeln, dazu die freien Wege.
 
+## Lampen, Posttisch, Bank und Vordergrund
+
+- **Lampen:** Jede Lampe ist um ihre Flamme gebaut. Die Orte stehen in `halle-lampen/measures.ts` und müssen zu `tuerlampe`, `lampenschein`, `leuchter-1` und `leuchter-2` in `lights.json` passen, ein Test vergleicht sie. Tank und Brenner der Türlampe werfen keinen Schatten, er läge sonst groß auf der Schwelle.
+- **Flammen** zeigt das Signal `abend-flammen` in `moebel.json`, mit derselben Bedingung wie das Signal `abend` in `licht.json`. Wer den Abend in einem anderen Kapitel neu setzt, setzt beide.
+- **Posttisch:** Aus der Standardkamera sieht man seine Schmalseite, deshalb hängt auch dort Papier. Weißes Papier ist Kalk auf `stein` (`white` in `halle-posttisch/mail.ts`), denn `papier` wird im Dunkeln braun. Der Brief an Salus ist das Teil `halle-brief-salus` und liegt nur da, solange der Klicktext ihn nennt.
+- **Vordergrund:** Die beiden Pfeiler reichen 0,76 m in den Raum. Schmaler lägen sie immer außerhalb des Bilds. Zu sehen sind sie nur, wenn Vita ganz links oder ganz rechts steht.
+
 ## Fallen
 
 - **Alle Stände der Sonne brauchen denselben Abstand zwischen `position` und `target`,** hier 12,5 m. `src/features/light/stands.ts` stellt jeden Stand in den Abstand des ersten. Sonst schneidet die Schattenkarte Schattenwerfer weg, und Licht läuft über den Boden. Das gilt für jeden Raum mit mehreren Ständen.
