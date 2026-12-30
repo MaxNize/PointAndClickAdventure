@@ -51,6 +51,30 @@ Rezepte in `src/materials/recipes-halls.ts`. Proben an echten Formen: `npm run s
 | `wasser` | ohne Wirkung | – | **Schaum**, etwa am Aufschlag und am Rand | Durchsichtig ohne Brechung. Läuft von selbst entlang −Y: Bögen als flaches `tube`. Tempo in `mesh.userData.flow` (Vorgabe 1,1, stehendes Becken 0,16). Höchstens drei Flächen hintereinander |
 | `himmel` | Horizont / Mitte / Zenit: Verlauf immer malen, erst alles `tone: -1`, dann `tone: 1` mit `where` nach Höhe | – | – | Unbeleuchtet, von selbst Schleierwolken, nachts Sterne. `mesh.userData.night`: 0 Abend (Vorgabe), 1 Nacht, dazwischen blendet es. `userData.glow` ist die Helligkeit |
 
+### Schlamm
+
+Ein eigenes Material braucht er nicht (Vorlage: `assets-src/kellerraum-becken`). `muddy` in `mud.ts` malt `stahl-blank` dunkelgrau und mit etwas Schmutz, der Glanz macht ihn nass. Er leuchtet nicht, ein Test prüft das.
+
+- **Ränder:** `layer` in `block.ts` legt ihn als dünne Schicht auf eine Fläche. Außerhalb taucht sie steil ein, deshalb bekommt der Rand keine Stufen.
+- **Pegel:** Er sinkt über ineinanderliegende `pivot:`, jedes um eine Stufe. So bewegt ein Signal je Stufe genau ein Gelenk.
+- **Kalkränder** und andere feine waagerechte Linien brauchen waagerechte Reihen im Netz. Laufen die Reihen schräg, zerfällt die Linie in Striche.
+
+### Kalk
+
+Alle Töne gekalkter Räume stehen in `KALK` in `assets-src/kit/kalk.ts` und nirgends sonst. Wer sie ändert, baut die Modelle neu und backt danach alle Räume, die sie benutzen.
+
+- `cladding` baut eine Wand als gleichmäßiges Netz mit Feldern von 25 cm. Nur wo Kalk abgeplatzt ist (`flakes`), wird das Netz fein, dahinter liegen Ziegel. Ein `plaster` mit Löchern über eine ganze Wand ergibt lange, dünne Dreiecke und fast dreimal so viele.
+- `limewash` bemalt sie: wolkig, in den Ecken dunkel, unten nass. `fresh` nimmt eine Stelle aus, die glatt und hell bleiben soll.
+- Pfeiler aus `stein` bekommen höchstens 0,1 `dirt`. Darüber wird der Kalkrand auf den kleinen Quadern zu einem Tupfenmuster.
+- **Kalkfahnen** sind ein eigenes Modell aus flachen Läufern (`kellerraum-kalk`), denn das Netz der Wand ist dafür zu grob. Es ruft `uneven` mit Länge und Saat der Wand auf und folgt so ihren Beulen.
+
+### Flecken im Belag auf großem Glas
+
+Ein Fleck von wenigen Zentimetern braucht dichte Ecken, die ganze Glaswand nicht (Vorlage: `assets-src/kellerraum-zylinder`). `blot` in `film.ts` legt ihn als eigenes feines Netz knapp hinter die Wand, nur so weit, wie er reicht.
+
+- **Zwei Lagen:** Eine Lage Belag deckt höchstens rund ein Viertel. Soll der Fleck auf Abstand zu sehen sein, liegt dahinter eine zweite.
+- **Gemalt wird nach der Lage der Ecke,** nicht nach ihrer Nummer: Beim Glätten der Kanten entstehen neue Ecken.
+
 ### `bild`: gemalte Farbe ohne Raumlicht
 
 **Bei `bild` bedeutet `COLOR_0` etwas anderes als überall sonst:** RGB ist die sichtbare Farbe selbst, als sRGB-Bytes wie in `#e0a84f`, und A der Anteil der Umgebungsverdeckung (1 ganz, 0 gar nicht). Verdeckung, Abnutzung, Schmutz und Tönung gibt es dort nicht.

@@ -9,6 +9,8 @@ import { wrapAngle } from "../../world/follow.ts";
 import { actorKey } from "./scenes/plays/figure.ts";
 
 export type CatchUp = {
+  /** Kam die Spielfigur seit dem letzten Bild im selben Raum neu an (`changeRoom` in den Raum, der zu sehen ist)? */
+  readonly back: boolean;
   /**
    * Muss das Bild jetzt ans Ziel, auch wenn die Kamera dafür nicht springt? Dann steht auch die Folgekamera sofort am neuen Platz, statt
    * hinzugleiten. Das gilt auch, wenn die Sequenz ohne eigenes Bild in denselben Raum zurückführt. Einmal je Bild, vor `update`.
@@ -64,6 +66,7 @@ export function createCatchUp({ host, stage, events, camera }: Pick<WorldContext
     events.on("transit", ({ phase, passage }) => { riding = phase !== "end"; veiled = riding && passage !== undefined; beyond ||= phase === "threshold" && veiled; }),
   ];
   return {
+    get back() { return back; },
     due: () => skipped && !veiled && (own || back),
     update(cut) {
       const now = skipped && (cut || beyond);
