@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-tuer-auf": {
+      "when": { "any": [{ "flag": "k2.w19.tuer-auf" }, { "flag": "szene.s4w19-gutta-geht.auf" }] },
+      "drives": [{ "do": "sound", "sound": "gangtuer-auf" }]
+    },
+    "klang-tuer-zu": {
+      "when": { "flag": "k2.w19.allein" },
+      "drives": [{ "do": "sound", "sound": "gangtuer-zu" }, { "do": "sound", "sound": "schritte-gang" }]
+    },
+    "klang-liste": { "when": { "flag": "k2.w19.liste" }, "drives": [{ "do": "sound", "sound": "liste" }] },
+    "klang-zettel": { "when": { "flag": "k2.w19.zettel" }, "drives": [{ "do": "sound", "sound": "zettel" }] },
+    "klang-buch": { "when": { "flag": "k2.w19.buch" }, "drives": [{ "do": "sound", "sound": "buch" }] },
+    "klang-feder": { "when": { "flag": "szene.s4w19-schatten.feder" }, "drives": [{ "do": "sound", "sound": "feder" }] },
+    "klang-schatten": { "when": { "flag": "k2.w19.gebetstag" }, "drives": [{ "do": "sound", "sound": "schuhe" }] }
+  },
+  "sounds": {
+    "hall": { "sound": "hall-holzraum", "gain": 0.14 },
+    "boden": { "sound": "boden-dielen", "gain": 0.42 },
+    "raumton": { "sound": "raumton-zimmer", "gain": 0.7 },
+    "gang": { "sound": "raumton-gang", "node": "hotspot:hotspot-tuer", "gain": 0.4 },
+    "siegelkerze": { "sound": "lampe-brennt", "node": "pivot:siegelkerze-flamme", "gain": 0.3 },
+    "gangtuer-auf": { "sound": "zimmertuer-auf", "node": "hotspot:hotspot-tuer", "gain": 0.6 },
+    "gangtuer-zu": { "sound": "zimmertuer-zu", "node": "hotspot:hotspot-tuer", "gain": 0.6 },
+    "schritte-gang": { "sound": "schritte-vor-tuer", "node": "hotspot:hotspot-tuer", "gain": 0.4 },
+    "schuhe": { "sound": "balken-setzt-sich", "node": "hotspot:hotspot-tuer", "gain": 0.6 },
+    "feder": { "sound": "feder-schreibt", "node": "hotspot:hotspot-pult", "gain": 0.8 },
+    "liste": { "sound": "buch-blatt", "node": "hotspot:hotspot-pult", "gain": 0.5 },
+    "zettel": { "sound": "buch-blatt", "node": "hotspot:hotspot-pult", "gain": 0.4 },
+    "buch": { "sound": "buch-zu", "node": "hotspot:hotspot-pult", "gain": 0.45 },
+    "tuer-auf": { "sound": "zimmertuer-auf", "gain": 0.4 },
+    "tuer-zu": { "sound": "zimmertuer-zu", "gain": 0.4 }
+  }
+}

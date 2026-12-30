@@ -16,6 +16,9 @@ const now = (...flags: string[]) => paletteNow(rules, { flags: new Set(flags), i
 const begun = (...chapters: number[]) => chapters.map((n) => `kapitel${n}.begonnen`);
 /** Diesen Raum gibt es nur in Kapitel 3. Was dort gemalt ist, steht schon in den Tönen von Rubedo (`assets-src/platz-abend-himmel/tones.ts`). */
 const ONLY_HERE = "platz-abend";
+/** Räume ohne gemalte Aussicht. Versteck und Labor haben kein Fenster, der Ausgang keines nach draußen, die Halle Milchglas.
+ * Die Aussicht im Büro ist gebaut und färbt sich über ihre Lampen. */
+const UNPAINTED = ["druckerei", "kellerraum", "buero", "rampe", "halle"];
 const times = (a: Rgb, b: Rgb) => a.map((v, i) => v * b[i]!) as unknown as Rgb;
 
 test("FA-E-55: In Kapitel 3 gilt überall Rubedo, auch mit den Zeitflags, die von früher übrig sind, in den Kapiteln davor nie", () => {
@@ -64,14 +67,7 @@ test("FA-E-55: Auf allen Wegen durch Kapitel 3 steht hinter jedem Fenster eine k
     const parts = seen.get(room) ?? seen.set(room, new Set()).get(room)!;
     for (const [node, shown] of drives.shown) if (shown > 0 && versions(room, node).length) parts.add(node);
   });
-  // Das Versteck liegt im Keller und hat kein Fenster
-  assert.equal(seen.get("druckerei")?.size, 0);
-  seen.delete("druckerei");
-  // Das Labor liegt im Keller und hat kein Fenster
-  assert.equal(seen.get("kellerraum")?.size, 0);
-  seen.delete("kellerraum");
-  // Der Ausgang hat kein Fenster nach draußen, die Halle Milchglas: Dort ist nichts gemalt.
-  for (const room of ["rampe", "halle"]) { assert.deepEqual([...(seen.get(room) ?? ["fehlt"])], [], room); seen.delete(room); }
+  for (const room of UNPAINTED) { assert.deepEqual([...(seen.get(room) ?? ["fehlt"])], [], room); seen.delete(room); }
   assert.deepEqual([...seen.keys()].sort(), ["korridor", ONLY_HERE, "zimmer"], "Ein weiterer Raum mit Farbwelt: Hat seine Aussicht eine Fassung?");
   for (const [room, parts] of seen) {
     if (room === ONLY_HERE) { assert.equal(parts.size, 0, "Der Abendplatz ist gleich in Kupfer gemalt und braucht keine Fassung"); continue; }

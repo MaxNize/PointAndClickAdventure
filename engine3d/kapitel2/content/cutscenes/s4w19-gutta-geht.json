@@ -4,6 +4,6 @@
   "steps": [
     { "type": "walkTo", "x": 200, "y": 790, "character": "cognitio-gutta-professor" },
     { "type": "setFlag", "flag": "k2.w19.allein" },
-    { "type": "wait", "ms": 900 }
+    { "type": "wait", "ms": 2600 }
   ]
 }

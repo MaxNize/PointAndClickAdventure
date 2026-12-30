@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-abend": {
+      "when": { "flag": "zeit.s5w10" },
+      "drives": [{ "do": "sound", "sound": "abendwind" }, { "do": "sound", "sound": "pultlampe-brennt" }]
+    }
+  },
+  "sounds": {
+    "abendwind": { "sound": "fenster-abend", "node": "hotspot:hotspot-fenster", "gain": 0.35 },
+    "pultlampe-brennt": { "sound": "lampe-brennt", "node": "part:pultlampe-brennt", "gain": 0.5 }
+  }
+}
