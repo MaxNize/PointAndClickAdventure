@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-losung",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "zweite-wache-am-incendium", "text": "Na?" }],
+      "options": [
+        {
+          "id": "ernte",
+          "text": "Er bat um eine Ernte.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r05.falsch" }],
+          "end": true
+        },
+        { "id": "feld", "text": "Das Feuer fand sein Feld.", "end": true },
+        {
+          "id": "welt",
+          "text": "Und bekam die ganze Welt.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r05.falsch" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

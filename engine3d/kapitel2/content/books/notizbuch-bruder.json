@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "notizbuch-bruder",
+  "title": "Notizbuch von Sonorum Penna",
+  "start": "3",
+  "pages": [
+    { "label": "3", "text": "„Heute wieder der Beste. Der Splitter war warm. Ich habe den ganzen Weg gesummt.“" },
+    {
+      "label": "41",
+      "text": "„Ich habe das Lied zu Ende geschrieben. Es ist gut, glaube ich. Ich merke es nicht mehr.“"
+    },
+    {
+      "label": "42",
+      "text": "Exustus\nSag, kannst du ein Geheimnis wahren?\nIch hab mich selbst im Glanz verloren\nund such in jedem goldnen Wort\ndas Feuer, das ich einst beschworen."
+    },
+    {
+      "label": "58",
+      "text": "„Die Wächter reden, wenn sie glauben, allein zu sein. Ich gehe heute Nacht noch einmal hin. Vielleicht kommt es zurück.“"
+    }
+  ]
+}

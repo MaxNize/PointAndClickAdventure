@@ -5,7 +5,6 @@
     { "type": "say", "text": "Auf bald, Vita.", "speaker": "ordo-cera-kommunikator" },
     { "type": "walkTo", "character": "ordo-cera-kommunikator", "x": 1720, "y": 1130 },
     { "type": "setFlag", "flag": "k2.r03.vorbei" },
-    { "type": "resetCounter", "counter": "r03-runde" },
-    { "type": "clearFlag", "flag": "k2.w4.gutta-weg" }
+    { "type": "resetCounter", "counter": "r03-runde" }
   ]
 }

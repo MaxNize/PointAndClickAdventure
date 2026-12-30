@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "s5w1-danach",
+  "steps": [
+    { "type": "say", "text": "Unter dem Gedicht steht kein Name.", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Assentior Atramentum. Ein Name kann sterben. Ein Lied nicht.",
+      "speaker": "assentior-atramentum"
+    },
+    { "type": "setFlag", "flag": "k3.r02.geloest" },
+    {
+      "type": "say",
+      "text": "Die Herrscherin selbst. Und eine Zeugin, die am Tisch saß.",
+      "speaker": "assentior-atramentum"
+    },
+    {
+      "type": "say",
+      "text": "Das drucke ich nicht auf ein Flugblatt. Dafür brauche ich ein ganzes Buch.",
+      "speaker": "assentior-atramentum"
+    },
+    { "type": "say", "text": "Und dann hört das Beten auf?", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Dann wissen sie wenigstens, was sie da tun. Aufhören müssen sie selbst.",
+      "speaker": "assentior-atramentum"
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r02.beimnamen" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Pass auf dich auf. Ich weiß, das sagt man so. Ich sage es zum ersten Mal.",
+          "speaker": "assentior-atramentum"
+        }
+      ],
+      "else": [{ "type": "say", "text": "Passen Sie auf sich auf.", "speaker": "assentior-atramentum" }]
+    }
+  ]
+}

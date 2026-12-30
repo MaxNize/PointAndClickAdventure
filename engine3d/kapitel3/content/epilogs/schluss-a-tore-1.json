@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-a-tore-1",
+  "pictures": {
+    "tore": {
+      "figures": [
+        { "figure": "gefaehrt", "shades": [{ "as": "golden" }] },
+        { "figure": "frau-in-wolle", "shades": [{ "as": "golden" }] },
+        { "figure": "vita", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [{ "picture": "tore", "text": "„Alles, Mutter.“" }],
+  "after": []
+}

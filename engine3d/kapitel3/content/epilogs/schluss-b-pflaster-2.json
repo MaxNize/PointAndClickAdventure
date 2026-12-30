@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-pflaster-2",
+  "pictures": { "pflaster": { "figures": [{ "figure": "blatt", "shades": [{ "as": "filled" }] }] } },
+  "steps": [
+    { "picture": "pflaster", "text": "Auf dem Pflaster liegt ein Brief. Fünf Seiten, eine davon war einmal nass." }
+  ],
+  "after": []
+}

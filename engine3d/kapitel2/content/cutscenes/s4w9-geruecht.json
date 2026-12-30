@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w9-geruecht",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Es heißt schon, jemand hier ist „nicht mehr er selbst“. Sie sagen es wie einen Witz.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Dann suche ich, wer seit den Ferien anders ist." },
+    { "type": "setFlag", "flag": "k2.verdacht" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.regina" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Was würde er tun … Nein. Was würde ich tun?",
+          "speaker": "regina-aurum-zimmerpartnerin"
+        },
+        { "type": "say", "text": "Und? Was würdest du tun?" },
+        {
+          "type": "say",
+          "text": "Die Tür abschließen. Und dir Tee machen.",
+          "speaker": "regina-aurum-zimmerpartnerin"
+        }
+      ],
+      "else": [
+        { "type": "say", "text": "Was würde er …", "speaker": "regina-aurum-zimmerpartnerin" },
+        { "type": "wait", "ms": 800 },
+        { "type": "say", "text": "Regina?" },
+        { "type": "say", "text": "Nichts. Mir ist nur kalt.", "speaker": "regina-aurum-zimmerpartnerin" },
+        { "type": "say", "text": "Auf ihrem Nachttisch glänzt alles. Sogar der Löffel." }
+      ]
+    }
+  ]
+}

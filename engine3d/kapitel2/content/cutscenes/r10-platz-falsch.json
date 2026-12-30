@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-platz-falsch",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r10.daneben-2" },
+      "then": [{ "type": "say", "text": "Ich muss nicht das Richtige finden. Ich suche etwas, das nicht stimmt." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r10.daneben-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r10.daneben-2" },
+            { "type": "say", "text": "Auch nicht. Dünn sind hier viele." }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r10.daneben-1" },
+            { "type": "say", "text": "Nein. Da friert jemand ganz normal." }
+          ]
+        }
+      ]
+    }
+  ]
+}

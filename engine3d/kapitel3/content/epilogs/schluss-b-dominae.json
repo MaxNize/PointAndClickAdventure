@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-dominae",
+  "pictures": {
+    "arbeit": {
+      "figures": [
+        { "figure": "dominae", "shades": [{ "as": "filled" }] },
+        { "figure": "ding", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "arbeit", "text": "Dominae Feroces erzählt auf dem Gerüst einen Witz. Das Gerüst hält. Knapp." }
+  ],
+  "after": []
+}

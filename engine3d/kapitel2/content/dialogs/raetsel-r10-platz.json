@@ -4,54 +4,22 @@
   "start": "start",
   "nodes": {
     "start": {
-      "lines": [
-        { "speaker": "vita", "text": "Alle in denselben Mänteln, alle mit dem Rücken zu mir." },
-        { "speaker": "vita", "text": "Gesichter helfen mir sowieso nicht. Ich muss näher heran." }
-      ],
+      "lines": [{ "speaker": "vita", "text": "Stimmt hier etwas nicht?" }],
       "options": [
         {
-          "id": "richtig",
-          "text": "Trocken, dünn, einmal beschrieben. Papier.",
-          "effects": [{ "type": "setFlag", "flag": "k2.r10.geloest" }],
+          "id": "hier",
+          "text": "Hier ist es.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r10.hier" }],
           "end": true
         },
-        { "id": "falsch", "text": "Schwer, grau, wird langsam warm. Blei.", "next": "falsch" },
+        { "id": "weiter", "text": "Nein. Weiter.", "end": true },
         {
           "id": "splitter",
           "text": "Den Splitter nehmen.",
           "if": { "hasItem": "splitter" },
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r10.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r10.geloest" }
-          ],
+          "effects": [{ "type": "setFlag", "flag": "k2.splitter.jetzt" }],
           "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
-      ]
-    },
-    "falsch": {
-      "lines": [{ "speaker": "vita", "text": "Falsch. Weiter." }],
-      "options": [
-        {
-          "id": "richtig",
-          "text": "Trocken, dünn, einmal beschrieben. Papier.",
-          "effects": [{ "type": "setFlag", "flag": "k2.r10.geloest" }],
-          "end": true
-        },
-        { "id": "falsch", "text": "Schwer, grau, wird langsam warm. Blei.", "next": "falsch" },
-        {
-          "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r10.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r10.geloest" }
-          ],
-          "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+        }
       ]
     }
   }

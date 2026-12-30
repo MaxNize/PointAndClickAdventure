@@ -7,7 +7,7 @@
 | 0 | [Vorgaben aus dem Modul](vorgaben-modul.md) | Lieferumfang, Tabellenformat, Qualitätskriterien |
 | 1 | [Stakeholder und Rollen](voranalyse/01-stakeholder-und-rollen.md) | 6 Stakeholder, 2 Systemrollen, 6 Projektrollen mit Besetzung |
 | 2 | [Personas](voranalyse/02-personas.md) | 3 Proto-Personas mit Abdeckungsmatrix |
-| 3 | [Anforderungen](voranalyse/03-anforderungen.md) | 24 NF, 131 FA (Engine, Gegenstände, Entwicklungsmodus), 27 Prozess-Gates. Tabellen: [nicht-funktional](voranalyse/anforderungen/nicht-funktional.md), [Engine](voranalyse/anforderungen/engine.md), [Gegenstände](voranalyse/anforderungen/gegenstaende.md), [Entwicklungsmodus](voranalyse/anforderungen/entwicklungsmodus.md), [Prozess](voranalyse/anforderungen/prozess.md) |
+| 3 | [Anforderungen](voranalyse/03-anforderungen.md) | 24 NF, 133 FA (Engine, Gegenstände, Entwicklungsmodus), 28 Prozess-Gates. Tabellen: [nicht-funktional](voranalyse/anforderungen/nicht-funktional.md), [Engine](voranalyse/anforderungen/engine.md), [Gegenstände](voranalyse/anforderungen/gegenstaende.md), [Entwicklungsmodus](voranalyse/anforderungen/entwicklungsmodus.md), [Prozess](voranalyse/anforderungen/prozess.md) |
 | – | [Engine-Konzept](architektur/engine-konzept.md) | Architektur: Schichten, Befehle, Zeitmodell, Eingabe, dazu die [Zuordnung der Architektur-IDs](architektur/architektur-ids.md) |
 | – | [Gegenstände](creative/story/game/gegenstaende.md) | Creative-Vorgabe mit Begriffen und ID-Zuordnung |
 | – | [Artstyle](creative/guides/artstyle.md) | Scherenschnitt im Dämmerlicht: Palette, Regeln für Räume, Figuren, Gegenstände, Animationen (Entwurf) |
@@ -21,6 +21,7 @@
 | – | [Mit der Engine arbeiten](creative/guides/mit-der-engine-arbeiten.md) | Für Creative: Einrichten, Raum sichtbar machen, Inhalte mit Agenten-Skills schreiben, Fehler lesen |
 | – | [Anforderungsvorschläge](architektur/anforderungs-vorschlaege.md) | In den Katalog übernommen, zuletzt Raumteile (FA-E-23, FA-E-24). Keine offenen Vorschläge |
 | – | [Umsetzungsplan](architektur/umsetzungsplan.md) | Vorgeschlagene Reihenfolge der Erstimplementierung |
+| – | [Risiken](prozess/risiken.md) | Risiken mit Folge, Gegenmaßnahme und Verantwortung |
 | – | [Klassendiagramme](architektur/klassendiagramm-inhalte.md) | Typmodell als Mermaid: Inhaltsmodell, dazu [Laufzeit](architektur/klassendiagramm-laufzeit.md), [Effekte](architektur/klassendiagramm-effekte.md) und [Darstellung und Adapter](architektur/klassendiagramm-darstellung.md) |
 | – | [ER-Diagramm](architektur/er-diagramm-welt.md) | Datenmodell als Mermaid, Zielstand laut Asset-Vertrag: Welt, dazu [Ablauf und Spielstand](architektur/er-diagramm-ablauf.md) |
 

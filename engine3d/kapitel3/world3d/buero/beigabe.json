@@ -6,9 +6,23 @@
       "id": "buero-foerderung",
       "at": [600, 330],
       "elevation": 0.78,
-      "grey": [{ "box": [0.08, 0.06, 0.06], "at": [0, 0.03, 0], "part": "k3-foerderung", "color": "#ffb43c" }]
+      "grey": [
+        {
+          "box": [0.1, 0.08, 0.08],
+          "at": [0, 0.04, 0.1],
+          "hotspot": "hotspot-foerderung",
+          "part": "k3-foerderung",
+          "color": "#ffb43c"
+        },
+        { "box": [0.07, 0.02, 0.07], "at": [-0.55, 0.01, 0.15], "part": "k3-siegel", "color": "#8c2f2a" },
+        { "box": [0.07, 0.02, 0.07], "at": [-0.42, 0.01, 0.15], "part": "k3-siegel", "color": "#8c2f2a" },
+        { "box": [0.07, 0.02, 0.07], "at": [-0.29, 0.01, 0.15], "part": "k3-siegel", "color": "#8c2f2a" }
+      ]
     }
   ],
-  "hotspots": {},
-  "parts": { "k3-foerderung": { "drives": [{ "do": "show", "node": "part:k3-foerderung" }] } }
+  "hotspots": { "hotspot-foerderung": { "node": "hotspot:hotspot-foerderung" } },
+  "parts": {
+    "k3-foerderung": { "drives": [{ "do": "show", "node": "part:k3-foerderung" }] },
+    "k3-siegel": { "drives": [{ "do": "show", "node": "part:k3-siegel" }] }
+  }
 }

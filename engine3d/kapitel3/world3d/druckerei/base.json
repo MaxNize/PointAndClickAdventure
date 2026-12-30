@@ -51,6 +51,14 @@
       "id": "druckerei-tuer",
       "at": [60, 760],
       "grey": [{ "box": [0.12, 2.3, 1.1], "at": [0, 1.15, 0], "hotspot": "hotspot-tuer", "color": "#5a4632" }]
+    },
+    {
+      "id": "druckerei-leute",
+      "at": [370, 340],
+      "grey": [
+        { "box": [0.46, 1.72, 0.3], "at": [-0.32, 0.86, 0], "hotspot": "hotspot-leute", "color": "#1d1d24" },
+        { "box": [0.42, 1.6, 0.3], "at": [0.3, 0.8, 0.1], "hotspot": "hotspot-leute", "color": "#22222a" }
+      ]
     }
   ],
   "hotspots": {
@@ -58,7 +66,8 @@
     "hotspot-wand": { "node": "hotspot:hotspot-wand" },
     "hotspot-laterne": { "node": "hotspot:hotspot-laterne" },
     "hotspot-brief": { "node": "hotspot:hotspot-brief" },
-    "hotspot-tuer": { "node": "hotspot:hotspot-tuer" }
+    "hotspot-tuer": { "node": "hotspot:hotspot-tuer" },
+    "hotspot-leute": { "node": "hotspot:hotspot-leute" }
   },
   "parts": { "brief": { "drives": [{ "do": "show", "node": "part:brief" }] } }
 }

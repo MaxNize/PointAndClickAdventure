@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "platz-abend",
+    "player": { "x": 500, "y": 1200, "facing": "right" },
+    "flags": [
+      "k3.abschied",
+      "k3.brief",
+      "k3.stufe.zwei",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "rettung.dominae",
+      "rettung.fall",
+      "rettung.honor",
+      "rettung.venia",
+      "tag.abend",
+      "zeit.s6w5"
+    ],
+    "inventory": [{ "item": "brief-der-eltern", "count": 1 }, { "item": "plakette", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "cognitio-gutta-professor", "verb": "talk" },
+    { "do": "choose", "option": "gefaess" },
+    { "do": "choose", "option": "b" },
+    { "do": "choose", "option": "lied" }
+  ],
+  "expect": { "flags": ["k3.wahl.b"], "without": ["k3.wahl.a"], "ended": true }
+}

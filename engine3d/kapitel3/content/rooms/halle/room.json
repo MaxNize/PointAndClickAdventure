@@ -2,51 +2,199 @@
   "schemaVersion": 1,
   "id": "halle",
   "parts": {
-    "k3-sockel": {
-      "visibleIf": { "all": [{ "flag": "kapitel3.begonnen" }, { "not": { "flag": "rettung.regina" } }] }
-    },
-    "k3-haufen": { "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] } }
+    "k3-sockel": { "visibleIf": { "all": [{ "flag": "kapitel3.begonnen" }, { "not": { "flag": "rettung.regina" } }] } },
+    "k3-lampe": { "visibleIf": { "all": [{ "not": { "flag": "rettung.regina" } }, { "flag": "k3.abschied" }] } },
+    "k3-mopp": { "visibleIf": { "flag": "zeit.s6w1" } },
+    "k3-glut": { "visibleIf": { "flag": "k3.w1.glut" } },
+    "k3-haufen": { "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] } },
+    "k3-spuren": { "visibleIf": { "flag": "zeit.s6w4" } }
   },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s5ferien" }, { "not": { "flag": "k3.halle.nacht" } }] },
+      "then": [{ "type": "setFlag", "flag": "k3.halle.nacht" }, { "type": "startCutscene", "cutscene": "s5f-halle" }]
+    },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s6w1" }, { "not": { "flag": "k3.halle.mopp" } }] },
+      "then": [
+        { "type": "setFlag", "flag": "k3.halle.mopp" },
+        { "type": "say", "text": "Der Mopp steht mitten in der Halle. Aufrecht, ohne jemanden." }
+      ]
+    }
+  ],
   "hotspots": {
-    "hotspot-statue": { "verbs": { "look": [{ "type": "say", "text": "Er steht noch genauso gerade." }] } },
+    "hotspot-statue": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "rettung.regina" },
+            "then": [{ "type": "say", "text": "Er steht noch genauso gerade." }],
+            "else": [{ "type": "say", "text": "Es sind jetzt zwei." }]
+          }
+        ],
+        "use": [{ "type": "say", "text": "Kalt. Gold ist immer kalt." }]
+      }
+    },
     "hotspot-flugblatt": {
       "verbs": { "look": [{ "type": "say", "text": "Dieselben vier Zeilen. Jemand hängt sie immer wieder auf." }] }
     },
-    "hotspot-bueste": {},
+    "hotspot-bueste": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.gespraech" },
+            "then": [{ "type": "say", "text": "Die Gründer, so groß wie Brote. Jetzt weiß ich, warum sie lächeln." }],
+            "else": [{ "type": "say", "text": "Der schweigt auch. Aber hinter ihn passt höchstens eine Maus." }]
+          }
+        ],
+        "use": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    },
     "hotspot-posttisch": {},
     "hotspot-sockel": {
       "name": "Statue",
-      "walkTo": { "x": 1130, "y": 330 },
+      "walkTo": { "x": 1540, "y": 330 },
       "facing": "back",
       "visibleIf": { "not": { "flag": "rettung.regina" } },
       "verbs": {
-        "look": [{ "type": "say", "text": "Es sind jetzt zwei." }],
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.halle.sockel" },
+            "then": [{ "type": "say", "text": "Sie hat etwas gestrickt. Davon hat sie mir nichts gesagt." }],
+            "else": [
+              { "type": "setFlag", "flag": "k3.halle.sockel" },
+              { "type": "say", "text": "„Regina Aurum. Heilig geworden. Replika.“" },
+              { "type": "say", "text": "Aus ihrer Tasche hängt ein Faden. Auch der ist aus Gold." }
+            ]
+          }
+        ],
         "use": [
           {
             "type": "if",
             "cond": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "k3.abschied" } }] },
             "then": [{ "type": "startDialog", "dialog": "s6w4-sockel" }],
-            "else": [{ "type": "say", "text": "Aus ihrer Tasche hängt ein Faden." }]
+            "else": [{ "type": "say", "text": "„Regina Aurum. Heilig geworden. Replika.“" }]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "k3.abschied" } }] },
+            "then": [{ "type": "startDialog", "dialog": "s6w4-sockel" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.abschied" },
+                "then": [{ "type": "say", "text": "Ich lasse dir das Licht an." }],
+                "else": [{ "type": "say", "text": "Du stehst neben ihm. Das wolltest du immer. … Nicht so." }]
+              }
+            ]
           }
         ]
       }
     },
     "hotspot-haufen": {
       "name": "Haufen",
-      "walkTo": { "x": 400, "y": 640 },
+      "walkTo": { "x": 300, "y": 640 },
       "facing": "back",
       "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] },
-      "verbs": { "look": [{ "type": "say", "text": "Schlamm, der noch warm ist. Und ein Schlüsselbund." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.halle.haufen" },
+            "then": [{ "type": "say", "text": "Ich hole den Mopp nicht. Irgendjemand muss das hier sehen." }],
+            "else": [
+              { "type": "setFlag", "flag": "k3.halle.haufen" },
+              { "type": "say", "text": "Auf den frisch gewischten Boden. Er hätte geschimpft. Der echte." }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-boden": {
+      "name": "Fußspuren",
+      "walkTo": { "x": 900, "y": 1080 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s6w4" },
+      "verbs": { "look": [{ "type": "say", "text": "Fußspuren. Seit zwei Wochen, und keiner macht sie weg." }] }
     },
     "hotspot-kellertuer": {
       "verbs": {
-        "look": [{ "type": "say", "text": "„Gesperrt.“ Das glaubt inzwischen keiner mehr." }],
-        "use": [{ "type": "say", "text": "Einfach durchgehen." }]
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [
+              { "type": "say", "text": "„Gesperrt.“ Heute Nacht ist nicht abgeschlossen. Jemand hat an mich gedacht." }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.w1.vorbei" },
+                "then": [{ "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." }],
+                "else": [{ "type": "say", "text": "Er steht direkt davor." }]
+              }
+            ]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [
+              { "type": "say", "text": "„Gesperrt.“ Heute Nacht ist nicht abgeschlossen. Jemand hat an mich gedacht." }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.w1.vorbei" },
+                "then": [{ "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." }],
+                "else": [{ "type": "say", "text": "Er steht direkt davor." }]
+              }
+            ]
+          }
+        ]
       },
-      "exit": { "if": { "flag": "zeit.s5ferien" }, "else": [{ "type": "say", "text": "Nicht jetzt." }] }
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [
+              { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k3.keller.nacht" } },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.keller.nacht" },
+                  { "type": "startCutscene", "cutscene": "s5f-keller" }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s6w1" }, { "not": { "flag": "k3.w1.vorbei" } }] },
+                "then": [{ "type": "say", "text": "Er steht direkt davor." }],
+                "else": [
+                  { "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." },
+                  { "type": "say", "text": "Aber nicht jetzt." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "hotspot-treppe": {
-      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinauf." }] },
+      "verbs": { "look": [{ "type": "say", "text": "Hinauf. Jede Stufe hat noch ihre Delle." }] },
       "exit": {
         "if": { "not": { "flag": "kapitel3.begonnen" } },
         "else": [
@@ -65,7 +213,21 @@
                   { "type": "startCutscene", "cutscene": "zeit-s6w4-nacht" },
                   { "type": "changeRoom", "room": "korridor", "spawn": "von-zimmer" }
                 ],
-                "else": [{ "type": "say", "text": "Erst das andere." }]
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "rettung.regina" } }] },
+                    "then": [{ "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "zeit.s5ferien" },
+                        "then": [{ "type": "say", "text": "Zum Lehrgang muss ich heute nicht." }],
+                        "else": [{ "type": "say", "text": "Erst das andere." }]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -76,14 +238,30 @@
   "characters": [
     {
       "character": "domus-lignum-hausmeister",
-      "x": 400,
+      "x": 300,
       "y": 520,
       "facing": "left",
-      "walkTo": { "x": 540, "y": 600 },
+      "walkTo": { "x": 440, "y": 600 },
       "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "not": { "flag": "k3.w1.vorbei" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Der Hausmeister. Er trifft das Schloss nicht." }],
         "talk": [{ "type": "startCutscene", "cutscene": "s6w1-halle" }]
+      }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 520,
+      "y": 700,
+      "facing": "right",
+      "walkTo": { "x": 680, "y": 760 },
+      "visibleIf": { "flag": "zeit.s6w4" },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Ein Umriss mit Speer, hier drinnen. Er steht genau da, wo er früher gewischt hat."
+          }
+        ]
       }
     }
   ]

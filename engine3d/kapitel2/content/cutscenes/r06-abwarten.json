@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-abwarten",
+  "steps": [
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] },
+    { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] }
+  ]
+}

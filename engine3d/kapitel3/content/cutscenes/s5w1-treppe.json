@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "s5w1-treppe",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r02.treppe" },
+    { "type": "wait", "ms": 300 },
+    { "type": "say", "text": "Nun? Hat er dich hinausgeworfen?", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Nein.", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Gut. Dann war wenigstens ein Brief von mir für etwas gut.",
+      "speaker": "cognitio-gutta-professor"
+    }
+  ]
+}

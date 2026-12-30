@@ -5,38 +5,25 @@
   "nodes": {
     "start": {
       "lines": [
-        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Heute hat er nicht gerüttelt." },
-        { "speaker": "vita", "text": "Sie soll nur nicht ganz zufallen." }
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Noch ein Abend? Oder … ich hab einen dabei. Es macht nicht mal ein Geräusch."
+        }
       ],
       "options": [
-        {
-          "id": "richtig",
-          "text": "Tinte, Wasserhahn, Glocke. Und dann der Keil.",
-          "effects": [
-            { "type": "setFlag", "flag": "k2.r06.eigen" },
-            { "type": "setFlag", "flag": "k2.r06.geloest" }
-          ],
-          "end": true
-        },
-        {
-          "id": "falsch",
-          "text": "Nur die Tinte verschütten.",
-          "effects": [{ "type": "setFlag", "flag": "k2.r06.misslungen" }],
-          "end": true
-        },
+        { "id": "abend", "text": "Noch ein Abend.", "next": "abend" },
         {
           "id": "splitter",
-          "text": "Den Splitter nehmen.",
-          "if": { "hasItem": "splitter" },
+          "text": "Gib her.",
           "effects": [
+            { "type": "addItem", "item": "splitter" },
             { "type": "setFlag", "flag": "k2.r06.splitter" },
-            { "type": "setFlag", "flag": "k2.splitter.jetzt" },
-            { "type": "setFlag", "flag": "k2.r06.geloest" }
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" }
           ],
           "end": true
-        },
-        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+        }
       ]
-    }
+    },
+    "abend": { "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Gut. Dann bringe ich Kekse mit." }] }
   }
 }

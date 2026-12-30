@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "dunkel": {
+      "when": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.licht" } }] },
+      "drives": [{ "do": "mood", "mood": "keller-dunkel", "ms": 900, "offMs": 900 }]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w1-schluss",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "k2.halle.gutta" },
+          { "flag": "k2.gedicht.gelesen" },
+          { "not": { "flag": "k2.halle.statue" } }
+        ]
+      },
+      "then": [
+        {
+          "type": "say",
+          "text": "Was würde er … Ich will wissen, was er gemacht hat, Vita. Zuletzt.",
+          "speaker": "regina-aurum-zimmerpartnerin"
+        },
+        { "type": "setFlag", "flag": "k2.halle.statue" }
+      ]
+    }
+  ]
+}

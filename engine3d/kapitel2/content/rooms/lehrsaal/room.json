@@ -438,7 +438,10 @@
               {
                 "type": "if",
                 "cond": { "all": [{ "flag": "zeit.s3w20" }, { "flag": "k2.s3.noten" }] },
-                "then": [{ "type": "changeRoom", "room": "anwesen", "spawn": "start" }],
+                "then": [
+                  { "type": "setFlag", "flag": "k2.anwesen.fahrt" },
+                  { "type": "changeRoom", "room": "anwesen", "spawn": "start" }
+                ],
                 "else": [
                   {
                     "type": "if",
@@ -589,7 +592,7 @@
       "y": 250,
       "facing": "left",
       "walkTo": { "x": 1780, "y": 330 },
-      "visibleIf": { "all": [{ "flag": "zeit.s3w20" }, { "flag": "k2.s3.einladung" }] },
+      "visibleIf": { "all": [{ "flag": "k2.s3.einladung" }, { "not": { "flag": "k2.anwesen.fahrt" } }, { "flag": "zeit.s3w20" }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Kupfer und Tinte. Er hat den Mantel schon an." }],
         "talk": [{ "type": "say", "text": "Mantel an, Vita.", "speaker": "cognitio-gutta-professor" }]
@@ -601,7 +604,7 @@
       "y": 400,
       "facing": "left",
       "walkTo": { "x": 1850, "y": 430 },
-      "visibleIf": { "all": [{ "flag": "zeit.s3w20" }, { "flag": "k2.s3.einladung" }] },
+      "visibleIf": { "all": [{ "flag": "k2.s3.einladung" }, { "not": { "flag": "k2.anwesen.fahrt" } }, { "flag": "zeit.s3w20" }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Siegelwachs. Er lächelt schon, bevor er mich sieht." }],
         "talk": [

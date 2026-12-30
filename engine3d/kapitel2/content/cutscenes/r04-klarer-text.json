@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-klarer-text",
+  "steps": [
+    { "type": "removeItem", "item": "klaerwasser" },
+    { "type": "say", "text": "Der Glanz läuft in Tropfen vom Papier." },
+    { "type": "wait", "ms": 500 },
+    { "type": "setFlag", "flag": "k2.r04.klar" },
+    { "type": "say", "text": "Darunter steht noch etwas. Einmal hoch, einmal tief, kreuz und quer." },
+    {
+      "type": "say",
+      "text": "So hat er Lieder aufgeschrieben. Ohne Linien. Nur für sich.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Warte. Das hier kenne ich.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "startCutscene", "cutscene": "r04-summen" },
+    {
+      "type": "say",
+      "text": "Weiter geht es nicht. Das Ende hat er mir nie vorgesummt.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    }
+  ]
+}

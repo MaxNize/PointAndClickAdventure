@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "zimmer",
+    "player": { "x": 300, "y": 350, "facing": "right" },
+    "flags": ["kapitel1.begonnen", "zeit.s3w1", "kapitel2.begonnen"],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "verlaufe" },
+    { "do": "choose", "option": "erst-du" },
+    { "do": "choose", "option": "muede" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" }
+  ],
+  "expect": {
+    "flags": ["k2.w1.erzaehlt", "zeit.s3w1"]
+  }
+}
