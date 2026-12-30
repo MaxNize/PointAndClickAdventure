@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "tag": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.nacht" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+            { "all": [{ "flag": "zeit.s4w11" }, { "not": { "flag": "zeit.s3w4" } }] }
+          ]
+        }
+      },
+      "drives": [
+        { "do": "show", "node": "part:aussicht-tag" },
+        { "do": "light", "light": "sonne", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "himmel-1", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "himmel-2", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "himmel-3", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "fleck-1", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "fleck-2", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "fleck-3", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "bettschein", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "tuerschein", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "saum-fenster", "ms": 1500, "offMs": 1500 }
+      ]
+    },
+    "vorhang-offen": {
+      "when": { "not": { "all": [{ "flag": "zeit.s4w11" }, { "not": { "flag": "zeit.s3w4" } }] } },
+      "drives": [{ "do": "show", "node": "part:vorhang-offen" }]
+    },
+    "nacht": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.nacht" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+      "drives": [
+        { "do": "show", "node": "part:aussicht-nacht" },
+        { "do": "show", "node": "part:liegende" },
+        { "do": "light", "light": "mond", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "nachtluft", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "nachtfenster-1", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "nachtfenster-2", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "nachtfenster-3", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "glimmschein-1", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "glimmschein-2", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "glimmschein-3", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "saum-mond", "ms": 1500, "offMs": 1500 }
+      ]
+    },
+    "lampe": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s3w4" },
+          { "flag": "k2.w4.nacht" },
+          { "not": { "flag": "k2.r03.vorbei" } },
+          { "not": { "flag": "k2.r03.lampe" } }
+        ]
+      },
+      "drives": [
+        { "do": "light", "light": "lampenstrahl", "ms": 900, "offMs": 500 },
+        { "do": "light", "light": "lampenschein", "ms": 900, "offMs": 500 },
+        { "do": "light", "light": "lampenhof", "ms": 900, "offMs": 500 }
+      ]
+    },
+    "lampe-am-rand": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s3w4" },
+          { "flag": "k2.w4.nacht" },
+          { "not": { "flag": "k2.r03.vorbei" } },
+          { "flag": "k2.r03.lampe" }
+        ]
+      },
+      "drives": [{ "do": "light", "light": "lampe-weg", "ms": 700, "offMs": 500 }]
+    },
+    "verhangen": {
+      "when": { "all": [{ "flag": "zeit.s4w11" }, { "not": { "flag": "zeit.s3w4" } }] },
+      "drives": [
+        { "do": "show", "node": "part:vorhang-zu" },
+        { "do": "light", "light": "spaltsonne", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "tuch-1", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "tuch-2", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "tuch-3", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "spaltschein", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "saum-tuch", "ms": 1500, "offMs": 1500 }
+      ]
+    },
+    "schemel": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+      "drives": [{ "do": "show", "node": "part:lampe-runde" }]
+    }
+  }
+}
