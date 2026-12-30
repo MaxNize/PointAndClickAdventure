@@ -22,9 +22,11 @@ export default defineAsset({
       kit.part("heute-stein", stone(out.body), stone(hollow.wall), stone(rim(kit, out.at, hollow.at)), stone(ash(kit)),
         kit.hotspot("hotspot-stein", kit.place(kit.bevelBox(1.5, 1.95, 1.25, { bevel: 0 }), { at: [0, 0.98, 0] })),
         kit.marker("anchor", "stein-vorn", around(angleOf(SMOOTH.x), heightOf(SMOOTH.y), 1, 0), [0, 0, 1])),
-      kit.part("stein-1", lit(kit, thread, 0.03, "glut"), lit(kit, hollow.net(0.58, 0.0045, {}), 0.3, "glut")),
-      kit.part("stein-2", lit(kit, out.core(0.5, 3.6, every, {}), 1), lit(kit, hollow.net(0.95, 0.008, {}), 1)),
-      kit.part("stein-3", kit.mesh(kit.uv(out.core(0.5, 3.6, every, cold).done(), "wall"), "putz", { castShadow: false }), kit.mesh(kit.uv(hollow.net(0.95, 0.007, cold).done(), "wall"), "putz", { castShadow: false })),
+      // Die Fassungen blenden weich ineinander. Beim harten Schnitt der Ankunft sollen sie aber sofort weg sein, dafür liegen sie in einem Teil von „heute“.
+      kit.part("heute-risse",
+        kit.part("stein-1", lit(kit, thread, 0.03, "glut"), lit(kit, hollow.net(0.58, 0.0045, {}), 0.3, "glut")),
+        kit.part("stein-2", lit(kit, out.core(0.5, 3.6, every, {}), 1), lit(kit, hollow.net(0.95, 0.008, {}), 1)),
+        kit.part("stein-3", kit.mesh(kit.uv(out.core(0.5, 3.6, every, cold).done(), "wall"), "putz", { castShadow: false }), kit.mesh(kit.uv(hollow.net(0.95, 0.007, cold).done(), "wall"), "putz", { castShadow: false }))),
     );
   },
 });

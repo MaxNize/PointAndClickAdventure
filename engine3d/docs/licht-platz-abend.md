@@ -40,6 +40,7 @@ Die Stimmungen ändern nur Belichtung und Kontrast. Tönen dürfen sie nicht ([F
 Beim Betreten zeigt `s6w5-ankommen` 2,5 s lang den Platz, wie er früher war, aus derselben Kamera. Danach steht mit einem harten Schnitt der heutige da.
 
 - **Geschaltet über `k3.platz.frueher`:** Der Raumteil `frueher` zeigt `platz-abend-frueher`, `heute` alles, was es früher nicht gab (Stein, Scherben, Ring, Brüstung, Weg, Kleines). Modelle dafür tragen ihren Inhalt in einem Knoten `part:heute-…`. Neue Dinge am Abendplatz gehören auch dorthin.
+- **Der Schnitt ist hart:** Einträge bei `heute` haben kein `fadeMs`. Was sonst weich blendet, wie die Risse des Steins, liegt zusätzlich in einem Knoten `part:heute-…`.
 - **Die Sonne ist so lange aus,** denn der Stein stand vor ihr.
 - **Überspringen löscht das Flag auch.** Die Sequenz steht allein in `onEnter`: Ohne diesen einen Eintrag beginnt der Raum gleich heute.
 

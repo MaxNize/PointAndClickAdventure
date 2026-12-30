@@ -67,11 +67,13 @@ test("FA-E-32: Der Körper ist ein Teil, die drei Fassungen der Risse sind eigen
 });
 
 test("FA-E-86: Der Raum schaltet jedes Teil des Steins, in der Erinnerung ist nichts davon zu sehen", () => {
-  const { parts } = JSON.parse(fs.readFileSync(path.join(ROOT, "kapitel3/world3d/platz-abend/licht.json"), "utf8")) as { parts: Record<string, { drives: { do: string; node: string }[] }> };
+  const { parts } = JSON.parse(fs.readFileSync(path.join(ROOT, "kapitel3/world3d/platz-abend/licht.json"), "utf8")) as { parts: Record<string, { drives: { do: string; node: string; fadeMs?: number }[] }> };
   const shown = (id: string) => (parts[id]?.drives ?? []).filter((d) => d.do === "show").map((d) => d.node), nodes: string[] = [];
   root.traverse((o) => { if (o.name.startsWith("part:")) nodes.push(o.name); });
-  assert.deepEqual(nodes.sort(), ["part:heute-stein", "part:stein-1", "part:stein-2", "part:stein-3"]);
-  assert.ok(shown("heute").includes("part:heute-stein"));
+  assert.deepEqual(nodes.sort(), ["part:heute-risse", "part:heute-stein", "part:stein-1", "part:stein-2", "part:stein-3"]);
+  // Der Schnitt ist hart: Blendete hier etwas aus, stünde es noch mitten in der Erinnerung.
+  for (const node of ["part:heute-stein", "part:heute-risse"]) assert.ok(parts.heute!.drives.some((d) => d.node === node && d.do === "show" && !d.fadeMs), node);
+  for (const id of ["stein-1", "stein-2", "stein-3"]) assert.equal(root.getObjectByName(`part:${id}`)!.parent!.name, "part:heute-risse");
   for (const id of ["stein-1", "stein-2", "stein-3"]) assert.deepEqual(shown(id), [`part:${id}`]);
   // Außerhalb der Teile hängt nichts Sichtbares, das stehen bliebe.
   assert.ok(root.children.every((o) => o.name.startsWith("part:")), root.children.map((o) => o.name || o.type).join(", "));

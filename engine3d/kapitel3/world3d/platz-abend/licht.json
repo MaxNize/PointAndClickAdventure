@@ -8,6 +8,7 @@
     "heute": {
       "drives": [
         { "do": "show", "node": "part:heute-stein" },
+        { "do": "show", "node": "part:heute-risse" },
         { "do": "show", "node": "part:heute-bruestung" },
         { "do": "show", "node": "part:heute-weg" },
         { "do": "show", "node": "part:heute-kleines" }

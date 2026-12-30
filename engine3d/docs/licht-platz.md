@@ -57,7 +57,7 @@ Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen M
 |---|---|---|
 | `platz-abend-stadt` | ferne Stadt in vier Vierteln (`part:viertel-1` bis `-4`), ihre Fenster als eigene Netze (`part:lichter-1` bis `-4`), je Viertel ein `anchor:` | raumfest |
 | `platz-abend-huelle` | Boden: gesprungener Fels, Asche, Schollen des alten Pflasters, Senke um den Stein, Kante zum Krater. `hotspot-mulde` ist ein Klickkörper für Senke und Krater. Steht auch in der Erinnerung, deshalb ohne `part:heute-…` | raumfest |
-| `platz-abend-stein` | Rest des Incendiums, 2,1 m hoch, hohl, vorn rechts offen: Körper in `part:heute-stein`, Risse als `part:stein-1` (Rest Glut), `-2` (hell), `-3` (erkaltet), dazu `anchor:stein-vorn` | Ursprung Mitte am Boden |
+| `platz-abend-stein` | Rest des Incendiums, 2,1 m hoch, hohl, vorn rechts offen: Körper in `part:heute-stein`, Risse in `part:heute-risse` als `part:stein-1` (Rest Glut), `-2` (hell), `-3` (erkaltet), dazu `anchor:stein-vorn` | Ursprung Mitte am Boden |
 | `platz-abend-bruestung` | abgerutschtes Stück der alten Brüstung | Ursprung Mitte am Boden |
 | `platz-abend-weg` | vier Stufen und der Rest des Bogens | Ursprung Mitte am Boden |
 | `platz-abend-kleines` | zwei kalte Feuerschalen, Rest eines Geländers, Korb und Kerzenstummel | raumfest |
