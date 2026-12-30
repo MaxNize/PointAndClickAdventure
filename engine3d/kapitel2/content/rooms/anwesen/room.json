@@ -14,6 +14,7 @@
       "cond": { "not": { "flag": "k2.anwesen.begruesst" } },
       "then": [
         { "type": "startCutscene", "cutscene": "s3w20-fassade" },
+        { "type": "startCutscene", "cutscene": "s3w20-tafel" },
         { "type": "walkTo", "x": 1510, "y": 985 },
         { "type": "startDialog", "dialog": "s3w20-tisch" },
         { "type": "setFlag", "flag": "k2.anwesen.begruesst" }
@@ -71,7 +72,7 @@
       "name": "Tür",
       "walkTo": { "x": 190, "y": 1200 },
       "facing": "left",
-      "verbs": { "look": [{ "type": "say", "text": "Man steht hier nicht einfach auf. Er schon." }] },
+      "verbs": { "look": [{ "type": "say", "text": "Man geht hier nicht einfach. Er schon." }] },
       "exit": {
         "room": "zimmer",
         "spawn": "von-korridor",
@@ -86,7 +87,7 @@
               { "type": "startCutscene", "cutscene": "zeit-s4w1" },
               { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
             ],
-            "else": [{ "type": "say", "text": "Man steht hier nicht einfach auf. Er schon." }]
+            "else": [{ "type": "say", "text": "Man geht hier nicht einfach. Er schon." }]
           }
         ]
       }

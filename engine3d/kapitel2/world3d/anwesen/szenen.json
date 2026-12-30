@@ -16,6 +16,20 @@
       ],
       "back": 0
     },
+    "s3w20-tafel": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [3.3, 1.32, 3.6], "target": [9.05, 1.06, 3.9], "fov": 30 },
+            { "t": 5, "position": [4, 1.32, 3.6], "target": [9.05, 1.06, 3.9], "fov": 30 }
+          ]
+        }
+      ],
+      "back": 0
+    },
     "s3w20-gutta-geht": {
       "on": "cutscene",
       "marks": { "fort": { "when": { "flag": "k2.anwesen.gutta-fort" } } },
