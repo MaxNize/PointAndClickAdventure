@@ -1,6 +1,6 @@
 # Licht am Platz am Incendium
 
-Ergänzt [Licht und Bild](licht-und-bild.md) um den Platz aus Kapitel 1. **Der Stein macht seinen eigenen Abend:** Draußen ist heller, silberner Tag, aber der Stein steht vor der Sonne. Vor ihm ist es immer dämmrig und kalt, nur seine Risse glühen, und durch die Bögen des Rings leuchtet der Himmel.
+Ergänzt [Licht und Bild](licht-und-bild.md) um den Platz aus Kapitel 1 und 2. **Der Stein macht seinen eigenen Abend:** Draußen ist heller, silberner Tag, aber der Stein steht vor der Sonne. Vor ihm ist es immer dämmrig und kalt, nur seine Risse glühen, und durch die Bögen des Rings leuchtet der Himmel.
 
 ## Modelle
 
@@ -10,13 +10,14 @@ Maße, Joche, Sonne und Mond stehen in `assets-src/platz-huelle/plan.ts`, alle a
 |---|---|---|
 | `platz-huelle` | Boden, Klickkörper, Orte für Feuer und Atem | gebacken |
 | `platz-bruestung`, `platz-wachen` | Brüstung, Wachen, Feuerschalen | gebacken, die zwei fernen Wachen gemalt |
-| `platz-ring`, `platz-mulde` | Mauer aus einzelnen Quadern, Einschlagkrater mit Trümmern | gemalt, je eine Fassung für Tag und Nacht |
-| `platz-himmel` | Himmel als Rund und hinter jedem offenen Bogen der Flügel | gemalt, Tag und Nacht |
+| `platz-ring`, `platz-mulde` | Mauer aus einzelnen Quadern, Einschlagkrater mit Trümmern | gemalt, je eine Fassung für Tag und Nacht, der Tag auch in Gelb |
+| `platz-himmel` | Himmel als Rund und hinter jedem offenen Bogen der Flügel | gemalt, Tag und Nacht, der Tag auch in Gelb |
 | `platz-stein` | der Stein mit seinen Rissen | gemalt mit Korn (`bild-fels`). Fuß bis 13 m in zwei Fassungen, Glut und alles darüber nur **einmal** |
 | `platz-mondbogen` | Mauerstück mit zerbrochenem Bogen, nur für den Schatten | keins |
 
 - **Warum Ring, Mulde und Stein gemalt sind:** `npm run licht` legt Messpunkte im Abstand von 0,5 m über alles, was gebackenes Licht bekommt. Mit dem Stein wären das rund 1,7 Millionen, mit dem Ring 600.000. Ohne beide sind es 62.000, und der Entwurf dauert eine halbe Minute. **Gib dem Ring oder dem Stein deshalb nie ein Material, das Raumlicht annimmt.**
 - **Das Gemalte ist trotzdem gerechnet:** `platz-ring/daylight.ts` verfolgt beim Bau des Modells je Ecke 30 Strahlen und sammelt, was sie sieht: Himmel, Stein, Mauer, dazu Sonne, Feuer und Glut mit Schatten. Farben und Stärken stehen dort in `AIR`. Wer dort etwas ändert, baut nur das Modell neu.
+- **Der gelbe Tag von Kapitel 2** ist eine zweite Fassung derselben Netze (`days` in `platz-ring/versions.ts`), mit eigenem Himmel (`schwefel` in `AIR`). Die Fassung für den Prolog, die der [Vertrag](vertrag/farbwelten.md#aussicht-und-buntglas) verlangt, ist leer, denn den Platz gibt es dort nicht. Der Stein hat keine: Er steht im eigenen Schatten und bleibt Schiefer.
 - **Der Stein rechnet sein Licht beim Bau** (`platz-stein/light.ts`): Ein Raster der Höhen sagt je Ecke, wie viel Himmel sie sieht, am meisten von links oben. Große Flächen und Kanten stehen im Netz, das feine Korn im Material. Male dort kein feines Rauschen in die Ecken, es wird zu Schlieren.
 - **Der Fels am Fuß ist nachts dunkler, die Glut nicht.** `rock(p, night)` in `platz-stein/skin.ts` nimmt nachts nur das Himmelslicht zurück. Der Schein der Risse kommt danach dazu und ist Tag und Nacht gleich (`mulde.test.ts`).
 - **Die Mulde ist ein Einschlagkrater** (`platz-mulde/`): `ground.ts` gibt die Form (Rand, Wand in Stufen, Asche, aufgeworfene Erde), `debris.ts` die Trümmer von groß nach fein, `body.ts` bricht sie aus Körpern. Alles kippt von `HIT` weg. Die Farbe kommt aus `lightUp` mit eigener heller Himmelsstelle (`key`) und kurzer Reichweite der Glut (`reach`), sonst wird die Asche braun.
@@ -33,7 +34,7 @@ Maße, Joche, Sonne und Mond stehen in `assets-src/platz-huelle/plan.ts`, alle a
 
 ## Lampen
 
-Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`. Die Lampen stehen in Endfarbe, ohne Rolle.
+Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`, die Lampen stehen in Endfarbe. Die Schicht `tag` hat die Rolle `himmel` und wird in Kapitel 2 gelb, der Saum der Figuren die Rolle `dunst`. Tag ist in Kapitel 1 nur unter `albedo`, dort ändert sich also nichts. Nacht, Feuer und Glut haben keine Rolle.
 
 | Lampe | Schicht | Aufgabe |
 |---|---|---|

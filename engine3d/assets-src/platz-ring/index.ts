@@ -6,6 +6,7 @@ import type { Kit } from "../kit/types.ts";
 import { BACK, type Bay, clamp, EXIT, GATE, inBay, LEFT, RIGHT, TORCH } from "../platz-huelle/plan.ts";
 import { bay } from "./bay.ts";
 import { lightUp, solidOf } from "./daylight.ts";
+import { days } from "./versions.ts";
 import { opening } from "./opening.ts";
 import { type Frame, Masonry } from "./masonry.ts";
 
@@ -50,7 +51,7 @@ function passage(m: Masonry, roll: () => number): void {
 
 export default defineAsset({
   id: "platz-ring",
-  budget: { triangles: 160000, size: [58, 24, 41], tolerance: 6 },
+  budget: { triangles: 240000, size: [58, 24, 41], tolerance: 6 },
   build(kit) {
     kit.ambient(false);
     const flanks = new Masonry(), rear = new Masonry(), roll = kit.rng("tor");
@@ -60,7 +61,7 @@ export default defineAsset({
     exit(near, roll);
     const lit = all.map((g) => lightUp(g, solid, kit.noise, { albedo: [0.27, 0.275, 0.345] }));
     return kit.group(
-      kit.part("ring-tag", ...lit.map((g) => kit.mesh(g.tag, "bild", veil))), kit.part("ring-nacht", ...lit.map((g) => kit.mesh(g.nacht, "bild", veil))),
+      days(kit, "ring-tag", (hour) => lit.map((g) => kit.mesh(g[hour], "bild", veil))), kit.part("ring-nacht", ...lit.map((g) => kit.mesh(g.nacht, "bild", veil))),
       // Der Bogen neben der Brüstung steht nah bei der Kamera und nimmt das Licht des Raums an.
       kit.mesh(near.done(), "putz", veil),
     );

@@ -1,7 +1,11 @@
 // Farbwelt von Kapitel 2 (Citrinitas): Schwefelgelb mit schieferblauen Schatten, in denselben Räumen wie Kapitel 1.
 import assert from "node:assert/strict";
+import path from "node:path";
 import test from "node:test";
+import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
+import { playWay, readWays } from "../../tools/lib/ways.mjs";
+import { createRoomDrives } from "./drives.ts";
 import { loadGame } from "./loadGame.ts";
 import { composePalettes, factorOf, linearOf, paletteNow, PLASTER, type Rgb, type Role } from "./palettes.ts";
 
@@ -51,5 +55,42 @@ test("FA-E-55: Bibliothek und Professorenzimmer folgen der Farbwelt von Kapitel 
     const room = worlds.get(id)!, home = palettes.get(room.look!.palette!)!, used = new Set<Role>(["schatten", "dunst", ...Object.values(room.lights).flatMap((l) => (l as { role?: Role }).role ?? [])]);
     for (const time of times) for (const role of used) assert.deepEqual(factorOf(palettes.get(now(...begun(1), time)!)!, home, role), [1, 1, 1], `${id}, ${time}, ${role}`);
     assert.ok([...used].some((role) => factorOf(yellow, home, role)[0] > 1.5), id);
+  }
+});
+
+type State = { room: string; flags: string[] };
+/** Auf allen Wegen eines Kapitels: Farbwelt und eingeschaltete Lampen eines Raums, sooft jemand darin steht */
+function visits(chapter: "kapitel1" | "kapitel2", id: string) {
+  const game = loadGame(GAMES[chapter]!), known = composePalettes(game.world.files), out: { flags: Set<string>; palette: string; lit: string[]; shown(node: string): boolean }[] = [];
+  for (const { way } of readWays(path.join(ROOT, chapter, "wege"))) playWay(game, way, ({ room, flags }: State) => {
+    if (room !== id) return;
+    const state = { flags: new Set(flags), inventory: new Map<string, number>() }, drives = createRoomDrives(game.worlds.get(id)!, game.content.rooms.get(id)!.def);
+    drives.sync(state, { snap: true });
+    out.push({ flags: state.flags, palette: paletteNow(known.rules, state)!, lit: Object.keys(game.worlds.get(id)!.lights).filter((l) => drives.isOn("lights", l)), shown: (node) => (drives.shown.get(node) ?? 1) > 0 });
+  });
+  assert.ok(out.length > 0, `${chapter}: ${id}`);
+  return { room: game.worlds.get(id)!, palettes: known.palettes, out };
+}
+const roleOf = (lamp: unknown) => (lamp as { role?: Role }).role;
+
+test("FA-E-55: Lehrgang und Platz bleiben in Kapitel 1 unverändert: Was dort eine Rolle hat, leuchtet nur, solange ihr Faktor 1 ist", () => {
+  for (const id of ["lehrgang", "platz"]) {
+    const { room, palettes: known, out } = visits("kapitel1", id), home = known.get(room.look!.palette!)!;
+    for (const { palette, lit } of out) for (const name of lit) { const role = roleOf(room.lights[name]); if (role) assert.deepEqual(factorOf(known.get(palette)!, home, role), [1, 1, 1], `${id}, ${palette}, ${name}`); }
+  }
+});
+
+test("FA-E-55: In Kapitel 2 leuchtet das Tageslicht in Lehrgang und auf dem Platz gelb, außer am Abend von Woche 6. Hinter dem Fenster des Lehrgangs steht immer eine gemalte Aussicht", () => {
+  for (const [id, daylight] of [["lehrgang", ["sonne", "himmel-herbst"]], ["platz", ["himmel", "torlicht"]]] as const) {
+    const { room, out } = visits("kapitel2", id);
+    for (const { flags, palette, lit, shown: seen } of out) {
+      assert.equal(palette, "citrinitas");
+      if (id === "lehrgang" && flags.has("zeit.s4w6")) {
+        assert.ok(lit.includes("mond-sommer") && !lit.includes("sonne") && seen("part:aussicht-sommernacht"), "Mondnacht");
+        continue;
+      }
+      for (const name of daylight) { const [r, g, b] = shown("albedo", (room.lights[name] as { color: string }).color, roleOf(room.lights[name])!); assert.ok(lit.includes(name) && b < 0.6 * Math.min(r, g), `${id}, ${name}: ${r} ${g} ${b}`); }
+      if (id === "lehrgang") assert.ok(["part:aussicht-herbst", "part:aussicht-fruehling"].some(seen), "schwarzes Fenster");
+    }
   }
 });

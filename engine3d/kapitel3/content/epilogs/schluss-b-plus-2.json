@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "schluss-b-plus-2",
-  "pictures": { "umriss": { "figures": [{ "figure": "plus", "shades": [{ "as": "outline" }] }] } },
-  "steps": [{ "picture": "umriss", "text": "…" }],
-  "after": []
-}

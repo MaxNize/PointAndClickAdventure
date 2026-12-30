@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "schluss-b-semper-2",
-  "pictures": { "umriss": { "figures": [{ "figure": "semper", "shades": [{ "as": "outline" }] }] } },
-  "steps": [{ "picture": "umriss", "text": "…" }],
-  "after": []
-}

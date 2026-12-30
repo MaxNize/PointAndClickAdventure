@@ -52,6 +52,7 @@
     "hotspot-fackel-1": {
       "name": "Fackel",
       "walkTo": { "x": 440, "y": 620 },
+      "lookFromAfar": true,
       "facing": "right",
       "verbs": {
         "look": [
@@ -113,6 +114,7 @@
     "hotspot-fackel-2": {
       "name": "Fackel",
       "walkTo": { "x": 470, "y": 760 },
+      "lookFromAfar": true,
       "facing": "right",
       "verbs": {
         "look": [
@@ -174,6 +176,7 @@
     "hotspot-fackel-3": {
       "name": "Fackel",
       "walkTo": { "x": 1600, "y": 640 },
+      "lookFromAfar": true,
       "facing": "right",
       "verbs": {
         "look": [
@@ -235,6 +238,7 @@
     "hotspot-fackel-4": {
       "name": "Fackel",
       "walkTo": { "x": 1680, "y": 760 },
+      "lookFromAfar": true,
       "facing": "right",
       "verbs": {
         "look": [
@@ -296,6 +300,7 @@
     "hotspot-bogen-1": {
       "name": "Dunkler Bogen",
       "walkTo": { "x": 200, "y": 330 },
+      "lookFromAfar": true,
       "facing": "front",
       "verbs": {
         "look": [{ "type": "say", "text": "Zwischen den Bögen steht Dunkelheit. Genug für eine Person." }],
@@ -337,6 +342,7 @@
     "hotspot-bogen-3": {
       "name": "Dunkler Bogen",
       "walkTo": { "x": 1600, "y": 330 },
+      "lookFromAfar": true,
       "facing": "front",
       "verbs": {
         "look": [{ "type": "say", "text": "Zwischen den Bögen steht Dunkelheit. Genug für eine Person." }],
@@ -378,6 +384,7 @@
     "hotspot-posten-1": {
       "name": "Leerer Posten",
       "walkTo": { "x": 900, "y": 330 },
+      "lookFromAfar": true,
       "facing": "back",
       "visibleIf": {
         "all": [
@@ -392,11 +399,12 @@
           }
         ]
       },
-      "verbs": { "look": [{ "type": "say", "text": "Eine warme Stelle an der Wand, so breit wie ein Rücken." }] }
+      "verbs": { "look": [{ "type": "say", "text": "Der Stein ist dort blank gerieben, so breit wie ein Rücken." }] }
     },
     "hotspot-posten-2": {
       "name": "Leerer Posten",
       "walkTo": { "x": 2300, "y": 330 },
+      "lookFromAfar": true,
       "facing": "back",
       "visibleIf": {
         "all": [
@@ -411,11 +419,12 @@
           }
         ]
       },
-      "verbs": { "look": [{ "type": "say", "text": "Eine warme Stelle an der Wand, so breit wie ein Rücken." }] }
+      "verbs": { "look": [{ "type": "say", "text": "Der Stein ist dort blank gerieben, so breit wie ein Rücken." }] }
     },
     "hotspot-incendium": {
       "name": "Incendium",
       "walkTo": { "x": 440, "y": 400 },
+      "lookFromAfar": true,
       "facing": "back",
       "verbs": {
         "look": [{ "type": "say", "text": "Nachts glüht es in den Rissen. Mir ist warm, sogar von hier." }]
@@ -424,6 +433,7 @@
     "hotspot-luecke": {
       "name": "Dunkle Lücke",
       "walkTo": { "x": 2830, "y": 330 },
+      "lookFromAfar": true,
       "facing": "left",
       "verbs": {
         "look": [{ "type": "say", "text": "Zwischen zwei Fackeln ist es fast dunkel." }],
@@ -462,6 +472,7 @@
     "hotspot-ausgang": {
       "name": "Zurück ins Zimmer",
       "walkTo": { "x": 190, "y": 860 },
+      "lookFromAfar": true,
       "facing": "left",
       "verbs": { "look": [{ "type": "say", "text": "Der Weg zurück." }] },
       "exit": {
@@ -490,6 +501,7 @@
       "facing": "right",
       "visibleIf": { "flag": "zeit.s4w4" },
       "walkTo": { "x": 440, "y": 700 },
+      "lookFromAfar": true,
       "verbs": {
         "look": [{ "type": "say", "text": "Regina. Sie hält die Luft an." }],
         "talk": [
@@ -523,6 +535,7 @@
       "y": 520,
       "facing": "right",
       "walkTo": { "x": 440, "y": 620 },
+      "lookFromAfar": true,
       "visibleIf": { "flag": "k2.r05.erinnerung" },
       "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
     },
@@ -532,6 +545,7 @@
       "y": 520,
       "facing": "right",
       "walkTo": { "x": 2830, "y": 520 },
+      "lookFromAfar": true,
       "visibleIf": { "flag": "k2.r05.reden" },
       "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
     },
@@ -541,6 +555,7 @@
       "y": 440,
       "facing": "right",
       "walkTo": { "x": 470, "y": 560 },
+      "lookFromAfar": true,
       "visibleIf": { "all": [{ "flag": "zeit.s4w4" }, { "not": { "flag": "k2.r05.geloest" } }] },
       "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
     },
@@ -550,6 +565,7 @@
       "y": 520,
       "facing": "left",
       "walkTo": { "x": 440, "y": 620 },
+      "lookFromAfar": true,
       "visibleIf": { "flag": "k2.r05.erinnerung" },
       "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
     },
@@ -559,6 +575,7 @@
       "y": 520,
       "facing": "left",
       "walkTo": { "x": 2830, "y": 520 },
+      "lookFromAfar": true,
       "visibleIf": { "flag": "k2.r05.reden" },
       "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
     },
@@ -568,6 +585,7 @@
       "y": 440,
       "facing": "left",
       "walkTo": { "x": 1690, "y": 560 },
+      "lookFromAfar": true,
       "visibleIf": { "all": [{ "flag": "zeit.s4w4" }, { "not": { "flag": "k2.r05.geloest" } }] },
       "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
     }

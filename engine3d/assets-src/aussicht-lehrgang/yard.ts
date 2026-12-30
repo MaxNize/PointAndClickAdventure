@@ -48,7 +48,7 @@ function court(b: Brush, random: () => number): void {
   for (let i = 0; i < 240; i++) { const a = -20 + random() * 44, e = -4.4 - random() ** 1.6 * 15, w = 0.12 - e * 0.014, tone = b.snow ? mix(b.ground, b.white, random()) : mix(b.ground, random() < 0.5 ? b.rim : b.roof, 0.2 + random() * 0.5); p.shape([[a - w, e], [a, e - w * 0.3], [a + w, e], [a, e + w * 0.3]], 6.6, tone); }
 }
 /** Kronen im Hof: Schatten und Licht. Nur in Frühling und Sommernacht stehen dort Bäume voll, sonst sind sie zu kahl, um aufzufallen. */
-const CROWNS: Partial<Record<Hour, [Tone, Tone]>> = { fruehling: [[150, 146, 188], [246, 238, 248]], sommernacht: [[18, 24, 58], [66, 84, 150]] };
+const CROWNS: Partial<Record<Hour, [Tone, Tone]>> = { fruehling: [[150, 146, 188], [246, 238, 248]], sommernacht: [[18, 24, 58], [66, 84, 150]], schwefelbluete: [[160, 136, 118], [252, 240, 212]] };
 function orchard({ p, kit, roof }: Brush, shade: Tone, light: Tone): void {
   const random = kit.rng("obstbaeume"), puff = (a: number, e: number, r: number, near: number, tone: Tone) => p.shape(Array.from({ length: 11 }, (_, k): V2 => { const t = (k * 2 * Math.PI) / 11, wave = r * (0.86 + random() * 0.28); return [a + Math.cos(t) * wave, e + Math.sin(t) * wave * 0.86]; }), near, tone);
   for (const [a, foot, size] of [[-20, -4.6, 1], [-12.4, -5.6, 1.25], [1.6, -5, 1.1], [9.6, -6.2, 1.4], [18, -5, 1.1]] as const) {
