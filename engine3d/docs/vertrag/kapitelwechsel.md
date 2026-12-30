@@ -74,4 +74,6 @@ Der Übergang wirkt genau einmal. Ohne Sichern (`title=0`, `flags=` und die ande
 - **Zu sehen und zu hören** ist auf den Lösungswegen dasselbe wie im Einzelspiel und wie mit dem festen Anfang.
 - **Der Übergang selbst:** `src/app/saving/handOver.test.ts` prüft jede Zeile der Tabelle oben, `src/world/kapitelanfang.test.ts` alle Übergänge mit dem echten Inhalt.
 - **Titel:** `src/gesamt/gesamt.test.ts` vergleicht Code, Ladebilder und Karten mit denen der Einzelspiele.
+- **Im Browser:** `npm run e2e:uebergang -- --kapitel 0` (auch `1` und `2`) spielt das Ende eines Kapitels, wartet auf die Karte des nächsten, lädt im Vorspann neu und setzt fort. `--bilder <ordner>` und `--film <ordner>` nehmen es auf.
+- **Auslieferung:** `tools/auslieferung/auslieferung.test.mjs` sucht im Build des Prologs nach Texten, Namen und Karten aller späteren Kapitel.
 - **An jeder Ruhestelle** der vier Lösungswege geht es nach dem Fortsetzen genauso weiter.
