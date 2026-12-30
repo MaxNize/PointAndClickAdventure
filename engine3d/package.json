@@ -50,6 +50,7 @@
     "e2e:schatten": "node e2e/shadows.mjs",
     "e2e:verlust": "node e2e/lost.mjs",
     "e2e:stand": "node e2e/stand.mjs",
+    "e2e:uebergang": "node e2e/uebergang.mjs",
     "e2e:szenen": "node e2e/szenen.mjs",
     "e2e:laden": "node e2e/loading.mjs",
     "e2e:tasche": "node e2e/tasche.mjs",
