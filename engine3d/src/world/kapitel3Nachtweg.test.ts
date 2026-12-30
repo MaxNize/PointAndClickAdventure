@@ -1,0 +1,93 @@
+// Der Weg durch die Nacht in Kapitel 3, ohne Browser: jede Besetzung der Karte und jede Folge an den drei Entscheidungen führt weiter.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { DEFAULTS, playStep, settle } from "../../../tools/content/demoPlay.mjs";
+import { shownBoard } from "@engine/core/board/plan.ts";
+import { createRuntime } from "@engine/core/runtime/runtime.ts";
+import { applySavedState } from "@engine/core/save/loadState.ts";
+import { laidOf } from "@engine/core/state/boards.ts";
+import { GAMES } from "../../tools/lib/games.mjs";
+import { loadGame } from "./loadGame.ts";
+
+const { content } = loadGame(GAMES.kapitel3), MAP = content.boards.get("k3-weg")!.def;
+const STATIONS = { flur: ["dominae", "placere", "plus"], keller: ["honor", "semper", "gloria"], ausgang: ["venia", "fortuna", "salus"] } as const;
+type Place = keyof typeof STATIONS;
+const PLACES = Object.keys(STATIONS) as Place[], ALL = PLACES.flatMap((p) => [...STATIONS[p]]), rescued = (names: readonly string[]) => names.map((n) => `rettung.${n}`);
+const NIGHT = ["k3.abschied", "k3.r03.begonnen", "k3.w4.nacht", ...[1, 2, 3].map((n) => `kapitel${n}.begonnen`), "tag.abend", "zeit.s6w4"];
+/** Woran man an einer Station hört, wer hilft. `leer`: Niemand hilft, obwohl jemand könnte. */
+const FIRST: Record<string, string> = {
+  dominae: "Digga, geh.", placere: "Diese Haltung!", plus: "Mein Vater wird sich freuen", honor: "Die Tür klemmt nicht mehr.", semper: "Wir haben die Tür schon offen.", gloria: "Fertig! Vor dir.",
+  venia: "Entschuldigung, da lang.", fortuna: "Wetten, du bist draußen", salus: "Hast du schon gegessen?",
+  "leer-flur": "Hier hilft mir keiner.", "leer-keller": "Die Tür ist zu, und ich wollte es ja allein können.", "leer-ausgang": "Niemand da. Dann eben mit Worten.",
+};
+const touch = (target: string) => ({ do: "interact", target, verb: "use" }), exit = (target: string) => ({ do: "exit", target }), choose = (option: string) => ({ do: "choose", option });
+const LOAD = { do: "useItem", item: "leuchtstein", target: "hotspot-fackel" }, OPEN = [touch("hotspot-karte"), choose("karte")], place = (piece: string, at: string) => ({ do: "place", piece, place: at });
+const WALK = [LOAD, exit("hotspot-treppe"), choose("nische"), exit("hotspot-kellertuer"), exit("hotspot-muendung-links"), choose("seite"), touch("hotspot-gang"), choose("licht")];
+
+/** Laufzeit in der Nacht, an dieser Stelle und mit diesen Flags */
+function night(room: string, spawn: string, flags: readonly string[]) {
+  const said: string[] = [], errors: unknown[] = [], rt = createRuntime(content, { room: content.game!.startRoom, spawn: content.game!.startSpawn });
+  rt.events.on("say", ({ text }) => void said.push(text));
+  rt.events.on("error", (e) => void errors.push(e));
+  rt.start();
+  settle(rt, DEFAULTS);
+  applySavedState(rt, { schemaVersion: 1, room, player: { ...content.rooms.get(room)!.def.spawns[spawn]! }, flags: [...NIGHT, ...flags], inventory: [{ item: "leuchtstein", count: 1 }] });
+  said.length = 0;
+  const run = (steps: readonly object[]) => steps.forEach((step) => assert.ok(playStep(rt, step, DEFAULTS).ok && settle(rt, DEFAULTS), JSON.stringify(step)));
+  return { rt, said, errors, run, has: (flag: string) => rt.state.flags.has(`k3.r03.${flag}`) };
+}
+
+test("FA-E-74: Jede der 64 Besetzungen der Karte führt hinaus, und an jeder Station spricht, wer dort steht", () => {
+  const none = undefined, picks = (at: Place) => [none, ...STATIONS[at]];
+  let count = 0;
+  for (const flur of picks("flur")) for (const keller of picks("keller")) for (const ausgang of picks("ausgang")) {
+    const set = { flur, keller, ausgang }, name = JSON.stringify(set), { said, errors, run, has } = night("korridor", "von-zimmer", rescued(ALL));
+    run([...OPEN, ...PLACES.flatMap((at) => (set[at] ? [place(set[at]!, at)] : [])), { do: "confirmBoard" }, ...WALK]);
+    assert.deepEqual([errors, has("geloest")], [[], true], name);
+    PLACES.forEach((at, i) => assert.deepEqual([has(`s${i + 1}.hilfe`), has(`s${i + 1}.umweg`)], [!!set[at], !set[at]], name));
+    const heard = Object.keys(FIRST).filter((who) => said.some((s) => s.startsWith(FIRST[who]!)));
+    assert.deepEqual(heard.sort(), PLACES.map((at) => set[at] ?? `leer-${at}`).sort(), name);
+    count++;
+  }
+  assert.equal(count, 64);
+});
+
+test("FA-E-74: Auf der Karte liegt nur, wer gerettet ist, und sagt auf jedem falschen Platz selbst nein", () => {
+  for (const name of ALL) {
+    const { rt, run, errors } = night("korridor", "von-zimmer", rescued([name])), wrong = PLACES.filter((at) => !(STATIONS[at] as readonly string[]).includes(name));
+    run(OPEN);
+    assert.deepEqual(Object.keys(shownBoard(MAP, rt.state).pieces), [name]);
+    assert.equal(wrong.length, 2);
+    for (const at of wrong) {
+      run([place(name, at)]);
+      assert.equal(rt.state.board!.refused?.text, (MAP.pieces[name] as { refused?: string }).refused, `${name} auf ${at}`);
+      assert.equal(laidOf(MAP, rt.state.flags)[name]?.place, undefined, `${name} auf ${at}`);
+    }
+    run([place(name, PLACES.find((at) => !wrong.includes(at))!)]);
+    assert.deepEqual([rt.state.board!.refused, errors], [undefined, []], name);
+  }
+});
+
+const DECISIONS = [
+  { n: 1, room: "korridor", spawn: "von-treppe", start: exit("hotspot-treppe"), right: "nische", flags: ["k3.r03.s1.hilfe", "k3.r03.s1.frei"] },
+  { n: 2, room: "kellerfluegel", spawn: "start", start: exit("hotspot-muendung-links"), right: "seite", flags: ["k3.r03.s2.frei"] },
+  { n: 3, room: "rampe", spawn: "start", start: touch("hotspot-gang"), right: "licht", flags: ["k3.r03.s3.da", "k3.r03.s3.umweg"] },
+];
+
+/** Alle Folgen bis zur richtigen Antwort oder bis zu drei Handlungen. Horchen gibt es nur einmal. */
+const sequences = (stone: string, right: string, done: string[] = []): string[][] =>
+  done.length === 3 || done.at(-1) === right ? [done] : ["nische", "seite", stone, ...(done.includes("horchen") ? [] : ["horchen"])].flatMap((a) => sequences(stone, right, [...done, a]));
+
+for (const { n, room, spawn, start, right, flags } of DECISIONS) test(`FA-E-86: Entscheidung ${n} gelingt genau mit der richtigen Antwort unter den ersten drei, sonst beginnt sie davor neu`, () => {
+  const at = content.rooms.get(room)!.def.spawns[spawn]!;
+  for (const bright of [true, false]) for (const answers of sequences(bright ? "licht" : "licht-matt", right)) {
+    const { rt, run, has, errors } = night(room, spawn, [...flags, ...(bright ? ["k3.r03.licht"] : [])]), name = `${answers.join(", ")}${bright ? "" : ", Stein dunkel"}`;
+    run([start, ...answers.map(choose)]);
+    const good = answers.includes(right);
+    assert.deepEqual([has(`e${n}.fertig`), has(`e${n}.laeuft`), has("schwarz"), has("neu-1"), errors], [good, false, false, !good, []], name);
+    if (good) continue;
+    assert.deepEqual([rt.state.room, rt.state.player.x, rt.state.player.y], [room, at.x, at.y], name);
+    run([...(right === "licht" && !bright ? [LOAD] : []), start, choose(right)]);
+    assert.ok(has(`e${n}.fertig`), `zweiter Versuch: ${name}`);
+  }
+});
