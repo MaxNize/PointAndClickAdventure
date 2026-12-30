@@ -29,7 +29,7 @@ function half(kit: Kit, side: 1 | -1, top: Partial<PaperSpec>) {
 }
 
 /** Eine Zeile in seiner Hand, klein und schnell. Lesen lässt sie sich nicht, damit niemand hier nach einem Hinweis sucht. */
-function scribble(random: () => number, at: V2, wide: number, size: number): V2[][] {
+export function scribble(random: () => number, at: V2, wide: number, size: number): V2[][] {
   const some = (list: string) => list[Math.floor(random() * list.length)]!, long = Math.round(wide / (size * 0.8)), pen = { size, narrow: 0.68, slant: 0.42, hand: 0.24, random };
   let text = some("DWUIN");
   for (let left = 1 + Math.floor(random() * 6); text.length < long; left--) { if (left < 0) { text += " "; left = 2 + Math.floor(random() * 7); } text += some(random() < 0.24 ? "ltdhgb" : "nmuirvwceuns"); }

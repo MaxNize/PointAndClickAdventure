@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-laterne": {
+      "when": { "not": { "flag": "k3.druckerei.laterne-aus" } },
+      "drives": [{ "do": "sound", "sound": "laterne" }]
+    },
+    "klang-dunkel": {
+      "when": { "flag": "k3.druckerei.laterne-aus" },
+      "drives": [{ "do": "sound", "sound": "laterne-erlischt" }]
+    },
+    "klang-zettel": {
+      "when": { "flag": "k3.druckerei.wand" },
+      "drives": [{ "do": "sound", "sound": "zettel" }]
+    },
+    "klang-treppe": {
+      "when": { "all": [{ "flag": "k3.r02.oben" }, { "not": { "flag": "k3.r02.treppe" } }] },
+      "drives": [{ "do": "sound", "sound": "treppentuer" }]
+    },
+    "klang-klopfen": {
+      "when": { "flag": "k3.w4.bericht" },
+      "drives": [{ "do": "sound", "sound": "klopfen" }]
+    }
+  },
+  "sounds": {
+    "raumton": { "sound": "raumton-magazin", "gain": 0.7 },
+    "hall": { "sound": "hall-kabinett", "gain": 0.2 },
+    "boden": { "sound": "boden-stein", "gain": 0.42 },
+    "laterne": { "sound": "lampe-brennt", "node": "hotspot:hotspot-laterne", "gain": 0.5 },
+    "laterne-erlischt": { "sound": "flamme-erlischt", "node": "hotspot:hotspot-laterne", "gain": 0.9 },
+    "zettel": { "sound": "aushang-raschelt", "node": "hotspot:hotspot-wand", "gain": 0.5 },
+    "klopfen": { "sound": "professor-klopft", "node": "hotspot:hotspot-tuer", "gain": 0.55 },
+    "treppentuer": { "sound": "tuer-zu", "node": "hotspot:hotspot-tuer", "gain": 0.4 },
+    "hotspot-brief-use": { "sound": "buch-blatt", "gain": 0.6 },
+    "tuer-auf": { "sound": "tuer-auf", "gain": 0.4 },
+    "tuer-zu": { "sound": "tuer-zu", "gain": 0.4 }
+  }
+}

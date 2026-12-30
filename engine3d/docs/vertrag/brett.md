@@ -72,7 +72,7 @@ Mit `"material": "papier"` sind Stücke und Unterlage matt und behalten die Farb
 
 - Der Knopf zum Bestätigen heißt wie `confirm` des Bretts und ist gesperrt, solange ein Stück fehlt. Auf einer Karte heißt er wie `go` und ist nie gesperrt.
 - Passt ein Stück auf einer Karte nicht, kehrt es zurück, und sein Satz steht mit dem Namen davor über den Knöpfen, bis man wieder eines nimmt.
-- Sätze am offenen Brett stehen als Zeile über den Knöpfen, Klick oder Eingabe beendet sie.
+- Sätze am offenen Brett stehen als Zeile über den Knöpfen, Klick oder Eingabe beendet sie. Auch auf einem Knopf beendet die Eingabe zuerst den Satz, erst die nächste drückt den Knopf.
 - Alles rastet gleich ein. Weder Bild noch Klang noch der Text für Vorleser sagt, ob es stimmt.
 - Wo ein loses Stück liegt, merkt sich das Spiel nur bis zum Laden. Plätze und Drehungen stehen im Spielstand.
 - Lädt das Modell nicht, erscheinen die Papierstreifen.
