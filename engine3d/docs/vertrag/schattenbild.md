@@ -37,6 +37,8 @@ Der Name ist die `id` des Epilogs. Maße in Metern des Raums.
 | `shapes.<name>` | ja | Umriss, 3 bis 60 Punkte `[x, y]` in Teilen der Figurenhöhe: x um die Mitte, y vom Boden (0) bis zum Scheitel (1). Die Linie läuft weich durch und schließt sich. Mehrere Figuren dürfen denselben nehmen |
 | `figures.<figur>` | ja | jede Figur des Epilogs: `shape`, `height` (Höhe an der Wand) und `color` (eigene Farbe, für `own`) |
 
+`figures` nennt alle Figuren aller Bilder, auch die in Schritten mit `if`. Eine Figur sieht im ganzen Epilog gleich aus. Soll sie in einem Bild anders aussehen, bekommt sie dort einen eigenen Namen.
+
 Die Figuren stehen in der Reihenfolge des Bilds von links nach rechts, jede bekommt gleich viel Platz.
 
 ## Im Spiel

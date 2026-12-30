@@ -19,11 +19,11 @@ test("FA-E-79: ein gültiger Epilog wird geladen, 0 Fehler", () => {
   assert.deepEqual(content.epilogs.get("abend"), { def: epilog(), file: FILE });
 });
 
-test("FA-E-79: Grenzen des Schemas: Text 240 Zeichen, 1 bis 30 Schritte, 1 bis 12 Figuren je Bild, jede einmal", () => {
+test("FA-E-79: Grenzen des Schemas: Text 240 Zeichen, 1 bis 60 Schritte, 1 bis 12 Figuren je Bild, jede einmal", () => {
   const steps = (n, text = "Text") => Array.from({ length: n }, () => ({ picture: "reihe", text }));
   const reihe = (...figures) => ({ pictures: { reihe: { figures } } }), row = (n) => reihe(...Array.from({ length: n }, (_, i) => figure(`f${i}`)));
-  for (const extra of [{ steps: steps(30, "x".repeat(240)) }, row(12)]) assert.deepEqual(codes(epilog(extra)), []);
-  const bad = [{ steps: [] }, { steps: steps(31) }, { steps: steps(1, "x".repeat(241)) }, { steps: steps(1, "") }, row(0), row(13), reihe(figure("anna"), figure("anna")), { after: undefined }, { fremd: 1 }];
+  for (const extra of [{ steps: steps(60, "x".repeat(240)) }, row(12)]) assert.deepEqual(codes(epilog(extra)), []);
+  const bad = [{ steps: [] }, { steps: steps(61) }, { steps: steps(1, "x".repeat(241)) }, { steps: steps(1, "") }, row(0), row(13), reihe(figure("anna"), figure("anna")), { after: undefined }, { fremd: 1 }];
   for (const extra of bad) assert.deepEqual(codes(epilog(extra)), [`content.schema ${FILE}`], JSON.stringify(extra).slice(0, 80));
 });
 
@@ -48,6 +48,19 @@ test("FA-E-79: Bedingungen und Effekte eines Epilogs zählen bei Flags und Verwe
 test("FA-E-79: epilog.picture-missing je Schritt, dessen Bild es nicht gibt", () => {
   const { errors } = load(epilog({ steps: [{ picture: "reihe", text: "Text" }, { picture: "fehlt", text: "Text" }, { picture: "constructor", text: "Text" }] }));
   assert.deepEqual(errors.map(({ code, file, message }) => `${code} ${file} ${message.split(":")[0]}`), [`epilog.picture-missing ${FILE} steps.1`, `epilog.picture-missing ${FILE} steps.2`]);
+});
+
+test("FA-E-90: Mindestens ein Schritt hat kein if, sonst content.schema, eine leere Liste meldet nur einen Fehler", () => {
+  const step = (cond) => ({ ...(cond && { if: cond }), picture: "reihe", text: "Text" }), da = { flag: "da" }, set = (files) => { files[ROOM].onEnter = [{ type: "setFlag", flag: "da" }]; };
+  assert.deepEqual(codes(epilog({ steps: [step(da), step(), step({ not: da })] }), set), []);
+  const { errors } = load(epilog({ steps: [step(da), step({ not: da })] }), set);
+  assert.deepEqual(errors.map((e) => [e.code, e.file, e.message.includes("mindestens ein Schritt braucht kein if")]), [["content.schema", FILE, true]]);
+  assert.deepEqual(codes(epilog({ steps: [] })), [`content.schema ${FILE}`]);
+});
+
+test("FA-E-90: Bedingungen der Schritte zählen bei Flags und Verweisen mit, auch ein bedingter Schritt braucht sein Bild", () => {
+  const { errors } = load(epilog({ steps: [{ picture: "reihe", text: "Text" }, { if: { all: [{ flag: "nie" }, { hasItem: "fehlt" }] }, picture: "weg", text: "Text" }] }));
+  assert.deepEqual(errors.map(({ code, message }) => `${code} ${message.split(":")[0]}`).sort(), ["content.flag-never-set steps.1.if", "content.ref-missing steps.1.if", "epilog.picture-missing steps.1"]);
 });
 
 test("FA-E-79: startEpilog mit einem unbekannten Epilog ist content.ref-missing", () => {

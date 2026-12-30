@@ -1,7 +1,229 @@
 {
   "schemaVersion": 1,
   "id": "schluss-b",
-  "pictures": { "haende": { "figures": [{ "figure": "mann", "shades": [{ "as": "filled" }] }] } },
-  "steps": [{ "picture": "haende", "text": "Seine Hände bleiben zu." }],
-  "after": []
+  "pictures": {
+    "haende": {
+      "figures": [
+        { "figure": "mann", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "pflaster": {
+      "figures": [
+        { "figure": "handschuh-1", "shades": [{ "as": "filled" }] },
+        { "figure": "handschuh-2", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "pflaster-blatt": {
+      "figures": [
+        { "figure": "blatt", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "stadt": {
+      "figures": [
+        { "figure": "haus-1", "shades": [{ "as": "outline" }] },
+        { "figure": "turm-1", "shades": [{ "as": "outline" }] },
+        { "figure": "haus-2", "shades": [{ "as": "outline" }] },
+        { "figure": "turm-2", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "rest": {
+      "figures": [
+        { "figure": "mauer", "shades": [{ "as": "filled" }] },
+        { "figure": "kessel", "shades": [{ "as": "filled" }] },
+        { "figure": "wagen", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "tresor": {
+      "figures": [
+        { "figure": "alte-frau", "shades": [{ "as": "filled" }] },
+        { "figure": "tresor", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-honor": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-honor", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-honor": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-dominae": {
+      "figures": [
+        { "figure": "dominae", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-dominae", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-dominae": {
+      "figures": [
+        { "figure": "dominae", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-venia": {
+      "figures": [
+        { "figure": "venia", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-venia", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-venia": {
+      "figures": [
+        { "figure": "venia", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-salus": {
+      "figures": [
+        { "figure": "salus", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-salus", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-salus": {
+      "figures": [
+        { "figure": "salus", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-gloria": {
+      "figures": [
+        { "figure": "gloria", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-gloria", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-gloria": {
+      "figures": [
+        { "figure": "gloria", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-fortuna": {
+      "figures": [
+        { "figure": "fortuna", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-fortuna", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-fortuna": {
+      "figures": [
+        { "figure": "fortuna", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-semper": {
+      "figures": [
+        { "figure": "semper", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-semper", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-semper": {
+      "figures": [
+        { "figure": "semper", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-plus": {
+      "figures": [
+        { "figure": "plus", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-plus", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-plus": {
+      "figures": [
+        { "figure": "plus", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "arbeit-placere": {
+      "figures": [
+        { "figure": "placere", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-placere", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-placere": {
+      "figures": [
+        { "figure": "placere", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "rand": {
+      "figures": [
+        { "figure": "fides", "shades": [{ "as": "filled" }] },
+        { "figure": "audacia", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "arbeit-regina": {
+      "figures": [
+        { "figure": "regina", "shades": [{ "as": "filled" }] },
+        { "figure": "ding-regina", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "umriss-regina": {
+      "figures": [
+        { "figure": "regina", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "tuer": {
+      "figures": [
+        { "figure": "mann", "shades": [{ "as": "filled" }] },
+        { "figure": "tuer", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "wolle": {
+      "figures": [
+        { "figure": "frau-in-wolle", "shades": [{ "as": "filled" }] },
+        { "figure": "tuer", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "tisch": {
+      "figures": [
+        { "figure": "frau-in-wolle", "shades": [{ "as": "filled" }] },
+        { "figure": "kessel-tisch", "shades": [{ "as": "filled" }] },
+        { "figure": "mann", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "zimmer": {
+      "figures": [
+        { "figure": "bett", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "feld": {
+      "figures": [
+        { "figure": "halm-1", "shades": [{ "as": "filled" }] },
+        { "figure": "halm-2", "shades": [{ "as": "filled" }] },
+        { "figure": "halm-3", "shades": [{ "as": "filled" }] },
+        { "figure": "halm-4", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "haende", "text": "Seine Hände bleiben zu." },
+    { "if": { "flag": "rettung.regina" }, "picture": "pflaster", "text": "Auf dem Pflaster liegen zwei Handschuhe. Sie sind schief, jeder auf seine Art." },
+    { "if": { "not": { "flag": "rettung.regina" } }, "picture": "pflaster-blatt", "text": "Auf dem Pflaster liegt ein Brief. Fünf Seiten, eine davon war einmal nass." },
+    { "picture": "stadt", "text": "Am Morgen war alles weg, was sich jemand gewünscht hatte." },
+    { "picture": "rest", "text": "Was jemand gemacht hatte, stand noch." },
+    { "picture": "tresor", "text": "Eine alte Frau sagte „wir“. Es nickte niemand." },
+    { "if": { "flag": "rettung.honor" }, "picture": "arbeit-honor", "text": "Honor Plumbum zählt Ziegel. Einer fehlt. Er gibt neun von zehn Punkten." },
+    { "if": { "not": { "flag": "rettung.honor" } }, "picture": "umriss-honor", "text": "…" },
+    { "if": { "flag": "rettung.dominae" }, "picture": "arbeit-dominae", "text": "Dominae Feroces erzählt auf dem Gerüst einen Witz. Das Gerüst hält. Knapp." },
+    { "if": { "not": { "flag": "rettung.dominae" } }, "picture": "umriss-dominae", "text": "…" },
+    { "if": { "flag": "rettung.venia" }, "picture": "arbeit-venia", "text": "Venia Argilla brennt Ziegel aus Ton. Sie entschuldigt sich bei keinem einzigen." },
+    { "if": { "not": { "flag": "rettung.venia" } }, "picture": "umriss-venia", "text": "…" },
+    { "if": { "flag": "rettung.salus" }, "picture": "arbeit-salus", "text": "Salus Herba fragt die ganze Baustelle, ob sie schon gegessen hat. Dann kocht er." },
+    { "if": { "not": { "flag": "rettung.salus" } }, "picture": "umriss-salus", "text": "…" },
+    { "if": { "flag": "rettung.gloria" }, "picture": "arbeit-gloria", "text": "Gloria Vitrum setzt das erste Fenster ein. Die Wand kommt am Donnerstag." },
+    { "if": { "not": { "flag": "rettung.gloria" } }, "picture": "umriss-gloria", "text": "…" },
+    { "if": { "flag": "rettung.fortuna" }, "picture": "arbeit-fortuna", "text": "Fortuna Cuprum wettet, dass das Dach hält. Er setzt sich darunter." },
+    { "if": { "not": { "flag": "rettung.fortuna" } }, "picture": "umriss-fortuna", "text": "…" },
+    { "if": { "flag": "rettung.semper" }, "picture": "arbeit-semper", "text": "Semper Filum trägt einen Balken. Am anderen Ende trägt Cautus Corium." },
+    { "if": { "not": { "flag": "rettung.semper" } }, "picture": "umriss-semper", "text": "…" },
+    { "if": { "flag": "rettung.plus" }, "picture": "arbeit-plus", "text": "Plus Argentum trägt einen Stein. Er bittet, davon kein Aufhebens zu machen." },
+    { "if": { "not": { "flag": "rettung.plus" } }, "picture": "umriss-plus", "text": "…" },
+    { "if": { "flag": "rettung.placere" }, "picture": "arbeit-placere", "text": "Placere Mel lacht. Diesmal war es lustig." },
+    { "if": { "not": { "flag": "rettung.placere" } }, "picture": "umriss-placere", "text": "…" },
+    { "if": { "flag": "rettung.fall" }, "picture": "rand", "text": "Fides Stannum erzählt, wie es war. Das glaubt ihm keiner. Audacia schon." },
+    { "if": { "flag": "rettung.regina" }, "picture": "arbeit-regina", "text": "Regina Aurum summt bei der Arbeit. Manchmal hört sie mittendrin auf." },
+    { "if": { "flag": "rettung.regina" }, "picture": "arbeit-regina", "text": "„Was würde sie tun …“" },
+    { "if": { "flag": "rettung.regina" }, "picture": "arbeit-regina", "text": "Dann macht sie weiter." },
+    { "if": { "not": { "flag": "rettung.regina" } }, "picture": "umriss-regina", "text": "…" },
+    { "picture": "tuer", "text": "Ein Mann klopft an eine Tür. Er bringt einen Brief zurück." },
+    { "picture": "wolle", "text": "Jemand in Wolle öffnet. Sie sieht hinter ihn. Dort ist niemand." },
+    { "picture": "tisch", "text": "Es gibt Suppe. Er bleibt bis zum Morgen und erzählt von ihr." },
+    { "picture": "zimmer", "text": "Das Zimmer bleibt, wie es ist." },
+    { "picture": "feld", "text": "Wo der Stein lag, ist wieder ein Feld." },
+    { "picture": "feld", "text": "Es gibt, was es kann. Mehr verlangt niemand." }
+  ],
+  "after": [{ "type": "endGame" }]
 }
