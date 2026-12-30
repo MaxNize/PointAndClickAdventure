@@ -2,8 +2,6 @@
 
 Eine Figur steht im Raum und ist im Schatten verborgen: Schwarze Tusche deckt sie, am Rand läuft sie in Fäden aus, was leuchtet, leuchtet weiter (FA-E-96). Der Spielstand sagt, wann das beginnt und endet.
 
-**Stand:** Figuren verbergen sich und kommen durch Licht zurück. `fear` wird geprüft und ausgewertet, im Bild sieht dieses Ende noch aus wie Licht, nur mit 2,4 s langsamer.
-
 ## Einträge im Raum
 
 Sie stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`room3d.effects-only`). Der Schlüssel ist ein freier Name.
@@ -26,12 +24,12 @@ Dauer, Deckung und Farbe sind fest, es gibt genau einen Look.
 
 ## Verhalten
 
-- **Beginn:** Die Tusche läuft in 1,5 s von den Händen über die Figur. **Ende durch Licht:** Sie weicht in 0,9 s weich vom Kopf nach unten. Endet es vor dem vollen Auftragen, läuft das Ende über den Stand von da.
-- **Laden, Rückkehr, Überspringen:** Im nächsten Bild steht der Endzustand, nichts läuft nach.
+- **Beginn:** Die Tusche läuft in 1,5 s von den Händen über die Figur. **Ende durch Licht:** Sie weicht in 0,9 s weich vom Kopf nach unten. **Ende aus Angst:** Sie bricht in 2,4 s in Schollen, und bis zu 90 kleine Splitter fallen von der Figur. Sie bleiben einige Sekunden am Boden liegen und vergehen. Endet es vor dem vollen Auftragen, läuft das Ende über den Stand von da.
+- **Laden, Rückkehr, Überspringen:** Im nächsten Bild steht der Endzustand, nichts läuft nach, kein Splitter liegt.
 - **Raumwechsel:** Ein Eintrag gilt nur in seinem Raum. Durch eine Tür ist die Spielfigur sofort wieder normal, ohne Tür endet es durch Licht. Kommt sie zurück und `if` gilt noch, ist sie sofort verborgen.
 - **Gespräche:** Sprechblase, Klick und Blick bleiben, wie sie sind.
 - **Schatten am Boden:** Er fehlt, solange mehr als die Hälfte gedeckt ist.
-- **„Bewegung verringern“:** Die Figur blendet in 1 s um, nichts läuft über sie.
+- **„Bewegung verringern“:** Die Figur blendet in 1 s um, nichts läuft über sie, und es fallen keine Splitter.
 - Eine Figur, die gerade nicht im Raum steht, und ein Graukasten bleiben unberührt.
 
 ## Regeln

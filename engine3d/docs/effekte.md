@@ -131,6 +131,7 @@ Wie eine Figur im Schatten steht (FA-E-96), Einträge siehe [Vertrag](vertrag/fi
 - **Deckung:** 0,8 in der Fläche (`COVER`), am Rand weniger. Vor hellem Grund bleibt etwas vom Hintergrund stehen, sonst wäre sie ein Loch im Bild.
 - **Zwillinge:** Beim Aufbau des Raums hängt an jedem Netz ein ausgeblendeter Zwilling mit der Fassung (`-schatten`), an Stoff, Haar und Leder dazu der Ruß (`-russ`). An ihnen findet das Aufwärmen die Programme. Der Beginn tauscht nur noch Materialien. Wer in keinem Raum einen Eintrag hat, bekommt keine.
 - **Fronten:** Stand und Dauer rechnet `shadeState.ts`, ohne Shader. Alle Muster hängen an der Figur in Bindehaltung und wandern beim Gehen nicht.
+- **Splitter:** Endet es aus Angst, löst `src/features/effects/shards.ts` bis zu 90 der Flocken, die auch beim Auflösen fallen (`crumbs.ts`), dunkel und größer. Es gibt sie nur in Räumen mit einem Eintrag `fear`, sie entstehen mit dem Raum und sind vorgewärmt. Die Plätze liegen gleichmäßig auf den Netzen, die zu sehen sind. `?effects=shade` zeigt nur sie.
 
 ## In der Demo
 

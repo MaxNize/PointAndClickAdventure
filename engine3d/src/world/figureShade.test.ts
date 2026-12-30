@@ -56,10 +56,12 @@ test("FA-E-96: Die Fronten beginnen an den Händen in Bindehaltung", () => {
   assert.deepEqual(hands.map((h) => Math.round(h.x * 10)), [3, -3]); assert.ok(Math.abs(height - 1.7) < 1e-6 && reach > 0.5 && reach < 1);
 });
 
-test("FA-E-96: Angst sieht vorerst aus wie Licht", () => {
-  const { shade, all } = figure(); shade.show({ ...FULL, crumble: 0.4 });
+test("FA-E-96: Angst bricht die Tusche, das Licht bleibt dabei aus. Wie weit, sagt der Griff, danach steht er auf 0", () => {
+  const { shade, all } = figure(); assert.deepEqual([shade.crumble, shade.skin.length], [0, 0]);
+  shade.show({ ...FULL, crumble: 0.4 });
   const { lift, crumble } = all[0]!.userData.shade as { lift: number; crumble: number };
-  assert.deepEqual([lift, crumble], [0.4, 0]);
+  assert.deepEqual([lift, crumble, shade.crumble, shade.skin.map((m) => m.name)], [0, 0.4, 0.4, Object.keys(INKED)]);
+  shade.rest(); assert.equal(shade.crumble, 0);
 });
 
 test("FA-E-96: Gibt der Schnee ihr inzwischen ein anderes Material, bleibt sie verborgen und trägt danach dieses", () => {

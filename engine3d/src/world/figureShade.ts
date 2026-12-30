@@ -16,6 +16,10 @@ export type FigureShade = {
   show(levels: ShadeLevels): void;
   /** Wieder die gewöhnlichen Materialien und ihr Schattenwurf */
   rest(): void;
+  /** So weit ist die Tusche aus Angst zerbrochen, 0 bis 1. Ohne dieses Ende immer 0. */
+  readonly crumble: number;
+  /** Netze, die sie tragen, leer vor `prepare`. Von dort fallen die Splitter (features/effects/shards.ts). */
+  readonly skin: readonly Mesh[];
 };
 type Part = { mesh: Mesh; hidden: Material; plain: Material; casts: boolean; soot: Mesh | undefined };
 
@@ -67,6 +71,8 @@ export function createFigureShade(root: Object3D, library: Library): FigureShade
     parts.push({ mesh, hidden, plain, casts: mesh.castShadow, soot: cloud });
   };
   const handle: FigureShade = {
+    get crumble() { return on ? shade!.crumble : 0; },
+    get skin() { return parts.map(({ mesh }) => mesh); },
     prepare() {
       if (shade) return;
       const meshes: Mesh[] = [];
@@ -76,7 +82,7 @@ export function createFigureShade(root: Object3D, library: Library): FigureShade
     },
     show(levels) {
       handle.prepare();
-      Object.assign(shade!, { ...levels, lift: Math.max(levels.lift, levels.crumble), crumble: 0 }); // Solange die Splitter fehlen, sieht Angst aus wie Licht, nur langsamer.
+      Object.assign(shade!, levels);
       const seen = coveredBy(levels) < 0.5; // Im Dunkeln fiele der Wechsel nicht auf, im Lampenlicht läuft er unter dem Übergang mit.
       for (const part of parts) {
         const { mesh, hidden } = part;
