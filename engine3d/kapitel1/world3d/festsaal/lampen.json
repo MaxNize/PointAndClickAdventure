@@ -23,6 +23,7 @@
         {"do": "light", "light": "fenster-nacht"},
         {"do": "light", "light": "himmel-nacht"},
         {"do": "light", "light": "dach-nacht"},
+        {"do": "light", "light": "saum-rechts"},
         {"do": "light", "light": "kuchen"}
       ]
     },
