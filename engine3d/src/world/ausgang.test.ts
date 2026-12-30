@@ -2,8 +2,12 @@
 // das Bild von draußen zurück. Die Szene hängt nur an `k3-r03-draussen`, gestartet wird sie aus drei anderen Sequenzen.
 // Die beiden Gespräche laufen in Sequenzen, dort gelten nur Ansichten aus szenen.json (FA-E-37).
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import type { Command } from "@engine/core/runtime/commands.ts";
+import { evalCondition } from "@engine/core/state/conditions.ts";
+import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { direct } from "../features/director/scenes/testScenes.ts";
 import { loadGame } from "./loadGame.ts";
@@ -60,4 +64,39 @@ for (const [name, cutscene, dialog, place, flags] of [
   run.wait(1);
   const [x, , z] = run.pose().position;
   assert.deepEqual([x, z].map((v) => Math.round(v * 10) / 10), place);
+});
+
+const E3 = ["k3.r03.s3.da", "k3.r03.licht"], signals = worlds.get(ROOM)!.signals!, NAMES = ["tor-angelehnt", "tor-offen", "stein-blendet"];
+/** Spielt die Begegnung bis zum Außenbild und nennt jede Folge gültiger Signale einmal, der Reihe nach */
+function encounter(t: { after(fn: () => void): void }, answer: string, stop: string): string[] {
+  const run = enter(t, [...E3, "k3.r03.s3.hilfe"]), { state } = run.runtime, seen: string[] = [];
+  run.begin({ type: "startCutscene", cutscene: "k3-r03-e3" });
+  for (let i = 0; i < 60 * 90 && !state.cutscenes.includes(stop); i++) {
+    if (state.dialog) run.runtime.dispatch({ type: "choose", option: answer } as Command);
+    run.step();
+    const now = NAMES.filter((name) => evalCondition(signals[name]!.when, state)).join("+");
+    if (now !== seen.at(-1)) seen.push(now);
+  }
+  assert.ok(state.cutscenes.includes(stop), `${stop} kommt nicht`);
+  return seen;
+}
+
+test("FA-E-86: Das Tor ist während der Begegnung zu, danach angelehnt, nach der Lösung offen, und der Stein blendet genau einmal", (t) => {
+  assert.deepEqual(encounter(t, "licht", "k3-r03-draussen"), ["", "stein-blendet", "tor-angelehnt", "tor-angelehnt+tor-offen"]);
+});
+test("FA-E-86: Wer den Stein nicht hebt, sieht weder Blendung noch offenes Tor", (t) => {
+  assert.deepEqual(encounter(t, "nische", "k3-r03-neu"), [""]);
+});
+
+test("FA-E-55: Der Stein blendet weich auf und behält seine Farbe, alle anderen Lampen folgen der Farbwelt", () => {
+  const { lights = {} } = worlds.get(ROOM)!, [drive] = signals["stein-blendet"]!.drives as unknown as { ms: number; offMs: number }[];
+  assert.ok(drive!.ms >= 300 && drive!.offMs >= 300, "Er schaltet hart");
+  for (const [name, light] of Object.entries(lights)) assert.equal("role" in light && light.role !== undefined, name !== "stein-blendet", name);
+  assert.ok(!("flicker" in lights["stein-blendet"]!), "Er flackert");
+  assert.ok(Object.values(lights).filter((l) => "shadow" in l && l.shadow).length <= 2, "Mehr als zwei Lampen mit Schatten");
+});
+test("FA-E-55: Die Stimmung des Ausgangs ändert Helligkeit und Kontrast, aber keine Farbe", () => {
+  const { moods } = JSON.parse(fs.readFileSync(path.join(ROOT, "kapitel3/world3d/effekte/stimmungen.json"), "utf8")) as { moods: Record<string, object> };
+  assert.equal(worlds.get(ROOM)!.mood, "rampe-nacht");
+  assert.deepEqual(Object.keys(moods["rampe-nacht"]!).sort(), ["contrast", "exposure"]);
 });
