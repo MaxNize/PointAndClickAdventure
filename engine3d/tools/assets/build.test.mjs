@@ -31,6 +31,7 @@ const READERS = {
   "assets-src/kit/index.ts": "Erweiterungen, ihre Dateinamen stehen als Text im Code", "assets-src/kit/import/delivery.ts": "quelle/ und anpassung.json im Ordner des Assets",
   "assets-src/mitschueler/klasse.ts": "Begleitdatei der unbekannten Person, als Text im Code",
   "assets-src/vita/model.ts": "hidden.json, als Text im Code", "assets-src/vita/source.ts": "die Vorlage, als Text im Code",
+  "assets-src/halle-statue/figur.ts": "die Vorlage und ihre Summe, als Text im Code",
   "tools/assets/one.mjs": "das Asset selbst", "tools/lib/alias.mjs": "Ordner der Pakete, sie zählen mit ihrer Fassung", "tools/lib/games.mjs": "Ordner der Spiele, kein Asset liest daraus", "tools/lib/watchReads.mjs": "sieht nur zu",
 };
 

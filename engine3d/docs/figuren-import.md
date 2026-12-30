@@ -127,6 +127,17 @@ export default await importedFigure("domus-lignum-hausmeister", { extend: withMo
 
 **Beispiel Regina** (`assets-src/regina-aurum-zimmerpartnerin/`): Im [neuen Stil](figuren-neuer-stil.md) hat sie ein eigenes `index.ts` und ist damit ein eigenes Asset ohne `extend`. Ihren Clip gibt sie dort selbst an `planFigure`. `lampe-loeschen` dauert 3,8 s. Sie beugt sich vor, dreht das Rad am Docht der Tischlampe herunter, verharrt einen Atemzug und richtet sich auf (`loeschen.ts`). `griff.ts` schließt Daumen, Zeige- und Mittelfinger um das Rad, `rock.ts` lässt den Rock hinten fallen und vorn auf den Schenkeln liegen. Der Clip passt nur zu diesem Platz im Zimmer: **x 3,89 m, z 0,37 m, Blick -105°**. Die Hand liegt von 1,22 bis 2,7 s am Rad, sie dreht ab 1,3 s. Beginnt die Lampe dann zu verlöschen, geht das Licht mit der Drehung aus. Rückt jemand Lampe, Nachttisch oder Bett, wird `loeschen.test.ts` rot.
 
+## Reglose Gestalten im Raum
+
+Wer in einem Raum nur dasteht und nie spricht, geht oder sich dreht, wird ein festes Ding ohne Gelenke. Es kostet weniger Dreiecke und keine Bewegung. `kit/import/freeze.ts` macht es aus einer gelieferten Figur:
+
+- `stillPose` nimmt eine Haltung aus einem ihrer Clips und dreht einzelne Gelenke nach, in Grad um die Achsen der Figur: X zur Seite, Y hoch, Z nach vorn.
+- `frozen` kürzt ein Teil in dieser Haltung und gibt es als Geometrie des Kits zurück. Danach ist es ein Ding wie jedes andere, mit Material, Tönung und Klickfläche.
+- In `quelle/` liegen nur die GLB und `HERKUNFT.md` mit ihrer Summe. Mit `steckbrief.json` oder `figur.json` daneben gilt der Ordner als spielbare Figur und wird als solche geprüft.
+- Stehen mehrere aus derselben Vorlage zusammen, unterscheiden sie sich in Haltung, Blickrichtung, Größe und Kleidung, sonst wirken sie wie Zwillinge.
+
+**Beispiel:** `assets-src/druckerei-leute/`. Die eine Gestalt trägt Kapuze und Mantel, die andere eine Schürze (`schuerze.ts`), die Haltungen stehen in `index.ts`.
+
 ## Weitere Prüfungen
 
 **Ganze Lieferung prüfen, ohne etwas zu übernehmen:** `npm run figur -- <ordner> --alle --nur-pruefen --bericht` baut jede Figur nach `assets-out/pruefung/` und gibt ihr dort in `bericht.md` eine Ampel: rot nähme `check` nicht an, gelb hat Warnungen. Bilder: `viewer.html?scene=bogen&figuren=<id>,<id>`. Der Ordner darf danach weg.
