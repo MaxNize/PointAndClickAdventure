@@ -1,13 +1,13 @@
 // Vom Namen eines Materials zu seinem Rezept, dazu die Regler für Leuchtendes, die je Objekt gelten.
 import { Color, type Object3D } from "three/webgpu";
-import { uniform } from "three/tsl";
+import { float, uniform } from "three/tsl";
 import { FIGURE_GLOW, MATERIALS, SHARD, type GlowColor, type MaterialName, type SurfaceName } from "./names.ts";
 import type { HallLook } from "./recipes-halls.ts";
 import { glowRecipe, RECIPES } from "./recipes.ts";
 import { shardLook } from "./shard.ts";
 import { either } from "./recipes-stoff.ts";
 import { soulGlow } from "./soul.ts";
-import type { F, ParamNodes, Surface, V3 } from "./surface.ts";
+import { cavity, hex, type F, type ParamNodes, type Surface, type V3 } from "./surface.ts";
 
 /** Leuchtstärke je Objekt: `mesh.userData.glow = 0` aus, 1 an (Vorgabe). Braucht kein eigenes Material. */
 export const glowOf = () => uniform(1).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData.glow as number | undefined) ?? 1) as unknown as F;
@@ -34,4 +34,11 @@ export function lookOf(name: MaterialName, s: Surface, params: ParamNodes): Hall
   }
   if (name.startsWith("leuchten-")) return glowRecipe(name.slice(9) as GlowColor, glowOf())(s, params);
   return (name === SHARD ? shard : RECIPES[name as Exclude<SurfaceName, "schnitt">])(s, params);
+}
+
+/** Messschalter `muster=aus`: nur Grundton, Rauheit und Metall. Glas, Leuchtendes und Unbeleuchtetes behalten ihr Rezept ohne Rauschen. */
+export function flatten(look: HallLook, name: MaterialName, ao: F): HallLook {
+  if (look.unlit || look.opacity || look.emissive) return look;
+  const { color, rough, metal } = MATERIALS[name];
+  return { color: hex(color).mul(cavity(look.ao ?? ao)) as V3, rough: float(rough) as F, metal: float(metal) as F, ...(look.ao ? { ao: look.ao } : {}), ...(look.both ? { both: true } : {}), ...(look.ownTone ? { ownTone: true } : {}) };
 }

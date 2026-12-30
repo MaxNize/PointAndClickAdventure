@@ -1,17 +1,17 @@
 // Zwei Dateien eines Raums zählen nicht zu seinem gebackenen Licht (tools/licht/key.mjs): effekte.json und szenen.json. Hier steht,
-// was sie enthalten dürfen. Umgekehrt stehen Szenen und Zeitspiele nur in szenen.json und `covers` nur in effekte.json.
+// was sie enthalten dürfen. Umgekehrt stehen Szenen und Zeitspiele nur in szenen.json und `covers` und `dissolves` nur in effekte.json.
 import type { Issue } from "./issues.ts";
 
-const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid"], COVERS = "covers", EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", COVERS, "liquids", "signals", "emitters"];
+const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid", "dissolve"], OWN = ["covers", "dissolves"], EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", ...OWN, "liquids", "signals", "emitters"];
 /** Emitter ohne eigenes Licht */
 const UNLIT = ["heat", "snow"];
 const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives", "boards", "epilogs", "timings"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];
 
 type Signals = Record<string, { drives: { do: string; emitter?: string }[] }> | undefined;
-type Part = { signals?: Signals; emitters?: Record<string, { effect: string }> | undefined };
+type Part = { signals?: Signals; parts?: Signals; emitters?: Record<string, { effect: string }> | undefined };
 
 /** Alle Antriebe unter `signals` mit ihrer Fundstelle */
-const drivesOf = (signals: Signals) => Object.entries(signals ?? {}).flatMap(([name, s]) => s.drives.map((d, i) => ({ d, path: `signals.${name}.drives[${i}]` })));
+const drivesOf = (signals: Signals, section = "signals") => Object.entries(signals ?? {}).flatMap(([name, s]) => s.drives.map((d, i) => ({ d, path: `${section}.${name}.drives[${i}]` })));
 const others = (part: object, own: readonly string[]) => Object.keys(part).filter((k) => !own.includes(k));
 
 /** Was in dieser Datei steht, aber dort nicht hingehört. `file`: `world3d/<raum>/<name>.json` */
@@ -20,7 +20,7 @@ export function misplaced(file: string, part: Part): Issue[] {
   if (name === SCENES) return inScenes(file, part);
   const scenes = SCENE_KEYS.filter((k) => k in part).map((k): Issue => ({ level: "error", code: "room3d.scenes-only", file, path: k, message: `gehört nach ${SCENES}, daneben in denselben Ordner` }));
   if (name === EFFECTS) return [...scenes, ...inEffects(file, part)];
-  const away = [...(COVERS in part ? [COVERS] : []), ...Object.entries(part.emitters ?? {}).flatMap(([id, e]) => (e.effect === "snow" ? [`emitters.${id}.effect`] : []))];
+  const away = [...OWN.filter((k) => k in part), ...[...drivesOf(part.signals), ...drivesOf(part.parts, "parts")].filter(({ d }) => d.do === "dissolve").map(({ path }) => `${path}.do`), ...Object.entries(part.emitters ?? {}).flatMap(([id, e]) => (e.effect === "snow" ? [`emitters.${id}.effect`] : []))];
   return [...scenes, ...away.map((path): Issue => ({ level: "error", code: "room3d.effects-only", file, path, message: `gehört nach ${EFFECTS}, daneben in denselben Ordner` }))];
 }
 

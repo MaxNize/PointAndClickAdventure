@@ -63,6 +63,19 @@ test("FA-E-33: Ausblenden mit Maske: Der Anteil am Netz entscheidet, nicht die M
   wall.userData.shown = 0.6; assert.deepEqual(look(), { rest: false, moving: true, movers: 1 });
 });
 
+test("FA-E-91: Schatten ruht vor und nach dem Auflösen und geht dazwischen mit, der Stand am Netz entscheidet", () => {
+  const { wall, look } = setup(), masked = new MeshStandardNodeMaterial();
+  (masked as { maskNode: unknown }).maskNode = vec3(1).x.greaterThan(0);
+  wall.material = masked; wall.userData.gone = 0; look();
+  for (let i = 0; i <= CALM_FRAMES; i++) look();
+  assert.deepEqual(look(), NONE, "heil");
+  wall.userData.gone = 0.1; assert.deepEqual(look(), { rest: true, moving: true, movers: 1 });
+  wall.userData.gone = 0.2; assert.deepEqual(look(), { rest: false, moving: true, movers: 1 });
+  wall.userData.gone = 1; look();
+  for (let i = 0; i <= CALM_FRAMES; i++) look();
+  assert.deepEqual(look(), NONE, "weg");
+});
+
 test("FA-E-33: Skelette, Verschiebung im Shader und fremde Masken sind immer bewegt", () => {
   const { caster, look } = setup(), bend = new MeshStandardNodeMaterial(), liquid = new MeshStandardNodeMaterial();
   (bend as { positionNode: unknown }).positionNode = vec3(0); (liquid as { maskNode: unknown }).maskNode = vec3(1).x.greaterThan(0);

@@ -36,7 +36,7 @@ function plansOf({ worlds, content }: Pick<StageOptions, "worlds" | "content">):
   }));
 }
 
-export function createStage({ scene, content, worlds, assets: loaded, rooms: first = [...worlds.keys()], looks = new Map(), bakedRoom, onHit }: StageOptions): Stage {
+export function createStage({ scene, content, worlds, assets: loaded, rooms: first = [...worlds.keys()], looks = new Map(), stuffs = new Map(), bakedRoom, onHit }: StageOptions): Stage {
   const plans = plansOf({ worlds, content }), built = new Map<string, BuiltRoom>(), rooms = new Map<string, StageRoom>(), lamps = new Group(), seats = createSeats(), marks = createSceneFlags();
   const between = createBetween(content, worlds, { shared: seats.take(SHARED, "free"), doors: seats.take(DOORS, "free") });
   // Vor jedem Zeichnen, auch für Aufnahmen und Schatten: Sonst rechnet three die Matrizen nur für das, was in der Szene steht.
@@ -59,7 +59,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     const wanted = plan(id), at = seats.take(id, kindOf(id));
     let made: BuiltRoom | undefined;
     // Scheitert der Aufbau, hat `buildRoom` schon aufgeräumt. Der Platz wartet dann auf den nächsten Versuch.
-    try { made = yield* buildRoom(wanted, assets, at, { between, looks, onHit, usesOf, read: (name, state) => readGauge(content, state, name) }); } finally { if (!made) seats.give(id); }
+    try { made = yield* buildRoom(wanted, assets, at, { between, looks, stuffs, onHit, usesOf, read: (name, state) => readGauge(content, state, name) }); } finally { if (!made) seats.give(id); }
     made.room.group.visible = false;
     lamps.add(at.root);
     scene.add(made.room.group);
@@ -102,7 +102,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
       const now = actorState(state, marks.names);
       for (const { room: r, greys } of built.values()) {
         if (only !== undefined && r.id !== only) continue;
-        r.drives.sync(now, { snap }); r.walkers.sync(r.drives.walks, { snap, arrive });
+        r.drives.sync(now, { snap }); r.dissolves.sync(now, { snap }); r.walkers.sync(r.drives.walks, { snap, arrive });
         const visible = visibleParts(r.def, state);
         for (const g of greys) g.sync({ visible, world: state }, { snap });
       }
@@ -110,7 +110,7 @@ export function createStage({ scene, content, worlds, assets: loaded, rooms: fir
     catchUp(state) {
       const now = actorState(state, marks.names), visible = [...built.values()].filter((b) => b.room.group.visible);
       for (const { room: r, greys } of built.values()) {
-        r.drives.sync(now, { arrive: true }); r.walkers.sync(r.drives.walks, { arrive: true });
+        r.drives.sync(now, { arrive: true }); r.dissolves.sync(now, { snap: true }); r.walkers.sync(r.drives.walks, { arrive: true });
         for (const g of greys) g.sync({ visible: visibleParts(r.def, state), world: state }, { snap: true });
       }
       // `update` lief in diesem Bild schon. Ohne das zeigte es noch den alten Stand.

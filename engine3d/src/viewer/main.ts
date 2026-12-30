@@ -108,7 +108,7 @@ function runViewer() {
   };
 }
 
-const scenes = import.meta.glob<{ run(): void }>("./scenes/{stilprobe,stimmung,fluessigkeit,figur,bogen,gang,laufwerk}.ts"), wanted = new URLSearchParams(location.search).get("scene");
+const scenes = import.meta.glob<{ run(): void }>("./scenes/{stilprobe,stimmung,fluessigkeit,figur,bogen,gang,laufwerk,aufloesung}.ts"), wanted = new URLSearchParams(location.search).get("scene");
 if (wanted === null) runViewer();
 else {
   const load = scenes[`./scenes/${wanted}.ts`];
