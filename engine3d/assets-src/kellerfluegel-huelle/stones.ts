@@ -56,7 +56,7 @@ function corner(kit: Kit, side: "left" | "right"): BufferGeometry[] {
     kit.paint(kit.place(kit.bevelBox(size - 0.04, 0.08, size - 0.04, { bevel: 0.001, segments: 1, rim: 0 }), { at: [x + s * 0.12, 1.05, 0.12] }), { tone: -0.5, wear: 1 })];
 }
 /** Jeder Bogenziegel zeigt genau einen Stein des Materials, sonst liefen gemalte Fugen quer über ihn */
-function oneBrick(g: BufferGeometry, wide: number, long: number, random: () => number): BufferGeometry {
+export function oneBrick(g: BufferGeometry, wide: number, long: number, random: () => number): BufferGeometry {
   const row = 40 + Math.floor(random() * 30), left = brickLeft(row, 30 + Math.floor(random() * 30)), p = g.attributes.position!, uv = g.attributes.uv!;
   for (let i = 0; i < p.count; i++) uv.setXY(i, left + BRICK.w * (0.5 + (0.8 * p.getY(i)) / long), (row + 0.5 + (0.54 * p.getX(i)) / wide) * BRICK.h);
   return Object.assign(g, { userData: { uv: "wall", painted: true } });
