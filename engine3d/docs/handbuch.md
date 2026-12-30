@@ -12,7 +12,7 @@ Willst du nur spielen, genügt Kapitel 1. Die Kapitel 7 bis 12 stehen in [Teil 2
 |---|---|---|
 | [Node](https://nodejs.org) | 22.18 oder neuer | führt die Engine aus |
 | [Git](https://git-scm.com) und [Git LFS](https://git-lfs.com) | aktuelle Fassung | holen das Projekt. Git LFS lädt die großen Lichtdateien |
-| Chrome oder Edge | aktuelle Fassung | darin läuft das Spiel |
+| Chrome oder Edge | aktuelle Fassung | darin läuft das Spiel. In Safari können Schattenbilder an der Wand harte statt weicher Kanten haben |
 | Grafikkarte | keine feste Mindestanforderung | je stärker, desto flüssiger und schärfer |
 
 ### Einmal einrichten

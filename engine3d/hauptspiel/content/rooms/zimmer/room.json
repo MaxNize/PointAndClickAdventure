@@ -125,7 +125,7 @@
       "give": { "box-der-mutter": [ { "type": "say", "text": "Nein. Die zeige ich niemandem, auch keinem, der nett fragt." } ] }
     }
   ],
-  "parts": { "tag": { "visibleIf": { "not": { "flag": "tag.abend" } } }, "abend": { "visibleIf": { "flag": "tag.abend" } } },
+  "parts": { "tag": { "visibleIf": { "not": { "flag": "tag.abend" } } }, "abend": { "visibleIf": { "flag": "tag.abend" } }, "koffer": { "visibleIf": { "flag": "zimmer.betreten" } } },
   "onEnter": [
     {
       "type": "if",

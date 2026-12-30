@@ -14,18 +14,19 @@ import { checkEpilogs } from "./check.ts";
 import { createDesk, type Shot } from "../desk.ts";
 import { createRide } from "./index.ts";
 import { createBlend, OWN, TIMES } from "./blend.ts";
-import { placesOf, sizeOf } from "./draw.ts";
+import { sizeOf } from "./draw.ts";
+import { placesOf } from "./layout.ts";
 
 const DT = 1 / 60;
 const row = (as: Shadow["as"], ...own: boolean[]): Shadow[] => own.map((o, i) => ({ figure: `f${i}`, as, own: o }));
 function film() {
-  const log: string[] = [], blend = createBlend((slot, figures) => log.push(`${slot} ${figures[0]?.as}`));
+  const log: string[] = [], blend = createBlend((slot, { figures }) => log.push(`${slot} ${figures[0]?.as}`));
   /** Spielt `sec` Sekunden und liefert den größten Sprung eines Werts zwischen zwei Bildern */
   const run = (sec: number, want: readonly Shadow[] | undefined) => {
     let jump = 0, before = [blend.light, blend.blend, blend.own];
     for (let t = 0; t < sec; t += DT) {
       const count = log.length;
-      blend.update(DT, want);
+      blend.update(DT, want && { figures: want });
       const now = [blend.light, blend.blend, blend.own];
       if (log.length === count) jump = Math.max(jump, ...now.map((v, i) => Math.abs(v - before[i]!)));
       before = now;
