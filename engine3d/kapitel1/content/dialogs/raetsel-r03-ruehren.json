@@ -179,7 +179,7 @@
           "id": "ruehren",
           "text": "Jetzt umrühren.",
           "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
-          "end": true
+          "next": "fertig"
         }
       ]
     },
@@ -202,7 +202,7 @@
           "id": "ruehren",
           "text": "Jetzt umrühren.",
           "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
-          "end": true
+          "next": "fertig"
         }
       ]
     },
@@ -216,7 +216,7 @@
           "id": "ruehren",
           "text": "Jetzt umrühren.",
           "effects": [{ "type": "clearFlag", "flag": "k1.r03.schaum" }],
-          "end": true
+          "next": "fertig"
         },
         {
           "id": "kratzen",
@@ -230,6 +230,12 @@
           "effects": [{ "type": "setFlag", "flag": "k1.r03.schaum" }],
           "next": "runde-3-klein"
         }
+      ]
+    },
+    "fertig": {
+      "lines": [
+        { "speaker": "dominae-feroces-klassenclown", "text": "Digga! Er schnurrt!" },
+        { "speaker": "player", "text": "Kohle hinein. Deckel drauf." }
       ]
     }
   }

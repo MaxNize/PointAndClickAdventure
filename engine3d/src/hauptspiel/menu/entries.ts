@@ -1,5 +1,5 @@
 // Die Punkte des Menüs je Ansicht. Reihenfolge ist Leserichtung.
-import type { SavedOffer } from "../../world/gameExtras.ts";
+import { whereOf, type SavedOffer } from "../../world/gameExtras.ts";
 import type { Word } from "../brand/Wordmark.tsx";
 import type { View } from "./types.ts";
 
@@ -19,7 +19,7 @@ const CREW: Entry = { act: "mitwirkende", word: "MITWIRKENDE", label: "Mitwirken
 function waysIn({ saved, chosen, failed }: Offer): readonly Entry[] {
   if (saved && "problem" in saved) return [{ ...NEW, act: "frisch" }];
   if (failed) return saved ? [{ ...NEW, act: "neu" }] : [];
-  if (saved) return [{ act: "weiter", word: "FORTSETZEN", label: "Fortsetzen", testid: "title-resume", hint: [saved.chapter, saved.place].filter(Boolean).join(", ") }, { ...NEW, act: "neu" }];
+  if (saved) return [{ act: "weiter", word: "FORTSETZEN", label: "Fortsetzen", testid: "title-resume", hint: whereOf(saved) }, { ...NEW, act: "neu" }];
   return chosen ? [{ act: "beginnen", word: "BEGINNEN", label: "Beginnen", testid: NEW.testid }] : [{ ...NEW, act: "beginnen" }];
 }
 /** Was neben dem Weg ins Spiel steht */

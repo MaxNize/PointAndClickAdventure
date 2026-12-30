@@ -2,7 +2,7 @@
 // die Lage aus dem Kopf der Figur, neu in jedem Bild, weil sich auch die Kamera bewegt. Solange die Uhr steht, wartet sie.
 import { displayName } from "@engine/core/interaction/displayName.ts";
 import type { SpeechLine } from "@engine/core/speech/speech.ts";
-import { blocksIn, freePlace, headsOf, widthFor } from "./bubbleRoom.ts";
+import { blocksIn, floorIn, freePlace, headsOf, widthFor } from "./bubbleRoom.ts";
 import { playArea } from "../app/playArea.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import type { Dismissed } from "../input/dismissed.ts";
@@ -10,7 +10,7 @@ import { createGlide } from "./glide.ts";
 import { BUBBLE, bubbleScale, tailAt, type Block } from "./project.ts";
 
 export type SpeechScene = {
-  /** Punkt über dem Kopf des Akteurs im Fenster. Fehlt er, weil der Kopf hinter der Kamera ist, bleibt eine schon gezeigte Blase stehen. Eine neue steht unten in der Mitte und bleibt dort bis zum Ende des Satzes, auch wenn die Kamera weiterfährt. */
+  /** Punkt über dem Kopf des Akteurs im Fenster. Fehlt er, weil der Kopf hinter der Kamera oder in der nahen Ansicht eines Zeitspiels außerhalb des Bildes ist, bleibt eine schon gezeigte Blase stehen. Eine neue steht unten in der Mitte und bleibt dort bis zum Ende des Satzes, auch wenn die Kamera weiterfährt. */
   headAt(actor: string): { x: number; y: number } | undefined;
   /** Dasselbe für die Köpfe aller anderen Figuren im Bild. Die Blase hält sie frei. */
   headsBeside?(actor: string): { x: number; y: number }[];
@@ -55,7 +55,7 @@ export function bindSpeech3D(bubble: HTMLElement, host: RuntimeHost, scene: Spee
     const view = playArea.now, key = `${view.width}x${view.height} ${line.text}`, seen = line === below ? undefined : scene.headAt(line.actor);
     if (!seen && key === sized) return;
     if (!seen && !sized) below = line;
-    const head = seen ? playArea.toLocal(seen) : { x: view.width / 2, y: view.height };
+    const head = seen ? playArea.toLocal(seen) : { x: view.width / 2, y: floorIn(bubble.parentElement, view) };
     // Messen nur bei neuem Text oder neuer Größe der Fläche, sonst müsste der Browser in jedem Bild neu umbrechen.
     if (key !== sized) {
       const scale = bubbleScale(view);

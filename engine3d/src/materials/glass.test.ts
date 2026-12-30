@@ -70,3 +70,9 @@ test("FA-E-32: Samt: Der Schalter tauscht das Programm am selben Material, aus b
   assert.ok(velvet.useSheen);
   library.dispose();
 });
+
+test("FA-E-32: Glut leuchtet selbst: Eine Lampe oder die Sonne macht sie nicht weiß, Eis und Wasser behalten ihre Antwort", () => {
+  const library = createLibrary(), answers = (name: "leuchten-glut" | "leuchten-eis" | "leuchten-wasser") => (library.get(name) as { lampAnswer?: unknown }).lampAnswer !== undefined;
+  assert.deepEqual([answers("leuchten-glut"), answers("leuchten-eis"), answers("leuchten-wasser")], [true, false, false]);
+  library.dispose();
+});

@@ -3,8 +3,8 @@
 import type { RuntimeError } from "@engine/core/runtime/events.ts";
 import { readRecord, type RecordResult, type SaveRecord } from "./record.ts";
 
-/** `auto`: der laufende Stand. `vorher`: das Spiel davor. `raum`: der letzte Stand vor dem Raumwechsel. `1` bis `3`: Plätze des Spielers */
-export const SLOTS = ["auto", "vorher", "raum", "1", "2", "3"] as const;
+/** `auto`: der laufende Stand. `vorher`: das Spiel davor. `raum`: der letzte Stand vor dem Raumwechsel. `anfang`: der Anfang des Kapitels. `1` bis `3`: Plätze des Spielers */
+export const SLOTS = ["auto", "vorher", "raum", "anfang", "1", "2", "3"] as const;
 export type Slot = (typeof SLOTS)[number];
 /** Plätze, die nur der Spieler belegt. Von selbst schreibt dorthin niemand. */
 export const OWN = ["1", "2", "3"] as const satisfies readonly Slot[];
@@ -29,8 +29,8 @@ export type Slots = {
    * Lässt sich der bisherige nicht dorthin schreiben, bleibt alles, wie es ist: Er wäre sonst verloren.
    */
   save(record: SaveRecord, keep?: KeepAs): RuntimeError | undefined;
-  /** Belegt einen Platz des Spielers. Was dort lag, ist danach weg. Geht es nicht, bleibt es liegen. */
-  put(slot: OwnSlot, record: SaveRecord): RuntimeError | undefined;
+  /** Belegt einen Platz des Spielers oder den für den Kapitelanfang. Was dort lag, ist danach weg. Geht es nicht, bleibt es liegen. */
+  put(slot: OwnSlot | "anfang", record: SaveRecord): RuntimeError | undefined;
   /** Geht der Stand aus `auto` nach `vorher`, wenn ein anderes Spiel ihn ersetzt? */
   keeps(): boolean;
   /** Verdrängt er dabei einen anderen, der noch zu brauchen ist? */
@@ -42,6 +42,12 @@ export type Slots = {
 export const slotKey = (game: string, slot: Slot) => `kabinett3d.stand.${game}.${slot}`;
 const FULL = "Der Speicher ist voll, das Spiel sichert gerade nicht.", LOCKED = "Dieser Browser lässt kein Speichern zu.";
 const storageError = (e: unknown): RuntimeError => ({ code: "stand.storage", message: (e as Error | undefined)?.name === "QuotaExceededError" ? FULL : LOCKED });
+
+/** Nimmt der Browser überhaupt etwas an? Manche geben den Speicher heraus und lehnen dann jedes Schreiben ab. */
+export function canStore(storage: SlotStorage | undefined): boolean {
+  const probe = "kabinett3d.probe";
+  try { storage?.setItem(probe, "1"); storage?.removeItem(probe); return storage !== undefined; } catch (e) { return (e as Error | undefined)?.name === "QuotaExceededError"; }
+}
 
 export function createSlots({ storage, game }: { storage: SlotStorage | undefined; game: string }): Slots {
   const get = (slot: Slot) => storage?.getItem(slotKey(game, slot)) ?? undefined;

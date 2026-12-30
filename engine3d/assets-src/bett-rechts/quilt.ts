@@ -9,6 +9,8 @@ import type { Kit } from "../kit/types.ts";
 const CELL = 0.105, PUFF = 0.017;
 const HANG = 0.25, LONG = 0.85 + 0.11 + HANG;
 const gauss = (d: number) => Math.exp(-(d * d));
+/** Mulde an der Kante, wo sie abends sitzt (m). Decke und Matratze sinken gleich weit ein, sonst stößt die Matratze durch den Stoff. */
+export const seat = (x: number, z: number): number => 0.03 * gauss((x - 0.12) / 0.24) * gauss((z - 0.4) / 0.2);
 
 /** 0 in der Naht, 1 mitten im Polster */
 const padAt = (x: number, s: number): number => { const k = Math.PI / CELL / 1.414; return Math.abs(Math.sin((x + s) * k) * Math.sin((x - s) * k)); };
@@ -20,7 +22,7 @@ export const seam = (p: V3): number => Math.max(0, 1 - padAt(p[0], alongAt(p)) *
 /** Punkt der Decke: `x` längs, `s` von der Wand über die Kante bis zum Saum. */
 function on(kit: Kit, x: number, s: number, lift: number, puff: number): V3 {
   const [y, z, over] = across(s, HANG);
-  const own = 0.75 + 0.5 * kit.noise(x * 4, s * 4, 3), up = padAt(x, s) ** 0.6 * puff * own + 0.004 * (kit.noise(x * 16, s * 15, 8) - 0.5), sit = 0.03 * gauss((x - 0.12) / 0.24) * gauss((z - 0.4) / 0.2) * (1 - over);
+  const own = 0.75 + 0.5 * kit.noise(x * 4, s * 4, 3), up = padAt(x, s) ** 0.6 * puff * own + 0.004 * (kit.noise(x * 16, s * 15, 8) - 0.5), sit = seat(x, z) * (1 - over);
   const fold = over * (0.02 * Math.sin(x * 15 + 1.4 * kit.noise(x * 2, 4, 5)) + 0.008), down = Math.min(1, Math.max(0, (s - 0.85) / 0.11));
   return [x, y + lift + up * (1 - down) - sit, z + lift + fold + up * down];
 }

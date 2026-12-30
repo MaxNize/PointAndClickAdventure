@@ -19,6 +19,8 @@ test("FA-E-57, FA-E-80: „Fortsetzen“ steht nur mit einem Spielstand im Menü
   assert.deepEqual(words(), ["Neues Spiel", "Einstellungen"]);
   assert.deepEqual(words({ saved: stand }), ["Fortsetzen", "Neues Spiel", "Einstellungen"]);
   assert.equal(entriesOf("start", { saved: stand })[0]!.hint, "Prolog, Zimmer");
+  // Am Anfang eines Kapitels heißt der Ort wie das Kapitel (FA-E-94), der Name steht nur einmal da.
+  assert.equal(entriesOf("start", { saved: { ...stand, place: "Prolog" } })[0]!.hint, "Prolog");
 });
 
 test("FA-E-57: Ein neues Spiel fragt nach, wenn es einen Stand ersetzt, und der harmlose Punkt steht vorn", () => {

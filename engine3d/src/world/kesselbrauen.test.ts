@@ -112,3 +112,9 @@ test("FA-E-66: Zu heiß hört man den Sud perlen oder wallen, nie beides, und so
   };
   assert.deepEqual([heard("play"), heard("play", "perlt"), heard("play", "wallt"), heard("boiled")], [[], ["sud-perlt"], ["sud-wallt"], []]);
 });
+
+test("FA-E-66: Vor dem Brauen steht Vita am Kessel, ihre Hand reicht bis an den Rand", () => {
+  const rows = JSON.stringify(content.rooms.get("lehrsaal")!.def.hotspots!["hotspot-kessel"]), [, x, y] = /"x":(\d+),"y":(\d+)\},\{"type":"face","facing":"left"\},\{"type":"startTiming","timing":"r06-brauen"/.exec(rows) ?? assert.fail("Vor dem Brauen geht Vita nirgendwohin");
+  const pot = room.assets.find((a) => a.id === "kessel-dreibein")!.at!, away = Math.hypot(Number(x) - pot[0], Number(y) - pot[1]) / 200;
+  assert.ok(away > 0.7 && away < 0.95, `${away} m`);
+});

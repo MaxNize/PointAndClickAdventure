@@ -53,8 +53,11 @@ export type SavedOffer = { chapter: string; place: string; note?: string; isShor
 export type SoundValues = Pick<SettingsValues, "volume" | "music" | "muted">;
 export type SoundStore = { readonly values: Readonly<SoundValues>; subscribe(listener: () => void): () => void; set(change: Partial<SoundValues>): void };
 
+/** Kapitel und Ort in einer Zeile. Am Anfang eines Kapitels heißen beide gleich. */
+export const whereOf = ({ chapter, place }: { chapter: string; place: string }): string => [...new Set([chapter, place])].filter(Boolean).join(", ");
+
 /** `sound` kommt mit dem fertigen Spiel, vor `ready`. Beim Laden und nach einer Störung fehlt es. */
-export type TitleProps = { gate: TitleGate; title: string; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined; saved?: SavedOffer | undefined; sound?: SoundStore | undefined; /** Öffnet die Liste der Spielstände (ui/pause). Fehlt, wenn es außer dem automatischen keinen gibt. */ load?: (() => void) | undefined; /** „Neues Spiel“ ist schon bestätigt: nur noch „Beginnen“ zeigen */ chosen?: boolean | undefined };
+export type TitleProps = { gate: TitleGate; title: string; /** Kapitel des Stands in einem durchgehenden Spiel, ab 0 (docs/vertrag/kapitelwechsel.md) */ chapter?: number | undefined; tagline?: string | undefined; player: PlayerStore; faces?: readonly PlayerFace[] | undefined; saved?: SavedOffer | undefined; sound?: SoundStore | undefined; /** Öffnet die Liste der Spielstände (ui/pause). Fehlt, wenn es außer dem automatischen keinen gibt. */ load?: (() => void) | undefined; /** „Neues Spiel“ ist schon bestätigt: nur noch „Beginnen“ zeigen */ chosen?: boolean | undefined };
 
 export type GameExtras = {
   /** Spielfiguren zur Wahl, die erste ist die Vorgabe. Ohne: genau eine, `player` aus game.json */
