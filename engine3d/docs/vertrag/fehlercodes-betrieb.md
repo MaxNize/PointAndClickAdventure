@@ -1,6 +1,6 @@
 # Fehlercodes beim Bauen und im Spiel
 
-Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfung `npm run check` und wie man eine Meldung liest, stehen in [fehlercodes.md](fehlercodes.md).
+Was beim Bauen, beim Backen oder erst im Browser auffällt, dazu die Prüfung zum Auflösen. Die übrigen Codes der Prüfung `npm run check` und wie man eine Meldung liest, stehen in [fehlercodes.md](fehlercodes.md).
 
 ## Beim Bauen und Backen
 
@@ -21,6 +21,18 @@ Was beim Bauen, beim Backen oder erst im Browser auffällt. Die Codes der Prüfu
 | `bake.changed`, `bake.stuck` | Während des Backens hat sich etwas geändert, oder ein Schritt steht. Die alte Datei bleibt |
 | `menu.no-canvas` | Der Browser gibt keine Zeichenfläche für die Lichtbahnen her. Das Hauptmenü steht dann ohne Lichtbahnen (Warnung) |
 | `brand.letter-missing`, `brand.stale` | Schriftzug und Menüwörter (`tools/brand`): Den Buchstaben gibt es noch nicht, oder die erzeugten Dateien passen nicht mehr zu den Buchstaben |
+
+## Prüfung: Auflösen
+
+| Code | Bedeutung |
+|---|---|
+| `dissolve.look-unknown` | Den Stoff aus `to` gibt es in `world3d/effekte/aufloesungen.json` nicht |
+| `dissolve.target-missing` | Figur, Modell oder Knoten gibt es im Raum nicht |
+| `dissolve.origin-missing` | Ein Knoten oder Gelenk aus `from` fehlt |
+| `dissolve.leaves-missing` | Das Modell aus `leaves` fehlt im Raum oder steht weiter als 2 cm neben der Figur |
+| `dissolve.twice` | Zwei Einträge lösen dasselbe auf |
+| `dissolve.still-there` | Die Figur ist ganz weg, hat aber in `room.json` einen Platz, der dann noch gelten kann |
+| `dissolve.conflict` | Das Ziel blendet schon aus (`fade`) oder steht in `covers` |
 
 ## Gerüst
 
