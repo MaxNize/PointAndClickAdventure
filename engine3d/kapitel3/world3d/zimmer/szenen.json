@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "zeit-s6w4-nacht": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    }
+  }
+}

@@ -1,6 +1,20 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "zeit-s5w1": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s6w4": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
     "s6w2-leer": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 },
     "s6w2-splitter": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 }
   },

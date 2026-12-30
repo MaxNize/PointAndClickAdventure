@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "zeit-s6ferien": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s6w1": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 0]] },
+      "back": 1.4
+    }
+  }
+}
