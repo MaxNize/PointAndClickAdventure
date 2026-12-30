@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "kellertuer-spalt": { "type": "pose", "node": "pivot:halle-kellertuer-blatt", "a": {}, "b": { "ry": 6 }, "hz": 1.2, "damping": 0.8 }
+  },
+  "parts": {
+    "halle-tuer-zu": { "drives": [{ "do": "show", "node": "part:halle-tuer-zu" }] },
+    "halle-tuer-offen": { "drives": [{ "do": "show", "node": "part:halle-tuer-offen" }] },
+    "halle-spalt": {
+      "drives": [
+        { "do": "show", "node": "part:halle-spalt" },
+        { "do": "pose", "motion": "kellertuer-spalt" }
+      ]
+    }
+  },
+  "signals": {
+    "abend-flammen": { "when": { "flag": "zeit.s4w6" }, "drives": [{ "do": "show", "node": "part:halle-flammen" }] },
+    "brief-salus": {
+      "when": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "rettung.salus" } }] },
+      "drives": [{ "do": "show", "node": "part:halle-brief-salus" }]
+    }
+  }
+}

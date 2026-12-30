@@ -83,3 +83,7 @@ kit.mesh(sculpt.mesh(sculpt.join([{ shape: folded }, { shape: sdf.ball([0, 1.7, 
 
 - **Zeit:** ein Standbild mit 24.000 Dreiecken rund 15 s. `cell` halbieren kostet das Vierfache.
 - **Verdeckung:** `kit.ambient({ detail: 0 })`, das Netz ist fein genug. Schmutz unter 0,15 halten, `stein` macht daraus sonst Kalk.
+
+## Lachen auf dem Boden
+
+`kit/pool.ts` wird direkt eingebunden. `pool(kit, rim, [x, z], { high })` legt eine flache Haut mit rundem Rand, `rim(winkel)` ist der Halbmesser in Metern, `tongue` lässt sie in eine Richtung auslaufen. `splashes` setzt Tropfen daneben. Höchstens 5 mm dick, damit Figuren darüber laufen können. Material `glas-rauch` für Wasser und Tinte. Vorlage: `assets-src/halle-eimer`.
