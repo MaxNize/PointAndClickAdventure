@@ -31,6 +31,12 @@ test("FA-E-58: Unbekannte Felder bleiben erhalten, fehlende Anzeige macht keinen
   assert.deepEqual([bare.record.label, bare.record.playedMs, bare.record.run, bare.record.state], [{ chapter: "", place: "" }, 0, "", STATE]);
 });
 
+test("FA-E-94: Ein Kapitelanfang ist mit `opens` markiert. Ohne lädt jeder ältere Stand, kaputt lädt er nicht", () => {
+  const read = readRecord(JSON.stringify({ ...recordOf(STATE), opens: true }), "demo"), old = readRecord(JSON.stringify(recordOf(STATE)), "demo");
+  assert.deepEqual([read.ok && read.record.opens, old.ok && old.record.opens], [true, undefined]);
+  for (const opens of ["true", 1, null, {}, false]) assert.equal(codeOf({ ...recordOf(STATE), opens }), "stand.unreadable", JSON.stringify(opens));
+});
+
 test("FA-E-58: Ein passender Stand bleibt, wie er ist, auch mit unbekanntem Flag", () => {
   const inventory = [...content.items].slice(0, 2).map(([item]) => ({ item, count: 1 })), state = { ...STATE, inventory };
   assert.deepEqual(fitState(content, state), { ok: true, state, lost: [] });

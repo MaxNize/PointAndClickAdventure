@@ -1,12 +1,12 @@
 // Baut die Auslieferung des Prologs mit leeren Modellen und prüft das Ergebnis (FA-E-61): nur die Spielseite, nur Dateien des
-// Prologs, nichts aus Kapitel 1, und unter dem Unterpfad ist jede Datei da. Ohne Browser, den Lösungsweg spielt e2e/unterpfad.mjs.
+// Prologs, nichts aus Kapitel 1 bis 3 und dem durchgehenden Spiel, und unter dem Unterpfad ist jede Datei da. Ohne Browser, den Lösungsweg spielt e2e/unterpfad.mjs.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test, { after } from "node:test";
-import { GAMES } from "../lib/games.mjs";
+import { CHAINS, GAMES } from "../lib/games.mjs";
 import { ROOT } from "../lib/alias.mjs";
 import { FABRIC, isCheckCode, namedAfter, shippedText, withoutComments, wordsIn } from "./names.mjs";
 import { servePages } from "./serve.mjs";
@@ -25,6 +25,8 @@ function fakeAssets() {
     fs.writeFileSync(path.join(ASSETS, "licht", `${path.dirname(file)}.bin`), "");
   }
 }
+/** Alles hinter dem Prolog, und wo sein eigener Code liegt */
+const LATER = CHAINS.gesamt.chapters.slice(1), isLater = (file) => [...LATER, "gesamt"].some((id) => file.startsWith(`${id}/`));
 const run = (more, env = {}) => spawnSync(process.execPath, [path.join(ROOT, "tools/auslieferung/run.mjs"), "--nach", OUT, "--assets", ASSETS, ...more], { encoding: "utf8", env: { ...process.env, GAME: "", CONTENT_DIR: "", WORLD_DIR: "", BASE_PATH: BASE, ...env } });
 const deliver = (...more) => run(more);
 
@@ -60,31 +62,43 @@ function wordsOf(folder) {
   for (const file of filesIn(dir).filter((f) => f.endsWith(".json") && !f.startsWith("wege/") && !f.endsWith("walkthrough.json"))) walk(JSON.parse(read(dir, [file])));
   return out;
 }
-test("FA-E-61: Kein Text und kein Name aus Kapitel 1 steht im Bündel", () => {
+test("FA-E-61: Kein Text und kein Name aus Kapitel 1 bis 3 steht im Bündel", () => {
   // Ohne das Programm von Rapier, das als langer Text ohne Leerzeichen im Worker steht.
   const bundle = read(OUT, shipped.filter((f) => /\.(js|css|html)$/.test(f))).replace(/[\w+/=]{2000,}/g, "");
   // Was der gemeinsame Code selbst nennt, gehört zu jedem Spiel: Vorrat der Klänge, Namen der Graukästen, Räume der Demo (features/compare).
-  const engine = ["src", "../src", "../demo/rooms"].map((d) => path.join(ROOT, d)).map((dir) => shippedText(dir, filesIn(dir).filter((f) => /(\.tsx?|room\.json)$/.test(f) && !f.startsWith("kapitel1/")))).join("\n");
-  const prolog = [...wordsOf("hauptspiel")], all = [...wordsOf("kapitel1")], known = foundIn(`${engine}\n${prolog.join("\n")}`, all), later = all.filter((w) => !known.has(w));
+  const engine = ["src", "../src", "../demo/rooms"].map((d) => path.join(ROOT, d)).map((dir) => shippedText(dir, filesIn(dir).filter((f) => /(\.tsx?|room\.json)$/.test(f) && !isLater(f)))).join("\n");
+  const prolog = [...wordsOf("hauptspiel")], all = [...new Set(LATER.flatMap((id) => [...wordsOf(id)]))], known = foundIn(`${engine}\n${prolog.join("\n")}`, all), later = all.filter((w) => !known.has(w));
   // Gegenprobe: Mit demselben Verfahren findet sich der Prolog ganz.
   const own = foundIn(bundle, prolog);
   assert.deepEqual(prolog.filter((w) => !own.has(w)), []);
   assert.ok(later.length > 500, `nur ${later.length} Texte verglichen`);
   // Ein roter Lauf ist öffentlich, die Meldung nennt deshalb nur die Anzahl. Mit KLARTEXT=1 zeigt sie lokal die Texte.
   const hits = [...foundIn(bundle, later)];
-  assert.equal(hits.length, 0, process.env.KLARTEXT ? hits.join("\n") : "so viele Texte aus Kapitel 1 stehen im Bündel, lokal zeigt KLARTEXT=1 sie");
+  assert.equal(hits.length, 0, process.env.KLARTEXT ? hits.join("\n") : "so viele Texte aus Kapitel 1 bis 3 stehen im Bündel, lokal zeigt KLARTEXT=1 sie");
 });
 
-/** Figuren, die nur Kapitel 1 kennt: Kennung und Namen, klein geschrieben */
+/** Namen der Kapitel und ihrer Karten. Sie sind zu kurz für den Vergleich oben und werden deshalb ganz gesucht. */
+const cardsOf = (id) => [...fs.readFileSync(path.join(ROOT, `src/${id}/loading.ts`), "utf8").matchAll(/(?:name|below): "([^"]+)"/g)].map((m) => m[1]);
+test("FA-E-61, FA-E-92: Kein Name eines späteren Kapitels und kein Code des durchgehenden Spiels steht im Build, und es selbst geht nicht online", () => {
+  const bundle = read(OUT, shipped.filter((f) => /\.(js|css|html)$/.test(f))), own = [...wordsOf("hauptspiel")].join("\n"), cards = LATER.map(cardsOf);
+  assert.deepEqual(cards.map((c) => c.length), LATER.map(() => 2));
+  // Die Karte des nächsten Kapitels zeigt schon der Schluss des Prologs.
+  const secret = [...LATER.map((id) => GAMES[id].title), ...cards.flat().filter((name) => !own.includes(name)), "gesamt/", ...LATER.map((id) => `${id}/`)];
+  assert.deepEqual(secret.flatMap((name, i) => (bundle.includes(name) ? [i + 1] : [])), [], "Nummern der Namen, die im Bündel stehen");
+  const { status, stderr } = deliver("--spiel", "gesamt", "--nach", path.join(TMP, "gesamt"));
+  assert.deepEqual([status !== 0, /game\.draft: „gesamt“/.test(stderr), fs.existsSync(path.join(TMP, "gesamt/index.html"))], [true, true, false], stderr);
+});
+
+/** Figuren, die nur spätere Kapitel kennen: Kennung und Namen, klein geschrieben */
 function laterPeople() {
   const people = (game) => fs.readdirSync(path.join(ROOT, GAMES[game].content, "characters")), known = people("hauptspiel");
-  return people("kapitel1").filter((id) => !known.includes(id)).map((id) => {
-    const { name, unknown } = JSON.parse(fs.readFileSync(path.join(ROOT, GAMES.kapitel1.content, "characters", id, "character.json"), "utf8"));
+  return LATER.flatMap((game) => people(game).filter((id) => !known.includes(id)).map((id) => [game, id])).map(([game, id]) => {
+    const { name, unknown } = JSON.parse(fs.readFileSync(path.join(ROOT, GAMES[game].content, "characters", id, "character.json"), "utf8"));
     return { id, names: [id, name, ...(unknown ? [unknown.name] : [])].map((n) => n.toLowerCase()) };
   });
 }
-test("FA-E-61: Von den Figuren, die es nur in Kapitel 1 gibt, steht weder Kennung noch Name noch Ersatzname im Build, auch kein Modell", () => {
-  const later = laterPeople(), code = (dirs) => dirs.map((d) => path.join(ROOT, d)).map((dir) => shippedText(dir, filesIn(dir).filter((f) => /\.(tsx?|json)$/.test(f) && !f.startsWith("kapitel1/")))).join("\n").toLowerCase();
+test("FA-E-61: Von den Figuren, die es erst nach dem Prolog gibt, steht weder Kennung noch Name noch Ersatzname im Build, auch kein Modell", () => {
+  const later = laterPeople(), code = (dirs) => dirs.map((d) => path.join(ROOT, d)).map((dir) => shippedText(dir, filesIn(dir).filter((f) => /\.(tsx?|json)$/.test(f) && !isLater(f)))).join("\n").toLowerCase();
   const said = code(["hauptspiel", "src", "../src"]), bundle = read(OUT, shipped.filter((f) => /\.(js|css|html)$/.test(f))).replace(/[\w+/=]{2000,}/g, "").toLowerCase();
   // Kennungen und volle Namen entschuldigt nichts. Nur ein einzelnes Wort dürfen Prolog, gemeinsamer Code oder ein Stoff selbst nennen.
   const secret = later.map(({ names }) => names.filter((n) => /[\s-]/.test(n) || !(FABRIC.includes(n) || said.includes(n)))), count = secret.flat().length;
@@ -95,7 +109,7 @@ test("FA-E-61: Von den Figuren, die es nur in Kapitel 1 gibt, steht weder Kennun
   assert.deepEqual(numbers(({ id }) => shipped.some((f) => path.basename(f).startsWith(id))), [], "Nummern der Figuren, deren Modell im Build liegt");
 });
 
-test("FA-E-61: Keine Stofffamilie heißt nach einer Figur, die es nur in Kapitel 1 gibt", () => {
+test("FA-E-61: Keine Stofffamilie heißt nach einer Figur, die es erst nach dem Prolog gibt", () => {
   const families = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "world3d/figurenlook/stoffe.json"), "utf8")).fabrics), words = wordsIn(laterPeople().flatMap(({ names }) => names));
   assert.deepEqual(namedAfter(families, words), [], "Nummern der Familien in stoffe.json");
   // Gegenprobe: Jedes Wort fällt als Teil eines Familiennamens auf, auch wenn der Code es sonst benutzt.

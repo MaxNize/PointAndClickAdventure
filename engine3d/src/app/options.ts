@@ -47,6 +47,8 @@ export type GameOptions = {
   items: string[];
   /** Spielstand, mit dem es beginnt. Kommt nie aus der Adresse, sondern aus dem Speicher (saving/session.ts). */
   saved?: SavedState;
+  /** `saved` ist der Anfang eines Kapitels: `onEnter` seines Raums läuft noch (docs/vertrag/kapitelwechsel.md). */
+  opens?: boolean;
 };
 
 const list = (v: string | null) => (v ?? "").split(",").filter(Boolean);

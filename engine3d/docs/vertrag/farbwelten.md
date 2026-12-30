@@ -84,6 +84,7 @@ Eigene Abstufungen der Lampen bleiben so erhalten. Kräftige Farben lassen sich 
 Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` schaltet, darf ein [Asset](asset.md#knoten) deshalb mehrere Fassungen haben: Knoten `palette:nigredo` und `palette:albedo`. Gezeigt wird immer genau eine: die der geltenden Farbwelt, fehlt sie, die ihrer `base`, sonst die erste. In JSON steht dazu nichts. Ein Raum, den es nur in einer Farbwelt gibt, malt seine Aussicht gleich passend.
 
 - Im Baukasten heißen sie `kit.palette("nigredo", …)` und stehen direkt in `kit.part(…)`. Der Bericht des Assets nennt sie unter `palettes`, je Teil eine Liste: `{ "part:aussicht-tag": ["albedo", "nigredo"] }`.
+- Eine Fassung darf leer sein, zum Beispiel `kit.palette("nigredo")` für den Prolog, wenn das Teil in dieser Farbwelt nie zu sehen ist. Sie steht dann nicht an erster Stelle.
 - Wer ein Teil mit Fassungen schaltet, nennt `look.palette`. Ein Raum ohne Farbwelt darf dasselbe Asset benutzen, solange er das Teil nicht schaltet.
 - Eine Regel ohne `when` muss es geben, sonst steht dort die erste Fassung, solange keine Regel erfüllt ist.
 
