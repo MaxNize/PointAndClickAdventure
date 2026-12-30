@@ -40,7 +40,9 @@ function veil(noise: Noise, way: V3, base: V3, { core, haze, belly, rim }: Tones
   return mix(c, rim, much * bank * edge * (0.3 + 0.45 * sun));
 }
 export const evening = (noise: Noise) => (way: V3): V3 => veil(noise, way, skyAt(way), EVENING);
-export const morning = (noise: Noise) => (way: V3): V3 => {
+/** Verlauf des Morgens ohne Wolken, mit ihm sind Krater und Ring am Morgen beleuchtet (`platz-abend-krater/dawn.ts`). */
+export const morningSky = (way: V3): V3 => {
   const high = Math.abs(way[1]), { low, mid, high: top, glow } = MORNING;
-  return veil(noise, way, mix(mix(mix(low, mid, smooth(0, 0.3, high)), top, smooth(0.16, 0.8, high)), glow, 0.8 * (1 - smooth(0, 0.55, off(way, 1.3))) ** 2), MORNING);
+  return mix(mix(mix(low, mid, smooth(0, 0.3, high)), top, smooth(0.16, 0.8, high)), glow, 0.8 * (1 - smooth(0, 0.55, off(way, 1.3))) ** 2);
 };
+export const morning = (noise: Noise) => (way: V3): V3 => veil(noise, way, morningSky(way), MORNING);
