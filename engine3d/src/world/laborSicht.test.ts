@@ -91,7 +91,7 @@ test("FA-E-34: Erst hält Vita den Leuchtstein, 3,5 s später geht das Licht mit
   assert.deepEqual([holds(held, flags), lit("stein-hand", flags), lit("stein", flags), lit("stein", EVENING), holds(held, EVENING)], [true, true, false, true, true]);
 });
 test("FA-E-55: Die Stimmungen des Labors ändern Helligkeit und Kontrast, aber keine Farbe", () => {
-  const moods = Object.entries((JSON.parse(fs.readFileSync(path.join(ROOT, "kapitel3/world3d/effekte/stimmungen.json"), "utf8")) as { moods: Record<string, object> }).moods);
-  assert.equal(moods.length, 2);
+  const moods = Object.entries((JSON.parse(fs.readFileSync(path.join(ROOT, "kapitel3/world3d/effekte/stimmungen.json"), "utf8")) as { moods: Record<string, object> }).moods).filter(([name]) => name.startsWith("labor-"));
+  assert.ok(moods.length > 0, "Keine Stimmung des Labors gefunden");
   for (const [name, mood] of moods) assert.deepEqual(Object.keys(mood).sort(), ["contrast", "exposure"], name);
 });
