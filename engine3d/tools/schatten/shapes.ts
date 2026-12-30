@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { strict } from "../../src/world/strict.ts";
+import { LONGEST } from "../../src/features/director/epilogs/path.ts";
 export { LONGEST, pathFault } from "../../src/features/director/epilogs/path.ts";
 import { ROOT } from "../lib/alias.mjs";
 
@@ -22,6 +23,8 @@ const shape = strict({
   /** Gelenke zusätzlich drehen, Grad um x, y und z */
   joints: z.record(z.string(), triple).optional(),
   hands: strict({ l: hand.optional(), r: hand.optional() }).optional(),
+  /** Höchstens so viele Zeichen: gröber, dafür bleibt `szenen.json` klein */
+  longest: number.int().min(500).max(LONGEST).optional(),
 });
 const list = strict({ schemaVersion: z.literal(1), shapes: z.record(z.string().regex(/^[a-z0-9-]+$/), shape) });
 export type Shape = z.infer<typeof shape>;

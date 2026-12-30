@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "moods": {
     "labor-dunkel": { "exposure": 0.85, "contrast": 1.22 },
-    "labor-stein": { "exposure": 0.85, "contrast": 1.04 }
+    "labor-stein": { "exposure": 0.85, "contrast": 1.04 },
+    "rampe-nacht": { "exposure": 0.85, "contrast": 1.05 }
   }
 }

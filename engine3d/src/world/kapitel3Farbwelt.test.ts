@@ -65,6 +65,9 @@ test("FA-E-55: Auf allen Wegen durch Kapitel 3 steht hinter jedem Fenster eine k
   // Das Labor liegt im Keller und hat kein Fenster
   assert.equal(seen.get("kellerraum")?.size, 0);
   seen.delete("kellerraum");
+  // Der Ausgang hat kein Fenster nach draußen, dort ist nichts gemalt.
+  assert.deepEqual([...(seen.get("rampe") ?? ["fehlt"])], []);
+  seen.delete("rampe");
   assert.deepEqual([...seen.keys()].sort(), ["korridor", "zimmer"], "Ein weiterer Raum mit Farbwelt: Hat seine Aussicht eine Fassung?");
   for (const [room, parts] of seen) {
     assert.ok(parts.has("part:aussicht-abend"), room);

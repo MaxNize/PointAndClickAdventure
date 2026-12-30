@@ -12,7 +12,7 @@ import { readShadows, readShapes, SHADOWS, svgOf, type Shape } from "./shapes.ts
 async function draw(name: string, shape: Shape, delivery?: string): Promise<void> {
   const model = await readModel(shape.figure, delivery);
   setPose(model, shape);
-  const flat = flatten(model, shape.turn), d = outline(flat);
+  const flat = flatten(model, shape.turn), d = outline(flat, shape.longest);
   fs.writeFileSync(path.join(SHADOWS, `${name}.svg`), svgOf(d));
   console.log(`${name.padEnd(20)} ${flat.height.toFixed(2)} m hoch, ${d.length} Zeichen`);
 }

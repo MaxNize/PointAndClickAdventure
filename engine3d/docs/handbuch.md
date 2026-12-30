@@ -149,7 +149,7 @@ Die Technik darunter: Alles ist in TypeScript geschrieben. Die Bibliothek three.
 
 ![Der verdunkelte Lehrsaal](bilder/lehrsaal-dunkel.jpg "Derselbe Saal mit geschlossenen Läden. Jetzt leuchten Kessel, Gefäße und Planeten.")
 
-Räume lädt die Engine nach Bedarf: zuerst den, in dem du stehst, dann im Hintergrund die Nachbarn. Mehr: [Licht und Bild](licht-und-bild.md), [Lichtbahnen](lichtbahnen.md), Licht im [Korridor](licht-korridor.md), im [Lehrgang](licht-lehrgang.md), im [Lehrsaal](licht-lehrsaal.md), im [Krankenflügel](licht-krankenfluegel.md) und im [Labor](licht-labor.md).
+Räume lädt die Engine nach Bedarf: zuerst den, in dem du stehst, dann im Hintergrund die Nachbarn. Mehr: [Licht und Bild](licht-und-bild.md), [Lichtbahnen](lichtbahnen.md), Licht im [Korridor](licht-korridor.md), im [Lehrgang](licht-lehrgang.md), im [Lehrsaal](licht-lehrsaal.md) und im [Krankenflügel](licht-krankenfluegel.md), aus Kapitel 3 im [Ausgang](licht-rampe.md) und im [Labor](licht-labor.md).
 
 ## 5. Figuren und Bewegung
 

@@ -25,7 +25,7 @@ export const epilogLook = strict({
   shapes: z.record(id, z.union([points, z.string()], { error: "erwartet 3 bis 60 Punkte [x, y] mit x von -1,5 bis 1,5 und y von 0 bis 1 oder einen Pfad als Text" })),
   /** Jede Figur des Epilogs: Umriss, Höhe an der Wand und eigene Farbe */
   figures: z.record(id, strict({ shape: id, height: positive, color })),
-  /** Lichtkegel: Farbe, Mitte ab der Mitte der Fläche und Halbachsen. `ground`: eigener Putz über das ganze Bild. `still`: kein Atmen, kein Schwanken */
+  /** Lichtkegel: Farbe, Mitte ab der Mitte der Fläche und Halbachsen. `ground`: eigener Putz über das ganze Bild. `still`: kein Atmen, kein Schwanken, und ein neues Bild steht gleich am Ort, statt heranzukommen */
   light: strict({ color, at: metres, size: z.tuple([positive, positive]), ground: z.boolean().optional(), still: z.boolean().optional() }).optional(),
   /** Einzelne Bilder anders: Kulisse, Haltung und Ort der Figuren, Farbe des Lichts. `at` ab der Mitte der Fläche und der Standlinie */
   pictures: z.record(id, strict({
