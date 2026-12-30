@@ -84,36 +84,54 @@ function pocket(net: Net, s: number): void {
 const rows = keyed([[0, WAIST], [0.06, 0.918], [0.24, 0.835], [0.4, 0.66], [0.52, 0.55], [0.7, 0.42], [0.82, 0.24], [0.9, 0.165], [1, HEM]]);
 /** Das Tuch biegt sich über dem Knie in einem weiten Bogen, statt am Gelenk zu knicken: Höhe, ab der es dem Unterschenkel folgt, bis zu der es noch am Oberschenkel hängt */
 const BEND = [0.59, 0.392] as const;
+type Weights = readonly (readonly [number, number])[];
+/** Gewichte eines Punkts der Vorlage. Was am anderen Bein hing, hängt jetzt am eigenen */
+function borrowed(part: FreshPart, i: number, other: ReadonlyMap<number, number>): Map<number, number> {
+  const sum = new Map<number, number>();
+  for (let k = i * 4; k < i * 4 + 4; k++) { const j = other.get(part.joint[k]!) ?? part.joint[k]!; sum.set(j, (sum.get(j) ?? 0) + part.weight[k]!); }
+  return sum;
+}
+/** Oben hält die Hüfte den Bund, den Rest teilen sich die drei stärksten Gelenke */
+function heldByHips(sum: ReadonlyMap<number, number>, hips: number, y: number): Weights {
+  const hold = Math.max(sum.get(hips) ?? 0, smooth(0.868, 0.926, y)), all = [...sum].filter(([j, w]) => j !== hips && w > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), whole = all.reduce((n, [, w]) => n + w, 0);
+  return whole ? [[hips, hold], ...all.map(([j, w]) => [j, (w / whole) * (1 - hold)] as const)] : [[hips, 1]];
+}
 /** Jede Hälfte folgt nur dem eigenen Bein. Schreitet es aus, schiebt sie sich an der anderen vorbei, statt neben der Naht eine Wand aufzuspannen. Den Bund hält die Hüfte */
 function ownLeg(part: FreshPart, other: ReadonlyMap<number, number>, hips: number): FreshPart {
   const [thigh, shin] = [...other.values()] as [number, number];
   for (let i = 0; i < part.position.length / 3; i++) {
-    const y = part.position[i * 3 + 1]!, over = smooth(BEND[0], BEND[1], y);
-    if (y < BEND[0] && y > BEND[1]) { for (let k = 0; k < 4; k++) { part.joint[i * 4 + k] = [thigh, shin, 0, 0][k]!; part.weight[i * 4 + k] = [1 - over, over, 0, 0][k]!; } continue; }
-    const sum = new Map<number, number>();
-    for (let k = i * 4; k < i * 4 + 4; k++) { const j = other.get(part.joint[k]!) ?? part.joint[k]!; sum.set(j, (sum.get(j) ?? 0) + part.weight[k]!); }
-    const hold = Math.max(sum.get(hips) ?? 0, smooth(0.868, 0.926, y)), all = [...sum].filter(([j, w]) => j !== hips && w > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), whole = all.reduce((n, [, w]) => n + w, 0);
-    const four: readonly (readonly [number, number])[] = whole ? [[hips, hold], ...all.map(([j, w]) => [j, (w / whole) * (1 - hold)] as const)] : [[hips, 1]];
-    for (let k = 0; k < 4; k++) { part.joint[i * 4 + k] = four[k]?.[0] ?? 0; part.weight[i * 4 + k] = four[k]?.[1] ?? 0; }
+    const y = part.position[i * 3 + 1]!, over = smooth(BEND[0], BEND[1], y), knee = y < BEND[0] && y > BEND[1];
+    const four: Weights = knee ? [[thigh, 1 - over], [shin, over]] : heldByHips(borrowed(part, i, other), hips, y);
+    for (let k = 0; k < 4; k++) [part.joint[i * 4 + k], part.weight[i * 4 + k]] = four[k] ?? [0, 0];
   }
   return part;
 }
 /** Spalten und Reihen der Bahn. Zwischen den beiden Ecken liegt die Innenseite, siehe `angle` */
 const COLS = 50, ROWS = 150, CORNERS = [32, 43] as const;
-/** Die Innenseite jeder Hälfte hat an den Ecken eigene Punkte, die zum anderen Bein zeigen. Sichtbar wird sie nur im Schritt und ist dann so dunkel wie das Bein. Vorn und hinten gehen beide Hälften glatt ineinander über */
-function innerSide(net: Net, s: number): void {
-  const at = (row: number, col: number) => row * (COLS + 1) + (s > 0 ? col : COLS - col), normal = (i: number) => v3(net.normal[i * 3]!, net.normal[i * 3 + 1]!, net.normal[i * 3 + 2]!), twin = new Map<number, number>();
+type Place = (row: number, col: number) => number;
+const normalOf = (net: Net, i: number) => v3(net.normal[i * 3]!, net.normal[i * 3 + 1]!, net.normal[i * 3 + 2]!);
+/** Eigene Punkte der Innenseite an den Ecken. Vorn und hinten gehen beide Hälften glatt ineinander über */
+function cornerTwins(net: Net, at: Place): ReadonlyMap<number, number> {
+  const twin = new Map<number, number>();
   for (let row = 0; row <= ROWS; row++) for (const [k, col] of CORNERS.entries()) {
-    const i = at(row, col), y = net.position[i * 3 + 1]!, own = normal(i), split = smooth(0.835, 0.862, y);
+    const i = at(row, col), y = net.position[i * 3 + 1]!, own = normalOf(net, i), split = smooth(0.835, 0.862, y);
     if (!split) continue;
-    twin.set(i, net.point(v3(net.position[i * 3]!, y, net.position[i * 3 + 2]!), own.clone().lerp(normal(at(row, col + (k ? -1 : 1))), split).normalize(), [net.uv[i * 2]!, net.uv[i * 2 + 1]!], [net.second[i * 2]!, net.second[i * 2 + 1]!]));
+    twin.set(i, net.point(v3(net.position[i * 3]!, y, net.position[i * 3 + 2]!), own.clone().lerp(normalOf(net, at(row, col + (k ? -1 : 1))), split).normalize(), [net.uv[i * 2]!, net.uv[i * 2 + 1]!], [net.second[i * 2]!, net.second[i * 2 + 1]!]));
     own.lerp(v3(0, own.y, own.z).normalize(), smooth(0.85, 0.872, y)).normalize().toArray(net.normal, i * 3);
   }
-  // Neben der Naht wölbt sich das Tuch leicht nach außen: Von der Seite streift das Licht dort nicht über die ganze Fläche
+  return twin;
+}
+/** Neben der Naht wölbt sich das Tuch leicht nach außen: Von der Seite streift das Licht dort nicht über die ganze Fläche */
+function roundSeam(net: Net, s: number, at: Place): void {
   for (let row = 0; row <= ROWS; row++) for (let col = 0; col <= COLS; col++) {
-    const i = at(row, col), y = net.position[i * 3 + 1]!, near = 0.32 * smooth(0.835, 0.866, y) * smooth(0.045, 0.012, Math.abs(net.position[i * 3]!)), own = normal(i);
+    const i = at(row, col), y = net.position[i * 3 + 1]!, near = 0.32 * smooth(0.835, 0.866, y) * smooth(0.045, 0.012, Math.abs(net.position[i * 3]!)), own = normalOf(net, i);
     if (near && (col <= CORNERS[0] || col >= CORNERS[1])) own.setX(own.x + s * near * Math.abs(own.z)).normalize().toArray(net.normal, i * 3);
   }
+}
+/** Die Innenseite jeder Hälfte hat an den Ecken eigene Punkte, die zum anderen Bein zeigen. Sichtbar wird sie nur im Schritt und ist dann so dunkel wie das Bein */
+function innerSide(net: Net, s: number): void {
+  const at: Place = (row, col) => row * (COLS + 1) + (s > 0 ? col : COLS - col), twin = cornerTwins(net, at);
+  roundSeam(net, s, at);
   const [from, to] = s > 0 ? CORNERS : [COLS - CORNERS[1], COLS - CORNERS[0]];
   for (let t = 0; t < COLS * ROWS * 6; t++) { const cell = Math.floor(t / 6) % COLS, i = net.index[t]!; if (cell >= from && cell < to) net.index[t] = twin.get(i) ?? i; }
 }
