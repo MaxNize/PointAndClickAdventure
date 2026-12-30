@@ -9,10 +9,10 @@
   },
   "cameras": {
     "standard": {
-      "position": [4, 2.3, 9.6],
-      "target": [4, 1.2, 1],
-      "fov": 34,
-      "follow": { "center": 4, "deadZone": 0.5, "factor": 1 }
+      "position": [4, 1.9, 9.8],
+      "target": [4, 1.3, 0.8],
+      "fov": 36,
+      "follow": { "center": 4, "deadZone": 0.5, "factor": 0.4 }
     }
   },
   "passages": { "buero": { "how": "blende", "ms": 900 }, "platz-abend": { "how": "blende", "ms": 900 } },

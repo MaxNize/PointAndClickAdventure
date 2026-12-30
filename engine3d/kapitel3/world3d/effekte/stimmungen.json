@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "moods": {
+    "versteck-dunkel": { "exposure": 1.25, "contrast": 1.04 }
+  }
+}
