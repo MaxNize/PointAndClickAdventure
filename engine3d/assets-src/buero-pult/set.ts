@@ -27,11 +27,11 @@ export function flame(kit: Kit): Object3D {
 }
 /** Zwei Stangen Siegelwachs, eine angeschmolzen, Petschaft mit gedrechseltem Griff, ein Löffel mit erstarrtem Wachs */
 function sealing(kit: Kit): Goods {
-  const bar = (long: number) => kit.place(kit.bevelBox(0.0115, 0.0085, long, { bevel: 0.0016, segments: 2, rim: 0 }), { at: [0, 0.0043, 0] }), red = (g: BufferGeometry) => own(kit.paintWear(kit.paint(g, { tone: -0.7, dirt: 0.1 }), { amount: 0.15, dirt: 0.5, radius: 0.003 }));
+  const bar = (long: number) => kit.place(kit.bevelBox(0.0115, 0.0085, long, { bevel: 0.0016, segments: 2, rim: 0 }), { at: [0, 0.0043, 0] }), red = (g: BufferGeometry) => own(kit.paintWear(kit.paint(g, { tone: -1, dirt: 0.25 }), { amount: 0.15, dirt: 0.5, radius: 0.003 }));
   const molten = kit.deform(kit.refine(bar(0.074), 0.012), (p) => { const t = Math.max(0, (p.z - 0.022) / 0.015); p.x *= 1 + 0.35 * Math.min(1, t) * (1 - p.y * 60); p.y *= 1 - 0.32 * Math.min(1, t); p.z += t * 0.003 * Math.cos(p.x * 240); });
   const grip = kit.lathe([[0, 0.02], [0.0062, 0.02], [0.0058, 0.027], [0.0105, 0.04], [0.0128, 0.056], [0.0108, 0.07], [0.0052, 0.079], [0, 0.081]], { segments: 22, bevel: 0 }), foot = kit.lathe([[0, 0], [0.0128, 0], [0.0135, 0.0015], [0.0132, 0.007], [0.0088, 0.0105], [0.0068, 0.0165], [0.0078, 0.019], [0.0068, 0.0215], [0, 0.0215]], { segments: 26, bevel: 0 });
   const drops = [[0.712, 0.262, 0.0062], [0.727, 0.279, 0.0032]].map(([x, z, r]) => at(kit, red(kit.lathe([[0, 0], [r!, 0], [r! * 0.95, 0.0012], [r! * 0.5, 0.0021], [0, 0.0023]], { segments: 16, bevel: 0 })), x!, z!));
-  return { samt: [at(kit, red(bar(0.092)), 0.717, 0.05), at(kit, red(molten), 0.737, 0.041), ...drops], "stahl-blank": [at(kit, silver(kit, foot), 0.727, -0.06)], tafel: [at(kit, own(kit.paint(grip, { tone: -0.5, dirt: 0 })), 0.727, -0.06)] };
+  return { "lack-rot": [at(kit, red(bar(0.092)), 0.717, 0.05), at(kit, red(molten), 0.737, 0.041), ...drops], "stahl-blank": [at(kit, silver(kit, foot), 0.727, -0.06)], gummi: [at(kit, own(kit.paint(grip, { tone: -1, dirt: 0 })), 0.727, -0.06)] };
 }
 /** Eine Zeile Schrift, die man aus der Nähe nicht lesen kann: Wörter aus Auf- und Abstrichen */
 function hand(kit: Kit, long: number, y: number, seed: string): V2[][] {

@@ -25,7 +25,7 @@ function ink(kit: Kit, at: At, silver: Silver): Goods {
   const neck = at(kit, kit.lathe([[0.012, 0.043], [0.0165, 0.043], [0.0175, 0.046], [0.0165, 0.052], [0.0125, 0.052]], { segments: 26, bevel: 0 }), x, z), lid = kit.place(kit.lathe([[0, 0], [0.0165, 0], [0.0172, 0.002], [0.0135, 0.0068], [0.004, 0.009], [0.0034, 0.0118], [0, 0.013]], { segments: 26, bevel: 0 }), { at: [x, TOP + 0.053, z - 0.0165], rotate: [-104, 0, 0] });
   const base = at(kit, kit.bevelBox(0.075, 0.005, 0.075, { bevel: 0.0016, segments: 2, rim: 0 }), x, z, 0.0025), dish = at(kit, kit.deform(kit.place(sheet(0.185, 0.034, 0.0022, 1, 10), { rotate: [-90, 0, 0] }), (p) => { p.y += 0.0055 * (p.z / 0.017) ** 2; }), 0.43, -0.215, 0.0004);
   const pen = put(kit, quill(kit, 0.85), { at: [0.425, TOP + 0.0042, -0.215], rotate: [0, 0, 0], scale: 0.82 });
-  return stack(pen, { glas: [own(box(s, 0.04, 0.025))], tafel: [own(kit.paint(box(s - 0.012, 0.022, 0.018), { tone: -0.9 }))], "stahl-blank": [silver(kit, neck), silver(kit, lid), silver(kit, base), silver(kit, dish)] });
+  return stack(pen, { glas: [own(box(s, 0.04, 0.025))], gummi: [own(kit.paint(box(s - 0.012, 0.022, 0.018), { tone: -1, dirt: 0 }))], "stahl-blank": [silver(kit, neck), silver(kit, lid), silver(kit, base), silver(kit, dish)] });
 }
 /** Lineal aus Silber mit gerissener Teilung, an der Vorderkante des Leders */
 function ruler(kit: Kit, at: At, silver: Silver): Goods {
