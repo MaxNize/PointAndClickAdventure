@@ -1,6 +1,7 @@
 // Gemeinsame Teile der beiden Standbilder in der Galerie: antiker Kopf, Hand, Fuß, Sockel mit Schild. Kein Teil von `kit`,
 // wird direkt importiert.
 import type { BufferGeometry, Object3D } from "three";
+import type { MaterialName } from "../../src/materials/names.ts";
 import type { Kit, V3 } from "./index.ts";
 import type { SculptOptions, SculptPart } from "./sculpt.ts";
 import type { Shape } from "./shapes.ts";
@@ -63,18 +64,18 @@ export function facesFront(g: BufferGeometry): BufferGeometry {
   return g;
 }
 
-export type PlinthSpec = { size: V3; label: readonly string[]; letter?: number };
-/** Sockel: Fußplatte, Kehle, Würfel, Deckplatte. Vorn das Messingschild. `size` samt Überstand der Fußplatte. */
-export function plinth(kit: Kit, { size: [w, h, d], label, letter = 0.034 }: PlinthSpec): Object3D[] {
+export type PlinthSpec = { size: V3; label: readonly string[]; letter?: number; /** Material des Schilds */ plate?: MaterialName; /** Heller Kalkstein statt dunklem: so weit deckt der Kalk, ab 0,4 */ lime?: number };
+/** Sockel: Fußplatte, Kehle, Würfel, Deckplatte. Vorn das Schild, sonst aus Messing. `size` samt Überstand der Fußplatte. */
+export function plinth(kit: Kit, { size: [w, h, d], label, letter = 0.034, plate = "messing", lime }: PlinthSpec): Object3D[] {
   const slab = (grow: number, from: number, to: number, bevel: number) => kit.place(kit.bevelBox(w - grow, to - from, d - grow, { bevel, segments: 2 }), { at: [0, (from + to) / 2, 0] });
   const stone: BufferGeometry[] = [slab(0, 0, 0.075, 0.012), slab(0.05, 0.07, 0.105, 0.016), slab(0.1, 0.1, h - 0.06, 0.006), slab(0.05, h - 0.065, h - 0.036, 0.014), slab(0.02, h - 0.04, h, 0.009)];
   const front = d / 2 - 0.05, sh = letter * (1.55 * label.length + 0.75), y = (0.105 + h - 0.065) / 2, letters = label.map((text, i) => kit.place(kit.text7(text, { height: letter, depth: 0.003, bevel: 0 }), { at: [0, y - letter / 2 + ((label.length - 1) / 2 - i) * letter * 1.55, front + 0.0085] }));
   letters.forEach((g) => g.computeBoundingBox());
   const sw = Math.max(...letters.map((g) => g.boundingBox!.max.x - g.boundingBox!.min.x)) + letter * 1.9, screws: V3[] = [-1, 1].map((s) => [s * (sw / 2 - letter * 0.42), y, front + 0.008]);
   return [
-    ...stone.map((g) => kit.mesh(kit.paint(kit.paintWear(g, { amount: 0.55, dirt: 0.1 }), { tone: 0.16 }), "stein")),
-    kit.mesh(kit.place(kit.bevelBox(sw, sh, 0.009, { bevel: 0.002 }), { at: [0, y, front + 0.0045] }), "messing"),
-    ...letters.map((g) => kit.mesh(facesFront(g), "gusseisen")), kit.mesh(kit.rivets(screws, { radius: 0.0055, style: "round", segments: 6 }), "messing"),
+    ...stone.map((g) => kit.mesh(kit.paint(kit.paintWear(g, { amount: 0.55, dirt: 0.1 }), lime ? { tone: 0.1, dirt: lime } : { tone: 0.16 }), "stein")),
+    kit.mesh(kit.place(kit.bevelBox(sw, sh, 0.009, { bevel: 0.002 }), { at: [0, y, front + 0.0045] }), plate),
+    ...letters.map((g) => kit.mesh(facesFront(g), "gusseisen")), kit.mesh(kit.rivets(screws, { radius: 0.0055, style: "round", segments: 6 }), plate),
   ];
 }
 

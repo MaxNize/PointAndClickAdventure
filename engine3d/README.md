@@ -65,6 +65,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
 | [licht-krankenfluegel.md](docs/licht-krankenfluegel.md) | Licht im Krankenflügel: Tag, eine wandernde Lampe, zugezogene Vorhänge |
+| [licht-halle.md](docs/licht-halle.md) | Licht in der Halle: Tag, Abend und Mond, die Statue im Sonnenfleck |
 | [licht-rampe.md](docs/licht-rampe.md) | Licht im Ausgang: eine Fackel, die Blendung, das Bild von draußen |
 | [licht-versteck.md](docs/licht-versteck.md) | Licht im Versteck: eine Laterne hinter den Figuren, der Türspalt danach |
 | [licht-tore.md](docs/licht-tore.md) | Licht an den Toren: Das Tor geht auf wie der Mond |
