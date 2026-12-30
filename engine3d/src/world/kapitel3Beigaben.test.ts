@@ -13,7 +13,7 @@ import { loadGame } from "./loadGame.ts";
 
 const game = loadGame(GAMES.kapitel3), { content } = game;
 /** Räume mit Dingen aus Kapitel 3, dazu die, die dort noch als Graukasten stehen dürfen */
-const ROOMS: Readonly<Record<string, readonly string[]>> = { korridor: [], zimmer: [], halle: ["halle-sockel"], buero: [], kellerfluegel: ["kellerfluegel-fackel"] };
+const ROOMS: Readonly<Record<string, readonly string[]>> = { korridor: [], zimmer: [], halle: ["halle-sockel"], buero: [], kellerfluegel: [] };
 
 /** Was Kapitel 3 selbst in den Raum stellt. In grauen Räumen stehen daneben noch Klötze aus Kapitel 2. */
 const idsOf = (room: string) => new Set((JSON.parse(readFileSync(new URL(`../../kapitel3/world3d/${room}/beigabe.json`, import.meta.url), "utf8")) as { assets: { id: string }[] }).assets.map(({ id }) => id));
