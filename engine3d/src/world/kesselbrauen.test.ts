@@ -13,6 +13,7 @@ import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
 import { planRoom } from "../features/sound/cues.ts";
+import { FALL } from "../features/timing/looks/kettle/level.ts";
 import { createRoomDrives } from "./drives.ts";
 import { loadGame } from "./loadGame.ts";
 
@@ -100,6 +101,7 @@ test("FA-E-66: Die Knöpfe verraten die Reihenfolge nicht, und jede Zutat hat Fo
   assert.ok(def.tray.every(({ item }, i) => item !== order[i]));
   const calls = ["hit", "miss", "boiled", "flame-up", "flame-down", ...herbs.map((h) => `drop-${h}`)].map((c) => `${ID}-${c}`);
   assert.deepEqual(calls.filter((c) => !room.sounds[c]), []);
+  assert.ok(def.rounds.every(({ item, holdMs }) => item === undefined || holdMs >= FALL * 1000), "Der Ring sinkt, bevor die Zutat den Sud trifft");
 });
 
 test("FA-E-66: Zu heiß hört man den Sud perlen oder wallen, nie beides, und sonst keins davon", () => {
