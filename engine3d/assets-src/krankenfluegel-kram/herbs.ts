@@ -27,9 +27,9 @@ function bunch(kit: Kit, { long, wide, stems, leaves, leafLong, tone, seed }: Bu
   return { papier: [own(kit.paint(foliage, { tone: tone + 0.35, where: ([x, y, z]) => Math.max(0, kit.noise(x * 30, y * 30, z * 30) - 0.5) * 2 })), ...stalks.map((g) => own(kit.paint(g, { tone: tone - 0.2, dirt: 0.2 })))], stein: [tie, loop].map((g) => own(kit.paint(g, { tone: 0.1, dirt: 0.7 }))) };
 }
 const BUNCHES: readonly Bunch[] = [
-  { x: -0.4, long: 0.3, wide: 0.07, stems: 13, leaves: 7, leafLong: 0.04, tone: -0.62, seed: "salbei" }, { x: -0.26, long: 0.36, wide: 0.045, stems: 15, leaves: 5, leafLong: 0.026, tone: -0.35, seed: "lavendel" },
-  { x: -0.1, long: 0.27, wide: 0.085, stems: 12, leaves: 8, leafLong: 0.05, tone: -0.75, seed: "minze" }, { x: 0.09, long: 0.33, wide: 0.06, stems: 14, leaves: 7, leafLong: 0.034, tone: -0.5, seed: "thymian" },
-  { x: 0.24, long: 0.25, wide: 0.075, stems: 12, leaves: 7, leafLong: 0.046, tone: -0.68, seed: "melisse" }, { x: 0.4, long: 0.35, wide: 0.05, stems: 14, leaves: 6, leafLong: 0.03, tone: -0.25, seed: "kamille" },
+  { x: -0.4, long: 0.366, wide: 0.088, stems: 13, leaves: 7, leafLong: 0.048, tone: -0.62, seed: "salbei" }, { x: -0.26, long: 0.439, wide: 0.056, stems: 15, leaves: 5, leafLong: 0.031, tone: -0.35, seed: "lavendel" },
+  { x: -0.1, long: 0.329, wide: 0.106, stems: 12, leaves: 8, leafLong: 0.06, tone: -0.75, seed: "minze" }, { x: 0.09, long: 0.403, wide: 0.075, stems: 14, leaves: 7, leafLong: 0.041, tone: -0.5, seed: "thymian" },
+  { x: 0.24, long: 0.305, wide: 0.094, stems: 12, leaves: 7, leafLong: 0.055, tone: -0.68, seed: "melisse" }, { x: 0.4, long: 0.427, wide: 0.062, stems: 14, leaves: 6, leafLong: 0.036, tone: -0.25, seed: "kamille" },
 ];
 /** Ursprung: Mitte der Latte. `up` ist der Abstand bis zur Unterkante des Balkens. */
 export function herbs(kit: Kit, up: number): Goods[] {

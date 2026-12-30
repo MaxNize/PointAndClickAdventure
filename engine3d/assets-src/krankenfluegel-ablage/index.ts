@@ -32,7 +32,7 @@ export default defineAsset({
     const straps = [-0.33, 0.33].map((x) => kit.tube([[x, high - 0.05, z + 0.0085], [x, high - 0.001, d / 2 + 0.009], [x, high + 0.0012, d / 2 - 0.03]], 0.001, { bend: 0.004, profile: [[-0.0011, -0.012], [0.0011, -0.012], [0.0011, 0.012], [-0.0011, 0.012]], normal: [1, 0, 0] }));
     // Das Tuch hängt vorn eine Handbreit über
     const runner = cloth(38, 14, (u, v): V3 => {
-      const x = (u - 0.5) * 0.9 + 0.004 * Math.sin(v * 7), s = v * 0.3, flat = 0.232, fold = 0.004 * Math.sin(x * 38 + 1.7 * kit.noise(x * 5, 1, 2)) * Math.max(0, (s - flat) / 0.07), nap = 0.0022 + 0.0032 * Math.max(0, kit.noise(x * 13, s * 17, 5) - 0.45);
+      const x = (0.5 - u) * 0.9 + 0.004 * Math.sin(v * 7), s = v * 0.3, flat = 0.232, fold = 0.004 * Math.sin(x * 38 + 1.7 * kit.noise(x * 5, 1, 2)) * Math.max(0, (s - flat) / 0.07), nap = 0.0022 + 0.0032 * Math.max(0, kit.noise(x * 13, s * 17, 5) - 0.45);
       return s < flat ? [x, high + nap, -0.075 + s] : [x, high + nap - (s - flat) * (0.96 + 0.08 * kit.noise(x * 6, 3, 1)), Math.min(-0.075 + s, d / 2 + 0.0135) + 0.0025 + fold];
     }, 0);
     const sheet = own(kit.paint(linen(kit, runner, 0.05), { tone: -0.1, dirt: 0.7, where: ([, y]) => (Math.abs(y - (high - 0.052)) < 0.003 ? 0.8 : 0) }));

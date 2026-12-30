@@ -31,7 +31,7 @@ function shapes(kit: Kit): { body: Field; mane: Field; tail: Field } {
 function tack(kit: Kit): BufferGeometry[] {
   const band = (points: V3[], wide: number, closed = false) => kit.tube(points, 0.001, { closed, bend: 0, radial: 5, taper: () => wide });
   const hoop = (c: V3, ry: number, rz: number, lean: number) => band(Array.from({ length: 18 }, (_, i): V3 => { const a = (i / 18) * Math.PI * 2, y = Math.cos(a) * ry; return [c[0] + y * lean, c[1] + y, c[2] + Math.sin(a) * rz]; }), 1.1, true);
-  return [hoop([0.0655, 0.0985, 0], 0.0083, 0.0083, 0.55), hoop([0.0125, 0.0648, 0], 0.0182, 0.0178, 0), ...[-1, 1].map((s) => band([[0.0645, 0.099, s * 0.0083], [0.051, 0.1, s * 0.0106], [0.037, 0.0905, s * 0.0132], [0.022, 0.0835, s * 0.0088]], 0.9))];
+  return [hoop([0.0655, 0.0985, 0], 0.0102, 0.0098, 0.55), hoop([0.0125, 0.0648, 0], 0.0182, 0.0178, 0), ...[-1, 1].map((s) => band([[0.0645, 0.099, s * 0.0098], [0.051, 0.1, s * 0.0124], [0.037, 0.0905, s * 0.015], [0.022, 0.0835, s * 0.0108]], 0.9))];
 }
 /** Schmutz und Abrieb sitzen, wo eine Hand das Pferd hält: am Rücken, am Hals und an den Ohren. */
 const held = ([x, y]: V3): number => Math.max(Math.exp(-(((x + 0.002) / 0.034) ** 2) - ((y - 0.074) / 0.02) ** 2), Math.exp(-(((x - 0.044) / 0.014) ** 2) - ((y - 0.107) / 0.022) ** 2));

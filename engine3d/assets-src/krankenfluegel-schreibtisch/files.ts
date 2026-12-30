@@ -33,7 +33,7 @@ export function file(kit: Kit, { seed, t = 0.03, tone = 0, nr, sticky = false }:
     const edges = [glue(kit, `${seed}/v`, [-0.085, 0], [0.085, 0], 0, 5), glue(kit, `${seed}/s`, [-0.12, 0], [0.12, 0], 0, 6)] as const;
     const runs = [...edges[0].map((g) => kit.place(g, { at: [0, lid + 0.0004, d / 2 - 0.001] })), ...edges[1].map((g) => kit.place(g, { at: [w / 2 - 0.0005, lid + 0.0004, 0], rotate: [0, 90, 0] }))];
     const spots = Array.from({ length: 7 }, (_, i) => { const r = 0.007 + random() * 0.013, u = (random() - 0.5) * (w - 0.05), v = (random() - 0.5) * (d - 0.05); return kit.place(kit.extrude(Array.from({ length: 14 }, (_, k): V2 => { const a = (k / 14) * Math.PI * 2, q = r * (0.75 + 0.5 * kit.noise(Math.cos(a) + i, Math.sin(a), i)); return [Math.cos(a) * q, Math.sin(a) * q * 0.8]; }), { depth: 0.0011, bevel: 0.0005, segments: 1, rim: 0 }), { at: [u, lid + 0.0006, v], rotate: FLAT }); });
-    out.wachs = [...runs, ...spots].map((g) => own(kit.paint(g, { tone: -0.75, dirt: 0.6 })));
+    out.gold = [...runs, ...spots].map((g) => own(kit.paint(g, { tone: -0.35, dirt: 0.45 })));
   }
   return out;
 }

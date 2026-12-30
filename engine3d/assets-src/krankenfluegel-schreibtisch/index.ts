@@ -37,7 +37,7 @@ export default defineAsset({
     const lone = (seed: string, t: number, tone: number, spot: Spot, nr?: string): Goods => on(kit, file(kit, { seed, t, tone, ...(nr && { nr }) }), spot);
     const body = kit.place(kit.bevelBox(DESK.d + 0.04, DESK.high + 0.05, DESK.w + 0.04, { bevel: 0 }), { at: [0, (DESK.high + 0.05) / 2, 0] });
     return kit.group(
-      ...set(...desk(kit), on(kit, tea(kit, 1, 0.75), { x: 0.36, z: -0.2, turn: 200 }), on(kit, tea(kit, 7, 0.4), { x: 0.52, z: 0.24, turn: 150 }), on(kit, { "eisen-matt": [spoon(kit, 0.12)] }, { x: 0.565, z: 0.215, turn: 62, y: 0.0135 }), on(kit, ink(kit), { x: 0.02, z: -0.3 }), on(kit, quill(kit, 0.75), { x: 0.13, z: -0.33, turn: 12 })),
+      ...set(...desk(kit), on(kit, tea(kit, 1, 0.75), { x: -0.07, z: -0.09, turn: 200 }), on(kit, tea(kit, 7, 0.4), { x: 0.46, z: 0.32, turn: 150 }), on(kit, { "eisen-matt": [spoon(kit, 0.12)] }, { x: 0.505, z: 0.295, turn: 62, y: 0.0135 }), on(kit, ink(kit), { x: 0.02, z: -0.3 }), on(kit, quill(kit, 0.75), { x: 0.13, z: -0.33, turn: 12 })),
       kit.part("mappen", ...set(lone("eins", 0.026, 0.1, FILES.one, "1"), lone("sechs", 0.034, 0, FILES.six, "6"))),
       kit.part("mappe-drei", ...set(lone("drei", 0.03, 0.06, FILES.three, "3"))),
       kit.part("mappe-vier", ...set(lone("vier", 0.022, 0.18, FILES.four, "4"))),

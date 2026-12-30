@@ -22,11 +22,11 @@ function chair(kit: Kit): Goods {
   for (const [y, h] of [[0.6, 0.045], [0.72, 0.045], [0.845, 0.07]] as const) add(kit.deform(kit.refine(kit.place(kit.board(0.37, h, 0.013, { bevel: 0.004, segments: 1, rim: 0 }), { at: [0, y, -0.175 - (y - SEAT) * 0.14], rotate: [-8, 0, 0] }), 0.07), (p) => { p.z -= 0.018 * (1 - (p.x / 0.185) ** 2); if (y > 0.8) p.y += 0.014 * (1 - (p.x / 0.185) ** 2); }), -0.05);
   return { holz };
 }
-/** Weidenkorb: senkrechte Stäbe, um die waagrechte Ruten im Wechsel laufen. Ein Laken hängt über den Rand. */
+/** Weidenkorb: senkrechte Stäbe, um die waagrechte Ruten im Wechsel laufen. Darin liegt Bettzeug. */
 function basket(kit: Kit): Goods {
   const n = 18, r = (y: number) => 0.17 + 0.05 * Math.sin((y / 0.3) * 1.75), rows = 11, ropes = Array.from({ length: rows }, (_, k) => { const y = 0.012 + (k * 0.27) / (rows - 1); return kit.tube(Array.from({ length: n * 2 }, (_, i): V3 => { const a = (i / (n * 2)) * Math.PI * 2, q = r(y) + (i % 2 ? 0 : ((i / 2 + k) % 2 ? 1 : -1) * 0.0065); return [Math.cos(a) * q, y + 0.002 * kit.noise(i, k, 2), Math.sin(a) * q * 0.82]; }), 0.0115, { closed: true, radial: 4, bend: 0 }); });
   const rim = kit.tube(Array.from({ length: 30 }, (_, i): V3 => { const a = (i / 30) * Math.PI * 2; return [Math.cos(a) * r(0.3), 0.3, Math.sin(a) * r(0.3) * 0.82]; }), 0.0135, { closed: true, radial: 7, bend: 0 }), floor = kit.place(kit.lathe([[0.17, 0], [0.17, 0.008], [0, 0.008]], { segments: 22, bevel: 0 }), { scale: [1, 1, 0.82] });
-  const heap = cloth(26, 14, (u, v): V3 => { const a = u * Math.PI * 2, q = v * 0.2, top = 0.335 - 0.05 * v * v + 0.035 * kit.noise(Math.cos(a) * q * 14, Math.sin(a) * q * 14, 5), over = v > 0.9 && Math.cos(a - 0.6) > 0.55 ? 1 : 0; return [Math.cos(a) * (q + over * 0.035), top - over * 0.13 * (v - 0.9) * 10, Math.sin(a) * (q + over * 0.035) * 0.82]; }, 0);
+  const heap = cloth(26, 14, (u, v): V3 => { const a = u * Math.PI * 2, q = v * 0.2, top = 0.335 - 0.05 * v * v + 0.035 * kit.noise(Math.cos(a) * q * 14, Math.sin(a) * q * 14, 5); return [Math.cos(a) * q, top, Math.sin(a) * q * 0.82]; }, 0);
   return { papier: [...ropes, rim, floor].map((g, i) => own(kit.paint(g, { tone: -0.62 + (i % 3) * 0.08, dirt: 0.3 }))), stein: [own(linen(kit, heap, 0.15))] };
 }
 export default defineAsset({
@@ -34,7 +34,7 @@ export default defineAsset({
   budget: { triangles: 16000, size: [0.95, 0.9, 0.55], tolerance: 0.12 },
   build(kit) {
     kit.ambient({ distance: 0.22, growth: 0.06, ground: true, wall: false });
-    const pile = folded(kit, { w: 0.35, d: 0.29, pieces: 3, seed: "stapel", thick: 0.025 });
+    const pile = folded(kit, { w: 0.35, d: 0.29, pieces: 4, seed: "stapel", thick: 0.0185 });
     const seated: Goods = { stein: pile.goods.map((g) => kit.place(g, { at: [0, SEAT + 0.001, 0.015] })) };
     return kit.group(...shelve(kit, put(kit, chair(kit), { at: [1.55, 0, 6.3], rotate: [0, 58, 0] })), ...shelve(kit, put(kit, seated, { at: [1.55, 0, 6.3], rotate: [0, 58, 0] })), kit.pivot("korb", [1.08, 0, 6.38], ...shelve(kit, basket(kit))));
   },
