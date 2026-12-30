@@ -14,6 +14,8 @@ const piece = strict({
   node: part,
   /** Länge auf seinem Platz */
   long: positive,
+  /** Breite eines flachen Streifens. Ohne Angabe zählt ein Kreis um das Stück. */
+  wide: positive.optional(),
   /** Hier liegt es, solange es noch niemand bewegt hat */
   at: spot,
   /** Um so viele Drehschritte liegt es verdreht, wenn das Brett 0 zählt */
@@ -24,14 +26,18 @@ const piece = strict({
 
 export const boardLook = strict({
   asset: id,
+  /** Woraus Stücke und Unterlage sind (look.ts, paper.ts), ohne Angabe `messing` auf Leder */
+  material: z.enum(["messing", "papier"]).optional(),
   /** Mitte der Unterlage im Raum */
   position: z.tuple([number, number, number]),
+  /** So schräg (Grad) steht die Unterlage, hinten angehoben, gedreht um ihre Mitte. Ohne Angabe liegt sie flach. */
+  tilt: z.number().min(0).max(60).optional(),
   /** Ansicht aus `cameras`, in der man legt */
   camera: id,
   /** Weggelegt bleiben die Stücke auf dem Tisch, solange das gilt, etwa solange man sie noch hat */
   when: condition,
-  /** Unterlage aus dem Asset: Breite und Tiefe, Radius der Ecken, Dicke. `carries`: Teile des Raums, die darauf liegen und um die Dicke höher rücken */
-  mat: strict({ node: part, size: z.tuple([positive, positive]), round: positive, thick: positive, carries: z.array(part).min(1).optional() }),
+  /** Unterlage aus dem Asset: Breite und Tiefe, Radius der Ecken, Dicke. `carries`: Teile des Raums, die darauf liegen und um die Dicke höher rücken. `when`: Nur dann liegt sie da, ohne Angabe immer */
+  mat: strict({ node: part, size: z.tuple([positive, positive]), round: positive, thick: positive, carries: z.array(part).min(1).optional(), when: condition.optional() }),
   /** Alle Plätze liegen in einer Säule, der erste oben. `foot`: Unterkante des letzten, `empty`: Länge eines leeren, `wide`: Breite */
   column: strict({ foot: number, empty: positive, wide: positive }),
   pieces: z.record(id, piece),
