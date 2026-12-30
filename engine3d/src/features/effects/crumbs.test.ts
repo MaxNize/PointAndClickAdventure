@@ -9,6 +9,7 @@ import { dressActor } from "../../world/dissolveActor.ts";
 import type { DissolveStuff } from "../../world/dissolveSchema.ts";
 import { createDissolves } from "../../world/dissolves.ts";
 import type { Room3D } from "../../world/schema.ts";
+import { createSeats } from "../../world/seats.ts";
 import { finish } from "../../world/steps.ts";
 import { body } from "../../world/testFigure.ts";
 import { cloudsOf } from "./crumbClouds.ts";
@@ -28,7 +29,7 @@ function crate({ entry = true, calm = (): boolean => false, perM2 = 100, hidden 
   const room = { id: "probe", parts: {}, dissolves: entry ? { kiste: { asset: "kiste", to: "staub", from: "oben", sec: SEC } } : {}, signals: entry ? Object.fromEntries([0.5, 1].map((share, i) => [`s${i}`, { when: { flag: `f${i + 1}` }, drives: [{ do: "dissolve", dissolve: "kiste", share }] }])) : {} } as unknown as Room3D;
   const look = { ...STAUB, dust: { ...STAUB.dust, perM2 } }, dissolves = createDissolves(room, new Map([["staub", look]]), { calm, base: group, node: () => undefined, asset: () => box, material: (name) => library.dissolving(name), changed() {} });
   group.visible = !hidden;
-  const lights = [new AmbientLight(0xffffff, 1)], dust = createRoomDust({ stage: { lights: () => lights, prepare() {} }, room: { id: "probe", group, dissolves }, shading: createShading(texture(new DepthTexture(4, 4))), amount: 1 });
+  const lights = [new AmbientLight(0xffffff, 1)], seat = createSeats().take("probe", "free"), dust = createRoomDust({ stage: { lights: () => lights, prepare: (o) => seat.prepare(o), seat: () => seat }, room: { id: "probe", group, dissolves }, shading: createShading(texture(new DepthTexture(4, 4))), amount: 1 });
   let time = 10;
   const sync = (flags: string[], snap = false) => dissolves.sync({ flags: new Set(flags), inventory: new Map() }, { snap });
   const wait = (sec: number) => { for (let i = 0; i < Math.round(sec * 50); i++) { time += 0.02; dissolves.apply(0.02); dust?.update(time); } };
@@ -153,6 +154,16 @@ test("FA-E-91: Was nicht zu sehen war, staubt nicht. Ein Raum ohne Eintrag bekom
   assert.equal(hidden.births().length, 0);
   const none = crate({ entry: false });
   assert.deepEqual([none.dust, none.flakes()], [undefined, undefined]);
+});
+
+test("FA-E-91: Geht der Raum, hält der Platz kein Material mehr fest, auch der gemeinsame der Figuren nicht", () => {
+  const { dissolves, group } = crate(), seats = createSeats(), own = seats.take("probe", "free"), shared = seats.take("shared", "free"), [entry] = dissolves.dust;
+  const dust = [entry!, { ...entry!, def: { ...entry!.def, actor: "mann" } }], seat = (id: string) => (id === "shared" ? shared : own), before = group.children.length;
+  const made = createRoomDust({ stage: { lights: () => [], prepare: (o, id) => seat(id).prepare(o), seat }, room: { id: "probe", group, dissolves: { ...dissolves, dust } }, shading: createShading(texture(new DepthTexture(4, 4))), amount: 1 })!;
+  const flakes = group.children.slice(before).map((o) => (o as Mesh).material as MeshBasicNodeMaterial), versions = () => { own.setLights([]); shared.setLights([]); return flakes.map((m) => m.version); }, held = versions();
+  assert.deepEqual(versions(), held.map((v) => v + 1), "beide Plätze kennen ihre Flocken");
+  made.dispose();
+  assert.deepEqual(versions(), held.map((v) => v + 1), "danach nicht mehr");
 });
 
 test("FA-E-91: Jedes Bild geht nur an die Grafik, was neu ist", () => {
