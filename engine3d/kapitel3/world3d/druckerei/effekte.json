@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "weg": {
+      "when": { "all": [{ "flag": "zeit.s5w1" }, { "not": { "flag": "k3.r02.begonnen" } }] },
+      "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 800 }]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-thema-4",
+  "steps": [
+    { "type": "say", "text": "Und die alte Frau?", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Die redet. Die anderen sind zum Nicken da. Mehr sagt mir keiner, ich gelte als leer.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Als leer?", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Eitel, laut, siebenfach verbessert. Sie halten das für ein leeres Zimmer mit Echo.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Und ist es das?", "speaker": "vita" },
+    { "type": "say", "text": "Es hallt manchmal.", "speaker": "cognitio-gutta-professor" },
+    { "type": "setFlag", "flag": "k3.themen.4" }
+  ]
+}

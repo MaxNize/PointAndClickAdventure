@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-semper",
+  "pictures": {
+    "arbeit": {
+      "figures": [
+        { "figure": "semper", "shades": [{ "as": "filled" }] },
+        { "figure": "ding", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [{ "picture": "arbeit", "text": "Semper Filum trägt einen Balken. Am anderen Ende trägt Cautus Corium." }],
+  "after": []
+}

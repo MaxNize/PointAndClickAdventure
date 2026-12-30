@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-gedicht",
+  "start": "zeile-2",
+  "nodes": {
+    "zeile-2": {
+      "lines": [{ "speaker": "assentior-atramentum", "text": "Ich schrieb ein Lied für ein Kind," }],
+      "options": [
+        {
+          "id": "b",
+          "text": "das nie ein Wort gesagt.",
+          "if": { "not": { "flag": "k3.r02.zeile-2b" } },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r02.zeile-2b" },
+            { "type": "startCutscene", "cutscene": "k3-r02-zeile-falsch" }
+          ],
+          "next": "zeile-2"
+        },
+        { "id": "a", "text": "das keinen Atem fand.", "next": "zeile-4" },
+        {
+          "id": "c",
+          "text": "das fortging in der Nacht.",
+          "if": { "not": { "flag": "k3.r02.zeile-2c" } },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r02.zeile-2c" },
+            { "type": "startCutscene", "cutscene": "k3-r02-zeile-falsch" }
+          ],
+          "next": "zeile-2"
+        },
+        {
+          "id": "d",
+          "text": "das keiner je geweckt.",
+          "if": { "any": [{ "flag": "k3.r02.zeile-2b" }, { "flag": "k3.r02.zeile-2c" }] },
+          "effects": [{ "type": "startCutscene", "cutscene": "k3-r02-zeile-falsch" }],
+          "next": "zeile-2"
+        }
+      ]
+    },
+    "zeile-4": {
+      "lines": [{ "speaker": "assentior-atramentum", "text": "Ich sing es gegen den Wind" }],
+      "options": [
+        {
+          "id": "b",
+          "text": "und warte auf den Tag.",
+          "if": { "not": { "flag": "k3.r02.zeile-4b" } },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r02.zeile-4b" },
+            { "type": "startCutscene", "cutscene": "k3-r02-zeile-falsch" }
+          ],
+          "next": "zeile-4"
+        },
+        {
+          "id": "a",
+          "text": "und halte noch seine Hand.",
+          "effects": [
+            {
+              "type": "if",
+              "cond": { "flag": "k2.gedicht.gelesen" },
+              "then": [
+                { "type": "say", "text": "Neben der Statue. Ich habe es zweimal gelesen und wusste nicht, warum." }
+              ]
+            }
+          ],
+          "end": true
+        },
+        {
+          "id": "c",
+          "text": "und schreibe es noch auf.",
+          "if": { "not": { "flag": "k3.r02.zeile-4c" } },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r02.zeile-4c" },
+            { "type": "startCutscene", "cutscene": "k3-r02-zeile-falsch" }
+          ],
+          "next": "zeile-4"
+        },
+        {
+          "id": "d",
+          "text": "und zünde Lichter an.",
+          "if": { "any": [{ "flag": "k3.r02.zeile-4b" }, { "flag": "k3.r02.zeile-4c" }] },
+          "effects": [{ "type": "startCutscene", "cutscene": "k3-r02-zeile-falsch" }],
+          "next": "zeile-4"
+        }
+      ]
+    }
+  }
+}

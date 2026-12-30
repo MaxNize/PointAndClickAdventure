@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "handschuh-rechts",
+  "name": "Rechter Handschuh",
+  "description": "Rechts, Wolle. Schief, aber andersherum.",
+  "type": "quest",
+  "maxCount": 1
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w2-splitter",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r01.splitter" },
+    { "type": "startCutscene", "cutscene": "k3-splitter-nehmen" },
+    { "type": "say", "text": "Alle sechs Griffe drehen sich zugleich. Ich habe keinen berührt." },
+    { "type": "setFlag", "flag": "k3.r01.geloest" },
+    { "type": "say", "text": "„Wir danken.“" },
+    { "type": "say", "text": "Wofür?" },
+    { "type": "say", "text": "Unten liegt ein Heft. Und noch eins. Man liest kein Wort." },
+    { "type": "startCutscene", "cutscene": "stufen" }
+  ]
+}

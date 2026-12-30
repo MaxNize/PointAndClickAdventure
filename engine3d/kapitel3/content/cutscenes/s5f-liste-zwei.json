@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-liste-zwei",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.regina" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Regina Aurum. Ganz oben, zweimal unterstrichen. Und dann durchgestrichen.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        { "type": "say", "text": "Regina Aurum.", "speaker": "cognitio-gutta-professor" },
+        { "type": "wait", "ms": 2500 },
+        {
+          "type": "say",
+          "text": "Sie war allein dort. Als ich kam, war sie schon kalt und sehr schön.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.fall" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Und Fabula Membrana. Die hast du gefunden. Kein anderer musste für sie gehen.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.gemeldet.redire" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Und Redire Cinis. Keiner von meinen. Er war krank, sonst nichts. Du hast ihn gemeldet.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            {
+              "type": "say",
+              "text": "Sie steht noch in der Bibliothek und lacht.",
+              "speaker": "cognitio-gutta-professor"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k2.gemeldet.fides" },
+              "then": [
+                {
+                  "type": "say",
+                  "text": "Und Fides Stannum. Keiner von meinen. Er hatte recht, sonst nichts.",
+                  "speaker": "cognitio-gutta-professor"
+                },
+                {
+                  "type": "say",
+                  "text": "Sie steht noch in der Bibliothek und lacht.",
+                  "speaker": "cognitio-gutta-professor"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

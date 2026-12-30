@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-thema-2",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Constans Lapis. Meine Mutter. Sie steht im Tresor, irgendwo hinten.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    {
+      "type": "say",
+      "text": "Wer leer ist und noch einmal bittet, wird zu Gold. Dann heißt es „heilig geworden“.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Reginas Bruder.", "speaker": "vita" },
+    { "type": "say", "text": "Ja.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "In der Halle steht eine Replika.", "speaker": "vita" },
+    { "type": "say", "text": "Es gibt keine Replika, Vita.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Der Tintenfleck am Ärmel. Den hat gar keiner nachgemacht.", "speaker": "vita" },
+    { "type": "say", "text": "Da war ein Fleck? … Den habe ich übersehen.", "speaker": "cognitio-gutta-professor" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "rettung.regina" } },
+      "then": [
+        { "type": "say", "text": "Neben ihm steht noch eine.", "speaker": "vita" },
+        { "type": "say", "text": "Auch das ist keine Replika.", "speaker": "cognitio-gutta-professor" },
+        { "type": "say", "text": "Ich setze mich. Er redet nicht weiter, bis ich wieder stehe." },
+        { "type": "wait", "ms": 1200 }
+      ]
+    },
+    { "type": "say", "text": "Warum steht das nirgends?", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Es stand. In deinem Geschichtsbuch fehlt eine Seite.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Sauber herausgeschnitten. Ich dachte, jemand mochte das Bild.", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Sie arbeiten ordentlich. Der Rest steht in den gesperrten Bänden, hinter dem Gitter.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "setFlag", "flag": "k3.themen.2" }
+  ]
+}

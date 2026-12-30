@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenbild-4",
+  "pictures": {
+    "nacht": { "figures": [{ "figure": "frau-traegt", "shades": [{ "as": "filled" }] }] },
+    "bitte": {
+      "figures": [
+        { "figure": "frau-kniet", "shades": [{ "as": "filled" }] },
+        { "figure": "kind", "shades": [{ "as": "outline" }] }
+      ]
+    },
+    "morgen": {
+      "figures": [
+        { "figure": "frau-kniet", "shades": [{ "as": "golden" }] },
+        { "figure": "kind", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "nacht", "text": "Eine Frau trägt ein Kind im Leinentuch durch die Nacht. Es schreit nicht." },
+    { "picture": "nacht", "text": "Es hat nie geschrien." },
+    { "picture": "bitte", "text": "Sie kniet nieder. Sie bittet ein einziges Mal, und sie gibt alles." },
+    { "picture": "morgen", "text": "Dann schreit es." }
+  ],
+  "after": []
+}

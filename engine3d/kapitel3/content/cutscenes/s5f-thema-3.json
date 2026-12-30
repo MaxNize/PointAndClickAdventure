@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-thema-3",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Die Bibliothekarin war der letzte. Als sie die Augen aufschlug, sagte sie ein Wort.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Welches?", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Keines, das zu ihr gehört hat. Danach habe ich aufgehört.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Er nimmt sein Notizbuch aus dem Mantel. Er liest nicht gern daraus vor." },
+    {
+      "type": "say",
+      "text": "Ich habe Listen geführt. Wer kurz davor war. Du hast ein Recht auf die Namen.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "startCutscene", "cutscene": "s5f-liste" },
+    { "type": "startCutscene", "cutscene": "s5f-liste-ende" },
+    {
+      "type": "say",
+      "text": "Ich könnte sagen, es tut mir leid. Es ist nur nicht genug Satz.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Er klappt das Buch zu und behält den Finger zwischen den Seiten." },
+    { "type": "setFlag", "flag": "k3.themen.3" }
+  ]
+}

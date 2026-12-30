@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-ende",
+  "pictures": {
+    "tuer": {
+      "figures": [
+        { "figure": "mann", "shades": [{ "as": "filled" }] },
+        { "figure": "tuer", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "wolle": {
+      "figures": [
+        { "figure": "frau-in-wolle", "shades": [{ "as": "filled" }] },
+        { "figure": "tuer", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "tisch": {
+      "figures": [
+        { "figure": "frau-in-wolle", "shades": [{ "as": "filled" }] },
+        { "figure": "kessel", "shades": [{ "as": "filled" }] },
+        { "figure": "mann", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "zimmer": { "figures": [{ "figure": "bett", "shades": [{ "as": "filled" }] }] },
+    "feld": {
+      "figures": [
+        { "figure": "halm-1", "shades": [{ "as": "filled" }] },
+        { "figure": "halm-2", "shades": [{ "as": "filled" }] },
+        { "figure": "halm-3", "shades": [{ "as": "filled" }] },
+        { "figure": "halm-4", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "tuer", "text": "Ein Mann klopft an eine Tür. Er bringt einen Brief zurück." },
+    { "picture": "wolle", "text": "Jemand in Wolle öffnet. Sie sieht hinter ihn. Dort ist niemand." },
+    { "picture": "tisch", "text": "Es gibt Suppe. Er bleibt bis zum Morgen und erzählt von ihr." },
+    { "picture": "zimmer", "text": "Das Zimmer bleibt, wie es ist." },
+    { "picture": "feld", "text": "Wo der Stein lag, ist wieder ein Feld." },
+    { "picture": "feld", "text": "Es gibt, was es kann. Mehr verlangt niemand." }
+  ],
+  "after": [{ "type": "endGame" }]
+}
