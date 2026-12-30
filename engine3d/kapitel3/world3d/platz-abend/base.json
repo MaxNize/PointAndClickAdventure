@@ -112,6 +112,7 @@
       "grey": [{ "box": [1.4, 2.5, 1.9], "at": [-0.2, 1.25, 0], "hotspot": "hotspot-zurueck", "color": "#4a464c" }]
     },
     { "id": "platz-abend-kleines", "at": [0, 0] },
+    { "id": "platz-abend-himmel", "at": [0, 0] },
     {
       "id": "platz-abend-frueher",
       "at": [0, 0],
