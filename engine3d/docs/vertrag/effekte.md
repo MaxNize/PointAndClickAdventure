@@ -149,7 +149,7 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 | Jede Kulisse aus `covers` ist im Raum | `room3d.node-missing` |
 | `effekte.json` enthält nur, was das gebackene Licht nicht ändert, und nur sie enthält `covers`, `dissolves` und `snow` | `room3d.effects-only` |
 
-Die letzte Regel hat einen Grund: `effekte.json` zählt nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ändern, ohne neu zu backen. Einzige Ausnahme: welche Modelle sich [auflösen](aufloesung.md#licht). Deshalb darf dort nichts stehen, was leuchtet.
+Die letzte Regel hat einen Grund: `effekte.json` zählt nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ändern, ohne neu zu backen. Deshalb darf dort nichts stehen, was leuchtet. Einzige Ausnahme: welche Modelle sich [auflösen](aufloesung.md#licht).
 
 Erst im Spiel fällt auf, wenn das Netz für `kugel` nicht rund ist (`liquid.not-round`) oder das Material nicht leuchtet (`liquid.not-glowing`). Sieh dir jede neue Flüssigkeit im Spiel an.
 

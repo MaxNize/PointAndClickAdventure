@@ -1,6 +1,7 @@
 // Nur für Tests: das Testspiel mit zwei Räumen ohne Tür (e2e/fixtures/durchgaenge), ohne ein einziges Modell. Jedes Asset ist
 // ein Kasten mit dem Klickkörper seines Hotspots. `edit` ändert vorher die 3D-Dateien.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { BoxGeometry, Group, Mesh, MeshStandardNodeMaterial, PerspectiveCamera, Scene } from "three/webgpu";
 import { validateContent } from "@engine/core/content/validate.ts";
@@ -13,6 +14,7 @@ import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { createActors } from "./actors.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { SceneEvents, ViewState } from "./context.ts";
+import { composeEffects } from "./effects.ts";
 import { FIGURES } from "./figures.ts";
 import type { NightLook } from "./nightLook.ts";
 import { noCanvas } from "./noCanvas.ts";
@@ -28,23 +30,25 @@ export const { content } = loaded, contentErrors = loaded.errors;
 const LOOK = { rim: 1, crease: 1 }, NIGHT = { stages: { fremd: LOOK, angesprochen: LOOK, bekannt: LOOK }, wave: { seconds: 1, edge: 0.1, glow: 1 } } as unknown as NightLook;
 
 export type BaseFile = { frame: Room3D["frame"]; passages?: Record<string, object>; doors?: Record<string, object>; cameras: Record<string, object>; assets: { id: string; at: number[] }[]; walkers?: Record<string, object>; signals?: Record<string, object> };
-/** `scenes`: je Raum der Inhalt seiner szenen.json */
-export function compose(edit: (hof: BaseFile, stube: BaseFile) => void = () => {}, scenes: Readonly<Record<string, object>> = {}) {
+const STUFFS = "world3d/effekte/aufloesungen.json", stuffs = composeEffects({ [STUFFS]: JSON.parse(readFileSync(path.join(ROOT, STUFFS), "utf8")) as unknown }).effects.dissolves;
+/** `scenes` und `effects`: je Raum der Inhalt seiner szenen.json und effekte.json */
+export function compose(edit: (hof: BaseFile, stube: BaseFile) => void = () => {}, scenes: Readonly<Record<string, object>> = {}, effects: Readonly<Record<string, object>> = {}) {
   const { files, issues } = readWorld(GAME), of = (id: string) => files[`world3d/${id}/base.json`] as BaseFile;
   assert.deepEqual(issues, []);
   edit(of(HOF), of(STUBE));
-  const composed = composeRooms({ ...files, ...Object.fromEntries(Object.entries(scenes).map(([id, own]) => [`world3d/${id}/szenen.json`, { schemaVersion: 1, ...own }])) });
+  const composed = composeRooms({ ...files, ...Object.fromEntries(Object.entries({ szenen: scenes, effekte: effects }).flatMap(([file, rooms]) => Object.entries(rooms).map(([id, own]) => [`world3d/${id}/${file}.json`, { schemaVersion: 1, ...own }]))) });
   return { issues: composed.issues, worlds: new Map([...composed.rooms].map(([id, r]) => [id, r.room])) };
 }
 
 function box(id: string): LoadedAsset {
   const root = new Group(), node = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardNodeMaterial()), hotspot = `hotspot:hotspot-${id.slice("probe-".length)}`;
   node.name = node.userData.name = hotspot;
+  root.name = root.userData.name = `part:${id}`;
   root.add(node);
   return { root, node: (name) => (name === hotspot ? node : undefined), clips: [] };
 }
 
-type Play = { /** Räume, die schon vorgewärmt sind */ ready?: string[]; edit?: Parameters<typeof compose>[0]; scenes?: Parameters<typeof compose>[1]; /** Weitere Dateien des Inhalts, Pfad ab `content/`, SVG als Text */ more?: Readonly<Record<string, object | string>> };
+type Play = { /** Räume, die schon vorgewärmt sind */ ready?: string[]; edit?: Parameters<typeof compose>[0]; scenes?: Parameters<typeof compose>[1]; effects?: Parameters<typeof compose>[2]; /** Weitere Dateien des Inhalts, Pfad ab `content/`, SVG als Text */ more?: Readonly<Record<string, object | string>> };
 /** Inhalt des Testspiels mit weiteren Dateien */
 function contentWith(more: NonNullable<Play["more"]>) {
   const { content: wider, errors } = validateContent({ ...files(), ...Object.fromEntries(Object.entries(more).map(([at, file]) => [`content/${at}`, typeof file === "string" ? file : { schemaVersion: 1, ...file }])) });
@@ -59,7 +63,7 @@ export function playWorld(t: { after(fn: () => void): void }, { content, worlds,
   for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.kolben!; // ohne Modell und ohne eigene Maße
   const { startRoom, startSpawn } = content.game!, host = createRuntimeHost(createRuntime(content, { room: startRoom, spawn: startSpawn })), { runtime } = host;
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera), events = createEventBus<SceneEvents>();
-  const stage = createStage({ scene, content, worlds, assets, onHit: () => undefined });
+  const stage = createStage({ scene, content, worlds, assets, stuffs, onHit: () => undefined });
   const actors = createActors({ host, stage, events, assets, players, figures: new Map(), nightLook: NIGHT, camera });
   const look = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0 } as ViewState, log: string[] = [];
   const travel = createTravel({ host, stage, actors, camera, view, events, ready: (room) => ready.includes(room), look });
@@ -80,8 +84,8 @@ export function playWorld(t: { after(fn: () => void): void }, { content, worlds,
 }
 
 /** Das Testspiel mit Hof und Stube */
-export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit, scenes, more }: Play = {}) {
-  const { issues, worlds } = compose(edit, scenes), content = more ? contentWith(more) : loaded.content;
+export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit, scenes, effects, more }: Play = {}) {
+  const { issues, worlds } = compose(edit, scenes, effects), content = more ? contentWith(more) : loaded.content;
   assert.deepEqual(issues, []);
   return playWorld(t, { content, worlds, assets: new Map([...worlds.values()].flatMap((w) => w.assets.map((a) => [a.id, box(a.id)]))), players: ["lio"], ready });
 }

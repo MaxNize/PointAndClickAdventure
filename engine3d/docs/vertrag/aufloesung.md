@@ -2,7 +2,7 @@
 
 Eine Figur, ein Modell oder ein Teil davon zerfällt zu Staub (FA-E-77, FA-E-91): Eine Front läuft über die Oberfläche, davor wird der Stoff stumpf und reißt, dahinter ist er weg.
 
-**Stand:** Schema, Prüfung und gebackenes Licht sind fertig. Im Spiel löst der Antrieb noch nichts aus. Ansehen lässt sich der Effekt in der [Ansicht zum Ausprobieren](../effekte.md#auflösung).
+**Stand:** Modelle und Teile davon lösen sich im Spiel auf. Figuren, Staub und Wolken fehlen noch: Ein Eintrag mit `actor` wird geprüft, bewirkt aber nichts. Ansehen lässt sich der Effekt in der [Ansicht zum Ausprobieren](../effekte.md#auflösung).
 
 ## Einträge im Raum
 
@@ -59,10 +59,11 @@ Einträge und Antrieb stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`
 
 `dust` und `cloud` liest noch nichts, der Staub im Spiel fehlt noch.
 
-## So soll es sich im Spiel verhalten
+## So verhält es sich im Spiel
 
 | Fall | Was geschieht |
 |---|---|
+| Dasselbe Flag schaltet das Modell über `show` ab | bleibt zu sehen, bis die Front durch ist. War es vorher nicht zu sehen, taucht es nicht auf |
 | Laden, Rückkehr in den Raum | sofort am Ziel, ohne Staub. `leaves` steht da |
 | [Überspringen](szene.md#überspringen) mit eigenem Bild | im selben Bild am Ziel |
 | Überspringen ohne eigenes Bild | läuft zu Ende |

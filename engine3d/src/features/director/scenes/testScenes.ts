@@ -55,15 +55,15 @@ export const withDoor: NonNullable<Edit> = (hof, stube) => {
   stube.doors = { "hotspot-klingel": door }; stube.assets.push({ id: door.asset, at: [600, 900] });
 };
 
-type Setup = { hof?: Record<string, Scene>; /** Übergaben im Hof und in der Stube */ gives?: Record<string, Give>; stubeGives?: Record<string, Give>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[]; blocks?: GameBlocks; edit?: Edit };
-export function playScenes(t: { after(fn: () => void): void }, { hof = {}, gives, stubeGives, stube = {}, cutscenes = {}, dialogs = {}, views, ready, blocks, edit }: Setup) {
+type Setup = { /** effekte.json je Raum */ effects?: Record<string, object>; hof?: Record<string, Scene>; /** Übergaben im Hof und in der Stube */ gives?: Record<string, Give>; stubeGives?: Record<string, Give>; stube?: Record<string, Scene>; cutscenes?: Record<string, object[]>; dialogs?: Record<string, { sentences?: number; /** Sprecher je Satz, statt `sentences` */ speakers?: string[]; effects?: object[]; options?: object[] }>; /** Ansichten `gespraech-*` des Hofs. Mit ihnen steht dort die Partnerin. */ views?: Record<string, object>; ready?: string[]; blocks?: GameBlocks; edit?: Edit };
+export function playScenes(t: { after(fn: () => void): void }, { hof = {}, gives, stubeGives, stube = {}, cutscenes = {}, dialogs = {}, views, ready, blocks, edit, effects }: Setup) {
   const lines = (speakers: string[]) => speakers.map((speaker, i) => ({ speaker, text: `Satz ${i + 1}` }));
   const more = Object.fromEntries([
     ...Object.entries(views ? hofWith(Object.keys(dialogs)) : {}),
     ...Object.entries(cutscenes).map(([id, steps]) => [`cutscenes/${id}.json`, { id, steps }]),
     ...Object.entries(dialogs).map(([id, { sentences = 0, speakers = Array<string>(sentences).fill("player"), effects, options }]) => [`dialogs/${id}.json`, { id, start: "a", nodes: { a: { lines: lines(speakers), ...(effects && { effects }), ...(options && { options }) } } }]),
   ]);
-  const game = playPassages(t, { more, edit: (own, other) => { Object.assign(own.cameras, views); edit?.(own, other); }, scenes: { [HOF]: { scenes: hof, gives }, [STUBE]: { scenes: stube, gives: stubeGives } }, ...(ready && { ready }) });
+  const game = playPassages(t, { more, edit: (own, other) => { Object.assign(own.cameras, views); edit?.(own, other); }, scenes: { [HOF]: { scenes: hof, gives }, [STUBE]: { scenes: stube, gives: stubeGives } }, ...(ready && { ready }), ...(effects && { effects }) });
   return direct(t, game, blocks);
 }
 const whole = (part: ReturnType<NonNullable<ReturnType<Feature>["room"]>>) => (part && "next" in part ? finish(part) : part);
