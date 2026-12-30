@@ -7,11 +7,13 @@ import { applySavedState } from "@engine/core/save/loadState.ts";
 import { atRest, toSavedState } from "@engine/core/save/saveState.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import { DEFAULTS, playStep, settle } from "@engine/core/walkthrough/settle.ts";
+import { placeOfStart, setBeginning } from "../app/beginning.ts";
+import { nextStart, type Chapter } from "../world/chapters.ts";
 
 /** `walkthrough.json` oder ein Weg aus `<spiel>/wege` (tools/lib/ways.mjs) */
 export type Way = { from?: Partial<SavedState>; steps: readonly { do: string }[]; /** Überschrift in der Szenenauswahl. Ohne sie liefert ein Weg keine Marken. */ marks?: string };
 /** `id`: Name des Wegs, leer beim Lösungsweg */
-export type NamedWay = { id: string; title: string; way: Way };
+export type NamedWay = { id: string; title: string; way: Way; /** Ein späteres Kapitel: Es beginnt mit dem Endstand des Wegs davor (docs/vertrag/kapitelwechsel.md). */ follows?: boolean };
 export type Mark = {
   /** Für `?szene=`: der Weg und die Szene, die gerade lief, sonst der Raum */ id: string;
   /** Überschrift des Wegs */ group: string;
@@ -48,13 +50,23 @@ function begin(content: ContentIndex, { from }: Way): Runtime | undefined {
   return rt;
 }
 
+/** Bringt die Laufzeit an den Anfang des nächsten Kapitels, wie das Spiel nach dem Übergang: `onEnter` läuft noch. */
+function beginAfter(content: ContentIndex, chapters: readonly Chapter[], end: SavedState | undefined): Runtime | undefined {
+  const next = end && nextStart(content, chapters, end);
+  if (!next?.ok) return undefined;
+  const rt = createRuntime(content, placeOfStart(content, { saved: next.state }));
+  setBeginning(rt, { flags: [], items: [], saved: next.state }, undefined);
+  rt.start();
+  return settle(rt, DEFAULTS) ? rt : undefined;
+}
+
 function runStep(rt: Runtime, steps: Way["steps"], i: number): boolean {
   return playStep(rt, steps[i], DEFAULTS).ok && settle(rt, DEFAULTS, steps[i + 1]?.do === "skip");
 }
 
 /** Spielt einen Weg. Kommt er nicht weiter, gelten die Marken bis dorthin: Den Fehler melden die Tests der Wege. */
-function marksOfWay(content: ContentIndex, { id, title, way }: NamedWay): Mark[] {
-  const rt = begin(content, way), marks: Mark[] = [];
+function marksOfWay(content: ContentIndex, { id, title, way }: NamedWay, rt: Runtime | undefined): Mark[] {
+  const marks: Mark[] = [];
   if (!rt) return marks;
   let last = "", scene: string | undefined;
   rt.events.on("cutsceneStarted", ({ cutscene }) => { scene = cutscene; });
@@ -73,9 +85,13 @@ function marksOfWay(content: ContentIndex, { id, title, way }: NamedWay): Mark[]
 }
 
 /** Alle Marken in der Reihenfolge der Wege. Kommt eine Bezeichnung öfter vor, zählt sie weiter: `lehrsaal`, `lehrsaal-2`. */
-export function marksOf(content: ContentIndex, ways: readonly NamedWay[]): Mark[] {
+export function marksOf(content: ContentIndex, ways: readonly NamedWay[], chapters: readonly Chapter[] = []): Mark[] {
   const seen = new Map<string, number>();
-  return ways.flatMap((way) => marksOfWay(content, way)).map((mark) => {
+  let before: Runtime | undefined;
+  return ways.flatMap((named) => {
+    before = named.follows ? beginAfter(content, chapters, before?.state.ended ? toSavedState(before.state) : undefined) : begin(content, named.way);
+    return marksOfWay(content, named, before);
+  }).map((mark) => {
     const n = (seen.get(mark.id) ?? 0) + 1;
     seen.set(mark.id, n);
     return n > 1 ? { ...mark, id: `${mark.id}-${n}` } : mark;
