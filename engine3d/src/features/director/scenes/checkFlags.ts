@@ -15,12 +15,13 @@ type Asked = { when: Condition; path: string; entry: string; file?: string };
 /** Regeln, die in jedem Raum gelten: Bildstimmungen und Farbwelten */
 export type SharedRules = { moods?: readonly MoodRule[]; palettes?: readonly PaletteRule[] };
 
-function conditions({ room: { signals, actors, floor, cameras, sounds }, origins }: ComposedRoom, base: string): Asked[] {
+function conditions({ room: { signals, actors, floor, cameras, sounds, shades }, origins }: ComposedRoom, base: string): Asked[] {
   const clips = Object.entries(actors).flatMap(([who, a]) => a.clips.flatMap(({ when }, i) => (when ? [{ when, path: `actors.${who}.clips[${i}].when`, entry: `actors.${who}` }] : [])));
   const wet = floor?.wet ? [{ when: floor.wet.when, path: "floor.wet.when", entry: "floor" }] : [];
   const near = Object.entries(cameras).flatMap(([name, c]) => (c.near ? [{ when: c.near.when, path: `cameras.${name}.near.when`, entry: `cameras.${name}` }] : []));
   const texts = Object.entries(sounds).flatMap(([name, { caption }]) => (caption?.when ? [{ when: caption.when, path: `sounds.${name}.caption.when`, entry: `sounds.${name}` }] : []));
-  return [...Object.entries(signals).flatMap(([name, { when }]) => signalPlaces(origins, name, when, base).map((place) => ({ ...place, entry: "" }))), ...clips, ...wet, ...near, ...texts];
+  const hides = Object.entries(shades).flatMap(([name, s]) => (["if", "fear"] as const).flatMap((k) => (s[k] ? [{ when: s[k], path: `shades.${name}.${k}`, entry: `shades.${name}` }] : [])));
+  return [...Object.entries(signals).flatMap(([name, { when }]) => signalPlaces(origins, name, when, base).map((place) => ({ ...place, entry: "" }))), ...clips, ...wet, ...near, ...texts, ...hides];
 }
 
 /** Nur ein ähnlicher Name, die Auswahl aller Flags wäre in einer Warnung zu lang. */

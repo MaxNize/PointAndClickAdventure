@@ -1,4 +1,4 @@
-# Fehlercodes: Licht und Farbwelten
+# Fehlercodes: Licht, Farbwelten und Effekte
 
 Teil der [Fehlercodes](fehlercodes.md). Dort steht, wie eine Meldung aussieht und was Fehler, offen und Hinweis heißen.
 
@@ -39,3 +39,20 @@ Schritt `room3d`, Regeln in [farbwelten.md](farbwelten.md#regeln).
 | `palette.mood-tint` | Der Raum hat eine Farbwelt und benutzt eine Stimmung, die das ganze Bild tönt |
 | `palette.node-missing` | Einem Teil fehlt die gemalte Fassung für eine Farbwelt aus den Regeln, der Raum schaltet das Teil nicht mit `show`, oder keine Regel gilt ohne `when`. Zu sehen ist dann die erste gemalte Fassung |
 | `palette.coarse` | Ein Farbanteil wächst gegen die gebackene Farbe auf mehr als das 4-Fache, es drohen Streifen (Hinweis) |
+
+## Prüfung: Effekte
+
+Schritt `room3d`, Regeln in [effekte.md](effekte.md) und [figur-im-schatten.md](figur-im-schatten.md).
+
+| Code | Bedeutung |
+|---|---|
+| `effects.file-unknown` | Unbekannte Datei in `world3d/effekte/` |
+| `room3d.effects-only` | Eintrag gehört nicht in `effekte.json`, oder `covers`, `dissolves`, `shades` oder `snow` steht in einer anderen Datei |
+| `mood.unknown` | Stimmung gibt es nicht |
+| `change.look-unknown` | Stoff der Verwandlung gibt es nicht |
+| `change.node-missing` | Was sich verwandeln soll, gibt es nicht |
+| `change.origin-missing` | Startpunkt der Verwandlung gibt es nicht |
+| `liquid.node-missing` | Knoten der Flüssigkeit gibt es nicht |
+| `liquid.second-missing` | Mischen ohne zweite Farbe |
+| `shade.target-missing` | Die Figur aus `shades` steht nicht im Raum |
+| `shade.conflict` | Schnee, Auflösen oder ein zweiter Eintrag kann dieselbe Figur zur selben Zeit treffen |

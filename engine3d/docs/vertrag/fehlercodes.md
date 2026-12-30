@@ -9,7 +9,7 @@ world3d/keller/base.json › hotspots.hotspot-fass: Hotspot aus room.json ist ni
 ```
 
 - **Fehler** machen `npm run check` rot. **Offen** heißt: Hier fehlt noch etwas, das später kommt. Das ist eine Warnung, mit `CHECK_STRICT=1` ein Fehler. **Hinweis** macht nie rot.
-- Die Codes zu Licht und Farbwelten stehen in [fehlercodes-licht.md](fehlercodes-licht.md).
+- Die Codes zu Licht, Farbwelten und Effekten stehen in [fehlercodes-licht.md](fehlercodes-licht.md).
 - Codes, die beim Bauen, beim Backen oder erst im Browser erscheinen, und die zum Auflösen stehen in [fehlercodes-betrieb.md](fehlercodes-betrieb.md).
 - Ein Test vergleicht alle drei Listen mit dem Quelltext, in beide Richtungen. Zu jedem Code unter „Prüfung“ gibt es einen Test, der ihn auslöst.
 - Die Codes `content.*`, `room.*`, `dialog.*`, `item.*`, `recipe.*` und `walkthrough.*` gehören zum Spielkern. Sie stehen in [dessen Liste](../../../docs/architektur/asset-vertrag/fehlercodes.md).
@@ -145,21 +145,6 @@ Schritt `figuren`, Regeln in [figur.md](figur.md#gelieferte-figuren). Diese Code
 | `figure.triangles` | Die Figur hat mehr Dreiecke, als ihre [Rolle](figur.md#dreiecke-und-rolle) erlaubt. Im neuen Stil bricht damit schon der Bau ab, gekürzt wird dort in `density.ts`, bei Vita in `detail.ts` |
 | `figure.fine-mismatch` | Die [feine Fassung](figur.md#normale-und-feine-fassung) passt nicht zur normalen, oder zu ihr gibt es keine Figur. Bei einer Lieferung meldet es schon `npm run figur` |
 | `figure.fine-missing` | Es gibt nur die normale Fassung. Nur zu wissen, steht bei den Werten und beim Import und macht nie rot oder gelb |
-
-## Prüfung: Effekte
-
-Schritt `room3d`, Regeln in [effekte.md](effekte.md).
-
-| Code | Bedeutung |
-|---|---|
-| `effects.file-unknown` | Unbekannte Datei in `world3d/effekte/` |
-| `room3d.effects-only` | Eintrag gehört nicht in `effekte.json`, oder `covers` oder `snow` steht in einer anderen Datei |
-| `mood.unknown` | Stimmung gibt es nicht |
-| `change.look-unknown` | Stoff der Verwandlung gibt es nicht |
-| `change.node-missing` | Was sich verwandeln soll, gibt es nicht |
-| `change.origin-missing` | Startpunkt der Verwandlung gibt es nicht |
-| `liquid.node-missing` | Knoten der Flüssigkeit gibt es nicht |
-| `liquid.second-missing` | Mischen ohne zweite Farbe |
 
 ## Prüfung: Szene
 

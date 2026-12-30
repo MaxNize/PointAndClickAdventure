@@ -17,6 +17,7 @@ import { hotspotAsset } from "../../../src/world/greybox.ts";
 import { checkGrey, greyHome } from "../../../src/world/greyChecks.ts";
 import { checkFloor, checkWet } from "../../../src/world/floorChecks.ts";
 import { checkDissolves } from "../../../src/world/dissolveChecks.ts";
+import { checkShades } from "../../../src/world/shadeChecks.ts";
 import { inheritedDissolves } from "../../../src/world/dissolveInherited.ts";
 import { checkEffects, unchanged } from "../../../src/world/effectChecks.ts";
 import { checkWalkers } from "../../../src/world/walkerChecks.ts";
@@ -63,7 +64,7 @@ function checkGame(root, game, { content, world, rooms, own, issues }, reports, 
   const all = [...world.issues, ...issues, ...effectIssues, ...palettes.issues, ...extraModelIssues(world.ownFiles, world.files, { nodes: reports.nodes, tree: (id) => readAssetTree(root, id) }), ...inheritedDissolves(world.ownFiles, world.files, reports.nodes)];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
-    if (composed) all.push(...roomIssues(composed, def, reports), ...checkTimings(composed, def, content.timings), ...checkApproach(composed), ...checkEffects(composed, effects, reports.nodes), ...checkDissolves(composed, def, effects, models), ...checkFloor(composed, reports.materials), ...checkCaptions(composed, def, content), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes), ...checkRests(composed, def), ...checkBoards(composed, content, reports.nodes), ...checkEpilogs(composed, content), ...checkGauges(composed, content), ...checkPalettes(composed, palettes, effects, painted));
+    if (composed) all.push(...roomIssues(composed, def, reports), ...checkTimings(composed, def, content.timings), ...checkApproach(composed), ...checkEffects(composed, effects, reports.nodes), ...checkDissolves(composed, def, effects, models), ...checkShades(composed, def), ...checkFloor(composed, reports.materials), ...checkCaptions(composed, def, content), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes), ...checkRests(composed, def), ...checkBoards(composed, content, reports.nodes), ...checkEpilogs(composed, content), ...checkGauges(composed, content), ...checkPalettes(composed, palettes, effects, painted));
     else if (!issues.length) all.push({ level: "error", code: "room3d.base-missing", file: `world3d/${id}/base.json`, message: "fehlt oder ist ungültig" });
   }
   for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in ${game.content} nicht. ${suggest(id, content.rooms.keys())}` });
