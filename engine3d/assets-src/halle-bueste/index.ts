@@ -19,10 +19,10 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ detail: 0, distance: 0.16, dirt: 0.12, wall: false });
     // Heller als der Sockel, damit er vor der Wand steht
-    const stone = kit.merge(...founder(kit).map((g) => kit.paint(kit.paintWear(g, { amount: 0.4 }), { tone: 0.45, dirt: 0.95 })));
+    const stone = kit.merge(...founder(kit).map((g) => kit.paint(kit.paintWear(g, { amount: 0.4 }), { tone: 0.3, dirt: 0.95 })));
     const stand = (name: keyof typeof LOOKS): Group => kit.part(`halle-bueste-${name}`, kit.mesh(kit.place(stone, { at: LOOKS[name].at, rotate: [0, LOOKS[name].to - BUST.turn, 0] }), "stein"));
     return kit.group(
-      ...plinth(kit, { size: [PLINTH.w, PLINTH.h, PLINTH.d], label: ["GRÜNDER"], letter: 0.032, plate: "stahl-blank", lime: 0.6 }),
+      ...plinth(kit, { size: [PLINTH.w, PLINTH.h, PLINTH.d], label: ["GRÜNDER"], letter: 0.032, plate: "stahl-blank", lime: 0.85 }),
       stand("gerade"), stand("schief"),
       kit.hotspot("hotspot-bueste", kit.merge(box(kit, 0.6, 1.5, 0.6, 0.75), box(kit, 0.32, 0.4, 0.32, 1.7))),
     );

@@ -1,5 +1,5 @@
 // Wasserhahn an der Rückwand der Halle: Hahn aus Guss mit Handrad, darunter ein runder Ausguss. `part:halle-hahn-tropft` ist der Tropfen am Auslauf
-// (`pivot:hahn-tropfen`, bis zum Wasser sind es 0,4 m) und das Wasser im Ausguss. Ursprung: 0,9 m über dem Boden, 0,15 m vor der Wand.
+// (`pivot:hahn-tropfen`, fällt in `world3d/halle/dinge.json` bis ins Wasser) und das Wasser im Ausguss. Ursprung: 0,9 m über dem Boden, 0,15 m vor der Wand.
 import type { BufferGeometry } from "three";
 import { cast, nuts, turned } from "../kit/fittings.ts";
 import { defineAsset } from "../kit/index.ts";

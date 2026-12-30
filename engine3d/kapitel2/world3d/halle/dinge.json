@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "phases": { "hahn-takt": { "rpm": 22, "upSec": 0, "downSec": 0 } },
+  "motions": {
+    "hahn-tropfen-fall": {
+      "type": "cycle",
+      "node": "pivot:hahn-tropfen",
+      "phase": "hahn-takt",
+      "channel": "y",
+      "keys": [[0, 0], [0.76, -0.003, "in"], [0.87, -0.385, "in"], [0.9, -0.42], [0.901, 0.014], [1, 0]]
+    }
+  },
+  "parts": {
+    "halle-bueste-gerade": { "drives": [{ "do": "show", "node": "part:halle-bueste-gerade" }] },
+    "halle-bueste-schief": { "drives": [{ "do": "show", "node": "part:halle-bueste-schief" }] },
+    "halle-hahn-tropft": { "drives": [{ "do": "show", "node": "part:halle-hahn-tropft" }, { "do": "motion", "motion": "hahn-tropfen-fall" }] },
+    "halle-eimer-steht": { "drives": [{ "do": "show", "node": "part:halle-eimer-steht" }] },
+    "halle-eimer-liegt": { "drives": [{ "do": "show", "node": "part:halle-eimer-liegt" }] },
+    "halle-tinte": { "drives": [{ "do": "show", "node": "part:halle-tinte" }] }
+  }
+}
