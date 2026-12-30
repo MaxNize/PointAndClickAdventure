@@ -6,7 +6,7 @@ import type { BoardLook } from "../../../world/boardSchema.ts";
 import { suggest, type Issue } from "../../../world/issues.ts";
 import type { ComposedRoom } from "../../../world/room3d.ts";
 import type { AssetNodes } from "../../../world/roomChecks.ts";
-import { areaOf, halfOf } from "./strips.ts";
+import { areaOf, halfOf, safeCount } from "./strips.ts";
 import { TIMES } from "./times.ts";
 
 type Found = { path: string; message: string };
@@ -37,14 +37,19 @@ function pieceIssues(def: Board, look: BoardLook): Found[] {
   ];
 }
 
-/** Streifen mit Breite: Neben den Plätzen muss Platz sein, sonst fände ein loser keinen freien Ort, und am Anfang liegt jeder dort. */
+/** Streifen mit Breite: Auf dem Platz ragt keiner über die Säule, daneben finden alle zugleich einen freien Ort, und am Anfang liegt jeder dort. */
 function stripIssues(def: Board, look: BoardLook): Found[] {
   if (Object.values(look.pieces).every(({ wide }) => wide === undefined)) return [];
-  return Object.entries(look.pieces).flatMap(([id, piece]): Found[] => {
-    const { from, x, z } = areaOf(look, halfOf(piece, turnsIn(def))), [a, b] = piece.at, slack = 1e-6;
+  const slack = 1e-6, halves = Object.values(look.pieces).map((piece) => halfOf(piece, turnsIn(def)));
+  const found = Object.entries(look.pieces).flatMap(([id, piece], i): Found[] => {
+    const half = halves[i]!, { from, x, z } = areaOf(look, half), [a, b] = piece.at;
+    if (half[0] * 2 > look.column.wide + slack) return [{ path: `.pieces.${id}.wide`, message: `das Stück braucht ${(half[0] * 2).toFixed(3)} Breite, die Plätze haben nur ${look.column.wide} („column.wide“): Es ragte über lose Streifen daneben` }];
     if (from > x || z < 0) return [{ path: `.pieces.${id}.wide`, message: `das Stück passt nicht neben die Plätze auf die Unterlage („mat.size“ ${look.mat.size.join(" × ")}, „column.wide“ ${look.column.wide})` }];
     return Math.abs(a) < from - slack || Math.abs(a) > x + slack || Math.abs(b) > z + slack ? [{ path: `.pieces.${id}.at`, message: `das Stück liegt auf den Plätzen oder über dem Rand. Erlaubt: x von ${from.toFixed(3)} bis ${x.toFixed(3)} links oder rechts, z bis ${z.toFixed(3)}` }] : [];
   });
+  if (found.length) return found;
+  const safe = safeCount(look, halves);
+  return halves.length <= safe ? [] : [{ path: ".pieces", message: `${halves.length} Streifen, aber nur ${safe} finden neben den Plätzen sicher Platz, wenn man sie ungünstig ablegt. Nimm eine größere Unterlage („mat.size“), kürzere oder weniger Streifen` }];
 }
 
 /** Teile des Raums rücken nur einmal gerade nach oben: Verschwände die Unterlage, schwebten sie, auf einer schrägen steckten sie darin. */

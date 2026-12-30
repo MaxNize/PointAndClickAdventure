@@ -18,6 +18,17 @@ export function halfOf({ wide, long }: { wide?: number | undefined; long: number
 /** Wo die Mitte eines losen Streifens liegen darf: `from` bis `x` neben den Plätzen, bis `z` nach vorn und hinten */
 export const areaOf = ({ mat: { size: [wide, deep] }, column }: Sizes, half: Spot) => ({ from: column.wide / 2 + GAP + half[0], x: wide / 2 - GAP - half[0], z: deep / 2 - GAP - half[1] });
 
+/**
+ * So viele Streifen finden lose immer einen freien Ort, auch ungünstig abgelegt. Gerechnet wird, als wären alle so breit und so lang wie
+ * der größte. Die Mitte darf auf einer Strecke der Länge `space` liegen, ein liegender sperrt davon weniger als `2 · (Größe + GAP)`. Eine
+ * Seite ist also erst mit `fit(quer) · fit(längs)` Streifen dicht, und der letzte von doppelt so vielen findet noch Platz.
+ */
+export function safeCount(look: Sizes, halves: readonly Spot[]): number {
+  const half: Spot = [Math.max(...halves.map(([w]) => w)), Math.max(...halves.map(([, l]) => l))], { from, x, z } = areaOf(look, half);
+  const fit = (space: number, size: number) => Math.floor(space / (2 * (size + GAP)) + 1e-6) + 1;
+  return 2 * fit(x - from, 2 * half[0]) * fit(2 * z, 2 * half[1]);
+}
+
 /** Wie weit ein Punkt neben einem gedrehten Streifen liegt, innen negativ. `angle` im Uhrzeigersinn von oben. */
 export function beside([x, z]: Spot, [a, b]: Spot, angle: number, wide: number, long: number): number {
   const c = Math.cos(angle), s = Math.sin(angle), dx = x - a, dz = z - b;

@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { place, turn, type Laid } from "@engine/core/board/rules.ts";
 import type { SolveBoard } from "@engine/core/schema/index.ts";
-import { Group, MathUtils, Ray, Vector3 } from "three/webgpu";
+import { BoxGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, Ray, Vector3, type LightsNode, type NodeMaterial } from "three/webgpu";
+import { float, lights } from "three/tsl";
 import { boardLook, type BoardLook } from "../../../world/boardSchema.ts";
 import type { ComposedRoom } from "../../../world/room3d.ts";
 import { checkBoards } from "./check.ts";
 import { createGrip } from "./hand.ts";
 import { createLayout, type Spot } from "./layout.ts";
 import { createMotion } from "./motion.ts";
+import { createPaper } from "./paper.ts";
 import { spotUnder } from "./plane.ts";
 
 const IDS = ["a", "b", "c", "d", "e", "f"], WIDE = 0.11, LONG = 0.034;
@@ -23,9 +25,10 @@ const data = {
 };
 const look: BoardLook = boardLook.parse(data);
 function table(board = def, seen = look) {
+  const away = new Set<string>();
   let laid: Laid = Object.fromEntries(IDS.map((id) => [id, { turn: 0 }]));
-  const layout = createLayout(board, seen, { laid: () => laid, place: (id, to) => { laid = place(laid, id, to ?? undefined); }, turn: (id, by) => { laid = turn(laid, id, by, 4); } });
-  return { layout, grip: createGrip(() => layout), /** Der Kern nimmt alles von den Plätzen (`resetBoard`). */ reset() { laid = Object.fromEntries(IDS.map((id) => [id, { turn: 0 }])); } };
+  const layout = createLayout(board, seen, { laid: () => Object.fromEntries(Object.entries(laid).filter(([id]) => !away.has(id))), place: (id, to) => { laid = place(laid, id, to ?? undefined); }, turn: (id, by) => { laid = turn(laid, id, by, 4); } });
+  return { layout, /** Diese stehen gerade nicht zur Wahl (FA-E-74). */ away, grip: createGrip(() => layout), /** Der Kern nimmt alles von den Plätzen (`resetBoard`). */ reset() { laid = Object.fromEntries(IDS.map((id) => [id, { turn: 0 }])); } };
 }
 /** Lose Streifen: ganz auf der Unterlage, neben den Plätzen, keiner über einem anderen */
 function neat({ layout }: ReturnType<typeof table>, note: string) {
@@ -67,6 +70,22 @@ test("FA-E-62: Nach langem Legen, Tauschen und Zurücknehmen liegt immer noch al
   }
 });
 
+test("FA-E-62: Kommt ein Streifen wieder zur Wahl und an seinem Ort liegt inzwischen ein anderer, liegt er daneben", () => {
+  const t = table(), at = t.layout.restOf("a");
+  t.away.add("a"); t.layout.restOf("b"); t.layout.drop("b", at);
+  assert.deepEqual(t.layout.restOf("b"), at, "Der Ort ist frei, solange a fehlt");
+  t.away.clear(); neat(t, "a ist wieder da");
+});
+
+test("FA-E-62: Auf Papier geht jedes Material, auch eines mit nur einer festen Farbe", () => {
+  const box = (name: string) => new Mesh(new BoxGeometry(), new MeshStandardMaterial({ name: `mat:${name}` })), root = new Group(), sheet = box("papier"), cut = box("schnitt"), skin = { light: float(1), trail: float(0) };
+  root.add(sheet, cut);
+  const paper = createPaper(lights([]) as unknown as LightsNode, { mat: skin, piece: skin } as unknown as Parameters<typeof createPaper>[1]);
+  paper.dress(root, sheet);
+  assert.ok([sheet, cut].every((m) => (m.material as unknown as NodeMaterial).colorNode));
+  paper.dispose();
+});
+
 test("FA-E-62: Auf einem Blatt mit 35 Grad trifft die Maus auf den Millimeter, flach oder von unten gar nicht", () => {
   const room = new Group(), board = new Group(), HEIGHT = 0.0142; room.position.set(3, 0, -2); room.rotation.y = 0.6;
   board.position.set(1, 0.8, 0.5); board.rotation.x = MathUtils.degToRad(35); room.add(board); room.updateWorldMatrix(true, true);
@@ -98,7 +117,10 @@ test("FA-E-62: room3d.board-look meldet Streifen ohne Platz und Teile auf einer 
   const found = (change: Partial<BoardLook>) => checkBoards({ room: { id: "raum", cameras: { nah: {} }, boards: { streifen: { ...look, ...change } } }, origins: new Map() } as unknown as ComposedRoom, { boards: new Map([["streifen", { def, file: "" }]]) }).map((i) => `${i.code} ${i.path}`);
   const CODE = "room3d.board-look boards.streifen", { a } = look.pieces, other = (piece: object) => ({ pieces: { ...look.pieces, a: { ...a!, ...piece } } });
   assert.deepEqual(found({}), []);
-  assert.deepEqual(found(other({ wide: 0.16 })), [`${CODE}.pieces.a.wide`]);
+  assert.deepEqual([found(other({ wide: 0.112 })), found({ column: { ...look.column, wide: 0.2 } }).slice(0, 1)], Array(2).fill([`${CODE}.pieces.a.wide`]), "breiter als die Plätze, kein Platz daneben");
+  const longer = (long: number, count = 6) => found({ pieces: Object.fromEntries(Object.entries(look.pieces).map(([id, p]) => [id, { ...p, long }]).slice(0, count)) });
+  // Jeder weggelassene Streifen ist selbst ein Befund. Darüber hinaus sind sechs und fünf mit 46 mm zu viele, vier nicht.
+  assert.deepEqual([6, 5, 4].map((count) => longer(0.046, count).length - (6 - count)), [1, 1, 0]);
   assert.deepEqual([found(other({ at: [0.08, 0] })), found(other({ at: [0.17, 0] })), found(other({ at: [0.14, 0.11] }))], Array(3).fill([`${CODE}.pieces.a.at`]));
   assert.deepEqual(found({ mat: { ...look.mat, carries: ["part:stift"] } }), [`${CODE}.mat.carries`]);
   assert.deepEqual([35, 0].map((tilt) => found({ tilt, mat: { ...look.mat, when: undefined, carries: ["part:stift"] } })), [[`${CODE}.mat.carries`], []]);

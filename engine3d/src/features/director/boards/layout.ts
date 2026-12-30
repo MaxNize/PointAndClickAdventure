@@ -54,7 +54,10 @@ export function createLayout(def: Board, look: Pick<BoardLook, "pieces" | "colum
   const layDown = (id: string, at: Spot) => { free.set(id, strips ? freeSpot(at, sizeOf(id), others(id).filter((o) => loose.has(o)).map((o) => ({ at: free.get(o)!, half: sizeOf(o) })), look) : settle(id, at)); loose.add(id); };
   /** Nimmt der Kern Streifen von den Plätzen (`resetBoard`), kann an ihrem alten Ort inzwischen ein anderer liegen. */
   const tidy = () => {
-    if (strips) for (const id of Object.keys(core.laid())) if (placeOf(id) !== undefined) loose.delete(id); else if (!loose.has(id)) layDown(id, free.get(id)!);
+    if (!strips) return;
+    // Wer gerade nicht zur Wahl steht, hält seinen Ort nicht frei. Kommt er wieder, sucht er sich einen.
+    for (const id of loose) if (!(id in core.laid())) loose.delete(id);
+    for (const id of Object.keys(core.laid())) if (placeOf(id) !== undefined) loose.delete(id); else if (!loose.has(id)) layDown(id, free.get(id)!);
   };
   const angleOf = (id: string) => (((core.laid()[id]?.turn ?? 0) + (look.pieces[id]!.turned ?? 0)) * 2 * Math.PI) / turns;
   const restOf = (id: string): Spot => { tidy(); const at = placeOf(id); return at === undefined ? free.get(id)! : [0, slots().find((s) => s.id === at)!.z]; };

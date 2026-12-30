@@ -52,7 +52,8 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 
 Mit `"material": "papier"` sind Stücke und Unterlage matt und behalten die Farben aus dem Asset. Die Lampe des Bretts ist kühler und schwächer, die Plätze sind feine Bleistiftlinien. Schrift ist ein eigenes Netz (`tafel`) unter dem Knoten ihres Stücks oder der Unterlage und bekommt dieselben Schatten.
 
-- **Breite:** Gib jedem Streifen `wide`. Dann trifft man ihn bis 6 mm neben dem Rand. Hat ein Stück eine Breite, zählen am ganzen Brett Rechtecke: Lose Streifen liegen mindestens 4 mm auseinander, neben den Plätzen und ganz auf der Unterlage. Neben der Säule muss links und rechts Platz für einen Streifen sein, `at` liegt dort.
+- **Breite:** Gib jedem Streifen `wide`. Dann trifft man ihn bis 6 mm neben dem Rand. Hat ein Stück eine Breite, zählen am ganzen Brett Rechtecke: Lose Streifen liegen mindestens 4 mm auseinander, neben den Plätzen und ganz auf der Unterlage. Neben der Säule muss links und rechts Platz für einen Streifen sein, `at` liegt dort. Kein Streifen ist breiter als `column.wide`, bei einem drehbaren zählt der Kreis um ihn.
+- **Anzahl:** Alle Streifen müssen zugleich lose Platz finden, auch ungünstig abgelegt. Bei gleicher Länge sind höchstens `2 · (⌊z / (long + 0,004)⌋ + 1)` erlaubt, `z` = halbe Tiefe der Unterlage − 0,004 − `long` / 2. Auf 0,24 Tiefe sind das sechs Streifen mit 0,034, aber nur vier mit 0,046. Liegen links und rechts mehrere nebeneinander, sind es mehr. Bei verschiedenen Längen rechnet die Prüfung mit der größten.
 - **Aufgemalte Zeilen:** Die Plätze stapeln sich nach `long`. Zeilen auf der Unterlage passen nur, wenn `long` jedes Streifens gleich `empty` ist.
 - **Verdreht liegen** kann ein Streifen nur, wenn das Brett `turns` hat. Sonst nennt auch die Hilfe das Drehen nicht.
 
@@ -80,5 +81,5 @@ Mit `"material": "papier"` sind Stücke und Unterlage matt und behalten die Farb
 
 | Regel | Code |
 |---|---|
-| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim. Streifen mit `wide` passen neben die Plätze und liegen am Anfang dort. `mat.carries` steht nicht neben `mat.when` oder `tilt`: Diese Teile rücken nur gerade nach oben und schwebten sonst oder steckten in der Unterlage. Eine Karte hat kein `glue` und keine Namen (`text`) an ihren Plätzen | `room3d.board-look` |
+| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim. Streifen mit `wide` sind nicht breiter als die Plätze, passen alle zugleich daneben und liegen am Anfang dort. `mat.carries` steht nicht neben `mat.when` oder `tilt`: Diese Teile rücken nur gerade nach oben und schwebten sonst oder steckten in der Unterlage. Eine Karte hat kein `glue` und keine Namen (`text`) an ihren Plätzen | `room3d.board-look` |
 | `boards` steht nur in `szenen.json` | `room3d.scenes-only` |

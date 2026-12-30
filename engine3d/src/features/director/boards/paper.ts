@@ -1,13 +1,14 @@
 // Papier am Brett (FA-E-62): Stücke und Unterlage matt, mit den Farben aus dem Asset. Schrift ist ein eigenes Netz und bekommt deshalb
 // dieselben Schatten und dieselbe Spur wie das Papier darunter.
 import type { LightsNode, Mesh, NodeMaterial, Object3D } from "three/webgpu";
-import { mrt, vec4, velocity } from "three/tsl";
+import { materialColor, mrt, vec4, velocity } from "three/tsl";
 import { createLibrary } from "../../../materials/library.ts";
 import type { F, V3 } from "../../../materials/surface.ts";
 
 type Skin = { /** Was Schatten und Plätze vom Licht übrig lassen */ light: F; /** Spur der bewegten Stücke */ trail: F };
 const matte = (m: NodeMaterial, { light, trail }: Skin) => {
-  m.colorNode = (m.colorNode as V3).mul(light);
+  // Einfache Materialien wie `schnitt` haben nur eine feste Farbe.
+  m.colorNode = ((m.colorNode ?? materialColor) as V3).mul(light);
   m.envNode = null;
   m.mrtNode = mrt({ velocity: vec4(velocity.xy, trail.mul(0.9), 1) });
   m.needsUpdate = true;
