@@ -5,8 +5,10 @@ import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 import { cast } from "../siegelpresse/parts.ts";
 
-/** Korb: Boden, Rand und Radius am Rand. Die Flamme beginnt am Rand. */
-export const BASKET = { low: 1.46, rim: 1.76, radius: 0.165 } as const;
+/** Korb: Boden, Rand und Radius am Rand. `fire`: hier beginnt die Flamme, zwischen den Scheiten. */
+export const BASKET = { low: 1.46, fire: 1.7, rim: 1.76, radius: 0.165 } as const;
+/** Drei helle Zungen zwischen den Scheiten: Abstand von der Mitte. Vor dem glühenden Riss sähe man das wehende Feuer allein nicht. */
+export const TONGUES: Readonly<Record<string, V3>> = { links: [-0.08, 1.76, -0.03], mitte: [0.005, 1.75, -0.02], rechts: [0.085, 1.765, -0.04] };
 /** `iron` nimmt Licht an, `dark` (Korb, Scheite, Kohle, Asche) und `hot` sind fertig gemalt */
 export type Torch = { iron: BufferGeometry[]; dark: BufferGeometry[]; hot: BufferGeometry[] };
 /** Farben der Glut von innen nach außen. `leuchten-glut` stünde hier im Licht der eigenen Lampe und würde rosa. */

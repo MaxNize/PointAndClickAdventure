@@ -26,6 +26,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Bogengang am Incendium aus K
 ## Flammen und Klang
 
 - **Flamme, Glut, Licht und Klang einer Fackel hängen am selben Flag.** Die Knoten `emit:flamme-N` liegen außerhalb der Raumteile, deshalb hat jede Flamme in `emitters.json` ein eigenes Signal. `wachgangFackeln.test.ts` hält alle vier zusammen.
+- **Jede Flamme ist ein wehendes Feuer (`flame`) mit drei hellen Zungen (`candle`).** Das Feuer allein ist dünn: Vor dem dunklen Fels sieht man es, vor einem glühenden Riss nicht, dort schien die Fackel aus zu sein. Die Zungen `emit:zunge-N-links`, `-mitte` und `-rechts` sitzen zwischen den Scheiten, so sieht man ihren blauen Fuß nicht.
 - **Jede Fackel knackt für sich:** vier verschiedene Feuer (`feuer` bis `feuer-4`), sehr leise, dazu `flamme-erlischt`, wenn eine ausgeht. Geht eine Wache von ihrem Posten, setzt sie die Lanze auf.
 - **Am Fels gibt es keinen Klang.** Der Raumton ist Nachtwind mit etwas Hall.
 

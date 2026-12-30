@@ -133,7 +133,7 @@
       "role": "nacht",
       "position": [11, 7, 9],
       "color": "#a8b4ec",
-      "intensity": 9,
+      "intensity": 14,
       "range": 20,
       "decay": 1.2,
       "bake": "full",

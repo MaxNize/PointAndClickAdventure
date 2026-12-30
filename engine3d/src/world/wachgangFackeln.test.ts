@@ -5,6 +5,7 @@ import test from "node:test";
 import { DoubleSide, type Material, type Mesh, type Object3D, Raycaster, Vector3 } from "three";
 import { createKit } from "../../assets-src/kit/index.ts";
 import { NICHE, PIER, PIERS } from "../../assets-src/wachgang-huelle/plan.ts";
+import { BASKET, TONGUES } from "../../assets-src/wachgang-fackeln/torch.ts";
 import gap from "../../assets-src/wachgang-luecke/index.ts";
 import { PASSES } from "../../tools/licht/albedo.ts";
 
@@ -29,6 +30,15 @@ test("FA-E-34 Flamme, Glut, Licht und Klang jeder Fackel gehen gemeinsam an und 
     assert.ok(emitters[flame]!.rate > 0, `${flame} brennt nicht`);
   }
   assert.equal(new Set(TORCHES.map((n) => sounds[`flamme-${n}`]!.sound)).size, 4, "Zwei Fackeln knacken im Gleichtakt");
+});
+test("FA-E-34 Jede brennende Fackel hat drei helle Zungen, die am Flag der Flamme hängen und immer über die Scheite ragen", () => {
+  for (const n of TORCHES) for (const [side, [, low]] of Object.entries(TONGUES)) {
+    const name = `zunge-${n}-${side}`, { effect, node, rate } = emitters[name]!;
+    assert.deepEqual([effect, node, when("emitter", name)], ["candle", `emit:${name}`, when("emitter", `flamme-${n}`)], name);
+    // `candle` ist 1,7-mal so hoch wie breit und atmet, die Spitze liegt nie tiefer als bei 52 Prozent der Höhe. Die Scheite enden 11 cm über dem Rand.
+    assert.ok(low + rate * 1.7 * 0.52 > BASKET.rim + 0.11, `${name} verschwindet hinter den Scheiten`);
+  }
+  assert.equal(Object.keys(emitters).length, TORCHES.length * (1 + Object.keys(TONGUES).length));
 });
 test("FA-E-34 Kein Flackern hängt an der Schicht einer Fackel", () => {
   for (const s of all) if (s.drives.some((d) => /^fackel-/.test(d.light ?? ""))) assert.ok(s.drives.every((d) => d.do === "light"), JSON.stringify(s.drives));
