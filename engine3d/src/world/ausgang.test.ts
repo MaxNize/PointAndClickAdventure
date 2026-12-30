@@ -90,6 +90,13 @@ function encounter(t: { after(fn: () => void): void }, answer: string, stop: str
 test("FA-E-86: Das Tor ist während der Begegnung zu, danach angelehnt, nach der Lösung offen, und der Stein blendet genau einmal", (t) => {
   assert.deepEqual(encounter(t, "licht", "k3-r03-draussen"), ["", "stein-blendet", "tor-angelehnt", "tor-angelehnt+tor-offen"]);
 });
+test("FA-E-86: Vita hält den Leuchtstein, solange die Begegnung dauert, und hebt ihn genau dann, wenn er blendet", () => {
+  const { held, raise } = worlds.get(ROOM)!.gives!.leuchtstein!, state = (...flags: string[]) => ({ flags: new Set(flags), inventory: new Map([["leuchtstein", 1]]), counters: new Map() }) as never;
+  for (const flags of [[], ["k3.r03.e3.laeuft"], ["k3.r03.e3.laeuft", "k3.r03.e3.fertig"], ["k3.r03.e3.fertig"]]) {
+    assert.equal(evalCondition(held as never, state(...flags)), flags.includes("k3.r03.e3.laeuft"), `hält: ${flags.join(", ")}`);
+    assert.equal(evalCondition(raise!.when, state(...flags)), evalCondition(signals["stein-blendet"]!.when, state(...flags)), `hebt: ${flags.join(", ")}`);
+  }
+});
 test("FA-E-86: Wer den Stein nicht hebt, sieht weder Blendung noch offenes Tor", (t) => {
   assert.deepEqual(encounter(t, "nische", "k3-r03-neu"), [""]);
 });
