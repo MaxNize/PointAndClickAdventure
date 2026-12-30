@@ -30,9 +30,10 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Salon der Gründerfamilie au
 
 ## Fahrt an der Tafel
 
-`s3w20-tafel` folgt direkt auf die Fassade: 45 cm in 5 s die Tafel entlang, Blick zum Kopfende, 1,35 m hoch.
+`s3w20-tafel` folgt direkt auf die Fassade: 45 cm in 5 s die Tafel entlang, Blick zum Kopfende, 1,47 m hoch.
 
-- **Seitlich bei z 3,45:** So steht die Kerze neben dem Gesicht am Kopfende und nicht davor. Bei z 3,6 verdeckt sie es.
+- **Seitlich bei z 3,54:** So steht die Kerze neben dem Gesicht am Kopfende, ihre Flammen bleiben unter den Augen. Bei 1,35 m Höhe und z 3,57 berühren sie das Auge.
+- **Mindestens 25 cm Abstand** hält die Kamera zu allem im Raum, hier zum Kopf der vordersten Figur. Wer näher an die Familie rückt, muss höher fahren. `scenes.data.test.ts` prüft es.
 - **Beginn bei x 3,55:** Weiter hinten schneidet der linke Bildrand einen Kopf an.
 - **Dauer doppelt:** Die 5 s stehen in `szenen.json` und als `wait` in `content/cutscenes/s3w20-tafel.json`.
 
