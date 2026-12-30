@@ -110,14 +110,17 @@ test("FA-E-79: Die zehn der Reihe stehen in gleichem Abstand auf einer Linie, je
   for (const [i, mask] of masks.entries()) if (i > 0) assert.ok(covered(masks[i - 1]!, mask) <= 0.01, `${ROW[i - 1]} und ${ROW[i]}: ${(covered(masks[i - 1]!, mask) * 100).toFixed(1)} %`);
 });
 
+/** Rot, Grün und Blau des Lichts in einem Bild */
+const lampOf = (look: EpilogLook, name: string) => [1, 3, 5].map((i) => parseInt(look.pictures![name]!.light!.slice(i, i + 2), 16));
+
 /** In `schluss-b` steht jede der zehn bei ihrer Arbeit oder ist nur Draht, dazwischen kommt `rand`. */
 const WORK = [...ROW.slice(0, -1).map((n) => `arbeit-${n}`), "rand", "arbeit-regina"], wireOf = (name: string) => name.replace("arbeit", "umriss");
 
-test("FA-E-79: Die Leute in schluss-b sind aufgebaut, nichts ragt über die Fläche, es gibt keine Stäbe, jedes Bild ist anders gebaut", () => {
-  const order = orderOf("schluss-b").map((p) => p.name).filter((n) => /^(arbeit|umriss)-|^rand$/.test(n));
-  assert.deepEqual(order.toSorted(), [...new Set(WORK.flatMap((n) => [n, wireOf(n)]))].toSorted());
-  assert.deepEqual(order.flatMap((n) => errorsOf(dawn, n, dawn.pictures![n]!, false)), []);
-  assert.equal(new Set(WORK.map((n) => JSON.stringify(dawn.pictures![n]))).size, WORK.length);
+test("FA-E-79: Jedes Schattenbild in schluss-b ist aufgebaut, nichts ragt über die Fläche, es gibt keine Stäbe, jedes Bild ist anders gebaut", () => {
+  checkPictures("schluss-b", dawn, false);
+  const names = Object.keys(dawn.pictures!);
+  assert.ok([...new Set(WORK.flatMap((n) => [n, wireOf(n)]))].every((n) => names.includes(n)));
+  assert.equal(new Set(names.map((n) => JSON.stringify(dawn.pictures![n]))).size, names.length);
   assert.deepEqual([dawn.light!.ground, Object.keys(dawn.shapes).filter((s) => s.startsWith("stab"))], [true, []]);
 });
 
@@ -142,4 +145,20 @@ test("FA-E-79: Der Bau in schluss-b wächst von Bild zu Bild und wird nie niedri
     if (now.name === "rand") assert.ok(Math.abs(now.area / before.area - 1) < 0.01); else assert.ok(now.area > before.area * 1.02, `${now.name}: ${now.area} nach ${before.area}`);
     assert.ok(now.top > before.top - 0.001 && now.warm > before.warm, now.name);
   }
+});
+
+test("FA-E-79: Das Licht in schluss-b wird bis zum Tisch wärmer, danach grüner, nie springt es zurück", () => {
+  const names = orderOf("schluss-b").map((p) => p.name).filter((n) => !n.startsWith("umriss-")), turn = names.indexOf("tisch");
+  const warm = names.map((n) => { const [red, , blue] = lampOf(dawn, n); return red! - blue!; }), green = names.map((n) => { const [red, more] = lampOf(dawn, n); return more! - red!; });
+  assert.ok(turn > 0);
+  for (const [i, name] of names.entries()) if (i > 0) assert.ok(i <= turn ? warm[i]! >= warm[i - 1]! : green[i]! > green[i - 1]!, name);
+  // Nur im letzten Bild überwiegt Grün, und nur um einen Hauch
+  assert.ok(green.at(-1)! > 0 && green.at(-1)! <= 12 && green.slice(turn, -1).every((g) => g < 0));
+});
+
+test("FA-E-79: In schluss-b bleiben Haus und Türrahmen stehen, wenn die Tür aufgeht", () => {
+  const [shut, open] = ["tuer", "wolle"].map((name) => dawn.pictures![name]!), place = ({ figures }: Picture) => { const { shape = dawn.figures.tuer!.shape, height = dawn.figures.tuer!.height, at } = figures!.tuer!; return { shape, height, at }; };
+  assert.deepEqual(open!.set, shut!.set);
+  assert.deepEqual({ ...place(open!), shape: "" }, { ...place(shut!), shape: "" });
+  assert.notEqual(place(open!).shape, place(shut!).shape);
 });
