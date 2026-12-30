@@ -17,6 +17,7 @@ import { foldLight, seamLight } from "./folds.ts";
 import { withFreeHand } from "./freehand.ts";
 import { freshParts } from "./parts.ts";
 import { withPocketHand } from "./pockethand.ts";
+import { pocketLight } from "./pocketlight.ts";
 import { withShoulder } from "./shoulder.ts";
 
 const SOUL = "#d6f5ea", ID = "iuvare-sal-professor-alchemie";
@@ -46,12 +47,14 @@ const plan = await planFigure(delivery, changes);
 const source = withShoulder(withFreeHand(withPocketHand(withSmile(plan.source)))), parts = freshParts(source), /* vor `bindFigure`: danach hängt das Skelett an der neuen Figur */ moved = smileClips(source.clips, source, SMILES);
 for (const name of ["haut"]) parts.set(name, withUv(parts.get(name)!, "cloth"));
 const kept: Look[] = plan.nets.filter((net) => net.material === "figur-gesicht" || net.darkOnly || net.parts.includes("glanz")).map((net) => ({ ...net, parts: net.parts.filter((name) => parts.has(name)), ...(net.parts.includes("gesicht") ? {} : { castShadow: false }), ...(net.darkOnly ? { color: SOUL } : {}) }));
-const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), open = occlusion({ parts }, free);
+const free = new Set([...GLOWS, ...plan.nets.filter((net) => net.unshaded).flatMap((net) => net.parts)]), open = occlusion({ parts }, free), standing = pocketLight(source, parts, free);
 /** Wo eine Haarspitze in der Strähne darunter steckt, wäre sie sonst ein schwarzer Fleck. Tiefer als so dunkel wird das Haar nicht. */
 const HAIR_DARKEST = 0.62;
 /** Täler der Falten liegen tiefer im Schatten, als Strahlen allein es zeigen */
 const folds = new Map([...parts.values()].flatMap((part) => { const light = foldLight(part); return light ? [[part.name, light] as const] : []; }));
-const shade: typeof open = (own) => { const light = open(own), fold = folds.get(own.part.name); return own.part.name === "haar" ? light.map((v) => Math.max(HAIR_DARKEST, v)) : fold ? light.map((v, i) => seamLight(own.part, own.keep[i]!, v * fold[own.keep[i]!]!)) : light; };
+const shadeOf = (measure: typeof open): typeof open => (own) => { const light = measure(own), fold = folds.get(own.part.name); return own.part.name === "haar" ? light.map((v) => Math.max(HAIR_DARKEST, v)) : fold ? light.map((v, i) => seamLight(own.part, own.keep[i]!, v * fold[own.keep[i]!]!)) : light; };
+/** Gekürzt wird nach der Verdeckung der Ruheform, gemalt nach der im Stand */
+const shade = shadeOf(open), painted = shadeOf((own) => standing(own, open(own)));
 /** Alle Teile, gekürzt auf diese Fassung */
 export const thinParts = (detail: Detail) => thinned(PLAN, parts, source, (part) => shade({ part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i) }), detail);
 let clips: AnimationClip[] = [];
@@ -62,7 +65,7 @@ export default defineAsset({
     kit.ambient(false); // steht schon in A
     const slims = await thinParts("normal");
     counted(PLAN, slims.values(), "normal");
-    const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, shade); addData(geometry, own); if (net.material === "glas") clearGlass(geometry); return { net, geometry }; };
+    const make = (net: Look) => { const own = net.parts.map((n) => slims.get(n)!), geometry = assemble(net, own, painted); addData(geometry, own); if (net.material === "glas") clearGlass(geometry); return { net, geometry }; };
     const figure = bindFigure(kit, source, [...kept, ...NETS].map(make));
     figure.traverse((o) => { const stoff = NETS.find((n) => n.name === o.name)?.stoff ?? (o.name === "gesicht" ? "haut-kreide" : undefined); if (stoff) o.userData.stoff = stoff; });
     addAnchors(kit, source.bones, (delivery.figure.height as number) + 0.08);

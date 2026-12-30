@@ -7,12 +7,14 @@ import { withSmile } from "../kit/figur/smile.ts";
 import { bend } from "../kit/import/bend.ts";
 import { readAdopted } from "../kit/import/delivery.ts";
 import { planFigure } from "../kit/import/figure.ts";
+import { occlusion } from "../kit/import/occlusion.ts";
 import { poser } from "../kit/import/pose.ts";
 import type { SourcePart } from "../kit/import/read.ts";
 import { only } from "./cloth.ts";
 import { freshParts } from "./parts.ts";
 import { RIM, TALL } from "./pocket.ts";
 import { withPocketHand } from "./pockethand.ts";
+import { pocketLight } from "./pocketlight.ts";
 import { SEEN, wholeHands } from "./sculpt.ts";
 
 const { delivery, changes } = readAdopted("iuvare-sal-professor-alchemie", new URL("./", import.meta.url));
@@ -65,3 +67,13 @@ test("FA-E-35: Die Taschenhand ändert nur den einen Arm, kein Clip wird länger
 });
 
 test("FA-E-35: Von der Taschenhand fehlt nur, was unter dem Rand steckt", () => assert.ok(source.bones[bone("hand_l")]!.getWorldPosition(new Vector3()).y - SEEN < RIM - 0.02));
+
+test("FA-E-35: Hinten am Oberarm der Taschenseite hat Iuvares Ärmel keinen dunklen Fleck, dicht am Körper bleibt er dunkel", () => {
+  const part = parts.get("aermel")!, own = { part, keep: Uint32Array.from({ length: part.position.length / 3 }, (_, i) => i).filter((i) => part.position[i * 3]! < 0) }, free = new Set<string>();
+  const hanging = occlusion({ parts }, free)(own), standing = pocketLight(source, parts, free)(own, hanging), stand = pose({ clip: "idle", at: 0 }), at = bend(part, stand), facing = bend(part, stand, true);
+  const darkest = (light: Float32Array, test: (x: number, y: number, back: number) => boolean) => Math.min(...Array.from(own.keep, (v, i) => (test(at[v * 3]!, at[v * 3 + 1]!, -facing[v * 3 + 2]!) ? light[i]! : 1)));
+  const behind = (x: number, y: number, back: number) => back > 0.6 && x < -0.15 && y > 1.24 && y < 1.34;
+  assert.ok(darkest(standing, behind) > 0.8, `hinten am Oberarm nur ${darkest(standing, behind).toFixed(2)}`);
+  assert.ok(darkest(hanging, behind) < 0.3, "Gegenprobe: In der Ruheform liegt die Stelle im Dunkeln");
+  assert.ok(darkest(standing, (x, y) => x > -0.13 && y < 1.3) < 0.5, "Innen am Körper bleibt es dunkel");
+});
