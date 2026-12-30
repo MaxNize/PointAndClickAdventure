@@ -7,7 +7,7 @@ import { createClipClock, type ClipClock } from "./clips.ts";
 import { glowLevel, pour, smooth, swing, type GlowDrive, type LiquidLevel } from "./driveLevels.ts";
 import { createFlywheel, type Flywheel } from "./flywheel.ts";
 import { followGauges, type ReadGauge } from "./gauge.ts";
-import { hitMarks } from "./hitMarks.ts";
+import { hitMarks } from "./hitMarks.ts"; import { moodRamp } from "./moodRamp.ts";
 import type { PhaseLead } from "./leads.ts";
 import { createMotions, flickerAt, seedOf, type MotionSystem, type NodeOffset, type PhaseState } from "./motions.ts";
 import { allDrives, visibleParts } from "./roomChecks.ts";
@@ -80,7 +80,7 @@ export function createRoomDrives(room: Room3D, def: Room, onHit: (hit: PhaseHit)
   for (const e of entries) {
     if (e.drive.do === "show") ramps.set(e, createFlywheel(0, (e.drive.fadeMs ?? 0) / 1000, (e.drive.fadeMs ?? 0) / 1000));
     if (e.drive.do === "glow") ramps.set(e, createFlywheel(0, e.drive.ms / 1000, (e.drive.offMs ?? e.drive.ms) / 1000));
-    if (e.drive.do === "mood" || e.drive.do === "liquid") ramps.set(e, createFlywheel(0, e.drive.ms / 1000, (e.drive.offMs ?? e.drive.ms) / 1000));
+    if (e.drive.do === "mood" || e.drive.do === "liquid") ramps.set(e, moodRamp(e.drive, e.drive.do === "mood" ? calm : undefined));
     const change = e.drive.do === "change" ? room.changes[e.drive.change] : undefined;
     if (change) ramps.set(e, createFlywheel(0, change.sec, change.backSec ?? change.sec));
     if (e.drive.do === "light") { const { ms, offMs = ms } = e.drive.ms === undefined ? glowOf(e) ?? { ms: LAMP_MS } : { ms: e.drive.ms, offMs: e.drive.offMs }; ramps.set(e, createFlywheel(0, ms / 1000, offMs / 1000)); }
