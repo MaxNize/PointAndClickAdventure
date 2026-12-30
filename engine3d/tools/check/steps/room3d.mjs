@@ -17,6 +17,7 @@ import { hotspotAsset } from "../../../src/world/greybox.ts";
 import { checkGrey, greyHome } from "../../../src/world/greyChecks.ts";
 import { checkFloor, checkWet } from "../../../src/world/floorChecks.ts";
 import { checkDissolves } from "../../../src/world/dissolveChecks.ts";
+import { inheritedDissolves } from "../../../src/world/dissolveInherited.ts";
 import { checkEffects, unchanged } from "../../../src/world/effectChecks.ts";
 import { checkWalkers } from "../../../src/world/walkerChecks.ts";
 import { composeEffects } from "../../../src/world/effects.ts";
@@ -59,7 +60,7 @@ const dissolveModels = (root, { game }, { nodes }) => ({ nodes, tree: (asset) =>
 function checkGame(root, game, { content, world, rooms, own, issues }, reports, known) {
   const palettes = composePalettes(world.files), painted = { painted: reports.painted, known };
   const models = dissolveModels(root, content, reports), { effects, issues: effectIssues } = composeEffects(world.files);
-  const all = [...world.issues, ...issues, ...effectIssues, ...palettes.issues, ...extraModelIssues(world.ownFiles, world.files, { nodes: reports.nodes, tree: (id) => readAssetTree(root, id) })];
+  const all = [...world.issues, ...issues, ...effectIssues, ...palettes.issues, ...extraModelIssues(world.ownFiles, world.files, { nodes: reports.nodes, tree: (id) => readAssetTree(root, id) }), ...inheritedDissolves(world.ownFiles, world.files, reports.nodes)];
   for (const [id, { def }] of content.rooms) {
     const composed = rooms.get(id);
     if (composed) all.push(...roomIssues(composed, def, reports), ...checkTimings(composed, def, content.timings), ...checkApproach(composed), ...checkEffects(composed, effects, reports.nodes), ...checkDissolves(composed, def, effects, models), ...checkFloor(composed, reports.materials), ...checkCaptions(composed, def, content), ...checkWet(composed, def, reports.nodes), ...checkWalkers(composed, reports.nodes), ...checkRests(composed, def), ...checkBoards(composed, content, reports.nodes), ...checkEpilogs(composed, content), ...checkGauges(composed, content), ...checkPalettes(composed, palettes, effects, painted));

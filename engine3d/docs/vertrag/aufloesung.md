@@ -77,7 +77,7 @@ Modelle und Knoten unter `dissolves` werden [nicht mitgebacken](licht.md#gebacke
 
 - Kommt ein Ziel dazu oder fällt eins weg, meldet die Prüfung `light.stale`: Der Raum braucht neues Licht.
 - `sec`, `to`, `from` und `share` kannst du ändern, ohne neu zu backen. Einträge mit `actor` zählen nie dazu, Figuren sind nicht gebacken.
-- Nennt eine [Schicht](schicht.md) ein Modell aus einem Raum des Spiels darunter, bleibt dessen Licht, wie es ist: Der gebackene Schatten des Modells steht dann noch da, wenn es weg ist. Lös dort nur auf, was die Schicht selbst mitbringt.
+- Eine [Schicht](schicht.md) darf in einem Raum des Spiels darunter nur Figuren auflösen und Modelle, die sie selbst in `beigabe.json` hineinstellt. Alles andere ist dort mitgebacken, sein Schatten bliebe stehen (`dissolve.inherited`).
 
 ## Regeln
 
@@ -90,6 +90,7 @@ Modelle und Knoten unter `dissolves` werden [nicht mitgebacken](licht.md#gebacke
 | Je Ziel ein Eintrag, auch nicht ein Modell und ein Teil davon | `dissolve.twice` |
 | Eine Figur, die ganz weg ist, hat keinen Platz mehr, der dann noch gelten kann | `dissolve.still-there` |
 | Das Ziel blendet nicht aus (`fade`) und steht nicht in `covers` | `dissolve.conflict` |
+| In einer Schicht: Modell oder Knoten kommt nicht aus dem Spiel darunter | `dissolve.inherited` |
 | Der Eintrag, den ein Antrieb nennt, steht unter `dissolves` | `room3d.ref-missing` |
 
 `dissolve.still-there` probiert alle Flags durch, die das Signal und `visibleIf` nennen, bis zu 12. Flags, die im Spiel nur zusammen vorkommen, kennt die Prüfung nicht: Nenn das Flag des Signals deshalb selbst in `visibleIf`.
