@@ -31,7 +31,7 @@ const page = {
 export async function testerTools({ players, options, tab, content }: Deps) {
   const contentOf = (figure: string) => content?.variants.get(players.includes(figure) ? figure : players[0] ?? "");
   let found: Promise<readonly Mark[]> | undefined;
-  const marks = () => (found ??= readWays().then((ways) => (content ? marksOf(content.content, ways) : [])));
+  const marks = () => (found ??= readWays().then((ways) => (content ? marksOf(content.content, ways, content.chapters) : [])));
   // Scheitern die Hilfen selbst, beginnt das Spiel trotzdem.
   const given = await takeGiven({ game: __GAME__, build: __BUILD__, figure: options.player ?? "", tab, search: page.search, replace: page.replace, marks }).catch((e: unknown) => void console.warn(`Die Hilfen für Tester fallen aus: ${String(e)}`));
   return {

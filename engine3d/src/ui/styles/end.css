@@ -7,3 +7,11 @@
 .game3d .end-screen p { order: -1; margin-bottom: calc(var(--u) * 14); font-size: calc(var(--u) * 44); font-style: italic; letter-spacing: 0; text-transform: none; color: #5d3526; }
 .game3d .end-screen h1 { margin-bottom: calc(var(--u) * 46); padding: calc(var(--u) * 22) calc(var(--u) * 20) 0; border-top: var(--hair) solid #7c2f2288; font-size: calc(var(--u) * 60); line-height: 1.05; white-space: nowrap; letter-spacing: -0.015em; color: var(--rust); }
 .end-again { position: absolute; z-index: 16; left: 50%; top: calc(50% + var(--u) * 236); translate: -50% 0; animation: ui-fade 1s 1.4s ease-out backwards; }
+/* Kapitelende im durchgehenden Spiel: Es wird schwarz, dann lädt die Seite (VEIL_MS in app/saving/session.ts). Über einer Szene, die stehen bleibt. */
+.chapter-veil { position: absolute; inset: 0; z-index: 32; background: #000; animation: ui-fade 0.8s ease-in both; }
+.chapter-veil[data-calm] { animation: none; }
+/* Das nächste Kapitel ließ sich nicht sichern. Die Karte steht auch über einer Szene, die stehen bleibt. */
+.game3d .end-screen.chapter-failed { z-index: 31; }
+.game3d .end-screen.chapter-failed + .end-again { z-index: 32; }
+.game3d .end-screen.chapter-failed h1 { font-size: calc(var(--u) * 52); }
+.game3d .end-screen.chapter-failed p { order: 0; margin: 0 0 calc(var(--u) * 30); font-size: calc(var(--u) * 30); }

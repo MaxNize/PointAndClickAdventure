@@ -29,6 +29,9 @@ const recordSchema = z.looseObject({
   sinceLoadMs: z.number().min(0).optional().catch(undefined),
   /** Für die Anzeige, z. B. „Prolog“ und „Zimmer“. Steht hier, weil es den Raum später vielleicht nicht mehr gibt. */
   label: z.looseObject({ chapter: text, place: text }).catch({ chapter: "", place: "" }),
+  /** Der Stand ist der Anfang eines Kapitels, `onEnter` seines Raums steht noch aus. Kaputt lädt er nicht: Ohne die Angabe stünde man womöglich
+   *  in einem leeren Raum fest. */
+  opens: z.literal(true).optional(),
   state: savedState,
 });
 
