@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-fassade": {
+      "when": { "flag": "szene.s3w20-fassade.aussen" },
+      "drives": [{ "do": "sound", "sound": "wind" }]
+    },
+    "klang-salon": {
+      "when": { "not": { "flag": "szene.s3w20-fassade.aussen" } },
+      "drives": [{ "do": "sound", "sound": "raumton" }]
+    },
+    "klang-gutta-geht": {
+      "when": { "flag": "k2.anwesen.gutta-fort" },
+      "drives": [{ "do": "sound", "sound": "gutta-geht" }]
+    },
+    "klang-gutta-draussen": {
+      "when": { "flag": "szene.s3w20-gutta-geht.draussen" },
+      "drives": [{ "do": "sound", "sound": "gutta-draussen" }]
+    },
+    "klang-gutta-kommt": {
+      "when": { "flag": "k2.anwesen.gutta-da" },
+      "drives": [{ "do": "sound", "sound": "gutta-kommt" }]
+    }
+  },
+  "sounds": {
+    "hall": { "sound": "hall-holzraum", "gain": 0.08 },
+    "boden": { "sound": "boden-dielen", "gain": 0.25 },
+    "teppich": { "sound": "boden-teppich", "node": "pivot:teppich", "gain": 0.7 },
+    "raumton": { "sound": "raumton-zimmer", "gain": 0.4 },
+    "wind": { "sound": "wind-weite", "gain": 0.35 },
+    "gutta-geht": { "sound": "zimmertuer-auf", "node": "hotspot:hotspot-tuer", "gain": 0.8 },
+    "gutta-draussen": { "sound": "zimmertuer-zu", "node": "hotspot:hotspot-tuer", "gain": 0.7 },
+    "gutta-kommt": { "sound": "zimmertuer-zu", "node": "hotspot:hotspot-tuer", "gain": 0.7 }
+  }
+}

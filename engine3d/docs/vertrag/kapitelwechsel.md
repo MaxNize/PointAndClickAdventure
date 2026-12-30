@@ -39,7 +39,7 @@ Passt der Endstand nicht zum Inhalt oder gibt es Raum oder Platz nicht, meldet s
 1. **Sofort sichern.** Der neue Anfang kommt nach `auto`: derselbe Durchgang (`run`), die Spielzeit läuft weiter, dazu `opens: true` ([Spielstand](spielstand.md#aufbau)). Als Ort steht dort der Name des Kapitels, denn der Startraum ist oft nur ein Vorspann. „Fortsetzen“ und die Ladeliste nennen ihn einmal. Der bisherige `auto`, die letzte Ruhe vor dem Ende, geht nach `raum`. Hat dieses Spiel `auto` nicht selbst geschrieben oder fortgesetzt, gehört der Stand einem anderen und geht nach `vorher`, mit den Regeln für [Plätze](spielstand.md#plätze).
 2. **Kopie nach `anfang`.** Die Ladeliste zeigt sie als „Anfang des Kapitels“ (FA-E-95).
 3. **Schleier.** Statt „Ende“ wird es 0,8 s lang schwarz, bei „Bewegung verringern“ sofort.
-4. **Neu laden** mit dem Auftrag `auto`. Hat der Spieler im Schleier selbst einen Stand gewählt, gilt der.
+4. **Neu laden** mit dem Auftrag `auto`. Hat der Spieler im Schleier selbst einen Stand gewählt, gilt der. Bis der Ladebildschirm steht, bleibt die Seite schwarz (`index.html` und `theme.css`).
 5. **`onEnter` läuft,** weil der Stand `opens` trägt. Beim ersten Sichern in Ruhe fällt die Angabe weg. Dieses Sichern lässt `raum` stehen, dort liegt bis zum nächsten Raumwechsel das Kapitelende.
 
 Der Übergang wirkt genau einmal. Ohne Sichern (`title=0`, `flags=` und die anderen [Adressen mit eigenem Anfang](spielstand.md#womit-eine-seite-beginnt)), nach dem letzten Kapitel und in jedem Einzelspiel steht „Ende“ wie bisher.

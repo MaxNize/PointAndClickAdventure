@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "flocken": {
+      "when": { "not": { "flag": "k2.anwesen.begruesst" } },
+      "drives": [
+        { "do": "clip", "asset": "anwesen-fassade", "clip": "flocken-0", "mode": "loop" },
+        { "do": "clip", "asset": "anwesen-fassade", "clip": "flocken-1", "mode": "loop" },
+        { "do": "clip", "asset": "anwesen-fassade", "clip": "flocken-2", "mode": "loop" }
+      ]
+    }
+  }
+}
