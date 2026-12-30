@@ -1,7 +1,8 @@
-// Schlichte Ansicht der Zeitspiele (FA-E-63, FA-E-64), ohne Browser.
+// Schlichte Ansicht der Zeitspiele (FA-E-63, FA-E-64, FA-E-66), ohne Browser.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ringOf, wordsOf } from "./look.ts";
+import { brew, pot } from "../../core/timing/testBrewing.mjs";
 import { beat, call, start } from "../../core/timing/testTiming.mjs";
 
 const beats = (...at) => ({ pass: 0, beats: at.map((ms) => ({ at: ms, counts: true })) });
@@ -32,4 +33,22 @@ test("FA-E-64: Was falsch läuft, steht da, solange es zu sehen ist, ohne `seen`
   while (g.open().phase !== "play") g.rt.tick(50);
   g.until(3200);
   assert.deepEqual([g.open().round, words()], [1, "Da stimmt etwas nicht."]);
+});
+
+test("FA-E-66: „Die Hitze passt.“ steht genau dann da, wenn sie passt, sonst zu kalt oder zu heiß", () => {
+  const p = pot(), def = p.rt.content.timings.get("spiel").def, words = () => wordsOf(def, p.open()), seen = new Set();
+  p.flame(2);
+  p.wait(() => {
+    const { fits, heat, band } = p.heat();
+    if (p.open().round > 0 && p.open().phase === "play") p.flame(heat > band.to ? 0 : 2);
+    if (p.open().phase !== "play") return false;
+    assert.equal(words(), fits ? "Die Hitze passt." : heat < band.from ? "Zu kalt." : "Zu heiß.");
+    seen.add(words());
+    return seen.size === 3;
+  });
+});
+
+test("FA-E-66: In den Listen schweigt der Satz auch beim Brauen", () => {
+  const p = pot(brew({}, [{ before: [{ type: "say", text: "Erst das Feuer." }] }]));
+  assert.deepEqual([p.open().phase, wordsOf(p.rt.content.timings.get("spiel").def, p.open())], ["before", ""]);
 });

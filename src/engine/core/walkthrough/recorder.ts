@@ -132,7 +132,8 @@ function createRecorder(runtime: Runtime): Recorder {
   const dispatch = runtime.dispatch;
   runtime.dispatch = (input) => {
     arrive(); // z. B. nach `endGame` aus einem Effekt, das den Weg ohne Ankunft leert
-    const parsed = command.safeParse(input), type = String((input as { type?: unknown } | null)?.type), isInside = timings.covers(type);
+    const parsed = command.safeParse(input), type = String((input as { type?: unknown } | null)?.type);
+    const isInside = timings.covers(type, parsed.data?.type === "drop" ? parsed.data.item : undefined);
     const busyBefore = runtime.busy;
     const approachingBefore = runtime.approaching;
     const pathBefore = state.player.path;

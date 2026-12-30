@@ -114,7 +114,7 @@ classDiagram
     }
     class Command {
         <<Zod>>
-        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, read, turnPage, closeBook, place, turnPiece, confirmBoard, closeBoard, hit, call, calmTiming, recueTiming, save, load
+        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, read, turnPage, closeBook, place, turnPiece, confirmBoard, closeBoard, hit, call, flame, drop, leaveTiming, calmTiming, recueTiming, save, load
         point: Point, bei interact target und verb, bei exit target, bei choose option
         useItem item und target, combine a ≠ b, inspect item, craft recipe
     }

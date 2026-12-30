@@ -52,6 +52,7 @@ function checkRules(view: TimingView, timing: Timing, add: Add) {
     for (const { act } of timing.rounds) if (!known.includes(act)) add("room3d.timing-act", "acts", `„${act}“ aus dem Zeitspiel fehlt. ${suggest(act, known)}`);
     return;
   }
+  if (timing.kind === "heat") { add("room3d.timing-rounds", "", "das Zeitspiel ist vom Typ „heat“ (Brauen), dafür gibt es im Raum noch kein Bild"); return; }
   if (view.rounds?.length !== timing.rounds.length) { add("room3d.timing-rounds", "rounds", `erwartet ${timing.rounds.length} Runden wie im Zeitspiel, gefunden ${view.rounds?.length ?? 0}`); return; }
   timing.rounds.forEach(({ slots }, i) => {
     const beats = slots.split("x").length - 1, bubbles = view.rounds![i]!.bubbles.length;
