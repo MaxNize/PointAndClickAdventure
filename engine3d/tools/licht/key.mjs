@@ -9,7 +9,7 @@ import { ROOT } from "../lib/alias.mjs";
 export const RAYS = 256;
 /** Strahlen je Probe mit `--entwurf`. Daran erkennt der Prüfschritt „licht“ einen Entwurf. */
 export const DRAFT_RAYS = 32;
-/** Daran ändert das Licht nichts. Was in effekte.json und szenen.json stehen darf, prüft src/world/fileRules.ts. */
+/** Daran ändert das Licht nichts, außer an den Zielen unter `dissolves` (`dissolveTargets`). Was in effekte.json und szenen.json stehen darf, prüft src/world/fileRules.ts. */
 export const SILENT = ["sounds.json", "cameras.json", "figuren.json", "effekte.json", "szenen.json"];
 /** Rechenschritt und die Dateiform, dazu die Umrechnung der Lichtwerte */
 const CODE = ["src/render/baked/lightFile.ts", "src/render/baked/codec.ts", "src/features/light/values.ts"];
@@ -25,6 +25,30 @@ function bakedPart(file) {
   return Buffer.from(JSON.stringify({ ...rest, look }));
 }
 
+/**
+ * Modelle und Knoten, die sich auflösen (`dissolves` in effekte.json). Sie werden nicht mitgebacken (buildTargets.ts). Figuren
+ * sind es nie. @param {Readonly<Record<string, { asset?: string; node?: string }>>} [dissolves]
+ */
+export function dissolveTargets(dissolves = {}) {
+  const all = Object.values(dissolves), sorted = (names) => [...new Set(names.filter((n) => n !== undefined))].sort();
+  return { assets: sorted(all.map((d) => d.asset)), nodes: sorted(all.map((d) => d.node)) };
+}
+
+/** Ziele eines Raumordners als Text, leer, wenn es keine gibt */
+function targetsIn(dir) {
+  const file = path.join(dir, "effekte.json");
+  if (!fs.existsSync(file)) return "";
+  const { assets, nodes } = dissolveTargets(JSON.parse(fs.readFileSync(file, "utf8")).dissolves);
+  return assets.length + nodes.length ? JSON.stringify([assets, nodes]) : "";
+}
+
+/** Quelltext, von dem das Licht aller Räume abhängt */
+function codeFiles(root) {
+  const tools = path.join(root, "tools/licht");
+  const own = fs.readdirSync(tools).sort().filter((f) => /\.(ts|json)$/.test(f) && !/\.test\.ts$|^(measure|test|build)/.test(f));
+  return [...own.map((f) => path.join(tools, f)), ...CODE.map((f) => path.join(root, f))];
+}
+
 /** Zeilenenden sind auf jedem Rechner anders. */
 const textOf = (file) => Buffer.from(fs.readFileSync(file, "utf8").replaceAll("\r\n", "\n"));
 
@@ -34,15 +58,17 @@ const textOf = (file) => Buffer.from(fs.readFileSync(file, "utf8").replaceAll("\
  */
 export function lightKey(room, options) {
   const { root, rays, world } = { root: ROOT, rays: RAYS, world: "world3d", ...options };
-  const hash = createHash("sha256").update(`strahlen ${rays}\n`), dir = path.resolve(root, world, room), tools = path.join(root, "tools/licht");
+  const hash = createHash("sha256").update(`strahlen ${rays}\n`), dir = path.resolve(root, world, room);
   const add = (name, bytes) => hash.update(`${name} ${bytes.length}\n`).update(bytes);
   const text = (file) => add(path.relative(root, file).replaceAll("\\", "/"), textOf(file));
   for (const f of fs.readdirSync(dir).sort()) {
     if (!f.endsWith(".json") || SILENT.includes(f)) continue;
     add(`world3d/${room}/${f}`, (f === "lights.json" ? bakedPart : textOf)(path.join(dir, f)));
   }
-  for (const f of fs.readdirSync(tools).sort()) if (/\.(ts|json)$/.test(f) && !/\.test\.ts$|^(measure|test|build)/.test(f)) text(path.join(tools, f));
-  for (const f of CODE) text(path.join(root, f));
+  const targets = targetsIn(dir);
+  // Nur wenn es Ziele gibt: Alle anderen Räume behalten ihren Schlüssel.
+  if (targets) add("dissolves", Buffer.from(targets));
+  for (const f of codeFiles(root)) text(f);
   for (const { id } of JSON.parse(fs.readFileSync(path.join(dir, "base.json"), "utf8")).assets) {
     const glb = path.join(root, "assets-out", `${id}.glb`);
     add(id, fs.existsSync(glb) ? fs.readFileSync(glb) : Buffer.alloc(0));
