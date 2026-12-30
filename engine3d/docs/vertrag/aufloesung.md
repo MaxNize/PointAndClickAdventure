@@ -64,6 +64,7 @@ Einträge und Antrieb stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`
 - Ein Raum hat höchstens 12.000 Flocken, mal Anteil der Teilchen je Qualitätsstufe. Reicht das nicht, werden alle Einträge gleich viel dünner. Große Ziele bekommen größere Wolken, nicht mehr.
 - Leuchtendes und Glas geben keinen Staub.
 - Streuung und Dicke der Flocken stehen fest im Code (`src/features/effects/crumbField.ts`).
+- Hinter der Front ist sofort frei, was dahinter liegt, auch bei einer stehenden Figur. Liegt es weniger als 5 cm dahinter, kann der alte Stoff in WebGPU einige Bilder lang nachleuchten.
 
 ## So verhält es sich im Spiel
 

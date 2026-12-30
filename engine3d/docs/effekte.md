@@ -119,6 +119,7 @@ Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reiß
 - **Arme** gehen von ihrem Ende her, der Rumpf von oben, an der Schulter treffen sie sich. `dissolveParts(root, { arms: true })` (`src/world/dissolveParts.ts`) teilt dafür jedes Netz, an dem beides hängt, nach Knochen: dieselben Ecken, dasselbe Skelett, ein Zeichenaufruf mehr. Aufrufen, solange die Figur in Ruhelage steht, und erst, wenn sie sich auflösen soll. `undo` stellt die Netze wieder her. Den Weg der Arme gibt `limbOf`, `markDissolve` bekommt je Teil `arm`.
 - **Material:** `library.dissolving(name)` ist eine eigene Fassung, mit `dissolving(name, true)` auch noch verwandelt. Nur vorgemerkte Netze bekommen sie (`markDissolve`), und vor dem Lauf zeichnet sie dasselbe Bild wie das heile Material.
 - **Schatten:** `showGone` schreibt den Stand ans Netz (`userData.gone`), nach jeder Änderung am Lauf. Nur solange er sich ändert, zählt das Netz als bewegt.
+- **Kein Abbild hinter der Front:** Das Band um die laufende Front meldet der Kantenglättung, dass dort gleich nichts mehr steht, siehe [Kantenglättung](kantenglaettung.md). Dafür merkt sich `showGone` den letzten Schritt der Front (`stride`).
 - **Kein Varying mehr:** Der Bruch rechnet mit dem Ort in Ruhe, den die Muster der Materialien schon führen.
 
 ## In der Demo

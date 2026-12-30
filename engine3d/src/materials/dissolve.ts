@@ -2,11 +2,11 @@
 // in Platten, an ihr bricht er weg, dahinter fehlen die Bildpunkte (`maskNode`, harte Kante, kein Raster). Es leuchtet nichts.
 // Gerechnet wird im Bildpunkt aus `positionGeometry`. Bei Figuren ist das die Bindehaltung, deshalb klebt der Bruch auch an einer
 // bewegten Figur. Diesen Wert führen schon die Muster (surface.ts: `place`), es kommt weder ein Attribut noch ein Varying dazu.
-import { BackSide, Color, FrontSide, DoubleSide, Matrix4, Vector4, Vector3, type Node, type NodeMaterial, type Object3D } from "three/webgpu";
-import { abs, float, floor, Fn, fract, frontFacing, If, luminance, Loop, max, min, mix, normalView, positionGeometry, screenCoordinate, select, sin, smoothstep, uniform, vec2, vec3, vec4 } from "three/tsl";
+import { BackSide, Color, FrontSide, DoubleSide, Matrix4, Vector4, Vector3, type MRTNode, type Node, type NodeMaterial, type Object3D } from "three/webgpu";
+import { abs, float, floor, Fn, fract, frontFacing, If, luminance, Loop, max, min, mix, mrt, normalView, positionGeometry, screenCoordinate, select, sin, smoothstep, uniform, vec2, vec3, vec4, velocity } from "three/tsl";
 import type { SurfaceNodes } from "./change.ts";
 import { ORIGINS } from "./changeState.ts";
-import { frontAt, readDissolve, type DissolveRun } from "./dissolveState.ts";
+import { FRONT_MARK, frontAt, readDissolve, type DissolveRun } from "./dissolveState.ts";
 import { footprint, lookup } from "./filter.ts";
 import { noiseTextures } from "./noise.ts";
 import type { RoomMaterial } from "./roomMaterial.ts";
@@ -23,6 +23,11 @@ export const goneAt = (ahead: F, any: F, all: F): Node<"bool"> => select(all.gre
 export const staysAt = (pixel: Node<"vec2">, fade: F): Node<"bool"> => fract(float(52.9829189).mul(fract(pixel.dot(vec2(0.06711056, 0.00583715))))).lessThan(fade) as unknown as Node<"bool">;
 /** Wie müde der Stoff ist, 0 bis 1: beginnt weit vor der Front und ist an ihr fertig */
 export const tiredAt = (ahead: F, reach: F): F => smoothstep(reach.negate(), reach.mul(-0.15), ahead) as F;
+
+/** So viele Schritte weit reicht die Marke der Front: Die Bilder kommen nicht gleichmäßig. Dazu `SEAM` Bildpunkte, denn uncovered.ts nimmt die nächste Fläche daneben. */
+const STEPS = 3, SEAM = 2;
+/** Marke für die Kantenglättung: Was gleich fehlt, solange die Front läuft. `stride`: ihr letzter Schritt (m), `pixel`: ein Bildpunkt (m) */
+export const markAt = (ahead: F, stride: F, pixel: F): F => select(stride.greaterThan(0), select(ahead.greaterThan(stride.mul(STEPS).add(pixel.mul(SEAM)).negate()), float(FRONT_MARK), float(0)), float(0)) as unknown as F;
 
 /** Weg eines Orts in Ruhe, dieselbe Rechnung wie `wayOf`. `tip.w`: 1 für einen Arm, sonst 0 */
 export function wayAt(at: V3, { axis, tip, up, origins }: { axis: V4; tip: V4; up: V4; origins: readonly V3[] }): F {
@@ -41,12 +46,12 @@ const plates = Fn(([p]: [V3]) => {
   return vec4(centre, second.sub(first).mul(0.5));
 }) as unknown as (p: V3) => V4;
 
-export type Crumbled = SurfaceNodes & { maskNode: Node<"bool">; /** 1, sobald die Front läuft */ any: F; /** Wie müde der Stoff ist */ tired: F; /** 1 im Riss und am Bruch */ broken: F; /** Farbe der hohlen Innenseite */ inside: V3; dust: V3 };
+export type Crumbled = SurfaceNodes & { maskNode: Node<"bool">; /** 1, sobald die Front läuft */ any: F; /** Wie müde der Stoff ist */ tired: F; /** 1 im Riss und am Bruch */ broken: F; /** Farbe der hohlen Innenseite */ inside: V3; dust: V3; /** Marke für die Kantenglättung */ mark: F };
 
 export function crumbling(old: SurfaceNodes): Crumbled {
   const toRest = uniform(new Matrix4()).onObjectUpdate(({ object }: Update, self: { value: Matrix4 }) => { self.value.copy(readDissolve(object).toRest); }) as unknown as Node<"mat4">;
   const front = run4((r, to) => { const f = frontAt(r); to.set(f.line, f.any, f.all, r.look.cracks.ahead); }), shape = run4(({ look: { cracks, edge } }, to) => { to.set(cracks.scale, edge.width, edge.ragged, edge.plates); }), axis = run4((r, to) => { to.copy(r.axis); }), tip = run4((r, to, arm) => { const { x, y, z } = r.limb.tip; to.set(x, y, z, arm ? 1 : 0); }), up = run4((r, to) => { to.copy(r.limb.up); });
-  const origins = Array.from({ length: ORIGINS }, (_, i) => uniform(new Vector3()).onObjectUpdate(({ object }: Update, self: { value: Vector3 }) => { self.value.copy(readDissolve(object).run.origins[i]!); }) as unknown as V3), fade = uniform(1).onObjectUpdate(({ object }: Update) => readDissolve(object).run.fade) as unknown as F, dust = tone((r) => r.color), dark = tone((r) => r.dark);
+  const origins = Array.from({ length: ORIGINS }, (_, i) => uniform(new Vector3()).onObjectUpdate(({ object }: Update, self: { value: Vector3 }) => { self.value.copy(readDissolve(object).run.origins[i]!); }) as unknown as V3), fade = uniform(1).onObjectUpdate(({ object }: Update) => readDissolve(object).run.fade) as unknown as F, stride = uniform(0).onObjectUpdate(({ object }: Update) => readDissolve(object).stride) as unknown as F, dust = tone((r) => r.color), dark = tone((r) => r.dark);
   const wayTo = (at: V3): F => wayAt(at, { axis, tip, up, origins });
 
   const at = toRest.mul(vec4(positionGeometry, 1)).xyz.toVar() as unknown as V3, scale = shape.x;
@@ -66,7 +71,7 @@ export function crumbling(old: SurfaceNodes): Crumbled {
   const tired = tiredAt(plain, front.w).mul(front.y).toVar() as F, bruise = smoothstep(shape.y.negate(), 0, ahead).mul(front.y) as F, broken = max(crack, bruise.mul(0.55)).toVar() as F;
   const dull = blend(vec3(luminance(old.color)) as V3, dust, 0.45);
   return {
-    maskNode: goneAt(lost, front.y as F, front.z as F).not().and(staysAt(screenCoordinate.xy as never, fade)) as unknown as Node<"bool">, any: front.y as F, tired, broken, dust, inside: dark.mul(fine.w.mul(0.5).add(0.6)) as V3,
+    maskNode: goneAt(lost, front.y as F, front.z as F).not().and(staysAt(screenCoordinate.xy as never, fade)) as unknown as Node<"bool">, any: front.y as F, tired, broken, dust, mark: markAt(ahead, stride, footprint), inside: dark.mul(fine.w.mul(0.5).add(0.6)) as V3,
     color: blend(blend(old.color, dull, tired.mul(0.8) as F), dark, broken), rough: mix(old.rough, 1, max(tired.mul(0.85), broken)) as F, metal: old.metal.mul(tired.oneMinus()) as F,
     normal: old.normal, emissive: old.emissive ? (old.emissive.mul(tired.oneMinus()) as V3) : null, ao: old.ao, tone: old.tone,
   };
@@ -94,6 +99,10 @@ function drawn({ colorNode, roughnessNode, metalnessNode, emissiveNode }: RoomMa
 }
 /** Wie ein Material vor der Fassung war: seine letzte Schicht, und ob es nur außen zeichnet. Der Schalter „Samt“ (library.ts) rechnet dieselbe Fassung noch einmal, dann zählt das hier. */
 const before = new WeakMap<NodeMaterial, { top?: RoomMaterial["top"]; hollow: boolean }>();
+/** Schreibt zusätzlich in Ziele des Hauptpasses, was das Material dort schon schreibt, bleibt */
+export const alsoWrites = (m: NodeMaterial, targets: MRTNode): void => { m.mrtNode = m.mrtNode?.merge(targets) ?? targets; };
+/** Meldet der Kantenglättung die Front. Durchsichtiges schreibt keine Tiefe, von ihm bleibt ihr nichts. */
+const tell = (m: NodeMaterial, mark: F): void => { if (!m.transparent) alsoWrites(m, mrt({ velocity: vec4(velocity.xy, mark, 1) })); };
 /** Macht aus einem frischen Material seine Fassung zum Auflösen. Glas und Leuchtendes bekommen nur die Maske, es verlischt an der Kante. */
 export function dissolving(m: NodeMaterial): NodeMaterial {
   const own = m as RoomMaterial, next = crumbling(drawn(own)), first = before.get(m) ?? { top: own.top, hollow: m.side === FrontSide };
@@ -101,6 +110,7 @@ export function dissolving(m: NodeMaterial): NodeMaterial {
   m.maskNode = next.maskNode as never;
   if ("sheenNode" in m && m.sheenNode) m.sheenNode = (m.sheenNode as V3).mul(next.tired.oneMinus());
   m.name = `${m.name}-aufloesen`;
+  tell(m, next.mark);
   if (GLOWS.test(m.name)) { if (own.emissiveNode) own.emissiveNode = next.emissive; return m; }
   if (own.colorNode) Object.assign(own, { colorNode: next.color, roughnessNode: next.rough, metalnessNode: next.metal, emissiveNode: next.emissive });
   if ("top" in own) own.top = (model) => { first.top?.(model); weary(model, next, first.hollow); };
