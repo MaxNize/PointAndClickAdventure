@@ -30,6 +30,8 @@
     "figurenbilder": "node tools/shots/figurenbilder.mjs",
     "sheet": "node tools/shots/sheet.mjs",
     "silhouette": "node --import ./tools/lib/alias.mjs tools/check/silhouette.ts",
+    "umriss": "node --import ./tools/lib/alias.mjs tools/schatten/run.ts",
+    "schatten": "node --import ./tools/lib/alias.mjs tools/schatten/enter.ts",
     "bench": "node tools/bench/bench.mjs",
     "schaerfe": "node --import ./tools/lib/alias.mjs tools/schaerfe/run.mjs",
     "e2e": "node e2e/play.mjs",

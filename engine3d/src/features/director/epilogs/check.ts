@@ -4,8 +4,7 @@ import type { Epilog } from "@engine/core/schema/index.ts";
 import type { EpilogLook } from "../../../world/epilogSchema.ts";
 import { suggest, type Issue } from "../../../world/issues.ts";
 import type { ComposedRoom } from "../../../world/room3d.ts";
-
-type Found = { path: string; message: string };
+import { lookIssues, pathIssues, type Found } from "./checkPictures.ts";
 
 function figureIssues({ pictures }: Epilog, { figures, shapes, size: [, high] }: EpilogLook): Found[] {
   const wants = [...new Set(Object.values(pictures).flatMap((p) => p.figures.map((f) => f.figure)))], has = Object.keys(figures);
@@ -19,7 +18,7 @@ function figureIssues({ pictures }: Epilog, { figures, shapes, size: [, high] }:
 
 export function checkEpilogs({ room, origins }: ComposedRoom, { epilogs }: Pick<ContentIndex, "epilogs">): Issue[] {
   return Object.entries(room.epilogs).flatMap(([name, look]) => {
-    const def = epilogs.get(name)?.def, found: Found[] = def ? figureIssues(def, look) : [{ path: "", message: `Epilog „${name}“ gibt es nicht. ${suggest(name, [...epilogs.keys()])}` }];
+    const def = epilogs.get(name)?.def, found: Found[] = def ? [...figureIssues(def, look), ...pathIssues(look), ...lookIssues(def, look)] : [{ path: "", message: `Epilog „${name}“ gibt es nicht. ${suggest(name, [...epilogs.keys()])}` }];
     if (!room.cameras[look.camera]) found.push({ path: ".camera", message: `Ansicht „${look.camera}“ gibt es nicht. ${suggest(look.camera, Object.keys(room.cameras))}` });
     return found.map(({ path, message }): Issue => ({ level: "error", code: "room3d.epilog-look", file: origins.get(`epilogs.${name}`) ?? `world3d/${room.id}/szenen.json`, path: `epilogs.${name}${path}`, message }));
   });
