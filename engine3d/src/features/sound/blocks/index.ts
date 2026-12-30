@@ -1,5 +1,6 @@
 // Verzeichnis aller Klangbausteine und ihre Berechnung. Neue Bausteine kommen in eine der Listen.
 import { createRng, peakOf, rmsOf, seedOf } from "../dsp.ts";
+import { FADING } from "./ausklang.ts";
 import { BREWING } from "./brauen.ts";
 import { BOOK } from "./buch.ts";
 import { GREAT_HALL } from "./festsaal.ts";
@@ -8,7 +9,9 @@ import { CORRIDOR } from "./gang.ts";
 import { HALLS } from "./halls.ts";
 import { HITS } from "./hits.ts";
 import { JOURNEY } from "./journey.ts";
+import { CELLAR } from "./kellerlabor.ts";
 import { KETTLE } from "./kesselspiele.ts";
+import { WARD_SOUNDS } from "./krankenfluegel.ts";
 import { KEY_TABLE } from "./legetisch.ts";
 import { LECTURE } from "./lehrsaal.ts";
 import { HALLWAY } from "./lehrgang.ts";
@@ -32,7 +35,7 @@ import { WEEK2 } from "./woche2.ts";
 import type { Block, BlockSet } from "./types.ts";
 
 export type { Block, BlockKind } from "./types.ts";
-export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...SQUARE_AIR, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...WEEK2, ...STACKS, ...HALLWAY, ...STUDY, ...ACCIDENT, ...GREAT_HALL, ...SCALES, ...SULPHUR, ...HOURGLASS, ...GATE, ...KETTLE, ...BREWING, ...KEY_TABLE, ...MUSIC };
+export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...SQUARE_AIR, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...WEEK2, ...STACKS, ...HALLWAY, ...STUDY, ...ACCIDENT, ...GREAT_HALL, ...SCALES, ...SULPHUR, ...HOURGLASS, ...GATE, ...KETTLE, ...BREWING, ...KEY_TABLE, ...FADING, ...WARD_SOUNDS, ...CELLAR, ...MUSIC };
 /** Abtastrate aller Bausteine außer der Musik */
 export const RATE = 48000;
 const CREST = 7;
