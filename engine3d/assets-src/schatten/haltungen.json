@@ -12,6 +12,7 @@
     "placere": {"figure": "placere-mel-schleimer", "clip": "mitlachen", "at": 0.5, "turn": 85},
     "regina": {"figure": "regina-aurum-zimmerpartnerin", "clip": "idle", "at": 0, "turn": 70},
     "vita": {"figure": "vita", "clip": "idle", "at": 0, "turn": 85},
+    "vita-am-regal": {"figure": "vita", "clip": "idle", "at": 0, "turn": 75, "joints": {"head": [-10, 0, 0]}, "hands": {"r": {"at": [0.12, 1.2, 0.28], "fingers": [0, 0.3, 1], "palm": [-1, 0, 0], "elbow": [0.5, -1, 0]}}},
     "fides": {"figure": "fides-stannum-neuer-freund", "clip": "das-glaubst-du-mir-nie", "at": 0.5, "turn": 60},
     "audacia": {"figure": "audacia-ferrum-neue-freundin", "clip": "was-soll-schon-passieren", "at": 0.5, "turn": 60},
     "cautus": {"figure": "cautus-corium-verletzter-schueler", "clip": "vorsichtig-pruefen", "at": 0.5, "turn": 60}

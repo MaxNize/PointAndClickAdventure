@@ -17,7 +17,7 @@ Vorher einmal `npm run assets`, denn fertige Figuren liest das Werkzeug aus `ass
 
 ## Dateien
 
-`assets-src/schatten/<name>.svg` ist die Quelle jedes Umrisses. Gezeichnete liegen neben gerechneten und brauchen keinen Eintrag in der Liste. In jeder Datei steht genau ein Pfad:
+`assets-src/schatten/<name>.svg` ist die Quelle jedes Umrisses. Gezeichnete liegen neben gerechneten und brauchen keinen Eintrag in der Liste. Das gilt auch für Gebautes ohne Skelett, etwa das Gefährt: Sein Umriss kommt aus dem Modell, aber nicht aus diesem Werkzeug. In jeder Datei steht genau ein Pfad:
 
 - nur `M`, `L`, `C` und `Z`, absolut, geschrieben wie `M0.1 0C0.12 0.3 0.2 0.5 0.18 0.8L-0.1 1Z`, höchstens 6.000 Zeichen
 - Füße bei 0, höchster Punkt bei 1 (auf 3 Tausendstel), x höchstens 1,5 nach jeder Seite. Die Griffe einer Kurve dürfen etwas darüber hinausragen, die Kurve selbst nicht. Bei gerechneten liegt die Hüfte bei x = 0
@@ -30,7 +30,7 @@ Vorher einmal `npm run assets`, denn fertige Figuren liest das Werkzeug aus `ass
 
 `npm run schatten` schreibt die Pfade in alle `szenen.json`. Für einen neuen Umriss dort unter `shapes` `"<name>": ""` anlegen, er heißt wie das SVG. Von Hand ändert man den Pfad nur im SVG: `schatten.test.ts` vergleicht beide.
 
-In `kellerraum` prüft `kapitel3Schattenbilder.test.ts` den Aufbau: Jedes Bild ist anders gebaut als das vorige und bleibt auf der Fläche, jede Figur hat einen Stab. Als Stab zählt jede Kulisse, deren Name mit `stab` beginnt.
+In `kellerraum` prüft `kapitel3Schattenbilder.test.ts` den Aufbau: Jedes Bild ist anders gebaut als das vorige und bleibt auf der Fläche, jede Figur hat einen Stab. Als Stab zählt jede Kulisse, deren Name mit `stab` beginnt. In `platz-abend` prüft er `schluss-a`: keine Stäbe, alles steht still, die Reihe steht in jedem ihrer Bilder gleich, und niemand darin verdeckt den Nachbarn (höchstens 1 %).
 
 ## Haltung
 
