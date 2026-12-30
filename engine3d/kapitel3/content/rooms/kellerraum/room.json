@@ -3,32 +3,14 @@
   "id": "kellerraum",
   "name": "Labor",
   "walkable": {
-    "outer": [[160, 220], [1460, 220], [1460, 1080], [160, 1080]],
-    "holes": [[[600, 300], [1000, 300], [1000, 500], [600, 500]]]
+    "outer": [[160, 220], [600, 220], [600, 530], [1010, 530], [1010, 220], [1460, 220], [1460, 1080], [160, 1080]],
+    "holes": [[[1140, 870], [1200, 870], [1240, 910], [1240, 970], [1200, 1010], [1140, 1010], [1100, 970], [1100, 910]]]
   },
   "depth": { "far": { "y": 220, "scale": 1 }, "near": { "y": 1080, "scale": 1 } },
   "spawns": { "start": { "x": 320, "y": 860, "facing": "right" } },
   "parts": {
-    "hefte": { "visibleIf": { "flag": "k3.r01.geloest" } },
-    "licht": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } },
-    "schlamm-voll": { "visibleIf": { "not": { "any": [{ "flag": "k3.r01.kupfer" }, { "flag": "k3.r01.geloest" }] } } },
-    "schlamm-hoch": {
-      "visibleIf": {
-        "all": [
-          { "flag": "k3.r01.kupfer" },
-          { "not": { "any": [{ "flag": "k3.r01.zinn" }, { "flag": "k3.r01.geloest" }] } }
-        ]
-      }
-    },
-    "schlamm-halb": {
-      "visibleIf": {
-        "all": [
-          { "flag": "k3.r01.zinn" },
-          { "not": { "any": [{ "flag": "k3.r01.blei" }, { "flag": "k3.r01.geloest" }] } }
-        ]
-      }
-    },
-    "schlamm-tief": { "visibleIf": { "all": [{ "flag": "k3.r01.blei" }, { "not": { "flag": "k3.r01.geloest" } }] } }
+    "hefte": { "visibleIf": { "any": [{ "flag": "k3.r01.blei" }, { "flag": "k3.r01.geloest" }] } },
+    "licht": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } }
   },
   "onEnter": [
     {
@@ -359,7 +341,7 @@
     },
     "hotspot-lampe": {
       "name": "Lampe",
-      "walkTo": { "x": 1200, "y": 780 },
+      "walkTo": { "x": 1220, "y": 1020 },
       "facing": "back",
       "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
       "verbs": {
