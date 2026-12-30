@@ -3,7 +3,12 @@
   "phases": { "klang-keller": { "rpm": 20, "upSec": 0, "downSec": 0 } },
   "signals": {
     "klang-kreuzung-1": {
-      "when": { "all": [{ "flag": "k2.r07.kreuzung-1" }, { "not": { "flag": "k2.r07.schwarz" } }] },
+      "when": {
+        "all": [
+          { "flag": "k2.r07.kreuzung-1" },
+          { "not": { "any": [{ "flag": "k2.r07.schwarz" }, { "flag": "k2.r07.glimmt" }] } }
+        ]
+      },
       "drives": [
         { "do": "sound", "sound": "kreuzung-1-links" },
         { "do": "sound", "sound": "kreuzung-1-mitte" },
@@ -11,7 +16,12 @@
       ]
     },
     "klang-kreuzung-2": {
-      "when": { "all": [{ "flag": "k2.r07.kreuzung-2" }, { "not": { "flag": "k2.r07.schwarz" } }] },
+      "when": {
+        "all": [
+          { "flag": "k2.r07.kreuzung-2" },
+          { "not": { "any": [{ "flag": "k2.r07.schwarz" }, { "flag": "k2.r07.glimmt" }] } }
+        ]
+      },
       "drives": [
         { "do": "sound", "sound": "kreuzung-2-links" },
         { "do": "sound", "sound": "kreuzung-2-mitte" },
@@ -19,7 +29,12 @@
       ]
     },
     "klang-kreuzung-3": {
-      "when": { "all": [{ "flag": "k2.r07.kreuzung-3" }, { "not": { "flag": "k2.r07.schwarz" } }] },
+      "when": {
+        "all": [
+          { "flag": "k2.r07.kreuzung-3" },
+          { "not": { "any": [{ "flag": "k2.r07.schwarz" }, { "flag": "k2.r07.glimmt" }] } }
+        ]
+      },
       "drives": [
         { "do": "sound", "sound": "kreuzung-3-links" },
         { "do": "sound", "sound": "kreuzung-3-mitte" },
@@ -27,7 +42,12 @@
       ]
     },
     "klang-kreuzung-4": {
-      "when": { "all": [{ "flag": "k2.r07.kreuzung-4" }, { "not": { "flag": "k2.r07.schwarz" } }] },
+      "when": {
+        "all": [
+          { "flag": "k2.r07.kreuzung-4" },
+          { "not": { "any": [{ "flag": "k2.r07.schwarz" }, { "flag": "k2.r07.glimmt" }] } }
+        ]
+      },
       "drives": [
         { "do": "sound", "sound": "kreuzung-4-links" },
         { "do": "sound", "sound": "kreuzung-4-mitte" },

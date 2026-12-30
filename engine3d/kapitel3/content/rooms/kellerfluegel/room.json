@@ -3,7 +3,77 @@
   "id": "kellerfluegel",
   "inheritedParts": {
     "keller-nische": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } },
-    "blende-rechts": { "visibleIf": { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } } }
+    "blende-rechts": { "visibleIf": { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } } },
+    "gang-links-a": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k3.r03.u2.kreuzung-1" },
+            { "flag": "k3.r03.u2.kreuzung-3" },
+            { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.frei" }] }
+          ]
+        }
+      }
+    },
+    "gang-links-b": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-3" } },
+    "gang-links-c": {
+      "visibleIf": {
+        "any": [
+          { "flag": "k3.r03.u2.kreuzung-1" },
+          { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.frei" }] }
+        ]
+      }
+    },
+    "gang-mitte-a": {
+      "visibleIf": {
+        "any": [
+          { "flag": "k3.r03.u2.kreuzung-1" },
+          { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.frei" }] }
+        ]
+      }
+    },
+    "gang-mitte-b": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k3.r03.u2.kreuzung-1" },
+            { "flag": "k3.r03.u2.kreuzung-3" },
+            { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.frei" }] }
+          ]
+        }
+      }
+    },
+    "gang-mitte-c": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-3" } },
+    "gang-rechts-a": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-3" } },
+    "gang-rechts-b": {
+      "visibleIf": {
+        "any": [
+          { "flag": "k3.r03.u2.kreuzung-1" },
+          { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.frei" }] }
+        ]
+      }
+    },
+    "gang-rechts-c": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k3.r03.u2.kreuzung-1" },
+            { "flag": "k3.r03.u2.kreuzung-3" },
+            { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.frei" }] }
+          ]
+        }
+      }
+    },
+    "einbau-l1": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-3" } },
+    "einbau-l2": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-2" } },
+    "einbau-l3": { "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.frei" }] } },
+    "einbau-l4": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-1" } },
+    "einbau-r1": { "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.frei" }] } },
+    "einbau-r3": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-1" } },
+    "einbau-r4": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-3" } },
+    "vorn-1": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-1" } },
+    "vorn-2": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-3" } },
+    "vorn-3": { "visibleIf": { "flag": "k3.r03.u2.kreuzung-2" } }
   },
   "parts": {
     "k3-fackel-keller": { "visibleIf": { "flag": "kapitel3.begonnen" } },
