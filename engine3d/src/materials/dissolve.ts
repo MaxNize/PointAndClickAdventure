@@ -26,8 +26,8 @@ export const tiredAt = (ahead: F, reach: F): F => smoothstep(reach.negate(), rea
 
 /** So viele Schritte weit reicht die Marke der Front: Die Bilder kommen nicht gleichmäßig. Dazu `SEAM` Bildpunkte, denn uncovered.ts nimmt die nächste Fläche daneben. */
 const STEPS = 3, SEAM = 2;
-/** Marke für die Kantenglättung: Was gleich fehlt, solange die Front läuft. `stride`: ihr letzter Schritt (m), `pixel`: ein Bildpunkt (m) */
-export const markAt = (ahead: F, stride: F, pixel: F): F => select(stride.greaterThan(0), select(ahead.greaterThan(stride.mul(STEPS).add(pixel.mul(SEAM)).negate()), float(FRONT_MARK), float(0)), float(0)) as unknown as F;
+/** Marke für die Kantenglättung: Was gleich fehlt, solange die Front läuft. Sonst 1, die Deckkraft. `stride`: ihr letzter Schritt (m), `pixel`: ein Bildpunkt (m) */
+export const markAt = (ahead: F, stride: F, pixel: F): F => select(stride.greaterThan(0), select(ahead.greaterThan(stride.mul(STEPS).add(pixel.mul(SEAM)).negate()), float(FRONT_MARK), float(1)), float(1)) as unknown as F;
 
 /** Weg eines Orts in Ruhe, dieselbe Rechnung wie `wayOf`. `tip.w`: 1 für einen Arm, sonst 0 */
 export function wayAt(at: V3, { axis, tip, up, origins }: { axis: V4; tip: V4; up: V4; origins: readonly V3[] }): F {
@@ -102,7 +102,7 @@ const before = new WeakMap<NodeMaterial, { top?: RoomMaterial["top"]; hollow: bo
 /** Schreibt zusätzlich in Ziele des Hauptpasses, was das Material dort schon schreibt, bleibt */
 export const alsoWrites = (m: NodeMaterial, targets: MRTNode): void => { m.mrtNode = m.mrtNode?.merge(targets) ?? targets; };
 /** Meldet der Kantenglättung die Front. Durchsichtiges schreibt keine Tiefe, von ihm bleibt ihr nichts. */
-const tell = (m: NodeMaterial, mark: F): void => { if (!m.transparent) alsoWrites(m, mrt({ velocity: vec4(velocity.xy, mark, 1) })); };
+const tell = (m: NodeMaterial, mark: F): void => { if (!m.transparent) alsoWrites(m, mrt({ velocity: vec4(velocity.xy, 0, mark) })); };
 /** Macht aus einem frischen Material seine Fassung zum Auflösen. Glas und Leuchtendes bekommen nur die Maske, es verlischt an der Kante. */
 export function dissolving(m: NodeMaterial): NodeMaterial {
   const own = m as RoomMaterial, next = crumbling(drawn(own)), first = before.get(m) ?? { top: own.top, hollow: m.side === FrontSide };

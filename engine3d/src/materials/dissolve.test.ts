@@ -55,8 +55,8 @@ test("FA-E-91: Ausblenden bei „Bewegung verringern“: Bei 1 bleibt jeder Bild
 
 test("FA-E-91: Die Kantenglättung erfährt, was gleich fehlt: nur im Band vor der Front und nur, solange sie läuft", () => {
   const mark = (ahead: number, stride: number) => evalNode(markAt(f(ahead), f(stride), f(0.002)))[0];
-  assert.deepEqual([mark(-0.01, 0.01), mark(-0.033, 0.01), mark(-0.05, 0.01), mark(-0.003, 0)], [FRONT_MARK, FRONT_MARK, 0, 0]);
-  assert.ok(FRONT_MARK < 0 && FRONT_MARK > -0.02, "Staub darüber behält seine Maske");
+  assert.deepEqual([mark(-0.01, 0.01), mark(-0.033, 0.01), mark(-0.05, 0.01), mark(-0.003, 0)], [FRONT_MARK, FRONT_MARK, 1, 1]);
+  assert.ok(FRONT_MARK + 60 < 0, "60 Teilchen Staub in der Luft davor löschen sie nicht, jedes zählt 1 dazu");
   const mesh = new Mesh(), r = Object.assign(run(), { level: 0.2 }), undo = markDissolve(mesh, r, new Matrix4()), stride = () => readDissolve(mesh).stride, from = frontAt(r).line;
   assert.equal(stride(), 0, "vorgemerkt, nicht gelaufen");
   r.level = 0.21; showGone(mesh); near(stride(), frontAt(r).line - from);
@@ -71,6 +71,9 @@ test("FA-E-91: Bibliothek: Die Marke steht nur in der Fassung zum Auflösen, die
   assert.deepEqual([out(library.dissolving("gold")), out(library.get("gold"))], [["normal", "velocity"], ["normal"]]);
   assert.deepEqual([out(library.dissolving("figur-stoff")).includes("velocity"), out(library.get("figur-stoff")).includes("velocity")], [true, false]);
   assert.ok(!holds((library.dissolving("glas").mrtNode as unknown as { outputNodes: { velocity: Node } }).outputNodes.velocity, (n) => (n as unknown as { value?: unknown }).value === FRONT_MARK));
+  // Flocken mischen Farbe und Maske dazu, w aber nur mit ihrer Deckkraft: Die Marke gehört deshalb nach w, z bleibt ihrer Maske.
+  const { nodes } = (library.dissolving("gold").mrtNode as unknown as { outputNodes: { velocity: { nodes: Node[] } } }).outputNodes.velocity, marks = nodes.map((n) => holds(n, (o) => (o as unknown as { value?: unknown }).value === FRONT_MARK));
+  assert.deepEqual([marks.length, marks.indexOf(true), marks.lastIndexOf(true)], [3, 2, 2]);
   library.dispose();
 });
 

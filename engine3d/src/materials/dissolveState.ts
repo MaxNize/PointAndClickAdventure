@@ -45,8 +45,8 @@ export function wayOf({ axis, origins, limb: { tip, up } }: DissolveRun, at: Vec
   return arm ? Math.min(line, (Math.abs(at.x) - tip.x) * up.x + (at.y - tip.y) * up.y + (at.z - tip.z) * up.z) : line;
 }
 
-/** Marke im Band um die laufende Front, in z der Bewegung: Dort steht im nächsten Bild vielleicht nichts mehr (render/uncovered.ts). Unter 0, denn Staub und Schnee melden sich darüber, und so klein, dass sie ihnen nichts nimmt. */
-export const FRONT_MARK = -1 / 64;
+/** Marke im Band um die laufende Front, in w der Bewegung: Dort steht im nächsten Bild vielleicht nichts mehr (render/uncovered.ts). Sonst steht dort die Deckkraft 1. Flocken und Schnee mischen mit Deckkraft 0 und lassen w stehen, jedes Teilchen Staub in der Luft zählt 1 dazu: So weit unter 0 übersteht die Marke viele davon. */
+export const FRONT_MARK = -64;
 
 const NOTHING: DissolveState = { run: createDissolve({ color: "#808080", dark: "#404040", cracks: { scale: 1, ahead: 0 }, edge: { width: 0.01, ragged: 0, plates: 0 } }, { origins: [] }), toRest: new Matrix4(), arm: false, stride: 0 };
 const states = new Map<number, DissolveState>();
