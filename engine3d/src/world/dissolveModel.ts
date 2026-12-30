@@ -2,6 +2,7 @@
 // der Front. Die Fassung trägt es von Anfang an, sie zeichnet heil dasselbe Bild, und mitten im Spiel baut nichts ein Programm.
 import { Vector3, Vector4, type Material, type Matrix4, type Mesh, type Object3D } from "three";
 import { createDissolve, markDissolve, showGone, wayOf, type DissolveRun } from "../materials/dissolveState.ts";
+import { CHANGING } from "../materials/changeState.ts";
 import { isMaterialName, type MaterialName } from "../materials/names.ts";
 import { dissolveParts, eachCorner, type DissolvePart } from "./dissolveParts.ts";
 import type { DissolveDef, DissolveStuff } from "./dissolveSchema.ts";
@@ -21,8 +22,10 @@ function startOf({ from }: DissolveDef, { node }: DissolvePlace, inverse: Matrix
   return origins.length ? { origins } : undefined;
 }
 
+/** Name in der Bibliothek. Wer sich auch verwandelt, trägt schon die Fassung dafür (changes.ts läuft zuerst). */
+const nameOf = ({ material }: Mesh): string => { const { name } = material as Material; return name.endsWith(CHANGING) ? name.slice(0, -CHANGING.length) : name; };
 /** Klickkörper zeichnet niemand, Flüssigkeiten haben ihr eigenes Material, Graukästen keins der Bibliothek. Sie gehen am Ende mit dem Ganzen. */
-const wears = ({ mesh }: DissolvePart): boolean => mesh.userData.target === undefined && mesh.userData.liquid === undefined && isMaterialName((mesh.material as Material).name);
+const wears = ({ mesh }: DissolvePart): boolean => mesh.userData.target === undefined && mesh.userData.liquid === undefined && isMaterialName(nameOf(mesh));
 
 /** Vor der ersten Bewegung aufrufen, denn gerechnet wird in Ruhe, und nach den Verwandlungen, denn sie tauschen dieselben Materialien. */
 export function wearDissolve(root: Object3D, def: DissolveDef, look: DissolveStuff, place: DissolvePlace): Worn | undefined {
@@ -36,7 +39,7 @@ export function wearDissolve(root: Object3D, def: DissolveDef, look: DissolveStu
   if (parts.length) Object.assign(run, { start, end });
   const undos = parts.map(({ mesh, toRest }) => {
     const undo = markDissolve(mesh, run, toRest), before = mesh.material;
-    mesh.material = place.material((before as Material).name as MaterialName, mesh, mesh.userData.change !== undefined);
+    mesh.material = place.material(nameOf(mesh) as MaterialName, mesh, mesh.userData.change !== undefined);
     place.changed(mesh);
     return () => { undo(); mesh.material = before; };
   });

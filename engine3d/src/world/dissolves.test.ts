@@ -12,12 +12,13 @@ const STAUB: DissolveStuff = { color: "#9a9186", dark: "#3b3630", cracks: { scal
 const SEC = 10, STEPS = [0.15, 0.5, 1];
 
 /** Zwei Kisten (Mitte 0 und 2 m, Kante 1 m) in einem verschobenen, gedrehten Raum. `f1`, `f2`, `f3` lösen sie zu 15 %, 50 % und ganz auf. */
-function crates({ from = "oben" as "oben" | "unten" | string[], calm = (): boolean => false, stuff = "staub" } = {}) {
+function crates({ from = "oben" as "oben" | "unten" | string[], calm = (): boolean => false, stuff = "staub", changes = false } = {}) {
   const library = createLibrary(), base = new Group(), root = new Group(), lamp = new Object3D();
   base.position.set(5, 0, 2); base.rotation.y = 1; lamp.position.y = 2.5;
   const put = (y: number, name: string) => { const mesh = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicNodeMaterial({ name })); mesh.position.y = y; root.add(mesh); return mesh; };
   const low = put(0, "mat:stein"), high = put(2, "mat:messing"), grey = put(1, "grau");
   root.add(lamp); base.add(root); library.apply(root);
+  if (changes) { (low as Mesh).material = library.changing("stein"); low.userData.change = 1; } // wie createChange (changes.ts), das läuft im Raum zuerst
   const before = low.material, room = {
     id: "probe", parts: {}, dissolves: { kiste: { asset: "kiste", to: "staub", from, sec: SEC } },
     signals: Object.fromEntries(STEPS.map((share, i) => [`s${i}`, { when: { flag: `f${i + 1}` }, drives: [{ do: "dissolve", dissolve: "kiste", share }] }])),
@@ -69,6 +70,14 @@ test("FA-E-91: Nur Netze der Bibliothek tragen die Fassung zum Auflösen, und be
   dissolves.dispose();
   assert.equal(low.material, before);
   assert.equal(low.userData.dissolve, undefined);
+});
+
+test("FA-E-91: Was sich auch verwandelt, löst sich genauso auf und bekommt danach die Fassung zum Verwandeln zurück", () => {
+  const { low, high, library, dissolves, run } = crates({ changes: true });
+  assert.ok(low.material === library.dissolving("stein", true) as Material && high.material === library.dissolving("messing") as Material);
+  near(run.end, 0.5, "die untere Kiste zählt zum Weg");
+  dissolves.dispose();
+  assert.equal(low.material, library.changing("stein"));
 });
 
 test("FA-E-91: Fehlt der Stoff, verschwindet das Modell am Ende trotzdem", (t) => {

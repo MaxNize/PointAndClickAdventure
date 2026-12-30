@@ -4,7 +4,7 @@ import type { LightsNode, Material, Mesh, NodeMaterial, Object3D } from "three/w
 import { Color, DoubleSide, MeshBasicNodeMaterial } from "three/webgpu";
 import { float, luminance, mrt, normalView, packNormalToRGB, vec3, vec4 } from "three/tsl";
 import { changing } from "./change.ts";
-import { staysAsIs } from "./changeState.ts";
+import { CHANGING, staysAsIs } from "./changeState.ts";
 import { dissolving } from "./dissolve.ts";
 import { FigureMaterial } from "./figureMaterial.ts";
 import { evenOut } from "./fabrics.ts";
@@ -92,7 +92,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
       return { material: flat as NodeMaterial, params };
     }
     const m = figureMaterial(name, params, look, s.ao) ?? (name === "samt" ? (old as VelvetMaterial | undefined) ?? new VelvetMaterial() : new RoomMaterial());
-    m.name = changes ? `${name}-wandel` : name;
+    m.name = changes ? `${name}${CHANGING}` : name;
     m.colorNode = (look.ownTone ? look.color : look.color.mul(s.tone)).mul(params.tint as unknown as V3);
     m.roughnessNode = look.rough.mul(params.roughness).clamp(0.04, 1);
     m.metalnessNode = look.metal ?? null;
