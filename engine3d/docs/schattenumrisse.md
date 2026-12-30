@@ -26,6 +26,10 @@ Vorher einmal `npm run assets`, denn fertige Figuren liest das Werkzeug aus `ass
 
 **Achtung bei der Höhe:** 1 ist der höchste Punkt des Umrisses. Hebt jemand die Hand über den Kopf oder kniet er, muss die Höhe an der Wand dazu passen, sonst ändert die Person ihre Größe. Die Meterzahl des Werkzeugs gibt das Verhältnis.
 
+## Eintragen
+
+`npm run schatten` schreibt die Pfade in alle `szenen.json`. Für einen neuen Umriss dort unter `shapes` `"<name>": ""` anlegen, er heißt wie das SVG. Von Hand ändert man den Pfad nur im SVG: `schatten.test.ts` vergleicht beide.
+
 ## Haltung
 
 ```json
