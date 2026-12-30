@@ -317,11 +317,11 @@
     "mondgesicht": {
       "type": "point",
       "role": "nacht",
-      "position": [5.6, 1.7, 5.4],
+      "position": [-0.5, 1.5, 5.5],
       "color": "#a8b4ec",
-      "intensity": 16,
-      "range": 10,
-      "decay": 1.2,
+      "intensity": 11,
+      "range": 18,
+      "decay": 0.6,
       "figures": true
     },
     "saum-lampe": {

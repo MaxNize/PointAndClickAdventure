@@ -1,6 +1,7 @@
 // Verschüttete Tinte auf dem Boden der Halle: deckend und dunkel. Flach, der Hausmeister läuft darüber.
 // Ursprung: Mitte der Lache auf dem Boden.
 import { defineAsset } from "../kit/index.ts";
+import { own } from "../kit/doorway.ts";
 import { pool, type Splash, splashes, tongue } from "../kit/pool.ts";
 
 const rim = (a: number) => 0.255 + 0.2 * tongue(a, 0.12, 0.45) + 0.17 * tongue(a, 2.95, 0.4) + 0.05 * tongue(a, 1.9, 0.25) + 0.02 * Math.sin(3 * a + 1.1) + 0.014 * Math.sin(7 * a) + 0.007 * Math.sin(15 * a + 0.5);
@@ -13,6 +14,8 @@ export default defineAsset({
   build(kit) {
     kit.ambient(false);
     const ink = kit.merge(pool(kit, rim, [0, 0], { high: 0.0035 }), ...splashes(kit, DROPS, 0.0026));
-    return kit.group(kit.part("halle-tinte", kit.mesh(kit.paint(ink, { tone: -1 }), "tafel", { castShadow: false })));
+    // `bild` statt `tafel`: Im warmen Licht des Abends würde dunkler Stoff braun. Zum Fenster hin glänzt sie schwach.
+    const dyed = kit.paintColor(kit.paintColor(ink, "#07080c", { occlusion: 0 }), "#1e2330", { occlusion: 0, where: ([x, , z]) => 0.2 - x * 0.9 - z * 0.5 });
+    return kit.group(kit.part("halle-tinte", kit.mesh(own(dyed), "bild", { castShadow: false })));
   },
 });

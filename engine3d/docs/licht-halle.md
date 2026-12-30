@@ -17,7 +17,7 @@ Geschaltet wird in `licht.json`, die Bildstimmungen in `effekte.json`. Es gilt i
 - **Vorrat, in Kapitel 2 aus:** `sockellampe` und `schwellenglut`.
 - **`ruhe-links` und `ruhe-rechts`** sind immer an und halten Gewölbe und Ecken lesbar, `treppengang` hellt den Gang hinter dem Treppenbogen auf.
 - **`postlicht`** gibt es nur am Tag. Es hebt Posttisch und Bank gerade so weit an, dass man ihre Form sieht. Rechts bleibt es dunkel, sonst trägt der Lichtfleck an der Statue das Bild nicht mehr.
-- **Gesichter in der Nacht** hellt `mondgesicht` von vorn auf. Es trifft nur Figuren, die Kante von links hinten macht weiter `saum-mond`.
+- **Gesichter in der Nacht** hellt `mondgesicht` von links vorn auf. Es trifft nur Figuren und steht hinter der linken Wand, damit niemand dicht daran vorbeigeht und zu hell wird. Die Kante von links hinten macht weiter `saum-mond`.
 - **`bloom` steht auf 0,14.** Mehr macht das Gold der Statue in der Sonne zu einer hellen Fläche ohne Zeichnung.
 
 ## Milchglas statt Aussicht
