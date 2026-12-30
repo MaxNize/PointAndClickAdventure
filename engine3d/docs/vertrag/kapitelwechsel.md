@@ -38,3 +38,13 @@ Passt der Endstand nicht zum Inhalt oder gibt es Raum oder Platz nicht, meldet s
 - **Beim Übergang wird nichts gelöscht.** Was im neuen Kapitel stört, etwa eine alte Zeit, räumt das Kapitel an seinem Anfang selbst ab.
 - **Ein Kapitel liest nur Flags, die der Spieler wirklich setzen kann,** nicht welche, die nur in `start` stehen.
 - **`schicht.json` bleibt nötig** für den Start des Einzelspiels und für Tests einzelner Szenen.
+
+## Prüfen
+
+`src/world/durchgehend.test.ts` und `durchgehend1.test.ts` bis `durchgehend3.test.ts` spielen das durchgehende Spiel ohne Browser. Jeder Weg in `kapitel…/wege/` ohne `from` und mit `ended: true` zählt von selbst mit.
+
+- **Nach dem Laden** fehlt kein Flag und kein Gegenstand des Endstands.
+- **Jeder ganze Weg durch Kapitel 1 und 2** geht nach jedem Endstand davor. Ausnahme: Ohne Splitter im Gepäck darf ein Weg daran scheitern, dass er einen benutzt.
+- **Kapitel 3** sperrt vieles nach früheren Entscheidungen. Scheitert ein Weg dort, muss derselbe Anfang mit den Entscheidungen eines anderen Durchgangs bis zum Ende führen. So bleibt ein Tippfehler rot. Ein Schluss ist von jedem Endstand aus zu erreichen.
+- **Zu sehen und zu hören** ist auf den Lösungswegen dasselbe wie im Einzelspiel und wie mit dem festen Anfang.
+- **An jeder Ruhestelle** der vier Lösungswege geht es nach dem Fortsetzen genauso weiter.
