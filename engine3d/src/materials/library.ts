@@ -121,6 +121,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
     if (e) make("samt", e.params, false, e.material).material.needsUpdate = true;
     if (next) make("samt", entry("samt").params as ReturnType<typeof createParams>, true, next).material.needsUpdate = true;
     for (const changes of [false, true]) { const m = dissolved.get(`samt ${changes}`); if (m) make("samt", entry("samt").params as ReturnType<typeof createParams>, changes, m, true).material.needsUpdate = true; }
+    const shade = hidden.get("samt"); if (shade) shading(make("samt", entry("samt").params as ReturnType<typeof createParams>, false, shade).material).needsUpdate = true;
   });
 
   const library: Library = {

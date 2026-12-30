@@ -6,7 +6,7 @@ import { createLibrary } from "./library.ts";
 import { MATERIAL_NAMES } from "./names.ts";
 import type { RoomMaterial } from "./roomMaterial.ts";
 import { isShaded, isSooty } from "./shade.ts";
-import { heat, refraction, shadow } from "./switches.ts";
+import { heat, refraction, setSheen, shadow } from "./switches.ts";
 
 test("FA-E-96: Die Kopie des Bildes entsteht auch ohne Brechung, solange eine Figur im Schatten ist, sonst nicht", (t) => {
   const copies = t.mock.method(ViewportTextureNode.prototype, "updateBefore", () => undefined), made = () => { copies.mock.resetCalls(); behind.updateBefore({} as NodeFrame); return copies.mock.callCount(); };
@@ -36,5 +36,15 @@ test("FA-E-96: Was das Licht am gewöhnlichen Material schon kennt, kennt die Fa
   Object.assign(library.get("figur-haar"), { bakedNode: baked, allBaked: true });
   const m = library.shaded("figur-haar") as RoomMaterial & { allBaked?: boolean };
   assert.deepEqual([m.bakedNode === baked, m.allBaked], [true, true]);
+  library.dispose();
+});
+
+test("FA-E-96: Der Schalter „Samt“ stellt auch die Fassung im Schatten um, sie bleibt dieselbe und bleibt Tusche", (t) => {
+  t.after(() => setSheen(true));
+  const library = createLibrary(), m = library.shaded("samt") as RoomMaterial & { sheenNode: unknown }, { version, outputNode } = m;
+  assert.ok(m.sheenNode);
+  setSheen(false);
+  assert.ok(library.shaded("samt") === m); assert.ok(!m.sheenNode, "kein eigener Schimmer mehr"); assert.ok(m.version > version, "neues Programm");
+  assert.deepEqual([m.name, m.transparent, m.blending, m.outputNode !== null && m.outputNode !== outputNode], ["samt-schatten", true, NoBlending, true]);
   library.dispose();
 });
