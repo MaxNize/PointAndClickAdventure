@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "siegelkerze-brennt": {
+      "when": { "flag": "kapitel2.begonnen" },
+      "drives": [
+        { "do": "glow", "node": "pivot:siegelkerze-flamme", "on": 1.1, "off": 1.1, "ms": 0, "flicker": { "hz": 1.1, "depth": 0.1 } },
+        { "do": "light", "light": "siegelkerze" }
+      ]
+    }
+  }
+}

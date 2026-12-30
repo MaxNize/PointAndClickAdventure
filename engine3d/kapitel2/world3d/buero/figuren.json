@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "rests": { "amtsstuhl": { "height": 0.5, "desk": { "height": 0.78, "edge": 0.3 } } }
+}

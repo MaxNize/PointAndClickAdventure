@@ -109,7 +109,7 @@
       "visibleIf": { "all": [{ "flag": "zeit.s4w19" }, { "not": { "flag": "k2.w19.tore" } }] },
       "walkTo": { "x": 700, "y": 500 },
       "verbs": {
-        "look": [{ "type": "say", "text": "Siegelwachs. Er rückt den Stuhl zurecht, bis ich nah genug sitze." }],
+        "look": [{ "type": "say", "text": "Siegelwachs. Er rückt den Stuhl zurecht, bis er ihm nah genug steht." }],
         "talk": [
           {
             "type": "if",
