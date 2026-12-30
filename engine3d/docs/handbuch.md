@@ -143,13 +143,13 @@ Die Technik darunter: Alles ist in TypeScript geschrieben. Die Bibliothek three.
 
 **Licht** entsteht auf zwei Wegen. Das meiste rechnet der Rechner einmal vorher aus und speichert es, das nennt man **gebackenes Licht**. Dazu gehören weiche Schatten und das Licht, das von Wänden zurückkommt. Einige Lampen rechnet das Spiel in jedem Bild neu, damit Schatten den Figuren folgen.
 
-**Farbwelten** geben jedem Kapitel seine Stimmung. Der Prolog ist violett und glutrot, Kapitel 1 silbern, Kapitel 2 schwefelgelb mit schieferblauen Schatten. Kommt ein Raum in mehreren vor, kann die Engine sein Licht umfärben, ohne es neu zu backen. Leuchtfarben wie das Grün von Vitas Kolben bleiben dabei gleich. Im Prolog fehlt nur noch der Prüfungssaal, er leuchtet noch in den alten warmen Farben. Die Regeln stehen im [Vertrag für Farbwelten](vertrag/farbwelten.md).
+**Farbwelten** geben jedem Kapitel seine Stimmung. Der Prolog ist violett und glutrot, Kapitel 1 silbern, Kapitel 2 schwefelgelb mit schieferblauen Schatten, Kapitel 3 kupferrot mit braunen Schatten. Kommt ein Raum in mehreren vor, kann die Engine sein Licht umfärben, ohne es neu zu backen. Leuchtfarben wie das Grün von Vitas Kolben bleiben dabei gleich. Im Prolog fehlt nur noch der Prüfungssaal, er leuchtet noch in den alten warmen Farben. Die Regeln stehen im [Vertrag für Farbwelten](vertrag/farbwelten.md).
 
 ![Der Lehrsaal in Silber](bilder/lehrsaal-hell.jpg "Der Lehrsaal in Silber, der Farbwelt von Kapitel 1.")
 
 ![Der verdunkelte Lehrsaal](bilder/lehrsaal-dunkel.jpg "Derselbe Saal mit geschlossenen Läden. Jetzt leuchten Kessel, Gefäße und Planeten.")
 
-Räume lädt die Engine nach Bedarf: zuerst den, in dem du stehst, dann im Hintergrund die Nachbarn. Mehr: [Licht und Bild](licht-und-bild.md), [Lichtbahnen](lichtbahnen.md), Licht im [Korridor](licht-korridor.md), im [Lehrgang](licht-lehrgang.md), im [Lehrsaal](licht-lehrsaal.md) und im [Krankenflügel](licht-krankenfluegel.md).
+Räume lädt die Engine nach Bedarf: zuerst den, in dem du stehst, dann im Hintergrund die Nachbarn. Mehr: [Licht und Bild](licht-und-bild.md), [Lichtbahnen](lichtbahnen.md), Licht im [Korridor](licht-korridor.md), im [Lehrgang](licht-lehrgang.md), im [Lehrsaal](licht-lehrsaal.md) und im [Krankenflügel](licht-krankenfluegel.md), aus Kapitel 3 im [Ausgang](licht-rampe.md).
 
 ## 5. Figuren und Bewegung
 

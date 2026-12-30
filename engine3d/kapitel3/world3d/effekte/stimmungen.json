@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "moods": {
+    "rampe-nacht": { "exposure": 0.85, "contrast": 1.05 }
+  }
+}

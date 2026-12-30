@@ -40,10 +40,12 @@ export function litSkin(look: EpilogLook, sharp: () => number, calm: () => boole
     keep() { copyValues(now, before); },
     follow(flow, dt) {
       time += dt;
-      const still = calm(), stir = stirAt(time, still || look.light!.still === true);
+      const still = calm() || look.light!.still === true, stir = stirAt(time, still);
       lit.on.value = smooth(flow.light); lit.blend.value = smooth(flow.blend); lit.own.value = smooth(flow.own); lit.breath.value = stir.light;
       now.fill.value = flow.fill; before.fill.value = flow.fillBefore;
-      now.arrive.value = still ? 1 : settle(flow.arrive); before.arrive.value = still ? 1 : settle(flow.arriveBefore);
+      // Mit `still` steht das neue Bild am Ort. Es meldet aber beim Überblenden, was sich ändert, sonst zöge es Schlieren (light.ts).
+      lit.travel.value = Number(!still);
+      now.arrive.value = still && flow.blend === 1 ? 1 : settle(flow.arrive); before.arrive.value = still ? 1 : settle(flow.arriveBefore);
       lit.figures.value.set(...stir.figures); lit.set.value.set(...stir.set);
     },
   };

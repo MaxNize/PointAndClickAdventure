@@ -13,7 +13,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den ersten Raum von Kapitel 1.
 
 ## Farben (Albedo)
 
-Der Lehrsaal ist das Stilvorbild der Räume von Kapitel 1. Seine Lampen sind direkt in der [Farbwelt](vertrag/farbwelten.md) `albedo` geschrieben und gebacken (`look.palette`). Im Herbst wird hier also nichts umgerechnet, Winter, Frühling und Kapitel 2 färbt die Engine über die Rollen. Die Aussicht ist je Farbwelt gemalt (`assets-src/aussicht-lehrsaal`), das Signal `aussicht` in `licht.json` zeigt sie immer.
+Der Lehrsaal ist das Stilvorbild der Räume von Kapitel 1. Seine Lampen sind direkt in der [Farbwelt](vertrag/farbwelten.md) `albedo` geschrieben und gebacken (`look.palette`). Im Herbst wird hier also nichts umgerechnet, Winter, Frühling, Kapitel 2 und Kapitel 3 färbt die Engine über die Rollen. Die Aussicht ist je Farbwelt gemalt (`assets-src/aussicht-lehrsaal`), das Signal `aussicht` in `licht.json` zeigt sie immer.
 
 | Licht | Farbe | Rolle |
 |---|---|---|

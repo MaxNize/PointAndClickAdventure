@@ -51,7 +51,7 @@ class Painting {
 
 /** Derselbe Himmel wie im Korridor, so verschoben, dass Sonne und Mond an ihrem Platz in diesem Fenster stehen */
 const [, BASE] = seen(0, HORIZON, SKY), FAR_BASE = far.heightAt(far.HORIZON, far.SKY);
-const DRIFT: Record<Hour, number> = { glut: 14, abend: 0, silber: 0, silbernacht: 0, schwefel: 0, schwefelnacht: 0 };
+const DRIFT: Record<Hour, number> = { glut: 14, abend: 0, silber: 0, silbernacht: 0, schwefel: 0, schwefelnacht: 0, kupfer: 0, kupfernacht: 0 };
 function toneAt(kit: Kit, hour: Hour, x: number, y: number): Tone {
   const [here, there] = isDay(hour) ? [SUN, far.SUN] : [MOON, far.MOON];
   return skyTone(kit, hour, x - seen(...here, SKY)[0] + there[0] * far.scaleAt(far.SKY), y - BASE + FAR_BASE, DRIFT[hour]);
