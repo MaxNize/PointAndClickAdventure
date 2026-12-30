@@ -10,6 +10,7 @@ import { buildTrousers, creaseAt } from "./legs.ts";
 import { buildGlasses, calmFace, cleanLashes, hands } from "./sculpt.ts";
 import { buildCollar, buildFront, buildTie } from "./shirt.ts";
 import { buildShoes } from "./shoes.ts";
+import { lifted } from "./shoulder.ts";
 import { buildCuffs, buildSleeves } from "./sleeves.ts";
 import { buildBadge, buildBelt, buildButtons, buildPatch, buildPockets, buildPoints, buildStrap } from "./trim.ts";
 import { buildVest } from "./vest.ts";
@@ -27,16 +28,16 @@ const wornVest = (x: number, y: number, z: number): number => Math.max(0.55 * sm
 export const REPLACED = ["weste", "hemd", "krawatte", "hose", "dunkel", "schuh", "sohle", "leder", "messing", "papier", "plakette", "flicken", "punkte", "haar", "einband", "einband2", "lidfalte"] as const;
 export function freshParts(source: Source): Map<string, FreshPart> {
   const old = (name: string): SourcePart => source.parts.get(name)!, parts = new Map<string, FreshPart>(source.parts), bone = (name: string) => source.bones.findIndex((b) => b.name === name), tie = [...old("krawatte").color.subarray(0, 3)] as unknown as RGB;
+  const body = [old("weste")];
   /** Gelenke der einen Seite auf die andere */
   const twins = (from: string, to: string) => new Map(["thigh", "shin", "foot", "toe"].map((name) => [bone(name + from), bone(name + to)] as const));
-  const add = (...made: readonly FreshPart[]) => { for (const part of made) parts.set(part.name, part); }, put = (from: readonly SourcePart[], ...nets: readonly Net[]) => add(...nets.map((net) => net.part(from)));
+  const add = (...made: readonly FreshPart[]) => { for (const part of made) parts.set(part.name, part); }, put = (from: readonly SourcePart[], ...nets: readonly Net[]) => add(...nets.map((net) => net.part(from))), wear = (...nets: readonly Net[]) => add(...nets.map((net) => lifted(source, net.part(body))));
   for (const name of REPLACED) parts.delete(name);
-  const body = [old("weste")];
-  put(body, ...buildVest({ cloth: VEST, lining: VEST }));
+  wear(...buildVest({ cloth: VEST, lining: VEST }));
   add(buildSleeves(source, LINEN, old("weste")), ...buildCuffs(source, { cloth: LINEN, button: PAPER }));
-  put(body, buildFront(LINEN), buildCollar(LINEN), ...buildTie(tie));
-  put(body, buildButtons(BRASS), buildPockets(VEST), ...buildStrap({ cloth: VEST, metal: BRASS }), ...buildBelt({ leather: BELT, metal: BRASS }));
-  put(body, ...buildPatch({ cloth: PATCH, thread: PAPER }), ...buildPoints({ point: tie, metal: BRASS }), ...buildBadge({ metal: BRASS, paper: PAPER, field: PLATE }));
+  wear(buildFront(LINEN), buildCollar(LINEN), ...buildTie(tie));
+  wear(buildButtons(BRASS), buildPockets(VEST), ...buildStrap({ cloth: VEST, metal: BRASS }), ...buildBelt({ leather: BELT, metal: BRASS }));
+  wear(...buildPatch({ cloth: PATCH, thread: PAPER }), ...buildPoints({ point: tie, metal: BRASS }), ...buildBadge({ metal: BRASS, paper: PAPER, field: PLATE }));
   add(polished(parts.get("weste")!, wornVest), polished(buildTrousers(CLOTH, old("hose"), new Map([[1, twins("_l", "_r")], [-1, twins("_r", "_l")]]), bone("hips")), wornLegs));
   put([old("schuh"), old("sohle")], ...buildShoes({ leather: SHOE, sole: SOLE, lace: SOLE }));
   const head = bone("head"), prop = bone("prop_l"), eyes = new Set([bone("eye_l"), bone("eye_r")]);
