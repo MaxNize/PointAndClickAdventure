@@ -145,6 +145,8 @@ Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reiß
 
 `npm run e2e:wandel` (dazu `-- --backend webgl`, `-- --quality mittel`) verwandelt den Putto und zurück: kein neues Programm, Stand 0 wie vorher, und sechs Bilder nach dem Durchgang der Kante steht das Bild, auch bei fahrender Kamera. Ein Zuspätkommen um ein einziges Bild macht den Test rot.
 
+`npm run e2e:aufloesen` (dazu `-- --backend webgl`, `-- --quality mittel`) löst den Brunnen mit dem Putto auf. Den Eintrag dazu bekommt nur die Seite des Tests, im Foyer steht keiner. Geprüft: Stand 0 sieht aus wie ohne Eintrag, bei 0,4 fehlt das Modell oben und steht unten noch, der Lauf vom Flag bis zum Verschwinden baut kein Programm, und mit gesetztem Flag geladen wird das Modell nie gezeichnet.
+
 `npm run e2e:nachziehen` schaltet im Maschinenraum die Maschine an und aus und lässt einen Blitz aufleuchten: Kurz danach darf kaum mehr vom alten Bild stehen als beim unveränderten `@pmndrs/upscaler`, und im Stand muss das Bild schärfer sein als seines. Wer ein Licht oder eine Farbe wechseln lässt, während die Kamera steht, braucht dafür keine Maske, siehe [Bildkette](bildkette.md).
 
 `npm run e2e:hitze` (dazu `-- --backend webgl`) vergleicht den Kessel bei stehender Uhr mit und ohne Hitzeflimmern: Dahinter verschiebt sich das Bild, eine Figur davor bleibt gleich und färbt nicht ab, „Bewegung verringern“ schaltet es aus, und der Schalter baut kein Programm.
