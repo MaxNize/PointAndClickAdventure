@@ -25,7 +25,7 @@ Schritte `inhalt` und `room3d`, Regeln in [README.md](README.md#ein-ordner-je-sp
 | `game.figure-stale` | Eine Figur im Spiel weicht von ihrer Quelle ab. Nachziehen mit `npm run spiel:figuren -- <spiel>` |
 | `game.figure-unknown` | Zu der Figur gibt es keine oder keine vollständige Quelle zum Kopieren |
 | `game.derived` | In die Demo kopiert man keine Figuren, ihr Inhalt entsteht mit `npm run content3d` |
-| `game.unknown` | Das Spiel gibt es nicht. Die Meldung nennt alle |
+| `game.unknown`, `game.chain-broken` | Das Spiel gibt es nicht, die Meldung nennt alle. Oder `chapters` eines durchgehenden Spiels passt nicht zu den Schichten seines letzten Kapitels ([Kapitelwechsel](kapitelwechsel.md)) |
 | `game.draft` | Das Spiel ist vorläufig (`draft` in `games.mjs`) und wird nicht gebaut, nur im Entwicklungs-Server gespielt |
 | `pages.base-invalid` | `BASE_PATH` ist kein Pfad einer Webadresse. In Git Bash ohne Schrägstrich am Anfang schreiben |
 | `pages.files-missing`, `pages.content-invalid`, `pages.game-unsupported`, `pages.license-missing` | Die Auslieferung (`npm run auslieferung`) bricht ab: Modell oder Licht fehlt oder ist nur ein Verweis von Git LFS, der Inhalt hat Fehler, das Spiel hat eine Figurenwahl, oder eine Bibliothek bringt ihren Lizenztext nicht mit |
