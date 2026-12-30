@@ -8,6 +8,7 @@
     "halle-dicht-2": { "tint": "#c3cdf0", "exposure": 0.28, "contrast": 1.1, "saturation": 0.5 },
     "halle-hell-1": { "tint": "#d6dcf0", "exposure": 0.66, "contrast": 1.04, "saturation": 0.8 },
     "halle-hell-2": { "tint": "#e6e8f0", "exposure": 0.88, "saturation": 0.9 },
+    "platz-gebet": { "exposure": 1, "contrast": 1.2 },
     "vorspann-schwarz": { "exposure": 0.0001 }
   }
 }

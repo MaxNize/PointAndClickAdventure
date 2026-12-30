@@ -10,7 +10,12 @@
     },
     "r04-notizbuch": {
       "visibleIf": {
-        "all": [{ "flag": "zeit.s4w2" }, { "flag": "k2.r04.buch" }, { "not": { "flag": "k2.r04.geloest" } }]
+        "all": [
+          { "flag": "zeit.s4w2" },
+          { "flag": "k2.r04.buch" },
+          { "not": { "flag": "k2.r04.klar" } },
+          { "not": { "flag": "k2.r04.geloest" } }
+        ]
       }
     },
     "r04-ton-1": { "visibleIf": { "flag": "k2.r04.ton-1" } },

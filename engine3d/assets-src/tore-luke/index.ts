@@ -75,7 +75,7 @@ export default defineAsset({
     return kit.group(
       kit.mesh(own(kit.merge(...frame(kit), ...wood, ...room.wood)), "holz"), kit.mesh(own(kit.merge(...roof(kit))), "holz-dunkel"), kit.mesh(own(kit.merge(...sill(kit))), "putz"),
       kit.mesh(cast(kit.merge(...iron), { wear: 0.6, dirt: 0.3 }), "gusseisen"), kit.mesh(kit.merge(...room.metal), "messing", small), kit.mesh(room.wall, "tafel", small), kit.mesh(own(kit.merge(...room.book)), "leder", small),
-      kit.mesh(room.cake, "papier", small), kit.mesh(room.dish, "eisen-matt", small), kit.mesh(ice, "glas", small),
+      kit.mesh(room.cake, "papier", small), kit.mesh(room.dish, "eisen-matt", small), kit.part("luken-eis", kit.mesh(ice, "glas", small)),
       kit.hotspot("hotspot-pfoertnerluke", kit.place(kit.bevelBox(OPEN.w, OPEN.h, 0.06, { bevel: 0 }), { at: [0, OPEN.y, 0.03] })),
     );
   },

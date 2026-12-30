@@ -104,6 +104,68 @@
           "fadeMs": 8000
         }
       ]
+    },
+    "winter": {
+      "when": {
+        "flag": "kapitel1.begonnen"
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:schnee"
+        },
+        {
+          "do": "show",
+          "node": "part:dach-schnee"
+        },
+        {
+          "do": "show",
+          "node": "part:rad-reif"
+        },
+        {
+          "do": "show",
+          "node": "part:laternen-eis"
+        },
+        {
+          "do": "show",
+          "node": "part:eisblumen"
+        },
+        {
+          "do": "show",
+          "node": "part:eisblumen-schein"
+        },
+        {
+          "do": "show",
+          "node": "part:luken-eis"
+        },
+        {
+          "do": "show",
+          "node": "part:glocken-eis"
+        },
+        {
+          "do": "show",
+          "node": "part:inschrift-reif"
+        },
+        {
+          "do": "show",
+          "node": "part:laibung-reif"
+        }
+      ]
+    },
+    "fassungen": {
+      "when": {
+        "flag": "kapitel1.begonnen"
+      },
+      "drives": [
+        {
+          "do": "show",
+          "node": "part:ferne"
+        },
+        {
+          "do": "show",
+          "node": "part:laibung"
+        }
+      ]
     }
   }
 }

@@ -1,5 +1,6 @@
 // Schnee an den Toren: Er darf den Blick durchs Rund nicht zustellen, und die Kantenglättung muss dort noch genug ruhiges Bild haben.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import { createKit } from "../../assets-src/kit/index.ts";
 import { AXIS, crownAt, CROWN, EYE, GATE, GUTTER, PUDDLES, YARD } from "../../assets-src/tore-huelle/plan.ts";
@@ -12,7 +13,10 @@ import { createRandom } from "../features/effects/emission.ts";
 import { fieldOf, flakeAt, flakeCount, LOOK, type Seed } from "../features/effects/snowField.ts";
 import { pixelAt } from "../features/effects/shading.ts";
 import { Vector2 } from "three/webgpu";
+import { GAMES } from "../../tools/lib/games.mjs";
+import { createRoomDrives } from "./drives.ts";
 import { roomOf, worlds } from "./kapitel1Stage.ts";
+import { loadGame } from "./loadGame.ts";
 import { seedOf } from "./motions.ts";
 
 const world = worlds.get("tore")!, snow = Object.entries(world.emitters).filter(([, e]) => e.effect === "snow");
@@ -112,4 +116,29 @@ test("FA-E-40: Der Schnee auf dem Rad löst sich erst beim Ruck und liegt am End
   }
   // Eine Wolke ist über einen Meter hoch: Ohne Größe null hingen ihre obersten Körner bei offenem Tor in der Luft.
   for (const { name, values } of falling().tracks.filter((t) => /^staub-\d+\.scale$/.test(t.name))) assert.ok(values.at(-1)! < 0.01, `${name} endet bei ${values.at(-1)}`);
+});
+
+/** Welche der genannten Knoten in diesem Kapitel bei diesen Flags zu sehen sind */
+const WHITE = ["schnee", "dach-schnee", "rad-reif", "laternen-eis", "eisblumen", "eisblumen-schein", "luken-eis", "glocken-eis", "inschrift-reif", "laibung-reif"].map((n) => `part:${n}`), VIEWS = ["part:ferne", "part:laibung"], NIGHT = "part:daemmerung";
+function shownIn(chapter: 1 | 2, ...now: string[]): string[] {
+  const flags = [1, 2].filter((n) => n <= chapter).map((n) => `kapitel${n}.begonnen`).concat(now), { worlds: rooms, content } = loadGame(GAMES[`kapitel${chapter}`]), drives = createRoomDrives(rooms.get("tore")!, content.rooms.get("tore")!.def);
+  drives.sync({ flags: new Set(flags), inventory: new Map() }, { snap: true });
+  drives.update(0);
+  return [...WHITE, ...VIEWS, NIGHT].filter((n) => drives.shown.get(n)! > 0);
+}
+
+test("FA-E-55: In Kapitel 1 liegt an den Toren Schnee, bis zum Öffnen steht der Nachthimmel darüber", () => {
+  for (const now of ["zeit.s1w19", "zeit.s1w20", "zeit.s1w20-morgen"]) assert.deepEqual(shownIn(1, now), [...WHITE, ...VIEWS, NIGHT], now);
+  assert.deepEqual(shownIn(1, "tore.offen"), [...WHITE, ...VIEWS]);
+});
+
+test("FA-E-55: Im Frühsommer von Kapitel 2 sind die Tore ohne Schnee, Eis und Nachthimmel, auch bei geschlossenem Tor", () => {
+  for (const gate of [[], ["k2.w19.tor-offen"], ["tore.offen"], ["tore.fort"]]) assert.deepEqual(shownIn(2, "zeit.s4w19", ...gate), VIEWS, gate.join());
+});
+
+test("FA-E-55: Was an den Toren weiß ist, liegt unter einem geschalteten Teil, Ferne und Laibung haben eine gelbe Fassung", () => {
+  const report = (id: string) => JSON.parse(fs.readFileSync(new URL(`../../assets-out/${id}.report.json`, import.meta.url), "utf8")) as { nodes: string[]; palettes?: Record<string, string[]> };
+  const assets = world.assets.filter((a) => a.id.startsWith("tore-")).map((a) => report(a.id)), nodes = new Set(assets.flatMap((a) => a.nodes)), palettes = Object.assign({}, ...assets.map((a) => a.palettes));
+  for (const n of [...WHITE, ...VIEWS]) assert.ok(nodes.has(n), n);
+  for (const n of VIEWS) assert.deepEqual(palettes[n], ["albedo", "citrinitas", "nigredo"], n);
 });

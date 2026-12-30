@@ -1,8 +1,9 @@
 // Ein Brett als echte Dinge auf dem Tisch (FA-E-62): Stücke, Unterlage und Leim aus dem Asset, eigene Lampen, Kamera. Es entsteht mit
 // seinem Raum und geht mit ihm.
-import { Group, Plane, Raycaster, Vector2, Vector3, type MeshStandardNodeMaterial, type Object3D } from "three/webgpu";
+import { Group, MathUtils, Raycaster, Vector2, type Object3D } from "three/webgpu";
 import { shownBoard } from "@engine/core/board/plan.ts";
 import { laidOf } from "@engine/core/state/boards.ts";
+import { evalCondition } from "@engine/core/state/conditions.ts";
 import type { Board } from "@engine/core/schema/index.ts";
 import { calmMotion } from "../../../app/motion.ts";
 import type { BoardLook } from "../../../world/boardSchema.ts";
@@ -16,12 +17,13 @@ import { createFlow } from "./flow.ts";
 import { createGlue } from "./glue.ts";
 import { createLayout, type Spot } from "./layout.ts";
 import { createLook } from "./look.ts";
-import { createMotion, type Hand } from "./motion.ts";
+import { createMotion, TOP, type Hand, type Pose } from "./motion.ts";
+import { spotUnder } from "./plane.ts";
 import { pushIn, seenAt, wayHome } from "./ride.ts";
 
 type Eye = Pick<ReturnType<typeof poseOf>, "position" | "target" | "fov">;
-/** Höhe der Stücke über der Unterkante des Leders. Liegen keine da, sind sie `AWAY` unter der Platte: So stehen ihre Programme schon beim Betreten. */
-const TOP = 0.0042, AWAY = -0.09;
+/** Liegen keine Stücke da, sind sie so weit unter der Platte: So stehen ihre Programme schon beim Betreten. Wo keine Platte ist, sind sie unsichtbar. */
+const AWAY = -0.09;
 type Deps = { ctx: WorldContext; desk: Desk; room: StageRoom; def: Board; look: BoardLook; /** Stücke, Unterlage und Leim (`StageRoom.boards`) */ root: Object3D; hands(on: boolean): void };
 
 /** Fahrt der Kamera an den Tisch und zurück */
@@ -51,15 +53,15 @@ function createRide(desk: Desk, room: StageRoom, name: string) {
 function furnish({ ctx, room, def, look, root }: Deps) {
   // Der Tisch geht vor seinem Raum. Was er hier nicht freigibt, findet dort niemand mehr.
   const held = holdGeometry(root), group = new Group(), paint = createLook(ctx.renderer, group, look, def.places.length), named = new Map<string, Object3D>();
-  group.position.set(...look.position); group.add(root);
-  paint.dress(root);
+  group.position.set(...look.position); group.rotation.x = MathUtils.degToRad(look.tilt ?? 0); group.add(root);
   root.traverse((o) => { named.set((o.userData.name as string | undefined) ?? o.name, o); });
+  paint.dress(root, named.get(look.mat.node)!);
   const pieces = new Map(Object.entries(look.pieces).map(([id, { node }]) => [id, named.get(node)!]));
   const seams = (look.glue?.seams ?? []).map((name) => named.get(name)!), glue = createGlue(seams);
   for (const seam of seams) seam.position.y = TOP;
   room.group.add(group); room.group.updateWorldMatrix(true, true);
   const rig = new Group(); rig.add(...paint.rig); rig.matrixAutoUpdate = false; rig.matrix.copy(group.matrixWorld); ctx.stage.lamps.add(rig);
-  glue.material.lightsNode = (paint.library.get("messing") as MeshStandardNodeMaterial).lightsNode;
+  glue.material.lightsNode = paint.lights;
   const carried = (look.mat.carries ?? []).flatMap((name) => room.node(name) ?? []);
   for (const o of carried) o.position.y += look.mat.thick;
   return { group, pieces, paint, glue, dispose() { for (const o of carried) o.position.y -= look.mat.thick; rig.removeFromParent(); freeTree(group, held); paint.dispose(); glue.dispose(); } };
@@ -67,14 +69,19 @@ function furnish({ ctx, room, def, look, root }: Deps) {
 
 export function createTable(deps: Deps) {
   const { ctx, desk, room, def, look, hands } = deps, { runtime } = ctx.host, { state } = runtime;
-  const things = furnish(deps), { group, pieces, paint, glue } = things, ray = new Raycaster(), ndc = new Vector2(), hit = new Vector3(), up = new Vector3(0, 1, 0);
+  const things = furnish(deps), { group, pieces, paint, glue } = things, ray = new Raycaster(), ndc = new Vector2();
   const layout = createLayout(def, look, {
     laid: () => laidOf(shownBoard(def, state), state.flags),
     place: (piece, place) => void runtime.dispatch({ type: "place", piece, place }),
     turn: (piece, by) => void runtime.dispatch({ type: "turnPiece", piece, by }),
   });
+  const hides = look.mat.when !== undefined || Boolean(look.tilt);
+  const put = (o: Object3D, p: Pose, on: boolean) => { o.position.set(p.x, on ? TOP + p.y : AWAY, p.z); o.rotation.y = -p.angle; if (hides) o.visible = on; };
   const motion = createMotion(layout), ride = createRide(desk, room, look.camera);
   const flow = createFlow({ runtime, board: def.id, look, near: ride.begin, home: ride.end, table: hands });
+  /** Liegt die Unterlage da? Am offenen Brett immer, auch wenn seine letzten Effekte die Bedingung schon ändern. */
+  const lies = () => look.mat.when === undefined || flow.phase !== "idle" || evalCondition(look.mat.when, state);
+  group.visible = lies();
   return {
     def, layout, flow,
     get near() { return ride.near; },
@@ -82,20 +89,18 @@ export function createTable(deps: Deps) {
     point(x: number, y: number): Spot | undefined {
       const r = ctx.renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), ctx.camera);
-      const level = group.getWorldPosition(new Vector3()).y + TOP + 0.01;
-      if (!ray.ray.intersectPlane(new Plane(up, -level), hit)) return undefined;
-      group.worldToLocal(hit);
-      return [hit.x, hit.z];
+      return spotUnder(ray.ray, group, TOP + 0.01);
     },
     update(dt: number, hand: Hand) {
       ride.update(dt); flow.update(dt);
+      const there = group.visible = lies();
       // Ein Stück, das nicht zur Wahl steht (FA-E-74), fehlt samt Schatten.
-      const here = new Set(flow.out ? layout.ids : []);
+      const here = new Set(there && flow.out ? layout.ids : []);
       motion.update(dt, hand, calmMotion());
       const poses = flow.wrong && flow.glued !== undefined ? new Map([...motion.poses].map(([id, p]) => [id, { ...p }])) : motion.poses;
       glue.update(flow.glued, flow.wrong, layout, poses);
-      for (const [id, o] of pieces) { const p = poses.get(id)!; o.position.set(p.x, here.has(id) ? TOP + p.y : AWAY, p.z); o.rotation.y = -p.angle; }
-      paint.update(dt, poses, layout.slots(), hand.held && layout.slotAt(hand.at), ride.near ? 1 : 0, here);
+      for (const [id, o] of pieces) put(o, poses.get(id)!, here.has(id));
+      paint.update(dt, poses, layout.slots(), hand.held && layout.slotAt(hand.at), there ? (ride.near ? 1 : 0) : undefined, here);
     },
     /** Eine Fahrt durch die Tür übernimmt: Leim, Knöpfe und Kamera lassen gleich los, während der Fahrt läuft kein `update`. */
     reset() { flow.drop(); ride.forget(); },

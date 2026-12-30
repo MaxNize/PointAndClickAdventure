@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "boards": {
+    "r04-melodie": {
+      "asset": "notizbuch-seiten",
+      "material": "papier",
+      "position": [2.35, 0.524, 0.7],
+      "camera": "notizbuch-nah",
+      "when": { "all": [{ "flag": "zeit.s4w2" }, { "flag": "k2.r04.klar" }, { "not": { "flag": "k2.r04.geloest" } }] },
+      "mat": {
+        "node": "part:unterlage",
+        "size": [0.36, 0.222],
+        "round": 0.016,
+        "thick": 0.0165,
+        "when": { "all": [{ "flag": "zeit.s4w2" }, { "flag": "k2.r04.klar" }, { "not": { "flag": "k2.r04.geloest" } }] }
+      },
+      "column": { "foot": 0.094, "empty": 0.032, "wide": 0.104 },
+      "pieces": {
+        "nacht": { "node": "part:streifen-nacht", "long": 0.032, "wide": 0.1, "at": [-0.12, 0.071], "outline": [[-0.0415, 0.0062, 0.0415, 0.0062, 0.0085], [-0.0415, -0.0062, 0.0415, -0.0062, 0.0085]] },
+        "zurueck": { "node": "part:streifen-zurueck", "long": 0.032, "wide": 0.086, "at": [0.127, 0.012], "outline": [[-0.0345, 0.0062, 0.0345, 0.0062, 0.0085], [-0.0345, -0.0062, 0.0345, -0.0062, 0.0085]] },
+        "glauben": { "node": "part:streifen-glauben", "long": 0.032, "wide": 0.09, "at": [-0.116, 0.004], "outline": [[-0.0365, 0.0062, 0.0365, 0.0062, 0.0085], [-0.0365, -0.0062, 0.0365, -0.0062, 0.0085]] },
+        "waechter": { "node": "part:streifen-waechter", "long": 0.032, "wide": 0.096, "at": [0.121, 0.074], "outline": [[-0.0395, 0.0062, 0.0395, 0.0062, 0.0085], [-0.0395, -0.0062, 0.0395, -0.0062, 0.0085]] },
+        "hin": { "node": "part:streifen-hin", "long": 0.032, "wide": 0.084, "at": [-0.126, -0.066], "outline": [[-0.0335, 0.0062, 0.0335, 0.0062, 0.0085], [-0.0335, -0.0062, 0.0335, -0.0062, 0.0085]] },
+        "allein": { "node": "part:streifen-allein", "long": 0.032, "wide": 0.08, "at": [0.112, -0.058], "outline": [[-0.0315, 0.0062, 0.0315, 0.0062, 0.0085], [-0.0315, -0.0062, 0.0315, -0.0062, 0.0085]] }
+      }
+    }
+  }
+}
