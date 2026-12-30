@@ -17,83 +17,34 @@
     },
     {
       "id": "halle-lampe",
-      "at": [1480, 240],
-      "grey": [{ "box": [0.14, 0.3, 0.14], "at": [0, 0.15, 0], "part": "k3-lampe", "color": "#c98f3a" }]
+      "at": [1570, 262],
+      "grey": [{ "box": [0.2, 0.34, 0.2], "at": [0, 0.17, 0], "part": "k3-lampe", "color": "#c98f3a" }]
     },
     {
       "id": "halle-mopp",
       "at": [1400, 800],
-      "grey": [
-        { "box": [0.04, 1.5, 0.04], "at": [0, 0.75, 0], "part": "k3-mopp", "color": "#7a5a3c" },
-        { "box": [0.3, 0.08, 0.16], "at": [0, 0.04, 0], "part": "k3-mopp", "color": "#9a958c" }
-      ]
+      "grey": [{ "box": [0.34, 1.52, 0.34], "at": [0, 0.76, 0], "part": "k3-mopp", "color": "#7a5a3c" }]
     },
     {
       "id": "halle-glut",
       "at": [300, 520],
-      "grey": [{ "box": [1, 0.02, 1], "at": [0, 0.01, 0], "part": "k3-glut", "color": "#ff5a2a" }]
+      "grey": [{ "box": [0.84, 0.01, 0.78], "at": [0, 0.005, 0], "part": "k3-glut", "color": "#ff9a4f" }]
     },
     {
       "id": "halle-haufen",
       "at": [300, 520],
-      "grey": [
-        {
-          "box": [0.8, 0.25, 0.7],
-          "at": [0, 0.125, 0],
-          "hotspot": "hotspot-haufen",
-          "part": "k3-haufen",
-          "color": "#4a443e"
-        },
-        { "box": [0.14, 0.04, 0.1], "at": [0.3, 0.27, 0.2], "part": "k3-haufen", "color": "#c98f3a" },
-        { "box": [0.12, 0.03, 0.08], "at": [-0.2, 0.265, 0.25], "part": "k3-haufen", "color": "#d8d0bc" }
-      ]
+      "grey": [{ "box": [0.8, 0.25, 0.7], "at": [0, 0.125, 0], "hotspot": "hotspot-haufen", "part": "k3-haufen", "color": "#4a443e" }]
     },
     {
       "id": "halle-spuren",
       "at": [900, 900],
       "grey": [
-        {
-          "box": [0.2, 0.012, 0.36],
-          "at": [-0.75, 0.006, 0.2],
-          "hotspot": "hotspot-boden",
-          "part": "k3-spuren",
-          "color": "#4a443e"
-        },
-        {
-          "box": [0.2, 0.012, 0.36],
-          "at": [-0.45, 0.006, -0.15],
-          "hotspot": "hotspot-boden",
-          "part": "k3-spuren",
-          "color": "#4a443e"
-        },
-        {
-          "box": [0.2, 0.012, 0.36],
-          "at": [-0.15, 0.006, 0.2],
-          "hotspot": "hotspot-boden",
-          "part": "k3-spuren",
-          "color": "#4a443e"
-        },
-        {
-          "box": [0.2, 0.012, 0.36],
-          "at": [0.15, 0.006, -0.15],
-          "hotspot": "hotspot-boden",
-          "part": "k3-spuren",
-          "color": "#4a443e"
-        },
-        {
-          "box": [0.2, 0.012, 0.36],
-          "at": [0.45, 0.006, 0.2],
-          "hotspot": "hotspot-boden",
-          "part": "k3-spuren",
-          "color": "#4a443e"
-        },
-        {
-          "box": [0.2, 0.012, 0.36],
-          "at": [0.75, 0.006, -0.15],
-          "hotspot": "hotspot-boden",
-          "part": "k3-spuren",
-          "color": "#4a443e"
-        }
+        { "box": [0.3, 0.03, 0.2], "at": [-0.75, 0.015, 0.095], "hotspot": "hotspot-boden", "part": "k3-spuren", "color": "#4a443e" },
+        { "box": [0.3, 0.03, 0.2], "at": [-0.45, 0.015, -0.095], "hotspot": "hotspot-boden", "part": "k3-spuren", "color": "#4a443e" },
+        { "box": [0.3, 0.03, 0.2], "at": [-0.15, 0.015, 0.095], "hotspot": "hotspot-boden", "part": "k3-spuren", "color": "#4a443e" },
+        { "box": [0.3, 0.03, 0.2], "at": [0.15, 0.015, -0.095], "hotspot": "hotspot-boden", "part": "k3-spuren", "color": "#4a443e" },
+        { "box": [0.3, 0.03, 0.2], "at": [0.45, 0.015, 0.095], "hotspot": "hotspot-boden", "part": "k3-spuren", "color": "#4a443e" },
+        { "box": [0.3, 0.03, 0.2], "at": [0.75, 0.015, -0.095], "hotspot": "hotspot-boden", "part": "k3-spuren", "color": "#4a443e" }
       ]
     }
   ],
@@ -104,10 +55,10 @@
   },
   "parts": {
     "k3-sockel": { "drives": [{ "do": "show", "node": "part:k3-sockel" }] },
-    "k3-lampe": { "drives": [{ "do": "show", "node": "part:k3-lampe" }] },
-    "k3-mopp": { "drives": [{ "do": "show", "node": "part:k3-mopp" }] },
-    "k3-glut": { "drives": [{ "do": "show", "node": "part:k3-glut" }] },
-    "k3-haufen": { "drives": [{ "do": "show", "node": "part:k3-haufen" }] },
-    "k3-spuren": { "drives": [{ "do": "show", "node": "part:k3-spuren" }] }
+    "k3-lampe": { "drives": [{ "do": "show", "node": "part:halle-lampe" }] },
+    "k3-mopp": { "drives": [{ "do": "show", "node": "part:halle-mopp" }] },
+    "k3-glut": { "drives": [{ "do": "show", "node": "part:halle-glut" }] },
+    "k3-haufen": { "drives": [{ "do": "show", "node": "part:halle-haufen" }] },
+    "k3-spuren": { "drives": [{ "do": "show", "node": "part:halle-spuren" }] }
   }
 }

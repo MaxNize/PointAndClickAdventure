@@ -4,6 +4,7 @@
   "parts": {
     "k3-fackel": { "visibleIf": { "flag": "k3.w4.nacht" } },
     "k3-nacht": { "visibleIf": { "flag": "k3.w4.nacht" } },
+    "k3-nische": { "visibleIf": { "not": { "flag": "kapitel3.begonnen" } } },
     "k3-fenster-offen": { "visibleIf": { "flag": "k3.r03.u1.offen" } }
   },
   "onEnter": [

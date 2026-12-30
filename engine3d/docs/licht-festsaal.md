@@ -15,6 +15,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md). Farben und Stil folgen dem [Lehrsa
 - **Leicht zur Tafel geneigt:** Die Lampen hängen über der Kante zwischen Tisch und Bank. Jeder Kegel zielt 22 cm weiter zur Tischmitte, so liegt der Name in der Insel und die Bank bekommt noch ihren Rand.
 - **`balken-*`** leuchtet aus dem Dach der Lampe nach oben. So hängt das Licht sichtbar am Balken, und mit der Lampe geht auch dieser Fleck.
 - **Kein warmes Licht über alles:** Eine gemeinsame Lampe über den Tafeln füllt die Lücken zwischen den Inseln und färbt Wände und Boden rötlich. Figuren bekommen ihr warmes Licht aus den Messpunkten der Inseln und von `figuren-lampen`.
+- **`saum-rechts`** leuchtet nur am Fest und nur auf Figuren, kühl von hinten rechts. `saum-fenster` allein zeichnet rechts im Saal nur die Seite zum Fenster. Stärke 4 genügt, ab 7 glänzen ganze Mantelbahnen. **Mit Spielstand prüfen:** Fremde haben keine Lichtkante, ohne die Flags `<name>.vorgestellt` steht der halbe Saal als schwarzer Umriss da.
 - **Eine Schicht je Lampe** macht die Lichtdatei größer, im Bild kostet sie nichts: Gemischt wird nur beim Umschalten.
 
 ## Silber auf rötlichem Putz

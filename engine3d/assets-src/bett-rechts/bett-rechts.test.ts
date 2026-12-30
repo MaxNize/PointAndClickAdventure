@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { Box3, Vector3 } from "three";
+import { Box3, type Object3D, Raycaster, Vector3 } from "three";
 import { createKit } from "../kit/index.ts";
 import bed from "./index.ts";
 import { slipper } from "./things.ts";
@@ -22,4 +22,15 @@ test("FA-E-33: Die Hausschuhe stehen auf dem Boden", () => {
   const box = new Box3();
   for (const g of slipper(createKit("bett-rechts").kit, { at: [0, 0, 0], turn: 0 }, 1)) { g.computeBoundingBox(); box.union(g.boundingBox!); }
   assert.ok(Math.abs(box.min.y) < 0.004 && box.max.y < 0.09, `${box.min.y} bis ${box.max.y}`);
+});
+
+test("FA-E-33: In der Mulde, in der Regina sitzt, stößt die Matratze nicht durch die Steppdecke", async () => {
+  const model = await bed.build(createKit("bett-rechts").kit), quilt = model.getObjectByName("pivot:steppdecke")!, ray = new Raycaster(), bare: string[] = [];
+  model.updateMatrixWorld(true);
+  const fixed = model.children.filter((node) => !node.name), top = (nodes: Object3D[], x: number, z: number) => { ray.set(new Vector3(x, 2, z), new Vector3(0, -1, 0)); return ray.intersectObjects(nodes)[0]?.point.y ?? -Infinity; };
+  for (let x = -0.15; x < 0.4; x += 0.03) for (let z = 0.1; z < 0.42; z += 0.02) {
+    const gap = top([quilt], x, z) - top(fixed, x, z);
+    if (gap < 0.002) bare.push(`${x.toFixed(2)}/${z.toFixed(2)}: ${(gap * 1000).toFixed(1)} mm`);
+  }
+  assert.deepEqual(bare, []);
 });
