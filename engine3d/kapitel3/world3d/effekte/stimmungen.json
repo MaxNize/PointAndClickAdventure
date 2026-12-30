@@ -3,6 +3,8 @@
   "moods": {
     "platz-a": { "exposure": 1.12, "contrast": 1.02 },
     "platz-b": { "exposure": 0.88, "contrast": 0.94 },
+    "labor-dunkel": { "exposure": 0.85, "contrast": 1.22 },
+    "labor-stein": { "exposure": 0.85, "contrast": 1.04 },
     "rampe-nacht": { "exposure": 0.85, "contrast": 1.05 }
   }
 }
