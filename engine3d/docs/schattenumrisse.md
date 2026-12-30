@@ -30,6 +30,8 @@ Vorher einmal `npm run assets`, denn fertige Figuren liest das Werkzeug aus `ass
 
 `npm run schatten` schreibt die Pfade in alle `szenen.json`. Für einen neuen Umriss dort unter `shapes` `"<name>": ""` anlegen, er heißt wie das SVG. Von Hand ändert man den Pfad nur im SVG: `schatten.test.ts` vergleicht beide.
 
+In `kellerraum` prüft `kapitel3Schattenbilder.test.ts` den Aufbau: Jedes Bild ist anders gebaut als das vorige und bleibt auf der Fläche, jede Figur hat einen Stab. Als Stab zählt jede Kulisse, deren Name mit `stab` beginnt.
+
 ## Haltung
 
 ```json
