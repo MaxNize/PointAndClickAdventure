@@ -19,21 +19,26 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => a[i] + (b[i
 /** Welkes Kupfer unter Silberlicht: Warm leuchten im Gang nur Lampen. */
 const AUTUMN: Rgb[] = [[172, 104, 82], [204, 146, 108], [136, 78, 80], [220, 178, 138]];
 
+/** Farben der Blüte: Blatt im Schatten und im Licht, Mitte, junges Laub. Kapitel 1 kühl unter Silber, Kapitel 2 Creme bis Ocker unter dem gelben Himmel. */
+const SILVER = { dim: [172, 158, 206], lit: [252, 240, 250], heart: [214, 150, 176], young: [[112, 140, 120], [176, 198, 170]] } satisfies Bloom;
+const CREAM = { dim: [204, 164, 104], lit: [255, 243, 212], heart: [198, 124, 58], young: [[126, 122, 66], [190, 182, 112]] } satisfies Bloom;
+type Bloom = { dim: Rgb; lit: Rgb; heart: Rgb; young: [Rgb, Rgb] };
+
 /** Blüten in Büscheln: fünf Blätter um eine Mitte, die meisten schauen zum Fenster. Dazwischen erstes, helles Laub. */
-function blossom(kit: Kit, { limbs, tips }: Skeleton): BufferGeometry {
+function blossom(kit: Kit, { limbs, tips }: Skeleton, colors: Bloom): BufferGeometry {
   const random = kit.rng("bluete"), out = new Foliage(true), off = (k: number) => (random() - 0.5) * 2 * k;
   const flower = (c: Vector3, r: number, lit: number) => {
     const face = new Vector3(-1, off(0.8), off(0.9)).normalize(), u = new Vector3().crossVectors(face, new Vector3(0, 1, 0.01)).normalize(), v = new Vector3().crossVectors(face, u), own = random() * 2;
     const at = (a: number, k: number, lift = 0) => c.clone().addScaledVector(u, Math.cos(a) * k * r).addScaledVector(v, Math.sin(a) * k * r).addScaledVector(face, lift * r);
-    for (let i = 0; i < 5; i++) { const a = own + (i * 2 * Math.PI) / 5; out.face([at(a, 0.08), at(a - 0.5, 0.82, 0.2), at(a, 1.02, 0.28), at(a + 0.5, 0.82, 0.2)], mix([172, 158, 206], [252, 240, 250], lit * (0.8 + 0.2 * random())), 0); }
-    out.face([0, 1, 2, 3].map((i) => at(own + i * 1.571, 0.17, 0.12)), [214, 150, 176], 0);
+    for (let i = 0; i < 5; i++) { const a = own + (i * 2 * Math.PI) / 5; out.face([at(a, 0.08), at(a - 0.5, 0.82, 0.2), at(a, 1.02, 0.28), at(a + 0.5, 0.82, 0.2)], mix(colors.dim, colors.lit, lit * (0.8 + 0.2 * random())), 0); }
+    out.face([0, 1, 2, 3].map((i) => at(own + i * 1.571, 0.17, 0.12)), colors.heart, 0);
   };
   // Entlang der dünnen Zweige, nicht nur an den Enden: So zeichnen die Blüten den Baum nach.
   const twigs = limbs.filter((l) => l.depth < 3).flatMap(({ points, depth }) => points.slice(depth > 1 ? 2 : 1).flatMap((q, i, list) => { const before = list[i - 1] ?? q; return [q, [(q[0] + before[0]) / 2, (q[1] + before[1]) / 2, (q[2] + before[2]) / 2] as V3]; }));
   for (const [x, y, z] of [...twigs, ...tips.map((t) => t.at)]) {
     if (random() > 0.55) continue;
     for (let i = 0; i < 2; i++) flower(new Vector3(x + off(0.08), y + off(0.07), z + off(0.08)), 0.03 + random() * 0.018, random() ** 0.6);
-    if (random() < 0.12) out.leaf([x, y, z], 0.05, random, mix([112, 140, 120], [176, 198, 170], random()), 0);
+    if (random() < 0.12) out.leaf([x, y, z], 0.05, random, mix(...colors.young, random()), 0);
   }
   return out.done();
 }
@@ -47,10 +52,11 @@ export function tree(kit: Kit): Object3D[] {
   // Im Mondlicht: wenige Blätter silberblau, die meisten fast schwarz
   const night = leaves(kit, frame, { seed: "laub-hell", share: 0.8, per: 4, size: 0.09, spread: 0.16, tint: (random) => mix([26, 34, 72], [88, 110, 172], random() ** 3), inward: true });
   const shade = leaves(kit, frame, { seed: "bluete-dunkel", share: 0.3, per: 2, size: 0.06, spread: 0.07, tint: () => [255, 40, 40], alpha: 200 });
+  const bloom = (palette: string, colors: Bloom) => kit.palette(palette, kit.mesh(blossom(kit, frame, colors), "bild", far));
   const snow = snowCaps(kit, frame, [236, 242, 252], [150, 168, 204]);
   return [
     kit.pivot("baum", [0, 0, 0], kit.mesh(kit.paint(bark(kit, frame), { tone: -0.6, dirt: 0.2 }), "holz-dunkel")),
     kit.part("laub-hell", kit.mesh(glowing, "bild", far)), kit.part("laub-dunkel", kit.mesh(dark, "holz-dunkel")), kit.part("restlaub", kit.mesh(last, "bild", far)),
-    kit.part("laub-nacht", kit.mesh(night, "bild", far)), kit.part("bluete", kit.mesh(blossom(kit, frame), "bild", far)), kit.part("bluete-dunkel", kit.mesh(shade, "papier")), kit.part("schnee-baum", kit.mesh(snow, "bild", far)),
+    kit.part("laub-nacht", kit.mesh(night, "bild", far)), kit.part("bluete", bloom("albedo", SILVER), bloom("citrinitas", CREAM), kit.palette("nigredo")), kit.part("bluete-dunkel", kit.mesh(shade, "papier")), kit.part("schnee-baum", kit.mesh(snow, "bild", far)),
   ];
 }
