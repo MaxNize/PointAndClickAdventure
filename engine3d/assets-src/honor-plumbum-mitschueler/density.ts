@@ -9,7 +9,7 @@ const SHARE: Readonly<Record<string, number>> = {
   haut: 5400, weste: 8500, futter: 500, aermel: 5400, hemdbrust: 700, kragen: 1500, manschette: 1000, hemdknopf: 120, krawatte: 1000, krawattenband: 80,
   messing: 500, leiste: 260, spange: 420, spangenschnalle: 260, leder: 1000, schnalle: 400, flicken: 640, stiche: 460, punkte: 420, fassung: 300, plakettenrahmen: 260, plakettenfeld: 60, plakette: 60,
   einband: 900, einband2: 800, seiten: 220, seiten2: 200, schild: 40, schild2: 40, leseband: 70, brillenrand: 1700,
-  hose: 7000, schuh: 3850, sohle: 960, senkel: 1000, oesen: 300,
+  hose: 7200, schuh: 3850, sohle: 960, senkel: 1000, oesen: 300,
 };
 /** Unter Haar, Weste und Hosenbund sieht man nichts */
 type At = (x: number, y: number, z: number) => boolean;

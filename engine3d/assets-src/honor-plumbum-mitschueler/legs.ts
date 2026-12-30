@@ -39,15 +39,15 @@ function relief(a: number, y: number, s: number): number {
   const turn = wrap(a), front = Math.max(0, Math.cos(turn)), back = Math.max(0, -Math.cos(turn)), out = Math.max(0, Math.sin(turn)), inner = Math.max(0, -Math.sin(turn)), wild = noise3(Math.sin(turn) * 1.6 + s * 4, y * 15, Math.cos(turn) * 1.6), leg = smooth(0.9, 0.84, y);
   // Bügelfalte: schmal und weich, am Knie flacher. Über dem Oberschenkel läuft sie aus
   const line = (at: number) => Math.exp((0.03 - Math.hypot(wrap(turn - at), 0.03)) / 0.085), worn = 1 - 0.45 * bell(y, 0.497, 0.035), press = 0.003 * worn * smooth(0.83, 0.62, y) * (line(0) + 0.85 * line(Math.PI)) - 0.0004 * leg;
-  // Knie: vorn leicht ausgebeult, in der Kehle Querfalten
-  const knee = 0.0042 * bell(y, 0.512, 0.03) * front ** 1.4 - 0.0016 * bell(y, 0.462, 0.02) * front, hollow = 0.0042 * bell(y, 0.482, 0.042) * fold(y * 118 + 0.9 * Math.sin(turn) * s + wild) * back ** 0.8 + 0.0016 * bell(y, 0.47, 0.05) * fold(y * 96 + turn * 1.3 + wild) * (1 - back);
+  // Knie: vorn leicht ausgebeult. In der Kehle staucht sich das Tuch in wenigen tiefen Querfalten, sie laufen schräg nach vorn unten aus
+  const knee = 0.0032 * bell(y, 0.512, 0.044) * front ** 1.4 - 0.0016 * bell(y, 0.462, 0.02) * front, flank = out + inner, hollow = 0.0066 * bell(y, 0.486, 0.046) * fold(y * 98 + 0.8 * Math.sin(turn) * s + 0.8 * wild) * back ** 0.7 + 0.0034 * bell(y, 0.474, 0.05) * fold(y * 82 + 1.5 * Math.abs(turn) + wild) * flank * (1 - back);
   // Das Tuch fällt vom Bund gerade am Bein hinab, ohne Falte dazwischen
   const plain = (front * fallFront(y) + back * fallBack(y)) / 1000;
   // Seitennaht bis zum Saum
   const side = -0.0009 * bell(turn, 1.62, 0.028) * smooth(0.9, 0.88, y);
   // Unten bricht die Falte über dem Schuh und der Saum staucht sich
-  const snap = -0.0072 * bell(y, BREAK + 0.008 * Math.sin(turn + s), 0.011) * front ** 1.5 + 0.0046 * bell(y, BREAK - 0.024, 0.014) * front, stack = 0.0036 * smooth(0.215, 0.13, y) * fold(y * 104 + 1.1 * Math.sin(turn + s * 0.8) + wild) * (0.35 + 0.65 * (out + inner));
-  const hem = -0.001 * bell(y, HEM + 0.0155, 0.0012) + 0.0006 * smooth(HEM + 0.0155, HEM + 0.012, y), drape = 0.0024 * smooth(0.82, 0.7, y) * smooth(0.2, 0.3, y) * fold(turn * 1.5 + y * 13 * s + wild * 1.4) * (1 - 0.7 * line(0) - 0.7 * line(Math.PI));
+  const snap = -0.0072 * bell(y, BREAK + 0.008 * Math.sin(turn + s), 0.011) * front ** 1.5 + 0.0046 * bell(y, BREAK - 0.024, 0.014) * front, stack = 0.0054 * smooth(0.225, 0.14, y) * smooth(HEM, HEM + 0.02, y) * fold(y * 86 + 1.5 * Math.sin(turn + s * 0.8) + 0.6 * wild) * (0.45 + 0.55 * (out + inner));
+  const hem = -0.001 * bell(y, HEM + 0.0155, 0.0012) + 0.0006 * smooth(HEM + 0.0155, HEM + 0.012, y), drape = 0.0044 * smooth(0.79, 0.68, y) * smooth(0.2, 0.3, y) * fold(turn * 1.5 + y * 13 * s + wild * 0.9) * (1 - 0.7 * line(0) - 0.7 * line(Math.PI));
   return press + knee + hollow + plain + side + snap + stack + hem + drape + 0.0006 * wild;
 }
 /** Punkt auf der Hose: `a` Winkel um das Bein, 0 vorn, π/2 außen */
@@ -66,12 +66,17 @@ function pocket(net: Net, s: number): void {
 }
 /** Reihen: an Schritt, Knie und Saum dicht */
 const rows = keyed([[0, WAIST], [0.06, 0.918], [0.24, 0.835], [0.4, 0.66], [0.52, 0.55], [0.7, 0.42], [0.82, 0.24], [0.9, 0.165], [1, HEM]]);
+/** Das Tuch biegt sich über dem Knie in einem weiten Bogen, statt am Gelenk zu knicken: Höhe, ab der es dem Unterschenkel folgt, bis zu der es noch am Oberschenkel hängt */
+const BEND = [0.59, 0.392] as const;
 /** Jede Hälfte folgt nur dem eigenen Bein. Schreitet es aus, schiebt sie sich an der anderen vorbei, statt neben der Naht eine Wand aufzuspannen. Den Bund hält die Hüfte */
 function ownLeg(part: FreshPart, other: ReadonlyMap<number, number>, hips: number): FreshPart {
+  const [thigh, shin] = [...other.values()] as [number, number];
   for (let i = 0; i < part.position.length / 3; i++) {
+    const y = part.position[i * 3 + 1]!, over = smooth(BEND[0], BEND[1], y);
+    if (y < BEND[0] && y > BEND[1]) { for (let k = 0; k < 4; k++) { part.joint[i * 4 + k] = [thigh, shin, 0, 0][k]!; part.weight[i * 4 + k] = [1 - over, over, 0, 0][k]!; } continue; }
     const sum = new Map<number, number>();
     for (let k = i * 4; k < i * 4 + 4; k++) { const j = other.get(part.joint[k]!) ?? part.joint[k]!; sum.set(j, (sum.get(j) ?? 0) + part.weight[k]!); }
-    const hold = Math.max(sum.get(hips) ?? 0, smooth(0.868, 0.926, part.position[i * 3 + 1]!)), all = [...sum].filter(([j, w]) => j !== hips && w > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), whole = all.reduce((n, [, w]) => n + w, 0);
+    const hold = Math.max(sum.get(hips) ?? 0, smooth(0.868, 0.926, y)), all = [...sum].filter(([j, w]) => j !== hips && w > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), whole = all.reduce((n, [, w]) => n + w, 0);
     const four: readonly (readonly [number, number])[] = whole ? [[hips, hold], ...all.map(([j, w]) => [j, (w / whole) * (1 - hold)] as const)] : [[hips, 1]];
     for (let k = 0; k < 4; k++) { part.joint[i * 4 + k] = four[k]?.[0] ?? 0; part.weight[i * 4 + k] = four[k]?.[1] ?? 0; }
   }
