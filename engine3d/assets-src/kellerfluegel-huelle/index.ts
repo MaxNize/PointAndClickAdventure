@@ -39,8 +39,9 @@ export default defineAsset({
       kit.mesh(wall(kit.merge([...lime, ...top.lime])), "putz", { castShadow: false }),
       kit.mesh(wall(kit.merge([...bricks.map(wall), ...behind.bricks, ...top.shaft])), "ziegel", { castShadow: false }),
       kit.mesh(kit.merge([...ground.stones, ground.bed, ...behind.stones, ...rubbed]), "stein", { castShadow: false }),
-      kit.mesh(kit.merge([...skin(kit), ...behind.black]), "holz-dunkel"),
-      kit.pivot("keller-tragwerk", [0, 0, 0], kit.mesh(kit.merge([...masonry(kit), ...top.stones]), "stein"), kit.mesh(wall(kit.merge(ribs(kit).map(wall))), "ziegel", { castShadow: false })),
+      kit.mesh(kit.merge(skin(kit)), "holz-dunkel"),
+      kit.mesh(kit.merge(behind.black), "bild", { castShadow: false }),
+      kit.pivot("keller-tragwerk", [0, 0, 0], kit.mesh(kit.merge([...masonry(kit), ...top.stones]), "putz"), kit.mesh(wall(kit.merge(ribs(kit).map(wall))), "ziegel", { castShadow: false })),
       ...Object.entries(CLICKS).map(([id, boxes]) => kit.hotspot(id, kit.merge(boxes.map(({ size, at }) => kit.place(kit.bevelBox(...size, { bevel: 0 }), { at }))))),
       kit.marker("emit", "keller-staub", [SHAFT.x, 1.8, SHAFT.z]),
     );

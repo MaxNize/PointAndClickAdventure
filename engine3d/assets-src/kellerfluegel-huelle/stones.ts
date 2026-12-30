@@ -11,9 +11,9 @@ import { FRONT, GROOVE, HOLES, JAMB, type Opening, PILLAR, ROOM, type Side, STAN
 
 /** Vorsprung der Steine vor der Wand, Fuge zwischen ihnen */
 const PROUD = 0.05, JOINT = 0.003;
-/** Dunkler, nasser Stein, oben mit einem Hauch Kalk. Blank sind nur die Kanten: Auf ihnen steht das Licht. */
+/** Nasser Stein, oft überstrichen, unten dunkler. Das Material ist `putz` in dunklem Ton: `stein` stünde violett und hart vor der Wand. Blank sind nur die Kanten: Auf ihnen steht das Licht. */
 function damp(kit: Kit, g: BufferGeometry, y: number, random: () => number): BufferGeometry {
-  kit.paint(g, y < 1.2 ? { tone: -0.95 + random() * 0.35, wear: 0.12 } : { tone: -0.75 + random() * 0.45, dirt: random() * 0.07, wear: 0.1 });
+  kit.paint(g, y < 1.2 ? { tone: -0.95 + random() * 0.3, dirt: 0.35, wear: 0.12 } : { tone: -0.75 + random() * 0.4, dirt: 0.2, wear: 0.1 });
   return kit.paint(g, { wear: 1, where: (p, [, , nz]) => (Math.abs(nz) > 0.2 && Math.abs(nz) < 0.93 ? Math.max(0, kit.noise(p[0] * 7, p[1] * 7, p[2] * 7) * 2.2 - 0.4) : 0) });
 }
 /** Umriss eines Keilsteins zwischen zwei Radien und zwei Winkeln, Mitte des Bogens in der Höhe `spring` */

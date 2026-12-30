@@ -7,7 +7,7 @@ import { plate } from "../werkstatt-huelle/timber.ts";
 import { archOver, GROOVE, HOLES, type Hole, JAMB, MOUTHS, type Side, STAND, STEPS, WIDER } from "./measures.ts";
 
 /** So tief hinter der Wand beginnt die Schwärze, und dort ist sie ganz */
-const FADE = [0.3, 1.5] as const, clamp = (v: number) => Math.max(0, Math.min(1, v));
+const FADE = [0.3, 1.5] as const, /** Grund der Tunnel: gemaltes Schwarz, kein Licht macht es bläulich */ NIGHT = "#020102", clamp = (v: number) => Math.max(0, Math.min(1, v));
 type Tube = { /** Weiter als die Öffnung */ grow: number; /** Unterkante der Wände */ floor: number; from: number; to: number; /** Anstieg der Decke je Meter Tiefe */ slope?: number; rille?: boolean };
 
 /** Querschnitt von links unten über den Bogen nach rechts unten, auf Handhöhe mit der Rille */
@@ -53,7 +53,7 @@ function behind(kit: Kit, side: Side, hole: Hole, nr: number): Behind {
   const slab = (x: number, w: number, z0: number, z1: number) => darker(kit, kit.paint(kit.place(block(w - 0.006, z1 - z0 - 0.006, 0.05, 0.008), { at: [x, -0.05 + random() * 0.002, (z0 + z1) / 2], rotate: [-90, 0, 0] }), { tone: -0.7 + random() * 0.3, wear: 0.7 }), 0.9);
   const threshold = [-1, 1].map((s) => slab((s * wide) / 2, wide, -JAMB - 0.03, 0)), rest = mouth || stair ? [] : [-1, 0, 1].flatMap((i) => [slab(i * wide * 0.667, wide * 0.667, -0.65, -JAMB - 0.03), slab(i * wide * 0.667, wide * 0.667, -hole.deep, -0.65)]);
   const pit = mouth ? [kit.place(plate(kit, 2 * wide, hole.deep), { at: [0, floor + 0.01, -hole.deep / 2], rotate: [-90, 0, 0] }), kit.place(plate(kit, 2 * wide, MOUTHS.pit), { at: [0, -MOUTHS.pit / 2 - 0.045, -JAMB - 0.028], rotate: [0, 180, 0] })] : [];
-  return { bricks: [put(darker(kit, walls))], stones: [...threshold, ...rest, ...(stair ? stairs(kit, 0, hole.half) : [])].map(put), black: [end, ...pit].map((g) => put(kit.paint(g, { tone: -1, dirt: 1 }))) };
+  return { bricks: [put(darker(kit, walls))], stones: [...threshold, ...rest, ...(stair ? stairs(kit, 0, hole.half) : [])].map(put), black: [end, ...pit].map((g) => put(kit.paintColor(g, NIGHT))) };
 }
 export function hollows(kit: Kit): Behind {
   const all = (["back", "left", "right"] as const).flatMap((side) => HOLES[side].map((hole, i) => behind(kit, side, hole, i)));

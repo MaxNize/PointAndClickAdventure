@@ -112,6 +112,16 @@
       "bakedOnly": true,
       "radius": 1.4
     },
+    "vorlicht": {
+      "type": "sun",
+      "role": "schatten",
+      "position": [4.5, 5.2, 14],
+      "target": [4.5, 0.8, 0],
+      "color": "#8c94c8",
+      "intensity": 1.8,
+      "bake": "none",
+      "roomOnly": true
+    },
     "saum-a": {
       "type": "sun",
       "role": "schatten",

@@ -60,7 +60,10 @@ test("FA-E-32: Rille, Boden und Mondlicht sind klickbar, das Mondlicht ohne eige
   assert.equal(meshes(moon).length, 0);
 });
 
-test("FA-E-34: Die Fackel im Keller hat weder Flamme noch Glut, kein Einbau leuchtet", () => {
-  node(torch, "part:k3-fackel-keller");
-  for (const model of [torch, left, right, pails, small]) assert.deepEqual(materials(model).filter((name) => name.startsWith("leuchten-")), []);
+test("FA-E-34: An der Fackel im Keller leuchtet nur die Flamme, ein eigenes Teil, und kein Einbau leuchtet", () => {
+  const bright = (model: Object3D) => materials(model).filter((name) => name.startsWith("leuchten-"));
+  assert.deepEqual(bright(node(torch, "part:k3-fackel-keller")), []);
+  assert.equal(bright(node(torch, "part:k3-fackel-flamme")).length, bright(torch).length);
+  assert.ok(bright(torch).length > 0);
+  for (const model of [left, right, pails, small]) assert.deepEqual(bright(model), []);
 });
