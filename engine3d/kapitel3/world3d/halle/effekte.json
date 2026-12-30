@@ -41,7 +41,7 @@
     "nacht": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } },
     "klang-nacht": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } },
     "nacht-luft": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } },
-    "sockellampe": { "when": { "flag": "k3.abschied" } },
+    "sockellampe": { "when": { "all": [{ "not": { "flag": "rettung.regina" } }, { "flag": "k3.abschied" }] } },
     "schwellenglut": { "when": { "flag": "k3.w1.glut" } }
   },
   "signals": {

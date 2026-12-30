@@ -41,7 +41,7 @@ Das Treffen an der Statue ändert nur Licht, Belichtung und Kontrast, je in 900 
 
 Die Halle bekommt dort weder eigene Lampen noch gebackenes Licht. Kapitel 3 schaltet um, was Kapitel 2 mitbringt, `src/world/halleKapitel3.test.ts` prüft es:
 
-- **Unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale)** stehen `tag`, `abend`, `nacht` und `nacht-luft`, dazu `abend-flammen` und `klang-abend` mit der Bedingung von `abend` und `klang-nacht` mit der von `nacht`. Wer eines ändert, ändert alle. `sockellampe` und `schwellenglut` folgen je einem Flag.
+- **Unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale)** stehen `tag`, `abend`, `nacht` und `nacht-luft`, dazu `abend-flammen` und `klang-abend` mit der Bedingung von `abend` und `klang-nacht` mit der von `nacht`. Wer eines ändert, ändert alle. `schwellenglut` folgt einem Flag, `sockellampe` hat dieselbe Bedingung wie das Raumteil `k3-lampe`: ohne Lampe kein Schein.
 - **Unter `inheritedParts`** steht die Kellertür. Sie ist offen, wenn der Klicktext es sagt oder ein Mitschüler sie geöffnet hat, sonst zu. Den Spalt gibt es nicht mehr.
 
 ## Klang

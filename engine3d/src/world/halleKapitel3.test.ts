@@ -45,4 +45,6 @@ test("FA-E-55: Wind und Lampe der Halle klingen in Kapitel 3 zur selben Zeit wie
 test("FA-E-34: Sockellampe und Schwellenglut leuchten in Kapitel 3 mit ihrem Flag und sonst nicht", () => {
   const level = (light: string, ...flags: string[]) => { const drives = createRoomDrives(world, room); drives.sync({ flags: new Set([...begun(2, 3), ...flags]), inventory: new Map() }, { snap: true }); drives.update(0); return drives.lightLevel(light); };
   for (const [light, flag] of [["sockellampe", "k3.abschied"], ["schwellenglut", "k3.w1.glut"]] as const) { assert.equal(level(light), 0, light); assert.equal(level(light, flag), 1, light); }
+  // Ohne Lampe auf dem Sockel auch kein Schein: dieselbe Bedingung wie das Raumteil `k3-lampe`
+  assert.equal(level("sockellampe", "k3.abschied", "rettung.regina"), 0);
 });
