@@ -3,32 +3,16 @@
   "passages": { "halle": { "how": "blende", "ms": 900 }, "rampe": { "how": "schnitt" } },
   "assets": [
     {
-      "id": "korridor-fackel",
-      "at": [1794, 90],
-      "elevation": 1.5,
-      "grey": [
-        {
-          "box": [0.12, 0.5, 0.12],
-          "at": [0, 0.25, 0],
-          "hotspot": "hotspot-fackel",
-          "part": "k3-fackel",
-          "color": "#ff9a3c"
-        }
-      ]
+      "id": "wandfackel",
+      "at": [1794, 72],
+      "elevation": 0.84,
+      "grey": [{ "box": [0.22, 0.68, 0.22], "at": [0, 0.34, 0.15], "hotspot": "hotspot-fackel", "part": "k3-fackel", "color": "#ff9a3c" }]
     },
     {
       "id": "korridor-karte",
-      "at": [2188, 80],
-      "elevation": 1.35,
-      "grey": [
-        {
-          "box": [0.4, 0.3, 0.03],
-          "at": [0, 0.15, 0],
-          "hotspot": "hotspot-karte",
-          "part": "k3-nacht",
-          "color": "#d9c9a0"
-        }
-      ]
+      "at": [2188, 74],
+      "elevation": 1.0,
+      "grey": [{ "box": [0.26, 0.37, 0.03], "at": [0, 0.185, 0.015], "hotspot": "hotspot-karte", "part": "k3-nacht", "color": "#d9c9a0" }]
     },
     {
       "id": "korridor-nische",
@@ -100,8 +84,14 @@
     "hotspot-eimer": { "node": "hotspot:hotspot-eimer" }
   },
   "parts": {
-    "k3-fackel": { "drives": [{ "do": "show", "node": "part:k3-fackel" }] },
-    "k3-nacht": { "drives": [{ "do": "show", "node": "part:k3-nacht" }] },
+    "k3-fackel": {
+      "drives": [
+        { "do": "show", "node": "part:wandfackel" },
+        { "do": "show", "node": "part:wandfackel-flamme" },
+        { "do": "clip", "asset": "wandfackel", "clip": "flackern", "mode": "loop" }
+      ]
+    },
+    "k3-nacht": { "drives": [{ "do": "show", "node": "part:k3-nacht" }, { "do": "show", "node": "part:korridor-karte" }] },
     "k3-fenster-offen": { "drives": [{ "do": "show", "node": "part:k3-fenster-offen" }] }
   }
 }
