@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 560, "y": 330, "facing": "left" },
+    "flags": [
+      "k2.r09.geloest",
+      "k2.r10.befragt",
+      "k2.verdaechtige",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "vorlesung.vorbei",
+      "zeit.s4w15"
+    ],
+    "inventory": [{ "item": "notizbuch-bruder", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "interact", "target": "hotspot-mantel-2", "verb": "look" },
+    { "do": "choose", "option": "hier" },
+    { "do": "interact", "target": "hotspot-mantel-7", "verb": "look" },
+    { "do": "choose", "option": "hier" },
+    { "do": "interact", "target": "hotspot-mantel-6", "verb": "look" },
+    { "do": "choose", "option": "hier" },
+    { "do": "interact", "target": "hotspot-mantel-3", "verb": "look" },
+    { "do": "choose", "option": "hier" },
+    { "do": "exit", "target": "hotspot-bogengang" },
+    { "do": "interact", "target": "hotspot-mantel-4", "verb": "look" },
+    { "do": "choose", "option": "hier" },
+    { "do": "interact", "target": "fabula-membrana-bibliothekarin", "verb": "look" },
+    { "do": "exit", "target": "hotspot-bogengang" }
+  ],
+  "expect": {
+    "flags": ["k2.r10.geloest", "zeit.s4w17", "k2.r10.daneben-2"],
+    "without": [
+      "k2.r10.hier",
+      "k2.splitter.jetzt",
+      "round.r10-heimweg.at.fabula-membrana-bibliothekarin.vorn",
+      "k2.r10.splitter"
+    ],
+    "items": ["splitter"]
+  }
+}

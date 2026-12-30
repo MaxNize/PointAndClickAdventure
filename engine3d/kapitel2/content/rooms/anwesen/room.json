@@ -99,6 +99,7 @@
       "y": 800,
       "facing": "left",
       "rest": "kopfende",
+      "visibleIf": { "flag": "zeit.s3w20" },
       "walkTo": { "x": 1640, "y": 985 },
       "verbs": {
         "look": [{ "type": "say", "text": "Marmor. Sie sitzt am Kopfende und lächelt." }],
@@ -181,7 +182,7 @@
       "facing": "right",
       "rest": "fussende",
       "walkTo": { "x": 720, "y": 985 },
-      "visibleIf": { "not": { "flag": "k2.anwesen.gutta-auf" } },
+      "visibleIf": { "all": [{ "flag": "zeit.s3w20" }, { "not": { "flag": "k2.anwesen.gutta-auf" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Professor Gutta. Er steht wie auf einem Bild." }],
         "talk": [
@@ -198,6 +199,7 @@
       "x": 900,
       "y": 480,
       "facing": "front",
+      "visibleIf": { "all": [{ "flag": "zeit.s3w20" }, { "flag": "k2.anwesen.fahrt" }] },
       "walkTo": { "x": 900, "y": 545 },
       "verbs": {
         "look": [{ "type": "say", "text": "Ordo Cera. Er steht einen halben Schritt hinter allen." }],

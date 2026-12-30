@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "halle",
+    "player": { "x": 2450, "y": 1250, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "k2.r04.geloest",
+      "k2.r05.geloest",
+      "k2.r06.begonnen",
+      "tag.abend",
+      "zeit.s4w6"
+    ],
+    "inventory": [{ "item": "lagernotiz", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-professorenzimmer" },
+    { "do": "useItem", "item": "lagernotiz", "target": "domus-lignum-hausmeister" },
+    { "do": "interact", "target": "hotspot-keil", "verb": "take" },
+    { "do": "exit", "target": "hotspot-tuer-lehrgang" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "craft", "recipe": "tarnlack" },
+    { "do": "combine", "a": "tarnlack", "b": "holzkeil" },
+    { "do": "interact", "target": "hotspot-kellertuer", "verb": "use" },
+    { "do": "interact", "target": "hotspot-hahn", "verb": "use" },
+    { "do": "interact", "target": "domus-lignum-hausmeister", "verb": "talk" },
+    { "do": "interact", "target": "domus-lignum-hausmeister", "verb": "talk" },
+    { "do": "interact", "target": "hotspot-bueste", "verb": "use" },
+    { "do": "interact", "target": "hotspot-eimer", "verb": "use" },
+    { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
+    { "do": "choose", "option": "warten" },
+    { "do": "choose", "option": "abend" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-tuer-professorenzimmer" },
+    { "do": "interact", "target": "hotspot-keil", "verb": "take" },
+    { "do": "exit", "target": "hotspot-tuer-lehrgang" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "craft", "recipe": "tarnlack" },
+    { "do": "combine", "a": "tarnlack", "b": "holzkeil" },
+    { "do": "interact", "target": "hotspot-kellertuer", "verb": "use" },
+    { "do": "interact", "target": "hotspot-bueste", "verb": "use" },
+    { "do": "interact", "target": "hotspot-eimer", "verb": "use" },
+    { "do": "interact", "target": "hotspot-hahn", "verb": "use" },
+    { "do": "exit", "target": "hotspot-kellertuer" }
+  ],
+  "expect": {
+    "flags": ["k2.r06.geloest", "zeit.s4w7", "k2.r06.eigen", "k2.r06.misslungen"],
+    "without": ["k2.r06.runde", "k2.r06.schwarz", "k2.splitter.jetzt", "round.r06-runde.over"]
+  }
+}

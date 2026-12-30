@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-entdeckt",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r05.entdeckt-2" },
+      "then": [
+        { "type": "say", "text": "Jede Nacht einer von der Akademie.", "speaker": "zweite-wache-am-incendium" }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r05.entdeckt-1" },
+          "then": [{ "type": "say", "text": "Du schon wieder. Zurück ins Bett.", "speaker": "wache-am-incendium" }],
+          "else": [
+            {
+              "type": "say",
+              "text": "Halt! Hier ist nachts niemand. Auch du nicht. Zurück.",
+              "speaker": "wache-am-incendium"
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "startCutscene", "cutscene": "r05-zurueck" }
+  ]
+}

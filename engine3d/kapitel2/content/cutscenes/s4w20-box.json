@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w20-box",
+  "steps": [
+    { "type": "say", "text": "Heute sagt mir niemand mehr, was ich zu tun habe." },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "Ein Brief. Mutters Schrift. Unten noch eine, die ich vom Einkaufszettel kenne." },
+    { "type": "addItem", "item": "brief-der-eltern" },
+    { "type": "openBook", "book": "brief-der-eltern" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Ich lese ihn noch einmal. Es steht immer noch da." },
+    { "type": "wait", "ms": 2200 },
+    { "type": "say", "text": "„Hast du alles?“" },
+    { "type": "wait", "ms": 1400 },
+    { "type": "say", "text": "Schritte im Gang. Sie bleiben vor der Tür stehen." },
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k2.w20.box" },
+    { "type": "say", "text": "Papier schiebt sich unter der Tür durch." }
+  ]
+}

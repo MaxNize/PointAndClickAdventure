@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w1-gutta",
+  "steps": [
+    { "type": "walkTo", "x": 1760, "y": 430, "character": "cognitio-gutta-professor" },
+    {
+      "type": "say",
+      "text": "Professor! Sie kannten ihn doch. Stimmt es, dass er heilig geworden ist?",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "face", "facing": "back", "character": "cognitio-gutta-professor" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Ich kam zu spät.", "speaker": "cognitio-gutta-professor" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "Zur Enthüllung, meine ich. Schön. Sehr … golden.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "walkTo", "x": 2560, "y": 1100, "character": "cognitio-gutta-professor" },
+    { "type": "setFlag", "flag": "k2.halle.gutta" },
+    { "type": "say", "text": "Er hat gar nichts notiert." },
+    { "type": "startCutscene", "cutscene": "s4w1-schluss" }
+  ]
+}

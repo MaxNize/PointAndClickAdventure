@@ -10,7 +10,25 @@
   "spawns": { "start": { "x": 320, "y": 860, "facing": "right" } },
   "parts": {
     "hefte": { "visibleIf": { "flag": "k3.r01.geloest" } },
-    "licht": { "visibleIf": { "flag": "zeit.s5ferien" } }
+    "licht": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } },
+    "schlamm-voll": { "visibleIf": { "not": { "any": [{ "flag": "k3.r01.kupfer" }, { "flag": "k3.r01.geloest" }] } } },
+    "schlamm-hoch": {
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r01.kupfer" },
+          { "not": { "any": [{ "flag": "k3.r01.zinn" }, { "flag": "k3.r01.geloest" }] } }
+        ]
+      }
+    },
+    "schlamm-halb": {
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r01.zinn" },
+          { "not": { "any": [{ "flag": "k3.r01.blei" }, { "flag": "k3.r01.geloest" }] } }
+        ]
+      }
+    },
+    "schlamm-tief": { "visibleIf": { "all": [{ "flag": "k3.r01.blei" }, { "not": { "flag": "k3.r01.geloest" } }] } }
   },
   "onEnter": [
     {
@@ -20,6 +38,11 @@
         { "type": "setFlag", "flag": "k3.gespraech.betreten" },
         { "type": "say", "text": "Die letzte Tür. Diesmal kommt Licht darunter durch." }
       ]
+    },
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.begonnen" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "s6w2-beginn" }]
     }
   ],
   "hotspots": {
@@ -28,7 +51,30 @@
       "walkTo": { "x": 800, "y": 560 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "Ein Becken voll Schlamm. Grau, glatt, und er riecht nach nichts." }],
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.geloest" },
+                "then": [{ "type": "say", "text": "Leer." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r01.licht" },
+                    "then": [
+                      { "type": "say", "text": "Unter dem Schlamm ist etwas Eckiges. Er hat seine Notizen ertränkt." }
+                    ],
+                    "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+                  }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ein Becken voll Schlamm. Grau, glatt, und er riecht nach nichts." }]
+          }
+        ],
         "use": [
           {
             "type": "if",
@@ -42,41 +88,110 @@
                 "cond": { "flag": "k3.r01.geloest" },
                 "then": [{ "type": "say", "text": "Leer." }],
                 "else": [
-                  { "type": "startDialog", "dialog": "k3-raetsel-r01" },
                   {
                     "type": "if",
-                    "cond": { "flag": "k3.r01.geloest" },
+                    "cond": { "flag": "k3.r01.licht" },
                     "then": [
                       {
                         "type": "if",
-                        "cond": { "flag": "k3.splitter.jetzt" },
+                        "cond": { "not": { "flag": "k3.r01.beruehrt" } },
                         "then": [
-                          { "type": "clearFlag", "flag": "k3.splitter.jetzt" },
-                          { "type": "startCutscene", "cutscene": "k3-splitter-nehmen" },
-                          { "type": "startCutscene", "cutscene": "stufen" }
+                          { "type": "setFlag", "flag": "k3.r01.beruehrt" },
+                          { "type": "say", "text": "Es ist warm. Und es hält meine Hand einen Moment zu lang fest." }
                         ]
                       },
-                      { "type": "say", "text": "Unten liegt ein Heft. Und noch eins." }
-                    ]
+                      { "type": "startCutscene", "cutscene": "s6w2-stimme" }
+                    ],
+                    "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
                   }
                 ]
               }
             ]
           }
         ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.geloest" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-splitter" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
       }
     },
     "hotspot-hefte": {
       "name": "Hefte",
-      "walkTo": { "x": 1080, "y": 560 },
-      "facing": "back",
+      "walkTo": { "x": 1060, "y": 540 },
+      "facing": "left",
       "visibleIf": { "flag": "k3.r01.geloest" },
       "verbs": {
-        "look": [{ "type": "say", "text": "Papier und Schlamm. Das gehört nicht zusammen." }],
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.sauber" },
+            "then": [{ "type": "say", "text": "Seine Schrift, kleiner als sonst." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "k3.r01.beruehrt" }, { "not": { "flag": "k3.r01.liegen" } }] },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.r01.liegen" },
+                  { "type": "say", "text": "„Lass es liegen. Wir brauchen das nicht.“" }
+                ]
+              },
+              { "type": "say", "text": "Papier und Schlamm. Das gehört nicht zusammen." }
+            ]
+          }
+        ],
         "use": [
-          { "type": "openBook", "book": "k3-hefte" },
-          { "type": "setFlag", "flag": "k3.notizen" },
-          { "type": "say", "text": "Zu ihm gehe ich damit nicht. Ich weiß, zu wem." }
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.sauber" },
+            "then": [
+              { "type": "openBook", "book": "k3-hefte" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k3.notizen" } },
+                "then": [{ "type": "startCutscene", "cutscene": "s6w2-danach" }]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Papier und Schlamm. Das gehört nicht zusammen." }]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.sauber" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [
+              { "type": "removeItem", "item": "klaerwasser" },
+              { "type": "setFlag", "flag": "k3.r01.sauber" },
+              {
+                "type": "say",
+                "text": "Der Schlamm läuft von den Seiten. Darunter ist seine Schrift, kleiner als sonst."
+              }
+            ]
+          }
+        ],
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
         ]
       }
     },
@@ -97,7 +212,24 @@
                 "speaker": "cognitio-gutta-professor"
               }
             ],
-            "else": [{ "type": "say", "text": "Ein Glas, so hoch wie ein Mensch. Es ist leer." }]
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.licht" },
+                "then": [{ "type": "say", "text": "Im Glas steht jemand. … Ich. Ich spiegele mich." }],
+                "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
           }
         ]
       }
@@ -112,7 +244,29 @@
             "type": "if",
             "cond": { "flag": "zeit.s5ferien" },
             "then": [{ "type": "say", "text": "Gläser mit Namen. Er hat sie umgedreht, bevor ich kam. Fast alle." }],
-            "else": [{ "type": "say", "text": "Gläser mit Namen. Fast alle sind umgedreht." }]
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.licht" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Zwischen den Büchern fehlen seine Hefte. Alle. Auf dem Boden sind Tropfen."
+                  }
+                ],
+                "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
           }
         ]
       }
@@ -138,6 +292,7 @@
                 "type": "if",
                 "cond": { "all": [{ "flag": "zeit.s6w2" }, { "flag": "k3.notizen" }] },
                 "then": [
+                  { "type": "say", "text": "Das Becken bekomme ich nicht wieder voll. Er wird es sehen." },
                   { "type": "startCutscene", "cutscene": "zeit-s6w4" },
                   {
                     "type": "if",
@@ -157,7 +312,7 @@
                         "speaker": "cognitio-gutta-professor"
                       }
                     ],
-                    "else": [{ "type": "say", "text": "Erst das andere." }]
+                    "else": [{ "type": "say", "text": "Noch nicht. Die Vorlesung geht bis zwölf." }]
                   }
                 ]
               }
@@ -171,7 +326,24 @@
             "type": "if",
             "cond": { "flag": "zeit.s5ferien" },
             "then": [{ "type": "say", "text": "Dahinter übt keiner mehr „Guten Morgen“. Heute nicht." }],
-            "else": [{ "type": "say", "text": "Zurück in den Gang." }]
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.notizen" },
+                "then": [{ "type": "say", "text": "Zurück in den Gang." }],
+                "else": [{ "type": "say", "text": "Noch nicht. Die Vorlesung geht bis zwölf." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
           }
         ]
       }
@@ -189,17 +361,687 @@
       "name": "Lampe",
       "walkTo": { "x": 1200, "y": 780 },
       "facing": "back",
-      "visibleIf": { "flag": "zeit.s5ferien" },
+      "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
       "verbs": {
-        "look": [{ "type": "say", "text": "Eine einzige Lampe. Was man davorhält, wird an der Wand sehr groß." }]
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Eine einzige Lampe. Was man davorhält, wird an der Wand sehr groß." }],
+            "else": [{ "type": "say", "text": "Kalt. Er war heute noch nicht hier." }]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
       }
     },
     "hotspot-tasse": {
       "name": "Tasse",
       "walkTo": { "x": 1380, "y": 620 },
       "facing": "back",
-      "visibleIf": { "flag": "zeit.s5ferien" },
-      "verbs": { "look": [{ "type": "say", "text": "Eine Tasse. „Bester Professor.“ Es ist seine eigene Schrift." }] }
+      "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Eine Tasse. „Bester Professor.“ Es ist seine eigene Schrift." }],
+            "else": [{ "type": "say", "text": "„Bester Professor.“ Die Tasse ist gespült. Das passt nicht zu ihm." }]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-tropfen": {
+      "name": "Tropfen",
+      "walkTo": { "x": 400, "y": 400 },
+      "facing": "right",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [{ "type": "say", "text": "Schlamm. Die Spur geht zum Becken, nicht davon weg." }],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-zettel": {
+      "name": "Zettel",
+      "walkTo": { "x": 560, "y": 260 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [
+              { "type": "openBook", "book": "k3-zettel" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k3.r01.zettel" } },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.r01.zettel" },
+                  { "type": "say", "text": "Er schreibt sich so etwas auf. Und unterstreicht es. Siebenfach." }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-glaeser": {
+      "name": "Gläser",
+      "walkTo": { "x": 420, "y": 260 },
+      "facing": "back",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [{ "type": "say", "text": "Die Gläser mit den Namen. Diesmal drehe ich keins um." }],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-silber": {
+      "name": "Silber",
+      "walkTo": { "x": 560, "y": 540 },
+      "facing": "right",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [
+              { "type": "say", "text": "Das Rohr macht einen Bogen und kommt wieder zurück. Ins Becken." },
+              { "type": "setFlag", "flag": "k3.r01.gesehen-silber" },
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    {
+                      "all": [
+                        { "flag": "k3.r01.gesehen-kupfer" },
+                        { "flag": "k3.r01.gesehen-zinn" },
+                        { "flag": "k3.r01.gesehen-blei" },
+                        { "flag": "k3.r01.gesehen-eisen" },
+                        { "flag": "k3.r01.gesehen-silber" },
+                        { "flag": "k3.r01.gesehen-messing" }
+                      ]
+                    },
+                    { "not": { "flag": "k3.r01.alle" } }
+                  ]
+                },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.r01.alle" },
+                  { "type": "say", "text": "Kupfer, Zinn, Blei, Eisen, Silber, Messing. Nicht jeder führt hinaus." }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.geloest" },
+            "then": [{ "type": "say", "text": "Der ist schon offen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.licht" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "all": [
+                        { "flag": "k3.r01.beruehrt" },
+                        { "flag": "k3.r01.zinn" },
+                        { "not": { "flag": "k3.r01.blei" } }
+                      ]
+                    },
+                    "then": [{ "type": "setFlag", "flag": "k3.r01.gefolgt" }]
+                  },
+                  { "type": "say", "text": "Das Rohr macht seinen Bogen. Alles kommt zurück." },
+                  { "type": "startCutscene", "cutscene": "s6w2-fehler" }
+                ],
+                "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.geloest" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-splitter" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-zinn": {
+      "name": "Zinn",
+      "walkTo": { "x": 560, "y": 540 },
+      "facing": "right",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [
+              { "type": "say", "text": "Am Rohr klebt frischer Schlamm. Hier ist neulich etwas abgelaufen." },
+              { "type": "setFlag", "flag": "k3.r01.gesehen-zinn" },
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    {
+                      "all": [
+                        { "flag": "k3.r01.gesehen-kupfer" },
+                        { "flag": "k3.r01.gesehen-zinn" },
+                        { "flag": "k3.r01.gesehen-blei" },
+                        { "flag": "k3.r01.gesehen-eisen" },
+                        { "flag": "k3.r01.gesehen-silber" },
+                        { "flag": "k3.r01.gesehen-messing" }
+                      ]
+                    },
+                    { "not": { "flag": "k3.r01.alle" } }
+                  ]
+                },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.r01.alle" },
+                  { "type": "say", "text": "Kupfer, Zinn, Blei, Eisen, Silber, Messing. Nicht jeder führt hinaus." }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.geloest" },
+            "then": [{ "type": "say", "text": "Der ist schon offen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.licht" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r01.zinn" },
+                    "then": [{ "type": "say", "text": "Der ist schon offen." }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k3.r01.kupfer" },
+                        "then": [
+                          { "type": "setFlag", "flag": "k3.r01.zinn" },
+                          { "type": "say", "text": "Zinn. Er sinkt weiter. Eine Ecke Papier kommt heraus." },
+                          {
+                            "type": "if",
+                            "cond": { "all": [{ "flag": "k3.r01.stimme-1" }, { "flag": "k3.r01.stimme-2" }] },
+                            "then": [
+                              {
+                                "type": "if",
+                                "cond": { "not": { "flag": "k3.r01.zweimal" } },
+                                "then": [
+                                  { "type": "setFlag", "flag": "k3.r01.zweimal" },
+                                  { "type": "say", "text": "Zweimal richtig. Es kennt sich hier aus." }
+                                ]
+                              }
+                            ]
+                          },
+                          { "type": "startCutscene", "cutscene": "s6w2-stimme" }
+                        ],
+                        "else": [
+                          { "type": "say", "text": "Es schluckt, dann steigt es wieder." },
+                          { "type": "startCutscene", "cutscene": "s6w2-fehler" }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.geloest" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-splitter" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-messing": {
+      "name": "Messing",
+      "walkTo": { "x": 560, "y": 540 },
+      "facing": "right",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [
+              { "type": "say", "text": "Staub, so dick wie Filz. Den hat noch nie jemand angefasst." },
+              { "type": "setFlag", "flag": "k3.r01.gesehen-messing" },
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    {
+                      "all": [
+                        { "flag": "k3.r01.gesehen-kupfer" },
+                        { "flag": "k3.r01.gesehen-zinn" },
+                        { "flag": "k3.r01.gesehen-blei" },
+                        { "flag": "k3.r01.gesehen-eisen" },
+                        { "flag": "k3.r01.gesehen-silber" },
+                        { "flag": "k3.r01.gesehen-messing" }
+                      ]
+                    },
+                    { "not": { "flag": "k3.r01.alle" } }
+                  ]
+                },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.r01.alle" },
+                  { "type": "say", "text": "Kupfer, Zinn, Blei, Eisen, Silber, Messing. Nicht jeder führt hinaus." }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.geloest" },
+            "then": [{ "type": "say", "text": "Der ist schon offen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.licht" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "k3.r01.beruehrt" }, { "flag": "k3.r01.blei" }] },
+                    "then": [{ "type": "setFlag", "flag": "k3.r01.gefolgt" }]
+                  },
+                  {
+                    "type": "say",
+                    "text": "Der Griff bricht den Staub auf. Dahinter staut es sich, und das Becken läuft voll."
+                  },
+                  { "type": "startCutscene", "cutscene": "s6w2-fehler" }
+                ],
+                "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.geloest" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-splitter" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-kupfer": {
+      "name": "Kupfer",
+      "walkTo": { "x": 1040, "y": 540 },
+      "facing": "left",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [
+              { "type": "say", "text": "Der Griff ist blank gerieben. Den dreht er oft, und den zuerst." },
+              { "type": "setFlag", "flag": "k3.r01.gesehen-kupfer" },
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    {
+                      "all": [
+                        { "flag": "k3.r01.gesehen-kupfer" },
+                        { "flag": "k3.r01.gesehen-zinn" },
+                        { "flag": "k3.r01.gesehen-blei" },
+                        { "flag": "k3.r01.gesehen-eisen" },
+                        { "flag": "k3.r01.gesehen-silber" },
+                        { "flag": "k3.r01.gesehen-messing" }
+                      ]
+                    },
+                    { "not": { "flag": "k3.r01.alle" } }
+                  ]
+                },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.r01.alle" },
+                  { "type": "say", "text": "Kupfer, Zinn, Blei, Eisen, Silber, Messing. Nicht jeder führt hinaus." }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.geloest" },
+            "then": [{ "type": "say", "text": "Der ist schon offen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.licht" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r01.kupfer" },
+                    "then": [{ "type": "say", "text": "Der ist schon offen." }],
+                    "else": [
+                      { "type": "setFlag", "flag": "k3.r01.kupfer" },
+                      { "type": "say", "text": "Kupfer. Der Schlamm sinkt eine Handbreit." },
+                      { "type": "startCutscene", "cutscene": "s6w2-stimme" }
+                    ]
+                  }
+                ],
+                "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.geloest" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-splitter" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-eisen": {
+      "name": "Eisen",
+      "walkTo": { "x": 1040, "y": 540 },
+      "facing": "left",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [
+              { "type": "say", "text": "Ich klopfe. Es klingt hohl. Da ist ein langes Stück Nichts dahinter." },
+              { "type": "setFlag", "flag": "k3.r01.gesehen-eisen" },
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    {
+                      "all": [
+                        { "flag": "k3.r01.gesehen-kupfer" },
+                        { "flag": "k3.r01.gesehen-zinn" },
+                        { "flag": "k3.r01.gesehen-blei" },
+                        { "flag": "k3.r01.gesehen-eisen" },
+                        { "flag": "k3.r01.gesehen-silber" },
+                        { "flag": "k3.r01.gesehen-messing" }
+                      ]
+                    },
+                    { "not": { "flag": "k3.r01.alle" } }
+                  ]
+                },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.r01.alle" },
+                  { "type": "say", "text": "Kupfer, Zinn, Blei, Eisen, Silber, Messing. Nicht jeder führt hinaus." }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.geloest" },
+            "then": [{ "type": "say", "text": "Der ist schon offen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.licht" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r01.blei" },
+                    "then": [{ "type": "startCutscene", "cutscene": "s6w2-leer" }],
+                    "else": [
+                      { "type": "say", "text": "Es schluckt, dann steigt es wieder." },
+                      { "type": "startCutscene", "cutscene": "s6w2-fehler" }
+                    ]
+                  }
+                ],
+                "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.geloest" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-splitter" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-blei": {
+      "name": "Blei",
+      "walkTo": { "x": 1040, "y": 540 },
+      "facing": "left",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.licht" },
+            "then": [
+              { "type": "say", "text": "Blei. Schwer, stumpf, ohne Kratzer. Allein sagt mir das nichts." },
+              { "type": "setFlag", "flag": "k3.r01.gesehen-blei" },
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    {
+                      "all": [
+                        { "flag": "k3.r01.gesehen-kupfer" },
+                        { "flag": "k3.r01.gesehen-zinn" },
+                        { "flag": "k3.r01.gesehen-blei" },
+                        { "flag": "k3.r01.gesehen-eisen" },
+                        { "flag": "k3.r01.gesehen-silber" },
+                        { "flag": "k3.r01.gesehen-messing" }
+                      ]
+                    },
+                    { "not": { "flag": "k3.r01.alle" } }
+                  ]
+                },
+                "then": [
+                  { "type": "setFlag", "flag": "k3.r01.alle" },
+                  { "type": "say", "text": "Kupfer, Zinn, Blei, Eisen, Silber, Messing. Nicht jeder führt hinaus." }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r01.geloest" },
+            "then": [{ "type": "say", "text": "Der ist schon offen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r01.licht" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r01.blei" },
+                    "then": [{ "type": "say", "text": "Der ist schon offen." }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k3.r01.zinn" },
+                        "then": [
+                          { "type": "setFlag", "flag": "k3.r01.blei" },
+                          { "type": "say", "text": "Blei. Es gurgelt lange. Das klingt beleidigt." },
+                          { "type": "startCutscene", "cutscene": "s6w2-stimme" }
+                        ],
+                        "else": [
+                          { "type": "say", "text": "Es schluckt, dann steigt es wieder." },
+                          { "type": "startCutscene", "cutscene": "s6w2-fehler" }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "else": [{ "type": "say", "text": "Ich taste hier nichts an, was ich nicht sehe." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s6w2" },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-licht" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.r01.geloest" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "s6w2-splitter" }],
+            "else": [{ "type": "say", "text": "Das hilft hier nicht." }]
+          }
+        ]
+      }
     }
   },
   "characters": [

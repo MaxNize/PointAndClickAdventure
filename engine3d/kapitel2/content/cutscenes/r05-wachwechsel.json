@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-wachwechsel",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r05.begonnen" },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "Ich warte hier. Zwei hört man doppelt.", "speaker": "regina-aurum-zimmerpartnerin" },
+    {
+      "type": "say",
+      "text": "„Wenn sie glauben, allein zu sein.“ Also sei niemand.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Das haben wir im Herbst gelernt." },
+    { "type": "walkTo", "x": 1120, "y": 440, "character": "zweite-wache-am-incendium" },
+    { "type": "say", "text": "Der Bauer fand das Feuer?", "speaker": "wache-am-incendium" },
+    { "type": "say", "text": "Das Feuer fand sein Feld.", "speaker": "zweite-wache-am-incendium" },
+    { "type": "say", "text": "Vier Fackeln, keiner da. Gute Nacht.", "speaker": "wache-am-incendium" },
+    { "type": "walkTo", "x": 2300, "y": 440, "character": "zweite-wache-am-incendium" },
+    { "type": "face", "facing": "left", "character": "zweite-wache-am-incendium" },
+    { "type": "say", "text": "Ein Kinderlied. Das singen sie hier schon am Tag." }
+  ]
+}

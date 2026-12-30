@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w2-stimme",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "k3.r01.beruehrt" }, { "not": { "flag": "k3.r01.geloest" } }] },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r01.blei" },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r01.stimme-4" },
+            { "type": "say", "text": "„Messing. Dann sind wir fertig.“" }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "k3.r01.zinn" },
+              "then": [
+                { "type": "setFlag", "flag": "k3.r01.stimme-3" },
+                { "type": "say", "text": "„Silber. Wir sind fast da.“" }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "flag": "k3.r01.kupfer" },
+                  "then": [
+                    { "type": "setFlag", "flag": "k3.r01.stimme-2" },
+                    { "type": "say", "text": "„Zinn. Es gehorcht dir.“" }
+                  ],
+                  "else": [
+                    { "type": "setFlag", "flag": "k3.r01.stimme-1" },
+                    { "type": "say", "text": "„Kupfer. Es öffnet sich dir.“" }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "k3.r01.gedacht" } },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r01.gedacht" },
+            { "type": "say", "text": "Das habe ich nicht gedacht. Das wurde gedacht." }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r01.stimme-3" },
+          "then": [
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "k3.r01.wir" } },
+              "then": [{ "type": "setFlag", "flag": "k3.r01.wir" }, { "type": "say", "text": "Wir?" }]
+            }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "all": [{ "flag": "k3.r01.stimme-4" }, { "not": { "flag": "k3.r01.daneben" } }] },
+          "then": [
+            {
+              "type": "if",
+              "cond": { "not": { "flag": "k3.r01.wieder" } },
+              "then": [
+                { "type": "setFlag", "flag": "k3.r01.wieder" },
+                { "type": "say", "text": "Da ist es wieder, das kleine Wort." }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -34,7 +34,8 @@
             "then": [{ "type": "say", "text": "Er steht noch genauso gerade." }],
             "else": [{ "type": "say", "text": "Es sind jetzt zwei." }]
           }
-        ]
+        ],
+        "use": [{ "type": "say", "text": "Kalt. Gold ist immer kalt." }]
       }
     },
     "hotspot-flugblatt": {

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "erinnerung": {
+      "when": { "flag": "k2.r05.erinnerung" },
+      "drives": [{ "do": "mood", "mood": "stein-gold", "ms": 500, "offMs": 600 }]
+    },
+    "schwarz": {
+      "when": { "flag": "k2.r05.schwarz" },
+      "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 600 }]
+    }
+  }
+}

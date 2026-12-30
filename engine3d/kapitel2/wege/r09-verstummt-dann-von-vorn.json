@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "lehrgang",
+    "player": { "x": 560, "y": 330, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "k2.r08.geloest",
+      "k2.verdaechtige",
+      "k2.w13.zettel",
+      "zeit.s4w13"
+    ],
+    "inventory": [{ "item": "splitter", "count": 1 }, { "item": "zettel-fides", "count": 1 }]
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "interact", "target": "hotspot-bueste", "verb": "look" },
+    { "do": "interact", "target": "hotspot-statue", "verb": "look" },
+    { "do": "craft", "recipe": "schattentinktur" },
+    { "do": "useItem", "item": "schattentinktur", "target": "fides-stannum-neuer-freund" },
+    { "do": "interact", "target": "fides-stannum-neuer-freund", "verb": "talk" },
+    { "do": "choose", "option": "draengend" },
+    { "do": "choose", "option": "draengend" },
+    { "do": "choose", "option": "draengend" },
+    { "do": "interact", "target": "fides-stannum-neuer-freund", "verb": "talk" },
+    { "do": "choose", "option": "behutsam" },
+    { "do": "choose", "option": "behutsam" },
+    { "do": "choose", "option": "behutsam" },
+    { "do": "choose", "option": "behutsam" },
+    { "do": "exit", "target": "hotspot-treppe" }
+  ],
+  "expect": {
+    "flags": ["k2.r09.geloest", "zeit.s4w15", "k2.r09.vertrauen"],
+    "without": [
+      "k2.splitter.jetzt",
+      "k2.r09.stumm",
+      "k2.r09.dicht-1",
+      "k2.r09.dicht-2",
+      "k2.r09.hell-1",
+      "k2.r09.hell-2"
+    ]
+  }
+}

@@ -7,7 +7,7 @@ import { disc } from "./sky.ts";
 
 const glow = <T extends Object3D>(o: T, value: number): T => { o.userData.glow = value; return o; };
 /** Risse des Incendiums: Stärke. Mond: Material und Stärke. Die Sonne der Glut ist gemalt, im Silber steht keine am Himmel */
-const LIT: Record<Exclude<Hour, "tag">, { cracks: number; disc?: readonly ["leuchten-mond", number] }> = {
+const LIT: Record<Exclude<Hour, "tag" | "schwefel" | "schwefelnacht">, { cracks: number; disc?: readonly ["leuchten-mond", number] }> = {
   glut: { cracks: 1 }, abend: { cracks: 1.1, disc: ["leuchten-mond", 0.95] },
   silber: { cracks: 0.75 }, silbernacht: { cracks: 1.1, disc: ["leuchten-mond", 0.95] },
 };
