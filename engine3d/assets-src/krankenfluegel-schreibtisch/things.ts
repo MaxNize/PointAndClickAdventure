@@ -2,7 +2,7 @@
 import type { BufferGeometry } from "three";
 import { walnut } from "../kit/joinery.ts";
 import type { V2, V3 } from "../kit/solid.ts";
-import type { Goods } from "../kit/stores.ts";
+import { type Goods, put, stack } from "../kit/stores.ts";
 import type { Kit } from "../kit/types.ts";
 import { linen } from "../krankenfluegel-bett-1/bedding.ts";
 
@@ -41,6 +41,11 @@ export function spoon(kit: Kit, long = 0.17): BufferGeometry {
   const half = long / 2, cup = kit.deform(kit.lathe([[0, 0], [0.012, 0.0022], [0.018, 0.0062], [0.0187, 0.0072], [0.0172, 0.0068], [0.0112, 0.0034], [0, 0.0014]], { segments: 18, bevel: 0, crease: 50 }), (p) => { p.x = p.x * 1.36 - half + 0.024; });
   const stem = kit.tube([[-half + 0.046, 0.0066, 0], [-half + 0.066, 0.0098, 0], [0, 0.0082, 0], [half - 0.02, 0.0048, 0], [half, 0.0052, 0]], 0.0024, { radial: 7, bend: 0.02, taper: (t) => 1 + 0.9 * Math.max(0, t - 0.7) });
   return own(kit.paintWear(kit.paint(kit.merge(cup, stem), { tone: -0.15, dirt: 0.2 }), { amount: 0.7, radius: 0.004 }));
+}
+/** Schale mit Suppe und Löffel. Die `nr` gibt Farbe und Rübenstücke vor: Auf dem Wagen und am Nachttisch ist es dieselbe. */
+export function serving(kit: Kit, nr: string, turn: number, cutlery = true): Goods {
+  const shell = enamel(kit, vessel(kit, bowlLine(0.07, 0.05), { wall: 0.0022, segments: 34 }), { rim: 0.0492, seed: Number(nr) });
+  return put(kit, stack({ stein: [shell] }, broth(kit, 0.063, 0.033, `schale/${nr}`, 7), cutlery ? { "eisen-matt": [kit.place(spoon(kit), { at: [0.045, 0.029, 0], rotate: [0, 0, 16] })] } : {}), { rotate: [0, turn, 0] });
 }
 /** Zusammengelegtes Leinen: je Stück drei Lagen mit rundem Bruch nach +Z */
 export function folded(kit: Kit, { w, d, pieces, seed, thick = 0.017 }: { w: number; d: number; pieces: number; seed: string; thick?: number }): { goods: BufferGeometry[]; high: number } {

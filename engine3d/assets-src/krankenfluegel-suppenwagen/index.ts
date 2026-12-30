@@ -5,7 +5,7 @@ import { defineAsset } from "../kit/index.ts";
 import type { V2, V3 } from "../kit/solid.ts";
 import { type Goods, put, shelve, stack } from "../kit/stores.ts";
 import type { Kit } from "../kit/types.ts";
-import { bowlLine, broth, chips, enamel, folded, own, pale, spoon, vessel } from "../krankenfluegel-schreibtisch/things.ts";
+import { bowlLine, broth, chips, enamel, folded, own, pale, serving, vessel } from "../krankenfluegel-schreibtisch/things.ts";
 
 const W = 0.46, D = 0.7, X = W / 2 - 0.02, Z = D / 2 - 0.02, SHELF = [0.28, 0.72] as const;
 
@@ -45,10 +45,6 @@ function pot(kit: Kit): Goods {
 }
 /** Plätze der vier Schalen auf dem oberen Tablett. Jede ist ein eigenes Teil, denn Vita trägt eine nach der anderen aus. */
 const BOWLS = { 1: [-0.105, 0.115], 3: [0.1, 0.13], 4: [-0.095, 0.262], 6: [0.105, 0.268] } as const;
-function serving(kit: Kit, nr: string, turn: number): Goods {
-  const shell = enamel(kit, vessel(kit, bowlLine(0.07, 0.05), { wall: 0.0022, segments: 34 }), { rim: 0.0492, seed: Number(nr) });
-  return put(kit, stack({ stein: [shell] }, broth(kit, 0.063, 0.033, `schale/${nr}`, 7), { "eisen-matt": [kit.place(spoon(kit), { at: [0.045, 0.029, 0], rotate: [0, 0, 16] })] }), { rotate: [0, turn, 0] });
-}
 
 export default defineAsset({
   id: "krankenfluegel-suppenwagen",

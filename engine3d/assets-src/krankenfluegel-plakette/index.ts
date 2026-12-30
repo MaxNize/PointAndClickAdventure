@@ -25,7 +25,7 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ distance: 0.03, growth: 0.04, ground: false, wall: false });
     const cloudy = (p: V3, k: number) => kit.noise(p[0] * 34 + k, p[1] * 34, p[2] * 34);
-    const dull = own(kit.paint(kit.paint(seat(kit, disc(kit)), { tone: -0.92, dirt: 0.75 }), { tone: -0.55, dirt: 0.4, where: (p) => Math.max(0, cloudy(p, 2) - 0.58) * 3 })), faint = own(kit.paint(seat(kit, text(kit, FACE - 0.0029)), { tone: -0.92, dirt: 0.75 }));
+    const dull = own(kit.paint(kit.paint(seat(kit, disc(kit)), { tone: -0.85, dirt: 0.7 }), { tone: -0.55, dirt: 0.4, where: (p) => Math.max(0, cloudy(p, 2) - 0.58) * 3 })), faint = own(kit.paint(seat(kit, text(kit, FACE - 0.0022)), { tone: -0.3, dirt: 0.5 }));
     // Blank in der Mitte, in Rille und Rand bleibt das Dunkle stehen
     const bright = own(kit.paint(kit.paint(kit.paintWear(seat(kit, disc(kit)), { amount: 0.7, dirt: 0.5, radius: 0.003 }), { tone: 0.35, wear: 0.4 }), { tone: -0.8, dirt: 0.7, where: (p) => { const r = Math.hypot(p[0] - MID[0], p[1] - MID[1]); return Math.max(0, Math.min(1, (r - 0.05 + 0.02 * (cloudy(p, 5) - 0.5)) / 0.012)) * (r < R - 0.004 ? 0.95 : 0.35); } }));
     return kit.group(kit.part("r08-plakette",

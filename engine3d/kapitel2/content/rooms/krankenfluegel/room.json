@@ -13,13 +13,31 @@
   "depth": { "far": { "y": 430, "scale": 1 }, "near": { "y": 1280, "scale": 1 } },
   "spawns": { "start": { "x": 1700, "y": 1000, "facing": "left" } },
   "parts": {
-    "ecke-hell": { "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] } },
     "lampe-tisch": {
       "visibleIf": { "all": [{ "not": { "flag": "k2.w4.runde" } }, { "not": { "flag": "k2.r03.lampe" } }] }
     },
     "lampe-rand": { "visibleIf": { "flag": "k2.r03.lampe" } },
     "lampe-runde": { "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] } },
-    "mappen": { "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }] } },
+    "mappe-1": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }, { "not": { "flag": "k2.r03.mappe-1" } }]
+      }
+    },
+    "mappe-3": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }, { "not": { "flag": "k2.r03.mappe-3" } }]
+      }
+    },
+    "mappe-4": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }, { "not": { "flag": "k2.r03.mappe-4" } }]
+      }
+    },
+    "mappe-6": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }, { "not": { "flag": "k2.r03.mappe-6" } }]
+      }
+    },
     "mappe-gewaehlt": { "visibleIf": { "all": [{ "flag": "k2.r03.mappe" }, { "not": { "flag": "k2.r03.lack" } }] } },
     "mappe-klebrig": { "visibleIf": { "flag": "zeit.s4w11" } },
     "r08-dinge": { "visibleIf": { "flag": "zeit.s4w11" } },
@@ -550,7 +568,7 @@
     },
     "hotspot-plakette": {
       "name": "Plakette",
-      "walkTo": { "x": 1540, "y": 520 },
+      "walkTo": { "x": 1480, "y": 590 },
       "facing": "right",
       "verbs": {
         "look": [
@@ -812,9 +830,9 @@
     {
       "character": "sanare-spina-heilkunde-professorin",
       "x": 1220,
-      "y": 440,
+      "y": 500,
       "facing": "left",
-      "walkTo": { "x": 1220, "y": 560 },
+      "walkTo": { "x": 1220, "y": 620 },
       "visibleIf": {
         "all": [
           { "flag": "zeit.s3w4" },

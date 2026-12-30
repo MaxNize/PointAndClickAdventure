@@ -38,9 +38,10 @@ export default defineAsset({
     const body = kit.place(kit.bevelBox(DESK.d + 0.04, DESK.high + 0.05, DESK.w + 0.04, { bevel: 0 }), { at: [0, (DESK.high + 0.05) / 2, 0] });
     return kit.group(
       ...set(...desk(kit), on(kit, tea(kit, 1, 0.75), { x: -0.07, z: -0.09, turn: 200 }), on(kit, tea(kit, 7, 0.4), { x: 0.46, z: 0.32, turn: 150 }), on(kit, { "eisen-matt": [spoon(kit, 0.12)] }, { x: 0.505, z: 0.295, turn: 62, y: 0.0135 }), on(kit, ink(kit), { x: 0.02, z: -0.3 }), on(kit, quill(kit, 0.75), { x: 0.13, z: -0.33, turn: 12 })),
-      kit.part("mappen", ...set(lone("eins", 0.026, 0.1, FILES.one, "1"), lone("sechs", 0.034, 0, FILES.six, "6"))),
-      kit.part("mappe-drei", ...set(lone("drei", 0.03, 0.06, FILES.three, "3"))),
-      kit.part("mappe-vier", ...set(lone("vier", 0.022, 0.18, FILES.four, "4"))),
+      kit.part("mappe-1", ...set(lone("eins", 0.026, 0.1, FILES.one, "1"))),
+      kit.part("mappe-6", ...set(lone("sechs", 0.034, 0, FILES.six, "6"))),
+      kit.part("mappe-3", ...set(lone("drei", 0.03, 0.06, FILES.three, "3"))),
+      kit.part("mappe-4", ...set(lone("vier", 0.022, 0.18, FILES.four, "4"))),
       // Abseits und mit dem Schild nach unten
       kit.part("mappe-gewaehlt", ...set(lone("abseits", 0.03, 0.06, { x: -0.025, z: 0.215, turn: 11 }))),
       kit.part("mappe-klebrig", ...set(on(kit, file(kit, { seed: "allein", t: 0.03, tone: 0.06, sticky: true }), { x: -0.2, z: 0.12, turn: -9 }))),
