@@ -27,7 +27,7 @@ function seenFrom(world: Room3D, player: [number, number], center: Vector3, box:
 const isRail = (room: string, hotspot: string) => room === "korridor" && hotspot === "hotspot-treppe";
 
 /** `extras`: Räume darunter, in die das Kapitel eigene Klickziele stellt */
-for (const { id, extras, least } of [{ id: "kapitel2", extras: [], least: 25 }, { id: "kapitel3", extras: ["halle", "kellerfluegel", "korridor"], least: 67 }] as const) test(`FA-E-52: In jedem neuen Raum von ${GAMES[id].title} liegt ein Klickziel im Bild, wenn Vita davor steht`, () => {
+for (const { id, extras, least } of [{ id: "kapitel2", extras: [], least: 25 }, { id: "kapitel3", extras: ["halle", "kellerfluegel", "korridor"], least: 72 }] as const) test(`FA-E-52: In jedem neuen Raum von ${GAMES[id].title} liegt ein Klickziel im Bild, wenn Vita davor steht`, () => {
   const { worlds, content, own } = loadGame(GAMES[id]);
   const hidden: string[] = [];
   let count = 0;
