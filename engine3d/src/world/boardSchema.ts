@@ -30,6 +30,8 @@ export const boardLook = strict({
   material: z.enum(["messing", "papier"]).optional(),
   /** Mitte der Unterlage im Raum */
   position: z.tuple([number, number, number]),
+  /** So schräg (Grad) steht die Unterlage, hinten angehoben, gedreht um ihre Mitte. Ohne Angabe liegt sie flach. */
+  tilt: z.number().min(0).max(60).optional(),
   /** Ansicht aus `cameras`, in der man legt */
   camera: id,
   /** Weggelegt bleiben die Stücke auf dem Tisch, solange das gilt, etwa solange man sie noch hat */

@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { place, turn, type Laid } from "@engine/core/board/rules.ts";
 import type { SolveBoard } from "@engine/core/schema/index.ts";
+import { Group, MathUtils, Ray, Vector3 } from "three/webgpu";
 import { boardLook, type BoardLook } from "../../../world/boardSchema.ts";
 import type { ComposedRoom } from "../../../world/room3d.ts";
 import { checkBoards } from "./check.ts";
 import { createGrip } from "./hand.ts";
 import { createLayout, type Spot } from "./layout.ts";
 import { createMotion } from "./motion.ts";
+import { spotUnder } from "./plane.ts";
 
 const IDS = ["a", "b", "c", "d", "e", "f"], WIDE = 0.11, LONG = 0.034;
 const def: SolveBoard = {
@@ -39,6 +41,7 @@ test("FA-E-62: Breite, Papier und Bedingung der Unterlage sind freiwillig und ha
   bare.column = data.column;
   assert.ok(boardLook.safeParse(bare).success, "Ohne die neuen Felder gilt alles wie bisher");
   assert.equal(boardLook.safeParse({ ...data, material: "holz" }).success, false);
+  assert.deepEqual([0, 60, -1, 61].map((tilt) => boardLook.safeParse({ ...data, tilt }).success), [true, true, false, false]);
   assert.equal(boardLook.safeParse({ ...data, pieces: { a: { ...data.pieces.a, wide: 0 } } }).success, false);
 });
 
@@ -64,6 +67,19 @@ test("FA-E-62: Nach langem Legen, Tauschen und Zurücknehmen liegt immer noch al
   }
 });
 
+test("FA-E-62: Auf einem Blatt mit 35 Grad trifft die Maus auf den Millimeter, flach oder von unten gar nicht", () => {
+  const room = new Group(), board = new Group(), HEIGHT = 0.0142; room.position.set(3, 0, -2); room.rotation.y = 0.6;
+  board.position.set(1, 0.8, 0.5); board.rotation.x = MathUtils.degToRad(35); room.add(board); room.updateWorldMatrix(true, true);
+  const world = ([x, z]: Spot, y = HEIGHT) => board.localToWorld(new Vector3(x, y, z)), eye = world([0.1, 0.4], 0.7);
+  assert.ok(world([0, -0.1]).y > world([0, 0.1]).y + 0.1, "Hinten angehoben");
+  for (const spot of [[0, 0], [0.2, -0.11], [-0.19, 0.1]] satisfies Spot[]) {
+    const back = spotUnder(new Ray(eye, world(spot).sub(eye).normalize()), board, HEIGHT)!;
+    assert.ok(Math.hypot(back[0] - spot[0], back[1] - spot[1]) < 1e-3, `${spot} wird ${back}`);
+  }
+  const from = (at: Spot, y: number) => { const p = world(at, y); return spotUnder(new Ray(p, world([0, 0]).sub(p).normalize()), board, HEIGHT); };
+  assert.deepEqual([from([0, 1], HEIGHT + 0.02), from([0, 1], HEIGHT), from([0, 0.3], -0.5)], [undefined, undefined, undefined]);
+});
+
 test("FA-E-62: Mit Pfeilen geht ein Streifen neben die Plätze und zurück", () => {
   const { grip, layout } = table();
   grip.take("a"); grip.steer(1, 0); assert.equal(layout.slotAt(grip.hand.at), "p1"); grip.steer(1, 0);
@@ -78,11 +94,12 @@ test("FA-E-62: Mit verringerter Bewegung liegt nur der gehaltene Streifen ein we
   assert.equal(m.poses.get("b")!.y, 0);
 });
 
-test("FA-E-62: room3d.board-look meldet Streifen ohne Platz und Teile auf einer Unterlage, die verschwindet", () => {
+test("FA-E-62: room3d.board-look meldet Streifen ohne Platz und Teile auf einer Unterlage, die verschwindet oder schräg steht", () => {
   const found = (change: Partial<BoardLook>) => checkBoards({ room: { id: "raum", cameras: { nah: {} }, boards: { streifen: { ...look, ...change } } }, origins: new Map() } as unknown as ComposedRoom, { boards: new Map([["streifen", { def, file: "" }]]) }).map((i) => `${i.code} ${i.path}`);
   const CODE = "room3d.board-look boards.streifen", { a } = look.pieces, other = (piece: object) => ({ pieces: { ...look.pieces, a: { ...a!, ...piece } } });
   assert.deepEqual(found({}), []);
   assert.deepEqual(found(other({ wide: 0.16 })), [`${CODE}.pieces.a.wide`]);
   assert.deepEqual([found(other({ at: [0.08, 0] })), found(other({ at: [0.17, 0] })), found(other({ at: [0.14, 0.11] }))], Array(3).fill([`${CODE}.pieces.a.at`]));
   assert.deepEqual(found({ mat: { ...look.mat, carries: ["part:stift"] } }), [`${CODE}.mat.carries`]);
+  assert.deepEqual([35, 0].map((tilt) => found({ tilt, mat: { ...look.mat, when: undefined, carries: ["part:stift"] } })), [[`${CODE}.mat.carries`], []]);
 });

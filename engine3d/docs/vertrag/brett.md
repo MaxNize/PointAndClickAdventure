@@ -32,7 +32,8 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 | `asset` | ja | Modell mit Stücken, Unterlage und Leim. Es steht nicht unter `assets` in `base.json`. Jedes Stück liegt flach auf 0, mit dem Ursprung in seiner Mitte. Alle Stücke liegen auf derselben Höhe, unter ihnen ist die Unterlage also eben. Die Materialien heißen `messing` (Stücke) und `leder` (Unterlage), auf einem Brett aus Papier sind sie frei |
 | `material` | nein | `messing` (Vorgabe) oder `papier`, siehe [Papier](#papier) |
 | `position` | ja | Mitte der Unterlage im Raum |
-| `camera` | ja | Ansicht aus `cameras`, steil von oben |
+| `tilt` | nein | So schräg steht die Unterlage, 0 bis 60 Grad: hinten angehoben, gedreht um `position`, also um ihre Mitte. Ohne Angabe liegt sie flach. Die Lampen des Bretts drehen sich mit |
+| `camera` | ja | Ansicht aus `cameras`, steil auf die Unterlage. Unter 3 Grad zu ihr trifft die Maus nichts |
 | `when` | ja | Weggelegte Stücke bleiben auf dem Tisch, solange diese Bedingung gilt. Die Unterlage liegt immer da, außer sie hat ein eigenes `when` |
 | `mat` | ja | `node`, `size` (Breite, Tiefe), `round` (Radius der Ecken), `thick` (Dicke). Freiwillig `carries`: Teile des Raums, die auf der Unterlage liegen und um die Dicke höher rücken. Freiwillig `when`: Nur solange diese Bedingung gilt, ist die Unterlage zu sehen, mit allem darauf und ihren Lampen. Am offenen Brett liegt sie immer da. Ohne Angabe ist sie immer da |
 | `column` | ja | Die Plätze bilden eine Säule, der erste liegt oben. `foot`: Unterkante des letzten, `empty`: Länge eines leeren Platzes, `wide`: Breite. Ein belegter Platz ist so lang wie sein Stück |
@@ -79,5 +80,5 @@ Mit `"material": "papier"` sind Stücke und Unterlage matt und behalten die Farb
 
 | Regel | Code |
 |---|---|
-| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim. Streifen mit `wide` passen neben die Plätze und liegen am Anfang dort. `mat.carries` steht nicht neben `mat.when`, sonst schwebten diese Teile. Eine Karte hat kein `glue` und keine Namen (`text`) an ihren Plätzen | `room3d.board-look` |
+| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim. Streifen mit `wide` passen neben die Plätze und liegen am Anfang dort. `mat.carries` steht nicht neben `mat.when` oder `tilt`: Diese Teile rücken nur gerade nach oben und schwebten sonst oder steckten in der Unterlage. Eine Karte hat kein `glue` und keine Namen (`text`) an ihren Plätzen | `room3d.board-look` |
 | `boards` steht nur in `szenen.json` | `room3d.scenes-only` |

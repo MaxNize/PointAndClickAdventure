@@ -1,6 +1,6 @@
 // Ein Brett als echte Dinge auf dem Tisch (FA-E-62): Stücke, Unterlage und Leim aus dem Asset, eigene Lampen, Kamera. Es entsteht mit
 // seinem Raum und geht mit ihm.
-import { Group, Plane, Raycaster, Vector2, Vector3, type Object3D } from "three/webgpu";
+import { Group, MathUtils, Raycaster, Vector2, type Object3D } from "three/webgpu";
 import { shownBoard } from "@engine/core/board/plan.ts";
 import { laidOf } from "@engine/core/state/boards.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
@@ -18,6 +18,7 @@ import { createGlue } from "./glue.ts";
 import { createLayout, type Spot } from "./layout.ts";
 import { createLook } from "./look.ts";
 import { createMotion, TOP, type Hand, type Pose } from "./motion.ts";
+import { spotUnder } from "./plane.ts";
 import { pushIn, seenAt, wayHome } from "./ride.ts";
 
 type Eye = Pick<ReturnType<typeof poseOf>, "position" | "target" | "fov">;
@@ -52,7 +53,7 @@ function createRide(desk: Desk, room: StageRoom, name: string) {
 function furnish({ ctx, room, def, look, root }: Deps) {
   // Der Tisch geht vor seinem Raum. Was er hier nicht freigibt, findet dort niemand mehr.
   const held = holdGeometry(root), group = new Group(), paint = createLook(ctx.renderer, group, look, def.places.length), named = new Map<string, Object3D>();
-  group.position.set(...look.position); group.add(root);
+  group.position.set(...look.position); group.rotation.x = MathUtils.degToRad(look.tilt ?? 0); group.add(root);
   root.traverse((o) => { named.set((o.userData.name as string | undefined) ?? o.name, o); });
   paint.dress(root, named.get(look.mat.node)!);
   const pieces = new Map(Object.entries(look.pieces).map(([id, { node }]) => [id, named.get(node)!]));
@@ -68,13 +69,13 @@ function furnish({ ctx, room, def, look, root }: Deps) {
 
 export function createTable(deps: Deps) {
   const { ctx, desk, room, def, look, hands } = deps, { runtime } = ctx.host, { state } = runtime;
-  const things = furnish(deps), { group, pieces, paint, glue } = things, ray = new Raycaster(), ndc = new Vector2(), hit = new Vector3(), up = new Vector3(0, 1, 0);
+  const things = furnish(deps), { group, pieces, paint, glue } = things, ray = new Raycaster(), ndc = new Vector2();
   const layout = createLayout(def, look, {
     laid: () => laidOf(shownBoard(def, state), state.flags),
     place: (piece, place) => void runtime.dispatch({ type: "place", piece, place }),
     turn: (piece, by) => void runtime.dispatch({ type: "turnPiece", piece, by }),
   });
-  const hides = look.mat.when !== undefined;
+  const hides = look.mat.when !== undefined || Boolean(look.tilt);
   const put = (o: Object3D, p: Pose, on: boolean) => { o.position.set(p.x, on ? TOP + p.y : AWAY, p.z); o.rotation.y = -p.angle; if (hides) o.visible = on; };
   const motion = createMotion(layout), ride = createRide(desk, room, look.camera);
   const flow = createFlow({ runtime, board: def.id, look, near: ride.begin, home: ride.end, table: hands });
@@ -88,10 +89,7 @@ export function createTable(deps: Deps) {
     point(x: number, y: number): Spot | undefined {
       const r = ctx.renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), ctx.camera);
-      const level = group.getWorldPosition(new Vector3()).y + TOP + 0.01;
-      if (!ray.ray.intersectPlane(new Plane(up, -level), hit)) return undefined;
-      group.worldToLocal(hit);
-      return [hit.x, hit.z];
+      return spotUnder(ray.ray, group, TOP + 0.01);
     },
     update(dt: number, hand: Hand) {
       ride.update(dt); flow.update(dt);

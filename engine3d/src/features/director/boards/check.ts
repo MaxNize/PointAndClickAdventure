@@ -47,8 +47,11 @@ function stripIssues(def: Board, look: BoardLook): Found[] {
   });
 }
 
-/** Teile des Raums rücken nur einmal höher. Verschwände die Unterlage unter ihnen, schwebten sie. */
-const carryIssues = ({ mat }: BoardLook): Found[] => (mat.carries && mat.when ? [{ path: ".mat.carries", message: "geht nicht zusammen mit „mat.when“: Fehlt die Unterlage, schweben diese Teile" }] : []);
+/** Teile des Raums rücken nur einmal gerade nach oben: Verschwände die Unterlage, schwebten sie, auf einer schrägen steckten sie darin. */
+const carryIssues = ({ mat, tilt }: BoardLook): Found[] => (!mat.carries ? [] : [
+  ...(mat.when ? [{ path: ".mat.carries", message: "geht nicht zusammen mit „mat.when“: Fehlt die Unterlage, schweben diese Teile" }] : []),
+  ...(tilt ? [{ path: ".mat.carries", message: "geht nicht zusammen mit „tilt“: Auf einer schrägen Unterlage lägen diese Teile falsch" }] : []),
+]);
 
 function nodeIssues({ asset, mat, pieces, glue }: BoardLook, nodes: AssetNodes | undefined): Found[] {
   const known = nodes?.get(asset);

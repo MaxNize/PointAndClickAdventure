@@ -155,11 +155,16 @@ test("FA-E-62: Eine Unterlage mit Bedingung liegt nur dann da, mit Lampen und St
   s.runtime.dispatch({ type: "closeBoard" }); s.run(STEP * 2); assert.equal(mat.parent!.visible, false);
 });
 
-test("FA-E-62: Wechselt der Raum, während man zieht, bleibt kein Stück in der Luft", (t) => {
-  const s = setup(t), node = s.roots.get(FIRST)!.getObjectByName(look.pieces[IDS[0]!]!.node)!; s.open(); s.run(1);
-  const rest = node.position.clone();
+for (const tilt of [0, 35]) test(`FA-E-62: Wechselt der Raum, während man zieht, bleibt kein Stück in der Luft, auch nicht über einer Unterlage mit ${tilt} Grad`, (t) => {
+  const s = setup(t, tilt ? { tilt, mat: { ...look.mat, carries: undefined } } : {}), node = s.roots.get(FIRST)!.getObjectByName(look.pieces[IDS[0]!]!.node)!; s.open(); s.run(1);
+  const rest = node.position.clone(), back = s.roots.get(FIRST)!.localToWorld(new Vector3(0, 0, -0.1)).y - look.position[1];
+  assert.ok(Math.abs(back - 0.1 * Math.sin((tilt * Math.PI) / 180)) < 1e-6, `Hinten ${back} m höher`);
   s.send("pointerdown", { button: 0, ...s.spotOf(IDS[0]!) }); s.send("pointermove", { clientX: 600, clientY: 420 }); s.run(1);
   assert.ok(node.position.distanceTo(rest) > 0.05 && node.position.y > rest.y + 0.01, "In der Hand");
+  // Es steht unter der Maus. Schräg gesehen sind es ein paar Punkte, weil es höher schwebt als die Ebene, auf der man greift.
+  const seen = s.spotOf(IDS[0]!); assert.ok(Math.hypot(seen.clientX - 600, seen.clientY - 420) < 16, JSON.stringify(seen));
   s.desk.reset(); s.boards.reset!(); s.run(1); // Derselbe Raum, das Brett ist noch offen
   assert.ok(node.position.distanceTo(rest) < 1e-3, "Es liegt wieder, wo es lag");
+  s.runtime.dispatch({ type: "closeBoard" }); void s.runtime.runEffects(IDS.map(() => ({ type: "removeItem" as const, item: KEY })));
+  s.run(STEP * 2); assert.equal(node.visible, !tilt, "Unter einem schrägen Blatt sähe man es, dort ist es unsichtbar");
 });
