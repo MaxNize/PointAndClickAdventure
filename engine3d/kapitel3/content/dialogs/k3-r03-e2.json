@@ -9,7 +9,10 @@
         {
           "id": "nische",
           "text": "In die Nische.",
-          "effects": [{ "type": "say", "text": "Glatte Wand. Ich drücke mich dagegen, und sie drückt zurück." }],
+          "effects": [
+            { "type": "walkTo", "x": 600, "y": 250 },
+            { "type": "say", "text": "Glatte Wand. Ich drücke mich dagegen, und sie drückt zurück." }
+          ],
           "next": "nah-2"
         },
         {
@@ -58,7 +61,10 @@
         {
           "id": "nische",
           "text": "In die Nische.",
-          "effects": [{ "type": "say", "text": "Glatte Wand. Ich drücke mich dagegen, und sie drückt zurück." }],
+          "effects": [
+            { "type": "walkTo", "x": 600, "y": 250 },
+            { "type": "say", "text": "Glatte Wand. Ich drücke mich dagegen, und sie drückt zurück." }
+          ],
           "next": "nah-3"
         },
         {
@@ -107,7 +113,10 @@
         {
           "id": "nische",
           "text": "In die Nische.",
-          "effects": [{ "type": "say", "text": "Glatte Wand. Ich drücke mich dagegen, und sie drückt zurück." }],
+          "effects": [
+            { "type": "walkTo", "x": 600, "y": 250 },
+            { "type": "say", "text": "Glatte Wand. Ich drücke mich dagegen, und sie drückt zurück." }
+          ],
           "end": true
         },
         {
