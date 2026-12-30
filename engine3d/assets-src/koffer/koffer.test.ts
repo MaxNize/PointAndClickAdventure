@@ -18,7 +18,8 @@ function points(o: Object3D): Vector3[] {
 async function built(): Promise<{ shells: Vector3[]; rest: Vector3[] }> {
   const root = await suitcase.build(createKit("koffer").kit);
   root.updateMatrixWorld(true);
-  return { shells: points(root.children[0]!), rest: points(root.children[1]!) };
+  const [shells, rest] = root.getObjectByName("part:koffer")!.children;
+  return { shells: points(shells!), rest: points(rest!) };
 }
 
 test("FA-E-33: Die Riemen liegen flach auf dem Koffer, statt hochkant abzustehen", async () => {
