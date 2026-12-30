@@ -24,6 +24,8 @@ const VIEWS: Record<string, [View, V3[]]> = {
   Vita: [saved["gespraech-s6w5-ankunft-player"]!, [VITA, GUTTA]], Assentior: [saved["gespraech-s6w5-wahl-assentior-atramentum"]!, [ASSENTIOR]], "letztes Gespräch": [saved["gespraech-s6w5-letztes-player"]!, [ASSENTIOR, LAST]],
 };
 const cameraOf = ({ position, target, fov }: View) => { const c = new PerspectiveCamera(fov, 16 / 9, 0.1, 100); c.position.set(...position); c.lookAt(...target); c.updateMatrixWorld(); return c; };
+/** Das liegende Stück: Es steckt nicht in der Grube, sondern in der Stufe davor. */
+const LYING = 2;
 /** Alle Ecken eines Stücks im Bild, senkrecht −1 bis 1, waagerecht im selben Maß */
 const shown = (camera: PerspectiveCamera, mesh: Mesh) => { const p = mesh.geometry.attributes.position!; return Array.from({ length: p.count }, (_, i) => new Vector3().fromBufferAttribute(p, i).project(camera)).filter((v) => v.z < 1).map((v) => [v.x * camera.aspect, v.y] as const); };
 
@@ -40,12 +42,13 @@ test("FA-E-37: Zwischen den beiden Figuren des letzten Gesprächs bleibt der Him
   const camera = cameraOf(VIEWS["letztes Gespräch"]![0]), [a, b] = [ASSENTIOR, LAST].map((p) => new Vector3(...p).project(camera).x * camera.aspect) as [number, number], horizon = new Vector3(3.96, 1.45, -1e4).project(camera).y;
   for (const m of meshes) assert.ok(!shown(camera, m).some(([x, y]) => x > a && x < b && y > horizon - 0.1));
 });
-test("FA-E-32: Die zwei großen Stücke ragen über den Horizont, die übrigen bleiben unter Augenhöhe, keines erreicht die Schattenbilder", () => {
+test("FA-E-32: Die zwei großen Stücke ragen über den Horizont, die übrigen bleiben unter Augenhöhe, eines liegt oben auf der Stufe, keines erreicht die Schattenbilder", () => {
   meshes.forEach((m, i) => {
     m.geometry.computeBoundingBox();
     const { min, max } = m.geometry.boundingBox!;
-    if (i < 2) assert.ok(max.y > 2.5 && max.y < 9, `Stück ${i}: ${max.y.toFixed(2)}`); else assert.ok(max.y > 0 && max.y < 1.3, `Stück ${i}: ${max.y.toFixed(2)}`);
-    assert.ok(min.y < -5.6, `Stück ${i} schwebt, tiefster Punkt ${min.y.toFixed(2)}`);
+    if (i < 2) assert.ok(max.y > 2.5 && max.y < 9, `Stück ${i}: ${max.y.toFixed(2)}`); else assert.ok(max.y > (i === LYING ? -1 : 0) && max.y < 1.3, `Stück ${i}: ${max.y.toFixed(2)}`);
+    // Die Grube ist 6,15 m tief, die Stufe liegt bei −1,95.
+    assert.ok(min.y < (i === LYING ? -2.6 : -5.6), `Stück ${i} schwebt, tiefster Punkt ${min.y.toFixed(2)}`);
     assert.ok(max.z < -3, `Stück ${i} ragt bis z ${max.z.toFixed(2)} auf die Bank`);
   });
   const right = shown(cameraOf(total(4.75)), meshes[0]!).filter(([, y]) => y > -0.12);

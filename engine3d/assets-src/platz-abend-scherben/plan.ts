@@ -1,5 +1,5 @@
-// Lagen der sechs Schalenstücke im Krater, raumfest in Metern. Alle standen einmal um dieselbe Mitte (`HIT`): Innen sind sie hohl, außen
-// gewölbt, und sie kippen von ihr weg. So liest man sie als Reste einer einzigen Schale.
+// Lagen der sechs Schalenstücke im Krater, raumfest in Metern: fünf stecken in der Grube, eines liegt dahinter auf der Stufe. Alle standen einmal
+// um dieselbe Mitte (`HIT`): Innen sind sie hohl, außen gewölbt, und sie kippen von ihr weg. So liest man sie als Reste einer einzigen Schale.
 import { Euler, Matrix4, Vector3 } from "three";
 import type { V3 } from "../kit/solid.ts";
 import { HIT } from "../platz-abend-huelle/plan.ts";
@@ -14,8 +14,8 @@ const DISH: readonly P2[] = [[-0.6, 0], [0.55, 0], [0.92, 0.3], [1, 0.62], [0.82
 export const PIECES: readonly Piece[] = [
   { at: [19.6, 3, -16], wide: 6.4, tall: 10, lean: 10, turn: 26, roll: 4, round: 5.5, thick: 0.7, shape: TOOTH },
   { at: [-8.3, 3, -8], wide: 6, tall: 10, lean: 9, turn: -24, roll: -5, round: 5, thick: 0.66, shape: FANG },
-  { at: [12.6, 0.3, -9], wide: 6, tall: 8.4, lean: 34, turn: -30, roll: -8, round: 4.6, thick: 0.55, shape: DISH },
-  { at: [-3, 0.2, -6], wide: 4, tall: 7.5, lean: 15, turn: 12, roll: 14, round: 3.4, thick: 0.42, shape: FANG },
+  { at: [7.9, -0.4, -23.5], wide: 5.2, tall: 6, lean: 40, turn: 14, roll: -24, round: 3.2, thick: 0.6, shape: DISH },
+  { at: [-5.2, 0.15, -13], wide: 4, tall: 7.5, lean: 15, turn: -25, roll: 14, round: 3.4, thick: 0.42, shape: FANG },
   { at: [1.4, 0.45, -12], wide: 4, tall: 7.2, lean: -13, turn: 26, roll: -12, round: 3.8, thick: 0.45, shape: TOOTH },
   { at: [15.1, 0.95, -6], wide: 4, tall: 7.8, lean: 22, turn: -18, roll: 12, round: 3.4, thick: 0.42, shape: FANG },
 ];
