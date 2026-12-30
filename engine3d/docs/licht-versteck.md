@@ -15,7 +15,7 @@ Geschaltet wird in `licht.json`. In jedem Spielstand gilt genau einer, `src/worl
 
 - **Die Laterne** (`laterne`) wirft ihre Schatten flach durch den ganzen Raum auf die linke Wand. Sie flackert nicht: Bei Schatten dieser Größe wäre jede Regung unruhig.
 - **Die zwei Leute** hinter der Presse stehen in deren Schatten. Eine eigene Lampe haben sie mit Absicht nicht.
-- **`treppe`** liegt knapp über dem Boden an der Schwelle und läuft flach über die Ziegel. Sie sitzt mit `seat` auf dem Platz der Laterne und wirft echte Schatten. **Ohne `seat` bliebe der Dunst der Laterne stehen,** auch wenn sie aus ist: Er folgt nur dann der Lampe, wenn eine andere sie ablöst. `treppenschein` hellt nur die Schwelle auf. Das leuchtende Teil unter den Bohlen (`part:spalt`) ist immer da. Es ist so schwach, dass es neben der Laterne nicht auffällt.
+- **`treppe`** liegt knapp über dem Boden an der Schwelle und läuft flach über die Ziegel. Sie sitzt mit `seat` auf dem Platz der Laterne und wirft echte Schatten. **Ohne `seat` bliebe der Dunst der Laterne stehen,** auch wenn sie aus ist: Er folgt nur dann der Lampe, wenn eine andere sie ablöst. `treppenschein` hellt nur die Schwelle auf. Das leuchtende Teil unter den Bohlen (`part:spalt`) ist immer da und kupfern wie der Streifen auf dem Boden. Leuchtendes färbt die Farbwelt nicht mit, die Farbe steht deshalb im Modell. Es ist so schwach, dass es neben der Laterne kaum auffällt.
 - **`versteck-dunkel`** hebt langsam die Belichtung, wie Augen, die sich gewöhnen. Sie tönt nicht. Hier regelst du nach, wie dunkel es ist, ohne neu zu backen.
 - **`kellerluft`** ist das schwache Grundlicht in beiden Zuständen. Sie hat keine Schicht. Eine Schicht darf nicht `ruhe` oder `grund` heißen: So heißen die festen Teile des gebackenen Lichts, und die [Farbwelt](vertrag/farbwelten.md) griffe dort nicht.
 
@@ -24,7 +24,7 @@ Geschaltet wird in `licht.json`. In jedem Spielstand gilt genau einer, `src/worl
 | Lampe | Wofür |
 |---|---|
 | `saum-laterne`, `saum-treppe` | Lichtkante, je Zustand eine |
-| `gesichtsschein` | zwischen den Plätzen des Gesprächs, zur Kamera hin. Ohne ihn wären die Gesichter schwarz |
+| `gesichtsschein` | zwischen den Plätzen des Gesprächs, zur Kamera hin. Er hilft nur bei Figuren, die man schon kennt: Fremde sind glatte dunkle Umrisse, auch bei sechsfacher Stärke bleibt ihr Gesicht schwarz |
 | `figurenschein` | hält immer etwas Zeichnung in den Umrissen |
 
 Figuren haben drei Plätze für `point`, alle sind belegt. `laternenschein` und `treppenschein` sind deshalb `roomOnly`.

@@ -56,8 +56,8 @@ export default defineAsset({
     const turned = (g: BufferGeometry): BufferGeometry => kit.place(g, { rotate: [0, 90, 0], at: [WALL, 0, 0] });
     const mesh = (list: BufferGeometry[], name: Parameters<Kit["mesh"]>[1]) => kit.mesh(own(kit.merge(list.map(turned))), name);
     const dark = own(kit.paint(kit.place(kit.bevelBox(HALF * 2, TOP, 0.01, { bevel: 0, rim: 0 }), { at: [0, TOP / 2 + GAP, LEAF - 0.05] }), { tone: -1, dirt: 0.6 }));
-    const gap = kit.mesh(turned(kit.place(kit.bevelBox(HALF * 2 - 0.02, GAP - 0.004, 0.004, { bevel: 0, rim: 0 }), { at: [0, GAP / 2, LEAF - 0.004] })), "leuchten-eis", { castShadow: false });
-    gap.userData.glow = 0.06;
+    const gap = kit.mesh(turned(kit.place(kit.bevelBox(HALF * 2 - 0.02, GAP - 0.004, 0.004, { bevel: 0, rim: 0 }), { at: [0, GAP / 2, LEAF - 0.004] })), "leuchten-kupfer", { castShadow: false });
+    gap.userData.glow = 0.14;
     return kit.group(
       kit.mesh(Object.assign(own(kit.merge(posts(kit).map(turned))), { userData: { painted: true, uv: "wall" } }), "ziegel"), mesh([lintel(kit), dark], "holz-dunkel"), mesh([...leaf(kit), bar(kit)], "holz"), mesh(iron(kit).map((g) => cast(g, { wear: 0.6, dirt: 0.4 })), "gusseisen"), kit.part("spalt", gap),
       kit.hotspot("hotspot-tuer", kit.place(kit.bevelBox(0.12, 2.3, 1.1, { bevel: 0 }), { at: [0, 1.15, 0] })),
