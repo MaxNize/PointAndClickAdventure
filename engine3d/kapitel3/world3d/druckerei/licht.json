@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "brennt": {
+      "when": { "not": { "flag": "k3.druckerei.laterne-aus" } },
+      "drives": [
+        { "do": "show", "node": "part:flamme" },
+        { "do": "light", "light": "laterne", "ms": 350, "offMs": 350 },
+        { "do": "light", "light": "laternenschein", "ms": 350, "offMs": 350 },
+        { "do": "light", "light": "laternenluft", "ms": 350, "offMs": 350 },
+        { "do": "light", "light": "saum-laterne", "ms": 350, "offMs": 350 },
+        { "do": "light", "light": "gesichtsschein", "ms": 350, "offMs": 350 }
+      ]
+    },
+    "aus": {
+      "when": { "flag": "k3.druckerei.laterne-aus" },
+      "drives": [
+        { "do": "mood", "mood": "versteck-dunkel", "ms": 2500, "offMs": 350 },
+        { "do": "light", "light": "treppe", "ms": 1200, "offMs": 350 },
+        { "do": "light", "light": "treppenschein", "ms": 1200, "offMs": 350 },
+        { "do": "light", "light": "saum-treppe", "ms": 1200, "offMs": 350 }
+      ]
+    }
+  }
+}
