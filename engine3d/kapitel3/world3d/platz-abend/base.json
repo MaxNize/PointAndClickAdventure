@@ -113,6 +113,8 @@
     },
     { "id": "platz-abend-kleines", "at": [0, 0] },
     { "id": "platz-abend-himmel", "at": [0, 0] },
+    { "id": "platz-abend-krater-m", "at": [0, 0] },
+    { "id": "platz-abend-ring-m", "at": [0, 0] },
     { "id": "platz-abend-frueher", "at": [0, 0] },
     {
       "id": "platz-abend-nah",
@@ -128,11 +130,13 @@
     {
       "id": "platz-abend-rest",
       "at": [950, 1020],
+      "elevation": -0.012,
       "grey": [
         { "box": [0.1, 0.03, 0.18], "at": [-0.08, 0.015, 0], "turn": 20, "part": "rest-1", "color": "#b8aa94" },
         { "box": [0.1, 0.03, 0.18], "at": [0.09, 0.015, 0.04], "turn": -35, "part": "rest-1", "color": "#b8aa94" },
         { "box": [0.21, 0.01, 0.15], "at": [0, 0.005, 0], "turn": 15, "part": "rest-2", "color": "#b8aa94" },
-        { "box": [0.008, 0.18, 0.008], "at": [-0.2, 0.09, 0.08], "part": "rest-3", "color": "#5a6b3c" }
+        { "box": [0.008, 0.18, 0.008], "at": [-0.2, 0.09, 0.08], "part": "rest-3", "color": "#5a6b3c" },
+        { "box": [0.12, 0.03, 0.16], "at": [-0.178, 0.015, -0.104], "turn": 14, "part": "rest-4", "color": "#3a2a20" }
       ]
     },
     { "id": "platz-abend-figur-1", "at": [1560, 820], "rotationY": -90 },

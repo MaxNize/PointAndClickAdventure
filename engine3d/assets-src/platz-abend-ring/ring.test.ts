@@ -63,10 +63,11 @@ test("FA-E-34: Beide Fassungen des Rings sind dasselbe Netz mit höchstens 80.00
   assert.ok(plain.index!.count / 3 <= 80_000);
   assert.deepEqual(plain.index!.array, second.index!.array);
   assert.notDeepEqual(plain.attributes.color!.array, second.attributes.color!.array);
-  assert.deepEqual(read("effekte.json").covers.ring, ["part:ring-a", "part:heute-ring"]);
+  assert.deepEqual(read("effekte.json").covers.ring, ["part:ring-m", "part:ring-a", "part:heute-ring"]);
   const { parts, signals } = read("licht.json"), drivesOf = (all: object) => Object.entries(all).flatMap(([name, { drives }]) => (drives as { node?: string; fadeMs?: number }[]).filter((d) => /ring/.test(d.node ?? "")).map((d) => ({ name, ...d })));
   // Früher stand der Ring ganz: Der Rest gehört zu `heute` und erscheint mit dem harten Schnitt.
   assert.deepEqual(drivesOf(parts), [{ name: "heute", do: "show", node: "part:heute-ring" }]);
-  const [soft, ...others] = drivesOf(signals);
-  assert.ok(soft!.name === "licht-a" && soft!.node === "part:ring-a" && soft!.fadeMs! >= 1000 && !others.length);
+  const [soft, dawn, ...others] = drivesOf(signals);
+  assert.ok(soft!.name === "ferne-a" && soft!.node === "part:ring-a" && soft!.fadeMs! >= 1000 && !others.length);
+  assert.deepEqual(dawn, { name: "licht-morgen", do: "show", node: "part:ring-m" });
 });

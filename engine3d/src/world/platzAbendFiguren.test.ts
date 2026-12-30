@@ -12,8 +12,8 @@ import type { PlayOf } from "./sceneSchema.ts";
 
 const { worlds, content } = loadGame(GAMES.kapitel3), world = worlds.get("platz-abend")!, room = content.rooms.get("platz-abend")!.def, SCENE = "s6w5-a", scene = world.scenes[SCENE]!;
 /** Modell, seine Figur und die erste Einstellung, in der man es sieht */
-const PAIRS = [{ part: "figur-1", who: "cognitio-gutta-professor", shot: 11 }, { part: "figur-2", who: "assentior-atramentum", shot: 11 }] as const;
-const FLAGS = ["a", "a2", "a3", "a4", "b", "c", "m", "frueher"].map((f) => `k3.platz.${f}`);
+const PAIRS = [{ part: "figur-1", who: "cognitio-gutta-professor", shot: 10 }, { part: "figur-2", who: "assentior-atramentum", shot: 12 }] as const;
+const FLAGS = ["a", "a2", "a3", "a4", "a5", "b", "c", "m", "frueher"].map((f) => `k3.platz.${f}`);
 
 type When = Parameters<typeof evalCondition>[0];
 const holds = (when: When | undefined, flags: Iterable<string>) => when === undefined || evalCondition(when, { ...initialState(), flags: new Set(flags) });

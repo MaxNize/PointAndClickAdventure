@@ -17,10 +17,10 @@ const outer = pointsOf("part:nah-1"), inner = pointsOf("part:nah-2");
 test("FA-E-32: Die Nahaufnahme hat zwei getrennte Teile aus einfachen Netzen und bleibt im Budget", () => {
   const all: Mesh[] = []; root.traverse((o) => { if ((o as Mesh).isMesh) all.push(o as Mesh); });
   assert.ok(meshesOf("part:nah-1").length > 0 && meshesOf("part:nah-2").length > 0, "ein Teil fehlt");
-  assert.equal(all.length, meshesOf("part:nah-1").length + meshesOf("part:nah-2").length, "Netz außerhalb der beiden Teile");
+  assert.equal(all.length, 2 * meshesOf("part:nah-1").length + meshesOf("part:nah-2").length, "Netz außerhalb der beiden Teile");
   assert.ok(all.every((m) => !(m as InstancedMesh).isInstancedMesh), "InstancedMesh löst sich nicht auf");
   const triangles = all.reduce((n, m) => n + m.geometry.index!.count / 3, 0);
-  assert.ok(triangles <= 30000, `${triangles} Dreiecke`);
+  assert.ok(triangles <= 52000, `${triangles} Dreiecke`);
 });
 
 test("FA-E-32: Keine Hand steckt in einer anderen", () => {

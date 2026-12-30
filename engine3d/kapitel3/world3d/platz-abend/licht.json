@@ -13,6 +13,7 @@
     "rest-1": { "drives": [{ "do": "show", "node": "part:rest-1" }] },
     "rest-2": { "drives": [{ "do": "show", "node": "part:rest-2" }] },
     "rest-3": { "drives": [{ "do": "show", "node": "part:rest-3" }] },
+    "rest-4": { "drives": [{ "do": "show", "node": "part:rest-4" }] },
     "heute": {
       "drives": [
         { "do": "show", "node": "part:heute-stein" },
@@ -36,15 +37,30 @@
     "licht-a": {
       "when": { "all": [{ "flag": "k3.platz.a" }, { "not": { "flag": "k3.platz.b" } }] },
       "drives": [
+        { "do": "light", "light": "sonne-a", "ms": 7000, "offMs": 6000 },
         { "do": "light", "light": "schein-a", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "luft-a", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "saum-a", "ms": 6000, "offMs": 6000 },
-        { "do": "show", "node": "part:krater-a", "fadeMs": 6000 },
-        { "do": "show", "node": "part:ring-a", "fadeMs": 6000 },
         { "do": "mood", "mood": "platz-a", "ms": 12000 }
       ]
     },
+    "ferne-a": {
+      "when": { "all": [{ "flag": "k3.platz.a2" }, { "not": { "flag": "k3.platz.b" } }] },
+      "drives": [
+        { "do": "show", "node": "part:krater-a", "fadeMs": 5000 },
+        { "do": "show", "node": "part:ring-a", "fadeMs": 7000 }
+      ]
+    },
+    "nah-a": { "when": { "flag": "k3.platz.a5" }, "drives": [{ "do": "show", "node": "part:nah-3", "fadeMs": 6000 }] },
     "licht-b": { "when": { "flag": "k3.platz.b" }, "drives": [{ "do": "mood", "mood": "platz-b", "ms": 6000 }] },
+    "licht-abend": { "when": { "not": { "flag": "k3.platz.m" } }, "drives": [{ "do": "show", "node": "part:himmel-abend" }] },
+    "licht-morgen": {
+      "when": { "flag": "k3.platz.m" },
+      "drives": [
+        { "do": "show", "node": "part:krater-m" },
+        { "do": "show", "node": "part:ring-m" }
+      ]
+    },
     "licht-frueher": {
       "when": { "flag": "k3.platz.frueher" },
       "drives": [{ "do": "light", "light": "rissschein", "ms": 0, "offMs": 0 }]

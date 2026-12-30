@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "looks": {
+    "gold-abend": { "color": "#c98f34", "dark": "#2a1206", "rough": 0.55, "metal": 1, "grain": { "scale": 3, "strength": 0.3 }, "keep": 0.6, "edge": { "color": "#ffb45c", "strength": 3, "width": 0.012 }, "ragged": 0.12 },
+    "gold-abend-boden": { "color": "#d2aa24", "dark": "#2a1204", "rough": 0.62, "metal": 0.35, "grain": { "scale": 3, "strength": 0.3 }, "keep": 0.75, "edge": { "color": "#ffb45c", "strength": 3, "width": 0.012 }, "ragged": 0.12 }
+  }
+}

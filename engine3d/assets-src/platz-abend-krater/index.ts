@@ -11,7 +11,7 @@ import { type Air, type Daylight, lightUp, type Stuff } from "./light.ts";
 import { formOf } from "./plan.ts";
 
 /** Schiefer und Asche, neutral grau: Kupfer kommt vom Licht. Danach der Stoff für den Lichtzustand a. */
-export const STUFFS: readonly Stuff[] = [{ albedo: [0.14, 0.145, 0.16] }, { albedo: [0.25, 0.34, 0.22], gloss: [0.52, 0.9, 0.5] }];
+export const STUFFS: readonly Stuff[] = [{ albedo: [0.14, 0.145, 0.16] }, { albedo: [0.2, 0.27, 0.07], gloss: [0.6, 0.95, 0.2] }];
 /** In der Grube steht der Dunst: Je tiefer, desto stiller. */
 const AIR: Air = { from: 20, thick: 0.0042, pool: (y) => 0.3 * smooth(-2.6, -6.2, y) };
 

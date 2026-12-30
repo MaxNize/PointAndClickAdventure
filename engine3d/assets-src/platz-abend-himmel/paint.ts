@@ -9,8 +9,8 @@ type Noise = Kit["noise"];
 /** Kern: hellster Punkt. Dunst: dünner Streif am Horizont, heller als der Himmel. Bauch und Saum der Wolken: Die tiefe Sonne trifft sie von unten. */
 type Tones = { core: V3; haze: V3; belly: V3; rim: V3 };
 const EVENING: Tones = { core: lin(0xffd896), haze: lin(0xe08c50), belly: lin(0x74301f), rim: lin(0xffb878) };
-/** Morgen: dieselbe Richtung des Lichts, denn die Lampen des Raums bleiben. Blasses Gold unten, darüber Rosenholz und kühles Grau, die Wolken fast weiß. */
-const MORNING: Tones & { low: V3; mid: V3; high: V3; glow: V3 } = { low: lin(0xf2cfa6), mid: lin(0xc9a79b), high: lin(0x6f6c80), glow: lin(0xffeac4), core: lin(0xfff6e2), haze: lin(0xf8dfc0), belly: lin(0x9c8a90), rim: lin(0xfff0d8) };
+/** Morgen: dieselbe Richtung des Lichts, denn die Lampen des Raums bleiben. Unten blasses Silber, darüber Taubenblau und Schiefer, nur um die Sonne ein Hauch Wärme. */
+const MORNING: Tones & { low: V3; mid: V3; high: V3; glow: V3 } = { low: lin(0xb9c5d2), mid: lin(0x8795ae), high: lin(0x465069), glow: lin(0xe9e6dc), core: lin(0xf6f1e4), haze: lin(0xcdd5dc), belly: lin(0x66718c), rim: lin(0xe4e9f0) };
 
 const DEG = 180 / Math.PI;
 /** Höhe über dem Horizont und Richtung zur Seite in Grad, 0 ist geradeaus zum Krater, rechts positiv */

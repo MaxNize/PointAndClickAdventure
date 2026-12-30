@@ -1,5 +1,5 @@
 // Nahaufnahme am Abendplatz: Hände und Unterarme als dunkle Umrisse vor dem Himmel. Haltung in pose.ts, Formen in hand.ts, skin.ts und sleeve.ts.
-// `part:nah-1` und `part:nah-2` sind getrennt schaltbar, `part:nah-1` ist auch allein vollständig. Ursprung: Mitte zwischen den Händen, frei in
+// `part:nah-1` und `part:nah-2` sind getrennt schaltbar, `part:nah-1` ist auch allein vollständig, `part:nah-3` ist seine zweite Fassung. Ursprung: Mitte zwischen den Händen, frei in
 // der Luft, +Z zur Kamera. Ansicht und Höhe stehen in docs/licht-platz.md.
 import type { BufferGeometry } from "three";
 import { Vector3 } from "three";
@@ -28,11 +28,14 @@ const toned = (kit: Kit, g: BufferGeometry, tone: number): BufferGeometry => { c
 
 export default defineAsset({
   id: "platz-abend-nah",
-  budget: { triangles: 30000, size: [1.18, 0.5, 0.62], tolerance: 0.05 },
+  budget: { triangles: 52000, size: [1.18, 0.5, 0.62], tolerance: 0.05 },
   build(kit) {
     kit.ambient({ distance: 0.03, growth: 0, detail: 0, dirt: 0, ground: false, wall: false });
     const made = hands();
-    const outer = (["lower", "upper"] as const).flatMap((k) => [kit.mesh(toned(kit, skin(kit, made[k], 6300), 0.35), "figur"), kit.mesh(toned(kit, sleeve(armOf(k, made), coat, REACH, kit.noise), -0.85), "figur")]);
-    return kit.group(kit.part("nah-1", ...outer), kit.part("nah-2", kit.mesh(toned(kit, skin(kit, made.middle, 5400), 0.4), "figur-hell"), kit.mesh(toned(kit, sleeve(armOf("middle", made), blouse, REACH, kit.noise), 0), "figur-hell")));
+    const forms = (["lower", "upper"] as const).map((k) => ({ hand: skin(kit, made[k], 6300), arm: sleeve(armOf(k, made), coat, REACH, kit.noise) }));
+    const outer = forms.flatMap(({ hand, arm }) => [kit.mesh(toned(kit, hand.clone(), 0.35), "figur"), kit.mesh(toned(kit, arm.clone(), -0.85), "figur")]);
+    // Zweite Fassung derselben Netze, dunkel und eher matt wie die festen Figuren
+    const second = forms.flatMap(({ hand, arm }) => [hand, arm].map((g) => { const out = kit.paint(g, { tone: -0.6, dirt: 0.4 }); out.userData.painted = true; return kit.mesh(out, "gold"); }));
+    return kit.group(kit.part("nah-1", ...outer), kit.part("nah-3", ...second), kit.part("nah-2", kit.mesh(toned(kit, skin(kit, made.middle, 5400), 0.4), "figur-hell"), kit.mesh(toned(kit, sleeve(armOf("middle", made), blouse, REACH, kit.noise), 0), "figur-hell")));
   },
 });

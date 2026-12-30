@@ -37,6 +37,18 @@ test("FA-E-34: In der Erinnerung am Abendplatz steht der Stein vor der Sonne, es
   }
 });
 
+test("FA-E-34: Am Abendplatz steht am Morgen nur der Morgenhimmel, und jedes andere Bild zeigt den Abend", () => {
+  const seen = (...flags: string[]) => { const { shown } = drivesWith(...flags); return ["part:himmel-abend", "part:krater-m", "part:ring-m"].map((n) => shown.get(n)); };
+  for (const flags of [[], [PAST], [A], [B]]) assert.deepEqual(seen(...flags), [1, 0, 0], flags.join() || "Anfang");
+  assert.deepEqual(seen(B, "k3.platz.m"), [0, 1, 1]);
+});
+
+test("FA-E-34: In Zustand a kommt zur Sonne am Abendplatz eine zweite Farbe aus derselben Richtung, sonst nie", () => {
+  assert.equal(world.lights["sonne-a"]!.with, "sonne");
+  for (const flags of [[], [PAST], [B], [A, B]]) assert.equal(drivesWith(...flags).lightLevel("sonne-a"), 0, flags.join() || "Anfang");
+  assert.equal(drivesWith(A).lightLevel("sonne-a"), 1);
+});
+
 test("FA-E-36: Am Abendplatz summt der große Stein von früher lauter als sein Rest, und in Zustand b ist es still", () => {
   const past = hum(PAST), today = hum();
   assert.equal(past.length, 1);

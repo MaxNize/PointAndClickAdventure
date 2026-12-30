@@ -1,8 +1,23 @@
 {
   "schemaVersion": 1,
   "covers": {
-    "krater": ["part:krater-a", "part:krater"],
-    "ring": ["part:ring-a", "part:heute-ring"],
-    "himmel": ["part:himmel-abend", "part:himmel-morgen"]
+    "krater": ["part:krater-m", "part:krater-a", "part:krater"],
+    "ring": ["part:ring-m", "part:ring-a", "part:heute-ring"],
+    "himmel": ["part:himmel-abend", "part:himmel-morgen"],
+    "nah": ["part:nah-3", "part:nah-1"]
+  },
+  "changes": {
+    "gold-stein": { "asset": "platz-abend-stein", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 4 },
+    "gold-boden": { "asset": "platz-abend-huelle", "to": "gold-abend-boden", "from": ["anchor:stein-vorn"], "sec": 7 },
+    "gold-kleines": { "asset": "platz-abend-kleines", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 5 },
+    "gold-bruestung": { "asset": "platz-abend-bruestung", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 6 },
+    "gold-weg": { "asset": "platz-abend-weg", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 6 },
+    "gold-scherben": { "asset": "platz-abend-scherben", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 5 },
+    "gold-stadt": { "node": "part:stadt-1", "to": "gold-abend", "from": ["anchor:viertel-4"], "sec": 8 }
+  },
+  "signals": {
+    "gold-1": { "when": { "flag": "k3.platz.a" }, "drives": [{ "do": "change", "change": "gold-stein" }, { "do": "change", "change": "gold-boden" }] },
+    "gold-2": { "when": { "flag": "k3.platz.a2" }, "drives": [{ "do": "change", "change": "gold-kleines" }, { "do": "change", "change": "gold-bruestung" }, { "do": "change", "change": "gold-weg" }, { "do": "change", "change": "gold-scherben" }] },
+    "gold-3": { "when": { "flag": "k3.platz.a3" }, "drives": [{ "do": "change", "change": "gold-stadt" }] }
   }
 }

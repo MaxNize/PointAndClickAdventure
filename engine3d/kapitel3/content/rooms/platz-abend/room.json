@@ -17,10 +17,11 @@
     "nah-1": { "visibleIf": { "any": [{ "flag": "k3.platz.a3" }, { "flag": "k3.platz.e" }] } },
     "nah-2": { "visibleIf": { "any": [{ "flag": "k3.platz.a3" }, { "flag": "k3.platz.e" }] } },
     "figur-1": { "visibleIf": { "flag": "k3.platz.a4" } },
-    "figur-2": { "visibleIf": { "flag": "k3.platz.a4" } },
+    "figur-2": { "visibleIf": { "flag": "k3.platz.a5" } },
     "rest-1": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "flag": "rettung.regina" }] } },
     "rest-2": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "not": { "flag": "rettung.regina" } }] } },
     "rest-3": { "visibleIf": { "flag": "k3.platz.m" } },
+    "rest-4": { "visibleIf": { "flag": "k3.platz.m" } },
     "stadt-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.c" }, { "flag": "k3.platz.frueher" }] } } }
   },
   "hotspots": {
@@ -112,7 +113,7 @@
       "y": 892,
       "facing": "right",
       "walkTo": { "x": 900, "y": 1080 },
-      "visibleIf": { "all": [{ "flag": "k3.platz.a3" }, { "not": { "any": [{ "flag": "k3.platz.a4" }, { "flag": "k3.platz.m" }] } }] },
+      "visibleIf": { "all": [{ "flag": "k3.platz.a3" }, { "not": { "any": [{ "flag": "k3.platz.a5" }, { "flag": "k3.platz.m" }] } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }]
       }
@@ -123,7 +124,7 @@
       "y": 1000,
       "facing": "right",
       "walkTo": { "x": 900, "y": 1080 },
-      "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a4" }, { "flag": "k3.platz.m" }] } },
+      "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a5" }, { "flag": "k3.platz.m" }] } },
       "verbs": {
         "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }],
         "talk": [

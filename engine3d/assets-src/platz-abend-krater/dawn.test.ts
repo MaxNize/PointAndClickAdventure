@@ -19,6 +19,6 @@ test("FA-E-32: Krater und Ring haben am Morgen dasselbe Netz wie am Abend, aber 
     assert.deepEqual(b.index!.array, a.index!.array, `${cool}: Dreiecke`);
     const [red, , blue] = channels(a), [r, , bl] = channels(b);
     assert.ok(red > blue * 1.5, `${warm}: Rot ${red.toFixed(2)}, Blau ${blue.toFixed(2)}`);
-    assert.ok(Math.abs(r - bl) < 0.05, `${cool}: Rot ${r.toFixed(2)}, Blau ${bl.toFixed(2)}`);
+    assert.ok(bl > r && bl - r < 0.1, `${cool}: Rot ${r.toFixed(2)}, Blau ${bl.toFixed(2)}`);
   }
 });

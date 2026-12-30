@@ -13,6 +13,7 @@
         "m6": { "when": { "says": "cognitio-gutta-professor", "nth": 2 } },
         "m7": { "when": { "says": "player", "nth": 7 } },
         "m8": { "when": { "says": "cognitio-gutta-professor", "nth": 4 } },
+        "m81": { "when": { "flag": "k3.platz.a4" } },
         "m9": { "when": { "says": "player", "nth": 9 } },
         "m10": { "mark": "m9", "after": 7 }
       },
@@ -68,6 +69,7 @@
           "how": "schnitt",
           "path": [{ "t": 0, "position": [6.36, 1.5, 7.52], "target": [7.6, 1.5, 4.1], "fov": 26 }]
         },
+        { "mark": "m81", "how": "schnitt", "path": [{ "t": 0, "position": [7.8, 1.45, 7], "target": [7.8, 1.42, 4.1], "fov": 22 }] },
         { "mark": "m9", "how": "schnitt", "path": "nah" },
         { "mark": "m10", "how": "schnitt", "path": [{ "t": 0, "position": [6, 1.35, 13.6], "target": [6, 1.8, 1.6], "fov": 34 }] }
       ],
@@ -231,7 +233,7 @@
   },
   "gives": {
     "notizbuch": {
-      "asset": "notizbuch-bruder",
+      "asset": "notizbuch-gutta",
       "from": "cognitio-gutta-professor",
       "to": "player",
       "hands": ["rechts", "links"],
