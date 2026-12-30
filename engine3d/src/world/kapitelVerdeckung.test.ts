@@ -1,7 +1,6 @@
 // Klickziele der Kapitel 1 bis 3 liegen frei (kapitelVerdeckung.ts).
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Mesh } from "three/webgpu";
 import { body, covered, FIGURE, scenesOf, type Scene, type Spot } from "./kapitelVerdeckung.ts";
 
 /** Was verdeckt sein darf, mit Grund. Kommt es nicht mehr vor, fällt der Test auf: Dann gehört der Eintrag weg. */

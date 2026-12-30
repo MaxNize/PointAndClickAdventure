@@ -18,7 +18,7 @@ const pen: object = new Proxy(() => pen, { get: (_, key) => (key === Symbol.toPr
 const look = epilogLook.parse({ position: [0, 2, 0], size: [3, 2], camera: "wand", shapes: { mensch: [[0, 0], [0.2, 0.5], [0, 1]] }, figures: {} });
 
 /** Raum mit einer Ansicht bei x = 4, die Folgekamera steht bei x = 0. */
-function play(running: { dialog?: object; cutscenes?: object[] }) {
+function play(running: { dialog?: object; cutscenes?: readonly object[] }) {
   const state = { ended: false, flags: new Set(), inventory: new Map(), cutscenes: [], ...running, epilog: undefined as object | undefined };
   const def = { schemaVersion: 1, id: "probe", pictures: {}, steps: [{ picture: "fehlt", text: "Text" }], after: [] };
   const room = { id: "raum", group: new Group(), frame: { toWorld: ([x, z]: Point, y: number) => new Vector3(x * METERS_PER_UNIT, y, z * METERS_PER_UNIT) }, world: { epilogs: { probe: look }, cameras: { wand: { position: [4, 0, 0], target: [4, 0, -1], fov: 30 } } } } as unknown as StageRoom;
