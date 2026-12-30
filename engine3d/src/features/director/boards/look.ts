@@ -19,7 +19,7 @@ const LAMP = [-0.4, 0.56, -0.64] as const;
 /** Papier ist viel heller als Leder: Seine Lampe ist schwächer und kühler, sonst leuchtete das Blatt im dunklen Raum. */
 const FULL = {
   messing: { lamp: 10.5, rim: 0.6, sky: 0.3, tint: "#ffd2a0" },
-  papier: { lamp: 2.3, rim: 0.25, sky: 0.2, tint: "#fff0de" },
+  papier: { lamp: 2.3, rim: 0.25, sky: 0.2, tint: "#dce8ff" },
 };
 /** Darüber wird Messing nur noch langsam heller und bleibt unter `KNEE + ROOM`. Bei 0,95 finge es an zu leuchten (Schwelle der Bildkette). */
 const KNEE = 0.6, ROOM = 0.36, /** Alt und stumpf: So viel vom Licht wirft es zurück. */ DULL = 0.62;

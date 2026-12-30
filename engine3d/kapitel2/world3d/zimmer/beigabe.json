@@ -32,7 +32,7 @@
     {
       "id": "zimmer-notizbuch",
       "at": [470, 140],
-      "elevation": 0.53,
+      "elevation": 0.503,
       "grey": [
         {
           "box": [0.34, 0.03, 0.24],
@@ -45,7 +45,7 @@
     },
     {
       "id": "melodie",
-      "at": [392, 40],
+      "at": [342, 40],
       "elevation": 1.6,
       "grey": [
         { "box": [0.08, 0.05, 0.02], "at": [0.0, 0.39, 0], "part": "r04-ton-1", "color": "#dfe6f0" },
@@ -186,6 +186,11 @@
     "s4w2-kiste": { "drives": [{ "do": "show", "node": "part:zimmer-kiste" }] },
     "kiste-unterm-bett": { "drives": [{ "do": "show", "node": "part:kiste-unterm-bett" }] },
     "s4w20-karte": { "drives": [{ "do": "show", "node": "part:karte" }] },
-    "s4w20-notenzettel": { "drives": [{ "do": "show", "node": "part:notenzettel" }] }
+    "s4w20-notenzettel": { "drives": [{ "do": "show", "node": "part:notenzettel" }] },
+    "r04-notizbuch": { "drives": [{ "do": "show", "node": "part:zimmer-notizbuch" }] },
+    "r04-ton-1": { "drives": [{ "do": "show", "node": "part:ton-1" }] },
+    "r04-ton-2": { "drives": [{ "do": "show", "node": "part:ton-2" }] },
+    "r04-ton-3": { "drives": [{ "do": "show", "node": "part:ton-3" }] },
+    "r04-ton-4": { "drives": [{ "do": "show", "node": "part:ton-4" }] }
   }
 }
