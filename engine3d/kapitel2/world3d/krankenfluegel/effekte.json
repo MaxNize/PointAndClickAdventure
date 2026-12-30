@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "schwarz": {
+      "when": { "flag": "k2.r02.schwarz" },
+      "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 600 }]
+    }
+  }
+}

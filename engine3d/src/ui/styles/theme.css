@@ -11,8 +11,9 @@
   --brass-frame: 0 0 0 max(1px, calc(var(--u) * 1)) #2b150c, 0 0 0 calc(var(--u) * 5) #a8733a, 0 calc(var(--u) * -1) 0 calc(var(--u) * 5) #f0cb85, 0 0 0 max(1px, calc(var(--u) * 6)) #3a2010;
 }
 
+/* `body` ist schwarz wie in index.html: Zwischen dem Schleier am Kapitelende und dem Ladebild wird es so nie heller. */
 html { height: 100%; overflow: hidden; background: var(--grain), var(--wood-edge); cursor: default; }
-body { position: absolute; left: var(--area-x); top: var(--area-y); width: var(--area-w); height: var(--area-h); margin: 0; overflow: hidden; contain: layout; background: var(--night); color: var(--text); font-family: var(--serif); cursor: var(--cursor-pointer); }
+body { position: absolute; left: var(--area-x); top: var(--area-y); width: var(--area-w); height: var(--area-h); margin: 0; overflow: hidden; contain: layout; background: #000; color: var(--text); font-family: var(--serif); cursor: var(--cursor-pointer); }
 #root { height: 100%; }
 dialog:modal, dialog::backdrop { inset: var(--area-y) var(--area-x); }
 dialog:modal { max-width: var(--area-w); max-height: var(--area-h); }
