@@ -4,7 +4,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Raum `platz-abend` aus Kapit
 
 **Bildidee:** dieselbe Blickrichtung und Kamerahöhe wie am [Platz in Kapitel 1](licht-platz.md), aber der Himmel ist frei. Die letzte Sonne steht genau hinter dem Rest des Steins. Alle Figuren sind dunkle Umrisse mit feinem Lichtrand, ihre Schatten laufen auf die Kamera zu.
 
-**Stand:** Der Stein ist fertig modelliert. Hülle, Scherben, Krater und Ring sind Graukästen in echter Größe, das Licht ist ein Entwurf und noch nicht gebacken.
+**Stand:** Stein und Boden sind fertig modelliert. Scherben, Krater und Ring sind Graukästen in echter Größe, das Licht ist ein Entwurf und noch nicht gebacken.
 
 ## Lampen
 

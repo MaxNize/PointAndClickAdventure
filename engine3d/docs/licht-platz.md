@@ -56,6 +56,7 @@ Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen M
 | Asset | Inhalt | Ort |
 |---|---|---|
 | `platz-abend-stadt` | ferne Stadt in vier Vierteln (`part:viertel-1` bis `-4`), ihre Fenster als eigene Netze (`part:lichter-1` bis `-4`), je Viertel ein `anchor:` | raumfest |
+| `platz-abend-huelle` | Boden: gesprungener Fels, Asche, Schollen des alten Pflasters, Senke um den Stein, Kante zum Krater. `hotspot-mulde` ist ein Klickkörper für Senke und Krater. Steht auch in der Erinnerung, deshalb ohne `part:heute-…` | raumfest |
 | `platz-abend-stein` | Rest des Incendiums, 2,1 m hoch, hohl, vorn rechts offen: Körper in `part:heute-stein`, Risse als `part:stein-1` (Rest Glut), `-2` (hell), `-3` (erkaltet), dazu `anchor:stein-vorn` | Ursprung Mitte am Boden |
 | `platz-abend-bruestung` | abgerutschtes Stück der alten Brüstung | Ursprung Mitte am Boden |
 | `platz-abend-weg` | vier Stufen und der Rest des Bogens | Ursprung Mitte am Boden |
@@ -64,6 +65,7 @@ Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen M
 - **Gemeinsame Bausteine werden importiert, nicht verschoben:** Maße aus `platz-huelle/plan.ts`, gebrochene Körper aus `platz-mulde/body.ts`. Wer sie verschiebt oder ändert, muss den alten Platz neu backen.
 - **Jedes Haus der Stadt ist ein geschlossener Körper,** und keins durchdringt ein anderes. Die Stadt steht im Gegenlicht, durch jede offene Rückseite schiene der Himmel. Jedes Haus gehört zu genau einem Viertel.
 - **Der Rest ist ein Stück desselben Steins:** `platz-abend-stein` legt die Bruchflächen, Risse und Haarrisse aus `platz-stein` im Maßstab 1 zu 26 um eine Achse (`plan.ts`: Maße, Bruchkante je Winkel). Ändern sich die Risse dort, ändern sie sich auch hier. Innen und außen sind eigene Flächen (`shell.ts`), zwischen ihnen bleiben mindestens 2 cm Stein. Das prüft `rest.test.ts`.
+- **Der Boden liegt auf y 0, wo jemand geht oder etwas steht** (`calm` in `platz-abend-huelle/plan.ts`: Weg und `STANDS`). Fels, Asche und Platten weichen dort höchstens 2 cm nach oben ab. Daneben darf er wild sein. Wer ein Ding an der Kante verschiebt, passt `STANDS` an. Das prüft `huelle.test.ts`.
 - **Die Füße der Häuser liegen bei y −2,5** (`FOOT` in `platz-abend-stadt/plan.ts`), zwischen den Häusern läuft ein Hang. Der Rand des Kraters davor muss höher als y −1,5 liegen, sonst sieht man die Füße.
 - **Kein Turm hinter einem Kopf:** `HEADS` nennt die Stellen, an denen in den ruhigen Ansichten Köpfe vor der Stadt stehen. Wer eine Kamera oder einen großen Bau verschiebt, passt die Liste an.
 - **Die Dinge stehen neben der begehbaren Fläche** (`WALK` in `platz-abend-kleines/plan.ts`).
