@@ -701,6 +701,7 @@
                 "type": "if",
                 "cond": { "flag": "k2.r09.tinktur" },
                 "then": [
+                  { "type": "face", "facing": "right" },
                   { "type": "startDialog", "dialog": "r09-stufe-1" },
                   {
                     "type": "if",
