@@ -29,6 +29,7 @@ test("FA-DEV-29: die feine Fassung einer Figur hängt an jeder Datei der normale
 /** Code, der beim Bauen selbst Dateien liest oder nachlädt, und woher der Fingerabdruck sie kennt. */
 const READERS = {
   "assets-src/kit/index.ts": "Erweiterungen, ihre Dateinamen stehen als Text im Code", "assets-src/kit/import/delivery.ts": "quelle/ und anpassung.json im Ordner des Assets",
+  "assets-src/druckerei-leute/figur.ts": "die Vorlage und ihre Summe, als Text im Code",
   "assets-src/mitschueler/klasse.ts": "Begleitdatei der unbekannten Person, als Text im Code",
   "assets-src/vita/model.ts": "hidden.json, als Text im Code", "assets-src/vita/source.ts": "die Vorlage, als Text im Code",
   "assets-src/halle-statue/figur.ts": "die Vorlage und ihre Summe, als Text im Code",
