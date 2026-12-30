@@ -2,7 +2,7 @@
 
 Eine Figur, ein Modell oder ein Teil davon zerfällt zu Staub (FA-E-77, FA-E-91): Eine Front läuft über die Oberfläche, davor wird der Stoff stumpf und reißt, dahinter ist er weg.
 
-**Stand:** Figuren, Modelle und Teile davon lösen sich im Spiel auf. Staub und Wolken fehlen noch. Ansehen lässt sich der Effekt in der [Ansicht zum Ausprobieren](../effekte.md#auflösung).
+**Stand:** Figuren, Modelle und Teile davon lösen sich im Spiel auf, mit Staub und weichen Wolken. In der Kantenglättung kann hinter Stehendem kurz ein Geisterbild bleiben. Ansehen lässt sich der Effekt in der [Ansicht zum Ausprobieren](../effekte.md#auflösung).
 
 ## Einträge im Raum
 
@@ -57,7 +57,12 @@ Einträge und Antrieb stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`
 | `dust` | `perM2`: Flocken je m² Oberfläche. `size`: Größe von und bis (m). `fall`: Endtempo (m/s). `wind`: nach x und z (m/s) |
 | `cloud` | Dichte der weichen Wolken, 0 bis 1 |
 
-`dust` und `cloud` liest noch nichts, der Staub im Spiel fehlt noch.
+## Staub
+
+- Flocken lösen sich, wo die Front gerade ist, bei Figuren in der Haltung dieses Bildes. Sie fallen bis zur Fläche unter dem Ziel, bleiben 2 bis 6 s liegen und vergehen. Was von einer Figur bleiben soll, steht unter `leaves`.
+- Ein Raum hat höchstens 12.000 Flocken, mal Anteil der Teilchen je Qualitätsstufe. Reicht das nicht, werden alle Einträge gleich viel dünner. Große Ziele bekommen größere Wolken, nicht mehr.
+- Leuchtendes und Glas geben keinen Staub.
+- Streuung und Dicke der Flocken stehen fest im Code (`src/features/effects/crumbField.ts`).
 
 ## So verhält es sich im Spiel
 

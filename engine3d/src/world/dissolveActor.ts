@@ -11,7 +11,7 @@ import type { Body, Entry } from "./actorTypes.ts";
 import { actorState } from "./clips.ts";
 import { dissolveParts, eachCorner, limbOf, restOf, type DissolvePart } from "./dissolveParts.ts";
 import type { DissolveDef, DissolveStuff } from "./dissolveSchema.ts";
-import type { Shown } from "./dissolves.ts";
+import type { DustBody, Shown } from "./dissolves.ts";
 import type { Stage } from "./stageTypes.ts";
 
 const NOWHERE = new Layers();
@@ -21,7 +21,7 @@ const SNOW = "-schnee";
 const nameOf = ({ material }: Mesh): string => { const { name } = material as Material; return name.endsWith(SNOW) && !isMaterialName(name) ? name.slice(0, -SNOW.length) : name; };
 
 export type Surfaces = { /** Fassung zum Auflösen */ material(name: MaterialName): Material; /** Hängt neue Netze an ihre Lichter */ prepare(mesh: Mesh): void };
-export type ActorWear = { show(now: Shown): void; /** Wieder die Netze der Figur, bis zum nächsten `show` */ rest(): void; undo(): void };
+export type ActorWear = { /** Woraus Staub wird. Fehlt ohne Effekt. */ readonly body?: DustBody; show(now: Shown): void; /** Wieder die Netze der Figur, bis zum nächsten `show` */ rest(): void; undo(): void };
 
 /** Netz ohne eigenes Skelett in Bindehaltung, etwa ein Augenpunkt am Kopf. Die Figur kann beim Einrichten schon in einer Haltung stehen. */
 function bindOf(mesh: Mesh, bones: ReadonlyMap<Object3D, Matrix4>): Matrix4 | undefined {
@@ -123,7 +123,7 @@ export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuf
   };
   const rest = () => show({ level: 0, fade: 1, settled: 0 });
   yield "Auflösen";
-  return { show, rest, undo() { rest(); for (const undo of undos.splice(0)) undo(); drop(); } };
+  return { body: { root, run, parts }, show, rest, undo() { rest(); for (const undo of undos.splice(0)) undo(); drop(); } };
 }
 
 export type ActorDissolves = {
@@ -154,7 +154,7 @@ export function createActorDissolves(stage: Pick<Stage, "rooms" | "library" | "p
       standing.set(id, { undos, player });
       for (const [actor, { def, look, wear }] of dissolves.figures) for (const root of rootsOf(actor)) {
         const worn = yield* dressActor(root, def, look, surfaces);
-        undos.push(wear(worn.show), worn.undo);
+        undos.push(wear(worn.show, worn.body), worn.undo);
         if (actor === PLAYER) player.push(worn);
       }
     },
