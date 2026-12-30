@@ -57,16 +57,7 @@
     { "do": "craft", "recipe": "heiltrank" },
     { "do": "useItem", "item": "heiltrank", "target": "hotspot-kessel" },
     { "do": "interact", "target": "hotspot-kessel", "verb": "use" },
-    { "do": "choose", "option": "klein" },
-    { "do": "useItem", "item": "heiltrank", "target": "hotspot-kessel" },
-    { "do": "useItem", "item": "mondtau", "target": "hotspot-kessel" },
-    { "do": "useItem", "item": "heilkraut", "target": "hotspot-kessel" },
-    { "do": "interact", "target": "hotspot-kessel", "verb": "use" },
-    { "do": "choose", "option": "klein" },
-    { "do": "useItem", "item": "heiltrank", "target": "hotspot-kessel" },
-    { "do": "useItem", "item": "pilze", "target": "hotspot-kessel" },
-    { "do": "useItem", "item": "mondtau", "target": "hotspot-kessel" },
-    { "do": "useItem", "item": "heilkraut", "target": "hotspot-kessel" },
+    { "do": "timing", "boil": [0, 0, 1] },
     { "do": "useItem", "item": "starker-heiltrank", "target": "cautus-corium-verletzter-schueler" }
   ],
   "expect": {

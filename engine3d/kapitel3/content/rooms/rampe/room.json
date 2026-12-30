@@ -5,29 +5,297 @@
   "walkable": { "outer": [[160, 220], [1260, 220], [1260, 880], [160, 880]] },
   "depth": { "far": { "y": 220, "scale": 1 }, "near": { "y": 880, "scale": 1 } },
   "spawns": { "start": { "x": 320, "y": 700, "facing": "right" } },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "not": { "flag": "k3.r03.s3.da" } }, { "not": { "flag": "k3.r03.splitter" } }] },
+      "then": [
+        { "type": "setFlag", "flag": "k3.r03.s3.da" },
+        {
+          "type": "say",
+          "text": "Eine Rampe, Räder im Dreck, ein Tor. Hier kommt herein, was oben auf den Tellern liegt."
+        }
+      ]
+    }
+  ],
   "hotspots": {
     "hotspot-kisten": {
       "name": "Kisten",
       "walkTo": { "x": 500, "y": 260 },
       "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Rüben. Und ganz hinten Kessel. Die Werbung hatte also recht." }] }
+    },
+    "hotspot-karren": {
+      "name": "Karren",
+      "walkTo": { "x": 1180, "y": 640 },
+      "facing": "right",
+      "verbs": { "look": [{ "type": "say", "text": "Ein Karren mit Rädern. Man vergisst, dass das auch geht." }] }
+    },
+    "hotspot-fackel": {
+      "name": "Fackel",
+      "walkTo": { "x": 240, "y": 260 },
+      "facing": "back",
       "verbs": {
         "look": [
-          { "type": "setFlag", "flag": "k3.w4.rampe" },
-          { "type": "say", "text": "Leere Kisten. Hier kommt alles an, was oben nie Ware genannt wird." }
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.licht" },
+            "then": [{ "type": "say", "text": "Voller wird er nicht." }],
+            "else": [{ "type": "say", "text": "Der Stein ist fast dunkel. Hier brennt wenigstens etwas." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.licht" },
+            "then": [{ "type": "say", "text": "Voller wird er nicht." }],
+            "else": [{ "type": "say", "text": "Der Stein ist fast dunkel. Hier brennt wenigstens etwas." }]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.licht" },
+            "then": [{ "type": "say", "text": "Voller wird er nicht." }],
+            "else": [
+              { "type": "setFlag", "flag": "k3.r03.licht" },
+              { "type": "say", "text": "Eine Fackel. Ich halte den Stein hinein, bis er das Licht behält." }
+            ]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.geloest" },
+            "then": [{ "type": "say", "text": "Das bringt hier nichts." }],
+            "else": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }]
+          }
         ]
       }
+    },
+    "hotspot-gang": {
+      "name": "Gang zum Tor",
+      "walkTo": { "x": 520, "y": 700 },
+      "facing": "right",
+      "visibleIf": { "all": [{ "not": { "flag": "k3.r03.e3.fertig" } }, { "not": { "flag": "k3.r03.geloest" } }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "say",
+            "text": "Eine Rampe, Räder im Dreck, ein Tor. Hier kommt herein, was oben auf den Tellern liegt."
+          }
+        ],
+        "use": [{ "type": "startCutscene", "cutscene": "k3-r03-e3" }]
+      },
+      "useItem": { "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }] }
     },
     "hotspot-tor": {
       "name": "Tor",
       "walkTo": { "x": 960, "y": 260 },
       "facing": "back",
+      "visibleIf": { "any": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.geloest" }] },
       "exit": {
         "room": "druckerei",
         "spawn": "start",
         "if": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.geloest" }] },
-        "else": [{ "type": "say", "text": "Erst das andere." }]
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.s3.elf" },
+            "then": [{ "type": "startCutscene", "cutscene": "k3-r03-tor" }],
+            "else": [{ "type": "say", "text": "Erst das andere." }]
+          }
+        ]
       },
-      "verbs": { "look": [{ "type": "say", "text": "Ein Tor. Dahinter ist es sehr dunkel und sehr groß." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.geloest" },
+            "then": [
+              {
+                "type": "say",
+                "text": "Von hier sieht die Akademie aus wie ein Haus, in dem jemand Licht angelassen hat."
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "k3.r03.s3.umweg" }, { "flag": "k3.r03.s3.elf" }] },
+                "then": [{ "type": "say", "text": "Zwei Umrisse nicken sich zu. Einer geht." }],
+                "else": [{ "type": "say", "text": "Ein Tor. Dahinter ist es sehr dunkel und sehr groß." }]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-dienstplan": {
+      "name": "Dienstplan",
+      "walkTo": { "x": 700, "y": 260 },
+      "facing": "back",
+      "visibleIf": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.s3.umweg" }] },
+      "verbs": {
+        "look": [
+          { "type": "openBook", "book": "k3-dienstplan" },
+          { "type": "say", "text": "Zu jeder Wache ein Wort. Es ist wieder das Kinderlied." },
+          { "type": "setFlag", "flag": "k3.r03.s3.schlag" },
+          { "type": "say", "text": "Die Glocke schlägt elf." },
+          { "type": "clearFlag", "flag": "k3.r03.s3.schlag" },
+          { "type": "setFlag", "flag": "k3.r03.s3.elf" }
+        ]
+      }
     }
-  }
+  },
+  "characters": [
+    {
+      "character": "dominae-feroces-klassenclown",
+      "x": 700,
+      "y": 360,
+      "facing": "left",
+      "walkTo": { "x": 600, "y": 460 },
+      "visibleIf": { "all": [{ "flag": "k3.r03.alle" }, { "flag": "rettung.dominae" }] },
+      "verbs": { "look": [{ "type": "say", "text": "Da steht jemand für mich." }] }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 860,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 760, "y": 440 },
+      "visibleIf": { "all": [{ "flag": "k3.r03.alle" }, { "flag": "rettung.honor" }] },
+      "verbs": { "look": [{ "type": "say", "text": "Da steht jemand für mich." }] }
+    },
+    {
+      "character": "venia-argilla-armes-maedchen",
+      "x": 1020,
+      "y": 360,
+      "facing": "left",
+      "walkTo": { "x": 920, "y": 460 },
+      "visibleIf": { "all": [{ "flag": "k3.r03.alle" }, { "flag": "rettung.venia" }] },
+      "verbs": { "look": [{ "type": "say", "text": "Da steht jemand für mich." }] }
+    },
+    {
+      "character": "venia-argilla-armes-maedchen",
+      "x": 850,
+      "y": 340,
+      "facing": "left",
+      "walkTo": { "x": 700, "y": 420 },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "board.k3-weg.at.venia.ausgang" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Entschuldigung, da lang. Nein. Keine Entschuldigung. Da lang.",
+            "speaker": "venia-argilla-armes-maedchen"
+          }
+        ]
+      }
+    },
+    {
+      "character": "fortuna-cuprum-schueler-mit-schulden",
+      "x": 850,
+      "y": 340,
+      "facing": "left",
+      "walkTo": { "x": 700, "y": 420 },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "board.k3-weg.at.fortuna.ausgang" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Wetten, du bist draußen, bevor die Wache gähnt? Diesmal zahle ich.",
+            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+          }
+        ]
+      }
+    },
+    {
+      "character": "salus-herba-schueler-mit-kranker-mutter",
+      "x": 850,
+      "y": 340,
+      "facing": "left",
+      "walkTo": { "x": 700, "y": 420 },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "board.k3-weg.at.salus.ausgang" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Hast du schon gegessen? Hier, für unterwegs. Und jetzt da hinten raus.",
+            "speaker": "salus-herba-schueler-mit-kranker-mutter"
+          }
+        ]
+      }
+    },
+    {
+      "character": "fortuna-cuprum-schueler-mit-schulden",
+      "x": 850,
+      "y": 340,
+      "facing": "left",
+      "walkTo": { "x": 700, "y": 420 },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "k3.r03.s3.umweg" },
+          { "not": { "flag": "rettung.fortuna" } }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der echte hätte gewettet, wohin." }],
+        "talk": [{ "type": "say", "text": "Wohin gehst du?", "speaker": "fortuna-cuprum-schueler-mit-schulden" }]
+      }
+    },
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 1240,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1120, "y": 420 },
+      "visibleIf": { "flag": "k3.r03.e3.laeuft" },
+      "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 1120,
+      "y": 330,
+      "facing": "left",
+      "walkTo": { "x": 1010, "y": 400 },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "k3.r03.s3.umweg" },
+          { "not": { "flag": "k3.r03.geloest" } }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }],
+        "talk": [{ "type": "say", "text": "Ich gehe hier nur vorbei. Leise." }]
+      },
+      "give": { "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }] }
+    }
+  ]
 }

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "korridor",
+    "player": { "x": 2080, "y": 215, "facing": "left" },
+    "flags": [
+      "k2.w17.lampe",
+      "k2.w20.geburtstag",
+      "k3.abschied",
+      "k3.gespraech",
+      "k3.notizen",
+      "k3.ordo",
+      "k3.r03.begonnen",
+      "k3.w1.vorbei",
+      "k3.w4.nacht",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "rettung.gloria",
+      "rettung.placere",
+      "rettung.salus",
+      "tag.abend",
+      "zeit.s6w4"
+    ],
+    "inventory": [{ "item": "leuchtstein", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-karte", "verb": "use" },
+    { "do": "choose", "option": "karte" },
+    { "do": "place", "piece": "placere", "place": "keller" },
+    { "do": "place", "piece": "placere", "place": "flur" },
+    { "do": "place", "piece": "gloria", "place": "ausgang" },
+    { "do": "place", "piece": "gloria", "place": "keller" },
+    { "do": "place", "piece": "salus", "place": "flur" },
+    { "do": "place", "piece": "salus", "place": "ausgang" },
+    { "do": "confirmBoard" },
+    { "do": "useItem", "item": "leuchtstein", "target": "hotspot-fackel" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "choose", "option": "nische" },
+    { "do": "exit", "target": "hotspot-kellertuer" },
+    { "do": "exit", "target": "hotspot-muendung-links" },
+    { "do": "choose", "option": "seite" },
+    { "do": "interact", "target": "hotspot-gang", "verb": "use" },
+    { "do": "choose", "option": "licht" },
+    { "do": "exit", "target": "hotspot-tor" }
+  ],
+  "expect": {
+    "flags": ["k3.r03.s1.hilfe", "k3.r03.s2.hilfe", "k3.r03.s3.hilfe", "k3.r03.geloest"],
+    "items": [],
+    "without": ["k3.r03.s1.umweg", "k3.r03.s2.umweg", "k3.r03.s3.umweg"]
+  }
+}

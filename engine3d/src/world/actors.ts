@@ -21,7 +21,7 @@ import { createFigure } from "./figures.ts"; import { createFigureSnow, snowsOnF
 import { APART, clampTurn, createFollow, yawTo } from "./follow.ts";
 import { freeTree, holdGeometry } from "./freeRoom.ts";
 import { glintOf, soulOf, stageOf, type NightLook } from "./nightLook.ts";
-import { createSeat } from "./seat.ts";
+import { createSeat } from "./seat.ts"; import { createSpeakerGaze } from "./speakerGaze.ts";
 import { finish, undoing } from "./steps.ts";
 import type { RoomPlan, Stage } from "./stage.ts";
 
@@ -77,7 +77,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       setActivity(a) { entry.dress?.(); model.setActivity(a); },
       reseat(snap) { seat?.look(); seat?.settle(!led, snap); if (!led && rest?.stale()) entry.place(entry.home!(), { snap }); },
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
-      lookAt(v) { lookTarget = v?.clone(); },
+      lookAt(v) { lookTarget = v?.clone(); }, get look() { return lookTarget; },
       turnTo(v, all = false) { bodyTarget = v?.clone(); lookTarget = v?.clone(); whole = all; },
       reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; }, get led() { return led; }, get snow() { return snow; },
       sync: (snap: boolean) => model.sync?.(state, snap),
@@ -132,6 +132,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   };
   const targetEntry = (target: string) => entries.find((e) => e.target?.userData.target === target && e.room === stage.active.id);
 
+  const gaze = createSpeakerGaze({ runtime, find: (key) => find(key, state.room), present: () => [player, ...entries.filter((e) => e.room === state.room)], eyesOf });
   const offs = [
     runtime.events.on("actorMoved", (e) => {
       const room = stage.plan(state.room), entry = find(e.actor, state.room);
@@ -145,11 +146,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     runtime.events.on("actorActivityChanged", (e) => find(e.actor, state.room)?.setActivity(e.activity)),
     runtime.events.on("flagChanged", refresh),
     runtime.events.on("inventoryChanged", refresh),
-    // Alle Anwesenden sehen den Sprecher an, er selbst bleibt bei seinem Blickziel.
-    runtime.events.on("say", (e) => {
-      const speaker = find(e.actor, state.room);
-      if (speaker) for (const other of [player, ...entries.filter((x) => x.room === state.room)]) if (other !== speaker) other.lookAt(eyesOf(speaker));
-    }),
+    gaze.dispose,
     // Kommt nur bei Benutzen, Nehmen, Öffnen und Gegenständen. Ohne Figur mit Skelett passiert nichts.
     events.on("interactionStarted", ({ target }) => { const at = spotOf(target, "grip"); if (at) player.reach?.(at); }),
   ];
@@ -201,7 +198,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     faceTarget(target, afar) {
       const at = spotOf(target, "lookAt");
       if (at) player.turnTo(at, afar);
-      if (!afar) targetEntry(target)?.lookAt(eyesOf(player));
+      if (afar) gaze.ignore(); else targetEntry(target)?.lookAt(eyesOf(player));
     },
     setPlayer(id) {
       const next = bodies.get(id);
@@ -211,7 +208,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     keepPlayer() { for (const [id, { model }] of bodies) if (!model.root.visible) { model.root.removeFromParent(); bodies.delete(id); } },
     setLook(look) { NIGHT_ON.value = look === "dunkel" ? 1 : 0; dressed = look; dressAll(); },
     fixStage(next) { fixed = next; for (const e of entries) e.meet?.(true); },
-    update(dt) { for (const e of entries) if (e.root.visible) e.update(dt); },
+    update(dt) { gaze.update(); for (const e of entries) if (e.root.visible) e.update(dt); },
     dispose() { for (const off of offs) off(); root.removeFromParent(); },
   };
 }

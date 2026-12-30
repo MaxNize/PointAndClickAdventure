@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "k3-weg-1": {
+      "when": { "all": [{ "flag": "k3.r03.u2.kreuzung-1" }, { "not": { "flag": "k3.r03.schwarz" } }] },
+      "drives": [
+        { "do": "sound", "sound": "k3-weg-1-links" },
+        { "do": "sound", "sound": "k3-weg-1-mitte" },
+        { "do": "sound", "sound": "k3-weg-1-rechts" }
+      ]
+    },
+    "k3-weg-2": {
+      "when": { "all": [{ "flag": "k3.r03.u2.kreuzung-2" }, { "not": { "flag": "k3.r03.schwarz" } }] },
+      "drives": [
+        { "do": "sound", "sound": "k3-weg-2-links" },
+        { "do": "sound", "sound": "k3-weg-2-mitte" },
+        { "do": "sound", "sound": "k3-weg-2-rechts" }
+      ]
+    },
+    "k3-weg-3": {
+      "when": { "all": [{ "flag": "k3.r03.u2.kreuzung-3" }, { "not": { "flag": "k3.r03.schwarz" } }] },
+      "drives": [
+        { "do": "sound", "sound": "k3-weg-3-links" },
+        { "do": "sound", "sound": "k3-weg-3-mitte" },
+        { "do": "sound", "sound": "k3-weg-3-rechts" }
+      ]
+    },
+    "k3-weg-4": {
+      "when": {
+        "all": [
+          { "flag": "k3.w4.nacht" },
+          { "flag": "k3.r03.s2.frei" },
+          { "not": { "flag": "k3.r03.e2.fertig" } },
+          { "not": { "flag": "k3.r03.schwarz" } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "k3-weg-4-links" }]
+    }
+  },
+  "sounds": {
+    "k3-weg-1-links": {
+      "sound": "tropfen-eimer",
+      "node": "hotspot:hotspot-muendung-links",
+      "gain": 0.55,
+      "phase": "klang-keller",
+      "at": [0.3, 0.8],
+      "caption": { "text": "plitsch", "loud": 2 }
+    },
+    "k3-weg-1-mitte": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.25,
+      "phase": "klang-keller",
+      "at": [0.2],
+      "caption": { "text": "tapp", "loud": 1 }
+    },
+    "k3-weg-1-rechts": {
+      "sound": "wind-weite",
+      "node": "hotspot:hotspot-muendung-rechts",
+      "gain": 0.8,
+      "caption": { "text": "huuu", "loud": 3 }
+    },
+    "k3-weg-2-links": {
+      "sound": "wind-weite",
+      "node": "hotspot:hotspot-muendung-links",
+      "gain": 0.44,
+      "caption": { "text": "huuuu", "loud": 2 }
+    },
+    "k3-weg-2-mitte": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 1,
+      "phase": "klang-keller",
+      "at": [0.05, 0.25, 0.45],
+      "caption": { "text": "tapp, tapp, tapp", "loud": 3 }
+    },
+    "k3-weg-2-rechts": {
+      "sound": "tropfen-eimer",
+      "node": "hotspot:hotspot-muendung-rechts",
+      "gain": 0.25,
+      "phase": "klang-keller",
+      "at": [0.3, 0.4, 0.85],
+      "caption": { "text": "plitsch, plitsch", "loud": 1 }
+    },
+    "k3-weg-3-links": {
+      "sound": "buch-schliesse",
+      "node": "hotspot:hotspot-muendung-links",
+      "gain": 0.55,
+      "phase": "klang-keller",
+      "at": [0.05, 0.55],
+      "caption": { "text": "klirr", "loud": 2 }
+    },
+    "k3-weg-3-mitte": {
+      "sound": "wind-weite",
+      "node": "hotspot:hotspot-muendung-mitte",
+      "gain": 0.8,
+      "caption": { "text": "HUUUU", "loud": 3 }
+    },
+    "k3-weg-3-rechts": {
+      "sound": "wind-weite",
+      "node": "hotspot:hotspot-muendung-rechts",
+      "gain": 0.2,
+      "caption": { "text": "huu", "loud": 1 }
+    },
+    "k3-weg-4-links": {
+      "sound": "wind-weite",
+      "node": "hotspot:hotspot-muendung-links",
+      "gain": 0.44,
+      "caption": { "text": "huuu", "loud": 2 }
+    }
+  }
+}
