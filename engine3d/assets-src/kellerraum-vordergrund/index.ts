@@ -7,7 +7,7 @@ import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
 
 /** Bogen als Viertel einer Ellipse: Kämpfer bei x = FROM, Scheitel bei x = FROM + A. Vorderkante bei FRONT, nach hinten DEEP */
-const FROM = 0.42, A = 4.2, SPRING = 1.3, B = 1.26, FRONT = 7.2, DEEP = 0.4, THICK = 0.21, TOP = 3.3;
+const FROM = 0.42, A = 4.2, SPRING = 1.3, B = 1.4, FRONT = 7.2, DEEP = 0.4, THICK = 0.21, TOP = 3.3;
 /** Unterkante des Bogens über der Stelle x, für die Prüfung */
 export const under = (x: number): number => (x <= FROM ? 0 : x >= FROM + A ? Infinity : SPRING + B * Math.sqrt(1 - ((FROM + A - x) / A) ** 2));
 const at = (t: number): V2 => [FROM + A - Math.cos(t) * A, SPRING + Math.sin(t) * B];

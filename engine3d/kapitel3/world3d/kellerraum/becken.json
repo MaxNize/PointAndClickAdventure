@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "schlamm-1": { "type": "pose", "node": "pivot:schlamm-1", "a": {}, "b": { "y": -0.1 }, "hz": 1, "damping": 1 },
+    "schlamm-2": { "type": "pose", "node": "pivot:schlamm-2", "a": {}, "b": { "y": -0.12 }, "hz": 1, "damping": 1 },
+    "schlamm-3": { "type": "pose", "node": "pivot:schlamm-3", "a": {}, "b": { "y": -0.14 }, "hz": 1, "damping": 1 },
+    "schlamm-4": { "type": "pose", "node": "pivot:schlamm-4", "a": {}, "b": { "y": -0.13 }, "hz": 1, "damping": 1 },
+    "griff-kupfer": { "type": "pose", "node": "pivot:griff-kupfer", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 },
+    "griff-zinn": { "type": "pose", "node": "pivot:griff-zinn", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 },
+    "griff-blei": { "type": "pose", "node": "pivot:griff-blei", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 },
+    "griff-eisen": { "type": "pose", "node": "pivot:griff-eisen", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 },
+    "griff-silber": { "type": "pose", "node": "pivot:griff-silber", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 },
+    "griff-messing": { "type": "pose", "node": "pivot:griff-messing", "a": {}, "b": { "rz": -135 }, "hz": 1, "damping": 1 }
+  },
+  "signals": {
+    "pegel-1": {
+      "when": { "any": [{ "flag": "k3.r01.kupfer" }, { "flag": "k3.r01.geloest" }] },
+      "drives": [{ "do": "pose", "motion": "schlamm-1" }]
+    },
+    "pegel-2": {
+      "when": { "any": [{ "flag": "k3.r01.zinn" }, { "flag": "k3.r01.geloest" }] },
+      "drives": [{ "do": "pose", "motion": "schlamm-2" }]
+    },
+    "pegel-3": {
+      "when": { "any": [{ "flag": "k3.r01.blei" }, { "flag": "k3.r01.geloest" }] },
+      "drives": [{ "do": "pose", "motion": "schlamm-3" }]
+    },
+    "pegel-4": { "when": { "flag": "k3.r01.geloest" }, "drives": [{ "do": "pose", "motion": "schlamm-4" }] },
+    "griff-kupfer": {
+      "when": { "any": [{ "flag": "k3.r01.kupfer" }, { "flag": "k3.r01.geloest" }] },
+      "drives": [{ "do": "pose", "motion": "griff-kupfer" }]
+    },
+    "griff-zinn": {
+      "when": { "any": [{ "flag": "k3.r01.zinn" }, { "flag": "k3.r01.geloest" }] },
+      "drives": [{ "do": "pose", "motion": "griff-zinn" }]
+    },
+    "griff-blei": {
+      "when": { "any": [{ "flag": "k3.r01.blei" }, { "flag": "k3.r01.geloest" }] },
+      "drives": [{ "do": "pose", "motion": "griff-blei" }]
+    },
+    "griff-eisen": { "when": { "flag": "k3.r01.geloest" }, "drives": [{ "do": "pose", "motion": "griff-eisen" }] },
+    "griff-silber": { "when": { "flag": "k3.r01.splitter" }, "drives": [{ "do": "pose", "motion": "griff-silber" }] },
+    "griff-messing": { "when": { "flag": "k3.r01.splitter" }, "drives": [{ "do": "pose", "motion": "griff-messing" }] }
+  }
+}

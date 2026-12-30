@@ -4,15 +4,15 @@
   "frame": {
     "position": [400, 0, 200],
     "rotationY": 0,
-    "height": 3.2,
+    "height": 3.4,
     "outline": [[0, 0], [1600, 0], [1600, 1200], [0, 1200]]
   },
   "cameras": {
     "standard": {
-      "position": [4, 2.3, 9.6],
-      "target": [4, 1.2, 1],
+      "position": [4, 2, 9.4],
+      "target": [4, 1.4, 0.8],
       "fov": 34,
-      "follow": { "center": 4, "deadZone": 0.5, "factor": 1 }
+      "follow": { "center": 4, "deadZone": 0.5, "factor": 0.9 }
     }
   },
   "passages": {
@@ -23,17 +23,24 @@
   },
   "assets": [
     {
+      "id": "kellerraum-huelle",
+      "at": [0, 0],
+      "grey": [{ "box": [8, 0.02, 6], "at": [4, -0.01, 3], "color": "#4a3f3a" }]
+    },
+    { "id": "kellerraum-wand", "at": [0, 0], "grey": [{ "box": [0.27, 0.3, 1.15], "at": [7.86, 1.5, 1.5], "color": "#5d4634" }] },
+    {
+      "id": "kellerraum-vordergrund",
+      "at": [0, 0],
+      "grey": [{ "box": [0.3, 3, 0.4], "at": [0, 1.5, 7], "color": "#3a3430" }]
+    },
+    {
       "id": "kellerraum-becken",
       "at": [800, 400],
       "grey": [
         { "box": [1.8, 0.8, 0.08], "at": [0, 0.4, -0.41], "hotspot": "hotspot-becken", "color": "#5c5a58" },
         { "box": [1.8, 0.1, 0.08], "at": [0, 0.05, 0.41], "hotspot": "hotspot-becken", "color": "#5c5a58" },
         { "box": [0.08, 0.6, 0.74], "at": [-0.86, 0.3, 0], "color": "#5c5a58" },
-        { "box": [0.08, 0.6, 0.74], "at": [0.86, 0.3, 0], "color": "#5c5a58" },
-        { "box": [1.64, 0.56, 0.74], "at": [0, 0.28, 0], "part": "schlamm-voll", "color": "#3d382c" },
-        { "box": [1.64, 0.42, 0.74], "at": [0, 0.21, 0], "part": "schlamm-hoch", "color": "#3d382c" },
-        { "box": [1.64, 0.28, 0.74], "at": [0, 0.14, 0], "part": "schlamm-halb", "color": "#3d382c" },
-        { "box": [1.64, 0.14, 0.74], "at": [0, 0.07, 0], "part": "schlamm-tief", "color": "#3d382c" }
+        { "box": [0.08, 0.6, 0.74], "at": [0.86, 0.3, 0], "color": "#5c5a58" }
       ]
     },
     {
@@ -61,11 +68,11 @@
     },
     {
       "id": "kellerraum-lampe",
-      "at": [1160, 700],
+      "at": [1170, 940],
       "grey": [
         {
-          "box": [0.18, 1.3, 0.18],
-          "at": [0, 0.65, 0],
+          "box": [0.3, 1.4, 0.3],
+          "at": [0, 0.7, 0],
           "part": "licht",
           "color": "#e0b060",
           "hotspot": "hotspot-lampe"
@@ -175,10 +182,6 @@
   },
   "parts": {
     "hefte": { "drives": [{ "do": "show", "node": "part:hefte" }] },
-    "licht": { "drives": [{ "do": "show", "node": "part:licht" }] },
-    "schlamm-voll": { "drives": [{ "do": "show", "node": "part:schlamm-voll" }] },
-    "schlamm-hoch": { "drives": [{ "do": "show", "node": "part:schlamm-hoch" }] },
-    "schlamm-halb": { "drives": [{ "do": "show", "node": "part:schlamm-halb" }] },
-    "schlamm-tief": { "drives": [{ "do": "show", "node": "part:schlamm-tief" }] }
+    "licht": { "drives": [{ "do": "show", "node": "part:licht" }] }
   }
 }

@@ -59,6 +59,14 @@ Ein eigenes Material braucht er nicht (Vorlage: `assets-src/kellerraum-becken`).
 - **Pegel:** Er sinkt über ineinanderliegende `pivot:`, jedes um eine Stufe. So bewegt ein Signal je Stufe genau ein Gelenk.
 - **Kalkränder** und andere feine waagerechte Linien brauchen waagerechte Reihen im Netz. Laufen die Reihen schräg, zerfällt die Linie in Striche.
 
+### Kalk
+
+Alle Töne gekalkter Räume stehen in `KALK` in `assets-src/kit/kalk.ts` und nirgends sonst. Wer sie ändert, baut die Modelle neu und backt danach alle Räume, die sie benutzen.
+
+- `cladding` baut eine Wand als gleichmäßiges Netz mit Feldern von 25 cm. Nur wo Kalk abgeplatzt ist (`flakes`), wird das Netz fein, dahinter liegen Ziegel. Ein `plaster` mit Löchern über eine ganze Wand ergibt lange, dünne Dreiecke und fast dreimal so viele.
+- `limewash` bemalt sie: wolkig, in den Ecken dunkel, unten nass. `fresh` nimmt eine Stelle aus, die glatt und hell bleiben soll.
+- Pfeiler aus `stein` bekommen höchstens 0,1 `dirt`. Darüber wird der Kalkrand auf den kleinen Quadern zu einem Tupfenmuster.
+
 ### Flecken im Belag auf großem Glas
 
 Ein Fleck von wenigen Zentimetern braucht dichte Ecken, die ganze Glaswand nicht (Vorlage: `assets-src/kellerraum-zylinder`). `blot` in `film.ts` legt ihn als eigenes feines Netz knapp hinter die Wand, nur so weit, wie er reicht.

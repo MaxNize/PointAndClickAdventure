@@ -27,8 +27,6 @@ export default defineAsset({
     return kit.group(
       kit.mesh(kit.merge(masonry()), "stein"), kit.mesh(kit.merge(frame, ...bars), "gusseisen"), kit.mesh(hole, "gummi"),
       kit.mesh(muddy(kit.merge(dregs, front, left)), MUD), nested,
-      // Bis der Raum die vier alten Schlammteile nicht mehr nennt, brauchen sie einen Knoten
-      ...["schlamm-voll", "schlamm-hoch", "schlamm-halb", "schlamm-tief"].map((name) => kit.part(name)),
       kit.hotspot("hotspot-becken", kit.merge(kit.place(kit.bevelBox(1.82, 0.52, 0.92, { bevel: 0 }), { at: [0, 0.26, 0] }), kit.place(kit.bevelBox(1.82, 0.28, 0.14, { bevel: 0 }), { at: [0, 0.66, -0.39] }))),
     );
   },
