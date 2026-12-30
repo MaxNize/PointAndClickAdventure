@@ -28,7 +28,7 @@ export function jabot(kit: Kit, S: number): BufferGeometry {
   };
   return kit.merge(layer(S + 0.034, 0.08, 0.05, 0.066, 0), layer(S + 0.002, 0.086, 0.055, 0.098, 1), layer(S - 0.036, 0.072, 0.058, 0.12, 0));
 }
-/** Silberfaden am Saum des Schulterkragens, Knopfreihe darunter, Spange am Halstuch */
+/** Silberkante am Saum des Schulterkragens, Knopfreihe darunter, Spange am Halstuch */
 export function silver(kit: Kit, S: number): BufferGeometry[] {
   const n = 40, hem = Array.from({ length: n }, (_, i): V3 => {
     const a = (i / n) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), e = 2 / CAPE.power, deep = c >= 0 ? CAPE.front : CAPE.back, grow = 1.012 + 0.012 * Math.sin(Math.atan2(s * CAPE.x, c * deep * 1.6) * 15);

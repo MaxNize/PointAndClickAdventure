@@ -18,7 +18,7 @@ function ground(kit: Kit): BufferGeometry {
   const g = kit.place(kit.refine(plate(kit, CANVAS.w + 0.01, CANVAS.h + 0.01), 0.11), { at: [0, 0, 0.008] });
   return own(kit.paint(kit.paint(g, { tone: -0.6 }), { tone: 1, where: ([x, y]) => Math.max(0, 1 - Math.hypot(x / 0.24, (y - 0.24) / 0.34)) * (0.75 + 0.5 * kit.noise(x * 22, y * 9, 3)) }));
 }
-/** Rahmen: breite schwarze Leiste mit Hohlkehle, innen und außen ein Silberfaden */
+/** Rahmen: breite schwarze Leiste mit Hohlkehle, innen und außen eine Silberkante */
 function frame(kit: Kit): { black: BufferGeometry; silver: BufferGeometry[] } {
   const { w, h } = FRAME, black = field(w, h, [[0, 0], [0, DEEP * 0.62], [0.006, DEEP * 0.8], [0.013, DEEP], [0.024, DEEP], [0.031, DEEP * 0.86], [0.043, DEEP * 0.5], [0.052, DEEP * 0.42], [0.056, DEEP * 0.42]], true);
   const lip = field(w - 0.11, h - 0.11, [[0, DEEP * 0.4], [0.0015, DEEP * 0.58], [0.005, DEEP * 0.62], [0.008, 0.007]], true), line = field(w - 0.052, h - 0.052, [[0, DEEP * 0.8], [0.001, DEEP * 0.94], [0.0035, DEEP * 0.94], [0.005, DEEP * 0.78]], true);

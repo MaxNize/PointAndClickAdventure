@@ -1,5 +1,5 @@
-// Zwei gleiche Anrichten an der Fensterwand des Salons: Sockel, vier Füllungen, zwei Schübe, Ecksäulen und eine schwere Platte. Darauf spiegelgleich
-// je eine Deckelschüssel und zwei Kannen aus Silber. Ursprung: Boden an der Wand, mitten zwischen beiden.
+// Zwei gleiche Anrichten an der Fensterwand des Salons: Sockel, vier Füllungen, zwei Schübe, Ecksäulen und eine schwere Platte. Auf jeder
+// stehen eine Deckelschüssel und zwei Kannen aus Silber. Ursprung: Boden an der Wand, mitten zwischen beiden.
 import type { BufferGeometry } from "three";
 import { fielded } from "../anwesen-huelle/panelling.ts";
 import { edges } from "../kit/doorway.ts";

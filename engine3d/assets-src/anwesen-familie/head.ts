@@ -34,10 +34,11 @@ export function face(kit: Kit, long = 0.23): SculptPart[] {
 /** Haar: liegt eng am Kopf, mit klarer Kante über Stirn und Schläfe. Kämmspuren laufen von der Stirn zum Knoten. */
 export function hair({ sdf, sculpt }: Kit): Shape {
   const KNOT = [0, 0.004, -0.147] as const;
-  const comb: Shape = (x, y, z) => { const a = Math.atan2(x, y - KNOT[1] + 0.03), back = clamp((0.112 - z) / 0.03) * clamp((y + 0.05) / 0.06) * clamp((z + 0.15) / 0.03); return 0.0021 * back * Math.sin(a * 19 + 1.1 * Math.sin(a * 5)); };
+  // Strähnen mit rundem Rücken und scharfem Tal, etwa zwei Fingerbreit
+  const comb: Shape = (x, y, z) => { const a = Math.atan2(x, y - KNOT[1] + 0.03), back = clamp((0.114 - z) / 0.03) * clamp((z + 0.15) / 0.03); return 0.0046 * back * (sculpt.pleat(a * 4.3 + 0.25 * Math.sin(a * 3) + 0.5) - 0.55); };
   const coil: Shape = (x, y, z) => 0.0022 * Math.sin(Math.atan2(x, y - KNOT[1]) + Math.hypot(x, y - KNOT[1]) * 380 + z * 40);
   const cap = sculpt.join([
-    { shape: sdf.egg([0, 0.041, -0.016], [0.1045, 0.1235, 0.1265]) }, { shape: sdf.egg([0, 0.056, -0.034], [0.097, 0.107, 0.1125]), k: 0.03 }, { shape: sdf.egg([0, -0.042, -0.062], [0.076, 0.07, 0.056]), k: 0.035 },
+    { shape: sdf.egg([0, 0.041, -0.016], [0.1045, 0.1235, 0.1265]) }, { shape: sdf.egg([0, 0.056, -0.034], [0.097, 0.107, 0.1125]), k: 0.03 }, { shape: sdf.egg([0, -0.04, -0.056], [0.084, 0.074, 0.062]), k: 0.05 },
     { shape: sdf.egg([0, -0.024, 0.128], [0.092, 0.111, 0.108]), k: 0.006, cut: true }, ...both((s) => [{ shape: sdf.egg([s * 0.108, -0.034, 0.012], [0.034, 0.046, 0.034]), k: 0.012, cut: true }]),
   ]);
   return sculpt.join([{ shape: sdf.bump(cap, comb) }, { shape: sdf.bump(sdf.egg([...KNOT], [0.05, 0.047, 0.031]), coil), k: 0.005 }]);
