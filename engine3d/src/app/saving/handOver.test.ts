@@ -6,7 +6,7 @@ import type { Chapter } from "../../world/chapters.ts";
 import { content } from "../../world/testWorld.ts";
 import { readRecord, type SaveRecord } from "./record.ts";
 import type { Slot } from "./slots.ts";
-import { open, playing, quiet, saved, type Setup } from "./testSession.ts";
+import { events, open, playing, quiet, saved, type Setup } from "./testSession.ts";
 
 const spawnOf = (room: string) => Object.keys(content.rooms.get(room)!.def.spawns)[0]!;
 const chapters: readonly Chapter[] = [{ id: "eins", name: "Eins", startRoom: "werkstatt", startSpawn: spawnOf("werkstatt") }, { id: "zwei", name: "Zwei", since: "zwei.begonnen", startRoom: "foyer", startSpawn: spawnOf("foyer") }];
@@ -42,8 +42,12 @@ test("FA-E-94: Der Übergang wirkt genau einmal, und danach sichert die alte Sei
   const { writes } = page.storage;
   page.handOver!.retry();
   end(page);
+  // Der Spieler schließt oder verlässt die Seite im Schleier und noch einmal nach dem Auftrag zum Laden.
+  const goAway = () => { page.host.runtime.setFlag("probe.a"); events.dispatchEvent(new Event("pagehide")); document.dispatchEvent(new Event("visibilitychange")); };
+  goAway();
   page.pass(2);
   t.mock.timers.tick(5000);
+  goAway();
   assert.deepEqual([page.reloads, page.storage.writes], [1, writes]);
 });
 
