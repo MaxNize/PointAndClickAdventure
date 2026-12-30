@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "shapes": {
+    "honor": {"figure": "honor-plumbum-mitschueler", "clip": "punkte-zaehlen", "at": 0.5, "turn": 80},
+    "dominae": {"figure": "dominae-feroces-klassenclown", "clip": "jubeln", "at": 0.75, "turn": -60},
+    "venia": {"figure": "venia-argilla-armes-maedchen", "clip": "entschuldigen", "at": 0.5, "turn": 60},
+    "salus": {"figure": "salus-herba-schueler-mit-kranker-mutter", "clip": "anbieten", "at": 0.5, "turn": 85},
+    "gloria": {"figure": "gloria-vitrum-ehrgeiziger-mitschueler", "clip": "melden", "at": 0.7, "turn": 60},
+    "fortuna": {"figure": "fortuna-cuprum-schueler-mit-schulden", "clip": "wette", "at": 0.5, "turn": 60},
+    "semper": {"figure": "semper-filum-freund-des-verletzten", "clip": "wir", "at": 0.5, "turn": -60},
+    "plus": {"figure": "plus-argentum-schulbully", "clip": "verbeugung", "at": 0.3, "turn": -60},
+    "placere": {"figure": "placere-mel-schleimer", "clip": "mitlachen", "at": 0.5, "turn": 85},
+    "regina": {"figure": "regina-aurum-zimmerpartnerin", "clip": "idle", "at": 0, "turn": 70},
+    "vita": {"figure": "vita", "clip": "idle", "at": 0, "turn": 85},
+    "fides": {"figure": "fides-stannum-neuer-freund", "clip": "das-glaubst-du-mir-nie", "at": 0.5, "turn": 60},
+    "audacia": {"figure": "audacia-ferrum-neue-freundin", "clip": "was-soll-schon-passieren", "at": 0.5, "turn": 60},
+    "cautus": {"figure": "cautus-corium-verletzter-schueler", "clip": "vorsichtig-pruefen", "at": 0.5, "turn": 60}
+  }
+}
