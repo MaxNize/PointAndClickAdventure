@@ -50,6 +50,8 @@ export type Desk = {
   readonly covered: boolean;
   /** Die Kamera fährt gerade zur Folgekamera zurück. */
   readonly returning: boolean;
+  /** Führt niemand, ist die Rückfahrt sofort zu Ende. */
+  land(): void;
   /** Alles vergessen, z. B. weil eine Türfahrt die Kamera übernimmt. Alte Plätze sind verbraucht. */
   reset(): void;
   update(dt: number): Frame;
@@ -162,6 +164,7 @@ export function createDesk(follow: () => Shot): Desk {
         },
       };
     },
+    land() { if (!top()) drawn = { run: (back = { to: follow, t: 0, sec: 0, via: [], ease: smooth }), rank: 0 }; },
     reset() { seats = []; back = { to: follow, t: 0, sec: 0, via: [], ease: smooth }; now = read(follow); drawn = { run: back, rank: 0 }; },
     update(dt) {
       const leads = top(), run = leads?.run ?? back;
