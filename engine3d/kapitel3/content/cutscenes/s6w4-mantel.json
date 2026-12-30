@@ -8,6 +8,7 @@
       "then": [{ "type": "say", "text": "Kommst du mit?", "speaker": "vita" }],
       "else": [{ "type": "say", "text": "Kommen Sie mit?", "speaker": "vita" }]
     },
+    { "type": "walkTo", "x": 1340, "y": 620, "character": "assentior-atramentum" },
     { "type": "say", "text": "Er bläst die Laterne aus. Er hat schon den Mantel an." },
     { "type": "setFlag", "flag": "k3.druckerei.laterne-aus" }
   ]

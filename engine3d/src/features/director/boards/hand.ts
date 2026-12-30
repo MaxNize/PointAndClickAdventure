@@ -108,8 +108,9 @@ export function createHand({ canvas, layout, open, live, point, close, panel, hu
   };
   listen("keydown", (e) => {
     if (foreign(e)) return;
-    // Auf einem Knopf drückt die Eingabe ihn, der Raum erfährt davon nichts.
-    if (isEnter(e) && !hand.held && panel.contains(document.activeElement)) return e.stopImmediatePropagation();
+    // Auf einem Knopf drückt die Eingabe ihn, der Raum erfährt davon nichts. Läuft ein Satz, beendet sie nur ihn, und wer sie gedrückt hält,
+    // drückt den Knopf kein zweites Mal: Beides kostete sonst einen Versuch.
+    if (isEnter(e) && !hand.held && panel.contains(document.activeElement)) return e.repeat || hush() ? stop(e) : e.stopImmediatePropagation();
     stop(e);
     strike(e);
   });

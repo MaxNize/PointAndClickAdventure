@@ -10,6 +10,59 @@
     "k3-haufen": { "visibleIf": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] } },
     "k3-spuren": { "visibleIf": { "flag": "zeit.s6w4" } }
   },
+  "inheritedParts": {
+    "halle-tuer-zu": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            {
+              "all": [
+                { "flag": "k3.w1.vorbei" },
+                { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "k3.w4.nacht" }] } }
+              ]
+            },
+            {
+              "all": [
+                { "flag": "k3.w4.nacht" },
+                {
+                  "any": [
+                    { "flag": "board.k3-weg.at.honor.keller" },
+                    { "flag": "board.k3-weg.at.semper.keller" },
+                    { "flag": "board.k3-weg.at.gloria.keller" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "halle-tuer-offen": {
+      "visibleIf": {
+        "any": [
+          {
+            "all": [
+              { "flag": "k3.w1.vorbei" },
+              { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "k3.w4.nacht" }] } }
+            ]
+          },
+          {
+            "all": [
+              { "flag": "k3.w4.nacht" },
+              {
+                "any": [
+                  { "flag": "board.k3-weg.at.honor.keller" },
+                  { "flag": "board.k3-weg.at.semper.keller" },
+                  { "flag": "board.k3-weg.at.gloria.keller" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "halle-spalt": { "visibleIf": { "not": { "flag": "kapitel3.begonnen" } } }
+  },
   "onEnter": [
     {
       "type": "if",

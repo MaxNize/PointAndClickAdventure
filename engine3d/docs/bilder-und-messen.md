@@ -33,6 +33,8 @@ npm run shot -- --scene probe --view figur --time 1.4 --play 40
 
 ## Vergleichsbilder
 
+**Filme Bild für Bild:** `window.__spiel.game.step(1 / 60)` rechnet und zeichnet genau ein Bild, auch mehrmals zwischen zwei Bildern des Browsers. Jeder Schritt zählt die Bildnummer von three selbst weiter (`src/render/ownPicture.ts`). Fehlte das, zeigten mehrere Schritte dasselbe Bild, bewegtes Licht rückte in Stufen, und nach dem Aufwärmen fehlten für ein Bild Figuren und deren Schatten.
+
 `npm run vergleich -- --stand vorher` macht von allen fünf Räumen dieselben Bilder: Ansicht, Flags und Zeit stehen in `tools/shots/vergleich.json`. Nach der Änderung `--stand nachher`, dann `--blatt vorher,nachher`, das legt beide mit Schrift nebeneinander (`blatt-<name>.png`). `--only werkstatt` nimmt nur einen Raum, `--query` hängt etwas an die Adresse. `vorher` zeigt mit `licht=alt` das alte Licht im heutigen Code. Beide Stände haben die volle Innenauflösung (`gfx=upscale:native`), im Spiel gilt die der Stufe. Ziel ist `test-results/shots/vergleich`, `--out` nimmt einen anderen Ordner.
 
 ## Leistung messen

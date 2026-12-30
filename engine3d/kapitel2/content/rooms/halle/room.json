@@ -46,6 +46,8 @@
         "all": [{ "flag": "zeit.s4w6" }, { "any": [{ "flag": "k2.r06.runde" }, { "flag": "k2.r06.geloest" }] }]
       }
     },
+    "halle-tuer-zu": { "visibleIf": { "not": { "all": [{ "flag": "kapitel2.begonnen" }, { "not": { "flag": "kapitel2.begonnen" } }] } } },
+    "halle-tuer-offen": { "visibleIf": { "all": [{ "flag": "kapitel2.begonnen" }, { "not": { "flag": "kapitel2.begonnen" } }] } },
     "halle-blumen": { "visibleIf": { "not": { "flag": "zeit.s4w1" } } }
   },
   "hotspots": {
