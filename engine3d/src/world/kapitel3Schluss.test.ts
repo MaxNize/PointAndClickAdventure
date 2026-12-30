@@ -85,6 +85,7 @@ test("FA-E-79: Ist nur eine Figur gerettet, ist es im Abspann von Kapitel 3 gena
   for (const way of ["s6w5-a", "s6w5-b-wie"]) for (const one of NAMES) {
     const { seen, end } = watch(way, (flags) => [...flags.filter((f) => !f.startsWith("rettung.")), `rettung.${one}`]);
     assert.deepEqual(looksSaved[end](seen), [one], `${way}: ${one}`);
+    assert.ok(!seen.some(({ text }) => text.startsWith("Fides Stannum")), `${way}: ${one}`);
   }
 });
 

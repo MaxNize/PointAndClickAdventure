@@ -54,7 +54,7 @@ Wie die Schatten aussehen und an welcher Wand sie liegen, steht beim Raum: [Scha
 
 - `{ "type": "startEpilog", "epilog": "laternenfest" }` zeigt das erste Bild und hält die Effektliste an, wie ein Gespräch. Jedes Bild steht, bis der Spieler weiterschaltet.
 - **Schritte mit `if`** prüft der Kern einmal, wenn sie an der Reihe sind. Gilt die Bedingung nicht, kommt gleich der nächste Schritt, der gilt. Gilt keiner mehr, endet der Epilog wie nach dem letzten Bild. Ein Bild, das schon zu sehen ist, bleibt stehen, auch wenn sich der Spielstand ändert.
-- `clock.<id>.runs` einer [Sanduhr](sanduhr.md) gehört nicht in die Bedingung eines Schritts: Läuft sie gerade ab, löscht der Kern das Flag erst nach dem Start des Epilogs, der erste Schritt sieht es noch.
+- `clock.<id>.runs` einer [Sanduhr](sanduhr.md) gehört nicht in die Bedingung eines Schritts: Läuft sie beim Start des Epilogs noch, löscht der Kern das Flag erst danach, der erste Schritt sieht es noch.
 - **Weiterschalten und überspringen** laufen über den Befehl `skip`: mit `line: true` zum nächsten Schritt, der gilt, ohne `line` gleich ans Ende. Einen eigenen Befehl gibt es nicht. Läuft der Epilog in einer Zwischensequenz, überspringt `skip` ohne `line` die ganze Sequenz.
 - **Danach läuft `after`**, übersprungen oder nicht, dann der Rest der Liste. Steht dort `endGame`, ist das Spiel zu Ende. Ist `after` leer und kam der Effekt aus einem Gespräch, geht das Gespräch weiter.
 - Die Zustände der Figuren gelten für den Spielstand, der gerade ist. Die Spielzeit läuft weiter, eine [Sanduhr](sanduhr.md) steht wie in einem Gespräch.
