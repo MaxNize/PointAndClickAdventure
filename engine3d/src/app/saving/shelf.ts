@@ -5,6 +5,7 @@ import type { Runtime } from "@engine/core/runtime/runtime.ts";
 import { checkSavedState } from "@engine/core/save/checkState.ts";
 import { atRest, toSavedState } from "@engine/core/save/saveState.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
+import { chapterOf, type Chapter } from "../../world/chapters.ts";
 import { worldOf } from "./autosave.ts";
 import type { SaveRecord } from "./record.ts";
 import { OWN, type OwnSlot, type Slot, type Slots } from "./slots.ts";
@@ -12,7 +13,7 @@ import type { Orders, Start } from "./start.ts";
 
 /** Reihenfolge der Liste: erst, was das Spiel von selbst aufhebt, dann die Plätze */
 const NAMES: readonly (readonly [Slot, string])[] = [
-  ["auto", "Automatischer Stand"], ["raum", "Vor dem letzten Raumwechsel"], ["vorher", "Vorheriges Spiel"], ...OWN.map((slot) => [slot, `Platz ${slot}`] as const),
+  ["auto", "Automatischer Stand"], ["raum", "Vor dem letzten Raumwechsel"], ["anfang", "Anfang des Kapitels"], ["vorher", "Vorheriges Spiel"], ...OWN.map((slot) => [slot, `Platz ${slot}`] as const),
 ];
 export type Stand = {
   slot: Slot; name: string;
@@ -57,13 +58,16 @@ export function whyNot(seen: Seen): string | undefined {
   return approaching || state.player.path.length ? "Speichern geht, sobald du stehst." : "Speichern geht gleich wieder.";
 }
 
-type Shown = { slots: Pick<Slots, "read">; /** Lädt der Stand auf diesem Platz? Ohne Problem ja */ loads(slot: Slot): Pick<Start, "problem"> };
-export function standsOf({ slots, loads }: Shown): readonly Stand[] {
+type Shown = { slots: Pick<Slots, "read">; /** Lädt der Stand auf diesem Platz? Ohne Problem ja */ loads(slot: Slot): Pick<Start, "problem">; /** nur in einem durchgehenden Spiel */ chapters?: readonly Chapter[] | undefined };
+export function standsOf({ slots, loads, chapters }: Shown): readonly Stand[] {
   const recordOf = (slot: Slot) => { const read = slots.read(slot); return read?.ok ? read.record : undefined; };
-  const auto = recordOf("auto"), room = recordOf("raum");
-  // Gehört `raum` noch zum Spiel davor, führte der Name in die Irre. Ohne Nummer lässt es sich nicht sagen. Ist dort schon mehr gespielt als in
+  const auto = recordOf("auto");
+  // Gehört `raum` oder `anfang` noch zum Spiel davor, führte der Name in die Irre. Ohne Nummer lässt es sich nicht sagen. Ist dort schon mehr gespielt als in
   // `auto`, wurde seither ein früherer Stand geladen: Dann stammt er aus einem Verlauf, den es hier noch gar nicht gab.
-  const before = !!auto?.run && room?.run === auto.run && room.playedMs <= auto.playedMs, shows = (slot: Slot) => slot !== "raum" || before;
+  const earlier = (then: SaveRecord | undefined) => !!auto?.run && then?.run === auto.run && then.playedMs <= auto.playedMs;
+  // Wer einen Platz aus einem früheren Kapitel lädt, spielt vielleicht länger weiter, als `anfang` alt ist. Der gehört trotzdem nicht dazu.
+  const chapterIn = (then: SaveRecord | undefined) => chapterOf(chapters ?? [], new Set(then?.state.flags));
+  const shows = (slot: Slot) => (slot !== "raum" && slot !== "anfang") || (earlier(recordOf(slot)) && (slot === "raum" || (chapters !== undefined && chapterIn(recordOf(slot)) === chapterIn(auto))));
   return NAMES.filter(([slot]) => shows(slot)).map(([slot, name]) => {
     if (!slots.read(slot)) return { slot, name };
     const record = recordOf(slot), { problem } = loads(slot);
@@ -80,14 +84,14 @@ type Deps = Shown & {
   slots: Pick<Slots, "read" | "put" | "keeps" | "replaces">; orders: Pick<Orders, "give">; reload(): void;
   runtime: Runtime; wrap(state: SavedState): SaveRecord; kept(): Kept;
 };
-export function createShelf({ slots, loads, orders, reload, runtime, wrap, kept }: Deps): Shelf {
+export function createShelf({ slots, loads, chapters, orders, reload, runtime, wrap, kept }: Deps): Shelf {
   /** Ist alles gesichert, was sich in diesem Spiel sichern lässt? Mitten in einer Szene genügt der Stand davor, wenn das Sichern zuletzt ging. */
   function isSafe({ state, failed }: Kept): boolean {
     if (!state) return false;
     return whyNot(runtime) === undefined ? worldOf(state) === worldOf(toSavedState(runtime.state)) : !failed;
   }
   return {
-    list: () => standsOf({ slots, loads }),
+    list: () => standsOf({ slots, loads, chapters }),
     load(slot) { orders.give(slot); reload(); },
     blocked: () => whyNot(runtime),
     taken: (slot) => slots.read(slot) !== undefined,
