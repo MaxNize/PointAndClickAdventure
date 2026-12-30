@@ -11,17 +11,21 @@ const put = (kit: Kit, g: BufferGeometry, { at, turn }: Placed) => kit.place(g, 
 export function openBook(kit: Kit, place: Placed) {
   const w = 0.125, d = 0.18, side = (s: 1 | -1, thick: number) => cloth(16, 22, (v, u) => {
     const t = s > 0 ? u : 1 - u, bulge = Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) * thick * (1 - 0.35 * t) + 0.004 * Math.sin(t * Math.PI);
-    return [s * t * w, 0.005 + bulge + 0.0025 * Math.max(0, t - 0.75) * kit.noise(v * 6, s, 2) * 12, (v - 0.5) * d];
+    return [s * t * w, 0.005 + bulge + curl(kit, s, t, v), (v - 0.5) * d];
   }, 0);
-  const block = (s: 1 | -1, thick: number) => kit.place(kit.bevelBox(w * 0.97, thick * 0.72, d - 0.004, { bevel: 0, rim: 0 }), { at: [s * w * 0.5, 0.004 + thick * 0.33, 0] });
+  // Der Block bleibt unter der gewölbten Seite, sonst steht seine Kante am Falz über den Zeilen.
+  const block = (s: 1 | -1, thick: number) => kit.deform(kit.place(kit.refine(kit.bevelBox(w * 0.97, thick * 0.72, d - 0.004, { bevel: 0, rim: 0 }), 0.012), { at: [s * w * 0.5, 0.004 + thick * 0.33, 0] }), (p) => { p.y = Math.min(p.y, 0.0044 + lift(Math.abs(p.x), thick, w)); });
   const cover = kit.paintWear(kit.paint(kit.place(kit.refine(kit.bevelBox(2 * w + 0.014, 0.0045, d + 0.012, { bevel: 0.0015, segments: 2, rim: 0 }), 0.05), { at: [0, 0.00225, 0] }), { tone: -0.2 }), { amount: 0.7, radius: 0.012 });
-  const lines = [1, -1].flatMap((s) => Array.from({ length: 13 }, (_, i) => {
-    const thick = s > 0 ? 0.011 : 0.021, long = i % 5 === 4 ? 0.055 : 0.088, from = s > 0 ? 0.018 : 0.022;
-    return cloth(8, 1, (q, v) => { const u = s > 0 ? 1 - q : q, x = from + long * u, t = x / w, up = Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) * thick * (1 - 0.35 * t) + 0.004 * Math.sin(t * Math.PI); return [s > 0 ? x : from + long - x - from - 0.022 - (0.088 - long), 0.0062 + (s > 0 ? up : lift(from + 0.088 - long * u, thick, w)), -0.073 + i * 0.0115 + v * 0.0022]; }, 0);
+  // Beide Seiten beginnen links: rechts am Falz, links am Außenrand. Die Tinte liegt auf der gewölbten Seite, auch wo die Ecke hochsteht.
+  const lines = ([1, -1] as const).flatMap((s) => Array.from({ length: 13 }, (_, i) => {
+    const thick = s > 0 ? 0.011 : 0.021, long = i % 5 === 4 ? 0.055 : 0.088, from = s > 0 ? 0.018 : -0.11;
+    return cloth(8, 1, (q, v) => { const x = from + long * (1 - q), z = -0.073 + i * 0.0115 + v * 0.0022; return [x, 0.0062 + lift(Math.abs(x), thick, w) + curl(kit, s, Math.abs(x) / w, z / d + 0.5), z]; }, 0);
   }));
   const paper = kit.paint(kit.merge(side(1, 0.011), side(-1, 0.021), block(1, 0.011), block(-1, 0.021)), { tone: 0.3 });
   return { cover: put(kit, cover, place), paper: put(kit, paper, place), ink: put(kit, kit.merge(lines), place) };
 }
+/** So hoch steht der Außenrand der Seite hoch: `t` quer, `v` längs, beide 0 bis 1 */
+const curl = (kit: Kit, s: 1 | -1, t: number, v: number) => 0.0025 * Math.max(0, t - 0.75) * kit.noise(v * 6, s, 2) * 12;
 /** Höhe der gewölbten Seite im Abstand `x` vom Rücken */
 export const lift = (x: number, thick: number, w: number) => { const t = x / w; return Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) * thick * (1 - 0.35 * t) + 0.004 * Math.sin(t * Math.PI); };
 
