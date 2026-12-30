@@ -30,6 +30,7 @@
         { "do": "light", "light": "schein-a", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "luft-a", "ms": 6000, "offMs": 6000 },
         { "do": "light", "light": "saum-a", "ms": 6000, "offMs": 6000 },
+        { "do": "show", "node": "part:krater-a", "fadeMs": 6000 },
         { "do": "mood", "mood": "platz-a", "ms": 12000 }
       ]
     },
