@@ -194,10 +194,10 @@
   "characters": [
     {
       "character": "wache-am-incendium",
-      "x": 640,
+      "x": 800,
       "y": 320,
       "facing": "left",
-      "walkTo": { "x": 760, "y": 330 },
+      "walkTo": { "x": 920, "y": 330 },
       "visibleIf": {
         "all": [
           { "flag": "k3.w4.nacht" },
@@ -256,10 +256,10 @@
     },
     {
       "character": "dominae-feroces-klassenclown",
-      "x": 1700,
-      "y": 330,
-      "facing": "left",
-      "walkTo": { "x": 1800, "y": 340 },
+      "x": 1720,
+      "y": 540,
+      "facing": "right",
+      "walkTo": { "x": 1840, "y": 520 },
       "visibleIf": { "all": [{ "flag": "board.k3-weg.at.dominae.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -274,10 +274,10 @@
     },
     {
       "character": "dominae-feroces-klassenclown",
-      "x": 560,
+      "x": 680,
       "y": 330,
       "facing": "right",
-      "walkTo": { "x": 680, "y": 400 },
+      "walkTo": { "x": 600, "y": 440 },
       "visibleIf": { "flag": "board.k3-weg.at.dominae.flur" },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -292,10 +292,10 @@
     },
     {
       "character": "placere-mel-schleimer",
-      "x": 1700,
-      "y": 330,
-      "facing": "left",
-      "walkTo": { "x": 1800, "y": 340 },
+      "x": 1720,
+      "y": 540,
+      "facing": "right",
+      "walkTo": { "x": 1840, "y": 520 },
       "visibleIf": { "all": [{ "flag": "board.k3-weg.at.placere.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -310,10 +310,10 @@
     },
     {
       "character": "placere-mel-schleimer",
-      "x": 560,
+      "x": 680,
       "y": 330,
       "facing": "right",
-      "walkTo": { "x": 680, "y": 400 },
+      "walkTo": { "x": 600, "y": 440 },
       "visibleIf": { "flag": "board.k3-weg.at.placere.flur" },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -328,10 +328,10 @@
     },
     {
       "character": "plus-argentum-schulbully",
-      "x": 1700,
-      "y": 330,
-      "facing": "left",
-      "walkTo": { "x": 1800, "y": 340 },
+      "x": 1720,
+      "y": 540,
+      "facing": "right",
+      "walkTo": { "x": 1840, "y": 520 },
       "visibleIf": { "all": [{ "flag": "board.k3-weg.at.plus.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -346,10 +346,10 @@
     },
     {
       "character": "plus-argentum-schulbully",
-      "x": 560,
+      "x": 680,
       "y": 330,
       "facing": "right",
-      "walkTo": { "x": 680, "y": 400 },
+      "walkTo": { "x": 600, "y": 440 },
       "visibleIf": { "flag": "board.k3-weg.at.plus.flur" },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -364,10 +364,10 @@
     },
     {
       "character": "dominae-feroces-klassenclown",
-      "x": 1700,
-      "y": 330,
-      "facing": "left",
-      "walkTo": { "x": 1800, "y": 340 },
+      "x": 1720,
+      "y": 540,
+      "facing": "right",
+      "walkTo": { "x": 1840, "y": 520 },
       "visibleIf": { "all": [{ "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "rettung.dominae" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Er hält Stille so gut aus. Der echte konnte das keine Minute." }],

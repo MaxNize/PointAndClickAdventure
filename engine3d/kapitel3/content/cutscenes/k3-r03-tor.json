@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "k3-r03-tor",
   "steps": [
+    { "type": "face", "facing": "right" },
     { "type": "say", "text": "Wer da?", "speaker": "wache-am-incendium" },
     { "type": "startDialog", "dialog": "k3-r03-losung" },
     {

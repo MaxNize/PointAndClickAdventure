@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "k3-r03-s2",
   "steps": [
+    { "type": "face", "facing": "right" },
     {
       "type": "if",
       "cond": { "flag": "k3.r03.s2.hilfe" },
@@ -10,6 +11,7 @@
           "type": "if",
           "cond": { "flag": "board.k3-weg.at.honor.keller" },
           "then": [
+            { "type": "face", "character": "honor-plumbum-mitschueler", "facing": "left" },
             {
               "type": "say",
               "text": "Die Tür klemmt nicht mehr. Neun von zehn Punkten. Sie quietscht noch.",
@@ -23,6 +25,7 @@
           "type": "if",
           "cond": { "flag": "board.k3-weg.at.semper.keller" },
           "then": [
+            { "type": "face", "character": "semper-filum-freund-des-verletzten", "facing": "left" },
             {
               "type": "say",
               "text": "Wir haben die Tür schon offen.",
@@ -43,6 +46,7 @@
           "type": "if",
           "cond": { "flag": "board.k3-weg.at.gloria.keller" },
           "then": [
+            { "type": "face", "character": "gloria-vitrum-ehrgeiziger-mitschueler", "facing": "left" },
             { "type": "say", "text": "Fertig! Vor dir. Endlich.", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" },
             { "type": "say", "text": "Ich hatte noch gar nicht angefangen.", "speaker": "vita" },
             { "type": "say", "text": "Das sagt der Zweite immer.", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" }
@@ -54,6 +58,7 @@
           "type": "if",
           "cond": { "not": { "flag": "rettung.honor" } },
           "then": [
+            { "type": "face", "character": "honor-plumbum-mitschueler", "facing": "left" },
             { "type": "say", "text": "Wohin gehst du?", "speaker": "honor-plumbum-mitschueler" },
             { "type": "say", "text": "Er zählt nicht, wie lange ich brauche. Er zählt gar nichts mehr." }
           ],

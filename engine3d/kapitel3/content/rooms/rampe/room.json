@@ -134,7 +134,7 @@
     },
     "hotspot-dienstplan": {
       "name": "Dienstplan",
-      "walkTo": { "x": 760, "y": 260 },
+      "walkTo": { "x": 700, "y": 260 },
       "facing": "back",
       "visibleIf": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.s3.umweg" }] },
       "verbs": {
@@ -179,11 +179,17 @@
     },
     {
       "character": "venia-argilla-armes-maedchen",
-      "x": 820,
-      "y": 330,
+      "x": 850,
+      "y": 340,
       "facing": "left",
       "walkTo": { "x": 700, "y": 420 },
-      "visibleIf": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "board.k3-weg.at.venia.ausgang" }] },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "board.k3-weg.at.venia.ausgang" }
+        ]
+      },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
         "talk": [
@@ -197,11 +203,17 @@
     },
     {
       "character": "fortuna-cuprum-schueler-mit-schulden",
-      "x": 820,
-      "y": 330,
+      "x": 850,
+      "y": 340,
       "facing": "left",
       "walkTo": { "x": 700, "y": 420 },
-      "visibleIf": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "board.k3-weg.at.fortuna.ausgang" }] },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "board.k3-weg.at.fortuna.ausgang" }
+        ]
+      },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
         "talk": [
@@ -215,11 +227,17 @@
     },
     {
       "character": "salus-herba-schueler-mit-kranker-mutter",
-      "x": 820,
-      "y": 330,
+      "x": 850,
+      "y": 340,
       "facing": "left",
       "walkTo": { "x": 700, "y": 420 },
-      "visibleIf": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "board.k3-weg.at.salus.ausgang" }] },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "board.k3-weg.at.salus.ausgang" }
+        ]
+      },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
         "talk": [
@@ -233,13 +251,14 @@
     },
     {
       "character": "fortuna-cuprum-schueler-mit-schulden",
-      "x": 820,
-      "y": 330,
+      "x": 850,
+      "y": 340,
       "facing": "left",
       "walkTo": { "x": 700, "y": 420 },
       "visibleIf": {
         "all": [
           { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
           { "flag": "k3.r03.s3.umweg" },
           { "not": { "flag": "rettung.fortuna" } }
         ]
@@ -251,10 +270,10 @@
     },
     {
       "character": "zweite-wache-am-incendium",
-      "x": 960,
+      "x": 1240,
       "y": 330,
       "facing": "left",
-      "walkTo": { "x": 840, "y": 420 },
+      "walkTo": { "x": 1120, "y": 420 },
       "visibleIf": { "flag": "k3.r03.e3.laeuft" },
       "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
     },
@@ -265,7 +284,12 @@
       "facing": "left",
       "walkTo": { "x": 1010, "y": 400 },
       "visibleIf": {
-        "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.s3.umweg" }, { "not": { "flag": "k3.r03.geloest" } }]
+        "all": [
+          { "flag": "k3.r03.e3.fertig" },
+          { "not": { "flag": "k3.r03.e3.laeuft" } },
+          { "flag": "k3.r03.s3.umweg" },
+          { "not": { "flag": "k3.r03.geloest" } }
+        ]
       },
       "verbs": {
         "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }],

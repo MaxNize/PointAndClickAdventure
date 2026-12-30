@@ -35,6 +35,7 @@
         }
       ]
     },
+    { "type": "face", "facing": "left" },
     {
       "type": "if",
       "cond": { "flag": "k3.r03.s1.hilfe" },
@@ -48,8 +49,9 @@
               "text": "Digga, geh. Die Wache kriegt jetzt mein komplettes Programm. Kein Cap.",
               "speaker": "dominae-feroces-klassenclown"
             },
-            { "type": "walkTo", "x": 640, "y": 320, "character": "wache-am-incendium" },
-            { "type": "walkTo", "x": 560, "y": 330, "character": "dominae-feroces-klassenclown" },
+            { "type": "walkTo", "x": 800, "y": 320, "character": "wache-am-incendium" },
+            { "type": "walkTo", "x": 680, "y": 330, "character": "dominae-feroces-klassenclown" },
+            { "type": "face", "character": "dominae-feroces-klassenclown", "facing": "right" },
             {
               "type": "say",
               "text": "Bruder! Was macht ein Speer im Bett? … Na? Ich warte. Ich hab Zeit.",
@@ -62,8 +64,9 @@
           "type": "if",
           "cond": { "flag": "board.k3-weg.at.placere.flur" },
           "then": [
-            { "type": "walkTo", "x": 640, "y": 320, "character": "wache-am-incendium" },
-            { "type": "walkTo", "x": 560, "y": 330, "character": "placere-mel-schleimer" },
+            { "type": "walkTo", "x": 800, "y": 320, "character": "wache-am-incendium" },
+            { "type": "walkTo", "x": 680, "y": 330, "character": "placere-mel-schleimer" },
+            { "type": "face", "character": "placere-mel-schleimer", "facing": "right" },
             {
               "type": "say",
               "text": "Diese Haltung! Diese Stiefel! Darf ich fragen, wer die putzt?",
@@ -81,8 +84,9 @@
           "type": "if",
           "cond": { "flag": "board.k3-weg.at.plus.flur" },
           "then": [
-            { "type": "walkTo", "x": 640, "y": 320, "character": "wache-am-incendium" },
-            { "type": "walkTo", "x": 560, "y": 330, "character": "plus-argentum-schulbully" },
+            { "type": "walkTo", "x": 800, "y": 320, "character": "wache-am-incendium" },
+            { "type": "walkTo", "x": 680, "y": 330, "character": "plus-argentum-schulbully" },
+            { "type": "face", "character": "plus-argentum-schulbully", "facing": "right" },
             {
               "type": "say",
               "text": "Mein Vater wird sich freuen, wie gründlich man mich hier kontrolliert.",

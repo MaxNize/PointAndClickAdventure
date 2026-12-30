@@ -37,7 +37,8 @@
       "cond": { "flag": "rettung.dominae" },
       "then": [
         { "type": "say", "text": "Vita. Deine Augen. … Kein Witz jetzt.", "speaker": "dominae-feroces-klassenclown" },
-        { "type": "walkTo", "x": 700, "y": 260, "character": "dominae-feroces-klassenclown" }
+        { "type": "walkTo", "x": 700, "y": 260, "character": "dominae-feroces-klassenclown" },
+        { "type": "face", "character": "dominae-feroces-klassenclown", "facing": "left" }
       ]
     },
     {
@@ -49,7 +50,8 @@
           "text": "Wie hast du … Nein. Sag es nicht. Ich will es nicht können.",
           "speaker": "honor-plumbum-mitschueler"
         },
-        { "type": "walkTo", "x": 860, "y": 250, "character": "honor-plumbum-mitschueler" }
+        { "type": "walkTo", "x": 860, "y": 250, "character": "honor-plumbum-mitschueler" },
+        { "type": "face", "character": "honor-plumbum-mitschueler", "facing": "left" }
       ]
     },
     {
@@ -57,7 +59,8 @@
       "cond": { "flag": "rettung.venia" },
       "then": [
         { "type": "say", "text": "Geh weg.", "speaker": "venia-argilla-armes-maedchen" },
-        { "type": "walkTo", "x": 1140, "y": 280, "character": "venia-argilla-armes-maedchen" }
+        { "type": "walkTo", "x": 1140, "y": 280, "character": "venia-argilla-armes-maedchen" },
+        { "type": "face", "character": "venia-argilla-armes-maedchen", "facing": "left" }
       ]
     },
     {

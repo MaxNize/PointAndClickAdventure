@@ -15,7 +15,11 @@
           "then": [
             { "type": "say", "text": "Meine Augen!", "speaker": "zweite-wache-am-incendium" },
             { "type": "say", "text": "Tut mir leid. In einer Minute sehen Sie wieder. Dann bin ich weg." },
+            { "type": "setFlag", "flag": "k3.r03.schwarz" },
+            { "type": "wait", "ms": 600 },
             { "type": "clearFlag", "flag": "k3.r03.e3.laeuft" },
+            { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+            { "type": "wait", "ms": 500 },
             { "type": "startCutscene", "cutscene": "k3-r03-s3" }
           ],
           "else": [

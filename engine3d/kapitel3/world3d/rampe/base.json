@@ -5,11 +5,11 @@
     "position": [400, 0, 200],
     "rotationY": 0,
     "height": 3.4,
-    "outline": [[0, 0], [1400, 0], [1400, 1000], [0, 1000]]
+    "outline": [[0, 0], [1400, 0], [1400, 1500], [0, 1500]]
   },
   "cameras": {
     "standard": {
-      "position": [3.5, 2.3, 8.4],
+      "position": [3.5, 2.4, 9.6],
       "target": [3.5, 1.2, 1],
       "fov": 34,
       "follow": { "center": 3.5, "deadZone": 0.5, "factor": 1 }
@@ -45,7 +45,7 @@
     },
     {
       "id": "rampe-dienstplan",
-      "at": [760, 12],
+      "at": [700, 12],
       "elevation": 1.3,
       "grey": [{ "box": [0.35, 0.5, 0.03], "at": [0, 0.25, 0], "hotspot": "hotspot-dienstplan", "color": "#d9c9a0" }]
     }
