@@ -54,9 +54,10 @@ function dado(kit: Kit, length: number, seed: string): BufferGeometry[] {
   return out;
 }
 
-/** Zweite Haut hinter Wänden, Boden und Gewölbe: dicht für die Sonne */
+/** Zweite Haut hinter Wänden, Boden und Gewölbe: dicht für die Sonne. Hinter der Rückwand doppelt, dicht am Putz und außen an der Laibung: Eine
+ * allein ließe steiles Licht unter der Fensterbank durch die Wand. */
 const skin = (kit: Kit): BufferGeometry[] => [
-  kit.place(sheet(kit, box(-1, W + 1, -0.2, 6.2), windows(0.04).map((h) => [...h].reverse()), 9), { at: [0, 0, -WINDOW.depth - 0.03] }),
+  ...[[0.04, -WINDOW.depth - 0.03], [0.006, -0.032]].map(([grow, z]) => kit.place(sheet(kit, box(-1, W + 1, -0.2, 6.2), windows(grow).map((h) => [...h].reverse()), 9), { at: [0, 0, z] })),
   kit.place(plate(kit, FRONT + 1.8, 6.6), { at: [-0.12, 3, FRONT / 2 - 0.3], rotate: [0, 90, 0] }), kit.place(plate(kit, FRONT + 1.8, 6.6), { at: [W + 0.12, 3, FRONT / 2 - 0.3], rotate: [0, -90, 0] }),
   kit.place(plate(kit, W + 1.6, FRONT + 1.8), { at: [W / 2, -0.09, FRONT / 2 - 0.3], rotate: [-90, 0, 0] }), barrel(-0.8, W + 0.8, 3, { grow: 0.14, inside: false, steps: 20 }), barrel(-0.8, W + 0.8, 3, { grow: 0.12, steps: 20 }),
   kit.place(plate(kit, W + 1.6, 0.9), { at: [W / 2, VAULT.spring + 0.1, -0.2], rotate: [90, 0, 0] }),
