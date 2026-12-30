@@ -10,7 +10,7 @@ Fassung: _wird nach der Abstimmung eingetragen_
 |---|---|---|
 | MaxNize | | |
 | lbolender | | |
-| BenedictGlatz | | |
+| BenedictGlatz | Benedict Glatz | 30.12.2026|
 | Mahmo47 | | |
 | mainduff | | |
 | DarthCrash | | |
