@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "palette": "vorlage",
+    "ambient": { "sky": "#8088b8", "ground": "#5c5c84", "intensity": 0.34 },
+    "environment": { "from": [3, 1.5, 3], "intensity": 0.4 },
+    "picture": {
+      "exposure": 1,
+      "bloom": 0.24,
+      "godrays": 2,
+      "haze": "#b8b4c8",
+      "vignette": 0.45,
+      "occlusion": 0.95
+    }
+  },
+  "lights": {
+    "sonne": {
+      "type": "sun",
+      "role": "sonne",
+      "position": [12, 3.58, 5.65],
+      "target": [3, 0.78, 1.7],
+      "color": "#f2e0e8",
+      "intensity": 28,
+      "shadow": "static",
+      "bake": "bounce",
+      "layer": "tag-sonne"
+    },
+    "abendsonne": {
+      "type": "sun",
+      "role": "sonne",
+      "with": "sonne",
+      "position": [10.04, 5, 11.42],
+      "target": [5.04, 0.7, 0.42],
+      "color": "#f2e0e8",
+      "intensity": 12,
+      "bake": "bounce",
+      "layer": "abend-sonne"
+    },
+    "ganglicht": {
+      "type": "spot",
+      "role": "lampe",
+      "position": [-1, 0.12, 4],
+      "target": [1.5, 0, 4],
+      "angle": 45,
+      "color": "#ffa050",
+      "intensity": 46,
+      "range": 5,
+      "shadow": "dynamic",
+      "bake": "none"
+    },
+    "siegelkerze": {
+      "type": "point",
+      "role": "lampe",
+      "position": [3.7, 0.95, 1.45],
+      "color": "#ffa050",
+      "intensity": 1.2,
+      "range": 1.2,
+      "bake": "none"
+    },
+    "pultlampe": {
+      "type": "point",
+      "role": "lampe",
+      "position": [2.35, 1.15, 1.5],
+      "color": "#ffa050",
+      "intensity": 3,
+      "range": 4,
+      "decay": 1.9,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.06,
+      "layer": "pultlampe"
+    },
+    "fensterluft": {
+      "type": "point",
+      "role": "himmel",
+      "position": [6.6, 1.8, 3],
+      "color": "#a8b4ec",
+      "intensity": 9,
+      "range": 5,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 0.6,
+      "layer": "tag-himmel"
+    },
+    "gegenueber-licht": {
+      "type": "spot",
+      "role": "himmel",
+      "position": [9, 7.5, 2.5],
+      "target": [15, 2.2, 3.4],
+      "angle": 62,
+      "color": "#a8b4ec",
+      "intensity": 60,
+      "range": 18,
+      "decay": 1.2,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 1,
+      "layer": "tag-himmel"
+    },
+    "gegenueber-abend": {
+      "type": "spot",
+      "role": "himmel",
+      "position": [9, 7.5, 2.5],
+      "target": [15, 2.2, 3.4],
+      "angle": 62,
+      "color": "#a8b4ec",
+      "intensity": 14,
+      "range": 18,
+      "decay": 1.2,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 1,
+      "layer": "abend-himmel"
+    },
+    "grundfuell": {
+      "type": "point",
+      "role": "schatten",
+      "position": [3.6, 2.6, 3.2],
+      "color": "#8c94c8",
+      "intensity": 2.2,
+      "range": 7,
+      "decay": 1.4,
+      "bake": "full",
+      "bakedOnly": true,
+      "radius": 1.2
+    },
+    "pultschein": {
+      "type": "point",
+      "role": "lampe",
+      "position": [2.35, 1.15, 1.5],
+      "color": "#ffa050",
+      "intensity": 4,
+      "range": 4,
+      "figures": true
+    },
+    "saum-fenster": {
+      "type": "sun",
+      "role": "sonne",
+      "position": [9, 3.2, -1],
+      "target": [3, 1.1, 2],
+      "color": "#f2e0e8",
+      "intensity": 5,
+      "figures": true
+    },
+    "saum-gang": {
+      "type": "point",
+      "role": "lampe",
+      "position": [0.1, 1.2, 4],
+      "color": "#ffa050",
+      "intensity": 5,
+      "range": 2.6,
+      "figures": true
+    },
+    "figurenschein": {
+      "type": "sun",
+      "role": "schatten",
+      "position": [2, 4, 10],
+      "target": [3, 1.1, 2],
+      "color": "#a0a8dc",
+      "intensity": 0.5,
+      "figures": true
+    }
+  }
+}

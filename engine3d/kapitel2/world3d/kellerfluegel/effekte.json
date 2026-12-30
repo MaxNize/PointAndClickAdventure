@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "mood": "keller-dunkel",
+  "mood": "keller-tief",
   "signals": {
     "schwarz": {
       "when": { "flag": "k2.r07.schwarz" },

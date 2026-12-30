@@ -34,7 +34,17 @@
     },
     "klang-griff-eisen": { "when": { "flag": "k3.r01.eisen" }, "drives": [{ "do": "sound", "sound": "griff-eisen" }] },
     "klang-griffe": { "when": { "flag": "k3.r01.splitter" }, "drives": [{ "do": "sound", "sound": "griffe-alle" }] },
-    "klang-leer": { "when": { "flag": "k3.r01.geloest" }, "drives": [{ "do": "sound", "sound": "laeuft-leer" }] },
+    "klang-leer": {
+      "when": { "flag": "k3.r01.geloest" },
+      "drives": [
+        { "do": "sound", "sound": "laeuft-leer" },
+        { "do": "sound", "sound": "schluckt" }
+      ]
+    },
+    "klang-tief-1": { "when": { "flag": "k3.r01.stimme-1" }, "drives": [{ "do": "sound", "sound": "tief-1" }] },
+    "klang-tief-2": { "when": { "flag": "k3.r01.stimme-2" }, "drives": [{ "do": "sound", "sound": "tief-2" }] },
+    "klang-tief-3": { "when": { "flag": "k3.r01.stimme-3" }, "drives": [{ "do": "sound", "sound": "tief-3" }] },
+    "klang-tief-4": { "when": { "flag": "k3.r01.stimme-4" }, "drives": [{ "do": "sound", "sound": "tief-4" }] },
     "klang-klopft": { "when": { "flag": "k3.r01.gesehen-eisen" }, "drives": [{ "do": "sound", "sound": "klopft" }] },
     "klang-sauber": { "when": { "flag": "k3.r01.sauber" }, "drives": [{ "do": "sound", "sound": "klaerwasser" }] }
   },
@@ -59,11 +69,16 @@
     "griff-blei": { "sound": "handrad-quietscht", "node": "hotspot:hotspot-blei", "gain": 0.55 },
     "griff-eisen": { "sound": "handrad-quietscht", "node": "hotspot:hotspot-eisen", "gain": 0.7 },
     "griffe-alle": { "sound": "handrad-quietscht", "node": "hotspot:hotspot-becken", "gain": 0.8 },
-    "sinkt-1": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.5 },
-    "sinkt-2": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.55 },
-    "sinkt-3": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.6 },
-    "laeuft-leer": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.9 },
-    "klopft": { "sound": "metall-klopfen", "node": "hotspot:hotspot-eisen", "gain": 0.6 },
+    "sinkt-1": { "sound": "becken-gurgelt", "node": "hotspot:hotspot-becken", "gain": 0.5 },
+    "sinkt-2": { "sound": "becken-gurgelt", "node": "hotspot:hotspot-becken", "gain": 0.55 },
+    "sinkt-3": { "sound": "becken-gurgelt", "node": "hotspot:hotspot-becken", "gain": 0.6 },
+    "laeuft-leer": { "sound": "becken-gurgelt", "node": "hotspot:hotspot-becken", "gain": 0.75 },
+    "schluckt": { "sound": "becken-schluckt", "node": "hotspot:hotspot-becken", "gain": 0.65 },
+    "klopft": { "sound": "rohr-klopft", "node": "hotspot:hotspot-eisen", "gain": 0.6 },
+    "tief-1": { "sound": "tiefer-laut", "gain": 0.4 },
+    "tief-2": { "sound": "tiefer-laut", "gain": 0.4 },
+    "tief-3": { "sound": "tiefer-laut", "gain": 0.4 },
+    "tief-4": { "sound": "tiefer-laut", "gain": 0.4 },
     "klaerwasser": { "sound": "klaerwasser-trennt", "node": "hotspot:hotspot-hefte", "gain": 0.5 },
     "szene-s6w2-fehler": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.7 },
     "szene-s6w2-danach": { "sound": "buch-auf", "node": "hotspot:hotspot-hefte", "gain": 0.4 }

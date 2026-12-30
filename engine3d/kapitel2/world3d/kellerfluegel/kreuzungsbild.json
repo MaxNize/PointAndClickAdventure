@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "gang-links-a": { "drives": [{ "do": "show", "node": "part:gang-links-a" }] },
+    "gang-links-b": { "drives": [{ "do": "show", "node": "part:gang-links-b" }] },
+    "gang-links-c": { "drives": [{ "do": "show", "node": "part:gang-links-c" }] },
+    "gang-mitte-a": { "drives": [{ "do": "show", "node": "part:gang-mitte-a" }] },
+    "gang-mitte-b": { "drives": [{ "do": "show", "node": "part:gang-mitte-b" }] },
+    "gang-mitte-c": { "drives": [{ "do": "show", "node": "part:gang-mitte-c" }] },
+    "gang-rechts-a": { "drives": [{ "do": "show", "node": "part:gang-rechts-a" }] },
+    "gang-rechts-b": { "drives": [{ "do": "show", "node": "part:gang-rechts-b" }] },
+    "gang-rechts-c": { "drives": [{ "do": "show", "node": "part:gang-rechts-c" }] },
+    "einbau-l1": { "drives": [{ "do": "show", "node": "part:einbau-l1" }] },
+    "einbau-l2": { "drives": [{ "do": "show", "node": "part:einbau-l2" }] },
+    "einbau-l3": { "drives": [{ "do": "show", "node": "part:einbau-l3" }] },
+    "einbau-l4": { "drives": [{ "do": "show", "node": "part:einbau-l4" }] },
+    "einbau-r1": { "drives": [{ "do": "show", "node": "part:einbau-r1" }] },
+    "einbau-r2": { "drives": [{ "do": "show", "node": "part:einbau-r2" }] },
+    "einbau-r3": { "drives": [{ "do": "show", "node": "part:einbau-r3" }] },
+    "einbau-r4": { "drives": [{ "do": "show", "node": "part:einbau-r4" }] },
+    "vorn-1": { "drives": [{ "do": "show", "node": "part:vorn-1" }] },
+    "vorn-2": { "drives": [{ "do": "show", "node": "part:vorn-2" }] },
+    "vorn-3": { "drives": [{ "do": "show", "node": "part:vorn-3" }] },
+    "eimer-seite": { "drives": [{ "do": "show", "node": "part:eimer-seite" }] },
+    "eimer-vorn": { "drives": [{ "do": "show", "node": "part:eimer-vorn" }] },
+    "eimer-nah": { "drives": [{ "do": "show", "node": "part:eimer-nah" }] }
+  }
+}
