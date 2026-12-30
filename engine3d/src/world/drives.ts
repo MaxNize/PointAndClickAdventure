@@ -57,7 +57,7 @@ export type RoomDrives = {
   /** Stand einer Phase, z. B. für Dampf und Klang, die mit der Drehzahl wachsen */
   phase(name: string): PhaseState;
   /** Eine Szene führt eine Phase, `lead` wird je Bild einmal gefragt. Ohne `lead` läuft sie von ihrem Stand aus frei weiter. `keys`: Kurven, die nur dann gelten */
-  steer(phase: string, lead?: () => PhaseLead, keys?: LedKeys): void; /** Emitter, die eine Szene gerade dünner zeigt, 0 bis 1 */ readonly thin: Map<string, number>;
+  steer(phase: string, lead?: () => PhaseLead, keys?: LedKeys): void; /** Emitter, die eine Szene gerade dünner oder stärker zeigt, 1 ist wie im Raum */ readonly thin: Map<string, number>;
   turns: (motion: string) => number;
 };
 
