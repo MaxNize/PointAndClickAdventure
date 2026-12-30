@@ -13,16 +13,17 @@ export const CUT_SEC = 0.03;
 
 /**
  * Was man an der Tür hört: bei der Fahrt erst auf, am Ende zu. Schneidet die Tür (`how`), fiele beides in ein Bild, dann nur zu.
+ * Ein Schnitt an einer Tür ohne `how` kommt nach einer Abblende (world/darkEnd.ts) und klingt genauso: Man ist schon durch.
  * Die Blende aus „Bewegung verringern“ klingt wie die Fahrt oder der Schnitt, den sie ersetzt. Ohne Tür, bei einer anderen Blende
  * und in einem Durchgang, der immer offen steht, gibt es keine Klinke.
  */
 export function doorSound(worlds: Stage["worlds"], { phase, from, to, passage }: SceneEvents["transit"], calm: boolean = calmMotion()): typeof DOOR_OPEN | typeof DOOR_SHUT | undefined {
   const door = doorFrom(worlds, from, to);
   if (!door || door.open) return undefined;
-  const heard = !passage || (passage.how === "schnitt" ? door.how !== undefined : calm);
-  if (!heard) return undefined;
+  const cut = passage?.how === "schnitt";
+  if (passage && !cut && !calm) return undefined;
   if (phase === "end") return DOOR_SHUT;
-  return phase === "start" && !door.how ? DOOR_OPEN : undefined;
+  return phase === "start" && !door.how && !cut ? DOOR_OPEN : undefined;
 }
 
 export function createHearing(stage: Pick<Stage, "active" | "worlds">) {
