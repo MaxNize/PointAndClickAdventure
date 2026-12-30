@@ -142,6 +142,7 @@ npm run licht -- keller              # für den Commit, einige Minuten
 | `lights.json` | darin nur `look.picture`, `look.palette` und `role` |
 | `emitters.json` und alle Dateien nach Themen, etwa `presse.json` | `sounds.json`, `figuren.json`, `effekte.json`, `szenen.json` |
 | die GLB jedes Assets im Raum | Assets, die nicht im Raum stehen, und die [Beigaben](schicht.md#beigaben) eines späteren Kapitels |
+| welche Modelle und Knoten sich [auflösen](aufloesung.md#licht) (`dissolves` in `effekte.json`), und was von Figuren zurückbleibt (`leaves`), sie werden nicht mitgebacken | wie sie sich auflösen, und Figuren |
 | der Rechenschritt selbst (`tools/licht/`) | |
 
 **Beispiel:** Du änderst in `base.json` nur `fov` der Standardkamera. Das Licht sähe gleich aus, trotzdem meldet die Prüfung `light.stale`. Stell die Standardkamera also ein, bevor du für den Commit backst.

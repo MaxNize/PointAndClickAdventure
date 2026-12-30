@@ -6,6 +6,8 @@ import type { GameState } from "@engine/core/runtime/state.ts";
 import type { Library } from "../materials/library.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { Changes } from "./changes.ts";
+import type { DissolveStuff } from "./dissolveSchema.ts";
+import type { Dissolves } from "./dissolves.ts";
 import type { PhaseHit, RoomDrives } from "./drives.ts";
 import type { ChangeLook } from "./effects.ts";
 import type { RoomFrame } from "./roomFrame.ts";
@@ -34,6 +36,8 @@ export type StageRoom = RoomPlan & {
   group: Group;
   drives: RoomDrives;
   changes: Changes;
+  /** Modelle, die sich auflösen (docs/vertrag/aufloesung.md) */
+  dissolves: Dissolves;
   /** Was auf Beinen läuft (docs/vertrag/laufwerk.md) */
   walkers: Walkers;
   /** Knoten mit vollem Namen (`part:rad`) in irgendeinem Asset des Raums, auch in den gemeinsamen Türen */
@@ -112,6 +116,8 @@ export type StageOptions = {
   rooms?: readonly string[];
   /** Stoffe für Verwandlungen (effects.ts) */
   looks?: ReadonlyMap<string, ChangeLook>;
+  /** Stoffe zum Auflösen (effects.ts) */
+  stuffs?: ReadonlyMap<string, DissolveStuff>;
   /** Hat der Raum eine Lichtdatei? Danach richtet sich die Art seines Platzes (seats.ts). */
   bakedRoom?: (room: string) => boolean;
   onHit(hit: PhaseHit): void;
