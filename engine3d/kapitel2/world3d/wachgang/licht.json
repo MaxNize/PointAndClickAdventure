@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "fackel-1": {
+      "when": { "not": { "flag": "round.r05-wache.task.fackel-1" } },
+      "drives": [{ "do": "light", "light": "fackel-1", "ms": 700, "offMs": 250 }]
+    },
+    "fackel-2": {
+      "when": { "not": { "flag": "round.r05-wache.task.fackel-2" } },
+      "drives": [{ "do": "light", "light": "fackel-2", "ms": 700, "offMs": 250 }]
+    },
+    "fackel-3": {
+      "when": { "not": { "flag": "round.r05-wache.task.fackel-3" } },
+      "drives": [{ "do": "light", "light": "fackel-3", "ms": 700, "offMs": 250 }]
+    },
+    "fackel-4": {
+      "when": { "not": { "flag": "round.r05-wache.task.fackel-4" } },
+      "drives": [{ "do": "light", "light": "fackel-4", "ms": 700, "offMs": 250 }]
+    },
+    "schein-links": {
+      "when": { "not": { "all": [{ "flag": "round.r05-wache.task.fackel-1" }, { "flag": "round.r05-wache.task.fackel-2" }] } },
+      "drives": [{ "do": "light", "light": "schein-links", "ms": 700, "offMs": 250 }]
+    },
+    "schein-rechts": {
+      "when": { "not": { "all": [{ "flag": "round.r05-wache.task.fackel-3" }, { "flag": "round.r05-wache.task.fackel-4" }] } },
+      "drives": [{ "do": "light", "light": "schein-rechts", "ms": 700, "offMs": 250 }]
+    },
+    "erinnerung-licht": { "when": { "flag": "k2.r05.erinnerung" }, "drives": [{ "do": "light", "light": "erinnerung", "ms": 300, "offMs": 300 }] }
+  }
+}
