@@ -43,8 +43,8 @@ export type Entry = ActorView & {
   readonly known?: Known | undefined;
   /** Haltung im spiegelnden Boden, wenn sie eine eigene hat */
   readonly lag?: LagPose | undefined;
-  /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50° */
-  turnTo(v?: Vector3): void;
+  /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50°. Mit `whole` ganz hin, bis zur nächsten Lage aus dem Kern (FA-E-89). */
+  turnTo(v?: Vector3, whole?: boolean): void;
   reach?(v: Vector3): void;
   /** Zieht um, wenn nach dem Spielstand ein anderer ihrer Plätze gilt (seat.ts). Weich, wenn er nah liegt, außer mit `snap`. */
   reseat?(snap: boolean): void;
@@ -81,8 +81,8 @@ export type Actors = {
   refresh(): void;
   /** Stellt alle Figuren eines Raums an ihre Platzierung, Lio nur mit `player`. Mit `"walked"` läuft er sein letztes Stück selbst aus. */
   reset(room: string, options?: { player?: boolean | "walked" }): void;
-  /** Lio wendet sich dem Ziel einer Aktion zu. */
-  faceTarget(target: string): void;
+  /** Lio wendet sich dem Ziel einer Aktion zu, mit `afar` ganz. Eine Figur blickt dabei nur ohne `afar` zurück. Spricht er, sehen ihn trotzdem alle an (`say`). */
+  faceTarget(target: string, afar?: boolean): void;
   /**
    * Tauscht den Körper der Spielfigur, vor dem Kapitel (Titel). `view("player")` und ihr `root` bleiben dieselben, Regie, Klang
    * und Türfahrt halten sie fest. Alle Körper aus `players` gibt es von Anfang an, sonst stockte der Wechsel.

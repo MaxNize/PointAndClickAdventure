@@ -9,7 +9,7 @@ import { strict } from "./strict.ts";
 
 const verbNames = ["look", "take", "use", "open", "talk"] as const;
 /** Ort, Name und Ziel eines Hotspots kommen immer vom Grundspiel. */
-const HOTSPOT_SHAPE = ["name", "walkTo", "facing"], EXIT_SHAPE = ["room", "spawn"];
+const HOTSPOT_SHAPE = ["name", "walkTo", "facing", "lookFromAfar"], EXIT_SHAPE = ["room", "spawn"];
 /** Hotspot, den es auf beiden Seiten gibt */
 const sharedSchema = strict({
   visibleIf: condition.optional(),

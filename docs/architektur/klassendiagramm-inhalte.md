@@ -53,6 +53,7 @@ classDiagram
         name: string
         walkTo: Position
         facing: Facing
+        lookFromAfar: boolean
         exit
         verbs
         useItem
@@ -60,18 +61,18 @@ classDiagram
     class CharacterPlacement {
         <<Zod>>
         character: id
-        x: number
-        y: number
+        x, y: number
         facing: Facing
         rest
+        lookFromAfar: boolean
         verbs
         give
     }
     class ItemPlacement {
         <<Zod>>
         item: id
-        x: number
-        y: number
+        x, y: number
+        lookFromAfar: boolean
         verbs
     }
     class RoomAnimation {
@@ -104,8 +105,7 @@ classDiagram
         <<Zod>>
         t: number
         rotate: number
-        x: number
-        y: number
+        x, y: number
         scale: number
         opacity: number
         ease

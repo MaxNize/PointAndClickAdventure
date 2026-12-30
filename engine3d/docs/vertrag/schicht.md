@@ -79,7 +79,8 @@ Die Schicht nennt nur, was sich ändert: `verbs`, `visibleIf`, `useItem`, `exit.
 - **Steht ein Feld da, ersetzt es das alte ab `A` ganz.** Die alte Bedingung zählt dann nicht mehr mit.
 - `verbs` nennt dieselben Verben wie im Grundspiel, sonst stünde ein leeres Verb im Menü (`layer.verbs-differ`).
 - **`useItem` gilt je Gegenstand.** Ein genannter bekommt ab `A` die neuen Effekte, ein nicht genannter behält seine. Kannte das Grundspiel den Gegenstand dort nicht, gilt davor der Standardsatz `defaults.useItem`. Soll ein alter Eintrag weg, steht dort derselbe Standardsatz als `say`.
-- `name`, `walkTo`, `facing`, `exit.room` und `exit.spawn` bleiben (`layer.shape-fixed`).
+- `name`, `walkTo`, `facing`, `lookFromAfar`, `exit.room` und `exit.spawn` bleiben (`layer.shape-fixed`).
+- **[`lookFromAfar`](../../../docs/architektur/asset-vertrag/raum.md#roomjson) kommt vom Grundspiel** (FA-E-89). Die Schicht kann es an einem geerbten Hotspot weder setzen noch abschalten. Hat er es, läuft auch deine neue `look`-Liste, wo die Spielfigur gerade steht: Schreib nichts hinein, was Nähe braucht, etwa `pickUp` oder einen Satz über Wärme. Neue Hotspots und Figuren der Schicht dürfen es selbst nennen.
 
 ```json ergaenzung
 { "schemaVersion": 1, "id": "zimmer",

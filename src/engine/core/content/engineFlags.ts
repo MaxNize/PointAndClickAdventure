@@ -1,12 +1,12 @@
 // Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr, Brett, Schrittrunde, Zeitspiel), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
 // Effektlisten aus den Dateien dieser Arten. Aufgerufen am Ende von `collectUses` (references.ts), wenn alle Stellen bekannt sind.
-import type { Board } from "../schema/index.ts";
+import type { Board, HeatTiming } from "../schema/index.ts";
 import { boardFlags, layFlags, wrongFlags } from "../state/boards.ts";
 import { onFlag, runsFlag, tenthFlags } from "../state/clocks.ts";
 import { counterFlags } from "../state/counters.ts";
 import { figuresOf, roundAtFlag, roundFlags, seenFlag, spotsOf, steppedFlags, taskFlag } from "../state/rounds.ts";
 import { equalFlag, onScaleFlag, overFlag } from "../state/scales.ts";
-import { timingFlags, timingRoundFlags } from "../state/timings.ts";
+import { timingCalmFlag, timingFaultFlags, timingFlags, timingRoundFlags } from "../state/timings.ts";
 import { boardLists, roundLists, timingLists } from "./laterLists.ts";
 import type { ContentIndex, RoundEntry } from "./load.ts";
 import { at, ref, walkCondition, walkEffects, type At, type FlagSite, type Uses } from "./uses.ts";
@@ -109,17 +109,30 @@ function collectRounds(content: ContentIndex, uses: Uses, start: Start) {
   }
 }
 
-/** Zeitspiele (FA-E-63, FA-E-64), nach demselben Muster. Nur `restart: "all"` nimmt geschaffte Runden zurück. */
+/** Brauen (FA-E-66): Zutaten und Bedingungen. Ob die Zutat einer Runde in `tray` steht, prüft timingChecks.ts. */
+function collectBrewing({ tray, harder, sway, rounds }: HeatTiming, a: At) {
+  tray.forEach(({ item }, i) => ref(at(a, `tray.${i}.item`), "item", item, "drop"));
+  harder?.when.forEach((cond, i) => walkCondition(cond, at(a, `harder.when.${i}`)));
+  walkCondition(sway?.when, at(a, "sway.when"));
+  rounds.forEach(({ leave }, i) => walkCondition(leave, at(a, `rounds.${i}.leave`)));
+}
+
+/**
+ * Zeitspiele (FA-E-63, FA-E-64, FA-E-66), nach demselben Muster. Nur `restart: "all"` nimmt geschaffte Runden zurück. Fehler und
+ * ruhiger Kessel gelten beim Brauen bis zum Ende.
+ */
 function collectTimings(content: ContentIndex, uses: Uses, start: Start) {
   for (const { def, file } of content.timings.values()) {
-    ref(at(start(file), "calm"), "dialog", def.calm);
+    if (def.kind === "heat") collectBrewing(def, start(file));
+    else ref(at(start(file), "calm"), "dialog", def.calm);
     for (const [where, list] of timingLists(def)) walkEffects(list, at(start(file), where));
   }
   for (const { timing, file, where } of uses.timings) {
     const def = content.timings.get(timing)?.def, here = (flag: string): FlagSite => ({ flag, file, where, via: "timing" });
     if (!def) continue;
     uses.flagsSet.push(...timingFlags(def).map(here));
-    if (def.restart === "all") uses.flagsCleared.push(...timingRoundFlags(def).map(here));
+    const cleared = [...(def.restart === "all" ? timingRoundFlags(def) : []), ...timingFaultFlags(def), ...(def.kind === "heat" ? [timingCalmFlag(def.id)] : [])];
+    uses.flagsCleared.push(...cleared.map(here));
   }
 }
 

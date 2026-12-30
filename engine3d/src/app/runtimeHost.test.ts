@@ -46,12 +46,12 @@ test("FA-E-38: runtime verhält sich wie die Laufzeit des Kerns und meldet jeden
   assert.deepEqual(seen, [["interact", true], ["useItem", false]]);
 });
 
-function tracked() {
-  const host = createRuntimeHost(newRuntime()), events = createEventBus<SceneEvents>(), started: unknown[] = [], arrived: string[] = [];
+function tracked(runtime = newRuntime()) {
+  const host = createRuntimeHost(runtime), events = createEventBus<SceneEvents>(), started: unknown[] = [], arrived: string[] = [], afar: boolean[] = [];
   events.on("interactionStarted", (e) => started.push(e));
-  const watch = trackInteractions(host, events, (t) => arrived.push(t));
+  const watch = trackInteractions(host, events, (t, far) => { arrived.push(t); afar.push(far); });
   const run = (seconds: number) => { for (let i = 0; i < seconds * 60; i++) { host.frame(1000 / 60); watch.check(); } };
-  return { host, started, arrived, run };
+  return { host, started, arrived, afar, run };
 }
 
 test("FA-E-38: interactionStarted kommt bei Ankunft genau einmal, bei Ansehen nur die Ankunft", () => {
@@ -70,6 +70,19 @@ test("FA-E-38: interactionStarted kommt bei Ankunft genau einmal, bei Ansehen nu
   run(4);
   assert.equal(started.length, 2);
   assert.deepEqual(arrived, ["hotspot-spender", "hotspot-spender", "hotspot-fass"]);
+});
+
+test("FA-E-89: Ansehen aus der Ferne meldet sofort die Ankunft mit afar und kein Zugreifen, danach gilt wieder der Weg", () => {
+  const runtime = newRuntime(), { content, state } = runtime, entry = content.rooms.get(state.room)!, { hotspots } = entry.def;
+  const far = { ...entry.def, hotspots: { ...hotspots, "hotspot-fass": { ...hotspots!["hotspot-fass"]!, lookFromAfar: true } } };
+  runtime.replaceContent({ ...content, rooms: new Map(content.rooms).set(state.room, { ...entry, def: far }) });
+  const { host, started, arrived, afar, run } = tracked(runtime);
+  host.runtime.dispatch({ type: "interact", target: "hotspot-fass", verb: "look" });
+  assert.deepEqual([arrived, afar, started], [["hotspot-fass"], [true], []]);
+  while (host.runtime.busy) { host.runtime.dispatch({ type: "skip" }); host.frame(16); }
+  host.runtime.dispatch({ type: "interact", target: "hotspot-fass", verb: "take" });
+  run(6);
+  assert.deepEqual([arrived, afar, started.length], [["hotspot-fass", "hotspot-fass"], [true, false], 1]);
 });
 
 test("FA-E-38: ein ersetzter Befehl meldet nichts, skip unterwegs ändert nichts", () => {
