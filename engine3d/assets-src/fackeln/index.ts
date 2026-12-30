@@ -9,8 +9,8 @@ import { cast } from "../siegelpresse/parts.ts";
 const PLACES = [["links", -19], ["rechts", 19]] as const, BOWL = { y: 2.3, z: 0.15 };
 const RAD = Math.PI / 180;
 
-/** Eine Fackel, Wand bei z = 0, Höhen ab Boden. */
-function torch(kit: Kit, side: string): { iron: BufferGeometry[]; brass: BufferGeometry[]; coals: BufferGeometry[] } {
+/** Eine Fackel, Wand bei z = 0, Höhen ab Boden. Auch `wandfackel` baut daraus. */
+export function torch(kit: Kit, side: string): { iron: BufferGeometry[]; brass: BufferGeometry[]; coals: BufferGeometry[] } {
   const random = kit.rng(`fackel-${side}`), up = (g: BufferGeometry, y = 0, z = BOWL.z) => kit.place(g, { at: [0, y, z] });
   const shield: V2[] = [[0, -0.15], [0.05, -0.1], [0.062, 0], [0.05, 0.085], [0.022, 0.12], [0, 0.15], [-0.022, 0.12], [-0.05, 0.085], [-0.062, 0], [-0.05, -0.1]];
   const plate = kit.place(kit.extrude(shield, { depth: 0.014, bevel: 0.004, segments: 1, rim: 0 }), { at: [0, 2.06, -0.004] });

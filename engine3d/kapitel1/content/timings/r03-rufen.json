@@ -90,7 +90,9 @@
           "speaker": "dominae-feroces-klassenclown",
           "text": "Der Löffel hier ist viel hübscher. Lag beim Ofen."
         },
-        { "type": "say", "text": "Das ist Zinn. Zinn schmilzt." }
+        { "type": "say", "text": "Das ist Zinn. Zinn schmilzt." },
+        { "type": "say", "speaker": "dominae-feroces-klassenclown", "text": "Voll das Team, wir zwei." },
+        { "type": "say", "text": "Kohle hinein. Deckel drauf." }
       ],
       "boiled": [
         {
@@ -123,9 +125,5 @@
     { "type": "wait", "ms": 2300 },
     { "type": "clearFlag", "flag": "k1.r03.schaum" }
   ],
-  "solved": [
-    { "type": "say", "speaker": "dominae-feroces-klassenclown", "text": "Voll das Team, wir zwei." },
-    { "type": "say", "text": "Kohle hinein. Deckel drauf." },
-    { "type": "setFlag", "flag": "k1.r03.gekocht" }
-  ]
+  "solved": [{ "type": "setFlag", "flag": "k1.r03.gekocht" }]
 }

@@ -1,6 +1,6 @@
 # Farbwelten
 
-Jedes Kapitel hat seine eigene Farbwelt: der Prolog Schwarzviolett mit roter Glut (Nigredo), Kapitel 1 Silber (Albedo), Kapitel 2 Schwefelgelb mit schieferblauen Schatten (Citrinitas). Sonne, Himmel und Schatten bekommen je Farbwelt eine andere Farbe. Ein Raum, der in mehreren Kapiteln vorkommt, wird trotzdem nur einmal gebacken: Die Engine rechnet sein Licht beim Mischen um.
+Jedes Kapitel hat seine eigene Farbwelt: der Prolog Schwarzviolett mit roter Glut (Nigredo), Kapitel 1 Silber (Albedo), Kapitel 2 Schwefelgelb mit schieferblauen Schatten (Citrinitas), Kapitel 3 Kupferrot mit umbrabraunen Schatten (Rubedo). Sonne, Himmel und Schatten bekommen je Farbwelt eine andere Farbe. Ein Raum, der in mehreren Kapiteln vorkommt, wird trotzdem nur einmal gebacken: Die Engine rechnet sein Licht beim Mischen um.
 
 **Leuchtfarben bleiben immer, wie sie sind.** Leuchtsteine, Kolben, Splitter und ihr Schein haben deshalb keine Rolle.
 
@@ -84,7 +84,9 @@ Eigene Abstufungen der Lampen bleiben so erhalten. Kräftige Farben lassen sich 
 Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` schaltet, darf ein [Asset](asset.md#knoten) deshalb mehrere Fassungen haben: Knoten `palette:nigredo` und `palette:albedo`. Gezeigt wird immer genau eine: die der geltenden Farbwelt, fehlt sie, die ihrer `base`, sonst die erste. In JSON steht dazu nichts. Ein Raum, den es nur in einer Farbwelt gibt, malt seine Aussicht gleich passend.
 
 - Im Baukasten heißen sie `kit.palette("nigredo", …)` und stehen direkt in `kit.part(…)`. Der Bericht des Assets nennt sie unter `palettes`, je Teil eine Liste: `{ "part:aussicht-tag": ["albedo", "nigredo"] }`.
+- Eine Fassung darf leer sein, zum Beispiel `kit.palette("nigredo")` für den Prolog, wenn das Teil in dieser Farbwelt nie zu sehen ist. Sie steht dann nicht an erster Stelle.
 - Wer ein Teil mit Fassungen schaltet, nennt `look.palette`. Ein Raum ohne Farbwelt darf dasselbe Asset benutzen, solange er das Teil nicht schaltet.
+- **Hat eine Farbwelt eine `base`, meldet niemand eine fehlende Fassung.** Dann steht dort die der `base`: In Kapitel 3 zeigen Prüfungssaal, Lehrgang, Platz und Tore deshalb noch Silber. Sie kommen dort nicht vor. Wer einen davon betreten lässt, malt vorher seine Fassung `rubedo`.
 - Eine Regel ohne `when` muss es geben, sonst steht dort die erste Fassung, solange keine Regel erfüllt ist.
 
 ## Regeln

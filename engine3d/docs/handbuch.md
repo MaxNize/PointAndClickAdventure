@@ -12,7 +12,7 @@ Willst du nur spielen, genügt Kapitel 1. Die Kapitel 7 bis 12 stehen in [Teil 2
 |---|---|---|
 | [Node](https://nodejs.org) | 22.18 oder neuer | führt die Engine aus |
 | [Git](https://git-scm.com) und [Git LFS](https://git-lfs.com) | aktuelle Fassung | holen das Projekt. Git LFS lädt die großen Lichtdateien |
-| Chrome oder Edge | aktuelle Fassung | darin läuft das Spiel |
+| Chrome oder Edge | aktuelle Fassung | darin läuft das Spiel. In Safari können Schattenbilder an der Wand harte statt weicher Kanten haben |
 | Grafikkarte | keine feste Mindestanforderung | je stärker, desto flüssiger und schärfer |
 
 ### Einmal einrichten
@@ -143,7 +143,7 @@ Die Technik darunter: Alles ist in TypeScript geschrieben. Die Bibliothek three.
 
 **Licht** entsteht auf zwei Wegen. Das meiste rechnet der Rechner einmal vorher aus und speichert es, das nennt man **gebackenes Licht**. Dazu gehören weiche Schatten und das Licht, das von Wänden zurückkommt. Einige Lampen rechnet das Spiel in jedem Bild neu, damit Schatten den Figuren folgen.
 
-**Farbwelten** geben jedem Kapitel seine Stimmung. Der Prolog ist violett und glutrot, Kapitel 1 silbern, Kapitel 2 schwefelgelb mit schieferblauen Schatten. Kommt ein Raum in mehreren vor, kann die Engine sein Licht umfärben, ohne es neu zu backen. Leuchtfarben wie das Grün von Vitas Kolben bleiben dabei gleich. Im Prolog fehlt nur noch der Prüfungssaal, er leuchtet noch in den alten warmen Farben. Die Regeln stehen im [Vertrag für Farbwelten](vertrag/farbwelten.md).
+**Farbwelten** geben jedem Kapitel seine Stimmung. Der Prolog ist violett und glutrot, Kapitel 1 silbern, Kapitel 2 schwefelgelb mit schieferblauen Schatten, Kapitel 3 kupferrot mit braunen Schatten. Kommt ein Raum in mehreren vor, kann die Engine sein Licht umfärben, ohne es neu zu backen. Leuchtfarben wie das Grün von Vitas Kolben bleiben dabei gleich. Im Prolog fehlt nur noch der Prüfungssaal, er leuchtet noch in den alten warmen Farben. Die Regeln stehen im [Vertrag für Farbwelten](vertrag/farbwelten.md).
 
 ![Der Lehrsaal in Silber](bilder/lehrsaal-hell.jpg "Der Lehrsaal in Silber, der Farbwelt von Kapitel 1.")
 

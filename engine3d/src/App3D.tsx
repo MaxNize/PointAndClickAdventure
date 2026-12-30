@@ -9,6 +9,7 @@ import { Timing } from "@engine/render/Timing/index.ts";
 import { BOOK } from "./app/afterBook.ts";
 import { Captions } from "./features/sound/captions/Captions.tsx";
 import type { Autosave } from "./app/saving/autosave.ts";
+import type { HandOver } from "./app/saving/handOver.ts";
 import type { Shelf } from "./app/saving/shelf.ts";
 import type { Game } from "./app/startGame.ts";
 import { bindHold } from "./input/bindHold.ts";
@@ -33,7 +34,7 @@ import { studioOf } from "./ui/items/studio.ts";
 import { PerformanceMeter } from "./ui/leistung/PerformanceMeter.tsx";
 import { MenuFrame } from "./ui/MenuFrame.tsx";
 import { PauseButton, PauseMenu } from "./ui/pause/PauseMenu.tsx";
-import { headsBeside } from "./ui/bubbleRoom.ts";
+import { headsBeside, inPicture, isCloseUp } from "./ui/bubbleRoom.ts";
 import { SavedSign } from "./ui/saving/SavedSign.tsx";
 import { SpeechBubble3D } from "./ui/SpeechBubble3D.tsx";
 import { Toolbar } from "./ui/toolbar/Toolbar.tsx";
@@ -41,12 +42,12 @@ import { useContextMenu3D } from "./ui/useContextMenu3D.ts";
 import { useKeys } from "./ui/useKeys.ts";
 import { drawnIn, lagOf } from "./world/timingStamp.ts";
 
-type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; /** Hat das Spiel Zeichnungen, mit denen man vergleichen kann? */ drawings: boolean; note?: string | undefined; /** Sichert das Spiel, sobald es begonnen hat */ autosave?: Autosave | undefined; /** Stände laden und speichern */ shelf?: Shelf | undefined; /** Schriftzug des Spiels für das Pausenmenü */ Word?: ComponentType<{ text: string }> | undefined; /** Beginnt von vorn */ fresh(): void };
+type Props = { game: Game; canvas: HTMLCanvasElement; showUi: boolean; /** Titel ist offen, das Kapitel darf beginnen */ entered: Promise<void>; /** Hat das Spiel Zeichnungen, mit denen man vergleichen kann? */ drawings: boolean; note?: string | undefined; /** Sichert das Spiel, sobald es begonnen hat */ autosave?: Autosave | undefined; /** Führt am Ende ins nächste Kapitel */ handOver?: HandOver | undefined; /** Stände laden und speichern */ shelf?: Shelf | undefined; /** Schriftzug des Spiels für das Pausenmenü */ Word?: ComponentType<{ text: string }> | undefined; /** Beginnt von vorn */ fresh(): void };
 
 /** Den Namen zeigt schon das Schildchen am Fach, der Hinweis des Browsers käme ein zweites Mal. */
 const noTooltip = (e: PointerEvent) => (e.target as Element).closest(".inventory__entry[title]")?.removeAttribute("title");
 
-export function App3D({ game, canvas, showUi, entered, drawings, note, autosave, shelf, Word, fresh }: Props) {
+export function App3D({ game, canvas, showUi, entered, drawings, note, autosave, handOver, shelf, Word, fresh }: Props) {
   const { ctx, transit, actors, player } = game, { host } = ctx, { runtime } = host;
   // Mit der Wahl auf dem Titel wechselt der Inhalt des Kerns, die Oberfläche hängt da schon.
   useSyncExternalStore(player.subscribe, () => player.value);
@@ -58,12 +59,12 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
   const held = useSyncExternalStore(host.onHeld, () => host.held);
   const dismissed = useMemo(() => createDismissed(), []);
   const speech = useMemo<SpeechScene>(() => ({
-    headAt: (actor) => { const head = actors.headOf(actor); return head && game.toScreen(head); },
+    headAt: (actor) => { const head = actors.headOf(actor), at = head && game.toScreen(head); return at && (inPicture(at) || !isCloseUp(runtime.state.timing)) ? at : undefined; },
     headsBeside: (actor) => headsBeside(ctx, actors, actor).flatMap((head) => game.toScreen(head) ?? []),
     textColorOf: actors.textColorOf,
     onFrame: game.onFrame,
     dismissed,
-  }), [game, ctx, actors, dismissed]);
+  }), [game, ctx, actors, runtime, dismissed]);
 
   useLayoutEffect(() => { room.current?.replaceChildren(canvas); }, [canvas]);
   useEffect(() => bindHold(sequenceHold(ctx, dismissed)), [ctx, dismissed]);
@@ -113,7 +114,7 @@ export function App3D({ game, canvas, showUi, entered, drawings, note, autosave,
           <GraphicsMenu game={game} />
           <DoorNotice game={game} />
           {autosave && <SavedSign autosave={autosave} runtime={runtime} />}
-          <EndCard3D runtime={runtime} fresh={fresh} />
+          <EndCard3D runtime={runtime} fresh={fresh} handOver={handOver} />
         </>
       )}
     </main>

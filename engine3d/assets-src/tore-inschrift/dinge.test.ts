@@ -17,6 +17,9 @@ type Grey = { box: V3; at: V3; turn?: number; hotspot?: string; part?: string };
 type Room = { hotspots: Record<string, { verbs: { look: { text?: string }[] } }> };
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(new URL(`../../kapitel1/${file}`, import.meta.url), "utf8")) as T;
 const { assets } = read<{ assets: { id: string; grey?: Grey[] }[] }>("world3d/tore/base.json"), room = read<Room>("content/rooms/tore/room.json");
+/** Teile, die ein Signal schaltet, etwa Eis und Reif im Winter. Einen Graukasten haben sie nicht. */
+const { signals } = read<{ signals: Record<string, { drives: { do: string; node?: string }[] }> }>("world3d/tore/tor.json");
+const SIGNALLED = new Set(Object.values(signals).flatMap(({ drives }) => drives.flatMap((d) => (d.do === "show" && d.node ? [d.node.slice(5)] : []))));
 const THINGS: readonly AssetDef[] = [inscription, bell, hatch, lamp, suitcase, post];
 
 test("FA-E-40: Die Dinge im Hof der Tore sind dort anzuklicken, wo die Graukästen lagen", async () => {
@@ -24,7 +27,7 @@ test("FA-E-40: Die Dinge im Hof der Tore sind dort anzuklicken, wo die Graukäst
     const root = await def.build(createKit(def.id).kit), grey = assets.find((a) => a.id === def.id)!.grey!, parts = new Set<string>();
     root.updateMatrixWorld(true);
     root.traverse((o: Object3D) => { if (o.name.startsWith("part:")) parts.add(o.name.slice(5)); });
-    assert.deepEqual([...parts], [...new Set(grey.flatMap((g) => g.part ?? []))], def.id);
+    assert.deepEqual([...parts].filter((p) => !SIGNALLED.has(p)), [...new Set(grey.flatMap((g) => g.part ?? []))], def.id);
     for (const { box, at, turn = 0, hotspot } of grey.filter((g) => g.hotspot)) {
       const body = root.getObjectByName(`hotspot:${hotspot}`) as Mesh, rest = body.matrixWorld.elements, size = new Box3().setFromBufferAttribute(body.geometry.attributes.position as never);
       const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) < 0.002, `${hotspot} ${what}: ${a.toFixed(3)} statt ${b}`);

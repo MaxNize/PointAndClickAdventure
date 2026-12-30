@@ -6,7 +6,7 @@ import { createOrders } from "../app/saving/start.ts";
 import type { Mark } from "./marks.ts";
 
 type TabStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-type Deps = { game: { id: string; title: string }; build: string; /** Spielfigur für eine Szene */ figure: string; tab: TabStorage | undefined; search: string; /** Setzt die Adresse, ohne neu zu laden */ replace(search: string): void; marks(): Promise<readonly Mark[]> };
+type Deps = { game: { id: string; title: string; /** Nur ein durchgehendes Spiel. Sein Stand nennt das Kapitel selbst. */ chapters?: unknown }; build: string; /** Spielfigur für eine Szene */ figure: string; tab: TabStorage | undefined; search: string; /** Setzt die Adresse, ohne neu zu laden */ replace(search: string): void; marks(): Promise<readonly Mark[]> };
 
 const keyOf = (game: string) => `kabinett3d.datei.${game}`;
 
@@ -41,7 +41,7 @@ export async function takeGiven({ game, build, figure, tab, search, replace, mar
     console.warn(`Diese Szenen gibt es: ${all.map(({ id }) => id).join(", ")}`);
     return { ok: false, error: { code: "state.unknown", message: `Die Szene „${scene}“ gibt es nicht. Taste T zeigt alle.` } };
   }
-  return { ok: true, record: { format: FORMAT, game: game.id, run: "", figure, savedAt: "", build, playedMs: 0, label: { chapter: game.title, place: "" }, state: mark.state } };
+  return { ok: true, record: { format: FORMAT, game: game.id, run: "", figure, savedAt: "", build, playedMs: 0, label: { chapter: game.chapters ? "" : game.title, place: "" }, state: mark.state } };
 }
 
 function without(search: string, names: readonly string[]): string {

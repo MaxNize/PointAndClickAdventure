@@ -19,7 +19,7 @@ export const shippedText = (dir, files) => files.map((file) => {
 }).join("\n");
 
 /** Wörter in Namen von Stofffamilien, die wirklich den Stoff beschreiben, auch wenn sonst etwas so heißt. Sie stehen mit `stoffe.json` in jedem Build */
-export const FABRIC = ["haut", "leder", "silber"];
+export const FABRIC = ["haut", "leder", "silber", "tuch"];
 /** Einzelne Wörter aus Kennungen und Namen von Figuren, klein geschrieben */
 export const wordsIn = (names) => [...new Set(names.flatMap((name) => name.toLowerCase().split(/[\s-]+/)))].filter((word) => !FABRIC.includes(word));
 

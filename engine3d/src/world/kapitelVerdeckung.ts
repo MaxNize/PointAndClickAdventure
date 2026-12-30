@@ -1,8 +1,6 @@
-// Klickziele in Kapitel 3 hinter anderen Klickkörpern, ohne Browser: Figuren gehen beim Klicken immer vor, sonst gewinnt der vordere
+// Klickziele eines Kapitels hinter anderen Klickkörpern, ohne Browser: Figuren gehen beim Klicken immer vor, sonst gewinnt der vordere
 // Körper (src/input/pick.ts). Geprüft sind Graukästen, keine fertigen Assets. Eine Figur zählt als Säule, Vita gar nicht.
-import assert from "node:assert/strict";
 import path from "node:path";
-import test from "node:test";
 import { BoxGeometry, Mesh, PerspectiveCamera, Raycaster, Vector3 } from "three/webgpu";
 import { placementsOf } from "@engine/core/scene/placement.ts";
 import { isVisible } from "@engine/core/state/conditions.ts";
@@ -14,14 +12,14 @@ import { METERS_PER_UNIT as U } from "./roomFrame.ts";
 import type { Room3D } from "./schema.ts";
 import { followed, viewAt } from "./standardView.ts";
 
-type Spot = [number, number];
-type Scene = { key: string; world: Room3D; boxes: Mesh[]; figures: Mesh[]; spots: Map<string, Spot> };
+export type Spot = [number, number];
+export type Scene = { key: string; world: Room3D; boxes: Mesh[]; figures: Mesh[]; spots: Map<string, Spot> };
 /** So viel eines Ziels muss von irgendeinem Platz aus frei liegen. */
 const MIN_FREE = 0.2;
-const STEPS = [-0.45, -0.2, 0, 0.2, 0.45], FIGURE = [0.6, 1.7, 0.6] as const;
-const game = loadGame(GAMES.kapitel3);
+const STEPS = [-0.45, -0.2, 0, 0.2, 0.45];
+export const FIGURE = [0.6, 1.7, 0.6] as const;
 
-function body(target: string, size: readonly number[], at: readonly number[], turn = 0): Mesh {
+export function body(target: string, size: readonly number[], at: readonly number[], turn = 0): Mesh {
   const mesh = new Mesh(new BoxGeometry(size[0], size[1], size[2]));
   mesh.position.set(at[0]!, at[1]!, at[2]!);
   mesh.rotation.y = (turn * Math.PI) / 180;
@@ -36,10 +34,10 @@ const boxesOf = (world: Room3D, shown: ReadonlySet<string>) => world.assets.flat
   return [body(hotspot, box, [at[0] * U + local.x, elevation + local.y, at[1] * U + local.z], rotationY)];
 }));
 
-/** Jede Szene der Wege einmal: Raum, sichtbare Klickziele, Plätze der Figuren */
-function scenes(): Scene[] {
-  const found = new Map<string, Scene>();
-  for (const { name, way } of readWays(path.join(ROOT, "kapitel3/wege"))) playWay(game, way, ({ room, flags, inventory }, step) => {
+/** Jede Szene der Wege eines Kapitels einmal: Raum, sichtbare Klickziele, Plätze der Figuren */
+export function scenesOf(chapter: "kapitel1" | "kapitel2" | "kapitel3"): Scene[] {
+  const game = loadGame(GAMES[chapter]!), found = new Map<string, Scene>();
+  for (const { name, way } of readWays(path.join(ROOT, `${chapter}/wege`))) playWay(game, way, ({ room, flags, inventory }, step) => {
     const { def } = game.content.rooms.get(room)!, world = game.worlds.get(room)!, state = { flags: new Set(flags), inventory: new Map(Object.entries(inventory)) };
     const hotspots = Object.entries(def.hotspots ?? {}).filter(([, h]) => isVisible(h.visibleIf, state)), figures = placementsOf(def, state);
     const key = JSON.stringify([room, hotspots.map(([id]) => id), figures.map(({ character, x, y }) => [character, x, y])]);
@@ -71,7 +69,7 @@ function freeShare({ world, boxes, figures }: Pick<Scene, "world" | "boxes" | "f
 }
 
 /** Ziele, die von keinem Platz im Raum aus frei liegen */
-function covered(scene: Scene): string[] {
+export function covered(scene: Scene): string[] {
   const best = new Map<string, number>();
   for (const box of scene.boxes) {
     const id = box.userData.target as string;
@@ -82,16 +80,3 @@ function covered(scene: Scene): string[] {
   }
   return [...best].filter(([, share]) => share < MIN_FREE).map(([id, share]) => `${scene.key}: ${id} ${Math.round(share * 100)} %`);
 }
-
-test("FA-E-86: In keiner Szene von Kapitel 3 liegt ein Klickziel hinter Figuren oder anderen Klickzielen", () => {
-  const all = scenes();
-  assert.ok(all.length >= 40, `nur ${all.length} Szenen`);
-  assert.deepEqual(all.flatMap(covered), []);
-});
-
-test("FA-E-86: Ein Klickziel hinter einer Figur oder einem größeren Kasten fällt auf", () => {
-  const { world } = scenes().find(({ key }) => key.startsWith("rampe"))!, small = body("klein", [0.4, 0.4, 0.4], [3.5, 0.3, 1]), spots = new Map<string, Spot>([["klein", [700, 900]]]);
-  const found = (more: Partial<Scene>) => covered({ key: "probe", world, boxes: [small], figures: [], spots, ...more }).length;
-  const wall = body("wand", [3, 3, 0.1], [3.5, 1.5, 3]);
-  assert.deepEqual([found({}), found({ boxes: [small, wall] }), found({ figures: [body("figur", FIGURE, [3.5, 0.85, 1.6])] })], [0, 1, 1]);
-});

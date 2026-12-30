@@ -76,6 +76,10 @@
       "times": 2,
       "calm": "runde-3",
       "before": [{ "type": "say", "text": "Er wechselt schon wieder. Blubb, Pause, blubb, blubb. Blubb, Pause, blubb …" }],
+      "solved": [
+        { "type": "say", "speaker": "dominae-feroces-klassenclown", "text": "Digga! Er schnurrt!" },
+        { "type": "say", "text": "Kohle hinein. Deckel drauf." }
+      ],
       "boiled": [
         {
           "type": "if",
@@ -100,9 +104,5 @@
     { "type": "wait", "ms": 2300 },
     { "type": "clearFlag", "flag": "k1.r03.schaum" }
   ],
-  "solved": [
-    { "type": "say", "speaker": "dominae-feroces-klassenclown", "text": "Digga! Er schnurrt!" },
-    { "type": "say", "text": "Kohle hinein. Deckel drauf." },
-    { "type": "setFlag", "flag": "k1.r03.gekocht" }
-  ]
+  "solved": [{ "type": "setFlag", "flag": "k1.r03.gekocht" }]
 }

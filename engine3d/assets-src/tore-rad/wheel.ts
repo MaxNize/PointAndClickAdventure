@@ -80,7 +80,7 @@ export function wheel(kit: Kit): Object3D {
   const back = own(kit.paint(ring(kit, HUB - 0.1, TYRE + 0.05, -0.1, -0.05, 96), { tone: -1, dirt: 0.6 }));
   const body = kit.group(kit.mesh(kit.merge(back, ...boards(kit), ...spokes.map((deg, i) => spoke(kit, deg, -0.1 + 0.18 * (i % 3))), plank), "holz"), kit.mesh(kit.merge(...iron), "gusseisen"), kit.mesh(kit.merge(...moons.flatMap((m) => m.moon)), "eisen-matt", { castShadow: false }),
     // Derselbe Schnee wie im Hof: Auf grauem Eisen leuchtete er im offenen Tor türkis.
-    kit.mesh(own(kit.paint(kit.merge(...frost(kit)), { tone: 0.1, dirt: 0.6 })), "wasser-schnee", { castShadow: false }));
+    kit.part("rad-reif", kit.mesh(own(kit.paint(kit.merge(...frost(kit)), { tone: 0.1, dirt: 0.6 })), "wasser-schnee", { castShadow: false })));
   body.name = "rad";
   return body;
 }
