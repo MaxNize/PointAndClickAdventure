@@ -67,6 +67,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-krankenfluegel.md](docs/licht-krankenfluegel.md) | Licht im Krankenflügel: Tag, eine wandernde Lampe, zugezogene Vorhänge |
 | [licht-buero.md](docs/licht-buero.md) | Licht im Büro: Sonne über dem Pult, der Strich unter der Tür, Abend als Vorrat |
 | [licht-rampe.md](docs/licht-rampe.md) | Licht im Ausgang: eine Fackel, die Blendung, das Bild von draußen |
+| [licht-versteck.md](docs/licht-versteck.md) | Licht im Versteck: eine Laterne hinter den Figuren, der Türspalt danach |
 | [licht-tore.md](docs/licht-tore.md) | Licht an den Toren: Das Tor geht auf wie der Mond |
 | [licht-korridor.md](docs/licht-korridor.md) | Licht im Korridor: Schichten, Aussicht und Buntglas in beiden Farbwelten |
 | [licht-bibliothek.md](docs/licht-bibliothek.md) | Licht in der Bibliothek: Abglanz des Buchs, Seite, Gitter zum Magazin |

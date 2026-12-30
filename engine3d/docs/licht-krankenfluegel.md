@@ -40,6 +40,7 @@ Nachts gibt es nur eine Öllampe. `lampenstrahl` (mit Schatten) und `lampenschei
 | Ansicht | Wann |
 |---|---|
 | `r02-lauschen` | nahe Ansicht beim Zuhören, alle sechs Betten im Bild |
+| `r02-blatt` | am [Brett](vertrag/brett.md) `r02-lauschen`: Vitas Heft schräg im Vordergrund, darüber alle Betten. Das Heft schwebt vor dem Raum und ist nur am offenen Brett zu sehen (`mat.when`). Wer Ansicht, `position` oder `tilt` ändert, prüft mit `src/world/kapitel2Lauschblatt.test.ts`: Betten frei, Schrift mindestens 22 Bildpunkte hoch |
 | `ecke` | erstes Bild der Szene `r02-tinktur`, aus der dunklen Ecke |
 | `schreibtisch` | nahe Ansicht an Schreibtisch und Lampe |
 | `plakette` | nahe Ansicht der Plakette an Bett 6. Ihr Laufziel liegt abseits der anderen, sonst führe die Kamera bei jedem Klick an Bett 6 dorthin |

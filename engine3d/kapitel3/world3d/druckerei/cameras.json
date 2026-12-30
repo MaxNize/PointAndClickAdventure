@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "tuerseite": {
+      "position": [3.6, 1.9, 9.9],
+      "target": [3.6, 1.25, 0.8],
+      "fov": 40,
+      "near": {
+        "when": {
+          "all": [
+            {
+              "flag": "zeit.s6w4"
+            },
+            {
+              "flag": "k3.w4.bericht"
+            }
+          ]
+        }
+      }
+    },
+    "presse": {
+      "position": [5.4, 2.35, 5.9],
+      "target": [3.2, 1, 1.9],
+      "fov": 33,
+      "near": {
+        "when": {
+          "all": [
+            {
+              "flag": "k3.druckerei.presse"
+            },
+            {
+              "not": {
+                "flag": "k3.w4.bericht"
+              }
+            }
+          ]
+        },
+        "at": ["hotspot-presse"]
+      }
+    },
+    "wand": {
+      "position": [6.9, 1.6, 4.7],
+      "target": [5.9, 1.5, 0.05],
+      "fov": 30,
+      "near": {
+        "when": {
+          "all": [
+            {
+              "flag": "k3.druckerei.wand"
+            },
+            {
+              "not": {
+                "flag": "k3.w4.bericht"
+              }
+            }
+          ]
+        },
+        "at": ["hotspot-wand"]
+      }
+    },
+    "gespraech-k3-raetsel-r02-assentior-atramentum": {
+      "position": [3.75, 1.55, 4.9],
+      "target": [4.85, 1.5, 3.25],
+      "fov": 30
+    },
+    "gespraech-k3-raetsel-r02-player": {
+      "position": [4.58, 1.5, 5.8],
+      "target": [4.58, 1.15, 3.4],
+      "fov": 34
+    },
+    "gespraech-k3-raetsel-r02-knoten-beweis": {
+      "position": [6.24, 1.55, 3.75],
+      "target": [4.3, 1.4, 3.55],
+      "fov": 30
+    },
+    "gespraech-k3-raetsel-r02-knoten-erinnerung": {
+      "position": [6.24, 1.55, 3.75],
+      "target": [4.3, 1.4, 3.55],
+      "fov": 30
+    },
+    "gespraech-k3-r02-zweifel-2-assentior-atramentum": {
+      "position": [3.75, 1.55, 4.9],
+      "target": [4.85, 1.5, 3.25],
+      "fov": 30
+    },
+    "gespraech-k3-r02-zweifel-2-player": {
+      "position": [4.58, 1.5, 5.8],
+      "target": [4.58, 1.15, 3.4],
+      "fov": 34
+    },
+    "gespraech-k3-r02-zweifel-2-knoten-beweis": {
+      "position": [6.24, 1.55, 3.75],
+      "target": [4.3, 1.4, 3.55],
+      "fov": 30
+    },
+    "gespraech-k3-r02-zweifel-2-knoten-erinnerung": {
+      "position": [6.24, 1.55, 3.75],
+      "target": [4.3, 1.4, 3.55],
+      "fov": 30
+    },
+    "gespraech-k3-r02-zweifel-3-assentior-atramentum": {
+      "position": [3.75, 1.55, 4.9],
+      "target": [4.85, 1.5, 3.25],
+      "fov": 30
+    },
+    "gespraech-k3-r02-zweifel-3-player": {
+      "position": [4.58, 1.5, 5.8],
+      "target": [4.58, 1.15, 3.4],
+      "fov": 34
+    },
+    "gespraech-k3-r02-zweifel-3-knoten-beweis": {
+      "position": [6.24, 1.55, 3.75],
+      "target": [4.3, 1.4, 3.55],
+      "fov": 30
+    },
+    "gespraech-k3-r02-zweifel-3-knoten-erinnerung": {
+      "position": [6.24, 1.55, 3.75],
+      "target": [4.3, 1.4, 3.55],
+      "fov": 30
+    },
+    "gespraech-k3-r02-gedicht-assentior-atramentum": {
+      "position": [3.75, 1.55, 4.9],
+      "target": [4.85, 1.5, 3.25],
+      "fov": 30
+    },
+    "gespraech-k3-r02-gedicht-player": {
+      "position": [4.58, 1.5, 5.8],
+      "target": [4.58, 1.15, 3.4],
+      "fov": 34
+    },
+    "gespraech-k3-r02-nah-assentior-atramentum": {
+      "position": [3.75, 1.55, 4.9],
+      "target": [4.85, 1.5, 3.25],
+      "fov": 30
+    },
+    "gespraech-k3-r02-nah-player": {
+      "position": [6.24, 1.55, 3.75],
+      "target": [4.3, 1.4, 3.55],
+      "fov": 30
+    }
+  }
+}
