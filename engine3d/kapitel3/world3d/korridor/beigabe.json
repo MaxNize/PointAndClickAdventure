@@ -4,11 +4,53 @@
   "assets": [
     {
       "id": "korridor-fackel",
-      "at": [1250, 112],
+      "at": [1794, 90],
       "elevation": 1.5,
-      "grey": [{ "box": [0.12, 0.5, 0.12], "at": [0, 0.25, 0], "part": "k3-fackel", "color": "#ff9a3c" }]
+      "grey": [
+        {
+          "box": [0.12, 0.5, 0.12],
+          "at": [0, 0.25, 0],
+          "hotspot": "hotspot-fackel",
+          "part": "k3-fackel",
+          "color": "#ff9a3c"
+        }
+      ]
+    },
+    {
+      "id": "korridor-karte",
+      "at": [2188, 80],
+      "elevation": 1.35,
+      "grey": [
+        {
+          "box": [0.4, 0.3, 0.03],
+          "at": [0, 0.15, 0],
+          "hotspot": "hotspot-karte",
+          "part": "k3-nacht",
+          "color": "#d9c9a0"
+        }
+      ]
+    },
+    {
+      "id": "korridor-nische",
+      "at": [1006, 80],
+      "grey": [
+        {
+          "box": [0.7, 2, 0.1],
+          "at": [0, 1.0, 0],
+          "hotspot": "hotspot-nische",
+          "part": "k3-nacht",
+          "color": "#17141c"
+        }
+      ]
     }
   ],
-  "hotspots": {},
-  "parts": { "k3-fackel": { "drives": [{ "do": "show", "node": "part:k3-fackel" }] } }
+  "hotspots": {
+    "hotspot-karte": { "node": "hotspot:hotspot-karte" },
+    "hotspot-fackel": { "node": "hotspot:hotspot-fackel" },
+    "hotspot-nische": { "node": "hotspot:hotspot-nische" }
+  },
+  "parts": {
+    "k3-fackel": { "drives": [{ "do": "show", "node": "part:k3-fackel" }] },
+    "k3-nacht": { "drives": [{ "do": "show", "node": "part:k3-nacht" }] }
+  }
 }

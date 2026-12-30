@@ -71,10 +71,15 @@
     { "do": "interact", "target": "regina-aurum-zimmerpartnerin", "verb": "talk" },
     { "do": "choose", "option": "leid" },
     { "do": "exit", "target": "hotspot-tuer-korridor" },
+    { "do": "interact", "target": "hotspot-karte", "verb": "use" },
+    { "do": "choose", "option": "karte" },
+    { "do": "confirmBoard" },
+    { "do": "useItem", "item": "leuchtstein", "target": "hotspot-fackel" },
     { "do": "exit", "target": "hotspot-treppe" },
-    { "do": "choose", "option": "falsch" },
-    { "do": "choose", "option": "allein" },
-    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "choose", "option": "seite" },
+    { "do": "choose", "option": "horchen" },
+    { "do": "choose", "option": "nische" },
+    { "do": "exit", "target": "hotspot-kellertuer" },
     { "do": "exit", "target": "hotspot-muendung-mitte" },
     { "do": "interact", "target": "hotspot-kisten", "verb": "look" },
     { "do": "exit", "target": "hotspot-tor" },
@@ -101,7 +106,7 @@
       "k3.wahl.a"
     ],
     "items": ["plakette"],
-    "without": ["k3.r02.beimnamen", "k3.splitter.eins", "k3.r03.hilfe"],
+    "without": ["k3.r02.beimnamen", "k3.splitter.eins", "k3.r03.s1.hilfe"],
     "ended": true
   }
 }

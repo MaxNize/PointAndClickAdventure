@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-s1",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "k3.r03.s1.hilfe" }, { "flag": "k3.r03.s2.hilfe" }, { "flag": "k3.r03.s3.hilfe" }] },
+      "then": [{ "type": "say", "text": "Drei Leute, die Ja gesagt haben. Keiner hat gefragt, warum." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": {
+            "any": [
+              {
+                "all": [
+                  { "flag": "k3.r03.s1.umweg" },
+                  { "any": [{ "flag": "rettung.dominae" }, { "flag": "rettung.placere" }, { "flag": "rettung.plus" }] }
+                ]
+              },
+              {
+                "all": [
+                  { "flag": "k3.r03.s2.umweg" },
+                  { "any": [{ "flag": "rettung.honor" }, { "flag": "rettung.semper" }, { "flag": "rettung.gloria" }] }
+                ]
+              },
+              {
+                "all": [
+                  { "flag": "k3.r03.s3.umweg" },
+                  { "any": [{ "flag": "rettung.venia" }, { "flag": "rettung.fortuna" }, { "flag": "rettung.salus" }] }
+                ]
+              }
+            ]
+          },
+          "then": [{ "type": "say", "text": "Eine Stelle ist noch offen. Dort muss ich selbst zurechtkommen." }]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.s1.hilfe" },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.dominae.flur" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Digga, geh. Die Wache kriegt jetzt mein komplettes Programm. Kein Cap.",
+              "speaker": "dominae-feroces-klassenclown"
+            },
+            { "type": "walkTo", "x": 640, "y": 320, "character": "wache-am-incendium" },
+            { "type": "walkTo", "x": 560, "y": 330, "character": "dominae-feroces-klassenclown" },
+            {
+              "type": "say",
+              "text": "Bruder! Was macht ein Speer im Bett? … Na? Ich warte. Ich hab Zeit.",
+              "speaker": "dominae-feroces-klassenclown"
+            },
+            { "type": "say", "text": "Hinter mir lacht jemand, der im Dienst nicht lachen darf." }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.placere.flur" },
+          "then": [
+            { "type": "walkTo", "x": 640, "y": 320, "character": "wache-am-incendium" },
+            { "type": "walkTo", "x": 560, "y": 330, "character": "placere-mel-schleimer" },
+            {
+              "type": "say",
+              "text": "Diese Haltung! Diese Stiefel! Darf ich fragen, wer die putzt?",
+              "speaker": "placere-mel-schleimer"
+            },
+            {
+              "type": "say",
+              "text": "Drehen Sie sich mal. Nein, ganz herum. Herrlich!",
+              "speaker": "placere-mel-schleimer"
+            },
+            { "type": "say", "text": "Er zwinkert mir zu. Er lacht nicht. Er macht das für mich." }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.plus.flur" },
+          "then": [
+            { "type": "walkTo", "x": 640, "y": 320, "character": "wache-am-incendium" },
+            { "type": "walkTo", "x": 560, "y": 330, "character": "plus-argentum-schulbully" },
+            {
+              "type": "say",
+              "text": "Mein Vater wird sich freuen, wie gründlich man mich hier kontrolliert.",
+              "speaker": "plus-argentum-schulbully"
+            },
+            { "type": "say", "text": "Nehmen Sie sich Zeit.", "speaker": "plus-argentum-schulbully" },
+            {
+              "type": "say",
+              "text": "Das ist kein Gefallen, Vita. Ich langweile mich.",
+              "speaker": "plus-argentum-schulbully"
+            }
+          ]
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "rettung.dominae" } },
+          "then": [
+            { "type": "say", "text": "Wohin gehst du?", "speaker": "dominae-feroces-klassenclown" },
+            { "type": "say", "text": "Er hält Stille so gut aus. Der echte konnte das keine Minute." }
+          ],
+          "else": [{ "type": "say", "text": "Hier hilft mir keiner. Das habe ich so entschieden." }]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.s1.umweg" },
+      "then": [{ "type": "walkTo", "x": 1991, "y": 250, "character": "wache-am-incendium" }]
+    },
+    { "type": "setFlag", "flag": "k3.r03.s1.frei" }
+  ]
+}

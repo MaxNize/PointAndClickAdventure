@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-s2",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.s2.hilfe" },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.honor.keller" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Die Tür klemmt nicht mehr. Neun von zehn Punkten. Sie quietscht noch.",
+              "speaker": "honor-plumbum-mitschueler"
+            },
+            { "type": "say", "text": "Wofür ist der zehnte?", "speaker": "vita" },
+            { "type": "say", "text": "Den gibt es, wenn du zurückkommst.", "speaker": "honor-plumbum-mitschueler" }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.semper.keller" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Wir haben die Tür schon offen.",
+              "speaker": "semper-filum-freund-des-verletzten"
+            },
+            { "type": "say", "text": "„Wir.“ Mir wird kalt. Er steht allein da." },
+            {
+              "type": "say",
+              "text": "Na gut, ich. Aber wir haben es zusammen geplant.",
+              "speaker": "semper-filum-freund-des-verletzten"
+            },
+            { "type": "say", "text": "Sag das noch mal. Das mit dem „ich“.", "speaker": "vita" },
+            { "type": "say", "text": "… Ich?", "speaker": "semper-filum-freund-des-verletzten" },
+            { "type": "say", "text": "Danke. Das war sehr schön.", "speaker": "vita" }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "board.k3-weg.at.gloria.keller" },
+          "then": [
+            { "type": "say", "text": "Fertig! Vor dir. Endlich.", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" },
+            { "type": "say", "text": "Ich hatte noch gar nicht angefangen.", "speaker": "vita" },
+            { "type": "say", "text": "Das sagt der Zweite immer.", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" }
+          ]
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "rettung.honor" } },
+          "then": [
+            { "type": "say", "text": "Wohin gehst du?", "speaker": "honor-plumbum-mitschueler" },
+            { "type": "say", "text": "Er zählt nicht, wie lange ich brauche. Er zählt gar nichts mehr." }
+          ],
+          "else": [{ "type": "say", "text": "Die Tür ist zu, und ich wollte es ja allein können." }]
+        }
+      ]
+    },
+    { "type": "setFlag", "flag": "k3.r03.s2.frei" },
+    { "type": "setFlag", "flag": "k3.r03.geloest" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }
+  ]
+}

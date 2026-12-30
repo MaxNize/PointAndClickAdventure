@@ -59,7 +59,7 @@ test("FA-E-86: Von jedem Endstand der ganzen Wege durch Kapitel 2 kommt man in K
     const [first, ...rest] = entry.def.onEnter as [Extract<Effect, { type: "if" }>, ...Effect[]];
     // So kommt der echte Stand an derselben Stelle ins Spiel wie sonst der feste Anfang.
     rooms.set("zitat", { ...entry, def: { ...entry.def, onEnter: [{ ...first, then: startEffects({ since: "kapitel3.begonnen", start: end }) }, ...rest] } });
-    const value = SPLITTERS.filter(has).length + RESCUES.filter((f) => !has(f)).length, steps = ours[has("rettung.regina") ? "stand-gemischt-a" : "stand-dunkel"]!.steps!.map((s) => (s.option === "helfer" ? { ...s, option: "allein" } : s));
+    const value = SPLITTERS.filter(has).length + RESCUES.filter((f) => !has(f)).length, steps = ours[has("rettung.regina") ? "stand-gemischt-a" : "stand-dunkel"]!.steps!;
     const play = (option: string) => playWay({ ...game, content: { ...game.content, rooms } }, { schemaVersion: 1, steps: [...steps.slice(0, -1), { do: "choose", option }, ...(option === "b" ? [{ do: "choose", option: "wie" }] : [])], expect: { flags: [`k3.wahl.${option}`], items: ["plakette"], ended: true } });
     const a = play("a"), b = play("b");
     assert.deepEqual([a.failure ?? null, a.errors], [null, []]);

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-splitter",
+  "steps": [
+    { "type": "clearFlag", "flag": "k3.splitter.jetzt" },
+    { "type": "clearFlag", "flag": "k3.r03.e1.laeuft" },
+    { "type": "setFlag", "flag": "k3.r03.splitter" },
+    { "type": "startCutscene", "cutscene": "k3-splitter-nehmen" },
+    { "type": "startCutscene", "cutscene": "stufen" },
+    { "type": "say", "text": "Der Splitter glimmt. Am anderen Ende der Akademie wird ein Schloss weich." },
+    { "type": "setFlag", "flag": "k3.r03.geloest" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }
+  ]
+}
