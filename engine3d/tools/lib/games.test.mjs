@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { GAMES, gameDirs, gameNamed, gameOf, levelsOf, refuseDraft, roomClashes, stackOf } from "./games.mjs";
+import { chainNamed, GAMES, gameDirs, gameNamed, gameOf, levelsOf, namesOf, refuseDraft, roomClashes, stackOf } from "./games.mjs";
 import { viteCall } from "../spiel.mjs";
 
 const temp = (t) => { const root = fs.mkdtempSync(path.join(os.tmpdir(), "spiele-")); t.after(() => fs.rmSync(root, { recursive: true })); return root; };
@@ -11,7 +11,7 @@ const temp = (t) => { const root = fs.mkdtempSync(path.join(os.tmpdir(), "spiele
 test("FA-E-39: ohne Angabe läuft die Demo, GAME wählt ein anderes Spiel, ein unbekanntes ist ein Fehler mit Liste", () => {
   assert.deepEqual([gameOf({}).id, gameOf({}).content, gameOf({}).world], ["demo", "content3d", "world3d"]);
   assert.deepEqual([gameOf({ GAME: "hauptspiel" }).content, gameOf({ GAME: "hauptspiel" }).world], ["hauptspiel/content", "hauptspiel/world3d"]);
-  for (const id of ["prolog", "toString"]) assert.throws(() => gameOf({ GAME: id }), { message: `game.unknown: Spiel „${id}“ gibt es nicht. Es gibt: demo, hauptspiel, kapitel1, kapitel2, kapitel3` });
+  for (const id of ["prolog", "toString"]) assert.throws(() => gameOf({ GAME: id }), { message: `game.unknown: Spiel „${id}“ gibt es nicht. Es gibt: demo, hauptspiel, kapitel1, kapitel2, kapitel3, gesamt` });
 });
 
 test("FA-E-39: CONTENT_DIR und WORLD_DIR gehen vor, jede für sich", () => {
@@ -93,4 +93,25 @@ test("FA-E-52: Jede Ebene außer der untersten bringt den Text ihrer schicht.jso
   assert.deepEqual(levelsOf(game, root).map((l) => l.layer), [undefined, { file: "kapitel1/schicht.json" }, { file: "schicht.json", text: "{}" }]);
   assert.deepEqual(levelsOf(game, root).map((l) => l.content), ["hauptspiel/content", "kapitel1/content", "probe/content"]);
   assert.deepEqual(levelsOf(gameNamed("demo"), root), [{ content: "content3d", world: "world3d" }]);
+});
+
+test("FA-E-92: „gesamt“ hat die Ordner und Schichten des letzten Kapitels, eigene Namen und seine Kapitel, und zählt nicht zu den Spielen", () => {
+  const game = gameOf({ GAME: "gesamt" }), last = gameNamed("kapitel3");
+  assert.deepEqual([game.id, game.content, game.world, game.over], ["gesamt", last.content, last.world, last.over]);
+  assert.deepEqual(stackOf(game).map((g) => g.id), ["hauptspiel", "kapitel1", "kapitel2", "gesamt"]);
+  assert.deepEqual(namesOf(game).chapters, [["hauptspiel", "Prolog"], ["kapitel1", "Kapitel 1"], ["kapitel2", "Kapitel 2"], ["kapitel3", "Kapitel 3"]].map(([id, name]) => ({ id, name })));
+  assert.equal("chapters" in namesOf(last), false);
+  assert.equal(Object.hasOwn(GAMES, "gesamt"), false);
+  assert.throws(() => refuseDraft(game), /game\.draft: „gesamt“/);
+  assert.equal(viteCall(["gesamt"]).env.GAME, "gesamt");
+});
+
+test("FA-E-92: Fremder Inhalt über CONTENT_DIR hat keine Kapitel", () => {
+  for (const env of [{ CONTENT_DIR: "probe/content" }, { WORLD_DIR: "probe/world3d" }]) assert.equal(gameOf({ GAME: "gesamt", ...env }).chapters, undefined);
+});
+
+test("FA-E-92: Kapitel, die nicht zum Stapel passen, sind ein Fehler", () => {
+  const broken = (...chapters) => () => chainNamed("probe", { probe: { chapters, title: "Probe" } });
+  assert.doesNotThrow(broken("hauptspiel", "kapitel1"));
+  for (const chapters of [["kapitel1", "hauptspiel"], ["hauptspiel", "kapitel2"], ["kapitel1", "kapitel2"], ["hauptspiel", "kapitel2", "kapitel1", "kapitel3"], ["prolog"], []]) assert.throws(broken(...chapters), /^Error: game\.chain-broken: „probe“/, chapters.join());
 });

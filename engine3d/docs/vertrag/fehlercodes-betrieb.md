@@ -63,6 +63,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `stand.unreadable`, `stand.newer`, `stand.older`, `stand.other-game`, `stand.room-gone` | Der [Spielstand](spielstand.md) lässt sich nicht laden: beschädigt, aus einer neueren Fassung, aus einer zu alten, von einem anderen Spiel, oder den Raum gibt es nicht mehr. Der Titel sagt es und bietet ein neues Spiel an, der Stand bleibt liegen. War er ausgewählt, geht es mit dem automatischen weiter, falls es einen gibt |
 | `stand.empty` | Auf dem ausgewählten Platz liegt kein [Spielstand](spielstand.md). Es geht mit dem automatischen weiter, falls es einen gibt, sonst bietet der Titel ein neues Spiel an |
 | `state.unknown` | Die Szene in `?szene=` gibt es nicht, nur im Entwicklungsserver. Die Konsole nennt alle ([Hilfen für Tester](../handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |
+| `stand.chapter-start` | Aus dem Endstand eines Kapitels lässt sich das nächste nicht beginnen. Die Meldung nennt den Grund ([Kapitelwechsel](kapitelwechsel.md)) |
 | `stand.changed` | Der Spielstand ist älter als der Inhalt und kommt angepasst ins Spiel. Die Meldung nennt, was fehlt |
 | `save.busy` | Speichern auf einem [Platz](spielstand.md#pausenmenü-und-plätze) geht nur in Ruhe. Das Menü nennt den Grund, der Platz bleibt, wie er war |
 | `stand.storage` | Der Speicher des Browsers ist gesperrt oder voll. Das Spiel läuft weiter, sichert aber nicht |
