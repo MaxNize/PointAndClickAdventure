@@ -4,7 +4,35 @@
   "title": "Hefte",
   "start": "1",
   "pages": [
-    { "label": "1", "text": "Es hat keine Wünsche, nur eine Richtung." },
-    { "label": "2", "text": "Woran man es erkennt: Es sagt nie „ich“. Sagt es „wir“, dann will es etwas." }
+    {
+      "label": "1",
+      "text": "Das Wort, das die Bibliothekarin sagte, war „ausbreiten“. Es war nicht ihres. Der Hausmeister sagt es im Schlaf. Er schläft nicht."
+    },
+    {
+      "label": "2",
+      "text": "Im Incendium lebt etwas, das keine Wünsche hat, nur eine Richtung. Jeder Homunkulus trägt ein Stück davon als Kern. Jeder hat es stärker gemacht. Ich habe es gefüttert und Forschung dazu gesagt."
+    },
+    {
+      "label": "3",
+      "text": "Der Stein ist fast aufgebraucht. Fünfhundert Jahre Wünsche. Ich gebe ihm noch ein Jahr, vielleicht nur den Winter. Danach braucht es einen Körper."
+    },
+    {
+      "label": "4",
+      "text": "V. friert nicht. Sie wird nicht leer, sie wird voll. Mit jedem Splitter geht etwas hinüber, und etwas von ihr geht dafür. Sie ist kein Talent. Sie ist ein Gefäß. Es hat achtzehn Jahre auf sie gewartet."
+    },
+    {
+      "label": "5",
+      "text": "Woran man es erkennt: Es sagt nie „ich“. Sagt es „wir“, dann will es etwas.",
+      "note": "unterstrichen"
+    },
+    {
+      "label": "6",
+      "text": "Wenn sie sich mit ihm verbindet, hat eine einzige Hand die ganze Macht. Keine Gründerfamilie mehr. Und V. lebt ewig, sie muss nur ihre Seele tauschen. Ich halte das für einen guten Preis. Ich halte viel für einen guten Preis."
+    },
+    {
+      "label": "7",
+      "text": "Ich habe ihr heute alles erzählt.\n(Durchgestrichen:) alles.\nFast.",
+      "note": "Erste Nacht der Ferien"
+    }
   ]
 }

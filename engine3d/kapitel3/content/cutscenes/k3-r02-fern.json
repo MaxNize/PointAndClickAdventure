@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-fern",
+  "steps": [
+    { "type": "say", "text": "Er nickt. Mehr nicht." },
+    {
+      "type": "say",
+      "text": "Ich glaube Ihnen. Mein Kopf ist schneller als der Rest.",
+      "speaker": "assentior-atramentum"
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.stufe.zwei" },
+      "then": [{ "type": "say", "text": "Er sagt „Sie“. Er hat recht. Ich konnte ihm nicht alles sagen." }],
+      "else": [{ "type": "say", "text": "Er sagt „Sie“. Ich hätte ihm mehr erzählen können als Papiere." }]
+    },
+    {
+      "type": "say",
+      "text": "Kommen Sie wieder. Falls Sie dürfen. Auch, falls Sie nicht dürfen.",
+      "speaker": "assentior-atramentum"
+    }
+  ]
+}

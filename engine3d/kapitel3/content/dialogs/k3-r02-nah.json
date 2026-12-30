@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-nah",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "assentior-atramentum", "text": "und halte noch seine Hand." },
+        { "speaker": "player", "text": "Die letzte Zeile sagt er mit. Damit hat keiner von uns gerechnet." },
+        { "speaker": "assentior-atramentum", "text": "Vita." },
+        {
+          "speaker": "assentior-atramentum",
+          "text": "Sie haben mir gesagt, du hättest nie geatmet. Ich habe ihnen geglaubt."
+        },
+        { "speaker": "assentior-atramentum", "text": "Das verzeihe ich mir nicht." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.r02.beimnamen" }],
+      "options": [
+        {
+          "id": "a",
+          "text": "Ich auch nicht. Gleich. In einer Minute dann schon.",
+          "effects": [
+            { "type": "say", "text": "Eine Minute. Die nehme ich.", "speaker": "assentior-atramentum" },
+            { "type": "say", "text": "Er merkt, dass er meine Hand hält. Er lässt sie nicht los." }
+          ],
+          "end": true
+        },
+        {
+          "id": "b",
+          "text": "Ich atme. Hören Sie?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Sag „du“. Bitte. Und hör nicht auf damit.",
+              "speaker": "assentior-atramentum"
+            },
+            { "type": "say", "text": "Er merkt, dass er meine Hand hält. Er lässt sie nicht los." }
+          ],
+          "end": true
+        },
+        {
+          "id": "c",
+          "text": "Erzähl mir von ihr.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Beim nächsten Mal. Dann kommst du wieder.",
+              "speaker": "assentior-atramentum"
+            },
+            { "type": "say", "text": "Er merkt, dass er meine Hand hält. Er lässt sie nicht los." }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

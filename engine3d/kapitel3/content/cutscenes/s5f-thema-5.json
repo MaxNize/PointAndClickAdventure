@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-thema-5",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Sie steht im Tresor der Gründerfamilie. Aus Gold. Die Arme sind noch so, als hielte sie dich.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Ich halte meine eigenen Arme fest. Ich weiß nicht, seit wann." },
+    { "type": "say", "text": "Und die Splitter?", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Ein Test. Alle anderen macht jeder Splitter ein wenig leerer. Dich nicht.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Was macht er mit mir?", "speaker": "vita" },
+    { "type": "say", "text": "Dich macht er … gut. Du warst immer gut.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Ein ganzer Satz, und mittendrin war ein Loch." },
+    { "type": "setFlag", "flag": "k3.themen.5" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.stufe.drei" },
+      "then": [{ "type": "say", "text": "Wie viele waren es? Ich habe sie nie gezählt. Er bestimmt." }]
+    }
+  ]
+}

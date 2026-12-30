@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-zweifel-2",
+  "start": "zweifel",
+  "nodes": {
+    "zweifel": {
+      "lines": [{ "speaker": "assentior-atramentum", "text": "Einen Namen kann man fälschen." }],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "all": [{ "flag": "k3.stufe.zwei" }, { "not": { "flag": "k3.r02.grau" } }] },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r02.grau" },
+            { "type": "say", "text": "Da war etwas. Eben noch." },
+            { "type": "say", "text": "Eine Zeile, und niemand hat sie geschrieben." }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "id": "brief",
+          "text": "Den Brief meiner Eltern zeigen.",
+          "if": { "hasItem": "brief-der-eltern" },
+          "effects": [{ "type": "startCutscene", "cutscene": "k3-r02-fehler" }],
+          "next": "zweifel"
+        },
+        { "id": "plakette", "text": "Meine Plakette umdrehen.", "if": { "hasItem": "plakette" }, "next": "beweis" },
+        {
+          "id": "frau",
+          "text": "Von der alten Frau am Tisch erzählen.",
+          "effects": [{ "type": "startCutscene", "cutscene": "k3-r02-fehler" }],
+          "next": "zweifel"
+        },
+        {
+          "id": "gebet",
+          "text": "Als alle froren und ich nicht.",
+          "lockedIf": { "flag": "k3.stufe.vier" },
+          "effects": [
+            {
+              "type": "say",
+              "text": "Das glaube ich Ihnen sogar. Nur hilft es mir gerade nicht.",
+              "speaker": "assentior-atramentum"
+            }
+          ],
+          "next": "zweifel"
+        },
+        {
+          "id": "abschied",
+          "text": "Als Mutter nach den Socken fragte.",
+          "lockedIf": { "flag": "k3.stufe.drei" },
+          "next": "erinnerung"
+        },
+        {
+          "id": "keller",
+          "text": "Als ich meine Hand nicht sah.",
+          "lockedIf": { "flag": "k3.stufe.zwei" },
+          "effects": [
+            {
+              "type": "say",
+              "text": "Das glaube ich Ihnen sogar. Nur hilft es mir gerade nicht.",
+              "speaker": "assentior-atramentum"
+            }
+          ],
+          "next": "zweifel"
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [
+            { "type": "setFlag", "flag": "k3.r02.splitter" },
+            { "type": "setFlag", "flag": "k3.splitter.jetzt" }
+          ],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    },
+    "beweis": {
+      "lines": [
+        { "speaker": "vita", "text": "Dann hätten sie den Rest auch gefälscht. Unten steht nichts." },
+        { "speaker": "player", "text": "Er fährt mit dem Daumen über die leere Stelle." },
+        {
+          "speaker": "assentior-atramentum",
+          "text": "Kein Fälscher lässt eine Zeile frei. Kein Dichter übrigens auch nicht."
+        }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.r02.zweifel-2" }],
+      "options": [
+        {
+          "id": "noch",
+          "text": "Da ist noch etwas.",
+          "if": { "not": { "flag": "k3.stufe.drei" } },
+          "next": "erinnerung"
+        },
+        { "id": "weiter", "text": "Mehr habe ich dazu nicht.", "end": true }
+      ]
+    },
+    "erinnerung": {
+      "lines": [
+        {
+          "speaker": "vita",
+          "text": "Am Tor hat Mutter gefragt, ob ich alles habe. Bücher, Socken, noch mehr Socken."
+        },
+        { "speaker": "vita", "text": "Sie hat dabei meinen Ärmel nicht losgelassen." },
+        { "speaker": "assentior-atramentum", "text": "Noch mehr Socken. So etwas denkt sich keine Behörde aus." }
+      ],
+      "effects": [
+        { "type": "setFlag", "flag": "k3.r02.zweifel-2" },
+        { "type": "setFlag", "flag": "k3.r02.abschied" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-frau",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Eine alte Frau hat mich an ihren Tisch gesetzt. Sie sagte „wir“, und keiner nickte.",
+      "speaker": "vita"
+    },
+    {
+      "type": "say",
+      "text": "Ich sollte zu ihnen kommen, ganz nach innen. Ich habe nicht Ja gesagt.",
+      "speaker": "vita"
+    },
+    { "type": "say", "text": "Eine warme Stimme. Und sonst nichts Warmes.", "speaker": "assentior-atramentum" },
+    { "type": "say", "text": "Marmor.", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Aeternitas Marmor. Sie haben mit der Herrscherin gegessen.",
+      "speaker": "assentior-atramentum"
+    },
+    { "type": "setFlag", "flag": "k3.r02.frau" },
+    { "type": "say", "text": "Sie hat gesagt, ich soll zugreifen.", "speaker": "vita" }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-rest",
+  "steps": [
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          {
+            "atLeast": {
+              "count": 4,
+              "of": [
+                { "flag": "k3.themen.1" },
+                { "flag": "k3.themen.2" },
+                { "flag": "k3.themen.3" },
+                { "flag": "k3.themen.4" },
+                { "flag": "k3.themen.5" },
+                { "flag": "k3.themen.6" },
+                { "flag": "k3.themen.7" }
+              ]
+            }
+          },
+          {
+            "not": {
+              "atLeast": {
+                "count": 5,
+                "of": [
+                  { "flag": "k3.themen.1" },
+                  { "flag": "k3.themen.2" },
+                  { "flag": "k3.themen.3" },
+                  { "flag": "k3.themen.4" },
+                  { "flag": "k3.themen.5" },
+                  { "flag": "k3.themen.6" },
+                  { "flag": "k3.themen.7" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "then": [
+        {
+          "type": "say",
+          "text": "Du hast noch Fragen. Ich sehe es. Ich habe dich so ausgebildet.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          {
+            "atLeast": {
+              "count": 6,
+              "of": [
+                { "flag": "k3.themen.1" },
+                { "flag": "k3.themen.2" },
+                { "flag": "k3.themen.3" },
+                { "flag": "k3.themen.4" },
+                { "flag": "k3.themen.5" },
+                { "flag": "k3.themen.6" },
+                { "flag": "k3.themen.7" }
+              ]
+            }
+          },
+          {
+            "not": {
+              "atLeast": {
+                "count": 7,
+                "of": [
+                  { "flag": "k3.themen.1" },
+                  { "flag": "k3.themen.2" },
+                  { "flag": "k3.themen.3" },
+                  { "flag": "k3.themen.4" },
+                  { "flag": "k3.themen.5" },
+                  { "flag": "k3.themen.6" },
+                  { "flag": "k3.themen.7" }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "then": [
+        { "type": "say", "text": "Eine noch. Die, um die du herumgehst.", "speaker": "cognitio-gutta-professor" }
+      ]
+    }
+  ]
+}

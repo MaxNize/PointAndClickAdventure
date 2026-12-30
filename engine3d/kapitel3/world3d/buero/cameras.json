@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "gespraech-s5w10-buero-ordo-cera-kommunikator": {
+      "position": [2.4, 1.15, 2.91],
+      "target": [3.04, 0.96, 1.11],
+      "fov": 30
+    },
+    "gespraech-s5w10-buero-player": { "position": [1.87, 1.55, 1.34], "target": [3.46, 1.36, 2.39], "fov": 30 }
+  }
+}

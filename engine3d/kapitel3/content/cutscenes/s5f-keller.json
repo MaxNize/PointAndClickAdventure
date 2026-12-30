@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-keller",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k3.stufe.zwei" },
+      "then": [{ "type": "say", "text": "Diesen Weg kenne ich. Links, geradeaus. Ich weiß nur nicht, woher." }],
+      "else": [{ "type": "say", "text": "Diesen Weg kenne ich. Beim letzten Mal hat jemand meine Hand gehalten." }]
+    }
+  ]
+}

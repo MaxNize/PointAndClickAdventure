@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w2-fehler",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "k3.r01.zinn" }, { "not": { "flag": "k3.r01.blei" } }] },
+      "then": [{ "type": "setFlag", "flag": "k3.r01.daneben" }]
+    },
+    { "type": "clearFlag", "flag": "k3.r01.kupfer" },
+    { "type": "clearFlag", "flag": "k3.r01.zinn" },
+    { "type": "clearFlag", "flag": "k3.r01.blei" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r01.fehler-2" },
+      "then": [{ "type": "say", "text": "Jeder Verschluss hat eine Spur. Ich brauche keinen, der mir etwas einsagt." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r01.fehler-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r01.fehler-2" },
+            {
+              "type": "if",
+              "cond": { "flag": "k3.r01.gefolgt" },
+              "then": [{ "type": "say", "text": "Ich habe auf etwas gehört und nicht hingesehen." }],
+              "else": [{ "type": "say", "text": "Geraten. Das hätte er mir angestrichen." }]
+            }
+          ],
+          "else": [{ "type": "setFlag", "flag": "k3.r01.fehler-1" }, { "type": "say", "text": "Voll. Von vorn." }]
+        }
+      ]
+    },
+    { "type": "clearFlag", "flag": "k3.r01.gefolgt" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r01.beruehrt" },
+      "then": [
+        { "type": "say", "text": "„Noch einmal. Es wartet auf dich.“" },
+        { "type": "startCutscene", "cutscene": "s6w2-stimme" }
+      ]
+    }
+  ]
+}

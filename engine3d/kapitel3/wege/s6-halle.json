@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "halle",
+    "player": { "x": 2450, "y": 1250, "facing": "front" },
+    "flags": [
+      "k2.w17.lampe",
+      "k2.w20.geburtstag",
+      "k3.gespraech",
+      "k3.ordo",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "tag.abend",
+      "zeit.s6w1"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "exit", "target": "hotspot-kellertuer" },
+    { "do": "interact", "target": "domus-lignum-hausmeister", "verb": "look" },
+    { "do": "interact", "target": "domus-lignum-hausmeister", "verb": "talk" },
+    { "do": "interact", "target": "hotspot-haufen", "verb": "look" },
+    { "do": "interact", "target": "hotspot-haufen", "verb": "look" },
+    { "do": "interact", "target": "hotspot-kellertuer", "verb": "look" },
+    { "do": "exit", "target": "hotspot-kellertuer" },
+    { "do": "interact", "target": "hotspot-bueste", "verb": "look" },
+    { "do": "exit", "target": "hotspot-treppe" }
+  ],
+  "expect": {
+    "flags": ["k3.w1.vorbei", "k3.halle.haufen", "zeit.s6w2"],
+    "items": [],
+    "without": ["k3.w1.glut", "zeit.s6w1"]
+  }
+}

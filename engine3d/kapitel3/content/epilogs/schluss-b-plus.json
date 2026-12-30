@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-plus",
+  "pictures": {
+    "arbeit": {
+      "figures": [
+        { "figure": "plus", "shades": [{ "as": "filled" }] },
+        { "figure": "ding", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "arbeit", "text": "Plus Argentum trägt einen Stein. Er bittet, davon kein Aufhebens zu machen." }
+  ],
+  "after": []
+}

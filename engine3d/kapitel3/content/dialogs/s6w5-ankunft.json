@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-ankunft",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Vita. Du siehst müde aus. Ich habe eine Rede vorbereitet, aber sie taugt nichts."
+        },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ich brauche noch einmal deine Hilfe. Ein letztes Mal. Diesmal stimmt das sogar."
+        },
+        { "speaker": "cognitio-gutta-professor", "text": "Warum hast du ihn mitgebracht?" },
+        { "speaker": "player", "text": "Weil ich nicht allein kommen wollte." },
+        { "speaker": "cognitio-gutta-professor", "text": "… Egal. Es geht sowieso alles zu Ende." },
+        { "speaker": "player", "text": "Ich habe Ihre Hefte gelesen. Es will mich als Körper." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ich weiß. Du hast vergessen, das Becken wieder zu füllen."
+        }
+      ],
+      "options": [
+        {
+          "id": "alles",
+          "text": "Sie haben gesagt, Sie erzählen mir alles.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Ich habe es aufgeschrieben. Das ist die Art, wie ich Dinge sage.",
+              "speaker": "cognitio-gutta-professor"
+            }
+          ],
+          "next": "angebot"
+        },
+        {
+          "id": "gefaess",
+          "text": "„Ein Gefäß“ haben Sie geschrieben.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Ja. Es gibt Sätze, die sehen nur auf Papier wie Wissen aus.",
+              "speaker": "cognitio-gutta-professor"
+            }
+          ],
+          "next": "angebot"
+        }
+      ]
+    },
+    "angebot": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Er brennt noch heute Nacht. Vielleicht noch morgen. Danach ist er ein Stein."
+        },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Leg die Hand darauf. Es nimmt deine Seele und gibt dir seine. Mehr geschieht nicht."
+        },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Keine Gründerfamilie. Kein Tresor. Eine Macht ohne Ende, und sie gehört dir."
+        },
+        { "speaker": "cognitio-gutta-professor", "text": "Ewig, Vita. Du müsstest nie wieder aufhören zu lernen." },
+        { "speaker": "player", "text": "Ich bin mit einem einzigen Koffer hergekommen, um genau das zu hören." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.platz.angebot" }]
+    }
+  }
+}

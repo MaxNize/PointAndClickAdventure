@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "schattenbild-2",
+  "pictures": {
+    "abend": {
+      "figures": [
+        { "figure": "mann", "shades": [{ "as": "filled" }] },
+        { "figure": "eimer", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "leer": {
+      "figures": [
+        { "figure": "mann", "shades": [{ "as": "outline" }] },
+        { "figure": "eimer", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "kern": {
+      "figures": [
+        { "figure": "haufen", "shades": [{ "as": "filled" }] },
+        { "figure": "mann", "shades": [{ "as": "outline" }] },
+        { "figure": "kern", "shades": [{ "as": "golden" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "abend", "text": "Ein Mann wischt jeden Abend denselben Boden. Danach geht er beten, viel zu oft." },
+    { "picture": "leer", "text": "Als er leer war, stand noch ein Wunsch in ihm. Einer bleibt immer übrig." },
+    { "picture": "kern", "text": "Schlamm für den Körper. Ein Splitter als Kern. Und der letzte Wunsch dazu." },
+    { "picture": "abend", "text": "Am Morgen wischte er wieder. Niemand hat etwas gemerkt." }
+  ],
+  "after": []
+}

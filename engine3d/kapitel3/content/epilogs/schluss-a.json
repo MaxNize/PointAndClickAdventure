@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-a",
+  "pictures": {
+    "stadt": {
+      "figures": [
+        { "figure": "haus-1", "shades": [{ "as": "golden" }] },
+        { "figure": "turm-1", "shades": [{ "as": "golden" }] },
+        { "figure": "haus-2", "shades": [{ "as": "golden" }] },
+        { "figure": "turm-2", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "regale": {
+      "figures": [
+        { "figure": "regal-1", "shades": [{ "as": "golden" }] },
+        { "figure": "vita", "shades": [{ "as": "filled" }] },
+        { "figure": "regal-2", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "tore": {
+      "figures": [
+        { "figure": "gefaehrt", "shades": [{ "as": "golden" }] },
+        { "figure": "frau-in-wolle", "shades": [{ "as": "golden" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "stadt", "text": "Niemand friert mehr." },
+    { "picture": "regale", "text": "In der Bibliothek ist jetzt das Gitter offen." },
+    { "picture": "regale", "text": "„Sie sind aus Gold. Sie gehen nicht auf.“" },
+    {
+      "picture": "tore",
+      "text": "Vor den Toren wartet ein Gefährt. Daneben steht jemand und hat eine Hand gehoben."
+    }
+  ],
+  "after": []
+}
