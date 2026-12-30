@@ -7,6 +7,7 @@
   "signals": {
     "fackel-brennt": { "when": { "flag": "kapitel3.begonnen" }, "drives": [{ "do": "clip", "asset": "rampe-fackel", "clip": "flackern", "mode": "loop" }] },
     "fackelschein-innen": { "when": { "not": { "any": [{ "flag": "szene.k3-r03-draussen.aussen" }, { "flag": "szene.k3-r03-blick.aussen" }] } }, "drives": [{ "do": "light", "light": "fackelschein", "ms": 0 }] },
+    "torschein-aussen": { "when": { "any": [{ "flag": "szene.k3-r03-draussen.aussen" }, { "flag": "szene.k3-r03-blick.aussen" }] }, "drives": [{ "do": "light", "light": "torschein", "ms": 0 }] },
     "tor-angelehnt": {
       "when": {
         "any": [
@@ -16,7 +17,7 @@
       },
       "drives": [{ "do": "pose", "motion": "tor-spalt" }]
     },
-    "tor-offen": { "when": { "flag": "k3.r03.geloest" }, "drives": [{ "do": "pose", "motion": "tor-weit" }, { "do": "light", "light": "torschein", "ms": 0 }] },
+    "tor-offen": { "when": { "flag": "k3.r03.geloest" }, "drives": [{ "do": "pose", "motion": "tor-weit" }] },
     "stein-blendet": {
       "when": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.e3.laeuft" }] },
       "drives": [{ "do": "light", "light": "stein-blendet", "ms": 300, "offMs": 600 }]
