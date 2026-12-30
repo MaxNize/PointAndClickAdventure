@@ -49,6 +49,24 @@ Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`, die Lampen stehe
 - **Der Mondfleck:** Lampe, Bogen und Standort der Figur hängen zusammen. Wer eins davon verschiebt, prüft mit `src/world/platzLicht.test.ts`, ob sie noch ganz im Licht steht, ihr Schatten vor der Brüstung endet und die Kamera außerhalb des Strahls bleibt.
 - **Die Stimmung `platz-nacht` tönt nicht,** das Blau kommt aus `nachtluft`.
 
+## Der Platz am Abend
+
+Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen Modellen (`platz-abend-*`). Sie nehmen Raumlicht an, gemalt ist nur Ton, Schmutz und Abnutzung: **Rot und Gold kommen aus dem Licht,** nie aus dem Modell.
+
+| Asset | Inhalt | Ort |
+|---|---|---|
+| `platz-abend-stadt` | ferne Stadt in vier Vierteln (`part:viertel-1` bis `-4`), ihre Fenster als eigene Netze (`part:lichter-1` bis `-4`), je Viertel ein `anchor:` | raumfest |
+| `platz-abend-bruestung` | abgerutschtes Stück der alten Brüstung | Ursprung Mitte am Boden |
+| `platz-abend-weg` | vier Stufen und der Rest des Bogens | Ursprung Mitte am Boden |
+| `platz-abend-kleines` | zwei kalte Feuerschalen, Rest eines Geländers, Korb und Kerzenstummel | raumfest |
+
+- **Gemeinsame Bausteine werden importiert, nicht verschoben:** Maße aus `platz-huelle/plan.ts`, gebrochene Körper aus `platz-mulde/body.ts`. Wer sie verschiebt oder ändert, muss den alten Platz neu backen.
+- **Jedes Haus der Stadt ist ein geschlossener Körper,** und keins durchdringt ein anderes. Die Stadt steht im Gegenlicht, durch jede offene Rückseite schiene der Himmel. Jedes Haus gehört zu genau einem Viertel.
+- **Die Füße der Häuser liegen bei y −2,5** (`FOOT` in `platz-abend-stadt/plan.ts`), zwischen den Häusern läuft ein Hang. Der Rand des Kraters davor muss höher als y −1,5 liegen, sonst sieht man die Füße.
+- **Kein Turm hinter einem Kopf:** `HEADS` nennt die Stellen, an denen in den ruhigen Ansichten Köpfe vor der Stadt stehen. Wer eine Kamera oder einen großen Bau verschiebt, passt die Liste an.
+- **Die Dinge stehen neben der begehbaren Fläche** (`WALK` in `platz-abend-kleines/plan.ts`).
+- Körper, Viertel, Füße und Köpfe prüft `stadt.test.ts`, die Lauffläche `kleines.test.ts`. Die Höhe des Kraterrands prüft kein Test.
+
 ## Beim Ändern
 
 - Farben des Gemalten (Ring, Mulde, Stein, Himmel): Modell neu bauen. Am gebackenen Licht ändert sich dabei nichts, die Datei gilt trotzdem als veraltet.
