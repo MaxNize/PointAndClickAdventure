@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "mappe-drei": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s3w4" },
+          { "not": { "flag": "k2.r03.vorbei" } },
+          { "not": { "all": [{ "flag": "k2.r03.mappe" }, { "flag": "k2.r03.mappe-3" }] } }
+        ]
+      },
+      "drives": [{ "do": "show", "node": "part:mappe-drei" }]
+    },
+    "mappe-vier": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s3w4" },
+          { "not": { "flag": "k2.r03.vorbei" } },
+          { "any": [{ "not": { "flag": "k2.r03.mappe" } }, { "flag": "k2.r03.mappe-3" }] }
+        ]
+      },
+      "drives": [{ "do": "show", "node": "part:mappe-vier" }]
+    },
+    "flamme": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.nacht" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+      "drives": [{ "do": "show", "node": "pivot:flamme-tisch" }, { "do": "show", "node": "pivot:flamme-rand" }]
+    },
+    "schale-1": { "when": { "not": { "flag": "k2.w4.schale-1" } }, "drives": [{ "do": "show", "node": "part:schale-1" }] },
+    "schale-3": { "when": { "not": { "flag": "k2.w4.schale-3" } }, "drives": [{ "do": "show", "node": "part:schale-3" }] },
+    "schale-4": { "when": { "not": { "flag": "k2.w4.schale-4" } }, "drives": [{ "do": "show", "node": "part:schale-4" }] },
+    "schale-6": { "when": { "not": { "flag": "k2.w4.schale-6" } }, "drives": [{ "do": "show", "node": "part:schale-6" }] },
+    "plakette-matt": { "when": { "not": { "flag": "k2.r08.plakette" } }, "drives": [{ "do": "show", "node": "part:plakette-matt" }] },
+    "plakette-blank": { "when": { "flag": "k2.r08.plakette" }, "drives": [{ "do": "show", "node": "part:plakette-blank" }] }
+  },
+  "parts": {
+    "mappen": { "drives": [{ "do": "show", "node": "part:mappen" }] },
+    "mappe-gewaehlt": { "drives": [{ "do": "show", "node": "part:mappe-gewaehlt" }] },
+    "mappe-klebrig": { "drives": [{ "do": "show", "node": "part:mappe-klebrig" }] },
+    "lampe-tisch": { "drives": [{ "do": "show", "node": "part:lampe-tisch" }] },
+    "lampe-rand": { "drives": [{ "do": "show", "node": "part:lampe-rand" }] },
+    "suppe-tag": { "drives": [{ "do": "show", "node": "part:suppe-tag" }] },
+    "r08-dinge": {
+      "drives": [
+        { "do": "show", "node": "part:r08-ablage" },
+        { "do": "show", "node": "part:r08-pferde" },
+        { "do": "show", "node": "part:r08-schuh" },
+        { "do": "show", "node": "part:r08-brief" },
+        { "do": "show", "node": "part:r08-gebetbuch" },
+        { "do": "show", "node": "part:r08-robe" },
+        { "do": "show", "node": "part:r08-suppe" },
+        { "do": "show", "node": "part:r08-plakette" }
+      ]
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "gives": {
     "nachtlampe": {
-      "asset": "tischlampe",
+      "asset": "nachtlampe",
       "from": "sanare-spina-heilkunde-professorin",
       "hands": "rechts",
       "held": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] }
