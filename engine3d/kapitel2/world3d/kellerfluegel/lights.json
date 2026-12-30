@@ -118,7 +118,7 @@
       "position": [4.5, 5.2, 14],
       "target": [4.5, 0.8, 0],
       "color": "#8c94c8",
-      "intensity": 1.8,
+      "intensity": 2.1,
       "bake": "none",
       "roomOnly": true
     },
