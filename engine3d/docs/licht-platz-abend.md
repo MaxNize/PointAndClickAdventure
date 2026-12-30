@@ -4,8 +4,6 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Raum `platz-abend` aus Kapit
 
 **Bildidee:** dieselbe Blickrichtung und Kamerahöhe wie am [Platz in Kapitel 1](licht-platz.md), aber der Himmel ist frei. Die letzte Sonne steht genau hinter dem Rest des Steins. Alle Figuren sind dunkle Umrisse mit feinem Lichtrand, ihre Schatten laufen auf die Kamera zu.
 
-**Stand:** Stein, Boden, Schalenstücke, Krater und Ring sind fertig modelliert. Das Licht ist ein Entwurf und noch nicht gebacken.
-
 ## Lampen
 
 Die Farbwelt der Lampen ist `vorlage`, ihre Farben sind blass. Rot und Kupfer kommen erst aus der Farbwelt des Kapitels.
@@ -14,13 +12,16 @@ Die Farbwelt der Lampen ist `vorlage`, ihre Farben sind blass. Rot und Kupfer ko
 |---|---|---|
 | `sonne` | `sonne` | Hauptlicht, 8,8° hoch, 1° neben der Bildachse |
 | `himmelsrand`, `gegenhimmel` | `luft` | Helligkeit vom Horizont und Zeichnung im Vordergrund, nur gebacken. Beide haben die Rolle `himmel`, denn eine Schicht hat nur eine Rolle |
-| `glut`, `glutgrund` | keine, `glut` | schwacher Schein in der Höhlung des Steins, ohne Rolle |
+| `glut`, `glutgrund` | keine, `glut` | schwacher Schein in der Höhlung des Steins, ohne Rolle. `glutgrund` ist der Abglanz davor und nur gebacken |
 | `schein-a`, `luft-a` | keine, `a` | Zustand a, ohne Rolle |
+| `rissschein` | keine | nur in der Erinnerung: schwacher Schein der großen Risse von hinten oben, ohne Schatten und ohne Rolle, nicht gebacken |
 | `saum-sonne`, `saum-a`, `figurenschein` | keine | nur für Figuren |
 
 - **`position` der Sonne ist nicht ihr Ort am Himmel.** Die Schattenkarte einer `sun` reicht 1 bis 19 m weit ab der Lampe. Stünde sie am Horizont, läge der ganze Raum dahinter und hätte keine Schatten. Wer ihre Höhe ändert, dreht sie um `target` und lässt den Abstand bei rund 14 m.
 - **Die Glut im Stein** ist ein Rest: In der Totale liegt sie höchstens 25 von 255 Stufen über dem Fels, erst aus der Nähe sieht man das Netz auf der Rückwand. Ihre Stärke steht im Asset (`glow` in `platz-abend-stein/index.ts`), sie flackert nicht.
 - **Der Schatten des Steins** fällt zwischen Gutta und Assentior nach vorn. Nur wer direkt am Stein steht, steht darin. Das prüft `platzAbend.test.ts`.
+- **Glut und Schein sind hier orange** (`#ff9440` bis `#ffb450`), nicht gelb wie am [alten Platz](licht-platz.md): Neben dem roten Licht des Kapitels wird Gelb auf dem grauen Stein oliv.
+- **Gebackenes Licht fängt nur der Boden.** Alles andere wird geschaltet (`part:heute-…`) oder ist gemalt. Es bekommt sein indirektes Licht aus den Messpunkten im Raum, ein starkes `glutgrund` färbt deshalb den ganzen Stein.
 - **Nichts flackert und nichts pulsiert.**
 
 ## Zustände
@@ -43,8 +44,13 @@ Beim Betreten zeigt `s6w5-ankommen` 2,5 s lang den Platz, wie er früher war, au
 
 - **Geschaltet über `k3.platz.frueher`:** Der Raumteil `frueher` zeigt `platz-abend-frueher`, `heute` alles, was es früher nicht gab (Stein, Scherben, Ring, Brüstung, Weg, Kleines). Modelle dafür tragen ihren Inhalt in einem Knoten `part:heute-…`. Neue Dinge am Abendplatz gehören auch dorthin.
 - **Der Schnitt ist hart:** Einträge bei `heute` haben kein `fadeMs`. Was sonst weich blendet, wie die Risse des Steins, liegt zusätzlich in einem Knoten `part:heute-…`.
-- **Die Sonne ist so lange aus,** denn der Stein stand vor ihr.
+- **Die Sonne ist so lange aus,** denn der Stein stand vor ihr, auch ihr Saum an den Figuren (`saum-sonne`). Dem Boden bleiben das gebackene Himmelslicht und `rissschein`.
+- **Der Stein von früher zählt nicht zum gebackenen Licht:** Er ist gemalt und steht beim Betreten nicht da. Das prüft `platzAbendLicht.test.ts`. Die Spiegelung nimmt der Raum nach dem Schnitt von selbst neu auf.
 - **Überspringen löscht das Flag auch.** Die Sequenz steht allein in `onEnter`: Ohne diesen einen Eintrag beginnt der Raum gleich heute.
+
+## Klang
+
+`sounds.json`, nur vorhandene Bausteine, keine Musik: der Nachtwind immer, `boden-stein` für Schritte und `glut-summt` für den Stein. In der Erinnerung summt er so laut wie in Kapitel 1, sein Rest halb so laut, ohne Ort und gleichmäßig. In Zustand b verstummt er, der Wind bleibt.
 
 ## Kameras
 
@@ -56,4 +62,4 @@ Beim Betreten zeigt `s6w5-ankommen` 2,5 s lang den Platz, wie er früher war, au
 ## Beim Ändern
 
 - Lampen, Standardkamera, Modelle: `npm run licht -- platz-abend`. Nur `cameras.json`, `role` und `look.picture` zählen nicht dazu.
-- Nach jeder Änderung an Sonne, Stein, Figurenplätzen oder Kamera: `src/world/platzAbend.test.ts`.
+- Nach jeder Änderung an Sonne, Stein, Figurenplätzen oder Kamera: `src/world/platzAbend.test.ts`, nach einer an Lampen, Schaltern oder Klang: `src/world/platzAbendLicht.test.ts`.

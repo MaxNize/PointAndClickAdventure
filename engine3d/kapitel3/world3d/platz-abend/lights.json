@@ -38,7 +38,7 @@
       "role": "himmel",
       "position": [6, 7, 14],
       "color": "#e4dcec",
-      "intensity": 1.2,
+      "intensity": 2,
       "range": 18,
       "decay": 1,
       "radius": 2,
@@ -46,22 +46,22 @@
       "bakedOnly": true,
       "layer": "luft"
     },
-    "glut": { "type": "point", "position": [6, 1, 3.3], "color": "#ffc050", "intensity": 0.18, "range": 2.6, "bake": "none" },
+    "glut": { "type": "point", "position": [6, 1, 3.3], "color": "#ff9440", "intensity": 0.18, "range": 2.6, "bake": "none" },
     "glutgrund": {
       "type": "point",
       "position": [6, 0.7, 3.6],
-      "color": "#ffc050",
-      "intensity": 1.6,
+      "color": "#ff9440",
+      "intensity": 0.4,
       "range": 3,
       "bake": "full",
       "bakedOnly": true,
       "layer": "glut"
     },
-    "schein-a": { "type": "point", "position": [6, 1.4, 3.9], "color": "#ffd060", "intensity": 14, "range": 9, "bake": "none" },
+    "schein-a": { "type": "point", "position": [6, 1.4, 3.9], "color": "#ffb450", "intensity": 14, "range": 9, "bake": "none" },
     "luft-a": {
       "type": "point",
       "position": [6, 5, 0],
-      "color": "#ffd060",
+      "color": "#ff9c48",
       "intensity": 10,
       "range": 24,
       "decay": 1,
@@ -69,6 +69,14 @@
       "bake": "full",
       "bakedOnly": true,
       "layer": "a"
+    },
+    "rissschein": {
+      "type": "sun",
+      "position": [3.5, 9, -11],
+      "target": [6, 0, 5],
+      "color": "#ff9440",
+      "intensity": 1.2,
+      "bake": "none"
     },
     "saum-sonne": {
       "type": "sun",
@@ -83,7 +91,7 @@
     "saum-a": {
       "type": "point",
       "position": [6, 1.6, 2.8],
-      "color": "#ffd060",
+      "color": "#ffb450",
       "intensity": 6,
       "range": 8,
       "figures": true,

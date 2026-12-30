@@ -11,7 +11,7 @@ import { caps, type Cone, cones, crumbs, type Stack, stacks, teeth } from "./rub
 import { wall } from "./wall.ts";
 
 /** Heller Kalkstein, vom Rauch grau. Danach der Stoff für den Lichtzustand a, matter als am Krater: Der Ring bleibt dunkler als der Himmel. */
-const STUFFS: readonly Stuff[] = [{ albedo: [0.17, 0.172, 0.185] }, { albedo: [0.16, 0.28, 0.2], gloss: [0.29, 0.66, 0.42] }];
+const STUFFS: readonly Stuff[] = [{ albedo: [0.17, 0.172, 0.185] }, { albedo: [0.2, 0.265, 0.17], gloss: [0.36, 0.6, 0.34] }];
 const AIR: Air = { from: 20, thick: 0.0042, pool: () => 0 };
 const CONES: readonly Cone[] = [
   { bay: RIGHT[0]!, at: -1, wide: 3, high: 1.7, many: 190 }, { bay: RIGHT[1]!, at: 0.6, wide: 2.6, high: 0.9, many: 80 },

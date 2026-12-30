@@ -38,9 +38,16 @@
       ]
     },
     "licht-b": { "when": { "flag": "k3.platz.b" }, "drives": [{ "do": "mood", "mood": "platz-b", "ms": 6000 }] },
+    "licht-frueher": {
+      "when": { "flag": "k3.platz.frueher" },
+      "drives": [{ "do": "light", "light": "rissschein", "ms": 0, "offMs": 0 }]
+    },
     "licht-heute": {
       "when": { "not": { "flag": "k3.platz.frueher" } },
-      "drives": [{ "do": "light", "light": "sonne", "ms": 0, "offMs": 0 }]
+      "drives": [
+        { "do": "light", "light": "sonne", "ms": 0, "offMs": 0 },
+        { "do": "light", "light": "saum-sonne", "ms": 0, "offMs": 0 }
+      ]
     }
   }
 }
