@@ -16,7 +16,7 @@
   "lights": {
     "lagerlampe": {
       "type": "spot",
-      "role": "dunst",
+      "role": "nacht",
       "position": [4.5, 4.4, -1.25],
       "target": [4.5, 0, 1.85],
       "angle": 46,
@@ -31,7 +31,7 @@
     },
     "fensterschein": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [4.5, 2.75, 0.45],
       "color": "#93b6ee",
       "intensity": 2,
@@ -43,7 +43,7 @@
     },
     "netzschein": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [4.5, 0.45, 3.1],
       "color": "#7c9cdc",
       "intensity": 2.4,
@@ -55,7 +55,7 @@
     },
     "wandschein-links": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [2.85, 1.75, 1.5],
       "color": "#93b6ee",
       "intensity": 3.2,
@@ -67,7 +67,7 @@
     },
     "wandschein-rechts": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [6.15, 1.75, 1.5],
       "color": "#93b6ee",
       "intensity": 3.2,
@@ -79,7 +79,7 @@
     },
     "randschein-links": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [1.9, 0.9, 1.5],
       "color": "#93b6ee",
       "intensity": 7.2,
@@ -91,7 +91,7 @@
     },
     "randschein-rechts": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [7.2, 0.9, 1.4],
       "color": "#93b6ee",
       "intensity": 9,
@@ -103,7 +103,7 @@
     },
     "teppichschein": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [5.5, 0.9, 1.9],
       "color": "#93b6ee",
       "intensity": 1.6,
@@ -115,7 +115,7 @@
     },
     "raumluft": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [4.5, 2.3, 4.4],
       "color": "#5a5cc8",
       "intensity": 2.6,
@@ -195,7 +195,7 @@
     },
     "lagerschein": {
       "type": "point",
-      "role": "dunst",
+      "role": "nacht",
       "position": [4.5, 1.35, 0.35],
       "color": "#c6dcff",
       "intensity": 5,
@@ -208,7 +208,7 @@
     },
     "saum-lager": {
       "type": "sun",
-      "role": "dunst",
+      "role": "nacht",
       "position": [4.5, 5, -4],
       "target": [4.5, 1.2, 2.5],
       "color": "#c4dcff",

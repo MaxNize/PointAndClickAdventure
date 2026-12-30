@@ -70,7 +70,7 @@
     },
     "mond": {
       "type": "sun",
-      "with": "sonne",
+      "role": "nacht", "with": "sonne",
       "color": "#88a4f8",
       "intensity": 13,
       "shaft": 0.5,
@@ -252,7 +252,7 @@
     },
     "himmel-abend": {
       "type": "point",
-      "position": [11.55, 2.1, 2.3],
+      "role": "nacht", "position": [11.55, 2.1, 2.3],
       "color": "#5c7cec",
       "intensity": 14,
       "range": 14,
@@ -264,7 +264,7 @@
     },
     "wand-abend": {
       "type": "point",
-      "position": [3.4, 1.5, 1.9],
+      "role": "nacht", "position": [3.4, 1.5, 1.9],
       "color": "#5c7cec",
       "intensity": 3.4,
       "range": 6,
@@ -454,7 +454,7 @@
     },
     "saum-abend": {
       "type": "point",
-      "position": [11.7, 2.3, 1.9],
+      "role": "nacht", "position": [11.7, 2.3, 1.9],
       "color": "#8296ff",
       "intensity": 5,
       "range": 14,

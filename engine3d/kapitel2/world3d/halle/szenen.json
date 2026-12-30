@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "zeit-s4w2": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s4w6-morgen": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s4w7": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s4w15": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    }
+  }
+}

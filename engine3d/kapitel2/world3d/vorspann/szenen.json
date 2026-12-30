@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "zeit-s3w1": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 0]] },
+      "back": 1.4
+    }
+  }
+}

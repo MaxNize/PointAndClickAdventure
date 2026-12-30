@@ -1,15 +1,44 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "zeit-ferien": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s4w1": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 0]] },
+      "back": 1.4
+    },
     "s3w20-fassade": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "aussen": 0 },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            { "t": 0, "position": [6, 1.8, -4.6], "target": [6, 4.8, -30], "fov": 36 },
+            { "t": 8.2, "position": [6, 1.8, -6.1], "target": [6, 4.8, -30], "fov": 36 }
+          ]
+        }
+      ],
+      "back": 0
+    },
+    "s3w20-tafel": {
       "on": "cutscene",
       "ui": false,
       "shots": [
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [6, 1.8, -8], "target": [6, 4.4, -30], "fov": 36 },
-            { "t": 11, "position": [6, 1.8, -10], "target": [6, 4.4, -30], "fov": 36 }
+            { "t": 0, "position": [3.55, 1.47, 3.54], "target": [9.05, 1.06, 3.9], "fov": 30 },
+            { "t": 5, "position": [4, 1.47, 3.54], "target": [9.05, 1.06, 3.9], "fov": 30 }
           ]
         }
       ],
@@ -17,7 +46,10 @@
     },
     "s3w20-gutta-geht": {
       "on": "cutscene",
-      "marks": { "fort": { "when": { "flag": "k2.anwesen.gutta-fort" } } },
+      "marks": {
+        "fort": { "when": { "flag": "k2.anwesen.gutta-fort" } },
+        "draussen": { "mark": "fort", "after": 2.3 }
+      },
       "shots": [
         { "how": "schnitt", "path": [{ "t": 0, "position": [7.2, 1.75, 8.2], "target": [2.3, 1.2, 5.0], "fov": 30 }] },
         {

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "aussen": {
+      "when": { "flag": "szene.s3w20-fassade.aussen" },
+      "drives": [{ "do": "show", "node": "part:anwesen-aussen" }]
+    },
+    "teller-leer": {
+      "when": { "flag": "k2.anwesen.gutta-fort" },
+      "drives": [{ "do": "show", "node": "part:teller-leer" }]
+    }
+  }
+}
