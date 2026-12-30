@@ -36,6 +36,7 @@ export default defineAsset({
     const outer = forms.flatMap(({ hand, arm }) => [kit.mesh(toned(kit, hand.clone(), 0.35), "figur"), kit.mesh(toned(kit, arm.clone(), -0.85), "figur")]);
     // Zweite Fassung derselben Netze, dunkel und eher matt wie die festen Figuren
     const second = forms.flatMap(({ hand, arm }) => [hand, arm].map((g) => { const out = kit.paint(g, { tone: -0.6, dirt: 0.4 }); out.userData.painted = true; return kit.mesh(out, "gold"); }));
-    return kit.group(kit.part("nah-1", ...outer), kit.part("nah-3", ...second), kit.part("nah-2", kit.mesh(toned(kit, skin(kit, made.middle, 5400), 0.4), "figur-hell"), kit.mesh(toned(kit, sleeve(armOf("middle", made), blouse, REACH, kit.noise), 0), "figur-hell")));
+    const tip = made.middle.find((g) => g.name === "middle")!.limbs.at(-1)!.b;
+    return kit.group(kit.marker("anchor", "nah-hand", [tip.x, tip.y, tip.z]), kit.part("nah-1", ...outer), kit.part("nah-3", ...second), kit.part("nah-2", kit.mesh(toned(kit, skin(kit, made.middle, 5400), 0.4), "figur-hell"), kit.mesh(toned(kit, sleeve(armOf("middle", made), blouse, REACH, kit.noise), 0), "figur-hell")));
   },
 });

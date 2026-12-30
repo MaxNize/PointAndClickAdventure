@@ -10,14 +10,31 @@
     "gold-stein": { "asset": "platz-abend-stein", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 4 },
     "gold-boden": { "asset": "platz-abend-huelle", "to": "gold-abend-boden", "from": ["anchor:stein-vorn"], "sec": 7 },
     "gold-kleines": { "asset": "platz-abend-kleines", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 5 },
-    "gold-bruestung": { "asset": "platz-abend-bruestung", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 6 },
+    "gold-bruestung": { "asset": "platz-abend-bruestung", "to": "gold-abend-fern", "from": ["anchor:stein-vorn"], "sec": 6 },
     "gold-weg": { "asset": "platz-abend-weg", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 6 },
     "gold-scherben": { "asset": "platz-abend-scherben", "to": "gold-abend", "from": ["anchor:stein-vorn"], "sec": 5 },
-    "gold-stadt": { "node": "part:stadt-1", "to": "gold-abend", "from": ["anchor:viertel-4"], "sec": 8 }
+    "gold-stadt": { "node": "part:stadt-1", "to": "gold-abend-fern", "from": ["anchor:viertel-4"], "sec": 8 }
+  },
+  "dissolves": {
+    "aufloesen-1": { "actor": "cognitio-gutta-professor", "to": "staub", "from": ["hand_r"], "sec": 5 },
+    "aufloesen-2": { "node": "part:viertel-1", "to": "staub-fern", "from": ["anchor:spitze-1"], "sec": 6 },
+    "aufloesen-3": { "node": "part:viertel-2", "to": "staub-fern", "from": ["anchor:spitze-2"], "sec": 6 },
+    "aufloesen-4": { "node": "part:viertel-3", "to": "staub-fern", "from": ["anchor:spitze-3"], "sec": 6 },
+    "aufloesen-5": { "node": "part:viertel-4", "to": "staub-fern", "from": ["anchor:spitze-4"], "sec": 6 },
+    "aufloesen-6": { "actor": "player", "to": "staub", "from": ["middle_r_2"], "sec": 16 },
+    "aufloesen-7": { "node": "part:nah-2", "to": "staub", "from": ["anchor:nah-hand"], "sec": 6 }
   },
   "signals": {
     "gold-1": { "when": { "flag": "k3.platz.a" }, "drives": [{ "do": "change", "change": "gold-stein" }, { "do": "change", "change": "gold-boden" }] },
     "gold-2": { "when": { "flag": "k3.platz.a2" }, "drives": [{ "do": "change", "change": "gold-kleines" }, { "do": "change", "change": "gold-bruestung" }, { "do": "change", "change": "gold-weg" }, { "do": "change", "change": "gold-scherben" }] },
-    "gold-3": { "when": { "flag": "k3.platz.a3" }, "drives": [{ "do": "change", "change": "gold-stadt" }] }
+    "gold-3": { "when": { "flag": "k3.platz.a3" }, "drives": [{ "do": "change", "change": "gold-stadt" }] },
+    "aufloesen-1": { "when": { "flag": "k3.platz.b" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-1" }] },
+    "aufloesen-2": { "when": { "flag": "k3.platz.c" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-2" }] },
+    "aufloesen-3": { "when": { "flag": "k3.platz.c2" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-3" }] },
+    "aufloesen-4": { "when": { "flag": "k3.platz.c3" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-4" }] },
+    "aufloesen-5": { "when": { "flag": "k3.platz.c4" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-5" }] },
+    "aufloesen-6a": { "when": { "flag": "k3.platz.d" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-6", "share": 0.38 }] },
+    "aufloesen-6b": { "when": { "flag": "k3.platz.e" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-6", "share": 0.48 }] },
+    "aufloesen-6c": { "when": { "flag": "k3.platz.f" }, "drives": [{ "do": "dissolve", "dissolve": "aufloesen-6" }, { "do": "dissolve", "dissolve": "aufloesen-7" }] }
   }
 }

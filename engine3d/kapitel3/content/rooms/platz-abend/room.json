@@ -22,7 +22,7 @@
     "rest-2": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "not": { "flag": "rettung.regina" } }] } },
     "rest-3": { "visibleIf": { "flag": "k3.platz.m" } },
     "rest-4": { "visibleIf": { "flag": "k3.platz.m" } },
-    "stadt-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.c" }, { "flag": "k3.platz.frueher" }] } } }
+    "stadt-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.c4" }, { "flag": "k3.platz.frueher" }] } } }
   },
   "hotspots": {
     "hotspot-stein": {
