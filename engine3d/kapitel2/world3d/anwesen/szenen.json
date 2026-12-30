@@ -1,6 +1,20 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "zeit-ferien": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s4w1": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 0]] },
+      "back": 1.4
+    },
     "s3w20-fassade": {
       "on": "cutscene",
       "ui": false,
