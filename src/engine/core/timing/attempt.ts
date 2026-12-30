@@ -1,22 +1,31 @@
-// Ein Versuch an einer Runde, für Takt und Rufen mit derselben Schnittstelle (FA-E-63, FA-E-64). Die Regeln stehen in beat.ts und call.ts,
+// Ein Versuch an einer Runde, für Takt und Rufen mit derselben Schnittstelle (FA-E-63, FA-E-64), Brauen (FA-E-66) steht in brew.ts. Die Regeln stehen in beat.ts und call.ts,
 // den Ablauf darum führt session.ts. Zeiten in ms ab Beginn des Versuchs.
-import type { BeatTiming, CallTiming, Timing } from "../schema/index.ts";
+import type { BeatTiming, CallTiming, Effect } from "../schema/index.ts";
 import { createBeatJudge, passMs, planBeats, recueBeats, type Beat, type Verdict } from "./beat.ts";
 import { createCallJudge, recueCall } from "./call.ts";
 import type { OpenTiming } from "./types.ts";
 
 export type Attempt = {
   readonly done: boolean;
-  /** Schlag oder, mit `name`, ein Ruf zum Zeitpunkt `atMs` */
+  /** Schlag oder, mit `name`, ein Ruf oder eine Zutat zum Zeitpunkt `atMs` */
   press(atMs: number, name?: string): Verdict;
   /** Wie viele Schläge oder Fristen bis hierhin neu verpasst sind */
   pass(nowMs: number): number;
   /** Was das Bild zur Art des Spiels liest */
-  look(nowMs: number): Pick<OpenTiming, "beat" | "call">;
+  look(nowMs: number): Pick<OpenTiming, "beat" | "call" | "heat">;
   /** Der nächste Schlag, Stelle in `beats` */
   nearest?(atMs: number): number;
-  /** Neuer Versuch nach einer Unterbrechung bei `nowMs` */
-  recue(nowMs: number): Attempt;
+  /** Neuer Versuch nach einer Unterbrechung bei `nowMs`. Ohne ihn kostet eine Unterbrechung ohnehin nichts. */
+  recue?(nowMs: number): Attempt;
+  /** Höchsthitze erreicht, es kocht über */
+  readonly over?: boolean;
+  /** Was der letzte `pass` nach dem Ende der Runde übrig ließ (ms) */
+  readonly spare?: number;
+  /** Liste statt eines Fehlers, wenn die Zutat zu früh kommt */
+  early?(item: string): readonly Effect[] | undefined;
+  flame?(to: number): void;
+  /** Ab jetzt ohne Zeitdruck */
+  relax?(): void;
 };
 
 const nearestOf = (beats: readonly Beat[], atMs: number) =>
@@ -47,5 +56,5 @@ function callAttempt(def: CallTiming, round: CallTiming["rounds"][number], easy:
 }
 
 /** `round` ab 0 */
-export const createAttempt = (def: Timing, round: number, easy: boolean): Attempt =>
+export const createAttempt = (def: BeatTiming | CallTiming, round: number, easy: boolean): Attempt =>
   (def.kind === "beat" ? beatAttempt(def, def.rounds[round]!, easy) : callAttempt(def, def.rounds[round]!, easy));
