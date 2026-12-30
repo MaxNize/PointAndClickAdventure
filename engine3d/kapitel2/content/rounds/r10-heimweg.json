@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-heimweg",
+  "room": "platz",
+  "rule": "post",
+  "figures": [
+    { "figure": "fabula-membrana-bibliothekarin", "zone": { "x": 100, "y": 100, "radius": 1 } },
+    { "figure": "domus-lignum-hausmeister", "zone": { "x": 100, "y": 200, "radius": 1 } }
+  ],
+  "tasks": {
+    "vorn": { "x": 5200, "y": 640, "facing": "right", "walkTo": { "x": 5200, "y": 800 }, "steps": 1 },
+    "dahinter": { "x": 4980, "y": 640, "facing": "right", "walkTo": { "x": 4980, "y": 800 }, "steps": 1 }
+  },
+  "spotted": []
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-halle",
+  "steps": [
+    { "type": "say", "text": "Nachts hört man hier den eigenen Atem. Sonst nichts." },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "rettung.regina" } },
+      "then": [
+        { "type": "walkTo", "x": 1700, "y": 620 },
+        { "type": "face", "facing": "back" },
+        { "type": "wait", "ms": 600 },
+        { "type": "say", "text": "Es sind jetzt zwei." }
+      ]
+    }
+  ]
+}

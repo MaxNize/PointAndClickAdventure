@@ -236,8 +236,7 @@
       "lines": [
         { "speaker": "dominae-feroces-klassenclown", "text": "Digga! Er schnurrt!" },
         { "speaker": "player", "text": "Kohle hinein. Deckel drauf." }
-      ],
-      "effects": [{ "type": "setFlag", "flag": "k1.r03.gekocht" }]
+      ]
     }
   }
 }

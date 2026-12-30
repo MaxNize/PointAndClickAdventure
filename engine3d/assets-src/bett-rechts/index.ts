@@ -7,7 +7,7 @@ import { bedstead } from "../bett-links/frame.ts";
 import { defineAsset } from "../kit/index.ts";
 import { walnut } from "../kit/joinery.ts";
 import type { V3 } from "../kit/solid.ts";
-import { binding, buttons, folded, quilt, scarf, seam, TOP } from "./quilt.ts";
+import { binding, buttons, folded, quilt, scarf, seam, seat, TOP } from "./quilt.ts";
 import { feather, letters, openBook, slipper } from "./things.ts";
 
 const own = (g: BufferGeometry) => { g.userData.painted = true; return g; };
@@ -20,7 +20,8 @@ export default defineAsset({
     kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.15, ground: true, wall: false });
     const at: V3 = [0, 0, 0], linen = (g: BufferGeometry, tone = -0.2) => kit.paint(g, { tone, dirt: 1 }), stripe = (y: number) => (Math.abs(((y * 14) % 1) - 0.5) < 0.16 ? 1 : 0);
     const wood = bedstead(kit).map((g) => walnut(kit, kit.place(g, { rotate: [0, 180, 0] }), 0.12));
-    const mattress = kit.paint(kit.place(kit.refine(kit.bevelBox(1.58, 0.17, 0.84, { bevel: 0.035, segments: 4 }), 0.12), { at: [0, TOP - 0.093, 0] }), { tone: -0.3, dirt: 0.85 });
+    const slab = kit.place(kit.refine(kit.bevelBox(1.58, 0.17, 0.84, { bevel: 0.035, segments: 4 }), 0.12), { at: [0, TOP - 0.093, 0] });
+    const mattress = kit.paint(kit.deform(slab, (p) => { if (p.y > TOP - 0.093) p.y -= seat(p.x, p.z); }), { tone: -0.3, dirt: 0.85 });
     // Zwei Kissen: eins lehnt am Haupt, davor ein kleines aus Samt
     const lean = kit.place(pillow(kit, [0, 0, 0], 0), { at: [-0.7, TOP + 0.17, -0.02], rotate: [0, 0, 66], scale: 0.86 }), flat = pillow(kit, [-0.5, TOP + 0.07, 0], -3);
     const cushion = kit.place(pillow(kit, [0, 0, 0], 0), { at: [-0.56, TOP + 0.235, 0.07], rotate: [0, -12, 56], scale: 0.5 });

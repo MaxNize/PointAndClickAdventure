@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-raetsel-r03",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Drei Stellen, an denen ich hängen bleibe. Flur, Keller, Ausgang." }],
+      "options": [
+        {
+          "id": "karte",
+          "text": "Die Karte nehmen.",
+          "effects": [{ "type": "setFlag", "flag": "k3.r03.karte" }],
+          "end": true
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k3.splitter.jetzt" }],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

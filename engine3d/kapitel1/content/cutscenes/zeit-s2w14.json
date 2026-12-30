@@ -2,10 +2,16 @@
   "schemaVersion": 1,
   "id": "zeit-s2w14",
   "steps": [
+    { "type": "wait", "ms": 2400 },
     { "type": "clearFlag", "flag": "zeit.s2w10" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
     { "type": "setFlag", "flag": "zeit.s2w14" },
+    { "type": "clearFlag", "flag": "k1.s2.buch" },
+    { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-3" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
     { "type": "walkTo", "x": 1000, "y": 880 },
     { "type": "face", "facing": "back" },
     { "type": "wait", "ms": 1200 }

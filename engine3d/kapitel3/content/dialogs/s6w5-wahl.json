@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-wahl",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "assentior-atramentum",
+          "text": "Du hast uns Nachrichten gebracht und dabei dein eigenes Feuer geschürt. Verräter."
+        },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ja. Und du hast geschrieben. Wie viele sind davon aufgestanden?"
+        },
+        { "speaker": "assentior-atramentum", "text": "Sie." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Meine Mutter ist jeden Tag hierhergekommen. Lass es für irgendetwas gut gewesen sein."
+        },
+        {
+          "speaker": "assentior-atramentum",
+          "text": "Meine Frau nur einmal. Es war für etwas gut. Es steht neben mir."
+        },
+        {
+          "speaker": "assentior-atramentum",
+          "text": "Das ist nicht die Lösung. Ich verliere dich nicht ein zweites Mal."
+        }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "not": { "flag": "k3.r02.beimnamen" } },
+          "then": [
+            { "type": "say", "text": "Sie haben „dich“ gesagt." },
+            { "type": "say", "text": "Ja. Es hat lange genug gedauert.", "speaker": "assentior-atramentum" }
+          ]
+        },
+        {
+          "type": "if",
+          "cond": { "flag": "k3.stufe.neun" },
+          "then": [
+            {
+              "type": "if",
+              "cond": { "flag": "k3.stufe.vier" },
+              "then": [{ "type": "say", "text": "Da war ein Grund, Nein zu sagen. Eben noch." }],
+              "else": [{ "type": "say", "text": "Mein Mund geht auf. Es kommt nichts heraus." }]
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Dem Professor folgen.",
+          "effects": [{ "type": "setFlag", "flag": "k3.wahl.a" }],
+          "end": true
+        },
+        {
+          "id": "b",
+          "text": "Dem Vater vertrauen.",
+          "lockedIf": { "flag": "k3.stufe.neun" },
+          "effects": [{ "type": "setFlag", "flag": "k3.wahl.b" }],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Einen Moment.", "end": true }
+      ]
+    }
+  }
+}

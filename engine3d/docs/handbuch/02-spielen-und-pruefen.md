@@ -100,7 +100,7 @@ Taste `T` öffnet im Titel und im Spiel ein kleines Fenster. Es gibt sie nur, we
 - **Neu laden:** Steht `szene` in der Adresse, beginnt die Seite wieder an dieser Szene. „Neues Spiel“ nimmt den Zusatz heraus. Ohne den Zusatz geht es mit deinem automatischen Stand weiter.
 - **Was gesichert wird,** steht über den Knöpfen. In einer Szene, im Gespräch, im Titel und nach dem Ende ist es der letzte automatische Stand.
 - **Eine Datei lädt nicht?** Das Fenster nennt den Grund und einen Code wie `stand.other-game` ([Liste](../vertrag/fehlercodes-betrieb.md)). Dein Stand bleibt, wie er ist.
-- **Woher die Szenen kommen:** Das Spiel spielt beim Öffnen seinen Lösungsweg im Stillen durch. Ändert sich der Inhalt, ändert sich die Liste mit, und ein alter Link kann an eine andere Stelle führen. Gibt es die Szene nicht mehr, sagt es der Titel, und es geht mit deinem Stand weiter.
+- **Woher die Szenen kommen:** Das Spiel spielt beim Öffnen seinen Lösungsweg im Stillen durch. Das durchgehende Spiel (`npm run spiel -- gesamt`) spielt die Wege aller Kapitel hintereinander, jeder beginnt dort, wo der davor endet. Weitere Wege, etwa zu anderen Entscheidungen, hat nur das Spiel des Kapitels. Ändert sich der Inhalt, ändert sich die Liste mit, und ein alter Link kann an eine andere Stelle führen. Gibt es die Szene nicht mehr, sagt es der Titel, und es geht mit deinem Stand weiter.
 
 ## Direkt an eine Stelle springen
 
@@ -126,7 +126,7 @@ Mit `room` beginnt der Raum in Ruhe: Was sonst beim Betreten geschieht, etwa ein
 
 `npm run auslieferung:vorschau` baut den Prolog so, wie er später online steht, und startet ihn unter `http://127.0.0.1:5310/PointAndClickAdventure/`. Veröffentlicht wird dabei nichts, das geht nur über [Online stellen](04-online-stellen.md).
 
-- **Was mitgeht:** nur die Spielseite und die Modelle und das Licht, die der Prolog laden kann, zusammen rund 230 MB. Der Befehl nennt die Größe, auch die bis zum Titel. Das Ergebnis liegt in `dist/pages`.
+- **Was mitgeht:** nur die Spielseite und die Modelle und das Licht, die der Prolog laden kann, zusammen rund 230 MB. Der Befehl nennt die Größe, auch die bis zum Titel. Das Ergebnis liegt in `dist/pages`. Daneben steht `lizenzen.txt` mit den Lizenztexten aller Bibliotheken.
 - **Es bricht ab?** Die Meldung nennt jede fehlende Datei und den Befehl, der sie holt.
 - **Anderer Pfad:** Umgebungsvariable `BASE_PATH`, z. B. `BASE_PATH=spiel`. Der Entwicklungs-Server und `npm run build` bleiben ohne sie unter `/`.
 - **Nur ansehen, nicht neu bauen:** `npm run auslieferung:vorschau -- --ohne-bau`.

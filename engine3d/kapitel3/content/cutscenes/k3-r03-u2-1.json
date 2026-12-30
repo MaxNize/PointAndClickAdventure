@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-u2-1",
+  "steps": [
+    { "type": "say", "text": "Kalt im Gesicht. Gut." },
+    { "type": "setFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 600 },
+    { "type": "clearFlag", "flag": "k3.r03.u2.kreuzung-1" },
+    { "type": "setFlag", "flag": "k3.r03.u2.kreuzung-2" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "if",
+      "cond": { "all": [{ "not": { "flag": "k3.stufe.zwei" } }, { "not": { "flag": "k3.r03.u2.hand" } }] },
+      "then": [
+        { "type": "setFlag", "flag": "k3.r03.u2.hand" },
+        { "type": "say", "text": "Ich strecke die Hand aus. Diesmal nimmt sie keiner. Ist gut. Ich finde es." }
+      ]
+    }
+  ]
+}

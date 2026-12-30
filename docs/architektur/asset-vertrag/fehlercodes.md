@@ -95,6 +95,8 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `round.spawn-in-zone` | Ein Spawn des Raums liegt im Kreis eines Wächters. Die Spielfigur wäre gleich nach dem Betreten entdeckt (FA-E-71) |
 | `round.reset-stays` | „Entdeckt“ (`spotted`) setzt die eigene Runde zurück, ohne den Raum zu wechseln. Die Spielfigur stünde noch im Kreis und wäre sofort wieder entdeckt. Zwischensequenzen und Gespräche, die `spotted` startet, zählen mit (FA-E-71) |
 | `round.look-steps` | `stepRound` unter dem Verb `look`. Ansehen ist frei (FA-E-71, FA-E-72) |
+| `epilog.picture-missing` | Ein Schritt eines Epilogs nennt ein Bild, das nicht in `pictures` steht. Zur Laufzeit läuft nur der Text weiter (FA-E-79) |
+| `epilog.recursive` | Ein Epilog startet sich in seinen Folgen selbst wieder, direkt, über eine Zwischensequenz oder einen anderen Epilog. Er endete nie (FA-E-79) |
 | `dialog.node-unknown` | Verweis auf fehlenden Knoten |
 | `dialog.unreachable` | Knoten nicht erreichbar |
 | `dialog.no-end` | Knoten ohne Weg zu einem Ende |
@@ -121,7 +123,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `command.no-dialog` | Laufzeit: `choose` ohne offenen Dialog. Der Zustand bleibt unverändert (FA-E-19) |
 | `command.book-closed` | Laufzeit: `turnPage` oder `closeBook` ohne offenes Buch. Der Zustand bleibt unverändert (FA-E-78) |
 | `command.board-closed` | Laufzeit: `place`, `turnPiece`, `confirmBoard` oder `closeBoard` ohne offenes Brett. Der Zustand bleibt unverändert (FA-E-68) |
-| `command.timing-closed` | Laufzeit: `hit`, `call`, `calmTiming` oder `recueTiming` ohne offenes Zeitspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64) |
+| `command.timing-closed` | Laufzeit: `hit`, `call`, `flame`, `drop`, `leaveTiming`, `calmTiming` oder `recueTiming` ohne offenes Zeitspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64, FA-E-66) |
 | `command.option-unknown` | Laufzeit: `choose` mit einer Option, die der offene Dialog gerade nicht anbietet (unbekannt, Bedingung nicht erfüllt oder Zeilen laufen noch). Der Zustand bleibt unverändert (FA-E-19) |
 | `command.option-locked` | Laufzeit: `choose` mit einer Option, die gerade zu sehen, aber gesperrt ist (`lockedIf` erfüllt). Der Zustand bleibt unverändert (FA-E-46) |
 | `effect.unsupported` | Laufzeit: Für den Effekt-Typ gibt es noch keinen Handler. Der Effekt wird übersprungen, die Liste läuft weiter (FA-E-17) |
@@ -138,15 +140,13 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `effect.counter-missing` | Laufzeit: `advance` oder `resetCounter` mit einem Handlungszähler, den es nicht gibt. Die Liste läuft weiter (FA-E-69) |
 | `effect.scale-missing` | Laufzeit: `putOn`, `takeOff` oder `clearScale` mit einer Waage, die es nicht gibt. Die Liste läuft weiter (FA-E-67) |
 | `effect.book-missing` | Laufzeit: `openBook` mit einem Buch, das es nicht gibt. Die Liste läuft weiter (FA-E-78) |
-| `effect.clock-missing` | Laufzeit: `startClock` oder `stopClock` mit einer Sanduhr, die es nicht gibt. Die Liste läuft weiter (FA-E-65) |
-| `effect.board-missing` | Laufzeit: `openBoard` oder `resetBoard` mit einem Brett, das es nicht gibt. Die Liste läuft weiter (FA-E-68) |
+| `effect.clock-missing`, `effect.board-missing`, `effect.round-missing`, `effect.epilog-missing` | Laufzeit: Die Sanduhr (`startClock`, `stopClock`), das Brett (`openBoard`, `resetBoard`), die Schrittrunde (`startTask`, `stepRound`, `resetRound`) oder den Epilog (`startEpilog`) gibt es nicht. Die Liste läuft weiter (FA-E-65, FA-E-68, FA-E-71, FA-E-72, FA-E-79) |
 | `effect.board-open` | Laufzeit: `openBoard`, solange schon ein Brett offen ist. Die Liste läuft weiter (FA-E-68) |
-| `effect.round-missing` | Laufzeit: `startTask`, `stepRound` oder `resetRound` mit einer Schrittrunde, die es nicht gibt. Die Liste läuft weiter (FA-E-71, FA-E-72) |
 | `effect.timing-missing`, `effect.timing-open` | Laufzeit: `startTiming` mit einem Zeitspiel, das es nicht gibt, oder solange schon eines offen ist. Die Liste läuft weiter (FA-E-63, FA-E-64) |
-| `timing.kind-mismatch` | Laufzeit: `hit` in einem Rufspiel oder `call` in einem Taktspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64) |
+| `timing.kind-mismatch` | Laufzeit: Der Befehl gehört zu einer anderen Art, z. B. `hit` in einem Rufspiel oder `drop` in einem Taktspiel. Der Zustand bleibt unverändert (FA-E-63, FA-E-64, FA-E-66) |
 | `timing.effect-inside` | Eine Liste, die bei offenem Zeitspiel läuft, enthält einen Effekt, der dann nicht geht. Erlaubt sind dieselben wie am Brett (`board.effect-inside`). Nur `solved` ganz oben darf alles (FA-E-63, FA-E-64) |
 | `timing.calm-missing` | Der Knoten einer Runde fehlt im Gespräch der ruhigen Fassung (FA-E-85) |
-| `timing.call-unknown` | Der Ruf einer Runde steht nicht in `calls`, oder eine Kennung kommt dort doppelt vor. Laufzeit: `call` mit einem Ruf, den das offene Zeitspiel nicht hat. Der Zustand bleibt unverändert (FA-E-64) |
+| `timing.call-unknown`, `timing.item-unknown`, `timing.flame-unknown` | Der Ruf einer Runde steht nicht in `calls`, ihre Zutat nicht in `tray`, oder eine Kennung kommt dort doppelt vor. `timing.item-unknown` auch, wenn eine Zutat zu zwei Runden gehört. Laufzeit: `call`, `drop` oder `flame` mit einem Ruf, einer Zutat oder einer Stufe, die das offene Zeitspiel nicht hat. Der Zustand bleibt unverändert (FA-E-64, FA-E-66) |
 | `cutscene.step-invalid` | Entwicklungs-Build: `?cutscene=<id>&step=<n>` mit einem Schritt, der keine ganze Zahl von 0 bis Schrittzahl−1 ist. Die Sequenz startet nicht, das DEV-Overlay zeigt den Fehler (FA-DEV-14) |
 | `effect.invalid` | Laufzeit: Effektliste von außen verletzt das Schema, z. B. über den DEV-Testzugang (FA-E-17) |
 | `game.ended` | Laufzeit: Befehl nach dem Spielende (`endGame`). Der Zustand bleibt unverändert (FA-E-22) |
@@ -157,7 +157,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**.
 | `state.quest-limit` | Zustand enthält mehr Exemplare als die Höchstmenge |
 | `state.player-outside-walkable` | Spielfigur außerhalb der Fläche |
 | `state.unknown` | Zustands-ID unbekannt (FA-DEV-04) |
-| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, offenes Buch, Brett oder Zeitspiel, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
+| `save.busy` | Laufzeit: `save` außerhalb des Ruhezustands (Skript, Dialog, offenes Buch, Brett oder Zeitspiel, Epilog, Zwischensequenz, Laufweg oder vorgemerkte Aktion). Der alte Spielstand bleibt, ein Anlaufweg läuft weiter. Die Darstellung zeigt den Code an (FA-E-21) |
 | `load.busy` | Laufzeit: `load` außerhalb des Ruhezustands. Nichts ändert sich, ein Anlaufweg läuft weiter (NF-V-03) |
 | `load.missing` | Laufzeit: `load` ohne gespeicherten Spielstand (NF-V-03) |
 | `load.failed` | Laufzeit: Der Speicherplatz lässt sich nicht lesen, z. B. `localStorage` gesperrt (NF-V-03) |

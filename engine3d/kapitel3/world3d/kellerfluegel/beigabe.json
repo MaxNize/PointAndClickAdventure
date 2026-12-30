@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "passages": { "kellerraum": { "how": "blende", "ms": 900 }, "rampe": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "kellerfluegel-fackel",
+      "at": [600, 14],
+      "elevation": 1.5,
+      "grey": [{ "box": [0.12, 0.5, 0.12], "at": [0, 0.25, 0], "part": "k3-fackel-keller", "color": "#ff9a3c" }]
+    },
+    {
+      "id": "kellerfluegel-schacht",
+      "at": [1780, 1250],
+      "grey": [
+        {
+          "box": [0.2, 1, 0.9],
+          "at": [0, 0.5, 0],
+          "hotspot": "hotspot-schacht",
+          "part": "k3-schacht",
+          "color": "#17141c"
+        }
+      ]
+    }
+  ],
+  "hotspots": { "hotspot-schacht": { "node": "hotspot:hotspot-schacht" } },
+  "parts": {
+    "k3-fackel-keller": { "drives": [{ "do": "show", "node": "part:k3-fackel-keller" }] },
+    "k3-schacht": { "drives": [{ "do": "show", "node": "part:k3-schacht" }] }
+  }
+}

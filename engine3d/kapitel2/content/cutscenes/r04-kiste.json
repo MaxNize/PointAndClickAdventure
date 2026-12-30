@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-kiste",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r04.begonnen" },
+    { "type": "wait", "ms": 400 },
+    { "type": "say", "text": "Eine Kiste auf ihrem Bett. Regina steht an meinem." },
+    {
+      "type": "say",
+      "text": "Seine Sachen. Ich soll mir etwas aussuchen, schreibt Mutter.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Und?" },
+    { "type": "say", "text": "Ich bin bis zu den Handschuhen gekommen.", "speaker": "regina-aurum-zimmerpartnerin" },
+    {
+      "type": "say",
+      "text": "Ich will wissen, was er zuletzt gemacht hat. Nicht, was in dem Brief steht.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-stumm",
+  "steps": [
+    { "type": "say", "text": "Fides steht im Hellen. Er sagt nichts mehr." },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Ich sage auch nichts. Ich bleibe einfach stehen." },
+    { "type": "wait", "ms": 1500 },
+    { "type": "clearFlag", "flag": "k2.r09.stumm" },
+    { "type": "clearFlag", "flag": "k2.r09.nicht-behutsam" },
+    { "type": "say", "text": "Nach einer Weile hört die Hand auf zu zittern." },
+    { "type": "say", "text": "Noch mal von vorn? Aber langsam.", "speaker": "fides-stannum-neuer-freund" }
+  ]
+}

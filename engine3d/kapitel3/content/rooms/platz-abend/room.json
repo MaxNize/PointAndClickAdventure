@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "id": "platz-abend",
+  "name": "Am Incendium",
+  "walkable": {
+    "outer": [[200, 240], [2200, 240], [2200, 1480], [200, 1480]],
+    "holes": [[[900, 520], [1500, 520], [1500, 780], [900, 780]]]
+  },
+  "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1480, "scale": 1 } },
+  "spawns": { "start": { "x": 500, "y": 1200, "facing": "right" } },
+  "parts": {
+    "stein-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a" }, { "flag": "k3.platz.b" }] } } },
+    "stein-2": { "visibleIf": { "flag": "k3.platz.a" } },
+    "stein-3": { "visibleIf": { "flag": "k3.platz.b" } },
+    "stadt-1": { "visibleIf": { "not": { "flag": "k3.platz.c" } } }
+  },
+  "hotspots": {
+    "hotspot-stein": {
+      "name": "Incendium",
+      "visibleIf": { "not": { "flag": "k3.platz.angebot" } },
+      "walkTo": { "x": 1200, "y": 860 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Er glüht noch, aber nur, wenn man hinsieht." }] }
+    },
+    "hotspot-mulde": {
+      "name": "Mulde",
+      "visibleIf": { "not": { "flag": "k3.platz.angebot" } },
+      "walkTo": { "x": 960, "y": 860 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "So groß war er einmal. Alles dazwischen haben sich Leute gewünscht." }]
+      }
+    },
+    "hotspot-bruestung": {
+      "name": "Brüstung",
+      "visibleIf": { "not": { "flag": "k3.platz.angebot" } },
+      "walkTo": { "x": 1900, "y": 280 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Glatt von Händen. Eine davon war ihre." }] }
+    },
+    "hotspot-stadt": {
+      "name": "Stadt",
+      "visibleIf": { "not": { "flag": "k3.platz.angebot" } },
+      "walkTo": { "x": 600, "y": 280 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Lauter Lichter. Irgendwo kocht jemand und weiß von nichts." }] }
+    },
+    "hotspot-zurueck": {
+      "name": "Weg zurück",
+      "visibleIf": { "not": { "flag": "k3.platz.angebot" } },
+      "walkTo": { "x": 260, "y": 700 },
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zurück geht nicht. Ich habe mich ja schon verabschiedet." }],
+        "use": [{ "type": "say", "text": "Zurück geht nicht. Ich habe mich ja schon verabschiedet." }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1560,
+      "y": 820,
+      "facing": "left",
+      "walkTo": { "x": 1420, "y": 940 },
+      "visibleIf": { "not": { "flag": "k3.platz.b" } },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kupfer. Die Tinte ist fort. Er hat heute nichts geschrieben." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k3.platz.angebot" } },
+            "then": [
+              { "type": "startDialog", "dialog": "s6w5-ankunft" },
+              { "type": "startDialog", "dialog": "s6w5-wahl" }
+            ],
+            "else": [{ "type": "startDialog", "dialog": "s6w5-wahl-2" }]
+          },
+          {
+            "type": "if",
+            "cond": { "flag": "k3.wahl.a" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "s6w5-a" },
+              { "type": "startCutscene", "cutscene": "s6w5-a-bilder" }
+            ]
+          },
+          {
+            "type": "if",
+            "cond": { "flag": "k3.wahl.b" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "s6w5-b" },
+              { "type": "startDialog", "dialog": "s6w5-letztes" },
+              { "type": "startCutscene", "cutscene": "s6w5-b-bilder" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "assentior-atramentum",
+      "x": 780,
+      "y": 1000,
+      "facing": "right",
+      "walkTo": { "x": 900, "y": 1080 },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }],
+        "talk": [
+          { "type": "say", "text": "Ich war seit achtzehn Jahren nicht hier.", "speaker": "assentior-atramentum" }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    { "type": "say", "text": "Er ist so klein geworden. Die Mulde passt ihm nicht mehr." },
+    { "type": "say", "text": "Ich war seit achtzehn Jahren nicht hier.", "speaker": "assentior-atramentum" },
+    { "type": "say", "text": "Gutta steht am Rand der Mulde. Der Mantel ist falsch geknöpft." }
+  ]
+}

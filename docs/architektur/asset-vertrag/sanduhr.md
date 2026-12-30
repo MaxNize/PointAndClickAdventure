@@ -39,7 +39,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `startClo
 | gehen, überlegen, Kontextmenü, Gegenstand in der Hand | läuft |
 | Effekt `wait`, Wege und Animationen in einer Handlung | läuft |
 | offenes [lesbares Buch](buch.md) oder [Brett](brett.md) | läuft |
-| Gespräch, Zwischensequenz | steht |
+| Gespräch, Zwischensequenz, [Epilog](epilog.md) | steht |
 | einzelner Satz (`say`) | steht, `runs` bleibt an: Der Sand rieselt im Bild weiter |
 | Pause, Hilfe, Grafik, Rezeptbuch und Türfahrt der 3D-Fassung | steht |
 | offenes [Zeitspiel](zeitspiel.md) | läuft. Ohne Fensterfokus steht sie, und von einem Bild über 250 ms zählen nur 50 ms |
@@ -48,6 +48,7 @@ Teil des [Asset-Vertrags](README.md), **Status: Entwurf**. Die Effekte `startClo
 
 - Die Uhr gehört zum Spielstand, nicht zum Raum. Sie läuft in jedem Raum weiter, und `elapsed` wirkt dort, wo der Spieler gerade ist. Soll sie nur in einem Raum gelten, sperr den Ausgang oder ruf vorher `stopClock`. Der Validator prüft Raumwechsel in `elapsed` nur ab dem Raum, in dem die Uhr beginnt.
 - Startet eine Zwischensequenz oder ein Gespräch die Uhr, beginnt der Sand erst danach zu rinnen. Überspringen verbraucht keine Zeit.
+- Mit [`lookFromAfar`](raum.md#roomjson) kostet der Weg zum Ansehen keine Zeit mehr (FA-E-89). Bedenke das, wenn das Umsehen Teil des Zeitdrucks ist.
 - Die 2D-Fassung hält die Zeit beim Rezeptbuch nicht an.
 
 ## Wenn sie abläuft

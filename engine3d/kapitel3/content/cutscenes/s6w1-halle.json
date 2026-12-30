@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w1-halle",
+  "steps": [
+    { "type": "say", "text": "Abends wird abgeschlossen.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Abends wird. Abends.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Soll ich Ihnen helfen?" },
+    { "type": "say", "text": "Das sagt man so.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "In seinem Gesicht glimmt es, dort wo Risse sind. Er hat keine Augen für mich." },
+    { "type": "say", "text": "Ich wollte ein Zuhause. War das ich?", "speaker": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Ja. Ich glaube, das waren Sie." },
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k3.w1.glut" },
+    { "type": "face", "facing": "right", "character": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Er dreht sich zu mir um. Langsam, und auf einmal ganz genau." },
+    { "type": "say", "text": "Komm zu uns. Ausbreiten.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "wait", "ms": 400 },
+    { "type": "clearFlag", "flag": "k3.w1.glut" },
+    { "type": "setFlag", "flag": "k3.w1.vorbei" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Dann ist da kein Hausmeister mehr. Nur Schlamm, der noch warm ist." },
+    { "type": "say", "text": "Ein Schlüsselbund. Eine Plakette. „Domus Lignum.“" },
+    { "type": "say", "text": "Das war nicht seine Stimme. Es hat mich gemeint." },
+    { "type": "say", "text": "Gutta hat gesagt, es will nichts." }
+  ]
+}

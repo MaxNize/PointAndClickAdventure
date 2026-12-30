@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "halle",
+    "player": { "x": 2450, "y": 1250, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "k2.bruder.erzaehlt",
+      "zeit.s4w1"
+    ]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-posttisch", "verb": "look" },
+    { "do": "interact", "target": "hotspot-posttisch", "verb": "look" },
+    { "do": "interact", "target": "dominae-feroces-klassenclown", "verb": "talk" },
+    { "do": "interact", "target": "fortuna-cuprum-schueler-mit-schulden", "verb": "talk" },
+    { "do": "interact", "target": "hotspot-flugblatt", "verb": "look" },
+    { "do": "interact", "target": "hotspot-statue", "verb": "use" },
+    { "do": "interact", "target": "hotspot-statue", "verb": "look" },
+    { "do": "exit", "target": "hotspot-treppe" }
+  ],
+  "expect": { "flags": ["k2.halle.statue", "k2.gedicht.gelesen", "zeit.s4w2"], "without": [] }
+}

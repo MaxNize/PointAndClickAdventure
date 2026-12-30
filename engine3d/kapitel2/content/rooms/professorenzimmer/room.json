@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
   "id": "professorenzimmer",
+  "inheritedParts": {
+    "lagertuer-zu": { "visibleIf": { "not": { "flag": "k2.r06.lager-offen" } } },
+    "lagertuer-offen": { "visibleIf": { "flag": "k2.r06.lager-offen" } }
+  },
   "parts": {
     "s4w6-keil": {
       "visibleIf": {
         "all": [
           { "flag": "zeit.s4w6" },
+          { "flag": "k2.r06.lager-offen" },
           { "not": { "hasItem": "holzkeil" } },
+          { "not": { "hasItem": "holzkeil-lackiert" } },
           { "not": { "flag": "k2.r06.geloest" } }
         ]
       }
@@ -20,13 +26,18 @@
       "visibleIf": {
         "all": [
           { "flag": "zeit.s4w6" },
+          { "flag": "k2.r06.lager-offen" },
           { "not": { "hasItem": "holzkeil" } },
+          { "not": { "hasItem": "holzkeil-lackiert" } },
           { "not": { "flag": "k2.r06.geloest" } }
         ]
       },
       "verbs": {
-        "look": [{ "type": "say", "text": "Ein Holzkeil. Genau das, was eine Tür nicht mag." }],
-        "take": [{ "type": "addItem", "item": "holzkeil" }, { "type": "say", "text": "Den vermisst keiner." }]
+        "look": [{ "type": "say", "text": "Ein Holzkeil. Kleiner als meine Hand." }],
+        "take": [
+          { "type": "addItem", "item": "holzkeil" },
+          { "type": "say", "text": "Er sieht zu, wie ich ihn einstecke. Er fragt nicht einmal, wofür." }
+        ]
       }
     },
     "hotspot-tuer-lehrgang": { "verbs": { "look": [{ "type": "say", "text": "Zurück in den Lehrgang." }] } },
@@ -35,6 +46,48 @@
         "look": [{ "type": "say", "text": "Der Werktisch. Alles liegt parallel." }],
         "use": [{ "type": "say", "text": "Lieber nicht." }]
       }
+    },
+    "hotspot-lagertuer": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r06.lager-offen" },
+            "then": [{ "type": "say", "text": "Davon brauche ich heute nichts." }],
+            "else": [{ "type": "say", "text": "Das Materiallager. Abgeschlossen. Der Hausmeister steht daneben." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r06.lager-offen" },
+            "then": [{ "type": "say", "text": "Davon brauche ich heute nichts." }],
+            "else": [{ "type": "say", "text": "Das Materiallager. Abgeschlossen. Der Hausmeister steht daneben." }]
+          }
+        ],
+        "talk": [{ "type": "say", "text": "Dahinter antwortet heute niemand." }]
+      }
     }
-  }
+  },
+  "characters": [
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1184,
+      "y": 160,
+      "facing": "left",
+      "walkTo": { "x": 1060, "y": 240 },
+      "visibleIf": { "flag": "zeit.s4w6" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Holz und Seife. Jeder Schritt ist genau gleich lang." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Abends wird abgeschlossen. Abends wird immer abgeschlossen.",
+            "speaker": "domus-lignum-hausmeister"
+          }
+        ]
+      },
+      "give": { "lagernotiz": [{ "type": "startCutscene", "cutscene": "r06-lagernotiz" }] }
+    }
+  ]
 }

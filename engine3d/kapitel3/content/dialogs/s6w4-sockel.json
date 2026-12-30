@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-sockel",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Ich habe eine Lampe mitgebracht. Eine aus Messing. Sie mochte es abends hell." },
+        { "speaker": "vita", "text": "Regina. Ich muss dir etwas über deinen Bruder sagen." },
+        { "speaker": "vita", "text": "…" },
+        { "speaker": "vita", "text": "Aber das weißt du ja jetzt." }
+      ],
+      "options": [
+        {
+          "id": "splitter",
+          "text": "Ich hätte die Splitter nicht nehmen sollen.",
+          "if": {
+            "any": [
+              { "flag": "k2.r04.splitter" },
+              { "flag": "k2.r05.splitter" },
+              { "flag": "k2.r06.splitter" },
+              { "flag": "k2.r07.splitter" }
+            ]
+          },
+          "next": "splitter"
+        },
+        { "id": "zettel", "text": "Ich habe deinen Notenzettel noch.", "next": "zettel" },
+        { "id": "frage", "text": "Was würdest du tun?", "next": "frage" }
+      ]
+    },
+    "splitter": {
+      "lines": [
+        { "speaker": "vita", "text": "Sie hat sie mir hingehalten. Und ich habe zugegriffen, weil es schneller ging." },
+        { "speaker": "vita", "text": "Ich lege zwei Finger auf die goldene Hand. Sie ist kälter als die Halle." },
+        { "speaker": "vita", "text": "Ich lasse dir das Licht an." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.abschied" }]
+    },
+    "zettel": {
+      "lines": [
+        {
+          "speaker": "vita",
+          "text": "Eine Eins. Ich schiebe ihn unter den Sockel. Da findet ihn keiner und gratuliert."
+        },
+        { "speaker": "vita", "text": "Ich lege zwei Finger auf die goldene Hand. Sie ist kälter als die Halle." },
+        { "speaker": "vita", "text": "Ich lasse dir das Licht an." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.abschied" }]
+    },
+    "frage": {
+      "lines": [
+        { "speaker": "vita", "text": "Sie hätte die Tür abgeschlossen. Und dann wäre sie mitgekommen." },
+        { "speaker": "vita", "text": "Ich lege zwei Finger auf die goldene Hand. Sie ist kälter als die Halle." },
+        { "speaker": "vita", "text": "Ich lasse dir das Licht an." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.abschied" }]
+    }
+  }
+}

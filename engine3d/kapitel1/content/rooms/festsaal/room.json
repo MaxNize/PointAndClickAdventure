@@ -1499,11 +1499,11 @@
     },
     {
       "character": "fides-stannum-neuer-freund",
-      "x": 1870,
+      "x": 2150,
       "y": 585,
       "facing": "left",
       "walkTo": {
-        "x": 1690,
+        "x": 1970,
         "y": 640
       },
       "visibleIf": {
@@ -1527,12 +1527,12 @@
     },
     {
       "character": "dominae-feroces-klassenclown",
-      "x": 1450,
-      "y": 1000,
+      "x": 1490,
+      "y": 890,
       "facing": "right",
       "walkTo": {
-        "x": 1590,
-        "y": 1080
+        "x": 1630,
+        "y": 970
       },
       "visibleIf": {
         "flag": "k1.s2.w20"
@@ -1570,12 +1570,12 @@
     },
     {
       "character": "venia-argilla-armes-maedchen",
-      "x": 2000,
-      "y": 1650,
-      "facing": "left",
+      "x": 2600,
+      "y": 850,
+      "facing": "right",
       "walkTo": {
-        "x": 1760,
-        "y": 1560
+        "x": 2680,
+        "y": 700
       },
       "visibleIf": {
         "all": [
@@ -1605,11 +1605,11 @@
     },
     {
       "character": "salus-herba-schueler-mit-kranker-mutter",
-      "x": 1100,
+      "x": 1000,
       "y": 585,
       "facing": "right",
       "walkTo": {
-        "x": 1130,
+        "x": 1030,
         "y": 650
       },
       "visibleIf": {
@@ -1645,11 +1645,11 @@
     },
     {
       "character": "gloria-vitrum-ehrgeiziger-mitschueler",
-      "x": 2100,
+      "x": 2320,
       "y": 585,
       "facing": "left",
       "walkTo": {
-        "x": 2070,
+        "x": 2290,
         "y": 650
       },
       "visibleIf": {

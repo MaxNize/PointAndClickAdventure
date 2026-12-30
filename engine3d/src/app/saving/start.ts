@@ -29,7 +29,7 @@ export function createOrders(storage: OrderStorage | undefined, game: string): O
   };
 }
 
-export type Resumed = { /** `undefined`: ein mitgegebener Stand, der auf keinem Platz liegt */ slot: Slot | undefined; record: SaveRecord; /** an den heutigen Inhalt angepasst */ state: SavedState; /** was dabei wegfiel */ lost: string[] };
+export type Resumed = { /** `undefined`: ein mitgegebener Stand, der auf keinem Platz liegt */ slot: Slot | undefined; record: SaveRecord; /** an den heutigen Inhalt angepasst */ state: SavedState; /** Ein Kapitel fängt an, `onEnter` läuft noch. */ opens: boolean; /** was dabei wegfiel */ lost: string[] };
 export type Start = {
   resumed?: Resumed;
   /** Der Stand ist da, lädt aber nicht. Die Welt beginnt von vorn. */ problem?: RuntimeError;
@@ -40,18 +40,25 @@ type Deps = {
   slots: Pick<Slots, "read">; order: Order | undefined;
   /** Ein Stand, der auf keinem Platz liegt, etwa aus einer Datei (src/dev). Ein Auftrag geht vor. */ given?: RecordResult | undefined;
   /** Inhalt für diese Spielfigur, `undefined`, wenn das Spiel gar nicht lädt */ contentOf(figure: string): ContentIndex | undefined;
+  /** Spielt man mehrere Kapitel hintereinander (docs/vertrag/kapitelwechsel.md)? */ chained?: boolean;
 };
 
 type Outcome = Omit<Start, "chosen">;
-function resume({ contentOf }: Pick<Deps, "contentOf">, slot: Slot | undefined, read: RecordResult | undefined): Outcome {
+/** Ein Raum ohne Hotspot und Figur führt nur über sein `onEnter` weiter, etwa ein Vorspann. Fehlt `opens` dort, säße man fest. */
+function leadsNowhere(content: ContentIndex | undefined, room: string): boolean {
+  const { hotspots = {}, characters = {} } = content?.rooms.get(room)?.def ?? {};
+  return content !== undefined && !Object.keys(hotspots).length && !Object.keys(characters).length;
+}
+function resume({ contentOf, chained = false }: Pick<Deps, "contentOf" | "chained">, slot: Slot | undefined, read: RecordResult | undefined): Outcome {
   if (!read) return slot === "auto" ? {} : { problem: { code: "stand.empty", message: "Auf dem gewählten Platz liegt kein Spielstand." } };
   if (!read.ok) return { problem: read.error };
   const { record } = read, content = contentOf(record.figure), fitted = content ? fitState(content, record.state) : { ok: true as const, state: record.state, lost: [] };
-  return fitted.ok ? { resumed: { slot, record, state: fitted.state, lost: fitted.lost } } : { problem: fitted.error };
+  const opens = record.opens === true || (chained && leadsNowhere(content, record.state.room));
+  return fitted.ok ? { resumed: { slot, record, state: fitted.state, lost: fitted.lost, opens } } : { problem: fitted.error };
 }
 
 /** Ein Stand, an dem das Anpassen selbst scheitert, darf die Seite nicht festhalten. */
-export function attempt(deps: Pick<Deps, "slots" | "contentOf">, slot: Slot | undefined, read = slot && deps.slots.read(slot)): Outcome {
+export function attempt(deps: Pick<Deps, "slots" | "contentOf" | "chained">, slot: Slot | undefined, read = slot && deps.slots.read(slot)): Outcome {
   try { return resume(deps, slot, read); } catch (e) { return { problem: { code: "stand.unreadable", message: `Der Spielstand lässt sich nicht laden: ${String(e)}` } }; }
 }
 

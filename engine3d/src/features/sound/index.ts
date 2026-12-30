@@ -1,6 +1,7 @@
 // Klang. Was ein Raum hören lässt, steht in world3d/<raum>/sounds.json (README, „Klang“). Zeitgeber sind die
 // Phasen der Räume, `footstep`, `interactionStarted`, `transit` und die Ereignisse des Kerns. Vor dem ersten Klick
 // klingt nichts, Mischpult und Klänge entstehen aber schon beim Laden.
+import { createTimingCalls } from "../timing/calls.ts"; import { timingSource } from "../timing/source.ts";
 import { Vector3, type Object3D } from "three/webgpu";
 import { isSplitter } from "@engine/core/interaction/items/held.ts";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
@@ -91,6 +92,7 @@ const sound: Feature = (ctx) => {
   window.addEventListener("keydown", onKey, true);
   document.addEventListener("visibilitychange", onVisible);
 
+  const timings = createTimingCalls(timingSource(runtime), (name) => { const r = active(); strike(r, cueFor(r.cues, name)); }, () => ctx.host.clock);
   const offs = [
     deviceLoss.subscribe(onVisible),
     // Nach „Neues Spiel“ geht der Titel ohne Klick auf, wenn der Browser den Ton erlaubt (app/saving/soundAllowed.ts).
@@ -107,6 +109,7 @@ const sound: Feature = (ctx) => {
       if (now > before) strike(r, cueFor(r.cues, ...pickUpNames(item, isSplitter(runtime.content, item))), headOf(PLAYER));
     }),
     runtime.events.on("cutsceneStarted", ({ cutscene }) => { const r = active(); strike(r, cueFor(r.cues, cutscene)); }),
+    timings.dispose,
     runtime.events.on("actorActivityChanged", ({ actor, activity }) => { const r = active(); strike(r, cueFor(r.cues, activity), headOf(actor)); }),
     // Ein neuer Raum steht sofort, wie er ist, ebenso alles nach dem Überspringen. Was dabei angeht, hat nicht gerade geschaltet.
     runtime.events.on("roomEntered", () => { fresh = true; }), events.on("caughtUp", () => { fresh = true; }), shots.dispose,
@@ -177,7 +180,7 @@ const sound: Feature = (ctx) => {
         mixer?.setHearing(r.room.id, heard, hearing.seconds);
         if (!covered()) loops(r, heard);
       }
-      soundBoard.flush(mixer?.ctx.currentTime, called);
+      timings.update(); soundBoard.flush(mixer?.ctx.currentTime, called);
       captions.update(dt);
       fresh = full = false;
       hearing.done();

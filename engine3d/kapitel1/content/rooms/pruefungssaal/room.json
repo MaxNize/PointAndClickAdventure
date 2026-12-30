@@ -613,7 +613,7 @@
     },
     {
       "character": "ordo-cera-kommunikator",
-      "x": 640,
+      "x": 610,
       "y": 190,
       "facing": "front",
       "walkTo": { "x": 740, "y": 330 },

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "assentior-atramentum",
+  "name": "Assentior",
+  "unknown": { "name": "Tinte", "until": { "flag": "k3.r02.geloest" } },
+  "height": 356,
+  "speed": 189,
+  "textColor": "#5b7cff",
+  "pivots": { "side": {}, "front": {}, "back": {} }
+}

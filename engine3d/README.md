@@ -37,6 +37,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run e2e:zeitspiel` | spielt beide [Zeitspiele](docs/spiel.md) der Demo nur mit der Maus, nur mit Tasten und ohne Zeitdruck |
 | `npm run e2e:brett` | legt, dreht und bestätigt auf einem [Brett](../docs/architektur/asset-vertrag/brett.md), einmal mit der Maus und einmal nur mit Tasten |
 | `npm run e2e:karte` | setzt auf einer [Karte zum Wegplanen](../docs/architektur/asset-vertrag/brett.md#karte-zum-wegplanen) Figuren ein und geht los, mit der Maus und nur mit Tasten |
+| `npm run e2e:epilog` | zeigt einen [Epilog](docs/vertrag/schattenbild.md) auf der Bühne: Kamerafahrt, weiterschalten, überspringen |
 | `npm run e2e:ziele` | misst in allen Räumen der Demo, mit `-- --spiel hauptspiel` in denen des Hauptspiels, wie groß jedes Klickziel im Bild ist, mit der Spielfigur links, mittig und rechts. Rot, wenn eines nicht zu treffen oder schmaler als 24 Punkte ist |
 | `npm run check` | alle Prüfungen: Typen, Lint, Tests, Inhalt des Hauptspiels, `world3d/`, Assets, Figuren, Hauptpass, Klickregeln, Klangpegel. Einzeln: `npm run check -- tsc test`, ohne Browser und Grafikkarte: `npm run check -- --ohne-browser`. Was sich nicht geändert hat, rechnet er lokal nicht neu, siehe [docs/zwischenspeicher.md](docs/zwischenspeicher.md) |
 
@@ -59,9 +60,12 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [figuren-bauen.md](docs/figuren-bauen.md) | eine Figur bauen |
 | [figurenraum.md](docs/figurenraum.md) | eine Figur im Licht des Spiels ansehen, drehen und ihre Bewegungen prüfen, für Creative |
 | [figuren-import.md](docs/figuren-import.md) | eine fertig gelieferte Figur übernehmen |
+| [schattenumrisse.md](docs/schattenumrisse.md) | Umrisse für Schattenbilder aus einem Figurenmodell rechnen |
 | [figuren-neuer-stil.md](docs/figuren-neuer-stil.md) | eine Figur im neuen Stil bauen: Bausteine, Stofffamilien, Grenzen. Dazu `npm run figurenvorschau` und `npm run figurenbilder` |
 | [licht-und-bild.md](docs/licht-und-bild.md) | Lampen und gebackenes Licht |
 | [licht-lehrsaal.md](docs/licht-lehrsaal.md) | Licht im Lehrsaal, Läden und Verdunkeln |
+| [licht-krankenfluegel.md](docs/licht-krankenfluegel.md) | Licht im Krankenflügel: Tag, eine wandernde Lampe, zugezogene Vorhänge |
+| [licht-rampe.md](docs/licht-rampe.md) | Licht im Ausgang: eine Fackel, die Blendung, das Bild von draußen |
 | [licht-tore.md](docs/licht-tore.md) | Licht an den Toren: Das Tor geht auf wie der Mond |
 | [licht-korridor.md](docs/licht-korridor.md) | Licht im Korridor: Schichten, Aussicht und Buntglas in beiden Farbwelten |
 | [licht-bibliothek.md](docs/licht-bibliothek.md) | Licht in der Bibliothek: Abglanz des Buchs, Seite, Gitter zum Magazin |

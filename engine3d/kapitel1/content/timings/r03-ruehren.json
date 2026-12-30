@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-ruehren",
+  "kind": "beat",
+  "foam": 3,
+  "windowMs": 300,
+  "easy": { "after": 2, "pace": 0.7, "windowMs": 400 },
+  "calm": "raetsel-r03-ruehren",
+  "rounds": [
+    {
+      "slotMs": 1000,
+      "slots": "-xx-",
+      "listen": 1,
+      "times": 2,
+      "calm": "start",
+      "before": [
+        { "type": "say", "text": "Bei jeder Blase einmal umrühren. In der Pause nicht." },
+        { "type": "say", "text": "Blubb, blubb, Pause. Blubb, blubb, Pause. Blubb, blubb …" }
+      ],
+      "solved": [{ "type": "setFlag", "flag": "k1.r03.takt-2" }],
+      "boiled": [
+        {
+          "type": "if",
+          "cond": { "flag": "timing.r03-ruehren.boiled.2" },
+          "then": [
+            { "type": "setFlag", "flag": "k1.r03.feuer-klein" },
+            {
+              "type": "say",
+              "speaker": "novitas-fumus-trends-in-alchemie",
+              "text": "Ich drehe das Feuer kleiner. Das sollte der Kessel selbst können."
+            },
+            { "type": "clearFlag", "flag": "k1.r03.feuer-klein" },
+            { "type": "say", "text": "Zwei Blasen, dann Pause. Zwei Blasen …" }
+          ],
+          "else": [{ "type": "say", "text": "Es schäumt höher. Noch mal hören: Blubb, blubb, Pause. Blubb, blubb …" }]
+        }
+      ]
+    },
+    {
+      "slotMs": 1000,
+      "slots": "-x--",
+      "listen": 1,
+      "times": 3,
+      "calm": "runde-2",
+      "before": [
+        {
+          "type": "say",
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Digga, der Kessel hat den Takt gewechselt!"
+        },
+        { "type": "say", "text": "Blubb, Pause, Pause. Blubb, Pause, Pause …" }
+      ],
+      "solved": [{ "type": "setFlag", "flag": "k1.r03.takt-3" }],
+      "boiled": [
+        {
+          "type": "if",
+          "cond": { "flag": "timing.r03-ruehren.boiled.2" },
+          "then": [
+            { "type": "setFlag", "flag": "k1.r03.feuer-klein" },
+            {
+              "type": "say",
+              "speaker": "novitas-fumus-trends-in-alchemie",
+              "text": "Ich nehme Feuer weg. Weniger ist gerade sehr im Trend."
+            },
+            { "type": "clearFlag", "flag": "k1.r03.feuer-klein" },
+            { "type": "say", "text": "Zwei Pausen sind vorbei. Da kommt etwas hoch …" }
+          ],
+          "else": [{ "type": "say", "text": "Höher. Also: Blubb, Pause, Pause. Und nach zwei Pausen?" }]
+        }
+      ]
+    },
+    {
+      "slotMs": 1000,
+      "slots": "-x-xx",
+      "listen": 1,
+      "times": 2,
+      "calm": "runde-3",
+      "before": [{ "type": "say", "text": "Er wechselt schon wieder. Blubb, Pause, blubb, blubb. Blubb, Pause, blubb …" }],
+      "solved": [
+        { "type": "say", "speaker": "dominae-feroces-klassenclown", "text": "Digga! Er schnurrt!" },
+        { "type": "say", "text": "Kohle hinein. Deckel drauf." }
+      ],
+      "boiled": [
+        {
+          "type": "if",
+          "cond": { "flag": "timing.r03-ruehren.boiled.2" },
+          "then": [
+            { "type": "setFlag", "flag": "k1.r03.feuer-klein" },
+            {
+              "type": "say",
+              "speaker": "novitas-fumus-trends-in-alchemie",
+              "text": "So, ganz kleine Flamme. Noch weniger, und es wäre aus."
+            },
+            { "type": "clearFlag", "flag": "k1.r03.feuer-klein" },
+            { "type": "say", "text": "Nach der Pause kommen zwei. Eine war schon …" }
+          ],
+          "else": [{ "type": "say", "text": "Falsch. Eine, Pause, zwei. Eine, Pause, eine …" }]
+        }
+      ]
+    }
+  ],
+  "boiled": [
+    { "type": "setFlag", "flag": "k1.r03.schaum" },
+    { "type": "wait", "ms": 2300 },
+    { "type": "clearFlag", "flag": "k1.r03.schaum" }
+  ],
+  "solved": [{ "type": "setFlag", "flag": "k1.r03.gekocht" }]
+}

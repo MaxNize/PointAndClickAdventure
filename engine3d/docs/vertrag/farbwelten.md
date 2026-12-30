@@ -1,6 +1,6 @@
 # Farbwelten
 
-Jedes Kapitel hat seine eigene Farbwelt: der Prolog Schwarzviolett mit roter Glut (Nigredo), Kapitel 1 Silber (Albedo). Sonne, Himmel und Schatten bekommen je Farbwelt eine andere Farbe. Ein Raum, der in mehreren Kapiteln vorkommt, wird trotzdem nur einmal gebacken: Die Engine rechnet sein Licht beim Mischen um.
+Jedes Kapitel hat seine eigene Farbwelt: der Prolog Schwarzviolett mit roter Glut (Nigredo), Kapitel 1 Silber (Albedo), Kapitel 2 Schwefelgelb mit schieferblauen Schatten (Citrinitas), Kapitel 3 Kupferrot mit umbrabraunen Schatten (Rubedo). Sonne, Himmel und Schatten bekommen je Farbwelt eine andere Farbe. Ein Raum, der in mehreren Kapiteln vorkommt, wird trotzdem nur einmal gebacken: Die Engine rechnet sein Licht beim Mischen um.
 
 **Leuchtfarben bleiben immer, wie sie sind.** Leuchtsteine, Kolben, Splitter und ihr Schein haben deshalb keine Rolle.
 
@@ -35,7 +35,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 
 **`kante` ist eine feste Farbe, kein Faktor.** Sie wird nicht [umgerechnet](#umrechnen), braucht keine `role` und gilt in jedem Raum, auch ohne `look.palette`. Auch Gegenstände im Inventar und das Rezeptbuch tragen ihn. Soll der Saum so hell bleiben wie die Vorgabe, gleich die Stärke aus: Ein helleres Silber braucht weniger als 1. Nenn `kante` in jeder Farbwelt, die nicht warm sein soll, sonst bleibt der Saum dort ohne Meldung orange.
 
-**`putz` tönt die Wand selbst, nicht das Licht.** So wirkt ein Raum aus einem früheren Kapitel frisch gekalkt, ohne neu zu backen, zum Beispiel mit `"putz": ["#c8ffe8", 1.4]`.
+**`putz` tönt die Wand selbst, nicht das Licht.** So wirkt ein Raum aus einem früheren Kapitel frisch gekalkt, ohne neu zu backen, zum Beispiel in Kapitel 2 mit `"putz": ["#d4ffe6", 1.36]`.
 
 - Der Wert wird je Farbkanal und linear mit der Farbe des Putzes malgenommen, wie der Regler `tint`. Er ist also nicht die Farbe, die man am Ende sieht: Der Putz ist rötlich, erst ein grünlicher Ton macht ihn gelblich. `["#ffffff", 1]` lässt ihn, wie er ist, auch gegen die `base`.
 - Er gilt für alles aus `putz` in Räumen mit `look.palette`, auch für Böden (Platz, Lehrgang, Pflaster und Mauern der Tore), auch in denen, die in dieser Farbwelt gebacken sind. Andere Materialien bleiben, auch `stein`: Daraus ist zum Beispiel das Bettzeug.
@@ -60,6 +60,7 @@ Je Spiel eine Datei. Sie nennt die Farbwelten und wann welche gilt. Die Demo hat
 - `look.palette` sagt, in welcher Farbwelt die Lampen dieses Raums **geschrieben und gebacken** sind. Dort ist der Faktor genau 1. **Fehlt das Feld, wird nichts umgerechnet**, der Raum sieht bis auf den Saum (`kante`) in jedem Kapitel gleich aus, auch sein Putz.
 - **Eine Farbwelt, in der Räume gebacken sind, regelst du nicht einfach nach.** Leg vorher ihre alten Werte unter neuem Namen als eigene Vorlage ab und stell `look.palette` dieser Räume darauf um. Sonst rechnet die Engine mit einer Farbe zurück, in der nie gebacken wurde, und die Räume stimmen nicht mehr. **`npm run check -- licht` merkt das nicht.**
 - `role` sagt, was die Lampe ist. Ohne Rolle bleibt sie immer, wie sie ist. `role` steht nur an Lampen in `lights.json`.
+- `sonne` und `himmel` ändern sich schon in Kapitel 1 mit der Jahreszeit. Dämmriges Licht, das dort zu jeder Zeit gleich bleiben soll, trägt `dunst`, wie die Lampen im Professorenzimmer.
 - Beide Felder zählen nicht zum [gebackenen Licht](licht.md#gebackenes-licht). Du kannst sie ergänzen, ohne neu zu backen.
 - **Eine Schicht, eine Rolle:** Gebackenes Licht einer `layer` geht zusammen in ein Bild und lässt sich nur als Ganzes färben. Alle Lampen einer Schicht haben deshalb dieselbe Rolle, oder keine hat eine. Lampen ohne `layer` bilden zusammen eine Schicht. Lampen mit `figures` oder `"bake": "none"` zählen nicht mit.
 - **Keine tönende Bildstimmung:** Stimmungen in einem Raum mit `look.palette` haben kein `tint`, `shadows` und `lights` und keine `saturation` außer 1. Sie färbten auch die Leuchtfarben. Belichtung und Kontrast bleiben erlaubt.
@@ -83,7 +84,9 @@ Eigene Abstufungen der Lampen bleiben so erhalten. Kräftige Farben lassen sich 
 Gemaltes lässt sich nicht umrechnen. Unter einem Teil, das der Raum mit `show` schaltet, darf ein [Asset](asset.md#knoten) deshalb mehrere Fassungen haben: Knoten `palette:nigredo` und `palette:albedo`. Gezeigt wird immer genau eine: die der geltenden Farbwelt, fehlt sie, die ihrer `base`, sonst die erste. In JSON steht dazu nichts. Ein Raum, den es nur in einer Farbwelt gibt, malt seine Aussicht gleich passend.
 
 - Im Baukasten heißen sie `kit.palette("nigredo", …)` und stehen direkt in `kit.part(…)`. Der Bericht des Assets nennt sie unter `palettes`, je Teil eine Liste: `{ "part:aussicht-tag": ["albedo", "nigredo"] }`.
+- Eine Fassung darf leer sein, zum Beispiel `kit.palette("nigredo")` für den Prolog, wenn das Teil in dieser Farbwelt nie zu sehen ist. Sie steht dann nicht an erster Stelle.
 - Wer ein Teil mit Fassungen schaltet, nennt `look.palette`. Ein Raum ohne Farbwelt darf dasselbe Asset benutzen, solange er das Teil nicht schaltet.
+- **Hat eine Farbwelt eine `base`, meldet niemand eine fehlende Fassung.** Dann steht dort die der `base`: In Kapitel 3 zeigen Prüfungssaal, Lehrgang, Platz und Tore deshalb noch Silber. Sie kommen dort nicht vor. Wer einen davon betreten lässt, malt vorher seine Fassung `rubedo`.
 - Eine Regel ohne `when` muss es geben, sonst steht dort die erste Fassung, solange keine Regel erfüllt ist.
 
 ## Regeln

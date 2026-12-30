@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "abend": {
+      "when": { "flag": "zeit.s4w6" },
+      "drives": [{ "do": "mood", "mood": "halle-abend", "ms": 900, "offMs": 900 }]
+    },
+    "nacht": {
+      "when": {
+        "all": [
+          { "flag": "k2.w13.nacht" },
+          { "flag": "zeit.s4w13" },
+          { "not": { "any": [{ "flag": "k2.r09.dicht-1" }, { "flag": "k2.r09.dicht-2" }] } },
+          { "not": { "any": [{ "flag": "k2.r09.hell-1" }, { "flag": "k2.r09.hell-2" }, { "flag": "k2.r09.stumm" }] } }
+        ]
+      },
+      "drives": [{ "do": "mood", "mood": "halle-nacht", "ms": 900, "offMs": 900 }]
+    },
+    "schatten-dicht-1": {
+      "when": { "flag": "k2.r09.dicht-1" },
+      "drives": [{ "do": "mood", "mood": "halle-dicht-1", "ms": 900, "offMs": 900 }]
+    },
+    "schatten-dicht-2": {
+      "when": { "flag": "k2.r09.dicht-2" },
+      "drives": [{ "do": "mood", "mood": "halle-dicht-2", "ms": 900, "offMs": 900 }]
+    },
+    "schatten-hell-1": {
+      "when": { "flag": "k2.r09.hell-1" },
+      "drives": [{ "do": "mood", "mood": "halle-hell-1", "ms": 900, "offMs": 900 }]
+    },
+    "schatten-hell-2": {
+      "when": { "any": [{ "flag": "k2.r09.hell-2" }, { "flag": "k2.r09.stumm" }] },
+      "drives": [{ "do": "mood", "mood": "halle-hell-2", "ms": 900, "offMs": 900 }]
+    },
+    "schwarz": {
+      "when": { "flag": "k2.r06.schwarz" },
+      "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 600 }]
+    }
+  }
+}

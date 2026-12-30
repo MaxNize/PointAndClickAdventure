@@ -2,6 +2,7 @@
 // zusammengeführt, in Node macht das world/loadGame.ts. Fehlt eine Ebene, findet ihr Einsammeln nichts.
 import { browserContentFiles } from "@engine/adapters/browserContent.ts";
 import { parseContentFiles } from "@engine/adapters/contentFiles.ts";
+import { joinChain, type Chained } from "../world/chapters.ts";
 import { joinStack, type LevelFiles, type Stacked } from "../world/layerStack.ts";
 
 type Level = NonNullable<typeof __LEVELS__>[number];
@@ -15,9 +16,10 @@ const readLevel = (modules: Record<string, string>, { content, layer }: Level): 
   ...parseContentFiles(Object.fromEntries(Object.entries(modules).map(([key, text]) => [`content/${key.slice(key.indexOf(content) + content.length)}`, text]))), layer,
 });
 
-export function readGameFiles(): Stacked {
-  const own = browserContentFiles(), levels = __LEVELS__;
+export function readGameFiles(): Stacked & Partial<Pick<Chained, "chapters">> {
+  const own = browserContentFiles(), levels = __LEVELS__, { chapters } = __GAME__;
   if (!levels) return { ...own, ownFiles: own.files };
   const [lowest, ...layers] = BELOW.slice(1 - levels.length).map((modules, i) => readLevel(modules, levels[i]!));
-  return joinStack(lowest!, ...layers, { ...own, layer: levels.at(-1)!.layer });
+  const top = { ...own, layer: levels.at(-1)!.layer };
+  return chapters ? joinChain(chapters, lowest!, ...layers, top) : joinStack(lowest!, ...layers, top);
 }

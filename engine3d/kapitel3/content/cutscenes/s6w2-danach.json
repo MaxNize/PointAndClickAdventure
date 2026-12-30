@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w2-danach",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.notizen" },
+    { "type": "say", "text": "Ein Gefäß." },
+    { "type": "say", "text": "„Dich macht er … gut.“ Das war also in dem Loch." },
+    {
+      "type": "if",
+      "cond": { "any": [{ "flag": "k3.r01.beruehrt" }, { "flag": "k3.r01.splitter" }] },
+      "then": [{ "type": "say", "text": "„Wir.“ Es hat „wir“ gesagt. Ich hätte es hören können." }]
+    },
+    { "type": "say", "text": "„…“" },
+    { "type": "say", "text": "Ich höre dich. Und ich sage „ich“." },
+    { "type": "say", "text": "Zu ihm gehe ich damit nicht. Ich weiß, zu wem." }
+  ]
+}

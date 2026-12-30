@@ -49,3 +49,11 @@ test("FA-E-55: Kräftig gebackenes Orange zeigt nach Silber Stufen, dieselbe Mes
   const orange = linearOf("#ff8a48"), silver = palettes.get("albedo")!.roles.sonne, steps = stepsOf(orange, silver.map((v, c) => v / orange[c]!) as unknown as Rgb);
   assert.ok(steps.off[2]! > LIMIT && steps.jump[2]! > LIMIT, tell(steps));
 });
+
+for (const [chapter, game, name] of [[2, GAMES.kapitel2, "citrinitas"], [3, GAMES.kapitel3, "rubedo"]] as const) test(`FA-E-55: Auch in Kapitel ${chapter} zeigt blass gebackenes Licht keine Stufen, nur das Grundlicht springt etwas mehr, aber weniger als der Codec ohne Umfärben`, () => {
+  const { palettes: all } = composePalettes(loadGame(game).world.files), of = (role: (typeof BAKED)[number]) => stepsOf(pale.roles[role], factorOf(all.get(name)!, pale, role));
+  for (const role of ["sonne", "himmel", "nacht"] as const) assert.ok(smooth(of(role)), `${role}: ${tell(of(role))}`);
+  // Ändert sich auch der Farbton, macht der Codec allein Sprünge bis 3,6 (oben)
+  const base = of("schatten");
+  assert.ok(Math.max(...base.off) <= LIMIT && Math.max(...base.jump) <= 2.5, tell(base));
+});

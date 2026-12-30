@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "s5w1-ankunft",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "player", "text": "Tinte. Nicht an den Fingern. Er ist ganz daraus." }],
+      "options": [
+        {
+          "id": "a",
+          "text": "Ich heiße Vita.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "So wollte jemand einmal ein Kind nennen. Wer hat Ihnen das erzählt?",
+              "speaker": "assentior-atramentum"
+            }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "b",
+          "text": "Ich bin Ihre Tochter.",
+          "effects": [{ "type": "say", "text": "Nein.", "speaker": "assentior-atramentum" }],
+          "next": "weiter"
+        }
+      ]
+    },
+    "weiter": {
+      "lines": [
+        { "speaker": "vita", "text": "Gutta hat gesagt, Sie wissen nicht, dass ich lebe." },
+        { "speaker": "player", "text": "Seine Hand schreibt etwas in die Luft. Dann streicht sie es durch." },
+        {
+          "speaker": "assentior-atramentum",
+          "text": "Die Regierung war schon oft klug. So klug noch nie. Setzen Sie sich."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-abschied",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Setz dich. Oder bleib stehen. Ich weiß nicht, wie man das macht." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich setze mich." },
+        { "speaker": "vita", "text": "Dein Bruder. Er war leer, Regina. Von den Splittern und vom Beten." },
+        { "speaker": "vita", "text": "Er ist in der Nacht noch einmal hin. Die in der Halle ist keine Replika." },
+        { "speaker": "vita", "text": "Regina sieht auf ihre Hände. Sie sind ganz ruhig." },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Der Fleck am Ärmel. Den hat er sich beim Notenschreiben gemacht. Ich saß daneben."
+        },
+        { "speaker": "vita", "text": "Du wusstest es." },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Schon lange. Ich wollte es nur einmal hören. Von jemandem, der nicht gratuliert."
+        }
+      ],
+      "options": [
+        { "id": "leid", "text": "Es tut mir leid.", "next": "leid" },
+        { "id": "frueher", "text": "Ich hätte es dir früher sagen sollen.", "next": "frueher" },
+        { "id": "bleiben", "text": "Nichts sagen und dableiben.", "next": "bleiben" }
+      ]
+    },
+    "leid": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Mir auch. Er hätte dich gemocht. Er hätte so getan, als nicht."
+        },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Und das andere? Du hast noch etwas. Du faltest deinen Ärmel."
+        },
+        { "speaker": "vita", "text": "Das sage ich dir, wenn ich zurück bin." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Was würde er tun …" },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Er würde es dir ausreden. Ich halte dir die Tür auf." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Warte. Hier. Der rechte." },
+        { "speaker": "vita", "text": "Der kommt doch erst zum Neunzehnten." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ja. Nimm ihn trotzdem." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Soll ich mich neben dich stellen? Falls du frierst?" },
+        { "speaker": "vita", "text": "Diesmal nicht." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Dann friere ich hier. Gute Nacht, Vita." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "not": { "hasItem": "handschuh-rechts" } },
+          "then": [{ "type": "addItem", "item": "handschuh-rechts" }]
+        },
+        { "type": "setFlag", "flag": "k3.abschied" }
+      ]
+    },
+    "frueher": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Dann hätte ich dir nicht geglaubt. Jetzt schon. Also war es rechtzeitig."
+        },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Und das andere? Du hast noch etwas. Du faltest deinen Ärmel."
+        },
+        { "speaker": "vita", "text": "Das sage ich dir, wenn ich zurück bin." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Was würde er tun …" },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Er würde es dir ausreden. Ich halte dir die Tür auf." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Warte. Hier. Der rechte." },
+        { "speaker": "vita", "text": "Der kommt doch erst zum Neunzehnten." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ja. Nimm ihn trotzdem." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Soll ich mich neben dich stellen? Falls du frierst?" },
+        { "speaker": "vita", "text": "Diesmal nicht." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Dann friere ich hier. Gute Nacht, Vita." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "not": { "hasItem": "handschuh-rechts" } },
+          "then": [{ "type": "addItem", "item": "handschuh-rechts" }]
+        },
+        { "type": "setFlag", "flag": "k3.abschied" }
+      ]
+    },
+    "bleiben": {
+      "lines": [
+        { "speaker": "vita", "text": "Draußen geht eine Wache vorbei. Dann noch einmal. Regina summt drei Töne." },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Und das andere? Du hast noch etwas. Du faltest deinen Ärmel."
+        },
+        { "speaker": "vita", "text": "Das sage ich dir, wenn ich zurück bin." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Was würde er tun …" },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Er würde es dir ausreden. Ich halte dir die Tür auf." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Warte. Hier. Der rechte." },
+        { "speaker": "vita", "text": "Der kommt doch erst zum Neunzehnten." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ja. Nimm ihn trotzdem." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Soll ich mich neben dich stellen? Falls du frierst?" },
+        { "speaker": "vita", "text": "Diesmal nicht." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Dann friere ich hier. Gute Nacht, Vita." }
+      ],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "not": { "hasItem": "handschuh-rechts" } },
+          "then": [{ "type": "addItem", "item": "handschuh-rechts" }]
+        },
+        { "type": "setFlag", "flag": "k3.abschied" }
+      ]
+    }
+  }
+}

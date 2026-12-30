@@ -12,7 +12,7 @@ Willst du nur spielen, genügt Kapitel 1. Die Kapitel 7 bis 12 stehen in [Teil 2
 |---|---|---|
 | [Node](https://nodejs.org) | 22.18 oder neuer | führt die Engine aus |
 | [Git](https://git-scm.com) und [Git LFS](https://git-lfs.com) | aktuelle Fassung | holen das Projekt. Git LFS lädt die großen Lichtdateien |
-| Chrome oder Edge | aktuelle Fassung | darin läuft das Spiel |
+| Chrome oder Edge | aktuelle Fassung | darin läuft das Spiel. In Safari können Schattenbilder an der Wand harte statt weicher Kanten haben |
 | Grafikkarte | keine feste Mindestanforderung | je stärker, desto flüssiger und schärfer |
 
 ### Einmal einrichten
@@ -39,6 +39,7 @@ Du bist im Ordner `engine3d`. Wähl einen Befehl:
 | Prolog | `npm run spiel -- hauptspiel` |
 | Kapitel 1 (im Aufbau) | `npm run spiel -- kapitel1` |
 | Kapitel 2 (graues Skelett) | `npm run spiel -- kapitel2` |
+| Kapitel 3 (in Grau) | `npm run spiel -- kapitel3` |
 | Demo der Engine, „Das Kabinett der Kunststücke“ | `npm run dev` |
 
 Öffne dann `http://127.0.0.1:5301/` im Browser und warte, bis der Titel fertig geladen ist. Lass das Terminal offen, solange du spielst. `Strg + C` beendet das Spiel. Es läuft immer nur eines zur selben Zeit.
@@ -142,13 +143,13 @@ Die Technik darunter: Alles ist in TypeScript geschrieben. Die Bibliothek three.
 
 **Licht** entsteht auf zwei Wegen. Das meiste rechnet der Rechner einmal vorher aus und speichert es, das nennt man **gebackenes Licht**. Dazu gehören weiche Schatten und das Licht, das von Wänden zurückkommt. Einige Lampen rechnet das Spiel in jedem Bild neu, damit Schatten den Figuren folgen.
 
-**Farbwelten** geben jedem Kapitel seine Stimmung. Der Prolog ist violett und glutrot, Kapitel 1 silbern. Kommt ein Raum in beiden vor, kann die Engine sein Licht umfärben, ohne es neu zu backen. Leuchtfarben wie das Grün von Vitas Kolben bleiben dabei gleich. Im Prolog fehlt nur noch der Prüfungssaal, er leuchtet noch in den alten warmen Farben. Die Regeln stehen im [Vertrag für Farbwelten](vertrag/farbwelten.md).
+**Farbwelten** geben jedem Kapitel seine Stimmung. Der Prolog ist violett und glutrot, Kapitel 1 silbern, Kapitel 2 schwefelgelb mit schieferblauen Schatten, Kapitel 3 kupferrot mit braunen Schatten. Kommt ein Raum in mehreren vor, kann die Engine sein Licht umfärben, ohne es neu zu backen. Leuchtfarben wie das Grün von Vitas Kolben bleiben dabei gleich. Im Prolog fehlt nur noch der Prüfungssaal, er leuchtet noch in den alten warmen Farben. Die Regeln stehen im [Vertrag für Farbwelten](vertrag/farbwelten.md).
 
 ![Der Lehrsaal in Silber](bilder/lehrsaal-hell.jpg "Der Lehrsaal in Silber, der Farbwelt von Kapitel 1.")
 
 ![Der verdunkelte Lehrsaal](bilder/lehrsaal-dunkel.jpg "Derselbe Saal mit geschlossenen Läden. Jetzt leuchten Kessel, Gefäße und Planeten.")
 
-Räume lädt die Engine nach Bedarf: zuerst den, in dem du stehst, dann im Hintergrund die Nachbarn. Mehr: [Licht und Bild](licht-und-bild.md), [Lichtbahnen](lichtbahnen.md), Licht im [Korridor](licht-korridor.md), im [Lehrgang](licht-lehrgang.md) und im [Lehrsaal](licht-lehrsaal.md).
+Räume lädt die Engine nach Bedarf: zuerst den, in dem du stehst, dann im Hintergrund die Nachbarn. Mehr: [Licht und Bild](licht-und-bild.md), [Lichtbahnen](lichtbahnen.md), Licht im [Korridor](licht-korridor.md), im [Lehrgang](licht-lehrgang.md), im [Lehrsaal](licht-lehrsaal.md) und im [Krankenflügel](licht-krankenfluegel.md), aus Kapitel 3 im [Ausgang](licht-rampe.md) und im [Labor](licht-labor.md).
 
 ## 5. Figuren und Bewegung
 

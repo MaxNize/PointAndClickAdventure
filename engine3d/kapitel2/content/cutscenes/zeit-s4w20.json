@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "zeit-s4w20",
   "steps": [
+    { "type": "say", "text": "Woche 20. Sommer." },
     { "type": "clearFlag", "flag": "zeit.s4w19" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
-    { "type": "setFlag", "flag": "zeit.s4w20" },
-    { "type": "say", "text": "Woche 20. Sommer." }
+    { "type": "setFlag", "flag": "zeit.s4w20" }
   ]
 }

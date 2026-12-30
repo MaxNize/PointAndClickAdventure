@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s6w4-nacht",
+  "steps": [{ "type": "say", "text": "Nachts" }, { "type": "setFlag", "flag": "k3.w4.nacht" }]
+}

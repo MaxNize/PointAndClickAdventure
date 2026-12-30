@@ -20,6 +20,7 @@ import { createCompareCamera } from "./compareCamera.ts";
 import { createDesk, type Shot } from "./desk.ts";
 import { createDialogCamera } from "./dialog.ts";
 import { createDip } from "./dip.ts";
+import { createEpilogs } from "./epilogs/index.ts";
 import { createFade } from "./fade.ts";
 import { createFinaleCamera } from "./finale.ts";
 import { createFollowCamera } from "./follow.ts";
@@ -40,6 +41,7 @@ import { createGives } from "./scenes/gives/index.ts";
 import { createScenePlayer } from "./scenes/player.ts";
 import { createStartup } from "./startup.ts";
 import { createTheatreCamera } from "./theatre.ts";
+import { createTimings } from "../timing/scene.ts";
 import { startOpening } from "./opening.ts";
 
 const director: Feature = (ctx) => {
@@ -58,9 +60,11 @@ const director: Feature = (ctx) => {
   const desk = createDesk(() => followed), dialog = createDialogCamera(ctx, desk), compare = createCompareCamera(ctx, desk);
   /** Einstellung, die gerade zu sehen ist. Auch die nahe Ansicht zählt: Eine Türfahrt schneidet dann, sonst spränge der Bildwinkel. */
   const shotName = () => desk.owner ?? follow.near.name;
-  const nearing = (): NearNow => ({ wanted: nearNow(), mode: desk.covered ? "cover" : desk.owner !== undefined || desk.returning ? "hold" : "free", still: calmMotion() });
+  /** Ist das Bild schwarz, etwa für einen Wechsel des Platzes? Dann sieht niemand, dass die Kamera springt. */
+  const dark = () => (view.graded ?? 1) <= DARK;
+  const nearing = (): NearNow => ({ wanted: nearNow(), mode: desk.covered || dark() ? "cover" : desk.owner !== undefined || desk.returning ? "hold" : "free", still: calmMotion() });
   const player = createScenePlayer(ctx, desk, () => followed, extras.blocks), gives = createGives(ctx);
-  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), createBoards(ctx, desk), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise(), dip = createDip();
+  const scenes: SceneCamera[] = [createTheatreCamera(ctx, desk), createFinaleCamera(ctx, desk), createRepair(ctx, desk), createStartup(ctx, desk), createBustCamera(ctx, desk), createPaintingCamera(ctx, desk, () => followed, () => shown), createBoards(ctx, desk), createEpilogs(ctx, desk), ...(extras.scenes ?? []).map((create) => create(ctx, desk)), player, createTimings(ctx, desk)], gallery = createGalleryCamera(ctx, desk, () => followed), rise = createRise(), dip = createDip();
   const catchUp = createCatchUp(ctx, (cutscene) => scenes.some((s) => s.cutscene === cutscene));
   const look = createFreeLook(ctx.renderer.domElement, follow, () => !riding && desk.owner === undefined);
   const fade = createFade(stage), grab = createGrab(ctx), motions = [createNeedle(ctx), createBird(ctx), createLens(ctx)];
@@ -103,6 +107,16 @@ const director: Feature = (ctx) => {
     if (phase === "end") gallery.arrive();
   });
 
+  /** Neuer Platz im selben Raum: Unter Schwarz, unter einer Einstellung und wenn eine andere Ansicht gilt, ist auch das ein Schnitt. Im hellen Bild mit derselben Ansicht gleitet sie, ein kurzer Sprung ruckte nur. Scheint sie durch eine Einstellung noch durch, läuft sie ebenso ruhig weiter. */
+  const arrive = () => {
+    if (!catchUp.back) return;
+    const to = nearNow(true), seen = desk.owner === undefined;
+    if (!dark() && !desk.covered && !(seen && to?.name !== follow.near.wanted)) return;
+    follow.snap(to);
+    desk.land();
+    if (seen) camera.userData.cut = true; // auch ein kurzes Stück, sonst zöge die Kantenglättung Schlieren
+  };
+
   /** Bild zwischen zwei Räumen: Die Kamera führt der Wechsel. */
   const between = (dt: number, due: boolean) => {
     if (arrival) { const { exposure } = view; show(arrival); view.exposure *= exposure; } // Die Blende läuft weiter.
@@ -119,6 +133,7 @@ const director: Feature = (ctx) => {
       fade.update(t.dt, camera.position, lio.position);
       const due = catchUp.due(), stood = due && standAtHome(ctx, riding);
       if (riding) return between(t.dt, due);
+      arrive();
       if (stood) follow.snap(nearNow(true));
       look.update(t.dt);
       // Läuft auch mit, wenn gerade eine Szene die Kamera führt, damit die Rückfahrt am richtigen Ort endet.

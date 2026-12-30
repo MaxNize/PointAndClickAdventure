@@ -1,6 +1,7 @@
 // Merkt, wann Lio eine Aktion wirklich beginnt. Der Kern meldet nur Wege und Effekte, nicht die Ankunft. Hier fällt
 // `approaching` von true auf false, ohne dass ein anderer Befehl die Aktion ersetzt oder eine Sanduhr sie verworfen hat (FA-E-65).
 import { ALLOWED_WHILE_BUSY, CHECK_REST_THEMSELVES, KEEPS_APPROACH, type Command, type CommandResult } from "@engine/core/runtime/commands.ts";
+import { findTarget, looksFromAfar } from "@engine/core/interaction/targets.ts";
 import type { EventBus } from "@engine/core/runtime/events.ts";
 import type { RuntimeHost } from "./runtimeHost.ts";
 import type { SceneEvents } from "../world/context.ts";
@@ -17,12 +18,13 @@ export type Interactions = {
   dispose(): void;
 };
 
-/** `onArrive`: Lio steht am Ziel, bei jedem Verb. `interactionStarted` kommt nur, wenn er dabei zugreift. */
-export function trackInteractions(host: RuntimeHost, events: EventBus<SceneEvents>, onArrive: (target: string) => void): Interactions {
+/** `onArrive`: Lio steht am Ziel, bei jedem Verb, oder sieht es mit `afar` von dort an, wo er gerade ist (FA-E-89). `interactionStarted` kommt nur, wenn er dabei zugreift. */
+export function trackInteractions(host: RuntimeHost, events: EventBus<SceneEvents>, onArrive: (target: string, afar: boolean) => void): Interactions {
   const { runtime } = host;
   let pending: Action | undefined;
   const fire = (a: Action) => {
-    onArrive(a.target);
+    const target = findTarget(runtime.content, runtime.state, a.target);
+    onArrive(a.target, target !== undefined && a.type === "interact" && looksFromAfar(target, a.verb));
     if (a.type === "useItem") events.emit("interactionStarted", { target: a.target, item: a.item });
     else if (HANDS.includes(a.verb)) events.emit("interactionStarted", { target: a.target, verb: a.verb });
   };

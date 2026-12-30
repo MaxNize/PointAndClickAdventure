@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "s5w1-weg",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Unauffällig, habe ich gesagt. Du gehst, als würdest du zählen.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    {
+      "type": "say",
+      "text": "Siebenundvierzig Türen. Hinter der nächsten riecht es nach Tinte.",
+      "speaker": "vita"
+    },
+    { "type": "say", "text": "… Ja. Die ist es.", "speaker": "cognitio-gutta-professor" },
+    { "type": "setFlag", "flag": "k3.r02.begonnen" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Eine Presse steht mitten im Satz still. Zwei Umrisse treten von ihr zurück." },
+    {
+      "type": "say",
+      "text": "Du bringst jemanden mit, Cognitio. Das war nicht abgemacht.",
+      "speaker": "assentior-atramentum"
+    },
+    {
+      "type": "say",
+      "text": "Nein. Hör ihr zu. Danach darfst du mich hinauswerfen.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Und wer ist sie?", "speaker": "assentior-atramentum" },
+    {
+      "type": "say",
+      "text": "Das sagt sie dir selbst. Ich warte oben und bewundere die Aussicht. Es gibt keine.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "walkTo", "character": "cognitio-gutta-professor", "x": 200, "y": 760 },
+    { "type": "setFlag", "flag": "k3.r02.oben" }
+  ]
+}

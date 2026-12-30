@@ -2,7 +2,7 @@
 // nicht zugleich als Asset im Raum stehen darf. Er verschwindet mit dem Teil `koffer-da`. Ursprung: Mitte der Standfläche.
 import { Mesh, type Object3D } from "three";
 import { defineAsset } from "../kit/index.ts";
-import suitcase from "../koffer/index.ts";
+import { suitcase } from "../koffer/index.ts";
 
 /** Im blauen Licht des Hofs wirkt abgewetztes Leder lila. Deshalb trägt er hier weniger helle Stellen und einen dunkleren Ton. */
 const WEAR = 0.15, DARKER = 80;

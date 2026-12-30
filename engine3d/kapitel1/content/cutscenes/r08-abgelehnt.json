@@ -23,6 +23,10 @@
     { "type": "clearFlag", "flag": "zeit.s2w3" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
+    { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-3" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
     { "type": "setFlag", "flag": "zeit.s2w5" },
     { "type": "wait", "ms": 400 }
   ]

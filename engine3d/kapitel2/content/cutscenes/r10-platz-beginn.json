@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-platz-beginn",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r10.platz" },
+    { "type": "say", "text": "Alle in denselben Mänteln, alle mit dem Rücken zu mir." },
+    { "type": "say", "text": "Gesichter helfen mir sowieso nicht. Ich muss näher heran." }
+  ]
+}

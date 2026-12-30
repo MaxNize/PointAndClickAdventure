@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-summen",
+  "steps": [
+    { "type": "wait", "ms": 300 },
+    { "type": "setFlag", "flag": "k2.r04.ton-1" },
+    { "type": "say", "text": "Hoch, tief, höher …" },
+    { "type": "setFlag", "flag": "k2.r04.ton-2" },
+    { "type": "say", "text": "Tief, tief, hoch …" },
+    { "type": "setFlag", "flag": "k2.r04.ton-3" },
+    { "type": "say", "text": "Höher, hoch, tief …" },
+    { "type": "setFlag", "flag": "k2.r04.ton-4" },
+    { "type": "say", "text": "Tief, hoch, tief." },
+    { "type": "wait", "ms": 900 },
+    { "type": "clearFlag", "flag": "k2.r04.ton-1" },
+    { "type": "clearFlag", "flag": "k2.r04.ton-2" },
+    { "type": "clearFlag", "flag": "k2.r04.ton-3" },
+    { "type": "clearFlag", "flag": "k2.r04.ton-4" },
+    { "type": "wait", "ms": 300 }
+  ]
+}

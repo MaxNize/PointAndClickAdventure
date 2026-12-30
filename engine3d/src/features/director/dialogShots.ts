@@ -2,7 +2,7 @@
 // world3d/<raum>/cameras.json unter `gespraech-<dialog>-<sprecher>`, hier ist nur Rechnung ohne Szene.
 import { MathUtils, type Vector3 } from "three";
 import { placementsOf } from "@engine/core/scene/placement.ts";
-import type { Point, Room } from "@engine/core/schema/index.ts";
+import type { Point, Room, Timing } from "@engine/core/schema/index.ts";
 import type { WorldState } from "@engine/core/state/conditions.ts";
 import { METERS_PER_UNIT, type RoomFrame } from "../../world/roomFrame.ts";
 import type { RoomCamera } from "../../world/schema.ts";
@@ -21,12 +21,17 @@ const BLUR = 2;
 
 export type Talk = { dialog: string; partner: string; /** Plätze im Grundriss */ stand: Point; at: Point };
 
-/** Gespräche eines Raums: wer angesprochen wird und wo beide dabei stehen. Mit `state` nur an den Plätzen, die gerade gelten (FA-E-49). */
-export function talksOf(def: Room, state?: WorldState): Talk[] {
+type Timings = ReadonlyMap<string, { readonly def: Pick<Timing, "calm"> }>;
+/**
+ * Gespräche eines Raums: wer angesprochen wird und wo beide dabei stehen. Mit `state` nur an den Plätzen, die gerade gelten (FA-E-49).
+ * Beginnt jemand mit `startTiming` ein Zeitspiel, zählt dessen Gespräch ohne Zeitdruck wie ein eigenes (`timings` aus dem Inhalt, FA-E-85).
+ */
+export function talksOf(def: Room, state?: WorldState, timings?: Timings): Talk[] {
   const dialogs = (value: unknown): string[] => {
     if (typeof value !== "object" || value === null) return [];
-    const { type, dialog } = value as { type?: unknown; dialog?: unknown };
-    return [...(type === "startDialog" && typeof dialog === "string" ? [dialog] : []), ...Object.values(value).flatMap(dialogs)];
+    const { type, dialog, timing } = value as { type?: unknown; dialog?: unknown; timing?: unknown };
+    const own = type === "startDialog" ? dialog : type === "startTiming" ? timings?.get(String(timing))?.def.calm : undefined;
+    return [...(typeof own === "string" ? [own] : []), ...Object.values(value).flatMap(dialogs)];
   };
   return (state ? placementsOf(def, state) : def.characters ?? []).flatMap((c) => [...new Set(dialogs(c))].map((dialog): Talk => ({ dialog, partner: c.character, stand: [c.walkTo.x, c.walkTo.y], at: [c.x, c.y] })));
 }

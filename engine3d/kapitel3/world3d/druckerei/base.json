@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "druckerei",
+  "frame": {
+    "position": [400, 0, 200],
+    "rotationY": 0,
+    "height": 3,
+    "outline": [[0, 0], [1600, 0], [1600, 1200], [0, 1200]]
+  },
+  "cameras": {
+    "standard": {
+      "position": [4, 2.3, 9.6],
+      "target": [4, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 4, "deadZone": 0.5, "factor": 1 }
+    }
+  },
+  "passages": { "buero": { "how": "blende", "ms": 900 }, "platz-abend": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "druckerei-presse",
+      "at": [640, 380],
+      "grey": [{ "box": [1.4, 1.7, 0.9], "at": [0, 0.85, 0], "hotspot": "hotspot-presse", "color": "#3a3a40" }]
+    },
+    {
+      "id": "druckerei-wandzettel",
+      "at": [1180, 16],
+      "elevation": 0.9,
+      "grey": [{ "box": [1.8, 1.2, 0.04], "at": [0, 0.6, 0], "hotspot": "hotspot-wand", "color": "#cfc4a6" }]
+    },
+    {
+      "id": "druckerei-laterne",
+      "at": [1530, 500],
+      "elevation": 1.1,
+      "grey": [{ "box": [0.24, 0.4, 0.24], "at": [0, 0.2, 0], "hotspot": "hotspot-laterne", "color": "#c98b3a" }]
+    },
+    {
+      "id": "druckerei-brief",
+      "at": [104, 760],
+      "grey": [
+        {
+          "box": [0.3, 0.03, 0.22],
+          "at": [0, 0.015, 0],
+          "hotspot": "hotspot-brief",
+          "part": "brief",
+          "color": "#e8dcc0"
+        }
+      ]
+    },
+    {
+      "id": "druckerei-tuer",
+      "at": [60, 760],
+      "grey": [{ "box": [0.12, 2.3, 1.1], "at": [0, 1.15, 0], "hotspot": "hotspot-tuer", "color": "#5a4632" }]
+    },
+    {
+      "id": "druckerei-leute",
+      "at": [370, 340],
+      "grey": [
+        { "box": [0.46, 1.72, 0.3], "at": [-0.32, 0.86, 0], "hotspot": "hotspot-leute", "color": "#1d1d24" },
+        { "box": [0.42, 1.6, 0.3], "at": [0.3, 0.8, 0.1], "hotspot": "hotspot-leute", "color": "#22222a" }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-presse": { "node": "hotspot:hotspot-presse" },
+    "hotspot-wand": { "node": "hotspot:hotspot-wand" },
+    "hotspot-laterne": { "node": "hotspot:hotspot-laterne" },
+    "hotspot-brief": { "node": "hotspot:hotspot-brief" },
+    "hotspot-tuer": { "node": "hotspot:hotspot-tuer" },
+    "hotspot-leute": { "node": "hotspot:hotspot-leute" }
+  },
+  "parts": { "brief": { "drives": [{ "do": "show", "node": "part:brief" }] } }
+}

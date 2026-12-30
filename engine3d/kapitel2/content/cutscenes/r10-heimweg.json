@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-heimweg",
+  "steps": [
+    { "type": "say", "text": "Danach gehen beide zurück. Nebeneinander, im selben Schritt." },
+    { "type": "startTask", "round": "r10-heimweg", "task": "vorn" },
+    { "type": "startTask", "round": "r10-heimweg", "task": "dahinter" },
+    { "type": "stepRound", "round": "r10-heimweg" },
+    { "type": "say", "text": "Zur Bibliothek geht es links. Sie gehen nach rechts. Dort liegt der Kellerflügel." },
+    { "type": "setFlag", "flag": "k2.r10.geloest" },
+    { "type": "resetRound", "round": "r10-heimweg" }
+  ]
+}

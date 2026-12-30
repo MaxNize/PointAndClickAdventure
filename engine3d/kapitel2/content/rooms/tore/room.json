@@ -35,6 +35,10 @@
       ]
     }
   ],
+  "parts": {
+    "gruen": { "visibleIf": { "flag": "kapitel2.begonnen" } },
+    "gruen-licht": { "visibleIf": { "flag": "k2.w19.tor-offen" } }
+  },
   "inheritedParts": {
     "tor-offen": { "visibleIf": { "flag": "k2.w19.tor-offen" } },
     "tor-zu": { "visibleIf": { "not": { "flag": "k2.w19.tor-offen" } } },
@@ -91,6 +95,7 @@
       "x": 1180,
       "y": 330,
       "facing": "right",
+      "visibleIf": { "all": [{ "flag": "zeit.s4w19" }, { "flag": "k2.w19.tore" }] },
       "walkTo": { "x": 1250, "y": 480 },
       "verbs": {
         "look": [{ "type": "say", "text": "Ordo Cera. Er hat ein Blatt dabei." }],

@@ -72,6 +72,12 @@ test("FA-E-38: Auf der Bühne gehört die Bahn dem Saallicht, im Stück dem Verf
   assert.notDeepEqual(hall.godrayColor.value.toArray(), play.godrayColor.value.toArray(), "jede Lampe hat ihre Farbe");
 });
 
+test("FA-E-34, FA-E-38: Löst keine andere Lampe das Hauptlicht ab, geht der Dunst mit ihm aus", () => {
+  const at = (level: number) => { const controls = createControls(); createLightShafts({ active: room("werkstatt", { sonne: level }) } as unknown as Stage, { controls, setShafts() {} })(0); return controls.godrayStrength.value; };
+  assert.ok(at(1) > 0);
+  assert.deepEqual([at(0.5) / at(1), at(0)], [0.5, 0]);
+});
+
 test("FA-E-55: Der Dunst folgt der Farbwelt, ohne dass jemand den Raum wechselt", (t) => {
   const before = litRooms(), rooms = before.map((r) => withPalette(r, "a")), state = { flags: new Set<string>(), inventory: new Map<string, number>() };
   setLitRooms(rooms); t.after(() => setLitRooms(before));

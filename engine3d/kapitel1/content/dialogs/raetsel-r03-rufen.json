@@ -238,8 +238,7 @@
       "lines": [
         { "speaker": "dominae-feroces-klassenclown", "text": "Voll das Team, wir zwei." },
         { "speaker": "player", "text": "Kohle hinein. Deckel drauf." }
-      ],
-      "effects": [{ "type": "setFlag", "flag": "k1.r03.gekocht" }]
+      ]
     }
   }
 }

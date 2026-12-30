@@ -28,7 +28,10 @@
           ]
         }
       },
-      "drives": [{ "do": "sound", "sound": "ofen" }, { "do": "sound", "sound": "planetenwerk" }]
+      "drives": [
+        { "do": "sound", "sound": "ofen" },
+        { "do": "sound", "sound": "planetenwerk" }
+      ]
     },
     "klang-lauschen": {
       "when": {
@@ -37,7 +40,10 @@
           { "all": [{ "flag": "k1.r09.begonnen" }, { "not": { "flag": "k1.r09.geloest" } }] }
         ]
       },
-      "drives": [{ "do": "sound", "sound": "ofen-fern" }, { "do": "sound", "sound": "planetenwerk-fern" }]
+      "drives": [
+        { "do": "sound", "sound": "ofen-fern" },
+        { "do": "sound", "sound": "planetenwerk-fern" }
+      ]
     },
     "klang-kessel": {
       "when": {
@@ -113,7 +119,34 @@
     },
     "klang-schaum": {
       "when": { "any": [{ "flag": "k1.r03.schaum" }, { "flag": "k1.r06.schaum" }] },
-      "drives": [{ "do": "sound", "sound": "kessel-schaeumt" }, { "do": "sound", "sound": "kessel-schaum" }]
+      "drives": [
+        { "do": "sound", "sound": "kessel-schaeumt" },
+        { "do": "sound", "sound": "kessel-schaum" }
+      ]
+    },
+    "klang-feuer-klein": {
+      "when": { "flag": "k1.r03.feuer-klein" },
+      "drives": [{ "do": "sound", "sound": "feuer-sinkt" }]
+    },
+    "klang-holz-ruehrt": {
+      "when": {
+        "all": [
+          { "any": [{ "flag": "szene.r03-rufen.play" }, { "flag": "szene.r03-rufen.solved" }] },
+          { "not": { "flag": "szene.r03-rufen.zu-schnell" } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "holz-ruehrt" }]
+    },
+    "klang-holz-schnell": {
+      "when": { "flag": "szene.r03-rufen.zu-schnell" },
+      "drives": [{ "do": "sound", "sound": "holz-schnell" }]
+    },
+    "klang-loeffel-tausch": {
+      "when": { "flag": "szene.r03-rufen.falscher-loeffel" },
+      "drives": [
+        { "do": "sound", "sound": "holz-heraus" },
+        { "do": "sound", "sound": "zinn-im-kessel" }
+      ]
     },
     "klang-leuchtstein": { "when": { "flag": "k1.r03.stein" }, "drives": [{ "do": "sound", "sound": "stein-fertig" }] },
     "klang-leuchtstein-steht": {
@@ -142,10 +175,16 @@
       "when": { "any": [{ "flag": "k1.r02.splitter" }, { "flag": "k1.r03.splitter" }] },
       "drives": [{ "do": "sound", "sound": "splitter" }]
     },
-    "klang-unfall": {
-      "when": { "flag": "k1.r06.knall" },
-      "drives": [{ "do": "sound", "sound": "unfall" }]
-    }
+    "klang-unfall": { "when": { "flag": "k1.r06.knall" }, "drives": [{ "do": "sound", "sound": "unfall" }] },
+    "klang-sud-perlt": {
+      "when": { "flag": "szene.r06-brauen.perlt" },
+      "drives": [{ "do": "sound", "sound": "sud-perlt" }]
+    },
+    "klang-sud-wallt": {
+      "when": { "flag": "szene.r06-brauen.wallt" },
+      "drives": [{ "do": "sound", "sound": "sud-wallt" }]
+    },
+    "klang-gebraut": { "when": { "flag": "k1.r06.gebraut" }, "drives": [{ "do": "sound", "sound": "trank-gelungen" }] }
   },
   "sounds": {
     "ofen": { "sound": "feuer", "node": "hotspot:hotspot-athanor", "gain": 0.8 },
@@ -212,6 +251,36 @@
     },
     "kessel-schaeumt": { "sound": "schaum-steigt", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
     "kessel-schaum": { "sound": "schaum-knistert", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
+    "r03-ruehren-hit": { "sound": "holz-zieht-a", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
+    "r03-ruehren-miss": { "sound": "holz-stoesst-an", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
+    "r03-ruehren-boiled": { "sound": "schaum-laeuft-ueber", "node": "hotspot:hotspot-kessel", "gain": 0.75 },
+    "r03-rufen-hit": { "sound": "sud-schwappt", "node": "hotspot:hotspot-kessel", "gain": 0.8 },
+    "r03-rufen-boiled": { "sound": "schaum-laeuft-ueber", "node": "hotspot:hotspot-kessel", "gain": 0.75 },
+    "r03-rufen-verkehrt": { "sound": "sud-schwappt", "node": "hotspot:hotspot-kessel", "gain": 0.8 },
+    "r03-rufen-falscher-loeffel": { "sound": "loeffel-taucht-ein", "node": "hotspot:hotspot-kessel", "gain": 0.85 },
+    "feuer-sinkt": { "sound": "feuer-sinkt", "node": "hotspot:hotspot-kessel", "gain": 0.7 },
+    "holz-ruehrt": { "sound": "holz-ruehrt-langsam", "node": "hotspot:hotspot-kessel", "gain": 0.75 },
+    "holz-schnell": { "sound": "holz-ruehrt-schnell", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
+    "holz-heraus": { "sound": "loeffel-kommt-heraus", "node": "hotspot:hotspot-kessel", "gain": 0.85 },
+    "zinn-im-kessel": {
+      "sound": "zinn-schlaegt-an",
+      "node": "hotspot:hotspot-kessel",
+      "gain": 0.8,
+      "phase": "klang-zinnloeffel",
+      "at": [0.5]
+    },
+    "r06-brauen-hit": { "sound": "holz-zieht-a", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
+    "r06-brauen-miss": { "sound": "sud-stoesst-ab", "node": "hotspot:hotspot-kessel", "gain": 0.75 },
+    "r06-brauen-boiled": { "sound": "schaum-laeuft-ueber", "node": "hotspot:hotspot-kessel", "gain": 0.75 },
+    "r06-brauen-flame-up": { "sound": "feuer-waechst", "node": "hotspot:hotspot-kessel", "gain": 0.7 },
+    "r06-brauen-flame-down": { "sound": "feuer-sinkt", "node": "hotspot:hotspot-kessel", "gain": 0.7 },
+    "r06-brauen-drop-heiltrank": { "sound": "trank-fliesst", "node": "hotspot:hotspot-kessel", "gain": 0.75 },
+    "r06-brauen-drop-pilze": { "sound": "pilze-plumpsen", "node": "hotspot:hotspot-kessel", "gain": 0.75 },
+    "r06-brauen-drop-mondtau": { "sound": "mondtau-tropft", "node": "hotspot:hotspot-kessel", "gain": 0.95 },
+    "r06-brauen-drop-heilkraut": { "sound": "kraut-legt-sich", "node": "hotspot:hotspot-kessel", "gain": 0.9 },
+    "sud-perlt": { "sound": "sud-perlt", "node": "hotspot:hotspot-kessel", "gain": 0.6 },
+    "sud-wallt": { "sound": "sud-wallt", "node": "hotspot:hotspot-kessel", "gain": 0.55 },
+    "trank-gelungen": { "sound": "trank-gelungen-a", "node": "hotspot:hotspot-kessel", "gain": 0.8 },
     "stein-fertig": { "sound": "leuchtstein-fertig", "node": "hotspot:hotspot-kessel", "gain": 0.8 },
     "stein-steht": { "sound": "leuchtstein-grund", "node": "hotspot:hotspot-kessel", "gain": 0.4 },
     "blei-trueb": { "sound": "klaerwasser-truebt", "node": "hotspot:hotspot-blei", "gain": 1 },
@@ -227,6 +296,7 @@
   },
   "phases": {
     "klang-kessel": { "rpm": 15, "upSec": 0, "downSec": 0 },
-    "klang-kessel-lang": { "rpm": 12, "upSec": 0, "downSec": 0 }
+    "klang-kessel-lang": { "rpm": 12, "upSec": 0, "downSec": 0 },
+    "klang-zinnloeffel": { "rpm": 18.75, "upSec": 0, "downSec": 0 }
   }
 }

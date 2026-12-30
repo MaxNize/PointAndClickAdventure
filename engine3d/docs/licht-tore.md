@@ -1,6 +1,6 @@
 # Licht an den Toren
 
-Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (Kapitel 1).
+Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (Kapitel 1). In Kapitel 2 ist derselbe Hof [im Frühsommer](#frühsommer-in-kapitel-2) zu sehen.
 
 **Das Tor geht auf wie der Mond:** Das Rad (`tore-rad`) rollt nach links vor ein blindes Rund. Tor und Rad sind beide rund, deshalb wächst das Licht rechts von selbst als Sichel bis zum vollen Kreis. Als Umriss, ganz ohne Texturen, liest man zwei Kreise, eine Sichel und einen kleinen Menschen.
 
@@ -28,7 +28,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Hof am Ende von Semester 1 (
 - **Aller Stein trägt dunklen `putz`,** wie im [Lehrgang](licht-lehrgang.md). Er ist rötlich, und Blau macht Rot nur violett. Silbergrau wird er auf zwei Wegen zugleich: Die Tönung bleibt nahe −1, dort ist er am wenigsten rot (Unterschiede zwischen den Steinen macht `dirt`), und das Licht hat mehr Grün als im Lehrgang (`#a0d2ff`, Dämmerung `#72b0e6`). Kein `wear`: Abgewetzter Putz ist rosa.
 - **Die Laibung ist gemalt** (`reveal` in `masonry.ts`, Material `bild`). Man sieht sie nur bei offenem Tor, also immer im selben Licht. `putz` zeichnete dort im streifenden Licht Flecken wie Tarnfarbe. Nach draußen wird sie heller, links mehr als rechts, an der äußeren Kante liegt ein Saum aus Reif.
 - **Das Gegengewicht ist im Modell winzig,** erst der Clip gibt ihm seine Größe. Das Backen rechnet mit der Ruhelage des Modells. Hing es dort in voller Größe, blieb sein Schatten als schwarzer Fleck am Pfeiler stehen, bei offenem Tor oben, sonst unten.
-- **Die Lampen stehen in Endfarbe,** ohne Rolle. `look.palette` nennt die Farbwelt, in der sie geschrieben sind.
+- **Die Lampen stehen in Endfarbe** für den Winter von Kapitel 1 (`look.palette` ist `albedo-winter`). Dort ist jeder Faktor 1. Ihre Rollen wirken erst in Kapitel 2.
 
 ## Szenen
 
@@ -45,15 +45,15 @@ Die Bilder stehen in `kapitel1/world3d/tore/szenen.json`, der Ablauf in den Sequ
 ## Dinge im Hof
 
 - **Inschrift** (`tore-inschrift`): Die Zeilen sind in den Stein geschnitten, am Grund der Kerben sitzt Reif aus `eisen-matt`. Darüber liegt ein Hauch `leuchten-eisen` (`pivot:tore-inschrift-reif`), er wächst über `glow` mit dem Licht im Tor. Bei geschlossenem Tor ist er aus, und man liest den Satz kaum. Den Wortlaut vergleicht ein Test mit `room.json`.
-- **Laterne** (`tore-laterne`): dieselbe Bauform wie im Lehrgang, 1,28-mal so groß. Unter `laterne-an` liegen die Flamme und hinter den Scheiben leuchtende Eisblumen. Ohne sie wäre die Flamme aus 18 m nur ein Punkt.
-- **Glocke, Laterne und Luke** tragen Eiszapfen aus `glas` (`icicles` in `tore-laterne/bracket.ts`), Glocke und Laterne denselben geschmiedeten Arm (`bracket`). Schnee gehört nicht in diese Assets.
+- **Laterne** (`tore-laterne`): dieselbe Bauform wie im Lehrgang, 1,28-mal so groß. Auf den Scheiben sitzen graue Eisblumen. Brennt sie, leuchten andere dahinter und auf der vorderen Scheibe eine davor (`eisblumen-schein` unter `laterne-an`). Ohne sie wäre die Flamme aus 18 m nur ein Punkt. Gebackenes Licht haben die grauen nicht, denn `winter` schaltet sie.
+- **Glocke, Laterne und Luke** tragen Eiszapfen aus `glas` (`icicles` in `tore-laterne/bracket.ts`), Glocke und Laterne denselben geschmiedeten Arm (`bracket`). Schnee gehört nicht in diese Assets, das Eis liegt je in einem eigenen Teil.
 - **Klickkörper** liegen genau dort, wo die Graukästen lagen (`tore-inschrift/dinge.test.ts`).
 - **Koffer** (`tore-koffer`): baut denselben Koffer wie `koffer`, steht aber unter eigener ID im Raum. In Vitas Händen ist es `tore-koffer-hand` (`scene.give-twice`). Beide sind dunkler und weniger abgewetzt als das Original (`wintry`), denn helles Leder wirkt im blauen Licht lila. Klickkörper und Modell liegen zusammen unter `koffer-da`.
 - **Prellstein** (`tore-poller`): Seine Kette führt zur linken Mauer. Die Schneehaube gehört zu `tore-schnee`.
 
 ## Ferne
 
-- **Alles ist gemalt** (`assets-src/tore-ferne`), für das Auge der Standardkamera. Entfernung entsteht aus Dunst: Am Fuß des Rings ist er am dichtesten, der Hang davor ist klar und dunkler. Die Tannen am Hang geben den Maßstab. Ohne sie sah der Ring aus wie ein Modell.
+- **Alles ist gemalt** (`assets-src/tore-ferne`), für das Auge der Standardkamera, je Jahreszeit in eigenen Farben (`Season` in `tones.ts`). Entfernung entsteht aus Dunst: Am Fuß des Rings ist er am dichtesten, der Hang davor ist klar und dunkler. Die Tannen am Hang geben den Maßstab. Ohne sie sah der Ring aus wie ein Modell.
 - **Der Stein** (`stone.ts`): große Schollen, darin kleinere Abschläge, jeder mit einer eigenen Farbe und scharfer Kante. Schnee liegt nur auf Flächen, die nach oben zeigen. Größe, Lage und Umriss sind abgenommen, nicht ändern.
 - **Die Risse** kommen aus `assets-src/platz-huelle/cracks.ts`, dieselben Linien wie auf dem Vorplatz. Wer sie ändert, ändert beide Bilder.
 - **Der Ring** (`arcade.ts`) ist rechts gebrochen. Schnee liegt nur auf Krone und Gesimsen.
@@ -82,6 +82,29 @@ Fallender Schnee steht in `effekte.json` ([Schneefall](vertrag/effekte.md#schnee
 - **Die Haube auf der Luke** (`roof.ts`) ist ein Stück, ungleich dick, und hängt über die Traufe.
 - **Die Tönung ist niedrig,** denn Schnee darf dem Stein draußen den Höhepunkt nicht nehmen. Bei geschlossenem Tor ahnt man ihn nur.
 - **Auf dem Rad** liegt Schnee, solange das Tor zu ist. Beim ersten Ruck bricht er ab (Clip `rieseln`, Zeiten aus `roll.ts`). Er hängt in `tor.json` an `tore.offen` oder `tore.fort`: Nach dem Abschied rollt das Rad zurück, und der Schnee darf nicht wieder darauf liegen.
+
+## Frühsommer in Kapitel 2
+
+In s4w19 ist es Tag und Frühsommer. Derselbe Raum, dasselbe gebackene Licht, umgestellt über Signale, Rollen und Fassungen:
+
+- **Zwei Signale** aus `tor.json` setzt `kapitel2/world3d/tore/effekte.json` unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale) neu: `winter` zeigt Schnee, Eis und Reif, `noch-nacht` den Nachthimmel. Beide sind ab Kapitel 2 aus.
+- **Neues Weiß gehört unter ein Teil,** das `winter` schaltet, sonst bleibt es im Sommer liegen. `src/world/toreSchnee.test.ts` nennt alle.
+- **Gebacken ist davon nichts:** `wasser-schnee`, `glas` und `bild` lässt das Backen aus. Ein geschaltetes Teil aus anderem Material verliert dagegen sein gebackenes Licht, so wie die Eisblumen der Laterne.
+- **Rollen der Lampen:** `sonne` für das Licht durchs Tor, seine Abpraller und den Saum der Figuren, `himmel` für `himmel` und `daemmerung`, `lampe` für die Laterne.
+- **Zwei Fassungen** haben Ferne (`part:ferne`) und Laibung (`part:laibung`): Silber und Gelb, dieselben Formen in anderen Farben. Das Signal `fassungen` hält sie immer an, der Vertrag verlangt das für [Fassungen](vertrag/farbwelten.md#aussicht-und-buntglas).
+- **Die Inschrift** hat ohne Reif nur ihre Kerben. Am Tag liest man sie auch so.
+
+### Grün
+
+`tore-gruen` ist eine [Beigabe](vertrag/schicht.md#beigaben) von Kapitel 2: Efeu, Gras, Moos und eine Linde hinter der Mauer. Kapitel 1 lädt es nicht, das gebackene Licht bleibt gültig.
+
+- **Alles ist gemalt** (`bild`) und nimmt kein Licht vom Raum an. Deshalb darf es größer sein, als eine Beigabe sonst sein sollte. Die Helligkeit am Ort rechnet `light.ts` aus.
+- **Zwei Lagen:** `part:gruen` steht immer da und ist so dunkel wie der Hof bei geschlossenem Tor. `part:gruen-licht` sind helle Blätter knapp davor, sie blenden mit dem offenen Tor in 7,5 s ein. Ohne sie leuchtete der Efeu, wenn das Tor zugeht.
+- **Orte stehen in `plan.ts`:** Polster (`PATCHES`) und Ranken (`TENDRILS`). An der Torwand ist Efeu höchstens 17 cm dick, davor rollt das Rad. Frei bleiben Klickziele, Gegengewicht und Gasse. `src/world/toreGruen.test.ts` wacht darüber.
+- **Lieber wenige große Blätter:** Eines ist aus der Standardkamera rund 15 Bildpunkte lang. Schmaleres flimmert. Nichts bewegt sich.
+- **Büschel statt Tapete:** Helle Blätter stehen in Gruppen (`clump`), dazwischen bleiben dunkle Mulden.
+- **Moos bleibt unter den Steinen.** Höher läse es sich als grüne Pfütze.
+- **Die Ranken im Torbogen werfen Schatten** in den Lichtfleck. Weil `bild` keinen wirft, hängen dunkle Zwillinge dahinter (`shades`).
 
 ## Klang
 

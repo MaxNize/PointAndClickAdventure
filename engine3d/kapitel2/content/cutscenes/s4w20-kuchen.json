@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w20-kuchen",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.w20.geburtstag" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Du schaust die ganze Zeit zur Schublade.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Nur etwas von zu Hause." },
+    {
+      "type": "say",
+      "text": "Dann lasse ich euch zwei allein. Ich hole Kuchen. Viel Kuchen.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "walkTo", "x": 144, "y": 120, "character": "regina-aurum-zimmerpartnerin" },
+    { "type": "setFlag", "flag": "k2.w20.allein" },
+    { "type": "wait", "ms": 600 }
+  ]
+}

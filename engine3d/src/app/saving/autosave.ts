@@ -7,7 +7,7 @@ import { atRest, toSavedState } from "@engine/core/save/saveState.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import type { RuntimeHost } from "../runtimeHost.ts";
 import type { SaveRecord } from "./record.ts";
-import type { Slots } from "./slots.ts";
+import type { KeepAs, Slots } from "./slots.ts";
 
 /** So oft schreibt es höchstens (s), nach einer Störung seltener */
 export const EVERY = 1, RETRY = 10;
@@ -20,6 +20,7 @@ export type Autosave = {
   readonly view: AutosaveView;
   /** Hat dieses Spiel schon etwas gesichert? */ readonly wrote: boolean;
   /** Ist der letzte Versuch gescheitert? Dann fehlt etwas, auch wenn gerade keine Ruhe ist. */ readonly failed: boolean;
+  /** Hat dieses Spiel den Stand in `auto` selbst geschrieben oder fortgesetzt? Sonst gehört er einem anderen. */ readonly owns: boolean;
   subscribe(listener: () => void): () => void;
   /** Erst nach `runtime.start()`: Im Titel und in der Eröffnung ruht der Kern auch, sein Zustand ist dort aber noch kein Spiel. */
   arm(): void;
@@ -34,8 +35,9 @@ type Deps = {
   slots: Pick<Slots, "save" | "read">;
   /** Packt den Zustand in die Hülle */
   wrap(state: SavedState): SaveRecord;
-  /** Stand, mit dem das Spiel beginnt. `continues`: Er liegt genau so in `auto`. Sonst geht der dortige zuerst nach `vorher`. */
-  from?: { state: SavedState; continues: boolean } | undefined;
+  /** Stand, mit dem das Spiel beginnt. `continues`: Er liegt genau so in `auto`. Sonst geht der dortige zuerst nach `vorher`.
+   *  `opens`: Es ist der Anfang eines Kapitels, sein `onEnter` läuft jetzt. */
+  from?: { state: SavedState; continues: boolean; opens?: boolean } | undefined;
 };
 
 /** Alles außer dem Standort */
@@ -48,7 +50,7 @@ const deedsOf = (state: SavedState) => worldOf({ ...state, flags: state.flags.fi
 export function createAutosave({ host: { runtime, onCommand }, slots, wrap, from }: Deps): Autosave {
   const { state, events } = runtime, listeners = new Set<() => void>();
   let view: AutosaveView = { saved: 0 }, armed = false, changed = false, wait = 0, told = false, wrote = false, broken = false;
-  let last = from?.state, continues = from?.continues ?? false;
+  let last = from?.state, continues = from?.continues ?? false, opens = from?.opens ?? false;
   /** Ersetzt das Spiel einen anderen Stand, wartet es damit, bis der Spieler etwas tut. Eine erste Szene läuft von selbst, wegklicken zählt nicht. */
   let idle = !continues && slots.read("auto") !== undefined;
   onCommand(({ type }, { ok }) => { if (armed && ok && type !== "skip") idle = false; });
@@ -68,17 +70,24 @@ export function createAutosave({ host: { runtime, onCommand }, slots, wrap, from
     console.warn(`${error.code}: ${error.message}`);
     show({ ...view, problem: error });
   }
+  /** Wohin der bisherige Stand geht. `raum` hält nach einem Kapitelanfang noch das Ende des Kapitels davor, bis zum nächsten Raumwechsel. */
+  function keepAs(now: SavedState): KeepAs | undefined {
+    if (!continues) return "vorher";
+    return !opens && last && last.room !== now.room ? "raum" : undefined;
+  }
   function write() {
     const now = toSavedState(state), before = last;
     changed = broken = false;
-    if (before && JSON.stringify(now) === JSON.stringify(before)) return;
+    // Nach einem Kapitelanfang auf jeden Fall: Bliebe `opens` stehen, liefe `onEnter` beim nächsten Mal noch einmal.
+    if (before && !opens && JSON.stringify(now) === JSON.stringify(before)) return;
     // Einen Stand, den das Laden ablehnen würde, gibt es nicht: Er ersetzte einen guten.
     const wrong = checkSavedState(runtime.content, now);
     if (wrong) { broken = true; console.warn(`${wrong.code}: Dieser Stand wird nicht gesichert: ${wrong.message}`); return; }
-    const error = slots.save(wrap(now), !continues ? "vorher" : before && before.room !== now.room ? "raum" : undefined);
+    const error = slots.save(wrap(now), keepAs(now));
     if (error) { failed(error); return; }
     last = now;
     continues = wrote = true;
+    opens = false;
     wait = EVERY;
     if (!before || deedsOf(before) !== deedsOf(now)) show({ saved: view.saved + 1 });
   }
@@ -86,8 +95,9 @@ export function createAutosave({ host: { runtime, onCommand }, slots, wrap, from
     get view() { return view; },
     get wrote() { return wrote; },
     get failed() { return broken; },
+    get owns() { return continues; },
     subscribe(listener) { listeners.add(listener); return () => void listeners.delete(listener); },
-    arm() { armed = true; },
+    arm() { armed = true; changed ||= opens; },
     update(dtSec) {
       if (!armed) return;
       wait -= dtSec;

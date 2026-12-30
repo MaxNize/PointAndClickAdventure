@@ -9,6 +9,7 @@
     { "type": "say", "text": "Ich weiß es einfach. Nur nicht, woher." },
     { "type": "clearFlag", "flag": "k2.r03.sanare-weg" },
     { "type": "startCutscene", "cutscene": "r03-ordo-geht" },
+    { "type": "startCutscene", "cutscene": "zeit-s3w4-morgen" },
     {
       "type": "say",
       "text": "Wort für Wort. Du hast sie nicht einmal aufgeschlagen.",

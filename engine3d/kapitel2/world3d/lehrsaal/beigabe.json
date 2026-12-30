@@ -132,5 +132,26 @@
     "hotspot-ecke-ofen": { "node": "hotspot:hotspot-ecke-ofen" },
     "hotspot-ecke-tafel": { "node": "hotspot:hotspot-ecke-tafel" },
     "hotspot-ecke-vorn": { "node": "hotspot:hotspot-ecke-vorn" }
+  },
+  "parts": {
+    "r01-spur-schatten": { "drives": [{ "do": "show", "node": "part:schatten-am-pult" }] },
+    "r01-ding-schatten": { "drives": [{ "do": "show", "node": "part:waage-am-pult" }] },
+    "r01-spur-staub": { "drives": [{ "do": "show", "node": "part:staub-im-regal" }] },
+    "r01-ding-staub": { "drives": [{ "do": "show", "node": "part:moerser-im-regal" }] },
+    "r01-spur-ticken": { "drives": [{ "do": "show", "node": "part:ticken-flaschen" }] },
+    "r01-ding-ticken": { "drives": [{ "do": "show", "node": "part:taschenuhr" }] },
+    "r01-spur-falsch": {
+      "drives": [
+        { "do": "show", "node": "part:staub-fensterbank" },
+        { "do": "show", "node": "part:staub-bank" }
+      ]
+    },
+    "r01-ecken": {
+      "drives": [
+        { "do": "show", "node": "part:ecke-ofen" },
+        { "do": "show", "node": "part:ecke-tafel" },
+        { "do": "show", "node": "part:ecke-vorn" }
+      ]
+    }
   }
 }

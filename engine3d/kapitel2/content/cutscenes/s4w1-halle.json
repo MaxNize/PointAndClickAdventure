@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w1-halle",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.halle.betreten" },
+    { "type": "wait", "ms": 500 },
+    { "type": "say", "text": "Regina bleibt stehen, bevor sie da ist." },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Er steht so gerade.", "speaker": "regina-aurum-zimmerpartnerin" },
+    {
+      "type": "say",
+      "text": "Sie haben sogar den Tintenfleck am Ärmel nachgemacht.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Wer macht denn einen Fleck nach?", "speaker": "vita" },
+    { "type": "say", "text": "Jemand, der genau hingesehen hat.", "speaker": "regina-aurum-zimmerpartnerin" }
+  ]
+}

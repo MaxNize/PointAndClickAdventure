@@ -64,7 +64,7 @@ test("FA-E-34: Warm sind nur Lampen und Kerzen, alles vom Fenster ist blauer als
   const red = (hex: string) => parseInt(hex.slice(1, 3), 16), blue = (hex: string) => parseInt(hex.slice(5, 7), 16);
   const warm = Object.entries(lights).filter(([, l]) => red(l.color) > blue(l.color)).map(([n]) => n);
   assert.deepEqual(warm.filter((n) => !/^(schein-|balken-|kuchen|figuren-lampen)/.test(n)), []);
-  assert.deepEqual(Object.keys(lights).filter((n) => /^(fenster|himmel|dach|saum-fenster)/.test(n) && warm.includes(n)), []);
+  assert.deepEqual(Object.keys(lights).filter((n) => /^(fenster|himmel|dach|saum-)/.test(n) && warm.includes(n)), []);
   assert.equal(warm.filter((n) => n.startsWith("schein-")).length, LAMPS.length);
 });
 
@@ -74,4 +74,12 @@ test("FA-E-40: Der Koffer steht offen oder zu auf der Tafel, nie beides, und am 
   for (const id of ["koffer-offen", "koffer-zu"]) { assert.deepEqual(moved[id]!.drives, [{ do: "show", node: `part:${id}` }]); assert.ok(nodes.includes(`part:${id}`)); }
   const shown = (flags: string[]) => Object.keys(moved).filter((id) => on(parts[id]!.visibleIf, flags));
   assert.deepEqual([[], ["k1.r07.geloest", "rettung.salus"], [FEST], [FEST, "k1.r07.geloest", "rettung.salus"]].map(shown), [["koffer-offen"], ["koffer-zu"], [], []]);
+});
+
+test("FA-E-40: Am Fest hat jede Figur zwei kühle Lichtkanten, vom Fenster und von hinten rechts, davor nur die vom Fenster", () => {
+  const seams = Object.entries(lights as Record<string, Light & { figures?: boolean }>).filter(([n]) => n.startsWith("saum-")), [cx, , cz] = lights["saum-fenster"]!.target!;
+  assert.deepEqual(seams.map(([n, { figures }]) => [n, figures]), [["saum-fenster", true], ["saum-rechts", true]]);
+  const { position } = lights["saum-rechts"]!;
+  assert.ok(position![0] > cx + 3 && position![2] < cz, "kommt nicht von hinten rechts");
+  for (const flags of STATES) assert.equal(running(flags).some((d) => d.light === "saum-rechts"), flags.includes(FEST), flags.join(", "));
 });

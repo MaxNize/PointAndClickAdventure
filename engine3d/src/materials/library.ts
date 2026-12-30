@@ -55,6 +55,9 @@ const isFill = (light: Light) => (light as DirectionalLight).isDirectionalLight 
 /** So viel Glanz gibt altes Glas zurück. Ganz spiegelte die streifende Sonne auf der Frontscheibe als greller Strich durch das Bild. */
 const OLD_GLINT = 0.1;
 const quiet = (name: MaterialName, m: NodeMaterial): void => { if (name === "glas-alt") Object.assign(m, { ignores: isFill, lampAnswer: (color: V3) => color.mul(OLD_GLINT) as V3 }); };
+/** Glut leuchtet selbst und fängt keinen Schatten. Die Sonne spiegelte sich darin durch Wand und Kessel hindurch als weißer Fleck, deshalb antwortet sie Lampen kaum. */
+const EMBER_GLINT = 0.04;
+const ember = (name: MaterialName, m: NodeMaterial): void => { if (name === "leuchten-glut") Object.assign(m, { lampAnswer: (color: V3) => color.mul(EMBER_GLINT) as V3 }); };
 
 /** Werfen und fangen keinen Schatten. */
 const SHADOWLESS = /^(glas|leuchten|schnitt|wasser|himmel|bild)/;
@@ -123,6 +126,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
     if (look.both) m.side = DoubleSide;
     if (look.opacity) { m.transparent = true; m.opacityNode = look.opacity; m.side = DoubleSide; m.depthWrite = false; m.forceSinglePass = true; }
     if (look.glass) { refract(m as RoomMaterial, look.glass, name.startsWith("glas")); quiet(name, m); }
+    ember(name, m);
     const mask = mirrorMask(name, { rough: m.roughnessNode as F, metal: (m.metalnessNode as F | null) ?? (float(0) as F), oil: look.mirror, wear: s.wear });
     if (mask) m.mrtNode = mrt({ normal: vec4(packNormalToRGB(normalView), mask) });
     if (lights) m.lightsNode = lights;

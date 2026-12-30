@@ -5,8 +5,6 @@ import type { Hand } from "./motion.ts";
 
 /** Wie beim Drehen der Kamera (freeLook.ts): Darunter ist es ein Klick. */
 const DRAG_PX = 7;
-/** Greifen darf man auch knapp daneben (m), rund 60 Bildpunkte in der Spielvorgabe */
-const NEAR = 0.016;
 export type HandDeps = {
   canvas: HTMLElement; layout(): Layout | undefined; /** Hält Maus und Tasten vom Raum fern, auch solange der Leim läuft */ open(): boolean; /** Man darf greifen */ live(): boolean; /** Punkt auf der Unterlage unter der Maus */ point(x: number, y: number): Spot | undefined; close(): void;
   /** Panel mit den Knöpfen: Dort gelten Klick und Eingabe wie immer. */ panel: HTMLElement;
@@ -22,9 +20,9 @@ export function createGrip(layout: () => Layout | undefined) {
   const grip = {
     hand,
     /** Alles schon einmal gemacht? `turns`: Es gibt etwas zu drehen */ known: (turns = true) => done.laid && (done.turned || !turns),
-    under([x, z]: Spot): string | undefined {
+    under(spot: Spot): string | undefined {
       const on = layout();
-      return on?.ids.map((id) => { const [a, b] = on.restOf(id); return { id, d: Math.hypot(x - a, z - b) - on.longOf(id) / 2 }; }).filter((o) => o.d < NEAR).sort((a, b) => a.d - b.d)[0]?.id;
+      return on?.ids.map((id) => ({ id, d: on.missOf(id, spot) })).filter((o) => o.d < 0).sort((a, b) => a.d - b.d)[0]?.id;
     },
     take(id: string, from?: Spot) {
       const at = layout()!.restOf(id), [x, z] = from ?? at;
@@ -34,13 +32,14 @@ export function createGrip(layout: () => Layout | undefined) {
     put() { const id = hand.held; if (id) { layout()!.drop(id, hand.at); done.laid = true; } delete hand.held; return id; },
     /** Lässt los, das Stück kehrt zurück */ drop() { delete hand.held; },
     turn(by: 1 | -1) { const id = hand.held ?? hand.hover ?? hand.focus; if (id) { layout()!.turn(id, by); done.turned = true; } },
-    lead([x, z]: Spot) { const [w, d] = layout()!.half; hand.direct = true; hand.at = [limit(x + grab[0], w + 0.025), limit(z + grab[1], d + 0.025)]; },
+    lead([x, z]: Spot) { if (!hand.held) return; const [w, d] = layout()!.roomOf(hand.held); hand.direct = true; hand.at = [limit(x + grab[0], w + 0.025), limit(z + grab[1], d + 0.025)]; },
     /** Mit Pfeilen: über die Plätze hinauf und hinab, zur Seite auf die freie Fläche */
     steer(dx: number, dz: number) {
-      const on = layout()!, slots = on.slots(), now = slots.findIndex((s) => s.id === on.slotAt(hand.at)), [x, z] = hand.at;
+      if (!hand.held) return;
+      const on = layout()!, aside = on.asideOf(hand.held), slots = on.slots(), now = slots.findIndex((s) => s.id === on.slotAt(hand.at)), [x, z] = hand.at;
       hand.direct = false;
-      if (dx) hand.at = Math.abs(x) > 0.05 && Math.sign(x) !== dx ? [0, z] : [0.14 * dx, z];
-      else if (now < 0) hand.at = [x, limit(z + dz * 0.06, on.half[1])];
+      if (dx) hand.at = Math.abs(x) > on.reach && Math.sign(x) !== dx ? [0, z] : [aside * dx, z];
+      else if (now < 0) hand.at = [x, limit(z + dz * 0.06, on.roomOf(hand.held)[1])];
       else hand.at = [0, slots[Math.max(0, Math.min(slots.length - 1, now + dz))]!.z];
     },
     release() { delete hand.held; hand.hover = hand.focus = undefined; },
