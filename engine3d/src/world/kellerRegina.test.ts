@@ -1,4 +1,4 @@
-// Reginas Platz im Kellerflügel: Nach jeder Kreuzung steht sie neben Vita, nie in ihr und nie vor ihrem Gesicht. Gerechnet aus den Daten, ohne Grafik.
+// Reginas Platz im Kellerflügel: Nach jeder Kreuzung steht sie neben Vita, nie in ihr und nie vor ihrem Gesicht. Gerechnet aus den Daten, ohne Grafik. Dazu Vitas Ankunft in den Ansichten von Kapitel 2 und 3.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PerspectiveCamera, Vector3 } from "three/webgpu";
@@ -44,9 +44,19 @@ test("FA-E-83: Im Kellerflügel steht niemand im anderen, weder bei der Ankunft 
 });
 
 /** Ansichten, in denen der Bildrand Vita bei der Ankunft anschneidet */
-const cropped = (views: Record<string, RoomCamera>) => Object.keys(WAYS).filter((name) => { const { x, metre } = seen(views[name]!, arrival); return Math.abs(x) + BODY * metre > 0.95; });
+const cropped = (views: Record<string, RoomCamera>, names = Object.keys(WAYS)) => names.filter((name) => { const { x, metre } = seen(views[name]!, arrival); return Math.abs(x) + BODY * metre > 0.95; });
 
 test("FA-E-83: Nach jeder Kreuzung im Kellerflügel steht Vita ganz im Bild, der Rand schneidet sie nicht an", () => {
   assert.deepEqual(cropped(cameras), []);
   assert.deepEqual(cropped({ ...cameras, "k-3": { ...cameras["k-3"]!, target: [4.1, 1.45, 0] }, "k-4": { ...cameras["k-4"]!, target: [4.5, 0.8, 0] } }), ["k-3", "k-4"], "die alten Ansichten fielen nicht auf");
+});
+
+const night = loadGame(GAMES.kapitel3!), nightViews = night.worlds.get("kellerfluegel")!.cameras, NIGHT = ["k3-1", "k3-2", "k3-3", "k3-e2"];
+
+test("FA-E-86: Auch auf dem Nachtweg steht Vita bei der Ankunft im Kellerflügel ganz im Bild, und kein Gang rutscht hinaus", () => {
+  assert.deepEqual(Object.keys(nightViews).filter((name) => name.startsWith("k3-")).sort(), [...NIGHT].sort(), "eine Ansicht fehlt hier");
+  assert.deepEqual(cropped(nightViews, NIGHT), []);
+  for (const name of NIGHT) for (const way of MOUTHS) assert.ok(Math.abs(seen(nightViews[name]!, goal(way)).x) < 0.8, `${name}: ${way} am Rand`);
+  const old: Record<string, RoomCamera> = { ...nightViews, "k3-1": { ...nightViews["k3-1"]!, position: [7.1, 2.4, 10.2], target: [4.2, 0.9, 0] }, "k3-e2": { ...nightViews["k3-e2"]!, target: [4.6, 0.9, 1] } };
+  assert.deepEqual(cropped(old, NIGHT), ["k3-1", "k3-e2"], "die alten Ansichten fielen nicht auf");
 });
