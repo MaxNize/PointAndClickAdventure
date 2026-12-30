@@ -67,6 +67,6 @@ export default defineAsset({
   build(kit) {
     kit.ambient(false);
     const a = wing(kit), b = tower(kit), cover = kit.mesh(kit.merge(...a.white, ...b.white), "bild", { castShadow: false });
-    return kit.group(kit.mesh(own(kit.merge(...[...a.dark, ...b.dark].map((g) => kit.paint(kit.refine(g, 0.6), { tone: -1, dirt: 0.5 })))), "putz", { castShadow: false }), kit.mesh(kit.merge(...b.lit), "leuchten-kupfer", { castShadow: false }), cover);
+    return kit.group(kit.mesh(own(kit.merge(...[...a.dark, ...b.dark].map((g) => kit.paint(kit.refine(g, 0.6), { tone: -1, dirt: 0.5 })))), "putz", { castShadow: false }), kit.mesh(kit.merge(...b.lit), "leuchten-kupfer", { castShadow: false }), kit.part("dach-schnee", cover));
   },
 });

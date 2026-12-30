@@ -97,9 +97,11 @@ export function coping(kit: Kit): BufferGeometry[] {
 /**
  * Laibung des Tors: Bogensteine in drei Reihen, auf Lücke gesetzt. Man sieht sie nur, wenn das Tor offen ist, dann steht sie immer im selben
  * Morgenlicht. Deshalb ist sie gemalt (`bild`): Im streifenden Licht zeichnete `putz` Flecken wie Tarnmuster. Hell ist sie zur Schwelle draußen
- * hin, vor allem links, denn das Licht kommt von rechts. Dort liegt Reif.
+ * hin, vor allem links, denn das Licht kommt von rechts. Dort liegt im Winter Reif.
+ * `tones`: Grund, im Licht, an der Schwelle, in den Fugen
  */
-export function reveal(kit: Kit): BufferGeometry[] {
+export const REVEALS = { winter: ["#212a42", "#5a6f94", "#aebfe2", "#121a2a"], sommer: ["#363036", "#8c7458", "#e2c48c", "#1e1a1e"] } as const;
+export function reveal(kit: Kit, tones: (typeof REVEALS)[keyof typeof REVEALS]): BufferGeometry[] {
   const roll = kit.rng("laibung"), { deep, around: n, rows } = REVEAL, front = -0.06, long = (GATE.deep + front) / rows, clamp = (v: number) => Math.min(1, Math.max(0, v));
   /** Wie weit draußen, 0 bis 1, und wie sehr dem Licht zugewandt */
   const out = (z: number) => clamp(-z / GATE.deep), sun = (x: number, y: number) => clamp(0.45 - 0.45 * ((x - AXIS) / GATE.r) - 0.2 * ((y - GATE.y) / GATE.r));
@@ -108,11 +110,11 @@ export function reveal(kit: Kit): BufferGeometry[] {
     if (GATE.y + GATE.r * Math.max(Math.sin(a), Math.sin(b)) < -0.1) return [];
     const g = kit.place(kit.extrude([...around(AXIS, GATE.r + deep + 0.02, a, b, 4), ...around(AXIS, GATE.r + 0.004 * roll(), b, a, 4)], { depth: long - 0.01, bevel: 0.009, segments: 2, rim: 0 }), { at: [0, 0, -GATE.deep + row * long + 0.005] });
     const fine = kit.refine(g, 0.15), grain = ([x, y, z]: readonly number[]) => kit.noise(x! * 14, y! * 14, z! * 14) - 0.5;
-    kit.paintColor(fine, "#212a42");
-    kit.paintColor(fine, "#5a6f94", { where: (p) => clamp((0.1 + own1 + 0.75 * out(p[2])) * (0.45 + 0.75 * sun(p[0], p[1])) + 0.18 * grain(p)) });
-    kit.paintColor(fine, "#aebfe2", { where: (p) => clamp(1.25 * out(p[2]) ** 5 * (0.35 + 0.8 * sun(p[0], p[1])) + 0.1 * grain(p)) });
+    kit.paintColor(fine, tones[0]);
+    kit.paintColor(fine, tones[1], { where: (p) => clamp((0.1 + own1 + 0.75 * out(p[2])) * (0.45 + 0.75 * sun(p[0], p[1])) + 0.18 * grain(p)) });
+    kit.paintColor(fine, tones[2], { where: (p) => clamp(1.25 * out(p[2]) ** 5 * (0.35 + 0.8 * sun(p[0], p[1])) + 0.1 * grain(p)) });
     // In den Fugen bleibt es dunkel.
-    return [own(kit.paintColor(fine, "#121a2a", { where: (p) => (Math.hypot(p[0] - AXIS, p[1] - GATE.y) > GATE.r + 0.014 ? 0.85 : 0) }))];
+    return [own(kit.paintColor(fine, tones[3], { where: (p) => (Math.hypot(p[0] - AXIS, p[1] - GATE.y) > GATE.r + 0.014 ? 0.85 : 0) }))];
   }).flat()).flat();
 }
 

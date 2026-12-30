@@ -66,8 +66,8 @@ export default defineAsset({
     kit.ambient({ distance: 0.1, ground: false, wall: false, growth: 0.1 });
     return kit.group(
       kit.mesh(own(kit.merge(stone(kit), ...frame(kit))), "putz"), kit.mesh(clamps(kit), "gusseisen"),
-      kit.mesh(own(kit.merge(frost(kit), crescent(kit, -1), crescent(kit, 1))), "eisen-matt", { castShadow: false }),
-      kit.pivot("tore-inschrift-reif", [0, 0, 0], kit.mesh(shimmer(kit), "leuchten-eisen", { castShadow: false })),
+      kit.mesh(own(kit.merge(crescent(kit, -1), crescent(kit, 1))), "eisen-matt", { castShadow: false }),
+      kit.part("inschrift-reif", kit.mesh(frost(kit), "eisen-matt", { castShadow: false }), kit.pivot("tore-inschrift-reif", [0, 0, 0], kit.mesh(shimmer(kit), "leuchten-eisen", { castShadow: false }))),
       kit.hotspot("hotspot-inschrift", kit.place(kit.bevelBox(3.6, 0.42, 0.12, { bevel: 0 }), { at: [0, Y, 0.06] })),
     );
   },
