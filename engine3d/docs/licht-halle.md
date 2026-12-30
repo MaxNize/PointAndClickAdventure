@@ -43,6 +43,7 @@ Die Halle bekommt dort weder eigene Lampen noch gebackenes Licht. Kapitel 3 scha
 
 - **Unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale)** stehen `tag`, `abend`, `nacht` und `nacht-luft`, dazu `abend-flammen` und `klang-abend` mit der Bedingung von `abend` und `klang-nacht` mit der von `nacht`. Wer eines ändert, ändert alle. `schwellenglut` folgt einem Flag, `sockellampe` hat dieselbe Bedingung wie das Raumteil `k3-lampe`: ohne Lampe kein Schein.
 - **Unter `inheritedParts`** steht die Kellertür. Sie ist offen, wenn der Klicktext es sagt oder ein Mitschüler sie geöffnet hat, sonst zu. Den Spalt gibt es nicht mehr.
+- **Zweiter Sockel** (`halle-sockel`): Er ist geschaltet und deshalb nicht gebacken, sein Schatten fehlt im Boden. Links und rechts steht er mit dunklen Lagern auf, den Schmutzrand am Fuß trägt das Modell selbst. Vorn in der Mitte bleibt ein Spalt, sein dunkler Boden gehört zum Modell.
 
 ## Klang
 
