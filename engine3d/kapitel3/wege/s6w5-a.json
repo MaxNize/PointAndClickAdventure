@@ -33,5 +33,5 @@
     { "do": "choose", "option": "alles" },
     { "do": "choose", "option": "a" }
   ],
-  "expect": { "flags": ["k3.wahl.a", "k3.platz.a"], "without": ["k3.wahl.b", "k3.platz.b"], "ended": true }
+  "expect": { "flags": ["k3.wahl.a", "k3.platz.a", "k3.platz.a2", "k3.platz.a3"], "without": ["k3.wahl.b", "k3.platz.b"], "ended": true }
 }
