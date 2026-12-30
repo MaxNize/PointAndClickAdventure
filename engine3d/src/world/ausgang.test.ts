@@ -1,5 +1,5 @@
 // Der Ausgang (Raum `rampe`) in der echten Regie, ohne Browser und Modelle (FA-E-86): Welcher Weg auch immer zur Lösung führt, danach schaut
-// das Bild von draußen zurück, und von dort geht es gleich weiter. Die Szene hängt nur an `k3-r03-draussen`, gestartet wird sie aus drei anderen Sequenzen.
+// das Bild von draußen zurück, und von dort geht es gleich weiter. Die Szene hängt nur an `k3-r03-draussen`, `k3-r03-hinaus` startet sie aus drei anderen Sequenzen.
 // Die beiden Gespräche laufen in Sequenzen, dort gelten nur Ansichten aus szenen.json (FA-E-37).
 import assert from "node:assert/strict";
 import fs from "node:fs";

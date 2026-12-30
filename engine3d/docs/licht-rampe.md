@@ -34,7 +34,7 @@ Beide Wechsel liegen in einem Schnitt, niemand sieht den Flügel springen.
 
 ## Das Bild von draußen
 
-Nach der Lösung schneidet das Bild nach draußen und schaut zurück. Die Einstellung steht in `szenen.json` an `k3-r03-draussen` und gilt auch, wenn eine andere Szene diese startet. Die Sequenz endet mit dem Wechsel in die Druckerei, die Blende beginnt auf dem Bild von draußen. `k3-r03-blick` zeigt dasselbe Bild noch einmal, wenn man das offene Tor ansieht. Das geht nur noch in Spielständen, die nach der Lösung drinnen stehen; dort führt auch der Klick aufs Tor weiter.
+Nach der Lösung schneidet das Bild nach draußen und schaut zurück. Die Einstellung steht in `szenen.json` an `k3-r03-draussen` und gilt auch, wenn eine andere Szene diese startet. Gestartet wird sie immer über `k3-r03-hinaus`. Diese Sequenz wechselt gleich danach in die Druckerei, die Blende beginnt auf dem Bild von draußen. `k3-r03-blick` zeigt dasselbe Bild noch einmal, wenn man das offene Tor ansieht. Das geht nur noch in Spielständen, die nach der Lösung drinnen stehen; dort führt auch der Klick aufs Tor weiter.
 
 - **Licht:** Die Marke `aussen` beider Szenen schaltet `torschein` an und `fackelschein` aus. So steht die Spielfigur als Umriss im warmen Tor.
 - **Fassade:** `assets-src/rampe-aussen`, Maße in `rampe-huelle/plan.ts`. Sie füllt das Bild auch in 21:9, deshalb gibt es keinen Himmel. Genau ein Fenster ist hell.

@@ -34,7 +34,6 @@
           ]
         }
       ]
-    },
-    { "type": "if", "cond": { "flag": "k3.w4.nacht" }, "then": [{ "type": "changeRoom", "room": "druckerei", "spawn": "start" }] }
+    }
   ]
 }

@@ -99,6 +99,6 @@
     { "type": "clearFlag", "flag": "k3.r03.alle" },
     { "type": "clearFlag", "flag": "k3.r03.schwarz" },
     { "type": "wait", "ms": 500 },
-    { "type": "startCutscene", "cutscene": "k3-r03-draussen" }
+    { "type": "startCutscene", "cutscene": "k3-r03-hinaus" }
   ]
 }
