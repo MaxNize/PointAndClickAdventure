@@ -17,8 +17,8 @@ const times = (a: Rgb, b: Rgb) => a.map((v, i) => v * b[i]!) as unknown as Rgb;
 /** Lampe mal Faktor von Kapitel 2, linear */
 const shown = (home: string, color: string, role: Role): Rgb => times(linearOf(color), factorOf(yellow, palettes.get(home)!, role));
 
-/** Diese Woche hat eine eigene Abstufung der Farbwelt: Abend */
-const SHADES: Record<string, string> = { "zeit.s4w6": "citrinitas-abend" };
+/** Zwei Wochen haben eine eigene Abstufung der Farbwelt: Schnee und Abend */
+const SHADES: Record<string, string> = { "zeit.s3w17": "citrinitas-winter", "zeit.s4w6": "citrinitas-abend" };
 
 test("FA-E-55: In Kapitel 2 gilt überall Citrinitas oder ihre Abstufung der Woche, auch mit den Zeitflags, die von Kapitel 1 übrig sind, in Kapitel 1 nie", () => {
   assert.deepEqual(issues, []);

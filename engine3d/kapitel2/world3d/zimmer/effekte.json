@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "schnee-fenster-1": {
+      "effect": "snow",
+      "node": "emit:staub",
+      "rate": 12,
+      "area": [[560, -460], [1040, -70]],
+      "top": 3.2,
+      "bottom": 0.8,
+      "wind": [0.1, 0]
+    },
+    "schnee-fenster-2": {
+      "effect": "snow",
+      "node": "emit:staub",
+      "rate": 12,
+      "area": [[560, -460], [1040, -70]],
+      "top": 3.2,
+      "bottom": 0.8,
+      "wind": [0.14, 0]
+    },
+    "schnee-fenster-3": {
+      "effect": "snow",
+      "node": "emit:staub",
+      "rate": 12,
+      "area": [[560, -460], [1040, -70]],
+      "top": 3.2,
+      "bottom": 0.8,
+      "wind": [0.07, 0]
+    }
+  },
+  "signals": {
+    "schnee-fenster": {
+      "when": { "flag": "zeit.s3w17" },
+      "drives": [
+        { "do": "emit", "emitter": "schnee-fenster-1" },
+        { "do": "emit", "emitter": "schnee-fenster-2" },
+        { "do": "emit", "emitter": "schnee-fenster-3" }
+      ]
+    }
+  }
+}
