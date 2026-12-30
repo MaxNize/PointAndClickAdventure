@@ -6,7 +6,7 @@ Modul: Agile Software Engineering und Softwaretechnik. Diese Vorgaben gelten fü
 
 | Liefergegenstand | Vorgabe | Stand |
 |---|---|---|
-| Funktionale Anforderungen | mind. 15 | 140 (93 Engine, 16 Gegenstände, 31 Entwicklungsmodus) |
+| Funktionale Anforderungen | mind. 15 | 141 (94 Engine, 16 Gegenstände, 31 Entwicklungsmodus) |
 | Nicht-funktionale Anforderungen | mind. 5, gegliedert nach Akzeptanz, Verlässlichkeit, Effizienz, Wartbarkeit, messbar | 24 |
 | Projektsteckbrief | Name, Ausgangssituation, Ziel (1–3 Sätze), Zielgruppe und Nutzerrollen, Abgrenzung, Tech-Stack (vorläufig), Entscheidungsbegründung | offen |
 
