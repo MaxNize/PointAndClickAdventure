@@ -1,11 +1,11 @@
-// Schattenbilder eines Epilogs in der 3D-Fassung (FA-E-79), im Browser: `node e2e/epilog.mjs [--out <ordner>]`. Auf der Bühne wird der
+// Schattenbilder eines Epilogs in der 3D-Fassung (FA-E-79), im Browser: `node e2e/epilog.mjs [--out <ordner>] [--backend webgl]`. Auf der Bühne wird der
 // Scheinwerfer geöffnet: Die Kamera fährt ruhig zur Wand, ein Klick geht ein Bild weiter, gehalten endet die Folge, danach läuft die
 // Liste weiter.
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { launch, parseArgs, startServer } from "../tools/lib/browser.mjs";
 
-const { out } = parseArgs(process.argv.slice(2), { out: "wert" });
+const { out, backend = "webgpu" } = parseArgs(process.argv.slice(2), { out: "wert", backend: "wert" });
 if (out) writeFileSync(path.join(out, "pid.txt"), String(process.pid));
 const server = await startServer(), browser = await launch(), wrong = [];
 const limit = setTimeout(async () => { console.log("ROT Zeitgrenze 170 s"); await browser.close(); process.exit(1); }, 170_000);
@@ -30,7 +30,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } }), box = page.getByTestId("epilog");
   page.on("pageerror", (e) => wrong.push(`Ausnahme: ${String(e).slice(0, 300)}`));
   page.on("console", (m) => { if (m.type() === "error") console.log("Konsole:", m.text().slice(0, 300)); });
-  await page.goto(`${server.base}index.html?gfx=output:1080p,upscale:native&room=buehne&flags=foyer.intro-gesehen,buehne.besucht,buehne.scheinwerfer-an`);
+  await page.goto(`${server.base}index.html?backend=${backend}&gfx=output:1080p,upscale:native&room=buehne&flags=foyer.intro-gesehen,buehne.besucht,buehne.scheinwerfer-an`);
   await page.waitForFunction(() => window.__spiel && !window.__spiel.state().held && !window.__spiel.game.ctx.host.runtime.busy, undefined, { timeout: 100_000 });
   const shot = async (name) => { if (out) await page.screenshot({ path: path.join(out, `${name}.png`) }); };
   const epilog = () => page.evaluate(() => window.__spiel.game.ctx.host.runtime.state.epilog?.step);
