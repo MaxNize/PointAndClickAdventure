@@ -177,7 +177,7 @@
     },
     "hotspot-eimer": {
       "name": "Eimer",
-      "walkTo": { "x": 1640, "y": 330 },
+      "walkTo": { "x": 1930, "y": 240 },
       "facing": "left",
       "visibleIf": {
         "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "k3.r03.s1.frei" } }]
@@ -256,10 +256,10 @@
     },
     {
       "character": "dominae-feroces-klassenclown",
-      "x": 1720,
-      "y": 540,
+      "x": 1670,
+      "y": 550,
       "facing": "right",
-      "walkTo": { "x": 1840, "y": 520 },
+      "walkTo": { "x": 1790, "y": 520 },
       "visibleIf": { "all": [{ "flag": "board.k3-weg.at.dominae.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -292,10 +292,10 @@
     },
     {
       "character": "placere-mel-schleimer",
-      "x": 1720,
-      "y": 540,
+      "x": 1670,
+      "y": 550,
       "facing": "right",
-      "walkTo": { "x": 1840, "y": 520 },
+      "walkTo": { "x": 1790, "y": 520 },
       "visibleIf": { "all": [{ "flag": "board.k3-weg.at.placere.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -328,10 +328,10 @@
     },
     {
       "character": "plus-argentum-schulbully",
-      "x": 1720,
-      "y": 540,
+      "x": 1670,
+      "y": 550,
       "facing": "right",
-      "walkTo": { "x": 1840, "y": 520 },
+      "walkTo": { "x": 1790, "y": 520 },
       "visibleIf": { "all": [{ "flag": "board.k3-weg.at.plus.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
@@ -364,10 +364,10 @@
     },
     {
       "character": "dominae-feroces-klassenclown",
-      "x": 1720,
-      "y": 540,
+      "x": 1670,
+      "y": 550,
       "facing": "right",
-      "walkTo": { "x": 1840, "y": 520 },
+      "walkTo": { "x": 1790, "y": 520 },
       "visibleIf": { "all": [{ "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "rettung.dominae" } }] },
       "verbs": {
         "look": [{ "type": "say", "text": "Er hält Stille so gut aus. Der echte konnte das keine Minute." }],
