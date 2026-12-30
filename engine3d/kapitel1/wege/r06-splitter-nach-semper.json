@@ -56,9 +56,8 @@
     { "do": "craft", "recipe": "heiltrank" },
     { "do": "interact", "target": "hotspot-kessel", "verb": "use" },
     { "do": "choose", "option": "nicht-jetzt" },
-    { "do": "choose", "option": "klein" },
-    { "do": "useItem", "item": "heiltrank", "target": "hotspot-kessel" },
-    { "do": "useItem", "item": "pilze", "target": "hotspot-kessel" },
+    { "do": "timing" },
+    { "do": "leaveTiming" },
     { "do": "useItem", "item": "splitter", "target": "cautus-corium-verletzter-schueler" }
   ],
   "expect": {

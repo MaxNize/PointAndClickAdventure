@@ -92,7 +92,7 @@ const sound: Feature = (ctx) => {
   window.addEventListener("keydown", onKey, true);
   document.addEventListener("visibilitychange", onVisible);
 
-  const timings = createTimingCalls(timingSource(runtime), (name) => { const r = active(); strike(r, cueFor(r.cues, name)); });
+  const timings = createTimingCalls(timingSource(runtime), (name) => { const r = active(); strike(r, cueFor(r.cues, name)); }, () => ctx.host.clock);
   const offs = [
     deviceLoss.subscribe(onVisible),
     // Nach „Neues Spiel“ geht der Titel ohne Klick auf, wenn der Browser den Ton erlaubt (app/saving/soundAllowed.ts).
