@@ -1,12 +1,13 @@
 // Spielfigur vor dem Start wechseln, ohne Browser und mit den grauen Körpern: Wer `view("player")` hält, merkt nichts davon.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PerspectiveCamera, Scene } from "three/webgpu";
+import { PerspectiveCamera, Scene, Vector3 } from "three/webgpu";
 import { createEventBus } from "@engine/core/runtime/events.ts";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { createActors } from "./actors.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { SceneEvents } from "./context.ts";
+import { wrapAngle, yawTo } from "./follow.ts";
 import type { NightLook } from "./nightLook.ts";
 import { createStage } from "./stage.ts";
 import { body, spec } from "./testFigure.ts";
@@ -79,4 +80,51 @@ test("FA-E-35: Nach dem Wechsel der Spielfigur spiegelt der Boden den Verzug des
   assert.notEqual(second[0], first[0]);
   choose("lio");
   assert.equal(actors.lagging()[0], first[0]);
+});
+
+/** Lio in der Rotunde, schaut nach vorn. `facing(point)`: wie weit sein Körper an der Richtung zu diesem Punkt vorbeizeigt (rad) */
+function looking(t: Parameters<typeof game>[0]) {
+  const g = game(t), root = g.actors.view("player")!.root;
+  const turn = (target: string, afar?: boolean) => { g.actors.faceTarget(target, afar); pass(); };
+  const pass = () => { for (let i = 0; i < 180; i++) g.actors.update(1 / 60); };
+  const away = (yaw: number) => Math.abs(wrapAngle(root.rotation.y - yaw));
+  const nodeOf = (target: string) => { const { lookAt, node } = g.stage.active.world.hotspots[target]!; return (lookAt && g.stage.active.node(lookAt)) || g.stage.active.node(node); };
+  const names = Object.keys(g.stage.active.world.hotspots).filter(nodeOf);
+  const to = (target: string) => { const at = nodeOf(target)!.getWorldPosition(new Vector3()); return yawTo(at.x - root.position.x, at.z - root.position.z); };
+  const face = (facing: string) => { g.host.runtime.runEffects([{ type: "face", facing: facing as "back" }]); pass(); };
+  pass();
+  return { ...g, names, root, turn, face, away, to };
+}
+const DEGREE = Math.PI / 180;
+
+test("FA-E-89: Aus der Ferne dreht sich der ganze Körper zum Ding, auch in ihrem Rücken, sonst höchstens 50°", (t) => {
+  const g = looking(t), { names } = g;
+  g.face("front");
+  const start = g.root.rotation.y;
+  const behind = names.find((name) => g.away(g.to(name)) > 100 * DEGREE)!;
+  assert.ok(behind, "ein Ding im Rücken");
+  g.turn(behind);
+  assert.ok(Math.abs(g.away(start) - 50 * DEGREE) < DEGREE, `${g.away(start) / DEGREE}° statt 50°`);
+  g.turn(behind, true);
+  assert.ok(g.away(g.to(behind)) < 5 * DEGREE, `${g.away(g.to(behind)) / DEGREE}° daneben`);
+});
+
+test("FA-E-89: Nach dem Ansehen aus der Ferne gilt wieder jede Blickrichtung aus dem Inhalt", (t) => {
+  const g = looking(t), { names } = g;
+  for (const facing of ["back", "left", "right", "front"] as const) {
+    g.turn(names[0]!, true);
+    g.face(facing);
+    assert.ok(g.away(g.stage.plan("foyer").frame.yawOf(facing)) < DEGREE, facing);
+  }
+});
+
+test("FA-E-89: Wer aus der Ferne angesehen wird, blickt nicht zurück", (t) => {
+  const g = looking(t), calls: string[] = [];
+  g.host.runtime.setFlag("siegel.werkstatt");
+  const vita = g.actors.view("figur-vita", "foyer") as unknown as { lookAt(v: Vector3): void }, before = vita.lookAt;
+  vita.lookAt = (v) => { calls.push("blick"); before(v); };
+  g.actors.faceTarget("vita", true);
+  assert.deepEqual(calls, []);
+  g.actors.faceTarget("vita");
+  assert.deepEqual(calls, ["blick"]);
 });
