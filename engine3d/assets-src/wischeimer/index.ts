@@ -12,7 +12,7 @@ import type { Kit } from "../kit/types.ts";
 /** Stiel von der Wasserfläche bis über die Fensterbank (raumlokal z 0,30 bei 0,93 m) */
 export const POLE: readonly [V3, V3] = [[-0.03, 0.12, 0.05], [0.12, 1.5, -0.245]];
 
-function pail(kit: Kit): Goods {
+export function pail(kit: Kit): Goods {
   const profile: [number, number][] = [[0, 0.018], [0.1, 0.018], [0.103, 0], [0.108, 0], [0.108, 0.02], [0.122, 0.13], [0.126, 0.133], [0.126, 0.142], [0.124, 0.146], [0.142, 0.27], [0.148, 0.273], [0.148, 0.281], [0.142, 0.283], [0.138, 0.278], [0.118, 0.13], [0, 0.128]];
   const body = kit.deform(kit.refine(kit.lathe(profile, { segments: 44, bevel: 0 }), 0.05), (p) => { const dent = Math.exp(-(((p.x - 0.12) / 0.05) ** 2) - ((p.y - 0.09) / 0.045) ** 2 - ((p.z - 0.06) / 0.06) ** 2); p.x -= 0.012 * dent; p.z -= 0.006 * dent; });
   const ears = [-1, 1].map((s) => kit.place(kit.bevelBox(0.012, 0.05, 0.036, { bevel: 0.003, segments: 1, rim: 0 }), { at: [s * 0.146, 0.262, 0] }));
@@ -23,7 +23,7 @@ function pail(kit: Kit): Goods {
 }
 
 /** Lappen als Tuch in Falten, über den Rand gehängt oder liegend */
-function rag(kit: Kit, wide: number, points: readonly [y: number, z: number][], seed: number, { fold = 0.004, out = 0.016 } = {}): BufferGeometry {
+export function rag(kit: Kit, wide: number, points: readonly [y: number, z: number][], seed: number, { fold = 0.004, out = 0.016 } = {}): BufferGeometry {
   const sheet = kit.refine(kit.extrude([...points.map(([y, z]): [number, number] => [z, y]), ...[...points].reverse().map(([y, z]): [number, number] => [z + 0.003, y + 0.004])], { depth: wide, bevel: 0, rim: 0 }), 0.009);
   const g = kit.place(sheet, { at: [wide / 2, 0, 0], rotate: [0, -90, 0] });
   return kit.deform(g, (p) => { // Falten laufen quer zum Hang, am Saum werden sie weiter
