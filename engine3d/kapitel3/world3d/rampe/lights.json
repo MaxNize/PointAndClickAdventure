@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "look": {
+    "palette": "vorlage",
+    "ambient": {
+      "sky": "#927cc8",
+      "ground": "#5a4a72",
+      "intensity": 0.32
+    },
+    "baked": {
+      "ambient": {
+        "sky": "#927cc8",
+        "ground": "#5a4a72",
+        "intensity": 0.4
+      },
+      "open": 0.12,
+      "reach": 2.4,
+      "bounceTint": 0.3,
+      "bounceGain": 1.6
+    },
+    "environment": {
+      "from": [
+        3.5,
+        1.6,
+        3
+      ],
+      "intensity": 0.35
+    },
+    "picture": {
+      "exposure": 1,
+      "bloom": 0.26,
+      "godrays": 0,
+      "haze": "#f0e0e0",
+      "vignette": 0.42,
+      "occlusion": 0.9
+    }
+  },
+  "lights": {
+    "fackel": { "type": "spot", "role": "lampe", "position": [1, 2.05, 0.42], "target": [4.6, 0.5, 2.6], "angle": 78, "soft": 0.6, "color": "#ffa050", "intensity": 60, "range": 13, "decay": 1.3, "shadow": "static", "layer": "fackel", "flicker": {"hz": 1.1, "depth": 0.05} },
+    "fackelschein": { "type": "point", "role": "lampe", "position": [1, 1.9, 0.5], "color": "#ff8a3c", "intensity": 5, "range": 3.2, "decay": 1.5, "bake": "none", "flicker": {"hz": 1.1, "depth": 0.08} },
+    "ruhe": { "type": "point", "role": "schatten", "position": [2.6, 2.5, 6.6], "color": "#927cc8", "intensity": 14, "range": 12, "bake": "full", "layer": "ruhe" },
+    "gang": { "type": "point", "role": "schatten", "position": [6.48, 1.75, -0.75], "color": "#927cc8", "intensity": 5, "range": 2.4, "bake": "full", "layer": "ruhe" },
+    "aussenluft": { "type": "sun", "role": "nacht", "position": [-14, 11, -9], "target": [5, 0, -1], "color": "#a8b4ec", "intensity": 3, "bake": "full", "layer": "aussenluft" },
+    "torschein": { "type": "point", "role": "lampe", "position": [4.9, 1.7, 0.5], "color": "#ffb060", "intensity": 9, "range": 2.6, "decay": 1.4, "bake": "none" },
+    "stein-blendet": { "type": "spot", "position": [2.75, 1.35, 3.35], "target": [5.6, 1.4, 1.6], "angle": 58, "soft": 0.7, "color": "#6dffb0", "intensity": 34, "range": 10, "decay": 1.2, "shadow": "dynamic", "bake": "none" },
+    "saum-fackel": { "type": "sun", "role": "lampe", "position": [-3, 4, -3], "target": [3.5, 1.1, 2.5], "color": "#ffb070", "intensity": 5, "figures": true },
+    "saum-kuehl": { "type": "sun", "role": "nacht", "position": [11, 5, -4], "target": [4, 1.1, 2.5], "color": "#a8b4ec", "intensity": 1.4, "figures": true },
+    "figurenschein": { "type": "sun", "role": "schatten", "position": [2, 4, 12], "target": [3.5, 1.1, 2.5], "color": "#a89cd0", "intensity": 0.45, "figures": true }
+  }
+}
