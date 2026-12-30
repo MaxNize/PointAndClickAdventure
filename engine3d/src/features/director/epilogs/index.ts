@@ -30,9 +30,9 @@ const secFor = (from: Shot, to: Shot) => MathUtils.clamp(from.position.distanceT
  * Kamera zur Wand und zurück: aus dem freien Spiel eine ruhige Fahrt, aus einem Gespräch oder einer Szene ein Schnitt. Startet ein Epilog
  * gleich den nächsten an einer anderen Wand, fährt sie weiter. Ist sie noch unterwegs, schneidet sie, sonst hielte sie mitten in der Fahrt.
  */
-export function createRide(desk: Desk) {
+export function createRide(desk: Desk, /** Läuft gerade ein Gespräch oder eine Szene? Beide haben nicht immer eine eigene Kamera. */ told: () => boolean = () => false) {
   let claim: Claim | undefined, back = 0, at: { epilog: string; shot: Shot } | undefined;
-  const cuts = () => calmMotion() || (claim ? !claim.arrived : desk.owner !== undefined);
+  const cuts = () => calmMotion() || (claim ? !claim.arrived : told() || desk.owner !== undefined);
   return {
     begin(epilog: string, shot: Shot) {
       if (at?.epilog === epilog) return;
@@ -50,7 +50,7 @@ export function createRide(desk: Desk) {
 }
 
 export function createEpilogs({ host: { runtime }, stage }: Pick<SceneContext, "host" | "stage">, desk: Desk): SceneCamera {
-  const { state } = runtime, hung = new Set<Hung>(), ride = createRide(desk);
+  const { state } = runtime, hung = new Set<Hung>(), ride = createRide(desk, () => state.dialog !== undefined || state.cutscenes.length > 0);
   /** Nach `endGame` bleibt das letzte Bild unter dem Ende stehen. */
   let last: { id: string; figures: readonly Shadow[] } | undefined;
   const now = () => {
