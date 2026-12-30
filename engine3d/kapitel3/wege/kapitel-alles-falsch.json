@@ -102,7 +102,6 @@
     { "do": "choose", "option": "welt" },
     { "do": "exit", "target": "hotspot-tor" },
     { "do": "choose", "option": "ernte" },
-    { "do": "exit", "target": "hotspot-tor" },
     { "do": "interact", "target": "assentior-atramentum", "verb": "talk" },
     { "do": "interact", "target": "hotspot-brief", "verb": "use" },
     { "do": "choose", "option": "b" },
