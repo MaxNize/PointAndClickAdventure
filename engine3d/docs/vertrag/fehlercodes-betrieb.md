@@ -35,7 +35,7 @@ Alle Regeln mit Beispiel: [aufloesung.md](aufloesung.md).
 | `dissolve.twice` | Zwei Einträge lösen dasselbe auf, oder ein Ziel liegt im anderen |
 | `dissolve.still-there` | Die Figur ist ganz weg, hat aber in `room.json` einen Platz, der dann noch gelten kann |
 | `dissolve.conflict` | Das Ziel blendet schon aus (`fade`) oder steht in `covers` |
-| `dissolve.inherited` | Eine Schicht löst ein Modell oder einen Knoten aus einem Raum des Spiels darunter auf. Der gebackene Schatten bliebe stehen |
+| `dissolve.inherited` | Eine Schicht löst ein Modell oder einen Knoten aus einem Raum des Spiels darunter auf oder nennt es unter `leaves`. Der gebackene Schatten passte nicht dazu |
 
 ## Gerüst
 

@@ -1,5 +1,5 @@
 // Eine Schicht löst nichts auf, was ein Spiel darunter in den Raum gestellt hat (FA-E-91): Dessen Licht ist samt Schatten gebacken, der
-// Schatten bliebe stehen. Figuren sind nie gebacken, und was die Schicht selbst als Beigabe mitbringt, auch nicht.
+// Schatten bliebe stehen. Dasselbe gilt für `leaves`: Dessen Schatten läge schon vorher da. Figuren sind nie gebacken, und was die Schicht selbst als Beigabe mitbringt, auch nicht.
 import { EXTRA } from "./extraChecks.ts";
 import { dissolve } from "./dissolveSchema.ts";
 import type { Issue } from "./issues.ts";
@@ -19,10 +19,14 @@ export function inheritedDissolves(own: Files, files: Files, nodes: AssetNodes):
     if (room === undefined || `world3d/${room}/base.json` in own) return [];
     const extra = assetsOf(own[`world3d/${room}/${EXTRA}`]), below = assetsOf(files[`world3d/${room}/base.json`]).filter((id) => !extra.includes(id));
     const has = (ids: readonly string[], node: string) => ids.some((id) => nodes.get(id)?.includes(node));
+    const foreign: Record<"asset" | "node" | "leaves", (id: string) => boolean> = { asset: (id) => below.includes(id), node: (id) => has(below, id) && !has(extra, id), leaves: (id) => below.includes(id) };
     return entries.flatMap(([name, entry]): Issue[] => {
-      const { data } = dissolve.safeParse(entry), inherited = data?.asset !== undefined ? below.includes(data.asset) : data?.node !== undefined && has(below, data.node) && !has(extra, data.node);
-      if (!data || !inherited) return []; // Ziele, die es nicht gibt, meldet `dissolve.target-missing`
-      return [{ level: "error", code: "dissolve.inherited", file, path: `dissolves.${name}.${data.asset === undefined ? "node" : "asset"}`, message: `„${data.asset ?? data.node}“ gehört dem Raum des Spiels darunter, sein Schatten ist gebacken und bliebe stehen. Lös nur Figuren auf und was die Schicht selbst in ${EXTRA} hineinstellt` }];
+      const { data } = dissolve.safeParse(entry); // Ziele, die es nicht gibt, meldet `dissolve.target-missing`
+      return (["asset", "node", "leaves"] as const).flatMap((key): Issue[] => {
+        const id = data?.[key];
+        if (id === undefined || !foreign[key](id)) return [];
+        return [{ level: "error", code: "dissolve.inherited", file, path: `dissolves.${name}.${key}`, message: `„${id}“ gehört dem Raum des Spiels darunter, sein Schatten ist gebacken und ${key === "leaves" ? "läge schon vorher da" : "bliebe stehen"}. Lös nur Figuren auf und was die Schicht selbst in ${EXTRA} hineinstellt` }];
+      });
     });
   });
 }

@@ -82,7 +82,7 @@ Modelle und Knoten unter `dissolves`, auch die aus `leaves`, werden [nicht mitge
 
 - Kommt ein Ziel dazu oder fällt eins weg, meldet die Prüfung `light.stale`: Der Raum braucht neues Licht.
 - `sec`, `to`, `from` und `share` kannst du ändern, ohne neu zu backen. Von Einträgen mit `actor` zählt nur `leaves`, Figuren sind nicht gebacken.
-- Eine [Schicht](schicht.md) darf in einem Raum des Spiels darunter nur Figuren auflösen und Modelle, die sie selbst in `beigabe.json` hineinstellt. Alles andere ist dort mitgebacken, sein Schatten bliebe stehen (`dissolve.inherited`).
+- Eine [Schicht](schicht.md) darf in einem Raum des Spiels darunter nur Figuren auflösen und Modelle, die sie selbst in `beigabe.json` hineinstellt. Alles andere ist dort mitgebacken, sein Schatten bliebe stehen (`dissolve.inherited`). Auch `leaves` nennt dort nur ein eigenes Modell.
 
 ## Regeln
 
@@ -95,7 +95,7 @@ Modelle und Knoten unter `dissolves`, auch die aus `leaves`, werden [nicht mitge
 | Je Ziel ein Eintrag. Ziele liegen nicht ineinander: kein Teil eines Modells, das selbst ein Ziel ist, und kein Knoten unter einem anderen Ziel | `dissolve.twice` |
 | Eine Figur, die ganz weg ist, hat keinen Platz mehr, der dann noch gelten kann | `dissolve.still-there` |
 | Das Ziel blendet nicht aus (`fade`) und steht nicht in `covers` | `dissolve.conflict` |
-| In einer Schicht: Modell oder Knoten kommt nicht aus dem Spiel darunter | `dissolve.inherited` |
+| In einer Schicht: Modell, Knoten und `leaves` kommen nicht aus dem Spiel darunter | `dissolve.inherited` |
 | `when` eines Signals, das auflöst, fragt nie `szene.<id>` oder eine Marke, auch nicht in `all`, `any` und `not` | `room3d.invalid` |
 | Der Eintrag, den ein Antrieb nennt, steht unter `dissolves` | `room3d.ref-missing` |
 
