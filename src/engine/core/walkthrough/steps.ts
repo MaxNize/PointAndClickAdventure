@@ -14,7 +14,7 @@ type StepFields = Record<string, unknown>;
 
 /**
  * `do` → Befehl. Wie in ablauf.md: `interact`, `exit`, `useItem`, `combine`, `choose`, `walkTo`, `craft`, dazu
- * `inspect`, `read`, `skip` und am Brett (FA-E-68) `place`, `turnPiece`, `confirmBoard`, `closeBoard`, im Zeitspiel (FA-E-85) `calmTiming`, je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
+ * `inspect`, `read`, `skip` und am Brett (FA-E-68) `place`, `turnPiece`, `confirmBoard`, `closeBoard`, im Zeitspiel `calmTiming` (FA-E-85) und `leaveTiming` (FA-E-66), je 1:1 der gleichnamige Befehl. Fehlende Felder lehnt der Kern ab.
  */
 const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   interact: (s) => ({ type: "interact", target: s.target, verb: s.verb }),
@@ -31,13 +31,14 @@ const COMMANDS: Record<string, (s: StepFields) => unknown> = {
   confirmBoard: () => ({ type: "confirmBoard" }),
   closeBoard: () => ({ type: "closeBoard" }),
   calmTiming: () => ({ type: "calmTiming" }),
+  leaveTiming: () => ({ type: "leaveTiming" }),
   skip: () => ({ type: "skip" }),
 };
 
 /**
  * Befehl → Schritt, die Umkehrung von `COMMANDS`. Befehlstypen ohne Eintrag (z. B. `save`, `load`) haben keinen
  * Schritt: Der Rekorder zeichnet sie nicht auf. `turnPage` und `closeBook` gehören dazu, der Abspieler schließt ein Buch selbst (settle.ts).
- * Ein Brett schließt er nie: Weglegen ist ein Schritt. `hit`, `call` und `recueTiming` stecken im Schritt `timing` (recordTiming.ts). Neue Spielbefehle bekommen hier und in `COMMANDS` einen Eintrag.
+ * Ein Brett schließt er nie: Weglegen ist ein Schritt. `hit`, `call`, `flame`, `drop` und `recueTiming` stecken im Schritt `timing` (recordTiming.ts). Neue Spielbefehle bekommen hier und in `COMMANDS` einen Eintrag.
  */
 const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => WalkthroughStep } = {
   interact: (c) => ({ do: "interact", target: c.target, verb: c.verb }),
@@ -54,6 +55,7 @@ const STEPS: { [K in Command["type"]]?: (c: Extract<Command, { type: K }>) => Wa
   confirmBoard: () => ({ do: "confirmBoard" }),
   closeBoard: () => ({ do: "closeBoard" }),
   calmTiming: () => ({ do: "calmTiming" }),
+  leaveTiming: () => ({ do: "leaveTiming" }),
   skip: () => ({ do: "skip" }),
 };
 
@@ -81,7 +83,7 @@ export type TimingResult = { ok: true; plan: TimingPlan } | { ok: false; message
 const TIMING = "timing";
 const isCount = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 99;
 
-/** Plan eines Schritts `timing` (FA-E-63, FA-E-64), bei jedem anderen `do` undefined. Auch er ist kein Befehl: playTiming.ts spielt das offene Zeitspiel. */
+/** Plan eines Schritts `timing` (FA-E-63, FA-E-64, FA-E-66), bei jedem anderen `do` undefined. Auch er ist kein Befehl: playTiming.ts spielt das offene Zeitspiel. */
 export function timingOf(step: unknown): TimingResult | undefined {
   const { do: kind, boil = [], rounds } = (step ?? {}) as StepFields;
   if (kind !== TIMING) return undefined;

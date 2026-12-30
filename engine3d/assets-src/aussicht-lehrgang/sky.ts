@@ -5,7 +5,8 @@ import type { Kit } from "../kit/types.ts";
 import { MOON, NOON } from "../lehrgang-huelle/measures.ts";
 import type { Panorama } from "./project.ts";
 
-export type Hour = "herbst" | "regen" | "abend" | "schnee" | "schneeabend" | "fruehling" | "sommernacht";
+/** `schwefel` und `schwefelbluete`: Herbst und Frühling in Kapitel 2, unter gelbem Himmel */
+export type Hour = "schwefel" | "schwefelbluete" | "herbst" | "regen" | "abend" | "schnee" | "schneeabend" | "fruehling" | "sommernacht";
 type Look = {
   /** Grad über dem Horizont → Farbe */ stops: readonly (readonly [number, number])[];
   cloud: number; lit: number; glow: number; wide: number; strong: number; /** Licht am Himmel: Sonne oder Mond */ at: V2;
@@ -17,8 +18,16 @@ const EVENING: Look = {
   cloud: 0x1e2648, lit: 0x9cb0e4, glow: 0xc0d0f8, wide: 0.13, strong: 0.6, at: [-7, 17],
   wall: 0x181e3c, roof: 0x10142c, haze: 0x3e4a78, rim: 0x8ca0dc, ground: 0x202848, lamp: 0xffb958, on: 0.5, snow: false, moon: 1.25,
 };
+/** Kapitel 2: Schwefelgelb am Himmel, Dächer und Schatten aus Schiefer */
+const SULPHUR: Look = {
+  stops: [[-10, 0xfff0c8], [0, 0xffecbe], [7, 0xfbdc9c], [16, 0xf0c680], [30, 0xd4a86e], [48, 0xa88c66], [70, 0x82766c]],
+  cloud: 0xb4965e, lit: 0xfff6d6, glow: 0xfffae2, wide: 0.055, strong: 0.9, at: [0, NOON.herbst],
+  wall: 0x6a5c58, roof: 0x4a4452, haze: 0xecca90, rim: 0xf8e8b8, ground: 0x74664e, lamp: 0xffe0a0, on: 0.08, snow: false,
+};
 /** Farbwelt von Kapitel 1, je Jahreszeit eine Nuance: Silber vom Himmel, Schatten blauviolett, warm nur die Lampen in den Fenstern. */
 export const LOOK: Record<Hour, Look> = {
+  schwefel: SULPHUR,
+  schwefelbluete: { ...SULPHUR, lit: 0xfffae6, wide: 0.07, strong: 0.75, at: [0, NOON.fruehling], haze: 0xf2d6a0, ground: 0x8a8458, on: 0.06 },
   herbst: {
     stops: [[-10, 0xe6eef6], [0, 0xe8f0f8], [7, 0xd8e4f0], [16, 0xc2d2e4], [30, 0xa2b6d0], [48, 0x8498ba], [70, 0x6c80a8]],
     cloud: 0x98a8c4, lit: 0xffffff, glow: 0xffffff, wide: 0.055, strong: 0.9, at: [0, NOON.herbst],

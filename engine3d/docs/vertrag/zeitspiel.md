@@ -58,5 +58,5 @@ Einmalige Klänge stehen als Zuruf in `sounds.json`: `<zeitspiel>-hit`, `-miss`,
 | Unter jedem Knoten liegt ein Netz, und neben der Haut eines mit dem Material aus `paddleMaterial`. Das meldet erst der Browser, und es erscheint die schlichte Ansicht | `room3d.timing-node` |
 | `timings` steht nur in `szenen.json` | `room3d.scenes-only` |
 | Das Zeitspiel gibt es | `room3d.timing-unknown` |
-| Runden, Blasen und Art passen zum Zeitspiel | `room3d.timing-rounds` |
+| Runden, Blasen und Art passen zum Zeitspiel. Für das Brauen (`heat`, FA-E-66) gibt es noch kein Bild, ein Eintrag dafür wird gemeldet | `room3d.timing-rounds` |
 | Jeder Fehler des Zeitspiels steht unter `acts` | `room3d.timing-act` |

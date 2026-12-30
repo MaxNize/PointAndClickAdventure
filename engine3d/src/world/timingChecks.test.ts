@@ -15,6 +15,8 @@ const PLAIN = { schemaVersion: 1, id: "spiel", foam: 3, calm: "ruhig", boiled: [
 const RULES = {
   beat: timing.parse({ ...PLAIN, kind: "beat", windowMs: 300, easy: { after: 2, pace: 0.7, windowMs: 400 }, rounds: [{ slotMs: 1000, slots: "-x", listen: 1, times: 1, calm: "start" }] }),
   call: timing.parse({ ...PLAIN, kind: "call", deadlineMs: 4000, stayMs: 1000, againMs: 3000, easy: { after: 2, deadlineMs: 7000 }, calls: [{ id: "halt", text: "Halt!" }], rounds: [{ act: "schief", call: "halt", leadMs: 3000, showMs: 150, calm: "start" }] }),
+  heat: timing.parse({ schemaVersion: 1, id: "spiel", kind: "heat", foam: 3, boiled: [], solved: [], max: 1, start: { heat: 0.1, flame: 1 }, tauMs: 5000, backMs: 900, flames: [0.05, 0.3, 1.4], tray: [{ item: "mehl" }],
+    easy: { after: 2, wider: 0.05, pace: 0.7, sway: 0.5 }, calm: { flames: [0.1, 0.34, 0.9], tauMs: 350 }, rounds: [{ item: "mehl", from: 0.24, to: 0.5, holdMs: 0 }] }),
 };
 function codes(view: object, rules?: Timing): string[] {
   const { timings } = parse(view).data!, room = { id: "stube", timings, cameras: { nah: {} }, phases: { takt: {} }, emitters: { dampf: {} }, motions: { blase: { type: "cycle", phase: "takt" }, fremd: { type: "cycle", phase: "pumpe" }, rad: { type: "spin" } } };
@@ -48,6 +50,10 @@ test("FA-E-63, FA-E-64: Kennt der Kern die Zeitspiele, müssen Runden, Blasen un
   assert.deepEqual(codes(CALL, RULES.beat), ["room3d.timing-rounds timings.spiel.rounds"]);
   assert.deepEqual(codes(BEAT, RULES.call), ["room3d.timing-rounds timings.spiel.rounds"]);
   assert.deepEqual(codes({ ...CALL, acts: { krumm: { turnSec: 1 } } }, RULES.call), ["room3d.timing-act timings.spiel.acts"]);
+});
+
+test("FA-E-66: Ein Eintrag für ein Brauspiel wird gemeldet, solange es dafür kein Bild gibt", () => {
+  for (const view of [BEAT, CALL]) assert.deepEqual(codes(view, RULES.heat), ["room3d.timing-rounds timings.spiel"]);
 });
 
 test("FA-E-63: Das Schema hält Verschiebung, Art und Datei fest", () => {

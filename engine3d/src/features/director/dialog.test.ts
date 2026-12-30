@@ -31,8 +31,8 @@ const speakersOf = (dialog: string) => {
   return [...found];
 };
 
-/** Ruhige Fassungen der Zeitspiele, die jemand an einem Ding beginnt (FA-E-85). Ohne Gegenüber bleibt die Ansicht des Raums stehen. */
-const calmTalks = () => [...worlds.keys()].flatMap((id) => effectsIn(content.rooms.get(id)!.def.hotspots, content)).flatMap((e) => (e.type === "startTiming" ? [content.timings.get(e.timing)!.def.calm] : []));
+/** Ruhige Fassungen der Zeitspiele, die jemand an einem Ding beginnt (FA-E-85). Beim Brauen gibt es keine als Gespräch. Ohne Gegenüber bleibt die Ansicht des Raums stehen. */
+const calmTalks = () => [...worlds.keys()].flatMap((id) => effectsIn(content.rooms.get(id)!.def.hotspots, content)).flatMap((e) => (e.type === "startTiming" ? [content.timings.get(e.timing)!.def] : [])).flatMap((def) => (def.kind === "heat" ? [] : [def.calm]));
 
 test("FA-E-37, FA-E-85: jeder Dialog gehört zu einem Gespräch in einem Raum oder ist die ruhige Fassung eines Zeitspiels", () => {
   assert.deepEqual([...TALKS.map(({ talk }) => talk.dialog), ...calmTalks()].sort(), [...content.dialogs.keys()].sort());

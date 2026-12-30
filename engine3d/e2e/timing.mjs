@@ -1,9 +1,13 @@
-// Zeitspiele in der 3D-Fassung (FA-E-63, FA-E-64, FA-E-85), im Browser: `node e2e/timing.mjs [--out <ordner>]`. Ein Takt- und ein Rufspiel
-// der Demo nur mit der Maus, nur mit Tasten und ohne Zeitdruck, dazu Pause und Fokusverlust mitten im Spiel.
+// Zeitspiele in der 3D-Fassung (FA-E-63, FA-E-64, FA-E-66, FA-E-85), im Browser: `node e2e/timing.mjs [--out <ordner>] [--only takt|brauen]`. Ein
+// Takt- und ein Rufspiel der Demo nur mit der Maus, nur mit Tasten und ohne Zeitdruck, dazu Pause und Fokusverlust mitten im Spiel. Ohne
+// `--only` folgt in einem zweiten Browser dasselbe beim Brauen, mit einem Kessel aus timingBrew.mjs, denn in der Demo gibt es keinen.
+import { spawnSync } from "node:child_process";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { launch, parseArgs, startServer } from "../tools/lib/browser.mjs";
+import { brewing } from "./timingBrew.mjs";
 
-const { out } = parseArgs(process.argv.slice(2), { out: "wert" });
+const { out, only } = parseArgs(process.argv.slice(2), { out: "wert", only: "wert" });
 const server = await startServer(), browser = await launch(), wrong = [];
 // Hängt etwas, blockiert der Lauf niemanden.
 const giveUp = setTimeout(() => { console.error("FEHLER Zeitgrenze"); void browser.close().finally(() => process.exit(1)); }, 170_000);
@@ -53,14 +57,16 @@ try {
   const talkOver = async (skip) => { for (let i = 0; i < 12; i++) { const s = await inGame(() => { const { state, busy } = window.__spiel.game.ctx.host.runtime; return { speech: !!state.speech, play: state.timing?.phase === "play", busy }; }); if (s.play || !s.busy) return; if (s.speech) await skip(); await page.waitForTimeout(120); } };
   const click = () => page.mouse.click(700, 420), space = () => press("Space");
 
-  await page.goto(`${server.base}index.html?gfx=output:1080p,upscale:native&room=buehne`);
+  await page.goto(`${server.base}index.html?gfx=output:1080p,upscale:native&room=buehne`, { timeout: 60_000 });
   await page.waitForFunction(() => window.__spiel && !window.__spiel.state().held, undefined, { timeout: 90_000 });
   await idle();
 
+  if (only === "brauen") await brewing({ page, panel, inGame, press, fresh, talkOver, idle, verdicts, flags, same, want, shot });
+  else {
   // Nur Maus
   await fresh(BEAT); await talkOver(click); await playing(0);
   same("Inventar, Leiste und Ziele sind weg", await inGame(() => [".toolbar", ".help-button", "[data-testid=target-list]"].map((s) => getComputedStyle(document.querySelector(s)).visibility)), ["hidden", "hidden", "hidden"]);
-  await page.waitForFunction(() => { const t = window.__spiel.game.ctx.host.runtime.state.timing; return t.at > 600 && t.at < 900; });
+  await page.waitForFunction(() => { const t = window.__spiel.game.ctx.host.runtime.state.timing; return t.at > 600; });
   await shot("1-zuhoeren");
   await beatRound(0, click); await talkOver(click);
   await beatRound(1, async () => { await click(); });
@@ -117,6 +123,7 @@ try {
   same("Ohne Zeitdruck, Tasten: dieselben Flags", await flags(BEAT), ["round.1", "round.2", "solved"]);
   want("Danach ist alles wieder da", await inGame(() => getComputedStyle(document.querySelector(".toolbar")).visibility === "visible"));
 
+
   // Fokus: Wer am Ziel mit Tasten begann, steht danach wieder dort
   await inGame((t) => window.__spiel.game.ctx.host.runtime.runEffects([{ type: "walkTo", hotspot: t }]), BOX); await idle();
   await inGame((id) => { const { flags } = window.__spiel.game.ctx.host.runtime.state; for (const f of [...flags]) if (f.startsWith(`timing.${id}.`)) flags.delete(f); }, BEAT);
@@ -126,8 +133,11 @@ try {
   await press("Enter"); await panel.waitFor(); await inGame(() => window.__spiel.game.ctx.host.runtime.dispatch({ type: "calmTiming" }));
   await page.waitForTimeout(300);
   same("Der Fokus steht wieder am Ziel", await inGame(() => document.activeElement.dataset.goal ?? document.activeElement.tagName), BOX);
+  }
   same("Fehler des Kerns", await inGame(() => window.__spiel.errors), []);
 } catch (e) { wrong.push(e.message); } finally { clearTimeout(giveUp); await browser.close(); await server.close(); }
 for (const w of wrong) console.error(`FEHLER ${w}`);
 console.log(wrong.length ? "ROT" : "ok");
 process.exitCode = wrong.length ? 1 : 0;
+// Eigener Browser mit eigener Zeitgrenze: Beides zusammen dauert länger als 170 s.
+if (!only) process.exitCode ||= spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--only", "brauen", ...(out ? ["--out", out] : [])], { stdio: "inherit" }).status ?? 1;

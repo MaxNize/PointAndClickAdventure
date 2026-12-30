@@ -114,7 +114,7 @@ classDiagram
     }
     class Command {
         <<Zod>>
-        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, read, turnPage, closeBook, place, turnPiece, confirmBoard, closeBoard, hit, call, calmTiming, recueTiming, save, load
+        type: walkTo, skip, interact, exit, choose, useItem, combine, inspect, craft, read, turnPage, closeBook, place, turnPiece, confirmBoard, closeBoard, hit, call, flame, drop, leaveTiming, calmTiming, recueTiming, save, load
         point: Point, bei interact target und verb, bei exit target, bei choose option
         useItem item und target, combine a ≠ b, inspect item, craft recipe
     }
@@ -125,13 +125,13 @@ classDiagram
     }
     class InteractionTarget {
         <<type>>
-        id, kind, name, walkTo, facing?, verbs, exit
+        id, kind, name, walkTo, facing?, lookFromAfar?, verbs, exit
         itemEffects?: useItem am Hotspot, give an der Figur
     }
     class CommandContext {
         <<type>>
         content, state, effects: skip
-        busy, approach, runEffects(effects)
+        busy, approach, runEffects(effects), halt()
         saveStore: SaveStore, events
     }
     class Approach {

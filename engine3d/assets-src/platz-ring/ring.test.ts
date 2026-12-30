@@ -19,7 +19,8 @@ async function meshes(asset: { id: string } & Build): Promise<{ part: string; lo
   root.traverse((o) => { const m = o as Mesh; if (m.isMesh) out.push({ part: m.parent!.name, look: (m.material as { name: string }).name, geometry: m.geometry }); });
   return out;
 }
-const wall = solidOf(...(await meshes(ring)).filter(({ part }) => part === "part:ring-tag").map(({ geometry }) => geometry));
+// Die gelbe Fassung ist dasselbe Netz, nur anders gefärbt.
+const wall = solidOf(...(await meshes(ring)).filter(({ part }) => part === "palette:albedo").map(({ geometry }) => geometry));
 type Scene = { shots: { path: { position: V3 }[] }[] };
 const scenes = (JSON.parse(readFileSync(new URL("../../kapitel1/world3d/platz/szenen.json", import.meta.url), "utf8")) as { scenes: Record<string, Scene> }).scenes;
 /** Von hier blickt man in das Tor hinein */
