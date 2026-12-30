@@ -14,6 +14,8 @@ const game = loadGame(GAMES.kapitel3), { worlds } = game, { palettes, rules, iss
 const now = (...flags: string[]) => paletteNow(rules, { flags: new Set(flags), inventory: new Map() });
 /** `kapitel<n>.begonnen` */
 const begun = (...chapters: number[]) => chapters.map((n) => `kapitel${n}.begonnen`);
+/** Diesen Raum gibt es nur in Kapitel 3. Was dort gemalt ist, steht schon in den Tönen von Rubedo (`assets-src/platz-abend-himmel/tones.ts`). */
+const ONLY_HERE = "platz-abend";
 const times = (a: Rgb, b: Rgb) => a.map((v, i) => v * b[i]!) as unknown as Rgb;
 
 test("FA-E-55: In Kapitel 3 gilt überall Rubedo, auch mit den Zeitflags, die von früher übrig sind, in den Kapiteln davor nie", () => {
@@ -73,8 +75,9 @@ test("FA-E-55: Auf allen Wegen durch Kapitel 3 steht hinter jedem Fenster eine k
   seen.delete("buero");
   // Der Ausgang hat kein Fenster nach draußen, die Halle Milchglas: Dort ist nichts gemalt.
   for (const room of ["rampe", "halle"]) { assert.deepEqual([...(seen.get(room) ?? ["fehlt"])], [], room); seen.delete(room); }
-  assert.deepEqual([...seen.keys()].sort(), ["korridor", "zimmer"], "Ein weiterer Raum mit Farbwelt: Hat seine Aussicht eine Fassung?");
+  assert.deepEqual([...seen.keys()].sort(), ["korridor", ONLY_HERE, "zimmer"], "Ein weiterer Raum mit Farbwelt: Hat seine Aussicht eine Fassung?");
   for (const [room, parts] of seen) {
+    if (room === ONLY_HERE) { assert.equal(parts.size, 0, "Der Abendplatz ist gleich in Kupfer gemalt und braucht keine Fassung"); continue; }
     assert.ok(parts.has("part:aussicht-abend"), room);
     for (const node of parts) for (const { id, names } of versions(room, node)) assert.ok(names.includes("rubedo"), `${room}, ${id}, ${node}`);
   }
