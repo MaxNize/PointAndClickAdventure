@@ -6,12 +6,16 @@ import test from "node:test";
 import { evalCondition, initialState } from "@engine/core/state/conditions.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import type { Condition } from "@engine/core/schema/index.ts";
-import { Matrix4, PerspectiveCamera, Ray, Vector3, Box3 } from "three/webgpu";
+import { Matrix4, type Object3D, PerspectiveCamera, Ray, Vector3, Box3 } from "three/webgpu";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
+import { hardNodes, LARGE } from "../features/director/hardSwitch.ts";
+import { pictureShare } from "../features/director/pictureShare.ts";
+import { fullName } from "./assets.ts";
 import { loadGame } from "./loadGame.ts";
 import { METERS_PER_UNIT as U } from "./roomFrame.ts";
 import { followed, standardView } from "./standardView.ts";
+import { put, readBuilt } from "./testMeshes.ts";
 
 type P = [number, number, number];
 type Lamp = { role?: string; layer?: string; figures?: boolean; position: P; target: P };
@@ -147,4 +151,14 @@ test("FA-E-86: Nach der Ankunft am Abendplatz ist die Erinnerung vorbei, auch we
     assert.equal(rt.busy, false);
     assert.equal(past(), false, jump ? "übersprungen" : "zu Ende gesehen");
   }
+});
+
+test("FA-E-86: Der Schnitt von früher auf heute füllt einen großen Teil des Bildes, wo Vita auch steht", async () => {
+  const wanted = new Set(hardNodes(world)), parts: Object3D[] = [];
+  for (const { id } of world.assets) if (fs.existsSync(path.join(ROOT, `assets-out/${id}.glb`))) {
+    const root = put(await readBuilt(id), world, id);
+    root.position.sub(new Vector3(...world.frame.position)); // `standard` rechnet in Metern des Raums
+    root.traverse((o) => { if (wanted.has(fullName(o))) parts.push(o); });
+  }
+  for (const x of [2.5, 6, 10]) { const share = pictureShare(parts, standard(x)); assert.ok(share > 1.5 * LARGE, `${x}: ${share.toFixed(2)}`); }
 });
