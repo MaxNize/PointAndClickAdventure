@@ -1,13 +1,53 @@
 {
   "schemaVersion": 1,
-  "signals": {
-    "k3-abend": {
-      "when": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "k3.w4.nacht" } }] },
-      "drives": [{ "do": "mood", "mood": "halle-abend", "ms": 900, "offMs": 900 }]
+  "inheritedSignals": {
+    "tag": {
+      "when": {
+        "not": {
+          "any": [
+            { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "k3.w4.nacht" } }] },
+            { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] }
+          ]
+        }
+      }
     },
+    "abend": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s6w4" },
+          { "not": { "flag": "k3.w4.nacht" } },
+          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }] } }
+        ]
+      }
+    },
+    "klang-abend": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s6w4" },
+          { "not": { "flag": "k3.w4.nacht" } },
+          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }] } }
+        ]
+      }
+    },
+    "abend-flammen": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s6w4" },
+          { "not": { "flag": "k3.w4.nacht" } },
+          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }] } }
+        ]
+      }
+    },
+    "nacht": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } },
+    "klang-nacht": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } },
+    "nacht-luft": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } },
+    "sockellampe": { "when": { "all": [{ "not": { "flag": "rettung.regina" } }, { "flag": "k3.abschied" }] } },
+    "schwellenglut": { "when": { "flag": "k3.w1.glut" } }
+  },
+  "signals": {
     "k3-nacht": {
       "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] },
-      "drives": [{ "do": "mood", "mood": "halle-nacht", "ms": 900, "offMs": 900 }]
+      "drives": [{ "do": "mood", "mood": "halle-mond", "ms": 900, "offMs": 900 }]
     }
   }
 }

@@ -111,7 +111,7 @@ Heiße Luft verschiebt das Bild dahinter ein wenig, das Muster steigt auf (`src/
 
 ## Auflösung
 
-Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Das Aussehen rechnet `src/materials/dissolve.ts`, den Stand `dissolveState.ts`. Auf ein Flag hin lösen sich Figuren und Modelle auf (`src/world/dissolves.ts`, Regeln im [Vertrag](vertrag/aufloesung.md)), noch in keinem Raum.
+Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Das Aussehen rechnet `src/materials/dissolve.ts`, den Stand `dissolveState.ts`. Auf ein Flag hin lösen sich Figuren und Modelle auf (`src/world/dissolves.ts`, für Figuren `dissolveActor.ts`, Regeln im [Vertrag](vertrag/aufloesung.md)), noch in keinem Raum.
 
 - **Staub** (`src/features/effects/roomDust.ts`): Flocken (`crumbs.ts`) liegen wie der Schnee als weiche Vierecke im Hauptpass, mit echtem Licht und Schatten, nie schmaler als zwei Bildpunkte. Der Hauptprozessor schreibt nur Ort und Zeit der Geburt, den Fall rechnet das Programm. Wolken (`crumbClouds.ts`) kommen nach der Kantenglättung und machen die Kante weich. `?effects=dissolve` zeigt nur den Staub. Die Ansicht hat noch ihre eigenen Krümel (`src/viewer/dissolveCrumbs.ts`).
 - **Ausprobieren:** `viewer.html?scene=aufloesung`. `ziel=figur` (`figur=<id>`), `nah` (Ausschnitt, `knochen=<name>` ist Pflicht) oder `modell` (`asset=<id>`). Dazu `yaw`, `clip`, `quality` und `backend=webgl`. `heil=1` zeigt dasselbe Ziel ohne Vorbereitung, zum Vergleich mit Stand 0.

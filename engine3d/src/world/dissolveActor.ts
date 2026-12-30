@@ -83,12 +83,17 @@ function meshesOf(root: Object3D): { own: Mesh[]; other: Mesh[] } {
   return { own, other };
 }
 
-/** Nimmt Netze von allen Ebenen und gibt sie ihnen wieder. Ihre Kinder zeichnet three weiter. */
+/** Echte Ebenen je Netz, und wer es gerade versteckt: Die Spielfigur kann in zwei Räumen zugleich einen Eintrag haben. */
+const hidden = new WeakMap<Mesh, { own: Layers; by: Set<object> }>();
+/** Nimmt Netze von allen Ebenen und gibt sie ihnen wieder, sobald sie niemand mehr versteckt. Ihre Kinder zeichnet three weiter. */
 function createHiding(): (mesh: Mesh, on: boolean) => void {
-  const away = new Map<Mesh, Layers>();
+  const me = {};
   return (mesh, on) => {
-    if (on === away.has(mesh)) return;
-    if (on) { away.set(mesh, mesh.layers); mesh.layers = NOWHERE; } else { mesh.layers = away.get(mesh)!; away.delete(mesh); }
+    const held = hidden.get(mesh);
+    if (on === (held?.by.has(me) ?? false)) return;
+    if (!held) { hidden.set(mesh, { own: mesh.layers, by: new Set([me]) }); mesh.layers = NOWHERE; return; }
+    if (on) held.by.add(me); else held.by.delete(me);
+    if (!held.by.size) { mesh.layers = held.own; hidden.delete(mesh); }
   };
 }
 /** Ohne Effekt: Die Figur bleibt stehen und ist am Ende weg. */
@@ -122,8 +127,11 @@ export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuf
     for (const { mesh } of parts) showGone(mesh);
   };
   const rest = () => show({ level: 0, fade: 1, settled: 0 });
-  yield "Auflösen";
-  return { body: { root, run, parts }, show, rest, undo() { rest(); for (const undo of undos.splice(0)) undo(); drop(); } };
+  const undo = () => { rest(); for (const back of undos.splice(0)) back(); drop(); };
+  let ready = false;
+  // Bricht der Aufbau hier ab, kennt noch niemand `undo`.
+  try { yield "Auflösen"; ready = true; } finally { if (!ready) undo(); }
+  return { body: { root, run, parts }, show, rest, undo };
 }
 
 export type ActorDissolves = {

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "s5w1-ankunft": {
+      "on": "dialog",
+      "marks": {
+        "antwort": {
+          "when": {
+            "says": "assentior-atramentum",
+            "nth": 1
+          }
+        },
+        "frage": {
+          "when": {
+            "says": "player",
+            "nth": 2
+          }
+        },
+        "urteil": {
+          "when": {
+            "says": "assentior-atramentum",
+            "nth": 2
+          }
+        }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [3.3, 1.5, 5.3],
+              "target": [1.75, 1.4, 4.3],
+              "fov": 30
+            }
+          ]
+        },
+        {
+          "mark": "antwort",
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [2.4, 1.55, 5.3],
+              "target": [4.85, 1.5, 3.25],
+              "fov": 26
+            }
+          ]
+        },
+        {
+          "mark": "frage",
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [3.3, 1.5, 5.3],
+              "target": [1.75, 1.4, 4.3],
+              "fov": 30
+            }
+          ]
+        },
+        {
+          "mark": "urteil",
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [2.4, 1.55, 5.3],
+              "target": [4.85, 1.5, 3.25],
+              "fov": 26
+            }
+          ]
+        }
+      ],
+      "back": 0
+    },
+    "s6w4-aufbruch": {
+      "on": "dialog",
+      "marks": {
+        "antwort": {
+          "when": {
+            "says": "assentior-atramentum",
+            "nth": 1
+          }
+        },
+        "aufbruch": {
+          "when": {
+            "says": "assentior-atramentum",
+            "nth": 2
+          }
+        }
+      },
+      "shots": [
+        {
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [0.75, 1.4, 5.7],
+              "target": [1.4, 1.35, 3.8],
+              "fov": 30
+            }
+          ]
+        },
+        {
+          "mark": "antwort",
+          "how": "schnitt",
+          "path": [
+            {
+              "t": 0,
+              "position": [3.75, 1.55, 4.9],
+              "target": [4.42, 1.4, 3.25],
+              "fov": 30
+            }
+          ]
+        },
+        {
+          "mark": "aufbruch",
+          "how": "schnitt",
+          "path": "tuerseite"
+        }
+      ],
+      "back": 0
+    }
+  }
+}

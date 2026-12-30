@@ -21,6 +21,10 @@ test("FA-E-91: Ein geerbtes Modell und ein geerbter Knoten sind Fehler", () => {
   assert.deepEqual(find({ b: entry({ node: "part:deckel" }) }), [`error dissolve.inherited ${FILE} dissolves.b.node`]);
 });
 
+test("FA-E-91: Was von einer Figur zurückbleibt, darf kein Modell aus dem Spiel darunter sein", () => {
+  assert.deepEqual(find({ mann: entry({ actor: "mann", leaves: "truhe" }) }), [`error dissolve.inherited ${FILE} dissolves.mann.leaves`]);
+});
+
 test("FA-E-91: Im eigenen Raum der Schicht ist alles erlaubt", () => {
   assert.deepEqual(find({ a: entry({ asset: "truhe" }), b: entry({ node: "part:deckel" }) }, below, {}), []);
 });

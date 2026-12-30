@@ -13,6 +13,7 @@ import { body } from "./testFigure.ts";
 const STAUB: DissolveStuff = { color: "#9a9186", dark: "#3b3630", cracks: { scale: 42, ahead: 0.4 }, edge: { width: 0.05, ragged: 0.07, plates: 0.25 }, dust: { perM2: 1, size: [0.002, 0.007], fall: 1, wind: [0, 0] }, cloud: 0.3 };
 const at = (level: number, fade = 1) => ({ level, fade, settled: 0 }), drawn = (mesh: Object3D) => (mesh.layers.mask & 1) === 1 && mesh.visible;
 
+const MANN: DissolveDef = { actor: "mann", to: "staub", from: "oben", sec: 4 };
 /** Figur mit einem Ring an der Hand und einer Flüssigkeit an der Hüfte. `bend`: Sie hebt beim Einrichten schon den Arm. */
 function dressed({ from = "oben" as DissolveDef["from"], bend = 0, stuff = true } = {}) {
   const { root } = body(), library = createLibrary(), hang = (bone: string, name: string) => { const mesh = new Mesh(new BoxGeometry(0.02, 0.02, 0.02), new MeshBasicNodeMaterial({ name: "mat:messing" })); mesh.name = name; root.getObjectByName(bone)!.add(mesh); return mesh; };
@@ -23,9 +24,9 @@ function dressed({ from = "oben" as DissolveDef["from"], bend = 0, stuff = true 
   before.parent!.parent!.rotation.z = bend;
   const old = new Map<Mesh, unknown[]>(), look3 = (o: Object3D) => { const m = o as Mesh; if (m.isMesh) old.set(m, [m.material, m.geometry, m.layers, m.visible]); };
   root.traverse(look3);
-  const wear = finish(dressActor(root, { actor: "mann", to: "staub", from, sec: 4 }, stuff ? STAUB : undefined, { material: (name) => library.dissolving(name), prepare() {} }));
+  const wear = finish(dressActor(root, { ...MANN, from }, stuff ? STAUB : undefined, { material: (name) => library.dissolving(name), prepare() {} }));
   const twin = (mesh: Mesh) => mesh.children.find((o) => o.name === `${mesh.name}-aufloesen`) as Mesh | undefined;
-  return { root, wear, ring, flask, old, twin, rest };
+  return { root, library, wear, ring, flask, old, twin, rest };
 }
 
 test("FA-E-77: Bis es losgeht, zeichnet die Figur ihre eigenen Netze, dann nur die Zwillinge, am Ende nichts", () => {
@@ -81,4 +82,34 @@ test("FA-E-91: Nach dem Abmelden ist jedes Netz wie vorher, auch mitten im Lauf"
   root.traverse((o) => { if ((o as Mesh).isMesh) now.push(o as Mesh); });
   assert.equal(now.length, old.size);
   for (const m of now) assert.deepEqual([m.material, m.geometry, m.layers, m.visible].map((v, i) => v === old.get(m)![i]), [true, true, true, true], m.name);
+});
+
+test("FA-E-91: Zwei Räume mit derselben Spielfigur verstecken ihre Netze gemeinsam, danach ist sie in beiden Reihenfolgen wieder ganz", () => {
+  for (const first of [0, 1]) {
+    const { root, library, wear, ring, flask, old } = dressed(), next = finish(dressActor(root, MANN, STAUB, { material: (name) => library.dissolving(name), prepare() {} })), wears = [wear, next];
+    let doubled = 0; root.traverse((o) => { if (o.name.split("-aufloesen").length > 2) doubled++; });
+    assert.equal(doubled, 0, "kein Zwilling eines Zwillings");
+    const seen = () => { const names: string[] = []; root.traverseVisible((o) => { if (o.layers.mask & 1 && o.name.startsWith("ring")) names.push(o.name); }); return names; };
+    wear.show(at(1)); next.show(at(1));
+    assert.deepEqual(seen(), []);
+    wears[first]!.rest();
+    assert.deepEqual([seen(), drawn(flask)], [[], false], "der andere versteckt sie noch");
+    wears[1 - first]!.rest();
+    assert.deepEqual([seen(), drawn(flask)], [["ring"], true]);
+    for (const [mesh, was] of old) assert.equal(mesh.layers, was[2], mesh.name);
+    wear.show(at(0.5)); assert.deepEqual(seen(), ["ring-aufloesen"]);
+    wear.undo(); next.show(at(0.5)); assert.deepEqual(seen(), ["ring-aufloesen"]);
+    next.undo(); assert.deepEqual(seen(), ["ring"]);
+    assert.equal(ring.children.length, 0);
+  }
+});
+
+test("FA-E-91: Bricht der Aufbau am Zwischenhalt ab, bleibt kein Zwilling an der Figur", () => {
+  const { root, library, wear } = dressed(), shape = () => { const all: unknown[] = []; root.traverse((o) => all.push(o, (o as Mesh).geometry)); return all; };
+  wear.undo();
+  const before = shape(), steps = dressActor(root, MANN, STAUB, { material: (name) => library.dissolving(name), prepare() {} });
+  assert.equal(steps.next().done, false);
+  assert.ok(shape().length > before.length);
+  steps.return(undefined as never);
+  assert.ok(shape().length === before.length && shape().every((v, i) => v === before[i]));
 });

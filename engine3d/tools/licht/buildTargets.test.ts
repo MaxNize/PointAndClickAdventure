@@ -31,4 +31,5 @@ test("FA-E-91: Ein Ziel fehlt beim Backen als Empfänger und als Schattenwerfer,
   assert.deepEqual([lid.putto, lid.kiste], [2, 1]);
   assert.ok(lid.triangles < all.triangles && lid.triangles > all.triangles / 2);
   assert.deepEqual(collect({ a: { actor: "testfigur", ...how } }), all);
+  assert.deepEqual(collect({ a: { actor: "testfigur", leaves: "putto", ...how } }), { putto: 0, kiste: 2, triangles: all.triangles / 2 }, "Was zurückbleibt, steht vorher nicht da");
 });

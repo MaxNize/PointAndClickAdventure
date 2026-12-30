@@ -168,3 +168,13 @@ for (const tilt of [0, 35]) test(`FA-E-62: Wechselt der Raum, während man zieht
   s.runtime.dispatch({ type: "closeBoard" }); void s.runtime.runEffects(IDS.map(() => ({ type: "removeItem" as const, item: KEY })));
   s.run(STEP * 2); assert.equal(node.visible, !tilt, "Unter einem schrägen Blatt sähe man es, dort ist es unsichtbar");
 });
+
+test("FA-E-62: Auf einem Knopf beendet die Eingabe zuerst einen laufenden Satz, erst die nächste drückt ihn, gedrückt halten nie", (t) => {
+  const s = setup(t); void s.runtime.runEffects([{ type: "removeItem", item: "bindeleim" }]); s.open(); s.glue(); // Ohne Leim sagt Vita einen Satz.
+  Object.assign(document, { activeElement: s.button(def.confirm!) });
+  /** Drückt der Browser den Knopf? Das tut er, solange niemand das Ereignis abbricht. */
+  const presses = (more: object = {}) => { const e = Object.assign(new Event("keydown", { cancelable: true }), { key: "Enter", ...more }); window.dispatchEvent(e); return !e.defaultPrevented; };
+  assert.ok(s.state.speech, "Kein Satz");
+  assert.deepEqual([presses(), s.state.speech], [false, undefined]);
+  assert.deepEqual([presses(), presses({ repeat: true }), presses({ key: " " })], [true, false, true]);
+});
