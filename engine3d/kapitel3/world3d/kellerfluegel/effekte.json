@@ -1,5 +1,16 @@
 {
   "schemaVersion": 1,
+  "inheritedSignals": {
+    "luft-a": { "when": { "flag": "k3.r03.u2.kreuzung-3" } },
+    "luft-b": {
+      "when": { "not": { "any": [{ "flag": "k3.r03.u2.kreuzung-2" }, { "flag": "k3.r03.u2.kreuzung-3" }] } }
+    },
+    "luft-c": { "when": { "flag": "k3.r03.u2.kreuzung-2" } },
+    "saum-a": { "when": { "any": [{ "flag": "k3.r03.u2.kreuzung-2" }, { "flag": "k3.r03.u2.kreuzung-3" }] } },
+    "saum-b": { "when": { "not": { "flag": "k3.r03.u2.kreuzung-3" } } },
+    "mond": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } },
+    "fackel": { "when": { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } } }
+  },
   "signals": {
     "k3-schwarz": {
       "when": { "flag": "k3.r03.schwarz" },

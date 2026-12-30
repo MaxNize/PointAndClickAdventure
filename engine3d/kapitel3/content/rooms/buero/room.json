@@ -3,7 +3,8 @@
   "id": "buero",
   "parts": {
     "k3-foerderung": { "visibleIf": { "all": [{ "flag": "zeit.s5w10" }, { "not": { "flag": "k3.foerderung" } }] } },
-    "k3-siegel": { "visibleIf": { "flag": "zeit.s5w10" } }
+    "k3-siegel": { "visibleIf": { "flag": "zeit.s5w10" } },
+    "k3-regal-voll": { "visibleIf": { "flag": "zeit.s5w10" } }
   },
   "inheritedParts": {
     "pult-liste": { "visibleIf": { "not": { "flag": "kapitel3.begonnen" } } },

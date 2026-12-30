@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "luft-a": {
+      "when": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-3" },
+            { "flag": "k2.r07.kreuzung-4" },
+            { "flag": "k2.r07.horcht" },
+            { "flag": "k2.r07.tuer" },
+            { "flag": "k2.r07.geloest" }
+          ]
+        }
+      },
+      "drives": [{ "do": "light", "light": "streif-a", "ms": 0, "offMs": 0 }]
+    },
+    "luft-b": {
+      "when": {
+        "any": [
+          { "flag": "k2.r07.kreuzung-2" },
+          { "flag": "k2.r07.kreuzung-4" },
+          { "flag": "k2.r07.tuer" },
+          { "flag": "k2.r07.geloest" }
+        ]
+      },
+      "drives": [{ "do": "light", "light": "streif-b", "ms": 0, "offMs": 0 }]
+    },
+    "luft-c": {
+      "when": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.horcht" }] },
+      "drives": [{ "do": "light", "light": "streif-c", "ms": 0, "offMs": 0 }]
+    },
+    "saum-a": {
+      "when": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-4" },
+            { "flag": "k2.r07.tuer" },
+            { "flag": "k2.r07.geloest" }
+          ]
+        }
+      },
+      "drives": [{ "do": "light", "light": "saum-a", "ms": 0, "offMs": 0 }]
+    },
+    "saum-b": {
+      "when": {
+        "any": [
+          { "flag": "k2.r07.kreuzung-2" },
+          { "flag": "k2.r07.kreuzung-3" },
+          { "flag": "k2.r07.kreuzung-4" },
+          { "flag": "k2.r07.horcht" },
+          { "flag": "k2.r07.tuer" },
+          { "flag": "k2.r07.geloest" }
+        ]
+      },
+      "drives": [{ "do": "light", "light": "saum-b", "ms": 0, "offMs": 0 }]
+    },
+    "mond": {
+      "when": { "flag": "k2.r07.umkehr" },
+      "drives": [
+        { "do": "light", "light": "mond", "ms": 0, "offMs": 0 },
+        { "do": "light", "light": "saum-mond", "ms": 0, "offMs": 0 }
+      ]
+    },
+    "fackel": {
+      "when": { "all": [{ "flag": "k2.r07.geloest" }, { "not": { "flag": "k2.r07.geloest" } }] },
+      "drives": [
+        { "do": "light", "light": "fackel", "ms": 0, "offMs": 0 },
+        { "do": "light", "light": "fackelschein", "ms": 0, "offMs": 0 }
+      ]
+    }
+  }
+}
