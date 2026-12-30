@@ -30,7 +30,7 @@ export const CASTS: readonly Cast[] = [
 export const DULL: { at: V3; r: number } = { at: [-0.185, 1.1, 0.035], r: 0.085 };
 
 /** Altes, stumpfes Gold: In der Sonne soll es glänzen, nicht überstrahlen */
-const OLD = { tone: -0.6, dirt: 0.3 };
+export const OLD = { tone: -0.6, dirt: 0.3 };
 const gild = (kit: Kit, g: BufferGeometry, tone: number): BufferGeometry => {
   kit.paint(g, { tone: Math.max(-1, OLD.tone + tone), dirt: OLD.dirt });
   kit.paint(g, { tone: -0.9, dirt: 1, where: ([x, y, z]) => Math.max(0, 1.25 - Math.hypot(x - DULL.at[0], (y - DULL.at[1]) * 0.7, z - DULL.at[2]) / DULL.r + (kit.noise(x * 40, y * 40, z * 40) - 0.5) * 0.6) });

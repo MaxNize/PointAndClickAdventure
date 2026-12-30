@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "k3-1": {
+      "position": [7.1, 2.4, 10.2],
+      "target": [4.2, 0.9, 0],
+      "fov": 42,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.geloest" },
+            { "flag": "k3.r03.u2.kreuzung-1" },
+            { "not": { "any": [{ "flag": "k3.r03.u2.kreuzung-2" }, { "flag": "k3.r03.u2.kreuzung-3" }] } }
+          ]
+        }
+      }
+    },
+    "k3-2": {
+      "position": [4.5, 0.75, 10.8],
+      "target": [4.5, 1.6, 0],
+      "fov": 40,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.geloest" },
+            { "flag": "k3.r03.u2.kreuzung-2" },
+            { "not": { "flag": "k3.r03.u2.kreuzung-3" } }
+          ]
+        }
+      }
+    },
+    "k3-3": {
+      "position": [2.2, 1.4, 10.8],
+      "target": [4.9, 1.2, 0],
+      "fov": 40,
+      "near": { "when": { "all": [{ "flag": "k2.r07.geloest" }, { "flag": "k3.r03.u2.kreuzung-3" }] } }
+    },
+    "k3-e2": {
+      "position": [5.2, 2.2, 10.4],
+      "target": [4.6, 0.9, 1],
+      "fov": 42,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.geloest" },
+            { "flag": "k3.w4.nacht" },
+            { "flag": "k3.r03.s2.frei" },
+            {
+              "not": {
+                "any": [
+                  { "flag": "k3.r03.u2.kreuzung-1" },
+                  { "flag": "k3.r03.u2.kreuzung-2" },
+                  { "flag": "k3.r03.u2.kreuzung-3" }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

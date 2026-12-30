@@ -254,10 +254,9 @@
       "lines": [
         { "speaker": "player", "text": "Am Gebetstag haben zwei nicht gekniet. Sie und der Hausmeister." },
         { "speaker": "player", "text": "Danach sind sie zusammen gegangen. Zum Kellerflügel." },
-        { "speaker": "ordo-cera-kommunikator", "text": "Der Kellerflügel." },
-        { "speaker": "player", "text": "Der Schatten unter der Tür bewegt sich." }
+        { "speaker": "ordo-cera-kommunikator", "text": "Der Kellerflügel." }
       ],
-      "effects": [{ "type": "setFlag", "flag": "k2.w19.gebetstag" }],
+      "effects": [{ "type": "if", "cond": { "not": { "flag": "k2.w19.gebetstag" } }, "then": [{ "type": "startCutscene", "cutscene": "s4w19-schatten" }], "else": [{ "type": "say", "text": "Der Schatten unter der Tür bewegt sich." }] }],
       "options": [
         {
           "id": "liste",

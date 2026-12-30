@@ -1,5 +1,5 @@
 // Partikel und Lichtblitze. Was es gibt, steht in world3d/<raum>/emitters.json, wie es aussieht, in den
-// Dateien der registry.ts. `?effects=0` schaltet alles aus, `?effects=steam,dust` zeigt nur diese (Messen, Prüfen).
+// Dateien der registry.ts. `?effects=0` schaltet alles aus, `?effects=steam,dust` zeigt nur diese (Messen, Prüfen). Der Staub beim Auflösen heißt dort `dissolve`.
 import { calmMotion } from "../../app/motion.ts";
 import { heat } from "../../materials/switches.ts";
 import { usableScale } from "../../render/antialias.ts";
@@ -9,6 +9,7 @@ import type { StageRoom } from "../../world/stage.ts";
 import { undoable } from "../../world/undoable.ts";
 import { createFlashes } from "./flashes.ts";
 import { createGlowPass } from "./overlay.ts";
+import { createRoomDust, type RoomDust } from "./roomDust.ts";
 import { startRoomEffects, type RoomEffects } from "./roomEffects.ts";
 import { advance, createShading, pixelAt } from "./shading.ts";
 
@@ -21,17 +22,20 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
   const flickers = () => graphics.values.heat && !calmMotion();
   // Wie viele Teilchen es gibt, steckt in den Netzen. Mit der Voreinstellung wechselt es, dann entstehen sie neu.
   let built = graphics.values.base;
-  const rooms = new Map<StageRoom, RoomEffects>();
+  const rooms = new Map<StageRoom, RoomEffects>(), dusts = new Map<StageRoom, RoomDust>();
   const build = (room: StageRoom) => {
     const made = startRoomEffects({ stage, room, shading, flashes, amount: QUALITY[built].particles, wanted: (e) => !only || only.includes(e), allowed: (e) => e !== "heat" || flickers() });
     rooms.set(room, made);
     pass.scene.add(made.root);
+    const dust = !only || only.includes("dissolve") ? createRoomDust({ stage, room, shading, amount: QUALITY[built].particles }) : undefined;
+    if (dust) { dusts.set(room, dust); made.root.add(dust.root); }
     flashes.ensure();
   };
   const drop = (room: StageRoom) => {
     const made = rooms.get(room);
     made?.dispose(); made?.root.removeFromParent();
-    rooms.delete(room);
+    dusts.get(room)?.dispose();
+    rooms.delete(room); dusts.delete(room);
     flashes.drop(room.id);
   };
   const off = graphics.subscribe(() => {
@@ -50,6 +54,7 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
       camera.updateMatrixWorld();
       let busy = false;
       for (const r of rooms.values()) busy = r.update(time) || busy;
+      for (const d of dusts.values()) busy = d.update(time) || busy;
       heat.shown = [...rooms.values()].some((r) => r.heat);
       flashes.update();
       renderer.getDrawingBufferSize(pass.size).multiplyScalar(renderScale());
