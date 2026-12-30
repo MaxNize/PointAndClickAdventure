@@ -1,15 +1,18 @@
-// Hülle des Ausgangs, Entwurf in echter Größe: niedrige Ladehalle mit Torwand, Lehm, Ladebank, Balkendecke und einem Seitengang, der an einer
+// Hülle des Ausgangs: niedrige Ladehalle mit Torwand, Lehm, Ladebank, Balkendecke und einem Seitengang, der an einer
 // Mauer endet. Sonst hat keine Wand eine Vertiefung. Raumfest, Ursprung = Ecke hinten links. Nicht hier: Tor (`rampe-tor`) und die Seite
 // draußen (`rampe-aussen`).
 import type { BufferGeometry } from "three";
+import { visible } from "../kit/hidden.ts";
 import { defineAsset } from "../kit/index.ts";
 import type { V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
-import { bench, loam, puddles } from "./ground.ts";
+import { bench, flags, loam, puddles } from "./ground.ts";
 import { GATE, PASSAGE, ROOM } from "./plan.ts";
 import { block, box, core, courses, own } from "./walls.ts";
 
 const { w: W, h: H, d: D, wall } = ROOM;
+/** So weit nach vorn sieht eine Kamera Wände und Decke, auch in 21:9. Davor schließen nur die glatten Platten von `skin`. */
+const SEEN = { walls: 6.3, ceiling: 5 } as const;
 const SIDE = { left: { at: [0, 0, D] as V3, rotate: [0, 90, 0] as V3 }, right: { at: [W, 0, 0] as V3, rotate: [0, -90, 0] as V3 } };
 
 function backWall(kit: Kit): BufferGeometry[] {
@@ -27,11 +30,11 @@ function frame(kit: Kit): BufferGeometry[] {
   const beam = (w: number, h: number, at: V3) => own(kit.paint(kit.place(kit.board(w, h, wall + 0.06, { bevel: 0.012, segments: 1 }), { at }), { tone: -0.4, dirt: 0.4, wear: 0.25 })), z = -wall / 2;
   return [beam(0.13, GATE.high, [GATE.from - 0.065, GATE.high / 2, z]), beam(0.13, GATE.high, [GATE.to + 0.065, GATE.high / 2, z]), beam(GATE.to - GATE.from + 0.5, 0.17, [(GATE.from + GATE.to) / 2, GATE.high + 0.085, z])];
 }
-/** Decke: Bretter über sechs Balken, die in die Tiefe führen, vorn und hinten ein Unterzug */
+/** Decke: Bretter über sechs Balken, die in die Tiefe führen, vorn ein Unterzug. Oberseiten sieht niemand. */
 function ceiling(kit: Kit): BufferGeometry[] {
-  const roll = kit.rng("balken"), wood = (size: V3, at: V3, tone: number, bevel = 0.015) => own(kit.paint(kit.refine(kit.place(kit.board(...size, { bevel, segments: 1 }), { at }), bevel ? 1.6 : 0.9), { tone, dirt: 0.4, wear: 0.15 }));
-  const beams = Array.from({ length: 6 }, (_, i) => wood([0.22, 0.24, D + 0.2], [0.6 + i * 1.16, H - 0.28, D / 2], -0.5 + 0.4 * roll()));
-  const planks = Array.from({ length: 26 }, (_, i) => wood([W + 0.2, 0.04, 0.29], [W / 2, H - 0.13 + 0.01 * roll(), 0.14 + i * 0.295], -0.9 + 0.5 * roll(), 0));
+  const roll = kit.rng("balken"), low = ([, y]: V3) => y < 0.5, wood = (size: V3, at: V3, tone: number, bevel = 0.015) => own(kit.paint(visible(kit.refine(kit.place(kit.board(...size, { bevel, segments: 1 }), { at }), bevel ? 1.6 : 0.9), (_, normal) => low(normal)), { tone, dirt: 0.4, wear: 0.15 }));
+  const beams = Array.from({ length: 6 }, (_, i) => wood([0.22, 0.24, SEEN.ceiling + 0.2], [0.6 + i * 1.16, H - 0.28, SEEN.ceiling / 2], -0.5 + 0.4 * roll()));
+  const planks = Array.from({ length: Math.ceil(SEEN.ceiling / 0.295) }, (_, i) => wood([W + 0.2, 0.04, 0.29], [W / 2, H - 0.13 + 0.01 * roll(), 0.14 + i * 0.295], -0.9 + 0.5 * roll(), 0));
   return [...beams, ...planks, wood([W, 0.26, 0.24], [W / 2, H - 0.42, 2.6], -0.4)];
 }
 /** Zweite Haut dahinter gegen Lichtlecks. Die Vorderwand sieht nur, wer von draußen durch das Tor schaut: Von der Kamera aus ist es ihre Rückseite. */
@@ -51,14 +54,16 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ distance: 0.4, growth: 0.04, detail: 0.2, ground: false, wall: false });
     const { stone, wood } = bench(kit), { tight, front } = skin(kit), lit = { castShadow: false };
-    const sides = (["left", "right"] as const).flatMap((name) => courses(kit, { from: 0, to: D, high: H, seed: name }).map((g) => kit.place(g, SIDE[name])));
+    const sides = (["left", "right"] as const).flatMap((name) => courses(kit, { from: name === "left" ? D - SEEN.walls : 0, to: name === "left" ? D : SEEN.walls, high: H, seed: name }).map((g) => kit.place(g, SIDE[name])));
     return kit.group(
       kit.mesh(kit.merge([...backWall(kit), ...passage(kit), ...stone, ...tight].map(own)), "putz"),
-      kit.mesh(kit.merge(sides.map(own)), "putz", lit),
-      kit.mesh(loam(kit), "putz", lit),
+      kit.mesh(kit.merge([...sides, ...flags(kit)].map(own)), "putz", lit),
+      kit.mesh(loam(kit), "tafel", lit),
       kit.mesh(front, "putz", lit),
       kit.mesh(kit.merge([...frame(kit), ...ceiling(kit), ...wood]), "holz-dunkel"),
       kit.part("spuren", kit.mesh(puddles(kit), "glas-rauch", lit)),
+      // Der Seitengang als Klickziel: ein Fleck Boden, von dem aus man die Schritte hört. Höher als der Lehm, damit er vor ihm liegt.
+      kit.hotspot("hotspot-gang", kit.place(kit.bevelBox(1.2, 0.02, 0.6, { bevel: 0 }), { at: [3.2, 0.01, 3.2] })),
     );
   },
 });

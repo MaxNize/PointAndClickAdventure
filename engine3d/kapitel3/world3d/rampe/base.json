@@ -17,8 +17,13 @@
   },
   "passages": { "druckerei": { "how": "blende", "ms": 900 } },
   "assets": [
-    { "id": "rampe-huelle", "at": [0, 0] },
+    {
+      "id": "rampe-huelle",
+      "at": [0, 0],
+      "grey": [{ "box": [1.2, 0.02, 0.6], "at": [3.2, 0.01, 3.2], "hotspot": "hotspot-gang", "color": "#2a2220" }]
+    },
     { "id": "rampe-aussen", "at": [0, 0] },
+    { "id": "rampe-kram", "at": [0, 0] },
     {
       "id": "rampe-kisten",
       "at": [460, 96],
@@ -51,11 +56,6 @@
         { "box": [0.66, 0.66, 0.05], "at": [0.06, 0.33, 0.36], "hotspot": "hotspot-karren", "color": "#4c3b2a" },
         { "box": [0.66, 0.66, 0.05], "at": [0.06, 0.33, -0.36], "hotspot": "hotspot-karren", "color": "#4c3b2a" }
       ]
-    },
-    {
-      "id": "rampe-gang",
-      "at": [640, 640],
-      "grey": [{ "box": [1.2, 0.02, 0.6], "at": [0, 0.01, 0], "hotspot": "hotspot-gang", "color": "#2a2220" }]
     },
     {
       "id": "rampe-dienstplan",

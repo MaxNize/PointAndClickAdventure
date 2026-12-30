@@ -10,10 +10,13 @@ export const RUTS = { gauge: 0.95, gate: 4.85, front: 2.9, wide: 0.1, deep: 0.03
 /** Draußen steigt die Rampe bis `far` um `rise`, zwei Pfeiler fassen das Tor ein, der rechte ist hohl und verdeckt den Seitengang. */
 export const RAMP = { far: 5.5, rise: 1.1 } as const;
 export const PIERS = { deep: 2.15, high: 4.1, left: [1.9, 3.62], right: [5.86, 7.7] } as const;
-/** Fassade darüber und das eine helle Fenster */
-export const FRONT = { from: -8, to: 18, low: -0.8, high: 12 } as const;
+/** Fassade darüber: bis `plinth` schwerer Sockel, darüber bis `belt` das niedrige und dann das hohe Geschoss. Es läuft oben aus dem Bild. */
+export const FRONT = { from: -8, to: 18, low: -0.8, high: 12, plinth: 4.4, belt: 6.55, seen: 10 } as const;
+/** Fenster mit Rundbogen: Mitte der Achsen, je Geschoss Sohlbank, Kämpfer und Breite. `walled` ist zugemauert. */
+export const WINDOWS = { columns: [-5.6, -1.6, 2.4, 9.2, 13.2], rows: [{ sill: 4.95, spring: 5.75, w: 0.8 }, { sill: 7, spring: 8.35, w: 1.2 }], walled: 4.8 } as const;
+/** Das eine helle Fenster */
 export const LIT = { column: 3, row: 1 } as const;
-export const WINDOWS = { columns: [-5.6, -1.6, 2.4, 9.2, 13.2], rows: [4.9, 8.1], w: 1.15, h: 1.9 } as const;
+export const BUTTRESSES = [-7.6, -3.6, 0.4, 7.2, 11.2, 15.2] as const;
 
 /** Mitte zwischen den Spuren in der Tiefe z: am Tor gerade, dann im weichen Bogen nach links vorn */
 export function rutCentre(z: number): number {
