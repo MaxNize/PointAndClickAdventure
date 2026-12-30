@@ -1,14 +1,22 @@
-// Der Platz am Abend, ohne Browser: Klickziele und die Ansicht der Schattenbilder. Gerechnet wird mit den Kästen aus base.json.
+// Der Platz am Abend, ohne Browser: Klickziele, Schatten des Steins, Lichtzustände und Ansichten. Gerechnet wird mit den Kästen aus base.json.
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
+import { evalCondition, initialState } from "@engine/core/state/conditions.ts";
+import type { Condition } from "@engine/core/schema/index.ts";
 import { Matrix4, PerspectiveCamera, Ray, Vector3, Box3 } from "three/webgpu";
+import { ROOT } from "../../tools/lib/alias.mjs";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { loadGame } from "./loadGame.ts";
 import { METERS_PER_UNIT as U } from "./roomFrame.ts";
 import { followed, standardView } from "./standardView.ts";
 
 type P = [number, number, number];
+type Lamp = { role?: string; layer?: string; figures?: boolean; position: P; target: P };
+type Signal = { when: Condition; drives: { do: string; light?: string; mood?: string }[] };
 const { worlds, content } = loadGame(GAMES.kapitel3), world = worlds.get("platz-abend")!, room = content.rooms.get("platz-abend")!.def;
+const lamps = world.lights as unknown as Record<string, Lamp>, signals = world.signals as unknown as Record<string, Signal>;
 
 /** Kopf und Füße der Figuren an ihren Plätzen (m) */
 const TALL = 1.6;
@@ -56,6 +64,63 @@ test("FA-E-31: Aus der Ansicht des Abendplatzes trifft ein Klick jedes Ziel, das
     }
   }
   assert.deepEqual([...seen].sort(), targets.sort());
+});
+
+/** Steht an dieser Stelle der Stein vor der Sonne? */
+const behindStone = ([x, , z]: P, y: number) => {
+  const { position, target } = lamps.sonne!, toSun = new Vector3(...position).sub(new Vector3(...target)), from = new Vector3(x, y, z);
+  return firstHit(from, from.clone().add(toSun), bodies.filter((b) => b.asset === "platz-abend-stein")) !== undefined;
+};
+
+test("FA-E-34: Der Schatten des Steins fällt neben die Figuren und trifft nur, wer am Stein steht", () => {
+  for (const [name, at] of Object.entries({ GUTTA, ASSENTIOR, VITA })) for (const y of [0.1, 0.8, TALL]) for (const side of [-0.25, 0.25]) assert.equal(behindStone([at[0] + side, 0, at[2]], y), false, `${name} in ${y} m Höhe`);
+  const { walkTo } = room.hotspots!["hotspot-stein"]!;
+  for (const y of [0.1, 0.8, 1.2]) assert.ok(behindStone([walkTo!.x * U, 0, walkTo!.y * U], y), `am Stein in ${y} m Höhe`);
+});
+
+test("FA-E-34: In jedem Spielstand gilt genau ein Lichtzustand, Glut und Schein leuchten nie zugleich", () => {
+  const states = Object.entries(signals).filter(([id]) => /^licht-(anfang|a|b)$/.test(id.replace(/^.*[./]/, "")));
+  assert.equal(states.length, 3);
+  for (let n = 0; n < 4; n++) {
+    const flags = new Set(["k3.platz.a", "k3.platz.b"].filter((_, i) => n & (1 << i))), now = states.filter(([, s]) => evalCondition(s.when, { ...initialState(), flags }));
+    assert.equal(now.length, 1, `${[...flags].join(" und ") || "Anfang"}: ${now.map(([id]) => id).join(", ")}`);
+    const lit = now[0]![1].drives.map((d) => d.light);
+    assert.ok(!(lit.includes("glut") && lit.includes("schein-a")));
+  }
+});
+
+test("FA-E-55: Am Abendplatz tragen nur Glut und Schein keine Rolle, und ihre Stimmungen tönen nicht", () => {
+  const plain = Object.entries(lamps).filter(([, l]) => !l.role).map(([id]) => id).sort();
+  assert.deepEqual(plain, ["glut", "glutgrund", "luft-a", "saum-a", "schein-a"]);
+  const { moods } = JSON.parse(fs.readFileSync(path.join(ROOT, "kapitel3/world3d/effekte/stimmungen.json"), "utf8")) as { moods: Record<string, object> };
+  for (const id of ["platz-a", "platz-b"]) assert.deepEqual(Object.keys(moods[id]!).sort(), ["contrast", "exposure"], id);
+});
+
+test("FA-E-37: Am Abendplatz stehen die Köpfe vor dem Himmel, in der Wahl über 45 Prozent der Bildhöhe", () => {
+  const height = (p: Vector3, camera: PerspectiveCamera) => p.project(camera).y;
+  for (const x of [2.5, 6, 10]) {
+    const camera = standard(x), horizon = height(new Vector3(camera.position.x, camera.position.y, -10_000), camera);
+    for (const at of [GUTTA, ASSENTIOR, VITA]) assert.ok(height(head(at), camera) > horizon, `Kopf bei ${at.join("/")} von x ${x} aus`);
+  }
+  const camera = cameraOf(world.cameras["gespraech-s6w5-wahl-player"]!);
+  for (const at of [GUTTA, ASSENTIOR]) { const p = head(at).project(camera); assert.ok(Math.abs(p.x) < 0.9 && (p.y + 1) / 2 > 0.45, `Kopf auf ${Math.round((p.y + 1) * 50)} %`); }
+});
+
+test("FA-E-37: Am Abendplatz hat jeder Sprecher in jedem Gespräch eine Ansicht, und niemand steht vor ihm", () => {
+  const places: Record<string, P> = { player: VITA, "cognitio-gutta-professor": GUTTA, "assentior-atramentum": ASSENTIOR };
+  for (const dialog of ["s6w5-ankunft", "s6w5-wahl", "s6w5-wahl-2", "s6w5-letztes"]) {
+    const speakers = new Set(["player", ...JSON.stringify(content.dialogs.get(dialog)).matchAll(/"speaker":"([^"]+)"/g)].map((m) => (typeof m === "string" ? m : m[1]!)));
+    for (const who of speakers) {
+      const view = world.cameras[`gespraech-${dialog}-${who}`];
+      assert.ok(view, `${dialog}: ${who} hat keine Ansicht`);
+      if (dialog === "s6w5-letztes") continue; // dort stehen beide woanders, eine Ansicht zeigt beide
+      const camera = cameraOf(view), face = head(places[who]!), p = face.clone().project(camera);
+      assert.ok(inside(p) && Math.abs(p.x) < 0.6, `${dialog}: ${who} liegt nicht im Bild`);
+      assert.equal(firstHit(camera.position, face), undefined, `${dialog}: ein Ding steht vor ${who}`);
+      const way = new Ray(camera.position, face.clone().sub(camera.position).normalize()), far = camera.position.distanceTo(face);
+      for (const [other, at] of Object.entries(places)) if (other !== who && camera.position.distanceTo(head(at)) < far) assert.ok(way.distanceToPoint(head(at)) > 0.35, `${dialog}: ${other} steht vor ${who}`);
+    }
+  }
 });
 
 test("FA-E-79: Bei den Schattenbildern am Abendplatz sind weder Figuren noch Stadt noch Ring zu sehen, und die Fläche ist ganz im Bild", () => {

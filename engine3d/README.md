@@ -70,6 +70,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-festsaal.md](docs/licht-festsaal.md) | Licht im Festsaal: Namenslampen, Inseln aus Licht, Regen und Sommernacht |
 | [licht-professorenzimmer.md](docs/licht-professorenzimmer.md) | Licht im Professorenzimmer, Regeln für alles, was dort dazukommt |
 | [licht-platz.md](docs/licht-platz.md) | Licht am Platz am Incendium: Tag, Nacht, Mondfleck, gemaltes Licht |
+| [licht-platz-abend.md](docs/licht-platz-abend.md) | Licht am Abendplatz: Gegenlicht, drei Zustände, Ansichten der Gespräche |
 | [licht-vorplatz.md](docs/licht-vorplatz.md) | Licht am Vorplatz: Farben von Eröffnung und Abschied |
 | [licht-zimmer.md](docs/licht-zimmer.md) | Licht im Zimmer: Schichten, Abend und Aussicht in beiden Farbwelten |
 | [licht-saal.md](docs/licht-saal.md) | Licht im Prüfungssaal: Schichten, Himmel und Landschaft in beiden Farbwelten |

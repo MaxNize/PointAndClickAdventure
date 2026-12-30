@@ -1,0 +1,47 @@
+# Licht am Abendplatz
+
+Ergänzt [Licht und Bild](licht-und-bild.md) um den Raum `platz-abend` aus Kapitel 3. Modelle und gemeinsame Bausteine stehen unter [Der Platz am Abend](licht-platz.md#der-platz-am-abend).
+
+**Bildidee:** dieselbe Blickrichtung und Kamerahöhe wie am [Platz in Kapitel 1](licht-platz.md), aber der Himmel ist frei. Die letzte Sonne steht genau hinter dem Rest des Steins. Alle Figuren sind dunkle Umrisse mit feinem Lichtrand, ihre Schatten laufen auf die Kamera zu.
+
+**Stand:** Hülle, Stein, Scherben, Krater und Ring sind Graukästen in echter Größe, das Licht ist ein Entwurf und noch nicht gebacken.
+
+## Lampen
+
+Die Farbwelt der Lampen ist `vorlage`, ihre Farben sind blass. Rot und Kupfer kommen erst aus der Farbwelt des Kapitels.
+
+| Lampe | Schicht | Aufgabe |
+|---|---|---|
+| `sonne` | `sonne` | Hauptlicht, 8,8° hoch, 1° neben der Bildachse |
+| `himmelsrand`, `gegenhimmel` | `luft` | Helligkeit vom Horizont und Zeichnung im Vordergrund, nur gebacken. Beide haben die Rolle `himmel`, denn eine Schicht hat nur eine Rolle |
+| `glut`, `glutgrund` | keine, `glut` | schwacher Schein in der Höhlung des Steins, ohne Rolle |
+| `schein-a`, `luft-a` | keine, `a` | Zustand a, ohne Rolle |
+| `saum-sonne`, `saum-a`, `figurenschein` | keine | nur für Figuren |
+
+- **`position` der Sonne ist nicht ihr Ort am Himmel.** Die Schattenkarte einer `sun` reicht 1 bis 19 m weit ab der Lampe. Stünde sie am Horizont, läge der ganze Raum dahinter und hätte keine Schatten. Wer ihre Höhe ändert, dreht sie um `target` und lässt den Abstand bei rund 14 m.
+- **Der Schatten des Steins** fällt zwischen Gutta und Assentior nach vorn. Nur wer direkt am Stein steht, steht darin. Das prüft `platzAbend.test.ts`.
+- **Nichts flackert und nichts pulsiert.**
+
+## Zustände
+
+Der Raum kennt genau drei Lichtzustände, geschaltet in `licht.json`:
+
+| Zustand | Bedingung | Licht |
+|---|---|---|
+| Anfang | weder a noch b | `glut`, `glutgrund` |
+| a | `k3.platz.a` | `schein-a`, `luft-a`, `saum-a`, Stimmung `platz-a` |
+| b | `k3.platz.b` | kein eigenes Licht, Stimmung `platz-b` |
+
+Die Stimmungen ändern nur Belichtung und Kontrast. Tönen dürfen sie nicht ([Farbwelten](vertrag/farbwelten.md#im-raum)).
+
+## Kameras
+
+- **Augenhöhe 1,35 m:** Nur so stehen die Köpfe vor dem Himmel und nicht vor dem dunklen Boden.
+- **Schattenbilder in 20 m Höhe:** Die Ansicht `schattenbild` blickt waagerecht in den Himmel. Stadt, Ring und Figuren liegen unter dem Bildrand. Der Ring darf dafür höchstens 9 m über den Boden reichen. Aus einer Szene schneidet die Kamera dorthin, sie fährt nicht.
+- **Ferne:** Die Kamera sieht 60 m weit. Der Himmel muss aus jeder Ansicht davor liegen, also nicht hinter z −46.
+- Die Ansicht `player` der beiden Wahlgespräche zeigt alle drei, denn bei der Auswahl gilt immer diese Ansicht.
+
+## Beim Ändern
+
+- Lampen, Standardkamera, Modelle: `npm run licht -- platz-abend`. Nur `cameras.json`, `role` und `look.picture` zählen nicht dazu.
+- Nach jeder Änderung an Sonne, Stein, Figurenplätzen oder Kamera: `src/world/platzAbend.test.ts`.

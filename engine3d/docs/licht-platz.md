@@ -51,7 +51,7 @@ Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`, die Lampen stehe
 
 ## Der Platz am Abend
 
-Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen Modellen (`platz-abend-*`). Sie nehmen Raumlicht an, gemalt ist nur Ton, Schmutz und Abnutzung: **Rot und Gold kommen aus dem Licht,** nie aus dem Modell.
+Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen Modellen (`platz-abend-*`). Sie nehmen Raumlicht an, gemalt ist nur Ton, Schmutz und Abnutzung: **Rot und Gold kommen aus dem Licht,** nie aus dem Modell. Lampen, Zustände und Kameras stehen unter [Licht am Abendplatz](licht-platz-abend.md).
 
 | Asset | Inhalt | Ort |
 |---|---|---|
