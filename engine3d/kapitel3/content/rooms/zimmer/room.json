@@ -9,6 +9,7 @@
     "k3-fensterbank": { "visibleIf": { "not": { "flag": "kapitel3.begonnen" } } },
     "k3-buch": { "visibleIf": { "flag": "zeit.s6w4" } }
   },
+  "inheritedParts": { "koffer": { "visibleIf": { "not": { "flag": "zeit.s5ferien" } } } },
   "onEnter": [
     {
       "type": "if",

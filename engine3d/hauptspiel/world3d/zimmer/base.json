@@ -37,5 +37,6 @@
   "hotspots": {
     "hotspot-tuer-korridor": { "node": "hotspot:hotspot-tuer-korridor" },
     "hotspot-schublade": { "node": "hotspot:hotspot-schublade" }
-  }
+  },
+  "parts": { "koffer": { "drives": [ { "do": "show", "node": "part:koffer" } ] } }
 }

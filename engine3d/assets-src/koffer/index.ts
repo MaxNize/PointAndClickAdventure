@@ -63,7 +63,8 @@ function paper(kit: Kit): { tag: BufferGeometry[]; ink: BufferGeometry[] } {
   return { tag: [tag, string, ...stitches.map((g) => kit.paint(g, { tone: 0.6 }))], ink };
 }
 
-export default defineAsset({
+/** Der Koffer selbst, ohne Raumteil. An den Toren steht er noch einmal (`tore-koffer`, `tore-koffer-hand`). */
+export const suitcase = defineAsset({
   id: "koffer",
   budget: { triangles: 72000, size: [0.72, 0.49, 0.27], tolerance: 0.05 },
   build(kit) {
@@ -75,3 +76,6 @@ export default defineAsset({
     );
   },
 });
+
+/** Im Zimmer ist er ein schaltbares Teil: Fährt Vita ab, steht er schon unten am Tor. */
+export default defineAsset({ ...suitcase, build: async (kit) => kit.group(kit.part("koffer", ...(await suitcase.build(kit)).children)) });
