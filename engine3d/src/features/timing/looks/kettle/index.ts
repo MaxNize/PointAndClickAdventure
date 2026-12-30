@@ -1,8 +1,9 @@
-// Zeitspiel an einem Kessel (FA-E-63, FA-E-64): Schaum zählt die Fehler, das Rührholz antwortet auf den Schlag oder zeigt, was jemand falsch
-// macht. Welche Knoten das sind, sagt der Raum. Solange niemand spielt, zeigt der Raum seine eigenen Netze.
+// Zeitspiel an einem Kessel (FA-E-63, FA-E-64, FA-E-66): Schaum zählt die Fehler, das Rührholz antwortet auf den Schlag oder zeigt, was jemand
+// falsch macht, und beim Brauen (brewing.ts) zeigt der Sud seine Hitze. Welche Knoten das sind, sagt der Raum. Solange niemand spielt, zeigt der Raum seine eigenen Netze.
 import { Group, Mesh, type Object3D } from "three/webgpu";
 import type { CreateLook, LookFrame } from "../look.ts";
 import { createBrew } from "./brew.ts";
+import { createBrewing } from "./brewing.ts";
 import { createFoam } from "./foam.ts";
 import { createPaddle } from "./paddle.ts";
 import { createStir, type Stir } from "./stir.ts";
@@ -23,22 +24,22 @@ function potOf(node: Room["node"], names: Parameters<CreateLook>[1]) {
   return kettle && froth && model && blue && pale && bubbles ? { kettle, froth, model, blue, pale, bubbles } : undefined;
 }
 
-export const createKettle: CreateLook = ({ node, library }, names) => {
-  const pot = potOf(node, names);
+export const createKettle: CreateLook = (room, names, brews) => {
+  const { node, library } = room, pot = potOf(node, names);
   if (!pot) return undefined;
   const { kettle, froth, model, blue, pale, bubbles } = pot;
   const foam = createFoam(bubbles), paddle = createPaddle(model), brew = createBrew(blue, pale), group = new Group();
-  const tin = createPaddle(createTin(library));
+  const tin = createPaddle(createTin(library)), brewing = brews && createBrewing(room, brew, pale);
   group.name = "zeitspiel-kessel"; tin.mesh.name = "zeitspiel-zinn"; tin.mesh.visible = paddle.mesh.visible = foam.mesh.visible = false;
-  group.add(foam.mesh, paddle.mesh, tin.mesh, ...brew.meshes);
+  group.add(foam.mesh, paddle.mesh, tin.mesh, ...brew.meshes, ...(brewing?.meshes ?? []));
   kettle.add(group);
   /** `spilt`: Sekunden seit dem Überkochen. `own`: Zeigte der Raum seinen Schaum, als das Spiel begann? */
   let stir: Stir | undefined, spilt = Infinity, own: boolean | undefined;
 
   const cover = () => { own ??= froth.visible; froth.visible = false; };
   const uncover = () => { if (own !== undefined) froth.visible = own; own = undefined; };
-  const rise = ({ open, limit, playedSec }: LookFrame) => {
-    const level = !open || open.phase === "boiled" ? 0 : (FULL * open.faults) / limit;
+  const rise = (now: LookFrame) => {
+    const { open, limit, playedSec } = now, faults = !open || open.phase === "boiled" ? 0 : (FULL * open.faults) / limit, level = Math.max(faults, brewing?.update(now, faults) ?? 0);
     spilt = open ? spilt + playedSec : Infinity;
     if (spilt < SPILL) foam.to(FULL, 1.3); else foam.to(level, level ? 0.4 : 1.2);
     // Ist das Spiel zu, führt wieder der Raum. Dann ist der eigene Schaum im selben Bild weg.
@@ -66,10 +67,11 @@ export const createKettle: CreateLook = ({ node, library }, names) => {
       if (!bubble) { brew.shine(); return; }
       paddle.stir(); brew.stir(); brew.burst(bubble.x, bubble.z, early);
     },
-    miss(spec) { if (!spec.stir) paddle.knock(); },
+    miss(spec) { if (spec.rounds) paddle.knock(); },
+    drop(item, kind, spec) { brewing?.drop(item, kind, spec); if (kind === "in") { paddle.stir(); brew.stir(); } },
     boil() { spilt = 0; },
     dispose() {
-      model.visible = true; uncover();
+      model.visible = true; uncover(); brewing?.dispose();
       foam.dispose(); paddle.dispose(); brew.dispose(); tin.mesh.geometry.dispose(); tin.dispose(); group.removeFromParent();
     },
   };

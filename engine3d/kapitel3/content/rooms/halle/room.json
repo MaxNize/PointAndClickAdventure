@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "halle",
+  "spawns": { "k3-vor-keller": { "x": 620, "y": 700, "facing": "left" } },
   "parts": {
     "k3-sockel": { "visibleIf": { "all": [{ "flag": "kapitel3.begonnen" }, { "not": { "flag": "rettung.regina" } }] } },
     "k3-lampe": { "visibleIf": { "all": [{ "not": { "flag": "rettung.regina" } }, { "flag": "k3.abschied" }] } },
@@ -129,16 +130,28 @@
         "look": [
           {
             "type": "if",
-            "cond": { "flag": "zeit.s5ferien" },
+            "cond": { "flag": "k3.w4.nacht" },
             "then": [
-              { "type": "say", "text": "„Gesperrt.“ Heute Nacht ist nicht abgeschlossen. Jemand hat an mich gedacht." }
+              { "type": "say", "text": "Ein neues Schloss. Kupfer. Er hat nicht einmal versucht, es zu verstecken." }
             ],
             "else": [
               {
                 "type": "if",
-                "cond": { "flag": "k3.w1.vorbei" },
-                "then": [{ "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." }],
-                "else": [{ "type": "say", "text": "Er steht direkt davor." }]
+                "cond": { "flag": "zeit.s5ferien" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "„Gesperrt.“ Heute Nacht ist nicht abgeschlossen. Jemand hat an mich gedacht."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.w1.vorbei" },
+                    "then": [{ "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." }],
+                    "else": [{ "type": "say", "text": "Er steht direkt davor." }]
+                  }
+                ]
               }
             ]
           }
@@ -146,16 +159,28 @@
         "use": [
           {
             "type": "if",
-            "cond": { "flag": "zeit.s5ferien" },
+            "cond": { "flag": "k3.w4.nacht" },
             "then": [
-              { "type": "say", "text": "„Gesperrt.“ Heute Nacht ist nicht abgeschlossen. Jemand hat an mich gedacht." }
+              { "type": "say", "text": "Ein neues Schloss. Kupfer. Er hat nicht einmal versucht, es zu verstecken." }
             ],
             "else": [
               {
                 "type": "if",
-                "cond": { "flag": "k3.w1.vorbei" },
-                "then": [{ "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." }],
-                "else": [{ "type": "say", "text": "Er steht direkt davor." }]
+                "cond": { "flag": "zeit.s5ferien" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "„Gesperrt.“ Heute Nacht ist nicht abgeschlossen. Jemand hat an mich gedacht."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.w1.vorbei" },
+                    "then": [{ "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." }],
+                    "else": [{ "type": "say", "text": "Er steht direkt davor." }]
+                  }
+                ]
               }
             ]
           }
@@ -166,26 +191,33 @@
         "else": [
           {
             "type": "if",
-            "cond": { "flag": "zeit.s5ferien" },
-            "then": [
-              { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
-              {
-                "type": "if",
-                "cond": { "not": { "flag": "k3.keller.nacht" } },
-                "then": [
-                  { "type": "setFlag", "flag": "k3.keller.nacht" },
-                  { "type": "startCutscene", "cutscene": "s5f-keller" }
-                ]
-              }
-            ],
+            "cond": { "flag": "k3.w4.nacht" },
+            "then": [{ "type": "startCutscene", "cutscene": "k3-r03-s2" }],
             "else": [
               {
                 "type": "if",
-                "cond": { "all": [{ "flag": "zeit.s6w1" }, { "not": { "flag": "k3.w1.vorbei" } }] },
-                "then": [{ "type": "say", "text": "Er steht direkt davor." }],
+                "cond": { "flag": "zeit.s5ferien" },
+                "then": [
+                  { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+                  {
+                    "type": "if",
+                    "cond": { "not": { "flag": "k3.keller.nacht" } },
+                    "then": [
+                      { "type": "setFlag", "flag": "k3.keller.nacht" },
+                      { "type": "startCutscene", "cutscene": "s5f-keller" }
+                    ]
+                  }
+                ],
                 "else": [
-                  { "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." },
-                  { "type": "say", "text": "Aber nicht jetzt." }
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "zeit.s6w1" }, { "not": { "flag": "k3.w1.vorbei" } }] },
+                    "then": [{ "type": "say", "text": "Er steht direkt davor." }],
+                    "else": [
+                      { "type": "say", "text": "Offen. Es ist keiner mehr da, der abschließt." },
+                      { "type": "say", "text": "Aber nicht jetzt." }
+                    ]
+                  }
                 ]
               }
             ]
@@ -200,30 +232,37 @@
         "else": [
           {
             "type": "if",
-            "cond": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] },
-            "then": [
-              { "type": "startCutscene", "cutscene": "zeit-s6w2" },
-              { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }
-            ],
+            "cond": { "flag": "k3.w4.nacht" },
+            "then": [{ "type": "say", "text": "Erst das andere." }],
             "else": [
               {
                 "type": "if",
-                "cond": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.abschied" }] },
+                "cond": { "all": [{ "flag": "zeit.s6w1" }, { "flag": "k3.w1.vorbei" }] },
                 "then": [
-                  { "type": "startCutscene", "cutscene": "zeit-s6w4-nacht" },
-                  { "type": "changeRoom", "room": "korridor", "spawn": "von-zimmer" }
+                  { "type": "startCutscene", "cutscene": "zeit-s6w2" },
+                  { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }
                 ],
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "rettung.regina" } }] },
-                    "then": [{ "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }],
+                    "cond": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.abschied" }] },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "zeit-s6w4-nacht" },
+                      { "type": "changeRoom", "room": "korridor", "spawn": "von-zimmer" }
+                    ],
                     "else": [
                       {
                         "type": "if",
-                        "cond": { "flag": "zeit.s5ferien" },
-                        "then": [{ "type": "say", "text": "Zum Lehrgang muss ich heute nicht." }],
-                        "else": [{ "type": "say", "text": "Erst das andere." }]
+                        "cond": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "rettung.regina" } }] },
+                        "then": [{ "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "zeit.s5ferien" },
+                            "then": [{ "type": "say", "text": "Zum Lehrgang muss ich heute nicht." }],
+                            "else": [{ "type": "say", "text": "Erst das andere." }]
+                          }
+                        ]
                       }
                     ]
                   }
@@ -254,7 +293,7 @@
       "y": 700,
       "facing": "right",
       "walkTo": { "x": 680, "y": 760 },
-      "visibleIf": { "flag": "zeit.s6w4" },
+      "visibleIf": { "all": [{ "flag": "zeit.s6w4" }, { "not": { "flag": "k3.w4.nacht" } }] },
       "verbs": {
         "look": [
           {
@@ -262,6 +301,66 @@
             "text": "Ein Umriss mit Speer, hier drinnen. Er steht genau da, wo er früher gewischt hat."
           }
         ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 330,
+      "y": 420,
+      "facing": "right",
+      "walkTo": { "x": 430, "y": 540 },
+      "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "board.k3-weg.at.honor.keller" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Die Tür klemmt nicht mehr. Neun von zehn Punkten. Sie quietscht noch.",
+            "speaker": "honor-plumbum-mitschueler"
+          }
+        ]
+      }
+    },
+    {
+      "character": "semper-filum-freund-des-verletzten",
+      "x": 330,
+      "y": 420,
+      "facing": "right",
+      "walkTo": { "x": 430, "y": 540 },
+      "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "board.k3-weg.at.semper.keller" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          { "type": "say", "text": "Wir haben die Tür schon offen.", "speaker": "semper-filum-freund-des-verletzten" }
+        ]
+      }
+    },
+    {
+      "character": "gloria-vitrum-ehrgeiziger-mitschueler",
+      "x": 330,
+      "y": 420,
+      "facing": "right",
+      "walkTo": { "x": 430, "y": 540 },
+      "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "board.k3-weg.at.gloria.keller" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          { "type": "say", "text": "Fertig! Vor dir. Endlich.", "speaker": "gloria-vitrum-ehrgeiziger-mitschueler" }
+        ]
+      }
+    },
+    {
+      "character": "honor-plumbum-mitschueler",
+      "x": 330,
+      "y": 420,
+      "facing": "right",
+      "walkTo": { "x": 430, "y": 540 },
+      "visibleIf": {
+        "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.umweg" }, { "not": { "flag": "rettung.honor" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Er zählt nicht, wie lange ich brauche. Er zählt gar nichts mehr." }],
+        "talk": [{ "type": "say", "text": "Wohin gehst du?", "speaker": "honor-plumbum-mitschueler" }]
       }
     }
   ]

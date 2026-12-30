@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-e1",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r03.e1.laeuft" },
+    { "type": "startDialog", "dialog": "k3-r03-e1" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.splitter.jetzt" },
+      "then": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r03.e1.fertig" },
+          "then": [
+            { "type": "walkTo", "x": 1006, "y": 215 },
+            { "type": "face", "facing": "front" },
+            { "type": "walkTo", "x": 1180, "y": 420, "character": "zweite-wache-am-incendium" },
+            { "type": "say", "text": "Der Umriss geht vorbei. Er riecht nach Lederfett und Zwiebeln." },
+            { "type": "walkTo", "x": 760, "y": 480, "character": "zweite-wache-am-incendium" },
+            { "type": "changeRoom", "room": "halle", "spawn": "k3-vor-keller" },
+            { "type": "clearFlag", "flag": "k3.r03.e1.laeuft" }
+          ],
+          "else": [
+            { "type": "say", "text": "Stehen bleiben!", "speaker": "zweite-wache-am-incendium" },
+            { "type": "setFlag", "flag": "k3.r03.schwarz" },
+            { "type": "wait", "ms": 600 },
+            { "type": "clearFlag", "flag": "k3.r03.e1.laeuft" },
+            { "type": "changeRoom", "room": "korridor", "spawn": "von-treppe" },
+            { "type": "wait", "ms": 300 },
+            { "type": "startCutscene", "cutscene": "k3-r03-neu" }
+          ]
+        }
+      ]
+    }
+  ]
+}

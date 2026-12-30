@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-beginn",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r03.begonnen" },
+    {
+      "type": "if",
+      "cond": { "not": { "hasItem": "leuchtstein" } },
+      "then": [{ "type": "addItem", "item": "leuchtstein" }]
+    },
+    { "type": "say", "text": "Die Wache steht genau vor der Treppe. Baumwolle und Eisen. Neu hier." },
+    { "type": "say", "text": "Der Keller ist wieder zu. Gutta hat das Becken gefunden. Er weiß, dass ich es weiß." },
+    {
+      "type": "if",
+      "cond": {
+        "any": [
+          { "flag": "rettung.dominae" },
+          { "flag": "rettung.placere" },
+          { "flag": "rettung.plus" },
+          { "flag": "rettung.honor" },
+          { "flag": "rettung.semper" },
+          { "flag": "rettung.gloria" },
+          { "flag": "rettung.venia" },
+          { "flag": "rettung.fortuna" },
+          { "flag": "rettung.salus" }
+        ]
+      },
+      "then": [{ "type": "say", "text": "Früher hätte ich ihn gefragt. Heute frage ich die anderen." }],
+      "else": [{ "type": "say", "text": "Wen kann ich fragen? …" }]
+    }
+  ]
+}

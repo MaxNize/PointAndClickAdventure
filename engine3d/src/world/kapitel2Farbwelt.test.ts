@@ -61,12 +61,12 @@ test("FA-E-55: Bibliothek und Professorenzimmer folgen der Farbwelt von Kapitel 
 type State = { room: string; flags: string[] };
 /** Auf allen Wegen eines Kapitels: Farbwelt und eingeschaltete Lampen eines Raums, sooft jemand darin steht */
 function visits(chapter: "kapitel1" | "kapitel2", id: string) {
-  const game = loadGame(GAMES[chapter]!), known = composePalettes(game.world.files), out: { palette: string; lit: string[]; shown(node: string): boolean }[] = [];
+  const game = loadGame(GAMES[chapter]!), known = composePalettes(game.world.files), out: { flags: Set<string>; palette: string; lit: string[]; shown(node: string): boolean }[] = [];
   for (const { way } of readWays(path.join(ROOT, chapter, "wege"))) playWay(game, way, ({ room, flags }: State) => {
     if (room !== id) return;
     const state = { flags: new Set(flags), inventory: new Map<string, number>() }, drives = createRoomDrives(game.worlds.get(id)!, game.content.rooms.get(id)!.def);
     drives.sync(state, { snap: true });
-    out.push({ palette: paletteNow(known.rules, state)!, lit: Object.keys(game.worlds.get(id)!.lights).filter((l) => drives.isOn("lights", l)), shown: (node) => (drives.shown.get(node) ?? 1) > 0 });
+    out.push({ flags: state.flags, palette: paletteNow(known.rules, state)!, lit: Object.keys(game.worlds.get(id)!.lights).filter((l) => drives.isOn("lights", l)), shown: (node) => (drives.shown.get(node) ?? 1) > 0 });
   });
   assert.ok(out.length > 0, `${chapter}: ${id}`);
   return { room: game.worlds.get(id)!, palettes: known.palettes, out };
@@ -80,11 +80,15 @@ test("FA-E-55: Lehrgang und Platz bleiben in Kapitel 1 unverändert: Was dort ei
   }
 });
 
-test("FA-E-55: In Kapitel 2 leuchtet das Tageslicht in Lehrgang und auf dem Platz gelb, und hinter dem Fenster des Lehrgangs steht immer eine gemalte Aussicht", () => {
+test("FA-E-55: In Kapitel 2 leuchtet das Tageslicht in Lehrgang und auf dem Platz gelb, außer am Abend von Woche 6. Hinter dem Fenster des Lehrgangs steht immer eine gemalte Aussicht", () => {
   for (const [id, daylight] of [["lehrgang", ["sonne", "himmel-herbst"]], ["platz", ["himmel", "torlicht"]]] as const) {
     const { room, out } = visits("kapitel2", id);
-    for (const { palette, lit, shown: seen } of out) {
+    for (const { flags, palette, lit, shown: seen } of out) {
       assert.equal(palette, "citrinitas");
+      if (id === "lehrgang" && flags.has("zeit.s4w6")) {
+        assert.ok(lit.includes("mond-sommer") && !lit.includes("sonne") && seen("part:aussicht-sommernacht"), "Mondnacht");
+        continue;
+      }
       for (const name of daylight) { const [r, g, b] = shown("albedo", (room.lights[name] as { color: string }).color, roleOf(room.lights[name])!); assert.ok(lit.includes(name) && b < 0.6 * Math.min(r, g), `${id}, ${name}: ${r} ${g} ${b}`); }
       if (id === "lehrgang") assert.ok(["part:aussicht-herbst", "part:aussicht-fruehling"].some(seen), "schwarzes Fenster");
     }

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "korridor",
+    "player": { "x": 2080, "y": 215, "facing": "left" },
+    "flags": [
+      "k2.w17.lampe",
+      "k2.w20.geburtstag",
+      "k3.abschied",
+      "k3.gespraech",
+      "k3.notizen",
+      "k3.ordo",
+      "k3.r03.begonnen",
+      "k3.w1.vorbei",
+      "k3.w4.nacht",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "rettung.venia",
+      "tag.abend",
+      "zeit.s6w4"
+    ],
+    "inventory": [{ "item": "leuchtstein", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-karte", "verb": "use" },
+    { "do": "choose", "option": "karte" },
+    { "do": "confirmBoard" },
+    { "do": "interact", "target": "hotspot-fenster", "verb": "use" },
+    { "do": "exit", "target": "hotspot-treppe" },
+    { "do": "choose", "option": "nische" },
+    { "do": "exit", "target": "hotspot-kellertuer" },
+    { "do": "exit", "target": "hotspot-muendung-rechts" },
+    { "do": "exit", "target": "hotspot-muendung-links" },
+    { "do": "exit", "target": "hotspot-muendung-mitte" },
+    { "do": "exit", "target": "hotspot-muendung-rechts" },
+    { "do": "choose", "option": "nische" },
+    { "do": "choose", "option": "horchen" },
+    { "do": "choose", "option": "licht-matt" },
+    { "do": "exit", "target": "hotspot-muendung-rechts" },
+    { "do": "choose", "option": "splitter" },
+    { "do": "exit", "target": "hotspot-tor" }
+  ],
+  "expect": {
+    "flags": ["k3.r03.splitter", "k3.r03.geloest", "k3.r03.neu-1"],
+    "items": [],
+    "without": [
+      "k3.splitter.jetzt",
+      "k3.r03.schwarz",
+      "k3.r03.alle",
+      "k3.r03.e2.laeuft",
+      "k3.r03.e2.fertig",
+      "k3.r03.u2.kreuzung-1",
+      "k3.r03.u2.kreuzung-2",
+      "k3.r03.u2.kreuzung-3"
+    ]
+  }
+}

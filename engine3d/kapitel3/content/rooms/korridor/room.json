@@ -1,13 +1,40 @@
 {
   "schemaVersion": 1,
   "id": "korridor",
-  "parts": { "k3-fackel": { "visibleIf": { "flag": "k3.w4.nacht" } } },
+  "parts": {
+    "k3-fackel": { "visibleIf": { "flag": "k3.w4.nacht" } },
+    "k3-nacht": { "visibleIf": { "flag": "k3.w4.nacht" } },
+    "k3-fenster-offen": { "visibleIf": { "flag": "k3.r03.u1.offen" } }
+  },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "k3.w4.nacht" }, { "not": { "flag": "k3.r03.begonnen" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "k3-r03-beginn" }]
+    }
+  ],
   "hotspots": {
     "hotspot-tuer-zimmer": {
-      "verbs": { "look": [{ "type": "say", "text": "Mein Zimmer." }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.w4.nacht" },
+            "then": [{ "type": "say", "text": "Nein. Wenn ich jetzt noch einmal hineingehe, bleibe ich." }],
+            "else": [{ "type": "say", "text": "Mein Zimmer." }]
+          }
+        ]
+      },
       "exit": {
         "if": { "flag": "zeit.s5ferien" },
-        "else": [{ "type": "say", "text": "Nicht zurück. Sonst gehe ich nicht mehr." }]
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.w4.nacht" },
+            "then": [{ "type": "say", "text": "Nein. Wenn ich jetzt noch einmal hineingehe, bleibe ich." }],
+            "else": [{ "type": "say", "text": "Nicht zurück. Sonst gehe ich nicht mehr." }]
+          }
+        ]
       }
     },
     "hotspot-treppe": {
@@ -21,28 +48,145 @@
             "then": [
               {
                 "type": "if",
-                "cond": { "not": { "flag": "k3.r03.geloest" } },
-                "then": [
-                  { "type": "startDialog", "dialog": "k3-raetsel-r03" },
+                "cond": { "flag": "k3.r03.s1.frei" },
+                "then": [{ "type": "startCutscene", "cutscene": "k3-r03-e1" }],
+                "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "k3.splitter.jetzt" },
-                    "then": [
-                      { "type": "clearFlag", "flag": "k3.splitter.jetzt" },
-                      { "type": "startCutscene", "cutscene": "k3-splitter-nehmen" },
-                      { "type": "startCutscene", "cutscene": "stufen" }
-                    ]
+                    "cond": { "flag": "board.k3-weg.solved" },
+                    "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u1-fehler" }],
+                    "else": [{ "type": "say", "text": "Erst das andere." }]
                   }
                 ]
-              },
-              {
-                "type": "if",
-                "cond": { "flag": "k3.r03.geloest" },
-                "then": [{ "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }]
               }
             ],
             "else": [{ "type": "changeRoom", "room": "halle", "spawn": "start" }]
           }
+        ]
+      }
+    },
+    "hotspot-karte": {
+      "name": "Karte",
+      "walkTo": { "x": 2150, "y": 230 },
+      "facing": "back",
+      "visibleIf": { "flag": "k3.w4.nacht" },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Wohnflur. Eine Wache, die nicht müde wird." },
+          { "type": "say", "text": "Keller. Abgeschlossen, seit Neuestem." },
+          { "type": "say", "text": "Ausgang. Irgendwo kommen hier die Rüben herein." }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "board.k3-weg.solved" },
+            "then": [{ "type": "say", "text": "Erst das andere." }],
+            "else": [
+              { "type": "startDialog", "dialog": "k3-raetsel-r03" },
+              {
+                "type": "if",
+                "cond": { "flag": "k3.splitter.jetzt" },
+                "then": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r03.karte" },
+                "then": [
+                  { "type": "clearFlag", "flag": "k3.r03.karte" },
+                  { "type": "openBoard", "board": "k3-weg" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "board.k3-weg.solved" },
+                    "then": [{ "type": "startCutscene", "cutscene": "k3-r03-s1" }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-fackel": {
+      "name": "Fackel",
+      "walkTo": { "x": 1794, "y": 215 },
+      "facing": "back",
+      "visibleIf": { "flag": "k3.w4.nacht" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.licht" },
+            "then": [{ "type": "say", "text": "Voller wird er nicht." }],
+            "else": [{ "type": "say", "text": "Der Stein ist fast dunkel. Hier brennt wenigstens etwas." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.licht" },
+            "then": [{ "type": "say", "text": "Voller wird er nicht." }],
+            "else": [{ "type": "say", "text": "Der Stein ist fast dunkel. Hier brennt wenigstens etwas." }]
+          }
+        ]
+      },
+      "useItem": {
+        "leuchtstein": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.licht" },
+            "then": [{ "type": "say", "text": "Voller wird er nicht." }],
+            "else": [
+              { "type": "setFlag", "flag": "k3.r03.licht" },
+              { "type": "say", "text": "Eine Fackel. Ich halte den Stein hinein, bis er das Licht behält." }
+            ]
+          }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }]
+      }
+    },
+    "hotspot-nische": {
+      "name": "Nische",
+      "walkTo": { "x": 1006, "y": 215 },
+      "facing": "back",
+      "visibleIf": { "flag": "k3.w4.nacht" },
+      "verbs": { "look": [{ "type": "say", "text": "Tief genug für eine Person und ihren Atem." }] }
+    },
+    "hotspot-fenster": {
+      "name": "Fenster",
+      "walkTo": { "x": 1991, "y": 215 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "k3.r03.s1.frei" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Riegel. Offen klappert das Fenster bei jedem Windstoß." }],
+        "use": [{ "type": "startCutscene", "cutscene": "k3-r03-u1-fenster" }]
+      }
+    },
+    "hotspot-bild": {
+      "name": "Bild",
+      "walkTo": { "x": 1850, "y": 215 },
+      "facing": "back",
+      "visibleIf": {
+        "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "k3.r03.s1.frei" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Schief hängt es leise. Leise hilft mir nicht." }],
+        "use": [{ "type": "say", "text": "Schief hängt es leise. Leise hilft mir nicht." }]
+      }
+    },
+    "hotspot-eimer": {
+      "name": "Eimer",
+      "walkTo": { "x": 1930, "y": 240 },
+      "facing": "left",
+      "visibleIf": {
+        "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "k3.r03.s1.frei" } }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Sein letzter Eimer. Er steht zu nah an der Treppe." }],
+        "use": [
+          { "type": "say", "text": "Sein letzter Eimer. Er steht zu nah an der Treppe." },
+          { "type": "startCutscene", "cutscene": "k3-r03-u1-fehler" }
         ]
       }
     }
@@ -50,14 +194,184 @@
   "characters": [
     {
       "character": "wache-am-incendium",
-      "x": 1010,
-      "y": 120,
+      "x": 800,
+      "y": 320,
+      "facing": "left",
+      "walkTo": { "x": 920, "y": 330 },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.w4.nacht" },
+          { "flag": "k3.r03.s1.frei" },
+          { "flag": "k3.r03.s1.hilfe" },
+          { "not": { "flag": "k3.r03.geloest" } }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }],
+        "talk": [{ "type": "say", "text": "Ich gehe hier nur vorbei. Leise." }]
+      },
+      "give": { "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }] }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 1991,
+      "y": 250,
+      "facing": "back",
+      "walkTo": { "x": 1880, "y": 300 },
+      "visibleIf": {
+        "all": [
+          { "flag": "k3.w4.nacht" },
+          { "flag": "k3.r03.s1.frei" },
+          { "flag": "k3.r03.s1.umweg" },
+          { "not": { "flag": "k3.r03.geloest" } }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }],
+        "talk": [{ "type": "say", "text": "Ich gehe hier nur vorbei. Leise." }]
+      },
+      "give": { "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }] }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 1250,
+      "y": 470,
       "facing": "right",
-      "walkTo": { "x": 1010, "y": 260 },
+      "walkTo": { "x": 1370, "y": 430 },
       "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "not": { "flag": "k3.r03.geloest" } }] },
       "verbs": {
-        "look": [{ "type": "say", "text": "Eine Wache. Sie wird nicht müde." }],
+        "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }],
         "talk": [{ "type": "say", "text": "Ich gehe hier nur vorbei. Leise." }]
+      },
+      "give": { "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }] }
+    },
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 2230,
+      "y": 420,
+      "facing": "left",
+      "walkTo": { "x": 2110, "y": 420 },
+      "visibleIf": { "flag": "k3.r03.e1.laeuft" },
+      "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
+    },
+    {
+      "character": "dominae-feroces-klassenclown",
+      "x": 1670,
+      "y": 550,
+      "facing": "right",
+      "walkTo": { "x": 1790, "y": 520 },
+      "visibleIf": { "all": [{ "flag": "board.k3-weg.at.dominae.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Digga, geh. Die Wache kriegt jetzt mein komplettes Programm. Kein Cap.",
+            "speaker": "dominae-feroces-klassenclown"
+          }
+        ]
+      }
+    },
+    {
+      "character": "dominae-feroces-klassenclown",
+      "x": 680,
+      "y": 330,
+      "facing": "right",
+      "walkTo": { "x": 600, "y": 440 },
+      "visibleIf": { "flag": "board.k3-weg.at.dominae.flur" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Digga, geh. Die Wache kriegt jetzt mein komplettes Programm. Kein Cap.",
+            "speaker": "dominae-feroces-klassenclown"
+          }
+        ]
+      }
+    },
+    {
+      "character": "placere-mel-schleimer",
+      "x": 1670,
+      "y": 550,
+      "facing": "right",
+      "walkTo": { "x": 1790, "y": 520 },
+      "visibleIf": { "all": [{ "flag": "board.k3-weg.at.placere.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Diese Haltung! Diese Stiefel! Darf ich fragen, wer die putzt?",
+            "speaker": "placere-mel-schleimer"
+          }
+        ]
+      }
+    },
+    {
+      "character": "placere-mel-schleimer",
+      "x": 680,
+      "y": 330,
+      "facing": "right",
+      "walkTo": { "x": 600, "y": 440 },
+      "visibleIf": { "flag": "board.k3-weg.at.placere.flur" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Diese Haltung! Diese Stiefel! Darf ich fragen, wer die putzt?",
+            "speaker": "placere-mel-schleimer"
+          }
+        ]
+      }
+    },
+    {
+      "character": "plus-argentum-schulbully",
+      "x": 1670,
+      "y": 550,
+      "facing": "right",
+      "walkTo": { "x": 1790, "y": 520 },
+      "visibleIf": { "all": [{ "flag": "board.k3-weg.at.plus.flur" }, { "not": { "flag": "k3.r03.s1.frei" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Mein Vater wird sich freuen, wie gründlich man mich hier kontrolliert.",
+            "speaker": "plus-argentum-schulbully"
+          }
+        ]
+      }
+    },
+    {
+      "character": "plus-argentum-schulbully",
+      "x": 680,
+      "y": 330,
+      "facing": "right",
+      "walkTo": { "x": 600, "y": 440 },
+      "visibleIf": { "flag": "board.k3-weg.at.plus.flur" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Da steht jemand für mich." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Mein Vater wird sich freuen, wie gründlich man mich hier kontrolliert.",
+            "speaker": "plus-argentum-schulbully"
+          }
+        ]
+      }
+    },
+    {
+      "character": "dominae-feroces-klassenclown",
+      "x": 1670,
+      "y": 550,
+      "facing": "right",
+      "walkTo": { "x": 1790, "y": 520 },
+      "visibleIf": { "all": [{ "flag": "k3.r03.s1.umweg" }, { "not": { "flag": "rettung.dominae" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Er hält Stille so gut aus. Der echte konnte das keine Minute." }],
+        "talk": [{ "type": "say", "text": "Wohin gehst du?", "speaker": "dominae-feroces-klassenclown" }]
       }
     }
   ]

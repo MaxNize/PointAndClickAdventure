@@ -140,9 +140,9 @@ function node(dialog: string, id: string | undefined, f: Flow, walk: Walk, seen:
   }).slice(0, MOST);
 }
 
-/** Alle Abläufe der Sequenz oder des Gesprächs `id` */
-export function flowsOf(content: FlowContent, on: Scene["on"], id: string): Flow[] {
-  const start: Flow = { t: 0, events: [], open: false, loops: false, over: false, talks: on === "dialog", waits: [] }, walk: Walk = { content, clicks: on === "cutscene" ? "none" : "line", inside: [`${on} ${id}`] };
+/** Alle Abläufe der Sequenz oder des Gesprächs `id`. `before`: was beim Start schon feststeht */
+export function flowsOf(content: FlowContent, on: Scene["on"], id: string, before: readonly FlowEvent[] = []): Flow[] {
+  const start: Flow = { t: 0, events: before, open: false, loops: false, over: false, talks: on === "dialog", waits: [] }, walk: Walk = { content, clicks: on === "cutscene" ? "none" : "line", inside: [`${on} ${id}`] };
   return on === "cutscene" ? run(content.cutscenes.get(id)?.steps ?? [], start, walk) : node(id, content.dialogs.get(id)?.start, start, walk, []);
 }
 

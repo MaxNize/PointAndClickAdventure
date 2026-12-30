@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-e2",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r03.e2.laeuft" },
+    { "type": "walkTo", "x": 700, "y": 900 },
+    { "type": "startDialog", "dialog": "k3-r03-e2" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.splitter.jetzt" },
+      "then": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r03.e2.fertig" },
+          "then": [
+            { "type": "say", "text": "Beim letzten Mal war der Wind der falsche Weg. Heute will ich genau dorthin." },
+            { "type": "walkTo", "x": 300, "y": 260 },
+            { "type": "changeRoom", "room": "rampe", "spawn": "start" },
+            { "type": "clearFlag", "flag": "k3.r03.e2.laeuft" }
+          ],
+          "else": [
+            { "type": "say", "text": "Stehen bleiben!", "speaker": "zweite-wache-am-incendium" },
+            { "type": "setFlag", "flag": "k3.r03.schwarz" },
+            { "type": "wait", "ms": 600 },
+            { "type": "clearFlag", "flag": "k3.r03.e2.laeuft" },
+            { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+            { "type": "wait", "ms": 300 },
+            { "type": "startCutscene", "cutscene": "k3-r03-neu" }
+          ]
+        }
+      ]
+    }
+  ]
+}
