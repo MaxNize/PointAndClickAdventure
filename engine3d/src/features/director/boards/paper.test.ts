@@ -1,0 +1,88 @@
+// Bretter aus Papier (FA-E-62) ohne Browser: breite Streifen greifen, ablegen und führen, freiwillige Felder und ihre Prüfung.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { place, turn, type Laid } from "@engine/core/board/rules.ts";
+import type { SolveBoard } from "@engine/core/schema/index.ts";
+import { boardLook, type BoardLook } from "../../../world/boardSchema.ts";
+import type { ComposedRoom } from "../../../world/room3d.ts";
+import { checkBoards } from "./check.ts";
+import { createGrip } from "./hand.ts";
+import { createLayout, type Spot } from "./layout.ts";
+import { createMotion } from "./motion.ts";
+
+const IDS = ["a", "b", "c", "d", "e", "f"], WIDE = 0.11, LONG = 0.034;
+const def: SolveBoard = {
+  schemaVersion: 1, id: "streifen", pieces: Object.fromEntries(IDS.map((id) => [id, { text: `Streifen ${id}` }])), places: IDS.map((_, i) => ({ id: `p${i}` })),
+  solution: Object.fromEntries(IDS.map((piece, i) => [`p${i}`, { piece }])), solved: [], wrong: [],
+} as unknown as SolveBoard;
+const data = {
+  asset: "blatt", material: "papier", position: [0, 0, 0], camera: "nah", when: { flag: "da" }, mat: { node: "part:blatt", size: [0.42, 0.24], round: 0.01, thick: 0.004, when: { flag: "da" } }, column: { foot: 0.102, empty: LONG, wide: WIDE },
+  pieces: Object.fromEntries(IDS.map((id, i) => [id, { node: `part:${id}`, long: LONG, wide: WIDE, at: [i % 2 ? 0.14 : -0.14, (Math.floor(i / 2) - 1) * 0.06], outline: [[-0.04, 0, 0.04, 0, 0.016]] }])),
+};
+const look: BoardLook = boardLook.parse(data);
+function table(board = def, seen = look) {
+  let laid: Laid = Object.fromEntries(IDS.map((id) => [id, { turn: 0 }]));
+  const layout = createLayout(board, seen, { laid: () => laid, place: (id, to) => { laid = place(laid, id, to ?? undefined); }, turn: (id, by) => { laid = turn(laid, id, by, 4); } });
+  return { layout, grip: createGrip(() => layout), /** Der Kern nimmt alles von den Plätzen (`resetBoard`). */ reset() { laid = Object.fromEntries(IDS.map((id) => [id, { turn: 0 }])); } };
+}
+/** Lose Streifen: ganz auf der Unterlage, neben den Plätzen, keiner über einem anderen */
+function neat({ layout }: ReturnType<typeof table>, note: string) {
+  const lying = IDS.filter((id) => !layout.numberOf(id)).map((id) => ({ id, at: layout.restOf(id) }));
+  for (const [i, { id, at: [x, z] }] of lying.entries()) {
+    assert.ok(Math.abs(x) + WIDE / 2 <= 0.21 && Math.abs(z) + LONG / 2 <= 0.12 && Math.abs(x) >= WIDE, `${note}: ${id} liegt bei ${x}, ${z}`);
+    for (const o of lying.slice(i + 1)) assert.ok(Math.abs(x - o.at[0]) >= WIDE || Math.abs(z - o.at[1]) >= LONG, `${note}: ${id} und ${o.id} liegen übereinander`);
+  }
+}
+
+test("FA-E-62: Breite, Papier und Bedingung der Unterlage sind freiwillig und haben Grenzen", () => {
+  const bare = JSON.parse(JSON.stringify({ ...data, material: undefined, mat: { ...data.mat, when: undefined } }), (key, value: unknown) => (key === "wide" && value === WIDE ? undefined : value)) as { column: object };
+  bare.column = data.column;
+  assert.ok(boardLook.safeParse(bare).success, "Ohne die neuen Felder gilt alles wie bisher");
+  assert.equal(boardLook.safeParse({ ...data, material: "holz" }).success, false);
+  assert.equal(boardLook.safeParse({ ...data, pieces: { a: { ...data.pieces.a, wide: 0 } } }).success, false);
+});
+
+test("FA-E-62: Ein breiter Streifen ist bis an den Rand greifbar, daneben nicht, auch gedreht", () => {
+  const { grip } = table(), [x, z] = look.pieces.a!.at;
+  assert.deepEqual([[0.054, 0], [-0.054, 0.016], [0.063, 0], [0, 0.025]].map(([a, b]) => grip.under([x + a!, z + b!])), ["a", "a", undefined, undefined]);
+  const t = table({ ...def, turns: 4 }), [u, v] = t.layout.restOf("a");
+  t.grip.take("a"); t.grip.turn(1); t.grip.drop();
+  assert.deepEqual([t.layout.missOf("a", [u, v + 0.054]) < 0, t.layout.missOf("a", [u + 0.054, v]) < 0], [true, false], "Hochkant zählt die Höhe");
+});
+
+test("FA-E-62: Alle sechs Streifen auf eine Seite gelegt: Keiner liegt über einem anderen oder über dem Rand", () => {
+  for (const at of [[0.15, 0], [-0.12, 0.11], [0.3, -0.3]] satisfies Spot[]) { const t = table(); for (const id of IDS) { t.layout.drop(id, at); neat(t, `${id} nach ${at}`); } }
+});
+
+test("FA-E-62: Nach langem Legen, Tauschen und Zurücknehmen liegt immer noch alles frei", () => {
+  let seed = 7;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, t = table();
+  for (let i = 0; i < 1500; i++) {
+    if (i % 25 === 24) t.reset();
+    else t.layout.drop(IDS[Math.floor(random() * 6)]!, [(random() - 0.5) * 0.46, (random() - 0.5) * 0.28]);
+    neat(t, `Schritt ${i}`);
+  }
+});
+
+test("FA-E-62: Mit Pfeilen geht ein Streifen neben die Plätze und zurück", () => {
+  const { grip, layout } = table();
+  grip.take("a"); grip.steer(1, 0); assert.equal(layout.slotAt(grip.hand.at), "p1"); grip.steer(1, 0);
+  assert.ok(grip.hand.at[0] >= WIDE, `Er liegt noch auf den Plätzen: ${grip.hand.at[0]}`);
+  grip.steer(-1, 0); grip.put(); assert.equal(layout.numberOf("a"), 2);
+});
+
+test("FA-E-62: Mit verringerter Bewegung liegt nur der gehaltene Streifen ein wenig höher", () => {
+  const { layout } = table(), m = createMotion(layout);
+  m.update(1 / 60, { held: "a", at: [0.14, 0], direct: true, focus: "b" }, true);
+  assert.ok(m.poses.get("a")!.y > 0.001 && m.poses.get("a")!.y < 0.005);
+  assert.equal(m.poses.get("b")!.y, 0);
+});
+
+test("FA-E-62: room3d.board-look meldet Streifen ohne Platz und Teile auf einer Unterlage, die verschwindet", () => {
+  const found = (change: Partial<BoardLook>) => checkBoards({ room: { id: "raum", cameras: { nah: {} }, boards: { streifen: { ...look, ...change } } }, origins: new Map() } as unknown as ComposedRoom, { boards: new Map([["streifen", { def, file: "" }]]) }).map((i) => `${i.code} ${i.path}`);
+  const CODE = "room3d.board-look boards.streifen", { a } = look.pieces, other = (piece: object) => ({ pieces: { ...look.pieces, a: { ...a!, ...piece } } });
+  assert.deepEqual(found({}), []);
+  assert.deepEqual(found(other({ wide: 0.16 })), [`${CODE}.pieces.a.wide`]);
+  assert.deepEqual([found(other({ at: [0.08, 0] })), found(other({ at: [0.17, 0] })), found(other({ at: [0.14, 0.11] }))], Array(3).fill([`${CODE}.pieces.a.at`]));
+  assert.deepEqual(found({ mat: { ...look.mat, carries: ["part:stift"] } }), [`${CODE}.mat.carries`]);
+});

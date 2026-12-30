@@ -29,13 +29,15 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
-| `asset` | ja | Modell mit Stücken, Unterlage und Leim. Es steht nicht unter `assets` in `base.json`. Jedes Stück liegt flach auf 0, mit dem Ursprung in seiner Mitte. Die Materialien heißen `messing` (Stücke) und `leder` (Unterlage) |
+| `asset` | ja | Modell mit Stücken, Unterlage und Leim. Es steht nicht unter `assets` in `base.json`. Jedes Stück liegt flach auf 0, mit dem Ursprung in seiner Mitte. Alle Stücke liegen auf derselben Höhe, unter ihnen ist die Unterlage also eben. Die Materialien heißen `messing` (Stücke) und `leder` (Unterlage), auf einem Brett aus Papier sind sie frei |
+| `material` | nein | `messing` (Vorgabe) oder `papier`, siehe [Papier](#papier) |
 | `position` | ja | Mitte der Unterlage im Raum |
 | `camera` | ja | Ansicht aus `cameras`, steil von oben |
-| `when` | ja | Weggelegte Stücke bleiben auf dem Tisch, solange diese Bedingung gilt. Die Unterlage liegt immer da |
-| `mat` | ja | `node`, `size` (Breite, Tiefe), `round` (Radius der Ecken), `thick` (Dicke). Freiwillig `carries`: Teile des Raums, die auf der Unterlage liegen und um die Dicke höher rücken |
+| `when` | ja | Weggelegte Stücke bleiben auf dem Tisch, solange diese Bedingung gilt. Die Unterlage liegt immer da, außer sie hat ein eigenes `when` |
+| `mat` | ja | `node`, `size` (Breite, Tiefe), `round` (Radius der Ecken), `thick` (Dicke). Freiwillig `carries`: Teile des Raums, die auf der Unterlage liegen und um die Dicke höher rücken. Freiwillig `when`: Nur solange diese Bedingung gilt, ist die Unterlage zu sehen, mit allem darauf und ihren Lampen. Am offenen Brett liegt sie immer da. Ohne Angabe ist sie immer da |
 | `column` | ja | Die Plätze bilden eine Säule, der erste liegt oben. `foot`: Unterkante des letzten, `empty`: Länge eines leeren Platzes, `wide`: Breite. Ein belegter Platz ist so lang wie sein Stück |
 | `pieces.<stück>` | je Stück | `node`, `long` (Länge auf dem Platz), `at` (Ort am Anfang), `outline` (1 bis 6 Strecken `[x1, y1, x2, y2, radius]` für den Schatten, `y` zeigt vom Betrachter weg) |
+| `pieces.<stück>.wide` | nein | Breite eines flachen Streifens, siehe [Papier](#papier). Ohne Angabe zählt beim Greifen und Ablegen ein Kreis |
 | `pieces.<stück>.turned` | nein | Um so viele Drehschritte liegt das Stück verdreht, wenn das Brett 0 zählt |
 | `glue` | nein | Nach dem Bestätigen klebt alles zusammen, `seams`: Leim je Fuge, von oben nach unten |
 
@@ -44,6 +46,16 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 **Reihenfolge der Stücke:** `Tab` und die Papierstreifen gehen die Stücke so durch, wie `pieces` im Brett sie nennt. Diese Reihenfolge darf nicht die der Plätze sein, auch nicht rückwärts. Ein Test prüft das für alle Bretter.
 
 **Karte zum Wegplanen:** Ein Brett mit [`rule: "plan"`](../../../docs/architektur/asset-vertrag/brett.md#karte-zum-wegplanen) liegt genauso im Raum (FA-E-74). `pieces` nennt alle Stücke, auch die mit Bedingung: Wer nicht zur Wahl steht, fehlt samt Schatten. `Tab` geht die Stücke nach ihrem Namen durch. Ihre Orte (`at`) wählst du selbst, sie dürfen nicht zeigen, wer wohin gehört. `glue` und `turned` gibt es hier nicht. Namen der Stationen (`places[].text`) sieht man auf dem Tisch nicht. Eine Karte mit Namen bleibt deshalb bei den Papierstreifen, ein Eintrag hier ist ein Fehler. Nach dem Losgehen bleiben die Stücke liegen, solange `when` gilt.
+
+## Papier
+
+Mit `"material": "papier"` sind Stücke und Unterlage matt und behalten die Farben aus dem Asset. Die Lampe des Bretts ist kühler und schwächer, die Plätze sind feine Bleistiftlinien. Schrift ist ein eigenes Netz (`tafel`) unter dem Knoten ihres Stücks oder der Unterlage und bekommt dieselben Schatten.
+
+- **Breite:** Gib jedem Streifen `wide`. Dann trifft man ihn bis 6 mm neben dem Rand. Hat ein Stück eine Breite, zählen am ganzen Brett Rechtecke: Lose Streifen liegen mindestens 4 mm auseinander, neben den Plätzen und ganz auf der Unterlage. Neben der Säule muss links und rechts Platz für einen Streifen sein, `at` liegt dort.
+- **Aufgemalte Zeilen:** Die Plätze stapeln sich nach `long`. Zeilen auf der Unterlage passen nur, wenn `long` jedes Streifens gleich `empty` ist.
+- **Verdreht liegen** kann ein Streifen nur, wenn das Brett `turns` hat. Sonst nennt auch die Hilfe das Drehen nicht.
+
+## Leim
 
 **Zeit für den Leim:** Er braucht 4 Sekunden, dann schneidet die Kamera zurück. So lange wartet der Kern: `solved` beginnt mit `{ "type": "wait", "ms": 4000 }`, bei `after: "end"` auch `wrong`, und mit `limit` immer `limit.effects`. Danach nehmen die Effekte die Stücke weg, und der Raum zeigt sein Ergebnis. Lag etwas falsch, zieht der Leim es krumm.
 
@@ -67,5 +79,5 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 
 | Regel | Code |
 |---|---|
-| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim. Eine Karte hat kein `glue` und keine Namen (`text`) an ihren Plätzen | `room3d.board-look` |
+| Brett, Ansicht und Knoten gibt es, `pieces` nennt genau die Stücke des Bretts, `turned` ist kleiner als `turns`, `seams` hat eine Fuge weniger als das Brett Plätze, und die Effekte warten auf den Leim. Streifen mit `wide` passen neben die Plätze und liegen am Anfang dort. `mat.carries` steht nicht neben `mat.when`, sonst schwebten diese Teile. Eine Karte hat kein `glue` und keine Namen (`text`) an ihren Plätzen | `room3d.board-look` |
 | `boards` steht nur in `szenen.json` | `room3d.scenes-only` |
