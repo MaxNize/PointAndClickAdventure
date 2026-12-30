@@ -32,7 +32,7 @@ Der Name ist die `id` des Bretts. Maße in Metern um die Mitte der Unterlage: `x
 | `asset` | ja | Modell mit Stücken, Unterlage und Leim. Es steht nicht unter `assets` in `base.json`. Jedes Stück liegt flach auf 0, mit dem Ursprung in seiner Mitte. Alle Stücke liegen auf derselben Höhe, unter ihnen ist die Unterlage also eben. Die Materialien heißen `messing` (Stücke) und `leder` (Unterlage), auf einem Brett aus Papier sind sie frei |
 | `material` | nein | `messing` (Vorgabe) oder `papier`, siehe [Papier](#papier) |
 | `position` | ja | Mitte der Unterlage im Raum |
-| `tilt` | nein | So schräg steht die Unterlage, 0 bis 60 Grad: hinten angehoben, gedreht um `position`, also um ihre Mitte. Ohne Angabe liegt sie flach. Die Lampen des Bretts drehen sich mit |
+| `tilt` | nein | So schräg steht die Unterlage, 0 bis 60 Grad: hinten angehoben, gedreht um `position`, also um ihre Mitte. Die vordere Kante sinkt dabei, setz `position` um die halbe Tiefe mal Sinus höher. Ohne Angabe liegt sie flach. Die Lampen des Bretts drehen sich mit |
 | `camera` | ja | Ansicht aus `cameras`, steil auf die Unterlage. Unter 3 Grad zu ihr trifft die Maus nichts |
 | `when` | ja | Weggelegte Stücke bleiben auf dem Tisch, solange diese Bedingung gilt. Die Unterlage liegt immer da, außer sie hat ein eigenes `when` |
 | `mat` | ja | `node`, `size` (Breite, Tiefe), `round` (Radius der Ecken), `thick` (Dicke). Freiwillig `carries`: Teile des Raums, die auf der Unterlage liegen und um die Dicke höher rücken. Freiwillig `when`: Nur solange diese Bedingung gilt, ist die Unterlage zu sehen, mit allem darauf und ihren Lampen. Am offenen Brett liegt sie immer da. Ohne Angabe ist sie immer da |
