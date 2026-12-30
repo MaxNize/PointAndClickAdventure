@@ -5,7 +5,8 @@ import type { BufferGeometry } from "three";
 import { createKit } from "../kit/index.ts";
 import { drawn } from "../krankenfluegel-vorhaenge/drawn.ts";
 import { bundle } from "../krankenfluegel-vorhaenge/open.ts";
-import { bodyAt, cover, TOP } from "./bedding.ts";
+import { bodyAt, cover, pillow, TOP } from "./bedding.ts";
+import { sleeperHead } from "./sleeper.ts";
 
 const { kit } = createKit("bettzeug-test");
 /** Mittel der Normalen über alle Ecken, für die `where` gilt */
@@ -28,5 +29,14 @@ test("FA-E-32 Wer liegt, bleibt unter dem Fußgitter und mitten im Bett", () => 
   for (const side of [-1, 0, 1] as const) for (let z = -0.6; z < 0.9; z += 0.05) {
     assert.ok(TOP + bodyAt({ side, seed: 2 }, 0, z) < 0.85);
     assert.ok(bodyAt({ side, seed: 2 }, 0.44, z) < 0.12, "der Hügel reicht bis zur Kante");
+  }
+});
+
+test("FA-E-32 Der Kopf liegt auf dem Kissen: er schwebt nicht, ragt nicht zur Wand hinaus und schaut über die Decke", () => {
+  for (const side of [-1, 0, 1] as const) {
+    const box = (g: BufferGeometry) => { g.computeBoundingBox(); return g.boundingBox!; }, head = box(kit.merge(sleeperHead(kit, { side, seed: 3 }))), rest = box(pillow(kit, 3, true));
+    assert.ok(head.min.y < rest.max.y - 0.02 && head.min.y > TOP, "Kopf und Kissen berühren sich nicht");
+    assert.ok(head.max.y > TOP + bodyAt({ side, seed: 3 }, 0, -0.42) + 0.066, "die Schulter verdeckt den Kopf ganz");
+    assert.ok(head.min.z > rest.min.z && Math.abs(head.min.x + head.max.x) / 2 < 0.12);
   }
 });

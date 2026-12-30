@@ -23,7 +23,7 @@ function grid(kit: Kit, z: number, high: number, bars: number): BufferGeometry[]
   return out;
 }
 /** Kalkweiße Ölfarbe, an Knauf und Stäben bis aufs Eisen abgegriffen */
-const enamel = (kit: Kit, g: BufferGeometry, seed: number): BufferGeometry => {
+export const enamel = (kit: Kit, g: BufferGeometry, seed: number): BufferGeometry => {
   kit.paint(g, { tone: 0.6, dirt: 1 });
   return kit.paint(g, { tone: -0.7, dirt: 0, where: ([x, y, z]) => Math.max(0, Math.min(1, (kit.noise(x * 26 + seed, y * 22, z * 9) - 0.69) * 14)) });
 };

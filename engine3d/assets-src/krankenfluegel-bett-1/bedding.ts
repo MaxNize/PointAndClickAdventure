@@ -16,8 +16,9 @@ export type Sleeper = { side: -1 | 0 | 1; seed: number };
 export function bodyAt({ side, seed }: Sleeper, x: number, z: number): number {
   const curl = side * 0.17 * smooth((z + 0.1) / 0.3) * smooth((0.75 - z) / 0.35), c = x - curl - 0.03 * Math.sin(seed);
   const shoulder = 0.22 * bump(z + 0.42, 0.2) * bump(c, side ? 0.15 : 0.23), hip = (side ? 0.23 : 0.16) * bump(z - 0.02, 0.24) * bump(c, 0.19), waist = 0.13 * bump(z + 0.2, 0.3) * bump(c, 0.17);
-  const legs = 0.14 * smooth((z - 0.02) / 0.2) * smooth((0.72 - z) / 0.12) * (side ? bump(c + side * 0.02, 0.15) : Math.max(bump(c - 0.09, 0.075), bump(c + 0.09, 0.075)));
-  const feet = 0.17 * bump(z - 0.68, 0.075) * (side ? bump(c, 0.11) : Math.max(bump(c - 0.1, 0.06), bump(c + 0.1, 0.06)));
+  const legs = 0.14 * smooth((z - 0.02) / 0.2) * smooth((0.72 - z) / 0.12) * (side ? bump(c + side * 0.02, 0.15) : 0.9 * bump(c, 0.19) - 0.1 * bump(c, 0.06));
+  // Zwei Fußspitzen dicht nebeneinander, das Tuch spannt sich dazwischen: einzeln und schmal wirkten sie wie Zapfen
+  const feet = side ? 0.13 * bump(z - 0.67, 0.11) * bump(c, 0.13) : 0.14 * bump(z - 0.66, 0.11) * (bump(c, 0.17) - 0.09 * bump(c, 0.07));
   return Math.max(shoulder, hip, waist, legs, feet);
 }
 
