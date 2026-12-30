@@ -1,7 +1,7 @@
 // Lichtkegel, Schatten und Gold der Schattenbilder (FA-E-79). Aus drei Masken je Bild (draw.ts) rechnet das Material: Rot ist die Kulisse,
 // Grün sind Figuren, Blau ist Gold. Ohne eigenen Putz malt es kein Rechteck, es hellt die echte Wand auf und nimmt ihr Licht weg.
 import { Color, CustomBlending, MeshBasicNodeMaterial, OneFactor, OneMinusSrcAlphaFactor, Vector2, type Texture } from "three/webgpu";
-import { Fn, mix, mrt, mx_noise_float, positionGeometry, smoothstep, texture, uniform, vec2, vec3, vec4 } from "three/tsl";
+import { float, Fn, If, mix, mrt, mx_noise_float, positionGeometry, smoothstep, texture, uniform, vec2, vec3, vec4 } from "three/tsl";
 import type { F, V2, V3 } from "../../../materials/surface.ts";
 import type { EpilogLook } from "../../../world/epilogSchema.ts";
 import type { Slot } from "./blend.ts";
@@ -53,7 +53,7 @@ export function createLight({ size: [wide, high], light }: EpilogLook, blank: (s
     return { clear: back.rgb.x.mul(DEPTH.set).oneMinus().min(cover.mul(DEPTH.figures).oneMinus()).toVar() as unknown as F, gold: shine, stir };
   };
 
-  const result = Fn(() => {
+  const picture = () => {
     const p = positionGeometry.xy.toVar() as unknown as V2, old = shadeOf("before", p), next = shadeOf("now", p);
     const clear = mix(old.clear, next.clear, blend) as unknown as F, gold = mix(old.gold, next.gold, blend).toVar() as unknown as F, color = mix(slots.before.color, slots.now.color, blend) as unknown as V3;
     // Kegel: innen fast gleich hell, der Rand läuft weit aus
@@ -71,13 +71,15 @@ export function createLight({ size: [wide, high], light }: EpilogLook, blank: (s
     // Eine Deckkraft unter 0 hellt die Wand auf, so bleiben Korn und Fugen stehen.
     const wall = mix(WALL.away, WALL.gain, cone.mul(breath)).mul(clear).mul(gold.oneMinus()) as unknown as F, add = mix(lamp.mul(WALL.glow).mul(clear), golden, gold) as unknown as V3;
     return vec4(add.mul(on), wall.oneMinus().mul(on));
-  });
+  };
+  // Ist das Licht aus, rechnet das Programm nichts. Ausblenden über `visible` ginge nicht: Dann fehlte es beim Vorwärmen des Raums.
+  const result = Fn(() => { const out = vec4(0).toVar(); If(on.greaterThan(0), () => { out.assign(picture()); }); return out; });
   const material = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
   material.blending = CustomBlending;
   material.blendSrc = material.blendSrcAlpha = OneFactor; material.blendDst = material.blendDstAlpha = OneMinusSrcAlphaFactor;
   material.outputNode = result();
   // Normale und Bewegung der Wand bleiben stehen. In z meldet sich, was sich im Bild gerade bewegt (uncovered.ts), sonst zöge es Schlieren.
-  const stir = Fn(() => shadeOf("now", positionGeometry.xy as unknown as V2).stir.mul(on).mul(0.9))();
+  const stir = Fn(() => { const out = float(0).toVar(); If(on.greaterThan(0), () => { out.assign(shadeOf("now", positionGeometry.xy as unknown as V2).stir.mul(on).mul(0.9)); }); return out; })();
   material.mrtNode = mrt({ normal: vec4(0), velocity: vec4(vec3(0, 0, stir), 0) });
   return { material, maps, slots, on, blend, own, breath, figures, set };
 }

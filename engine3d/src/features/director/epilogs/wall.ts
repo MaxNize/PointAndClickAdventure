@@ -60,6 +60,8 @@ export function createWall(look: EpilogLook, view: View, { sharp = () => 1, calm
       skin.follow(flow, dt);
       if (!want && flow.light === 0 && canvases.size > 0) release();
     },
+    /** Die Kamera schneidet weg: Licht sofort aus. Aus einer anderen Ansicht sähe man sonst die Ränder der Fläche. */
+    cut() { flow.cut(); },
     dispose() { mesh.removeFromParent(); mesh.geometry.dispose(); skin.material.dispose(); for (const n of Object.values(maps)) n.value.dispose(); },
   };
 }
