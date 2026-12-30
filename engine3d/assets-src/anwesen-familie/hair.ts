@@ -25,11 +25,11 @@ function reach(shape: Shape, d: V3): number {
 /** Wo jede Strähne endet: an der Haarkante, am Ohr oder im Nacken. Nachbarn weichen nur wenig voneinander ab, sonst risse der Ansatz auf. */
 function ends(kit: Kit, cap: Shape, turns: readonly number[]): number[] {
   const skin = kit.sculpt.join(face(kit)), edge = parting(kit), raw = turns.map((turn) => {
-    for (let polar = 0.5; polar < 2.6; polar += 0.02) { const d = toward(polar, turn), p = along(d, reach(cap, d)); if (edge(...p) < 0 || skin(...p) < 0.0008) return polar; }
-    return 2.6;
+    for (let polar = 0.5; polar < 2.84; polar += 0.02) { const d = toward(polar, turn), p = along(d, reach(cap, d)); if (edge(...p) < 0 || skin(...p) < 0.0008) return polar; }
+    return 2.84;
   });
   const far = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-  return turns.map((turn) => Math.min(...raw.map((end, k) => end + 1.5 * far(turn, turns[k]!))));
+  return turns.map((turn) => Math.min(...raw.map((end, k) => end + 2.6 * far(turn, turns[k]!))));
 }
 /** Netz über einem Gitter, das in `i` geschlossen ist. `fiber` gibt die UV in Metern: entlang der Strähne und quer dazu. */
 function wrap(n: number, rows: number, at: (i: number, j: number) => V3, fiber: (i: number, j: number) => [number, number]): BufferGeometry {

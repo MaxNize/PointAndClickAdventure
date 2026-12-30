@@ -40,9 +40,9 @@ export const crown = ({ sdf, sculpt }: Kit): Shape => sculpt.join([
 /** Was frei bleibt: das Gesicht bis zur Stirn und die Schläfen vor den Ohren */
 export const parting = ({ sdf, sculpt }: Kit): Shape => sculpt.join([{ shape: sdf.egg([0, -0.024, 0.128], [0.092, 0.111, 0.108]) }, ...both((s) => [{ shape: sdf.egg([s * 0.108, -0.034, 0.012], [0.034, 0.046, 0.034]), k: 0.03 }])]);
 /** Gesicht ohne das, was unter dem Haar steckt: Sonst stieße nach dem Ausdünnen die Kopfhaut durch. Hinter Haaransatz und Ohr reicht die Haut
- * noch drei Zentimeter weiter, damit man unter der Haarkante nicht in den Kopf sieht. */
+ * noch gut vier Zentimeter weiter, damit man unter der Haarkante nicht in den Kopf sieht. */
 export function bare(kit: Kit, long?: number): Shape {
-  const cap = crown(kit), edge = kit.sculpt.join([{ shape: parting(kit) }, ...both((s) => [{ shape: kit.sdf.egg([s * 0.1, 0, -0.012], [0.03, 0.045, 0.04]), k: 0.01 }])]), hidden: Shape = (x, y, z) => Math.max(cap(x, y, z) + 0.0045, 0.03 - edge(x, y, z));
+  const cap = crown(kit), edge = kit.sculpt.join([{ shape: parting(kit) }, ...both((s) => [{ shape: kit.sdf.egg([s * 0.1, 0, -0.012], [0.03, 0.045, 0.04]), k: 0.01 }])]), hidden: Shape = (x, y, z) => Math.max(cap(x, y, z) + 0.0045, 0.045 - edge(x, y, z));
   return kit.sculpt.join([{ shape: kit.sculpt.join(face(kit, long)) }, { shape: hidden, k: 0.003, cut: true }]);
 }
 /** Gesicht als Netz, Ursprung zwischen den Ohren, Blick nach +Z, schon in Lebensgröße */
