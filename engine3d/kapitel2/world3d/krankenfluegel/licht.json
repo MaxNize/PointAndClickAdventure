@@ -20,6 +20,7 @@
         { "do": "light", "light": "fleck-2", "ms": 1500, "offMs": 1500 },
         { "do": "light", "light": "fleck-3", "ms": 1500, "offMs": 1500 },
         { "do": "light", "light": "bettschein", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "tuerschein", "ms": 1500, "offMs": 1500 },
         { "do": "light", "light": "saum-fenster", "ms": 1500, "offMs": 1500 }
       ]
     },

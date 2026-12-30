@@ -17,7 +17,8 @@ function behind(x: number, y: number): number {
   const cross = Math.max(bar(x, 0.075) * 0.55, bar(y - top, 0.07) * 0.5, bar(Math.abs(x) - 0.3, 0.035) * 0.22, ...[0.44, 0.88, 1.32, 1.76].map((v) => bar(y - sill - v, 0.035) * 0.22));
   return open * (1 - cross) * (0.72 + 0.28 * smooth((y - sill) / 2.4));
 }
-const GAP = 0.09;
+/** So breit klafft der rechte Vorhang ab der Fenstermitte. */
+export const GAP = 0.09;
 /** Halbe Bahn von der Stangenseite bis zur Mitte. `gap`: So weit fehlt der Stoff an der Mitte. */
 function half(kit: Kit, cx: number, s: 1 | -1, gap: number, seed: number): BufferGeometry {
   const wide = ROD.half - gap, drop = ROD.y - 0.03 - HEM, folds = 7;
