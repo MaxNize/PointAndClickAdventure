@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "zettel-neu": { "when": { "not": { "flag": "rettung.regina" } }, "drives": [{ "do": "show", "node": "part:zettel-neu" }] }
+  }
+}

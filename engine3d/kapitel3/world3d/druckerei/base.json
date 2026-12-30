@@ -30,10 +30,11 @@
     },
     {
       "id": "druckerei-wandzettel",
-      "at": [1180, 16],
+      "at": [1180, 0],
       "elevation": 0.9,
-      "grey": [{ "box": [1.8, 1.2, 0.04], "at": [0, 0.6, 0], "hotspot": "hotspot-wand", "color": "#cfc4a6" }]
+      "grey": [{ "box": [1.8, 1.2, 0.04], "at": [0, 0.6, 0.08], "hotspot": "hotspot-wand", "color": "#cfc4a6" }]
     },
+    { "id": "druckerei-ballen", "at": [0, 0] },
     {
       "id": "druckerei-laterne",
       "at": [1530, 500],
