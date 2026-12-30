@@ -12,6 +12,10 @@
     { "type": "say", "text": "Ja." },
     { "type": "wait", "ms": 1100 },
     { "type": "setFlag", "flag": "k1.w20.schlaf" },
+    { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-3" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
     { "type": "wait", "ms": 2800 }
   ]
 }

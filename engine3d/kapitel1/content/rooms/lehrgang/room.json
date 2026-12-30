@@ -135,6 +135,10 @@
               "cond": { "flag": "gebet.gesprochen" },
               "then": [
                 { "type": "clearFlag", "flag": "zeit.s1w1" },
+                { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+                { "type": "clearFlag", "flag": "lehrsaal.laden-3" },
+                { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+                { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
                 { "type": "setFlag", "flag": "zeit.s1w1-techniken" },
                 { "type": "startCutscene", "cutscene": "tag-nach-platz" },
                 { "type": "walkTo", "x": 850, "y": 330 },

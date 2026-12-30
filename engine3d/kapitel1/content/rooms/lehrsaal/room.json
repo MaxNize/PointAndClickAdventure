@@ -2005,6 +2005,10 @@
       "then": [
         { "type": "startCutscene", "cutscene": "vorlesung-techniken" },
         { "type": "clearFlag", "flag": "zeit.s1w1-techniken" },
+        { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+        { "type": "clearFlag", "flag": "lehrsaal.laden-3" },
+        { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+        { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
         { "type": "setFlag", "flag": "zeit.s1w2" },
         { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
       ],
