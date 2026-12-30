@@ -1,5 +1,13 @@
 {
   "schemaVersion": 1,
+  "gives": {
+    "leuchtstein": {
+      "asset": "leuchtstein-hand",
+      "from": "player",
+      "hands": "rechts",
+      "held": { "all": [{ "flag": "zeit.s6w2" }, { "flag": "k3.r01.licht" }] }
+    }
+  },
   "epilogs": {
     "schattenbild-1": {
       "position": [4.5, 1.95, 0.03],
