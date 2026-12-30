@@ -1,6 +1,6 @@
 // Rechnet einen TSL-Ausdruck auf dem Prozessor nach, damit Tests Zahlen prüfen können statt nur den Aufbau. Kennt nur, was
 // seine Tests brauchen: Zahlen, Farben, Uniforms, Grundrechenarten, `mix`, `smoothstep`, `pow`, `abs`, `exp`, `negate`, `oneMinus`, `clamp`,
-// `min`, `max`, `lessThan`, `greaterThan`, `not`, `select`, `sin`, `cos`, `fract`, `length`, `dot`, `distance`, Kanäle (`.x`, `.xyz`) und `vec3` aus Einzelwerten. Wahr ist 1, falsch 0. Anderes ist ein Fehler.
+// `min`, `max`, `lessThan`, `greaterThan`, `not`, `select`, `sin`, `cos`, `fract`, `floor`, `length`, `dot`, `distance`, Kanäle (`.x`, `.xyz`) und `vec3` aus Einzelwerten. Wahr ist 1, falsch 0. Anderes ist ein Fehler.
 import { Color, Vector2, Vector3, Vector4, type Node } from "three/webgpu";
 
 type Any = { type: string; value?: unknown; node?: Any; op?: string; method?: string; aNode?: Any; bNode?: Any; cNode?: Any; condNode?: Any; ifNode?: Any; elseNode?: Any; components?: string; nodes?: Any[] };
@@ -10,7 +10,7 @@ const OPS: Record<string, Call> = { "+": (a, b) => a + b, "-": (a, b) => a - b, 
 const CALLS: Record<string, Call> = {
   exp: Math.exp, negate: (a) => -a, oneMinus: (a) => 1 - a, clamp: (x, low, high) => Math.min(high, Math.max(low, x)),
   mix: (a, b, t) => a + (b - a) * t, pow: (a, b) => a ** b, abs: Math.abs, min: (a, b) => Math.min(a, b), max: (a, b) => Math.max(a, b),
-  sin: Math.sin, cos: Math.cos, fract: (a) => a - Math.floor(a),
+  sin: Math.sin, cos: Math.cos, fract: (a) => a - Math.floor(a), floor: Math.floor,
   smoothstep: (from, to, x) => { const t = clamp((x - from) / (to - from)); return t * t * (3 - 2 * t); },
 };
 

@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "flamme-1": {
+      "effect": "flame",
+      "node": "emit:flamme-1",
+      "rate": 0.44
+    },
+    "zunge-1-links": {
+      "effect": "candle",
+      "node": "emit:zunge-1-links",
+      "rate": 0.25
+    },
+    "zunge-1-mitte": {
+      "effect": "candle",
+      "node": "emit:zunge-1-mitte",
+      "rate": 0.36
+    },
+    "zunge-1-rechts": {
+      "effect": "candle",
+      "node": "emit:zunge-1-rechts",
+      "rate": 0.29
+    },
+    "flamme-2": {
+      "effect": "flame",
+      "node": "emit:flamme-2",
+      "rate": 0.44
+    },
+    "zunge-2-links": {
+      "effect": "candle",
+      "node": "emit:zunge-2-links",
+      "rate": 0.23
+    },
+    "zunge-2-mitte": {
+      "effect": "candle",
+      "node": "emit:zunge-2-mitte",
+      "rate": 0.34
+    },
+    "zunge-2-rechts": {
+      "effect": "candle",
+      "node": "emit:zunge-2-rechts",
+      "rate": 0.27
+    },
+    "flamme-3": {
+      "effect": "flame",
+      "node": "emit:flamme-3",
+      "rate": 0.44
+    },
+    "zunge-3-links": {
+      "effect": "candle",
+      "node": "emit:zunge-3-links",
+      "rate": 0.26
+    },
+    "zunge-3-mitte": {
+      "effect": "candle",
+      "node": "emit:zunge-3-mitte",
+      "rate": 0.38
+    },
+    "zunge-3-rechts": {
+      "effect": "candle",
+      "node": "emit:zunge-3-rechts",
+      "rate": 0.3
+    },
+    "flamme-4": {
+      "effect": "flame",
+      "node": "emit:flamme-4",
+      "rate": 0.44
+    },
+    "zunge-4-links": {
+      "effect": "candle",
+      "node": "emit:zunge-4-links",
+      "rate": 0.25
+    },
+    "zunge-4-mitte": {
+      "effect": "candle",
+      "node": "emit:zunge-4-mitte",
+      "rate": 0.36
+    },
+    "zunge-4-rechts": {
+      "effect": "candle",
+      "node": "emit:zunge-4-rechts",
+      "rate": 0.29
+    }
+  },
+  "signals": {
+    "flamme-1": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-1"
+        }
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "flamme-1"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-1-links"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-1-mitte"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-1-rechts"
+        }
+      ]
+    },
+    "flamme-2": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-2"
+        }
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "flamme-2"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-2-links"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-2-mitte"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-2-rechts"
+        }
+      ]
+    },
+    "flamme-3": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-3"
+        }
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "flamme-3"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-3-links"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-3-mitte"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-3-rechts"
+        }
+      ]
+    },
+    "flamme-4": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-4"
+        }
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "flamme-4"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-4-links"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-4-mitte"
+        },
+        {
+          "do": "emit",
+          "emitter": "zunge-4-rechts"
+        }
+      ]
+    }
+  }
+}

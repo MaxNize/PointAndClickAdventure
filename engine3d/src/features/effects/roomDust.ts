@@ -5,7 +5,7 @@ import { Box3, Group, Matrix4, Raycaster, Vector3, type Light, type Object3D } f
 import { addAir } from "../../render/baked/air.ts";
 import type { DustBody, DustSource } from "../../world/dissolves.ts";
 import { seedOf } from "../../world/motions.ts";
-import type { Stage, StageRoom } from "../../world/stage.ts";
+import type { LightGroup, Stage, StageRoom } from "../../world/stage.ts";
 import { FLASH } from "../light/slots.ts";
 import { cloudsOf, createClouds, type Clouds } from "./crumbClouds.ts";
 import { longest, placeOf, scatter, shareOut, spreadOf, surfaceOf, type Spot, type Surface } from "./crumbField.ts";
@@ -16,15 +16,16 @@ import type { Shading } from "./shading.ts";
 
 type Falling = { body: DustBody; spots: readonly Spot[]; crumbs: Crumbs; /** Nächste Stelle, die die Front erreicht, und nächster freier Platz im Vorrat */ next: number; used: number; /** Jede soundsovielte bringt eine Wolke mit */ every: number; /** War der Körper zuletzt zu sehen? */ seen: boolean; /** Bis dahin ist etwas in der Luft oder am Boden */ until: number };
 type Lamps = { /** Lampen des Raums, raumlokal, oder die der Figuren in der Welt */ readonly world: boolean; all: readonly Light[]; ambient: readonly Light[]; /** Liste der Bühne, aus der sie stammen */ from: readonly Light[] | undefined };
-type Running = { source: DustSource; lights: Lamps; falling: Falling[]; clouds: Clouds | undefined; /** Boden unter einem Modell, bei Figuren der, auf dem sie stehen */ floor: number | undefined; leaps: number; /** Dort misst der Staub sein Licht (raumlokal) */ at: Vector3; random: () => number };
+type Running = { source: DustSource; /** Platz, dessen Licht der Staub hat */ group: LightGroup; lights: Lamps; falling: Falling[]; clouds: Clouds | undefined; /** Boden unter einem Modell, bei Figuren der, auf dem sie stehen */ floor: number | undefined; leaps: number; /** Dort misst der Staub sein Licht (raumlokal) */ at: Vector3; random: () => number };
 export type RoomDust = { /** Wolken im Durchgang „glow“, raumlokal */ readonly root: Group; /** Gibt zurück, ob dort etwas zu zeichnen ist */ update(time: number): boolean; dispose(): void };
-type Options = { stage: Pick<Stage, "lights" | "prepare">; room: Pick<StageRoom, "id" | "group" | "dissolves">; shading: Shading; /** Anteil der Teilchen je Stufe */ amount: number };
+type Options = { stage: Pick<Stage, "lights" | "prepare" | "seat">; room: Pick<StageRoom, "id" | "group" | "dissolves">; shading: Shading; /** Anteil der Teilchen je Stufe */ amount: number };
 
-const shown = (o: Object3D | null): boolean => !o || (o.visible && shown(o.parent)), belongs = (o: Object3D | null, to: Object3D): boolean => o !== null && (o === to || belongs(o.parent, to));
-/** Fläche unter einem Modell, auch die, auf der es steht. Einmal beim Aufbau, der Strahl geht durch den ganzen Raum. */
+/** Zu sehen, bis hinauf zu `top`, sonst bis zur Szene? */
+const shown = (o: Object3D | null, top: Object3D | null = null): boolean => !o || o === top || (o.visible && shown(o.parent, top)), belongs = (o: Object3D | null, to: Object3D): boolean => o !== null && (o === to || belongs(o.parent, to));
+/** Fläche unter einem Modell, auch die, auf der es steht. Einmal beim Aufbau, der Strahl geht durch den ganzen Raum. Nachgeladene Räume sind dabei noch ausgeblendet. */
 function floorUnder(root: Object3D, group: Group): number {
   const box = new Box3().setFromObject(root), ray = new Raycaster(box.getCenter(new Vector3()).setY(box.min.y + 0.05), new Vector3(0, -1, 0));
-  const hit = box.isEmpty() ? undefined : ray.intersectObject(group, true).find(({ object }) => shown(object) && !belongs(object, root));
+  const hit = box.isEmpty() ? undefined : ray.intersectObject(group, true).find(({ object }) => shown(object, group) && !belongs(object, root));
   return hit ? group.worldToLocal(hit.point).y : 0;
 }
 /** Diese Fassung eines Netzes hängt am Netz der Figur, das je nach Aussehen fehlt. */
@@ -58,7 +59,7 @@ export function createRoomDust({ stage, room, shading, amount }: Options): RoomD
     });
     const clouds = cloudy ? createClouds({ look, size: puffs.size, alive: puffs.alive, shading, random }) : undefined;
     if (clouds) root.add(clouds.mesh);
-    return { source, lights: listOf(group), falling, clouds, floor: def.actor === undefined && surfaces[i]!.length ? floorUnder(surfaces[i]![0]!.body.root, room.group) : undefined, leaps: NaN, at: new Vector3(), random };
+    return { source, group, lights: listOf(group), falling, clouds, floor: def.actor === undefined && surfaces[i]!.length ? floorUnder(surfaces[i]![0]!.body.root, room.group) : undefined, leaps: NaN, at: new Vector3(), random };
   });
 
   /** Nach einem Sprung liegt nichts mehr da, und was die Front dabei überging, gibt keinen Staub. */
@@ -118,6 +119,6 @@ export function createRoomDust({ stage, room, shading, amount }: Options): RoomD
       last = time;
       return running.some((r) => r.clouds?.mesh.visible);
     },
-    dispose() { for (const { falling, clouds } of running) { for (const { crumbs } of falling) { crumbs.mesh.removeFromParent(); crumbs.dispose(); } clouds?.dispose(); } },
+    dispose() { for (const { group, falling, clouds } of running) { for (const { crumbs } of falling) { stage.seat(group).forget(crumbs.mesh); crumbs.mesh.removeFromParent(); crumbs.dispose(); } clouds?.dispose(); } },
   };
 }

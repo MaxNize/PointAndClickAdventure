@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-frueher": { "when": { "flag": "k3.platz.frueher" }, "drives": [{ "do": "sound", "sound": "summen-frueher" }] },
+    "klang-stein": {
+      "when": { "not": { "any": [{ "flag": "k3.platz.frueher" }, { "flag": "k3.platz.b" }] } },
+      "drives": [{ "do": "sound", "sound": "summen" }]
+    }
+  },
+  "sounds": {
+    "wind": { "sound": "nacht-platz-a-nur-wind", "gain": 0.8 },
+    "boden": { "sound": "boden-stein", "gain": 0.5 },
+    "summen-frueher": { "sound": "glut-summt", "gain": 0.35 },
+    "summen": { "sound": "glut-summt", "gain": 0.17 },
+    "s6w5-ankommen": { "sound": "grollen-reisst-ab", "gain": 0.6 }
+  }
+}

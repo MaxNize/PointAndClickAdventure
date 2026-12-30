@@ -1,10 +1,10 @@
 import { createFakeGpu } from "../../tools/lib/fakeGpu.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DepthTexture, NodeMaterial, PerspectiveCamera, QuadMesh, RenderTarget, type NodeFrame, type PassNode, type RenderTarget as Target } from "three/webgpu";
+import { DataUtils, DepthTexture, NodeMaterial, PerspectiveCamera, QuadMesh, RenderTarget, type NodeFrame, type PassNode, type RenderTarget as Target } from "three/webgpu";
 import { float, texture, vec2 } from "three/tsl";
 import { evalNode } from "../../tools/lib/evalNode.ts";
-import { freeAt, UncoveredNode } from "./uncovered.ts";
+import { echoOf, freeAt, UncoveredNode, withEcho } from "./uncovered.ts";
 
 /** Hauptpass und Zeichner, soweit der Knoten sie braucht. `drawn`: Ziel und „voriges Bild bekannt“ je Zeichnung */
 function fixture() {
@@ -48,8 +48,9 @@ test("FA-E-36: Der Staub meldet sich im dritten Kanal der Bewegung, und die Mask
   for (let i = 0; i < 2; i++) { new QuadMesh(material).render(renderer); (renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update(); }
   const code = codes.find((c) => c.includes("smoothstep"))!, [loop, most] = /for \( var i : i32 = 0; i < 9;[\s\S]*?(\w+) = max\( \1, \w+\.z \);/.exec(code) ?? [];
   assert.ok(loop, "größter Wert der neun Nachbarn");
-  assert.match(code, new RegExp(`output\\.color = vec4<f32>\\( .*\\+ ${most} \\), 1\\.0 \\)`), "zählt zur Maske, zusammen höchstens 1");
-  assert.match(code, /\( \w+\.z < -0\.0078125 \) \|\| /, "FA-E-91: Die Marke der Front wird das Vorzeichen des Abstands");
+  assert.match(code, new RegExp(`min\\( .*\\+ ${most} \\), 1\\.0 \\)`), "zählt zur Maske, zusammen höchstens 1");
+  assert.match(code, /\( \w+\.w < 0\.0 \) \|\| /, "FA-E-91: Die Marke der Front wird das Vorzeichen des Abstands, z gehört allein dem Staub");
+  assert.match(code, /fract\( \( \w+\.x \* 32\.0 \) \)/, "FA-E-91: Aus dem vorigen Bild zählt der Nachklang, nicht die Maske samt Staub");
   assert.match(code, /abs\( \w+\.y \) < abs\( \w+\.y \)/, "FA-E-91: Verglichen wird der Betrag");
 });
 
@@ -64,4 +65,21 @@ test("FA-E-91: Wo eine Front lief, ist eine Stelle auch ohne Bewegung frei, sons
   let mask = free(1, 0, 1), frames = 0;
   for (; mask > 0.1 && frames < 20; frames++) { const next = free(1, 0, 1, mask); assert.ok(next < mask); mask = next; }
   assert.equal(frames, 5);
+});
+
+test("FA-E-91: Staub vor der Front ändert nicht, was frei wird: weder wann es beginnt noch wie es ausklingt", () => {
+  const n = (x: number) => float(x) as never, one = (node: unknown) => evalNode(node as never)[0]!, stored = (x: number) => DataUtils.fromHalfFloat(DataUtils.toHalfFloat(x));
+  /** Je Bild, was frei wird. Der Abstand springt im dritten Bild, eine Kante daneben hält ihn. */
+  const course = (dust: (frame: number) => number) => {
+    let kept = stored(one(withEcho(n(Math.min(1, dust(0))), n(0))));
+    return Array.from({ length: 8 }, (_, i) => {
+      const free = one(freeAt({ apart: n(i < 2 ? 0 : 1), moved: n(0), front: n(1), before: echoOf(n(kept)) }, vec2(0.05, 0.12) as never, vec2(0.3, 1) as never)), mask = Math.min(1, free + dust(i + 1));
+      kept = stored(one(withEcho(n(mask), n(free))));
+      assert.ok(Math.abs(kept - mask) <= 1 / 32 + 1e-3, `als Maske gelesen ${kept} statt ${mask}`);
+      return free;
+    });
+  };
+  const clear = course(() => 0);
+  [0, 0, 1, 0.6, 0.36, 0.216, 0.13, 0.078].forEach((free, i) => assert.ok(Math.abs(free - clear[i]!) < 0.02, `ohne Staub, Bild ${i}: ${clear[i]} statt ${free}`));
+  for (const dust of [() => 0.05, () => 0.2, () => 0.55, () => 1, (i: number) => (i % 2 ? 0.55 : 0)]) course(dust).forEach((free, i) => assert.ok(Math.abs(free - clear[i]!) < 0.03, `Bild ${i}: ${free} statt ${clear[i]}`));
 });
