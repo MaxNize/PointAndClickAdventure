@@ -1,5 +1,28 @@
 {
   "schemaVersion": 1,
+  "scenes": {
+    "zeit-s3w20": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s4w4": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
+    "zeit-s4w10": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    }
+  },
   "boards": {
     "r04-melodie": {
       "asset": "notizbuch-seiten",
