@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { Box3, Vector3 } from "three";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import { applySavedState } from "@engine/core/save/loadState.ts";
@@ -29,6 +30,21 @@ test("FA-E-40: Auf dem Fest trifft ein Klick jeden Gast, ob neun, zehn oder zwö
     assert.equal(there.length, guests);
     assert.deepEqual(there.flatMap((h) => { const hit = game.aim(h); return hit === h ? [] : [`${h}: ${hit}`]; }), []);
   }
+});
+
+/** Paare, bei denen der vordere Gast den hinteren im Bild zu mehr als einem Viertel verdeckt, wenn Vita bei `x` steht. Gemessen am Rumpf, 0,48 m breit */
+function hiddenPairs(game: ReturnType<typeof play>, x: number): string[] {
+  const { stage, camera } = game, { active } = stage, wide = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
+  game.look(standardGoal(active.frame, active.view, [x, 600]));
+  const guests = guestsOf(game.state).map((id) => { const mid = new Box3().setFromObject(game.bodyOf(id)!).getCenter(new Vector3()), far = mid.distanceTo(camera.position); return { id: id.split("-")[0]!, far, x: mid.project(camera).x, half: 0.24 / (far * wide) }; });
+  return guests.flatMap((a) => guests.filter((b) => a.far < b.far && Math.abs(b.x) < 1 && (a.half + b.half - Math.abs(a.x - b.x)) / (2 * b.half) > 0.25).map((b) => `${a.id} vor ${b.id}`));
+}
+
+test("FA-E-40: Auf dem Fest verdeckt kein Gast einen anderen, wo Vita auch steht. Nur Honor steht links im Saal vor Audacia", (t) => {
+  const game = play(t);
+  game.enter("festsaal", MOST);
+  const seen = [400, 900, 1100, 1400, 1600, 1750, 2000, 2300, 2720].flatMap((x) => hiddenPairs(game, x).map((pair) => `${x}: ${pair}`));
+  assert.deepEqual(seen.filter((s) => !s.endsWith("honor vor audacia")), []);
 });
 
 test("FA-E-40: Alle Gäste und Vita zusammen bleiben unter 1,5 Millionen Dreiecken", (t) => {
