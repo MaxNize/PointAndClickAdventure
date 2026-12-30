@@ -22,7 +22,8 @@ export function openBook(kit: Kit, place: Placed) {
   const paper = kit.paint(kit.merge(side(1, 0.011), side(-1, 0.021), block(1, 0.011), block(-1, 0.021)), { tone: 0.3 });
   return { cover: put(kit, cover, place), paper: put(kit, paper, place), ink: put(kit, kit.merge(lines), place) };
 }
-const lift = (x: number, thick: number, w: number) => { const t = x / w; return Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) * thick * (1 - 0.35 * t) + 0.004 * Math.sin(t * Math.PI); };
+/** Höhe der gewölbten Seite im Abstand `x` vom Rücken */
+export const lift = (x: number, thick: number, w: number) => { const t = x / w; return Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) * thick * (1 - 0.35 * t) + 0.004 * Math.sin(t * Math.PI); };
 
 /** Schwungfeder: Kiel, zwei Fahnen, an einer Stelle aufgespleißt */
 export function feather(kit: Kit, place: Placed): BufferGeometry {
