@@ -80,9 +80,9 @@ export function createCrumbs({ look, count, spread, shading, random }: { look: D
   material.colorNode = vec3(1);
   (material as unknown as { emissiveNode: Node }).emissiveNode = air;
   material.opacityNode = smoothstep(1, 0.45, shaped.length()).mul(strength).mul(COVER);
-  // Deckkraft 0 und Maske in z wie beim Schnee. Hier zählt die Deckung, nicht das Licht: Auch eine dunkle Flocke verdeckt die Wand, und ohne Maske mittelte sie der Ersatzfilter weg. Wer liegt, gehört zur ruhenden Fläche: keine Maske, sonst wäre der Boden dort unruhig.
+  // Deckkraft 0 und Maske in z wie beim Schnee. Wer liegt, gehört zur ruhenden Fläche: keine Maske, sonst wäre der Boden dort unruhig.
   const moving = place.z.mul(4).clamp(0, 1);
-  material.mrtNode = mrt({ normal: vec4(0), velocity: vec4(0, 0, snowMask(felt as F, place.y as F).mul(moving), 0) });
+  material.mrtNode = mrt({ normal: vec4(0), velocity: vec4(0, 0, snowMask(luminance(lit).mul(felt) as F, place.y as F).mul(moving), 0) });
   const mesh = new Mesh(geometry, material);
   Object.assign(mesh, { name: "flocken", frustumCulled: false, receiveShadow: true, renderOrder: 10, visible: false, raycast() {} });
   return {

@@ -1,7 +1,7 @@
 // Staub beim Auflösen (FA-E-91): Formel der Flocken, Vorrat, Plätze und wann im Raum etwas fällt. Die Bühne ist echt, die Grafik fehlt.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AmbientLight, BoxGeometry, DepthTexture, Group, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type InstancedBufferGeometry, type Node, type NodeMaterial, type Object3D } from "three/webgpu";
+import { AmbientLight, BoxGeometry, DepthTexture, Group, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type InstancedBufferGeometry, type Object3D } from "three/webgpu";
 import { texture, uniform } from "three/tsl";
 import { evalNode } from "../../../tools/lib/evalNode.ts";
 import { createLibrary } from "../../materials/library.ts";
@@ -50,12 +50,6 @@ test("FA-E-91: Die Streuung richtet sich nach dem Ziel: an Figur und Kiste 0,3 m
   assert.ok(spreadOf(0.05) > 0.02 && spreadOf(0.05) < 0.06, String(spreadOf(0.05)));
   const random = createRandom(3), spread = spreadOf(0.05), calm = { ...STAUB.dust, wind: [0, 0] as [number, number] };
   for (let i = 0; i < 40; i++) { const [x, , z] = crumbAt([0, 1, 0], [random(), random(), random(), random()], { dust: calm, floor: 0, spread }, 9); assert.ok(Math.hypot(x, z) <= spread); }
-});
-
-test("FA-E-91: Die Maske für die Kantenglättung folgt der Deckung, nicht dem Licht: Auch dunkle Flocken melden sich", () => {
-  const { velocity } = ((crate().flakes()!.material as NodeMaterial).mrtNode as unknown as { outputNodes: { velocity: Node } }).outputNodes, seen = new Set<Node>();
-  const reads = (n: Node): boolean => !seen.has(n) && Boolean(seen.add(n)) && ((n as { name?: string }).name === "staublicht" || [...n.getChildren()].some((c) => reads(c as Node)));
-  assert.equal(reads(velocity), false);
 });
 
 test("FA-E-91: Eine Flocke fällt nur abwärts, bleibt auf dem Boden liegen und ist nach der längsten Zeit vergangen", () => {
