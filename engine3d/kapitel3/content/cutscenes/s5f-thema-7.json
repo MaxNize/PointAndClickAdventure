@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-thema-7",
+  "steps": [
+    { "type": "say", "text": "Sie wollen dasselbe wie die.", "speaker": "vita" },
+    { "type": "wait", "ms": 1200 },
+    { "type": "say", "text": "Ich will, dass es aufhört.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Das war keine Antwort. Es sah nur aus wie eine." },
+    { "type": "setFlag", "flag": "k3.themen.7" }
+  ]
+}

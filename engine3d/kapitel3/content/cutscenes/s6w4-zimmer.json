@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-zimmer",
+  "steps": [
+    { "type": "say", "text": "Du hast dein Bett gemacht.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Mache ich doch immer." },
+    { "type": "say", "text": "Nein.", "speaker": "regina-aurum-zimmerpartnerin" }
+  ]
+}

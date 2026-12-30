@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-ankunft",
+  "steps": [
+    { "type": "say", "text": "Die Klappe an der Laterne ist offen. Er ist wach." },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r02.beimnamen" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Vita. Du bist allein. Du bist ganz allein durch die Stadt gegangen.",
+          "speaker": "assentior-atramentum"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Sie sind allein. Durch die ganze Stadt. Setzen Sie sich, bevor ich schimpfe.",
+          "speaker": "assentior-atramentum"
+        }
+      ]
+    }
+  ]
+}

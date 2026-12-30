@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-a",
+  "steps": [
+    { "type": "say", "text": "Zeigen Sie mir, wo." },
+    { "type": "walkTo", "x": 1200, "y": 860 },
+    { "type": "face", "facing": "back" },
+    { "type": "say", "text": "Hier. Die flache Hand. Wie beim ersten Mal.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Vita!", "speaker": "assentior-atramentum" },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.stufe.vier" },
+      "then": [{ "type": "say", "text": "Es ist warm." }],
+      "else": [{ "type": "say", "text": "Es ist warm. Wie zugedeckt." }]
+    },
+    { "type": "setFlag", "flag": "k3.platz.a" },
+    { "type": "say", "text": "Das Gold beginnt unter ihrer Hand und hat es nicht eilig." },
+    { "type": "wait", "ms": 800 },
+    { "type": "say", "text": "Oh. Ich weiß, wie viele Steine das sind. Ich weiß, wer sie gelegt hat." },
+    { "type": "say", "text": "Ich weiß, was hinter jeder Tür ist." },
+    { "type": "say", "text": "Wir wissen es." },
+    { "type": "say", "text": "Sag das noch einmal.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Vita. Sag „ich“.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Sie sieht ihn freundlich an." },
+    { "type": "wait", "ms": 1500 },
+    { "type": "say", "text": "Wir danken." },
+    { "type": "say", "text": "Das hatte ich notiert.", "speaker": "cognitio-gutta-professor" },
+    {
+      "type": "say",
+      "text": "Assentior nimmt ihre andere Hand. Er lässt sie auch nicht los, als seine aus Gold ist."
+    },
+    { "type": "wait", "ms": 1000 }
+  ]
+}

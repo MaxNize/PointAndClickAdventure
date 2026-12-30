@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-salus",
+  "pictures": {
+    "arbeit": {
+      "figures": [
+        { "figure": "salus", "shades": [{ "as": "filled" }] },
+        { "figure": "ding", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "picture": "arbeit",
+      "text": "Salus Herba fragt die ganze Baustelle, ob sie schon gegessen hat. Dann kocht er."
+    }
+  ],
+  "after": []
+}

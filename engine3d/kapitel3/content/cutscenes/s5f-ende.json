@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-ende",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Erste Woche, der freie Tag. Zieh etwas Graues an. Und lächle nicht so klug.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Neulich hatte ich noch eine Mutter. Jetzt sind es zwei, und eine davon ist aus Gold." },
+    { "type": "setFlag", "flag": "k3.gespraech" }
+  ]
+}

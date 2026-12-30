@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-wahl-2",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Lass dir Zeit. Ein bisschen ist noch da." }],
+      "effects": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.stufe.neun" },
+          "then": [{ "type": "say", "text": "Assentior wartet. Er wartet sehr lange." }]
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Dem Professor folgen.",
+          "effects": [{ "type": "setFlag", "flag": "k3.wahl.a" }],
+          "end": true
+        },
+        {
+          "id": "b",
+          "text": "Dem Vater vertrauen.",
+          "lockedIf": { "flag": "k3.stufe.neun" },
+          "effects": [{ "type": "setFlag", "flag": "k3.wahl.b" }],
+          "end": true
+        },
+        { "id": "spaeter", "text": "Einen Moment.", "end": true }
+      ]
+    }
+  }
+}

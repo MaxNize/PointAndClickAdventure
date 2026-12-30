@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "cameras": { "wand": { "position": [4.5, 1.75, 3.2], "target": [4.5, 1.75, 0], "fov": 42 } }
+}

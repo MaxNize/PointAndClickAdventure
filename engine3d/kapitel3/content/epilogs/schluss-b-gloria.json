@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "schluss-b-gloria",
+  "pictures": {
+    "arbeit": {
+      "figures": [
+        { "figure": "gloria", "shades": [{ "as": "filled" }] },
+        { "figure": "ding", "shades": [{ "as": "filled" }] }
+      ]
+    }
+  },
+  "steps": [
+    { "picture": "arbeit", "text": "Gloria Vitrum setzt das erste Fenster ein. Die Wand kommt am Donnerstag." }
+  ],
+  "after": []
+}

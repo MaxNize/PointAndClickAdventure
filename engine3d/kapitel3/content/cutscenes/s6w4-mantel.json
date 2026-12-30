@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-mantel",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r02.beimnamen" },
+      "then": [{ "type": "say", "text": "Kommst du mit?", "speaker": "vita" }],
+      "else": [{ "type": "say", "text": "Kommen Sie mit?", "speaker": "vita" }]
+    },
+    { "type": "say", "text": "Er bläst die Laterne aus. Er hat schon den Mantel an." }
+  ]
+}

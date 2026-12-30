@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-liste",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.honor" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Honor Plumbum. Durchgestrichen. Er hat verstanden, statt zu bitten.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Honor Plumbum. Seit der Prüfungszeit. Er lobt jeden und zählt nichts mehr.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.dominae" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Dominae Feroces. Durchgestrichen. Leider sind auch die Witze noch seine.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Dominae Feroces. Die Wörter hat er alle. Ich weiß nicht, wo man den Witz hineintut.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.venia" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Venia Argilla. Durchgestrichen. Sie hat zu jemandem Nein gesagt.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Venia Argilla. Verliese. Es hat niemand gefragt, also brauchte es keine Kopie.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.salus" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Salus Herba. Durchgestrichen. Der Brief kam rechtzeitig.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Salus Herba. Gold, in einem einzigen Gebet. Seine Mutter ist gesund. Sie sucht ihn.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.gloria" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Gloria Vitrum. Durchgestrichen. Zweiter geworden. Es hat ihm das Leben gerettet.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Gloria Vitrum. Er wollte auffallen. Er ist jetzt sehr gut zu sehen. Im Tresor.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.fortuna" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Fortuna Cuprum. Durchgestrichen. Jemand hat ihm etwas geliehen und nicht gewettet.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Fortuna Cuprum. Er zahlt alles zurück. Er weiß nur nicht mehr, wofür.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.semper" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Semper Filum. Durchgestrichen. Er hatte an dem Abend zu tun.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Semper Filum. Er gab alles für seinen Freund. Er grüßt ihn noch, wenn er ihn sieht.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.plus" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Plus Argentum. Durchgestrichen. Durchgefallen und beleidigt. Kerngesund.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Plus Argentum. Seine Familie sagt, er sei endlich so höflich, wie er tut.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.placere" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Placere Mel. Durchgestrichen. Er gefällt neuerdings sich selbst.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Placere Mel. Da war so wenig zu tun. Das ist das Schlimmste, was ich sagen kann.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ]
+    },
+    { "type": "startCutscene", "cutscene": "s5f-liste-zwei" }
+  ]
+}
