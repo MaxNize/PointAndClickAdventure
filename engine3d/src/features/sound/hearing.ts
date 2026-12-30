@@ -20,10 +20,10 @@ export const CUT_SEC = 0.03;
 export function doorSound(worlds: Stage["worlds"], { phase, from, to, passage }: SceneEvents["transit"], calm: boolean = calmMotion()): typeof DOOR_OPEN | typeof DOOR_SHUT | undefined {
   const door = doorFrom(worlds, from, to);
   if (!door || door.open) return undefined;
-  const cut = passage?.how === "schnitt";
-  if (passage && !cut && !calm) return undefined;
+  const how = passage?.how;
+  if (how === "blende" && !calm) return undefined;
   if (phase === "end") return DOOR_SHUT;
-  return phase === "start" && !door.how && !cut ? DOOR_OPEN : undefined;
+  return phase === "start" && !(door.how ?? how === "schnitt") ? DOOR_OPEN : undefined;
 }
 
 export function createHearing(stage: Pick<Stage, "active" | "worlds">) {
