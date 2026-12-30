@@ -99,6 +99,17 @@ test("FA-E-38: Die Blase kennt jeden Knopf, den eine Szene mit `ui: false` ausbl
   assert.deepEqual(hidden.filter((name) => name !== ".saved-sign").sort(), BUTTONS.split(", ").sort());
 });
 
+test("FA-E-38: Passt die Blase nicht neben ein volles Inventar, bricht sie erst schmaler um, statt darunter das Gesicht zu verdecken", (t) => {
+  window1080(t);
+  const full = { ".inventory": { left: 24, right: 1150, top: 24, bottom: 132 }, ".toolbar": { left: 1700, right: 1896, top: 24, bottom: 76 } }, face = { x: 1400, y: 150 }, free = 1700 - 1150 - 32;
+  const { width, at } = shown(sentence(80), face, full);
+  assert.deepEqual([width, at.left], [free, 1166]);
+  assert.ok(at.top < 132, `Oberkante ${at.top}`);
+  assert.equal(shown(sentence(20), face, full).width, USUAL, "ein kurzer Satz passt daneben");
+  assert.equal(shown(sentence(80), { x: 1400, y: 500 }, full).width, USUAL, "weiter unten stört nichts");
+  assert.equal(shown(sentence(80), face, { ...full, ".toolbar": { left: 1400, right: 1896, top: 24, bottom: 76 } }).width, USUAL, "zu eng für eine Säule aus Wörtern");
+});
+
 test("FA-E-38, FA-E-66: In der nahen Ansicht eines Zeitspiels steht ein Satz ohne Sprecher im Bild über der Leiste, mittig", (t) => {
   window1080(t);
   const text = sentence(40), { at } = shown(text, undefined, { ".timing": { left: 311, right: 1609, top: 933, bottom: 1054 } }, false), { width, height } = sizeOf(text)(USUAL);

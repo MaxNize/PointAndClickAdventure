@@ -7,7 +7,7 @@ import { playArea } from "../app/playArea.ts";
 import type { Actors } from "../world/actorTypes.ts";
 import type { WorldContext } from "../world/context.ts";
 import type { SpeechScene } from "./bindSpeech3D.ts";
-import { BUBBLE, bubblePlace, bubbleScale, clearOf, covered, fewestLines, overHeads, SIGN, widthOver, type Block } from "./project.ts";
+import { BUBBLE, bubblePlace, bubbleScale, clearOf, covered, fewestLines, overHeads, SIGN, widthBeside, widthOver, type Block } from "./project.ts";
 
 type Size = { width: number; height: number };
 /** Knöpfe, Rezeptbuch und Inventar: alles, was beim Spielen fest am oberen Rand steht */
@@ -50,9 +50,12 @@ export function freePlace(head: { x: number; y: number }, size: Size, heads: rea
   const above = overHeads({ left: at.left + edge, top: at.top + roof }, size, heads, view);
   return clearOf({ left: above.left, top: Math.max(roof, above.top) }, size, blocks, view);
 }
-/** Breite, bis zu der die Blase über `head` umbricht. Passt sie dort nicht ins Bild, wird sie breiter statt höher, außer sie verdeckt so mehr von den Köpfen, etwa von dem daneben. `sizeAt` misst sie. */
+/** Breite, bis zu der die Blase über `head` umbricht. Verdeckt sie mit der üblichen Breite Köpfe, weil sie nicht neben die Knöpfe passt, bricht sie schmaler um. Passt sie
+ *  über dem Kopf nicht ins Bild, wird sie breiter statt höher. Beides nur, wenn sie so nicht mehr von den Köpfen verdeckt, etwa von dem daneben. `sizeAt` misst sie. */
 export function widthFor(sizeAt: (width: number) => Size, head: { x: number; y: number }, heads: readonly { x: number; y: number }[], blocks: readonly Block[], view: Size): number {
-  const usual = BUBBLE.maxWidth * bubbleScale(view), most = widthOver(head, sizeAt(usual), edges(view).roof, blocks, view), wide = fewestLines((width) => sizeAt(width).height, usual, most);
+  const usual = BUBBLE.maxWidth * bubbleScale(view), { roof } = edges(view), most = widthOver(head, sizeAt(usual), roof, blocks, view), wide = fewestLines((width) => sizeAt(width).height, usual, most);
   const hides = (width: number) => { const size = sizeAt(width); return covered(freePlace(head, size, heads, blocks, view), size, [head, ...heads], view); };
-  return wide > usual && hides(wide) <= hides(usual) ? wide : usual;
+  const slim = widthBeside(sizeAt(usual).width, blocks, view), least = hides(usual);
+  if (slim < usual && hides(slim) < least) return slim;
+  return wide > usual && hides(wide) <= least ? wide : usual;
 }
