@@ -2,7 +2,7 @@
 
 `gesamt` ist das durchgehende Spiel: Prolog und drei Kapitel in einem Stück. Es hat keinen eigenen Inhalt. Geladen wird derselbe Stapel aus [Schichten](schicht.md) wie bei `kapitel3`, er beginnt aber vorn, im Prolog. Die Einzelspiele bleiben, wie sie sind, zum Bauen und Prüfen eines Kapitels.
 
-**Stand:** `npm run spiel -- gesamt` startet den Prolog. Am Kapitelende sichert das Spiel den Anfang des nächsten und lädt die Seite neu (FA-E-92 bis FA-E-95). Titel und Ladebild sind noch die des Prologs. `gesamt` ist vorläufig (`draft`) und wird nicht ausgeliefert.
+**Stand:** `npm run spiel -- gesamt` startet den Prolog. Am Kapitelende sichert das Spiel den Anfang des nächsten und lädt die Seite neu (FA-E-92 bis FA-E-95). Ladebild, Karte und „Fortsetzen“ folgen dem Kapitel des Stands, Kapitel 2 und 3 laden vorerst mit den Bildern von Kapitel 1. `gesamt` ist vorläufig (`draft`) und wird nicht ausgeliefert.
 
 ## Einrichten
 
@@ -10,6 +10,7 @@ Durchgehende Spiele stehen in [`tools/lib/games.mjs`](../../tools/lib/games.mjs)
 
 - `chapters` nennt die Spiele, das erste zuerst. Es ist genau der Stapel des letzten: jedes Spiel, das `over` dort nennt, in derselben Reihenfolge (`game.chain-broken`).
 - Ordner und Schichten kommen vom letzten Kapitel. `title`, `page`, `icon`, `help`, `extras` und `draft` gibt `CHAINS` selbst an.
+- [`src/gesamt/index.ts`](../../src/gesamt/index.ts) sammelt den eigenen Code aller Kapitel: Szenen, Bausteine und die Eröffnung. Was ein Kapitel neu anmeldet, hat auch `gesamt`. Ladebild und Karte je Kapitel stehen daneben in `loading.ts`, in der Reihenfolge von `chapters`.
 - `CONTENT_DIR` oder `WORLD_DIR` auf andere Ordner: Dann hat das Spiel keine Kapitel.
 
 ## Was anders ist als beim letzten Kapitel
@@ -35,7 +36,7 @@ Passt der Endstand nicht zum Inhalt oder gibt es Raum oder Platz nicht, meldet s
 
 [`src/app/saving/handOver.ts`](../../src/app/saving/handOver.ts) hört auf `gameEnded`:
 
-1. **Sofort sichern.** Der neue Anfang kommt nach `auto`: derselbe Durchgang (`run`), die Spielzeit läuft weiter, dazu `opens: true` ([Spielstand](spielstand.md#aufbau)). Der bisherige `auto`, die letzte Ruhe vor dem Ende, geht nach `raum`. Hat dieses Spiel `auto` nicht selbst geschrieben oder fortgesetzt, gehört der Stand einem anderen und geht nach `vorher`, mit den Regeln für [Plätze](spielstand.md#plätze).
+1. **Sofort sichern.** Der neue Anfang kommt nach `auto`: derselbe Durchgang (`run`), die Spielzeit läuft weiter, dazu `opens: true` ([Spielstand](spielstand.md#aufbau)). Als Ort steht dort der Name des Kapitels, denn der Startraum ist oft nur ein Vorspann. „Fortsetzen“ und die Ladeliste nennen ihn einmal. Der bisherige `auto`, die letzte Ruhe vor dem Ende, geht nach `raum`. Hat dieses Spiel `auto` nicht selbst geschrieben oder fortgesetzt, gehört der Stand einem anderen und geht nach `vorher`, mit den Regeln für [Plätze](spielstand.md#plätze).
 2. **Kopie nach `anfang`.** Die Ladeliste zeigt sie als „Anfang des Kapitels“ (FA-E-95).
 3. **Schleier.** Statt „Ende“ wird es 0,8 s lang schwarz, bei „Bewegung verringern“ sofort.
 4. **Neu laden** mit dem Auftrag `auto`. Hat der Spieler im Schleier selbst einen Stand gewählt, gilt der.
@@ -72,4 +73,5 @@ Der Übergang wirkt genau einmal. Ohne Sichern (`title=0`, `flags=` und die ande
 - **Kapitel 3** sperrt vieles nach früheren Entscheidungen. Scheitert ein Weg dort, muss derselbe Anfang mit den Entscheidungen eines anderen Durchgangs bis zum Ende führen. So bleibt ein Tippfehler rot. Ein Schluss ist von jedem Endstand aus zu erreichen.
 - **Zu sehen und zu hören** ist auf den Lösungswegen dasselbe wie im Einzelspiel und wie mit dem festen Anfang.
 - **Der Übergang selbst:** `src/app/saving/handOver.test.ts` prüft jede Zeile der Tabelle oben, `src/world/kapitelanfang.test.ts` alle Übergänge mit dem echten Inhalt.
+- **Titel:** `src/gesamt/gesamt.test.ts` vergleicht Code, Ladebilder und Karten mit denen der Einzelspiele.
 - **An jeder Ruhestelle** der vier Lösungswege geht es nach dem Fortsetzen genauso weiter.

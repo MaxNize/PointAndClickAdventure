@@ -6,6 +6,7 @@ import { checkSavedState } from "@engine/core/save/checkState.ts";
 import { atRest, toSavedState } from "@engine/core/save/saveState.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import { chapterOf, type Chapter } from "../../world/chapters.ts";
+import { whereOf } from "../../world/gameExtras.ts";
 import { worldOf } from "./autosave.ts";
 import type { SaveRecord } from "./record.ts";
 import { OWN, type OwnSlot, type Slot, type Slots } from "./slots.ts";
@@ -73,7 +74,7 @@ export function standsOf({ slots, loads, chapters }: Shown): readonly Stand[] {
     const record = recordOf(slot), { problem } = loads(slot);
     return {
       slot, name,
-      ...(record && { about: { where: [record.label.chapter, record.label.place].filter(Boolean).join(", "), savedAt: record.savedAt, playedMs: record.playedMs } }),
+      ...(record && { about: { where: whereOf(record.label), savedAt: record.savedAt, playedMs: record.playedMs } }),
       ...(problem && { problem: problem.message }),
     };
   });

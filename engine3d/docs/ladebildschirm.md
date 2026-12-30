@@ -4,12 +4,12 @@ Solange das Hauptspiel oder Kapitel 1 lädt, füllt ein Raum das Bild. Seine Kan
 
 | Datei in `src/hauptspiel/` | Inhalt |
 |---|---|
-| `title/Title.tsx` | Laden und Menü in einem. `titleFor(occasion)` macht daraus den Titel eines Spiels |
+| `title/Title.tsx` | Laden und Menü in einem. `titleFor(occasion)` macht daraus den Titel eines Spiels. Das durchgehende Spiel gibt einen Anlass je Kapitel, es gilt der des Stands (`src/gesamt/loading.ts`) |
 | `title/ways.ts` | wann der Raum geht und der Horizont aufgeht |
 | `loading/EdgeScreen.tsx`, `edge.css` | der Raum: dunkles Bild, helles Bild, Vordergrund, Staub, Blenden |
 | `loading/Name.tsx`, `loading.css` | Name auf der Linie oder Karte des Kapitels, Störung, Hinweis |
 | `loading/pace.ts` | alle Zeiten, ohne Uhr rechenbar |
-| `loading/start.ts`, `../kapitel1/loading.ts` | welche Räume zu welchem Spiel gehören |
+| `loading/start.ts`, `../kapitel1/loading.ts` bis `../kapitel3/loading.ts` | welche Räume zu welchem Spiel gehören |
 
 ## Ablauf
 

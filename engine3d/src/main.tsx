@@ -52,7 +52,7 @@ createRoot(notice).render(<StrictMode><DeviceLost loss={deviceLoss} saves={saves
 const { title } = __GAME__, Front = extras.Title ?? Title;
 const front = options.title ? createRoot(document.body.appendChild(document.createElement("div"))) : undefined;
 /** Gezeichnet wird zweimal: sofort und noch einmal, wenn mit der Welt auch ihr Ton da ist. */
-const showTitle = (sound?: SoundStore) => front?.render(<StrictMode><Front gate={titleGate} title={title} tagline={extras.tagline} player={player} faces={extras.players?.faces} saved={saves.offer} chosen={saves.start.chosen} sound={sound} load={saves.loadable ? () => pauseMenu.set("laden") : undefined} /></StrictMode>);
+const showTitle = (sound?: SoundStore) => front?.render(<StrictMode><Front gate={titleGate} title={title} chapter={saves.chapter} tagline={extras.tagline} player={player} faces={extras.players?.faces} saved={saves.offer} chosen={saves.start.chosen} sound={sound} load={saves.loadable ? () => pauseMenu.set("laden") : undefined} /></StrictMode>);
 showTitle();
 const NO_WEBGPU = "Dieser Browser bietet kein WebGPU, deshalb läuft das Spiel mit WebGL2.";
 

@@ -35,6 +35,7 @@ export type Session = {
   readonly state: SavedState | undefined;
   /** `state` ist der Anfang eines Kapitels: `onEnter` läuft noch. */ readonly opens: boolean;
   /** Was der Spieler vor dem Beginnen wissen muss: Ohne Speicher endet das Spiel nach dem Kapitel. */ readonly warning: string | undefined;
+  /** Kapitel, das der Stand spielt, das erste ist 0 */ readonly chapter: number;
   /** Für den Titel */ readonly offer: SavedOffer | undefined;
   /** Beginnt von vorn. Der Stand bleibt, bis das neue Spiel zum ersten Mal sichert. */ fresh(): void;
   /** Gibt es einen Stand, mit dem es nach dem Neuladen weitergeht? */ canResume(): boolean;
@@ -67,7 +68,9 @@ function runOf(resumed: Start["resumed"]): string {
 const sinceLoad = (resumed: Start["resumed"]): number => (resumed?.slot === "auto" ? resumed.record.sinceLoadMs ?? resumed.record.playedMs : 0);
 
 /** Das laufende Kapitel steht in den Flags, ein Einzelspiel hat nur eines. */
-const chapterName = ({ chapters = [], game }: Deps, { flags }: SavedState): string => chapters[chapterOf(chapters, new Set(flags))]?.name ?? game.chapter;
+const chapterIn = ({ chapters = [] }: Deps, state: SavedState | undefined): number => chapterOf(chapters, new Set(state?.flags));
+const startChapter = (deps: Deps, { resumed }: Start): number => chapterIn(deps, resumed?.state);
+const chapterName = (deps: Deps, state: SavedState): string => deps.chapters?.[chapterIn(deps, state)]?.name ?? deps.game.chapter;
 const warningOf = ({ chapters, storage }: Deps): string | undefined =>
   chapters && !canStore(storage) ? `Dieser Browser lässt kein Speichern zu. Nach „${chapters[0]?.name}“ geht es deshalb nicht weiter.` : undefined;
 
@@ -135,6 +138,7 @@ export function createSession(deps: Deps): Session {
     state: resumed?.state,
     opens: resumed?.opens ?? false,
     warning: on ? warningOf(deps) : undefined,
+    chapter: startChapter(deps, start),
     offer: offerOf(),
     canResume: () => on && slots.read("auto")?.ok === true,
     attach(played) {

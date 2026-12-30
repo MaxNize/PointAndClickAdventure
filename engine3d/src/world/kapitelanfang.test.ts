@@ -1,5 +1,5 @@
 // Der Weg über jedes Kapitelende mit dem echten Inhalt von `gesamt`: Ende, Sichern, Neuladen, Lesen, Beginn. Endstände und Wege prüfen
-// durchgehend1 bis durchgehend3.test.ts, jede Abbruchstelle src/app/saving/handOver.test.ts.
+// durchgehendKapitel1 bis durchgehendKapitel3.test.ts, jede Abbruchstelle src/app/saving/handOver.test.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { toSavedState } from "@engine/core/save/saveState.ts";
@@ -39,7 +39,7 @@ function open(storage: Storage, order?: string) {
     end() { const handOver = session.handOver(game)!; runtime.runEffects([{ type: "endGame" }]); return handOver.view.phase; },
   };
 }
-const at = (storage: Storage, slot: "auto" | "anfang") => JSON.parse(storage.map.get(slotKey("gesamt", slot))!) as { opens?: boolean; label: { chapter: string }; state: SavedState };
+const at = (storage: Storage, slot: "auto" | "anfang") => JSON.parse(storage.map.get(slotKey("gesamt", slot))!) as { opens?: boolean; label: { chapter: string; place: string }; state: SavedState };
 
 for (let next = 1; next < chapters.length; next++) {
   const { id, name, startRoom } = chapters[next]!, before = chapters[next - 1]!;
@@ -50,7 +50,7 @@ for (let next = 1; next < chapters.length; next++) {
     const storage = memoryStorage({ [slotKey("gesamt", "auto")]: JSON.stringify({ format: 1, game: "gesamt", run: "a", figure: "vita", playedMs: 5, label: { chapter: before.name, place: "" }, state: { schemaVersion: 1, room: "zimmer", player: { x, y, facing }, inventory: [], flags } }) });
     assert.equal(open(storage).end(), "leaving");
     const text = storage.map.get(slotKey("gesamt", "anfang")), { label, state } = at(storage, "auto");
-    assert.deepEqual([label.chapter, state.room, storage.map.get(slotKey("gesamt", "auto"))], [name, startRoom, text]);
+    assert.deepEqual([label.chapter, label.place, state.room, storage.map.get(slotKey("gesamt", "auto"))], [name, name, startRoom, text]);
 
     const first = open(storage, "auto");
     assert.deepEqual([first.loaded, first.session.opens, first.session.start.chosen], [state, true, true]);

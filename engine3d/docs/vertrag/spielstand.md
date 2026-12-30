@@ -144,7 +144,7 @@ Mit einem Stand läuft kein `onEnter`, außer er ist ein Kapitelanfang (`opens`)
 
 | Fall | Felder | Was der Titel zeigt |
 |---|---|---|
-| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt, `isShort`, wenn der Stand unter 5 Minuten seit dem Laden hat und deshalb nicht nach `vorher` käme, und `replaces`, wenn er dort ein anderes Spiel ersetzt | „Fortsetzen“ mit Kapitel und Ort, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
+| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt, `isShort`, wenn der Stand unter 5 Minuten seit dem Laden hat und deshalb nicht nach `vorher` käme, und `replaces`, wenn er dort ein anderes Spiel ersetzt | „Fortsetzen“ mit Kapitel und Ort, am Anfang eines Kapitels nur mit dessen Namen, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
 | Stand lädt nicht | `problem`, `fresh` | den Grund und „Neues Spiel“ |
 | kein Stand | `saved` fehlt | wie ohne Speichern |
 

@@ -27,7 +27,8 @@ export function createHandOver({ runtime, chapters, slots, wrap, owns, leave, ve
 
   /** Ein fremdes Spiel in `auto` geht nach `vorher`, das eigene nach `raum`: die letzte Ruhe vor dem Ende. */
   function write(state: SavedState): RuntimeError | undefined {
-    const record: SaveRecord = { ...wrap(state), opens: true }, error = slots.save(record, owns() ? "raum" : "vorher");
+    // Der Startraum ist oft nur ein Vorspann, deshalb heißt der Ort hier wie das Kapitel.
+    const made = wrap(state), record: SaveRecord = { ...made, label: { ...made.label, place: made.label.chapter }, opens: true }, error = slots.save(record, owns() ? "raum" : "vorher");
     // Eine Zugabe: Fehlt dafür der Platz, geht es ohne sie weiter.
     if (!error) slots.put("anfang", record);
     return error;

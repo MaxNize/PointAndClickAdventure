@@ -15,7 +15,7 @@ export const GAMES = {
 /** Durchgehende Spiele: Ordner und Schichten wie beim letzten der `chapters`, aber sie beginnen beim ersten (docs/vertrag/kapitelwechsel.md).
  *  Eine eigene Liste: Jede Prüfung über `GAMES` sähe das letzte Kapitel sonst doppelt. */
 export const CHAINS = {
-  gesamt: { chapters: ["hauptspiel", "kapitel1", "kapitel2", "kapitel3"], title: "Memento Auri", page: "Memento Auri", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", extras: "src/hauptspiel/index.ts", draft: true },
+  gesamt: { chapters: ["hauptspiel", "kapitel1", "kapitel2", "kapitel3"], title: "Memento Auri", page: "Memento Auri", icon: "src/hauptspiel/brand/zeichen.svg", help: "Hausordnung", extras: "src/gesamt/index.ts", draft: true },
 };
 
 /** Ein durchgehendes Spiel. `chapters` muss genau der Stapel des letzten Kapitels sein, sonst fehlte eines oder begänne zur falschen Zeit. */

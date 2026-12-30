@@ -27,7 +27,7 @@ test("FA-E-94: Am Kapitelende ist der neue Anfang gesichert, bevor die Seite nac
   end(page);
   const auto = record(page.at("auto"));
   assert.deepEqual([page.reloads, page.tab.map.size, page.handOver!.view.phase], [0, 0, "leaving"], "erst schreiben, dann der Schleier");
-  assert.deepEqual([auto.opens, auto.run, auto.label, auto.state.room, auto.state.flags], [true, "a", { chapter: "Zwei", place: content.rooms.get("foyer")!.def.name }, "foyer", ["probe.schluss", "zwei.begonnen"]]);
+  assert.deepEqual([auto.opens, auto.run, auto.label, auto.state.room, auto.state.flags], [true, "a", { chapter: "Zwei", place: "Zwei" }, "foyer", ["probe.schluss", "zwei.begonnen"]]);
   assert.ok(auto.playedMs >= LONG + 1000, "die Spielzeit läuft weiter");
   assert.deepEqual([page.at("raum"), page.at("anfang"), page.at("vorher")], [old, page.at("auto"), undefined]);
   t.mock.timers.tick(799);
