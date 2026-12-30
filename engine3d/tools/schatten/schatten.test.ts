@@ -9,7 +9,7 @@ import { pathRings } from "../check/silhouette.ts";
 import { pairs, pathMask, similarity } from "./compare.ts";
 import { enter, pathsIn, sceneFiles } from "./enter.ts";
 import { deliveredFile, flatten, readModel, setPose, type Flat } from "./figure.ts";
-import { blank, close, drop, fillRings, fillTriangle, span, type P } from "./mask.ts";
+import { blank, close, crossings, drop, fillRings, fillTriangle, span, type P } from "./mask.ts";
 import { outline } from "./outline.ts";
 import { LONGEST, pathFault, pathIn, readShadows, readShapes, SHADOWS, svgOf } from "./shapes.ts";
 import { sheet } from "./sheet.ts";
@@ -117,9 +117,26 @@ test("Jeder Umriss in assets-src/schatten ist gültig, steht auf 0 und reicht bi
   for (const name of Object.keys(readShapes(path.join(SHADOWS, "haltungen.json")))) assert.ok(all.has(name), `${name}: npm run umriss -- ${name}`);
 });
 
+test("Mit `longest` bleibt ein Umriss knapp: höchstens so viele Zeichen, kleine Löcher gehen dafür zu (FA-E-79)", () => {
+  const rings = (longest?: number) => pathRings(outline(frame(0.016), longest)).length;
+  assert.deepEqual([rings(), rings(1500)], [2, 1]);
+  assert.throws(() => outline(frame(0.4), 50), /nicht in 50 Zeichen/);
+  const all = readShadows();
+  for (const [name, { longest }] of Object.entries(readShapes(path.join(SHADOWS, "haltungen.json")))) if (longest) assert.ok(all.get(name)!.length <= longest, name);
+});
+
 test("Die zehn Umrisse der Reihe decken sich paarweise zu höchstens 85 % (FA-E-79)", () => {
   const all = readShadows(), [worst] = pairs(new Map(ROW.map((n) => [n, all.get(n)!])));
   assert.ok(worst.score <= ALIKE, `${worst.a} und ${worst.b}: ${(worst.score * 100).toFixed(0)} %`);
+});
+
+/** Breite jedes dunklen Stücks auf der Höhe `y` */
+const cut = (d: string, y: number) => { const x = pathRings(d).flatMap((r) => crossings(r, y)).sort((a, b) => a - b); return x.flatMap((v, i) => (i % 2 ? [v - x[i - 1]] : [])); };
+
+test("Dem Mann, der kniet und klopft, sieht man die Hosenbeine an, der Mantel verdeckt sie nicht (FA-E-79)", () => {
+  const all = readShadows(), stand = cut(all.get("mann-klopft")!, 0.3), kneel = cut(all.get("mann-kniet")!, 0.2);
+  assert.equal(stand.length, 2, "zwei Beine mit Licht dazwischen");
+  assert.ok(kneel.length === 1 && kneel[0] < 0.25, `nur der Oberschenkel, nicht ${kneel}`);
 });
 
 test("Das Blatt zeigt je Umriss eine dunkle Fläche auf hellem Grund (FA-E-79)", () => {
