@@ -2,8 +2,12 @@
   "schemaVersion": 1,
   "parts": {
     "stadt-1": { "drives": [{ "do": "show", "node": "part:stadt-1" }] },
+    "stein-1": { "drives": [{ "do": "show", "node": "part:stein-1", "fadeMs": 1500 }] },
+    "stein-2": { "drives": [{ "do": "show", "node": "part:stein-2", "fadeMs": 1500 }] },
+    "stein-3": { "drives": [{ "do": "show", "node": "part:stein-3", "fadeMs": 1500 }] },
     "heute": {
       "drives": [
+        { "do": "show", "node": "part:heute-stein" },
         { "do": "show", "node": "part:heute-bruestung" },
         { "do": "show", "node": "part:heute-weg" },
         { "do": "show", "node": "part:heute-kleines" }

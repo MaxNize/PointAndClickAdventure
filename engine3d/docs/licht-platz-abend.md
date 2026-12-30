@@ -4,7 +4,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Raum `platz-abend` aus Kapit
 
 **Bildidee:** dieselbe Blickrichtung und Kamerahöhe wie am [Platz in Kapitel 1](licht-platz.md), aber der Himmel ist frei. Die letzte Sonne steht genau hinter dem Rest des Steins. Alle Figuren sind dunkle Umrisse mit feinem Lichtrand, ihre Schatten laufen auf die Kamera zu.
 
-**Stand:** Hülle, Stein, Scherben, Krater und Ring sind Graukästen in echter Größe, das Licht ist ein Entwurf und noch nicht gebacken.
+**Stand:** Der Stein ist fertig modelliert. Hülle, Scherben, Krater und Ring sind Graukästen in echter Größe, das Licht ist ein Entwurf und noch nicht gebacken.
 
 ## Lampen
 
@@ -19,6 +19,7 @@ Die Farbwelt der Lampen ist `vorlage`, ihre Farben sind blass. Rot und Kupfer ko
 | `saum-sonne`, `saum-a`, `figurenschein` | keine | nur für Figuren |
 
 - **`position` der Sonne ist nicht ihr Ort am Himmel.** Die Schattenkarte einer `sun` reicht 1 bis 19 m weit ab der Lampe. Stünde sie am Horizont, läge der ganze Raum dahinter und hätte keine Schatten. Wer ihre Höhe ändert, dreht sie um `target` und lässt den Abstand bei rund 14 m.
+- **Die Glut im Stein** ist ein Rest: In der Totale liegt sie höchstens 25 von 255 Stufen über dem Fels, erst aus der Nähe sieht man das Netz auf der Rückwand. Ihre Stärke steht im Asset (`glow` in `platz-abend-stein/index.ts`), sie flackert nicht.
 - **Der Schatten des Steins** fällt zwischen Gutta und Assentior nach vorn. Nur wer direkt am Stein steht, steht darin. Das prüft `platzAbend.test.ts`.
 - **Nichts flackert und nichts pulsiert.**
 
