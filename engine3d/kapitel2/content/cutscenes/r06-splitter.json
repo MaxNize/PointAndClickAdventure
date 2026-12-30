@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "r06-splitter",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    { "type": "wait", "ms": 400 },
+    { "type": "say", "text": "Das Schloss wird weich wie warmes Gold." },
+    { "type": "say", "text": "So einfach.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Auf meinen Fingern ist ein Abdruck. Er geht nicht gleich ab." },
+    { "type": "if", "cond": { "hasItem": "holzkeil" }, "then": [{ "type": "removeItem", "item": "holzkeil" }] },
+    {
+      "type": "if",
+      "cond": { "hasItem": "holzkeil-lackiert" },
+      "then": [{ "type": "removeItem", "item": "holzkeil-lackiert" }]
+    },
+    { "type": "setFlag", "flag": "k2.r06.geloest" }
+  ]
+}

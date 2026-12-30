@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-fackel-1",
+  "steps": [
+    { "type": "removeItem", "item": "klaerwasser" },
+    { "type": "say", "text": "Zisch." },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.r05.wurf-1" } },
+      "then": [{ "type": "say", "text": "Aus. Und jetzt hat er etwas zu tun." }]
+    },
+    { "type": "startTask", "round": "r05-wache", "task": "fackel-1" },
+    { "type": "stepRound", "round": "r05-wache" },
+    {
+      "type": "if",
+      "cond": { "flag": "round.r05-wache.at.wache-am-incendium.fackel-1" },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r05.wurf-2" },
+          "then": [{ "type": "say", "text": "Die taugen nichts, diese Fackeln.", "speaker": "wache-am-incendium" }],
+          "else": [{ "type": "say", "text": "Schon wieder aus. Dieser Wind.", "speaker": "wache-am-incendium" }]
+        }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-1" },
+          "then": [
+            { "type": "say", "text": "Bleib stehen, ich mach schon.", "speaker": "zweite-wache-am-incendium" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r05.wurf-1" },
+      "then": [{ "type": "setFlag", "flag": "k2.r05.wurf-2" }],
+      "else": [{ "type": "setFlag", "flag": "k2.r05.wurf-1" }, { "type": "say", "text": "Sein Platz ist leer." }]
+    }
+  ]
+}

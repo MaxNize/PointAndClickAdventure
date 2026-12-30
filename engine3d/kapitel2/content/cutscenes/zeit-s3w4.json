@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s3w4",
   "steps": [
+    { "type": "say", "text": "Woche 4. Die ersten Mäntel." },
     { "type": "clearFlag", "flag": "zeit.s3w1" },
     { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
     { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
@@ -9,7 +10,6 @@
     { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
-    { "type": "setFlag", "flag": "zeit.s3w4" },
-    { "type": "say", "text": "Woche 4. Die ersten Mäntel." }
+    { "type": "setFlag", "flag": "zeit.s3w4" }
   ]
 }

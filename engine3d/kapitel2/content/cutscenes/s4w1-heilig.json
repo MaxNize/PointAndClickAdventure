@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w1-heilig",
+  "steps": [
+    { "type": "wait", "ms": 400 },
+    {
+      "type": "say",
+      "text": "Heilig? Er konnte nicht mal beim Essen stillsitzen.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "So jemand wird nicht einfach heilig, Vita.", "speaker": "regina-aurum-zimmerpartnerin" },
+    {
+      "type": "say",
+      "text": "Zwölf Leute am Tisch, und alle waren stolz. Keiner hat gefragt, wo er ist.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Und wo ist er?" },
+    { "type": "say", "text": "Siehst du. Du fragst.", "speaker": "regina-aurum-zimmerpartnerin" },
+    {
+      "type": "say",
+      "text": "In der Halle steht jetzt eine Statue von ihm. Ich war noch nicht dort.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Dann gehen wir zusammen." },
+    { "type": "setFlag", "flag": "k2.bruder.erzaehlt" }
+  ]
+}

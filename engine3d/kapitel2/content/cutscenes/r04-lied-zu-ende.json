@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-lied-zu-ende",
+  "steps": [
+    { "type": "setFlag", "flag": "k2.r04.eigen" },
+    { "type": "setFlag", "flag": "k2.r04.geloest" },
+    { "type": "addItem", "item": "notizbuch-bruder" },
+    { "type": "openBook", "book": "r04-seite-eintrag" },
+    { "type": "wait", "ms": 400 },
+    { "type": "startCutscene", "cutscene": "r04-summen" },
+    { "type": "say", "text": "So hört es also auf.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Was kommt zurück? Vita, was meint er?", "speaker": "regina-aurum-zimmerpartnerin" },
+    {
+      "type": "say",
+      "text": "Er hatte Angst. Er schreibt sonst nie so klein.",
+      "speaker": "regina-aurum-zimmerpartnerin"
+    },
+    { "type": "say", "text": "Er war nachts am Incendium. Und dort reden die Wächter." },
+    { "type": "say", "text": "Dann fragen wir sie.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Fragen hilft nicht. Sie müssen glauben, dass keiner da ist." }
+  ]
+}

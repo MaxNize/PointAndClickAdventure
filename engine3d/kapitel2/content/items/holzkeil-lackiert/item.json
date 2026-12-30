@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "holzkeil-lackiert",
+  "name": "Holzkeil mit Tarnlack",
+  "description": "Er ist noch da. Ich spüre ihn, wenn ich die Hand zumache.",
+  "type": "quest",
+  "maxCount": 1
+}

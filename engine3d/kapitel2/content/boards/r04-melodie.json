@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "r04-melodie",
+  "pieces": {
+    "nacht": { "text": "Ich gehe heute Nacht (tief, hoch, tief)" },
+    "zurueck": { "text": "Vielleicht kommt es zurück." },
+    "glauben": { "text": "wenn sie glauben, (tief, tief, hoch)" },
+    "waechter": { "text": "Die Wächter reden, (hoch, tief, höher)" },
+    "hin": { "text": "noch einmal hin." },
+    "allein": { "text": "allein zu sein. (höher, hoch, tief)" }
+  },
+  "places": [
+    { "id": "platz-1" },
+    { "id": "platz-2" },
+    { "id": "platz-3" },
+    { "id": "platz-4" },
+    { "id": "platz-5" },
+    { "id": "platz-6" }
+  ],
+  "solution": {
+    "platz-1": { "piece": "waechter" },
+    "platz-2": { "piece": "glauben" },
+    "platz-3": { "piece": "allein" },
+    "platz-4": { "piece": "nacht" },
+    "platz-5": { "piece": "hin" },
+    "platz-6": { "piece": "zurueck" }
+  },
+  "after": "prefix",
+  "confirm": "So müsste es gehen.",
+  "solved": [{ "type": "startCutscene", "cutscene": "r04-lied-zu-ende" }],
+  "wrong": [
+    { "type": "say", "text": "Nein. So ging es nicht.", "speaker": "regina-aurum-zimmerpartnerin" },
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "board.r04-melodie.at.waechter.platz-1" },
+          { "flag": "board.r04-melodie.at.glauben.platz-2" },
+          { "flag": "board.r04-melodie.at.allein.platz-3" },
+          { "flag": "board.r04-melodie.at.nacht.platz-4" }
+        ]
+      },
+      "then": [{ "type": "say", "text": "Das Ende kennt sie nicht. Das muss ich lesen, nicht hören." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "board.r04-melodie.wrong.2" },
+          "then": [{ "type": "say", "text": "Sie macht die Augen zu und hört noch einmal hin." }]
+        }
+      ]
+    }
+  ],
+  "limit": {
+    "count": 3,
+    "reset": true,
+    "effects": [
+      { "type": "say", "text": "Nein. So ging es nicht.", "speaker": "regina-aurum-zimmerpartnerin" },
+      { "type": "startDialog", "dialog": "r04-angebot" },
+      {
+        "type": "if",
+        "cond": { "flag": "k2.r04.nimm" },
+        "then": [
+          { "type": "clearFlag", "flag": "k2.r04.nimm" },
+          { "type": "addItem", "item": "splitter" },
+          { "type": "startCutscene", "cutscene": "r04-zeichen-ruecken" }
+        ],
+        "else": [{ "type": "startCutscene", "cutscene": "r04-summen" }]
+      }
+    ]
+  }
+}

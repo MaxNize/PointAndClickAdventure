@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "brief-der-eltern",
   "name": "Brief",
-  "description": "Ein Umschlag, lange getragen.",
+  "description": "Fünf Seiten. Eine davon ist nass geworden, bevor sie bei mir war.",
   "type": "quest",
-  "maxCount": 1
+  "maxCount": 1,
+  "book": "brief-der-eltern"
 }

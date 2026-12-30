@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-tinktur",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r05.getarnt" },
+      "then": [{ "type": "say", "text": "Schwärzer werde ich nicht." }],
+      "else": [
+        { "type": "removeItem", "item": "schattentinktur" },
+        { "type": "setFlag", "flag": "k2.r05.getarnt" },
+        { "type": "say", "text": "Ruß auf der Stirn, Ruß auf den Händen. Jetzt bin ich eine Wand." }
+      ]
+    }
+  ]
+}

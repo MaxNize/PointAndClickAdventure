@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-platz-splitter",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+    { "type": "setFlag", "flag": "k2.r10.splitter" },
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    { "type": "setFlag", "flag": "k2.r10.gebet" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Verschwommen, golden: der Platz von oben. Alle knien. Zwei stehen." },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Ich brauche sie nicht mehr zu suchen." },
+    { "type": "say", "text": "Ich weiß es einfach. Nur nicht, woher." },
+    { "type": "startCutscene", "cutscene": "r10-heimweg" }
+  ]
+}

@@ -1,5 +1,5 @@
 // Himmel hinter den vier Fenstern, je Fassung eine Bahn mit langen Wolkenbänken. Im Prolog hängen sie schwarzviolett über der Glut
-// der Sonne und glühen von unten, später Nacht mit Mond und Sternen. In Kapitel 1 kühles Silber.
+// der Sonne und glühen von unten, später Nacht mit Mond und Sternen. In Kapitel 1 kühles Silber, in Kapitel 2 Schwefelgelb.
 import type { BufferGeometry } from "three";
 import type { V2, V3 } from "../kit/solid.ts";
 import type { Kit } from "../kit/types.ts";
@@ -12,6 +12,8 @@ const STOPS: Record<Hour, readonly (readonly [number, number])[]> = {
   abend: [[-20, 0x3c2c7c], [0, 0x402e7e], [0.9, 0x342c82], [2.6, 0x262474], [6, 0x1b1b5c], [12, 0x111344], [34, 0x0a0c26]],
   silber: [[-20, 0xf7fafc], [0, 0xf4f8fc], [1.2, 0xe9f0f6], [3.2, 0xd6e1ea], [5.6, 0xc1cfdd], [8.4, 0xafbfcf], [12.5, 0x9eafc2], [18, 0x98a8bb], [34, 0x8f9fb2]],
   silbernacht: [[-20, 0x7484a8], [0, 0x6e7fa6], [1.4, 0x566892], [3.6, 0x3e4f7c], [7.5, 0x2a3862], [13, 0x1b264a], [34, 0x101830]],
+  schwefel: [[-20, 0xfff0c6], [0, 0xffe8b2], [1.2, 0xfcdb96], [3.2, 0xf2c67c], [5.6, 0xe0b06e], [8.4, 0xc89c68], [12.5, 0xaa8c62], [18, 0x928068], [34, 0x78706e]],
+  schwefelnacht: [[-20, 0xa8925e], [0, 0xa08a5c], [1.4, 0x82705a], [3.6, 0x5f5558], [7.5, 0x413e52], [13, 0x2a2a40], [34, 0x191a2c]],
 };
 /** `cloud`, `lit`: Wolke und ihr beschienener Rand. `glow`: Schein um Sonne oder Mond, `wide` je kleiner desto weiter. `cover`: Deckung, `from`: ab hier wird aus dem Muster Wolke, `hard`: Kante, `gleam`: Anteil des Rands, `rim`: seine Schärfe */
 type Look = { cloud: number; lit: number; glow: number; wide: number; strong: number; cover: number; from: number; hard: number; gleam: number; rim: number };
@@ -22,6 +24,8 @@ const LOOK: Record<Hour, Look> = {
   abend: { cloud: 0x0c0a1c, lit: 0x7f7cc8, glow: 0xa8a6ea, wide: 0.6, strong: 0.5, ...SOFT, cover: 0.85 },
   silber: { cloud: 0xa7b7c8, lit: 0xf3f7fb, glow: 0xfbfdfe, wide: 0.36, strong: 0.85, ...SOFT },
   silbernacht: { cloud: 0x2a3654, lit: 0xccd8f4, glow: 0xdce6fc, wide: 0.5, strong: 0.65, ...SOFT },
+  schwefel: { cloud: 0xb0965c, lit: 0xfdf3cc, glow: 0xfff8dc, wide: 0.36, strong: 0.85, ...SOFT },
+  schwefelnacht: { cloud: 0x34303e, lit: 0xeadaa6, glow: 0xf4e8c0, wide: 0.5, strong: 0.65, ...SOFT },
 };
 const BASE = heightAt(HORIZON, SKY);
 
@@ -56,7 +60,7 @@ function stars(kit: Kit, p: Painting, hour: Hour): void {
 }
 
 /** Halbmesser im Fenster. Die Glut steht groß und tief hinter dem Dunst */
-const RADIUS: Record<Hour, number> = { tag: 0.075, glut: 0.105, abend: 0.115, silber: 0.075, silbernacht: 0.115 };
+const RADIUS: Record<Hour, number> = { tag: 0.075, glut: 0.105, abend: 0.115, silber: 0.075, silbernacht: 0.115, schwefel: 0.075, schwefelnacht: 0.115 };
 /** Die Sonne im Prolog, gemalt statt leuchtend: So bleibt sie tiefrot, oben heller als unten im Dunst. */
 export function ember(p: Painting): void {
   const size = RADIUS.glut, n = 48, low = heightAt(SUN[1] - size, SUN_AT), high = heightAt(SUN[1] + size, SUN_AT);

@@ -5,6 +5,49 @@
   "walkable": { "outer": [[170, 240], [2620, 240], [2620, 1680], [170, 1680]] },
   "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1680, "scale": 1 } },
   "spawns": { "start": { "x": 2450, "y": 1250, "facing": "left" } },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "k2.halle.betreten" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "s4w1-halle" }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "zeit.s4w6" },
+          { "not": { "flag": "k2.r06.begonnen" } },
+          { "not": { "flag": "k2.r06.geloest" } }
+        ]
+      },
+      "then": [{ "type": "startCutscene", "cutscene": "r06-zusehen" }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "all": [
+          { "flag": "k2.w13.nacht" },
+          { "not": { "flag": "k2.r09.begonnen" } },
+          { "not": { "flag": "k2.r09.geloest" } }
+        ]
+      },
+      "then": [{ "type": "startCutscene", "cutscene": "r09-suche" }]
+    }
+  ],
+  "parts": {
+    "halle-tinte": { "visibleIf": { "flag": "k2.r06.tinte" } },
+    "halle-hahn-tropft": { "visibleIf": { "flag": "round.r06-runde.task.hahn" } },
+    "halle-eimer-steht": { "visibleIf": { "not": { "flag": "round.r06-runde.task.eimer" } } },
+    "halle-eimer-liegt": { "visibleIf": { "flag": "round.r06-runde.task.eimer" } },
+    "halle-bueste-gerade": { "visibleIf": { "not": { "flag": "round.r06-runde.task.bueste" } } },
+    "halle-bueste-schief": { "visibleIf": { "flag": "round.r06-runde.task.bueste" } },
+    "halle-spalt": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s4w6" }, { "any": [{ "flag": "k2.r06.runde" }, { "flag": "k2.r06.geloest" }] }]
+      }
+    },
+    "halle-blumen": { "visibleIf": { "not": { "flag": "zeit.s4w1" } } }
+  },
   "hotspots": {
     "hotspot-statue": {
       "name": "Statue",
@@ -16,10 +59,56 @@
             "type": "if",
             "cond": { "flag": "zeit.s4w1" },
             "then": [
-              { "type": "startDialog", "dialog": "s4w1-statue" },
-              { "type": "setFlag", "flag": "k2.halle.statue" }
+              { "type": "say", "text": "„Sonorum Penna. Heilig geworden. Replika.“" },
+              { "type": "say", "text": "Gold. Und noch etwas. Ich komme nicht darauf, was." },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k2.halle.gutta" } },
+                "then": [{ "type": "startCutscene", "cutscene": "s4w1-gutta" }]
+              }
             ],
-            "else": [{ "type": "say", "text": "Gold, vom Sockel bis zur Feder." }]
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    { "flag": "zeit.s4w13" },
+                    { "not": { "flag": "k2.r09.gefunden" } },
+                    { "not": { "flag": "k2.r09.geloest" } }
+                  ]
+                },
+                "then": [{ "type": "startCutscene", "cutscene": "r09-treffen" }],
+                "else": [{ "type": "say", "text": "Jemand hat Blumen hingelegt. Sie sind auch schon ganz gelb." }]
+              }
+            ]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w1" },
+            "then": [{ "type": "say", "text": "Nicht. … Bitte.", "speaker": "regina-aurum-zimmerpartnerin" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s4w6" },
+                "then": [{ "type": "say", "text": "Nicht die.", "speaker": "regina-aurum-zimmerpartnerin" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "all": [
+                        { "flag": "zeit.s4w13" },
+                        { "not": { "flag": "k2.r09.gefunden" } },
+                        { "not": { "flag": "k2.r09.geloest" } }
+                      ]
+                    },
+                    "then": [{ "type": "startCutscene", "cutscene": "r09-treffen" }],
+                    "else": [{ "type": "say", "text": "Kalt. Gold ist immer kalt." }]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -30,30 +119,199 @@
       "facing": "back",
       "verbs": {
         "look": [
-          { "type": "say", "text": "Ein Flugblatt. Kein Name darunter." },
-          { "type": "setFlag", "flag": "k2.gedicht.gelesen" }
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w1" },
+            "then": [
+              { "type": "say", "text": "Ein Flugblatt. Kein Name darunter." },
+              { "type": "openBook", "book": "flugblatt" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k2.gedicht.gelesen" } },
+                "then": [
+                  { "type": "say", "text": "Ich lese es zweimal." },
+                  { "type": "setFlag", "flag": "k2.gedicht.gelesen" },
+                  {
+                    "type": "say",
+                    "text": "Jeden Morgen reißt es einer ab. Mittags hängt es wieder.",
+                    "speaker": "regina-aurum-zimmerpartnerin"
+                  },
+                  { "type": "startCutscene", "cutscene": "s4w1-schluss" }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    { "flag": "zeit.s4w13" },
+                    { "not": { "flag": "k2.r09.gefunden" } },
+                    { "not": { "flag": "k2.r09.geloest" } }
+                  ]
+                },
+                "then": [{ "type": "say", "text": "Das erzählt es jedem, der vorbeikommt." }],
+                "else": [
+                  { "type": "say", "text": "Neues Papier, dieselben vier Zeilen." },
+                  { "type": "openBook", "book": "flugblatt" }
+                ]
+              }
+            ]
+          }
         ]
       }
     },
     "hotspot-bueste": {
       "name": "Gründerbüste",
-      "walkTo": { "x": 2250, "y": 280 },
+      "walkTo": { "x": 2050, "y": 280 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "Der schweigt auch. Aber hinter ihn passt höchstens eine Maus." }]
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                { "flag": "zeit.s4w13" },
+                { "not": { "flag": "k2.r09.gefunden" } },
+                { "not": { "flag": "k2.r09.geloest" } }
+              ]
+            },
+            "then": [{ "type": "say", "text": "Der schweigt auch. Aber hinter ihn passt höchstens eine Maus." }],
+            "else": [{ "type": "say", "text": "Einer der Gründer, so groß wie ein Brot. Er sieht genau zur Tür." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r06.runde" },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "any": [{ "flag": "round.r06-runde.task.bueste" }, { "flag": "round.r06-runde.done.bueste" }]
+                },
+                "then": [{ "type": "say", "text": "Mehr geht nicht, sonst fällt es sogar mir auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "any": [
+                        { "flag": "round.r06-runde.at.domus-lignum-hausmeister.eimer" },
+                        { "flag": "round.r06-runde.at.domus-lignum-hausmeister.hahn" },
+                        { "flag": "round.r06-runde.at.domus-lignum-hausmeister.tuer" }
+                      ]
+                    },
+                    "then": [{ "type": "say", "text": "Da war er schon. Heute sieht er nicht mehr zurück." }],
+                    "else": [
+                      { "type": "say", "text": "Jetzt sieht er zur Treppe. Nur ein bisschen." },
+                      { "type": "startTask", "round": "r06-runde", "task": "bueste" },
+                      { "type": "stepRound", "round": "r06-runde" },
+                      { "type": "startCutscene", "cutscene": "r06-danach" }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s4w6" }, { "not": { "flag": "k2.r06.geloest" } }] },
+                "then": [{ "type": "say", "text": "Erst der Keil. Dann die Unordnung." }],
+                "else": [{ "type": "say", "text": "Lieber nicht." }]
+              }
+            ]
+          }
+        ]
       }
     },
     "hotspot-hahn": {
       "name": "Wasserhahn",
       "walkTo": { "x": 640, "y": 260 },
       "facing": "back",
-      "verbs": { "look": [{ "type": "say", "text": "Er tropft. Jemand wird ihn wischen." }] }
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w6" },
+            "then": [{ "type": "say", "text": "Ein Wasserhahn. Er ist so fest zu, dass er quietscht." }],
+            "else": [{ "type": "say", "text": "Er tropft nicht. Hier tropft nie etwas." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r06.runde" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "any": [{ "flag": "round.r06-runde.task.hahn" }, { "flag": "round.r06-runde.done.hahn" }] },
+                "then": [{ "type": "say", "text": "Mehr geht nicht, sonst fällt es sogar mir auf." }],
+                "else": [
+                  { "type": "say", "text": "Eine halbe Drehung. Tropf." },
+                  { "type": "startTask", "round": "r06-runde", "task": "hahn" },
+                  { "type": "stepRound", "round": "r06-runde" },
+                  { "type": "startCutscene", "cutscene": "r06-danach" }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s4w6" }, { "not": { "flag": "k2.r06.geloest" } }] },
+                "then": [{ "type": "say", "text": "Erst der Keil. Dann die Unordnung." }],
+                "else": [{ "type": "say", "text": "Lieber nicht." }]
+              }
+            ]
+          }
+        ]
+      }
     },
     "hotspot-eimer": {
       "name": "Eimer",
-      "walkTo": { "x": 820, "y": 260 },
+      "walkTo": { "x": 1130, "y": 270 },
       "facing": "back",
-      "verbs": { "look": [{ "type": "say", "text": "Der Eimer vom Hausmeister. Randvoll." }] }
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Eimer Wischwasser, voll bis zum Rand." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r06.runde" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "any": [{ "flag": "round.r06-runde.task.eimer" }, { "flag": "round.r06-runde.done.eimer" }] },
+                "then": [{ "type": "say", "text": "Mehr geht nicht, sonst fällt es sogar mir auf." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "any": [
+                        { "flag": "round.r06-runde.at.domus-lignum-hausmeister.hahn" },
+                        { "flag": "round.r06-runde.at.domus-lignum-hausmeister.tuer" }
+                      ]
+                    },
+                    "then": [{ "type": "say", "text": "Da war er schon. Heute sieht er nicht mehr zurück." }],
+                    "else": [
+                      { "type": "say", "text": "Ups." },
+                      { "type": "startTask", "round": "r06-runde", "task": "eimer" },
+                      { "type": "stepRound", "round": "r06-runde" },
+                      { "type": "startCutscene", "cutscene": "r06-danach" }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s4w6" }, { "not": { "flag": "k2.r06.geloest" } }] },
+                "then": [{ "type": "say", "text": "Erst der Keil. Dann die Unordnung." }],
+                "else": [{ "type": "say", "text": "Lieber nicht." }]
+              }
+            ]
+          }
+        ]
+      }
     },
     "hotspot-posttisch": {
       "name": "Posttisch",
@@ -64,8 +322,31 @@
           {
             "type": "if",
             "cond": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "rettung.salus" } }] },
-            "then": [{ "type": "say", "text": "Der Stempel ist von letzter Woche. Sie schreibt also noch." }],
-            "else": [{ "type": "say", "text": "Post für alle möglichen Leute. Und viel Werbung für Kessel." }]
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.halle.post" },
+                "then": [{ "type": "say", "text": "Der Stempel ist von letzter Woche. Sie schreibt also noch." }],
+                "else": [
+                  { "type": "say", "text": "„An Salus Herba.“ Am Siegel steckt Thymian. Niemand hat ihn aufgemacht." },
+                  { "type": "setFlag", "flag": "k2.halle.post" }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "all": [
+                    { "flag": "zeit.s4w13" },
+                    { "not": { "flag": "k2.r09.gefunden" } },
+                    { "not": { "flag": "k2.r09.geloest" } }
+                  ]
+                },
+                "then": [{ "type": "say", "text": "Post. Die erzählt alles weiter, nur langsamer." }],
+                "else": [{ "type": "say", "text": "Post für alle möglichen Leute. Und viel Werbung für Kessel." }]
+              }
+            ]
           }
         ]
       }
@@ -75,49 +356,80 @@
       "walkTo": { "x": 190, "y": 520 },
       "facing": "left",
       "verbs": {
-        "look": [{ "type": "say", "text": "„Gesperrt.“ Das Schloss ist neuer als alles andere hier." }],
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w1" },
+            "then": [{ "type": "say", "text": "„Gesperrt.“" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s4w6" },
+                "then": [{ "type": "say", "text": "„Gesperrt.“ Das Schloss ist neuer als alles andere hier." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "all": [
+                        { "flag": "zeit.s4w13" },
+                        { "not": { "flag": "k2.r09.gefunden" } },
+                        { "not": { "flag": "k2.r09.geloest" } }
+                      ]
+                    },
+                    "then": [{ "type": "say", "text": "Nein. Dahinter redet jemand mit sich selbst." }],
+                    "else": [{ "type": "say", "text": "Zu. Diesmal hält kein Keil sie auf." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
         "use": [
           {
             "type": "if",
-            "cond": { "all": [{ "flag": "zeit.s4w6" }, { "not": { "flag": "k2.r06.geloest" } }] },
+            "cond": { "flag": "zeit.s4w6" },
             "then": [
               {
                 "type": "if",
-                "cond": { "hasItem": "holzkeil" },
-                "then": [
-                  { "type": "startDialog", "dialog": "raetsel-r06" },
+                "cond": { "flag": "k2.r06.geloest" },
+                "then": [{ "type": "say", "text": "Sie steht offen. Einen Finger breit." }],
+                "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "k2.r06.geloest" },
-                    "then": [
+                    "cond": { "flag": "k2.r06.runde" },
+                    "then": [{ "type": "say", "text": "Er sitzt. Die Tür fällt zu, aber nicht ganz." }],
+                    "else": [
                       {
                         "type": "if",
-                        "cond": { "flag": "k2.splitter.jetzt" },
-                        "then": [
-                          { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
-                          { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                        "cond": { "hasItem": "holzkeil-lackiert" },
+                        "then": [{ "type": "startCutscene", "cutscene": "r06-keil-sitzt" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "hasItem": "holzkeil" },
+                            "then": [{ "type": "say", "text": "Den sieht er sofort." }],
+                            "else": [
+                              {
+                                "type": "say",
+                                "text": "Zu. Mit einem Keil bliebe sie offen. Im Materiallager gibt es welche."
+                              }
+                            ]
+                          }
                         ]
-                      },
-                      { "type": "removeItem", "item": "holzkeil" },
-                      { "type": "say", "text": "Sie steht offen. Einen Finger breit." }
-                    ]
-                  },
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k2.r06.misslungen" },
-                    "then": [
-                      { "type": "clearFlag", "flag": "k2.r06.misslungen" },
-                      { "type": "say", "text": "Zu schnell. Er hat nur einmal gewischt." },
-                      { "type": "startCutscene", "cutscene": "zeit-s4w6-morgen" }
+                      }
                     ]
                   }
-                ],
-                "else": [
-                  { "type": "say", "text": "Zu. Mit einem Keil bliebe sie offen. Im Materiallager gibt es welche." }
                 ]
               }
             ],
-            "else": [{ "type": "say", "text": "Zu. Am Tag sowieso." }]
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s4w1" },
+                "then": [{ "type": "say", "text": "Zu. Am Tag sowieso." }],
+                "else": [{ "type": "say", "text": "Zu. Diesmal hält kein Keil sie auf." }]
+              }
+            ]
           }
         ]
       },
@@ -133,16 +445,87 @@
               { "type": "startCutscene", "cutscene": "zeit-s4w7" },
               { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }
             ],
-            "else": [{ "type": "say", "text": "Zu." }]
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s4w6" },
+                "then": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r06.runde" },
+                    "then": [{ "type": "say", "text": "Er sitzt. Die Tür fällt zu, aber nicht ganz." }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "hasItem": "holzkeil-lackiert" },
+                        "then": [{ "type": "startCutscene", "cutscene": "r06-keil-sitzt" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "hasItem": "holzkeil" },
+                            "then": [{ "type": "say", "text": "Den sieht er sofort." }],
+                            "else": [
+                              {
+                                "type": "say",
+                                "text": "Zu. Mit einem Keil bliebe sie offen. Im Materiallager gibt es welche."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "zeit.s4w1" },
+                    "then": [{ "type": "say", "text": "Zu. Am Tag sowieso." }],
+                    "else": [{ "type": "say", "text": "Zu. Diesmal hält kein Keil sie auf." }]
+                  }
+                ]
+              }
+            ]
           }
         ]
+      },
+      "useItem": {
+        "holzkeil": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r06.runde" },
+            "then": [{ "type": "say", "text": "Er sitzt. Die Tür fällt zu, aber nicht ganz." }],
+            "else": [{ "type": "say", "text": "Den sieht er sofort." }]
+          }
+        ],
+        "holzkeil-lackiert": [{ "type": "startCutscene", "cutscene": "r06-keil-sitzt" }],
+        "tarnlack": [{ "type": "say", "text": "Das darf man ruhig sehen." }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r06-splitter-eigen" }]
       }
     },
     "hotspot-treppe": {
       "name": "Treppe",
       "walkTo": { "x": 2600, "y": 1250 },
       "facing": "right",
-      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinauf zum Lehrgang." }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r06.runde" },
+            "then": [{ "type": "say", "text": "Nicht jetzt. Er ist gleich an der Tür." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s4w13" }, { "not": { "flag": "k2.r09.geloest" } }] },
+                "then": [{ "type": "say", "text": "Irgendwo hier wartet jemand auf mich." }],
+                "else": [
+                  { "type": "say", "text": "Hinauf zum Lehrgang. Jede Stufe hat eine Delle, genau in der Mitte." }
+                ]
+              }
+            ]
+          }
+        ]
+      },
       "exit": {
         "room": "lehrgang",
         "spawn": "von-treppe",
@@ -154,7 +537,13 @@
                 { "not": { "all": [{ "flag": "k2.halle.statue" }, { "flag": "k2.gedicht.gelesen" }] } }
               ]
             },
-            { "all": [{ "flag": "zeit.s4w6" }, { "not": { "flag": "k2.r06.geloest" } }] }
+            {
+              "all": [
+                { "flag": "zeit.s4w6" },
+                { "not": { "flag": "k2.r06.geloest" } },
+                { "not": { "flag": "k2.r06.runde" } }
+              ]
+            }
           ]
         },
         "else": [
@@ -168,12 +557,26 @@
             "else": [
               {
                 "type": "if",
-                "cond": { "all": [{ "flag": "zeit.s4w13" }, { "flag": "k2.r09.geloest" }] },
-                "then": [
-                  { "type": "startCutscene", "cutscene": "zeit-s4w15" },
-                  { "type": "changeRoom", "room": "bibliothek", "spawn": "von-lehrgang" }
-                ],
-                "else": [{ "type": "say", "text": "Noch nicht." }]
+                "cond": { "flag": "k2.r06.runde" },
+                "then": [{ "type": "say", "text": "Nicht jetzt. Er ist gleich an der Tür." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "zeit.s4w13" }, { "flag": "k2.r09.geloest" }] },
+                    "then": [
+                      { "type": "startCutscene", "cutscene": "zeit-s4w15" },
+                      { "type": "changeRoom", "room": "bibliothek", "spawn": "von-lehrgang" }
+                    ],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "zeit.s4w13" },
+                        "then": [{ "type": "say", "text": "Irgendwo hier wartet jemand auf mich." }],
+                        "else": [{ "type": "say", "text": "Noch nicht. Erst durch die offene Tür." }]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -188,25 +591,56 @@
       "y": 420,
       "facing": "right",
       "walkTo": { "x": 1040, "y": 470 },
-      "visibleIf": { "any": [{ "flag": "zeit.s4w1" }, { "flag": "zeit.s4w6" }] },
+      "visibleIf": { "flag": "zeit.s4w1" },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Sie steht so, dass sie alles sieht." }],
+        "talk": [
+          { "type": "say", "text": "Geh ruhig herum. Ich bleibe noch.", "speaker": "regina-aurum-zimmerpartnerin" }
+        ]
+      }
+    },
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 1560,
+      "y": 760,
+      "facing": "left",
+      "walkTo": { "x": 1420, "y": 800 },
+      "visibleIf": { "flag": "zeit.s4w6" },
       "verbs": {
         "look": [{ "type": "say", "text": "Regina. Sie steht so, dass sie alles sieht." }],
         "talk": [
           {
             "type": "if",
-            "cond": { "flag": "zeit.s4w6" },
+            "cond": { "flag": "k2.r06.geloest" },
             "then": [
               {
                 "type": "say",
-                "text": "Gestern hat er dreimal daran gerüttelt. Ich hab gezählt.",
+                "text": "Da ist ein Spalt. Da ist wirklich ein Spalt!",
                 "speaker": "regina-aurum-zimmerpartnerin"
               }
             ],
             "else": [
               {
-                "type": "say",
-                "text": "Jeden Morgen reißt es einer ab. Mittags hängt es wieder.",
-                "speaker": "regina-aurum-zimmerpartnerin"
+                "type": "if",
+                "cond": { "flag": "k2.r06.runde" },
+                "then": [
+                  { "type": "startDialog", "dialog": "r06-warten" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r06.warten" },
+                    "then": [
+                      { "type": "clearFlag", "flag": "k2.r06.warten" },
+                      { "type": "startCutscene", "cutscene": "r06-abwarten" }
+                    ]
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Ich passe auf. Du machst Unordnung.",
+                    "speaker": "regina-aurum-zimmerpartnerin"
+                  }
+                ]
               }
             ]
           }
@@ -219,57 +653,120 @@
       "y": 500,
       "facing": "left",
       "walkTo": { "x": 1900, "y": 560 },
-      "visibleIf": { "flag": "zeit.s4w1" },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "k2.halle.gutta" } }] },
       "verbs": {
-        "look": [{ "type": "say", "text": "Professor Gutta. Er sieht an uns vorbei." }],
+        "look": [{ "type": "say", "text": "Professor Gutta. Er sieht die Statue an, nicht uns." }],
         "talk": [{ "type": "say", "text": "Später. Ich habe … später.", "speaker": "cognitio-gutta-professor" }]
       }
     },
     {
       "character": "domus-lignum-hausmeister",
-      "x": 520,
-      "y": 700,
+      "x": 2480,
+      "y": 1000,
       "facing": "left",
-      "walkTo": { "x": 660, "y": 760 },
-      "visibleIf": { "flag": "zeit.s4w6" },
+      "walkTo": { "x": 2340, "y": 1040 },
+      "visibleIf": { "any": [{ "flag": "k2.r06.zusehen" }, { "flag": "k2.r06.runde" }] },
       "verbs": {
-        "look": [{ "type": "say", "text": "Der Hausmeister. Er wischt von links nach rechts." }],
-        "talk": [{ "type": "say", "text": "Er wischt weiter, bis nichts mehr da ist, und dann noch einmal." }]
+        "look": [{ "type": "say", "text": "Holz und Seife. Jeder Schritt ist genau gleich lang." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Abends wird abgeschlossen. Abends wird immer abgeschlossen.",
+            "speaker": "domus-lignum-hausmeister"
+          },
+          { "type": "if", "cond": { "flag": "k2.r06.runde" }, "then": [{ "type": "stepRound", "round": "r06-runde" }] }
+        ]
       }
     },
     {
       "character": "fides-stannum-neuer-freund",
-      "x": 1640,
-      "y": 150,
+      "x": 1620,
+      "y": 250,
       "facing": "front",
-      "walkTo": { "x": 1560, "y": 330 },
-      "visibleIf": { "flag": "zeit.s4w13" },
+      "walkTo": { "x": 1500, "y": 350 },
+      "visibleIf": {
+        "all": [{ "flag": "k2.w13.nacht" }, { "flag": "k2.r09.gefunden" }, { "not": { "flag": "k2.r09.weg" } }]
+      },
       "verbs": {
         "look": [{ "type": "say", "text": "Zinn. Man sieht ihn erst, wenn man es weiß." }],
         "talk": [
           {
             "type": "if",
             "cond": { "flag": "k2.r09.geloest" },
-            "then": [
-              { "type": "say", "text": "Du hast mich nie gesehen.", "speaker": "fides-stannum-neuer-freund" }
-            ],
+            "then": [{ "type": "say", "text": "Du hast mich nie gesehen.", "speaker": "fides-stannum-neuer-freund" }],
             "else": [
-              { "type": "startDialog", "dialog": "raetsel-r09" },
               {
                 "type": "if",
-                "cond": { "flag": "k2.r09.geloest" },
+                "cond": { "flag": "k2.r09.tinktur" },
                 "then": [
+                  { "type": "startDialog", "dialog": "r09-stufe-1" },
                   {
                     "type": "if",
                     "cond": { "flag": "k2.splitter.jetzt" },
-                    "then": [
-                      { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
-                      { "type": "startCutscene", "cutscene": "splitter-einsetzen" }
+                    "then": [{ "type": "startCutscene", "cutscene": "r09-splitter" }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r09.stumm" },
+                        "then": [{ "type": "startCutscene", "cutscene": "r09-stumm" }],
+                        "else": [
+                          { "type": "startDialog", "dialog": "r09-stufe-2" },
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k2.r09.stumm" },
+                            "then": [{ "type": "startCutscene", "cutscene": "r09-stumm" }],
+                            "else": [
+                              { "type": "startDialog", "dialog": "r09-stufe-3" },
+                              {
+                                "type": "if",
+                                "cond": { "flag": "k2.r09.stumm" },
+                                "then": [{ "type": "startCutscene", "cutscene": "r09-stumm" }],
+                                "else": [
+                                  { "type": "startCutscene", "cutscene": "r09-aussage" },
+                                  { "type": "startDialog", "dialog": "r09-stufe-4" },
+                                  {
+                                    "type": "if",
+                                    "cond": { "flag": "k2.r09.stumm" },
+                                    "then": [{ "type": "startCutscene", "cutscene": "r09-stumm" }],
+                                    "else": [{ "type": "startCutscene", "cutscene": "r09-ende" }]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
                     ]
                   }
+                ],
+                "else": [
+                  { "type": "say", "text": "Mach das Licht aus. Ganz.", "speaker": "fides-stannum-neuer-freund" }
                 ]
               }
             ]
+          }
+        ]
+      },
+      "give": {
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r09.tinktur" },
+            "then": [{ "type": "say", "text": "Das reicht für uns beide." }],
+            "else": [
+              { "type": "removeItem", "item": "schattentinktur" },
+              { "type": "say", "text": "Halt still. Es ist nur Ruß.", "speaker": "vita" },
+              { "type": "setFlag", "flag": "k2.r09.tinktur" }
+            ]
+          }
+        ],
+        "leuchtstein": [{ "type": "say", "text": "Nein! Kein Licht!", "speaker": "fides-stannum-neuer-freund" }],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r09.geloest" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [{ "type": "startCutscene", "cutscene": "r09-splitter" }]
           }
         ]
       }
@@ -293,6 +790,30 @@
       }
     },
     {
+      "character": "dominae-feroces-klassenclown",
+      "x": 900,
+      "y": 900,
+      "facing": "right",
+      "walkTo": { "x": 1040, "y": 960 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "rettung.dominae" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eisenkraut. Er steht ganz still." }],
+        "talk": [
+          {
+            "type": "say",
+            "text": "Was macht ein Kessel im Urlaub? Er kocht vor sich hin.",
+            "speaker": "dominae-feroces-klassenclown"
+          },
+          { "type": "wait", "ms": 600 },
+          {
+            "type": "say",
+            "text": "Was macht ein Kessel im Urlaub? Er kocht vor sich hin.",
+            "speaker": "dominae-feroces-klassenclown"
+          }
+        ]
+      }
+    },
+    {
       "character": "fortuna-cuprum-schueler-mit-schulden",
       "x": 1500,
       "y": 1050,
@@ -305,6 +826,25 @@
           {
             "type": "say",
             "text": "Wetten, ich hab die erste Rate bezahlt? … Hab ich echt. Schau nicht so.",
+            "speaker": "fortuna-cuprum-schueler-mit-schulden"
+          }
+        ]
+      }
+    },
+    {
+      "character": "fortuna-cuprum-schueler-mit-schulden",
+      "x": 1500,
+      "y": 1050,
+      "facing": "left",
+      "walkTo": { "x": 1360, "y": 1090 },
+      "visibleIf": { "all": [{ "flag": "zeit.s4w1" }, { "not": { "flag": "rettung.fortuna" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kupfer. Ihre Taschen klimpern nicht." }],
+        "talk": [
+          { "type": "say", "text": "Wetten, du kommst zu spät?", "speaker": "vita" },
+          {
+            "type": "say",
+            "text": "Wetten? Nein. Man könnte verlieren.",
             "speaker": "fortuna-cuprum-schueler-mit-schulden"
           }
         ]

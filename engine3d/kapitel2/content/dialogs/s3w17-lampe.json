@@ -6,8 +6,17 @@
     "start": {
       "lines": [
         { "speaker": "vita", "text": "Was ist passiert?" },
-        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Nichts. Sie stand zu nah am Rand." }
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Nichts. Sie stand zu nah am Rand." },
+        { "speaker": "vita", "text": "Sie faltet ein Blatt zusammen. Dreimal. Es passt kaum noch in die Tasche." }
+      ],
+      "options": [
+        { "id": "post", "text": "Post von zu Hause?", "next": "post" },
+        { "id": "bindeleim", "text": "Ich hole Bindeleim.", "next": "bindeleim" }
       ]
-    }
+    },
+    "post": {
+      "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Nur Mutter. Sie schreibt, es ist kalt." }]
+    },
+    "bindeleim": { "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Lass. Leim sieht man." }] }
   }
 }
