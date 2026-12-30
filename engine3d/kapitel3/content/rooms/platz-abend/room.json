@@ -9,10 +9,12 @@
   "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1480, "scale": 1 } },
   "spawns": { "start": { "x": 500, "y": 1200, "facing": "right" } },
   "parts": {
-    "stein-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a" }, { "flag": "k3.platz.b" }] } } },
+    "frueher": { "visibleIf": { "flag": "k3.platz.frueher" } },
+    "heute": { "visibleIf": { "not": { "flag": "k3.platz.frueher" } } },
+    "stein-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a" }, { "flag": "k3.platz.b" }, { "flag": "k3.platz.frueher" }] } } },
     "stein-2": { "visibleIf": { "flag": "k3.platz.a" } },
     "stein-3": { "visibleIf": { "flag": "k3.platz.b" } },
-    "stadt-1": { "visibleIf": { "not": { "flag": "k3.platz.c" } } }
+    "stadt-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.c" }, { "flag": "k3.platz.frueher" }] } } }
   },
   "hotspots": {
     "hotspot-stein": {
@@ -111,6 +113,7 @@
     }
   ],
   "onEnter": [
+    { "type": "startCutscene", "cutscene": "s6w5-ankommen" },
     { "type": "say", "text": "Er ist so klein geworden. Die Mulde passt ihm nicht mehr." },
     { "type": "say", "text": "Ich war seit achtzehn Jahren nicht hier.", "speaker": "assentior-atramentum" },
     { "type": "say", "text": "Gutta steht am Rand der Mulde. Der Mantel ist falsch geknöpft." }

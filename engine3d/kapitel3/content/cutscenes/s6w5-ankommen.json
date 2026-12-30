@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-ankommen",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.platz.frueher" },
+    { "type": "wait", "ms": 2500 },
+    { "type": "clearFlag", "flag": "k3.platz.frueher" }
+  ]
+}

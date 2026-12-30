@@ -49,6 +49,39 @@ Geschaltet wird in `tageszeit.json`, die Farbwelt ist `albedo`, die Lampen stehe
 - **Der Mondfleck:** Lampe, Bogen und Standort der Figur hängen zusammen. Wer eins davon verschiebt, prüft mit `src/world/platzLicht.test.ts`, ob sie noch ganz im Licht steht, ihr Schatten vor der Brüstung endet und die Kamera außerhalb des Strahls bleibt.
 - **Die Stimmung `platz-nacht` tönt nicht,** das Blau kommt aus `nachtluft`.
 
+## Der Platz am Abend
+
+Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen Modellen (`platz-abend-*`). Sie nehmen Raumlicht an, gemalt ist nur Ton, Schmutz und Abnutzung: **Rot und Gold kommen aus dem Licht,** nie aus dem Modell. Nur die Ferne ist ganz gemalt, aus demselben Grund wie am alten Platz. Lampen, Zustände und Kameras stehen unter [Licht am Abendplatz](licht-platz-abend.md).
+
+| Asset | Inhalt | Ort |
+|---|---|---|
+| `platz-abend-stadt` | ferne Stadt in vier Vierteln (`part:viertel-1` bis `-4`), ihre Fenster als eigene Netze (`part:lichter-1` bis `-4`), je Viertel ein `anchor:` | raumfest |
+| `platz-abend-huelle` | Boden: gesprungener Fels, Asche, Schollen des alten Pflasters, Senke um den Stein, Kante zum Krater. `hotspot-mulde` ist ein Klickkörper für Senke und Krater. Steht auch in der Erinnerung, deshalb ohne `part:heute-…` | raumfest |
+| `platz-abend-stein` | Rest des Incendiums, 2,1 m hoch, hohl, vorn rechts offen: Körper in `part:heute-stein`, Risse in `part:heute-risse` als `part:stein-1` (Rest Glut), `-2` (hell), `-3` (erkaltet), dazu `anchor:stein-vorn` | Ursprung Mitte am Boden |
+| `platz-abend-scherben` | sechs erkaltete Schalenstücke im Krater, bis 9,5 m lang, in `part:heute-scherben` | raumfest |
+| `platz-abend-krater` | leerer Krater, 85 m breit: Kamm, Stufe voller Platten, Grube. Gemalt (`bild-fels`), dasselbe Netz in zwei Fassungen: `part:krater` und `part:krater-a` für den Lichtzustand a | raumfest |
+| `platz-abend-ring` | Rest des alten Rings, bis 9 m hoch: rechts vier Joche, die zur Seite abfallen, links ein Pfeiler. Gemalt wie der Krater, dasselbe Netz in zwei Fassungen: `part:heute-ring` und `part:ring-a` für den Lichtzustand a | raumfest |
+| `platz-abend-himmel` | Himmel als geschlossenes Rund mit Deckel und Boden, gemalt, dasselbe Netz in zwei Fassungen: `part:himmel-abend` und dahinter in `covers` `part:himmel-morgen` | raumfest |
+| `platz-abend-bruestung` | abgerutschtes Stück der alten Brüstung | Ursprung Mitte am Boden |
+| `platz-abend-frueher` | die Erinnerung: der Stein aus Kapitel 1 im Maßstab 1 zu 3 vor dem ganzen Ring, Erde mit vier Wachen, unversehrte Brüstung. Ganz gemalt, alles in `part:frueher`, zwei Netze `bild-fels`, der Kern der Risse und die Flammen in `leuchten-flamme` | raumfest |
+| `platz-abend-weg` | vier Stufen und der Rest des Bogens | Ursprung Mitte am Boden |
+| `platz-abend-kleines` | zwei kalte Feuerschalen, Rest eines Geländers, Korb und Kerzenstummel | raumfest |
+
+- **Gemeinsame Bausteine werden importiert, nicht verschoben:** Maße aus `platz-huelle/plan.ts`, gebrochene Körper aus `platz-mulde/body.ts`. Wer sie verschiebt oder ändert, muss den alten Platz neu backen.
+- **Jedes Haus der Stadt ist ein geschlossener Körper,** und keins durchdringt ein anderes. Die Stadt steht im Gegenlicht, durch jede offene Rückseite schiene der Himmel. Jedes Haus gehört zu genau einem Viertel.
+- **Der Rest ist ein Stück desselben Steins:** `platz-abend-stein` legt die Bruchflächen, Risse und Haarrisse aus `platz-stein` im Maßstab 1 zu 26 um eine Achse (`plan.ts`: Maße, Bruchkante je Winkel). Ändern sich die Risse dort, ändern sie sich auch hier. Innen und außen sind eigene Flächen (`shell.ts`), zwischen ihnen bleiben mindestens 2 cm Stein. Das prüft `rest.test.ts`.
+- **Die Schalenstücke gehören zu einer Schale:** Alle wölben sich um dieselbe Mitte (`HIT` in `platz-abend-huelle/plan.ts`) und kippen von ihr weg. `at` in `platz-abend-scherben/plan.ts` ist der Ort der Spitze. Die zwei großen ragen über den Horizont, die übrigen bleiben unter Augenhöhe. Fünf stecken in der Grube, eines liegt dahinter auf der Stufe, im letzten Gespräch sieht man es zwischen den Figuren. Keines steht in einer Ansicht hinter einem Kopf, auch nicht zwischen den Figuren des letzten Gesprächs. Das prüft `scherben.test.ts`.
+- **Die Erinnerung ist auf eine einzige Ansicht hin gebaut** (`platz-abend-frueher/plan.ts`, `EYE`): `standard` bei der Ankunft. Was von dort niemand sieht, fehlt. Bruchflächen und Risse kommen aus dem Würfel von `platz-stein`, die Pfeiler rechts aus `platz-abend-ring/plan.ts`: Beim Schnitt bleibt stehen, was heute noch steht. Erde und Brüstung verdecken den Krater, das prüft `frueher.test.ts`.
+- **Der Krater ist auf die Kameras hin gebaut** (`platz-abend-krater/plan.ts`): Die Sonne steht hinter seinem Kamm, jede Wand zur Kamera liegt also im Schatten. Licht fällt nur auf die flache Stufe zwischen Kamm und Grube, dort werfen die Platten ihre langen Schatten. Liegt die Stufe tiefer oder fällt sie nach innen ab, wird alles dunkel. Rippen und Trümmer laufen von `HIT` nach außen.
+- **Der Ring lebt vom Umriss gegen den Himmel** (`platz-abend-ring/plan.ts`): `rise` sagt je Joch, bis zu welcher Höhe quer noch Steine liegen, `FLANKS`, wo er seitlich abgebrochen ist. Beides bekommt gebrochene Steine (`rubble.ts`), glatte Stufen sehen aus wie Bretter. Der hohe Pfeiler bei x 19,3 steht im Gespräch mit Gutta zwischen den beiden Köpfen, hinter jedem Kopf ist ein Bogen offen. Quader und Keilsteine kommen aus `platz-ring/bay.ts`: Wer dort etwas ändert, baut beide Ringe neu. Das prüft `ring.test.ts`.
+- **Der Himmel ist hinter Umrissen ruhig** (`platz-abend-himmel/paint.ts`): Er beginnt mit dem Verlauf, der Krater und Ring beleuchtet (`skyAt`), und wird am Horizont, hinter Stadt und Ring nirgends dunkler. Wolkenbänke beginnen links bei 7 Grad über dem Horizont, rechts erst über dem Ring (`cloudy`). Der hellste Punkt liegt hinter dem Stein, eine Sonnenscheibe gibt es nicht. Das Rund steht 51 m um die Mitte: näher schnitte es den großen Stein von früher an, weiter weg endet die Sicht der Kamera. Der Morgen hat noch keinen Schalter. Wer ihn braucht, gibt `part:himmel-abend` einen Antrieb `show`. Geht der Abend, steht der Morgen da. Das prüft `himmel.test.ts`.
+- **Farben des Gemalten stehen in `platz-abend-himmel/tones.ts`,** schon in den Tönen von Kapitel 3, denn die Farbwelt [rechnet Gemaltes nicht um](vertrag/farbwelten.md#aussicht-und-buntglas). Das Licht je Ecke rechnet `platz-abend-krater/light.ts`: Himmel, Sonne mit weichem Schatten, Abglanz der Felswand unter der Bank, Dunst. Die Bildkette hellt dunkle Töne um rund ein Viertel auf, dafür sind sie dunkler gemalt.
+- **Der Boden liegt auf y 0, wo jemand geht oder etwas steht** (`calm` in `platz-abend-huelle/plan.ts`: Weg und `STANDS`). Fels, Asche und Platten weichen dort höchstens 2 cm nach oben ab. Daneben darf er wild sein. Wer ein Ding an der Kante verschiebt, passt `STANDS` an. Das prüft `huelle.test.ts`.
+- **Die Füße der Häuser liegen bei y −2,5** (`FOOT` in `platz-abend-stadt/plan.ts`), zwischen den Häusern läuft ein Hang. Der Rand des Kraters davor liegt zwischen y −1,5 und −0,6: Tiefer sieht man die Füße, höher verdeckt er die Häuser.
+- **Kein Turm hinter einem Kopf:** `HEADS` nennt die Stellen, an denen in den ruhigen Ansichten Köpfe vor der Stadt stehen. Wer eine Kamera oder einen großen Bau verschiebt, passt die Liste an.
+- **Die Dinge stehen neben der begehbaren Fläche** (`WALK` in `platz-abend-kleines/plan.ts`).
+- Körper, Viertel, Füße und Köpfe prüft `stadt.test.ts`, die Lauffläche `kleines.test.ts`. Kamm, Löcher zum Himmel und die Schatten im Krater prüft `krater.test.ts`.
+
 ## Beim Ändern
 
 - Farben des Gemalten (Ring, Mulde, Stein, Himmel): Modell neu bauen. Am gebackenen Licht ändert sich dabei nichts, die Datei gilt trotzdem als veraltet.

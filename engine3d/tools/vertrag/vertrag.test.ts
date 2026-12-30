@@ -79,7 +79,7 @@ test("FA-E-31: die Beispiele bestehen ihr Schema", () => {
     szenen: (json) => assert.deepEqual(misplaced("world3d/r/szenen.json", fragmentSchema.parse(json)), []),
     anpassung: (json) => readChanges(Buffer.from(JSON.stringify(json))),
     steckbrief: (json) => readProfile(Buffer.from(JSON.stringify(json))),
-    stimmungen: (json) => assert.deepEqual(composeEffects({ "world3d/effekte/stimmungen.json": json }).issues, []), "kommt-noch": () => {}, farbwelten: (json) => assert.deepEqual(composePalettes({ [PALETTE_FILE]: json }).issues, []),
+    stimmungen: (json) => assert.deepEqual(composeEffects({ "world3d/effekte/stimmungen.json": json }).issues, []), aufloesungen: (json) => assert.deepEqual(composeEffects({ "world3d/effekte/aufloesungen.json": json }).issues, []), "kommt-noch": () => {}, farbwelten: (json) => assert.deepEqual(composePalettes({ [PALETTE_FILE]: json }).issues, []),
     schicht: (json) => assert.deepEqual(parseLayer(JSON.stringify(json)).errors, []),
     // Ein kaputtes Feld der Anzeige duldet das Lesen, im Beispiel soll es trotzdem stimmen.
     spielstand: (json) => assert.deepEqual(readRecord(JSON.stringify(json), "hauptspiel"), { ok: true, record: json }),

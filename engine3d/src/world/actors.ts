@@ -13,7 +13,7 @@ import type { ActorPose, Actors, Body, Entry } from "./actorTypes.ts";
 import type { LoadedAsset } from "./assets.ts";
 import type { FigureSpec } from "./characterRig.ts";
 import { actorClip, actorState } from "./clips.ts";
-import type { SceneEvents } from "./context.ts";
+import type { SceneEvents } from "./context.ts"; import { createActorDissolves, freezable } from "./dissolveActor.ts";
 import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
 import { createFigureLook, type Look } from "./figureLook.ts";
@@ -74,8 +74,8 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         if (moving || now.snap || whole) bodyTarget = undefined;
         if (follow.goTo(pose.position, facing, { snap: now.snap, backwards })) { show(); model.settle(); }
       },
-      setActivity(a) { entry.dress?.(); model.setActivity(a); },
-      reseat(snap) { seat?.look(); seat?.settle(!led, snap); if (!led && rest?.stale()) entry.place(entry.home!(), { snap }); },
+      setActivity(a) { if (!entry.frozen) entry.dress?.(); model.setActivity(a); },
+      reseat(snap) { if (entry.frozen) return; seat?.look(); seat?.settle(!led, snap); if (!led && rest?.stale()) entry.place(entry.home!(), { snap }); },
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); }, get look() { return lookTarget; },
       turnTo(v, all = false) { bodyTarget = v?.clone(); lookTarget = v?.clone(); whole = all; },
@@ -92,7 +92,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
         model.settle();
       },
       update(dt) {
-        seat?.settle(!led); led = false; follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), whole ? Math.PI : MAX_BODY) : 0));
+        if (!entry.frozen) seat?.settle(!led); led = false; follow.update(dt, facing + (bodyTarget && !moving ? clampTurn(facing, from(bodyTarget), whole ? Math.PI : MAX_BODY) : 0));
         show();
         model.lookAt(moving ? undefined : lookTarget); model.update(dt, { speed: backwards ? 0 : follow.speed, turnLeft: follow.turnLeft }); // Rückwärts gilt ihr Clip für „steht“, auch wenn ein langes Bild sie kurz schneller macht.
         known?.update(dt);
@@ -105,18 +105,18 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       entry.dress = () => { const now = actorState(state, stage.marks.names); model.setClips({ idle: actorClip(room.world, id, "idle", now), talk: actorClip(room.world, id, "talk", now) }); };
       entry.target = rest!.target;
     }
-    entries.push(entry);
+    entries.push(freezable(entry));
     return entry;
   }
 
   const find = (key: string, room = stage.active.id as string) => (key === PLAYER ? player : entries.find((e) => e.key === key && e.room === room));
   const standing = (room: RoomPlan, p: { x: number; y: number; facing: Facing }): ActorPose => ({ position: room.frame.toWorld([p.x, p.y]), yaw: room.frame.yawOf(p.facing) });
-  const update = (e: Entry, snap: boolean) => { e.reseat?.(snap); e.dress?.(); e.meet?.(snap); e.sync?.(snap); };
+  const dissolving = createActorDissolves(stage, () => refresh()), update = (e: Entry, snap: boolean) => { e.reseat?.(snap); e.dress?.(); e.meet?.(snap); e.sync?.(snap); };
   const refresh = () => {
-    player.sync?.(false);
+    player.sync?.(false); dissolving.settle();
     for (const room of stage.rooms.values()) {
       const shown = new Set(sceneActors(runtime.content, room.id, state.player, state).actors.map((a) => a.key));
-      for (const e of entries) if (e.room === room.id) { const before = e.root.visible; e.root.visible = room.group.visible && shown.has(e.key); update(e, !before || !e.root.visible); }
+      for (const e of entries) if (e.room === room.id) { const before = e.root.visible; e.root.visible = dissolving.keep(e, shown.has(e.key), state); if (!e.frozen) update(e, !before || !e.root.visible); }
     }
   };
 
@@ -167,7 +167,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   /** Farbig oder dunkel stellt auch Regler, die alle Figuren teilen. Deshalb immer für alle. */
   const dressAll = () => { if (dressed) for (const l of looks) l.dress(dressed); };
   const drop = ({ root, held, known, lag }: Pick<Entry, "root" | "held" | "known" | "lag">) => { if (known) looks.delete(known); lag?.dispose(); stage.seat("shared").forget(root); freeTree(root, held); };
-  const leave: Actors["leave"] = (id) => { for (const e of entries.filter((x) => x.room === id)) { entries.splice(entries.indexOf(e), 1); drop(e); } };
+  const leave: Actors["leave"] = (id) => { dissolving.leave(id); for (const e of entries.filter((x) => x.room === id)) { entries.splice(entries.indexOf(e), 1); drop(e); } };
   /** Ein Körper samt Schneeflächen, noch vor der Szene: Dort übersetzte ein anderer Raum ihn sonst halb fertig mit. */
   const arriving = function* (who: string, from: ReadonlyMap<string, LoadedAsset>, snows: boolean): Generator<string, Body> {
     const body = bodyOf(`figur-${who}`, who, from), { snow, model: { root, lag }, held, known } = body;
@@ -179,7 +179,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     if (snows) for (const { snow } of bodies.values()) { snow?.prepare(false); yield "Schnee"; } // die Spielfigur, falls sie hierher kommt
     for (const who of castOf(room.def)) { figureEntry(`figur-${who}`, yield* arriving(who, from, snows), room); yield `Figur ${who}`; } // ein Körper, auch bei mehreren Plätzen
     for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); e.root.visible = false; root.add(e.root); entries.push(e); yield `Gegenstand ${p.item}`; }
-    dressAll(); reset(id); refresh();
+    yield* dissolving.entering(id, entries, bodies.values()); dressAll(); reset(id); refresh();
   };
   const entering: Actors["entering"] = (id, from) => {
     if (entries.some((e) => e.room === id)) throw new Error(`actors.room-twice: Figuren und Gegenstände von „${id}“ stehen schon`);
@@ -194,7 +194,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       const e = find(key, room);
       return e && e.root.position.clone().add(new Vector3(0, e.bubble, 0));
     },
-    lagging: () => entries.flatMap((e) => (e.lag && e.root.visible ? [e.lag] : [])), targets: () => entries.flatMap((e) => (e.target && e.room === stage.active.id && e.root.visible ? [e.target] : [])),
+    lagging: () => entries.flatMap((e) => (e.lag && e.root.visible ? [e.lag] : [])), targets: () => entries.flatMap((e) => (e.target && e.room === stage.active.id && e.root.visible && !e.frozen ? [e.target] : [])),
     faceTarget(target, afar) {
       const at = spotOf(target, "lookAt");
       if (at) player.turnTo(at, afar);
