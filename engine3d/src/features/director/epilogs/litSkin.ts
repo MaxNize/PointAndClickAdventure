@@ -40,7 +40,7 @@ export function litSkin(look: EpilogLook, sharp: () => number, calm: () => boole
     keep() { copyValues(now, before); },
     follow(flow, dt) {
       time += dt;
-      const still = calm(), stir = stirAt(time, still || look.light!.still === true);
+      const still = calm() || look.light!.still === true, stir = stirAt(time, still);
       lit.on.value = smooth(flow.light); lit.blend.value = smooth(flow.blend); lit.own.value = smooth(flow.own); lit.breath.value = stir.light;
       now.fill.value = flow.fill; before.fill.value = flow.fillBefore;
       now.arrive.value = still ? 1 : settle(flow.arrive); before.arrive.value = still ? 1 : settle(flow.arriveBefore);
