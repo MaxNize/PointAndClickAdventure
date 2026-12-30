@@ -1,4 +1,4 @@
-// Zeitspiele in den Prüfungen der 3D-Fassung (FA-E-63, FA-E-85): Folgen und ruhige Fassung führen in andere Räume, starten Gespräche und reißen die Farbwelt auf.
+// Zeitspiele in den Prüfungen der 3D-Fassung (FA-E-63, FA-E-66, FA-E-85): Folgen und ruhige Fassung führen in andere Räume, starten Gespräche und reißen die Farbwelt auf.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { emptyContentIndex, type ContentIndex } from "@engine/core/content/load.ts";
@@ -43,4 +43,15 @@ test("FA-E-63, FA-E-85: Ein offenes Zeitspiel lässt Zeit vergehen, und jede sei
 test("FA-E-63: Kommt ein Zeitspiel in einer Szene doch vor, weiß niemand, wie lange sie dauert", () => {
   const scene = { ...content({}), cutscenes: new Map([["szene", { schemaVersion: 1, id: "szene", steps: [OPEN] }]]) } as unknown as ContentIndex;
   assert.deepEqual(flowsOf(scene, "cutscene", "szene").map((f) => f.open), [true]);
+});
+
+test("FA-E-66, FA-E-85: Beim Brauen zählen auch „early“ einer Zutat und jede Liste, ein ruhiges Gespräch gibt es nicht", () => {
+  const brewing = (tray: object[], round: object, solved: Effect[] = []) => {
+    const base = content({}), def = { id: "spiel", kind: "heat", calm: { flames: [0, 1], tauMs: 100 }, tray, rounds: [round], boiled: [], solved };
+    return { ...base, timings: new Map([["spiel", { def, file: "" }]]) } as unknown as ContentIndex;
+  };
+  const list = [flag("clearFlag", "zeit.tag")], torn = (c: ContentIndex) => timeWalk(c, new Set(["zeit.tag"])).torn.length;
+  assert.deepEqual([torn(brewing([{ item: "leim" }], {})), torn(brewing([{ item: "leim", early: list }], {})) > 0, torn(brewing([], { boiled: list })) > 0], [0, true, true]);
+  assert.deepEqual(ways(brewing([], {}, [go("b")])), ["a b"]);
+  assert.equal(effectsIn([OPEN], brewing([], {})).some((e) => e.type === "startDialog"), false);
 });

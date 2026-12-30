@@ -26,12 +26,13 @@ export const roundLists = (def: Round): (readonly [part: string, list: readonly 
 ];
 
 /** Effektlisten eines Zeitspiels. `solved` ganz oben läuft erst, wenn es zu ist. */
-export const timingLists = ({ rounds, boiled, solved }: Timing): (readonly [part: string, list: readonly Effect[]])[] => [
-  ...rounds.flatMap((r, i) => (["before", "solved", "boiled"] as const).map((part) => [`rounds.${i}.${part}`, r[part] ?? []] as const)),
-  ["boiled", boiled], ["solved", solved],
+export const timingLists = (def: Timing): (readonly [part: string, list: readonly Effect[]])[] => [
+  ...(def.kind === "heat" ? def.tray.map(({ early = [] }, i) => [`tray.${i}.early`, early] as const) : []),
+  ...def.rounds.flatMap((r, i) => (["before", "solved", "boiled"] as const).map((part) => [`rounds.${i}.${part}`, r[part] ?? []] as const)),
+  ["boiled", def.boiled], ["solved", def.solved],
 ];
-/** Dazu die ruhige Fassung, danach läuft `solved`. Sie beginnt am Knoten einer Runde. Den erreicht auch der Startknoten (`dialog.unreachable`), also zählt das ganze Gespräch. */
-const timingFollows = (def: Timing): ReturnType<typeof timingLists> => [...timingLists(def), ["calm", [{ type: "startDialog", dialog: def.calm }, ...def.solved]]];
+/** Dazu die ruhige Fassung (beim Brauen ist es dasselbe Spiel), danach läuft `solved`. Sie beginnt am Knoten einer Runde. Den erreicht auch der Startknoten (`dialog.unreachable`), also zählt das ganze Gespräch. */
+const timingFollows = (def: Timing): ReturnType<typeof timingLists> => [...timingLists(def), ...(def.kind === "heat" ? [] : [["calm", [{ type: "startDialog", dialog: def.calm }, ...def.solved]] as const])];
 
 /** Listen von Brett, Schrittrunde und Zeitspiel, je mit Datei und Teil */
 function opened(e: Effect, { boards, rounds, timings }: LaterContent): LaterList[] {

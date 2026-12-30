@@ -22,16 +22,210 @@
         { "figure": "gefaehrt", "shades": [{ "as": "golden" }] },
         { "figure": "frau-in-wolle", "shades": [{ "as": "golden" }] }
       ]
+    },
+    "tore-vita": {
+      "figures": [
+        { "figure": "gefaehrt", "shades": [{ "as": "golden" }] },
+        { "figure": "frau-in-wolle", "shades": [{ "as": "golden" }] },
+        { "figure": "vita", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "platz": {
+      "figures": [
+        { "figure": "vita", "shades": [{ "as": "filled" }] }
+      ]
+    },
+    "reihe-honor": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-dominae": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-venia": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-salus": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-gloria": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-fortuna": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-semper": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-plus": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-placere": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden", "own": true }] },
+        { "figure": "regina", "shades": [{ "as": "golden" }] }
+      ]
+    },
+    "reihe-regina": {
+      "figures": [
+        { "figure": "honor", "shades": [{ "as": "golden" }] },
+        { "figure": "dominae", "shades": [{ "as": "golden" }] },
+        { "figure": "venia", "shades": [{ "as": "golden" }] },
+        { "figure": "salus", "shades": [{ "as": "golden" }] },
+        { "figure": "gloria", "shades": [{ "as": "golden" }] },
+        { "figure": "fortuna", "shades": [{ "as": "golden" }] },
+        { "figure": "semper", "shades": [{ "as": "golden" }] },
+        { "figure": "plus", "shades": [{ "as": "golden" }] },
+        { "figure": "placere", "shades": [{ "as": "golden" }] },
+        { "figure": "regina", "shades": [{ "as": "golden", "own": true }] }
+      ]
+    },
+    "stimme": {
+      "figures": [
+        { "figure": "mann", "shades": [{ "as": "golden", "own": true }] }
+      ]
     }
   },
   "steps": [
     { "picture": "stadt", "text": "Niemand friert mehr." },
     { "picture": "regale", "text": "In der Bibliothek ist jetzt das Gitter offen." },
     { "picture": "regale", "text": "„Sie sind aus Gold. Sie gehen nicht auf.“" },
-    {
-      "picture": "tore",
-      "text": "Vor den Toren wartet ein Gefährt. Daneben steht jemand und hat eine Hand gehoben."
-    }
+    { "picture": "tore", "text": "Vor den Toren wartet ein Gefährt. Daneben steht jemand und hat eine Hand gehoben." },
+    { "if": { "flag": "k3.stufe.drei" }, "picture": "tore-vita", "text": "„Die hier hat etwas gefragt. Es ist nicht mehr wichtig.“" },
+    { "if": { "not": { "flag": "k3.stufe.drei" } }, "picture": "tore-vita", "text": "„Alles, Mutter.“" },
+    { "picture": "platz", "text": "Ewig ist sehr aufgeräumt." },
+    { "if": { "flag": "rettung.honor" }, "picture": "reihe-honor", "text": "„Zehn von …“" },
+    { "if": { "not": { "flag": "rettung.honor" } }, "picture": "reihe", "text": "Honor Plumbum" },
+    { "if": { "flag": "rettung.dominae" }, "picture": "reihe-dominae", "text": "„Digga, kennst du den schon, wo …“" },
+    { "if": { "not": { "flag": "rettung.dominae" } }, "picture": "reihe", "text": "Dominae Feroces" },
+    { "if": { "flag": "rettung.venia" }, "picture": "reihe-venia", "text": "„Nein. Nur …“" },
+    { "if": { "not": { "flag": "rettung.venia" } }, "picture": "reihe", "text": "Venia Argilla" },
+    { "if": { "flag": "rettung.salus" }, "picture": "reihe-salus", "text": "„Hast du schon …“" },
+    { "if": { "not": { "flag": "rettung.salus" } }, "picture": "reihe", "text": "Salus Herba" },
+    { "if": { "flag": "rettung.gloria" }, "picture": "reihe-gloria", "text": "„Ich weiß es! Es …“" },
+    { "if": { "not": { "flag": "rettung.gloria" } }, "picture": "reihe", "text": "Gloria Vitrum" },
+    { "if": { "flag": "rettung.fortuna" }, "picture": "reihe-fortuna", "text": "„Wetten, dass …“" },
+    { "if": { "not": { "flag": "rettung.fortuna" } }, "picture": "reihe", "text": "Fortuna Cuprum" },
+    { "if": { "flag": "rettung.semper" }, "picture": "reihe-semper", "text": "„Wir. Na gut, i…“" },
+    { "if": { "not": { "flag": "rettung.semper" } }, "picture": "reihe", "text": "Semper Filum" },
+    { "if": { "flag": "rettung.plus" }, "picture": "reihe-plus", "text": "„Es wäre mir ein …“" },
+    { "if": { "not": { "flag": "rettung.plus" } }, "picture": "reihe", "text": "Plus Argentum" },
+    { "if": { "flag": "rettung.placere" }, "picture": "reihe-placere", "text": "„Das war jetzt wirklich lus…“" },
+    { "if": { "not": { "flag": "rettung.placere" } }, "picture": "reihe", "text": "Placere Mel" },
+    { "if": { "flag": "rettung.regina" }, "picture": "reihe-regina", "text": "„Was würde sie …“" },
+    { "if": { "not": { "flag": "rettung.regina" } }, "picture": "reihe", "text": "Regina Aurum" },
+    { "picture": "reihe", "text": "„Alles ist jetzt gleich viel wert.“" },
+    { "picture": "stimme", "text": "Irgendwo im Gold singt eine Stimme." },
+    { "picture": "stimme", "text": "und halte noch seine Hand" }
   ],
-  "after": []
+  "after": [{ "type": "endGame" }]
 }

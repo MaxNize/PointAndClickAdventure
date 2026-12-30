@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "schluss-b-salus-2",
-  "pictures": { "umriss": { "figures": [{ "figure": "salus", "shades": [{ "as": "outline" }] }] } },
-  "steps": [{ "picture": "umriss", "text": "…" }],
-  "after": []
-}
