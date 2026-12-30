@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "rests": {
-    "bett-1": { "height": 0.6 },
-    "bett-3": { "height": 0.6 },
-    "bett-4": { "height": 0.6 },
-    "bett-6": { "height": 0.6 }
+    "bett-1": { "height": 0.59, "clear": 0.5, "turn": -32 },
+    "bett-3": { "height": 0.59, "clear": 0.5, "turn": 30 },
+    "bett-4": { "height": 0.59, "clear": 0.5, "turn": -32 },
+    "bett-6": { "height": 0.59, "clear": 0.5, "turn": -25 }
   }
 }

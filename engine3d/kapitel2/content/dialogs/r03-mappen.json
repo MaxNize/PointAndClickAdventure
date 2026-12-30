@@ -13,7 +13,10 @@
           "effects": [
             { "type": "setFlag", "flag": "k2.r03.griff" },
             { "type": "setFlag", "flag": "k2.r03.mappe" },
-            { "type": "clearFlag", "flag": "k2.r03.mappe-3" }
+            { "type": "setFlag", "flag": "k2.r03.mappe-1" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-3" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-4" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-6" }
           ],
           "end": true
         },
@@ -24,7 +27,10 @@
           "effects": [
             { "type": "setFlag", "flag": "k2.r03.griff" },
             { "type": "setFlag", "flag": "k2.r03.mappe" },
-            { "type": "setFlag", "flag": "k2.r03.mappe-3" }
+            { "type": "clearFlag", "flag": "k2.r03.mappe-1" },
+            { "type": "setFlag", "flag": "k2.r03.mappe-3" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-4" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-6" }
           ],
           "end": true
         },
@@ -35,7 +41,10 @@
           "effects": [
             { "type": "setFlag", "flag": "k2.r03.griff" },
             { "type": "setFlag", "flag": "k2.r03.mappe" },
-            { "type": "clearFlag", "flag": "k2.r03.mappe-3" }
+            { "type": "clearFlag", "flag": "k2.r03.mappe-1" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-3" },
+            { "type": "setFlag", "flag": "k2.r03.mappe-4" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-6" }
           ],
           "end": true
         },
@@ -46,7 +55,10 @@
           "effects": [
             { "type": "setFlag", "flag": "k2.r03.griff" },
             { "type": "setFlag", "flag": "k2.r03.mappe" },
-            { "type": "clearFlag", "flag": "k2.r03.mappe-3" }
+            { "type": "clearFlag", "flag": "k2.r03.mappe-1" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-3" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-4" },
+            { "type": "setFlag", "flag": "k2.r03.mappe-6" }
           ],
           "end": true
         },
