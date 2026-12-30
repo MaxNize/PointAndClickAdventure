@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w19-tor-redire",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "sanare-spina-heilkunde-professorin",
+          "text": "Er ist KRANK. Kranke stellt man nicht vor ein Tor!"
+        },
+        { "speaker": "ordo-cera-kommunikator", "text": "Er ist nicht mehr er selbst. So steht es hier." },
+        { "speaker": "sanare-spina-heilkunde-professorin", "text": "Er hat GEWEINT. Schreiben Sie das auch auf?" },
+        { "speaker": "player", "text": "Redire hält ein Holzpferd. Das andere hat er am Bett gelassen." },
+        { "speaker": "player", "text": "Er sieht durch das Tor, die ganze Straße hinunter." },
+        { "speaker": "sanare-spina-heilkunde-professorin", "text": "Zieh wenigstens den Schal an, mein Lieber." }
+      ]
+    }
+  }
+}

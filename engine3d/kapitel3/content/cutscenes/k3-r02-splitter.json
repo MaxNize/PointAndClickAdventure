@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r02-splitter",
+  "steps": [
+    { "type": "say", "text": "Verschwommen, golden: ein Leinentuch, sehr nah. Jemand spricht hinein." },
+    { "type": "say", "text": "„Nimm alles. Aber lass sie atmen.“", "speaker": "vita" },
+    { "type": "say", "text": "Was haben Sie gesagt?", "speaker": "assentior-atramentum" },
+    { "type": "say", "text": "Das hat sie gesagt. Am Stein.", "speaker": "vita" },
+    {
+      "type": "say",
+      "text": "Das kann niemand wissen. Aber so hat sie geredet. Erst geben, dann bitten.",
+      "speaker": "assentior-atramentum"
+    },
+    {
+      "type": "say",
+      "text": "In meinen Augen flammt es auf. Ich sehe es in seinen: feine Risse, wie im Incendium."
+    },
+    { "type": "say", "text": "Ihre Augen.", "speaker": "assentior-atramentum" },
+    { "type": "say", "text": "Was hat man mit Ihnen gemacht?", "speaker": "assentior-atramentum" },
+    { "type": "say", "text": "Ich will ihm sagen, wer ich bin. Es fällt mir nur nichts ein." }
+  ]
+}

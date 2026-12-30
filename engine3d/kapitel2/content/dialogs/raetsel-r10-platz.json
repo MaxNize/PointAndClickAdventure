@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r10-platz",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Stimmt hier etwas nicht?" }],
+      "options": [
+        {
+          "id": "hier",
+          "text": "Hier ist es.",
+          "effects": [{ "type": "setFlag", "flag": "k2.r10.hier" }],
+          "end": true
+        },
+        { "id": "weiter", "text": "Nein. Weiter.", "end": true },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k2.splitter.jetzt" }],
+          "end": true
+        }
+      ]
+    }
+  }
+}

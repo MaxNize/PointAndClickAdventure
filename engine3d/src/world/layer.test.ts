@@ -64,6 +64,20 @@ test("FA-E-52: Gemeinsamer Hotspot: Was die Schicht nennt, gilt ab dem Flag, was
   assert.deepEqual([[], [NEW], [NEW, "bild.da"]].map((f) => holds(picture!.visibleIf, f)), [true, false, true]);
 });
 
+test("FA-E-88: Gegenstand am gemeinsamen Hotspot: Der genannte sagt ab dem Flag Neues, ein neuer davor den Standardsatz, ein nicht genannter immer dasselbe", () => {
+  const GAME = "content/game.json", NEW = ["teil2"], old = base(), stube = old[ROOM] as { hotspots: Record<string, { useItem?: object }> };
+  stube.hotspots["hotspot-tuer"]!.useItem = { krug: [say("Nicht damit.")], besen: [say("Fegen?")] };
+  const layer = (useItem: object, defaults: object = { defaults: { useItem: "Bringt nichts." } }) => joinContent(old, { ...own(extension({ hotspots: { "hotspot-tuer": { useItem }, "hotspot-bild": { useItem } } })), [GAME]: { startRoom: "flur", ...defaults } }, LAYER);
+  const said = ({ files }: ReturnType<typeof layer>, name: string) => Object.fromEntries(Object.entries((files[ROOM] as Room).hotspots![name]!.useItem!).map(([item, list]) => [item, [spoken(list, []), spoken(list, NEW)].flat()]));
+  const joined = layer({ krug: [say("Passt.")], seil: [say("Hält.")] });
+  assert.deepEqual(joined.errors, []);
+  assert.deepEqual(said(joined, "hotspot-tuer"), { krug: ["Nicht damit.", "Passt."], besen: ["Fegen?", "Fegen?"], seil: ["Bringt nichts.", "Hält."] });
+  assert.deepEqual(said(joined, "hotspot-bild"), { krug: ["Bringt nichts.", "Passt."], seil: ["Bringt nichts.", "Hält."] }, "Klickziel ohne altes `useItem`");
+  assert.deepEqual((joined.files[ROOM] as Room).hotspots!["hotspot-tuer"]!.useItem!.besen, [say("Fegen?")], "nicht genannt heißt unverändert");
+  assert.deepEqual(said(layer({ seil: [say("Hält.")] }, {}), "hotspot-bild"), { seil: ["Hält."] }, "ohne Standardsatz bleibt es davor still, der Kern meldet das Feld");
+  assert.deepEqual(codes(layer({ krug: "Passt." }).errors), ["content.schema", "content.schema"], "je Klickziel einer");
+});
+
 test("FA-E-52: Ohne den Prolog beginnt die Schicht mit dessen Endstand, danach geschieht im Startraum nichts mehr davon", () => {
   const { files } = join(), enter = (files[START] as Room).onEnter;
   assert.deepEqual(spoken(enter, []), ["setFlag", "addItem", "addItem", "setFlag", "Flur."]);
@@ -82,9 +96,9 @@ test("FA-E-52: Doppelte Datei, neue Form, anderes Verb und eigenes base.json hab
   assert.deepEqual(codes(join(extension({ hotspots: { "hotspot-bild": { exit: { if: { flag: "x" } } } } })).errors), ["layer.shape-fixed"], "das Bild führt nirgends hin");
   assert.deepEqual(codes(join(door({ verbs: { ...look, open: [say("Auf")] } })).errors), ["layer.verbs-differ"]);
   assert.deepEqual(codes(join(door({ verbs: {} })).errors), ["layer.verbs-differ"]);
-  // Erst, wenn ein Raum sie braucht: Gegenstände und useItem in einer Ergänzung
+  // Erst, wenn ein Raum sie braucht: Gegenstände in einer Ergänzung
   assert.deepEqual(codes(join(extension({ items: [] })).errors), ["content.schema"]);
-  assert.match(join(door({ useItem: {} })).errors[0]!.message, /^hotspots\.hotspot-tuer\..*„useItem“, erlaubt: visibleIf, verbs, exit$/);
+  assert.match(join(door({ usItem: {} })).errors[0]!.message, /^hotspots\.hotspot-tuer\..*„usItem“, erlaubt: visibleIf, verbs, exit, useItem$/);
   assert.deepEqual(codes(join(extension({ hotspots: { "hotspot-neu": { name: "Neu" } } })).errors), ["content.schema", "content.schema"], "ein neuer Hotspot braucht die volle Form");
   assert.deepEqual(codes(join(extension({ id: "stubbe" })).errors), ["content.id-mismatch"]);
   assert.deepEqual(codes(joinWorld(WORLD, { "world3d/stube/base.json": {}, "world3d/stube/lights.json": {} }).issues), ["game.base-light", "game.base-light"]);
@@ -95,6 +109,15 @@ test("FA-E-52: schicht.json fehlt, ist kaputt oder nennt Falsches: layer.invalid
   assert.deepEqual(parseLayer(JSON.stringify(good)), { layer: { since: "teil2", start: good.start }, errors: [] });
   for (const text of [undefined, "{", JSON.stringify({ ...good, since: "Teil 2" }), JSON.stringify({ ...good, start: { flags: [], inventory: [{ item: "krug", count: 0 }] } })])
     assert.deepEqual(codes(parseLayer(text).errors), ["layer.invalid"], text);
+});
+
+test("FA-E-89: Das Ansehen aus der Ferne kommt bei geerbten Hotspots vom Grundspiel, neue dürfen es selbst nennen", () => {
+  const files = base();
+  (files[ROOM] as Room).hotspots!["hotspot-tuer"]!.lookFromAfar = true;
+  const joined = (hotspots: object) => { const { files: out, errors } = joinContent(files, own(extension({ hotspots })), LAYER); return { codes: codes(errors), hotspots: (out[ROOM] as Room).hotspots! }; };
+  const good = joined({ "hotspot-tuer": { verbs: { look: [say("Tür neu")] } }, "hotspot-waage": hotspot("Waage", { lookFromAfar: true }) });
+  assert.deepEqual([good.codes, good.hotspots["hotspot-tuer"]!.lookFromAfar, good.hotspots["hotspot-waage"]!.lookFromAfar], [[], true, true]);
+  for (const lookFromAfar of [true, false]) assert.deepEqual(joined({ "hotspot-tuer": { lookFromAfar } }).codes, ["layer.shape-fixed"]);
 });
 
 // ---- Die 3D-Seite ----

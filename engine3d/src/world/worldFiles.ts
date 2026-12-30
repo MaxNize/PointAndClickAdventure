@@ -3,6 +3,8 @@
 import type { ContentFiles } from "@engine/core/content/load.ts";
 import { extraIssues } from "./extraChecks.ts";
 import type { Issue } from "./issues.ts";
+import { parseLayer } from "./layer.ts";
+import type { LayerInfo } from "./layerSignals.ts";
 import { joinWorlds } from "./layerWorld.ts";
 import type { ExtraOrigins } from "./room3d.ts";
 import { withStock } from "./stock.ts";
@@ -15,16 +17,21 @@ function normalize(key: string, dir: string): string {
 const named = (modules: Record<string, unknown>, dir = __WORLD_DIR__) => Object.fromEntries(Object.entries(modules).map(([key, json]) => [normalize(key, dir), json]));
 
 const own = named(import.meta.glob("@world/*/*.json", { eager: true, import: "default" }));
+/** Was unter dem Spiel liegen kann, das unterste zuerst, wie in app/gameFiles.ts */
+const below = [
+  import.meta.glob("@groundWorld/*/*.json", { eager: true, import: "default" }),
+  import.meta.glob("@bottomWorld/*/*.json", { eager: true, import: "default" }),
+  import.meta.glob("@baseWorld/*/*.json", { eager: true, import: "default" }),
+];
+/** Ordner wie in den Meldungen von Node: ohne die Schrägstriche von Vite, bei der obersten Ebene keiner */
+const infos = (__LEVELS__ ?? []).slice(1).map(({ world, layer }, i, { length }): LayerInfo => ({ since: parseLayer(layer?.text).layer?.since, world: i === length - 1 ? undefined : world.slice(1, -1) }));
 /** Nur bei einer Schicht: alle Ebenen als ein Spiel, die unterste zuerst. Der Vorrat kommt danach dazu, wie in Node (tools/world3d/readWorld.mjs). */
-const joined = __LEVELS__ ? joinWorlds([
-  ...(__LEVELS__.length > 2 ? [named(import.meta.glob("@bottomWorld/*/*.json", { eager: true, import: "default" }), __LEVELS__.at(-3)!.world)] : []),
-  named(import.meta.glob("@baseWorld/*/*.json", { eager: true, import: "default" }), __LEVELS__.at(-2)!.world), own,
-]) : undefined;
+const joined = __LEVELS__ ? joinWorlds([...below.slice(1 - __LEVELS__.length).map((modules, i) => named(modules, __LEVELS__![i]!.world)), own], infos) : undefined;
 
 export const readWorldFiles = (): Record<string, unknown> => withStock(
   named(import.meta.glob("/world3d/{figuren,figurenlook,effekte}/*.json", { eager: true, import: "default" })), joined?.files ?? own);
 
-/** Was aus den Beigaben einer Schicht kommt, für `composeRooms` */
+/** Was aus den Beigaben einer Schicht kommt und welche Signale sie neu setzt, für `composeRooms` */
 export const extraOrigins: ExtraOrigins = joined?.origins ?? new Map();
 
 /** Was an den 3D-Dateien einer Schicht nicht stimmt. `content`: ihre Inhaltsdateien allein. Was in den Modellen einer Beigabe steckt, prüft nur `npm run check -- room3d`. */

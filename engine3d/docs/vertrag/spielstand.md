@@ -29,7 +29,8 @@ Den Zustand selbst bestimmt der Spielkern ([Zustandsformat](../../../docs/archit
 | `savedAt`, `playedMs` | Zeitpunkt und gespielte Zeit |
 | `sinceLoadMs` | Teil von `playedMs`, der nur in diesem Stand steckt: gespielt seit dem Laden. „Fortsetzen“ zählt weiter. Lädt man einen anderen Platz oder beginnt neu, zählt es ab 0. Freiwillig: Fehlt es, gilt `playedMs` |
 | `build` | Codestand, der geschrieben hat. Ein `+` heißt: mit Änderungen, die nicht eingecheckt waren |
-| `label` | Kapitel und Ort für die Anzeige. `label.chapter` ist der Kapitelname, nicht der Name des Spiels (`chapter` in `tools/lib/games.mjs`, sonst dessen `title`). Beides steht auch dann noch da, wenn es den Raum nicht mehr gibt |
+| `label` | Kapitel und Ort für die Anzeige. `label.chapter` ist der Kapitelname, nicht der Name des Spiels (`chapter` in `tools/lib/games.mjs`, sonst dessen `title`). Im durchgehenden Spiel bestimmen ihn die Flags des Stands. Beides steht auch dann noch da, wenn es den Raum nicht mehr gibt |
+| `opens` | Nur `true`: Der Stand ist ein Kapitelanfang, `onEnter` des Raums steht noch aus ([Kapitelwechsel](kapitelwechsel.md)). Fehlt sonst. Jeder andere Wert macht den Stand unlesbar |
 | `state` | Zustand des Spielkerns |
 
 Beim Lesen zählen zuerst `format` und `state.schemaVersion`. Unbekannte Felder der Hülle stören nicht: Beim Lesen bleiben sie im Ergebnis, und ein Stand, der als Ganzes nach `vorher` oder `raum` wandert, behält sie. Sichert das Spiel danach selbst, schreibt es nur die Felder von oben (`wrap` in `session.ts`). Fehlt etwas, das nur der Anzeige dient, lädt der Stand trotzdem.
@@ -47,7 +48,8 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 |---|---|
 | `auto` | der laufende Stand |
 | `vorher` | der automatische Stand des Spiels davor, mit der Ausnahme für kurze Spiele unten |
-| `raum` | der letzte Stand vor dem letzten Raumwechsel |
+| `raum` | der letzte Stand vor dem letzten Raumwechsel, nach einem Kapitelwechsel das Ende des Kapitels davor |
+| `anfang` | Anfang des laufenden Kapitels, nur im [durchgehenden Spiel](kapitelwechsel.md) |
 | `1`, `2`, `3` | Plätze des Spielers. Nur er belegt sie ([Pausenmenü](#pausenmenü-und-plätze)) |
 
 **Nichts geht verloren, was noch zu brauchen ist:**
@@ -55,7 +57,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 - Bevor ein anderes Spiel `auto` ersetzt, wandert der alte Text unverändert nach `vorher`. Klappt das nicht, bleibt `auto`, wie es ist, und das Spiel meldet `stand.storage`.
 - Ein beschädigter Stand verdrängt keinen brauchbaren aus `vorher` oder `raum`.
 - Liegt in `auto` beim Ersetzen etwas anderes, als die Seite beim Öffnen fand oder zuletzt schrieb, hat ein anderer Tab gesichert. Auch dieser Stand wandert zuerst nach `vorher`, siehe [Zwei Tabs](#zwei-tabs). Nach `raum` kommt nur, was die Seite selbst kennt.
-- `raum` ist eine Zugabe. Fehlt für beide der Platz, sichert das Spiel ohne diese Kopie.
+- `raum` und `anfang` sind Zugaben. Fehlt für sie der Platz, sichert das Spiel ohne diese Kopie. Der nächste Kapitelwechsel ersetzt `anfang`, auch den eines anderen Durchgangs.
 - `vorher` hält genau ein Spiel, und zwar das letzte. **Ausnahme:** Ein Spiel mit weniger als 5 Minuten seit dem Laden (`sinceLoadMs`, `SHORT_GAME_MS` in `slots.ts`) verdrängt dort kein längeres. Zweimal „Neues Spiel“ kurz nacheinander oder ein kurzer Blick in zwei Plätze kostet also nicht das lange Spiel davor. Was ein geladener Stand schon vorher an Spielzeit hatte, zählt nicht: Es liegt noch auf seinem Platz.
 - Ein Stand, dessen `run` mit `test-` beginnt, verdrängt nie einen anderen aus `vorher`: So beginnt die Nummer, wenn ein Tester an einer Szene oder mit einer Datei anfängt ([Stand ohne Platz](#stand-ohne-platz)).
 
@@ -87,7 +89,7 @@ Der Schlüssel heißt `kabinett3d.stand.<spiel>.<platz>`. Alle Spiele laufen auf
 - **Beim Verlassen oder Verdecken der Seite** sofort, falls es gerade ruht.
 - **Mitten in einer Szene nie.** Wer dort aufhört, erlebt sie beim Fortsetzen noch einmal ganz.
 - **Titel und Eröffnung** sichern nichts. Ersetzt ein Spiel einen anderen Stand in `auto`, wartet es damit, bis der Spieler darin etwas tut: gehen, ansehen, nehmen, antworten. Eine Szene am Anfang läuft von selbst und zählt nicht, einen Satz wegklicken auch nicht. Liegt in `auto` nichts, sichert es gleich.
-- **Nach dem Spielende** bleibt der Stand vor der letzten Szene.
+- **Nach dem Spielende** bleibt der Stand vor der letzten Szene. Folgt ein weiteres Kapitel, sichert das Spiel sofort dessen Anfang ([Kapitelwechsel](kapitelwechsel.md)).
 
 Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert hat. Geht das Sichern nicht, sagt es ein Satz, einmal je Sitzung.
 
@@ -105,10 +107,10 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 | Punkt | Was geschieht |
 |---|---|
 | Speichern | schreibt genau den jetzigen Zustand auf einen der drei Plätze. Ein belegter fragt nach, auch wenn das Spiel ihn nicht lesen kann oder ein anderer Tab ihn gerade erst belegt hat: Der Klick liest neu. Ohne Ruhe ist der Punkt grau und nennt den Grund (`whyNot`) |
-| Laden | gibt den Auftrag für den Platz und lädt die Seite neu. Die Liste zeigt `auto`, `raum`, `vorher` und die Plätze, leere als leer. Ein Stand, der nicht lädt, steht mit seinem Grund da und tut nichts. Mit der Tastatur bleibt er erreichbar (`aria-disabled`) |
+| Laden | gibt den Auftrag für den Platz und lädt die Seite neu. Die Liste zeigt `auto`, `raum`, `anfang`, `vorher` und die Plätze, leere als leer. Ein Stand, der nicht lädt, steht mit seinem Grund da und tut nichts. Mit der Tastatur bleibt er erreichbar (`aria-disabled`) |
 | Zum Hauptmenü | lädt die Seite ohne Auftrag neu. Ist nicht alles gesichert, etwa bei vollem Speicher, fragt das Menü nach |
 
-- **`raum` steht nur in der Liste, wenn er dieselbe `run` hat wie `auto`.** Sonst gehört er zum Spiel davor. Fehlt die Nummer, bleibt er weg. Er fehlt auch, wenn er mehr `playedMs` hat als `auto`: Dann wurde seither ein früherer Stand geladen, und `raum` stammt aus dem Verlauf danach.
+- **`raum` steht nur in der Liste, wenn er dieselbe `run` hat wie `auto`.** Sonst gehört er zum Spiel davor. Fehlt die Nummer, bleibt er weg. Er fehlt auch, wenn er mehr `playedMs` hat als `auto`: Dann wurde seither ein früherer Stand geladen, und `raum` stammt aus dem Verlauf danach. Für `anfang` („Anfang des Kapitels“) gilt dasselbe, dazu muss er zum selben Kapitel gehören wie `auto`. Wer Handplätze aus verschiedenen Verläufen desselben Durchgangs lädt, kann dort den Kapitelanfang des anderen Verlaufs finden. Verloren geht dabei nichts.
 - **`Esc` öffnet die Pause erst, wenn sonst nichts offen ist.** Fenster, Kontextmenü, Tafel für den Ton, Rezeptbuch und der Gegenstand in der Hand gehen vor, die Liste steht in `BEFORE_PAUSE` (`src/ui/pause/open.ts`). Hält schon jemand die Uhr an, etwa auf dem Weg durch eine Tür, geht die Pause nicht auf. Eine neue Tafel, die `Esc` schließt, trägst du dort ein.
 - **Im Titel** öffnet „Laden“ dieselbe Liste. Den Punkt gibt es, sobald außer `auto` ein Stand da ist, der lädt.
 - **Was aus dem jetzigen Stand wird,** sagt das Menü vorher: Er bleibt als `vorher`, ersetzt dabei ein anderes Spiel, ist dafür zu kurz oder ist nicht ganz gesichert (`fate`). Nicht gesichert heißt: In Ruhe weicht die Welt vom gesicherten Stand ab, oder ohne Ruhe ist das letzte Sichern gescheitert. Nach dem Laden eines Platzes sagt das Menü nichts, bis das Spiel darin zum ersten Mal sichert: Der Stand liegt noch dort. Die Rückfrage vor „Neues Spiel“ unterscheidet ebenso (`isShort`, `replaces`).
@@ -126,7 +128,7 @@ Rechts unten leuchtet kurz eine Linie, wenn sich mehr als der Standort geändert
 
 **Laden heißt immer: Auftrag geben und die Seite neu laden.** So gibt es nur einen Weg, und nichts baut sich vor den Augen um. Der Kernbefehl `load` bleibt der 2D-Fassung.
 
-Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht erst (`resumed` in `src/world/context.ts`). Eigene Bausteine eines Spiels müssen deshalb allein aus Raum und Flags richtig stehen. Nebenfiguren stehen an ihrem Platz, auch wenn eine Szene sie vorher weggeführt hat. `src/world/spielstand.test.ts` prüft das Fortsetzen an jeder Ruhestelle aller Wege und nennt die Figuren, für die das gilt. Die Spielfigur blickt nach links oder rechts, wie der Kern es speichert: Hatte sie sich beim Greifen schräg zu einem Ding gedreht, steht sie danach gerade.
+Mit einem Stand läuft kein `onEnter`, außer er ist ein Kapitelanfang (`opens`), und die Eröffnung entsteht gar nicht erst (`resumed` in `src/world/context.ts`). Eigene Bausteine eines Spiels müssen deshalb allein aus Raum und Flags richtig stehen. Nebenfiguren stehen an ihrem Platz, auch wenn eine Szene sie vorher weggeführt hat. `src/world/spielstand.test.ts` prüft das Fortsetzen an jeder Ruhestelle aller Wege und nennt die Figuren, für die das gilt. Die Spielfigur blickt nach links oder rechts, wie der Kern es speichert: Hatte sie sich beim Greifen schräg zu einem Ding gedreht, steht sie danach gerade.
 
 ### Stand ohne Platz
 
@@ -142,7 +144,7 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 
 | Fall | Felder | Was der Titel zeigt |
 |---|---|---|
-| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt, `isShort`, wenn der Stand unter 5 Minuten seit dem Laden hat und deshalb nicht nach `vorher` käme, und `replaces`, wenn er dort ein anderes Spiel ersetzt | „Fortsetzen“ mit Kapitel und Ort, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
+| Stand da | `chapter`, `place`, `resume`, `fresh`, dazu `note`, wenn etwas fehlt, `isShort`, wenn der Stand unter 5 Minuten seit dem Laden hat und deshalb nicht nach `vorher` käme, und `replaces`, wenn er dort ein anderes Spiel ersetzt | „Fortsetzen“ mit Kapitel und Ort, am Anfang eines Kapitels nur mit dessen Namen, dahinter „Neues Spiel“ mit Rückfrage. Fortsetzen ruft `resume()`, dann `gate.enter()` |
 | Stand lädt nicht | `problem`, `fresh` | den Grund und „Neues Spiel“ |
 | kein Stand | `saved` fehlt | wie ohne Speichern |
 
@@ -152,7 +154,7 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 
 ## Stände und Schichten
 
-Jedes Kapitel, das als [Schicht](schicht.md) läuft, ist ein eigenes Spiel mit eigenen Schlüsseln. Ein Stand aus einem Spiel darunter lädt in ihm nicht (`stand.other-game`), auch wenn dessen Räume dort alle vorkommen. Es beginnt stattdessen mit `start` aus seiner `schicht.json`. Umgekehrt ändert eine neue Schicht nichts an den Ständen der Spiele darunter.
+Jedes Kapitel, das als [Schicht](schicht.md) läuft, ist ein eigenes Spiel mit eigenen Schlüsseln. Ein Stand aus einem Spiel darunter lädt in ihm nicht (`stand.other-game`), auch wenn dessen Räume dort alle vorkommen. Es beginnt stattdessen mit `start` aus seiner `schicht.json`. Umgekehrt ändert eine neue Schicht nichts an den Ständen der Spiele darunter. Auch das durchgehende Spiel `gesamt` hat eigene Schlüssel und liest die Stände der Einzelspiele nicht ([Kapitelwechsel](kapitelwechsel.md)).
 
 ## Wenn Kapitel 1 ins Hauptspiel umzieht
 

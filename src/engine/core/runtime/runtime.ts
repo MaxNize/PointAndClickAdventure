@@ -9,6 +9,7 @@ import { onEnterOf } from "../effects/room/changeRoom.ts";
 import { memorySaveStore, type SaveStore } from "../save/saveStore.ts";
 import type { ContentError, Effect, Facing } from "../schema/index.ts";
 import { createWorld } from "../state/world.ts";
+import { shutTiming } from "../timing/session.ts";
 import { activityOf, advanceSpeaking, startSpeaking, type ActorActivity } from "./activity.ts";
 import { changeWorld } from "./changeWorld.ts";
 import { createClocks } from "./clocks.ts";
@@ -17,6 +18,7 @@ import { createEventBus, type EngineEvents, type EventBus } from "./events.ts";
 import { advance } from "./movement.ts";
 import { createStartAt, type StartAt } from "./startAt.ts";
 import { initialGameState, type GameState } from "./state.ts";
+import { createWatch } from "./watch.ts";
 
 /** Schlüssel der Spielfigur in Ereignissen, wie `data-actor` in der Darstellung. */
 export const PLAYER = "player";
@@ -113,12 +115,18 @@ export function createRuntime(
   // Vor allen anderen Zuhörern, damit die Darstellung nach einem Platzwechsel schon den neuen Platz liest (FA-E-49).
   events.on("flagChanged", () => dropStalePoses(content, state));
   events.on("inventoryChanged", () => dropStalePoses(content, state));
-  events.on("gameEnded", () => approach.cancel());
+  events.on("gameEnded", () => {
+    approach.cancel();
+    shutTiming({ state, events });
+  });
   // Zuletzt gemeldeter Zustand je Akteur, fehlend heißt `idle`. Abgleich nach jedem Befehl und jedem Tick.
   const reported = new Map<string, ActorActivity>();
   const clocks = createClocks({ get content() { return content; }, state, world, events, effects, approach, halt });
+  const watch = createWatch({ get content() { return content; }, state, events, effects, approach, halt });
   const sync = () => {
     clocks.settle(); // zuerst: Läuft eine Sanduhr ab, bleibt die Spielfigur stehen (FA-E-65)
+    watch.look();
+    watch.settle();
     for (const actor of new Set([PLAYER, ...state.speaking.keys(), ...state.figures.keys(), ...state.animating.keys(), ...reported.keys()])) {
       const activity = actorActivity(state, actor);
       if (activity === (reported.get(actor) ?? "idle")) continue;
@@ -145,7 +153,7 @@ export function createRuntime(
       return approach.pending;
     },
     dispatch(command) {
-      const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list), saveStore, events };
+      const ctx = { content, state, effects, busy: effects.busy, approach, runEffects: (list: readonly Effect[]) => effects.run(list), halt, saveStore, events };
       const result = refuseAfterEnd(state) ?? runCommand(ctx, command);
       if (!result.ok) events.emit("error", result.error);
       sync();
@@ -154,12 +162,13 @@ export function createRuntime(
     tick(dtMs) {
       if (state.ended) return; // Nach dem Spielende steht die Zeit (FA-E-22).
       const counting = clocks.counting();
-      const room = content.rooms.get(state.room);
+      const room = content.rooms.get(state.room), way = [...state.player.path];
       if (room && advance(state.player, room.def, speed, dtMs)) {
         const { x, y, facing, path } = state.player;
         events.emit("actorMoved", { actor: PLAYER, x, y, facing, moving: path.length > 0 });
       }
       moveFigures(content, state, dtMs, events); // Nebenfiguren nach walkTo (FA-E-20)
+      watch.look(way.slice(0, way.length - state.player.path.length)); // vor `arrive`: Entdeckt heißt, die vorgemerkte Aktion entfällt (FA-E-71)
       advanceSpeaking(state.speaking, dtMs);
       // Effekte nach Bewegung und Sprechen: Ein wartender Effekt sieht so schon den Stand dieses Ticks. Danach der
       // Abgleich, damit ein Effekt, der hier startet (z. B. `say`), im selben Tick gemeldet wird.

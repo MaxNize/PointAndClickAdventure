@@ -81,6 +81,8 @@ function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMa
     furnish({ root: made, node: () => undefined, clips: [] }, seat, things);
     return [name, made] as const;
   }));
+  // Ein Brett bekommt eigene Materialien und Lampen und kommt erst mit seinem Tisch in den Raum (features/director/boards).
+  const boards = new Map(Object.entries(world.boards).flatMap(([name, { asset }]) => { const loaded = assets.get(asset); return loaded ? [[name, copyAsset(loaded).root] as const] : []; }));
   for (const a of world.assets) { const asset = between.has(a.id) ? between.enter(world, a.id, assets) : own(a); if (asset) placed.set(a.id, asset); yield `Asset ${a.id}`; }
   const node = (name: string) => { for (const asset of placed.values()) { const o = asset.node(name); if (o) return o; } return undefined; };
   const targets = Object.keys(def.hotspots ?? {}).flatMap((h) => {
@@ -99,7 +101,7 @@ function* assemble({ id, def, world, frame, view }: RoomPlan, assets: ReadonlyMa
   const changes = createChanges(world.changes, looks, { calm: calmMotion, base: group, node, asset: (a) => placed.get(a)?.root, material, changed: (mesh) => (between.seatOf(mesh) ?? seat).prepare(mesh) });
   const walkers = createWalkers(world, frame, (a) => placed.get(a));
   return {
-    room: { id, def, world, frame, view, group, drives, changes, walkers, node, asset: (a) => placed.get(a), given, targets },
+    room: { id, def, world, frame, view, group, drives, changes, walkers, node, asset: (a) => placed.get(a), given, boards, ownTimings: new Set(), targets },
     apply(dtSec) { move(); play(); walkers.update(dtSec); walkers.apply(); changes.update(drives.changed); },
   };
 }

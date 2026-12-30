@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "gebetstag": { "when": { "flag": "zeit.s4w16" }, "drives": [{ "do": "mood", "mood": "platz-gebet", "ms": 0 }] }
+  }
+}

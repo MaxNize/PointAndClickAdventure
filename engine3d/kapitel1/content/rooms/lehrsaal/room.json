@@ -16,9 +16,24 @@
       [230, 780]
     ],
     "holes": [
-      [[360, 330], [625, 330], [625, 510], [360, 510]],
-      [[740, 360], [1260, 360], [1260, 480], [740, 480]],
-      [[1435, 355], [1665, 355], [1665, 485], [1435, 485]]
+      [
+        [360, 330],
+        [625, 330],
+        [625, 510],
+        [360, 510]
+      ],
+      [
+        [740, 360],
+        [1260, 360],
+        [1260, 480],
+        [740, 480]
+      ],
+      [
+        [1435, 355],
+        [1665, 355],
+        [1665, 485],
+        [1435, 485]
+      ]
     ]
   },
   "depth": { "far": { "y": 140, "scale": 1 }, "near": { "y": 1030, "scale": 1 } },
@@ -36,9 +51,15 @@
     "tafel-grundlagen": { "visibleIf": { "not": { "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] } } },
     "tafel-techniken": {
       "visibleIf": {
-        "all": [
-          { "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] },
-          { "not": { "flag": "k1.w2.freunde" } }
+        "any": [
+          {
+            "all": [
+              { "any": [{ "flag": "k1.r01.geloest" }, { "flag": "zeit.s1w2" }] },
+              { "not": { "flag": "k1.w2.freunde" } }
+            ]
+          },
+          { "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.s2.w6" }] },
+          { "flag": "zeit.s2w10" }
         ]
       }
     },
@@ -51,7 +72,27 @@
         ]
       }
     },
-    "tafel-geschichte": { "visibleIf": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] } },
+    "tafel-geschichte": {
+      "visibleIf": {
+        "all": [
+          { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] },
+          {
+            "not": {
+              "any": [
+                { "flag": "zeit.s2w1" },
+                { "flag": "zeit.s2w3" },
+                { "flag": "zeit.s2w5" },
+                { "flag": "zeit.s2w10" },
+                { "flag": "zeit.s2w14" }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "tafel-incendiumkunde": { "visibleIf": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w3" }] } },
+    "tafel-heilkunde": { "visibleIf": { "all": [{ "flag": "zeit.s2w5" }, { "not": { "flag": "k1.s2.w6" } }] } },
+    "tafel-plakettenkunde": { "visibleIf": { "flag": "zeit.s2w14" } },
     "leuchtstein-an": { "visibleIf": { "flag": "lehrsaal.dunkel" } },
     "klasse": {
       "visibleIf": {
@@ -96,20 +137,45 @@
           "all": [
             { "flag": "vorlesung.vorbei" },
             { "any": [{ "not": { "flag": "k1.r03.begonnen" } }, { "flag": "k1.r03.vorbei" }] },
-            { "any": [{ "not": { "flag": "zeit.s1w20" } }, { "flag": "k1.w20.zeugnis" }] }
+            { "any": [{ "not": { "flag": "zeit.s1w20" } }, { "flag": "k1.w20.zeugnis" }] },
+            { "not": { "flag": "zeit.s2w10" } }
           ]
         },
         "else": [
           {
             "type": "if",
-            "cond": { "all": [{ "flag": "zeit.s1w20" }, { "not": { "flag": "k1.w20.zeugnis" } }] },
-            "then": [{ "type": "say", "text": "Erst mein Zettel. Iuvare Sal winkt schon damit." }],
+            "cond": { "flag": "zeit.s2w10" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.s2.buch" },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "zeit-s2w14" },
+                  { "type": "startCutscene", "cutscene": "plakettenkunde" },
+                  { "type": "walkTo", "x": 1060, "y": 560 },
+                  { "type": "face", "facing": "back" },
+                  { "type": "startDialog", "dialog": "plakette-vita" },
+                  { "type": "startCutscene", "cutscene": "plakette-ende" },
+                  { "type": "setFlag", "flag": "k1.s2.w20" },
+                  { "type": "setFlag", "flag": "tag.abend" },
+                  { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+                ],
+                "else": [{ "type": "say", "text": "Nicht ohne mein Buch. Deswegen bin ich doch hier." }]
+              }
+            ],
             "else": [
               {
                 "type": "if",
-                "cond": { "flag": "k1.r03.begonnen" },
-                "then": [{ "type": "say", "text": "Ich lasse Dominae nicht mit einem Kessel allein." }],
-                "else": [{ "type": "say", "text": "Die Vorlesung fängt gleich an. Hoffe ich." }]
+                "cond": { "all": [{ "flag": "zeit.s1w20" }, { "not": { "flag": "k1.w20.zeugnis" } }] },
+                "then": [{ "type": "say", "text": "Erst mein Zettel. Iuvare Sal winkt schon damit." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k1.r03.begonnen" },
+                    "then": [{ "type": "say", "text": "Ich lasse Dominae nicht mit einem Kessel allein." }],
+                    "else": [{ "type": "say", "text": "Die Vorlesung fängt gleich an. Hoffe ich." }]
+                  }
+                ]
               }
             ]
           }
@@ -124,66 +190,109 @@
         "look": [
           {
             "type": "if",
-            "cond": { "flag": "zeit.s1w20" },
-            "then": [
-              { "type": "say", "text": "„Trends“ steht da immer noch. Der Rahmen auch." },
-              {
-                "type": "if",
-                "cond": { "flag": "k1.r01.schief" },
-                "then": [
-                  {
-                    "type": "say",
-                    "text": "Und Creare Creta bittet mich, keine Schlüssel mehr zu kleben. Zweimal schon."
-                  }
-                ],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r01.splitter" },
-                    "then": [
-                      {
-                        "type": "say",
-                        "text": "Creare Creta fragt immer noch herum, wer seinen Schlüssel so schön gemacht hat."
-                      }
-                    ],
-                    "else": [{ "type": "say", "text": "Creare Creta sagt, sein Schlüssel hält immer noch." }]
-                  }
-                ]
-              }
-            ],
+            "cond": { "any": [{ "flag": "zeit.s2w1" }, { "flag": "zeit.s2w3" }] },
+            "then": [{ "type": "say", "text": "„Das Geschenk“, mit Schleife. Eben war es noch ohne." }],
             "else": [
               {
                 "type": "if",
-                "cond": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] },
-                "then": [
-                  { "type": "say", "text": "511 Jahre, mit dem Lineal. Und um „Trends“ ein Rahmen: „Nicht von mir“." }
-                ],
+                "cond": { "all": [{ "flag": "zeit.s2w5" }, { "not": { "flag": "k1.s2.w6" } }] },
+                "then": [{ "type": "say", "text": "„Hände waschen!“ Dreimal unterstrichen." }],
                 "else": [
                   {
                     "type": "if",
-                    "cond": { "flag": "k1.w2.freunde" },
-                    "then": [{ "type": "say", "text": "„Trends“, dick unterstrichen. Die Kurve geht nach oben." }],
+                    "cond": { "any": [{ "flag": "zeit.s2w5" }, { "flag": "zeit.s2w10" }] },
+                    "then": [
+                      { "type": "say", "text": "„Alchemie-Techniken“. Das Zeichen für Gold ist rot durchgestrichen." }
+                    ],
                     "else": [
                       {
                         "type": "if",
-                        "cond": { "flag": "zeit.s1w2" },
-                        "then": [
-                          { "type": "say", "text": "Unten rechts hat Honor gerechnet. Viermal durchgestrichen." }
-                        ],
+                        "cond": { "flag": "zeit.s2w14" },
+                        "then": [{ "type": "say", "text": "„3x lesen“. Er hält sich daran." }],
                         "else": [
                           {
                             "type": "if",
-                            "cond": { "flag": "k1.r01.geloest" },
+                            "cond": { "flag": "zeit.s1w20" },
                             "then": [
+                              { "type": "say", "text": "„Trends“ steht da immer noch. Der Rahmen auch." },
                               {
-                                "type": "say",
-                                "text": "„Alchemie-Techniken“. Das Zeichen für Gold ist rot durchgestrichen."
+                                "type": "if",
+                                "cond": { "flag": "k1.r01.schief" },
+                                "then": [
+                                  {
+                                    "type": "say",
+                                    "text": "Und Creare Creta bittet mich, keine Schlüssel mehr zu kleben. Zweimal schon."
+                                  }
+                                ],
+                                "else": [
+                                  {
+                                    "type": "if",
+                                    "cond": { "flag": "k1.r01.splitter" },
+                                    "then": [
+                                      {
+                                        "type": "say",
+                                        "text": "Creare Creta fragt immer noch herum, wer seinen Schlüssel so schön gemacht hat."
+                                      }
+                                    ],
+                                    "else": [
+                                      { "type": "say", "text": "Creare Creta sagt, sein Schlüssel hält immer noch." }
+                                    ]
+                                  }
+                                ]
                               }
                             ],
                             "else": [
                               {
-                                "type": "say",
-                                "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben."
+                                "type": "if",
+                                "cond": { "any": [{ "flag": "zeit.s1w4" }, { "flag": "k1.w4.leihzettel" }] },
+                                "then": [
+                                  {
+                                    "type": "say",
+                                    "text": "511 Jahre, mit dem Lineal. Und um „Trends“ ein Rahmen: „Nicht von mir“."
+                                  }
+                                ],
+                                "else": [
+                                  {
+                                    "type": "if",
+                                    "cond": { "flag": "k1.w2.freunde" },
+                                    "then": [
+                                      {
+                                        "type": "say",
+                                        "text": "„Trends“, dick unterstrichen. Die Kurve geht nach oben."
+                                      }
+                                    ],
+                                    "else": [
+                                      {
+                                        "type": "if",
+                                        "cond": { "flag": "zeit.s1w2" },
+                                        "then": [
+                                          {
+                                            "type": "say",
+                                            "text": "Unten rechts hat Honor gerechnet. Viermal durchgestrichen."
+                                          }
+                                        ],
+                                        "else": [
+                                          {
+                                            "type": "if",
+                                            "cond": { "flag": "k1.r01.geloest" },
+                                            "then": [
+                                              {
+                                                "type": "say",
+                                                "text": "„Alchemie-Techniken“. Das Zeichen für Gold ist rot durchgestrichen."
+                                              }
+                                            ],
+                                            "else": [
+                                              {
+                                                "type": "say",
+                                                "text": "Kreide über alter Kreide. „Grundlagen der Alchemie“ steht ganz oben."
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
                               }
                             ]
                           }
@@ -317,16 +426,12 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
             "then": [
               {
                 "type": "if",
-                "cond": { "flag": "k1.r06.hitze" },
+                "cond": { "flag": "timing.r06-brauen.round.1" },
                 "then": [{ "type": "say", "text": "Kleine Bläschen am Rand. Es zieht." }],
                 "else": [{ "type": "say", "text": "Der große Kessel. „Nicht anfassen“ hat jemand umgedreht." }]
               }
@@ -351,11 +456,7 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
             "then": [
               {
@@ -375,60 +476,41 @@
                     "else": [
                       {
                         "type": "if",
-                        "cond": { "flag": "k1.r06.hitze" },
-                        "then": [{ "type": "startCutscene", "cutscene": "r06-kessel" }],
-                        "else": [
-                          {
-                            "type": "if",
-                            "cond": {
-                              "not": {
-                                "any": [
-                                  { "flag": "k1.r06.aufgabe" },
-                                  { "flag": "k1.r06.semper-allein" },
-                                  { "flag": "k1.r06.semper-weg" }
-                                ]
-                              }
-                            },
-                            "then": [
-                              { "type": "walkTo", "x": 1000, "y": 880 },
-                              { "type": "face", "facing": "left" },
-                              { "type": "startDialog", "dialog": "r06-semper-jetzt" },
-                              {
-                                "type": "if",
-                                "cond": {
-                                  "all": [{ "flag": "k1.r06.zusage" }, { "not": { "flag": "k1.r06.aufgabe" } }]
-                                },
-                                "then": [{ "type": "startCutscene", "cutscene": "r06-aufgabe" }]
-                              },
-                              { "type": "walkTo", "x": 650, "y": 560 },
-                              { "type": "face", "facing": "left" }
+                        "cond": {
+                          "not": {
+                            "any": [
+                              { "flag": "k1.r06.aufgabe" },
+                              { "flag": "k1.r06.semper-allein" },
+                              { "flag": "k1.r06.semper-weg" }
                             ]
-                          },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.uebergekocht-2" },
-                            "then": [{ "type": "say", "text": "Klein. Diesmal bleibt die Flamme klein." }]
-                          },
-                          { "type": "startDialog", "dialog": "raetsel-r06-spiel" },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.zu-heiss" },
-                            "then": [
-                              { "type": "startCutscene", "cutscene": "r06-uebergekocht" },
-                              { "type": "clearFlag", "flag": "k1.r06.zutat-1" },
-                              { "type": "clearFlag", "flag": "k1.r06.zutat-2" },
-                              { "type": "clearFlag", "flag": "k1.r06.zutat-3" },
-                              { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                              { "type": "clearFlag", "flag": "k1.r06.zu-heiss" },
-                              {
-                                "type": "if",
-                                "cond": { "flag": "k1.r06.uebergekocht-1" },
-                                "then": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-2" }],
-                                "else": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-1" }]
-                              }
-                            ],
-                            "else": [{ "type": "startCutscene", "cutscene": "r06-kessel" }]
                           }
+                        },
+                        "then": [
+                          { "type": "walkTo", "x": 1000, "y": 880 },
+                          { "type": "face", "facing": "left" },
+                          { "type": "startDialog", "dialog": "r06-semper-jetzt" },
+                          {
+                            "type": "if",
+                            "cond": { "all": [{ "flag": "k1.r06.zusage" }, { "not": { "flag": "k1.r06.aufgabe" } }] },
+                            "then": [{ "type": "startCutscene", "cutscene": "r06-aufgabe" }]
+                          }
+                        ]
+                      },
+                      { "type": "walkTo", "x": 630, "y": 430 },
+                      { "type": "face", "facing": "left" },
+                      { "type": "startTiming", "timing": "r06-brauen" },
+                      {
+                        "type": "if",
+                        "cond": {
+                          "all": [
+                            { "not": { "flag": "k1.r06.aufgabe" } },
+                            { "flag": "timing.r06-brauen.round.3" },
+                            { "not": { "flag": "k1.r06.semper-weg" } }
+                          ]
+                        },
+                        "then": [
+                          { "type": "startCutscene", "cutscene": "r06-semper-geht" },
+                          { "type": "startTiming", "timing": "r06-brauen" }
                         ]
                       }
                     ]
@@ -454,14 +536,22 @@
                       {
                         "type": "if",
                         "cond": { "flag": "k1.r03.vita-haelt" },
-                        "then": [{ "type": "startDialog", "dialog": "raetsel-r03-rufen" }],
-                        "else": [{ "type": "startDialog", "dialog": "raetsel-r03-ruehren" }]
-                      },
-                      {
-                        "type": "if",
-                        "cond": { "flag": "k1.r03.vita-haelt" },
-                        "then": [{ "type": "startCutscene", "cutscene": "r03-wunsch-vita" }],
-                        "else": [{ "type": "startCutscene", "cutscene": "r03-wunsch-dominae" }]
+                        "then": [
+                          { "type": "startTiming", "timing": "r03-rufen" },
+                          {
+                            "type": "if",
+                            "cond": { "flag": "timing.r03-rufen.solved" },
+                            "then": [{ "type": "startCutscene", "cutscene": "r03-wunsch-vita" }]
+                          }
+                        ],
+                        "else": [
+                          { "type": "startTiming", "timing": "r03-ruehren" },
+                          {
+                            "type": "if",
+                            "cond": { "flag": "timing.r03-ruehren.solved" },
+                            "then": [{ "type": "startCutscene", "cutscene": "r03-wunsch-dominae" }]
+                          }
+                        ]
                       }
                     ],
                     "else": [
@@ -485,11 +575,7 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
             "then": [{ "type": "say", "text": "Nicht in den Kessel. Wenn, dann zu ihm." }],
             "else": [
@@ -526,30 +612,9 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
-            "then": [
-              {
-                "type": "if",
-                "cond": { "not": { "flag": "k1.r06.hitze" } },
-                "then": [{ "type": "say", "text": "Erst das Feuer." }],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r06.zutat-1" },
-                    "then": [{ "type": "say", "text": "Davon ist genug darin." }],
-                    "else": [
-                      { "type": "setFlag", "flag": "k1.r06.zutat-1" },
-                      { "type": "startCutscene", "cutscene": "r06-kessel" }
-                    ]
-                  }
-                ]
-              }
-            ],
+            "then": [{ "type": "say", "text": "Erst das Feuer." }],
             "else": [{ "type": "say", "text": "Hier braucht das gerade niemand." }]
           }
         ],
@@ -557,79 +622,9 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
-            "then": [
-              {
-                "type": "if",
-                "cond": { "not": { "flag": "k1.r06.hitze" } },
-                "then": [{ "type": "say", "text": "Erst das Feuer." }],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r06.zutat-2" },
-                    "then": [{ "type": "say", "text": "Davon ist genug darin." }],
-                    "else": [
-                      {
-                        "type": "if",
-                        "cond": { "flag": "k1.r06.zutat-1" },
-                        "then": [
-                          { "type": "setFlag", "flag": "k1.r06.zutat-2" },
-                          { "type": "wait", "ms": 600 },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.aufgabe" },
-                            "then": [{ "type": "startCutscene", "cutscene": "r06-kessel" }],
-                            "else": [
-                              {
-                                "type": "if",
-                                "cond": { "not": { "flag": "k1.r06.semper-weg" } },
-                                "then": [
-                                  { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                                  { "type": "startCutscene", "cutscene": "r06-semper-geht" }
-                                ],
-                                "else": [
-                                  {
-                                    "type": "if",
-                                    "cond": { "flag": "k1.r06.uebergekocht-2" },
-                                    "then": [{ "type": "startCutscene", "cutscene": "r06-kessel" }],
-                                    "else": [
-                                      { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                                      {
-                                        "type": "say",
-                                        "text": "Die Flamme zuckt wieder. Ich muss sie neu einstellen."
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ],
-                        "else": [
-                          { "type": "startCutscene", "cutscene": "r06-uebergekocht" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-1" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-2" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-3" },
-                          { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                          { "type": "clearFlag", "flag": "k1.r06.zu-heiss" },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.uebergekocht-1" },
-                            "then": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-2" }],
-                            "else": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-1" }]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
+            "then": [{ "type": "say", "text": "Erst das Feuer." }],
             "else": [{ "type": "say", "text": "Hier braucht das gerade niemand." }]
           }
         ],
@@ -637,50 +632,9 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
-            "then": [
-              {
-                "type": "if",
-                "cond": { "not": { "flag": "k1.r06.hitze" } },
-                "then": [{ "type": "say", "text": "Erst das Feuer." }],
-                "else": [
-                  {
-                    "type": "if",
-                    "cond": { "flag": "k1.r06.zutat-3" },
-                    "then": [{ "type": "say", "text": "Davon ist genug darin." }],
-                    "else": [
-                      {
-                        "type": "if",
-                        "cond": { "flag": "k1.r06.zutat-2" },
-                        "then": [
-                          { "type": "setFlag", "flag": "k1.r06.zutat-3" },
-                          { "type": "startCutscene", "cutscene": "r06-kessel" }
-                        ],
-                        "else": [
-                          { "type": "startCutscene", "cutscene": "r06-uebergekocht" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-1" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-2" },
-                          { "type": "clearFlag", "flag": "k1.r06.zutat-3" },
-                          { "type": "clearFlag", "flag": "k1.r06.hitze" },
-                          { "type": "clearFlag", "flag": "k1.r06.zu-heiss" },
-                          {
-                            "type": "if",
-                            "cond": { "flag": "k1.r06.uebergekocht-1" },
-                            "then": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-2" }],
-                            "else": [{ "type": "setFlag", "flag": "k1.r06.uebergekocht-1" }]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
+            "then": [{ "type": "say", "text": "Erst das Feuer." }],
             "else": [{ "type": "say", "text": "Hier braucht das gerade niemand." }]
           }
         ],
@@ -688,20 +642,9 @@
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
-            "then": [
-              {
-                "type": "if",
-                "cond": { "all": [{ "flag": "k1.r06.hitze" }, { "flag": "k1.r06.zutat-3" }] },
-                "then": [{ "type": "startCutscene", "cutscene": "r06-gebraut" }],
-                "else": [{ "type": "say", "text": "Nein. Das habe ich nur einmal. Erst muss alles andere stimmen." }]
-              }
-            ],
+            "then": [{ "type": "say", "text": "Erst das Feuer." }],
             "else": [{ "type": "say", "text": "Hier braucht das gerade niemand." }]
           }
         ]
@@ -949,6 +892,22 @@
       }
     }
   },
+  "items": [
+    {
+      "item": "rezeptbuch",
+      "x": 846,
+      "y": 835,
+      "walkTo": { "x": 960, "y": 850 },
+      "visibleIf": { "all": [{ "flag": "zeit.s2w10" }, { "not": { "flag": "k1.s2.buch" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Mein Buch. Es liegt noch genau so da." }],
+        "take": [
+          { "type": "setFlag", "flag": "k1.s2.buch" },
+          { "type": "say", "text": "Da ist es ja. Jetzt bin ich wieder jemand mit Buch." }
+        ]
+      }
+    }
+  ],
   "characters": [
     {
       "character": "audacia-ferrum-neue-freundin",
@@ -1378,10 +1337,7 @@
       "visibleIf": { "flag": "zeit.s1w20" },
       "verbs": {
         "look": [
-          {
-            "type": "say",
-            "text": "Er hält den Zettel mit beiden Händen fest, als könnte ihn jemand zurückverlangen."
-          }
+          { "type": "say", "text": "Er hält den Zettel mit beiden Händen fest, als könnte ihn jemand zurückverlangen." }
         ],
         "talk": [
           {
@@ -1752,23 +1708,19 @@
           { "type": "startCutscene", "cutscene": "r06-geheilt" },
           { "type": "startCutscene", "cutscene": "r06-ende" },
           { "type": "startCutscene", "cutscene": "zeit-s2w10" },
-          { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+          { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
         ],
         "splitter": [
           {
             "type": "if",
             "cond": {
-              "all": [
-                { "flag": "zeit.s2w5" },
-                { "flag": "k1.r06.untersucht" },
-                { "not": { "flag": "k1.r06.geloest" } }
-              ]
+              "all": [{ "flag": "zeit.s2w5" }, { "flag": "k1.r06.untersucht" }, { "not": { "flag": "k1.r06.geloest" } }]
             },
             "then": [
               { "type": "startCutscene", "cutscene": "r06-gold" },
               { "type": "startCutscene", "cutscene": "r06-ende" },
               { "type": "startCutscene", "cutscene": "zeit-s2w10" },
-              { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+              { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
             ],
             "else": [{ "type": "say", "text": "Erst will ich sehen, was ihm fehlt." }]
           }
@@ -1975,7 +1927,33 @@
       },
       "verbs": {
         "look": [{ "type": "say", "text": "Eisen. Sie dreht an etwas, das nicht zum Drehen da ist." }],
-        "talk": [{ "type": "say", "text": "Es war schon lose.", "speaker": "audacia-ferrum-neue-freundin" }]
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s2w10" },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k1.s2.buch" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Geh schon vor. Ich drehe das hier nur noch zurück.",
+                    "speaker": "audacia-ferrum-neue-freundin"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Dein Buch liegt hier neben mir. Ich habe nichts daran verbogen.",
+                    "speaker": "audacia-ferrum-neue-freundin"
+                  }
+                ]
+              }
+            ],
+            "else": [{ "type": "say", "text": "Es war schon lose.", "speaker": "audacia-ferrum-neue-freundin" }]
+          }
+        ]
       },
       "rest": "bank-links-1-4"
     },
@@ -2027,8 +2005,12 @@
       "then": [
         { "type": "startCutscene", "cutscene": "vorlesung-techniken" },
         { "type": "clearFlag", "flag": "zeit.s1w1-techniken" },
+        { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+        { "type": "clearFlag", "flag": "lehrsaal.laden-3" },
+        { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+        { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
         { "type": "setFlag", "flag": "zeit.s1w2" },
-        { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+        { "type": "changeRoom", "room": "lehrgang", "spawn": "vor-dem-lehrsaal" }
       ],
       "else": [
         {
@@ -2117,16 +2099,7 @@
           "cond": { "flag": "k1.s2.verliehen" },
           "then": [{ "type": "startCutscene", "cutscene": "plus-verliehen" }],
           "else": [{ "type": "startCutscene", "cutscene": "plus-behalten" }]
-        },
-        { "type": "startCutscene", "cutscene": "zeit-s2w14" },
-        { "type": "startCutscene", "cutscene": "plakettenkunde" },
-        { "type": "walkTo", "x": 1060, "y": 560 },
-        { "type": "face", "facing": "back" },
-        { "type": "startDialog", "dialog": "plakette-vita" },
-        { "type": "startCutscene", "cutscene": "plakette-ende" },
-        { "type": "setFlag", "flag": "k1.s2.w20" },
-        { "type": "setFlag", "flag": "tag.abend" },
-        { "type": "changeRoom", "room": "lehrgang", "spawn": "von-lehrsaal" }
+        }
       ]
     }
   ]

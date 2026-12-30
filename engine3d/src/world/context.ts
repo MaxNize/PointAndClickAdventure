@@ -31,7 +31,7 @@ export type SceneEvents = {
   caughtUp: Record<string, never>;
 };
 
-/** Wünsche an das Bild. `sway` und `light` schreibt features/mood, alles andere nur features/director. Die Bildkette liest. */
+/** Wünsche an das Bild. `sway`, `light` und `graded` schreibt features/mood, alles andere nur features/director. Die Bildkette liest. */
 export type ViewState = {
   focusDistance: number;
   blur: number;
@@ -39,6 +39,8 @@ export type ViewState = {
   exposure: number;
   /** Belichtung des Raums aus `look.picture` */
   light: number;
+  /** Belichtung der Bildstimmung, nahe 0 ist das Bild schwarz. Ohne Angabe 1 */
+  graded?: number;
   /** So lange (s) fährt die Kamera noch durch die Tür, schreibt world/travel.ts. Ohne Fahrt `undefined` */
   rideLeft?: number | undefined;
   /** Balken oben und unten, 0 bis 1 */

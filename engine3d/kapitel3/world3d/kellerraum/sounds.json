@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "phases": { "klang-labor": { "rpm": 4, "upSec": 0, "downSec": 0 } },
+  "signals": {
+    "klang-gespraech": { "when": { "flag": "zeit.s5ferien" }, "drives": [{ "do": "sound", "sound": "lampe" }] },
+    "klang-abend": { "when": { "flag": "zeit.s6w2" }, "drives": [{ "do": "sound", "sound": "vorlesung" }] },
+    "klang-stein": {
+      "when": { "all": [{ "flag": "zeit.s6w2" }, { "flag": "k3.r01.licht" }] },
+      "drives": [
+        { "do": "sound", "sound": "stein-grund" },
+        { "do": "sound", "sound": "stein-hell" }
+      ]
+    },
+    "klang-griff-kupfer": {
+      "when": { "flag": "k3.r01.kupfer" },
+      "drives": [
+        { "do": "sound", "sound": "griff-kupfer" },
+        { "do": "sound", "sound": "sinkt-1" }
+      ]
+    },
+    "klang-griff-zinn": {
+      "when": { "flag": "k3.r01.zinn" },
+      "drives": [
+        { "do": "sound", "sound": "griff-zinn" },
+        { "do": "sound", "sound": "sinkt-2" }
+      ]
+    },
+    "klang-griff-blei": {
+      "when": { "flag": "k3.r01.blei" },
+      "drives": [
+        { "do": "sound", "sound": "griff-blei" },
+        { "do": "sound", "sound": "sinkt-3" }
+      ]
+    },
+    "klang-griff-eisen": { "when": { "flag": "k3.r01.eisen" }, "drives": [{ "do": "sound", "sound": "griff-eisen" }] },
+    "klang-griffe": { "when": { "flag": "k3.r01.splitter" }, "drives": [{ "do": "sound", "sound": "griffe-alle" }] },
+    "klang-leer": { "when": { "flag": "k3.r01.geloest" }, "drives": [{ "do": "sound", "sound": "laeuft-leer" }] },
+    "klang-klopft": { "when": { "flag": "k3.r01.gesehen-eisen" }, "drives": [{ "do": "sound", "sound": "klopft" }] },
+    "klang-sauber": { "when": { "flag": "k3.r01.sauber" }, "drives": [{ "do": "sound", "sound": "klaerwasser" }] }
+  },
+  "sounds": {
+    "raumton": { "sound": "raumton-gewoelbe", "gain": 0.45 },
+    "hall": { "sound": "hall-gewoelbe", "gain": 0.3 },
+    "boden": { "sound": "boden-stein", "gain": 0.5 },
+    "boden-rinne": { "sound": "boden-nass", "node": "hotspot:hotspot-tropfen", "gain": 0.5 },
+    "tropfen": {
+      "sound": "mondtau-tropft",
+      "node": "hotspot:hotspot-tropfen",
+      "gain": 0.5,
+      "phase": "klang-labor",
+      "at": [0.08, 0.41, 0.63]
+    },
+    "lampe": { "sound": "lampe-brennt", "node": "hotspot:hotspot-lampe", "gain": 0.45 },
+    "vorlesung": { "sound": "vorlesung-dumpf", "node": "hotspot:hotspot-tuer", "gain": 0.18 },
+    "stein-grund": { "sound": "leuchtstein-grund", "gain": 0.2 },
+    "stein-hell": { "sound": "leuchtstein-hell", "gain": 0.12 },
+    "griff-kupfer": { "sound": "handrad-quietscht", "node": "hotspot:hotspot-kupfer", "gain": 0.45 },
+    "griff-zinn": { "sound": "handrad-quietscht", "node": "hotspot:hotspot-zinn", "gain": 0.5 },
+    "griff-blei": { "sound": "handrad-quietscht", "node": "hotspot:hotspot-blei", "gain": 0.55 },
+    "griff-eisen": { "sound": "handrad-quietscht", "node": "hotspot:hotspot-eisen", "gain": 0.7 },
+    "griffe-alle": { "sound": "handrad-quietscht", "node": "hotspot:hotspot-becken", "gain": 0.8 },
+    "sinkt-1": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.5 },
+    "sinkt-2": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.55 },
+    "sinkt-3": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.6 },
+    "laeuft-leer": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.9 },
+    "klopft": { "sound": "metall-klopfen", "node": "hotspot:hotspot-eisen", "gain": 0.6 },
+    "klaerwasser": { "sound": "klaerwasser-trennt", "node": "hotspot:hotspot-hefte", "gain": 0.5 },
+    "szene-s6w2-fehler": { "sound": "sud-schwappt", "node": "hotspot:hotspot-becken", "gain": 0.7 },
+    "szene-s6w2-danach": { "sound": "buch-auf", "node": "hotspot:hotspot-hefte", "gain": 0.4 }
+  }
+}

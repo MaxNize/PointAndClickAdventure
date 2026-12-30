@@ -22,8 +22,11 @@ const GREY = greyPoints as unknown as Record<string, Record<string, { at: [numbe
 
 type Running = {
   name: string; node: string; effectName: string; effect: Effect; phase?: string; at?: number;
-  wheel: ReturnType<typeof createFlywheel>; origin: Vector3; direction: Vector3; flash?: Flash; hits: number[]; turns: number;
+  wheel: ReturnType<typeof createFlywheel>; origin: Vector3; direction: Vector3; flash?: Flash; hits: number[]; turns: number; epoch: number;
 };
+
+/** Lief die Phase seit dem letzten Bild weiter? Ein Sprung (andere `epoch`) schlägt nicht. */
+const moved = (r: Pick<Running, "turns" | "epoch">, phase: Pick<Running, "turns" | "epoch">) => phase.epoch === r.epoch && phase.turns > r.turns;
 
 export type RoomEffects = {
   /** Wurzel im Durchgang „glow“ */
@@ -42,6 +45,9 @@ type Options = {
 /** Licht ohne Ort und Richtung */
 const isAmbient = (l: Light) => (l as { isAmbientLight?: boolean }).isAmbientLight === true || (l as { isHemisphereLight?: boolean }).isHemisphereLight === true;
 const release = (running: readonly Running[]) => { for (const { effect } of running) { effect.object.removeFromParent(); effect.dispose(); } };
+
+/** Vor einer nahen Kamera macht ein Zeitspiel Dampf dünner. */
+const thinOf = ({ drives }: StageRoom, emitter: string) => drives.thin.get(emitter) ?? 1;
 
 /** Scheitert ein Effekt, sind auch die schon gebauten wieder weg. */
 export function startRoomEffects(options: Options): RoomEffects {
@@ -89,7 +95,7 @@ function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allo
     if (!factory) { console.error(`effects.unknown: Effekt „${emitter.effect}“ (${room.id}, ${name}) ist nicht gebaut. Es gibt: ${Object.keys(EFFECTS).join(", ")}`); continue; }
     const effect = factory({ name, emitter, shading, amount, seed: seedOf(name), room: inside, below: below(emitter.node) }), ramp = effect.ramp ?? { up: 0, down: 0 };
     const r: Running = {
-      name, node: emitter.node, effectName: emitter.effect, effect, wheel: createFlywheel(60, ramp.up, ramp.down), origin: new Vector3(), direction: new Vector3(0, 1, 0), hits: [], turns: 0,
+      name, node: emitter.node, effectName: emitter.effect, effect, wheel: createFlywheel(60, ramp.up, ramp.down), origin: new Vector3(), direction: new Vector3(0, 1, 0), hits: [], turns: 0, epoch: 0,
       ...(emitter.phase === undefined ? {} : { phase: emitter.phase }), ...(emitter.burst ? { at: emitter.burst.at } : {}),
     };
     if (!locate(emitter.node, r.origin, r.direction)) { console.warn(`effects.node-missing: „${emitter.node}“ fehlt in „${room.id}“, „${name}“ bleibt aus`); effect.dispose(); continue; }
@@ -154,12 +160,12 @@ function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allo
         r.wheel.set(on, time, last === undefined);
         let hits: readonly number[] = [];
         if (phase) {
-          if (r.at !== undefined && last !== undefined && on && phase.turns > r.turns) hits = crossings(r.turns, phase.turns, r.at, last, time);
-          r.turns = phase.turns;
+          if (r.at !== undefined && last !== undefined && on && moved(r, phase)) hits = crossings(r.turns, phase.turns, r.at, last, time);
+          r.turns = phase.turns; r.epoch = phase.epoch;
         }
         locate(r.node, r.origin, r.direction);
         lightFor(effect, lights, r.origin);
-        effect.update({ time, since: last === undefined ? time - effect.memory : Math.max(last, time - effect.memory), level: r.wheel.level(time) * (phase?.level ?? 1), hits, origin: r.origin, direction: r.direction, light });
+        effect.update({ time, since: last === undefined ? time - effect.memory : Math.max(last, time - effect.memory), level: r.wheel.level(time) * (phase?.level ?? 1) * thinOf(room, r.name), hits, origin: r.origin, direction: r.direction, light });
         if (!allowed(r.effectName)) effect.object.visible = false;
         if (r.flash && effect.flash) {
           r.hits = [...r.hits, ...hits].slice(-4);

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "palettes": {
+    "citrinitas": {
+      "base": "albedo",
+      "sonne": ["#f6d588", 1.05],
+      "himmel": ["#e7b47e", 1],
+      "nacht": ["#dab4b5", 0.8],
+      "schatten": ["#464466", 1.2],
+      "dunst": ["#d4c684", 1],
+      "lampe": 0.5,
+      "glas": 0.5,
+      "kante": ["#d2c48c", 0.62],
+      "putz": ["#d4ffe6", 1.36]
+    }
+  },
+  "rules": [{ "palette": "citrinitas", "when": { "flag": "kapitel2.begonnen" } }]
+}

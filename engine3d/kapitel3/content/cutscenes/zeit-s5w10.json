@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s5w10",
+  "steps": [
+    { "type": "say", "text": "Woche 10. Es wird früh dunkel." },
+    { "type": "clearFlag", "flag": "zeit.s5w1" },
+    { "type": "setFlag", "flag": "zeit.s5w10" }
+  ]
+}

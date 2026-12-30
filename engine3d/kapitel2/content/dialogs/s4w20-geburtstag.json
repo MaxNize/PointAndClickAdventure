@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w20-geburtstag",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Wer hat das verboten?" },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Ich. Es war furchtbar. Hier." },
+        { "speaker": "vita", "text": "Ein Handschuh. Links, Wolle. Zwei Maschen fehlen." },
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Selbst gestrickt. Von Hand, ganz ohne … du weißt schon."
+        },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Der rechte kommt zum Neunzehnten." }
+      ],
+      "options": [
+        { "id": "sommer", "text": "Es ist Sommer, Regina.", "next": "sommer" },
+        { "id": "schief", "text": "Er ist schief. Danke.", "next": "schief" }
+      ]
+    },
+    "sommer": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Deshalb hast du bis zum Winter Zeit, dich zu freuen." }
+      ]
+    },
+    "schief": {
+      "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Er ist schief, weil ich ihn gemacht habe." }]
+    }
+  }
+}

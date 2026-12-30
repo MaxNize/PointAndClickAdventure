@@ -1,12 +1,14 @@
-// Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr, Brett), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
+// Flags, die der Kern selbst führt (Zähler, Waage, Sanduhr, Brett, Schrittrunde, Zeitspiel), mit den Stellen, an denen er sie setzt und löscht. Dazu Verweise und
 // Effektlisten aus den Dateien dieser Arten. Aufgerufen am Ende von `collectUses` (references.ts), wenn alle Stellen bekannt sind.
-import type { Board } from "../schema/index.ts";
+import type { Board, HeatTiming } from "../schema/index.ts";
 import { boardFlags, layFlags, wrongFlags } from "../state/boards.ts";
 import { onFlag, runsFlag, tenthFlags } from "../state/clocks.ts";
 import { counterFlags } from "../state/counters.ts";
+import { figuresOf, roundAtFlag, roundFlags, seenFlag, spotsOf, steppedFlags, taskFlag } from "../state/rounds.ts";
 import { equalFlag, onScaleFlag, overFlag } from "../state/scales.ts";
-import { boardLists } from "./laterLists.ts";
-import type { ContentIndex } from "./load.ts";
+import { timingCalmFlag, timingFaultFlags, timingFlags, timingRoundFlags } from "../state/timings.ts";
+import { boardLists, roundLists, timingLists } from "./laterLists.ts";
+import type { ContentIndex, RoundEntry } from "./load.ts";
 import { at, ref, walkCondition, walkEffects, type At, type FlagSite, type Uses } from "./uses.ts";
 
 type Start = (file: string) => At;
@@ -63,12 +65,13 @@ function collectClocks(content: ContentIndex, uses: Uses, start: Start) {
 
 /** Flags, die der Kern am offenen Brett (FA-E-68) oder mit `resetBoard` löschen kann. „Gelöst“ fällt nur mit `resetBoard`. */
 const clearedFlags = (type: Uses["boards"][number]["type"], def: Board): string[] =>
-  type === "resetBoard" ? boardFlags(def) : [...layFlags(def), ...(def.limit?.reset ? wrongFlags(def) : [])];
+  type === "resetBoard" ? boardFlags(def) : [...layFlags(def), ...(def.rule !== "plan" && def.limit?.reset ? wrongFlags(def) : [])];
 
 /** Bretter (FA-E-68), nach demselben Muster: Was der Kern am offenen Brett setzt und löscht, zählt zu `openBoard`. */
 function collectBoards(content: ContentIndex, uses: Uses, start: Start) {
   for (const { def, file } of content.boards.values()) {
-    walkCondition(def.needs?.if, at(start(file), "needs.if"));
+    if (def.rule === "plan") for (const [piece, p] of Object.entries(def.pieces)) walkCondition(p.if, at(start(file), `pieces.${piece}.if`));
+    else walkCondition(def.needs?.if, at(start(file), "needs.if"));
     for (const [where, list] of boardLists(def)) walkEffects(list, at(start(file), where));
   }
   for (const { type, board, file, where } of uses.boards) {
@@ -79,9 +82,65 @@ function collectBoards(content: ContentIndex, uses: Uses, start: Start) {
   }
 }
 
+/** Verweise einer Schrittrunde und ihre Plätze (roundPlaces.ts): Der Eintrag, aus dem sie entstehen, liest die Flags der Punkte. */
+function collectRound(content: ContentIndex, { def, file }: RoundEntry, a: At) {
+  ref(at(a, "room"), "room", def.room);
+  figuresOf(def).forEach((figure, i) => ref(at(a, def.rule === "walk" ? "figure" : `figures.${i}.figure`), "character", figure));
+  for (const [where, list] of roundLists(def)) walkEffects(list, at(a, where));
+  if (def.rule === "post") a.uses.flagsSet.push({ flag: seenFlag(def.id), file, where: "spotted", via: "round" });
+  const room = content.rooms.get(def.room);
+  (room?.written ?? room?.def)?.characters?.forEach(({ character }, i) => {
+    if (figuresOf(def).includes(character)) a.uses.flagsRead.push(...spotsOf(def).map(({ id }): FlagSite => ({ flag: roundAtFlag(def.id, character, id), file: room!.file, where: `characters.${i}`, via: "round" })));
+  });
+}
+
+/** Flags, die ein Schritt löschen kann: Die Figur geht weiter, eine Aufgabe wird fertig. */
+const PASSING = /^round\.[^.]+\.(?:at|task|work)\./;
+
+/** Schrittrunden (FA-E-71, FA-E-72), nach demselben Muster. `resetRound` löscht alles. */
+function collectRounds(content: ContentIndex, uses: Uses, start: Start) {
+  for (const entry of content.rounds.values()) collectRound(content, entry, start(entry.file));
+  for (const { type, round, task, file, where } of uses.rounds) {
+    const def = content.rounds.get(round)?.def, here = (flag: string): FlagSite => ({ flag, file, where, via: "round" });
+    if (!def) continue;
+    if (type === "startTask" && Object.hasOwn(def.tasks, task!)) uses.flagsSet.push(here(taskFlag(round, task!)));
+    if (type === "stepRound") uses.flagsSet.push(...steppedFlags(def).map(here));
+    if (type !== "startTask") uses.flagsCleared.push(...roundFlags(def).filter((f) => type === "resetRound" || PASSING.test(f)).map(here));
+  }
+}
+
+/** Brauen (FA-E-66): Zutaten und Bedingungen. Ob die Zutat einer Runde in `tray` steht, prüft timingChecks.ts. */
+function collectBrewing({ tray, harder, sway, rounds }: HeatTiming, a: At) {
+  tray.forEach(({ item }, i) => ref(at(a, `tray.${i}.item`), "item", item, "drop"));
+  harder?.when.forEach((cond, i) => walkCondition(cond, at(a, `harder.when.${i}`)));
+  walkCondition(sway?.when, at(a, "sway.when"));
+  rounds.forEach(({ leave }, i) => walkCondition(leave, at(a, `rounds.${i}.leave`)));
+}
+
+/**
+ * Zeitspiele (FA-E-63, FA-E-64, FA-E-66), nach demselben Muster. Nur `restart: "all"` nimmt geschaffte Runden zurück. Fehler und
+ * ruhiger Kessel gelten beim Brauen bis zum Ende.
+ */
+function collectTimings(content: ContentIndex, uses: Uses, start: Start) {
+  for (const { def, file } of content.timings.values()) {
+    if (def.kind === "heat") collectBrewing(def, start(file));
+    else ref(at(start(file), "calm"), "dialog", def.calm);
+    for (const [where, list] of timingLists(def)) walkEffects(list, at(start(file), where));
+  }
+  for (const { timing, file, where } of uses.timings) {
+    const def = content.timings.get(timing)?.def, here = (flag: string): FlagSite => ({ flag, file, where, via: "timing" });
+    if (!def) continue;
+    uses.flagsSet.push(...timingFlags(def).map(here));
+    const cleared = [...(def.restart === "all" ? timingRoundFlags(def) : []), ...timingFaultFlags(def), ...(def.kind === "heat" ? [timingCalmFlag(def.id)] : [])];
+    uses.flagsCleared.push(...cleared.map(here));
+  }
+}
+
 export function collectEngineFlags(content: ContentIndex, uses: Uses, start: Start) {
   collectCounters(content, uses, start);
   collectScales(content, uses, start);
   collectClocks(content, uses, start);
   collectBoards(content, uses, start);
+  collectRounds(content, uses, start);
+  collectTimings(content, uses, start);
 }

@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 1,
+  "id": "wachgang",
+  "name": "Wachgang",
+  "walkable": { "outer": [[170, 270], [3040, 270], [3040, 960], [170, 960]] },
+  "depth": { "far": { "y": 270, "scale": 1 }, "near": { "y": 960, "scale": 1 } },
+  "spawns": { "start": { "x": 330, "y": 860, "facing": "right" } },
+  "parts": {
+    "fackel-1-brennt": { "visibleIf": { "not": { "flag": "round.r05-wache.task.fackel-1" } } },
+    "fackel-2-brennt": { "visibleIf": { "not": { "flag": "round.r05-wache.task.fackel-2" } } },
+    "fackel-3-brennt": { "visibleIf": { "not": { "flag": "round.r05-wache.task.fackel-3" } } },
+    "fackel-4-brennt": { "visibleIf": { "not": { "flag": "round.r05-wache.task.fackel-4" } } },
+    "posten-1-leer": {
+      "visibleIf": {
+        "all": [
+          { "not": { "flag": "k2.r05.geloest" } },
+          {
+            "any": [
+              { "flag": "round.r05-wache.at.wache-am-incendium.fackel-1" },
+              { "flag": "round.r05-wache.at.wache-am-incendium.fackel-2" },
+              { "flag": "round.r05-wache.at.wache-am-incendium.fackel-3" },
+              { "flag": "round.r05-wache.at.wache-am-incendium.fackel-4" }
+            ]
+          }
+        ]
+      }
+    },
+    "posten-2-leer": {
+      "visibleIf": {
+        "all": [
+          { "not": { "flag": "k2.r05.geloest" } },
+          {
+            "any": [
+              { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-1" },
+              { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-2" },
+              { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-3" },
+              { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-4" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s4w4" }, { "not": { "flag": "k2.r05.begonnen" } }] },
+      "then": [{ "type": "startCutscene", "cutscene": "r05-wachwechsel" }]
+    }
+  ],
+  "hotspots": {
+    "hotspot-fackel-1": {
+      "name": "Fackel",
+      "walkTo": { "x": 440, "y": 620 },
+      "lookFromAfar": true,
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "round.r05-wache.task.fackel-1" },
+            "then": [{ "type": "say", "text": "Die ist schon aus." }],
+            "else": [{ "type": "say", "text": "Sie brennt ruhig. Darunter sieht man jeden Stein." }]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Hier gehört alles zusammen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "round.r05-wache.task.fackel-1" },
+                "then": [{ "type": "say", "text": "Die ist schon aus." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r05.getarnt" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r05-fackel-1" }],
+                    "else": [
+                      { "type": "say", "text": "Dunkel ist nicht dunkel genug. Er kennt hier jeden Schatten." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "round.r05-wache.task.fackel-1" },
+                "then": [{ "type": "startCutscene", "cutscene": "r05-tinktur" }],
+                "else": [{ "type": "say", "text": "Unter der Fackel bröckelt das sofort." }]
+              }
+            ]
+          }
+        ],
+        "leuchtstein": [{ "type": "say", "text": "Noch mehr Licht? Davon ist hier genug." }],
+        "notizbuch-bruder": [
+          { "type": "say", "text": "„Allein zu sein.“ Solange hier Licht ist, sind sie das nicht." }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r05-splitter-eigen" }]
+      }
+    },
+    "hotspot-fackel-2": {
+      "name": "Fackel",
+      "walkTo": { "x": 470, "y": 760 },
+      "lookFromAfar": true,
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "round.r05-wache.task.fackel-2" },
+            "then": [{ "type": "say", "text": "Die ist schon aus." }],
+            "else": [{ "type": "say", "text": "Sie brennt ruhig. Darunter sieht man jeden Stein." }]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Hier gehört alles zusammen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "round.r05-wache.task.fackel-2" },
+                "then": [{ "type": "say", "text": "Die ist schon aus." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r05.getarnt" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r05-fackel-2" }],
+                    "else": [
+                      { "type": "say", "text": "Dunkel ist nicht dunkel genug. Er kennt hier jeden Schatten." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "round.r05-wache.task.fackel-2" },
+                "then": [{ "type": "startCutscene", "cutscene": "r05-tinktur" }],
+                "else": [{ "type": "say", "text": "Unter der Fackel bröckelt das sofort." }]
+              }
+            ]
+          }
+        ],
+        "leuchtstein": [{ "type": "say", "text": "Noch mehr Licht? Davon ist hier genug." }],
+        "notizbuch-bruder": [
+          { "type": "say", "text": "„Allein zu sein.“ Solange hier Licht ist, sind sie das nicht." }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r05-splitter-eigen" }]
+      }
+    },
+    "hotspot-fackel-3": {
+      "name": "Fackel",
+      "walkTo": { "x": 1600, "y": 640 },
+      "lookFromAfar": true,
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "round.r05-wache.task.fackel-3" },
+            "then": [{ "type": "say", "text": "Die ist schon aus." }],
+            "else": [{ "type": "say", "text": "Sie brennt ruhig. Darunter sieht man jeden Stein." }]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Hier gehört alles zusammen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "round.r05-wache.task.fackel-3" },
+                "then": [{ "type": "say", "text": "Die ist schon aus." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r05.getarnt" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r05-fackel-3" }],
+                    "else": [
+                      { "type": "say", "text": "Dunkel ist nicht dunkel genug. Er kennt hier jeden Schatten." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "round.r05-wache.task.fackel-3" },
+                "then": [{ "type": "startCutscene", "cutscene": "r05-tinktur" }],
+                "else": [{ "type": "say", "text": "Unter der Fackel bröckelt das sofort." }]
+              }
+            ]
+          }
+        ],
+        "leuchtstein": [{ "type": "say", "text": "Noch mehr Licht? Davon ist hier genug." }],
+        "notizbuch-bruder": [
+          { "type": "say", "text": "„Allein zu sein.“ Solange hier Licht ist, sind sie das nicht." }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r05-splitter-eigen" }]
+      }
+    },
+    "hotspot-fackel-4": {
+      "name": "Fackel",
+      "walkTo": { "x": 1680, "y": 760 },
+      "lookFromAfar": true,
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "round.r05-wache.task.fackel-4" },
+            "then": [{ "type": "say", "text": "Die ist schon aus." }],
+            "else": [{ "type": "say", "text": "Sie brennt ruhig. Darunter sieht man jeden Stein." }]
+          }
+        ]
+      },
+      "useItem": {
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Hier gehört alles zusammen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "round.r05-wache.task.fackel-4" },
+                "then": [{ "type": "say", "text": "Die ist schon aus." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r05.getarnt" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r05-fackel-4" }],
+                    "else": [
+                      { "type": "say", "text": "Dunkel ist nicht dunkel genug. Er kennt hier jeden Schatten." }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "round.r05-wache.task.fackel-4" },
+                "then": [{ "type": "startCutscene", "cutscene": "r05-tinktur" }],
+                "else": [{ "type": "say", "text": "Unter der Fackel bröckelt das sofort." }]
+              }
+            ]
+          }
+        ],
+        "leuchtstein": [{ "type": "say", "text": "Noch mehr Licht? Davon ist hier genug." }],
+        "notizbuch-bruder": [
+          { "type": "say", "text": "„Allein zu sein.“ Solange hier Licht ist, sind sie das nicht." }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r05-splitter-eigen" }]
+      }
+    },
+    "hotspot-bogen-1": {
+      "name": "Dunkler Bogen",
+      "walkTo": { "x": 200, "y": 330 },
+      "lookFromAfar": true,
+      "facing": "front",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zwischen den Bögen steht Dunkelheit. Genug für eine Person." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Ich habe gehört, was ich hören wollte." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r05.getarnt" },
+                "then": [
+                  { "type": "say", "text": "Ich stehe still. Eine Wand atmet nicht." },
+                  { "type": "stepRound", "round": "r05-wache" }
+                ],
+                "else": [{ "type": "say", "text": "Dunkel ist nicht dunkel genug. Er kennt hier jeden Schatten." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [{ "type": "startCutscene", "cutscene": "r05-tinktur" }]
+          }
+        ],
+        "leuchtstein": [{ "type": "say", "text": "Noch mehr Licht? Davon ist hier genug." }],
+        "notizbuch-bruder": [
+          { "type": "say", "text": "„Allein zu sein.“ Solange hier Licht ist, sind sie das nicht." }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r05-splitter-eigen" }]
+      }
+    },
+    "hotspot-bogen-3": {
+      "name": "Dunkler Bogen",
+      "walkTo": { "x": 1600, "y": 330 },
+      "lookFromAfar": true,
+      "facing": "front",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zwischen den Bögen steht Dunkelheit. Genug für eine Person." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Ich habe gehört, was ich hören wollte." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r05.getarnt" },
+                "then": [
+                  { "type": "say", "text": "Ich stehe still. Eine Wand atmet nicht." },
+                  { "type": "stepRound", "round": "r05-wache" }
+                ],
+                "else": [{ "type": "say", "text": "Dunkel ist nicht dunkel genug. Er kennt hier jeden Schatten." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [{ "type": "startCutscene", "cutscene": "r05-tinktur" }]
+          }
+        ],
+        "leuchtstein": [{ "type": "say", "text": "Noch mehr Licht? Davon ist hier genug." }],
+        "notizbuch-bruder": [
+          { "type": "say", "text": "„Allein zu sein.“ Solange hier Licht ist, sind sie das nicht." }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r05-splitter-eigen" }]
+      }
+    },
+    "hotspot-posten-1": {
+      "name": "Leerer Posten",
+      "walkTo": { "x": 900, "y": 330 },
+      "lookFromAfar": true,
+      "facing": "back",
+      "visibleIf": {
+        "all": [
+          { "not": { "flag": "k2.r05.geloest" } },
+          {
+            "any": [
+              { "flag": "round.r05-wache.at.wache-am-incendium.fackel-1" },
+              { "flag": "round.r05-wache.at.wache-am-incendium.fackel-2" },
+              { "flag": "round.r05-wache.at.wache-am-incendium.fackel-3" },
+              { "flag": "round.r05-wache.at.wache-am-incendium.fackel-4" }
+            ]
+          }
+        ]
+      },
+      "verbs": { "look": [{ "type": "say", "text": "Der Stein ist dort blank gerieben, so breit wie ein Rücken." }] }
+    },
+    "hotspot-posten-2": {
+      "name": "Leerer Posten",
+      "walkTo": { "x": 2300, "y": 330 },
+      "lookFromAfar": true,
+      "facing": "back",
+      "visibleIf": {
+        "all": [
+          { "not": { "flag": "k2.r05.geloest" } },
+          {
+            "any": [
+              { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-1" },
+              { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-2" },
+              { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-3" },
+              { "flag": "round.r05-wache.at.zweite-wache-am-incendium.fackel-4" }
+            ]
+          }
+        ]
+      },
+      "verbs": { "look": [{ "type": "say", "text": "Der Stein ist dort blank gerieben, so breit wie ein Rücken." }] }
+    },
+    "hotspot-incendium": {
+      "name": "Incendium",
+      "walkTo": { "x": 440, "y": 400 },
+      "lookFromAfar": true,
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Nachts glüht es in den Rissen. Mir ist warm, sogar von hier." }]
+      }
+    },
+    "hotspot-luecke": {
+      "name": "Dunkle Lücke",
+      "walkTo": { "x": 2830, "y": 330 },
+      "lookFromAfar": true,
+      "facing": "left",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Zwischen zwei Fackeln ist es fast dunkel." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Ich habe gehört, was ich hören wollte." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r05.getarnt" },
+                "then": [{ "type": "startCutscene", "cutscene": "r05-wer-da" }],
+                "else": [{ "type": "say", "text": "Dunkel ist nicht dunkel genug. Er kennt hier jeden Schatten." }]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+            "else": [{ "type": "startCutscene", "cutscene": "r05-tinktur" }]
+          }
+        ],
+        "leuchtstein": [{ "type": "say", "text": "Noch mehr Licht? Davon ist hier genug." }],
+        "notizbuch-bruder": [
+          { "type": "say", "text": "„Allein zu sein.“ Solange hier Licht ist, sind sie das nicht." }
+        ],
+        "splitter": [{ "type": "startCutscene", "cutscene": "r05-splitter-eigen" }]
+      }
+    },
+    "hotspot-ausgang": {
+      "name": "Zurück ins Zimmer",
+      "walkTo": { "x": 190, "y": 860 },
+      "lookFromAfar": true,
+      "facing": "left",
+      "verbs": { "look": [{ "type": "say", "text": "Der Weg zurück." }] },
+      "exit": {
+        "room": "halle",
+        "spawn": "start",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s4w6" },
+              { "type": "changeRoom", "room": "halle", "spawn": "start" }
+            ],
+            "else": [{ "type": "say", "text": "Regina wartet dort. Mit leeren Händen will ich nicht zurück." }]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "regina-aurum-zimmerpartnerin",
+      "x": 330,
+      "y": 560,
+      "facing": "right",
+      "visibleIf": { "flag": "zeit.s4w4" },
+      "walkTo": { "x": 440, "y": 700 },
+      "lookFromAfar": true,
+      "verbs": {
+        "look": [{ "type": "say", "text": "Regina. Sie hält die Luft an." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r05.geloest" },
+            "then": [
+              { "type": "say", "text": "Dann gehen wir in den Keller.", "speaker": "regina-aurum-zimmerpartnerin" }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Ich höre nur dich. Und dich höre ich kaum.",
+                "speaker": "regina-aurum-zimmerpartnerin"
+              },
+              { "type": "startCutscene", "cutscene": "r05-angebot" }
+            ]
+          }
+        ]
+      },
+      "give": {
+        "splitter": [{ "type": "startCutscene", "cutscene": "r05-splitter-eigen" }],
+        "notizbuch-bruder": [
+          { "type": "say", "text": "„Allein zu sein.“ Solange hier Licht ist, sind sie das nicht." }
+        ]
+      }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 620,
+      "y": 520,
+      "facing": "right",
+      "walkTo": { "x": 440, "y": 620 },
+      "lookFromAfar": true,
+      "visibleIf": { "flag": "k2.r05.erinnerung" },
+      "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 2380,
+      "y": 520,
+      "facing": "right",
+      "walkTo": { "x": 2830, "y": 520 },
+      "lookFromAfar": true,
+      "visibleIf": { "flag": "k2.r05.reden" },
+      "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
+    },
+    {
+      "character": "wache-am-incendium",
+      "x": 900,
+      "y": 440,
+      "facing": "right",
+      "walkTo": { "x": 470, "y": 560 },
+      "lookFromAfar": true,
+      "visibleIf": { "all": [{ "flag": "zeit.s4w4" }, { "not": { "flag": "k2.r05.geloest" } }] },
+      "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
+    },
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 840,
+      "y": 520,
+      "facing": "left",
+      "walkTo": { "x": 440, "y": 620 },
+      "lookFromAfar": true,
+      "visibleIf": { "flag": "k2.r05.erinnerung" },
+      "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
+    },
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 2580,
+      "y": 520,
+      "facing": "left",
+      "walkTo": { "x": 2830, "y": 520 },
+      "lookFromAfar": true,
+      "visibleIf": { "flag": "k2.r05.reden" },
+      "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
+    },
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 2300,
+      "y": 440,
+      "facing": "left",
+      "walkTo": { "x": 1690, "y": 560 },
+      "lookFromAfar": true,
+      "visibleIf": { "all": [{ "flag": "zeit.s4w4" }, { "not": { "flag": "k2.r05.geloest" } }] },
+      "verbs": { "look": [{ "type": "say", "text": "Ein Umriss mit Speer. Er gähnt." }] }
+    }
+  ]
+}

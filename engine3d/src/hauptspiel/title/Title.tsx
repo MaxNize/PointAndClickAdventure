@@ -8,7 +8,7 @@ import type { SavedOffer, TitleProps } from "../../world/gameExtras.ts";
 import { NAME } from "../brand/Wordmark.tsx";
 import { EdgeScreen } from "../loading/EdgeScreen.tsx";
 import { ChapterCard, Name } from "../loading/Name.tsx";
-import type { Occasion } from "../loading/occasion.ts";
+import { occasionOf, type Occasion, type Occasions } from "../loading/occasion.ts";
 import { AWAY_MS, LEAVE, nextOf, type Stage } from "../loading/pace.ts";
 import { Horizon } from "../menu/horizon/Horizon.tsx";
 import { MenuFoot } from "../menu/Menu.tsx";
@@ -89,11 +89,11 @@ function Words({ now: { phase, text, note }, shown }: { now: TitleView; shown: b
 }
 const styleOf = (progress: number, hurried: boolean) => ({ ...WIDTHS, "--share": progress, "--close": `${hurried ? AWAY_MS : LEAVE.close}ms` }) as CSSProperties;
 
-/** Titel eines Spiels, das mit diesem Anlass lädt */
-export function titleFor(occasion: Occasion): ComponentType<TitleProps> {
-  return function Title({ gate, saved, chosen, sound, load }: TitleProps) {
+/** Titel eines Spiels, das mit diesem Anlass lädt. Ein durchgehendes Spiel nennt einen je Kapitel, es gilt der des Stands. */
+export function titleFor(...occasions: Occasions): ComponentType<TitleProps> {
+  return function Title({ gate, chapter, saved, chosen, sound, load }: TitleProps) {
     const now = useSyncExternalStore(gate.subscribe, () => gate.view), { phase } = now, failed = phase === "failed", active = failed || phase === "ready";
-    const { away, resume } = useResume(gate, saved), resumed = resumes(saved), { room, lit, shown } = lookOf({ phase, stage: useStage(leaves(phase)), resumes: resumed, away });
+    const occasion = occasionOf(occasions, chapter), { away, resume } = useResume(gate, saved), resumed = resumes(saved), { room, lit, shown } = lookOf({ phase, stage: useStage(leaves(phase)), resumes: resumed, away });
     const menu = useMenu({ gate, saved, chosen, active, failed, sound, load, resume });
     if (phase === "gone" && !away) return null;
     return (

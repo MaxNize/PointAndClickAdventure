@@ -4,6 +4,7 @@
 import { openBoard, resetBoard } from "../board/board.ts";
 import { openBook } from "../books/book.ts";
 import { startDialog } from "../dialog/startDialog.ts";
+import { startEpilog } from "../epilogs/epilog.ts";
 import { sayEffect } from "../speech/say.ts";
 import { evalCondition } from "../state/conditions.ts";
 import { startClock, stopClock } from "./clock/clock.ts";
@@ -15,7 +16,9 @@ import { playAnimationEffect } from "./figures/playAnimation.ts";
 import { walkToEffect } from "./figures/walkTo.ts";
 import { pickUp } from "./items/pickUp.ts";
 import { changeRoom } from "./room/changeRoom.ts";
+import { resetRound, startTask, stepRound } from "./round/round.ts";
 import { clearScale, putOn, takeOff } from "./scale/scale.ts";
+import { startTiming } from "../timing/startTiming.ts";
 import type { Blocker, EffectHandlers } from "./types.ts";
 
 /** Wartet `ms` Millisekunden Spielzeit und gibt die übrige Zeit an den nächsten Effekt weiter. */
@@ -61,4 +64,10 @@ export const HANDLERS: EffectHandlers = {
   // Brett (FA-E-68), board/board.ts
   openBoard,
   resetBoard,
+  // Schrittrunde (FA-E-71, FA-E-72)
+  startTask,
+  stepRound,
+  resetRound,
+  startEpilog, // FA-E-79, epilogs/epilog.ts
+  startTiming, // FA-E-63, FA-E-64, timing/startTiming.ts
 };

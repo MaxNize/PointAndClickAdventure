@@ -852,8 +852,8 @@
           "mark": "danach",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [4.2, 1.55, 2.9], "target": [4, 1.2, 4.9], "fov": 36 },
-            { "t": 14, "position": [4.175, 1.507, 3.145], "target": [4, 1.2, 4.9], "fov": 36 }
+            { "t": 0, "position": [5.75, 1.45, 5.3], "target": [3.8, 1.13, 4.5], "fov": 36 },
+            { "t": 14, "position": [5.63, 1.44, 5.25], "target": [3.8, 1.13, 4.5], "fov": 36 }
           ]
         },
         {
@@ -867,7 +867,7 @@
         {
           "mark": "geht",
           "how": "schnitt",
-          "path": [{ "t": 0, "position": [3.3, 1.5, 3], "target": [4.94, 1.35, 4.15], "fov": 28 }]
+          "path": [{ "t": 0, "position": [2.6, 1.5, 5.2], "target": [4.94, 1.33, 4.35], "fov": 28 }]
         }
       ],
       "look": { "exposure": { "mark": "knall", "keys": [[0, 1], [0.1, 0], [2.9, 0], [4.6, 1]] } },
@@ -878,7 +878,7 @@
       "ui": false,
       "marks": { "feuer": { "when": { "flag": "k1.r06.aufgabe" } } },
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [4.4, 1.55, 2.6], "target": [4.5, 1.3, 4.8], "fov": 34 }] },
+        { "how": "schnitt", "path": [{ "t": 0, "position": [1.9, 1.45, 5.4], "target": [4.6, 1.2, 4.45], "fov": 35 }] },
         {
           "mark": "feuer",
           "how": "schnitt",
@@ -913,44 +913,18 @@
       ],
       "plays": [{ "do": "door", "door": "tuer-lehrsaal", "mark": "weg", "open": [[0, 0.3], [2.2, 0.3], [4.2, 0]] }]
     },
-    "r06-uebergekocht": {
-      "on": "cutscene",
-      "ui": false,
-      "shots": [
-        {
-          "how": "schnitt",
-          "path": [
-            { "t": 0, "position": [1.75, 1.6, 4.5], "target": [2.93, 1.2, 2.18], "fov": 36 },
-            { "t": 5, "position": [1.84, 1.585, 4.32], "target": [2.93, 1.2, 2.18], "fov": 36 }
-          ]
-        }
-      ]
-    },
-    "r06-gebraut": {
-      "on": "cutscene",
-      "ui": false,
-      "shots": [
-        {
-          "how": "schnitt",
-          "path": [
-            { "t": 0, "position": [1.75, 1.6, 4.5], "target": [2.93, 1.2, 2.18], "fov": 36 },
-            { "t": 5, "position": [1.84, 1.585, 4.32], "target": [2.93, 1.2, 2.18], "fov": 36 }
-          ]
-        }
-      ]
-    },
     "r06-geheilt": {
       "on": "cutscene",
       "ui": false,
       "marks": { "heil": { "when": { "flag": "k1.r06.geheilt" } } },
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [4.5, 1.6, 2.5], "target": [4.4, 1.2, 4.5], "fov": 36 }] },
+        { "how": "schnitt", "path": [{ "t": 0, "position": [1.9, 1.45, 5.4], "target": [4.6, 1.2, 4.4], "fov": 35 }] },
         {
           "mark": "heil",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [4.3, 1.5, 2.7], "target": [3.85, 1.25, 4.75], "fov": 36 },
-            { "t": 7, "position": [4.255, 1.475, 2.905], "target": [3.85, 1.25, 4.75], "fov": 36 }
+            { "t": 0, "position": [5.6, 1.36, 5.24], "target": [3.6, 1.13, 4.4], "fov": 34 },
+            { "t": 7, "position": [5.48, 1.35, 5.19], "target": [3.6, 1.13, 4.4], "fov": 34 }
           ]
         }
       ],
@@ -961,13 +935,13 @@
       "ui": false,
       "marks": { "heil": { "when": { "flag": "k1.r06.geheilt" } } },
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [4.5, 1.6, 2.5], "target": [4.4, 1.2, 4.5], "fov": 36 }] },
+        { "how": "schnitt", "path": [{ "t": 0, "position": [1.9, 1.45, 5.4], "target": [4.6, 1.2, 4.4], "fov": 35 }] },
         {
           "mark": "heil",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [4.3, 1.5, 2.7], "target": [3.85, 1.25, 4.75], "fov": 36 },
-            { "t": 6, "position": [4.255, 1.475, 2.905], "target": [3.85, 1.25, 4.75], "fov": 36 }
+            { "t": 0, "position": [5.6, 1.36, 5.24], "target": [3.6, 1.13, 4.4], "fov": 34 },
+            { "t": 6, "position": [5.48, 1.35, 5.19], "target": [3.6, 1.13, 4.4], "fov": 34 }
           ]
         }
       ],
@@ -985,22 +959,22 @@
       "shots": [
         {
           "how": "schnitt",
-          "path": [{ "t": 0, "position": [4.255, 1.475, 2.905], "target": [3.85, 1.25, 4.75], "fov": 36 }]
+          "path": [{ "t": 0, "position": [5.48, 1.35, 5.19], "target": [3.6, 1.13, 4.4], "fov": 34 }]
         },
         {
           "mark": "semper",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [4.2, 1.55, 2.9], "target": [4.05, 1.28, 5], "fov": 32 },
-            { "t": 8, "position": [4.2, 1.539, 3.05], "target": [4.05, 1.28, 5], "fov": 32 }
+            { "t": 0, "position": [2.1, 1.5, 5.6], "target": [4.2, 1.25, 4.8], "fov": 32 },
+            { "t": 8, "position": [2.2, 1.49, 5.56], "target": [4.2, 1.25, 4.8], "fov": 32 }
           ]
         },
         {
           "mark": "wo",
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [4.7, 1.75, 2.5], "target": [4.1, 1.05, 4.8], "fov": 40 },
-            { "t": 10, "position": [4.639, 1.679, 2.732], "target": [4.1, 1.05, 4.8], "fov": 40 }
+            { "t": 0, "position": [6.05, 1.52, 5.32], "target": [3.8, 1.1, 4.42], "fov": 38 },
+            { "t": 10, "position": [5.95, 1.5, 5.28], "target": [3.8, 1.1, 4.42], "fov": 38 }
           ]
         },
         {
@@ -1024,37 +998,14 @@
       "look": { "exposure": [[0, 0]] },
       "back": "stay"
     },
-    "raetsel-r06-spiel": {
-      "on": "dialog",
-      "shots": [
-        {
-          "how": "schnitt",
-          "path": [{ "t": 0, "position": [1.75, 1.6, 4.5], "target": [2.93, 1.2, 2.18], "fov": 36 }]
-        }
-      ]
-    },
-    "r06-kessel": {
-      "on": "cutscene",
-      "ui": false,
-      "shots": [
-        {
-          "how": "schnitt",
-          "path": [
-            { "t": 0, "position": [1.75, 1.6, 4.5], "target": [2.93, 1.2, 2.18], "fov": 36 },
-            { "t": 2.6, "position": [1.79, 1.593, 4.42], "target": [2.93, 1.2, 2.18], "fov": 36 }
-          ]
-        }
-      ],
-      "back": 0
-    },
     "r06-untersuchen": {
       "on": "dialog",
       "shots": [
         {
           "how": "schnitt",
           "path": [
-            { "t": 0, "position": [4.5, 1.65, 2.35], "target": [4.6, 1.35, 4.7], "fov": 38 },
-            { "t": 30, "position": [4.48, 1.6, 2.6], "target": [4.6, 1.35, 4.7], "fov": 38 }
+            { "t": 0, "position": [1.9, 1.45, 5.4], "target": [4.6, 1.2, 4.4], "fov": 36 },
+            { "t": 30, "position": [2.08, 1.43, 5.33], "target": [4.6, 1.2, 4.4], "fov": 36 }
           ]
         }
       ]
@@ -1062,13 +1013,13 @@
     "r06-semper": {
       "on": "dialog",
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [4.4, 1.55, 2.6], "target": [4.5, 1.3, 4.8], "fov": 34 }] }
+        { "how": "schnitt", "path": [{ "t": 0, "position": [1.9, 1.45, 5.4], "target": [4.6, 1.2, 4.45], "fov": 35 }] }
       ]
     },
     "r06-semper-jetzt": {
       "on": "dialog",
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [4.4, 1.55, 2.6], "target": [4.5, 1.3, 4.8], "fov": 34 }] }
+        { "how": "schnitt", "path": [{ "t": 0, "position": [1.9, 1.45, 5.4], "target": [4.6, 1.2, 4.45], "fov": 35 }] }
       ]
     },
     "plus-beginn": {
@@ -1118,8 +1069,7 @@
       "marks": {
         "eisen": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 1 } },
         "vita": { "when": { "says": "player", "nth": 1 } },
-        "schluss": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 2 } },
-        "dunkel": { "when": { "flag": "k1.s2.w10-vorbei" } }
+        "schluss": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 2 } }
       },
       "shots": [
         {
@@ -1142,8 +1092,7 @@
           "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1, 4.5], "fov": 36 }]
         }
       ],
-      "look": { "exposure": { "mark": "dunkel", "keys": [[0, 1], [1.4, 0]] } },
-      "back": "stay"
+      "back": 0
     },
     "plus-verliehen": {
       "on": "cutscene",
@@ -1151,8 +1100,7 @@
       "marks": {
         "eisen": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 1 } },
         "vita": { "when": { "says": "player", "nth": 1 } },
-        "schluss": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 2 } },
-        "dunkel": { "when": { "flag": "k1.s2.w10-vorbei" } }
+        "schluss": { "when": { "says": "audacia-ferrum-neue-freundin", "nth": 2 } }
       },
       "shots": [
         {
@@ -1175,16 +1123,20 @@
           "path": [{ "t": 0, "position": [5.5, 1.4, 5.85], "target": [3.5, 1, 4.5], "fov": 36 }]
         }
       ],
-      "look": { "exposure": { "mark": "dunkel", "keys": [[0, 1], [1.4, 0]] } },
-      "back": "stay"
+      "back": 0
     },
     "zeit-s2w14": {
       "on": "cutscene",
       "ui": false,
+      "marks": { "neu": { "when": { "flag": "zeit.s2w14" } } },
       "shots": [
-        { "how": "schnitt", "path": [{ "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.5, 2, 0], "fov": 46 }] }
+        {
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [7.6, 1.6, 3.5], "target": [10.7, 1.35, 1.25], "fov": 36 }]
+        },
+        { "mark": "neu", "how": "schnitt", "path": [{ "t": 0, "position": [5.5, 3.1, 8.6], "target": [5.5, 2, 0], "fov": 46 }] }
       ],
-      "look": { "exposure": [[0, 0]] },
+      "look": { "exposure": [[0, 1], [0.9, 1], [2.2, 0]] },
       "back": "stay"
     },
     "plakettenkunde": {
@@ -1285,6 +1237,12 @@
       "hands": "beide",
       "held": { "flag": "szene.leihzettel.zettel" }
     },
+    "buch-geholt": {
+      "asset": "rezeptbuch",
+      "from": "player",
+      "hands": "beide",
+      "held": { "all": [{ "flag": "k1.s2.buch" }, { "flag": "zeit.s2w10" }] }
+    },
     "splitter-plus": {
       "asset": "splitter",
       "from": "player",
@@ -1292,6 +1250,55 @@
       "hands": "rechts",
       "given": { "flag": "k1.s2.verliehen" },
       "stowed": 2.6
+    }
+  },
+  "timings": {
+    "r03-ruehren": {
+      "view": "kessel-nah", "wide": 15, "sec": 4.5, "exposure": 0.7, "lagMs": 50, "thin": { "kessel-dampf": 0.35 }, "talk": { "position": [2.33, 1.7, 4.15], "target": [2.33, 1.15, 2.5], "fov": 52 },
+      "look": "kettle",
+      "nodes": { "skin": "pivot:kesselhaut", "streaks": "pivot:kesselschlieren", "foam": "part:r03-schaum", "paddleMaterial": "holz" },
+      "rounds": [
+        { "phase": "klang-kessel", "bubbles": ["pivot:kesselblase-1-1", "pivot:kesselblase-1-2"] },
+        { "phase": "klang-kessel", "bubbles": ["pivot:kesselblase-2-1"] },
+        { "phase": "klang-kessel-lang", "bubbles": ["pivot:kesselblase-3-1", "pivot:kesselblase-3-2", "pivot:kesselblase-3-3"] }
+      ],
+      "keys": {
+        "kesselblase-1-1": [[0, -0.09], [0.075, -0.09], [0.25, 0.006, "out"], [0.262, -0.09, "in"], [1, -0.09]],
+        "kesselblase-1-2": [[0, -0.09], [0.325, -0.09], [0.5, 0.006, "out"], [0.512, -0.09, "in"], [1, -0.09]],
+        "kesselblase-2-1": [[0, -0.09], [0.075, -0.09], [0.25, 0.006, "out"], [0.262, -0.09, "in"], [1, -0.09]],
+        "kesselblase-3-1": [[0, -0.09], [0.06, -0.09], [0.2, 0.006, "out"], [0.2096, -0.09, "in"], [1, -0.09]],
+        "kesselblase-3-2": [[0, -0.09], [0.46, -0.09], [0.6, 0.006, "out"], [0.6096, -0.09, "in"], [1, -0.09]],
+        "kesselblase-3-3": [[0, -0.09], [0.66, -0.09], [0.8, 0.006, "out"], [0.8096, -0.09, "in"], [1, -0.09]]
+      }
+    },
+    "r03-rufen": {
+      "view": "kessel-nah", "wide": 15, "sec": 4.5, "exposure": 0.7, "lagMs": 50, "thin": { "kessel-dampf": 0.35 }, "talk": { "position": [2.25, 1.6, 4.15], "target": [2.25, 1.25, 2.6], "fov": 48 },
+      "hide": ["player", "dominae-feroces-klassenclown", "novitas-fumus-trends-in-alchemie"],
+      "quiet": ["klang-kessel", "klang-kessel-lang"],
+      "look": "kettle",
+      "nodes": { "skin": "pivot:kesselhaut", "streaks": "pivot:kesselschlieren", "foam": "part:r03-schaum", "paddleMaterial": "holz" },
+      "stir": { "turnSec": 1.6, "startSec": 0.36, "swapSec": 0.9 },
+      "acts": { "zu-schnell": { "turnSec": 0.7 }, "verkehrt": { "turnSec": -1.6 }, "falscher-loeffel": { "turnSec": 1.6, "tool": "tin" } }
+    },
+    "r06-brauen": {
+      "view": "kessel-brauen",
+      "wide": 20,
+      "sec": 4.5,
+      "exposure": 0.7,
+      "talk": { "position": [1.75, 1.6, 4.5], "target": [2.93, 1.2, 2.18], "fov": 36 },
+      "hide": ["player", "semper-filum-freund-des-verletzten", "cautus-corium-verletzter-schueler"],
+      "quiet": ["klang-kessel", "klang-kessel-lang"],
+      "look": "kettle",
+      "nodes": { "skin": "pivot:kesselhaut", "streaks": "pivot:kesselschlieren", "foam": "part:r03-schaum", "paddleMaterial": "holz" },
+      "brew": {
+        "fires": ["kessel-feuer", "kessel-feuer-2"],
+        "embers": ["pivot:kesselglut", "pivot:kesselglutbett"],
+        "sizes": [0.3, 0.9, 1.3, 1.8, 2.4],
+        "steam": "kessel-dampf",
+        "warn": 0.85,
+        "unseen": ["pivot:kesselsaum"],
+        "drops": { "heiltrank": "stream", "pilze": "mushrooms", "mondtau": "dew", "heilkraut": "sprig" }
+      }
     }
   }
 }

@@ -4,8 +4,8 @@
 import type { Counter } from "../schema/index.ts";
 import type { WorldState } from "./conditions.ts";
 
-/** Diese Flags setzt nur der Kern. `scale.` gehört zur Waage (FA-E-67), `clock.` zur Sanduhr (FA-E-65), `board.` zum Brett (FA-E-68). */
-export const RESERVED_FLAG = /^(?:counter|scale|clock|board)\./;
+/** Diese Flags setzt nur der Kern. `scale.` gehört zur Waage (FA-E-67), `clock.` zur Sanduhr (FA-E-65), `board.` zum Brett (FA-E-68), `round.` zur Schrittrunde (FA-E-71), `timing.` zum Zeitspiel (FA-E-63). */
+export const RESERVED_FLAG = /^(?:counter|scale|clock|board|round|timing)\./;
 
 export const counterFlag = (counter: string, station: number): string => `counter.${counter}.${station}`;
 

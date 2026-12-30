@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { Box3, Vector3 } from "three/webgpu";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
+import type { SolveBoard } from "@engine/core/schema/index.ts";
 import type { StateSnapshot } from "@engine/core/runtime/state.ts";
 import { isVisible } from "@engine/core/state/conditions.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
@@ -45,8 +46,9 @@ test("FA-E-40: Jeder Tipp des Professors nennt die verkehrte Seite, bei den Fund
   assert.equal(said.length, 5);
   assert.deepEqual(PIECES.toSorted(), named.map(other).toSorted());
   assert.deepEqual(nodes.aussehen!.lines.map((l) => l.text), ["Der Bart zeigt nach links.", "Und die Kerbe sitzt rechts."]);
-  const right = JSON.stringify(hotspots["hotspot-werktisch"]!.useItem!.bindeleim);
-  assert.ok(right.includes('{"all":[{"flag":"k1.r01.bart-rechts"},{"flag":"k1.r01.kerbe-links"}]}'));
+  // Das Brett am Werktisch passt zu den Tipps.
+  const { solution, turns } = content.boards.get("schluessel")!.def as SolveBoard, look = worlds.get(ROOM)!.boards.schluessel!;
+  for (const { piece, turn = 0 } of Object.values(solution)) assert.equal((turn + (look.pieces[piece]!.turned ?? 0)) % turns!, 0, piece);
 });
 
 test("FA-E-37: Im Professorenzimmer ist Vita in jedem Gespräch frei zu sehen, vom Professor nur sein Auge im Schlüsselloch", (t) => {

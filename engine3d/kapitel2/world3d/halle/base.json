@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": "halle",
+  "frame": {
+    "position": [320, 0, 200],
+    "rotationY": 0,
+    "height": 6,
+    "outline": [[0, 0], [2800, 0], [2800, 1800], [0, 1800]]
+  },
+  "cameras": {
+    "standard": {
+      "position": [7, 2.3, 12],
+      "target": [7, 1.2, 1],
+      "fov": 34,
+      "follow": { "center": 7, "deadZone": 1, "factor": 1 }
+    }
+  },
+  "passages": {
+    "kellerfluegel": { "how": "blende", "ms": 900 },
+    "zimmer": { "how": "blende", "ms": 900 },
+    "bibliothek": { "how": "blende", "ms": 900 },
+    "lehrgang": { "how": "blende", "ms": 900 }
+  },
+  "assets": [
+    {
+      "id": "halle-statue",
+      "at": [1400, 150],
+      "grey": [
+        { "box": [1.1, 2.9, 1.1], "at": [0, 1.45, 0], "hotspot": "hotspot-statue", "color": "#c79a34" },
+        { "box": [0.5, 0.1, 0.3], "at": [0.2, 0.05, 0.75], "color": "#d8b64a", "part": "halle-blumen" }
+      ]
+    },
+    {
+      "id": "halle-flugblatt",
+      "at": [1720, 14],
+      "elevation": 1.35,
+      "grey": [{ "box": [0.3, 0.42, 0.03], "at": [0, 0.21, 0], "hotspot": "hotspot-flugblatt", "color": "#e8dcc0" }]
+    },
+    {
+      "id": "halle-bueste",
+      "at": [2050, 130],
+      "grey": [
+        { "box": [0.6, 1.5, 0.6], "at": [0, 0.75, 0], "hotspot": "hotspot-bueste", "color": "#9a958c" },
+        { "box": [0.26, 0.34, 0.18], "at": [0, 1.67, 0], "part": "halle-bueste-gerade", "color": "#d8d2c4" },
+        {
+          "box": [0.26, 0.34, 0.18],
+          "at": [0.05, 1.67, 0.04],
+          "turn": 55,
+          "part": "halle-bueste-schief",
+          "color": "#d8d2c4"
+        }
+      ]
+    },
+    {
+      "id": "halle-hahn",
+      "at": [640, 30],
+      "elevation": 0.9,
+      "grey": [
+        { "box": [0.3, 0.3, 0.25], "at": [0, 0.15, 0], "hotspot": "hotspot-hahn", "color": "#8a8f94" },
+        { "box": [0.04, 0.5, 0.04], "at": [0, -0.4, 0.14], "color": "#9cc4e0", "part": "halle-hahn-tropft" }
+      ]
+    },
+    {
+      "id": "halle-eimer",
+      "at": [1130, 110],
+      "grey": [
+        {
+          "box": [0.36, 0.42, 0.36],
+          "at": [0, 0.21, 0],
+          "hotspot": "hotspot-eimer",
+          "color": "#4d5a63",
+          "part": "halle-eimer-steht"
+        },
+        {
+          "box": [0.55, 0.36, 0.36],
+          "at": [0.1, 0.18, 0.1],
+          "turn": 20,
+          "hotspot": "hotspot-eimer",
+          "color": "#4d5a63",
+          "part": "halle-eimer-liegt"
+        },
+        { "box": [1.1, 0.02, 0.7], "at": [0.4, 0.01, 0.4], "color": "#5b7688", "part": "halle-eimer-liegt" }
+      ]
+    },
+    {
+      "id": "halle-posttisch",
+      "at": [2690, 620],
+      "grey": [{ "box": [0.7, 0.8, 1.6], "at": [0, 0.4, 0], "hotspot": "hotspot-posttisch", "color": "#6d5138" }]
+    },
+    {
+      "id": "halle-kellertuer",
+      "at": [60, 520],
+      "grey": [
+        { "box": [0.12, 2.3, 1.1], "at": [0, 1.15, 0], "hotspot": "hotspot-kellertuer", "color": "#3f3530" },
+        { "box": [0.06, 2.2, 0.08], "at": [0.08, 1.1, 0.56], "color": "#0c0a0e", "part": "halle-spalt" }
+      ]
+    },
+    {
+      "id": "halle-treppe",
+      "at": [2740, 1250],
+      "grey": [{ "box": [0.12, 2.6, 1.8], "at": [0, 1.3, 0], "hotspot": "hotspot-treppe", "color": "#6a5b4c" }]
+    },
+    {
+      "id": "halle-tinte",
+      "at": [1330, 800],
+      "grey": [{ "box": [1.0, 0.02, 0.6], "at": [0, 0.01, 0], "color": "#1d2440", "part": "halle-tinte" }]
+    }
+  ],
+  "hotspots": {
+    "hotspot-statue": { "node": "hotspot:hotspot-statue" },
+    "hotspot-flugblatt": { "node": "hotspot:hotspot-flugblatt" },
+    "hotspot-bueste": { "node": "hotspot:hotspot-bueste" },
+    "hotspot-hahn": { "node": "hotspot:hotspot-hahn" },
+    "hotspot-eimer": { "node": "hotspot:hotspot-eimer" },
+    "hotspot-posttisch": { "node": "hotspot:hotspot-posttisch" },
+    "hotspot-kellertuer": { "node": "hotspot:hotspot-kellertuer" },
+    "hotspot-treppe": { "node": "hotspot:hotspot-treppe" }
+  }
+}

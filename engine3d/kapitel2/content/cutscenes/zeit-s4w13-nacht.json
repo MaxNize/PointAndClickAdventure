@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s4w13-nacht",
+  "steps": [
+    { "type": "say", "text": "Woche 13, nachts" },
+    { "type": "setFlag", "flag": "tag.abend" },
+    { "type": "setFlag", "flag": "k2.w13.nacht" }
+  ]
+}

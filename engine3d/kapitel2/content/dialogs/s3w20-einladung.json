@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-einladung",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "ordo-cera-kommunikator",
+          "text": "Die Gründerfamilie möchte dich kennenlernen. Sie möchte das selten."
+        }
+      ],
+      "options": [
+        { "id": "warum", "text": "Warum mich?", "next": "warum" },
+        { "id": "bleiben", "text": "Und wenn ich lieber hierbleibe?", "next": "bleiben" }
+      ]
+    },
+    "warum": {
+      "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Das fragen sich dort alle. Mit Vorfreude." }]
+    },
+    "bleiben": { "lines": [{ "speaker": "ordo-cera-kommunikator", "text": "Das hat noch niemand ausprobiert." }] }
+  }
+}

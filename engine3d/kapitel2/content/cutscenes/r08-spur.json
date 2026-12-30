@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-spur",
+  "steps": [
+    { "type": "say", "text": "Vier standen auf meiner Liste. Einer weint. Und Bett drei?" },
+    { "type": "setFlag", "flag": "k2.r08.name" },
+    { "type": "setFlag", "flag": "k2.r08.geloest" }
+  ]
+}

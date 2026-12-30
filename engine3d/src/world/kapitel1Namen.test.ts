@@ -6,22 +6,22 @@ import { displayName } from "@engine/core/interaction/displayName.ts";
 import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import type { Effect } from "@engine/core/schema/index.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
-import { GAMES } from "../../tools/lib/games.mjs";
+import { gameNamed, GAMES, stackOf } from "../../tools/lib/games.mjs";
 import { bindSpeech3D } from "../ui/bindSpeech3D.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import { loadGame } from "./loadGame.ts";
 
-const games = Object.entries(GAMES).map(([id, dirs]) => ({ id, folder: dirs.world, ...loadGame(dirs) })), { content } = games.find((g) => g.id === "kapitel1")!;
-/** Angaben einer Figur: die des Spiels gehen vor, sonst der gemeinsame Vorrat (stock.ts). */
-const acquaintanceOf = (folder: string, id: string): { known?: unknown } | undefined => {
-  const file = [`${ROOT}${folder}/figuren/${id}.json`, `${ROOT}world3d/figuren/${id}.json`].find((f) => existsSync(f));
+const games = Object.entries(GAMES).map(([id, dirs]) => ({ id, folders: stackOf(gameNamed(id)).map((g) => g.world).reverse(), ...loadGame(dirs) })), { content } = games.find((g) => g.id === "kapitel1")!;
+/** Angaben einer Figur: die des Spiels gehen vor, dann die der Spiele darunter, sonst der gemeinsame Vorrat (stock.ts). */
+const acquaintanceOf = (folders: string[], id: string): { known?: unknown } | undefined => {
+  const file = [...folders, "world3d"].map((folder) => `${ROOT}${folder}/figuren/${id}.json`).find((f) => existsSync(f));
   return file === undefined ? undefined : (JSON.parse(readFileSync(file, "utf8")) as { acquaintance?: { known?: unknown } }).acquaintance;
 };
 
 test("FA-E-48: `until` und `known` nennen dasselbe Flag, in jedem Spiel", () => {
-  const strangers = games.flatMap(({ id, folder, content: { characters } }) => [...characters].flatMap(([who, { def }]) => (def.unknown ? [{ who: `${id}: ${who}`, until: def.unknown.until, known: acquaintanceOf(folder, who)?.known }] : [])));
+  const strangers = games.flatMap(({ id, folders, content: { characters } }) => [...characters].flatMap(([who, { def }]) => (def.unknown ? [{ who: `${id}: ${who}`, until: def.unknown.until, known: acquaintanceOf(folders, who)?.known }] : [])));
   assert.deepEqual(strangers.filter(({ until, known }) => JSON.stringify(until) !== JSON.stringify(known)), []);
-  assert.deepEqual(strangers.map(({ who }) => who).sort(), ["audacia-ferrum-neue-freundin", "cautus-corium-verletzter-schueler", "dominae-feroces-klassenclown", "fabula-membrana-bibliothekarin", "fides-stannum-neuer-freund", "fortuna-cuprum-schueler-mit-schulden", "gloria-vitrum-ehrgeiziger-mitschueler", "honor-plumbum-mitschueler", "iuvare-sal-professor-alchemie", "legere-aes-plakettenkunde", "memoria-pulvis-geschichte-der-alchemie", "novitas-fumus-trends-in-alchemie", "ordo-cera-kommunikator", "patiens-charta-schueler-ohne-post", "placere-mel-schleimer", "plus-argentum-schulbully", "salus-herba-schueler-mit-kranker-mutter", "sanare-spina-heilkunde-professorin", "semper-filum-freund-des-verletzten", "venia-argilla-armes-maedchen"].map((who) => `kapitel1: ${who}`));
+  assert.deepEqual(strangers.map(({ who }) => who).sort(), ["kapitel1", "kapitel2", "kapitel3"].flatMap((id) => ["audacia-ferrum-neue-freundin", "cautus-corium-verletzter-schueler", "dominae-feroces-klassenclown", "fabula-membrana-bibliothekarin", "fides-stannum-neuer-freund", "fortuna-cuprum-schueler-mit-schulden", "gloria-vitrum-ehrgeiziger-mitschueler", "honor-plumbum-mitschueler", "iuvare-sal-professor-alchemie", "legere-aes-plakettenkunde", "memoria-pulvis-geschichte-der-alchemie", "novitas-fumus-trends-in-alchemie", "ordo-cera-kommunikator", "patiens-charta-schueler-ohne-post", "placere-mel-schleimer", "plus-argentum-schulbully", "salus-herba-schueler-mit-kranker-mutter", "sanare-spina-heilkunde-professorin", "semper-filum-freund-des-verletzten", "venia-argilla-armes-maedchen"].map((who) => `${id}: ${who}`)).concat("kapitel2: redire-cinis-der-kranke", "kapitel3: redire-cinis-der-kranke", "kapitel3: assentior-atramentum").sort());
 });
 
 /** Nur, was die Sprechblase beim Zeigen und Messen anfasst */

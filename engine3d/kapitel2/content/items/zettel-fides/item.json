@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "zettel-fides",
+  "name": "Zettel",
+  "description": "Klein gefaltet und ganz weich. Er hatte ihn lange in der Hand.",
+  "type": "quest",
+  "maxCount": 1,
+  "book": "zettel-fides"
+}

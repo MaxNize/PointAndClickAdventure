@@ -1,0 +1,1369 @@
+{
+  "schemaVersion": 1,
+  "id": "krankenfluegel",
+  "name": "Krankenflügel",
+  "walkable": {
+    "outer": [
+      [160, 430],
+      [1740, 430],
+      [1740, 1280],
+      [160, 1280]
+    ]
+  },
+  "depth": { "far": { "y": 430, "scale": 1 }, "near": { "y": 1280, "scale": 1 } },
+  "spawns": { "start": { "x": 1700, "y": 1000, "facing": "left" } },
+  "parts": {
+    "lampe-tisch": {
+      "visibleIf": { "all": [{ "not": { "flag": "k2.w4.runde" } }, { "not": { "flag": "k2.r03.lampe" } }] }
+    },
+    "lampe-rand": { "visibleIf": { "flag": "k2.r03.lampe" } },
+    "lampe-runde": { "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] } },
+    "mappe-1": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }, { "not": { "flag": "k2.r03.mappe-1" } }]
+      }
+    },
+    "mappe-3": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }, { "not": { "flag": "k2.r03.mappe-3" } }]
+      }
+    },
+    "mappe-4": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }, { "not": { "flag": "k2.r03.mappe-4" } }]
+      }
+    },
+    "mappe-6": {
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.r03.vorbei" } }, { "not": { "flag": "k2.r03.mappe-6" } }]
+      }
+    },
+    "mappe-gewaehlt": { "visibleIf": { "all": [{ "flag": "k2.r03.mappe" }, { "not": { "flag": "k2.r03.lack" } }] } },
+    "mappe-klebrig": { "visibleIf": { "flag": "zeit.s4w11" } },
+    "r08-dinge": { "visibleIf": { "flag": "zeit.s4w11" } },
+    "suppe-tag": { "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.w4.nacht" } }] } }
+  },
+  "hotspots": {
+    "hotspot-ecke": {
+      "name": "Dunkle Ecke",
+      "walkTo": { "x": 180, "y": 880 },
+      "facing": "left",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+            "then": [{ "type": "say", "text": "Bis hierher reicht die Lampe nicht. Ein Blick von ihr schon." }],
+            "else": [{ "type": "say", "text": "Selbst am Tag ist es hier dunkel." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "zeit.s3w4" } },
+            "then": [{ "type": "say", "text": "Nur eine Ecke." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r02.gehoert" },
+                "then": [{ "type": "say", "text": "Ich habe genug gehört." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "not": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] } },
+                    "then": [{ "type": "say", "text": "Am Tag ist hier nichts zu hören." }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r02.schatten" },
+                        "then": [
+                          { "type": "setFlag", "flag": "k2.r02.lauscht" },
+                          { "type": "openBoard", "board": "r02-lauschen" },
+                          { "type": "clearFlag", "flag": "k2.r02.lauscht" }
+                        ],
+                        "else": [
+                          { "type": "startDialog", "dialog": "r02-ecke" },
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k2.r02.splitter" },
+                            "then": [{ "type": "startCutscene", "cutscene": "r02-splitter-wissen" }],
+                            "else": [
+                              {
+                                "type": "if",
+                                "cond": { "flag": "k2.r02.schatten" },
+                                "then": [
+                                  { "type": "startCutscene", "cutscene": "r02-tinktur" },
+                                  { "type": "openBoard", "board": "r02-lauschen" },
+                                  { "type": "clearFlag", "flag": "k2.r02.lauscht" }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "schattentinktur": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [{ "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] }, { "flag": "k2.r02.schatten" }]
+            },
+            "then": [
+              { "type": "setFlag", "flag": "k2.r02.lauscht" },
+              { "type": "openBoard", "board": "r02-lauschen" },
+              { "type": "clearFlag", "flag": "k2.r02.lauscht" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "r02-tinktur" },
+                  { "type": "openBoard", "board": "r02-lauschen" },
+                  { "type": "clearFlag", "flag": "k2.r02.lauscht" }
+                ],
+                "else": [{ "type": "say", "text": "Hier darf mich jeder sehen." }]
+              }
+            ]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [
+                { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+                { "not": { "flag": "k2.r02.gehoert" } }
+              ]
+            },
+            "then": [{ "type": "startCutscene", "cutscene": "r02-splitter-wissen" }],
+            "else": [{ "type": "say", "text": "Hier brauche ich ihn nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-ecke-hell": {
+      "name": "Ecke am Schreibtisch",
+      "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+      "walkTo": { "x": 1700, "y": 600 },
+      "facing": "right",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Hier kommt sie gleich wieder vorbei." }],
+        "use": [{ "type": "say", "text": "Hier kommt sie gleich wieder vorbei." }]
+      },
+      "useItem": { "schattentinktur": [{ "type": "say", "text": "Zu hell. Hier bröckelt sie nur." }] }
+    },
+    "hotspot-schreibtisch": {
+      "name": "Schreibtisch",
+      "walkTo": { "x": 1720, "y": 760 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [{ "type": "say", "text": "Eine einzige Mappe. Sie wohnt jetzt hier." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+                "then": [{ "type": "say", "text": "Vier Mappen. Darauf nur Nummern: eins, drei, vier, sechs." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r03.vorbei" },
+                    "then": [{ "type": "say", "text": "Ein leerer Tisch. Fast." }],
+                    "else": [{ "type": "say", "text": "Akten, Tee, noch ein Tee. Beide kalt." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "take": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+            "then": [{ "type": "say", "text": "Unter meinem Mantel sucht er zuerst." }],
+            "else": [{ "type": "say", "text": "Das geht mich nichts an." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r03.sanare-weg" },
+                "then": [
+                  { "type": "startDialog", "dialog": "r03-mappen" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r03.splitter" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r03-splitter-wissen" }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r03.griff" },
+                        "then": [
+                          { "type": "clearFlag", "flag": "k2.r03.griff" },
+                          { "type": "say", "text": "Die hier. Sie bleibt auf dem Tisch, etwas abseits." },
+                          { "type": "startCutscene", "cutscene": "r03-handlung" }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "else": [
+                  { "type": "say", "text": "Sanare Spina sitzt davor. Mit beiden Ellbogen." },
+                  {
+                    "type": "if",
+                    "cond": { "hasItem": "splitter" },
+                    "then": [
+                      { "type": "startDialog", "dialog": "r03-mappen" },
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r03.splitter" },
+                        "then": [{ "type": "startCutscene", "cutscene": "r03-splitter-wissen" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k2.r03.griff" },
+                            "then": [
+                              { "type": "clearFlag", "flag": "k2.r03.griff" },
+                              { "type": "say", "text": "Die hier. Sie bleibt auf dem Tisch, etwas abseits." },
+                              { "type": "startCutscene", "cutscene": "r03-handlung" }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "k2.r03.lack" }, { "not": { "flag": "k2.r03.akte" } }] },
+                "then": [
+                  { "type": "say", "text": "Hier liegt sie, und ich sehe sie nicht. Klärwasser löst den Lack." }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "all": [
+                        { "flag": "zeit.s3w4" },
+                        { "flag": "k2.r02.geloest" },
+                        { "not": { "flag": "k2.r03.begonnen" } }
+                      ]
+                    },
+                    "then": [{ "type": "startCutscene", "cutscene": "r03-beginn" }],
+                    "else": [{ "type": "say", "text": "Das geht mich nichts an." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "useItem": {
+        "tarnlack": [
+          {
+            "type": "if",
+            "cond": { "not": { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] } },
+            "then": [{ "type": "say", "text": "Das darf man ruhig sehen." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.r03.mappe" },
+                "then": [{ "type": "startCutscene", "cutscene": "r03-lack" }],
+                "else": [{ "type": "say", "text": "Welche? Wenn alle fehlen, fehlt zu viel." }]
+              }
+            ]
+          }
+        ],
+        "klaerwasser": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [{ "flag": "k2.r03.lack" }, { "flag": "k2.r03.vorbei" }, { "not": { "flag": "k2.r03.akte" } }]
+            },
+            "then": [
+              { "type": "removeItem", "item": "klaerwasser" },
+              { "type": "setFlag", "flag": "k2.r03.akte" },
+              { "type": "say", "text": "Da ist sie wieder. Ein bisschen klebrig." },
+              { "type": "addItem", "item": "krankenakte" }
+            ],
+            "else": [{ "type": "say", "text": "Hier gehört alles zusammen." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "r03-splitter-wissen" }],
+            "else": [{ "type": "say", "text": "Hier brauche ich ihn nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-lampe": {
+      "name": "Lampe",
+      "visibleIf": { "not": { "flag": "k2.w4.runde" } },
+      "walkTo": { "x": 1720, "y": 820 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+            "then": [
+              { "type": "say", "text": "Die Lampe steht direkt neben den Mappen. Jede wirft einen langen Schatten." }
+            ],
+            "else": [{ "type": "say", "text": "Eine kleine Öllampe. Der Griff ist blank vom Tragen." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "not": { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] } },
+            "then": [{ "type": "say", "text": "Die bleibt, wo sie ist." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k2.r03.sanare-weg" } },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Finger WEG von meiner Lampe, Schatz.",
+                    "speaker": "sanare-spina-heilkunde-professorin"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r03.lampe" },
+                    "then": [{ "type": "say", "text": "Weiter weg fällt es auf." }],
+                    "else": [
+                      { "type": "say", "text": "Ein Stück zur Seite. Jetzt liegt der Tisch im Dunkeln." },
+                      { "type": "setFlag", "flag": "k2.r03.lampe" },
+                      { "type": "startCutscene", "cutscene": "r03-handlung" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-lampe-runde": {
+      "name": "Lampe",
+      "walkTo": { "x": 1340, "y": 560 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Kreis reicht drei Schritte weit. In den Ecken hört er auf." }]
+      },
+      "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] }
+    },
+    "hotspot-bett-1": {
+      "name": "Bett 1",
+      "walkTo": { "x": 260, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [{ "type": "say", "text": "Glatt gezogen. Der Löffel liegt noch auf dem Nachttisch." }],
+            "else": [{ "type": "say", "text": "Er streicht die Decke glatt, immer dieselbe Stelle." }]
+          }
+        ]
+      },
+      "useItem": {
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett eins, drei und vier sind leer. Bett sechs: der Strich. Er ist noch da." }
+            ],
+            "else": [{ "type": "say", "text": "Hinter jeder Nummer steht ein Name. Hinter fast jeder." }]
+          }
+        ]
+      }
+    },
+    "hotspot-bett-2": {
+      "name": "Bett 2",
+      "walkTo": { "x": 470, "y": 520 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Frisch bezogen. Hier liegt heute keiner." }] },
+      "useItem": {
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett eins, drei und vier sind leer. Bett sechs: der Strich. Er ist noch da." }
+            ],
+            "else": [{ "type": "say", "text": "Hinter jeder Nummer steht ein Name. Hinter fast jeder." }]
+          }
+        ]
+      }
+    },
+    "hotspot-bett-3": {
+      "name": "Bett 3",
+      "walkTo": { "x": 860, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [{ "type": "say", "text": "Bett drei. Das Lesezeichen steckt noch zwischen Matratze und Wand." }],
+            "else": [{ "type": "say", "text": "Das Buch liegt offen auf ihrer Decke." }]
+          }
+        ]
+      },
+      "useItem": {
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett eins, drei und vier sind leer. Bett sechs: der Strich. Er ist noch da." }
+            ],
+            "else": [{ "type": "say", "text": "Hinter jeder Nummer steht ein Name. Hinter fast jeder." }]
+          }
+        ]
+      }
+    },
+    "hotspot-bett-4": {
+      "name": "Bett 4",
+      "walkTo": { "x": 1160, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett vier. Am Rahmen hat jemand angefangen, seinen Namen zu ritzen: „Can“." }
+            ],
+            "else": [{ "type": "say", "text": "Die Decke hat er noch nicht ganz hochgezogen." }]
+          }
+        ]
+      },
+      "useItem": {
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett eins, drei und vier sind leer. Bett sechs: der Strich. Er ist noch da." }
+            ],
+            "else": [{ "type": "say", "text": "Hinter jeder Nummer steht ein Name. Hinter fast jeder." }]
+          }
+        ]
+      }
+    },
+    "hotspot-bett-5": {
+      "name": "Bett 5",
+      "walkTo": { "x": 1370, "y": 520 },
+      "facing": "back",
+      "verbs": { "look": [{ "type": "say", "text": "Frisch bezogen. Hier liegt heute keiner." }] },
+      "useItem": {
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett eins, drei und vier sind leer. Bett sechs: der Strich. Er ist noch da." }
+            ],
+            "else": [{ "type": "say", "text": "Hinter jeder Nummer steht ein Name. Hinter fast jeder." }]
+          }
+        ]
+      }
+    },
+    "hotspot-bett-6": {
+      "name": "Bett 6",
+      "walkTo": { "x": 1580, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [{ "type": "say", "text": "Er sitzt auf der Bettkante und sieht zur Tür." }],
+            "else": [{ "type": "say", "text": "Die Decke ist glatt. Er sitzt nur darauf." }]
+          }
+        ]
+      },
+      "useItem": {
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett eins, drei und vier sind leer. Bett sechs: der Strich. Er ist noch da." }
+            ],
+            "else": [{ "type": "say", "text": "Hinter jeder Nummer steht ein Name. Hinter fast jeder." }]
+          }
+        ]
+      }
+    },
+    "hotspot-regal": {
+      "name": "Regal",
+      "walkTo": { "x": 620, "y": 480 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.w4.regal" },
+            "then": [{ "type": "say", "text": "„Gegen Schwermut“ steht unter der leeren Reihe." }],
+            "else": [
+              { "type": "setFlag", "flag": "k2.w4.regal" },
+              {
+                "type": "say",
+                "text": "Fläschchen nach Größe geordnet. „Gegen Husten.“ „Gegen Fieber.“ Eine Reihe ist leer."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-fenster": {
+      "name": "Fenster",
+      "walkTo": { "x": 920, "y": 480 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [{ "type": "say", "text": "Jemand hat die Vorhänge zugezogen. Sanare Spina, dem Knoten nach." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+                "then": [{ "type": "say", "text": "Draußen glimmt es. Hier drinnen nur die Lampe." }],
+                "else": [{ "type": "say", "text": "Man sieht das Incendium von jedem Bett aus." }]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-plakette": {
+      "name": "Plakette",
+      "walkTo": { "x": 1480, "y": 590 },
+      "facing": "right",
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r08.plakette" }, { "flag": "k2.r08.geloest" }] },
+            "then": [{ "type": "say", "text": "„Redire Cinis.“ Zurückkommen, und Asche." }],
+            "else": [{ "type": "say", "text": "Angelaufen. Darunter sind Buchstaben, mehr sehe ich nicht." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r08.plakette" }, { "flag": "k2.r08.geloest" }] },
+            "then": [{ "type": "say", "text": "Redire. Zurückkommen." }],
+            "else": [{ "type": "say", "text": "Mit dem Ärmel geht es nicht ab." }]
+          }
+        ]
+      },
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "useItem": {
+        "klaerwasser": [{ "type": "startCutscene", "cutscene": "r08-plakette" }],
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett eins, drei und vier sind leer. Bett sechs: der Strich. Er ist noch da." }
+            ],
+            "else": [{ "type": "say", "text": "Hinter jeder Nummer steht ein Name. Hinter fast jeder." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k2.r08.geloest" } },
+            "then": [{ "type": "startCutscene", "cutscene": "r08-splitter-wissen" }],
+            "else": [{ "type": "say", "text": "Hier brauche ich ihn nicht." }]
+          }
+        ]
+      }
+    },
+    "hotspot-pferde": {
+      "name": "Zwei Holzpferde",
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "walkTo": { "x": 1180, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Zwei Holzpferde, genau gleich. Das eine ist abgegriffen, das andere wie neu." }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r08.pferde" }, { "flag": "k2.r08.geloest" }] },
+            "then": [{ "type": "say", "text": "Zweimal muss ich ihm das nicht zeigen." }],
+            "else": [
+              { "type": "say", "text": "Seine Hand zuckt. Dann wandert sein Blick zur Tür." },
+              { "type": "setFlag", "flag": "k2.r08.pferde" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k2.r08.regung" } },
+                "then": [
+                  { "type": "setFlag", "flag": "k2.r08.regung" },
+                  { "type": "say", "text": "Zucken kann jeder Körper. Das beweist noch nichts." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-schuh": {
+      "name": "Kleiner Schuh",
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "walkTo": { "x": 1180, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein einzelner Schuh. Ihm wäre er viel zu klein." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r08.schuh" }, { "flag": "k2.r08.geloest" }] },
+            "then": [{ "type": "say", "text": "Zweimal muss ich ihm das nicht zeigen." }],
+            "else": [
+              { "type": "say", "text": "Seine Hand zuckt. Sein Atem stockt." },
+              { "type": "setFlag", "flag": "k2.r08.schuh" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k2.r08.regung" } },
+                "then": [
+                  { "type": "setFlag", "flag": "k2.r08.regung" },
+                  { "type": "say", "text": "Zucken kann jeder Körper. Das beweist noch nichts." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-brief": {
+      "name": "Brief",
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "walkTo": { "x": 1180, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Brief, nie geöffnet. Der Rand ist weich vom Anfassen." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r08.brief" }, { "flag": "k2.r08.geloest" }] },
+            "then": [{ "type": "say", "text": "Zweimal muss ich ihm das nicht zeigen." }],
+            "else": [
+              { "type": "say", "text": "Sein Atem stockt. Dann wandert sein Blick zur Tür." },
+              { "type": "setFlag", "flag": "k2.r08.brief" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k2.r08.regung" } },
+                "then": [
+                  { "type": "setFlag", "flag": "k2.r08.regung" },
+                  { "type": "say", "text": "Zucken kann jeder Körper. Das beweist noch nichts." }
+                ]
+              }
+            ]
+          }
+        ],
+        "open": [{ "type": "say", "text": "Er hat ihn nicht geöffnet. Dann mache ich es auch nicht." }]
+      }
+    },
+    "hotspot-gebetbuch": {
+      "name": "Gebetbuch",
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "walkTo": { "x": 1180, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ein Gebetbuch. Jede Seite hat ein Eselsohr." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r08.gebetbuch" }, { "flag": "k2.r08.geloest" }] },
+            "then": [{ "type": "say", "text": "Zweimal muss ich ihm das nicht zeigen." }],
+            "else": [
+              { "type": "say", "text": "Er sieht das Buch an. Nichts regt sich." },
+              { "type": "setFlag", "flag": "k2.r08.gebetbuch" }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-robe": {
+      "name": "Abschlussrobe",
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "walkTo": { "x": 1580, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Eine Abschlussrobe. Der Heftfaden ist noch drin." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r08.robe" }, { "flag": "k2.r08.geloest" }] },
+            "then": [{ "type": "say", "text": "Zweimal muss ich ihm das nicht zeigen." }],
+            "else": [
+              { "type": "say", "text": "Seine Hand zuckt. Mehr nicht." },
+              { "type": "setFlag", "flag": "k2.r08.robe" },
+              {
+                "type": "if",
+                "cond": { "not": { "flag": "k2.r08.regung" } },
+                "then": [
+                  { "type": "setFlag", "flag": "k2.r08.regung" },
+                  { "type": "say", "text": "Zucken kann jeder Körper. Das beweist noch nichts." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-suppe": {
+      "name": "Teller Suppe",
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "walkTo": { "x": 1580, "y": 520 },
+      "facing": "back",
+      "verbs": {
+        "look": [{ "type": "say", "text": "Rüben. Noch warm." }],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r08.suppe" }, { "flag": "k2.r08.geloest" }] },
+            "then": [{ "type": "say", "text": "Zweimal muss ich ihm das nicht zeigen." }],
+            "else": [
+              { "type": "say", "text": "Er isst einen Löffel. Dann noch einen." },
+              { "type": "setFlag", "flag": "k2.r08.suppe" }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-tuer": {
+      "name": "Tür zur Treppe",
+      "walkTo": { "x": 1840, "y": 1130 },
+      "facing": "right",
+      "verbs": { "look": [{ "type": "say", "text": "Die Tür zur Treppe." }] },
+      "exit": {
+        "room": "zimmer",
+        "spawn": "von-korridor",
+        "if": { "not": { "flag": "kapitel2.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.r03.geloest" }] },
+            "then": [
+              { "type": "startCutscene", "cutscene": "zeit-s3w17" },
+              { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "zeit.s4w11" }, { "flag": "k2.r08.geloest" }] },
+                "then": [
+                  { "type": "startCutscene", "cutscene": "zeit-s4w13" },
+                  { "type": "changeRoom", "room": "lehrgang", "spawn": "von-treppe" }
+                ],
+                "else": [{ "type": "startCutscene", "cutscene": "krankenfluegel-tuer" }]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "sanare-spina-heilkunde-professorin",
+      "x": 1730,
+      "y": 960,
+      "facing": "right",
+      "walkTo": { "x": 1610, "y": 1000 },
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s3w4" },
+          { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+          { "not": { "flag": "k2.r03.sanare-weg" } }
+        ]
+      },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Dorn und Seife. Sie hat Ringe unter den Augen und eine Schürze ohne Fleck." }
+        ],
+        "talk": [
+          { "type": "startDialog", "dialog": "r03-sanare" },
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r03.sanare-weg" },
+            "then": [{ "type": "startCutscene", "cutscene": "r03-handlung" }]
+          }
+        ]
+      }
+    },
+    {
+      "character": "sanare-spina-heilkunde-professorin",
+      "x": 1220,
+      "y": 500,
+      "facing": "left",
+      "walkTo": { "x": 1220, "y": 620 },
+      "visibleIf": {
+        "all": [
+          { "flag": "zeit.s3w4" },
+          { "any": [{ "not": { "flag": "k2.r03.begonnen" } }, { "flag": "k2.r03.vorbei" }] }
+        ]
+      },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Dorn und Seife. Sie hat Ringe unter den Augen und eine Schürze ohne Fleck." }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+            "then": [
+              {
+                "type": "say",
+                "text": "SCHLAFEN, Liebes. Oder leise sein.",
+                "speaker": "sanare-spina-heilkunde-professorin"
+              }
+            ],
+            "else": [
+              {
+                "type": "say",
+                "text": "Hast du dir die Hände gewaschen? WARUM nicht?",
+                "speaker": "sanare-spina-heilkunde-professorin"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "character": "sanare-spina-heilkunde-professorin",
+      "x": 960,
+      "y": 460,
+      "facing": "right",
+      "walkTo": { "x": 960, "y": 580 },
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "verbs": {
+        "look": [
+          { "type": "say", "text": "Dorn und Seife. Sie hat Ringe unter den Augen und eine Schürze ohne Fleck." }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r08.geloest" },
+            "then": [{ "type": "say", "text": "Leise. Er isst.", "speaker": "sanare-spina-heilkunde-professorin" }],
+            "else": [{ "type": "startDialog", "dialog": "r08-sanare" }]
+          }
+        ]
+      }
+    },
+    {
+      "character": "cognitio-gutta-professor",
+      "x": 1560,
+      "y": 560,
+      "facing": "left",
+      "walkTo": { "x": 1460, "y": 660 },
+      "visibleIf": { "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.w4.gutta-weg" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Kupfer und Tinte. Er steht so, dass er alle Betten sieht." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "hasItem": "krankenakte" },
+            "then": [{ "type": "startCutscene", "cutscene": "r03-abgabe" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "k2.r03.vorbei" }, { "not": { "flag": "k2.r03.geloest" } }] },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Eine brauche ich noch. Die von Fabula Membrana.",
+                    "speaker": "cognitio-gutta-professor"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "all": [{ "flag": "k2.r02.geloest" }, { "not": { "flag": "k2.r03.geloest" } }] },
+                    "then": [{ "type": "startCutscene", "cutscene": "r03-beginn" }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "all": [{ "flag": "k2.r02.gehoert" }, { "not": { "flag": "k2.r02.geloest" } }] },
+                        "then": [{ "type": "startCutscene", "cutscene": "r02-abgabe" }],
+                        "else": [
+                          {
+                            "type": "say",
+                            "text": "Leise bewundern. Hier wird geschlafen.",
+                            "speaker": "cognitio-gutta-professor"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "give": {
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k2.r02.gehoert" }, { "not": { "flag": "k2.r02.geloest" } }] },
+            "then": [{ "type": "startCutscene", "cutscene": "r02-abgabe" }],
+            "else": [{ "type": "say", "text": "Behalt die Liste.", "speaker": "cognitio-gutta-professor" }]
+          }
+        ],
+        "krankenakte": [{ "type": "startCutscene", "cutscene": "r03-abgabe" }]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 1560,
+      "y": 640,
+      "facing": "back",
+      "walkTo": { "x": 1440, "y": 740 },
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+          { "flag": "counter.r03-runde.6" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er geht von Bett zu Bett." }],
+        "talk": [
+          { "type": "say", "text": "Gleich, Vita. Du kommst auch noch dran.", "speaker": "ordo-cera-kommunikator" }
+        ]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 1450,
+      "y": 640,
+      "facing": "back",
+      "walkTo": { "x": 1570, "y": 740 },
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+          { "flag": "counter.r03-runde.5" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er geht von Bett zu Bett." }],
+        "talk": [
+          { "type": "say", "text": "Gleich, Vita. Du kommst auch noch dran.", "speaker": "ordo-cera-kommunikator" }
+        ]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 1150,
+      "y": 640,
+      "facing": "back",
+      "walkTo": { "x": 1270, "y": 740 },
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+          { "flag": "counter.r03-runde.4" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er geht von Bett zu Bett." }],
+        "talk": [
+          { "type": "say", "text": "Gleich, Vita. Du kommst auch noch dran.", "speaker": "ordo-cera-kommunikator" }
+        ]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 850,
+      "y": 640,
+      "facing": "back",
+      "walkTo": { "x": 970, "y": 740 },
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+          { "flag": "counter.r03-runde.3" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er geht von Bett zu Bett." }],
+        "talk": [
+          { "type": "say", "text": "Gleich, Vita. Du kommst auch noch dran.", "speaker": "ordo-cera-kommunikator" }
+        ]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 550,
+      "y": 640,
+      "facing": "back",
+      "walkTo": { "x": 670, "y": 740 },
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+          { "flag": "counter.r03-runde.2" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er geht von Bett zu Bett." }],
+        "talk": [
+          { "type": "say", "text": "Gleich, Vita. Du kommst auch noch dran.", "speaker": "ordo-cera-kommunikator" }
+        ]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 250,
+      "y": 640,
+      "facing": "back",
+      "walkTo": { "x": 370, "y": 740 },
+      "visibleIf": {
+        "all": [
+          { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+          { "flag": "counter.r03-runde.1" }
+        ]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er geht von Bett zu Bett." }],
+        "talk": [
+          { "type": "say", "text": "Gleich, Vita. Du kommst auch noch dran.", "speaker": "ordo-cera-kommunikator" }
+        ]
+      }
+    },
+    {
+      "character": "ordo-cera-kommunikator",
+      "x": 1500,
+      "y": 900,
+      "facing": "left",
+      "walkTo": { "x": 1620, "y": 1000 },
+      "visibleIf": { "all": [{ "flag": "k2.r03.begonnen" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Ordo Cera. Er geht von Bett zu Bett." }],
+        "talk": [
+          { "type": "say", "text": "Gleich, Vita. Du kommst auch noch dran.", "speaker": "ordo-cera-kommunikator" }
+        ]
+      }
+    },
+    {
+      "character": "kranke-person",
+      "x": 230,
+      "y": 250,
+      "facing": "right",
+      "walkTo": { "x": 260, "y": 520 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "any": [{ "not": { "flag": "k2.w4.nacht" } }, { "flag": "k2.r03.vorbei" }] }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Tuch, oft gewaschen. Er streicht die Decke glatt, immer dieselbe Stelle." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+            "then": [
+              {
+                "type": "say",
+                "text": "SCHLAFEN, Liebes. Oder leise sein.",
+                "speaker": "sanare-spina-heilkunde-professorin"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.w4.schale-1" },
+                "then": [{ "type": "say", "text": "Löffel. Da ist er. Der Löffel.", "speaker": "kranke-person" }],
+                "else": [
+                  { "type": "say", "text": "Suppe. Danke, Suppe. Warm, ja. Warm.", "speaker": "kranke-person" },
+                  { "type": "setFlag", "flag": "k2.w4.schale-1" },
+                  { "type": "startCutscene", "cutscene": "s3w4-schale-verteilt" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rest": "bett-1"
+    },
+    {
+      "character": "fabula-membrana-bibliothekarin",
+      "x": 710,
+      "y": 250,
+      "facing": "left",
+      "walkTo": { "x": 860, "y": 520 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "any": [{ "not": { "flag": "k2.w4.nacht" } }, { "flag": "k2.r03.vorbei" }] }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Pergament. Das Buch liegt offen auf ihrer Decke. Sie blättert nicht." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+            "then": [
+              {
+                "type": "say",
+                "text": "SCHLAFEN, Liebes. Oder leise sein.",
+                "speaker": "sanare-spina-heilkunde-professorin"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.w4.schale-3" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Vita, nicht wahr? Ist der Fleck auf Seite zwölf noch da?",
+                    "speaker": "fabula-membrana-bibliothekarin"
+                  },
+                  { "type": "say", "text": "Ja. Gleich neben dem Schwefel." },
+                  { "type": "say", "text": "„Und das beruhigte sie.“", "speaker": "fabula-membrana-bibliothekarin" }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "„Und es kam ein Mädchen mit einer Schale, und die Schale war voll.“ So fängt das an.",
+                    "speaker": "fabula-membrana-bibliothekarin"
+                  },
+                  { "type": "setFlag", "flag": "k2.w4.schale-3" },
+                  { "type": "startCutscene", "cutscene": "s3w4-schale-verteilt" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rest": "bett-3"
+    },
+    {
+      "character": "zweite-kranke-person",
+      "x": 1130,
+      "y": 250,
+      "facing": "right",
+      "walkTo": { "x": 1160, "y": 520 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "any": [{ "not": { "flag": "k2.w4.nacht" } }, { "flag": "k2.r03.vorbei" }] }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Weide. Sein Mund ist noch offen vom letzten Satz." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+            "then": [
+              {
+                "type": "say",
+                "text": "SCHLAFEN, Liebes. Oder leise sein.",
+                "speaker": "sanare-spina-heilkunde-professorin"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.w4.schale-4" },
+                "then": [
+                  {
+                    "type": "say",
+                    "text": "Stell sie ruhig hin, ich esse, sobald ich …",
+                    "speaker": "zweite-kranke-person"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "say",
+                    "text": "Früher hätte ich Salz verlangt, aber heute ist mir …",
+                    "speaker": "zweite-kranke-person"
+                  },
+                  { "type": "setFlag", "flag": "k2.w4.schale-4" },
+                  { "type": "startCutscene", "cutscene": "s3w4-schale-verteilt" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rest": "bett-4"
+    },
+    {
+      "character": "redire-cinis-der-kranke",
+      "x": 1730,
+      "y": 250,
+      "facing": "right",
+      "walkTo": { "x": 1580, "y": 520 },
+      "visibleIf": {
+        "all": [{ "flag": "zeit.s3w4" }, { "any": [{ "not": { "flag": "k2.w4.nacht" } }, { "flag": "k2.r03.vorbei" }] }]
+      },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Asche. Seine Plakette ist so dunkel, dass kein Name zu lesen ist." }],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.runde" }] },
+            "then": [
+              {
+                "type": "say",
+                "text": "SCHLAFEN, Liebes. Oder leise sein.",
+                "speaker": "sanare-spina-heilkunde-professorin"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k2.w4.schale-6" },
+                "then": [{ "type": "say", "text": "Er sieht zur Tür." }],
+                "else": [
+                  { "type": "say", "text": "Er sieht zur Tür." },
+                  {
+                    "type": "say",
+                    "text": "Der redet nicht, Liebes. Stell sie hin. Er isst, wenn keiner GUCKT.",
+                    "speaker": "sanare-spina-heilkunde-professorin"
+                  },
+                  { "type": "setFlag", "flag": "k2.w4.schale-6" },
+                  { "type": "startCutscene", "cutscene": "s3w4-schale-verteilt" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rest": "bett-6"
+    },
+    {
+      "character": "redire-cinis-der-kranke",
+      "x": 1730,
+      "y": 250,
+      "facing": "right",
+      "walkTo": { "x": 1580, "y": 520 },
+      "visibleIf": { "flag": "zeit.s4w11" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r08.geloest" },
+            "then": [{ "type": "say", "text": "Asche. Er sieht nicht mehr zur Tür." }],
+            "else": [{ "type": "say", "text": "Asche. Er sitzt auf der Bettkante und sieht zur Tür." }]
+          }
+        ],
+        "talk": [
+          {
+            "type": "if",
+            "cond": { "flag": "k2.r08.geloest" },
+            "then": [{ "type": "say", "text": "Er weint noch. Ich setze mich dazu." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "atLeast": {
+                    "count": 2,
+                    "of": [{ "flag": "k2.r08.pferde" }, { "flag": "k2.r08.schuh" }, { "flag": "k2.r08.brief" }]
+                  }
+                },
+                "then": [
+                  { "type": "startDialog", "dialog": "raetsel-r08" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r08.splitter" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r08-splitter-wissen" }],
+                    "else": [
+                      {
+                        "type": "if",
+                        "cond": { "flag": "k2.r08.richtig" },
+                        "then": [{ "type": "startCutscene", "cutscene": "r08-geloest" }],
+                        "else": [
+                          {
+                            "type": "if",
+                            "cond": { "flag": "k2.r08.falsch" },
+                            "then": [{ "type": "startCutscene", "cutscene": "r08-falsch" }]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "else": [
+                  { "type": "startDialog", "dialog": "r08-reden" },
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k2.r08.splitter" },
+                    "then": [{ "type": "startCutscene", "cutscene": "r08-splitter-wissen" }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "rest": "bett-6",
+      "give": {
+        "klaerwasser": [{ "type": "startCutscene", "cutscene": "r08-plakette" }],
+        "krankenliste": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s4w11" },
+            "then": [
+              { "type": "say", "text": "Bett eins, drei und vier sind leer. Bett sechs: der Strich. Er ist noch da." }
+            ],
+            "else": [{ "type": "say", "text": "Hinter jeder Nummer steht ein Name. Hinter fast jeder." }]
+          }
+        ],
+        "splitter": [
+          {
+            "type": "if",
+            "cond": { "not": { "flag": "k2.r08.geloest" } },
+            "then": [{ "type": "startCutscene", "cutscene": "r08-splitter-wissen" }],
+            "else": [{ "type": "say", "text": "Hier brauche ich ihn nicht." }]
+          }
+        ]
+      }
+    }
+  ],
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s3w4" }, { "not": { "flag": "k2.w4.ankunft" } }] },
+      "then": [
+        { "type": "setFlag", "flag": "k2.w4.ankunft" },
+        { "type": "startDialog", "dialog": "s3w4-ankunft" }
+      ],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "all": [{ "flag": "zeit.s4w11" }, { "not": { "flag": "k2.r08.begonnen" } }] },
+          "then": [{ "type": "startCutscene", "cutscene": "r08-ankunft" }]
+        }
+      ]
+    }
+  ]
+}

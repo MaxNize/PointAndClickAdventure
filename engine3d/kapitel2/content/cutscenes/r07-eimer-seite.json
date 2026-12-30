@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "r07-eimer-seite",
+  "steps": [
+    { "type": "say", "text": "Im Seitengang, an dem er schon vorbei ist." },
+    { "type": "setFlag", "flag": "k2.r07.eimer-seite" },
+    { "type": "wait", "ms": 1300 },
+    { "type": "walkTo", "x": 300, "y": 420, "character": "domus-lignum-hausmeister" },
+    { "type": "say", "text": "Eimer stehen. Eimer liegen nicht.", "speaker": "domus-lignum-hausmeister" },
+    { "type": "setFlag", "flag": "k2.r07.eimer-auf" },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Jetzt." },
+    { "type": "setFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "clearFlag", "flag": "k2.r07.horcht" },
+    { "type": "clearFlag", "flag": "k2.r07.eimer-seite" },
+    { "type": "clearFlag", "flag": "k2.r07.eimer-auf" },
+    { "type": "setFlag", "flag": "k2.r07.tuer" },
+    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r07.schwarz" },
+    { "type": "wait", "ms": 700 }
+  ]
+}

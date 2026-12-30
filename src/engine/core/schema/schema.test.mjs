@@ -21,6 +21,7 @@ const KIND_BY_HEADING = {
   "waage.md#Aufbau": "scale",
   "buch.md#Aufbau": "book",
   "sanduhr.md#Aufbau": "clock",
+  "schrittrunde.md#Aufbau": "round",
   "gegenstand.md#Gegenstand": "item",
   "gegenstand.md#Rezept": "recipe",
   "prop.md#prop.json": "prop",
@@ -143,4 +144,14 @@ test("NF-V-01: Effekt-Vokabular entspricht dem Asset-Vertrag", () => {
   const section = doc.split("### Effekte")[1].split(/^##/m)[0];
   const documented = [...section.matchAll(/^\| `(\w+)` \|/gm)].map((m) => m[1]).filter((t) => t !== "type");
   assert.deepEqual([...EFFECT_TYPES].sort(), documented.sort());
+});
+
+test("FA-E-89: lookFromAfar steht an Hotspot, Figur und Gegenstand und ist true oder false", () => {
+  const at = { x: 500, y: 800 }, verbs = { look: [] };
+  const spots = { hotspots: { "hotspot-a": { name: "A", walkTo: at, verbs } }, characters: [{ character: "a", ...at, facing: "left", walkTo: at, verbs }], items: [{ item: "a", ...at, walkTo: at }] };
+  for (const key of Object.keys(spots)) {
+    const room = (lookFromAfar) => { const data = { ...example("room"), ...structuredClone(spots) }; Object.values(data[key])[0].lookFromAfar = lookFromAfar; return data; };
+    for (const value of [true, false]) assert.ok(parseContent("room", room(value), "test/room.json").ok, key);
+    rejects("room", room("ja"), /lookFromAfar/);
+  }
 });

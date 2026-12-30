@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w17-gutta",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Vita. Du bist oft in der Bibliothek. Und im Krankenflügel. Und nachts nicht im Bett."
+        }
+      ],
+      "options": [
+        {
+          "id": "lerne",
+          "text": "Ich lerne.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Ja. Das ist das Schlimme an guten Schülern.",
+              "speaker": "cognitio-gutta-professor"
+            }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "suche",
+          "text": "Ich suche jemanden.",
+          "effects": [
+            { "type": "say", "text": "Das habe ich auch einmal gesagt.", "speaker": "cognitio-gutta-professor" }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "notiert",
+          "text": "Haben Sie sich das notiert?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Ich notiere alles. Neuerdings lese ich es auch.",
+              "speaker": "cognitio-gutta-professor"
+            }
+          ],
+          "next": "weiter"
+        }
+      ]
+    },
+    "weiter": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Cognitio Gutta, Professor, siebenfach …" },
+        { "speaker": "vita", "text": "Verbessert." },
+        { "speaker": "cognitio-gutta-professor", "text": "Ja. Das war das Wort." },
+        { "speaker": "cognitio-gutta-professor", "text": "Wenn etwas fertig ist, Vita. Hört es dann auf?" },
+        { "speaker": "vita", "text": "Das kommt darauf an, was es ist." },
+        { "speaker": "cognitio-gutta-professor", "text": "Das habe ich befürchtet. Geh schlafen. Und frag leiser." }
+      ],
+      "effects": [{ "type": "say", "text": "Leiser, hat er gesagt. Nicht: Hör auf." }]
+    }
+  }
+}

@@ -37,6 +37,7 @@ function peopleIn(place: Place): { name: string; at: Point }[] {
   return sceneActors(place.content, place.room, state.player, state).actors.filter((a) => a.kind === "character" && a.key !== "player").map((a) => ({ name: a.ref, at: [a.x, a.y] }));
 }
 function goalsIn(place: Place): Goal[] {
+  // „Ansehen“ steht hier für jeden Befehl, der hinläuft. Ein Ziel mit `lookFromAfar` liefe nicht los (FA-E-89).
   const { state } = hostIn(place).runtime, { hotspots = {}, characters = [], items = [] } = place.content.rooms.get(place.room)!.def;
   return [...Object.keys(hotspots), ...characters.map((c) => c.character), ...items.map((i) => i.item)].flatMap((target): Goal[] => {
     const found = findTarget(place.content, state, target);
@@ -88,7 +89,7 @@ for (const name of ["demo", "hauptspiel"] as const) {
   }
 }
 
-const saal: Place = { ...loadGame(GAMES.hauptspiel), room: "pruefungssaal", flags: EXAM }, DOOR: Point = [1600, 220], TABLE: Point = [880, 650];
+const saal: Place = { ...loadGame(GAMES.hauptspiel), room: "pruefungssaal", flags: EXAM }, DOOR: Point = [1600, 220], TABLE: Point = [880, 650], SIDE: Point = [1600, 500];
 /** Der kürzeste Weg des Kerns, ohne den Anfang */
 const plain = (() => { const found = findPath(saal.content.rooms.get(saal.room)!.def.walkable, DOOR, TABLE); return found.ok ? found.path.slice(1) : []; })();
 test("FA-E-31: Der Inhalt bleibt derselbe, und die Aktion am Ziel läuft wie immer", () => {
@@ -122,4 +123,13 @@ test("FA-E-31: Wege aus Effekten bleiben, wie der Inhalt sie vorgibt", () => {
   const { runtime } = hostIn(saal, DOOR);
   runtime.runEffects([{ type: "walkTo", x: TABLE[0], y: TABLE[1] }]);
   assert.deepEqual(runtime.state.player.path, plain);
+});
+test("FA-E-89: Ansehen aus der Ferne: Ein Weg in der Effektliste läuft auf der ganzen Fläche, nicht auf dem Streifen um die Figuren", () => {
+  const entry = saal.content.rooms.get(saal.room)!, { hotspots } = entry.def, water = hotspots!["hotspot-klaerwasser"]!;
+  const door = { ...water, lookFromAfar: true, verbs: { look: [{ type: "walkTo" as const, x: SIDE[0], y: SIDE[1] }] } };
+  const def = { ...entry.def, hotspots: { ...hotspots, "hotspot-klaerwasser": door } }, content = { ...saal.content, rooms: new Map(saal.content.rooms).set(saal.room, { ...entry, def }) };
+  const { runtime } = hostIn({ ...saal, content }, DOOR), direct = findPath(def.walkable, DOOR, SIDE);
+  assert.deepEqual(runtime.dispatch({ type: "interact", target: "hotspot-klaerwasser", verb: "look" }), { ok: true });
+  assert.deepEqual(runtime.state.player.path, direct.ok ? direct.path.slice(1) : []);
+  assert.deepEqual(runtime.state.player.path.at(-1), SIDE);
 });

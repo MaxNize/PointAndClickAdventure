@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "r09-stufe-2",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "fides-stannum-neuer-freund",
+          "text": "Es ging um jemanden, den ich mag. Mochte. Wir haben immer so gelacht."
+        }
+      ],
+      "options": [
+        {
+          "id": "ablenkend",
+          "text": "Ich lache selten über Bücher.",
+          "effects": [
+            { "type": "say", "text": "Du lachst selten über irgendwas.", "speaker": "fides-stannum-neuer-freund" },
+            { "type": "setFlag", "flag": "k2.r09.nicht-behutsam" },
+            { "type": "say", "text": "Der Schatten bleibt, wie er ist." }
+          ],
+          "end": true
+        },
+        {
+          "id": "draengend",
+          "text": "Wer? Sag mir den Namen.",
+          "effects": [
+            { "type": "say", "text": "Namen. Alle wollen immer Namen.", "speaker": "fides-stannum-neuer-freund" },
+            { "type": "startCutscene", "cutscene": "r09-heller" }
+          ],
+          "end": true
+        },
+        {
+          "id": "behutsam",
+          "text": "Worüber habt ihr gelacht?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Über ein Buch. „Das Huhn in der Alchemie.“ Es ist so schlecht. Es ist großartig.",
+              "speaker": "fides-stannum-neuer-freund"
+            },
+            { "type": "startCutscene", "cutscene": "r09-dichter" }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

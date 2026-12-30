@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "krankenakte",
+  "name": "Krankenakte",
+  "description": "„Bett 3. Isst. Schläft. Betet jede Woche, hat nie gefehlt.“ Mehr steht da nicht.",
+  "type": "quest",
+  "maxCount": 1
+}

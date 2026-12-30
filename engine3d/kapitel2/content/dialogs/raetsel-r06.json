@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "raetsel-r06",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Noch ein Abend? Oder … ich hab einen dabei. Es macht nicht mal ein Geräusch."
+        }
+      ],
+      "options": [
+        { "id": "abend", "text": "Noch ein Abend.", "next": "abend" },
+        {
+          "id": "splitter",
+          "text": "Gib her.",
+          "effects": [
+            { "type": "addItem", "item": "splitter" },
+            { "type": "setFlag", "flag": "k2.r06.splitter" },
+            { "type": "setFlag", "flag": "k2.splitter.jetzt" }
+          ],
+          "end": true
+        }
+      ]
+    },
+    "abend": { "lines": [{ "speaker": "regina-aurum-zimmerpartnerin", "text": "Gut. Dann bringe ich Kekse mit." }] }
+  }
+}

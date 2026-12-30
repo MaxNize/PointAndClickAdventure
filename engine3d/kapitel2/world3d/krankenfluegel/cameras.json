@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "r02-lauschen": {
+      "position": [4.6, 2.9, 9.6],
+      "target": [4.6, 0.75, 1.1],
+      "fov": 36,
+      "near": { "when": { "flag": "k2.r02.lauscht" } }
+    },
+    "schreibtisch": {
+      "position": [9.0, 2.15, 7.5],
+      "target": [8.95, 0.72, 3.5],
+      "fov": 34,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r03.begonnen" },
+            { "flag": "k2.r03.sanare-weg" },
+            { "not": { "flag": "k2.r03.vorbei" } },
+            { "not": { "flag": "k2.r02.lauscht" } }
+          ]
+        },
+        "at": ["hotspot-schreibtisch", "hotspot-lampe"]
+      }
+    },
+    "plakette": {
+      "position": [8.85, 1.2, 4.2],
+      "target": [7.95, 0.52, 2.05],
+      "fov": 17,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "zeit.s4w11" },
+            { "not": { "flag": "k2.r08.geloest" } },
+            { "not": { "flag": "k2.r02.lauscht" } }
+          ]
+        },
+        "at": ["hotspot-plakette"]
+      }
+    },
+    "ecke": {
+      "position": [1.0, 1.5, 6.2],
+      "target": [4.9, 1.1, 0.9],
+      "fov": 38
+    },
+    "bett-redire": {
+      "position": [9.15, 1.3, 3.25],
+      "target": [8.6, 1.0, 1.25],
+      "fov": 32
+    },
+    "gespraech-raetsel-r08-player": {
+      "position": [9.15, 1.3, 3.25],
+      "target": [8.6, 1.0, 1.25],
+      "fov": 32
+    },
+    "gespraech-r08-reden-player": {
+      "position": [9.15, 1.3, 3.25],
+      "target": [8.6, 1.0, 1.25],
+      "fov": 32
+    }
+  }
+}

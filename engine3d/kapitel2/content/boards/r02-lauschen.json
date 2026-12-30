@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "r02-lauschen",
+  "pieces": {
+    "satz-a": { "text": "Ich lese die Seite zu Ende, und dann merke ich, dass nichts passiert ist. Nur Wörter." },
+    "satz-b": { "text": "Meine Schwester war hier und hat geweint, und ich wusste, jetzt müsste ich …" },
+    "satz-c": { "text": "Müde. Müde bin ich. Müde." }
+  },
+  "places": [
+    { "id": "bett-1", "at": "hotspot-bett-1" },
+    { "id": "bett-3", "at": "hotspot-bett-3" },
+    { "id": "bett-4", "at": "hotspot-bett-4" },
+    { "id": "bett-6", "at": "hotspot-bett-6" }
+  ],
+  "solution": { "bett-1": { "piece": "satz-c" }, "bett-3": { "piece": "satz-a" }, "bett-4": { "piece": "satz-b" } },
+  "after": "keep",
+  "confirm": "So aufschreiben",
+  "solved": [{ "type": "startCutscene", "cutscene": "r02-gehoert" }],
+  "wrong": [
+    {
+      "type": "if",
+      "cond": { "flag": "board.r02-lauschen.wrong.2" },
+      "then": [{ "type": "say", "text": "Heute Mittag haben sie über Suppe geredet. Nicht was. Wie." }],
+      "else": [{ "type": "say", "text": "Nein. So reden sie nicht." }]
+    }
+  ],
+  "limit": { "count": 3, "reset": true, "effects": [{ "type": "startCutscene", "cutscene": "r02-verscheucht" }] }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-splitter-eigen",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r05.geloest" },
+      "then": [{ "type": "say", "text": "Das hilft hier nicht." }],
+      "else": [
+        { "type": "setFlag", "flag": "k2.r05.splitter" },
+        { "type": "setFlag", "flag": "k2.splitter.jetzt" },
+        { "type": "startCutscene", "cutscene": "r05-erinnerung" }
+      ]
+    }
+  ]
+}

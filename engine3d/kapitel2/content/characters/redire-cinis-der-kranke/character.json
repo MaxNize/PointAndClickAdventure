@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "redire-cinis-der-kranke",
+  "name": "Redire Cinis",
+  "unknown": { "name": "Asche", "until": { "flag": "k2.r08.name" } },
+  "height": 326,
+  "speed": 189,
+  "textColor": "#a4a6ae",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
+}

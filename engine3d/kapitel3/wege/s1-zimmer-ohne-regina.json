@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "zimmer",
+    "player": { "x": 144, "y": 100, "facing": "front" },
+    "flags": [
+      "k2.w17.lampe",
+      "k2.w20.geburtstag",
+      "k3.zimmer.nacht",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "tag.abend",
+      "zeit.s5ferien"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "interact", "target": "hotspot-schlafplatz", "verb": "look" },
+    { "do": "interact", "target": "hotspot-nachtfenster", "verb": "look" },
+    { "do": "interact", "target": "hotspot-schublade", "verb": "open" },
+    { "do": "interact", "target": "hotspot-bett", "verb": "look" },
+    { "do": "interact", "target": "hotspot-bett", "verb": "look" },
+    { "do": "interact", "target": "hotspot-tischbrief", "verb": "look" },
+    { "do": "interact", "target": "hotspot-blatt", "verb": "look" },
+    { "do": "interact", "target": "hotspot-tischbrief", "verb": "use" },
+    { "do": "interact", "target": "hotspot-tischbrief", "verb": "use" },
+    { "do": "exit", "target": "hotspot-tuer-korridor" }
+  ],
+  "expect": { "flags": ["k3.aufgebrochen", "k3.zimmer.bett"], "items": [], "without": [] }
+}

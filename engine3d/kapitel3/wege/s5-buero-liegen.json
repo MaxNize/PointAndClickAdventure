@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "buero",
+    "player": { "x": 300, "y": 700, "facing": "front" },
+    "flags": [
+      "k2.w17.lampe",
+      "k2.w20.geburtstag",
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "kapitel3.begonnen",
+      "zeit.s5w10"
+    ],
+    "inventory": []
+  },
+  "steps": [
+    { "do": "exit", "target": "hotspot-tuer" },
+    { "do": "interact", "target": "hotspot-pult", "verb": "look" },
+    { "do": "interact", "target": "hotspot-foerderung", "verb": "look" },
+    { "do": "interact", "target": "hotspot-regal", "verb": "look" },
+    { "do": "interact", "target": "hotspot-fenster", "verb": "look" },
+    { "do": "interact", "target": "ordo-cera-kommunikator", "verb": "talk" },
+    { "do": "choose", "option": "nichts" },
+    { "do": "choose", "option": "spazieren" },
+    { "do": "choose", "option": "liegen" },
+    { "do": "interact", "target": "hotspot-foerderung", "verb": "look" },
+    { "do": "exit", "target": "hotspot-tuer" }
+  ],
+  "expect": {
+    "flags": ["k3.ordo", "zeit.s6w1", "k3.halle.mopp"],
+    "items": [],
+    "without": ["k3.foerderung", "splitter"]
+  }
+}

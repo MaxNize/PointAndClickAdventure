@@ -11,6 +11,7 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 | als Creative einen Raum oder Gegenstand vorbereiten | [Einstieg für Creative](#einstieg-für-creative) |
 | einen Raum anlegen | [raum.md](raum.md), dann [licht.md](licht.md) und [kamera.md](kamera.md) |
 | Räume eines früheren Kapitels in einem späteren benutzen | [schicht.md](schicht.md) |
+| Prolog und Kapitel am Stück spielen lassen | [kapitelwechsel.md](kapitelwechsel.md) |
 | Räume ohne Tür verbinden oder nach draußen legen | [wechsel.md](wechsel.md) |
 | ein Möbel, eine Maschine oder eine Wand bauen | [asset.md](asset.md), [material.md](material.md) |
 | Deko mehrmals verwenden | [requisite.md](requisite.md) |
@@ -23,6 +24,9 @@ Der Vertrag baut auf dem [Asset-Vertrag des Spielkerns](../../../docs/architektu
 | etwas auf Beinen laufen lassen | [laufwerk.md](laufwerk.md) |
 | Geräusche im Dunkeln als Text zeigen | [geraeuschtext.md](geraeuschtext.md) |
 | eine Zwischensequenz ins Bild setzen | [szene.md](szene.md) |
+| ein Brett als echte Dinge auf einen Tisch legen | [brett.md](brett.md) |
+| die Bilder eines Epilogs als Schattenspiel an eine Wand legen | [schattenbild.md](schattenbild.md) |
+| ein Zeitspiel im Raum zeigen | [zeitspiel.md](zeitspiel.md) |
 | wissen, was ein Spielstand enthält und was alte Stände aushalten | [spielstand.md](spielstand.md) |
 | wissen, ob ein Raum zu teuer ist | [leistung.md](leistung.md) |
 | eine Fehlermeldung verstehen | [fehlercodes.md](fehlercodes.md), beim Bauen und im Browser [fehlercodes-betrieb.md](fehlercodes-betrieb.md) |
@@ -71,7 +75,7 @@ assets-out/licht/<raum>.*      erzeugt, aber eingecheckt: gebackenes Licht
 
 ### Ein Ordner je Spiel
 
-Jedes Spiel hat eigene Räume, Dialoge und Rätsel. `npm run spiel -- hauptspiel` startet das Hauptspiel, `npm run dev` die Demo. Geladen wird immer nur ein Spiel. Ausnahme ist `kapitel1`: Es liegt als [Schicht](schicht.md) über dem Hauptspiel und lädt dessen Räume mit.
+Jedes Spiel hat eigene Räume, Dialoge und Rätsel. `npm run spiel -- hauptspiel` startet das Hauptspiel, `npm run dev` die Demo. Geladen wird immer nur ein Spiel. Ausnahme ist `kapitel1`: Es liegt als [Schicht](schicht.md) über dem Hauptspiel und lädt dessen Räume mit. Alle Kapitel am Stück lädt `gesamt` ([Kapitelwechsel](kapitelwechsel.md)).
 
 | Spiel | Inhalt für den Spielkern | 3D-Daten der Räume |
 |---|---|---|

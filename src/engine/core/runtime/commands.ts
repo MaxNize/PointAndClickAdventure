@@ -18,9 +18,13 @@ import { load, save } from "../save/commands.ts";
 import type { SaveStore } from "../save/saveStore.ts";
 import { point } from "../schema/common.ts";
 import type { Effect } from "../schema/index.ts";
+import { calmTiming, callTiming, dropTiming, flameTiming, hitTiming, leaveTiming, recueTiming } from "../timing/commands.ts";
 import type { EngineEvents, EventBus, RuntimeError } from "./events.ts";
 import { planWalk } from "./movement.ts";
 import type { GameState } from "./state.ts";
+
+/** Zeitpunkt einer Eingabe im Zeitspiel: ms seit dem letzten `tick`, negativ für davor */
+const after = z.number().min(-250).max(300);
 
 export const command = z.discriminatedUnion("type", [
   /** Spielfigur läuft zum Punkt in viewBox-Einheiten des Raums. */
@@ -59,6 +63,20 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("confirmBoard") }),
   /** Legt das offene Brett weg, alles bleibt liegen (FA-E-68). */
   z.strictObject({ type: z.literal("closeBoard") }),
+  /** Im offenen Zeitspiel ein Schlag (FA-E-63). */
+  z.strictObject({ type: z.literal("hit"), after }),
+  /** Im offenen Zeitspiel ein Ruf (FA-E-64). */
+  z.strictObject({ type: z.literal("call"), call: z.string().min(1), after }),
+  /** Beim Brauen die Flamme auf eine Stufe ab 0 stellen (FA-E-66). */
+  z.strictObject({ type: z.literal("flame"), to: z.number().int().min(0) }),
+  /** Beim Brauen eine Zutat hineingeben. Der Kern verbraucht sie nicht (FA-E-66). */
+  z.strictObject({ type: z.literal("drop"), item: z.string().min(1) }),
+  /** Vom Kessel zurücktreten: schließt das Spiel ungelöst, geschaffte Runden und Fehler bleiben (FA-E-66). */
+  z.strictObject({ type: z.literal("leaveTiming") }),
+  /** Ohne Zeitdruck weiter: schließt Takt und Rufen und erzählt sie als Gespräch, beim Brauen bleibt der Kessel offen (FA-E-85). */
+  z.strictObject({ type: z.literal("calmTiming") }),
+  /** Im offenen Zeitspiel nach einer Unterbrechung neu einsteigen, Fehler bleiben (FA-E-63, FA-E-64). */
+  z.strictObject({ type: z.literal("recueTiming") }),
   /** Spielstand in den Speicherplatz schreiben, nur im Ruhezustand, sonst `save.busy` (FA-E-21). */
   z.strictObject({ type: z.literal("save") }),
   /** Spielstand aus dem Speicherplatz laden, nur im Ruhezustand, sonst `load.busy` (NF-V-03). */
@@ -76,6 +94,8 @@ export type CommandContext = {
   /** Hinlaufen, dann handeln (FA-E-06). */
   approach: Approach;
   runEffects(effects: readonly Effect[]): void;
+  /** Die Spielfigur bleibt stehen (`interact` aus der Ferne, FA-E-89). */
+  halt(): void;
   /** Speicherplatz für `save` (FA-E-21) und `load` (NF-V-03) */
   saveStore: SaveStore;
   /** Für `load`: meldet die übernommenen Wechsel (NF-V-03), für `craft`: `crafted` (FA-G-01) */
@@ -84,11 +104,11 @@ export type CommandContext = {
 
 /**
  * Befehlstypen, die der Kern auch annimmt, während ein Skript läuft: `skip` (FA-E-18), `choose` (FA-E-19), `turnPage` und
- * `closeBook` (FA-E-78), dazu die Befehle am Brett (FA-E-68). `confirmBoard` prüft selbst, ob dort noch etwas läuft.
+ * `closeBook` (FA-E-78), dazu die Befehle am Brett (FA-E-68) und im Zeitspiel (FA-E-63, FA-E-64, FA-E-66). `confirmBoard` prüft selbst, ob dort noch etwas läuft.
  * Alle anderen lehnt `runCommand` dann mit `command.busy` ab. Diese Befehle steuern das Skript und lassen eine
  * vorgemerkte Aktion (Anlaufweg) stehen.
  */
-export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose", "turnPage", "closeBook", "place", "turnPiece", "confirmBoard", "closeBoard"];
+export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose", "turnPage", "closeBook", "place", "turnPiece", "confirmBoard", "closeBoard", "hit", "call", "flame", "drop", "leaveTiming", "calmTiming", "recueTiming"];
 
 /**
  * Befehlstypen, die den Ruhezustand selbst prüfen und mit eigenem Code ablehnen: `save` (`save.busy`, FA-E-21) und
@@ -129,6 +149,13 @@ const HANDLERS: Handlers = {
   turnPiece,
   confirmBoard,
   closeBoard,
+  hit: hitTiming, // FA-E-63, timing/commands.ts
+  call: callTiming, // FA-E-64
+  flame: flameTiming, // FA-E-66
+  drop: dropTiming,
+  leaveTiming,
+  calmTiming, // FA-E-85
+  recueTiming,
   save, // FA-E-21, save/commands.ts
   load, // NF-V-03, save/commands.ts
 };

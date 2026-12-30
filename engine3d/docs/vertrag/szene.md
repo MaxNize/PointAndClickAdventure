@@ -166,7 +166,7 @@ Wie es gebaut ist, steht unter [Kamera](../kamera.md#szenen-aus-szenenjson).
 
 | Regel | Fehlercode |
 |---|---|
-| `szenen.json` enthält nur `scenes`, `gives` und `signals` mit `light` oder `glow`, und nur sie enthält Szenen. Sie zählt nicht zum gebackenen Licht | `room3d.scenes-only` |
+| `szenen.json` enthält nur `scenes`, `gives`, `boards` ([Brett](brett.md)), `epilogs` ([Schattenbild](schattenbild.md)), [`timings`](zeitspiel.md) und `signals` mit `light` oder `glow`, und nur sie enthält Szenen. Sie zählt nicht zum gebackenen Licht | `room3d.scenes-only` |
 | Sequenz, Gespräch, Ansicht, Tür, Clip, Figur und Marke gibt es | `scene.unknown`, `scene.camera-missing`, `scene.target-missing`, `scene.figure-missing`, `scene.mark-missing` |
 | Die Figur sagt so viele Sätze, in irgendeinem Zweig | `scene.speaker-missing` |
 | Jeder andere Auslöser kommt vor: Der Ablauf setzt das Flag, oder es kann schon vorher gelten. Im zweiten Fall prüft niemand, wann die Marke kommt. Mit `walkTo` oder Auswahl im Ablauf ist es nur ein Hinweis | `scene.never` |
@@ -174,7 +174,7 @@ Wie es gebaut ist, steht unter [Kamera](../kamera.md#szenen-aus-szenenjson).
 | Solange eine Szene läuft, startet ihre Sequenz oder ihr Gespräch keine zweite | `scene.nested` |
 | **Ruhige Kamera:** Beschleunigung bis 2 m/s², Schwenk bis 12 °/s, Neigen bis 6 °/s, Drehbeschleunigung bis 12 °/s², auch auf dem Rückweg. Zwei Schnitte liegen mindestens 1 s auseinander | `scene.jerky` |
 | Alles ist fertig, bevor die Szene endet, eine Einstellung nach Gleiten **und** Weg. Geprüft für Sequenzen und `"stay"`. In der Szene eines Gesprächs zählen Sätze 0 s, weil man sie wegklicken kann, ebenso eine Sequenz darin. In einer Sequenz zählen Sätze voll, auch die eines Gesprächs darin: Ein Klick [blendet sie dort nur aus](../kamera.md#überspringen), Gedrückthalten beendet die ganze Szene. Mit `walkTo` oder Auswahl steht die Dauer nicht fest, dann prüft es niemand | `scene.too-long` |
-| Eine Figur endet höchstens 10 cm neben einem Platz, an dem der Spielkern sie haben kann. Setzt die Szene das Flag für einen anderen ihrer [Plätze](../../../docs/architektur/asset-vertrag/raum.md) in `room.json`, zählt von diesen nur der neue. Das gilt nicht, wenn sie weg ist oder der Raum wechselt | `scene.end-jump` |
+| Eine Figur endet höchstens 10 cm neben einem Platz, an dem der Spielkern sie haben kann. Setzt die Szene das Flag für einen anderen ihrer [Plätze](../../../docs/architektur/asset-vertrag/raum.md) in `room.json`, zählt von diesen nur der neue. Kann eine Szene in einem [späteren Kapitel](schicht.md) an keiner Stelle mehr starten, zählen dessen Plätze nicht. Startet sie ein Handlungszähler, eine Waage, eine Sanduhr, ein Brett, eine Schrittrunde oder ein Zeitspiel, zählen sie immer. Die Regel gilt nicht, wenn die Figur weg ist oder der Raum wechselt | `scene.end-jump` |
 | Eine Türkurve endet bei 0, sonst spränge die Tür zu. Offen bleiben darf sie nur, wenn die nächste Szene im selben Raum sie weiterführt, der Raum mit Blende oder Schnitt ohne Tür wechselt oder das Spiel endet. Im Gespräch muss sie auch dann zu sein, wenn jemand alle Sätze wegklickt (`scene.too-long`) | `scene.end-jump` |
 | Bausteine und Kurven sind angemeldet, Werte im Bereich | `scene.block-unknown`, `scene.curve-unknown`, `scene.curve-range` |
 | Der Gegenstand einer Übergabe steht nicht unter `assets` | `scene.give-twice` |

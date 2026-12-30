@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-mappen",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [{ "speaker": "vita", "text": "Vier Mappen. Darauf nur Nummern: eins, drei, vier, sechs." }],
+      "options": [
+        {
+          "id": "mappe-1",
+          "text": "Mappe eins.",
+          "if": { "flag": "k2.r03.sanare-weg" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r03.griff" },
+            { "type": "setFlag", "flag": "k2.r03.mappe" },
+            { "type": "setFlag", "flag": "k2.r03.mappe-1" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-3" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-4" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-6" }
+          ],
+          "end": true
+        },
+        {
+          "id": "mappe-3",
+          "text": "Mappe drei.",
+          "if": { "flag": "k2.r03.sanare-weg" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r03.griff" },
+            { "type": "setFlag", "flag": "k2.r03.mappe" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-1" },
+            { "type": "setFlag", "flag": "k2.r03.mappe-3" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-4" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-6" }
+          ],
+          "end": true
+        },
+        {
+          "id": "mappe-4",
+          "text": "Mappe vier.",
+          "if": { "flag": "k2.r03.sanare-weg" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r03.griff" },
+            { "type": "setFlag", "flag": "k2.r03.mappe" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-1" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-3" },
+            { "type": "setFlag", "flag": "k2.r03.mappe-4" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-6" }
+          ],
+          "end": true
+        },
+        {
+          "id": "mappe-6",
+          "text": "Mappe sechs.",
+          "if": { "flag": "k2.r03.sanare-weg" },
+          "effects": [
+            { "type": "setFlag", "flag": "k2.r03.griff" },
+            { "type": "setFlag", "flag": "k2.r03.mappe" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-1" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-3" },
+            { "type": "clearFlag", "flag": "k2.r03.mappe-4" },
+            { "type": "setFlag", "flag": "k2.r03.mappe-6" }
+          ],
+          "end": true
+        },
+        {
+          "id": "splitter",
+          "text": "Den Splitter nehmen.",
+          "if": { "hasItem": "splitter" },
+          "effects": [{ "type": "setFlag", "flag": "k2.r03.splitter" }],
+          "end": true
+        },
+        { "id": "lassen", "text": "Noch nicht.", "end": true }
+      ]
+    }
+  }
+}

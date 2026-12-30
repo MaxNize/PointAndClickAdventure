@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w4-bericht",
+  "steps": [
+    {
+      "type": "say",
+      "text": "Gutta hat nicht alles gesagt. Das Incendium stirbt. Und es will mich.",
+      "speaker": "vita"
+    },
+    { "type": "say", "text": "Was heißt: will?", "speaker": "assentior-atramentum" },
+    { "type": "say", "text": "Als Haus. Zum Wohnen.", "speaker": "vita" },
+    { "type": "say", "text": "Seine Hand schreibt nichts. Zum ersten Mal, seit ich ihn kenne." },
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r02.beimnamen" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Den Brief von deinen Eltern. Darf ich noch einmal?",
+          "speaker": "assentior-atramentum"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Den Brief Ihrer Eltern. Darf ich ihn noch einmal sehen?",
+          "speaker": "assentior-atramentum"
+        }
+      ]
+    },
+    { "type": "say", "text": "Er liest nur die erste Zeile. Dann noch einmal die erste Zeile." },
+    {
+      "type": "say",
+      "text": "„Hast du alles?“ Damit fängt sie an. Vor allem anderen.",
+      "speaker": "assentior-atramentum"
+    },
+    {
+      "type": "if",
+      "cond": { "any": [{ "flag": "k3.stufe.drei" }, { "flag": "k3.r02.splitter" }] },
+      "then": [
+        { "type": "say", "text": "Ich weiß, dass das wichtig ist. Ich weiß nicht mehr, warum.", "speaker": "vita" },
+        { "type": "say", "text": "Ich glaube, sie meint: Bleib hier.", "speaker": "assentior-atramentum" }
+      ],
+      "else": [
+        { "type": "say", "text": "Das fragt sie immer.", "speaker": "vita" },
+        { "type": "say", "text": "Sie meint: Bleib hier.", "speaker": "vita" }
+      ]
+    },
+    {
+      "type": "say",
+      "text": "Ein guter Satz. Drei Wörter, und keines davon stimmt.",
+      "speaker": "assentior-atramentum"
+    },
+    { "type": "setFlag", "flag": "k3.w4.bericht" },
+    { "type": "say", "text": "Es klopft einmal. Unter der Tür liegt Papier." }
+  ]
+}

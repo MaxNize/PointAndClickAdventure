@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-b",
+  "steps": [
+    { "type": "say", "text": "Nein." },
+    { "type": "say", "text": "Ich will nicht ewig leben. Ich will mein eigenes Leben." },
+    { "type": "say", "text": "Gutta sieht sie an, wie man eine richtige Antwort ansieht." },
+    { "type": "say", "text": "Das hätte ich dir nicht beibringen können.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Halt das kurz.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Cognitio. Was machst du?", "speaker": "assentior-atramentum" },
+    {
+      "type": "say",
+      "text": "Es braucht einen Körper. Meiner steht fast leer.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Der Stein greift zu. Gutta wird sehr gerade." },
+    { "type": "say", "text": "Nur noch einmal.", "speaker": "cognitio-gutta-professor" },
+    {
+      "type": "say",
+      "text": "Nimm zurück, was du gemacht hast. Alles. Jedes Stück Gold. Jeden Splitter.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "wait", "ms": 1200 },
+    { "type": "say", "text": "Auch dich, Mutter.", "speaker": "cognitio-gutta-professor" },
+    { "type": "say", "text": "Er lächelt. Er sieht zu Vita. Dann fällt es ihm ein." },
+    { "type": "wait", "ms": 800 },
+    { "type": "setFlag", "flag": "k3.platz.b" },
+    { "type": "say", "text": "Staub." },
+    { "type": "wait", "ms": 1500 },
+    { "type": "setFlag", "flag": "k3.platz.c" },
+    { "type": "say", "text": "Am Horizont fehlt ein Turm. Dann noch einer." },
+    { "type": "say", "text": "Es hört auf. Vita, es hört auf!", "speaker": "assentior-atramentum" },
+    { "type": "say", "text": "Die in der Halle auch. Und die im Tresor." },
+    {
+      "type": "say",
+      "text": "Deine Mutter auch. Sie muss dort nicht mehr stehen.",
+      "speaker": "assentior-atramentum"
+    },
+    { "type": "say", "text": "Vita wischt sich den Staub von der Hand." },
+    { "type": "say", "text": "Es wird nicht weniger." },
+    { "type": "wait", "ms": 1000 },
+    { "type": "say", "text": "Ach so." }
+  ]
+}

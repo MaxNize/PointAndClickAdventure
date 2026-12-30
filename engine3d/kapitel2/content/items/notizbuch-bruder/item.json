@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "notizbuch-bruder",
+  "name": "Notizbuch",
+  "description": "Vorne summt er. Hinten schreibt er nur noch.",
+  "type": "quest",
+  "maxCount": 1,
+  "book": "notizbuch-bruder"
+}

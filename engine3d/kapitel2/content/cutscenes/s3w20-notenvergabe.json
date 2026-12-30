@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w20-notenvergabe",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r01.splitter" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Eine Eins. Und wieder steht „golden“ am Rand. Die mögen das Wort.",
+          "speaker": "iuvare-sal-professor-alchemie"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "text": "Vita. Eine Eins. Ich habe zweimal nachgesehen, weil ich mich so gern freue.",
+          "speaker": "iuvare-sal-professor-alchemie"
+        }
+      ]
+    },
+    { "type": "startDialog", "dialog": "s3w20-noten" },
+    { "type": "setFlag", "flag": "k2.s3.einladung" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "say",
+      "text": "Vita! Mantel an. Du bist eingeladen, und ich darf mit. Sonst ist es umgekehrt.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "say", "text": "Kupfer und Tinte. Und dicht dahinter Siegelwachs." },
+    { "type": "startDialog", "dialog": "s3w20-einladung" },
+    {
+      "type": "say",
+      "text": "Und lächeln. Ich mache es dir vor. Nein, nicht so.",
+      "speaker": "cognitio-gutta-professor"
+    },
+    { "type": "setFlag", "flag": "k2.s3.noten" }
+  ]
+}

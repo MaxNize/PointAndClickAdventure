@@ -1,6 +1,6 @@
 # Licht im Lehrgang
 
-Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapitel 1).
+Ergänzt [Licht und Bild](licht-und-bild.md) um den Gang vor dem Lehrsaal (Kapitel 1 und 2).
 
 **Die Mittagslinie** ist die Idee des Raums: ein Messingband im Boden, genau unter der Mitte des einzigen Fensters. Der Schatten des senkrechten Fensterholzes liegt auf ihr, das Querholz kreuzt sie an der Marke der Jahreszeit (Blatt, Kristall, Blüte). Die Marken rechnet `markOf` in `assets-src/lehrgang-huelle/measures.ts` aus der Sonnenhöhe (`NOON`). Ein Test vergleicht sie mit `lights.json`: Wer die Sonne dreht, verschiebt die Marke mit.
 
@@ -23,7 +23,7 @@ Dazu kommt `gutta` für die offene Tür. Eine neue Zeit ist ein Eintrag in beide
 
 **Je Zeit genau eine Schicht,** Sonne und Himmel zusammen, denn sie gehen immer gemeinsam an. Warmes Licht (`laternen`, `lehrsaalglas`, `gutta`, `spalt`) liegt nie mit silbernem in einer Schicht. `lehrgangLicht.test.ts` prüft beides an den Lampenfarben.
 
-**Farbwelt Albedo:** `look.palette` ist `albedo` ([Farbwelten](vertrag/farbwelten.md)). Die Lampen stehen in Endfarbe, ohne Rolle, denn den Gang gibt es nur in Kapitel 1. Der Stein ist rötlich und bleibt es. Silbern wird er durch bläulicheres Licht als im Lehrsaal (Werte wie im Korridor) und durch `bounceTint` 0,65: Mit 0,3 färbte der Abpraller vom Boden die Unterseiten der Balken orange. Stimmungen `gang-*` ändern nur den Kontrast, sie tönen nie, sonst färbten sie auch Augen und Kolben. Warm sind nur kleine Inseln: Laternen (Reichweite rund 3 m), Guttas Licht, das Glas der Lehrsaaltür, Fenster im Hof.
+**Farbwelt Albedo:** `look.palette` ist `albedo` ([Farbwelten](vertrag/farbwelten.md)), die Lampen stehen in Endfarbe. Eine Rolle hat nur, was auch Kapitel 2 zeigt: die Schicht `herbst` (`sonne`), das Licht ohne Schicht (`schatten`) und die Säume der Figuren. `herbst` brennt in Kapitel 1 nur unter `albedo`, deshalb ändert die Rolle dort nichts. Winter, Regen, Frühling und Nacht bekämen mit einer Rolle dagegen andere Farben, sie haben keine. Kapitel 2 leuchtet am Tag deshalb immer mit `herbst`, auch wenn vor dem Fenster die Blüten stehen. Nur am Abend von Woche 6 gilt `sommernacht` mit den Laternen. Beides setzt `kapitel2/world3d/lehrgang/effekte.json` unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale), dazu Laubschatten, Klänge und Guttas Licht. `kapitel2Lehrgang.test.ts` prüft jede Woche. Der Stein ist rötlich und bleibt es. Silbern wird er durch bläulicheres Licht als im Lehrsaal (Werte wie im Korridor) und durch `bounceTint` 0,65: Mit 0,3 färbte der Abpraller vom Boden die Unterseiten der Balken orange. Stimmungen `gang-*` ändern nur den Kontrast, sie tönen nie, sonst färbten sie auch Augen und Kolben. Warm sind nur kleine Inseln: Laternen (Reichweite rund 3 m), Guttas Licht, das Glas der Lehrsaaltür, Fenster im Hof.
 
 - **Die Lampe der Sonne steht 11,5 m vor der Raummitte, nicht weiter.** Die Schattenkarte endet 19 m hinter der Lampe. Aus 14 m lag die linke Wand dahinter und leuchtete, als stünde sie im Freien.
 - **`himmel-*`** steht in der Fensterebene und streift an der Wand mit den Türen entlang. Die Sonne selbst läuft genau an ihr vorbei.
@@ -32,8 +32,9 @@ Dazu kommt `gutta` für die offene Tür. Eine neue Zeit ist ein Eintrag in beide
 - **Nicht über die Belichtung abdunkeln.**
 - **Ein feiner Saum an Balken und Sockel** kommt von keiner Lampe: `edgeGlow` in `src/materials/surface.ts` legt ihn auf jedes Material, wo die Fläche vom Auge wegkippt. Er leuchtet selbst und bleibt deshalb in jeder Zeit gleich hell. Seine Farbe steht als `kante` in der [Farbwelt](vertrag/farbwelten.md), hier Silber. Im Raum lässt sie sich nicht ändern.
 - **Das Laub ist doppelt gebaut:** `laub-hell` ist gemalt und leuchtet im Gegenlicht, wirft aber keinen Schatten. `laub-dunkel` wirft ihn und bleibt am Abend allein stehen.
+- **Die Aussicht in Kapitel 2** hat zwei gelbe Fassungen: `schwefel` unter `aussicht-herbst` und `schwefelbluete` unter `aussicht-fruehling`. Welche steht, regeln die geerbten Teile in `kapitel2/content/rooms/lehrgang/room.json`. `herbst-tag` steht dort immer, sonst wäre das Fenster in Wochen ohne eigene Aussicht schwarz. Blüten und Sommernacht verdecken es über `covers`. Die Blüte am Baum (`bluete` in `lehrgang-fenster/tree.ts`) hat eine eigene gelbe Fassung, sonst stünde sie lila vor dem gelben Himmel.
 - **Die Aussicht** ist in Winkeln gemalt (`project.ts`) und biegt sich dicht um das Fenster, denn gleich links dahinter liegt die Bibliothek.
-- **Farben für die Farbwelt von Kapitel 1** stehen an je einer Stelle: Putz in `weather` (`lehrgang-huelle/walls.ts`), Himmel in `aussicht-lehrgang/sky.ts`, Grundlicht in `look.baked.ambient`, Bildfarbe in den Stimmungen `gang-*`.
+- **Farben für die Farbwelten** stehen an je einer Stelle: Putz in `weather` (`lehrgang-huelle/walls.ts`), Himmel in `aussicht-lehrgang/sky.ts`, Grundlicht in `look.baked.ambient`, Bildfarbe in den Stimmungen `gang-*`.
 - **Aller Stein im Raum trägt dunklen `putz`, nicht `stein`.** Dessen helle Adern glühten im warmen Licht wie Lava.
 - **Der Sockel endet neben dem Fenster.** Lief er durch, mauerte er die Scheibe bis 0,95 m zu, und durch die Fugen fielen helle Striche auf den Boden. Ein Test wacht darüber.
 - **Winter:** `shaft` an `sonne-winter` hält den Dunst klein, sonst wird die Aussicht milchig. Die Bahn trägt das Bild, das übrige Licht bleibt schwach.

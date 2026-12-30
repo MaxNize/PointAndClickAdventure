@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "look": {
+    "palette": "albedo",
     "ambient": {
       "sky": "#6078c8",
       "ground": "#40509c",
@@ -33,6 +34,7 @@
   "lights": {
     "strahl": {
       "type": "spot",
+      "role": "sonne",
       "position": [1.23, 9.1, -1.13],
       "target": [5.07, 0.79, 3.46],
       "angle": 7.5,
@@ -46,6 +48,7 @@
     },
     "abglanz": {
       "type": "spot",
+      "role": "sonne",
       "position": [4.795, 0.875, 3.44],
       "target": [4.6, 2.3, 0],
       "angle": 62,
@@ -60,6 +63,7 @@
     },
     "schein": {
       "type": "point",
+      "role": "himmel",
       "position": [5, 1.9, 3.9],
       "color": "#a4c8ff",
       "intensity": 9,
@@ -68,6 +72,7 @@
     },
     "saum": {
       "type": "sun",
+      "role": "sonne",
       "position": [2, 6, -4],
       "target": [5, 1, 4],
       "color": "#c4dcff",
@@ -76,6 +81,7 @@
     },
     "strahl-figuren": {
       "type": "sun",
+      "role": "sonne",
       "position": [3.1, 5, 1.1],
       "target": [4.8, 1.2, 2.9],
       "color": "#c4dcff",
@@ -84,6 +90,7 @@
     },
     "pult-figuren": {
       "type": "sun",
+      "role": "himmel",
       "position": [6.5, 3, 9],
       "target": [4.8, 1.2, 2.6],
       "color": "#c4d8ff",
@@ -92,6 +99,7 @@
     },
     "regalschein-links": {
       "type": "point",
+      "role": "sonne",
       "position": [1.9, 1.9, 4.4],
       "color": "#8cb4f8",
       "intensity": 7.5,
@@ -100,6 +108,7 @@
     },
     "regalschein-rechts": {
       "type": "point",
+      "role": "sonne",
       "position": [7.9, 1.9, 4.4],
       "color": "#8cb4f8",
       "intensity": 7.5,

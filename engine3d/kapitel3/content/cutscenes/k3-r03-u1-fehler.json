@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-u1-fehler",
+  "steps": [
+    {
+      "type": "if",
+      "cond": { "flag": "k3.r03.u1.fehler-2" },
+      "then": [{ "type": "say", "text": "Sie soll nicht zu mir kommen. Sie soll von mir weggehen." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k3.r03.u1.fehler-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k3.r03.u1.fehler-2" },
+            { "type": "say", "text": "Schon wieder du. Ich schreibe das auf.", "speaker": "wache-am-incendium" }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k3.r03.u1.fehler-1" },
+            { "type": "say", "text": "Halt. Zurück ins Zimmer.", "speaker": "wache-am-incendium" }
+          ]
+        }
+      ]
+    },
+    { "type": "setFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 600 },
+    { "type": "changeRoom", "room": "korridor", "spawn": "von-zimmer" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 500 }
+  ]
+}

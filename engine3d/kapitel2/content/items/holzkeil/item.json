@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "holzkeil",
+  "name": "Holzkeil",
+  "description": "Holz. Es war einmal Teil von etwas Größerem.",
+  "type": "quest",
+  "maxCount": 1,
+  "combine": {
+    "tarnlack": [
+      { "type": "removeItem", "item": "tarnlack" },
+      { "type": "removeItem", "item": "holzkeil" },
+      { "type": "addItem", "item": "holzkeil-lackiert" },
+      { "type": "say", "text": "Weg. Nur der Schatten nicht, aber wer sieht schon nach unten?" }
+    ]
+  }
+}

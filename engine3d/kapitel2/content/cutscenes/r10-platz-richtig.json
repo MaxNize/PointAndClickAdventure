@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "r10-platz-richtig",
+  "steps": [
+    { "type": "say", "text": "Pergament, das nie eine Haut war. Da ist sie." },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "„Einmal in der Woche. Kniet nieder.“" },
+    { "type": "setFlag", "flag": "k2.r10.gebet" },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "Der ganze Platz geht auf die Knie." }
+  ]
+}

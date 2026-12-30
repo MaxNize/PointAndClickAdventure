@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "s3w1-erzaehlt",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        { "speaker": "vita", "text": "Am letzten Abend vor den Ferien. Nachts stand noch jemand am Incendium." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Nachts? Da betet keiner. Da friert man ja doppelt." },
+        { "speaker": "vita", "text": "Er hat nicht gebetet. Er stand nur da. Holz und Seife." },
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Der Hausmeister? Dann hat er gewischt." },
+        { "speaker": "vita", "text": "Ohne Mopp. Ohne Lampe. Und er hat sich nicht bewegt." }
+      ],
+      "options": [
+        { "id": "umgedreht", "text": "Dann hat er sich umgedreht.", "next": "umgedreht" },
+        { "id": "gewartet", "text": "Ich glaube, er hat auf etwas gewartet.", "next": "gewartet" },
+        { "id": "muede", "text": "Vielleicht war er nur müde.", "next": "muede" }
+      ]
+    },
+    "umgedreht": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Und? Was hat er gesagt?" },
+        { "speaker": "vita", "text": "Nichts. Er hat mich angesehen, bis ich gegangen bin." }
+      ]
+    },
+    "gewartet": {
+      "lines": [
+        {
+          "speaker": "regina-aurum-zimmerpartnerin",
+          "text": "Um Mitternacht. Auf dem leeren Platz. Du schläfst heute auf der Fensterseite."
+        }
+      ]
+    },
+    "muede": {
+      "lines": [
+        { "speaker": "regina-aurum-zimmerpartnerin", "text": "Im Stehen?" },
+        { "speaker": "vita", "text": "Ich glaube es ja selbst nicht." }
+      ]
+    }
+  }
+}

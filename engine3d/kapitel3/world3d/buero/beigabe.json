@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "passages": { "halle": { "how": "blende", "ms": 900 } },
+  "assets": [
+    {
+      "id": "buero-foerderung",
+      "at": [600, 330],
+      "elevation": 0.78,
+      "grey": [
+        { "box": [0.12, 0.1, 0.1], "at": [0.5, 0.05, 0.1], "hotspot": "hotspot-foerderung", "part": "k3-foerderung", "color": "#ffb43c" },
+        { "box": [0.34, 0.01, 0.3], "at": [0.5, 0.005, 0.1], "part": "k3-foerderung", "color": "#3a2c3e" },
+        { "box": [0.38, 0.02, 0.16], "at": [-0.42, 0.01, 0.14], "part": "k3-siegel", "color": "#c9b68c" }
+      ]
+    }
+  ],
+  "hotspots": { "hotspot-foerderung": { "node": "hotspot:hotspot-foerderung" } },
+  "parts": {
+    "k3-foerderung": { "drives": [{ "do": "show", "node": "part:buero-foerderung" }] },
+    "k3-siegel": { "drives": [{ "do": "show", "node": "part:buero-siegel" }] }
+  }
+}

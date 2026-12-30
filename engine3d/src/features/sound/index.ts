@@ -1,6 +1,7 @@
 // Klang. Was ein Raum hören lässt, steht in world3d/<raum>/sounds.json (README, „Klang“). Zeitgeber sind die
 // Phasen der Räume, `footstep`, `interactionStarted`, `transit` und die Ereignisse des Kerns. Vor dem ersten Klick
 // klingt nichts, Mischpult und Klänge entstehen aber schon beim Laden.
+import { createTimingCalls } from "../timing/calls.ts"; import { timingSource } from "../timing/source.ts";
 import { Vector3, type Object3D } from "three/webgpu";
 import { isSplitter } from "@engine/core/interaction/items/held.ts";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
@@ -11,11 +12,11 @@ import { deviceLoss } from "../../render/deviceLoss.ts";
 import type { Feature } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import { createBank } from "./bank.ts";
-import { beatOf } from "./beat.ts";
+import { beatOf, createBeatMemory } from "./beat.ts";
 import { createCaptions, hasCaptions } from "./captions/index.ts";
 import { listenFrom } from "./ear.ts";
 import { soundBoard, type Note } from "./board.ts";
-import { cueFor, doorNames, interactionNames, passed, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
+import { cueFor, doorNames, interactionNames, pickUpNames, planRoom, type Cue, type RoomCues } from "./cues.ts";
 import { nextHall } from "./halls.ts";
 import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
@@ -25,7 +26,7 @@ import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
 import { createSwitches } from "./switched.ts";
 import { titleGate } from "../../ui/title/gate.ts";
 
-type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; /** Eingestellte Lautstärke je Dauerklang */ gains: Map<string, number>; /** Ort je Dauerklang, solange er klingt */ spots: Map<string, Vector3>; turns: Map<string, number>; switched: ReturnType<typeof createSwitches>; hall: boolean };
+type RoomState = { room: StageRoom; cues: RoomCues; voices: Map<string, Voice>; /** Eingestellte Lautstärke je Dauerklang */ gains: Map<string, number>; /** Ort je Dauerklang, solange er klingt */ spots: Map<string, Vector3>; struck: ReturnType<typeof createBeatMemory>; switched: ReturnType<typeof createSwitches>; hall: boolean };
 /** Andere Figuren treten leiser auf als Lio */
 const OTHERS = 0.6;
 
@@ -91,6 +92,7 @@ const sound: Feature = (ctx) => {
   window.addEventListener("keydown", onKey, true);
   document.addEventListener("visibilitychange", onVisible);
 
+  const timings = createTimingCalls(timingSource(runtime), (name) => { const r = active(); strike(r, cueFor(r.cues, name)); }, () => ctx.host.clock);
   const offs = [
     deviceLoss.subscribe(onVisible),
     // Nach „Neues Spiel“ geht der Titel ohne Klick auf, wenn der Browser den Ton erlaubt (app/saving/soundAllowed.ts).
@@ -107,6 +109,7 @@ const sound: Feature = (ctx) => {
       if (now > before) strike(r, cueFor(r.cues, ...pickUpNames(item, isSplitter(runtime.content, item))), headOf(PLAYER));
     }),
     runtime.events.on("cutsceneStarted", ({ cutscene }) => { const r = active(); strike(r, cueFor(r.cues, cutscene)); }),
+    timings.dispose,
     runtime.events.on("actorActivityChanged", ({ actor, activity }) => { const r = active(); strike(r, cueFor(r.cues, activity), headOf(actor)); }),
     // Ein neuer Raum steht sofort, wie er ist, ebenso alles nach dem Überspringen. Was dabei angeht, hat nicht gerade geschaltet.
     runtime.events.on("roomEntered", () => { fresh = true; }), events.on("caughtUp", () => { fresh = true; }), shots.dispose,
@@ -144,10 +147,7 @@ const sound: Feature = (ctx) => {
   function beats(r: RoomState) {
     for (const cue of r.cues.timed) {
       const beat = beatOf(r.room, cue.def.phase!, ctx.actor);
-      if (!beat) { r.turns.delete(cue.key); continue; }
-      const now = beat.turns, before = fresh ? now : r.turns.get(cue.key) ?? beat.from;
-      r.turns.set(cue.key, now);
-      if (r.room.drives.isOn("sounds", cue.key) && cue.def.at!.some((at) => passed(before, now, at))) strike(r, cue, beat.at);
+      if (r.struck(cue.key, beat, cue.def.at!, fresh) && r.room.drives.isOn("sounds", cue.key)) strike(r, cue, beat?.at);
     }
   }
   /** Was ein Drive gerade angeschaltet hat */
@@ -158,7 +158,7 @@ const sound: Feature = (ctx) => {
   const near = () => (soundBoard.atCamera ? undefined : ctx.actor(PLAYER)?.root.position); // Zu wem das Ohr rückt
   return {
     room(room) {
-      const state: RoomState = { room, cues: planRoom(room.world), voices: new Map(), gains: new Map(), spots: new Map(), turns: new Map(), switched: createSwitches(), hall: false };
+      const state: RoomState = { room, cues: planRoom(room.world), voices: new Map(), gains: new Map(), spots: new Map(), struck: createBeatMemory(), switched: createSwitches(), hall: false };
       rooms.set(room.id, state);
       if (waiting.push(state) === 1) queueMicrotask(request);
       return {
@@ -180,7 +180,7 @@ const sound: Feature = (ctx) => {
         mixer?.setHearing(r.room.id, heard, hearing.seconds);
         if (!covered()) loops(r, heard);
       }
-      soundBoard.flush(mixer?.ctx.currentTime, called);
+      timings.update(); soundBoard.flush(mixer?.ctx.currentTime, called);
       captions.update(dt);
       fresh = full = false;
       hearing.done();

@@ -5,6 +5,7 @@ import { menuFor } from "@engine/core/interaction/menu.ts";
 import type { Command } from "@engine/core/runtime/commands.ts";
 import { withPicks, type ContextMenuState, type MenuChoice, type OpenMenu } from "@engine/render/ContextMenu/index.ts";
 import { rightClickAction } from "@engine/render/input/rightClick.ts";
+import { onTakeOver } from "@engine/render/input/takeOver.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import type { PickAt } from "../input/pick.ts";
 import { endSpeech } from "../input/sequence.ts";
@@ -21,10 +22,7 @@ export function useContextMenu3D(host: RuntimeHost, pickAt: PickAt, onHeldClick?
   const [menu, setMenu] = useState<OpenMenu>();
   const close = useCallback(() => setMenu(undefined), []);
 
-  useEffect(() => {
-    const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened", "boardOpened"] as const).map((type) => runtime.events.on(type, close));
-    return () => offs.forEach((off) => off());
-  }, [runtime, close]);
+  useEffect(() => onTakeOver(runtime, close), [runtime, close]);
 
   const open = useCallback((event: MouseEvent) => {
     event.preventDefault();

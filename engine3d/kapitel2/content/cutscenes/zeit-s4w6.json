@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "zeit-s4w6",
+  "steps": [
+    { "type": "say", "text": "Woche 6, abends" },
+    { "type": "clearFlag", "flag": "zeit.s4w4" },
+    { "type": "setFlag", "flag": "tag.abend" },
+    { "type": "setFlag", "flag": "zeit.s4w6" }
+  ]
+}

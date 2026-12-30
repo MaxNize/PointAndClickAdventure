@@ -4,11 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { listModule } from "../lib/builtAssets.mjs";
 import { pathsOf } from "./files.ts";
+import { LICENSES, licenses } from "./licenses.mjs";
 
-/** Ersetzt das Plugin `built-assets`: nennt der Seite nur `files` und legt genau diese aus `dir` daneben. */
+/** Ersetzt das Plugin `built-assets`: nennt der Seite nur `files` und legt genau diese aus `dir` daneben, dazu die Lizenztexte. */
 export const deliveredAssets = (dir, files) => ({
   ...listModule(() => files),
   writeBundle({ dir: dist }) {
+    fs.writeFileSync(path.join(dist, LICENSES), licenses());
     for (const file of pathsOf(files.models, Object.keys(files.lights))) {
       fs.mkdirSync(path.dirname(path.join(dist, file)), { recursive: true });
       fs.copyFileSync(path.join(dir, file), path.join(dist, file));

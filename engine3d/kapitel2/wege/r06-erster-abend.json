@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "from": {
+    "room": "wachgang",
+    "player": { "x": 900, "y": 860, "facing": "left" },
+    "flags": [
+      "kapitel1.begonnen",
+      "kapitel2.begonnen",
+      "rezeptbuch.erhalten",
+      "k2.r01.geloest",
+      "k2.r04.geloest",
+      "k2.r05.geloest",
+      "tag.abend",
+      "zeit.s4w4"
+    ],
+    "inventory": [{ "item": "lagernotiz", "count": 1 }, { "item": "splitter", "count": 1 }]
+  },
+  "steps": [{ "do": "exit", "target": "hotspot-ausgang" }, { "do": "exit", "target": "hotspot-treppe" }],
+  "expect": {
+    "flags": ["k2.r06.begonnen", "zeit.s4w6"],
+    "without": ["k2.r06.zusehen", "k2.r06.tinte", "k2.r06.schwarz"]
+  }
+}

@@ -7,6 +7,7 @@
 // als gelesen.
 import { bookSpreads, unlockedRecipes, type BookPage } from "../../core/recipes/book.ts";
 import type { Runtime } from "../../core/runtime/runtime.ts";
+import { onTakeOver } from "../input/takeOver.ts";
 
 /** Zuletzt Hergestelltes, bis man umblättert oder schließt. `times` zählt mit, damit die Anzeige auch das zweite Mal zeigt. */
 export type Crafted = { recipe: string; times: number };
@@ -64,8 +65,6 @@ export type BookControl = {
 
 type Shown = Omit<BookView, "pages" | "fresh" | "first"> & { page: number };
 const CLOSED: Shown = { open: false, byItself: false, page: 1, span: 2, refused: false };
-/** Danach gehört das Bild dem Spiel. `roomEntered` kommt auch beim Laden. */
-const CLOSING = ["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened", "boardOpened"] as const;
 
 export function createBookControl(runtime: Runtime, gate: BookGate): BookControl {
   const listeners = new Set<() => void>();
@@ -158,7 +157,7 @@ export function createBookControl(runtime: Runtime, gate: BookGate): BookControl
         events.on("crafted", ({ recipe }) => {
           if (shown.open) show({ ...shown, refused: false, crafted: { recipe, times: (shown.crafted?.times ?? 0) + 1 } });
         }),
-        ...CLOSING.map((type) => events.on(type, close)),
+        onTakeOver(runtime, close),
       ];
       return () => { offs.forEach((off) => off()); close(); };
     },

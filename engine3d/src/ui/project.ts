@@ -17,15 +17,37 @@ export function bubblePlace(head: { x: number; y: number }, bubble: Size, view: 
 }
 
 export type Block = { left: number; right: number; top: number; bottom: number };
-/** Weicht Knöpfen und Inventar seitlich zur Bildmitte aus. Auf den letzten `RAMP` Einheiten darunter gleitet die Blase schon hinüber, sonst spränge sie, wenn die Kamera fährt. */
+/** Das Namensschild ragt so viele Einheiten über die Blase hinaus. */
+export const SIGN = 22;
+const onRight = (b: Block, view: Size) => b.left + b.right > view.width;
+/** Oberster Platz, an dem eine so breite Blase zwischen die Knöpfe passt, sonst darunter. Er hängt nicht daran, wo der Kopf steht: So springt sie nicht, wenn die Kamera fährt. */
+export function roofFor(width: number, blocks: readonly Block[], view: Size): number {
+  const unit = bubbleScale(view), gap = BUBBLE.gap * unit, under = (b: Block) => b.bottom + gap + SIGN * unit;
+  const fits = (top: number) => {
+    const beside = blocks.filter((b) => under(b) > top), from = Math.max(0, ...beside.filter((b) => !onRight(b, view)).map((b) => b.right + gap)), to = Math.min(view.width, ...beside.filter((b) => onRight(b, view)).map((b) => b.left - gap));
+    return to - from >= width;
+  };
+  return [0, ...blocks.map(under)].sort((a, b) => a - b).find(fits) ?? Math.max(0, ...blocks.map(under));
+}
+/** Weicht Knöpfen und Inventar seitlich zur Bildmitte aus. Auf den letzten `RAMP` Einheiten darunter gleitet die Blase schon hinüber, sonst spränge sie, wenn die Kamera fährt. Ist zwischen ihnen zu wenig Platz, steht sie darunter (`roofFor`). */
 const RAMP = 48;
 export function clearOf(at: { left: number; top: number }, bubble: Size, blocks: readonly Block[], view: Size): { left: number; top: number } {
-  const unit = bubbleScale(view), gap = BUBBLE.gap * unit;
-  const left = blocks.reduce((x, b) => {
-    const right = b.left + b.right > view.width, want = right ? Math.min(x, b.left - gap - bubble.width) : Math.max(x, b.right + gap), near = clamp((b.bottom + gap - at.top) / (RAMP * unit) + 1, 0, 1);
+  const unit = bubbleScale(view), gap = BUBBLE.gap * unit, roof = roofFor(bubble.width, blocks, view), top = Math.max(at.top, Math.min(roof, view.height - bubble.height));
+  // Was am tiefsten reicht, zuletzt: Neben ihm darf die Blase am wenigsten nachgeben.
+  const beside = blocks.filter((b) => b.bottom + gap + SIGN * unit > roof).sort((a, b) => a.bottom - b.bottom);
+  const left = beside.reduce((x, b) => {
+    const want = onRight(b, view) ? Math.min(x, b.left - gap - bubble.width) : Math.max(x, b.right + gap), near = clamp((b.bottom + gap - top) / (RAMP * unit) + 1, 0, 1);
     return x + (want - x) * near * near * (3 - 2 * near);
   }, at.left);
-  return { left: clamp(left, 0, Math.max(0, view.width - bubble.width)), top: at.top };
+  return { left: clamp(left, 0, Math.max(0, view.width - bubble.width)), top };
+}
+
+/** Schmaler als so viele Einheiten wird eine Blase nicht, sonst stünde sie als Turm im Bild. */
+const SLIM = 420;
+/** Freie Breite zwischen Inventar und Knöpfen, wenn eine Blase von `width` dort nicht hineinpasst. Sonst, oder wenn es zu eng ist, `Infinity`: Dann bleibt sie, wie sie ist. */
+export function widthBeside(width: number, blocks: readonly Block[], view: Size): number {
+  const unit = bubbleScale(view), gap = BUBBLE.gap * unit, from = Math.max(0, ...blocks.filter((b) => !onRight(b, view)).map((b) => b.right + gap)), to = Math.min(view.width, ...blocks.filter((b) => onRight(b, view)).map((b) => b.left - gap));
+  return to - from < width && to - from >= SLIM * unit ? Math.floor(to - from) : Infinity;
 }
 
 /** Breiteste Blase in Einheiten. Zwischen Inventar und Knöpfen ist in Full HD gut 1300 frei. */
@@ -34,7 +56,7 @@ const WIDE = 1200;
 export function widthOver(head: { y: number }, bubble: Size, roof: number, blocks: readonly Block[], view: Size): number {
   const unit = bubbleScale(view), usual = BUBBLE.maxWidth * unit, gap = BUBBLE.gap * unit;
   if (head.y - gap - bubble.height >= roof) return usual;
-  const onRight = (b: Block) => b.left + b.right > view.width, from = Math.max(0, ...blocks.filter((b) => !onRight(b)).map((b) => b.right)), to = Math.min(view.width, ...blocks.filter(onRight).map((b) => b.left));
+  const from = Math.max(0, ...blocks.filter((b) => !onRight(b, view)).map((b) => b.right)), to = Math.min(view.width, ...blocks.filter((b) => onRight(b, view)).map((b) => b.left));
   return Math.max(usual, Math.min(WIDE * unit, to - from - 2 * gap));
 }
 

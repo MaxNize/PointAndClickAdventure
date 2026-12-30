@@ -4,6 +4,10 @@
   "steps": [
     { "type": "wait", "ms": 1800 },
     { "type": "clearFlag", "flag": "zeit.s1w19" },
+    { "type": "clearFlag", "flag": "lehrsaal.dunkel" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-3" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-2" },
+    { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
     { "type": "setFlag", "flag": "zeit.s1w20" },
     { "type": "wait", "ms": 4300 },
     {

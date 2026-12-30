@@ -12,6 +12,9 @@ import type { F, ParamNodes, Surface, V3 } from "./surface.ts";
 /** Leuchtstärke je Objekt: `mesh.userData.glow = 0` aus, 1 an (Vorgabe). Braucht kein eigenes Material. */
 export const glowOf = () => uniform(1).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData.glow as number | undefined) ?? 1) as unknown as F;
 
+/** Glanz je Objekt: `mesh.userData.glint = 0` nimmt den hellen Kern weg, 1 lässt ihn (Vorgabe). Nach dem Spielstand gesetzt (world/soulTint.ts). */
+const glintOf = () => uniform(1).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData.glint as number | undefined) ?? 1) as unknown as F;
+
 const PLAIN_GLOW = new Color(MATERIALS[FIGURE_GLOW].color), parsed = new Map<string, Color>();
 /** Leuchtfarbe je Objekt für `leuchten-figur`: `mesh.userData.color = "#rrggbb"`. `userData.tint` geht vor: die Farbe nach dem Spielstand (world/soulTint.ts). */
 const glowColorOf = () => uniform(new Color()).onObjectUpdate(({ object }: { object: Object3D | null }) => {
@@ -26,8 +29,8 @@ const shard = (s: Surface) => shardLook(s, glowOf());
 /** Aussehen eines Materials. Leuchtendes in eigener Farbe hält im neuen Stoff seinen Ton (soul.ts). */
 export function lookOf(name: MaterialName, s: Surface, params: ParamNodes): HallLook {
   if (name === FIGURE_GLOW) {
-    const color = glowColorOf(), glow = glowOf();
-    return either(soulGlow(color, glow), glowRecipe(color, glow)(s, params));
+    const color = glowColorOf(), glow = glowOf(), glint = glintOf();
+    return either(soulGlow(color, glow, glint), glowRecipe(color, glow, glint)(s, params));
   }
   if (name.startsWith("leuchten-")) return glowRecipe(name.slice(9) as GlowColor, glowOf())(s, params);
   return (name === SHARD ? shard : RECIPES[name as Exclude<SurfaceName, "schnitt">])(s, params);

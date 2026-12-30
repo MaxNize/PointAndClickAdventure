@@ -43,6 +43,10 @@ export const LIGHT: Record<Hour, Light> = {
   abend: { wall: rgb(0x0a0812), haze: rgb(PALETTE.abend.haze), edge: rgb(PALETTE.abend.rim), ember: rgb(0xc05a3c), lamp: rgb(0xffb450), fire: 1, fog: 0.1 },
   silber: { wall: rgb(0x4a5769), haze: rgb(PALETTE.silber.haze), edge: rgb(PALETTE.silber.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.silber.lamp), fire: 0.25, fog: 0.12 },
   silbernacht: { wall: rgb(0x1a2336), haze: rgb(PALETTE.silbernacht.haze), edge: rgb(PALETTE.silbernacht.rim), ember: rgb(0xc8744c), lamp: rgb(0xffc070), fire: 0.8, fog: 0.12 },
+  schwefel: { wall: rgb(0x5a5450), haze: rgb(PALETTE.schwefel.haze), edge: rgb(PALETTE.schwefel.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.schwefel.lamp), fire: 0.25, fog: 0.12 },
+  schwefelnacht: { wall: rgb(0x24212c), haze: rgb(PALETTE.schwefelnacht.haze), edge: rgb(PALETTE.schwefelnacht.rim), ember: rgb(0xc8744c), lamp: rgb(0xffc070), fire: 0.8, fog: 0.12 },
+  kupfer: { wall: rgb(0x4c2a28), haze: rgb(PALETTE.kupfer.haze), edge: rgb(PALETTE.kupfer.rim), ember: rgb(0xffa860), lamp: rgb(PALETTE.kupfer.lamp), fire: 0.4, fog: 0.12 },
+  kupfernacht: { wall: rgb(0x22181a), haze: rgb(PALETTE.kupfernacht.haze), edge: rgb(PALETTE.kupfernacht.rim), ember: rgb(0xc8744c), lamp: rgb(0xffc070), fire: 0.8, fog: 0.12 },
 };
 /** Der Ring aus Bogengängen. Vom Fuß des Steins aus in Metern gerechnet, hier in den Maßstab des Fensters gebracht. */
 function arena(p: Painting, faces: readonly Face[], light: Light): void {
@@ -96,7 +100,7 @@ function viaduct(kit: Kit, b: Brush): void {
   }
 }
 
-const PANES: Record<Hour, number> = { tag: 0xe09a68, glut: 0xa8402c, abend: 0x3f6f58, silber: 0xb1c0d0, silbernacht: 0x7c96b8 };
+const PANES: Record<Hour, number> = { tag: 0xe09a68, glut: 0xa8402c, abend: 0x3f6f58, silber: 0xb1c0d0, silbernacht: 0x7c96b8, schwefel: 0xd8c08a, schwefelnacht: 0x9a8462, kupfer: 0xd08860, kupfernacht: 0x8c6048 };
 /** Glashaus mit Rippenkuppel im vierten Fenster, von innen schwach erleuchtet */
 function glasshouse(b: Brush, hour: Hour): void {
   const { p, dark, soft, rim } = b, r = 15, cx = 3.02, y = 1.96, size = 0.46, glow = mix(rgb(PANES[hour]), dark, isDay(hour) ? 0.35 : 0.42), on = (a: number, k = 1): V2 => [cx + Math.cos(a) * size * k, y + Math.sin(a) * size * 0.92 * k];

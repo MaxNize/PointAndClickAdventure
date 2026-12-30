@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-neu",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.r03.lack" },
+    { "type": "clearFlag", "flag": "k2.r03.lampe" },
+    { "type": "clearFlag", "flag": "k2.r03.mappe" },
+    { "type": "clearFlag", "flag": "k2.r03.mappe-1" },
+    { "type": "clearFlag", "flag": "k2.r03.mappe-3" },
+    { "type": "clearFlag", "flag": "k2.r03.mappe-4" },
+    { "type": "clearFlag", "flag": "k2.r03.mappe-6" },
+    { "type": "clearFlag", "flag": "k2.r03.sanare-weg" },
+    { "type": "resetCounter", "counter": "r03-runde" },
+    { "type": "changeRoom", "room": "krankenfluegel", "spawn": "start" },
+    {
+      "type": "if",
+      "cond": { "flag": "k2.r03.neu-2" },
+      "then": [{ "type": "say", "text": "Was sieht er, wenn er vor dem Tisch steht? Alles, auch das Dunkle." }],
+      "else": [
+        {
+          "type": "if",
+          "cond": { "flag": "k2.r03.neu-1" },
+          "then": [
+            { "type": "setFlag", "flag": "k2.r03.neu-2" },
+            { "type": "say", "text": "Sechs Handlungen. Womit habe ich eben eine verschenkt?" }
+          ],
+          "else": [
+            { "type": "setFlag", "flag": "k2.r03.neu-1" },
+            { "type": "say", "text": "Noch einmal, ab Bett eins." }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -65,7 +65,7 @@ test("FA-E-36: Ein Takt, der einer Figur gehört, klingt nur, solange sie den Cl
   assert.equal(beatOf(room, "wischen-ruhig", actor), undefined, "er geht oder spricht");
   clip.on = true; root.visible = false;
   assert.equal(beatOf(room, "wischen-ruhig", actor), undefined, "er ist nicht zu sehen");
-  assert.deepEqual(beatOf(room, "klang-tropfen", actor), { turns: 0, from: 0 }, "freie Phasen laufen weiter");
+  assert.deepEqual(beatOf(room, "klang-tropfen", actor), { turns: 0, from: 0, epoch: 0 }, "freie Phasen laufen weiter");
   assert.equal(beatOf(room, "wischen-ruhig", () => undefined), undefined, "Ein Graukasten wischt nicht");
 });
 

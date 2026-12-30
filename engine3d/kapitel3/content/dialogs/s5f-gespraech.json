@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-gespraech",
+  "start": "fragen",
+  "nodes": {
+    "fragen": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Frag." }],
+      "options": [
+        {
+          "id": "thema-1",
+          "text": "Was ist im Incendium?",
+          "if": { "not": { "flag": "k3.themen.1" } },
+          "next": "thema-1"
+        },
+        {
+          "id": "schon-1",
+          "text": "Was ist im Incendium?",
+          "if": { "flag": "k3.themen.1" },
+          "effects": [{ "type": "startCutscene", "cutscene": "s5f-schon" }],
+          "next": "fragen"
+        },
+        {
+          "id": "thema-2",
+          "text": "Was macht das Beten mit uns?",
+          "if": { "not": { "flag": "k3.themen.2" } },
+          "next": "thema-2"
+        },
+        {
+          "id": "schon-2",
+          "text": "Was macht das Beten mit uns?",
+          "if": { "flag": "k3.themen.2" },
+          "effects": [{ "type": "startCutscene", "cutscene": "s5f-schon" }],
+          "next": "fragen"
+        },
+        {
+          "id": "thema-3",
+          "text": "Was tun Sie hier unten?",
+          "if": { "not": { "flag": "k3.themen.3" } },
+          "next": "thema-3"
+        },
+        {
+          "id": "schon-3",
+          "text": "Was tun Sie hier unten?",
+          "if": { "flag": "k3.themen.3" },
+          "effects": [{ "type": "startCutscene", "cutscene": "s5f-schon" }],
+          "next": "fragen"
+        },
+        {
+          "id": "thema-4",
+          "text": "Mit wem saß ich im Winter am Tisch?",
+          "if": { "not": { "flag": "k3.themen.4" } },
+          "next": "thema-4"
+        },
+        {
+          "id": "schon-4",
+          "text": "Mit wem saß ich im Winter am Tisch?",
+          "if": { "flag": "k3.themen.4" },
+          "effects": [{ "type": "startCutscene", "cutscene": "s5f-schon" }],
+          "next": "fragen"
+        },
+        { "id": "thema-5", "text": "Woher komme ich?", "if": { "not": { "flag": "k3.themen.5" } }, "next": "thema-5" },
+        {
+          "id": "schon-5",
+          "text": "Woher komme ich?",
+          "if": { "flag": "k3.themen.5" },
+          "effects": [{ "type": "startCutscene", "cutscene": "s5f-schon" }],
+          "next": "fragen"
+        },
+        { "id": "thema-6", "text": "Und mein Vater?", "if": { "not": { "flag": "k3.themen.6" } }, "next": "thema-6" },
+        {
+          "id": "schon-6",
+          "text": "Und mein Vater?",
+          "if": { "flag": "k3.themen.6" },
+          "effects": [{ "type": "startCutscene", "cutscene": "s5f-schon" }],
+          "next": "fragen"
+        },
+        {
+          "id": "thema-7",
+          "text": "Wer weiß davon noch?",
+          "if": { "not": { "flag": "k3.themen.7" } },
+          "next": "thema-7"
+        },
+        {
+          "id": "schon-7",
+          "text": "Wer weiß davon noch?",
+          "if": { "flag": "k3.themen.7" },
+          "effects": [{ "type": "startCutscene", "cutscene": "s5f-schon" }],
+          "next": "fragen"
+        },
+        {
+          "id": "ende",
+          "text": "Ist das alles?",
+          "if": {
+            "all": [
+              { "flag": "k3.themen.1" },
+              { "flag": "k3.themen.2" },
+              { "flag": "k3.themen.3" },
+              { "flag": "k3.themen.4" },
+              { "flag": "k3.themen.5" },
+              { "flag": "k3.themen.6" },
+              { "flag": "k3.themen.7" }
+            ]
+          },
+          "next": "ende"
+        },
+        { "id": "spaeter", "text": "Einen Moment.", "end": true }
+      ]
+    },
+    "thema-1": {
+      "lines": [
+        { "speaker": "cognitio-gutta-professor", "text": "Es ist kein Stein. Es ist nur sehr geduldig." },
+        { "speaker": "player", "text": "Was ist kein Stein?" },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Darin lebt etwas. Ein Wesen. Ich nenne es Incendium, einen besseren Namen hat es nicht."
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Weiß die Regierung das?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Nein. Sie glaubt, sie besitzt einen Brunnen.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-1" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        },
+        {
+          "id": "b",
+          "text": "Haben Sie es gesehen?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Niemand sieht es. Ich habe es gehört. Aus einem Mund, den ich selbst gemacht hatte.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-1" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        }
+      ]
+    },
+    "thema-2": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Du wünschst dir etwas, und das Incendium nimmt sich dafür ein Stück Seele."
+        },
+        { "speaker": "cognitio-gutta-professor", "text": "Jedes Mal. Ein kleines Stück. Davon kommt das Frieren." }
+      ],
+      "options": [
+        {
+          "id": "weiter",
+          "text": "Und wenn nichts mehr da ist?",
+          "effects": [
+            { "type": "startEpilog", "epilog": "schattenbild-1" },
+            { "type": "startCutscene", "cutscene": "s5f-thema-2" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        }
+      ]
+    },
+    "thema-3": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Ich mache Menschen nach." }],
+      "effects": [
+        { "type": "startEpilog", "epilog": "schattenbild-2" },
+        {
+          "type": "say",
+          "text": "Homunkuli. Der Hausmeister war mein erster. Er hält sich für sich selbst.",
+          "speaker": "cognitio-gutta-professor"
+        },
+        { "type": "say", "text": "Holz, das nie ein Baum war.", "speaker": "vita" },
+        {
+          "type": "say",
+          "text": "Du hast es gespürt. Natürlich hast du es gespürt.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Und die echten Menschen?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Waren leer. Das nächste Gebet hätte sie ohnehin geholt. So habe ich gerechnet.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "say", "text": "Und das Gold?", "speaker": "vita" },
+            {
+              "type": "say",
+              "text": "Wurde abgeholt. Ich habe immer unterschrieben.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-3" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        },
+        {
+          "id": "b",
+          "text": "Wozu?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Ich wollte Seele zurückgeben. Ich habe gelernt, wie man es aussehen lässt.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-3" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        }
+      ]
+    },
+    "thema-4": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Mit den einzigen Leuten im Land, die nie beten." }],
+      "effects": [
+        { "type": "startEpilog", "epilog": "schattenbild-3" },
+        { "type": "say", "text": "Sie wissen es. Und lassen alle weitermachen.", "speaker": "vita" },
+        {
+          "type": "say",
+          "text": "Leere Leute sind leise. Man regiert sie im Vorbeigehen.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Warum war das Essen für mich?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Sie suchen jemanden, der wünschen kann und nicht leer wird. Du hattest Nachtisch.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-4" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        },
+        {
+          "id": "b",
+          "text": "Was haben Sie dort gesucht?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Meine Mutter. Gefunden habe ich eine Akte. Deine. Sie ist breiter als ich.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-4" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        }
+      ]
+    },
+    "thema-5": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Setz dich. Nein. Ich setze mich." }],
+      "effects": [
+        { "type": "startEpilog", "epilog": "schattenbild-4" },
+        {
+          "type": "say",
+          "text": "Ein Wächter hat dich gehört. Sonst wüsste es niemand.",
+          "speaker": "cognitio-gutta-professor"
+        },
+        { "type": "say", "text": "Ich war tot.", "speaker": "vita" },
+        { "type": "say", "text": "Kurz.", "speaker": "cognitio-gutta-professor" }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Wie hieß sie?",
+          "effects": [
+            { "type": "say", "text": "Spes Linum. Hoffnung und Leinen.", "speaker": "cognitio-gutta-professor" },
+            { "type": "startCutscene", "cutscene": "s5f-thema-5" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        },
+        {
+          "id": "b",
+          "text": "Wo ist sie jetzt?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Du gehst wirklich gleich dorthin, wo es wehtut.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-5" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        }
+      ]
+    },
+    "thema-6": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Lebt." }],
+      "effects": [
+        { "type": "say", "text": "Ich sage eine Weile nichts." },
+        {
+          "type": "say",
+          "text": "Er weiß nicht, dass es dich gibt. Man hat ihm gesagt, du hättest nie gelebt.",
+          "speaker": "cognitio-gutta-professor"
+        },
+        { "type": "say", "text": "Und Sie haben ihn in dem Glauben gelassen.", "speaker": "vita" },
+        {
+          "type": "say",
+          "text": "Bis vor einem halben Jahr wusste ich nicht, wessen Kind du bist. Seitdem: ja.",
+          "speaker": "cognitio-gutta-professor"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Was für ein Mensch ist er?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Er schreibt. Man kann ihn schlecht belügen und sehr leicht traurig machen.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-6" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        },
+        {
+          "id": "b",
+          "text": "Wie heißt er?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Assentior Atramentum. Stimme und Tinte. Du hast ihn schon gelesen, ohne es zu wissen.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-6" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        }
+      ]
+    },
+    "thema-7": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ein paar Leute, eine Druckpresse und sehr viel Papier. Sie nennen es Widerstand."
+        },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Sie wollen allen sagen, was das Beten kostet. Dann betet keiner mehr."
+        },
+        { "speaker": "player", "text": "Und die Regierung?" },
+        { "speaker": "cognitio-gutta-professor", "text": "Fällt um. Es kniet ja keiner mehr darunter." }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Und Sie gehören dazu?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Ich trage ihnen zu, was ich höre. Seit Jahren. Ich höre viel, vor mir redet jeder.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-7" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        },
+        {
+          "id": "b",
+          "text": "Glauben Sie, dass das reicht?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Ein Flugblatt gegen fünfhundert Jahre? Es ist ein sehr schönes Flugblatt.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-thema-7" },
+            { "type": "startCutscene", "cutscene": "s5f-rest" }
+          ],
+          "next": "fragen"
+        }
+      ]
+    },
+    "ende": {
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Alles, was du heute tragen kannst." }],
+      "options": [
+        {
+          "id": "a",
+          "text": "Warum soll ich Ihnen glauben?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Sollst du nicht. Du sollst prüfen. Das war die erste Stunde.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-ende" }
+          ],
+          "end": true
+        },
+        {
+          "id": "b",
+          "text": "Sie haben mich gemocht. Oder war das auch notiert?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Das steht nicht im Buch. Ich hätte nicht gewusst, unter welchem Buchstaben.",
+              "speaker": "cognitio-gutta-professor"
+            },
+            { "type": "startCutscene", "cutscene": "s5f-ende" }
+          ],
+          "end": true
+        }
+      ]
+    }
+  }
+}

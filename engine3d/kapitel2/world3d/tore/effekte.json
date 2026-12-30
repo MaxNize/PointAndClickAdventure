@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "inheritedSignals": {
+    "noch-nacht": { "when": { "not": { "flag": "kapitel2.begonnen" } } },
+    "winter": { "when": { "not": { "flag": "kapitel2.begonnen" } } }
+  },
+  "signals": {
+    "es-schneit": {
+      "when": { "not": { "flag": "kapitel2.begonnen" } },
+      "drives": [
+        { "do": "emit", "emitter": "schnee-hof" },
+        { "do": "emit", "emitter": "schnee-draussen" }
+      ]
+    }
+  }
+}

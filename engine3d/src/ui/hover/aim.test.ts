@@ -15,7 +15,7 @@ test("FA-E-38: Zeiger je Ziel: gehen, ansehen, nehmen, benutzen, reden, Ausgang"
   const r = start();
   const kinds = [undefined, "oelkanne", "hotspot-spender", "hubert", "hotspot-tuer-foyer"].map((t) => aimAt(r, at(t)).cursor);
   assert.deepEqual(kinds, ["walk", "take", "use", "talk", "exit"]);
-  assert.equal(aimAt(start("maschinenraum"), at("hotspot-schild-logik")).cursor, "look");
+  assert.equal(aimAt(start("maschinenraum"), at("hotspot-lampen")).cursor, "look");
   assert.deepEqual(aimAt(r, at("hubert")), { cursor: "talk", target: "hubert", label: "Hubert", menu: true });
   assert.equal(aimAt(r, at(undefined, { overRoom: false })).cursor, "pointer");
 });
@@ -41,6 +41,13 @@ test("FA-E-68: Am offenen Brett wartet niemand, der Zeiger zeigt keine Sanduhr",
   const r = start();
   r.runEffects([{ type: "openBoard", board: "schautafel" }]);
   assert.deepEqual([r.busy, aimAt(r, at("hubert"))], [true, { cursor: "pointer" }]);
+});
+
+test("FA-E-63: Im Zeitspiel wartet niemand, der Zeiger zeigt keine Sanduhr", () => {
+  const r = start();
+  r.runEffects([{ type: "startTiming", timing: "sprechprobe" }]);
+  r.dispatch({ type: "skip" });
+  assert.deepEqual([r.busy, r.state.timing?.phase, aimAt(r, at("hubert"))], [true, "play", { cursor: "pointer" }]);
 });
 
 test("FA-E-38: Unsichtbare Ziele gibt es nicht", () => {

@@ -1,0 +1,47 @@
+/* Zeitspiel (FA-E-63, FA-E-64, FA-E-66): Leiste am unteren Rand, der Raum bleibt frei. `--timing-u` ist ein Bildpunkt bei 1920 × 1080 wie `--board-u`. */
+.timing {
+  --timing-u: max(0.583px, min(100vw / 1920, 100vh / 1080));
+  position: absolute; z-index: 5; left: 50%; bottom: calc(var(--timing-u) * 26); translate: -50% 0; display: grid; justify-items: center; gap: calc(var(--timing-u) * 18);
+  color: #f6ecd8; font: calc(var(--timing-u) * 27) / 1.25 Georgia, "Times New Roman", serif; user-select: none; pointer-events: none;
+}
+.timing button { min-height: 28px; border: max(1px, calc(var(--timing-u) * 1.5)) solid #d9a95c99; border-radius: 0.35em; color: #ffe9bf; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.timing button:focus-visible { outline: max(2px, calc(var(--timing-u) * 4)) solid #fff0c4; outline-offset: max(2px, calc(var(--timing-u) * 4)); }
+.timing__look { display: flex; align-items: center; gap: calc(var(--timing-u) * 22); padding: 0.5em 1em; border-radius: 0.4em; background: rgb(20 12 8 / 0.86); }
+.timing__look[data-unseen] { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.timing__look p { min-width: 15em; min-height: 1.25em; margin: 0; }
+.timing__look p[data-wrong] { color: #ffc86b; font-weight: 700; }
+.timing__ring { position: relative; flex: none; width: calc(var(--timing-u) * 84); height: calc(var(--timing-u) * 84); border: max(2px, calc(var(--timing-u) * 4)) solid #d9a95c; border-radius: 50%; }
+.timing__ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #ffd27a; scale: var(--full, 0); opacity: calc(0.35 + 0.65 * var(--full, 0)); }
+.timing__faults { display: flex; gap: calc(var(--timing-u) * 9); }
+.timing__faults i { width: calc(var(--timing-u) * 17); height: calc(var(--timing-u) * 17); border: max(1px, calc(var(--timing-u) * 2)) solid #e59a78; border-radius: 50%; }
+.timing__faults i[data-on] { background: #e8633a; }
+/* Brauen: gültiger Bereich hell, die Hitze als Strich darüber */
+.timing__heat { position: relative; flex: none; width: calc(var(--timing-u) * 420); height: calc(var(--timing-u) * 34); border: max(1px, calc(var(--timing-u) * 3)) solid #d9a95c; border-radius: 0.3em; background: linear-gradient(90deg, #24323c, #4a1c0c); }
+.timing__heat i { position: absolute; inset: 0 auto; left: calc(100% * var(--from, 0)); width: calc(100% * (var(--to, 0) - var(--from, 0))); background: #ffd27a; opacity: 0.6; }
+.timing__heat b { position: absolute; inset: calc(var(--timing-u) * -9) auto; left: calc(100% * var(--heat, 0)); width: max(3px, calc(var(--timing-u) * 7)); translate: -50% 0; border-radius: 99px; background: #fff6df; box-shadow: 0 0 0 max(1px, calc(var(--timing-u) * 2)) #24140a; }
+.timing__heat ~ p { min-width: 7.5em; }
+.timing__calls { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--timing-u) * 20); }
+.timing :is(.timing__calls, .timing__brew) button { display: flex; align-items: center; gap: 0.5em; padding: 0.4em 1.1em 0.45em 0.7em; background: #2a160ee8; font-size: max(17px, calc(var(--timing-u) * 32)); }
+.timing :is(.timing__calls, .timing__brew) button:hover { background: #5c2d1df0; }
+.timing :is(.timing__calls, .timing__brew) button:active { filter: brightness(1.6); }
+.timing button[aria-disabled] { opacity: 0.6; cursor: default; }
+.timing kbd { width: 1.6em; border-radius: 50%; background: #d3a95c; color: #24140a; font: inherit; font-size: 0.7em; line-height: 1.6em; text-align: center; }
+/* Ab der Mitte gemessen bliebe nur die halbe Breite, dann bräche die Reihe um. */
+.timing:has(.timing__brew) { width: max-content; max-width: 96%; }
+.timing__brew, .timing__brew > div, .timing__ways { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--timing-u) * 12); }
+.timing__brew { gap: calc(var(--timing-u) * 14) calc(var(--timing-u) * 44); }
+.timing .timing__brew button { gap: 0.45em; padding: 0.4em 0.95em 0.45em 0.6em; font-size: max(15px, calc(var(--timing-u) * 26)); white-space: nowrap; transition: opacity 0.2s; }
+.timing .timing__brew button[data-fire] { border-color: #ff9a4ecc; background: #4a1c0ce8; }
+.timing .timing__brew button[data-fire]:hover { background: #6e2c14f0; }
+.timing .timing__brew button[data-gone] { opacity: 0.28; }
+.timing__ways { gap: calc(var(--timing-u) * 20); }
+.timing .timing__ways button { padding: 0.35em 1.1em 0.4em; border-color: #d9c7a466; background: #140c08d8; color: #e6d6b4; font-size: max(14px, calc(var(--timing-u) * 22)); }
+/* Sein Platz bleibt frei: Sonst rückte „Zurücktreten“ unter den Zeiger, und ein Doppelklick träfe es. */
+.timing .timing__calm[data-gone] { visibility: hidden; }
+.timing .timing__ways button:hover { background: #2c1c10f0; color: #ffe9bf; }
+/* Wird das Spiel leichter, leuchtet der Knopf einmal auf und behält einen helleren Rand. */
+.timing .timing__calm[data-bright] { border-color: #ffe2a8; animation: timing-bright 1.6s ease-in-out 1; }
+@keyframes timing-bright { 40% { background: #d3a95c; color: #24140a; } }
+@media (prefers-reduced-motion: reduce) { .timing * { animation: none !important; } }
+
+:root[data-timing] :is(.inventory, .recipe-book-button, .save-controls) { visibility: hidden; }

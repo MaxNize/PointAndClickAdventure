@@ -5,9 +5,10 @@ import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { V2, V3 } from "../kit/solid.ts";
 
 /** Je Himmel eine Fassung. `tag`: Abendrot im Lehrsaal. `glut` und `abend`: Prolog, rote Glut hinter schwarzvioletten Wolken und die Nacht
- * danach. `silber` und `silbernacht`: Kapitel 1, heller Dunst ohne Sonnenscheibe und klare Mondnacht */
-export type Hour = "tag" | "glut" | "abend" | "silber" | "silbernacht";
-export const isDay = (hour: Hour): boolean => hour !== "abend" && hour !== "silbernacht";
+ * danach. `silber` und `silbernacht`: Kapitel 1, heller Dunst ohne Sonnenscheibe und klare Mondnacht. `schwefel` und `schwefelnacht`:
+ * Kapitel 2, gelber Dunst und eine Mondnacht, die am Horizont noch gelb ist. `kupfer` und `kupfernacht`: Kapitel 3, rostroter Abendhimmel und eine braune Nacht */
+export type Hour = "tag" | "glut" | "abend" | "silber" | "silbernacht" | "schwefel" | "schwefelnacht" | "kupfer" | "kupfernacht";
+export const isDay = (hour: Hour): boolean => hour !== "abend" && !hour.endsWith("nacht");
 export type Tone = readonly [number, number, number];
 export const rgb = (hex: number): Tone => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
 export const clamp = (t: number) => Math.min(1, Math.max(0, t));
@@ -34,6 +35,10 @@ export const PALETTE: Record<Hour, Palette> = {
   abend: { haze: 0x2c2a72, near: 0x070714, town: 0x14133a, stone: 0x0d0c1e, lamp: 0xffc060, lit: 0.55, rim: 0x8a92dc },
   silber: { haze: 0xb7c5d4, near: 0x3f4a5b, town: 0x606d82, stone: 0x515d71, lamp: 0xdee8f0, lit: 0.12, rim: 0xd9e3ec },
   silbernacht: { haze: 0x5b6c90, near: 0x101724, town: 0x28334e, stone: 0x1e283e, lamp: 0xffd49a, lit: 0.5, rim: 0xb4c6ee },
+  schwefel: { haze: 0xecc88c, near: 0x504a58, town: 0x8a725f, stone: 0x74604e, lamp: 0xf6ecce, lit: 0.12, rim: 0xf4e4b0 },
+  schwefelnacht: { haze: 0x85745f, near: 0x16151f, town: 0x383444, stone: 0x292635, lamp: 0xffd49a, lit: 0.5, rim: 0xdcc890 },
+  kupfer: { haze: 0xd47a50, near: 0x2c1c1e, town: 0x7a4638, stone: 0x5c342e, lamp: 0xffdca0, lit: 0.3, rim: 0xffc890 },
+  kupfernacht: { haze: 0x6c4438, near: 0x140e10, town: 0x3a2624, stone: 0x281a1a, lamp: 0xffc880, lit: 0.55, rim: 0xd8a07c },
 };
 
 type Paint = Tone | ((p: V3) => Tone);
@@ -59,7 +64,7 @@ export class Painting {
   }
 }
 
-/** Nachbarn mit gleicher Farbe teilen sich ihre Ecken: gleiches Bild, weniger als die halbe Datei. Nicht im Lehrsaal: Sein Modell bleibt, wie es gebacken ist. */
+/** Nachbarn mit gleicher Farbe teilen sich ihre Ecken: gleiches Bild, weniger als die halbe Datei. */
 export const joined = (painting: BufferGeometry): BufferGeometry => {
   const geometry = mergeVertices(painting, 1e-6), all = Array.from(geometry.index!.array);
   // Dreiecke ohne Fläche fallen beim Zusammenfassen auf eine Kante zusammen, die Prüfung der Modelle lehnt sie ab.

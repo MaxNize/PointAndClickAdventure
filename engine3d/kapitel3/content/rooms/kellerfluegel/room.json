@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "id": "kellerfluegel",
+  "inheritedParts": {
+    "keller-nische": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } }
+  },
+  "parts": {
+    "k3-fackel-keller": { "visibleIf": { "flag": "kapitel3.begonnen" } },
+    "k3-schacht": { "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.umweg" }] } }
+  },
+  "onEnter": [
+    {
+      "type": "if",
+      "cond": { "all": [{ "flag": "zeit.s6w2" }, { "not": { "flag": "k3.keller.woche2" } }] },
+      "then": [
+        { "type": "setFlag", "flag": "k3.keller.woche2" },
+        { "type": "say", "text": "Oben hält er Vorlesung. Man hört ihn durch zwei Stockwerke. Siebenfach verbessert." }
+      ]
+    }
+  ],
+  "hotspots": {
+    "hotspot-tuer": {
+      "visibleIf": { "flag": "kapitel3.begonnen" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.w4.nacht" },
+            "then": [{ "type": "say", "text": "Darunter kein Licht. Er sitzt auch nicht im Dunkeln. Er ist fort." }],
+            "else": [{ "type": "say", "text": "Die letzte Tür." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.w4.nacht" },
+            "then": [{ "type": "say", "text": "Darunter kein Licht. Er sitzt auch nicht im Dunkeln. Er ist fort." }],
+            "else": [{ "type": "say", "text": "Einfach hineingehen." }]
+          }
+        ],
+        "open": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.w4.nacht" },
+            "then": [{ "type": "say", "text": "Darunter kein Licht. Er sitzt auch nicht im Dunkeln. Er ist fort." }],
+            "else": [{ "type": "say", "text": "Einfach hineingehen." }]
+          }
+        ]
+      },
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
+            "then": [
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s6w2" },
+                "then": [
+                  { "type": "say", "text": "Nicht abgeschlossen. Seit zwei Wochen wird hier abends nichts mehr." }
+                ]
+              },
+              { "type": "changeRoom", "room": "kellerraum", "spawn": "start" }
+            ],
+            "else": [{ "type": "say", "text": "Darunter kein Licht. Er sitzt auch nicht im Dunkeln. Er ist fort." }]
+          }
+        ]
+      }
+    },
+    "hotspot-muendung-links": {
+      "visibleIf": { "flag": "k3.w4.nacht" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.u2.kreuzung-1" },
+            "then": [{ "type": "say", "text": "„plitsch“. Deutlich." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r03.u2.kreuzung-2" },
+                "then": [{ "type": "say", "text": "„huuuu“. Deutlich." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r03.u2.kreuzung-3" },
+                    "then": [{ "type": "say", "text": "„klirr“. Deutlich." }],
+                    "else": [{ "type": "say", "text": "„huuu“. Deutlich." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.u2.kreuzung-1" },
+            "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-falsch" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r03.u2.kreuzung-2" },
+                "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-2" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r03.u2.kreuzung-3" },
+                    "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-falsch" }],
+                    "else": [{ "type": "startCutscene", "cutscene": "k3-r03-e2" }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-muendung-mitte": {
+      "visibleIf": { "flag": "k3.w4.nacht" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.u2.kreuzung-1" },
+            "then": [{ "type": "say", "text": "„tapp“. Leise." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r03.u2.kreuzung-2" },
+                "then": [{ "type": "say", "text": "„tapp, tapp, tapp“. Laut." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r03.u2.kreuzung-3" },
+                    "then": [{ "type": "say", "text": "„HUUUU“. Laut." }],
+                    "else": [{ "type": "say", "text": "Schwarz. Nichts zu hören." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.u2.kreuzung-1" },
+            "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-falsch" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r03.u2.kreuzung-2" },
+                "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-falsch" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r03.u2.kreuzung-3" },
+                    "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-3" }],
+                    "else": [{ "type": "startCutscene", "cutscene": "k3-r03-e2" }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-muendung-rechts": {
+      "visibleIf": { "flag": "k3.w4.nacht" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.u2.kreuzung-1" },
+            "then": [{ "type": "say", "text": "„huuu“. Laut." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r03.u2.kreuzung-2" },
+                "then": [{ "type": "say", "text": "„plitsch, plitsch“. Leise." }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r03.u2.kreuzung-3" },
+                    "then": [{ "type": "say", "text": "„huu“. Leise." }],
+                    "else": [{ "type": "say", "text": "Schwarz. Nichts zu hören." }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "exit": {
+        "if": { "not": { "flag": "kapitel3.begonnen" } },
+        "else": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.r03.u2.kreuzung-1" },
+            "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-1" }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.r03.u2.kreuzung-2" },
+                "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-falsch" }],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": { "flag": "k3.r03.u2.kreuzung-3" },
+                    "then": [{ "type": "startCutscene", "cutscene": "k3-r03-u2-falsch" }],
+                    "else": [{ "type": "startCutscene", "cutscene": "k3-r03-e2" }]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hotspot-eimer-seite": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ]
+      }
+    },
+    "hotspot-eimer-vorn": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ]
+      }
+    },
+    "hotspot-eimer-nah": {
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ]
+      }
+    },
+    "hotspot-nische": {
+      "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.stufe.zwei" },
+            "then": [{ "type": "say", "text": "Eine Nische." }],
+            "else": [{ "type": "say", "text": "Hier haben zwei gestanden. Das Mondlicht passt noch genau." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.stufe.zwei" },
+            "then": [{ "type": "say", "text": "Eine Nische." }],
+            "else": [{ "type": "say", "text": "Hier haben zwei gestanden. Das Mondlicht passt noch genau." }]
+          }
+        ]
+      }
+    },
+    "hotspot-treppe": {
+      "verbs": { "look": [{ "type": "say", "text": "Die Treppe hinauf in die Halle." }] },
+      "exit": { "if": { "flag": "zeit.s5ferien" }, "else": [{ "type": "say", "text": "Zurück? Nein." }] }
+    },
+    "hotspot-schacht": {
+      "name": "Kohlenschacht",
+      "walkTo": { "x": 1560, "y": 1250 },
+      "facing": "right",
+      "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.umweg" }] },
+      "verbs": { "look": [{ "type": "say", "text": "Der Kohlenschacht. Eng, schwarz, und irgendwo unten zieht es." }] },
+      "useItem": {
+        "leuchtstein": [{ "type": "say", "text": "Kein Licht. Hinter der Tür steht einer." }],
+        "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }]
+      }
+    }
+  },
+  "characters": [
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 1500,
+      "y": 300,
+      "facing": "left",
+      "walkTo": { "x": 1380, "y": 400 },
+      "visibleIf": { "flag": "k3.r03.e2.laeuft" },
+      "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
+    }
+  ]
+}

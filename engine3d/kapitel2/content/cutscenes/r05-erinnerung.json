@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-erinnerung",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.splitter.jetzt" },
+    { "type": "startCutscene", "cutscene": "splitter-einsetzen" },
+    { "type": "setFlag", "flag": "k2.r05.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "resetRound", "round": "r05-wache" },
+    { "type": "changeRoom", "room": "wachgang", "spawn": "start" },
+    { "type": "setFlag", "flag": "k2.r05.erinnerung" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r05.schwarz" },
+    { "type": "wait", "ms": 700 },
+    {
+      "type": "say",
+      "text": "Verschwommen, golden: zwei Männer mit Fackeln, und jemand sieht ihnen über die Schulter."
+    },
+    { "type": "startCutscene", "cutscene": "r05-gespraech" },
+    { "type": "setFlag", "flag": "k2.r05.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "setFlag", "flag": "k2.r05.geloest" },
+    { "type": "clearFlag", "flag": "k2.r05.erinnerung" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k2.r05.schwarz" },
+    { "type": "wait", "ms": 700 },
+    { "type": "say", "text": "Du hast dich gar nicht bewegt.", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Ich weiß es einfach. Nur nicht, woher." },
+    { "type": "say", "text": "In den Kellerflügel." },
+    { "type": "startCutscene", "cutscene": "r05-ende" }
+  ]
+}

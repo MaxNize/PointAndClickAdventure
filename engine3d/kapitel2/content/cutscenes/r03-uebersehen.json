@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-uebersehen",
+  "steps": [
+    { "type": "say", "text": "Eins. Vier. Sechs. Das sind dann wohl alle.", "speaker": "ordo-cera-kommunikator" },
+    { "type": "clearFlag", "flag": "k2.r03.sanare-weg" },
+    {
+      "type": "say",
+      "text": "Angebrannt ist NICHTS. Wer hat das gesagt? … Oh. Sie gehen schon?",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "startCutscene", "cutscene": "r03-ordo-geht" },
+    { "type": "say", "text": "Siegelwachs. Er hat mich nicht angesehen und trotzdem gegrüßt." },
+    { "type": "startCutscene", "cutscene": "zeit-s3w4-morgen" }
+  ]
+}

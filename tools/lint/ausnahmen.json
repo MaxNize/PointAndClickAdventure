@@ -656,7 +656,7 @@
       }
     },
     "engine3d/src/world/actors.ts": {
-      "max-lines": 217
+      "max-lines": 214
     },
     "engine3d/src/world/annexIssues.ts": {
       "complexity": {

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-handlung",
+  "steps": [
+    { "type": "advance", "counter": "r03-runde" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "counter.r03-runde.6" } },
+      "then": [
+        {
+          "type": "if",
+          "cond": { "flag": "counter.r03-runde.5" },
+          "then": [
+            {
+              "type": "say",
+              "text": "Bett fünf. Frisch bezogen. Für wen, frage ich mich.",
+              "speaker": "ordo-cera-kommunikator"
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": { "flag": "counter.r03-runde.4" },
+              "then": [
+                {
+                  "type": "say",
+                  "text": "Bett vier. Sie wollten etwas sagen. Nein? Nein.",
+                  "speaker": "ordo-cera-kommunikator"
+                }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "cond": { "flag": "counter.r03-runde.3" },
+                  "then": [
+                    {
+                      "type": "say",
+                      "text": "Bett drei. Sie lesen? Lassen Sie sich nicht stören.",
+                      "speaker": "ordo-cera-kommunikator"
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "if",
+                      "cond": { "flag": "counter.r03-runde.2" },
+                      "then": [
+                        {
+                          "type": "say",
+                          "text": "Bett zwei. Leer. Auch das ist eine Auskunft.",
+                          "speaker": "ordo-cera-kommunikator"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "if",
+                          "cond": { "flag": "counter.r03-runde.1" },
+                          "then": [
+                            {
+                              "type": "say",
+                              "text": "Bett eins. Müde. Das ist schnell geschrieben.",
+                              "speaker": "ordo-cera-kommunikator"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

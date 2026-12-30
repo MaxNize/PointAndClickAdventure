@@ -1,6 +1,7 @@
 // „Ansehen“ im Inventar: Der Satz aus item.json kommt wie immer aus dem Kern, dazu steht der Gegenstand groß im Bild und lässt
 // sich drehen. Der Satz steht auf dem Schild und bleibt dort, bis man schließt.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { onTakeOver } from "@engine/render/input/takeOver.ts";
 import { playArea } from "../../app/playArea.ts";
 import type { Game } from "../../app/startGame.ts";
 import { studioOf } from "./studio.ts";
@@ -24,7 +25,7 @@ export function ItemView({ game }: { game: Game }) {
     studio.closeUp.open(slot);
     setShown({ item: command.item, name: entry.def.name, text });
   }), [game, host, runtime]);
-  useEffect(() => { const offs = (["roomEntered", "gameEnded", "dialogOpened", "cutsceneStarted", "bookOpened", "boardOpened"] as const).map((type) => runtime.events.on(type, close)); return () => offs.forEach((off) => off()); }, [runtime, close]);
+  useEffect(() => onTakeOver(runtime, close), [runtime, close]);
 
   useEffect(() => {
     if (!shown) return;

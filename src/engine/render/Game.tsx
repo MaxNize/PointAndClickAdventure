@@ -10,11 +10,13 @@ import { EndScreen } from "./EndScreen/index.ts";
 import { ErrorRoom } from "./ErrorRoom.tsx";
 import { ItemActions } from "./ItemActions/index.ts";
 import { Board, roomSpots } from "./Board/index.ts";
+import { paceOf, Timing } from "./Timing/index.ts";
 import { RoomView } from "./RoomView.tsx";
 import { SaveControls } from "./SaveControls/index.ts";
 import { DevRecorder } from "./DevRecorder.tsx";
 import { DevRoomOverlay } from "./DevRoomOverlay.tsx";
 import { DialogChoices } from "./DialogChoices/index.ts";
+import { Epilog } from "./Epilog/index.ts";
 import { ReadingBook } from "./ReadingBook/index.ts";
 import { RecipeBook } from "./RecipeBook/index.ts";
 import { SpeechBubble } from "./SpeechBubble/index.ts";
@@ -45,6 +47,8 @@ export function Game() {
       <RecipeBook runtime={runtime} />
       <ReadingBook runtime={runtime} />
       <Board runtime={runtime} spots={roomSpots} />
+      <Epilog runtime={runtime} whole />
+      <Timing runtime={runtime} after={(stamp) => runtime && paceOf(runtime).after(stamp)} />
       <SaveControls runtime={runtime} />
       <EndScreen runtime={runtime} content={content} />
       <DevRecorder runtime={runtime} />

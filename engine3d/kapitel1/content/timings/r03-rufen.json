@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-rufen",
+  "kind": "call",
+  "foam": 3,
+  "deadlineMs": 4000,
+  "stayMs": 1000,
+  "againMs": 3000,
+  "easy": { "after": 2, "deadlineMs": 7000 },
+  "calm": "raetsel-r03-rufen",
+  "calls": [
+    { "id": "langsamer", "text": "Langsamer!" },
+    { "id": "andersherum", "text": "Andersherum!" },
+    { "id": "stopp", "text": "Stopp!" }
+  ],
+  "rounds": [
+    {
+      "act": "zu-schnell",
+      "seen": "Er rührt viel zu schnell.",
+      "call": "langsamer",
+      "leadMs": 4500,
+      "showMs": 150,
+      "calm": "start",
+      "before": [{ "type": "say", "speaker": "dominae-feroces-klassenclown", "text": "Pass auf, jetzt lernst du was." }],
+      "solved": [{ "type": "wait", "ms": 1300 }],
+      "boiled": [
+        {
+          "type": "if",
+          "cond": { "flag": "timing.r03-rufen.boiled.2" },
+          "then": [
+            { "type": "setFlag", "flag": "k1.r03.feuer-klein" },
+            {
+              "type": "say",
+              "speaker": "novitas-fumus-trends-in-alchemie",
+              "text": "Ich drehe das Feuer kleiner. Ein Kessel ohne Schüler wäre ruhiger."
+            },
+            { "type": "clearFlag", "flag": "k1.r03.feuer-klein" },
+            { "type": "say", "text": "Er rührt, als würde er verfolgt." }
+          ],
+          "else": [
+            {
+              "type": "say",
+              "speaker": "dominae-feroces-klassenclown",
+              "text": "Hä? Ich dachte, je schneller, desto fertiger!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "act": "verkehrt",
+      "seen": "Er rührt andersherum als der Pfeil auf dem Zettel.",
+      "call": "andersherum",
+      "leadMs": 3000,
+      "showMs": 400,
+      "calm": "runde-2",
+      "solved": [
+        { "type": "wait", "ms": 1300 },
+        { "type": "say", "speaker": "dominae-feroces-klassenclown", "text": "Und jetzt mit links!" }
+      ],
+      "boiled": [
+        {
+          "type": "if",
+          "cond": { "flag": "timing.r03-rufen.boiled.2" },
+          "then": [
+            { "type": "setFlag", "flag": "k1.r03.feuer-klein" },
+            {
+              "type": "say",
+              "speaker": "novitas-fumus-trends-in-alchemie",
+              "text": "Ich nehme Feuer weg. Weniger ist gerade sehr im Trend."
+            },
+            { "type": "clearFlag", "flag": "k1.r03.feuer-klein" },
+            { "type": "say", "text": "Der Pfeil zeigt nach rechts. Er rührt nach links." }
+          ],
+          "else": [{ "type": "say", "text": "Das Tempo stimmt doch. Nur der Pfeil nicht." }]
+        }
+      ]
+    },
+    {
+      "act": "falscher-loeffel",
+      "seen": "Er rührt mit einem Löffel aus Zinn.",
+      "call": "stopp",
+      "leadMs": 3000,
+      "showMs": 900,
+      "calm": "runde-3",
+      "solved": [
+        { "type": "wait", "ms": 1300 },
+        {
+          "type": "say",
+          "speaker": "dominae-feroces-klassenclown",
+          "text": "Der Löffel hier ist viel hübscher. Lag beim Ofen."
+        },
+        { "type": "say", "text": "Das ist Zinn. Zinn schmilzt." },
+        { "type": "say", "speaker": "dominae-feroces-klassenclown", "text": "Voll das Team, wir zwei." },
+        { "type": "say", "text": "Kohle hinein. Deckel drauf." }
+      ],
+      "boiled": [
+        {
+          "type": "if",
+          "cond": { "flag": "timing.r03-rufen.boiled.2" },
+          "then": [
+            { "type": "setFlag", "flag": "k1.r03.feuer-klein" },
+            {
+              "type": "say",
+              "speaker": "novitas-fumus-trends-in-alchemie",
+              "text": "So, ganz kleine Flamme. Noch weniger, und es wäre aus."
+            },
+            { "type": "clearFlag", "flag": "k1.r03.feuer-klein" },
+            { "type": "say", "text": "Der Löffel muss raus. Sofort." }
+          ],
+          "else": [
+            {
+              "type": "say",
+              "speaker": "dominae-feroces-klassenclown",
+              "text": "Der Löffel wird voll weich, wie nice!"
+            },
+            { "type": "say", "text": "Egal, wie er rührt: Der darf da nicht rein." }
+          ]
+        }
+      ]
+    }
+  ],
+  "boiled": [
+    { "type": "setFlag", "flag": "k1.r03.schaum" },
+    { "type": "wait", "ms": 2300 },
+    { "type": "clearFlag", "flag": "k1.r03.schaum" }
+  ],
+  "solved": [{ "type": "setFlag", "flag": "k1.r03.gekocht" }]
+}

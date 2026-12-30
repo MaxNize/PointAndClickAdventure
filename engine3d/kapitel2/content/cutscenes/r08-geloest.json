@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "r08-geloest",
+  "steps": [
+    { "type": "clearFlag", "flag": "k2.r08.richtig" },
+    { "type": "say", "text": "Dein Bruder. Er sollte zurückkommen." },
+    { "type": "startCutscene", "cutscene": "r08-weint" },
+    { "type": "startCutscene", "cutscene": "r08-spur" }
+  ]
+}

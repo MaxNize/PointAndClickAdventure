@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "s5f-ankunft",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Elf Uhr. Du bist pünktlich. Ich hatte gehofft, du wärst klüger."
+        },
+        { "speaker": "player", "text": "Kupfer und Tinte. Auf dem Brief war nur Tinte." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ich wollte einmal nicht unterschreiben. Es hat mich eine ganze Nacht gekostet."
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Warum hier?",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Weil du ihnen den Weg hierher schon aufgeschrieben hast.",
+              "speaker": "cognitio-gutta-professor"
+            }
+          ],
+          "next": "weiter"
+        },
+        {
+          "id": "b",
+          "text": "Ich weiß, dass ich adoptiert bin.",
+          "effects": [
+            {
+              "type": "say",
+              "text": "Gut. Dann weißt du schon, wie sich so ein Abend anfühlt.",
+              "speaker": "cognitio-gutta-professor"
+            }
+          ],
+          "next": "weiter"
+        }
+      ]
+    },
+    "weiter": {
+      "lines": [
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Du hast dem Kommunikator alles hingelegt. Sauber, der Reihe nach."
+        },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Am Ende der Reihe steht meine Tür. Er braucht noch ein paar Monate. Er ist gründlich."
+        },
+        { "speaker": "player", "text": "Also reden Sie, weil Sie müssen." },
+        {
+          "speaker": "cognitio-gutta-professor",
+          "text": "Ich habe dir viel beigebracht, Vita. Das Wichtigste nicht: Wer fragt, bezahlt."
+        },
+        { "speaker": "cognitio-gutta-professor", "text": "Heute bezahle ich." }
+      ],
+      "effects": [{ "type": "setFlag", "flag": "k3.gespraech.begonnen" }]
+    }
+  }
+}

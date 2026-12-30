@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "r03-beginn",
+  "steps": [
+    { "type": "startDialog", "dialog": "raetsel-r03" },
+    { "type": "setFlag", "flag": "k2.r03.begonnen" },
+    { "type": "setFlag", "flag": "k2.w4.gutta-weg" },
+    { "type": "changeRoom", "room": "krankenfluegel", "spawn": "start" },
+    {
+      "type": "say",
+      "text": "Lassen Sie sich nicht stören. Ich gehe nur von Bett zu Bett.",
+      "speaker": "ordo-cera-kommunikator"
+    },
+    {
+      "type": "say",
+      "text": "Akten! Davon wird keiner GESUND. Bitte, mein Herr. Vorn anfangen.",
+      "speaker": "sanare-spina-heilkunde-professorin"
+    },
+    { "type": "say", "text": "Sechs Betten. Dann ist er am Schreibtisch." }
+  ]
+}

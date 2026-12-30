@@ -1,6 +1,7 @@
 // Was der Kern in einer Sequenz oder einem Gespräch der Reihe nach tut, und wann, ohne ihn laufen zu lassen (FA-E-41). Die Prüfung
 // der Szenen fragt hier, wann eine Marke erreicht ist und wie lange die Szene mindestens dauert. Jeder Zweig ist ein eigener Ablauf.
 import type { ContentIndex } from "@engine/core/content/load.ts";
+import { laterLists } from "@engine/core/content/laterLists.ts";
 import { isScaleEffect, scaleOutcomes, type ScaleEffect } from "@engine/core/content/scaleFacts.ts";
 import type { Effect } from "@engine/core/schema/index.ts";
 import { speechDurationMs } from "@engine/core/speech/speech.ts";
@@ -12,7 +13,7 @@ import { equalFlag } from "@engine/core/state/scales.ts";
 import type { Mark, Scene, Trigger } from "../../../world/sceneSchema.ts";
 import { mayHold, settled } from "./facts.ts";
 
-export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales" | "clocks" | "boards">;
+export type FlowContent = Pick<ContentIndex, "rooms" | "dialogs" | "cutscenes" | "characters" | "game" | "counters" | "scales" | "clocks" | "boards" | "rounds" | "epilogs" | "timings">;
 export type WalkTo = Extract<Effect, { type: "walkTo" }>;
 /** Bei `walk` ist `name` die Figur und `to` der Schritt mit ihrem Ziel. */
 export type FlowEvent = { t: number; kind: "say" | "set" | "clear" | "add" | "remove" | "run" | "room" | "walk"; name: string; to?: WalkTo };
@@ -56,7 +57,13 @@ const STEPS: { [T in Effect["type"]]?: (e: Extract<Effect, { type: T }>, f: Flow
   openBook: (_e, f) => [{ ...f, open: true }],
   // Ein Brett gehört nicht in eine Szene (`board.in-scene`). Kommt es über einen Raumwechsel doch vor, weiß niemand, wie lange es offen bleibt.
   openBoard: (_e, f) => [{ ...f, open: true }],
+  // Ebenso ein Zeitspiel (`timing.in-scene`).
+  startTiming: (_e, f) => [{ ...f, open: true }],
   resetBoard: (e, f, { content }) => { const def = content.boards.get(e.board)?.def; return [(def ? boardFlags(def) : []).reduce((flow, flag) => note(flow, "clear", flag), f)]; },
+  // Wo die Schrittrunde steht, weiß niemand: Ihre Figuren gehen verschieden lang, jede Folge kann kommen oder ausbleiben (FA-E-71).
+  stepRound: (e, f, walk) => { const after = { ...f, open: true }; return [after, ...laterLists(e, walk.content).flatMap(({ name, list, when }) => (when === "now" ? enter(name, after, walk, (next) => run(list, after, next)) : []))]; },
+  // Ein Epilog wartet auf den Spieler wie ein Buch, danach laufen seine Folgen (FA-E-79).
+  startEpilog: (e, f, walk) => { const after = { ...f, open: true }; return enter(`epilog ${e.epilog}`, after, walk, (next) => run(walk.content.epilogs.get(e.epilog)?.def.after ?? [], after, next)); },
   endGame: (_e, f) => [{ ...f, over: true }],
   // Ein Zweig, dem der Ablauf selbst schon widerspricht, kommt nicht vor.
   if: (e, f, walk) => [...(mayHold(e.cond, f.events) ? run(e.then, f, walk) : []), ...(mayHold(e.cond, f.events, false) ? run(e.else ?? [], f, walk) : [])],
@@ -133,9 +140,9 @@ function node(dialog: string, id: string | undefined, f: Flow, walk: Walk, seen:
   }).slice(0, MOST);
 }
 
-/** Alle Abläufe der Sequenz oder des Gesprächs `id` */
-export function flowsOf(content: FlowContent, on: Scene["on"], id: string): Flow[] {
-  const start: Flow = { t: 0, events: [], open: false, loops: false, over: false, talks: on === "dialog", waits: [] }, walk: Walk = { content, clicks: on === "cutscene" ? "none" : "line", inside: [`${on} ${id}`] };
+/** Alle Abläufe der Sequenz oder des Gesprächs `id`. `before`: was beim Start schon feststeht */
+export function flowsOf(content: FlowContent, on: Scene["on"], id: string, before: readonly FlowEvent[] = []): Flow[] {
+  const start: Flow = { t: 0, events: before, open: false, loops: false, over: false, talks: on === "dialog", waits: [] }, walk: Walk = { content, clicks: on === "cutscene" ? "none" : "line", inside: [`${on} ${id}`] };
   return on === "cutscene" ? run(content.cutscenes.get(id)?.steps ?? [], start, walk) : node(id, content.dialogs.get(id)?.start, start, walk, []);
 }
 

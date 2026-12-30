@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-ende",
+  "steps": [
+    { "type": "say", "text": "Was haben sie gesagt?", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Er war hier. Und der Hausmeister auch." },
+    { "type": "say", "text": "Der hat danach etwas in den Kellerflügel getragen." },
+    { "type": "say", "text": "Etwas von ihm?", "speaker": "regina-aurum-zimmerpartnerin" },
+    { "type": "say", "text": "Etwas Schweres." },
+    { "type": "wait", "ms": 900 },
+    { "type": "say", "text": "Dann gehen wir in den Keller.", "speaker": "regina-aurum-zimmerpartnerin" }
+  ]
+}

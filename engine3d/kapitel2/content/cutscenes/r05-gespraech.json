@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "r05-gespraech",
+  "steps": [
+    { "type": "say", "text": "Im Herbst, der Junge. Der immer gesummt hat.", "speaker": "wache-am-incendium" },
+    { "type": "say", "text": "Zuletzt nicht mehr.", "speaker": "zweite-wache-am-incendium" },
+    { "type": "say", "text": "Heilig geworden, sagen sie.", "speaker": "wache-am-incendium" },
+    { "type": "wait", "ms": 1200 },
+    { "type": "say", "text": "Sagen sie.", "speaker": "zweite-wache-am-incendium" },
+    {
+      "type": "say",
+      "text": "Und der Hausmeister? Was wollte der hier, mitten in der Nacht?",
+      "speaker": "wache-am-incendium"
+    },
+    {
+      "type": "say",
+      "text": "Der hat danach etwas in den Kellerflügel getragen. Etwas Schweres.",
+      "speaker": "zweite-wache-am-incendium"
+    },
+    { "type": "say", "text": "Was denn?", "speaker": "wache-am-incendium" },
+    {
+      "type": "say",
+      "text": "Ich habe nicht gefragt. Du fragst auch nicht.",
+      "speaker": "zweite-wache-am-incendium"
+    }
+  ]
+}

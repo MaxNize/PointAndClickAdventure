@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "tarnlack",
+  "name": "Tarnlack",
+  "result": "tarnlack",
+  "unlockedBy": "k2.r01.geloest",
+  "ingredients": ["Eiklar", "Glimmer"],
+  "summary": "Verbirgt ein Ding, nie einen Menschen.",
+  "page": 6,
+  "note": "Klärwasser löst ihn. Der Schatten bleibt."
+}

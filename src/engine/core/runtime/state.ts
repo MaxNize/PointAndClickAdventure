@@ -4,9 +4,11 @@ import type { OpenBoard } from "../board/board.ts";
 import type { OpenBook } from "../books/book.ts";
 import type { ContentIndex } from "../content/load.ts";
 import type { OpenDialog } from "../dialog/session.ts";
+import type { OpenEpilog } from "../epilogs/epilog.ts";
 import type { Facing, Point } from "../schema/index.ts";
 import type { SpeechLine } from "../speech/speech.ts";
 import type { ClockRun } from "../state/clocks.ts";
+import type { OpenTiming } from "../timing/types.ts";
 import type { Speaking } from "./activity.ts";
 
 export type PlayerState = {
@@ -40,6 +42,12 @@ export type GameState = {
   book?: OpenBook | undefined;
   /** Offenes Brett (FA-E-68). Flüchtig, was darauf liegt, steht in Flags. Gesetzt heißt: kein Ruhezustand, die Zeit läuft weiter. */
   board?: OpenBoard | undefined;
+  /** Laufender Epilog (FA-E-79). Flüchtig, deshalb nicht in `StateSnapshot`. Gesetzt heißt: kein Ruhezustand. */
+  epilog?: OpenEpilog | undefined;
+  /** Offenes Zeitspiel (FA-E-63, FA-E-64). Flüchtig, geschaffte Runden stehen in Flags. Gesetzt heißt: kein Ruhezustand. */
+  timing?: OpenTiming | undefined;
+  /** Schrittrunde, deren Wächter die Spielfigur entdeckt hat, solange die Folgen noch warten (FA-E-71). Flüchtig. */
+  spotted?: string | undefined;
   /** true nach dem Effekt `endGame` (FA-E-22). Danach lehnt der Kern Befehle ab. Nicht im Spielstand, nicht in `StateSnapshot`. */
   ended: boolean;
   /**

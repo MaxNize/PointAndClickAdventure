@@ -46,11 +46,11 @@ export type Blocker = {
 /**
  * Ergebnis eines Handlers:
  * - nichts: fertig, der nächste Effekt läuft sofort.
- * - `next`: fertig, diese Effekte laufen an seiner Stelle als Nächstes (`if`).
+ * - `next`: fertig, diese Effekte laufen an seiner Stelle als Nächstes (`if`), auch Aufgaben ohne Effekt-Typ (`stepRound`).
  * - `wait`: blockiert, bis `wait.advance` fertig meldet.
  * - `error`: gescheitert. Der Läufer meldet das Ereignis `error` und läuft mit dem nächsten Effekt weiter.
  */
-export type Outcome = void | { next: readonly Effect[] } | { wait: Blocker } | { error: RuntimeError };
+export type Outcome = void | { next: readonly (Effect | EffectTask)[] } | { wait: Blocker } | { error: RuntimeError };
 
 export type EffectType = Effect["type"];
 export type EffectOf<K extends EffectType> = Extract<Effect, { type: K }>;
