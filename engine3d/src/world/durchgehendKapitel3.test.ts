@@ -6,7 +6,7 @@ import test from "node:test";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { readWays } from "../../tools/lib/ways.mjs";
-import { carryOver, chain, endsUpTo, fullWays, play, type Played, type Step } from "./chainTesting.ts";
+import { carryOver, chain, endsUpTo, fullWays, onlyRejected, play, type Played, type Step } from "./chainTesting.ts";
 import { carriedExactly, sameAsFixedStart } from "./chainView.ts";
 import { RESCUES, SPLITTERS } from "./kapitel3Zaehlung.ts";
 
@@ -32,13 +32,17 @@ test("FA-E-92: Kapitel 3 beginnt mit den Flags und dem Inventar, mit denen Kapit
 test("FA-E-92: Kapitel 3 sieht mit dem echten Anfang aus wie mit dem festen", () => sameAsFixedStart(chain, 3, before[0]!));
 
 test("FA-E-93: Kapitel 3 geht nach jedem Ende von Kapitel 2, ein fester Weg scheitert nur an früheren Entscheidungen", async (t) => {
+  let through = 0;
   for (const { name, steps } of fullWays(3)) await t.test(name, () => {
     const runs = starts.map((start) => ({ ...start, played: play(steps, start.state) })), good = runs.filter(({ played }) => green(played));
+    through += good.length;
     assert.ok(good.length > 0, `von keinem Endstand aus bis zum Ende, zuerst: ${JSON.stringify(outcome(runs[0]!.played))}`);
     const wrong = runs.filter(({ played, state }) => !green(played)
-      && !(REFUSED.includes(played.rejected?.code ?? "") && good.some((other) => green(play(steps, withDecisionsOf(state, other.state))))));
+      && !(onlyRejected(played) && REFUSED.includes(played.rejected?.code ?? "") && good.some((other) => green(play(steps, withDecisionsOf(state, other.state))))));
     assert.deepEqual(wrong.map(({ name: from, played }) => ({ from, ...outcome(played) })), []);
   });
+  // Sinkt die Zahl, sperrt Kapitel 3 mehr als vorher. Das kann gewollt sein, soll aber auffallen.
+  assert.ok(through >= 27, `nur ${through} Läufe kommen ohne andere Entscheidungen bis zum Ende`);
 });
 
 test("FA-E-93, FA-E-86: Von jedem Endstand aus ist ein Schluss von Kapitel 3 zu erreichen, der zweite nur bei Wert unter 9", async (t) => {
@@ -50,6 +54,7 @@ test("FA-E-93, FA-E-86: Von jedem Endstand aus ist ein Schluss von Kapitel 3 zu 
     assert.deepEqual(outcome(a), { errors: [], rejected: undefined, ended: true });
     assert.deepEqual([a.runtime.state.flags.has("k3.wahl.a"), a.runtime.state.inventory.has("plakette")], [true, true]);
     assert.equal(green(b), value < 9, `zweites Ende bei ${value}: ${JSON.stringify(outcome(b))}`);
+    if (value < 9) assert.ok(b.runtime.state.flags.has("k3.wahl.b"));
     if (value >= 9) assert.equal(b.rejected?.code, "command.option-locked");
   });
 });

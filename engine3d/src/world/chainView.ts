@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import type { Runtime } from "@engine/core/runtime/runtime.ts";
+import { toSavedState } from "@engine/core/save/saveState.ts";
 import type { Condition } from "@engine/core/schema/index.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import { evalCondition, type WorldState } from "@engine/core/state/conditions.ts";
 import { ROOT } from "../../tools/lib/alias.mjs";
-import { carryOver, chapters, fullWays, play, type End } from "./chainTesting.ts";
+import { carryOver, chapters, fullWays, opened, play, type End } from "./chainTesting.ts";
 import { createRoomDrives } from "./drives.ts";
 import { parseLayer, type Layer } from "./layer.ts";
 import type { LoadedGame } from "./loadGame.ts";
@@ -54,9 +55,10 @@ export function fixedStart(chapter: number, like: SavedState): SavedState {
   return { ...like, flags: [...start.flags, since], inventory: start.inventory };
 }
 
-/** Alle Flags und Gegenstände des Endstands sind nach dem Laden da, neu ist nur das Flag des Kapitels. */
+/** Alle Flags und Gegenstände des Endstands sind im geladenen Spiel da, neu ist nur das Flag des Kapitels. Keine Sanduhr läuft hinüber. */
 export function carriedExactly(chapter: number, end: SavedState): void {
-  const { flags, inventory, room } = carryOver(end), before = new Set(end.flags), after = new Set(flags);
+  const errors: string[] = [], { flags, inventory, room } = toSavedState(opened(carryOver(end), errors).state), before = new Set(end.flags), after = new Set(flags);
+  assert.deepEqual([errors, [...before].filter((f) => /^clock\..+\.on$/.test(f))], [[], []]);
   assert.deepEqual([...before].filter((f) => !after.has(f)), []);
   assert.deepEqual([...after].filter((f) => !before.has(f)), [chapters[chapter]!.since]);
   assert.deepEqual([inventory, room], [end.inventory, chapters[chapter]!.startRoom]);
