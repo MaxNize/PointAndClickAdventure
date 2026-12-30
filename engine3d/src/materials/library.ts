@@ -5,7 +5,7 @@ import { Color, DoubleSide, MeshBasicNodeMaterial } from "three/webgpu";
 import { float, luminance, mrt, normalView, packNormalToRGB, vec3, vec4 } from "three/tsl";
 import { changing } from "./change.ts";
 import { CHANGING, staysAsIs } from "./changeState.ts";
-import { dissolving } from "./dissolve.ts";
+import { alsoWrites, dissolving } from "./dissolve.ts";
 import { FigureMaterial } from "./figureMaterial.ts";
 import { evenOut } from "./fabrics.ts";
 import { ember, quiet } from "./glints.ts";
@@ -118,7 +118,7 @@ export function createLibrary({ lights }: { lights?: LightsNode } = {}): Library
     ember(name, m);
     crumbled(m, dissolves); // vor der Spiegelung: Staub spiegelt nicht
     const mask = mirrorMask(name, { rough: m.roughnessNode as F, metal: (m.metalnessNode as F | null) ?? (float(0) as F), oil: look.mirror, wear: s.wear });
-    if (mask) m.mrtNode = mrt({ normal: vec4(packNormalToRGB(normalView), mask) });
+    if (mask) alsoWrites(m, mrt({ normal: vec4(packNormalToRGB(normalView), mask) }));
     if (lights) m.lightsNode = lights;
     return { material: m as NodeMaterial, params };
   }

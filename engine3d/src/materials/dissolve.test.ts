@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { BackSide, DoubleSide, FrontSide, Matrix4, Mesh, Vector3, Vector4, type Node, type NodeMaterial } from "three/webgpu";
 import { float, vec2, vec3, vec4 } from "three/tsl";
 import { evalNode } from "../../tools/lib/evalNode.ts";
-import { dissolving, goneAt, staysAt, tiredAt, wayAt } from "./dissolve.ts";
-import { createDissolve, frontAt, levelAt, markDissolve, readDissolve, showGone, wayOf, type DissolveLook } from "./dissolveState.ts";
+import { dissolving, goneAt, markAt, staysAt, tiredAt, wayAt } from "./dissolve.ts";
+import { createDissolve, FRONT_MARK, frontAt, levelAt, markDissolve, readDissolve, showGone, wayOf, type DissolveLook } from "./dissolveState.ts";
 import { createLibrary } from "./library.ts";
 import { FIGURE_COLORS, FIGURE_GLOW } from "./names.ts";
 import { setSheen } from "./switches.ts";
@@ -51,6 +51,30 @@ test("FA-E-91: Ausblenden bei „Bewegung verringern“: Bei 1 bleibt jeder Bild
   const share = (fade: number) => { let kept = 0; for (let i = 0; i < 400; i++) kept += evalNode(staysAt(vec2(i % 20 + 0.5, Math.floor(i / 20) + 0.5) as unknown as Node<"vec2">, f(fade)) as unknown as Node)[0]!; return kept / 400; };
   assert.deepEqual([share(1), share(0)], [1, 0]);
   assert.ok(Math.abs(share(0.3) - 0.3) < 0.05, String(share(0.3)));
+});
+
+test("FA-E-91: Die Kantenglättung erfährt, was gleich fehlt: nur im Band vor der Front und nur, solange sie läuft", () => {
+  const mark = (ahead: number, stride: number) => evalNode(markAt(f(ahead), f(stride), f(0.002)))[0];
+  assert.deepEqual([mark(-0.01, 0.01), mark(-0.033, 0.01), mark(-0.05, 0.01), mark(-0.003, 0)], [FRONT_MARK, FRONT_MARK, 1, 1]);
+  assert.ok(FRONT_MARK + 60 < 0, "60 Teilchen Staub in der Luft davor löschen sie nicht, jedes zählt 1 dazu");
+  const mesh = new Mesh(), r = Object.assign(run(), { level: 0.2 }), undo = markDissolve(mesh, r, new Matrix4()), stride = () => readDissolve(mesh).stride, from = frontAt(r).line;
+  assert.equal(stride(), 0, "vorgemerkt, nicht gelaufen");
+  r.level = 0.21; showGone(mesh); near(stride(), frontAt(r).line - from);
+  showGone(mesh); assert.equal(stride(), 0, "steht");
+  r.level = 0; showGone(mesh); assert.equal(stride(), 0, "zurück auf heil");
+  r.fade = 0.5; showGone(mesh); assert.equal(stride(), 0, "Ausblenden hat keine Front");
+  undo();
+});
+
+test("FA-E-91: Bibliothek: Die Marke steht nur in der Fassung zum Auflösen, die Spiegelung bleibt daneben, Glas bekommt keine", () => {
+  const library = createLibrary(), out = (m: NodeMaterial) => Object.keys((m.mrtNode as unknown as { outputNodes: object } | null)?.outputNodes ?? {}).sort();
+  assert.deepEqual([out(library.dissolving("gold")), out(library.get("gold"))], [["normal", "velocity"], ["normal"]]);
+  assert.deepEqual([out(library.dissolving("figur-stoff")).includes("velocity"), out(library.get("figur-stoff")).includes("velocity")], [true, false]);
+  assert.ok(!holds((library.dissolving("glas").mrtNode as unknown as { outputNodes: { velocity: Node } }).outputNodes.velocity, (n) => (n as unknown as { value?: unknown }).value === FRONT_MARK));
+  // Flocken mischen Farbe und Maske dazu, w aber nur mit ihrer Deckkraft: Die Marke gehört deshalb nach w, z bleibt ihrer Maske.
+  const { nodes } = (library.dissolving("gold").mrtNode as unknown as { outputNodes: { velocity: { nodes: Node[] } } }).outputNodes.velocity, marks = nodes.map((n) => holds(n, (o) => (o as unknown as { value?: unknown }).value === FRONT_MARK));
+  assert.deepEqual([marks.length, marks.indexOf(true), marks.lastIndexOf(true)], [3, 2, 2]);
+  library.dispose();
 });
 
 test("FA-E-91: Weit vor der Front ist der Stoff unberührt, an ihr ganz stumpf", () => {

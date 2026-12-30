@@ -111,13 +111,15 @@ Heiße Luft verschiebt das Bild dahinter ein wenig, das Muster steigt auf (`src/
 
 ## Auflösung
 
-Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Das Aussehen rechnet `src/materials/dissolve.ts`, den Stand `dissolveState.ts`. Auf ein Flag hin lösen sich Figuren und Modelle auf (`src/world/dissolves.ts`, für Figuren `dissolveActor.ts`, Regeln im [Vertrag](vertrag/aufloesung.md)), noch in keinem Raum. Den Staub gibt es erst in der Ansicht.
+Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Das Aussehen rechnet `src/materials/dissolve.ts`, den Stand `dissolveState.ts`. Auf ein Flag hin lösen sich Figuren und Modelle auf (`src/world/dissolves.ts`, für Figuren `dissolveActor.ts`, Regeln im [Vertrag](vertrag/aufloesung.md)), noch in keinem Raum.
 
+- **Staub** (`src/features/effects/roomDust.ts`): Flocken (`crumbs.ts`) liegen wie der Schnee als weiche Vierecke im Hauptpass, mit echtem Licht und Schatten, nie schmaler als zwei Bildpunkte. Der Hauptprozessor schreibt nur Ort und Zeit der Geburt, den Fall rechnet das Programm. Wolken (`crumbClouds.ts`) kommen nach der Kantenglättung und machen die Kante weich. Wie weit Flocken streuen und wie groß die Wolken sind, folgt aus der Fläche des Ziels (`spreadOf`, `cloudsOf`). Ohne WebGPU sind fallende Flocken kaum zu sehen: Ihre Maske kommt beim Ersatzfilter nicht an, und er mittelt sie weg. Dort tragen die Wolken und der liegende Staub den Effekt. `?effects=dissolve` zeigt nur den Staub. Die Ansicht hat noch ihre eigenen Krümel (`src/viewer/dissolveCrumbs.ts`).
 - **Ausprobieren:** `viewer.html?scene=aufloesung`. `ziel=figur` (`figur=<id>`), `nah` (Ausschnitt, `knochen=<name>` ist Pflicht) oder `modell` (`asset=<id>`). Dazu `yaw`, `clip`, `quality` und `backend=webgl`. `heil=1` zeigt dasselbe Ziel ohne Vorbereitung, zum Vergleich mit Stand 0.
 - **Ein Stand** von 0 bis 1 sagt, welchen Anteil ihres Wegs die Front hinter sich hat. Er darf unterwegs stehen bleiben, nichts wird simuliert. Was danach kommt, zählt in Sekunden (`settled`). Bei „Bewegung verringern“ blendet stattdessen das Ganze aus (`fade`).
 - **Arme** gehen von ihrem Ende her, der Rumpf von oben, an der Schulter treffen sie sich. `dissolveParts(root, { arms: true })` (`src/world/dissolveParts.ts`) teilt dafür jedes Netz, an dem beides hängt, nach Knochen: dieselben Ecken, dasselbe Skelett, ein Zeichenaufruf mehr. Aufrufen, solange die Figur in Ruhelage steht, und erst, wenn sie sich auflösen soll. `undo` stellt die Netze wieder her. Den Weg der Arme gibt `limbOf`, `markDissolve` bekommt je Teil `arm`.
 - **Material:** `library.dissolving(name)` ist eine eigene Fassung, mit `dissolving(name, true)` auch noch verwandelt. Nur vorgemerkte Netze bekommen sie (`markDissolve`), und vor dem Lauf zeichnet sie dasselbe Bild wie das heile Material.
 - **Schatten:** `showGone` schreibt den Stand ans Netz (`userData.gone`), nach jeder Änderung am Lauf. Nur solange er sich ändert, zählt das Netz als bewegt.
+- **Kein Abbild hinter der Front:** Das Band um die laufende Front meldet der Kantenglättung, dass dort gleich nichts mehr steht, siehe [Kantenglättung](kantenglaettung.md). Dafür merkt sich `showGone` den letzten Schritt der Front (`stride`).
 - **Kein Varying mehr:** Der Bruch rechnet mit dem Ort in Ruhe, den die Muster der Materialien schon führen.
 
 ## In der Demo
@@ -145,7 +147,7 @@ Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reiß
 
 `npm run e2e:wandel` (dazu `-- --backend webgl`, `-- --quality mittel`) verwandelt den Putto und zurück: kein neues Programm, Stand 0 wie vorher, und sechs Bilder nach dem Durchgang der Kante steht das Bild, auch bei fahrender Kamera. Ein Zuspätkommen um ein einziges Bild macht den Test rot.
 
-`npm run e2e:aufloesen` (dazu `-- --backend webgl`, `-- --quality mittel`) löst den Brunnen mit dem Putto auf. Den Eintrag dazu bekommt nur die Seite des Tests, im Foyer steht keiner. Geprüft: Stand 0 sieht aus wie ohne Eintrag, bei 0,4 fehlt das Modell oben und steht unten noch, der Lauf vom Flag bis zum Verschwinden baut kein Programm, und mit gesetztem Flag geladen wird das Modell nie gezeichnet.
+`npm run e2e:aufloesen` (dazu `-- --backend webgl`, `-- --quality mittel`) löst den Brunnen mit dem Putto auf. Den Eintrag dazu bekommt nur die Seite des Tests, im Foyer steht keiner. Geprüft: Stand 0 sieht aus wie ohne Eintrag, bei 0,4 fehlt das Modell oben und steht unten noch, der Lauf vom Flag bis zum Verschwinden baut kein Programm, zehn Bilder nach der Front steht kein Abbild des alten Stoffs mehr, und mit gesetztem Flag geladen wird das Modell nie gezeichnet.
 
 `npm run e2e:nachziehen` schaltet im Maschinenraum die Maschine an und aus und lässt einen Blitz aufleuchten: Kurz danach darf kaum mehr vom alten Bild stehen als beim unveränderten `@pmndrs/upscaler`, und im Stand muss das Bild schärfer sein als seines. Wer ein Licht oder eine Farbe wechseln lässt, während die Kamera steht, braucht dafür keine Maske, siehe [Bildkette](bildkette.md).
 
