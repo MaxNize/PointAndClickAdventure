@@ -20,6 +20,6 @@ export function salusLetter(kit: Kit): Object3D[] {
   const dyed = (list: BufferGeometry[], color: string) => list.map((g) => own(kit.paintColor(g, color, { occlusion: 0 })));
   return [
     ...laid(kit, { stein: [white(kit, page, 0.75), white(kit, flap, 0.45)], wachs: [own(kit.paint(kit.paintWear(wax, { amount: 0.5, radius: 0.002 }), { tone: -0.45, dirt: 0.1 }))] }),
-    kit.pivot("halle-brief-schrift", [0, 0, 0], ...laid(kit, { tafel: [own(kit.place(kit.merge(shade), { at: [0, 0, 0.0062] })), own(kit.place(text, { at: [0, 0, 0.0068] }))] })), kit.pivot("halle-brief-thymian", [0, 0, 0], ...laid(kit, { bild: [...dyed(stems, "#2c2518"), ...dyed(green, "#333c20"), ...dyed(grey, "#434a34"), ...dyed(bloom, "#574a60")] })),
+    kit.pivot("halle-brief-schrift", [0, 0, 0], ...laid(kit, { tafel: [own(kit.place(kit.merge(shade), { at: [0, 0, 0.0062] })), own(kit.place(text, { at: [0, 0, 0.0068] }))] })), kit.pivot("halle-brief-thymian", [0, 0, 0], ...laid(kit, { bild: [...dyed(stems, "#4a3e28"), ...dyed(green, "#5a6a36"), ...dyed(grey, "#737e58"), ...dyed(bloom, "#8f7a9c")] })),
   ];
 }

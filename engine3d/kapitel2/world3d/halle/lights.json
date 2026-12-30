@@ -317,9 +317,9 @@
     "mondgesicht": {
       "type": "point",
       "role": "nacht",
-      "position": [5.2, 2.4, 6.2],
+      "position": [5.6, 1.7, 5.4],
       "color": "#a8b4ec",
-      "intensity": 7,
+      "intensity": 16,
       "range": 10,
       "decay": 1.2,
       "figures": true
