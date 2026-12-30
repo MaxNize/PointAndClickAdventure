@@ -18,7 +18,7 @@ import { load, save } from "../save/commands.ts";
 import type { SaveStore } from "../save/saveStore.ts";
 import { point } from "../schema/common.ts";
 import type { Effect } from "../schema/index.ts";
-import { calmTiming, callTiming, hitTiming, recueTiming } from "../timing/commands.ts";
+import { calmTiming, callTiming, dropTiming, flameTiming, hitTiming, leaveTiming, recueTiming } from "../timing/commands.ts";
 import type { EngineEvents, EventBus, RuntimeError } from "./events.ts";
 import { planWalk } from "./movement.ts";
 import type { GameState } from "./state.ts";
@@ -67,7 +67,13 @@ export const command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("hit"), after }),
   /** Im offenen Zeitspiel ein Ruf (FA-E-64). */
   z.strictObject({ type: z.literal("call"), call: z.string().min(1), after }),
-  /** Schließt das offene Zeitspiel und führt es als Gespräch ohne Zeitdruck weiter (FA-E-85). */
+  /** Beim Brauen die Flamme auf eine Stufe ab 0 stellen (FA-E-66). */
+  z.strictObject({ type: z.literal("flame"), to: z.number().int().min(0) }),
+  /** Beim Brauen eine Zutat hineingeben. Der Kern verbraucht sie nicht (FA-E-66). */
+  z.strictObject({ type: z.literal("drop"), item: z.string().min(1) }),
+  /** Vom Kessel zurücktreten: schließt das Spiel ungelöst, geschaffte Runden und Fehler bleiben (FA-E-66). */
+  z.strictObject({ type: z.literal("leaveTiming") }),
+  /** Ohne Zeitdruck weiter: schließt Takt und Rufen und erzählt sie als Gespräch, beim Brauen bleibt der Kessel offen (FA-E-85). */
   z.strictObject({ type: z.literal("calmTiming") }),
   /** Im offenen Zeitspiel nach einer Unterbrechung neu einsteigen, Fehler bleiben (FA-E-63, FA-E-64). */
   z.strictObject({ type: z.literal("recueTiming") }),
@@ -98,11 +104,11 @@ export type CommandContext = {
 
 /**
  * Befehlstypen, die der Kern auch annimmt, während ein Skript läuft: `skip` (FA-E-18), `choose` (FA-E-19), `turnPage` und
- * `closeBook` (FA-E-78), dazu die Befehle am Brett (FA-E-68) und im Zeitspiel (FA-E-63, FA-E-64). `confirmBoard` prüft selbst, ob dort noch etwas läuft.
+ * `closeBook` (FA-E-78), dazu die Befehle am Brett (FA-E-68) und im Zeitspiel (FA-E-63, FA-E-64, FA-E-66). `confirmBoard` prüft selbst, ob dort noch etwas läuft.
  * Alle anderen lehnt `runCommand` dann mit `command.busy` ab. Diese Befehle steuern das Skript und lassen eine
  * vorgemerkte Aktion (Anlaufweg) stehen.
  */
-export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose", "turnPage", "closeBook", "place", "turnPiece", "confirmBoard", "closeBoard", "hit", "call", "calmTiming", "recueTiming"];
+export const ALLOWED_WHILE_BUSY: readonly string[] = ["skip", "choose", "turnPage", "closeBook", "place", "turnPiece", "confirmBoard", "closeBoard", "hit", "call", "flame", "drop", "leaveTiming", "calmTiming", "recueTiming"];
 
 /**
  * Befehlstypen, die den Ruhezustand selbst prüfen und mit eigenem Code ablehnen: `save` (`save.busy`, FA-E-21) und
@@ -145,6 +151,9 @@ const HANDLERS: Handlers = {
   closeBoard,
   hit: hitTiming, // FA-E-63, timing/commands.ts
   call: callTiming, // FA-E-64
+  flame: flameTiming, // FA-E-66
+  drop: dropTiming,
+  leaveTiming,
   calmTiming, // FA-E-85
   recueTiming,
   save, // FA-E-21, save/commands.ts
