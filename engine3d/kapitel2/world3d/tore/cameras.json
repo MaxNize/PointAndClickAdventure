@@ -7,22 +7,22 @@
       "fov": 30
     },
     "gespraech-s4w19-tor-fabula-ordo-cera-kommunikator": {
-      "position": [7.78, 1.55, 2.98],
-      "target": [6.02, 1.36, 1.66],
+      "position": [5.9, 1.55, 3.75],
+      "target": [6.05, 1.36, 1.66],
       "fov": 30
     },
-    "gespraech-s4w19-tor-fabula-player": { "position": [6.48, 1.55, 1.17], "target": [7.04, 1.36, 2.99], "fov": 30 },
+    "gespraech-s4w19-tor-fabula-player": { "position": [9, 1.5, 2.85], "target": [7, 1.36, 3.1], "fov": 30 },
     "gespraech-s4w19-tor-redire-sanare-spina-heilkunde-professorin": {
       "position": [6.25, 1.55, 2.84],
       "target": [8.48, 1.36, 1.98],
       "fov": 30
     },
     "gespraech-s4w19-tor-redire-ordo-cera-kommunikator": {
-      "position": [7.78, 1.55, 2.98],
-      "target": [6.02, 1.36, 1.66],
+      "position": [5.9, 1.55, 3.75],
+      "target": [6.05, 1.36, 1.66],
       "fov": 30
     },
-    "gespraech-s4w19-tor-redire-player": { "position": [6.48, 1.55, 1.17], "target": [7.04, 1.36, 2.99], "fov": 30 },
+    "gespraech-s4w19-tor-redire-player": { "position": [9, 1.5, 2.85], "target": [7, 1.36, 3.1], "fov": 30 },
     "gespraech-s4w19-tor-fides-fides-stannum-neuer-freund": {
       "position": [8.02, 1.55, 3.73],
       "target": [7.46, 1.36, 1.91],
@@ -34,10 +34,10 @@
       "fov": 30
     },
     "gespraech-s4w19-tor-fides-ordo-cera-kommunikator": {
-      "position": [7.78, 1.55, 2.98],
-      "target": [6.02, 1.36, 1.66],
+      "position": [5.9, 1.55, 3.75],
+      "target": [6.05, 1.36, 1.66],
       "fov": 30
     },
-    "gespraech-s4w19-tor-fides-player": { "position": [6.48, 1.55, 1.17], "target": [7.04, 1.36, 2.99], "fov": 30 }
+    "gespraech-s4w19-tor-fides-player": { "position": [9, 1.5, 2.85], "target": [7, 1.36, 3.1], "fov": 30 }
   }
 }

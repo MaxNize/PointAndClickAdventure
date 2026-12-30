@@ -138,7 +138,7 @@
                     "text": "Jeden Morgen reißt es einer ab. Mittags hängt es wieder.",
                     "speaker": "regina-aurum-zimmerpartnerin"
                   },
-                  { "type": "startCutscene", "cutscene": "s4w1-schluss" }
+                  { "type": "startCutscene", "cutscene": "s4w1-schluss-flugblatt" }
                 ]
               }
             ],
@@ -701,6 +701,7 @@
                 "type": "if",
                 "cond": { "flag": "k2.r09.tinktur" },
                 "then": [
+                  { "type": "face", "facing": "right" },
                   { "type": "startDialog", "dialog": "r09-stufe-1" },
                   {
                     "type": "if",
