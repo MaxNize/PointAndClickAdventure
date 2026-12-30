@@ -20,7 +20,7 @@ import { cueFor, doorNames, interactionNames, pickUpNames, planRoom, type Cue, t
 import { nextHall } from "./halls.ts";
 import { createHearing } from "./hearing.ts";
 import { createMixer, type Hearing, type Mixer, type Voice } from "./mixer.ts";
-import { createOneShots } from "./oneShots.ts";
+import { createArrivals, createOneShots } from "./oneShots.ts";
 import { centerOf, createFloorFinder, objectOf } from "./place.ts";
 import { isMuteKey, keepSettings, loudness, wakes } from "./store.ts";
 import { createSwitches } from "./switched.ts";
@@ -108,7 +108,7 @@ const sound: Feature = (ctx) => {
       bag.set(item, now);
       if (now > before) strike(r, cueFor(r.cues, ...pickUpNames(item, isSplitter(runtime.content, item))), headOf(PLAYER));
     }),
-    runtime.events.on("cutsceneStarted", ({ cutscene }) => { const r = active(); strike(r, cueFor(r.cues, cutscene)); }),
+    createArrivals(runtime, events, () => stage.active.id, (name, late) => { const r = active(), voice = strike(r, cueFor(r.cues, name)); if (late) shots.add(voice); }),
     timings.dispose,
     runtime.events.on("actorActivityChanged", ({ actor, activity }) => { const r = active(); strike(r, cueFor(r.cues, activity), headOf(actor)); }),
     // Ein neuer Raum steht sofort, wie er ist, ebenso alles nach dem Überspringen. Was dabei angeht, hat nicht gerade geschaltet.

@@ -24,3 +24,17 @@ export function createOneShots({ state, events: core }: Pick<Runtime, "state" | 
     dispose() { for (const off of offs) off(); },
   };
 }
+
+/**
+ * Ruft das Geräusch, das wie die Sequenz heißt. Beginnt sie mit dem Betreten, ist noch der alte Raum zu sehen und das Spiel steht: Dann
+ * kommt es, sobald der neue da ist, zugleich mit der Uhr der Sequenz. `late` sagt das, damit es mit ihr endet, wenn man sie überspringt.
+ */
+export function createArrivals({ state, events: core }: Pick<Runtime, "state" | "events">, events: Pick<EventBus<SceneEvents>, "on">, shown: () => string, call: (cutscene: string, late: boolean) => void) {
+  let waiting: { room: string; cutscene: string } | undefined;
+  const offs = [
+    core.on("cutsceneStarted", ({ cutscene }) => { if (state.room === shown()) call(cutscene, false); else waiting = { room: state.room, cutscene }; }),
+    core.on("cutsceneEnded", () => { waiting = undefined; }),
+    events.on("transit", ({ phase, to }) => { if (phase !== "end" || to !== waiting?.room) return; const { cutscene } = waiting; waiting = undefined; call(cutscene, true); }),
+  ];
+  return () => { for (const off of offs) off(); };
+}

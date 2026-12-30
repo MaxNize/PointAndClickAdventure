@@ -11,6 +11,7 @@
     "wind": { "sound": "nacht-platz-a-nur-wind", "gain": 0.8 },
     "boden": { "sound": "boden-stein", "gain": 0.5 },
     "summen-frueher": { "sound": "glut-summt", "gain": 0.35 },
-    "summen": { "sound": "glut-summt", "gain": 0.17 }
+    "summen": { "sound": "glut-summt", "gain": 0.17 },
+    "s6w5-ankommen": { "sound": "grollen-reisst-ab", "gain": 0.6 }
   }
 }
