@@ -38,6 +38,10 @@ export type Entry = ActorView & {
   /** Höhe der Sprechblase und der Augen über dem Boden, im Sitzen tiefer */
   readonly bubble: number; readonly eyes: number;
   target?: Object3D;
+  /** Der Kern hat sie schon weggenommen, sie löst sich noch auf (dissolveActor.ts): Platz, Sitz und Clip bleiben, wie sie sind, und man klickt sie nicht mehr an. */
+  frozen?: boolean;
+  /** War sie zuletzt zu sehen? Nur gesetzt, solange ihr Raum es nicht ist. */
+  paused?: boolean | undefined;
   /** Wohin sie gerade sieht (`lookAt`), bei Gegenständen nichts */
   readonly look?: Vector3 | undefined;
   /** Angemeldete Formen (freeRoom.ts): Dieselbe Figur steht in mehreren Räumen und als Spielfigur, alle teilen sich ihre Netze. */

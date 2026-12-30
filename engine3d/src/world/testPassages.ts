@@ -13,6 +13,7 @@ import { readWorld } from "../../tools/world3d/readWorld.mjs";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
 import { createActors } from "./actors.ts";
 import type { LoadedAsset } from "./assets.ts";
+import type { FigureSpec } from "./characterRig.ts";
 import type { SceneEvents, ViewState } from "./context.ts";
 import { composeEffects } from "./effects.ts";
 import { FIGURES } from "./figures.ts";
@@ -48,7 +49,7 @@ function box(id: string): LoadedAsset {
   return { root, node: (name) => (name === hotspot ? node : undefined), clips: [] };
 }
 
-type Play = { /** Räume, die schon vorgewärmt sind */ ready?: string[]; edit?: Parameters<typeof compose>[0]; scenes?: Parameters<typeof compose>[1]; effects?: Parameters<typeof compose>[2]; /** Weitere Dateien des Inhalts, Pfad ab `content/`, SVG als Text */ more?: Readonly<Record<string, object | string>> };
+type Play = { /** Räume, die schon vorgewärmt sind */ ready?: string[]; edit?: Parameters<typeof compose>[0]; scenes?: Parameters<typeof compose>[1]; effects?: Parameters<typeof compose>[2]; /** Weitere Dateien des Inhalts, Pfad ab `content/`, SVG als Text */ more?: Readonly<Record<string, object | string>>; /** Modell und Angaben je Figur, sonst steht dort ein Graukasten */ bodies?: Readonly<Record<string, { asset: LoadedAsset; spec: FigureSpec }>> };
 /** Inhalt des Testspiels mit weiteren Dateien */
 function contentWith(more: NonNullable<Play["more"]>) {
   const { content: wider, errors } = validateContent({ ...files(), ...Object.fromEntries(Object.entries(more).map(([at, file]) => [`content/${at}`, typeof file === "string" ? file : { schemaVersion: 1, ...file }])) });
@@ -56,15 +57,15 @@ function contentWith(more: NonNullable<Play["more"]>) {
   return wider;
 }
 
-type World = { content: typeof content; worlds: Map<string, Room3D>; /** Ohne Eintrag steht dort ein Graukasten. */ assets: Map<string, LoadedAsset>; players: string[]; ready?: string[]; scene?: Scene; };
+type World = { content: typeof content; worlds: Map<string, Room3D>; /** Ohne Eintrag steht dort ein Graukasten. */ assets: Map<string, LoadedAsset>; players: string[]; /** Angaben je Figur, ihre Modelle stehen unter `assets` */ figures?: ReadonlyMap<string, FigureSpec>; ready?: string[]; scene?: Scene; };
 /** Welt, Figur und Raumwechsel wie in startGame.ts, ohne Bild */
-export function playWorld(t: { after(fn: () => void): void }, { content, worlds, assets, players, ready = [...worlds.keys()], scene = new Scene() }: World) {
+export function playWorld(t: { after(fn: () => void): void }, { content, worlds, assets, players, figures = new Map(), ready = [...worlds.keys()], scene = new Scene() }: World) {
   noCanvas(t);
   for (const id of content.characters.keys()) FIGURES[id] ??= FIGURES.kolben!; // ohne Modell und ohne eigene Maße
   const { startRoom, startSpawn } = content.game!, host = createRuntimeHost(createRuntime(content, { room: startRoom, spawn: startSpawn })), { runtime } = host;
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 60), view = createViewCamera(camera), events = createEventBus<SceneEvents>();
   const stage = createStage({ scene, content, worlds, assets, stuffs, onHit: () => undefined });
-  const actors = createActors({ host, stage, events, assets, players, figures: new Map(), nightLook: NIGHT, camera });
+  const actors = createActors({ host, stage, events, assets, players, figures, nightLook: NIGHT, camera });
   const look = { focusDistance: 9, blur: 0, exposure: 1, light: 1, letterbox: 0 } as ViewState, log: string[] = [];
   const travel = createTravel({ host, stage, actors, camera, view, events, ready: (room) => ready.includes(room), look });
   let shown = startRoom;
@@ -84,8 +85,8 @@ export function playWorld(t: { after(fn: () => void): void }, { content, worlds,
 }
 
 /** Das Testspiel mit Hof und Stube */
-export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit, scenes, effects, more }: Play = {}) {
+export function playPassages(t: { after(fn: () => void): void }, { ready = [HOF, STUBE], edit, scenes, effects, more, bodies = {} }: Play = {}) {
   const { issues, worlds } = compose(edit, scenes, effects), content = more ? contentWith(more) : loaded.content;
   assert.deepEqual(issues, []);
-  return playWorld(t, { content, worlds, assets: new Map([...worlds.values()].flatMap((w) => w.assets.map((a) => [a.id, box(a.id)]))), players: ["lio"], ready });
+  return playWorld(t, { content, worlds, assets: new Map([...[...worlds.values()].flatMap((w) => w.assets.map((a) => [a.id, box(a.id)] as const)), ...Object.entries(bodies).map(([id, b]) => [id, b.asset] as const)]), players: ["lio"], figures: new Map(Object.entries(bodies).map(([id, b]) => [id, b.spec])), ready });
 }

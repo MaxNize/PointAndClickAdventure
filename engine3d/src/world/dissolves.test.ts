@@ -95,3 +95,19 @@ test("FA-E-91: Ein festgehaltener Stand gilt, bis er wieder frei ist", () => {
   dissolves.force("kiste", undefined); wait(0.02); assert.deepEqual([level(), root.visible], [0, true]);
   assert.throws(() => dissolves.force("fehlt", 1), /Es gibt: kiste/);
 });
+
+test("FA-E-77: „Bewegung verringern“: Die Figur blendet ohne Front in 1 s aus, so lange bleibt sie, und ihr Ende kommt einmal", () => {
+  const heap = new Group(), place = { calm: () => true, base: new Group(), node: () => undefined, asset: () => heap, material: () => { throw new Error("kein Modell"); }, changed() {} };
+  const room = { id: "probe", parts: {}, dissolves: { mann: { actor: "mann", to: "staub", from: "oben", sec: SEC, leaves: "haufen" } }, signals: { weg: { when: { flag: "weg" }, drives: [{ do: "dissolve", dissolve: "mann" }] } } } as unknown as Room3D;
+  const dissolves = createDissolves(room, new Map([["staub", STAUB]]), place), state = { flags: new Set<string>(), inventory: new Map() }, shown: number[][] = [], gone: string[] = [];
+  dissolves.figures.get("mann")!.wear(({ level, fade }) => shown.push([level, +fade.toFixed(2)])); dissolves.onGone((who) => gone.push(who));
+  dissolves.sync(state); dissolves.apply(0.02);
+  assert.deepEqual([dissolves.holds("mann", state), heap.visible], [false, false]);
+  state.flags.add("weg");
+  assert.equal(dissolves.holds("mann", state), true, "schon vor dem Abgleich");
+  dissolves.sync(state);
+  for (let i = 0; i < 25; i++) dissolves.apply(0.02);
+  assert.deepEqual([shown.at(-1), dissolves.holds("mann", state), gone.length, heap.visible, +heap.scale.y.toFixed(2)], [[0, 0.5], true, 0, true, 0.5]);
+  for (let i = 0; i < 40; i++) dissolves.apply(0.02);
+  assert.deepEqual([shown.at(-1), dissolves.holds("mann", state), gone, heap.visible, heap.scale.y], [[1, 1], false, ["mann"], true, 1]);
+});

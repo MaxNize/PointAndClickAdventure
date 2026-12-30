@@ -86,11 +86,11 @@ function split(mesh: Mesh, { trunk, arm }: Divided): { limb: Mesh; undo(): void 
 
 /**
  * Alle sichtbaren Netze unter `root` mit ihrem Weg in die Ruhelage. Aufrufen, solange `root` noch in seiner Ruhelage steht.
- * `arms`: Netze, an denen Arm und Rumpf hängen, werden geteilt. Das kostet je Netz einen Zeichenaufruf mehr, bis `undo` läuft.
+ * `of`: nur diese Netze, auch unsichtbare. `arms`: Netze, an denen Arm und Rumpf hängen, werden geteilt. Das kostet je Netz einen Zeichenaufruf mehr, bis `undo` läuft.
  */
-export function dissolveParts(root: Object3D, { arms = false }: { arms?: boolean } = {}): { parts: DissolvePart[]; undo(): void } {
-  const meshes: Mesh[] = [], parts: DissolvePart[] = [], undos: (() => void)[] = [], hung = arms ? below(root, ARMS) : new Set<Object3D>(), back = root.matrixWorld.clone().invert();
-  root.traverseVisible((o) => { if (isMesh(o) && !Array.isArray(o.material)) meshes.push(o); });
+export function dissolveParts(root: Object3D, { arms = false, of }: { arms?: boolean; of?: readonly Mesh[] } = {}): { parts: DissolvePart[]; undo(): void } {
+  const meshes: Mesh[] = [...(of ?? [])], parts: DissolvePart[] = [], undos: (() => void)[] = [], hung = arms ? below(root, ARMS) : new Set<Object3D>(), back = root.matrixWorld.clone().invert();
+  if (!of) root.traverseVisible((o) => { if (isMesh(o) && !Array.isArray(o.material)) meshes.push(o); });
   for (const mesh of meshes) {
     if (!(mesh as unknown as SkinnedMesh).isSkinnedMesh) { parts.push({ mesh, toRest: back.clone().multiply(mesh.matrixWorld), arm: hung.has(mesh) }); continue; }
     const divided = divide(mesh, hung), toRest = new Matrix4();

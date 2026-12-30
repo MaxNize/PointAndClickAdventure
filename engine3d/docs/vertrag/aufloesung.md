@@ -2,7 +2,7 @@
 
 Eine Figur, ein Modell oder ein Teil davon zerfällt zu Staub (FA-E-77, FA-E-91): Eine Front läuft über die Oberfläche, davor wird der Stoff stumpf und reißt, dahinter ist er weg.
 
-**Stand:** Modelle und Teile davon lösen sich im Spiel auf. Figuren, Staub und Wolken fehlen noch: Ein Eintrag mit `actor` wird geprüft, bewirkt aber nichts. Ansehen lässt sich der Effekt in der [Ansicht zum Ausprobieren](../effekte.md#auflösung).
+**Stand:** Figuren, Modelle und Teile davon lösen sich im Spiel auf. Staub und Wolken fehlen noch. Ansehen lässt sich der Effekt in der [Ansicht zum Ausprobieren](../effekte.md#auflösung).
 
 ## Einträge im Raum
 
@@ -64,6 +64,10 @@ Einträge und Antrieb stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`
 | Fall | Was geschieht |
 |---|---|
 | Dasselbe Flag schaltet das Modell über `show` ab | bleibt zu sehen, bis die Front durch ist. War es vorher nicht zu sehen, taucht es nicht auf |
+| Dasselbe Flag nimmt die Figur aus dem Raum | bleibt zu sehen, bis die Front durch ist, und behält Platz, Sitz und Clip. Anklicken lässt sie sich ab dem Flag nicht mehr. War sie vorher nicht zu sehen, taucht sie nicht auf |
+| `leaves` | wächst aus dem Boden, während die Front von 30 auf 90 % läuft. Vorher fehlt es, auch ohne `show` |
+| Spielfigur in einem anderen Raum | ganz. Der Eintrag gilt nur in seinem Raum |
+| Auf der Figur liegt [Schnee](effekte.md#schnee-auf-figuren) | verschwindet, sobald die Front losläuft. Lös Figuren nicht im Schnee auf |
 | Laden, Rückkehr in den Raum | sofort am Ziel, ohne Staub. `leaves` steht da |
 | [Überspringen](szene.md#überspringen) mit eigenem Bild | im selben Bild am Ziel |
 | Überspringen ohne eigenes Bild | läuft zu Ende |
