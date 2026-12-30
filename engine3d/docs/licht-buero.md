@@ -27,7 +27,7 @@ Das Büro (`kapitel2/world3d/buero/`) hat zwei Hälften: rechts fällt flache So
 | `s4w19-schatten` | dieselbe Einstellung mitten im Gespräch. Erst stehen die Schuhe, dann rücken sie. Das Flag dafür setzt die Sequenz, nicht das Gespräch, sonst wären sie vor dem Schnitt schon gerückt |
 | `s4w19-gutta` | offene Tür mit dem Keil aus dem Gang, danach nah |
 
-`src/world/buero.test.ts` rechnet Sonne, Strich, Tageszeiten und die verdeckte Stelle nach. Das gebackene Licht ist noch ein Entwurf und liegt nicht im Git.
+`src/world/buero.test.ts` rechnet Sonne, Strich, Tageszeiten und die verdeckte Stelle nach.
 
 ## Möbel und Licht
 
