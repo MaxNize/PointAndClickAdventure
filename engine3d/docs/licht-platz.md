@@ -66,6 +66,7 @@ Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen M
 | `platz-abend-frueher` | die Erinnerung: der Stein aus Kapitel 1 im Maßstab 1 zu 3 vor dem ganzen Ring, Erde mit vier Wachen, unversehrte Brüstung. Ganz gemalt, alles in `part:frueher`, zwei Netze `bild-fels`, der Kern der Risse und die Flammen in `leuchten-flamme` | raumfest |
 | `platz-abend-weg` | vier Stufen und der Rest des Bogens | Ursprung Mitte am Boden |
 | `platz-abend-kleines` | zwei kalte Feuerschalen, Rest eines Geländers, Korb und Kerzenstummel | raumfest |
+| `platz-abend-nah` | Nahaufnahme von Händen und Unterarmen in wahrer Größe, dunkle Umrisse (`figur`, `figur-hell`): `part:nah-1` und `part:nah-2`, getrennt schaltbar, einfache Netze ohne `InstancedMesh` | Ursprung Mitte zwischen den Händen, frei in der Luft, +Z zur Kamera |
 
 - **Gemeinsame Bausteine werden importiert, nicht verschoben:** Maße aus `platz-huelle/plan.ts`, gebrochene Körper aus `platz-mulde/body.ts`. Wer sie verschiebt oder ändert, muss den alten Platz neu backen.
 - **Jedes Haus der Stadt ist ein geschlossener Körper,** und keins durchdringt ein anderes. Die Stadt steht im Gegenlicht, durch jede offene Rückseite schiene der Himmel. Jedes Haus gehört zu genau einem Viertel.
@@ -80,6 +81,7 @@ Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen M
 - **Die Füße der Häuser liegen bei y −2,5** (`FOOT` in `platz-abend-stadt/plan.ts`), zwischen den Häusern läuft ein Hang. Der Rand des Kraters davor liegt zwischen y −1,5 und −0,6: Tiefer sieht man die Füße, höher verdeckt er die Häuser.
 - **Kein Turm hinter einem Kopf:** `HEADS` nennt die Stellen, an denen in den ruhigen Ansichten Köpfe vor der Stadt stehen. Wer eine Kamera oder einen großen Bau verschiebt, passt die Liste an.
 - **Die Dinge stehen neben der begehbaren Fläche** (`WALK` in `platz-abend-kleines/plan.ts`).
+- **In der Nahaufnahme suchen die Finger ihre Haltung selbst** (`platz-abend-nah/pose.ts`): Fest stehen nur Handgelenke und Richtungen, jeder Finger beugt sich, bis er 0,5 mm vor der anderen Hand anliegt. Wer ein Handgelenk verschiebt, bekommt deshalb wieder eine Haltung ohne Durchdringung. Gelenke und Dicken kommen aus `kit/figur/hand.ts`, die Ärmel (`sleeve.ts`) haben die Maße der Figuren. Die Arme reichen 0,56 m weit, bei einem Bild bis 0,9 m Breite sieht man ihr Ende nicht. Das Modell steht wie die Schattenbilder in 20 m Höhe vor dem Himmel. Das prüft `nah.test.ts`.
 - Körper, Viertel, Füße und Köpfe prüft `stadt.test.ts`, die Lauffläche `kleines.test.ts`. Kamm, Löcher zum Himmel und die Schatten im Krater prüft `krater.test.ts`.
 
 ## Beim Ändern
