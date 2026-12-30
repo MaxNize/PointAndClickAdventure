@@ -5,6 +5,7 @@ import { MathUtils, type Object3D } from "three";
 import { evalCondition, type WorldState } from "@engine/core/state/conditions.ts";
 import type { DissolveRun } from "../materials/dissolveState.ts";
 import { wearDissolve, type DissolvePlace, type Worn } from "./dissolveModel.ts";
+import type { DissolvePart } from "./dissolveParts.ts";
 import type { DissolveDef, DissolveStuff } from "./dissolveSchema.ts";
 import { allDrives } from "./roomChecks.ts";
 import type { Room3D } from "./schema.ts";
@@ -15,7 +16,11 @@ export const CALM_SEC = 1;
 /** Stand, wie ihn eine Figur zeigt */
 export type Shown = Pick<DissolveRun, "level" | "settled" | "fade">;
 /** Eintrag einer Figur. `wear`: bekommt nach jedem Bild den Stand, das Ergebnis meldet sie wieder ab. */
-export type ActorDissolve = { readonly def: DissolveDef; /** Fehlt, wenn es den Stoff nicht gibt */ readonly look: DissolveStuff | undefined; wear(show: (now: Shown) => void): () => void };
+export type ActorDissolve = { readonly def: DissolveDef; /** Fehlt, wenn es den Stoff nicht gibt */ readonly look: DissolveStuff | undefined; wear(show: (now: Shown) => void, body?: DustBody): () => void };
+/** Ein Körper, der zu Staub wird. `root` sagt, ob er zu sehen ist, `run` den Weg der Front. Die Spielfigur hat mehrere, einer davon ist zu sehen. */
+export type DustBody = { readonly root: Object3D; readonly run: DissolveRun; readonly parts: readonly DissolvePart[] };
+/** `leaps` zählt weiter, wenn der Stand springt (Laden, Überspringen, zurück auf heil, „Bewegung verringern“): Dann ist kein Staub in der Luft. */
+export type DustSource = { readonly name: string; readonly def: DissolveDef; readonly look: DissolveStuff; readonly now: { readonly level: number; readonly leaps: number }; readonly bodies: ReadonlySet<DustBody> };
 
 export type Dissolves = {
   /** Wertet `when` der Signale aus. `snap` bleibt gemerkt: Am nächsten `apply` steht alles am Ziel, auch wenn der Raum bis dahin unsichtbar war. */
@@ -32,14 +37,17 @@ export type Dissolves = {
   holds(actor: string, state: WorldState): boolean;
   /** Eine Figur ist ganz weg */
   onGone(listener: (actor: string) => void): () => void;
+  /** Woraus Staub wird, für features/effects/roomDust.ts. Leer ohne Einträge. */
+  readonly dust: readonly DustSource[];
   /** Läuft gerade einer? */
   readonly running: boolean;
   dispose(): void;
 };
 
 /** Stand ohne Netze. `goal`: größter `share` aller geltenden Signale */
-type Pace = Shown & { goal: number };
-const heal = (p: Pace): void => { p.level = 0; p.fade = 1; p.settled = 0; };
+type Pace = Shown & { goal: number; leaps: number };
+const START = { goal: 0, leaps: 0 }, NEW = { ...START, level: 0, fade: 1, settled: 0 };
+const heal = (p: Pace): void => { p.level = 0; p.fade = 1; p.settled = 0; p.leaps++; };
 
 /** Sofort am Ziel. Wer dort ganz weg ist, hat keinen Staub mehr. */
 function land(p: Pace): void {
@@ -60,6 +68,7 @@ function step(p: Pace, dtSec: number, { sec, calm }: Motion): void {
 }
 /** Rechnet einen Stand weiter. Zurück geht es nur im Sprung. */
 function pace(p: Pace, dtSec: number, how: Motion): void {
+  if (how.snap || how.calm) p.leaps++;
   if (p.goal < p.level || (p.fade < 1 && p.goal < 1)) { heal(p); p.level = p.goal; }
   else if (how.snap) land(p);
   else if (p.level >= 1) p.settled += dtSec;
@@ -74,15 +83,15 @@ const related = (a: Object3D, b: Object3D): boolean => { for (let o: Object3D | 
 /** Zwischen diesen Ständen wächst aus dem Boden, was von einer Figur zurückbleibt */
 const GROWS = [0.3, 0.9] as const;
 type Heap = { root: Object3D; tall: number; /** Schaltet ein `show` es selbst? */ shown: boolean };
-type Figure = ActorDissolve & { actor: string; pace: Pace; held: number | undefined; heap: Heap | undefined; shows: Set<(now: Shown) => void>; /** Stand im Bild davor */ last: number };
+type Figure = ActorDissolve & { actor: string; pace: Pace; held: number | undefined; heap: Heap | undefined; shows: Set<(now: Shown) => void>; bodies: Set<DustBody>; /** Stand im Bild davor */ last: number };
 
 function figuresOf(room: Room3D, looks: ReadonlyMap<string, DissolveStuff>, place: Rest): Map<string, Figure> {
   const switched = new Set(allDrives(room).flatMap(({ drive }) => (drive.do === "show" ? place.node(drive.node) ?? [] : [])));
   return new Map(Object.entries(room.dissolves).flatMap(([name, def]): [string, Figure][] => {
     if (def.actor === undefined) return [];
-    const root = def.leaves === undefined ? undefined : place.asset(def.leaves), shows: Figure["shows"] = new Set();
+    const root = def.leaves === undefined ? undefined : place.asset(def.leaves), shows: Figure["shows"] = new Set(), bodies = new Set<DustBody>();
     const heap = root && { root, tall: root.scale.y, shown: switched.has(root) };
-    return [[name, { actor: def.actor, def, look: looks.get(def.to), pace: { goal: 0, level: 0, fade: 1, settled: 0 }, held: undefined, heap, shows, last: 0, wear(show) { shows.add(show); return () => void shows.delete(show); } }]];
+    return [[name, { actor: def.actor, def, look: looks.get(def.to), pace: { ...NEW }, held: undefined, heap, shows, bodies, last: 0, wear(show, body) { shows.add(show); if (body) bodies.add(body); return () => { shows.delete(show); if (body) bodies.delete(body); }; } }]];
   }));
 }
 /** Solange nichts davon da ist, fehlt es ganz, auch ohne `show`. Ohne Front wächst es, während die Figur ausblendet. */
@@ -102,7 +111,7 @@ function entriesOf(room: Room3D, looks: ReadonlyMap<string, DissolveStuff>, plac
     if (def.actor !== undefined) return [];
     const target = def.asset !== undefined ? place.asset(def.asset) : place.node(def.node!), look = looks.get(def.to);
     // Fehlt Stoff oder Ausgangspunkt, meldet es `npm run check`. Das Ziel verschwindet dann am Ende ohne Effekt, die Geschichte bleibt nie stehen.
-    const worn = target && look && wearDissolve(target, def, look, place), pace: Pace = worn ? Object.assign(worn.run, { goal: 0 }) : { goal: 0, level: 0, fade: 1, settled: 0 };
+    const worn = target && look && wearDissolve(target, def, look, place), pace: Pace = worn ? Object.assign(worn.run, START) : { ...NEW };
     if (!worn) console.warn(`dissolve.${!target ? "target-missing" : !look ? "look-unknown" : "origin-missing"}: „${name}“ in „${room.id}“ verschwindet ohne Effekt`);
     const near = target ? shows.filter((o) => related(o, target) || related(target, o)) : [];
     return [[name, { def, pace, target, worn, held: undefined, shown: near.includes(target!), seen: new Map(near.map((o) => [o, false])), hid: false }]];
@@ -120,6 +129,11 @@ function view(e: Entry, level: number): void {
   e.hid = gone;
 }
 
+function dustOf(models: ReadonlyMap<string, Entry>, actors: ReadonlyMap<string, Figure>, looks: ReadonlyMap<string, DissolveStuff>): DustSource[] {
+  const still = [...models].map(([name, { def, pace, target, worn }]) => ({ name, def, now: pace, bodies: new Set(target && worn ? [{ root: target, run: worn.run, parts: worn.parts }] : []) }));
+  return [...still, ...[...actors].map(([name, { def, pace, bodies }]) => ({ name, def, now: pace, bodies }))].flatMap((s) => { const look = looks.get(s.def.to); return look ? [{ ...s, look }] : []; });
+}
+
 export function createDissolves(room: Room3D, looks: ReadonlyMap<string, DissolveStuff>, place: Rest): Dissolves {
   const models = entriesOf(room, looks, place), actors = figuresOf(room, looks, place), entries = new Map<string, Entry | Figure>([...models, ...actors]);
   const figures = new Map([...actors.values()].map((f) => [f.actor, f])), gone = new Set<(actor: string) => void>();
@@ -130,7 +144,7 @@ export function createDissolves(room: Room3D, looks: ReadonlyMap<string, Dissolv
     else { heal(e.pace); e.pace.level = e.held; }
   };
   return {
-    figures,
+    figures, dust: dustOf(models, actors, looks),
     holds(actor, state) {
       const f = figures.get(actor);
       return f !== undefined && !snap && f.pace.level < 1 && signals.some(({ when, name, share }) => share === 1 && actors.get(name) === f && evalCondition(when, state));

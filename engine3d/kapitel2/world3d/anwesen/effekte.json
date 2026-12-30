@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "schnee": {
+      "when": { "not": { "flag": "k2.anwesen.begruesst" } },
+      "drives": [
+        { "do": "emit", "emitter": "schnee-nah" },
+        { "do": "emit", "emitter": "schnee-fern" }
+      ]
+    }
+  },
+  "emitters": {
+    "schnee-nah": {
+      "effect": "snow",
+      "node": "emit:schnee",
+      "rate": 10,
+      "area": [[100, -2860], [2300, -980]],
+      "top": 5.5
+    },
+    "schnee-fern": {
+      "effect": "snow",
+      "node": "emit:schnee",
+      "rate": 4,
+      "area": [[-1300, -5900], [3700, -2800]],
+      "top": 12.5
+    }
+  }
+}

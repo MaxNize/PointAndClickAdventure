@@ -6,24 +6,24 @@
       "target": [9.02, 0.96, 4.09],
       "fov": 30
     },
-    "gespraech-s3w20-tisch-player": { "position": [10.17, 1.55, 4.59], "target": [8.28, 1.36, 4.84], "fov": 30 },
+    "gespraech-s3w20-tisch-player": { "position": [9.6, 1.5, 5.15], "target": [7.6, 1.36, 4.93], "fov": 30 },
     "gespraech-s3w20-fragen-aeternitas-marmor-gruenderin": {
       "position": [8.81, 1.15, 5.98],
       "target": [9.02, 0.96, 4.09],
       "fov": 30
     },
-    "gespraech-s3w20-fragen-player": { "position": [10.17, 1.55, 4.59], "target": [8.28, 1.36, 4.84], "fov": 30 },
+    "gespraech-s3w20-fragen-player": { "position": [9.6, 1.5, 5.15], "target": [7.6, 1.36, 4.93], "fov": 30 },
     "gespraech-s3w20-angebot-aeternitas-marmor-gruenderin": {
       "position": [8.81, 1.15, 5.98],
       "target": [9.02, 0.96, 4.09],
       "fov": 30
     },
-    "gespraech-s3w20-angebot-player": { "position": [10.17, 1.55, 4.59], "target": [8.28, 1.36, 4.84], "fov": 30 },
+    "gespraech-s3w20-angebot-player": { "position": [9.6, 1.5, 5.15], "target": [7.6, 1.36, 4.93], "fov": 30 },
     "gespraech-s3w20-geschenk-aeternitas-marmor-gruenderin": {
       "position": [8.81, 1.15, 5.98],
       "target": [9.02, 0.96, 4.09],
       "fov": 30
     },
-    "gespraech-s3w20-geschenk-player": { "position": [10.17, 1.55, 4.59], "target": [8.28, 1.36, 4.84], "fov": 30 }
+    "gespraech-s3w20-geschenk-player": { "position": [9.6, 1.5, 5.15], "target": [7.6, 1.36, 4.93], "fov": 30 }
   }
 }
