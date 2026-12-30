@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "zeit-s4w20": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "back": 1.4
+    },
     "s4w19-hinaus-fabula": {
       "on": "cutscene",
       "ui": false,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "passages": { "wachgang": { "how": "schnitt" } },
+  "passages": { "wachgang": { "how": "blende", "ms": 900 } },
   "assets": [
     {
       "id": "zimmer-kiste",
