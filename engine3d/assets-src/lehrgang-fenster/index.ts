@@ -74,8 +74,8 @@ function fallen(kit: Kit): BufferGeometry {
 
 export default defineAsset({
   id: "lehrgang-fenster",
-  // Hoch, weil die Fäden des Regens ihr Muster über dem Fenster noch einmal tragen (`CURTAINS`)
-  budget: { triangles: 170000, size: [3.8, 7.9, 4.6], tolerance: 1.4 },
+  // Hoch, weil die Fäden des Regens ihr Muster über dem Fenster noch einmal tragen (`CURTAINS`) und die Blüte zwei Fassungen hat
+  budget: { triangles: 215000, size: [3.8, 7.9, 4.6], tolerance: 1.4 },
   build(kit) {
     kit.ambient({ distance: 0.3, growth: 0.05, detail: 0.1, ground: false, wall: false });
     const { wood, lead } = sash(kit), far = { castShadow: false };
