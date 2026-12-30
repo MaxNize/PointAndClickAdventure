@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "phases": {
+    "klang-gebaelk": { "rpm": 0.9, "upSec": 0, "downSec": 0 }
+  },
+  "signals": {
+    "klang-nacht": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.nacht" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+      "drives": [{ "do": "sound", "sound": "nacht" }]
+    },
+    "klang-lampe-getragen": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s3w4" },
+          { "flag": "k2.w4.nacht" },
+          { "not": { "flag": "k2.r03.vorbei" } },
+          { "flag": "k2.w4.runde" }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "lampe" }]
+    },
+    "klang-lampe-tisch": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s3w4" },
+          { "flag": "k2.w4.nacht" },
+          { "not": { "flag": "k2.r03.vorbei" } },
+          { "not": { "flag": "k2.w4.runde" } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "tischlampe" }]
+    },
+    "klang-verhangen": {
+      "when": { "all": [{ "flag": "zeit.s4w11" }, { "not": { "flag": "zeit.s3w4" } }] },
+      "drives": [{ "do": "sound", "sound": "wind" }]
+    },
+    "klang-mappe": { "when": { "flag": "k2.r03.mappe" }, "drives": [{ "do": "sound", "sound": "mappe" }] },
+    "klang-plakette": { "when": { "flag": "k2.r08.plakette" }, "drives": [{ "do": "sound", "sound": "plakette" }] },
+    "klang-splitter": {
+      "when": { "any": [{ "flag": "k2.r02.splitter" }, { "flag": "k2.r03.splitter" }, { "flag": "k2.r08.splitter" }] },
+      "drives": [{ "do": "sound", "sound": "splitter" }]
+    }
+  },
+  "sounds": {
+    "hall": { "sound": "hall-holzraum", "gain": 0.2 },
+    "boden": { "sound": "boden-fliese", "gain": 0.6 },
+    "nacht": { "sound": "nacht-am-fenster", "node": "hotspot:hotspot-fenster", "gain": 0.6 },
+    "wind": { "sound": "fenster-abend", "node": "hotspot:hotspot-fenster", "gain": 0.4 },
+    "lampe": { "sound": "lampe-brennt", "node": "hotspot:hotspot-lampe-runde", "gain": 0.45 },
+    "tischlampe": { "sound": "lampe-brennt", "node": "hotspot:hotspot-lampe", "gain": 0.55 },
+    "mappe": { "sound": "buch-blatt", "node": "hotspot:hotspot-schreibtisch", "gain": 0.6 },
+    "plakette": { "sound": "klaerwasser-nehmen", "node": "hotspot:hotspot-plakette", "gain": 0.5 },
+    "holz-arbeitet": { "sound": "balken-setzt-sich", "gain": 0.3, "phase": "klang-gebaelk", "at": [0.37, 0.81] },
+    "tuer-auf": { "sound": "tuer-auf", "gain": 0.4 },
+    "tuer-zu": { "sound": "tuer-zu", "gain": 0.4 },
+    "splitter": { "sound": "splitter-klingt", "gain": 0.6 }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "flamme": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.nacht" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+      "drives": [{ "do": "show", "node": "pivot:flamme-tisch" }, { "do": "show", "node": "pivot:flamme-rand" }]
+    },
+    "schale-1": { "when": { "not": { "flag": "k2.w4.schale-1" } }, "drives": [{ "do": "show", "node": "part:schale-1" }] },
+    "schale-3": { "when": { "not": { "flag": "k2.w4.schale-3" } }, "drives": [{ "do": "show", "node": "part:schale-3" }] },
+    "schale-4": { "when": { "not": { "flag": "k2.w4.schale-4" } }, "drives": [{ "do": "show", "node": "part:schale-4" }] },
+    "schale-6": { "when": { "not": { "flag": "k2.w4.schale-6" } }, "drives": [{ "do": "show", "node": "part:schale-6" }] },
+    "ausgeteilt-1": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.schale-1" }] },
+      "drives": [{ "do": "show", "node": "part:ausgeteilt-1" }]
+    },
+    "ausgeteilt-3": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.schale-3" }] },
+      "drives": [{ "do": "show", "node": "part:ausgeteilt-3" }]
+    },
+    "ausgeteilt-4": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.schale-4" }] },
+      "drives": [{ "do": "show", "node": "part:ausgeteilt-4" }]
+    },
+    "ausgeteilt-6": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.schale-6" }] },
+      "drives": [{ "do": "show", "node": "part:ausgeteilt-6" }]
+    },
+    "buch-tag": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "not": { "all": [{ "flag": "k2.w4.nacht" }, { "not": { "flag": "k2.r03.vorbei" } }] } }] },
+      "drives": [{ "do": "show", "node": "part:buch-tag" }]
+    },
+    "buch-nacht": {
+      "when": { "all": [{ "flag": "zeit.s3w4" }, { "flag": "k2.w4.nacht" }, { "not": { "flag": "k2.r03.vorbei" } }] },
+      "drives": [{ "do": "show", "node": "part:buch-nacht" }]
+    },
+    "plakette-matt": { "when": { "not": { "flag": "k2.r08.plakette" } }, "drives": [{ "do": "show", "node": "part:plakette-matt" }] },
+    "plakette-blank": { "when": { "flag": "k2.r08.plakette" }, "drives": [{ "do": "show", "node": "part:plakette-blank" }] }
+  },
+  "parts": {
+    "mappe-1": { "drives": [{ "do": "show", "node": "part:mappe-1" }] },
+    "mappe-3": { "drives": [{ "do": "show", "node": "part:mappe-3" }] },
+    "mappe-4": { "drives": [{ "do": "show", "node": "part:mappe-4" }] },
+    "mappe-6": { "drives": [{ "do": "show", "node": "part:mappe-6" }] },
+    "mappe-gewaehlt": { "drives": [{ "do": "show", "node": "part:mappe-gewaehlt" }] },
+    "mappe-klebrig": { "drives": [{ "do": "show", "node": "part:mappe-klebrig" }] },
+    "lampe-tisch": { "drives": [{ "do": "show", "node": "part:lampe-tisch" }] },
+    "lampe-rand": { "drives": [{ "do": "show", "node": "part:lampe-rand" }] },
+    "suppe-tag": { "drives": [{ "do": "show", "node": "part:suppe-tag" }] },
+    "r08-dinge": {
+      "drives": [
+        { "do": "show", "node": "part:r08-ablage" },
+        { "do": "show", "node": "part:r08-pferde" },
+        { "do": "show", "node": "part:r08-schuh" },
+        { "do": "show", "node": "part:r08-brief" },
+        { "do": "show", "node": "part:r08-gebetbuch" },
+        { "do": "show", "node": "part:r08-robe" },
+        { "do": "show", "node": "part:r08-suppe" },
+        { "do": "show", "node": "part:r08-plakette" }
+      ]
+    }
+  }
+}
