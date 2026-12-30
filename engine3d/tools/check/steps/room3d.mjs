@@ -63,9 +63,9 @@ function checkGame(root, game, { content, world, rooms, own, issues }, reports, 
   }
   for (const id of rooms.keys()) if (!content.rooms.has(id)) all.push({ level: "error", code: "room3d.room-unknown", file: `world3d/${id}/base.json`, message: `Raum gibt es in ${game.content} nicht. ${suggest(id, content.rooms.keys())}` });
   all.push(...checkFlags(rooms, content, { moods: effects.rules, palettes: palettes.rules }), ...checkSources(content, { hasSource: hasSource(root), files: world.files }));
-  const worlds = new Map([...rooms].map(([id, r]) => [id, r.room]));
-  all.push(...checkScenes(rooms, content, { ...reports, blocks: BLOCKS.get(game.id) }), ...checkPassages(worlds, content), ...checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def])), reports.nodes));
-  for (const [id, composed] of rooms) if (isLit(world.files, id, composed.room)) all.push(...lightIssues(id, composed, reports.nodes), ...standIssues(id, composed, content.rooms.get(id)?.def ?? {}, world.sinces.filter((flag) => flag !== undefined)));
+  const worlds = new Map([...rooms].map(([id, r]) => [id, r.room])), sinces = world.sinces.filter((flag) => flag !== undefined);
+  all.push(...checkScenes(rooms, content, { ...reports, blocks: BLOCKS.get(game.id), sinces }), ...checkPassages(worlds, content), ...checkDoors(worlds, new Map([...content.rooms].map(([id, r]) => [id, r.def])), reports.nodes));
+  for (const [id, composed] of rooms) if (isLit(world.files, id, composed.room)) all.push(...lightIssues(id, composed, reports.nodes), ...standIssues(id, composed, content.rooms.get(id)?.def ?? {}, sinces));
   const of = (level) => all.filter((i) => i.level === level).map((i) => prefix(game) + formatIssue(i));
   return { id: game.id, rooms: [...rooms].filter(([id]) => own.has(id)), errors: of("error"), warnings: of("open"), hints: [...rooms.values()].flatMap((room) => coarsePalettes(room, palettes)), info: `${prefix(game)}${rooms.size} Räume, ${Object.keys(world.files).length} Dateien` };
 }
