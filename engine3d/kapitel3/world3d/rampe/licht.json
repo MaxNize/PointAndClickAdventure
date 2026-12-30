@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "motions": {
+    "tor-spalt": { "type": "pose", "node": "pivot:rampe-tor-spalt", "a": {}, "b": { "ry": -28 }, "hz": 6, "damping": 1 },
+    "tor-weit": { "type": "pose", "node": "pivot:rampe-tor-weit", "a": {}, "b": { "ry": -54 }, "hz": 6, "damping": 1 }
+  },
+  "signals": {
+    "tor-angelehnt": {
+      "when": {
+        "any": [
+          { "all": [{ "flag": "k3.r03.e3.fertig" }, { "not": { "flag": "k3.r03.e3.laeuft" } }] },
+          { "flag": "k3.r03.geloest" }
+        ]
+      },
+      "drives": [{ "do": "pose", "motion": "tor-spalt" }]
+    },
+    "tor-offen": { "when": { "flag": "k3.r03.geloest" }, "drives": [{ "do": "pose", "motion": "tor-weit" }] }
+  }
+}

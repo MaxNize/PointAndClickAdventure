@@ -9,39 +9,53 @@
   },
   "cameras": {
     "standard": {
-      "position": [3.5, 2.4, 9.6],
-      "target": [3.5, 1.2, 1],
+      "position": [3.5, 1.5, 9.8],
+      "target": [3.5, 1.35, 0],
       "fov": 34,
-      "follow": { "center": 3.5, "deadZone": 0.5, "factor": 1 }
+      "follow": { "center": 3.5, "deadZone": 0.8, "factor": 0.3 }
     }
   },
   "passages": { "druckerei": { "how": "blende", "ms": 900 } },
   "assets": [
+    { "id": "rampe-huelle", "at": [0, 0] },
+    { "id": "rampe-aussen", "at": [0, 0] },
     {
       "id": "rampe-kisten",
-      "at": [500, 110],
-      "grey": [{ "box": [1.4, 1.1, 0.8], "at": [0, 0.55, 0], "hotspot": "hotspot-kisten", "color": "#6b5236" }]
+      "at": [460, 96],
+      "elevation": 0.4,
+      "grey": [
+        { "box": [0.62, 0.42, 0.5], "at": [-0.36, 0.21, 0.08], "hotspot": "hotspot-kisten", "color": "#6b5236" },
+        { "box": [0.62, 0.5, 0.52], "at": [0.36, 0.25, 0.04], "turn": 6, "hotspot": "hotspot-kisten", "color": "#5f4a34" },
+        { "box": [0.6, 0.42, 0.46], "at": [0.3, 0.72, 0], "turn": -8, "hotspot": "hotspot-kisten", "color": "#6b5236" }
+      ]
     },
     {
       "id": "rampe-tor",
-      "at": [960, 24],
-      "grey": [{ "box": [2, 2.5, 0.16], "at": [0, 1.25, 0], "hotspot": "hotspot-tor", "color": "#3f3a38" }]
+      "at": [0, 0],
+      "grey": [{ "box": [2, 2.5, 0.16], "at": [4.8, 1.25, -0.14], "hotspot": "hotspot-tor", "color": "#3f3a38" }]
     },
     {
       "id": "rampe-fackel",
       "at": [200, 20],
       "elevation": 1.5,
-      "grey": [{ "box": [0.12, 0.5, 0.12], "at": [0, 0.25, 0], "hotspot": "hotspot-fackel", "color": "#ff9a3c" }]
+      "grey": [
+        { "box": [0.08, 0.42, 0.08], "at": [0, 0.21, 0.04], "color": "#3a2e28" },
+        { "box": [0.18, 0.22, 0.18], "at": [0, 0.5, 0.06], "hotspot": "hotspot-fackel", "color": "#ff9a3c" }
+      ]
     },
     {
       "id": "rampe-karren",
-      "at": [1330, 600],
-      "grey": [{ "box": [1.2, 0.9, 0.8], "at": [0, 0.45, 0], "hotspot": "hotspot-karren", "color": "#5f4a34" }]
+      "at": [1270, 500],
+      "grey": [
+        { "box": [1.1, 0.3, 0.6], "at": [0.02, 0.65, 0], "hotspot": "hotspot-karren", "color": "#5f4a34" },
+        { "box": [0.62, 0.62, 0.06], "at": [0.05, 0.31, 0.37], "hotspot": "hotspot-karren", "color": "#4c3b2a" },
+        { "box": [0.62, 0.62, 0.06], "at": [0.05, 0.31, -0.37], "hotspot": "hotspot-karren", "color": "#4c3b2a" }
+      ]
     },
     {
       "id": "rampe-gang",
       "at": [640, 640],
-      "grey": [{ "box": [1.2, 0.02, 0.6], "at": [0, 0.01, 0], "hotspot": "hotspot-gang", "color": "#5c5866" }]
+      "grey": [{ "box": [1.2, 0.02, 0.6], "at": [0, 0.01, 0], "hotspot": "hotspot-gang", "color": "#2a2220" }]
     },
     {
       "id": "rampe-dienstplan",
