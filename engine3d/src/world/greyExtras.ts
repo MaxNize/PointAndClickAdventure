@@ -27,14 +27,16 @@ export function greyExtras(game: Loaded, room: string): string[] {
   return things.filter(({ id, grey }) => !hasModel(id) && !grey!.every(({ part }) => part !== undefined && neverShown(game, room, part))).map(({ id }) => id).sort();
 }
 
-/** Klickkörper eines Modells, die ihren Graukasten nicht decken oder um mehr als 8 cm überragen. Andere Tests rechnen mit den Kästen. */
+/**
+ * Klickkörper eines Modells, die ihren Graukasten nicht decken oder um mehr als 8 cm überragen. Andere Tests rechnen mit den Kästen.
+ * Ein Klickziel hat genau einen Körper: Teilen sich mehrere Kästen ein Ziel, zählt ihr gemeinsamer Umriss.
+ */
 export async function looseBodies(things: readonly AssetPlacement[]): Promise<string[]> {
   const found: string[] = [];
-  for (const { id, grey } of things) for (const { box, at, hotspot } of grey!) {
-    if (!hotspot) continue;
-    const { default: def } = (await import(source(id).href)) as { default: AssetDef }, body = shell(def, `hotspot:${hotspot}`);
+  for (const { id, grey } of things) for (const target of new Set(grey!.flatMap(({ hotspot }) => hotspot ?? []))) {
+    const { default: def } = (await import(source(id).href)) as { default: AssetDef }, body = shell(def, `hotspot:${target}`), boxes = grey!.filter(({ hotspot }) => hotspot === target);
     for (const k of [0, 1, 2] as const) {
-      const low = at[k] - box[k] / 2 - body.min[k], high = body.max[k] - at[k] - box[k] / 2;
+      const low = Math.min(...boxes.map(({ box, at }) => at[k] - box[k] / 2)) - body.min[k], high = body.max[k] - Math.max(...boxes.map(({ box, at }) => at[k] + box[k] / 2));
       if (low < -1e-6 || high < -1e-6 || low + high > 0.08 + 1e-6) found.push(`${id}, Achse ${k}: ${low.toFixed(3)} und ${high.toFixed(3)} m`);
     }
   }

@@ -69,9 +69,9 @@ test("FA-E-55: Ein gemeinsames Asset mit Fassungen stört in einem Raum ohne Far
   assert.deepEqual(found({ ...BARE, painted: { "part:andere": ["silber"] } }), []);
 });
 
-test("FA-E-55: Demo, Prolog und beide Kapitel sind fehlerfrei, und wo ein Raum eine Farbwelt hat, tönt keine Stimmung das Bild", () => {
-  const { painted } = readAssetNodes(ROOT), known = [...composePalettes(loadGame(GAMES.kapitel2).world.files).palettes.keys()];
-  for (const game of [GAMES.demo, GAMES.hauptspiel, GAMES.kapitel1, GAMES.kapitel2]) {
+test("FA-E-55: Demo, Prolog und alle Kapitel sind fehlerfrei, und wo ein Raum eine Farbwelt hat, tönt keine Stimmung das Bild", () => {
+  const { painted } = readAssetNodes(ROOT), known = [...composePalettes(loadGame(GAMES.kapitel3).world.files).palettes.keys()];
+  for (const game of [GAMES.demo, GAMES.hauptspiel, GAMES.kapitel1, GAMES.kapitel2, GAMES.kapitel3]) {
     const { rooms, world } = loadGame(game), palettes = composePalettes(world.files), { effects } = composeEffects(world.files);
     for (const composed of rooms.values()) assert.deepEqual(checkPalettes(composed, palettes, effects, { painted, known }), []);
   }

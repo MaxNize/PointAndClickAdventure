@@ -26,8 +26,9 @@ function surface(kit: Kit): (d: Vector3) => Vector3 {
   };
 }
 
-export function crust(kit: Kit): BufferGeometry {
-  const g = new IcosahedronGeometry(1, 34), at = surface(kit), d = new Vector3();
+/** `detail`: Feinheit des Netzes, für kleine Stücke in der Ferne genügt weniger */
+export function crust(kit: Kit, detail = 34): BufferGeometry {
+  const g = new IcosahedronGeometry(1, detail), at = surface(kit), d = new Vector3();
   g.deleteAttribute("uv"); g.deleteAttribute("normal");
   const lumpy = mergeVertices(g, 1e-5), p = lumpy.getAttribute("position");
   for (let i = 0; i < p.count; i++) { const v = at(d.fromBufferAttribute(p, i).normalize()); p.setXYZ(i, v.x, v.y, v.z); }
