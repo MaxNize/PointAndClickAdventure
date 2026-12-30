@@ -32,7 +32,7 @@ export default defineAsset({
   build(kit) {
     kit.ambient({ distance: 0.03, growth: 0, detail: 0, dirt: 0, ground: false, wall: false });
     const made = hands();
-    const outer = (["lower", "upper"] as const).flatMap((k) => [kit.mesh(toned(kit, skin(kit, made[k], 6300), 0.35), "figur"), kit.mesh(toned(kit, sleeve(armOf(k, made), coat, REACH, kit.noise), -0.3), "figur")]);
+    const outer = (["lower", "upper"] as const).flatMap((k) => [kit.mesh(toned(kit, skin(kit, made[k], 6300), 0.35), "figur"), kit.mesh(toned(kit, sleeve(armOf(k, made), coat, REACH, kit.noise), -0.85), "figur")]);
     return kit.group(kit.part("nah-1", ...outer), kit.part("nah-2", kit.mesh(toned(kit, skin(kit, made.middle, 5400), 0.4), "figur-hell"), kit.mesh(toned(kit, sleeve(armOf("middle", made), blouse, REACH, kit.noise), 0), "figur-hell")));
   },
 });
