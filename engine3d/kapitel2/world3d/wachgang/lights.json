@@ -16,15 +16,15 @@
   "lights": {
     "rissschein": {
       "type": "spot",
-      "position": [12, 5, -8.5],
+      "position": [12.44, 5.4, -9.58],
       "target": [6.5, 0, 5],
       "angle": 48,
       "soft": 0.6,
       "color": "#ffc050",
-      "intensity": 130,
-      "range": 28,
+      "intensity": 143,
+      "range": 29,
       "decay": 1.2,
-      "near": 6,
+      "near": 7.2,
       "shadow": "static",
       "bake": "none"
     },
@@ -131,9 +131,9 @@
     "nachtluft": {
       "type": "point",
       "role": "nacht",
-      "position": [8, 7, 9],
+      "position": [11, 7, 9],
       "color": "#a8b4ec",
-      "intensity": 5,
+      "intensity": 9,
       "range": 20,
       "decay": 1.2,
       "bake": "full",

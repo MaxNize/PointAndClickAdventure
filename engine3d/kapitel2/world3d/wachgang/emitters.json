@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "emitters": {
+    "flamme-1": {
+      "effect": "flame",
+      "node": "emit:flamme-1",
+      "rate": 0.4
+    },
+    "flamme-2": {
+      "effect": "flame",
+      "node": "emit:flamme-2",
+      "rate": 0.4
+    },
+    "flamme-3": {
+      "effect": "flame",
+      "node": "emit:flamme-3",
+      "rate": 0.4
+    },
+    "flamme-4": {
+      "effect": "flame",
+      "node": "emit:flamme-4",
+      "rate": 0.4
+    }
+  },
+  "signals": {
+    "flamme-1": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-1"
+        }
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "flamme-1"
+        }
+      ]
+    },
+    "flamme-2": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-2"
+        }
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "flamme-2"
+        }
+      ]
+    },
+    "flamme-3": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-3"
+        }
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "flamme-3"
+        }
+      ]
+    },
+    "flamme-4": {
+      "when": {
+        "not": {
+          "flag": "round.r05-wache.task.fackel-4"
+        }
+      },
+      "drives": [
+        {
+          "do": "emit",
+          "emitter": "flamme-4"
+        }
+      ]
+    }
+  }
+}
