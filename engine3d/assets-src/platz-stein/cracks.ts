@@ -6,7 +6,7 @@ import { clamp, smooth } from "../platz-huelle/plan.ts";
 
 export type P = readonly [x: number, y: number];
 /** Linie ab der Mitte des Raums (m), halbe Breite unten und oben */
-type Crack = { line: P[]; low: number; high: number; /** läuft auch am Anfang aus */ tip?: true };
+export type Crack = { line: P[]; low: number; high: number; /** läuft auch am Anfang aus */ tip?: true };
 const CRACKS: readonly Crack[] = [
   { line: [[-7.5, -5], [-9, 1], [-6, 8], [-13, 18], [-3.5, 30], [-14, 38], [-10, 50]], low: 1.15, high: 0.8 },
   { line: [[13, 5], [19, 12], [22, 18], [14, 28], [25, 36], [19, 47]], low: 0.42, high: 0.75, tip: true },
@@ -38,9 +38,9 @@ export function profile(n: number, w: number): number {
 }
 
 const REACH = 7, MESH = 0.75, TILE = 2;
-/** Alle Risse als Linien mit Breite. Zieht aus `roll` in fester Reihenfolge, daran hängt auch die Form des Steins. */
-export function cracks(kit: Kit, roll: () => number): { lines: Node[][]; near(x: number, y: number): Spot } {
-  const lines = CRACKS.map(({ line, low, high, tip }) => { const points = shatter(line, roll, 4), last = points.length - 1; return points.map(([x, y], i) => ({ x, y, w: (low + (high - low) * (i / last)) * (0.4 + 0.95 * roll()) * Math.min(1, (last - i) / 3 + 0.12, tip ? i / 5 + 0.12 : 1) })); });
+/** Alle Risse als Linien mit Breite. Zieht aus `roll` in fester Reihenfolge, daran hängt auch die Form des Steins. `courses`: eigener Verlauf für ein anderes Stück Fels */
+export function cracks(kit: Kit, roll: () => number, courses: readonly Crack[] = CRACKS): { lines: Node[][]; near(x: number, y: number): Spot } {
+  const lines = courses.map(({ line, low, high, tip }) => { const points = shatter(line, roll, 4), last = points.length - 1; return points.map(([x, y], i) => ({ x, y, w: (low + (high - low) * (i / last)) * (0.4 + 0.95 * roll()) * Math.min(1, (last - i) / 3 + 0.12, tip ? i / 5 + 0.12 : 1) })); });
   const parts = lines.flatMap((points) => points.slice(1).map((b, i) => [points[i], b] as const));
   /** Der Rand bricht in eckigen Stücken aus, nicht in weichen Wellen. */
   const chips = cells(kit.rng("kanten"), [-58, -9, 58, 62], 0.8, 0.45, 0.25, [0.4, 0, 0.4]), ragged = (x: number, y: number) => 0.9 * (Math.min(0.55, chips.gap(x, y)) - 0.24);
