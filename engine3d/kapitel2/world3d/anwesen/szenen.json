@@ -4,6 +4,7 @@
     "s3w20-fassade": {
       "on": "cutscene",
       "ui": false,
+      "marks": { "aussen": 0 },
       "shots": [
         {
           "how": "schnitt",

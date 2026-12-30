@@ -4,7 +4,7 @@
   "name": "Salon der Gründerfamilie",
   "walkable": {
     "outer": [[170, 240], [2240, 240], [2240, 1480], [170, 1480]],
-    "holes": [[[500, 560], [1910, 560], [1910, 940], [500, 940]]]
+    "holes": [[[500, 560], [1910, 560], [1910, 940], [1710, 940], [1710, 1030], [1570, 1030], [1570, 940], [500, 940]]]
   },
   "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1480, "scale": 1 } },
   "spawns": { "start": { "x": 320, "y": 1200, "facing": "right" } },
@@ -14,7 +14,7 @@
       "cond": { "not": { "flag": "k2.anwesen.begruesst" } },
       "then": [
         { "type": "startCutscene", "cutscene": "s3w20-fassade" },
-        { "type": "walkTo", "x": 1640, "y": 985 },
+        { "type": "walkTo", "x": 1510, "y": 985 },
         { "type": "startDialog", "dialog": "s3w20-tisch" },
         { "type": "setFlag", "flag": "k2.anwesen.begruesst" }
       ]
@@ -100,7 +100,7 @@
       "facing": "left",
       "rest": "kopfende",
       "visibleIf": { "flag": "zeit.s3w20" },
-      "walkTo": { "x": 1640, "y": 985 },
+      "walkTo": { "x": 1510, "y": 985 },
       "verbs": {
         "look": [{ "type": "say", "text": "Marmor. Sie sitzt am Kopfende und lächelt." }],
         "talk": [
