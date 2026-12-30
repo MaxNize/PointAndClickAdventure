@@ -51,7 +51,8 @@ for (const inHand of [false, true]) test(`FA-E-62: Nach dem dritten Fehler ist v
     s.fail();
   }
   assert.equal(s.state.board, undefined, "Der dritte Fehler schließt das Brett");
-  s.until(() => !s.state.speech && !s.state.flags.has("k2.r02.lauscht"));
+  // Erst nach der ganzen Szene, vorher kann niemand wieder lauschen: Sie blendet nach dem Platzwechsel noch auf.
+  s.until(() => !s.state.cutscenes.length && !s.state.speech && !s.state.flags.has("k2.r02.lauscht"));
   s.table.reset(); s.run(0.2); // So meldet der Raumwechsel sich bei allen Tischen.
   assert.deepEqual([s.seen(), s.lamp(), [...s.state.flags].filter((f) => f.startsWith(`board.${BOARD}.at.`))], [[], 0, []]);
   s.open(); s.run(1); assert.deepEqual([s.seen().length, s.where()], [IDS.length + 1, start]);
