@@ -20,7 +20,9 @@
   ],
   "parts": {
     "keller-nische": { "visibleIf": { "flag": "k2.r07.umkehr" } },
-    "keller-tuer": { "visibleIf": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] } }
+    "keller-tuer": { "visibleIf": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] } },
+    "blende-links": { "visibleIf": { "not": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] } } },
+    "blende-rechts": { "visibleIf": { "not": { "flag": "k2.r07.umkehr" } } }
   },
   "hotspots": {
     "hotspot-muendung-links": {

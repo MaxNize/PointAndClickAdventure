@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "kellerfluegel",
   "inheritedParts": {
-    "keller-nische": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } }
+    "keller-nische": { "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } },
+    "blende-rechts": { "visibleIf": { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } } }
   },
   "parts": {
     "k3-fackel-keller": { "visibleIf": { "flag": "kapitel3.begonnen" } },

@@ -4,7 +4,7 @@
   "frame": {
     "position": [400, 0, 200],
     "rotationY": 0,
-    "height": 3,
+    "height": 3.4,
     "outline": [[0, 0], [1800, 0], [1800, 1600], [0, 1600]]
   },
   "cameras": {
@@ -18,33 +18,31 @@
   "passages": { "zimmer": { "how": "blende", "ms": 900 }, "halle": { "how": "blende", "ms": 900 } },
   "assets": [
     {
-      "id": "kellerfluegel-muendung-links",
-      "at": [300, 30],
-      "grey": [{ "box": [1.3, 2.4, 0.2], "at": [0, 1.2, 0], "hotspot": "hotspot-muendung-links", "color": "#1b1920" }]
-    },
-    {
-      "id": "kellerfluegel-muendung-mitte",
-      "at": [900, 30],
-      "grey": [{ "box": [1.3, 2.4, 0.2], "at": [0, 1.2, 0], "hotspot": "hotspot-muendung-mitte", "color": "#1b1920" }]
-    },
-    {
-      "id": "kellerfluegel-muendung-rechts",
-      "at": [1500, 30],
+      "id": "kellerfluegel-huelle",
+      "at": [0, 0],
       "grey": [
-        { "box": [1.3, 2.4, 0.2], "at": [0, 1.2, 0], "hotspot": "hotspot-muendung-rechts", "color": "#1b1920" }
+        { "box": [1.3, 2.4, 0.2], "at": [1.5, 1.2, 0.15], "hotspot": "hotspot-muendung-links", "color": "#1b1920" },
+        { "box": [1.3, 2.4, 0.2], "at": [4.5, 1.2, 0.15], "hotspot": "hotspot-muendung-mitte", "color": "#1b1920" },
+        { "box": [1.3, 2.4, 0.2], "at": [7.5, 1.2, 0.15], "hotspot": "hotspot-muendung-rechts", "color": "#1b1920" },
+        { "box": [0.4, 2, 1.2], "at": [8.7, 1, 4.5], "hotspot": "hotspot-nische", "color": "#26222c" },
+        { "box": [1.4, 0.5, 0.6], "at": [1.25, 0.25, 7.4], "hotspot": "hotspot-treppe", "color": "#6a5b4c" }
       ]
     },
     {
-      "id": "kellerfluegel-nische",
-      "at": [1740, 900],
+      "id": "kellerfluegel-blenden",
+      "at": [0, 0],
       "grey": [
-        {
-          "box": [0.4, 2, 1.2],
-          "at": [0, 1, 0],
-          "hotspot": "hotspot-nische",
-          "color": "#26222c",
-          "part": "keller-nische"
-        }
+        { "box": [0.04, 2.4, 1.3], "at": [-0.06, 1.2, 4.5], "part": "blende-links", "color": "#3a3038" },
+        { "box": [0.04, 2.4, 1.3], "at": [9.06, 1.2, 4.5], "part": "blende-rechts", "color": "#3a3038" }
+      ]
+    },
+    {
+      "id": "kellerfluegel-gaenge",
+      "at": [0, 0],
+      "grey": [
+        { "box": [1.3, 0.04, 2.32], "at": [1.5, -0.02, -1.44], "color": "#2a2027" },
+        { "box": [1.3, 0.04, 2.32], "at": [4.5, -0.02, -1.44], "color": "#2a2027" },
+        { "box": [1.3, 0.04, 2.32], "at": [7.5, -0.02, -1.44], "color": "#2a2027" }
       ]
     },
     {
@@ -59,11 +57,6 @@
           "part": "keller-tuer"
         }
       ]
-    },
-    {
-      "id": "kellerfluegel-treppe",
-      "at": [250, 1480],
-      "grey": [{ "box": [1.4, 0.5, 0.6], "at": [0, 0.25, 0], "hotspot": "hotspot-treppe", "color": "#6a5b4c" }]
     },
     {
       "id": "kellerfluegel-mondlicht",
@@ -106,6 +99,12 @@
       "grey": [{ "box": [0.8, 0.02, 0.5], "at": [0, 0.01, 0], "hotspot": "hotspot-boden", "color": "#5c5866" }]
     }
   ],
+  "parts": {
+    "blende-links": { "drives": [{ "do": "show", "node": "part:blende-links" }] },
+    "blende-rechts": { "drives": [{ "do": "show", "node": "part:blende-rechts" }] },
+    "keller-nische": { "drives": [{ "do": "show", "node": "part:keller-nische" }] },
+    "keller-tuer": { "drives": [{ "do": "show", "node": "part:keller-tuer" }] }
+  },
   "hotspots": {
     "hotspot-muendung-links": { "node": "hotspot:hotspot-muendung-links" },
     "hotspot-muendung-mitte": { "node": "hotspot:hotspot-muendung-mitte" },
