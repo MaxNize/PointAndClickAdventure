@@ -56,7 +56,8 @@ test("FA-E-87: In Woche 6 brennen im Lehrgang die Laternen, und es ist still im 
 });
 
 test("FA-E-87: Gutta pfeift in Kapitel 2 nur, wenn er in seinem Zimmer ist, und nur dann ist Licht unter seiner Tür", () => {
-  const home = ["zeit.s4w1", "zeit.s4w10", "zeit.s4w13", "zeit.s4w15"];
+  // In s4w1 steht er bei der Enthüllung in der Halle.
+  const home = ["zeit.s4w10", "zeit.s4w13", "zeit.s4w15"];
   for (const week of [...AUTUMN, ...SPRING, ...NIGHT, ...LEAVING.slice(2)]) {
     const d = drivesOf(chapter2, inChapter2(week));
     assert.deepEqual([d.isOn("sounds", "gutta-pfeift"), d.isOn("lights", "spaltlicht")], [home.includes(week), home.includes(week)], week);

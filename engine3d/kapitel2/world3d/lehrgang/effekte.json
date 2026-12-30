@@ -17,6 +17,7 @@
         "not": {
           "any": [
             { "flag": "zeit.s3w1" },
+            { "flag": "zeit.s4w1" },
             { "flag": "zeit.s4w6" },
             { "flag": "zeit.s4w17" },
             { "flag": "zeit.s4w19" }
@@ -30,6 +31,7 @@
           "any": [
             { "flag": "gutta.tuer-offen" },
             { "flag": "zeit.s3w1" },
+            { "flag": "zeit.s4w1" },
             { "flag": "zeit.s4w6" },
             { "flag": "zeit.s4w17" },
             { "flag": "zeit.s4w19" }
