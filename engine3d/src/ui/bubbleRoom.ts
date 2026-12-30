@@ -1,6 +1,7 @@
 // Platz für die Sprechblase: welche Knöpfe und Köpfe sie frei hält. Die Rechnung selbst steht in project.ts.
 import type { Vector3 } from "three";
 import { PLAYER } from "@engine/core/runtime/runtime.ts";
+import type { OpenTiming } from "@engine/core/timing/types.ts";
 import { castOf } from "@engine/core/scene/placement.ts";
 import { playArea } from "../app/playArea.ts";
 import type { Actors } from "../world/actorTypes.ts";
@@ -8,6 +9,7 @@ import type { WorldContext } from "../world/context.ts";
 import type { SpeechScene } from "./bindSpeech3D.ts";
 import { BUBBLE, bubblePlace, bubbleScale, clearOf, covered, fewestLines, overHeads, SIGN, widthOver, type Block } from "./project.ts";
 
+type Size = { width: number; height: number };
 /** Knöpfe, Rezeptbuch und Inventar: alles, was beim Spielen fest am oberen Rand steht */
 export const BUTTONS = ".toolbar, .help-button, .recipe-book-button, .inventory";
 /** Was davon gerade zu sehen ist, in Punkten der Spielfläche */
@@ -18,6 +20,19 @@ export function blocksIn(root: Element | null, which = BUTTONS): Block[] {
   });
 }
 
+/** Liegt ein Punkt des Fensters in der Spielfläche? */
+export function inPicture(at: { x: number; y: number }): boolean {
+  const { x, y } = playArea.toLocal(at), { width, height } = playArea.now;
+  return x >= 0 && y >= 0 && x <= width && y <= height;
+}
+/** Steht die Kamera am Zeitspiel? Nur vor dem allerersten Versuch zeigt sie noch die Figuren (docs/vertrag/zeitspiel.md, `talk`). */
+export const isCloseUp = (timing: Pick<OpenTiming, "phase" | "run" | "at"> | undefined): boolean => timing !== undefined && (timing.phase !== "before" || timing.run > 1 || timing.at > 0);
+
+/** Unterkante für eine Blase ohne Kopf: über der Leiste eines offenen Zeitspiels, sonst der untere Rand der Fläche */
+export function floorIn(root: Element | null, view: Size): number {
+  return Math.min(view.height, ...blocksIn(root, ".timing").map((b) => b.top));
+}
+
 /** Punkte über den Köpfen aller Figuren im aktiven Raum außer `speaker` */
 export function headsBeside({ stage }: WorldContext, actors: Pick<Actors, "view" | "headOf">, speaker: string): Vector3[] {
   const keys = [PLAYER, ...castOf(stage.active.def).map((id) => `figur-${id}`)];
@@ -26,7 +41,6 @@ export function headsBeside({ stage }: WorldContext, actors: Pick<Actors, "view"
 /** Ohne `seen` steht die Blase unten in der Mitte und weicht niemandem aus. */
 export const headsOf = (scene: SpeechScene, speaker: string, seen: unknown) => (seen ? (scene.headsBeside?.(speaker).map(playArea.toLocal) ?? []) : []);
 
-type Size = { width: number; height: number };
 /** Rand ringsum und oberster Platz, dort mit etwas mehr für das Namensschild */
 const edges = (view: Size) => { const edge = 14 * bubbleScale(view) + 6; return { edge, roof: edge + SIGN * bubbleScale(view) }; };
 /** Lage der Blase über `head`, frei von Köpfen und Knöpfen */

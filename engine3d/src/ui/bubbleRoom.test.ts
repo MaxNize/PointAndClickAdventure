@@ -5,7 +5,7 @@ import test, { type TestContext } from "node:test";
 import { installPlayArea } from "../app/playArea.ts";
 import type { RuntimeHost } from "../app/runtimeHost.ts";
 import { bindSpeech3D } from "./bindSpeech3D.ts";
-import { BUTTONS, widthFor } from "./bubbleRoom.ts";
+import { BUTTONS, inPicture, isCloseUp, widthFor } from "./bubbleRoom.ts";
 
 const view = { width: 1920, height: 1080 }, blocks = [{ left: 24, right: 364, top: 20, bottom: 136 }, { left: 1706, right: 1896, top: 24, bottom: 76 }];
 const LETTER = 15, LINE = 42, PADDING = { x: 54, y: 34 }, USUAL = 760;
@@ -51,12 +51,12 @@ test("FA-E-38: Verdeckt die breite Blase den Kopf daneben und damit mehr als die
 
 type Box = { left: number; right: number; top: number; bottom: number };
 /** Zeigt einen Satz über dem Kopf. `buttons`: was die Seite unter jeder Klasse zeigt */
-function shown(text: string, head = NEAR, buttons: Record<string, Box> = {}) {
+function shown(text: string, head = NEAR, buttons: Record<string, Box> = {}, seen = true) {
   const style = { maxWidth: "", transform: "", setProperty() {} }, size = () => sizeOf(text)(parseFloat(style.maxWidth)), frames: ((frame?: { dt: number }) => void)[] = [];
   const page = { querySelectorAll: (list: string) => list.split(", ").flatMap((name) => (buttons[name] ? [{ checkVisibility: () => true, getBoundingClientRect: () => buttons[name] }] : [])) };
   const bubble = { hidden: true, textContent: "", dataset: {}, parentElement: page, style, setAttribute() {}, removeAttribute() {}, get offsetWidth() { return size().width; }, get offsetHeight() { return size().height; } };
   const runtime = { events: { on: () => () => {} }, content: { characters: new Map() }, state: { speech: { text, actor: "figur-honor", character: "honor" } } };
-  bindSpeech3D(bubble as unknown as HTMLElement, { runtime, held: false, onHeld: () => () => {} } as unknown as RuntimeHost, { headAt: () => head, onFrame: (listener) => { frames.push(listener); return () => {}; }, dismissed: { has: () => false, onChange: () => () => {} } });
+  bindSpeech3D(bubble as unknown as HTMLElement, { runtime, held: false, onHeld: () => () => {} } as unknown as RuntimeHost, { headAt: () => (seen ? head : undefined), onFrame: (listener) => { frames.push(listener); return () => {}; }, dismissed: { has: () => false, onChange: () => () => {} } });
   const run = (dt?: number) => { for (const frame of frames) frame(dt === undefined ? undefined : { dt }); };
   run(); run();
   return { run, get width() { return parseFloat(style.maxWidth); }, get at() { const [left, top] = style.transform.match(/[-\d.]+/g)!.map(Number); return { left: left!, top: top! }; } };
@@ -97,4 +97,13 @@ test("FA-E-38: Die Blase kennt jeden Knopf, den eine Szene mit `ui: false` ausbl
   const hidden = /:root\[data-scene-no-ui\] main\.game3d :is\(([^)]+)\)/.exec(fs.readFileSync(new URL("./game3d.css", import.meta.url), "utf8"))![1]!.split(", ");
   // Das Zeichen fürs Speichern steht unten rechts und ist kein Knopf.
   assert.deepEqual(hidden.filter((name) => name !== ".saved-sign").sort(), BUTTONS.split(", ").sort());
+});
+
+test("FA-E-38, FA-E-66: In der nahen Ansicht eines Zeitspiels steht ein Satz ohne Sprecher im Bild über der Leiste, mittig", (t) => {
+  window1080(t);
+  const text = sentence(40), { at } = shown(text, undefined, { ".timing": { left: 311, right: 1609, top: 933, bottom: 1054 } }, false), { width, height } = sizeOf(text)(USUAL);
+  assert.ok(at.left === 960 - width / 2 && Math.abs(at.top - (933 - 16 - height)) < 2, JSON.stringify(at));
+  assert.deepEqual([{ x: 960, y: 0 }, { x: 1500, y: -1 }, { x: 1921, y: 400 }].map(inPicture), [true, false, false]);
+  const now = { phase: "before", run: 1, at: 0 } as const;
+  assert.deepEqual([undefined, now, { ...now, at: 5 }, { ...now, run: 2 }, { ...now, phase: "solved" as const }].map(isCloseUp), [false, false, true, true, true]);
 });
