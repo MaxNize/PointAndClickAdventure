@@ -4,87 +4,42 @@
   "assets": [
     {
       "id": "zimmer-tischbrief",
-      "at": [620, 190],
+      "at": [620, 240],
       "grey": [
-        { "box": [0.6, 0.5, 0.28], "at": [0, 0.25, 0], "part": "k3-tischbrief", "color": "#5a4238" },
-        {
-          "box": [0.2, 0.14, 0.04],
-          "at": [-0.16, 0.57, 0.04],
-          "hotspot": "hotspot-tischbrief",
-          "part": "k3-tischbrief",
-          "color": "#e8dcc0"
-        },
-        {
-          "box": [0.2, 0.14, 0.04],
-          "at": [0.16, 0.57, 0.04],
-          "hotspot": "hotspot-blatt",
-          "part": "k3-tischbrief",
-          "color": "#f2ecdc"
-        }
+        {"box": [0.6, 0.5, 0.28], "at": [0, 0.25, 0], "part": "k3-tischbrief", "color": "#5a4238"},
+        {"box": [0.22, 0.15, 0.22], "at": [-0.155, 0.57, 0.02], "hotspot": "hotspot-tischbrief", "part": "k3-tischbrief", "color": "#e8dcc0"},
+        {"box": [0.22, 0.15, 0.22], "at": [0.105, 0.57, 0.02], "hotspot": "hotspot-blatt", "part": "k3-tischbrief", "color": "#f2ecdc"}
       ]
+    },
+    {
+      "id": "zimmer-bett",
+      "at": [1040, 92],
+      "elevation": 0.48,
+      "grey": [{"box": [0.8, 0.12, 0.5], "at": [0, 0.06, 0], "hotspot": "hotspot-bett", "part": "k3-bett", "color": "#d8d0bc"}]
     },
     {
       "id": "zimmer-bett-zettel",
-      "at": [980, 150],
-      "elevation": 0.62,
-      "grey": [
-        {
-          "box": [0.4, 0.06, 0.3],
-          "at": [0, 0.03, 0],
-          "hotspot": "hotspot-bett",
-          "part": "k3-bett",
-          "color": "#d8d0bc"
-        },
-        {
-          "box": [0.18, 0.12, 0.03],
-          "at": [0.4, 0.06, 0],
-          "hotspot": "hotspot-zettel",
-          "part": "k3-zettel",
-          "color": "#f2ecdc"
-        }
-      ]
+      "at": [1000, 140],
+      "elevation": 0.49,
+      "grey": [{"box": [0.2, 0.16, 0.14], "at": [0, 0.08, 0], "hotspot": "hotspot-zettel", "part": "k3-zettel", "color": "#f2ecdc"}]
     },
     {
       "id": "zimmer-schlafplatz",
-      "at": [500, 120],
-      "elevation": 0.52,
-      "grey": [
-        {
-          "box": [0.4, 0.1, 0.3],
-          "at": [0, 0.05, 0],
-          "hotspot": "hotspot-schlafplatz",
-          "part": "k3-schlafplatz",
-          "color": "#8d8574"
-        }
-      ]
+      "at": [484, 110],
+      "elevation": 0.472,
+      "grey": [{"box": [0.42, 0.14, 0.32], "at": [0, 0.07, 0], "hotspot": "hotspot-schlafplatz", "part": "k3-schlafplatz", "color": "#8d8574"}]
     },
     {
       "id": "zimmer-fensterbank",
       "at": [792, 28],
       "elevation": 0.98,
-      "grey": [
-        {
-          "box": [0.8, 0.1, 0.08],
-          "at": [0, 0.05, 0],
-          "hotspot": "hotspot-nachtfenster",
-          "part": "k3-fensterbank",
-          "color": "#6d5138"
-        }
-      ]
+      "grey": [{"box": [0.8, 0.1, 0.08], "at": [0, 0.05, 0], "hotspot": "hotspot-nachtfenster", "part": "k3-fensterbank", "color": "#6d5138"}]
     },
     {
       "id": "zimmer-buch",
-      "at": [410, 150],
-      "elevation": 0.52,
-      "grey": [
-        {
-          "box": [0.2, 0.1, 0.27],
-          "at": [0, 0.05, 0],
-          "hotspot": "hotspot-buecher",
-          "part": "k3-buch",
-          "color": "#6b3a2a"
-        }
-      ]
+      "at": [392, 146],
+      "elevation": 0.505,
+      "grey": [{"box": [0.36, 0.08, 0.26], "at": [0, 0.04, 0], "hotspot": "hotspot-buecher", "part": "k3-buch", "color": "#6b3a2a"}]
     }
   ],
   "hotspots": {
@@ -97,11 +52,9 @@
     "hotspot-buecher": { "node": "hotspot:hotspot-buecher" }
   },
   "parts": {
-    "k3-tischbrief": { "drives": [{ "do": "show", "node": "part:k3-tischbrief" }] },
-    "k3-bett": { "drives": [{ "do": "show", "node": "part:k3-bett" }] },
-    "k3-zettel": { "drives": [{ "do": "show", "node": "part:k3-zettel" }] },
-    "k3-schlafplatz": { "drives": [{ "do": "show", "node": "part:k3-schlafplatz" }] },
-    "k3-fensterbank": { "drives": [{ "do": "show", "node": "part:k3-fensterbank" }] },
-    "k3-buch": { "drives": [{ "do": "show", "node": "part:k3-buch" }] }
+    "k3-tischbrief": { "drives": [{ "do": "show", "node": "part:zimmer-tischbrief" }] },
+    "k3-zettel": { "drives": [{ "do": "show", "node": "part:zimmer-bett-zettel" }] },
+    "k3-schlafplatz": { "drives": [{ "do": "show", "node": "part:zimmer-schlafplatz" }] },
+    "k3-buch": { "drives": [{ "do": "show", "node": "part:zimmer-buch" }] }
   }
 }
