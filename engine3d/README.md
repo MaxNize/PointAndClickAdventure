@@ -68,6 +68,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [licht-halle.md](docs/licht-halle.md) | Licht in der Halle: Tag, Abend und Mond, die Statue im Sonnenfleck |
 | [licht-kellerfluegel.md](docs/licht-kellerfluegel.md) | Licht im Kellerflügel: ein Raum für alle Kreuzungen, Mond und Fackel |
 | [licht-buero.md](docs/licht-buero.md) | Licht im Büro: Sonne über dem Pult, der Strich unter der Tür, Abend als Vorrat |
+| [licht-anwesen.md](docs/licht-anwesen.md) | Licht im Salon: Gegenlicht vom Leuchter, blaue Ritzen neben dem Samt, gemalte Fassade |
 | [licht-rampe.md](docs/licht-rampe.md) | Licht im Ausgang: eine Fackel, die Blendung, das Bild von draußen |
 | [licht-versteck.md](docs/licht-versteck.md) | Licht im Versteck: eine Laterne hinter den Figuren, der Türspalt danach |
 | [licht-tore.md](docs/licht-tore.md) | Licht an den Toren: Das Tor geht auf wie der Mond |
