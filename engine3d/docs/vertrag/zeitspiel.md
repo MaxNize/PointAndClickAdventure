@@ -31,12 +31,12 @@ Ein Zeitspiel ist „im Takt rühren“ (FA-E-63), „zuschauen und rufen“ (FA
 | `exposure` | Freiwillig: Belichtung der nahen Ansicht, Vorgabe 1 |
 | `talk` | Freiwillig: Bild für die Sätze vor der ersten Runde, in Metern des Raums wie in `cameras` |
 | `lagMs` | Nicht beim Brauen, sonst Pflicht: So lange braucht das Bild auf den Schirm, 0 bis 50 ms. Um so viel zählt ein Klick früher |
-| `thin` | Freiwillig: Emitter, die in der nahen Ansicht dünner sind, Anteil 0 bis 1 |
+| `thin` | Freiwillig: Emitter, die in der nahen Ansicht dünner sind, Anteil 0 bis 1. Steht einer auch in `brew.fires` oder `brew.steam`, gilt dort die Stärke |
 | `hide` | Freiwillig: Figuren, die in der nahen Ansicht fehlen, `player` oder die ID aus `characters` |
 | `quiet` | Freiwillig: Phasen, die schweigen, solange das Spiel offen ist |
 | `look`, `nodes` | Aussehen und seine Knoten. Bisher nur `kettle`: Haut und Schlieren des Suds, Schaum, und unter `paddleMaterial` der Name des Materials am Rührholz (es hat keinen eigenen Knoten) |
 | `rounds` | Nur im Takt: je Runde ihre Phase und je Schlag eines Durchgangs eine Blase |
-| `keys` | Freiwillig, nur im Takt: Bewegung vom Typ `cycle` und die Kurve, die statt ihrer eigenen gilt, solange das Spiel offen ist. Ihre Phase steht unter `rounds` oder `quiet`, sonst wirkt die Kurve nie |
+| `keys` | Freiwillig, gedacht für den Takt: Bewegung vom Typ `cycle` und die Kurve, die statt ihrer eigenen gilt, solange das Spiel offen ist. Ihre Phase steht unter `rounds` oder `quiet`, sonst wirkt die Kurve nie |
 | `stir` | Nur beim Zuschauen: Sekunden je Runde um den Kessel, zum Anziehen und für einen Löffeltausch |
 | `acts` | Nur beim Zuschauen: was bei jedem Fehler anders ist. Negatives `turnSec` rührt anders herum, `tool` nimmt einen anderen Löffel |
 | `brew` | Nur beim Brauen, siehe unten |
