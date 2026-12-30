@@ -74,7 +74,7 @@ Quelle ist `assets-src/schatten/<name>.svg` ([Umrisse](../schattenumrisse.md)). 
 | `at` | ja | Mitte des Kegels `[x, y]` in Metern, beides **ab der Mitte der Fläche** |
 | `size` | ja | Halbachsen in Metern. Bis etwa dorthin ist es hell, der Rand läuft ein Viertel weiter aus |
 | `ground` | nein | `true`: eigener Putz statt der Wand des Raums, er deckt das ganze Kamerabild |
-| `still` | nein | `true`: kein Atmen, kein Schwanken |
+| `still` | nein | `true`: kein Atmen, kein Schwanken, und ein neues Bild steht gleich am Ort. Überblenden und steigendes Gold bleiben |
 
 Ohne `ground` hellt der Kegel die echte Wand auf, daneben wird sie dunkler, Korn und Fugen bleiben zu sehen. Das reicht in beiden Fällen bis zum Rand des Kamerabilds, auch in 21:9.
 
