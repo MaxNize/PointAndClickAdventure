@@ -11,6 +11,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um das Zimmer von Professor Creta (
 | `spalt` | `tuerspalt`, `schluessellicht` | solange die Lagertür zu ist |
 | `lager-offen` | `lagerschein` | solange sie offen steht |
 
+- **In Kapitel 2 färbt die Engine den Raum um** (`look.palette` ist `albedo`). Das kühle Licht trägt dafür die Rolle `dunst`, nicht `himmel` oder `sonne`: Die ändern sich im Frühling von Kapitel 1, der Raum hier nicht.
 - **Je Schicht nur eine Sorte Licht,** Silber oder Feuer. Ein Test wacht darüber. Warm sind nur Öllampen, Türspalt, Schlüsselloch und die Nähte im Durchlicht.
 - **Die Öllampen sind kleine Inseln** (Reichweite 2,6 m). Die Wand dazwischen bekommt ihr Silber von `wandschein-links` und `-rechts`. Beide stehen vor der Mitte von Regal und Sessel. Die türnahen Fundorte bekommen dazu Licht von Fenster und Türspalt, und vor ihnen steht mehr Dunst. Beides gleicht `randschein-*` neben den äußeren aus. Rechts ist er stärker, weil der Dunst dort heller vor dem Sessel steht. Nachmessen lässt sich das nur im Bild, kein Test kennt den Dunst. `teppichschein` hebt die Ecke, die das Netz etwas stärker beschattet.
 - **Die äußeren Fundorte liegen weiter von `lagerlampe` weg** und bekämen bei gleichem Netz ein Fünftel weniger Licht. Die Saat des Fensters (`SEED` in `professor-fenster/index.ts`) gleicht das aus, `netLight` rechnet Netz, Abstand und Winkel zusammen, ein Test erlaubt 10 %. Der Buchdeckel (`COVER`) ist dicht und liegt deshalb neben allen Bahnen zu den Fundorten. Wer Lampe, Fenster oder Saat ändert, sucht eine neue.

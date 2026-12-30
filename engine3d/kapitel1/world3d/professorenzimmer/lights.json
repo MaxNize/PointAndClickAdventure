@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "look": {
+    "palette": "albedo",
     "ambient": { "sky": "#6078c8", "ground": "#40489c", "intensity": 0.5 },
     "baked": {
       "ambient": { "sky": "#4a5ccc", "ground": "#3e4cb0", "intensity": 1.0 },
@@ -15,6 +16,7 @@
   "lights": {
     "lagerlampe": {
       "type": "spot",
+      "role": "dunst",
       "position": [4.5, 4.4, -1.25],
       "target": [4.5, 0, 1.85],
       "angle": 46,
@@ -29,6 +31,7 @@
     },
     "fensterschein": {
       "type": "point",
+      "role": "dunst",
       "position": [4.5, 2.75, 0.45],
       "color": "#93b6ee",
       "intensity": 2,
@@ -40,6 +43,7 @@
     },
     "netzschein": {
       "type": "point",
+      "role": "dunst",
       "position": [4.5, 0.45, 3.1],
       "color": "#7c9cdc",
       "intensity": 2.4,
@@ -51,6 +55,7 @@
     },
     "wandschein-links": {
       "type": "point",
+      "role": "dunst",
       "position": [2.85, 1.75, 1.5],
       "color": "#93b6ee",
       "intensity": 3.2,
@@ -62,6 +67,7 @@
     },
     "wandschein-rechts": {
       "type": "point",
+      "role": "dunst",
       "position": [6.15, 1.75, 1.5],
       "color": "#93b6ee",
       "intensity": 3.2,
@@ -73,6 +79,7 @@
     },
     "randschein-links": {
       "type": "point",
+      "role": "dunst",
       "position": [1.9, 0.9, 1.5],
       "color": "#93b6ee",
       "intensity": 7.2,
@@ -84,6 +91,7 @@
     },
     "randschein-rechts": {
       "type": "point",
+      "role": "dunst",
       "position": [7.2, 0.9, 1.4],
       "color": "#93b6ee",
       "intensity": 9,
@@ -95,6 +103,7 @@
     },
     "teppichschein": {
       "type": "point",
+      "role": "dunst",
       "position": [5.5, 0.9, 1.9],
       "color": "#93b6ee",
       "intensity": 1.6,
@@ -106,6 +115,7 @@
     },
     "raumluft": {
       "type": "point",
+      "role": "dunst",
       "position": [4.5, 2.3, 4.4],
       "color": "#5a5cc8",
       "intensity": 2.6,
@@ -117,6 +127,7 @@
     },
     "oellampe-links": {
       "type": "point",
+      "role": "lampe",
       "position": [2.85, 2.0, 0.46],
       "color": "#ffbe74",
       "intensity": 0.8,
@@ -130,6 +141,7 @@
     },
     "oellampe-rechts": {
       "type": "point",
+      "role": "lampe",
       "position": [6.15, 2.0, 0.46],
       "color": "#ffbe74",
       "intensity": 0.8,
@@ -143,6 +155,7 @@
     },
     "leimschein": {
       "type": "point",
+      "role": "lampe",
       "position": [4.22, 1.2, 3.17],
       "color": "#ff9f4c",
       "intensity": 0.7,
@@ -156,6 +169,7 @@
     },
     "tuerspalt": {
       "type": "point",
+      "role": "lampe",
       "position": [4.5, 0.06, 0.2],
       "color": "#ff9f4c",
       "intensity": 0.35,
@@ -168,6 +182,7 @@
     },
     "schluessellicht": {
       "type": "point",
+      "role": "lampe",
       "position": [4.8, 1.0, 0.3],
       "color": "#ff9f4c",
       "intensity": 0.22,
@@ -180,6 +195,7 @@
     },
     "lagerschein": {
       "type": "point",
+      "role": "dunst",
       "position": [4.5, 1.35, 0.35],
       "color": "#c6dcff",
       "intensity": 5,
@@ -192,6 +208,7 @@
     },
     "saum-lager": {
       "type": "sun",
+      "role": "dunst",
       "position": [4.5, 5, -4],
       "target": [4.5, 1.2, 2.5],
       "color": "#c4dcff",
@@ -200,6 +217,7 @@
     },
     "saum-lampe": {
       "type": "point",
+      "role": "lampe",
       "position": [6.15, 2.1, 0.5],
       "color": "#ffa860",
       "intensity": 3,
@@ -209,6 +227,7 @@
     },
     "figurenschein": {
       "type": "sun",
+      "role": "schatten",
       "position": [1, 4, 12],
       "target": [4.5, 1.1, 2],
       "color": "#a8b0ff",
