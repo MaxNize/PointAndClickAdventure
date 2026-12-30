@@ -135,3 +135,26 @@ test("FA-E-71: Ein Wächter, der an seinem Posten nicht zu sehen ist, entdeckt n
   g.settle();
   assert.deepEqual(g.log, ["durch"]);
 });
+
+const afar = (files) => { for (const c of files["content/rooms/saal/room.json"].characters) c.lookFromAfar = true; };
+test("FA-E-89: Der Wächter hinter einem Kreis: Aus der Ferne angesehen entdeckt sie niemand, mit Hinlaufen der erste", () => {
+  for (const [edit, times] of [[afar, 0], [undefined, 1]]) {
+    const g = start(post(), { edit });
+    assert.deepEqual(g.rt.dispatch({ type: "interact", target: "rechts", verb: "look" }), { ok: true });
+    g.settle();
+    assert.equal(g.count("erwischt"), times);
+  }
+});
+
+test("FA-E-89: Kehrt ein Wächter heim, während sie in seinem Kreis steht und etwas ansieht, entdeckt er sie einmal, nach dem Satz", () => {
+  const g = start(post(), { edit: (files) => { afar(files); files["content/rooms/saal/room.json"].characters[2].verbs.look = [STEP, { ...SAY, text: "x".repeat(6000) }]; } });
+  g.run(task("nah"), STEP);
+  g.rt.dispatch({ type: "walkTo", point: [600, 850] });
+  g.settle();
+  g.run(STEP);
+  assert.deepEqual(g.rt.dispatch({ type: "interact", target: "rechts", verb: "look" }), { ok: true });
+  for (let i = 0; i < 200; i++) g.rt.tick(20);
+  assert.deepEqual([g.rt.busy, g.x("links"), g.log], [true, 600, []]);
+  g.settle();
+  assert.deepEqual([g.rt.state.player.x, g.log], [600, ["erwischt"]]);
+});
