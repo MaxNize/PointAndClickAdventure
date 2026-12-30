@@ -1,6 +1,6 @@
 # Licht im Wachgang
 
-Ergänzt [Licht und Bild](licht-und-bild.md) um den Bogengang am Incendium aus Kapitel 2. Es ist immer Nacht. **Zwei Lichter teilen das Bild:** hinten der ruhige Schein aus den Rissen, vorn vier warme Fackeln. Der Raum ist noch ein Entwurf, Lücke, Ausgang und Kram sind Graukästen.
+Ergänzt [Licht und Bild](licht-und-bild.md) um den Bogengang am Incendium aus Kapitel 2. Es ist immer Nacht. **Zwei Lichter teilen das Bild:** hinten der ruhige Schein aus den Rissen, vorn vier warme Fackeln. Alle Dinge stehen, das Licht ist noch ein Entwurf.
 
 ## Lampen
 
@@ -15,6 +15,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Bogengang am Incendium aus K
 
 - **Vier Fackeln sind gebacken, nicht in Echtzeit.** Ein Raum hat nur zwei Plätze für Lampen ohne Schatten. Jede Fackel hat deshalb eine eigene Schicht und hängt in `licht.json` am selben Flag wie ihr Raumteil. Sie geht in 250 ms aus und in 700 ms an.
 - **Im Korb glüht nur, was in `part:fackel-N-brennt` liegt.** Korb, schwarzes Holz und Asche stehen immer da, gelöscht bleibt also ein dunkler Korb. Alles im Korb und er selbst sind gemalt (`bild`) und nehmen kein Licht an: Die Lampe schwebt nur 30 cm davor, `leuchten-glut` würde dort rosa und schwarzes Holz hell. Steckte sie im Korb, bräche das Backen mit `bake.lamp-in-wall` ab.
+- **Die Lücke ist dunkel, weil nichts durchkommt.** Der Bretterschirm (`assets-src/wachgang-luecke`) hält den Schein der Risse ab, der Vorhang links die Fackel 4. Die Bretter überlappen, sonst fiele das Licht in Streifen hindurch. Die Decken sind gemalt wie der Korb der Fackel, denn deren Lampe schwebt nur 40 cm daneben. Beim Backen geht Licht durch Gemaltes hindurch, deshalb hat der Vorhang innen ein Futter aus `stoff`. `luecke.test.ts` prüft beides an den Lampen und Kameras des Raums.
 - **Die Schichten flackern nicht.** Jede Änderung mischt das ganze Licht neu, vier flackernde Schichten wären zu teuer. Flackern dürfen nur Flammen und die Figurenlampen. Der `light`-Antrieb einer Fackel steht deshalb in einem eigenen Signal ohne `glow`, sonst übernähme die Schicht dessen Flackern.
 - **Der Schein der Risse bleibt gleich:** kein Flackern, kein Antrieb, kein Klang, auch nicht in der Erinnerung. Er hat keine Rolle und bleibt in jeder Farbwelt, wie er ist. Der Fels ist fertig gemalt, keine Lampe ändert ihn.
 - **`rissschein` steht bei x 12, nicht in der Mitte.** So liegen Reginas Platz und beide Verstecke im Schatten der Pfeiler, und der erste Wächter wirft einen langen Schatten. Die Lampe steht hinter der Vorderseite des Felsens, `near` 6 lässt ihn in der Schattenkarte weg. Beim Verschieben beides prüfen.
