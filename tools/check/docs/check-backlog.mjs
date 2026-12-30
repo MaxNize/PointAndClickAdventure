@@ -65,15 +65,18 @@ export function fetchIssues(root) {
 
 const git = (root, ...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "ignore"] });
 
-/**
- * Der Katalog dort, wo der Branch von `main` abzweigt. `undefined` heißt: ganz prüfen. Das gilt in der CI außerhalb von Pull Requests,
- * lokal auf `main` und immer, wenn der Stand nicht lesbar ist.
- */
-export function catalogBefore(root, { env = process.env, run = git } = {}) {
+/** Commit, an dem der Branch von `main` abzweigt. `undefined` in der CI außerhalb von Pull Requests und lokal auf `main` */
+function branchPoint(root, env, run) {
   if (env.CI && !env.GITHUB_BASE_REF) return undefined;
+  const base = run(root, "merge-base", "HEAD", `origin/${env.GITHUB_BASE_REF || "main"}`).trim();
+  return !env.CI && base === run(root, "rev-parse", "HEAD").trim() ? undefined : base;
+}
+
+/** Der Katalog am Abzweig. `undefined` heißt: ganz prüfen, auch wenn der Stand nicht lesbar oder leer ist. */
+export function catalogBefore(root, { env = process.env, run = git } = {}) {
   try {
-    const base = run(root, "merge-base", "HEAD", `origin/${env.GITHUB_BASE_REF || "main"}`).trim();
-    if (!env.CI && base === run(root, "rev-parse", "HEAD").trim()) return undefined;
+    const base = branchPoint(root, env, run);
+    if (!base) return undefined;
     const names = run(root, "ls-tree", "-r", "--name-only", base, "--", CATALOG, CATALOG_DIR).split("\n").filter(Boolean);
     const rows = catalogOf(Object.fromEntries(names.map((f) => [f, run(root, "show", `${base}:${f}`)])));
     return rows.length > 0 ? rows : undefined;
