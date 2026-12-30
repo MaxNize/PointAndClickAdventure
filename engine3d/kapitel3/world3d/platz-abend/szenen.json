@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "epilogs": {
     "schluss-a": {
-      "position": [6, 3.75, 0.03],
+      "position": [6, 20.45, 0.03],
       "size": [6, 2.6],
       "camera": "schattenbild",
       "shapes": {
@@ -315,7 +315,7 @@
       }
     },
     "schluss-b": {
-      "position": [6, 3.75, 0.03],
+      "position": [6, 20.45, 0.03],
       "size": [6, 2.6],
       "camera": "schattenbild",
       "shapes": {

@@ -3,10 +3,15 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { PerspectiveCamera, Raycaster, Vector2, Vector3 } from "three/webgpu";
 import { ROOT } from "../../tools/lib/alias.mjs";
 import { pathRings } from "../../tools/check/silhouette.ts";
 import { blank, fillRings, type P } from "../../tools/schatten/mask.ts";
+import { cornersOn } from "../features/director/epilogs/ground.ts";
 import type { EpilogLook } from "./epilogSchema.ts";
+import { body } from "./kapitelVerdeckung.ts";
+import { METERS_PER_UNIT as U } from "./roomFrame.ts";
+import type { Room3D } from "./schema.ts";
 
 type Content = { pictures: Record<string, { figures: { figure: string; shades: { as: string }[] }[] }>; steps: { picture: string }[] };
 type Picture = NonNullable<EpilogLook["pictures"]>[string];
@@ -161,4 +166,23 @@ test("FA-E-79: In schluss-b bleiben Haus und Türrahmen stehen, wenn die Tür au
   assert.deepEqual(open!.set, shut!.set);
   assert.deepEqual({ ...place(open!), shape: "" }, { ...place(shut!), shape: "" });
   assert.notEqual(place(open!).shape, place(shut!).shape);
+});
+
+/** Was an der Ansicht eines Epilogs in `platz-abend` nicht stimmt: Teile der Fläche außerhalb des Bilds, Graukästen des Raums davor */
+function viewErrors(look: EpilogLook, room: Room3D, lift = 0): string[] {
+  const { position: [x, y, z], target, fov } = room.cameras[look.camera]!, view = { position: [x, y - lift, z], target: [target[0], target[1] - lift, target[2]], fov }, wall = { ...look, position: [look.position[0], look.position[1] - lift, look.position[2]] as [number, number, number] };
+  const corners = cornersOn(wall, view, 16 / 9), reach = (k: 0 | 1) => Math.min(Math.max(...corners.map((c) => c[k])), -Math.min(...corners.map((c) => c[k]))), filled = corners.length === 4 && reach(0) >= look.size[0] / 2 && reach(1) >= look.size[1] / 2;
+  const boxes = room.assets.flatMap(({ id, at = [0, 0], elevation = 0, grey = [] }) => grey.map(({ box, at: g }) => body(id, box, [at[0] * U + g[0], elevation + g[1], at[1] * U + g[2]])));
+  const camera = new PerspectiveCamera(fov, 43 / 18), ray = new Raycaster(), found = new Set<string>(filled ? [] : ["Fläche ragt aus dem Bild"]);
+  camera.position.set(...(view.position as [number, number, number])); camera.lookAt(new Vector3(...(view.target as [number, number, number]))); camera.updateMatrixWorld();
+  for (let i = 0; i <= 40; i++) for (let j = 0; j <= 20; j++) { ray.setFromCamera(new Vector2(i / 20 - 1, j / 10 - 1), camera); for (const { object } of ray.intersectObjects(boxes)) found.add(`${object.userData.target} im Bild`); }
+  return [...found];
+}
+
+test("FA-E-79: Die Fläche der Epiloge in platz-abend liegt ganz im Kamerabild, und kein Graukasten des Raums ist zu sehen", () => {
+  const room: Room3D = read("world3d/platz-abend/base.json");
+  for (const look of [end, dawn]) assert.deepEqual(viewErrors(look!, room), []);
+  // Gegenprobe: In Raumhöhe stünde die Stadt davor, und eine Fläche allein in falscher Höhe fiele aus dem Bild.
+  assert.deepEqual(viewErrors(end!, room, 16.7), ["platz-abend-stadt im Bild"]);
+  assert.ok(viewErrors({ ...end!, position: [6, 3.75, 0.03] }, room).includes("Fläche ragt aus dem Bild"));
 });
