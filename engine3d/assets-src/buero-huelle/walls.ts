@@ -65,5 +65,7 @@ export function skin(kit: Kit): BufferGeometry[] {
     flat(W + 0.9, D + 0.9, [W / 2, -0.12, D / 2], [-90, 0, 0]), flat(W + 0.9, D + 0.9, [W / 2, H + 0.1, D / 2], [90, 0, 0]), flat(W + 0.9, D + 0.9, [W / 2, H + 0.14, D / 2], [90, 0, 0]),
     flat(HALL.to - HALL.from + 0.4, HALL.h + 0.5, [-DOOR.deep - HALL.deep - 0.05, HALL.h / 2, (HALL.from + HALL.to) / 2], [0, 90, 0]), flat(HALL.deep + 0.2, HALL.to - HALL.from + 0.4, [-DOOR.deep - HALL.deep / 2, HALL.h + 0.05, (HALL.from + HALL.to) / 2], [90, 0, 0]),
     flat(HALL.deep + 0.2, HALL.h + 0.5, [-DOOR.deep - HALL.deep / 2, HALL.h / 2, HALL.from - 0.04]), flat(HALL.deep + 0.2, HALL.h + 0.5, [-DOOR.deep - HALL.deep / 2, HALL.h / 2, HALL.to + 0.04], [0, 180, 0]),
+    // Zwischen Vorderwand und Ende des Gangs. Schatten wirft nur, was der Sonne den Rücken zeigt, die Haut der linken Wand tut das nicht.
+    flat(HALL.to - D + 0.2, HALL.h + 0.5, [-DOOR.deep + 0.02, HALL.h / 2, (HALL.to + D) / 2 + 0.02], [0, -90, 0]),
   ].map((g) => own(kit.paint(g, { tone: -1, dirt: 1 })));
 }

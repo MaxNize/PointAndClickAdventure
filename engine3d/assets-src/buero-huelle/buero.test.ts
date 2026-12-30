@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { type Mesh, type Object3D, Vector3 } from "three";
+import { FrontSide, type Material, type Mesh, type Object3D, Raycaster, Vector3 } from "three";
 import { createRoomDrives } from "../../src/world/drives.ts";
 import { composeRooms } from "../../src/world/room3d.ts";
 import fenster from "../buero-fenster/index.ts";
@@ -69,4 +69,18 @@ test("FA-E-31: Die Schuhe erscheinen mit show und rücken mit pose in unter eine
   assert.ok(there === 1 && half < -0.02 && half > -0.4, `unterwegs: ${half}`);
   for (let i = 0; i < 51; i++) drives.update(1 / 60); expect([1, pose("buero-schuhe").b.x!, 4], 0.02);
   createRoomDrives(room, def); drives.sync(flags(ALONE, MOVED, OPEN), { snap: true }); expect([0, pose("buero-schuhe").b.x!, 98]);
+});
+test("FA-E-34: Die Sonne kommt nirgends von außen in den Gang", () => {
+  const { position, target } = read("world3d/buero/lights.json").lights.sonne as Record<"position" | "target", [number, number, number]>, sun = new Vector3(...position).sub(new Vector3(...target)).normalize();
+  const root = huelle.build(createKit("buero-huelle").kit) as Object3D, casts: Mesh[] = [], ray = new Raycaster(), lit: string[] = [];
+  root.updateMatrixWorld(true);
+  // Wie die Schattenkarte: Es zählt nur, was Schatten wirft und der Sonne den Rücken zeigt. Vom Gang aus ist das die Vorderseite.
+  root.traverse((o) => { const m = o as Mesh; if (m.geometry && m.userData.castShadow !== false && !m.name.startsWith("hotspot:")) { (m.material as Material).side = FrontSide; casts.push(m); } });
+  for (let z = HALL.from + 0.02; z < HALL.to; z += 0.04) for (const y of [0.05, 1.2, 2.5]) {
+    ray.set(new Vector3(-DOOR.deep - HALL.deep + 0.01, y, z), sun);
+    // Durch die Türöffnung darf sie: Dort steht das Blatt, das gehört zu `buero-tuer`.
+    const at = ray.ray.at((HALL.deep - 0.01) / sun.x, new Vector3()), open = Math.abs(at.z - DOOR.z) < DOOR.half + 0.03 && at.y < DOOR.height + 0.03;
+    if (!open && !ray.intersectObjects(casts, false).length) lit.push(`${y}/${z.toFixed(2)}`);
+  }
+  assert.deepEqual(lit, []);
 });

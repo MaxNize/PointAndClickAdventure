@@ -17,6 +17,7 @@ Das Büro (`kapitel2/world3d/buero/`) hat zwei Hälften: rechts fällt flache So
 - **Die Lampe im Gang hat kein Modell.** Jede Einstellung mit offener Tür steht deshalb so, dass das Blatt die Stelle verdeckt.
 - **Abend:** `abend` und `pultlampe` sind in Kapitel 2 Vorrat und nie an. Kapitel 3 setzt alle drei Signale in `effekte.json` neu, immer zusammen ([Geerbte Signale](vertrag/schicht.md#geerbte-signale)).
 - **Zwei Lampen mit Schatten** sind das Höchste. `sonne` und `ganglicht` belegen beide Plätze.
+- **Der Gang ist auch gegen die Sonne dicht.** Schatten wirft nur eine Fläche, die der Sonne den Rücken zeigt. Deshalb schließt `skin` in `assets-src/buero-huelle/walls.ts` die Lücke zwischen Vorderwand und Ende des Gangs mit einer eigenen Fläche. Ohne sie steht hinter der offenen Tür ein greller Streifen.
 
 ## Einstellungen
 
