@@ -46,8 +46,6 @@
     { "do": "exit", "target": "hotspot-tuer-korridor" },
     { "do": "interact", "target": "hotspot-karte", "verb": "use" },
     { "do": "choose", "option": "splitter" },
-    { "do": "exit", "target": "hotspot-muendung-mitte" },
-    { "do": "interact", "target": "hotspot-kisten", "verb": "look" },
     { "do": "exit", "target": "hotspot-tor" },
     { "do": "interact", "target": "assentior-atramentum", "verb": "talk" },
     { "do": "interact", "target": "hotspot-brief", "verb": "use" },

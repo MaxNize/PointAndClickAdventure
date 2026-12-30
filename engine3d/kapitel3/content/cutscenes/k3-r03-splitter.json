@@ -4,11 +4,95 @@
   "steps": [
     { "type": "clearFlag", "flag": "k3.splitter.jetzt" },
     { "type": "clearFlag", "flag": "k3.r03.e1.laeuft" },
+    { "type": "clearFlag", "flag": "k3.r03.e2.laeuft" },
+    { "type": "clearFlag", "flag": "k3.r03.e3.laeuft" },
     { "type": "setFlag", "flag": "k3.r03.splitter" },
     { "type": "startCutscene", "cutscene": "k3-splitter-nehmen" },
     { "type": "startCutscene", "cutscene": "stufen" },
     { "type": "say", "text": "Der Splitter glimmt. Am anderen Ende der Akademie wird ein Schloss weich." },
-    { "type": "setFlag", "flag": "k3.r03.geloest" },
-    { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" }
+    { "type": "setFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 600 },
+    { "type": "changeRoom", "room": "rampe", "spawn": "start" },
+    { "type": "setFlag", "flag": "k3.r03.alle" },
+    { "type": "wait", "ms": 300 },
+    { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 500 },
+    {
+      "type": "if",
+      "cond": {
+        "any": [
+          { "all": [{ "not": { "flag": "k3.r03.s1.hilfe" } }, { "not": { "flag": "rettung.dominae" } }] },
+          { "all": [{ "not": { "flag": "k3.r03.s2.hilfe" } }, { "not": { "flag": "rettung.honor" } }] },
+          { "all": [{ "not": { "flag": "k3.r03.s3.hilfe" } }, { "not": { "flag": "rettung.fortuna" } }] }
+        ]
+      },
+      "then": [{ "type": "say", "text": "Sie drehen sich um, alle im selben Augenblick, und machen mir Platz." }]
+    },
+    { "type": "say", "text": "Die Wachen sehen durch mich hindurch." },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.dominae" },
+      "then": [
+        { "type": "say", "text": "Vita. Deine Augen. … Kein Witz jetzt.", "speaker": "dominae-feroces-klassenclown" },
+        { "type": "walkTo", "x": 700, "y": 260, "character": "dominae-feroces-klassenclown" }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.honor" },
+      "then": [
+        {
+          "type": "say",
+          "text": "Wie hast du … Nein. Sag es nicht. Ich will es nicht können.",
+          "speaker": "honor-plumbum-mitschueler"
+        },
+        { "type": "walkTo", "x": 860, "y": 250, "character": "honor-plumbum-mitschueler" }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": { "flag": "rettung.venia" },
+      "then": [
+        { "type": "say", "text": "Geh weg.", "speaker": "venia-argilla-armes-maedchen" },
+        { "type": "walkTo", "x": 1140, "y": 280, "character": "venia-argilla-armes-maedchen" }
+      ]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "any": [
+          { "flag": "rettung.placere" },
+          { "flag": "rettung.plus" },
+          { "flag": "rettung.semper" },
+          { "flag": "rettung.gloria" },
+          { "flag": "rettung.fortuna" },
+          { "flag": "rettung.salus" }
+        ]
+      },
+      "then": [{ "type": "say", "text": "Wer mir helfen wollte, tritt einen Schritt zurück. Dann noch einen." }]
+    },
+    {
+      "type": "if",
+      "cond": {
+        "any": [
+          { "flag": "rettung.dominae" },
+          { "flag": "rettung.placere" },
+          { "flag": "rettung.plus" },
+          { "flag": "rettung.honor" },
+          { "flag": "rettung.semper" },
+          { "flag": "rettung.gloria" },
+          { "flag": "rettung.venia" },
+          { "flag": "rettung.fortuna" },
+          { "flag": "rettung.salus" }
+        ]
+      },
+      "then": [{ "type": "say", "text": "Ich habe mich nicht umgedreht. Ich wusste, wie sie schauen." }]
+    },
+    { "type": "setFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 600 },
+    { "type": "clearFlag", "flag": "k3.r03.alle" },
+    { "type": "clearFlag", "flag": "k3.r03.schwarz" },
+    { "type": "wait", "ms": 500 },
+    { "type": "startCutscene", "cutscene": "k3-r03-draussen" }
   ]
 }

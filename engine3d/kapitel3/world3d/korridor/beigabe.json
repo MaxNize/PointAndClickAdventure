@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "passages": { "halle": { "how": "blende", "ms": 900 }, "kellerfluegel": { "how": "blende", "ms": 900 } },
+  "passages": { "halle": { "how": "blende", "ms": 900 }, "rampe": { "how": "schnitt" } },
   "assets": [
     {
       "id": "korridor-fackel",

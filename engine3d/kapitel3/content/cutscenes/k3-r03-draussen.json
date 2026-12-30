@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-draussen",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r03.geloest" },
+    { "type": "say", "text": "Draußen. Ich habe vergessen, wie groß Luft ist." },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k3.r03.splitter" } },
+      "then": [
+        {
+          "type": "if",
+          "cond": {
+            "all": [{ "flag": "k3.r03.s1.hilfe" }, { "flag": "k3.r03.s2.hilfe" }, { "flag": "k3.r03.s3.hilfe" }]
+          },
+          "then": [{ "type": "say", "text": "Drei Leute wissen, dass ich weg bin. Keiner davon wird es sagen." }],
+          "else": [
+            {
+              "type": "if",
+              "cond": {
+                "all": [
+                  { "flag": "k3.r03.s1.umweg" },
+                  { "flag": "k3.r03.s2.umweg" },
+                  { "flag": "k3.r03.s3.umweg" },
+                  { "not": { "flag": "rettung.dominae" } },
+                  { "not": { "flag": "rettung.honor" } },
+                  { "not": { "flag": "rettung.fortuna" } }
+                ]
+              },
+              "then": [{ "type": "say", "text": "Es hat mich keiner verraten. Sie haben alle nur gelächelt." }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

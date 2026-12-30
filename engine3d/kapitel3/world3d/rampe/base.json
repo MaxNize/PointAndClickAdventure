@@ -26,10 +26,29 @@
       "id": "rampe-tor",
       "at": [960, 24],
       "grey": [{ "box": [2, 2.5, 0.16], "at": [0, 1.25, 0], "hotspot": "hotspot-tor", "color": "#3f3a38" }]
+    },
+    {
+      "id": "rampe-fackel",
+      "at": [200, 20],
+      "elevation": 1.5,
+      "grey": [{ "box": [0.12, 0.5, 0.12], "at": [0, 0.25, 0], "hotspot": "hotspot-fackel", "color": "#ff9a3c" }]
+    },
+    {
+      "id": "rampe-karren",
+      "at": [1330, 600],
+      "grey": [{ "box": [1.2, 0.9, 0.8], "at": [0, 0.45, 0], "hotspot": "hotspot-karren", "color": "#5f4a34" }]
+    },
+    {
+      "id": "rampe-gang",
+      "at": [640, 640],
+      "grey": [{ "box": [1.2, 0.02, 0.6], "at": [0, 0.01, 0], "hotspot": "hotspot-gang", "color": "#5c5866" }]
     }
   ],
   "hotspots": {
     "hotspot-kisten": { "node": "hotspot:hotspot-kisten" },
+    "hotspot-karren": { "node": "hotspot:hotspot-karren" },
+    "hotspot-fackel": { "node": "hotspot:hotspot-fackel" },
+    "hotspot-gang": { "node": "hotspot:hotspot-gang" },
     "hotspot-tor": { "node": "hotspot:hotspot-tor" }
   }
 }

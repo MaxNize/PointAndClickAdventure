@@ -23,14 +23,16 @@ function seenFrom(world: Room3D, player: [number, number], center: Vector3, box:
   return { share: inside.length / points.length, width: xs.length ? Math.max(...xs) - Math.min(...xs) : 0 };
 }
 
+/** Das Geländer der Treppe im Korridor besteht aus lauter schmalen Stäben, klickbar ist es als Ganzes. */
+const isRail = (room: string, hotspot: string) => room === "korridor" && hotspot === "hotspot-treppe";
+
 /** `extras`: Räume darunter, in die das Kapitel eigene Klickziele stellt */
-for (const { id, extras, least } of [{ id: "kapitel2", extras: [], least: 25 }, { id: "kapitel3", extras: ["halle", "kellerfluegel", "korridor"], least: 64 }] as const) test(`FA-E-52: In jedem neuen Raum von ${GAMES[id].title} liegt ein Klickziel im Bild, wenn Vita davor steht`, () => {
+for (const { id, extras, least } of [{ id: "kapitel2", extras: [], least: 25 }, { id: "kapitel3", extras: ["halle", "kellerfluegel", "korridor"], least: 67 }] as const) test(`FA-E-52: In jedem neuen Raum von ${GAMES[id].title} liegt ein Klickziel im Bild, wenn Vita davor steht`, () => {
   const { worlds, content, own } = loadGame(GAMES[id]);
   const hidden: string[] = [];
   let count = 0;
   for (const room of [...own, ...extras]) for (const { at = [0, 0], grey = [] } of worlds.get(room)!.assets) for (const { box, at: [x, y, z], hotspot } of grey) {
-    // Das Geländer der Treppe im Korridor besteht aus lauter schmalen Stäben, klickbar ist es als Ganzes.
-    if (!hotspot || (room === "korridor" && hotspot === "hotspot-treppe")) continue;
+    if (!hotspot || isRail(room, hotspot)) continue;
     const { walkTo } = content.rooms.get(room)!.def.hotspots![hotspot]!, { share, width } = seenFrom(worlds.get(room)!, [walkTo.x, walkTo.y], new Vector3(at[0] * U + x, y, at[1] * U + z), box);
     count++;
     if (share < 0.6 || width < MIN_SIZE) hidden.push(`${room}: ${hotspot} ${Math.round(share * 100)} %, ${Math.round(width)} Punkte`);
