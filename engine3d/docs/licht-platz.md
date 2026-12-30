@@ -67,6 +67,7 @@ Kapitel 3 endet am selben Ort. Der Abendplatz ist ein eigener Raum mit eigenen M
 | `platz-abend-weg` | vier Stufen und der Rest des Bogens | Ursprung Mitte am Boden |
 | `platz-abend-kleines` | zwei kalte Feuerschalen, Rest eines Geländers, Korb und Kerzenstummel | raumfest |
 | `platz-abend-nah` | Nahaufnahme von Händen und Unterarmen in wahrer Größe, dunkle Umrisse (`figur`, `figur-hell`): `part:nah-1` und `part:nah-2`, getrennt schaltbar, einfache Netze ohne `InstancedMesh` | Ursprung Mitte zwischen den Händen, frei in der Luft, +Z zur Kamera |
+| `platz-abend-rest` | Kleine Dinge auf dem Pflaster: `part:rest-1` zwei Handschuhe, `part:rest-2` ein Brief auf demselben Fleck, `part:rest-3` ein Halm. Für einen flachen Blick aus 2,4 m gebaut, die Handschuhe aus den Umrissen in `handschuh-rechts/form.ts`, aber ohne einzelne Maschen | Ursprung Mitte am Boden, +Z zur Kamera |
 
 - **Gemeinsame Bausteine werden importiert, nicht verschoben:** Maße aus `platz-huelle/plan.ts`, gebrochene Körper aus `platz-mulde/body.ts`. Wer sie verschiebt oder ändert, muss den alten Platz neu backen.
 - **Jedes Haus der Stadt ist ein geschlossener Körper,** und keins durchdringt ein anderes. Die Stadt steht im Gegenlicht, durch jede offene Rückseite schiene der Himmel. Jedes Haus gehört zu genau einem Viertel.
