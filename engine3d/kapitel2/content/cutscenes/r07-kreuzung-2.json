@@ -5,12 +5,35 @@
     { "type": "say", "text": "Da lang." },
     { "type": "setFlag", "flag": "k2.r07.schwarz" },
     { "type": "wait", "ms": 700 },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.keller.stimmung-a" } },
+      "then": [
+        { "type": "setFlag", "flag": "k2.keller.takt-a" },
+        { "type": "wait", "ms": 1900 },
+        { "type": "clearFlag", "flag": "k2.keller.takt-a" },
+        { "type": "wait", "ms": 900 },
+        { "type": "setFlag", "flag": "k2.keller.takt-d" },
+        { "type": "wait", "ms": 1100 },
+        { "type": "clearFlag", "flag": "k2.keller.takt-d" }
+      ]
+    },
     { "type": "clearFlag", "flag": "k2.r07.kreuzung-1" },
     { "type": "setFlag", "flag": "k2.r07.kreuzung-2" },
     { "type": "changeRoom", "room": "kellerfluegel", "spawn": "start" },
     { "type": "wait", "ms": 300 },
     { "type": "clearFlag", "flag": "k2.r07.schwarz" },
     { "type": "wait", "ms": 700 },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.keller.stimmung-a" } },
+      "then": [
+        { "type": "say", "text": "Bist du stehen geblieben?", "speaker": "regina-aurum-zimmerpartnerin" },
+        { "type": "say", "text": "Ja." },
+        { "type": "say", "text": "Ich auch.", "speaker": "regina-aurum-zimmerpartnerin" },
+        { "type": "setFlag", "flag": "k2.keller.stimmung-a" }
+      ]
+    },
     { "type": "say", "text": "Stehen bleiben. Nicht atmen. Woher kommt er?" }
   ]
 }

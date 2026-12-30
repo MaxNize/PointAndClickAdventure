@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "phases": { "klang-stimmung": { "rpm": 126, "upSec": 0, "downSec": 0 } },
   "signals": {
     "klang-steht": { "when": { "flag": "k2.r07.steht" }, "drives": [{ "do": "sound", "sound": "schritt-letzter" }] },
     "klang-kommt-1": {
@@ -20,11 +21,7 @@
     },
     "klang-kommt-3": {
       "when": {
-        "all": [
-          { "flag": "k2.r07.kommt" },
-          { "flag": "k2.r07.versteckt" },
-          { "not": { "flag": "k2.r07.hausmeister" } }
-        ]
+        "all": [{ "flag": "k2.r07.kommt" }, { "flag": "k2.r07.versteckt" }, { "not": { "flag": "k2.r07.hausmeister" } }]
       },
       "drives": [{ "do": "sound", "sound": "kommt-3" }]
     },
@@ -52,6 +49,26 @@
     "klang-murmeln": {
       "when": { "all": [{ "flag": "k2.r07.tuer" }, { "not": { "flag": "k2.r07.nah" } }] },
       "drives": [{ "do": "sound", "sound": "murmeln" }]
+    },
+    "klang-stimmung-a": {
+      "when": { "flag": "k2.keller.takt-a" },
+      "drives": [{ "do": "sound", "sound": "stimmung-a" }]
+    },
+    "klang-stimmung-a-2": {
+      "when": { "flag": "k2.keller.takt-d" },
+      "drives": [{ "do": "sound", "sound": "stimmung-a-2" }]
+    },
+    "klang-stimmung-b": {
+      "when": { "all": [{ "flag": "k2.keller.takt-c" }, { "not": { "flag": "k2.keller.takt-b" } }] },
+      "drives": [{ "do": "sound", "sound": "stimmung-b" }]
+    },
+    "klang-boden": {
+      "when": {
+        "not": {
+          "any": [{ "flag": "k2.keller.takt-b" }, { "flag": "k2.keller.takt-c" }, { "flag": "k2.keller.takt-e" }]
+        }
+      },
+      "drives": [{ "do": "sound", "sound": "boden" }]
     }
   },
   "sounds": {
@@ -158,6 +175,26 @@
       "node": "hotspot:hotspot-tuer",
       "gain": 1,
       "caption": { "text": "murmel, murmel", "loud": 1 }
+    },
+    "stimmung-a": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-treppe",
+      "gain": 0.12,
+      "phase": "klang-stimmung",
+      "at": [0.05, 0.4],
+      "caption": { "text": "tapp, tapp", "loud": 1 }
+    },
+    "stimmung-a-2": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-treppe",
+      "gain": 0.3,
+      "caption": { "text": "tapp.", "loud": 1 }
+    },
+    "stimmung-b": {
+      "sound": "stein-klopfen",
+      "node": "hotspot:hotspot-mondlicht",
+      "gain": 1,
+      "caption": { "text": "knarz", "loud": 1 }
     }
   }
 }

@@ -5,6 +5,10 @@
     "schwarz": {
       "when": { "flag": "k2.r07.schwarz" },
       "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 600 }]
+    },
+    "wolke": {
+      "when": { "flag": "k2.keller.takt-b" },
+      "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 120 }]
     }
   }
 }
