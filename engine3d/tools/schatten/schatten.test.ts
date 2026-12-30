@@ -117,6 +117,14 @@ test("Jeder Umriss in assets-src/schatten ist gültig, steht auf 0 und reicht bi
   for (const name of Object.keys(readShapes(path.join(SHADOWS, "haltungen.json")))) assert.ok(all.has(name), `${name}: npm run umriss -- ${name}`);
 });
 
+test("Mit `longest` bleibt ein Umriss knapp: höchstens so viele Zeichen, kleine Löcher gehen dafür zu (FA-E-79)", () => {
+  const rings = (longest?: number) => pathRings(outline(frame(0.016), longest)).length;
+  assert.deepEqual([rings(), rings(1500)], [2, 1]);
+  assert.throws(() => outline(frame(0.4), 50), /nicht in 50 Zeichen/);
+  const all = readShadows();
+  for (const [name, { longest }] of Object.entries(readShapes(path.join(SHADOWS, "haltungen.json")))) if (longest) assert.ok(all.get(name)!.length <= longest, name);
+});
+
 test("Die zehn Umrisse der Reihe decken sich paarweise zu höchstens 85 % (FA-E-79)", () => {
   const all = readShadows(), [worst] = pairs(new Map(ROW.map((n) => [n, all.get(n)!])));
   assert.ok(worst.score <= ALIKE, `${worst.a} und ${worst.b}: ${(worst.score * 100).toFixed(0)} %`);

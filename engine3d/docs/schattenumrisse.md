@@ -30,7 +30,7 @@ Vorher einmal `npm run assets`, denn fertige Figuren liest das Werkzeug aus `ass
 
 `npm run schatten` schreibt die Pfade in alle `szenen.json`. Für einen neuen Umriss dort unter `shapes` `"<name>": ""` anlegen, er heißt wie das SVG. Von Hand ändert man den Pfad nur im SVG: `schatten.test.ts` vergleicht beide.
 
-In `kellerraum` prüft `kapitel3Schattenbilder.test.ts` den Aufbau: Jedes Bild ist anders gebaut als das vorige und bleibt auf der Fläche, jede Figur hat einen Stab. Als Stab zählt jede Kulisse, deren Name mit `stab` beginnt. In `platz-abend` prüft er `schluss-a`: keine Stäbe, alles steht still, die Reihe steht in jedem ihrer Bilder gleich, und niemand darin verdeckt den Nachbarn (höchstens 1 %).
+In `kellerraum` prüft `kapitel3Schattenbilder.test.ts` den Aufbau: Jedes Bild ist anders gebaut als das vorige und bleibt auf der Fläche, jede Figur hat einen Stab. Als Stab zählt jede Kulisse, deren Name mit `stab` beginnt. In `platz-abend` prüft er `schluss-a`: keine Stäbe, alles steht still, die Reihe steht in jedem ihrer Bilder gleich, und niemand darin verdeckt den Nachbarn (höchstens 1 %). In `schluss-b` prüft er `arbeit-…`, `umriss-…` und `rand`: Zu jeder Arbeit gehört ein Bild mit dem leeren Umriss, das sonst gleich ist, nur das Ding fehlt. Der Bau dahinter wächst von Bild zu Bild, egal wer fehlt, und das Licht wird wärmer. Ein neues Bild dazwischen braucht deshalb seine eigene Baustufe und Lichtfarbe.
 
 ## Haltung
 
@@ -46,8 +46,9 @@ In `kellerraum` prüft `kapitel3Schattenbilder.test.ts` den Aufbau: Jedes Bild i
 | `hips` | verschiebt die Hüfte in Metern (x, y, z), die Füße bleiben stehen: Knie beugen, vorlehnen |
 | `joints` | dreht Gelenke zusätzlich, Grad um x, y und z, etwa `{ "head": [15, 0, 0] }` |
 | `hands` | `l` und `r`: Handgelenk an einen Ort (`at`), dazu Richtungen für `fingers`, `palm` und `elbow`. Meter, die Figur steht bei 0 und blickt nach +z, `r` liegt bei +x. Reicht der Arm nicht, bricht das Werkzeug ab |
+| `longest` | höchstens so viele Zeichen, 500 bis 6.000. Unter 6.000 schließen sich Ritzen bis 16 mm und Löcher unter 4 cm², danach werden die Kurven gröber. Für Räume mit vielen Umrissen, damit `szenen.json` klein bleibt: 1.500 reichen für eine Person ohne wildes Haar |
 
-Das Werkzeug wendet sie in dieser Reihenfolge an. Rock und Haar hängen dabei wie im Clip, sie schwingen nicht nach.
+Das Werkzeug wendet sie in dieser Reihenfolge an. Rock und Haar hängen dabei wie im Clip, sie schwingen nicht nach. Sitzt jemand, dreht man auch die Gelenke von Rock oder Mantelschoß unter `joints` nach vorn, sonst hängt der Stoff durch den Sitz.
 
 ## So entsteht der Umriss
 

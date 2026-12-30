@@ -12,7 +12,7 @@ type Content = { pictures: Record<string, { figures: { figure: string; shades: {
 type Picture = NonNullable<EpilogLook["pictures"]>[string];
 type Part = { shape: string; at?: [number, number] | undefined; height: number; flip?: boolean | undefined };
 const read = (file: string) => JSON.parse(fs.readFileSync(path.join(ROOT, "kapitel3", file), "utf8"));
-const looks: Record<string, EpilogLook> = read("world3d/kellerraum/szenen.json").epilogs, end: EpilogLook = read("world3d/platz-abend/szenen.json").epilogs["schluss-a"];
+const looks: Record<string, EpilogLook> = read("world3d/kellerraum/szenen.json").epilogs, { "schluss-a": end, "schluss-b": dawn }: Record<string, EpilogLook> = read("world3d/platz-abend/szenen.json").epilogs;
 /** Die Bilder eines Epilogs in der Reihenfolge, in der sie kommen, mit den Zuständen ihrer Figuren */
 const orderOf = (id: string) => {
   const { pictures, steps }: Content = read(`content/epilogs/${id}.json`);
@@ -108,4 +108,38 @@ test("FA-E-79: Die zehn der Reihe stehen in gleichem Abstand auf einer Linie, je
   assert.deepEqual(row.map((f) => f.shape), ROW);
   const masks = row.map((f) => maskOf(end, f));
   for (const [i, mask] of masks.entries()) if (i > 0) assert.ok(covered(masks[i - 1]!, mask) <= 0.01, `${ROW[i - 1]} und ${ROW[i]}: ${(covered(masks[i - 1]!, mask) * 100).toFixed(1)} %`);
+});
+
+/** In `schluss-b` steht jede der zehn bei ihrer Arbeit oder ist nur Draht, dazwischen kommt `rand`. */
+const WORK = [...ROW.slice(0, -1).map((n) => `arbeit-${n}`), "rand", "arbeit-regina"], wireOf = (name: string) => name.replace("arbeit", "umriss");
+
+test("FA-E-79: Die Leute in schluss-b sind aufgebaut, nichts ragt über die Fläche, es gibt keine Stäbe, jedes Bild ist anders gebaut", () => {
+  const order = orderOf("schluss-b").map((p) => p.name).filter((n) => /^(arbeit|umriss)-|^rand$/.test(n));
+  assert.deepEqual(order.toSorted(), [...new Set(WORK.flatMap((n) => [n, wireOf(n)]))].toSorted());
+  assert.deepEqual(order.flatMap((n) => errorsOf(dawn, n, dawn.pictures![n]!, false)), []);
+  assert.equal(new Set(WORK.map((n) => JSON.stringify(dawn.pictures![n]))).size, WORK.length);
+  assert.deepEqual([dawn.light!.ground, Object.keys(dawn.shapes).filter((s) => s.startsWith("stab"))], [true, []]);
+});
+
+test("FA-E-79: Wer in schluss-b fehlt, hinterlässt seinen Umriss: gleiche Haltung, Kulisse und Farbe des Lichts, nur sein Ding ist weg", () => {
+  for (const name of ROW) {
+    const { figures: { [`ding-${name}`]: thing, ...rest } = {}, ...picture } = dawn.pictures![`arbeit-${name}`]!;
+    assert.ok(thing, name);
+    assert.deepEqual(dawn.pictures![`umriss-${name}`], { ...picture, figures: rest }, name);
+  }
+});
+
+test("FA-E-79: Der Bau in schluss-b wächst von Bild zu Bild und wird nie niedriger, das Licht wird dabei wärmer", () => {
+  // Was auch eine Figur trägt, etwa ein Stapel Ziegel, gehört nicht zum Bau
+  const things = new Set(Object.values(dawn.figures).map((f) => f.shape)), stages = WORK.map((name) => {
+    const { set, light } = dawn.pictures![name]!, parts = set!.filter((p) => !things.has(p.shape)), all = parts.map((p) => maskOf(dawn, p));
+    return { name, area: all[0]!.reduce((sum, _, i) => sum + Number(all.some((m) => m[i])), 0), top: Math.max(...parts.map((p) => p.at[1] + p.height)), warm: parseInt(light!.slice(1, 3), 16) - parseInt(light!.slice(5, 7), 16) };
+  });
+  for (const [i, now] of stages.entries()) {
+    const before = stages[i - 1];
+    if (!before) continue;
+    // `rand` kommt nicht immer: Dort steht derselbe Bau wie im Bild davor.
+    if (now.name === "rand") assert.ok(Math.abs(now.area / before.area - 1) < 0.01); else assert.ok(now.area > before.area * 1.02, `${now.name}: ${now.area} nach ${before.area}`);
+    assert.ok(now.top > before.top - 0.001 && now.warm > before.warm, now.name);
+  }
 });
