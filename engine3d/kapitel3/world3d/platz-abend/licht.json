@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "parts": {
+    "frueher": { "drives": [{ "do": "show", "node": "part:frueher" }] },
     "stadt-1": { "drives": [{ "do": "show", "node": "part:stadt-1" }] },
     "stein-1": { "drives": [{ "do": "show", "node": "part:stein-1", "fadeMs": 1500 }] },
     "stein-2": { "drives": [{ "do": "show", "node": "part:stein-2", "fadeMs": 1500 }] },

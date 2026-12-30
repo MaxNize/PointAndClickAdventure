@@ -44,13 +44,12 @@ test("FA-E-32: Zwischen Boden, Krater und Himmel ist aus keiner Ansicht ein Loch
   }
 });
 
-test("FA-E-32: Das Rund steht hinter dem großen Stein von früher und hinter der Stadt", () => {
-  const far = (read("base.json").assets as { id: string; at?: number[]; grey?: { box: V3; at: V3 }[] }[]).filter(({ id }) => ["platz-abend-frueher", "platz-abend-stadt"].includes(id));
-  assert.equal(far.length, 2);
-  for (const { id, at = [0, 0], grey = [] } of far) for (const { box, at: place } of grey) {
-    const front = place[2] + at[1]! / 100 + box[2] / 2, side = Math.abs(place[0] + at[0]! / 100 - DOME.at[0]) + box[0] / 2;
-    assert.ok(Math.hypot(side, front - DOME.at[2]) < DOME.r - 0.5, `${id}: Vorderseite bei ${place.join("/")}`);
-  }
+test("FA-E-32: Das Rund steht hinter dem großen Stein von früher und hinter der Stadt", async () => {
+  const [town] = (read("base.json").assets as { id: string; grey?: { box: V3; at: V3 }[] }[]).filter(({ id }) => id === "platz-abend-stadt"), before = (x: number, z: number, what: string) => assert.ok(Math.hypot(x - DOME.at[0], z - DOME.at[2]) < DOME.r - 0.5, `${what}: ${x.toFixed(1)}/${z.toFixed(1)}`);
+  for (const { box, at } of town!.grey!) before(DOME.at[0] + Math.abs(at[0] - DOME.at[0]) + box[0] / 2, at[2] + box[2] / 2, "Stadt");
+  const old = netsOf(await build("platz-abend-frueher"));
+  assert.equal(old.length, 3);
+  for (const { attributes: { position: p } } of old) for (let i = 0; i < p!.count; i++) before(p!.getX(i), p!.getZ(i), "Stein von früher");
 });
 
 test("FA-E-32: Am Horizont, hinter Stadt und Ring ist der Himmel nirgends dunkler als sein Verlauf, und dort steht keine Wolke", () => {
