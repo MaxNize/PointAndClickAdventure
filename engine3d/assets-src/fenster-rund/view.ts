@@ -23,7 +23,7 @@ export const scaleAt = (z: number) => (EYE[2] - z) / EYE[2];
 /** Die Kamera reicht 60 m weit (startGame.ts), deshalb endet die Kulisse hier. */
 export const SKY = -46, HORIZON = 0.4, SUN: V2 = [0.23, 0.62], MOON: V2 = [0.29, 1.2], STONE: V2 = [-0.135, 0.36];
 
-/** `glut` und `abend`: Prolog. `silber` und `silbernacht`: Kapitel 1 */
+/** `glut` und `abend`: Prolog. `silber` und `silbernacht`: Kapitel 1. `schwefel` und `schwefelnacht`: Kapitel 2 */
 export type Hour = Exclude<far.Hour, "tag">;
 
 /** Sammelt gemalte Vielecke. RGB der Vertexfarbe ist die sichtbare Farbe, A = 0: keine Umgebungsverdeckung. */
@@ -51,7 +51,7 @@ class Painting {
 
 /** Derselbe Himmel wie im Korridor, so verschoben, dass Sonne und Mond an ihrem Platz in diesem Fenster stehen */
 const [, BASE] = seen(0, HORIZON, SKY), FAR_BASE = far.heightAt(far.HORIZON, far.SKY);
-const DRIFT: Record<Hour, number> = { glut: 14, abend: 0, silber: 0, silbernacht: 0 };
+const DRIFT: Record<Hour, number> = { glut: 14, abend: 0, silber: 0, silbernacht: 0, schwefel: 0, schwefelnacht: 0 };
 function toneAt(kit: Kit, hour: Hour, x: number, y: number): Tone {
   const [here, there] = isDay(hour) ? [SUN, far.SUN] : [MOON, far.MOON];
   return skyTone(kit, hour, x - seen(...here, SKY)[0] + there[0] * far.scaleAt(far.SKY), y - BASE + FAR_BASE, DRIFT[hour]);
