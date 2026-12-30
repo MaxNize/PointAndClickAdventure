@@ -1,5 +1,5 @@
-// Der Brief auf dem Boden, nach `brief-der-eltern`: vier Seiten, im selben Drittel geknickt. Er war lange gefaltet, deshalb steht hinten das
-// obere Drittel wieder auf und wirft seinen Schatten nach vorn.
+// Der Brief auf dem Boden, nach `brief-der-eltern`: vier Seiten, im selben Drittel geknickt. Er war lange gefaltet, deshalb steht rechts das
+// obere Drittel wieder auf. Der Knick zeigt zur Sonne: Stünde er quer, läge das ganze Blatt in seinem eigenen Schatten.
 import type { BufferGeometry } from "three";
 import { paper, ribbons } from "../kit/paper.ts";
 import type { V2 } from "../kit/solid.ts";
@@ -9,8 +9,8 @@ const WIDE = 0.142, HIGH = 0.19, LOW = 0.064, TOP = 0.127;
 /** Drehung auf dem Boden, Ort und Höhe des Knicks, wie weit das obere und das untere Drittel aufstehen (Grad) */
 type Page = { turn: number; at: readonly [x: number, y: number, z: number]; top: number; low: number; tone: number };
 const PAGES: readonly Page[] = [
-  { turn: 27, at: [0.052, 0.001, 0.022], top: 5, low: 3, tone: 0.55 }, { turn: 8, at: [0.018, 0.0035, 0.004], top: 24, low: 5, tone: 0.75 },
-  { turn: 14, at: [0.012, 0.006, 0.01], top: 37, low: 7, tone: 0.7 }, { turn: 11, at: [0.01, 0.0085, 0.012], top: 52, low: 9, tone: 0.95 },
+  { turn: -38, at: [0.05, 0.001, 0.03], top: 5, low: 3, tone: 0.55 }, { turn: -66, at: [0.056, 0.0035, 0.004], top: 24, low: 5, tone: 0.75 },
+  { turn: -59, at: [0.05, 0.006, 0.01], top: 37, low: 7, tone: 0.7 }, { turn: -63, at: [0.048, 0.0085, 0.012], top: 52, low: 9, tone: 0.95 },
 ];
 const RAD = Math.PI / 180;
 /** Knickt das Blatt um eine Linie quer, ohne es zu dehnen */

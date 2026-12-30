@@ -23,4 +23,4 @@ function leaf({ line, wide, side: [sx, sy, sz] }: Leaf): BufferGeometry {
   const end = STEPS * 4; index.push(0, 2, 1, 0, 3, 2, end, end + 1, end + 2, end, end + 2, end + 3);
   return finish({ points, index }, { crease: 40 });
 }
-export const stalk = (kit: Kit): BufferGeometry => kit.paintColor(kit.paintColor(kit.merge(...LEAVES.map(leaf)), "#5f6f3c"), "#a9b46a", { where: ([, y]) => Math.min(1, Math.max(0, (y - 0.02) / 0.13)) });
+export const stalk = (kit: Kit): BufferGeometry => kit.paintColor(kit.paintColor(kit.merge(...LEAVES.map(leaf)), "#4c5a31"), "#8d9a58", { where: ([, y]) => Math.min(1, Math.max(0, (y - 0.02) / 0.13)) });
