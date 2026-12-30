@@ -10,7 +10,7 @@ world3d/keller/base.json › hotspots.hotspot-fass: Hotspot aus room.json ist ni
 
 - **Fehler** machen `npm run check` rot. **Offen** heißt: Hier fehlt noch etwas, das später kommt. Das ist eine Warnung, mit `CHECK_STRICT=1` ein Fehler. **Hinweis** macht nie rot.
 - Die Codes zu Licht und Farbwelten stehen in [fehlercodes-licht.md](fehlercodes-licht.md).
-- Codes, die beim Bauen, beim Backen oder erst im Browser erscheinen, stehen in [fehlercodes-betrieb.md](fehlercodes-betrieb.md).
+- Codes, die beim Bauen, beim Backen oder erst im Browser erscheinen, und die zum Auflösen stehen in [fehlercodes-betrieb.md](fehlercodes-betrieb.md).
 - Ein Test vergleicht alle drei Listen mit dem Quelltext, in beide Richtungen. Zu jedem Code unter „Prüfung“ gibt es einen Test, der ihn auslöst.
 - Die Codes `content.*`, `room.*`, `dialog.*`, `item.*`, `recipe.*` und `walkthrough.*` gehören zum Spielkern. Sie stehen in [dessen Liste](../../../docs/architektur/asset-vertrag/fehlercodes.md).
 - Von den Figurenregeln haben nur die für gelieferte Figuren Codes. Die übrigen melden Text ([figur.md](figur.md)), ihre Codes kommen noch.

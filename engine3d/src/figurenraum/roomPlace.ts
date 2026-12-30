@@ -36,7 +36,7 @@ async function loadStage(all: GameContent, id: string, scene: Scene, report: Rep
   const ids = [...world.assets.map((a) => a.id), `${id}-huelle`], total = ids.filter((a) => built.includes(a)).length;
   let done = 0;
   const [baked, assets] = await Promise.all([prepareLight(lit, lights), loadBuilt(ids, built, async (url) => { const asset = await loadGlb(url); report(0.3 + (0.3 * ++done) / total, "Der Raum wird eingerichtet"); return asset; })]);
-  return { content, baked, stage: createStage({ scene, content, worlds, assets, looks: all.looks, bakedRoom: (room) => baked.has(room), onHit() {} }) };
+  return { content, baked, stage: createStage({ scene, content, worlds, assets, looks: all.looks, stuffs: all.stuffs, bakedRoom: (room) => baked.has(room), onHit() {} }) };
 }
 
 export async function createRoomPlace(all: GameContent, id: string, { renderer, camera, settings, night, figures, report }: PlaceInput): Promise<Place> {

@@ -11,6 +11,7 @@ import { ROOT } from "../lib/alias.mjs";
 import { gameDirs } from "../lib/games.mjs";
 import { bakeAmbient, bakeLamps, bakeRoom, lampsInWalls, stateNames } from "./bake.ts";
 import { bakedKey, DRAFT_RAYS, holdKeys, RAYS } from "./key.mjs";
+import { withoutTargets } from "./buildTargets.ts";
 import { collectRoom } from "./scene.ts";
 import { startWatch } from "./watch.ts";
 import { encodeLight, writeLight } from "./write.ts";
@@ -46,8 +47,8 @@ export async function main(argv: string[]): Promise<number> {
     // Was beim ersten Betreten nicht zu sehen ist, wirft auch keinen Schatten.
     const drives = createRoomDrives(world, content.rooms.get(id)!.def);
     drives.sync(firstState(own.game, id), { snap: true });
-    const hidden = new Set([...drives.shown].filter(([, v]) => v === 0).map(([n]) => n));
-    const room = collectRoom(world, { dir: assets, hidden, bounceTint: own.baked?.bounceTint ?? 0.7, bounceGain: own.baked?.bounceGain ?? 1 });
+    const lasting = withoutTargets(world, new Set([...drives.shown].filter(([, v]) => v === 0).map(([n]) => n)));
+    const room = collectRoom(lasting.world, { dir: assets, hidden: lasting.hidden, bounceTint: own.baked?.bounceTint ?? 0.7, bounceGain: own.baked?.bounceGain ?? 1 });
     if (room.missing.length) console.warn(`Warnung bake.asset-missing: ${id} wird ohne ${room.missing.join(", ")} gerechnet`);
     console.log(`${id}: gelesen (${((performance.now() - start) / 1000).toFixed(1)} s)`);
     const { values, missing } = placeLamps(own, (node) => room.lamps[node]);

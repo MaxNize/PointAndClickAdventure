@@ -1,8 +1,9 @@
-// Bildstimmungen und Verwandlungen, die im ganzen Spiel gelten: world3d/effekte/stimmungen.json und verwandlungen.json. Räume
+// Bildstimmungen, Verwandlungen und Stoffe zum Auflösen, die im ganzen Spiel gelten: Dateien in world3d/effekte. Räume
 // nennen sie beim Namen, neue brauchen keinen Code. Alle Werte mit Beispiel: docs/effekte.md.
 import { z } from "zod";
 import { condition } from "@engine/core/schema/condition.ts";
 import { color, id, positive } from "@engine/core/schema/common.ts";
+import { dissolveFile, type DissolveStuff } from "./dissolveSchema.ts";
 import { fromZod, type Issue } from "./issues.ts";
 import { PALETTE_FILE } from "./palettes.ts";
 import { share } from "./schema.ts";
@@ -53,12 +54,14 @@ const lookFile = strict({ schemaVersion: z.literal(1), looks: z.record(id, look)
 export type Mood = z.infer<typeof mood>;
 export type MoodRule = z.infer<typeof rule>;
 export type ChangeLook = z.infer<typeof look>;
-export type Effects = { moods: ReadonlyMap<string, Mood>; rules: readonly MoodRule[]; looks: ReadonlyMap<string, ChangeLook> };
+export type Effects = { moods: ReadonlyMap<string, Mood>; rules: readonly MoodRule[]; looks: ReadonlyMap<string, ChangeLook>; dissolves: ReadonlyMap<string, DissolveStuff> };
 
 export const MOOD_FILE = "world3d/effekte/stimmungen.json";
-const FILES = { moods: MOOD_FILE, looks: "world3d/effekte/verwandlungen.json" };
+const FILES = { moods: MOOD_FILE, looks: "world3d/effekte/verwandlungen.json", dissolves: "world3d/effekte/aufloesungen.json" };
 /** Alles, was in dem Ordner liegen darf. Die Farbwelten liest palettes.ts. */
 const KNOWN = [...Object.values(FILES), PALETTE_FILE];
+
+const looksOf = <T>(file: { looks: Record<string, T> } | undefined): Map<string, T> => new Map(Object.entries(file?.looks ?? {}));
 
 /** `files` wie bei `composeRooms`. Fehlt eine Datei, gibt es davon nichts. */
 export function composeEffects(files: Readonly<Record<string, unknown>>): { effects: Effects; issues: Issue[] } {
@@ -73,7 +76,7 @@ export function composeEffects(files: Readonly<Record<string, unknown>>): { effe
     issues.push({ level: "error", code: "effects.file-unknown", file, message: `Hier gibt es nur ${KNOWN.map((f) => f.split("/").at(-1)).join(", ")}` });
   const own = read(FILES.moods, moodFile), moods = new Map<string, Mood>([[PLAIN, {}], ...Object.entries(own?.moods ?? {})]), rules = own?.rules ?? [];
   rules.forEach((r, i) => { if (!moods.has(r.mood)) issues.push(unknownMood(FILES.moods, `rules[${i}].mood`, r.mood, moods.keys())); });
-  return { effects: { moods, rules, looks: new Map(Object.entries(read(FILES.looks, lookFile)?.looks ?? {})) }, issues };
+  return { effects: { moods, rules, looks: looksOf(read(FILES.looks, lookFile)), dissolves: looksOf(read(FILES.dissolves, dissolveFile)) }, issues };
 }
 
 export const unknownMood = (file: string, path: string, name: string, known: Iterable<string>): Issue =>

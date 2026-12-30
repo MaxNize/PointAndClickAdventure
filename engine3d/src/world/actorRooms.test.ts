@@ -24,6 +24,7 @@ import { body, spec } from "./testFigure.ts";
 import { content, newRuntime, worlds } from "./testWorld.ts";
 
 const FIRST = "foyer", ROOM = "werkstatt", GUEST = "kolben", NOTHING = { pipelines: 0, modules: 0, nodes: 0 };
+const STUFFS = new Map([["staub", { color: "#9a9186", dark: "#3b3630", cracks: { scale: 42, ahead: 0.4 }, edge: { width: 0.05, ragged: 0.07, plates: 0.25 }, dust: { perM2: 1, size: [0.002, 0.007] as [number, number], fall: 1, wind: [0, 0] as [number, number] }, cloud: 0.3 }]]);
 const NIGHT = nightLookSchema.parse(JSON.parse(readFileSync(new URL("../../world3d/figurenlook/stufen.json", import.meta.url), "utf8")));
 
 /** Der Gast steht in der Rotunde und in der Werkstatt und ist auch die Spielfigur: dreimal dieselben Netze. */
@@ -36,7 +37,7 @@ async function setup(t: TestContext, worldsNow: typeof worlds = worlds) {
   root.traverse((o) => { o.frustumCulled = false; if ((o as Mesh).isMesh) { o.userData.dark = "figur-hell"; ((o as Mesh).material as Material).name = "mat:figur-stoff"; (o as Mesh).geometry.addEventListener("dispose", () => { freed++; }); } });
   const things = new Map([[GUEST, figure], ...[...content.items.keys()].map((id) => [id, asset("messing")] as const)]);
   const figures = new Map<string, FigureSpec>([[GUEST, spec({ acquaintance: { soul: "leuchten-gold", met: { flag: "x" }, known: { flag: "y" } } })]]);
-  const stage = createStage({ scene, content, worlds: worldsNow, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, onHit() {} }), host = createRuntimeHost(newRuntime(FIRST));
+  const stage = createStage({ scene, content, worlds: worldsNow, assets: assetsOf(FIRST), rooms: [FIRST], bakedRoom: () => true, stuffs: STUFFS, onHit() {} }), host = createRuntimeHost(newRuntime(FIRST));
   const actors = createActors({ host, stage, events: createEventBus<SceneEvents>(), assets: things, players: [GUEST], figures, nightLook: NIGHT, camera }), exit = createRoomExit(stage, renderer, { actors });
   stage.show([FIRST]); actors.refresh();
   const draw = async () => { await gpu.compile(); gpu.draw(); actors.update(0.1); gpu.draw(); };
@@ -152,4 +153,22 @@ test("FA-E-82: Schneit es ohne `figures`, ändert sich an keiner Figur ein Mater
   const after = worn();
   assert.equal([...before].filter(([mesh, material]) => after.get(mesh) !== material).length, 0);
   assert.ok([...after].every(([mesh, material]) => !material.name.endsWith("-schnee") && !mesh.geometry.hasAttribute(SNOW_BED)));
+});
+
+test("FA-E-77, FA-E-91: Beginnt eine Figur zu zerfallen, übersetzt die Grafik nichts mehr. Ohne Eintrag gibt es keinen Zwilling, und mit dem Raum gehen alle", async (t) => {
+  const twins = (root: Object3D) => { const all: Object3D[] = []; root.traverse((o) => { if (o.name.includes("-aufloesen")) all.push(o); }); return all; };
+  const plain = await setup(t); await plain.come(); assert.equal(twins(plain.root).length, 0, "ohne Eintrag");
+  const dissolves = Object.fromEntries([GUEST, "player"].map((actor) => [actor, { actor, to: "staub", from: "oben" as const, sec: 4 }]));
+  const { gpu, stage, come, go, root } = await setup(t, new Map([...worlds].map(([id, w]) => [id, id === ROOM ? { ...w, dissolves } : w])));
+  assert.equal(twins(root).length, 0, "vor dem Raum");
+  await come(); stage.setActive(ROOM);
+  const spare = twins(root), room = stage.room(ROOM);
+  assert.ok(spare.length > 1 && spare.every((o) => !o.visible));
+  for (const o of spare) o.visible = true; await gpu.compile(); gpu.draw(); for (const o of spare) o.visible = false;
+  const at = async (level: number) => { for (const who of Object.keys(dissolves)) room.dissolves.force(who, level); stage.update(0, 0); await gpu.compile(); gpu.draw(); };
+  assert.deepEqual(await gpu.count(async () => { for (const level of [0.2, 0.7, 1, 0]) await at(level); }), NOTHING);
+  await at(0.5); assert.ok(spare.every((o) => o.visible));
+  stage.setActive(FIRST); go();
+  assert.equal(twins(root).length, 0, "nach dem Raum");
+  root.traverse((o) => { if ((o as Mesh).isMesh) assert.ok(o.layers.mask & 1 || o.userData.target !== undefined, `${o.name} bleibt verschwunden`); });
 });
