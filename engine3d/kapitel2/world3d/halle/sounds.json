@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "signals": {
+    "klang-abend": {
+      "when": { "flag": "zeit.s4w6" },
+      "drives": [
+        { "do": "sound", "sound": "abendwind" },
+        { "do": "sound", "sound": "tuerlampe-brennt" }
+      ]
+    },
+    "klang-nacht": {
+      "when": { "all": [{ "flag": "k2.w13.nacht" }, { "flag": "zeit.s4w13" }, { "not": { "flag": "zeit.s4w6" } }] },
+      "drives": [{ "do": "sound", "sound": "nachtwind" }]
+    },
+    "klang-hahn": {
+      "when": { "flag": "round.r06-runde.task.hahn" },
+      "drives": [{ "do": "sound", "sound": "hahn-tropft" }]
+    },
+    "klang-eimer": {
+      "when": { "flag": "round.r06-runde.task.eimer" },
+      "drives": [{ "do": "sound", "sound": "eimer-faellt" }]
+    },
+    "klang-mopp": {
+      "when": { "all": [{ "flag": "k2.r06.zusehen" }, { "not": { "flag": "k2.r06.tinte" } }] },
+      "drives": [{ "do": "sound", "sound": "mopp" }]
+    },
+    "klang-tuer": { "when": { "flag": "k2.r06.misslungen" }, "drives": [{ "do": "sound", "sound": "kellertuer-zu" }] },
+    "klang-flugblatt": {
+      "when": { "flag": "k2.gedicht.gelesen" },
+      "drives": [{ "do": "sound", "sound": "flugblatt" }]
+    }
+  },
+  "sounds": {
+    "hall": { "sound": "hall-halle", "gain": 0.3 },
+    "boden": {
+      "sound": "boden-stein",
+      "gain": 0.5
+    },
+    "raumton": { "sound": "raumton-saal", "gain": 0.5 },
+    "abendwind": { "sound": "fenster-abend", "gain": 0.25 },
+    "nachtwind": { "sound": "nacht-am-fenster", "node": "hotspot:hotspot-kellertuer", "gain": 0.5 },
+    "tuerlampe-brennt": { "sound": "lampe-brennt", "node": "hotspot:hotspot-kellertuer", "gain": 0.4 },
+    "hahn-tropft": {
+      "sound": "tropfen-eimer",
+      "node": "hotspot:hotspot-hahn",
+      "gain": 0.8,
+      "phase": "hahn-takt",
+      "at": [0.88]
+    },
+    "eimer-faellt": {
+      "sound": "metall-klopfen",
+      "node": "hotspot:hotspot-eimer",
+      "gain": 1
+    },
+    "mopp": {
+      "sound": "mopp-zug-lang",
+      "node": "hotspot:hotspot-statue",
+      "gain": 0.7
+    },
+    "kellertuer-zu": {
+      "sound": "tuer-zu",
+      "node": "hotspot:hotspot-kellertuer",
+      "gain": 0.7
+    },
+    "flugblatt": { "sound": "aushang-raschelt", "node": "hotspot:hotspot-flugblatt", "gain": 0.6 }
+  }
+}

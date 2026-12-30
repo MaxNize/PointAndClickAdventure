@@ -15,6 +15,7 @@
         { "do": "light", "light": "fleckschein", "ms": 1500, "offMs": 1500 },
         { "do": "light", "light": "fensterlicht", "ms": 1500, "offMs": 1500 },
         { "do": "light", "light": "scheibenlicht", "ms": 1500, "offMs": 1500 },
+        { "do": "light", "light": "postlicht", "ms": 1500, "offMs": 1500 },
         { "do": "light", "light": "saum-fenster", "ms": 1500, "offMs": 1500 }
       ]
     },
@@ -36,7 +37,8 @@
       "when": { "all": [{ "flag": "k2.w13.nacht" }, { "flag": "zeit.s4w13" }, { "not": { "flag": "zeit.s4w6" } }] },
       "drives": [
         { "do": "light", "light": "mond", "ms": 900, "offMs": 900 },
-        { "do": "light", "light": "saum-mond", "ms": 900, "offMs": 900 }
+        { "do": "light", "light": "saum-mond", "ms": 900, "offMs": 900 },
+        { "do": "light", "light": "mondgesicht", "ms": 900, "offMs": 900 }
       ]
     },
     "nacht-luft": {

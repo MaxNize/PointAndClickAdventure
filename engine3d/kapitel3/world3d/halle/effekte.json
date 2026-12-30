@@ -20,7 +20,26 @@
         ]
       }
     },
+    "klang-abend": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s6w4" },
+          { "not": { "flag": "k3.w4.nacht" } },
+          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }] } }
+        ]
+      }
+    },
+    "abend-flammen": {
+      "when": {
+        "all": [
+          { "flag": "zeit.s6w4" },
+          { "not": { "flag": "k3.w4.nacht" } },
+          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }] } }
+        ]
+      }
+    },
     "nacht": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } },
+    "klang-nacht": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } },
     "nacht-luft": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] } }
   },
   "signals": {

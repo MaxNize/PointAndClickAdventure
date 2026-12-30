@@ -15,7 +15,10 @@ Geschaltet wird in `licht.json`, die Bildstimmungen in `effekte.json`. Es gilt i
 - **Rollen statt Endfarben:** `look.palette` ist `vorlage`, jede Lampe hat eine Rolle, erst die [Farbwelt](vertrag/farbwelten.md) färbt. Ausgenommen ist nur eine der beiden Vorratslampen.
 - **Die Türlampe** am Abend besteht aus `tuerlampe` (mit Schatten) und `lampenschein` in Echtzeit, dazu `tuerhof` gebacken. Die beiden `leuchter` an den Pfeilern sind nur gebacken.
 - **Vorrat, in Kapitel 2 aus:** `sockellampe` und `schwellenglut`.
-- **`ruhe-links` und `ruhe-rechts`** sind immer an und halten Gewölbe und Ecken lesbar.
+- **`ruhe-links` und `ruhe-rechts`** sind immer an und halten Gewölbe und Ecken lesbar, `treppengang` hellt den Gang hinter dem Treppenbogen auf.
+- **`postlicht`** gibt es nur am Tag. Es hebt Posttisch und Bank gerade so weit an, dass man ihre Form sieht. Rechts bleibt es dunkel, sonst trägt der Lichtfleck an der Statue das Bild nicht mehr.
+- **Gesichter in der Nacht** hellt `mondgesicht` von vorn auf. Es trifft nur Figuren, die Kante von links hinten macht weiter `saum-mond`.
+- **`bloom` steht auf 0,14.** Mehr macht das Gold der Statue in der Sonne zu einer hellen Fläche ohne Zeichnung.
 
 ## Milchglas statt Aussicht
 
@@ -32,14 +35,23 @@ Das Treffen an der Statue ändert nur Licht, Belichtung und Kontrast, je in 900 
 | `hell-1` | an | an | `halle-mond` |
 | `hell-2`, `stumm` | an | an | `halle-lichter` |
 
-Diese Stimmungen tönen nicht, in einem Raum mit Farbwelt ist das verboten (`palette.mood-tint`). Die älteren Stimmungen mit Tönung bleiben in `stimmungen.json`, `halle-nacht` braucht die Rampe in Kapitel 3.
+`vertrauensschein` hat die Rolle `sonne`, nicht `nacht`: Vertrauen ist wärmer als der Mond. Die Stimmungen tönen nicht, in einem Raum mit Farbwelt ist das verboten (`palette.mood-tint`). `halle-nacht` tönt, sie gehört der Rampe in Kapitel 3.
 
-Kapitel 3 setzt `tag`, `abend`, `nacht` und `nacht-luft` unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale) neu, immer zusammen.
+## Kapitel 3
+
+Die Halle bekommt dort weder eigene Lampen noch gebackenes Licht. Kapitel 3 schaltet um, was Kapitel 2 mitbringt, `src/world/halleKapitel3.test.ts` prüft es:
+
+- **Unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale)** stehen `tag`, `abend`, `nacht` und `nacht-luft`, dazu `abend-flammen` und `klang-abend` mit der Bedingung von `abend` und `klang-nacht` mit der von `nacht`. Wer eines ändert, ändert alle.
+- **Unter `inheritedParts`** steht die Kellertür. Sie ist offen, wenn der Klicktext es sagt oder ein Mitschüler sie geöffnet hat, sonst zu. Den Spalt gibt es nicht mehr.
+
+## Klang
+
+`sounds.json` nutzt nur vorhandene Bausteine. Hall, Schritte und ein leiser Raumton laufen immer. Abends kommen Wind und Türlampe dazu, nachts der Nachtwind. Der Tropfen am Hahn läuft im Takt `hahn-takt` aus `dinge.json`, damit er mit dem Bild aufschlägt. Eimer, Mopp, Kellertür und Flugblatt klingen je einmal.
 
 ## Kellertür und Treppe
 
 - **Drei Stellungen der Kellertür** schaltet `moebel.json` über die Raumteile aus `room.json`: `halle-tuer-zu`, dazu im Spalt `halle-spalt` (dreht das geschlossene Blatt um 6 Grad und zeigt den Keil), und `halle-tuer-offen`. Ganz offen steht sie in Kapitel 2 nie. Das Blatt liegt vor dem Gewände auf: Säße es darin, verdeckte die Laibung aus der Kamera der Runde den Spalt.
-- **Der Gang hinter der Treppe** gehört zu `halle-treppe`, die Hülle hat dort nur ein Loch. Er wird nach oben dunkler gemalt, denn eine eigene Lampe hat er nicht.
+- **Der Gang hinter der Treppe** gehört zu `halle-treppe`, die Hülle hat dort nur ein Loch. Er wird nach oben dunkler gemalt, Licht bekommt er nur von `treppengang`.
 - `src/world/halleMoebel.test.ts` prüft beides an den gebauten Möbeln, dazu die freien Wege.
 
 ## Lampen, Posttisch, Bank und Vordergrund
@@ -52,6 +64,7 @@ Kapitel 3 setzt `tag`, `abend`, `nacht` und `nacht-luft` unter [`inheritedSignal
 ## Fallen
 
 - **Alle Stände der Sonne brauchen denselben Abstand zwischen `position` und `target`,** hier 12,5 m. `src/features/light/stands.ts` stellt jeden Stand in den Abstand des ersten. Sonst schneidet die Schattenkarte Schattenwerfer weg, und Licht läuft über den Boden. Das gilt für jeden Raum mit mehreren Ständen.
+- **Die Schattenkarte reicht von 1 bis 19 m vor der Sonne.** Steht die Sonne zu weit weg, scheint sie durch die hintere rechte Ecke, steht sie zu nah, durch die linke Wand auf den Boden. Der Spielraum beträgt nur rund 0,2 m, ein Test rechnet für jeden Stand nach. Wer einen Stand entlang des Strahls verschiebt, verschiebt `position` und `target` zusammen.
 - **Die Hülle ist nur 11 m tief,** denn die Schattenkarte der Sonne reicht nicht weiter. Weiter vorn läge ungeschattetes Licht auf dem Boden.
 - **Der Mond trifft die Statue, aber nicht den Platz rechts daneben.** Wer dort steht, bleibt im Schatten. Wer Mond, Fenster oder Statue verschiebt, prüft beides, der Test rechnet nach.
 - **`licht.json` und `base.json` zählen Zeichen für Zeichen zum gebackenen Licht.** Auch wer dort nur eine Schaltung ändert, muss neu backen.
