@@ -152,7 +152,7 @@ Mit einem Stand läuft kein `onEnter`, und die Eröffnung entsteht gar nicht ers
 
 ## Stände und Schichten
 
-Jedes Kapitel, das als [Schicht](schicht.md) läuft, ist ein eigenes Spiel mit eigenen Schlüsseln. Ein Stand aus einem Spiel darunter lädt in ihm nicht (`stand.other-game`), auch wenn dessen Räume dort alle vorkommen. Es beginnt stattdessen mit `start` aus seiner `schicht.json`. Umgekehrt ändert eine neue Schicht nichts an den Ständen der Spiele darunter.
+Jedes Kapitel, das als [Schicht](schicht.md) läuft, ist ein eigenes Spiel mit eigenen Schlüsseln. Ein Stand aus einem Spiel darunter lädt in ihm nicht (`stand.other-game`), auch wenn dessen Räume dort alle vorkommen. Es beginnt stattdessen mit `start` aus seiner `schicht.json`. Umgekehrt ändert eine neue Schicht nichts an den Ständen der Spiele darunter. Auch das durchgehende Spiel `gesamt` hat eigene Schlüssel und liest die Stände der Einzelspiele nicht ([Kapitelwechsel](kapitelwechsel.md)).
 
 ## Wenn Kapitel 1 ins Hauptspiel umzieht
 
