@@ -62,6 +62,6 @@ export default defineAsset({
     kit.ambient({ growth: 0.1 });
     const heap = new Heap(), frame = new Matrix4().makeTranslation(SHIFT, 0, 0).multiply(new Matrix4().makeRotationY(TURN));
     stairs(kit, heap, frame); pier(kit, heap, frame, 1, ARCH.spring, true); pier(kit, heap, frame, -1, TOP + 0.42, false); vault(kit, heap, frame); debris(kit, heap, frame);
-    return kit.group(kit.mesh(kit.uv(heap.done(), "wall"), "putz"), kit.hotspot("hotspot-zurueck", kit.place(kit.bevelBox(1.7, 2.4, 1.3, { bevel: 0 }), { at: [SHIFT, 1.2, 0], rotate: [0, (TURN * 180) / Math.PI, 0] })));
+    return kit.group(kit.part("heute-weg", kit.mesh(kit.uv(heap.done(), "wall"), "putz"), kit.hotspot("hotspot-zurueck", kit.place(kit.bevelBox(1.7, 2.4, 1.3, { bevel: 0 }), { at: [SHIFT, 1.2, 0], rotate: [0, (TURN * 180) / Math.PI, 0] }))));
   },
 });

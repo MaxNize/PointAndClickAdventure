@@ -1,6 +1,15 @@
 {
   "schemaVersion": 1,
-  "parts": { "stadt-1": { "drives": [{ "do": "show", "node": "part:stadt-1" }] } },
+  "parts": {
+    "stadt-1": { "drives": [{ "do": "show", "node": "part:stadt-1" }] },
+    "heute": {
+      "drives": [
+        { "do": "show", "node": "part:heute-bruestung" },
+        { "do": "show", "node": "part:heute-weg" },
+        { "do": "show", "node": "part:heute-kleines" }
+      ]
+    }
+  },
   "signals": {
     "licht-anfang": {
       "when": { "not": { "any": [{ "flag": "k3.platz.a" }, { "flag": "k3.platz.b" }] } },
@@ -18,6 +27,10 @@
         { "do": "mood", "mood": "platz-a", "ms": 12000 }
       ]
     },
-    "licht-b": { "when": { "flag": "k3.platz.b" }, "drives": [{ "do": "mood", "mood": "platz-b", "ms": 6000 }] }
+    "licht-b": { "when": { "flag": "k3.platz.b" }, "drives": [{ "do": "mood", "mood": "platz-b", "ms": 6000 }] },
+    "licht-heute": {
+      "when": { "not": { "flag": "k3.platz.frueher" } },
+      "drives": [{ "do": "light", "light": "sonne", "ms": 0, "offMs": 0 }]
+    }
   }
 }

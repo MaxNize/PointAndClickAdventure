@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { evalCondition, initialState } from "@engine/core/state/conditions.ts";
+import { createRuntime } from "@engine/core/runtime/runtime.ts";
 import type { Condition } from "@engine/core/schema/index.ts";
 import { Matrix4, PerspectiveCamera, Ray, Vector3, Box3 } from "three/webgpu";
 import { ROOT } from "../../tools/lib/alias.mjs";
@@ -133,5 +134,17 @@ test("FA-E-79: Bei den Schattenbildern am Abendplatz sind weder Figuren noch Sta
   for (const { position: [x, y, z], size: [w, h], camera: name } of looks) {
     assert.equal(name, "schattenbild");
     for (const sx of [-0.5, 0.5]) for (const sy of [-0.5, 0.5]) assert.ok(inside(new Vector3(x + sx * w, y + sy * h, z).project(camera)));
+  }
+});
+
+test("FA-E-86: Nach der Ankunft am Abendplatz ist die Erinnerung vorbei, auch wenn man sie überspringt", () => {
+  for (const jump of [false, true]) {
+    const rt = createRuntime(content, { room: "platz-abend", spawn: "start" }), past = () => rt.state.flags.has("k3.platz.frueher");
+    rt.start();
+    assert.ok(past(), "beginnt mit der Erinnerung");
+    if (jump) for (let i = 0; i < 20 && rt.busy; i++) assert.ok(rt.dispatch({ type: "skip" }).ok);
+    else for (let t = 0; t < 60_000 && rt.busy; t += 100) rt.tick(100);
+    assert.equal(rt.busy, false);
+    assert.equal(past(), false, jump ? "übersprungen" : "zu Ende gesehen");
   }
 });

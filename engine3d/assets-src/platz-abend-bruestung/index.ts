@@ -54,6 +54,6 @@ export default defineAsset({
     kit.ambient({ growth: 0.15 });
     const heap = new Heap();
     wall(kit, heap); fallen(kit, heap);
-    return kit.group(kit.mesh(kit.uv(heap.done(), "wall"), "putz"), kit.hotspot("hotspot-bruestung", kit.place(kit.bevelBox(4, 0.86, 0.62, { bevel: 0 }), { at: [0, 0.43, 0] })));
+    return kit.group(kit.part("heute-bruestung", kit.mesh(kit.uv(heap.done(), "wall"), "putz"), kit.hotspot("hotspot-bruestung", kit.place(kit.bevelBox(4, 0.86, 0.62, { bevel: 0 }), { at: [0, 0.43, 0] }))));
   },
 });
