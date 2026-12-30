@@ -35,6 +35,10 @@
       ]
     }
   ],
+  "parts": {
+    "gruen": { "visibleIf": { "flag": "kapitel2.begonnen" } },
+    "gruen-licht": { "visibleIf": { "flag": "k2.w19.tor-offen" } }
+  },
   "inheritedParts": {
     "tor-offen": { "visibleIf": { "flag": "k2.w19.tor-offen" } },
     "tor-zu": { "visibleIf": { "not": { "flag": "k2.w19.tor-offen" } } },
