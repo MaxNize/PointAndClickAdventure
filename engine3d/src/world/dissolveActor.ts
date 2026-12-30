@@ -12,14 +12,12 @@ import { actorState } from "./clips.ts";
 import { dissolveParts, eachCorner, limbOf, restOf, type DissolvePart } from "./dissolveParts.ts";
 import type { DissolveDef, DissolveStuff } from "./dissolveSchema.ts";
 import type { DustBody, Shown } from "./dissolves.ts";
-import { SHADE_SOOT, SHADE_TWIN } from "./figureShade.ts";
+import { isExtra, nameOf } from "./figureNames.ts";
+import { castsOf } from "./figureShade.ts";
 import type { Stage } from "./stageTypes.ts";
 
 const NOWHERE = new Layers();
 NOWHERE.mask = 0;
-/** Netze zum Vorwärmen und Ruß (figureSnow.ts, figureShade.ts) lösen sich nicht mit auf. Wer eine solche Fassung trägt, heißt am Material so. */
-const EXTRA = ["-schnee", SHADE_TWIN, SHADE_SOOT];
-const nameOf = ({ material }: Mesh): string => { const { name } = material as Material, end = EXTRA.find((e) => name.endsWith(e)); return end && !isMaterialName(name) ? name.slice(0, -end.length) : name; };
 
 export type Surfaces = { /** Fassung zum Auflösen */ material(name: MaterialName): Material; /** Hängt neue Netze an ihre Lichter */ prepare(mesh: Mesh): void };
 export type ActorWear = { /** Woraus Staub wird. Fehlt ohne Effekt. */ readonly body?: DustBody; show(now: Shown): void; /** Wieder die Netze der Figur, bis zum nächsten `show` */ rest(): void; undo(): void };
@@ -38,8 +36,8 @@ function bindsIn(root: Object3D): Map<Object3D, Matrix4> {
 /** Angaben, die sich zur Laufzeit ändern (Glut, Bekanntschaft), liest der Zwilling am Netz mit. Eigen sind nur Nummer und Stand der Auflösung. */
 const readingFrom = (mesh: Object3D): Record<string, unknown> => Object.create(mesh.userData) as Record<string, unknown>;
 function twinOf(mesh: Mesh, material: Material): Mesh {
-  const { geometry, castShadow, receiveShadow, frustumCulled, renderOrder } = mesh, skin = mesh as SkinnedMesh, twin = skin.isSkinnedMesh ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
-  Object.assign(twin, { name: `${mesh.name}-aufloesen`, visible: false, castShadow, receiveShadow, frustumCulled, renderOrder });
+  const { geometry, receiveShadow, frustumCulled, renderOrder } = mesh, skin = mesh as SkinnedMesh, twin = skin.isSkinnedMesh ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
+  Object.assign(twin, { name: `${mesh.name}-aufloesen`, visible: false, castShadow: castsOf(mesh), receiveShadow, frustumCulled, renderOrder });
   if (skin.isSkinnedMesh) { (twin as SkinnedMesh).bind(skin.skeleton, skin.bindMatrix); Object.assign(twin, { boundingBox: skin.boundingBox, boundingSphere: skin.boundingSphere }); }
   if (mesh.morphTargetInfluences) Object.assign(twin, { morphTargetInfluences: mesh.morphTargetInfluences, morphTargetDictionary: mesh.morphTargetDictionary });
   mesh.add(twin);
@@ -73,12 +71,12 @@ function stiffIn(root: Object3D, mesh: Mesh, run: DissolveRun): Stiff {
   return { mesh, until: levelAt(run, wayOf(run, middle.divideScalar(Math.max(1, count)))) };
 }
 
-/** Netze der Figur, auch ausgeblendete: Ihr Aussehen kann mitten im Lauf wechseln. Klickkörper zeichnet niemand. */
+/** Netze der Figur, auch ausgeblendete: Ihr Aussehen kann mitten im Lauf wechseln. Klickkörper zeichnet niemand, Zwillinge und Ruß lösen sich nicht mit auf. */
 function meshesOf(root: Object3D): { own: Mesh[]; other: Mesh[] } {
   const own: Mesh[] = [], other: Mesh[] = [];
   root.traverse((o) => {
     const mesh = o as Mesh;
-    if (!mesh.isMesh || mesh.userData.target !== undefined || EXTRA.some((e) => mesh.name.endsWith(e))) return;
+    if (!mesh.isMesh || mesh.userData.target !== undefined || isExtra(mesh)) return;
     (!Array.isArray(mesh.material) && mesh.userData.liquid === undefined && isMaterialName(nameOf(mesh)) ? own : other).push(mesh);
   });
   return { own, other };

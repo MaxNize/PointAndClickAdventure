@@ -20,7 +20,7 @@ function conditions({ room: { signals, actors, floor, cameras, sounds, shades },
   const wet = floor?.wet ? [{ when: floor.wet.when, path: "floor.wet.when", entry: "floor" }] : [];
   const near = Object.entries(cameras).flatMap(([name, c]) => (c.near ? [{ when: c.near.when, path: `cameras.${name}.near.when`, entry: `cameras.${name}` }] : []));
   const texts = Object.entries(sounds).flatMap(([name, { caption }]) => (caption?.when ? [{ when: caption.when, path: `sounds.${name}.caption.when`, entry: `sounds.${name}` }] : []));
-  const hides = Object.entries(shades).flatMap(([name, s]) => (["if", "fear"] as const).flatMap((k) => (s[k] ? [{ when: s[k], path: `shades.${name}.${k}`, entry: `shades.${name}` }] : [])));
+  const hides = Object.entries(shades).flatMap(([name, s]) => (["when", "fear"] as const).flatMap((k) => (s[k] ? [{ when: s[k], path: `shades.${name}.${k}`, entry: `shades.${name}` }] : [])));
   return [...Object.entries(signals).flatMap(([name, { when }]) => signalPlaces(origins, name, when, base).map((place) => ({ ...place, entry: "" }))), ...clips, ...wet, ...near, ...texts, ...hides];
 }
 

@@ -7,7 +7,7 @@ import { strict } from "./strict.ts";
 
 export const shade = strict({
   /** Figur aus room.json oder `player` */ actor: id,
-  /** Solange das gilt, ist sie verborgen */ if: condition,
-  /** Gilt das in dem Bild, in dem `if` wegfällt, endet es aus Angst, sonst durch Licht */ fear: condition.optional(),
+  /** Solange das gilt, ist sie verborgen */ when: condition,
+  /** Gilt das in dem Bild, in dem `when` wegfällt, endet es aus Angst, sonst durch Licht */ fear: condition.optional(),
 });
 export type ShadeDef = z.infer<typeof shade>;

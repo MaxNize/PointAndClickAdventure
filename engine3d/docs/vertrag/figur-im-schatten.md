@@ -9,16 +9,16 @@ Sie stehen in `world3d/<raum>/effekte.json`, nirgends sonst (`room3d.effects-onl
 ```json fragment
 { "schemaVersion": 1,
   "shades": {
-    "schatten-1": { "actor": "player", "if": { "flag": "test.schatten" } },
-    "schatten-2": { "actor": "testfigur", "if": { "flag": "test.schatten" }, "fear": { "flag": "test.angst" } }
+    "schatten-1": { "actor": "player", "when": { "flag": "test.schatten" } },
+    "schatten-2": { "actor": "testfigur", "when": { "flag": "test.schatten" }, "fear": { "flag": "test.angst" } }
   } }
 ```
 
 | Feld | Regel |
 |---|---|
 | `actor` | Figur aus `room.json` oder `player` |
-| `if` | [Bedingung](../../../docs/architektur/asset-vertrag/raum.md). Solange sie gilt, ist die Figur verborgen |
-| `fear` | Bedingung, freiwillig. Gilt sie in dem Bild, in dem `if` wegfällt, endet es aus Angst, sonst durch Licht |
+| `when` | [Bedingung](../../../docs/architektur/asset-vertrag/raum.md). Solange sie gilt, ist die Figur verborgen |
+| `fear` | Bedingung, freiwillig. Gilt sie in dem Bild, in dem `when` wegfällt, endet es aus Angst, sonst durch Licht |
 
 Dauer, Deckung und Farbe sind fest, es gibt genau einen Look.
 
@@ -26,7 +26,8 @@ Dauer, Deckung und Farbe sind fest, es gibt genau einen Look.
 
 - **Beginn:** Die Tusche läuft in 1,5 s von den Händen über die Figur. **Ende durch Licht:** Sie weicht in 0,9 s weich vom Kopf nach unten. **Ende aus Angst:** Sie bricht in 2,4 s in Schollen, und bis zu 90 kleine Splitter fallen von der Figur. Sie bleiben einige Sekunden am Boden liegen und vergehen. Endet es vor dem vollen Auftragen, läuft das Ende über den Stand von da.
 - **Laden, Rückkehr, Überspringen:** Im nächsten Bild steht der Endzustand, nichts läuft nach, kein Splitter liegt.
-- **Raumwechsel:** Ein Eintrag gilt nur in seinem Raum. Durch eine Tür ist die Spielfigur sofort wieder normal, ohne Tür endet es durch Licht. Kommt sie zurück und `if` gilt noch, ist sie sofort verborgen.
+- **Raumwechsel:** Ein Eintrag gilt nur in seinem Raum. Fährt der Blick mit durch die Tür, endet es im nächsten Raum durch Licht. Bei Blende oder Schnitt (`passage`) ist die Spielfigur sofort wieder normal. Kommt sie zurück und `when` gilt noch, ist sie sofort verborgen.
+- **Auflösen:** Beginnt es, während das Ende noch läuft, sind Tusche und Ruß sofort weg. Wer das nicht sehen soll, löst sie frühestens 2,4 s später auf.
 - **Gespräche:** Sprechblase, Klick und Blick bleiben, wie sie sind.
 - **Schatten am Boden:** Er fehlt, solange mehr als die Hälfte gedeckt ist.
 - **„Bewegung verringern“:** Die Figur blendet in 1 s um, nichts läuft über sie, und es fallen keine Splitter.
@@ -39,7 +40,7 @@ Dauer, Deckung und Farbe sind fest, es gibt genau einen Look.
 | Die Figur steht in diesem Raum | `shade.target-missing` |
 | Zwei Einträge für dieselbe Figur gelten nie zugleich, ein Eintrag und ihr [Auflösen](aufloesung.md) auch nicht | `shade.conflict` |
 | Im Raum bleibt kein Schnee auf Figuren liegen (`figures`, siehe [Effekte](effekte.md)) | `shade.conflict` |
-| `if` und `fear` fragen nicht nach einer laufenden Sequenz (`szene.<id>`) | `room3d.invalid` |
+| `when` und `fear` fragen nicht nach einer laufenden Sequenz (`szene.<id>`) | `room3d.invalid` |
 | Jedes Flag darin setzt der Inhalt irgendwo | `room3d.flag-never` |
 
 Die Prüfung probiert dafür alle Belegungen durch, bei zusammen mehr als 12 Flags und Gegenständen meldet sie `shade.conflict`.

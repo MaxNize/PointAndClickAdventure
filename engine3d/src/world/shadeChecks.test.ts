@@ -10,7 +10,7 @@ import { worlds } from "./testWorld.ts";
 const FILE = "world3d/foyer/effekte.json", base = { schemaVersion: 1, id: "foyer", frame: worlds.get("foyer")!.frame, assets: [{ id: "putto" }] };
 const compose = (fragment: object, file = FILE) => composeRooms({ "world3d/foyer/base.json": base, [file]: { schemaVersion: 1, ...fragment } });
 const DEF = { characters: [{ character: "testfigur", x: 600, y: 1000 }] } as unknown as Pick<Room, "characters">;
-const DARK = { flag: "test.schatten" }, NOT = { not: DARK }, PLAYER = { actor: "player", if: DARK };
+const DARK = { flag: "test.schatten" }, NOT = { not: DARK }, PLAYER = { actor: "player", when: DARK };
 /** `code path` je Fund */
 const find = (fragment: object) => {
   const { rooms, issues } = compose(fragment);
@@ -20,10 +20,10 @@ const find = (fragment: object) => {
 const dissolves = (when: object, actor = "player") => ({ dissolves: { weg: { actor, to: "staub", from: "oben", sec: 4 } }, signals: { weg: { when, drives: [{ do: "dissolve", dissolve: "weg" }] } } });
 const snow = (figures?: number) => ({ emitters: { schnee: { effect: "snow", node: "anchor:putto", rate: 1, top: 3, area: [[0, 0], [100, 100]], ...(figures && { figures }) } } });
 
-test("FA-E-96: `actor` und `if` sind Pflicht, `fear` ist frei, Unbekanntes wird abgelehnt", () => {
+test("FA-E-96: `actor` und `when` sind Pflicht, `fear` ist frei, Unbekanntes wird abgelehnt", () => {
   const ok = (v: object) => shade.safeParse(v).success;
   assert.deepEqual([PLAYER, { ...PLAYER, fear: NOT }].map(ok), [true, true]);
-  assert.deepEqual([{ actor: "player" }, { if: DARK }, { ...PLAYER, sec: 2 }, { ...PLAYER, fear: true }].map(ok), [false, false, false, false]);
+  assert.deepEqual([{ actor: "player" }, { when: DARK }, { ...PLAYER, sec: 2 }, { ...PLAYER, fear: true }].map(ok), [false, false, false, false]);
 });
 
 test("FA-E-96: Einträge stehen nur in effekte.json, andere Raumdateien ohne sie bleiben ohne Fund", () => {
@@ -38,8 +38,8 @@ test("FA-E-96: Spielfigur und Figur des Raums ohne Fund, eine fremde Figur ist e
 });
 
 test("FA-E-96: Zwei Einträge für dieselbe Figur gelten nie zugleich", () => {
-  assert.deepEqual(find({ shades: { eins: PLAYER, zwei: { ...PLAYER, if: { flag: "test.zwei" } } } }), ["shade.conflict shades.zwei"]);
-  assert.deepEqual(find({ shades: { eins: PLAYER, zwei: { ...PLAYER, if: { all: [{ flag: "test.zwei" }, NOT] } } } }), []);
+  assert.deepEqual(find({ shades: { eins: PLAYER, zwei: { ...PLAYER, when: { flag: "test.zwei" } } } }), ["shade.conflict shades.zwei"]);
+  assert.deepEqual(find({ shades: { eins: PLAYER, zwei: { ...PLAYER, when: { all: [{ flag: "test.zwei" }, NOT] } } } }), []);
 });
 
 test("FA-E-96: Auflösen derselben Figur nur, wenn beides nie zugleich gilt", () => {
@@ -54,6 +54,6 @@ test("FA-E-96: Kein Eintrag, wo Schnee auf Figuren liegen bleibt. Fällt er nur,
   assert.deepEqual([find({ shades: { eins: PLAYER }, ...snow(0.5) }), find({ shades: { eins: PLAYER }, ...snow() })], [["shade.conflict shades.eins"], []]);
 });
 
-test("FA-E-96: `if` und `fear` fragen nie nach einer laufenden Sequenz oder ihrer Marke", () => {
-  assert.deepEqual(find({ shades: { eins: { actor: "player", if: { all: [DARK, { flag: "szene.probe" }] }, fear: { not: { flag: "szene.probe.riss" } } } } }), ["room3d.invalid shades.eins.if", "room3d.invalid shades.eins.fear"]);
+test("FA-E-96: `when` und `fear` fragen nie nach einer laufenden Sequenz oder ihrer Marke", () => {
+  assert.deepEqual(find({ shades: { eins: { actor: "player", when: { all: [DARK, { flag: "szene.probe" }] }, fear: { not: { flag: "szene.probe.riss" } } } } }), ["room3d.invalid shades.eins.when", "room3d.invalid shades.eins.fear"]);
 });
