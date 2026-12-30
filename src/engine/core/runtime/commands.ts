@@ -88,6 +88,8 @@ export type CommandContext = {
   /** Hinlaufen, dann handeln (FA-E-06). */
   approach: Approach;
   runEffects(effects: readonly Effect[]): void;
+  /** Die Spielfigur bleibt stehen (`interact` aus der Ferne, FA-E-89). */
+  halt(): void;
   /** Speicherplatz für `save` (FA-E-21) und `load` (NF-V-03) */
   saveStore: SaveStore;
   /** Für `load`: meldet die übernommenen Wechsel (NF-V-03), für `craft`: `crafted` (FA-G-01) */
