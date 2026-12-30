@@ -1,7 +1,7 @@
 // Die Dinge, die Kapitel 2 auf den Platz, in den Lehrsaal und ins Professorenzimmer stellt: Jedes hat ein Modell und einen Klickkörper in der
 // Größe seines Graukastens. Die Betenden am Platz tragen denselben Mantel.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { type BufferAttribute, Matrix4, type Mesh, type Object3D, Quaternion, Vector3 } from "three";
 import type { AssetDef } from "../../assets-src/kit/index.ts";
@@ -13,9 +13,11 @@ import { loadGame } from "./loadGame.ts";
 
 const { worlds } = loadGame(GAMES.kapitel2), source = (id: string) => new URL(`../../assets-src/${id}/index.ts`, import.meta.url);
 /** Raum und Zahl der Dinge, die Kapitel 2 dort hinzustellt */
-const ROOMS: Readonly<Record<string, number>> = { platz: 11 };
-/** Nur Beigaben hängen ihre Graukästen an Raumteile. */
-const thingsOf = (room: string) => worlds.get(room)!.assets.filter(({ grey }) => grey?.some(({ part }) => part !== undefined));
+const ROOMS: Readonly<Record<string, number>> = { platz: 11, lehrsaal: 8, professorenzimmer: 1 };
+const thingsOf = (room: string) => {
+  const added = JSON.parse(readFileSync(new URL(`../../kapitel2/world3d/${room}/beigabe.json`, import.meta.url), "utf8")) as { assets: { id: string }[] };
+  return added.assets.map(({ id }) => worlds.get(room)!.assets.find((asset) => asset.id === id)!);
+};
 const load = async (id: string) => ((await import(source(id).href)) as { default: AssetDef }).default;
 
 for (const [room, many] of Object.entries(ROOMS)) {
