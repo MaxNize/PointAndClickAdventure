@@ -20,7 +20,124 @@
   ],
   "parts": {
     "keller-nische": { "visibleIf": { "flag": "k2.r07.umkehr" } },
-    "keller-tuer": { "visibleIf": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] } }
+    "keller-tuer": { "visibleIf": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] } },
+    "blende-links": { "visibleIf": { "not": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] } } },
+    "blende-rechts": { "visibleIf": { "not": { "flag": "k2.r07.umkehr" } } },
+    "gang-links-a": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-3" },
+            { "flag": "k2.r07.kreuzung-4" },
+            { "flag": "k2.r07.horcht" }
+          ]
+        }
+      }
+    },
+    "gang-links-b": { "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.kreuzung-4" }] } },
+    "gang-links-c": { "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.horcht" }] } },
+    "gang-mitte-a": {
+      "visibleIf": {
+        "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.umkehr" }, { "flag": "k2.r07.horcht" }]
+      }
+    },
+    "gang-mitte-b": {
+      "visibleIf": {
+        "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }]
+      }
+    },
+    "gang-mitte-c": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-3" },
+            { "flag": "k2.r07.umkehr" },
+            { "flag": "k2.r07.horcht" },
+            { "flag": "k2.r07.tuer" },
+            { "flag": "k2.r07.geloest" }
+          ]
+        }
+      }
+    },
+    "gang-rechts-a": { "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.kreuzung-4" }] } },
+    "gang-rechts-b": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-3" },
+            { "flag": "k2.r07.kreuzung-4" },
+            { "flag": "k2.r07.tuer" },
+            { "flag": "k2.r07.geloest" }
+          ]
+        }
+      }
+    },
+    "gang-rechts-c": {
+      "visibleIf": {
+        "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }]
+      }
+    },
+    "einbau-l1": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-3" },
+            { "flag": "k2.r07.umkehr" },
+            { "flag": "k2.r07.kreuzung-4" },
+            { "flag": "k2.r07.horcht" },
+            { "flag": "k2.r07.tuer" },
+            { "flag": "k2.r07.geloest" }
+          ]
+        }
+      }
+    },
+    "einbau-l2": { "visibleIf": { "flag": "k2.r07.kreuzung-3" } },
+    "einbau-l3": { "visibleIf": { "flag": "k2.r07.kreuzung-4" } },
+    "einbau-l4": { "visibleIf": { "flag": "k2.r07.umkehr" } },
+    "einbau-r1": { "visibleIf": { "flag": "k2.r07.kreuzung-2" } },
+    "einbau-r2": { "visibleIf": { "flag": "k2.r07.kreuzung-4" } },
+    "einbau-r3": { "visibleIf": { "all": [{ "flag": "k2.r07.geloest" }, { "not": { "flag": "k2.r07.geloest" } }] } },
+    "einbau-r4": { "visibleIf": { "flag": "k2.r07.kreuzung-3" } },
+    "vorn-1": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-3" },
+            { "flag": "k2.r07.umkehr" },
+            { "flag": "k2.r07.kreuzung-4" },
+            { "flag": "k2.r07.horcht" },
+            { "flag": "k2.r07.tuer" },
+            { "flag": "k2.r07.geloest" }
+          ]
+        }
+      }
+    },
+    "vorn-2": { "visibleIf": { "flag": "k2.r07.kreuzung-2" } },
+    "vorn-3": { "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.kreuzung-4" }] } },
+    "eimer-seite": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-3" },
+            { "flag": "k2.r07.umkehr" },
+            { "flag": "k2.r07.tuer" },
+            { "flag": "k2.r07.geloest" }
+          ]
+        }
+      }
+    },
+    "eimer-vorn": {
+      "visibleIf": {
+        "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.horcht" }, { "flag": "k2.r07.geloest" }]
+      }
+    },
+    "eimer-nah": { "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.horcht" }] } }
   },
   "hotspots": {
     "hotspot-muendung-links": {
@@ -358,6 +475,17 @@
       }
     },
     "hotspot-eimer-seite": {
+      "visibleIf": {
+        "not": {
+          "any": [
+            { "flag": "k2.r07.kreuzung-2" },
+            { "flag": "k2.r07.kreuzung-3" },
+            { "flag": "k2.r07.umkehr" },
+            { "flag": "k2.r07.tuer" },
+            { "flag": "k2.r07.geloest" }
+          ]
+        }
+      },
       "name": "Eimer im Seitengang",
       "walkTo": { "x": 560, "y": 900 },
       "facing": "back",
@@ -374,6 +502,9 @@
       }
     },
     "hotspot-eimer-vorn": {
+      "visibleIf": {
+        "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.horcht" }, { "flag": "k2.r07.geloest" }]
+      },
       "name": "Eimer weiter hinten",
       "walkTo": { "x": 900, "y": 900 },
       "facing": "back",
@@ -390,6 +521,7 @@
       }
     },
     "hotspot-eimer-nah": {
+      "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.horcht" }] },
       "name": "Eimer neben uns",
       "walkTo": { "x": 800, "y": 1180 },
       "facing": "back",

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "cameras": {
+    "k-1": {
+      "position": [4.5, 1.5, 11.5],
+      "target": [4.5, 1.3, 0],
+      "fov": 36,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.kreuzung-1" },
+            {
+              "not": {
+                "any": [
+                  { "flag": "k2.r07.kreuzung-2" },
+                  { "flag": "k2.r07.kreuzung-3" },
+                  { "flag": "k2.r07.umkehr" },
+                  { "flag": "k2.r07.kreuzung-4" },
+                  { "flag": "k2.r07.horcht" },
+                  { "flag": "k2.r07.tuer" },
+                  { "flag": "k2.r07.geloest" }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "k-2": {
+      "position": [2.7, 2.35, 10.1],
+      "target": [5, 0.9, 0],
+      "fov": 40,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.kreuzung-2" },
+            {
+              "not": {
+                "any": [
+                  { "flag": "k2.r07.kreuzung-3" },
+                  { "flag": "k2.r07.umkehr" },
+                  { "flag": "k2.r07.kreuzung-4" },
+                  { "flag": "k2.r07.horcht" },
+                  { "flag": "k2.r07.tuer" },
+                  { "flag": "k2.r07.geloest" }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "k-3": {
+      "position": [6.6, 0.8, 10.6],
+      "target": [4.1, 1.45, 0],
+      "fov": 40,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.kreuzung-3" },
+            {
+              "not": {
+                "any": [
+                  { "flag": "k2.r07.umkehr" },
+                  { "flag": "k2.r07.kreuzung-4" },
+                  { "flag": "k2.r07.horcht" },
+                  { "flag": "k2.r07.tuer" },
+                  { "flag": "k2.r07.geloest" }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "k-nische": {
+      "position": [3.6, 1.4, 11],
+      "target": [5.4, 1.1, 3],
+      "fov": 43,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.umkehr" },
+            {
+              "not": {
+                "any": [
+                  { "flag": "k2.r07.kreuzung-4" },
+                  { "flag": "k2.r07.horcht" },
+                  { "flag": "k2.r07.tuer" },
+                  { "flag": "k2.r07.geloest" }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "k-4": {
+      "position": [4.5, 2.5, 9.8],
+      "target": [4.5, 0.8, 0],
+      "fov": 44,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.kreuzung-4" },
+            {
+              "not": { "any": [{ "flag": "k2.r07.horcht" }, { "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] }
+            }
+          ]
+        }
+      }
+    },
+    "k-horcht": {
+      "position": [2.8, 1.9, 11],
+      "target": [4.8, 0.9, 1],
+      "fov": 38,
+      "near": {
+        "when": {
+          "all": [
+            { "flag": "k2.r07.horcht" },
+            { "not": { "any": [{ "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] } }
+          ]
+        }
+      }
+    },
+    "k-tuer": {
+      "position": [4.9, 1.5, 11],
+      "target": [2.7, 1.2, 3],
+      "fov": 40,
+      "near": { "when": { "all": [{ "flag": "k2.r07.tuer" }, { "not": { "flag": "k2.r07.geloest" } }] } }
+    }
+  }
+}

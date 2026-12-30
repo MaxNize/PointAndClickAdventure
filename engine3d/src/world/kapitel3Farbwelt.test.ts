@@ -17,8 +17,8 @@ const begun = (...chapters: number[]) => chapters.map((n) => `kapitel${n}.begonn
 /** Diesen Raum gibt es nur in Kapitel 3. Was dort gemalt ist, steht schon in den Tönen von Rubedo (`assets-src/platz-abend-himmel/tones.ts`). */
 const ONLY_HERE = "platz-abend";
 /** Räume ohne gemalte Aussicht. Versteck und Labor haben kein Fenster, der Ausgang keines nach draußen, die Halle Milchglas.
- * Die Aussicht im Büro ist gebaut und färbt sich über ihre Lampen. */
-const UNPAINTED = ["druckerei", "kellerraum", "buero", "rampe", "halle"];
+ * Die Aussicht im Büro ist gebaut und färbt sich über ihre Lampen. Der Kellerflügel hat nur den Schacht, durch den der Mond fällt. */
+const UNPAINTED = ["druckerei", "kellerraum", "buero", "rampe", "halle", "kellerfluegel"];
 const times = (a: Rgb, b: Rgb) => a.map((v, i) => v * b[i]!) as unknown as Rgb;
 
 test("FA-E-55: In Kapitel 3 gilt überall Rubedo, auch mit den Zeitflags, die von früher übrig sind, in den Kapiteln davor nie", () => {
