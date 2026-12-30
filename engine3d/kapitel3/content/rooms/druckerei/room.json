@@ -71,7 +71,7 @@
     },
     "hotspot-brief": {
       "name": "Brief unter der Tür",
-      "walkTo": { "x": 320, "y": 600 },
+      "walkTo": { "x": 260, "y": 760 },
       "facing": "left",
       "visibleIf": { "all": [{ "flag": "zeit.s6w4" }, { "flag": "k3.w4.bericht" }] },
       "verbs": {

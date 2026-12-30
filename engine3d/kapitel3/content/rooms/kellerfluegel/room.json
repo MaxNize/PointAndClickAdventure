@@ -226,20 +226,62 @@
     },
     "hotspot-eimer-seite": {
       "verbs": {
-        "look": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }],
-        "use": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ]
       }
     },
     "hotspot-eimer-vorn": {
       "verbs": {
-        "look": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }],
-        "use": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ]
       }
     },
     "hotspot-eimer-nah": {
       "verbs": {
-        "look": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }],
-        "use": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ],
+        "use": [
+          {
+            "type": "if",
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+            "else": [{ "type": "say", "text": "Lauter Eimer. Keiner mehr, der sie zählt." }]
+          }
+        ]
       }
     },
     "hotspot-nische": {
