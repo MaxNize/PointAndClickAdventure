@@ -16,6 +16,7 @@
     "halle-hahn-tropft": { "drives": [{ "do": "show", "node": "part:halle-hahn-tropft" }, { "do": "motion", "motion": "hahn-tropfen-fall" }] },
     "halle-eimer-steht": { "drives": [{ "do": "show", "node": "part:halle-eimer-steht" }] },
     "halle-eimer-liegt": { "drives": [{ "do": "show", "node": "part:halle-eimer-liegt" }] },
+    "halle-blumen": { "drives": [{ "do": "show", "node": "part:halle-blumen" }] },
     "halle-tinte": { "drives": [{ "do": "show", "node": "part:halle-tinte" }] }
   }
 }
