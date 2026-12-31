@@ -51,6 +51,15 @@
       ],
       "back": 0
     },
+    "r09-splitter": {
+      "on": "cutscene",
+      "marks": { "geht": { "when": { "says": "fides-stannum-neuer-freund" } } },
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [6.95, 1.5, 4.2], "target": [7.95, 1.02, 1.35], "fov": 31 }] },
+        { "mark": "geht", "after": 1.6, "how": "schnitt", "path": "standard" }
+      ],
+      "back": 0
+    },
     "s4w1-gutta": {
       "on": "cutscene",
       "marks": {
