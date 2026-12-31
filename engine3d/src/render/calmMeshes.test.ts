@@ -71,6 +71,14 @@ test("FA-E-33: Ändert sich ein gemeinsamer Wert, während ein Netz nicht im Bil
   s.settle();
 });
 
+test("FA-E-33: Übersetzt die Engine ein ruhendes Netz mit einem Wert, der danach zurückspringt, behält es nicht den Zwischenwert", async () => {
+  const s = await setup(), last = s.meshes[2]!;
+  s.settle();
+  last.userData.glow = 0; await s.compile(); delete last.userData.glow;
+  assert.equal(s.draw(), 0, "Übersetzt wurden alle drei, also rechnen alle voll");
+  s.settle();
+});
+
 test("FA-E-33: Hält ein Netz an, steht danach die jetzige Lage auch als vorige im Bewegungsvektor", async () => {
   const s = await setup(), at = (velocity as unknown as { previousModelWorldMatrix: { value: { elements: number[] } } }).previousModelWorldMatrix;
   s.settle(); s.meshes[2]!.position.x = 3; s.draw();

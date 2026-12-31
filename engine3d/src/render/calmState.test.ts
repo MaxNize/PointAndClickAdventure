@@ -5,7 +5,7 @@ import { CalmState, Noted } from "./calmState.ts";
 
 const see = (n: Noted, ...values: unknown[]) => { n.start(); for (const v of values) n.value(v); return n.end(); };
 
-test("FA-E-33: Vergleicht die Engine Werte eines Netzes, zählt bei Vektor, Farbe und Matrix der Inhalt, bei Texturen Verweis und Fassung", () => {
+test("FA-E-33: Vergleicht die Engine Werte eines Netzes, zählt bei Vektor, Farbe und Matrix der Inhalt, bei Texturen Nummer und Fassung", () => {
   const n = new Noted(), v = new Vector4(1, 2, 3, 4), c = new Color(0.1, 0.2, 0.3), m = new Matrix4(), t = new Texture();
   assert.equal(see(n, v, c, m, t, 1), true, "der erste Vergleich gilt als Änderung");
   assert.equal(see(n, v.clone(), c.clone(), m.clone(), t, 1), false);

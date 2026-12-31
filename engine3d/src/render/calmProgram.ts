@@ -1,7 +1,7 @@
 // Ein Programm von three mit dem Stand der Werte, die sich seine Netze teilen. Grundlage für calmMeshes.ts.
 import type { Material, Texture } from "three/webgpu";
 import { nameOf, ownBindings, readBuild, type AnyNode, type Build } from "./calmReads.ts";
-import { Noted } from "./calmState.ts";
+import { idOf, Noted } from "./calmState.ts";
 
 /** `Textures` von three. Der Eintrag wechselt, wenn eine Textur freigegeben und neu angelegt wird. */
 export type TextureStore = { has(texture: Texture): boolean; get(texture: Texture): object };
@@ -16,7 +16,8 @@ export class CalmProgram {
   because = "";
   /** Durchgang, in dem das erste Netz schon voll gerechnet hat */
   renderId = -1;
-  context: unknown;
+  /** Nummer dieses Durchgangs (`idOf`) */
+  context = -1;
   private sampled = -1;
   private readonly properties: readonly string[];
   private readonly values: readonly AnyNode[];
@@ -39,7 +40,7 @@ export class CalmProgram {
     let same = true;
     const blame = (node: AnyNode) => { if (same && n.differs) { same = false; this.because = nameOf(node); } };
     for (const node of this.values) { n.value(node.value); blame(node); }
-    for (const node of this.textures) { const value = node.value as Texture; n.value(value); n.put(store.has(value) ? store.get(value) : undefined); blame(node); }
+    for (const node of this.textures) { const value = node.value as Texture; n.value(value); n.put(idOf(store.has(value) ? store.get(value) : undefined)); blame(node); }
     if (n.end()) this.version++;
     return this.version;
   }

@@ -6,7 +6,7 @@ import { DynamicDrawUsage, type Camera, type InstancedMesh, type Material, type 
 import { checkDrift } from "./calmCheck.ts";
 import { CalmProgram, type TextureStore } from "./calmProgram.ts";
 import type { Build } from "./calmReads.ts";
-import { CalmState } from "./calmState.ts";
+import { CalmState, idOf } from "./calmState.ts";
 
 export const CALM_MODES = ["an", "aus", "pruefen"] as const;
 /** `pruefen`: rechnet auch Ruhendes und meldet jeden Wert, der dabei anders herauskommt */
@@ -15,15 +15,15 @@ export type CalmMode = (typeof CALM_MODES)[number];
 type Attribute = { version?: number; data?: { version: number } };
 /** `RenderObject` von three: ein Netz in einem Durchgang */
 export type Drawn = {
-  object: Mesh; material: Material; _sourceMaterial: Material | null; camera: Camera; scene: Scene; context: unknown; geometry: Mesh["geometry"];
+  object: Mesh; material: Material; _sourceMaterial: Material | null; camera: Camera; scene: Scene; context: object | null; geometry: Mesh["geometry"];
   getNodeBuilderState(): Build; getAttributes(): readonly Attribute[]; getIndex(): Attribute | null; _geometries: { attributes: { disposeVersion: number } };
 };
 type Frame = { renderId: number; frameId: number };
 type Nodes = { nodeFrame: Frame; needsRefresh(drawn: Drawn): number };
 export type Inner = { _nodes?: Nodes; _textures?: TextureStore; _bindings?: { updateForRender(drawn: Drawn): void; getForRender(drawn: Drawn): Build["bindings"] } };
 
-/** `RenderObjectRefreshType.NONE` von three: nichts fortschreiben, nur zeichnen */
-const KEEP = 0;
+/** `RenderObjectRefreshType` von three. `NONE`: nichts fortschreiben, nur zeichnen. `FULL`: alles, auch die Werte je Netz */
+const KEEP = 0, ALL = 2;
 
 export type CalmCounter = { skipped: number; full: number; /** Warum Netze voll rechnen, nur in `pruefen` */ readonly why: Map<string, number>; /** Abweichungen, nur in `pruefen` */ readonly drift: Map<string, number> };
 const counter: CalmCounter = { skipped: 0, full: 0, why: new Map(), drift: new Map() };
@@ -100,8 +100,8 @@ export function skipCalm(renderer: WebGPURenderer): void {
     if (k.restless || drawn.material.transparent) { state.forget(); return "bewegt"; }
     // Das erste Netz je Programm und Durchgang schreibt fort, was für alle gilt: Kamera, Lampen, Schatten, vorige Projektion.
     const calm = state.rest(changed(k, drawn), frameId);
-    if (program.renderId !== renderId || program.context !== drawn.context) {
-      program.renderId = renderId; program.context = drawn.context;
+    if (program.renderId !== renderId || program.context !== idOf(drawn.context)) {
+      program.renderId = renderId; program.context = idOf(drawn.context);
       k.shared = -1; // Verglichen wird erst nach ihm, sein Stand ist also unbekannt.
       return "erstes";
     }
@@ -109,7 +109,7 @@ export function skipCalm(renderer: WebGPURenderer): void {
     return calm ? undefined : "geändert";
   };
 
-  nodes.needsRefresh = (drawn) => {
+  const decide = (drawn: Drawn): number => {
     const full = plain(drawn);
     if (mode === "aus" || full === KEEP) return full;
     const why = reason(drawn);
@@ -119,4 +119,9 @@ export function skipCalm(renderer: WebGPURenderer): void {
     check.expectSame(drawn);
     return full;
   };
+
+  // `compileAsync` schreibt die Werte eines Netzes, ohne vorher zu fragen. Danach steht im Puffer etwas anderes, als hier gemerkt ist.
+  const asked = new WeakSet<Drawn>(), write = bindings.updateForRender.bind(bindings);
+  bindings.updateForRender = (drawn) => { if (!asked.delete(drawn)) known.get(drawn)?.state.forget(); write(drawn); };
+  nodes.needsRefresh = (drawn) => { const type = decide(drawn); if (type === ALL) asked.add(drawn); return type; };
 }

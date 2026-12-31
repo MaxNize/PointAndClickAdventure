@@ -1,9 +1,19 @@
 // Was sich seit dem letzten Mal geändert hat, ohne Renderer. Grundlage für calmMeshes.ts: Erst wenn alles gleich ist, darf ein
 // Netz seine Werte behalten.
 
-type Parts = { elements?: ArrayLike<number>; isColor?: boolean; r?: number; g?: number; b?: number; isTexture?: boolean; version?: number; x?: number; y?: number; z?: number; w?: number };
+type Parts = { elements?: ArrayLike<number>; isColor?: boolean; r?: number; g?: number; b?: number; isTexture?: boolean; id?: number; version?: number; x?: number; y?: number; z?: number; w?: number };
 
-/** Merkt sich eine Reihe von Werten und sagt, ob die nächste Reihe anders ist. Vektoren, Farben und Matrizen zählen mit ihrem Inhalt, Texturen mit Verweis und Fassung. */
+const ids = new WeakMap<object, number>();
+let lastId = 0;
+/** Eine Nummer je Objekt. Wer nur sie merkt, hält das Objekt nicht im Speicher: Ein Programm lebt länger als der Raum, dessen Texturen es las. */
+export function idOf(o: object | null | undefined): number {
+  if (!o) return 0;
+  let id = ids.get(o);
+  if (id === undefined) ids.set(o, (id = ++lastId));
+  return id;
+}
+
+/** Merkt sich eine Reihe von Werten und sagt, ob die nächste Reihe anders ist. Vektoren, Farben und Matrizen zählen mit ihrem Inhalt, Texturen mit Nummer und Fassung. */
 export class Noted {
   private readonly seen: unknown[] = [];
   private at = 0;
@@ -30,7 +40,7 @@ export class Noted {
     const v = value as Parts;
     if (v.elements) this.list(v.elements);
     else if (v.isColor) { this.put(v.r); this.put(v.g); this.put(v.b); }
-    else if (v.isTexture) { this.put(v); this.put(v.version); }
+    else if (v.isTexture) { this.put(v.id); this.put(v.version); }
     else if (typeof v.x === "number") { this.put(v.x); this.put(v.y); this.put(v.z); this.put(v.w); }
     // Ein Satz aus mehreren Werten, etwa die Messpunkte eines Netzes: Sie ändern sich im selben Objekt.
     else if (Object.getPrototypeOf(v) === Object.prototype) { for (const k in v) this.value(v[k as keyof Parts]); }
