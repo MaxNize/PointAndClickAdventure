@@ -6,7 +6,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 |---|---|
 | `npm install` | Pakete laden (Node ab 22.18) |
 | `npm run dev` | Das Spiel auf `http://127.0.0.1:5301/`, anderer Port mit der Umgebungsvariable `PORT` |
-| `npm run spiel -- hauptspiel` | ein anderes Spiel als die Demo starten, siehe [ein Ordner je Spiel](docs/vertrag/README.md#ein-ordner-je-spiel) |
+| `npm run spiel -- gesamt` | ein anderes Spiel als die Demo starten: `gesamt` (alles am Stück), `hauptspiel` (Prolog), `kapitel1` bis `kapitel3`, siehe [ein Ordner je Spiel](docs/vertrag/README.md#ein-ordner-je-spiel) |
 | `npm run auslieferung` | den Prolog so bauen, wie er online steht, nach `dist/pages`. `npm run auslieferung:vorschau` startet ihn danach, siehe [Handbuch](docs/handbuch/02-spielen-und-pruefen.md#die-fertige-seite-ansehen) |
 | `npm run spiel:figuren -- hauptspiel <figur …>` | Name, Tempo und Clips von Figuren in den Inhalt eines Spiels kopieren, ohne Figuren: vorhandene nachziehen |
 | `npm run figurenraum` | alles bauen, was fehlt, und den Figurenraum öffnen, auch vom Wurzelordner aus. Für Creative: [Figur im Licht des Spiels ansehen](../docs/creative/guides/figur-im-licht-ansehen.md) |

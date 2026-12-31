@@ -40,15 +40,16 @@ Darüber liegt die **Oberfläche** (`src/ui`) aus React: Menü, Dialog, Inventar
 
 Beide treffen sich nur über Namen: Der Hotspot `hotspot-fass` steht in beiden. Wo die Ordner für Demo und Hauptspiel liegen: [Ein Ordner je Spiel](../vertrag/README.md#ein-ordner-je-spiel).
 
-## Demo und Hauptspiel
+## Die Spiele
 
 | Spiel | Was es ist | Start |
 |---|---|---|
 | `demo` | „Das Kabinett der Kunststücke“, fünf fertige Räume. Gut zum Abschauen | `npm run dev` |
 | `hauptspiel` | der Prolog, von Anfang bis Ende spielbar und ausgestaltet | `npm run spiel -- hauptspiel` |
-| `kapitel1` | Kapitel 1, im Aufbau. Einige Räume sind noch grau | `npm run spiel -- kapitel1` |
+| `kapitel1`, `kapitel2`, `kapitel3` | je ein Kapitel für sich, [als Schicht](../vertrag/schicht.md) über den früheren. Durchspielbar, noch vorläufig | `npm run spiel -- kapitel1` |
+| `gesamt` | [das durchgehende Spiel](../vertrag/kapitelwechsel.md): Prolog und Kapitel 1 bis 3 am Stück | `npm run spiel -- gesamt` |
 
-Modelle, Materialien und Figuren gehören allen dreien.
+Modelle, Materialien und Figuren gehören allen.
 
 ## Wer entscheidet was
 

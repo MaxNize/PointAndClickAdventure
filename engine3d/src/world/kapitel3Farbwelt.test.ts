@@ -63,7 +63,10 @@ test("FA-E-55: Auf allen Wegen durch Kapitel 3 steht hinter jedem Fenster eine k
     if (!world.look?.palette) return;
     const state = { flags: new Set(flags), inventory: new Map<string, number>() }, drives = createRoomDrives(world, game.content.rooms.get(room)!.def);
     drives.sync(state, { snap: true });
-    assert.equal(paletteNow(rules, state), "rubedo", room);
+    // Nur das letzte Bild am Abendplatz hat eigenes, kühles Licht
+    const morning = flags.includes("k3.platz.m");
+    assert.ok(!morning || room === ONLY_HERE, room);
+    assert.equal(paletteNow(rules, state), morning ? "rubedo-morgen" : "rubedo", room);
     const parts = seen.get(room) ?? seen.set(room, new Set()).get(room)!;
     for (const [node, shown] of drives.shown) if (shown > 0 && versions(room, node).length) parts.add(node);
   });

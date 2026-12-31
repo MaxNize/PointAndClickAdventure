@@ -25,7 +25,7 @@ export default defineAsset({
       // Die Fassungen blenden weich ineinander. Beim harten Schnitt der Ankunft sollen sie aber sofort weg sein, dafür liegen sie in einem Teil von „heute“.
       kit.part("heute-risse",
         kit.part("stein-1", lit(kit, thread, 0.03, "glut"), lit(kit, hollow.net(0.58, 0.0045, {}), 0.3, "glut")),
-        kit.part("stein-2", lit(kit, out.core(0.5, 3.6, every, {}), 1), lit(kit, hollow.net(0.95, 0.008, {}), 1)),
+        kit.part("stein-2", lit(kit, out.core(0.5, 3.6, every, {}), 0.35), lit(kit, hollow.net(0.95, 0.008, {}), 0.4)),
         kit.part("stein-3", kit.mesh(kit.uv(out.core(0.5, 3.6, every, cold).done(), "wall"), "putz", { castShadow: false }), kit.mesh(kit.uv(hollow.net(0.95, 0.007, cold).done(), "wall"), "putz", { castShadow: false }))),
     );
   },

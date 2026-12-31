@@ -18,6 +18,7 @@
       "bake": "bounce",
       "layer": "sonne"
     },
+    "sonne-a": { "type": "sun", "with": "sonne", "color": "#24ff38", "intensity": 3.4, "bake": "bounce", "layer": "a" },
     "himmelsrand": {
       "type": "spot",
       "role": "himmel",
@@ -57,12 +58,12 @@
       "bakedOnly": true,
       "layer": "glut"
     },
-    "schein-a": { "type": "point", "position": [6, 1.4, 3.9], "color": "#ffb450", "intensity": 14, "range": 9, "bake": "none" },
+    "schein-a": { "type": "point", "position": [6, 1.2, 3.35], "color": "#ffb450", "intensity": 1.6, "range": 8, "bake": "none" },
     "luft-a": {
       "type": "point",
       "position": [6, 5, 0],
-      "color": "#ff9c48",
-      "intensity": 10,
+      "color": "#ffb040",
+      "intensity": 5,
       "range": 24,
       "decay": 1,
       "radius": 2,
@@ -92,7 +93,7 @@
       "type": "point",
       "position": [6, 1.6, 2.8],
       "color": "#ffb450",
-      "intensity": 6,
+      "intensity": 2.5,
       "range": 8,
       "figures": true,
       "bake": "none"
