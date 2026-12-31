@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s4w15",
   "steps": [
-    { "type": "say", "text": "Woche 15" },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s4w13" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },

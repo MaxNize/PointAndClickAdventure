@@ -9,6 +9,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 5, Woche 1"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s6w4": {
@@ -16,6 +17,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 6, Woche 4", "Abends"], "at": [1.1, 1.9], "until": 4.9 }],
       "back": 1.4
     },
     "s6w2-leer": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 },

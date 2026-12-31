@@ -7,6 +7,6 @@
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
     { "type": "setFlag", "flag": "tag.abend" },
     { "type": "setFlag", "flag": "zeit.s5ferien" },
-    { "type": "say", "text": "Die erste Nacht der Ferien." }
+    { "type": "wait", "ms": 5000 }
   ]
 }

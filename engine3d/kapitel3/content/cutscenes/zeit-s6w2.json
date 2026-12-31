@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s6w2",
   "steps": [
-    { "type": "say", "text": "Woche 2" },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s6w1" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "setFlag", "flag": "zeit.s6w2" }

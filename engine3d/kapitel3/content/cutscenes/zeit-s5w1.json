@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s5w1",
   "steps": [
-    { "type": "say", "text": "Semester 5, Woche 1" },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s5ferien" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "setFlag", "flag": "zeit.s5w1" }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s3w4-morgen",
   "steps": [
-    { "type": "say", "text": "Am nächsten Morgen" },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "k2.w4.gutta-weg" },
     { "type": "changeRoom", "room": "krankenfluegel", "spawn": "start" }
   ]

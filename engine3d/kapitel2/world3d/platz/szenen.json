@@ -6,6 +6,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 17"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     }
   }

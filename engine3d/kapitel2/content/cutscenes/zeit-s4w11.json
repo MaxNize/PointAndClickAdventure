@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s4w11",
   "steps": [
-    { "type": "say", "text": "Woche 11" },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s4w10" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
