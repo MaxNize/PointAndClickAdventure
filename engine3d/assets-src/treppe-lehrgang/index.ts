@@ -10,7 +10,7 @@ import type { Kit } from "../kit/types.ts";
 import { plankOf } from "../lehrsaal-huelle/slab.ts";
 import { handrail, rod } from "../treppe/stairs.ts";
 import { FRAME, HOLE, RAIL } from "./measures.ts";
-import { shaft } from "./shaft.ts";
+import { shaft, STONE } from "./shaft.ts";
 
 const TOP = FRAME.top, own = (g: BufferGeometry): BufferGeometry => Object.assign(g, { userData: { ...g.userData, painted: true } });
 const span = (a: number, b: number, n: number): number[] => Array.from({ length: n }, (_, i) => a + ((b - a) * i) / (n - 1));
@@ -71,15 +71,18 @@ function target(kit: Kit): Mesh {
   const box = (w: number, h: number, d: number, at: V3) => kit.place(kit.bevelBox(w, h, d, { bevel: 0 }), { at });
   return kit.hotspot("hotspot-treppe", kit.merge([box(2 * FRAME.x + 0.02, 0.98, 0.13, [0, 0.49, 0]), box(2 * FRAME.x + 0.02, 0.05, FRAME.front - FRAME.back, [0, 0.025, (FRAME.front + FRAME.back) / 2])]));
 }
+/** Farbwelten, in denen der Schacht gemalt ist. Im Prolog (`nigredo`) steht hier noch keine Treppe. */
+const worlds = ["albedo", "citrinitas", "rubedo"] as const;
 export default defineAsset({
   id: "treppe-lehrgang",
-  budget: { triangles: 40000, size: [2.49, 0.99, 0.8], tolerance: 0.06 },
+  // Der Schacht liegt dreimal in der Datei, zu sehen ist je Farbwelt einer (rund 38.000 Dreiecke im Bild).
+  budget: { triangles: 75000, size: [2.49, 0.99, 0.8], tolerance: 0.06 },
   build(kit) {
     kit.ambient({ distance: 0.14, growth: 0.1, wall: false });
     const { wood, crown } = balustrade(kit);
     return kit.group(
       kit.part("treppe",
-        kit.mesh(kit.merge(frame(kit)), "stein"), kit.mesh(joint(kit), "schnitt", { castShadow: false }), kit.mesh(shaft(kit), "bild", { castShadow: false }),
+        kit.mesh(kit.merge(frame(kit)), "stein"), kit.mesh(joint(kit), "schnitt", { castShadow: false }), ...worlds.map((name) => kit.palette(name, kit.mesh(shaft(kit, STONE[name]), "bild", { castShadow: false }))), kit.palette("nigredo"),
         kit.mesh(kit.merge([...wood, ...crown]), "holz-dunkel"), ...sign(kit)),
       target(kit),
     );

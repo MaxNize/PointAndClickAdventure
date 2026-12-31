@@ -44,7 +44,14 @@
     "sockellampe": { "when": { "all": [{ "not": { "flag": "rettung.regina" } }, { "flag": "k3.abschied" }] } },
     "schwellenglut": { "when": { "flag": "k3.w1.glut" } }
   },
+  "dissolves": {
+    "aufloesen-1": { "actor": "domus-lignum-hausmeister", "to": "staub", "from": ["head"], "sec": 6, "leaves": "halle-haufen" }
+  },
   "signals": {
+    "aufloesen-1": {
+      "when": { "all": [{ "flag": "kapitel3.begonnen" }, { "flag": "k3.w1.vorbei" }] },
+      "drives": [{ "do": "dissolve", "dissolve": "aufloesen-1" }]
+    },
     "k3-nacht": {
       "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w1" }, { "flag": "k3.w4.nacht" }] },
       "drives": [{ "do": "mood", "mood": "halle-mond", "ms": 900, "offMs": 900 }]

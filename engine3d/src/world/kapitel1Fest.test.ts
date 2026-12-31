@@ -40,11 +40,11 @@ function hiddenPairs(game: ReturnType<typeof play>, x: number): string[] {
   return guests.flatMap((a) => guests.filter((b) => a.far < b.far && Math.abs(b.x) < 1 && (a.half + b.half - Math.abs(a.x - b.x)) / (2 * b.half) > 0.25).map((b) => `${a.id} vor ${b.id}`));
 }
 
-test("FA-E-40: Auf dem Fest verdeckt kein Gast einen anderen, wo Vita auch steht. Nur Honor steht links im Saal vor Audacia", (t) => {
+test("FA-E-40: Auf dem Fest verdeckt kein Gast einen anderen, wo Vita auch steht", (t) => {
   const game = play(t);
   game.enter("festsaal", MOST);
-  const seen = [400, 900, 1100, 1400, 1600, 1750, 2000, 2300, 2720].flatMap((x) => hiddenPairs(game, x).map((pair) => `${x}: ${pair}`));
-  assert.deepEqual(seen.filter((s) => !s.endsWith("honor vor audacia")), []);
+  const seen = [250, 400, 900, 1100, 1400, 1600, 1750, 2000, 2300, 2720].flatMap((x) => hiddenPairs(game, x).map((pair) => `${x}: ${pair}`));
+  assert.deepEqual(seen, []);
 });
 
 test("FA-E-40: Alle Gäste und Vita zusammen bleiben unter 1,5 Millionen Dreiecken", (t) => {

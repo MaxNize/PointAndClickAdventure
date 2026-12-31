@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "parts": {
+    "jahr-schnee": {
+      "drives": [{ "do": "show", "node": "part:aussicht-schnee" }, { "do": "emit", "emitter": "schnee-draussen" }]
+    }
+  }
+}

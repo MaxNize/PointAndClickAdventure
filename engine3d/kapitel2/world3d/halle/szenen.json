@@ -28,6 +28,50 @@
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
       "back": 1.4
+    },
+    "r09-heller": {
+      "on": "cutscene",
+      "marks": { "hand": { "when": { "flag": "k2.r09.hell-2" } } },
+      "shots": [
+        { "path": "gespraech-r09-stufe-1-fides-stannum-neuer-freund", "how": "schnitt" },
+        {
+          "mark": "hand",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [8.42, 1, 1.98], "target": [8.31, 0.85, 1.29], "fov": 19 }]
+        }
+      ],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "fides-stannum-neuer-freund",
+          "mark": "hand",
+          "points": [[8.1, 1.25]],
+          "turn": [[0, 0], [0.3, 0.9], [0.6, -0.7], [1, 0.8], [1.3, -0.9], [1.7, 0.6], [2, -0.7], [2.3, 0.5], [2.6, 0]]
+        }
+      ],
+      "back": 0
+    },
+    "s4w1-gutta": {
+      "on": "cutscene",
+      "marks": {
+        "gutta": { "when": { "says": "cognitio-gutta-professor" } },
+        "allein": { "when": { "flag": "k2.halle.gutta" } }
+      },
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [8.3, 1.45, 4.4], "target": [6.35, 1.3, 1.9], "fov": 28 }] },
+        {
+          "mark": "gutta",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [10.6, 1.5, 1.45], "target": [7.6, 1.38, 1.87], "fov": 32 }]
+        },
+        { "mark": "allein", "how": "schnitt", "path": [{ "t": 0, "position": [8.3, 1.45, 4.4], "target": [6.35, 1.3, 1.9], "fov": 28 }] }
+      ],
+      "back": 0
+    },
+    "s4w1-schluss-flugblatt": {
+      "on": "cutscene",
+      "shots": [{ "how": "schnitt", "path": [{ "t": 0, "position": [8.3, 1.45, 4.4], "target": [7.1, 1.35, 1.3], "fov": 37 }] }],
+      "back": 0
     }
   }
 }

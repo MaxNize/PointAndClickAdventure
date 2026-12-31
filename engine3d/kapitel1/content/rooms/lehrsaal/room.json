@@ -42,6 +42,9 @@
     "zur-notenvergabe": { "x": 1000, "y": 880, "facing": "back" }
   },
   "parts": {
+    "jahr-schnee": {
+      "visibleIf": { "any": [{ "flag": "zeit.s1w19" }, { "flag": "zeit.s1w20" }, { "flag": "zeit.s1w20-morgen" }] }
+    },
     "laeden-offen-1": { "visibleIf": { "not": { "flag": "lehrsaal.laden-1" } } },
     "laeden-zu-1": { "visibleIf": { "flag": "lehrsaal.laden-1" } },
     "laeden-offen-2": { "visibleIf": { "not": { "flag": "lehrsaal.laden-2" } } },
