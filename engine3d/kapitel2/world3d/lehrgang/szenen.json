@@ -6,6 +6,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 11"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w13-nacht": {
@@ -13,6 +14,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 13", "Nachts"], "at": [1.1, 1.9], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w16": {
@@ -20,6 +22,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 16", "Gebetstag"], "at": [1.1, 1.9], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w19": {
@@ -27,6 +30,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 19"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     }
   }

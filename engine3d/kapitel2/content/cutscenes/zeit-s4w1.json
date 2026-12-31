@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s4w1",
   "steps": [
-    { "type": "say", "text": "Semester 4, Woche 1. Es taut." },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s3w20" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },

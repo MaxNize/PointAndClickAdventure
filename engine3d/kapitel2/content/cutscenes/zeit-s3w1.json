@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s3w1",
   "steps": [
-    { "type": "say", "text": "Semester 3, Woche 1" },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s2w14" },
     { "type": "clearFlag", "flag": "k1.s2.nacht" },
     { "type": "clearFlag", "flag": "k1.s2.schwarz" },

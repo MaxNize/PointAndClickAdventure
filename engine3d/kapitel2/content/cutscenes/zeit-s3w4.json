@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s3w4",
   "steps": [
-    { "type": "say", "text": "Woche 4. Die ersten Mäntel." },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s3w1" },
     { "type": "clearFlag", "flag": "lehrsaal.laden-1" },
     { "type": "clearFlag", "flag": "lehrsaal.laden-2" },

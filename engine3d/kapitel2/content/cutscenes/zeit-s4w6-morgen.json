@@ -1,1 +1,1 @@
-{ "schemaVersion": 1, "id": "zeit-s4w6-morgen", "steps": [{ "type": "say", "text": "Am nächsten Abend" }] }
+{ "schemaVersion": 1, "id": "zeit-s4w6-morgen", "steps": [{ "type": "wait", "ms": 5000 }] }

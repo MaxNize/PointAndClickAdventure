@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s4w16",
   "steps": [
-    { "type": "say", "text": "Woche 16. Gebetstag." },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s4w15" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },
