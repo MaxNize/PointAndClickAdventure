@@ -1,7 +1,7 @@
 // Schattenbilder eines Epilogs an der Wand des Raums (FA-E-79, docs/vertrag/schattenbild.md). Was zu sehen ist, sagt der Kern, wo und wie,
 // steht in szenen.json unter `epilogs`. Text und Knopf zeichnet die Oberfläche (src/engine/render/Epilog).
-import { readEpilog } from "@engine/core/epilogs/epilog.ts";
-import { MathUtils, Vector2 } from "three/webgpu";
+import { peekEpilog, readEpilog, type EpilogView } from "@engine/core/epilogs/epilog.ts";
+import { MathUtils, Vector2, type Texture } from "three/webgpu";
 import { calmMotion } from "../../../app/motion.ts";
 import type { EpilogLook } from "../../../world/epilogSchema.ts";
 import type { WorldContext } from "../../../world/context.ts";
@@ -63,11 +63,14 @@ export function createEpilogs({ host: { runtime }, stage, renderer }: Pick<World
   const { state } = runtime, hung = new Set<Hung>(), ride = createRide(desk, () => state.dialog !== undefined || state.cutscenes.length > 0);
   /** Nach `endGame` bleibt das letzte Bild unter dem Ende stehen. */
   let last: (Want & { id: string }) | undefined;
-  const options = { sharp: () => MathUtils.clamp(renderer.getDrawingBufferSize(new Vector2()).y / FULL, 0.5, 1), calm: calmMotion };
+  const wantOf = ({ picture, figures }: EpilogView): Want => ({ picture, figures: figures ?? EMPTY });
+  /** Das nächste Bild, damit die Wand es vorab zeichnen kann */
+  const next = () => { const view = state.ended ? undefined : peekEpilog(runtime.content, state); return view && wantOf(view); };
+  const options = { upload: (t: Texture) => renderer.initTexture(t), sharp: () => MathUtils.clamp(renderer.getDrawingBufferSize(new Vector2()).y / FULL, 0.5, 1), calm: calmMotion };
   const now = () => {
     if (state.ended) return last;
     const view = readEpilog(runtime.content, state);
-    return (last = view && { id: view.def.id, picture: view.picture, figures: view.figures ?? EMPTY });
+    return (last = view && { id: view.def.id, ...wantOf(view) });
   };
   return {
     room(room) {
@@ -79,7 +82,7 @@ export function createEpilogs({ host: { runtime }, stage, renderer }: Pick<World
       if (hung.size === 0) return;
       const view = now(), on = [...hung].find((h) => h.id === view?.id && h.room.id === stage.active.id);
       if (on) ride.begin(on.id, shotOf(on.room, on.look.camera)); else if (ride.end()) for (const h of hung) h.wall.cut();
-      for (const h of hung) h.wall.update(dt, h === on ? view : undefined);
+      for (const h of hung) h.wall.update(dt, h === on ? view : undefined, next);
     },
     reset() { ride.forget(); },
     dispose() { ride.forget(); },

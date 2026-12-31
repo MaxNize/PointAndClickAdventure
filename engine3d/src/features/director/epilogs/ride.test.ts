@@ -24,7 +24,7 @@ function play(running: { dialog?: object; cutscenes?: readonly object[] }) {
   const def = { schemaVersion: 1, id: "probe", pictures: {}, steps: [{ picture: "fehlt", text: "Text" }], after: [] };
   const room = { id: "raum", group: new Group(), frame: { toWorld: ([x, z]: Point, y: number) => new Vector3(x * METERS_PER_UNIT, y, z * METERS_PER_UNIT) }, world: { epilogs: { probe: look }, cameras: { wand: { position: [4, 0, 0], target: [4, 0, -1], fov: 30 } } } } as unknown as StageRoom;
   const desk = createDesk(() => ({ position: new Vector3(), target: new Vector3(0, 0, -1), fov: 30 }));
-  const epilogs = createEpilogs({ host: { runtime: { state, content: { epilogs: new Map([["probe", { def }]]) } } }, stage: { active: room } } as unknown as Parameters<typeof createEpilogs>[0], desk);
+  const epilogs = createEpilogs({ host: { runtime: { state, content: { epilogs: new Map([["probe", { def }]]) } } }, stage: { active: room }, renderer: { initTexture() {} } } as unknown as Parameters<typeof createEpilogs>[0], desk);
   epilogs.room!(room);
   const next = () => { epilogs.update(DT); return desk.update(DT).position.x; };
   return { next, show: () => { state.epilog = { epilog: "probe", step: 0 }; }, hide: () => { state.epilog = undefined; } };
