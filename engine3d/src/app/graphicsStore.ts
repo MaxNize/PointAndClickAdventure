@@ -1,7 +1,7 @@
 // Merkt sich die Grafikeinstellungen über den Neustart hinaus. Was in der Adresse steht, geht vor und wird nicht gespeichert.
 import { z } from "zod";
 import { isQualityName, QUALITY, type QualityName } from "../render/quality.ts";
-import { changeGraphics, GRADED, graphicsSchema, presetSettings, startOutput, startPreset, type GradedKey, type GraphicsSettings, type Machine } from "./graphics.ts";
+import { changeGraphics, FULL_MACHINE, GRADED, graphicsSchema, presetSettings, startOutput, startPreset, type GradedKey, type GraphicsSettings, type Machine } from "./graphics.ts";
 
 export const GRAPHICS_STORE = "kabinett3d.grafik";
 /**
@@ -124,7 +124,7 @@ export function browserStorage(): globalThis.Storage | undefined {
   try { return localStorage; } catch { return undefined; }
 }
 
-export function createGraphicsStore({ storage, address = {}, machine = { webgpu: true } }: { storage?: Storage | undefined; address?: GraphicsAddress; machine?: Machine } = {}): GraphicsStore {
+export function createGraphicsStore({ storage, address = {}, machine = FULL_MACHINE }: { storage?: Storage | undefined; address?: GraphicsAddress; machine?: Machine } = {}): GraphicsStore {
   let text: string | null = null;
   // Ein gesperrter Speicher (privates Fenster) darf das Spiel nicht aufhalten.
   try { text = storage?.getItem(GRAPHICS_STORE) ?? null; } catch { /* bleibt bei der Vorgabe */ }

@@ -62,7 +62,8 @@ async function loadFigures(entries: readonly Entry[], cache: ShowInput["cache"],
 export async function createShow({ canvas, paper, content, entries, view: start, report, cache }: ShowInput): Promise<Show> {
   const area = watchCanvasSize(canvas), { renderer, info } = await createRenderer({ canvas });
   const wanted = readGraphicsAddress(new URLSearchParams(location.search)), sharpness = createSharpness(wanted.upscale === undefined);
-  const graphics = createGraphicsStore({ address: { ...SHARP, ...wanted }, machine: { webgpu: info.backend === "webgpu" } });
+  // Figuren beurteilt man auf jedem Rechner in derselben Stufe, deshalb zählt die erkannte Grafik hier nicht.
+  const graphics = createGraphicsStore({ address: { ...SHARP, ...wanted }, machine: { webgpu: info.backend === "webgpu", gpu: "eigen" } });
   applyFabricLook();
   setNightLook(content.nightLook.stages, content.nightLook.wave);
   const camera = new PerspectiveCamera(FOV, 16 / 9, 0.05, 60), figures = await loadFigures(entries.flatMap(versionsOf), cache, report);

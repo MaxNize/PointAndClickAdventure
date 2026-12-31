@@ -1,10 +1,10 @@
 // Speicher der Grafikeinstellungen: was frühere Fassungen des Spiels hineingeschrieben haben und was als gewählt gilt.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { changeGraphics, GRADED, presetSettings, type GraphicsSettings } from "./graphics.ts";
+import { changeGraphics, GRADED, presetSettings, startPreset, type GraphicsSettings, type Machine } from "./graphics.ts";
 import { applyChange, createGraphicsStore, readGraphicsAddress, readSaved } from "./graphicsStore.ts";
 
-const WEBGPU = { webgpu: true }, WEBGL = { webgpu: false };
+const WEBGPU: Machine = { webgpu: true, gpu: "eigen" }, LAPTOP: Machine = { webgpu: true, gpu: "eingebaut" }, WEBGL: Machine = { webgpu: false, gpu: "unbekannt" };
 const memory = (text: string | null = null) => { let value = text; return { getItem: () => value, setItem: (_: string, v: string) => { value = v; }, get text() { return value; } }; };
 const read = (text: string, machine = WEBGPU) => readSaved(text, machine).values;
 const address = (search: string) => readGraphicsAddress(new URLSearchParams(search));
@@ -51,9 +51,10 @@ test("FA-E-99: Alt gelesen und neu geschrieben geht nichts verloren", () => {
   assert.equal(graded(createGraphicsStore({ storage }).values), "ultra,mittel,hoch,mittel,hoch");
 });
 
-test("FA-E-99: Ein altes „Hoch“ ohne gewählte Ausgabe bleibt mit WebGPU bei 1440p, eine gewählte bleibt überall", () => {
+test("FA-E-99: Ein altes „Hoch“ ohne gewählte Ausgabe bleibt mit WebGPU bei 1440p, auch mit eingebauter Grafik. Eine gewählte bleibt überall", () => {
   const old = `{"version":3,"preset":"hoch","base":"hoch"}`, chosen = `{"version":3,"preset":"hoch","base":"hoch","output":"900p"}`;
-  assert.deepEqual([read(old).output, read(old, WEBGL).output, read(chosen).output, read(chosen, WEBGL).output], ["1440p", "1080p", "900p", "900p"]);
+  assert.deepEqual(read(old, LAPTOP), presetSettings("hoch"));
+  assert.deepEqual([WEBGPU, LAPTOP, WEBGL].map((m) => [read(old, m).output, read(chosen, m).output]), [["1440p", "900p"], ["1440p", "900p"], ["1080p", "900p"]]);
 });
 
 test("FA-E-99: Die Bildgrenze der Stufe gilt in den Fassungen 1 und 2 nicht als gewählt, jede andere schon", () => {
@@ -112,4 +113,21 @@ test("FA-E-99: gfx=godrays:1 und gfx=indirect:0 gelten weiter: Güte der Stufe a
   assert.equal(at("gfx=godrays:mittel,indirect:ultra"), "ultra,mittel");
   for (const bad of ["gfx=godrays:sparsam", "gfx=indirect:gtao", "gfx=ssr:normal", "gfx=models:fein"]) assert.throws(() => address(bad), /Diesen Wert gibt es nicht\. Es gibt: .*hoch/, bad);
   assert.throws(() => address("quality=ausgewogen"), /Es gibt: niedrig, mittel, hoch, ultra/);
+});
+
+test("FA-E-97: Ohne gespeicherte Wahl folgt die Stufe der Grafik, ihre Ausgabe kommt mit. Speicher und Adresse gehen vor", () => {
+  const start = (machine: Machine, text: string | null = null, search = "") => { const { preset, output } = createGraphicsStore({ storage: memory(text), address: address(search), machine }).values; return `${preset} ${output}`; };
+  const other: Machine = { webgpu: true, gpu: "unbekannt" };
+  assert.deepEqual([WEBGPU, LAPTOP, other, WEBGL].map((m) => start(m)), ["hoch 1440p", "mittel 1080p", "mittel 1080p", "niedrig 1080p"]);
+  assert.equal(startPreset({ webgpu: false, gpu: "eigen" }), "niedrig", "Ohne WebGPU hilft auch eine eigene Karte nicht");
+  assert.equal(start(LAPTOP, `{"version":4,"preset":"ultra","base":"ultra"}`), "ultra 1440p");
+  assert.equal(start(LAPTOP, `{"version":4,"preset":"hoch","base":"hoch"}`, "quality=mittel"), "mittel 1080p");
+  assert.equal(start(LAPTOP, null, "quality=hoch"), "hoch 1440p");
+});
+
+test("FA-E-97: Der Speicher nennt nie, welche Grafik erkannt wurde, und auf einem anderen Rechner gilt die gewählte Stufe weiter", () => {
+  const storage = memory();
+  createGraphicsStore({ storage, machine: LAPTOP }).change({ bloom: "aus" });
+  assert.deepEqual(JSON.parse(storage.text!), { version: 4, preset: "eigene", base: "mittel", bloom: "aus" });
+  assert.equal(createGraphicsStore({ storage, machine: WEBGPU }).values.base, "mittel");
 });

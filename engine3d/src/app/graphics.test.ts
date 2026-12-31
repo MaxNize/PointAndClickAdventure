@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { QUALITY, UPSCALE, type QualityName } from "../render/quality.ts";
 import { COLUMNS } from "../ui/grafik/rows.ts";
-import { changeGraphics, GRADED, OUTPUTS, outputSize, presetSettings, qualityOf, type OutputName } from "./graphics.ts";
+import { changeGraphics, FULL_MACHINE, GRADED, OUTPUTS, outputSize, presetSettings, qualityOf, type Machine, type OutputName } from "./graphics.ts";
 import { createGraphicsStore, GRAPHICS_STORE, readGraphicsAddress, readSaved } from "./graphicsStore.ts";
 
-const hoch = presetSettings("hoch");
+const hoch = presetSettings("hoch"), WEBGL: Machine = { webgpu: false, gpu: "unbekannt" };
 const memory = (text: string | null = null) => { let value = text; return { getItem: () => value, setItem: (_: string, v: string) => { value = v; }, get text() { return value; } }; };
-const readSavedGraphics = (text: string | null, start: "niedrig" | "hoch") => readSaved(text, { webgpu: start === "hoch" }).values;
+const readSavedGraphics = (text: string | null, start: "niedrig" | "hoch") => readSaved(text, start === "hoch" ? FULL_MACHINE : WEBGL).values;
 const read = (search: string) => readGraphicsAddress(new URLSearchParams(search));
 
 test("FA-E-33: Niedrig, Mittel, Hoch und Ultra zeichnen mit genau diesen Zahlen", () => {
@@ -141,14 +141,14 @@ test("FA-E-33: Im Speicher steht nur, was gewählt wurde. Auch eine gewählte Vo
   createGraphicsStore({ storage }).change({ output: "1440p" });
   createGraphicsStore({ storage }).change({ bloom: "aus" });
   assert.deepEqual(saved(), { version: 4, preset: "eigene", base: "hoch", output: "1440p", ssr: "aus", bloom: "aus" });
-  assert.equal(createGraphicsStore({ storage, machine: { webgpu: false } }).values.output, "1440p");
+  assert.equal(createGraphicsStore({ storage, machine: WEBGL }).values.output, "1440p");
 });
 
 test("FA-E-33: Ohne WebGPU beginnt das Spiel mit 1080p, auch wenn eine andere Voreinstellung gespeichert ist", () => {
   const storage = memory();
-  assert.equal(createGraphicsStore({ storage, machine: { webgpu: false } }).values.output, "1080p");
-  createGraphicsStore({ storage, machine: { webgpu: false } }).change({ preset: "ultra" });
-  assert.deepEqual([createGraphicsStore({ storage, machine: { webgpu: false } }).values.output, createGraphicsStore({ storage }).values.output], ["1080p", "1440p"]);
+  assert.equal(createGraphicsStore({ storage, machine: WEBGL }).values.output, "1080p");
+  createGraphicsStore({ storage, machine: WEBGL }).change({ preset: "ultra" });
+  assert.deepEqual([createGraphicsStore({ storage, machine: WEBGL }).values.output, createGraphicsStore({ storage }).values.output], ["1080p", "1440p"]);
 });
 
 test("FA-E-33: Jede Hochskalierung nimmt `fsr`, der Wechsel baut die Kette nicht um. Ein Vergleich kann einen anderen Filter erzwingen", () => {
