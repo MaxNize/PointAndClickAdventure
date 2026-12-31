@@ -60,7 +60,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
 
   const area = watchCanvasSize(canvas);
   onProgress(0.1, "Die Lampen werden angezündet");
-  const { renderer, info } = await createRenderer({ canvas, forceWebGL: options.forceWebGL, dithering: options.dithering });
+  const { renderer, info } = await createRenderer({ canvas, forceWebGL: options.forceWebGL, dithering: options.dithering, calm: options.calm });
   setPatterns(options.patterns);
   setShadowCache(!options.freshShadows);
   // WebGL2 rechnet langsamer, dort beginnt es ohne eigene Wahl in Mittel.

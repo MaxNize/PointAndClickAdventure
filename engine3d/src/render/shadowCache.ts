@@ -2,6 +2,7 @@
 // Ruhekarte). Bewegt sich etwas, kommt die Kopie zurück in die Karte, und nur Bewegtes wird darüber gezeichnet. Der Shader
 // liest immer dieselbe Karte. Was ruht, sagt casters.ts. Lampen und Plätze kennt diese Datei nicht (features/light/cachedShadow.ts).
 import { DepthTexture, Matrix4, type Camera, type RenderTarget, type Scene, type WebGPURenderer } from "three/webgpu";
+import { COVER_LAYER } from "./casterCovers.ts";
 import { createCasterWatch, MOVING_LAYER, REST_LAYER, type CasterState, type CasterWatch } from "./casters.ts";
 
 /** Was für eine Karte in diesem Bild gezeichnet wurde: nichts, Bewegtes über die Ruhekarte, alles mit neuer Ruhekarte, alles ohne sie */
@@ -69,6 +70,7 @@ export function createShadowCache(): ShadowCache {
   const paint = ({ renderer, scene, eye }: ShadowJob, layer?: number, over = false) => {
     const { mask } = eye.layers, { autoClear } = renderer;
     if (layer !== undefined) eye.layers.set(layer);
+    else if (direct > 0) eye.layers.enable(COVER_LAYER); // nur das Programm, gezeichnet wird ein Dreieck ohne Fläche
     renderer.autoClear = !over;
     try { renderer.render(scene, eye); } finally { eye.layers.mask = mask; renderer.autoClear = autoClear; }
   };
