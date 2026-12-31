@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "scenes": {
+    "k3-keller-stimmung-c": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": { "nah": { "when": { "flag": "k3.keller.takt-b" } } },
+      "shots": [
+        { "path": "standard" },
+        {
+          "mark": "nah",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [3.3, 1.55, 4.75], "target": [3.35, 1.3, 2], "fov": 42 }]
+        }
+      ],
+      "back": 5
+    }
+  }
+}

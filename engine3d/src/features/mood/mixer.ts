@@ -3,7 +3,7 @@
 import { evalCondition, type WorldState } from "@engine/core/state/conditions.ts";
 import { between, blend, gradingOf, mixMoods, type Grading } from "../../render/grade.ts";
 import type { Effects } from "../../world/effects.ts";
-import { createFlywheel } from "../../world/flywheel.ts";
+import { moodRamp } from "../../world/moodRamp.ts";
 
 export const FADE_SEC = 1.2;
 const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -17,9 +17,9 @@ export type MoodInput = { room: string; picture: Picture; /** Grundstimmung */ m
 type Now = { grading: Grading; picture: Picture };
 const blendPicture = (a: Picture, b: Picture, k: number): Picture => Object.fromEntries(KEYS.map((key) => [key, blend(a[key], b[key], k)])) as Picture;
 
-export function createMoodMixer({ moods, rules }: Pick<Effects, "moods" | "rules">, report: (message: string) => void = console.error) {
+export function createMoodMixer({ moods, rules }: Pick<Effects, "moods" | "rules">, report: (message: string) => void = console.error, calm?: () => boolean) {
   const gradings = new Map([...moods].map(([name, m]) => [name, gradingOf(m)])), told = new Set<string>();
-  const ramps = rules.map((r) => createFlywheel(0, r.ms / 1000, (r.offMs ?? r.ms) / 1000));
+  const ramps = rules.map((r) => moodRamp(r, calm));
   let time = 0, room: string | undefined, now: Now | undefined, from: Now | undefined, faded = 0;
   const layer = (name: string, share: number) => {
     const mood = gradings.get(name);

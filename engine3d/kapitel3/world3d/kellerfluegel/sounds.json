@@ -35,6 +35,25 @@
         ]
       },
       "drives": [{ "do": "sound", "sound": "k3-weg-4-links" }]
+    },
+    "k3-stimmung-c": {
+      "when": {
+        "any": [
+          { "flag": "k3.keller.takt-c" },
+          { "all": [{ "flag": "k3.keller.takt-b" }, { "not": { "flag": "k3.keller.takt-a" } }] }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "k3-stimmung-c" }]
+    },
+    "k3-stimmung-c-2": {
+      "when": {
+        "all": [
+          { "flag": "k3.keller.takt-b" },
+          { "not": { "flag": "k3.keller.takt-a" } },
+          { "not": { "flag": "k3.keller.takt-c" } }
+        ]
+      },
+      "drives": [{ "do": "sound", "sound": "k3-stimmung-c-2" }]
     }
   },
   "sounds": {
@@ -107,6 +126,18 @@
       "node": "hotspot:hotspot-muendung-links",
       "gain": 0.44,
       "caption": { "text": "huuu", "loud": 2 }
+    },
+    "k3-stimmung-c": {
+      "sound": "feuerstein-nah",
+      "node": "part:k3-fackel-keller",
+      "gain": 0.5,
+      "caption": { "text": "ritsch, ritsch", "loud": 3 }
+    },
+    "k3-stimmung-c-2": {
+      "sound": "leder-ruhig",
+      "node": "part:k3-fackel-keller",
+      "gain": 1.2,
+      "caption": { "text": "knarz", "loud": 1 }
     }
   }
 }

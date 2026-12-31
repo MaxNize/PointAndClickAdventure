@@ -1,6 +1,24 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "r07-versteckt": {
+      "on": "cutscene",
+      "ui": false,
+      "marks": {
+        "nah": { "when": { "flag": "k2.keller.takt-c" } },
+        "zurueck": { "when": { "flag": "k2.r07.schwarz" } }
+      },
+      "shots": [
+        { "path": "standard" },
+        {
+          "mark": "nah",
+          "how": "schnitt",
+          "path": [{ "t": 0, "position": [5.75, 1.5, 6.9], "target": [7.4, 1.25, 4.6], "fov": 42 }]
+        },
+        { "mark": "zurueck", "how": "schnitt", "path": "standard" }
+      ],
+      "back": 0
+    },
     "zeit-s4w9": {
       "on": "cutscene",
       "ui": false,
