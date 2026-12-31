@@ -20,7 +20,7 @@
     "tor-offen": { "when": { "flag": "k3.r03.geloest" }, "drives": [{ "do": "pose", "motion": "tor-weit" }] },
     "stein-blendet": {
       "when": { "all": [{ "flag": "k3.r03.e3.fertig" }, { "flag": "k3.r03.e3.laeuft" }] },
-      "drives": [{ "do": "light", "light": "stein-blendet", "ms": 300, "offMs": 600 }]
+      "drives": [{ "do": "light", "light": "stein-blendet", "ms": 300, "offMs": 600 }, { "do": "light", "light": "steinschein", "ms": 300, "offMs": 600 }]
     }
   }
 }
