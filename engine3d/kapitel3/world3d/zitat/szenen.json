@@ -1,6 +1,22 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "k3-vorspann": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "path": "standard" }],
+      "look": { "exposure": [[0, 0]] },
+      "plays": [
+        { "do": "text", "line": false, "at": [0.5, 2, 3.5, 5, 9], "until": 13.4, "lines": [
+          "„Die einen tragen Kronen,",
+          "die andern knien im Staub.",
+          "So schickt mich an das Feuer –",
+          "dann seht ihr, wer ich bin.“",
+          "Assentior Atramentum, De humanitate amissa"
+        ] }
+      ],
+      "back": 0
+    },
     "zeit-s5ferien": {
       "on": "cutscene",
       "ui": false,

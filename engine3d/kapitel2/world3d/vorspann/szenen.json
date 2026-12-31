@@ -1,6 +1,22 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "s3w1-vorspann": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "path": "standard" }],
+      "look": { "exposure": [[0, 0]] },
+      "plays": [
+        { "do": "text", "line": false, "at": [0.5, 2, 3.5, 5, 9], "until": 13.4, "lines": [
+          "„Sag, kannst du ein Geheimnis wahren?",
+          "Ich hab mich selbst im Glanz verloren",
+          "und such in jedem goldnen Wort",
+          "das Feuer, das ich einst beschworen.“",
+          "Sonorum Penna, Exustus"
+        ] }
+      ],
+      "back": 0
+    },
     "zeit-s3w1": {
       "on": "cutscene",
       "ui": false,

@@ -2,10 +2,6 @@
   "schemaVersion": 1,
   "id": "k3-vorspann",
   "steps": [
-    {
-      "type": "say",
-      "text": "„Die einen tragen Kronen, / die andern knien im Staub. / So schickt mich an das Feuer – / dann seht ihr, wer ich bin.“"
-    },
-    { "type": "say", "text": "Assentior Atramentum, De humanitate amissa" }
+    { "type": "wait", "ms": 13600 }
   ]
 }
