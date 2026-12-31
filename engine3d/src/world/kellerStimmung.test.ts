@@ -8,6 +8,7 @@ import { GAMES } from "../../tools/lib/games.mjs";
 import { playWay, readWays } from "../../tools/lib/ways.mjs";
 import { createRoomDrives } from "./drives.ts";
 import { loadGame } from "./loadGame.ts";
+import { CALM_MS } from "./moodRamp.ts";
 
 const game = loadGame(GAMES.kapitel2), ROOM = "kellerfluegel", world = game.worlds.get(ROOM)!, { def } = game.content.rooms.get(ROOM)!;
 const START = ["k2.r07.begonnen", "kapitel1.begonnen", "zeit.s4w7", "kapitel2.begonnen"];
@@ -88,6 +89,18 @@ test("FA-E-83: Beim zweiten Mal läuft jede Sequenz ohne Stimmung, und der Hausm
   for (const [id, flags, once] of SCENES) assert.deepEqual(timeline(id, [...START, ...flags, once]).filter((s) => s.flag.startsWith("k2.keller.")), [], id);
   for (const [id, flags] of [...SCENES, ["r07-eimer-seite", ["k2.r07.horcht"]] as const]) {
     for (const more of [[], ONCE]) for (const s of timeline(id, [...START, ...flags, ...more])) assert.ok(places.filter((p) => shows(p.visibleIf, s.flags)).length <= 1, id);
+  }
+});
+
+test("FA-E-37: Die Ansicht schneidet in einer Sequenz nur, wenn es schon ganz dunkel ist, hin und zurück", () => {
+  for (const [id, flags] of SCENES) {
+    const { marks = {}, shots = [] } = world.scenes[id] ?? {}, steps = timeline(id, [...START, ...flags]);
+    const cuts = shots.slice(1).map((shot) => { const when = (marks[shot.mark!] as { when: { flag: string } }).when.flag; assert.equal(shot.how, "schnitt"); return steps.findIndex((s) => s.flag === when); });
+    for (const cut of cuts) {
+      const light = steps.slice(0, cut).findLastIndex((s) => drivesAt(s.flags).moods.get("vorspann-schwarz")! <= 0), dark = steps[cut]!.at - steps[light + 1]!.at;
+      assert.ok(light + 1 < cut && dark >= CALM_MS, `${id}: ${dark} ms dunkel`);
+    }
+    assert.equal(cuts.length, id === "r07-versteckt" ? 2 : 0, id);
   }
 });
 
