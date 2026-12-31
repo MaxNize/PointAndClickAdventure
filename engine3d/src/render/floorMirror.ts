@@ -7,6 +7,7 @@ import { partOf, type FloorArea } from "./floorArea.ts";
 import { FloorCalm } from "./floorCalm.ts";
 import { aimFloorEye } from "./floorEye.ts";
 import { setFloorMap, type FloorMap } from "./floorMap.ts";
+import { SmallParts } from "./floorSmall.ts";
 import { shapeOf, targetLike } from "./likeMain.ts";
 import { borrowShadows } from "./shadowCache.ts";
 import { keepMotion } from "./velocity.ts";
@@ -18,7 +19,7 @@ export type FloorSource = {
   area: FloorArea;
   /** Wo dieser Boden nass ist, in jedem Bild neu gefragt. Ohne Karte überall */
   map?(): FloorMap | undefined;
-  /** Was nicht ins Spiegelbild gehört, in jedem Bild neu gefragt */
+  /** Was nicht ins Spiegelbild gehört, in jedem Bild neu gefragt. Eine neue Liste heißt: Es wurde neu gesucht. */
   skip(): readonly Object3D[];
   /** Figuren, die im Spiegelbild eine eigene Haltung haben: setzt sie ein und gibt zurück, was sie wieder wegnimmt */
   pose?(): () => void;
@@ -37,7 +38,6 @@ type State = RendererUtils.RendererState;
 /** Die Typen kennen nur die Fassungen ohne Zustand. */
 const { resetRendererAndSceneState: reset, restoreRendererAndSceneState: restore } = RendererUtils as unknown as { resetRendererAndSceneState(r: object, s: Scene, state?: State): State; restoreRendererAndSceneState(r: object, s: Scene, state: State): void };
 let saved: State;
-type Inner = { _callDepth: number };
 
 /** Steht da, bis der erste Boden seine Fläche nennt. Filtert wie sie (floorArea.ts), denn three schreibt die Art zu filtern fest ins Programm. */
 const noShape = () => Object.assign(new DataTexture(new Uint8Array(1), 1, 1, RedFormat), { minFilter: LinearFilter, magFilter: LinearFilter });
@@ -56,8 +56,8 @@ export class FloorMirrorNode extends Node<"vec4"> {
   readonly toWorld = uniform(new Matrix4());
   /** Kehrwert der Projektion des gespiegelten Auges */
   readonly lens = uniform(new Matrix4());
-  /** Bildpunkte im Verhältnis zum Hauptpass */
-  scale = 0.5;
+  /** Bildpunkte im Verhältnis zum Hauptpass. `least`: Teile mit weniger fehlen im Spiegelbild, 0: keine */
+  scale = 0.5; least = 0;
   warm = false;
   readonly picture: TextureNode;
   readonly far: TextureNode;
@@ -65,11 +65,11 @@ export class FloorMirrorNode extends Node<"vec4"> {
   readonly glow: TextureNode;
   /** Mittelt das Spiegelbild, solange die Kamera steht. Dann zeigt `picture` sein Bild. */
   readonly calm: FloorCalm;
+  private readonly small = new SmallParts();
   private readonly eye = new PerspectiveCamera();
   private readonly glowTarget = new RenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
   private side: RenderTarget | undefined;
-  private readonly source: PassNode;
-  private readonly asks: Asks;
+  private readonly source: PassNode; private readonly asks: Asks;
 
   constructor(source: PassNode, asks: Asks) {
     super("vec4");
@@ -132,7 +132,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
     setFloorMap(undefined); // Bliebe die Karte des vorigen Raums hängen, lüde three sie nach ihrer Freigabe neu hoch.
     if (!source) {
       if (this.warm) this.settle(renderer as WebGPURenderer, camera, this.ready()); // sonst käme das Programm erst auf der Fahrt zum ersten Spiegelboden dazu
-      this.calm.forget();
+      this.calm.forget(); this.small.forget();
       return;
     }
     const target = this.ready();
@@ -146,10 +146,10 @@ export class FloorMirrorNode extends Node<"vec4"> {
     this.toWorld.value.copy(camera.matrixWorld);
     this.lens.value.copy(eye.projectionMatrixInverse);
     saved = reset(renderer, scene, saved);
-    const auto = scene.matrixWorldAutoUpdate, inner = renderer as unknown as Inner, depth = inner._callDepth;
+    const auto = scene.matrixWorldAutoUpdate, inner = renderer as unknown as { _callDepth: number }, depth = inner._callDepth;
     let hidden: Object3D[] = [], unpose: (() => void) | undefined;
     try {
-      hidden = source.skip().filter((o) => o.visible);
+      hidden = this.small.add(source.skip(), { scene, eye, height: target.height, least: this.warm ? 0 : this.least }).filter((o) => o.visible);
       for (const o of hidden) o.visible = false;
       unpose = source.pose?.();
       scene.matrixWorldAutoUpdate = false;

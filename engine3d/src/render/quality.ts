@@ -25,7 +25,7 @@ export type Quality = {
   /** Bildraumspiegelung auf Boden, Öl und Metall, Maske: materials/mirror.ts. `quality`: Anteil der höchsten Schrittzahl je Strahl */
   ssr: { scale: number; quality: number } | null;
   /** Der Boden zeigt den Raum als Spiegelbild, wo world3d es sagt (floorMirror.ts). `scale`: Kantenlänge im Verhältnis zur Innenauflösung. `least`: kleinere Teile
-   *  (Bildpunkte im Spiegelbild) fehlen darin, noch ohne Wirkung */
+   *  (Bildpunkte im Spiegelbild) fehlen darin (floorSmall.ts), 0: keine */
   floor: { scale: number; least: number } | null;
   /** Kontaktschatten des Hauptlichts */
   contact: boolean;

@@ -1,7 +1,7 @@
 // Der Durchgang des Spiegelbilds ohne Grafikkarte: Zustand des Renderers, Ausschnitt, Freigabe der Ziele.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Color, Mesh, PerspectiveCamera, type RenderTarget, Scene, Texture, Vector3, Vector4, type NodeFrame, type PassNode, type TextureNode, type WebGPURenderer } from "three/webgpu";
+import { Color, Mesh, PerspectiveCamera, type RenderTarget, Scene, SphereGeometry, Texture, Vector3, Vector4, type NodeFrame, type PassNode, type TextureNode, type WebGPURenderer } from "three/webgpu";
 import { mrt, output, pass, texture, vec4 } from "three/tsl";
 import { createFloorArea } from "./floorArea.ts";
 import { floorMap } from "./floorMap.ts";
@@ -115,4 +115,12 @@ test("FA-E-33: Das Mitteln übersetzt beim Aufwärmen auch in einem Raum ohne Sp
   floor.warm = true;
   floor.updateBefore(frame);
   assert.deepEqual([shots.length, floor.on.value], [1, 0]);
+});
+
+test("FA-E-98: Kleinteile fehlen nur im Spiegelbild und nur mit Grenze. Beim Aufwärmen fehlt keines, danach ist jedes wieder sichtbar", () => {
+  const { floor, frame, scene, renderer } = setup(), part = new Mesh(new SphereGeometry(0.02)), draw = renderer.render, seen: boolean[] = [];
+  part.position.set(6, 0.5, 3); scene.add(part); scene.updateMatrixWorld(true);
+  renderer.render = () => { if (renderer.getRenderTarget()?.depthBuffer) seen.push(part.visible); draw(); };
+  const look = (least: number, warm = false) => { seen.length = 0; Object.assign(floor, { least, warm }); floor.updateBefore(frame); return [seen[0], part.visible]; };
+  assert.deepEqual([look(0), look(6), look(6, true)], [[true, true], [false, true], [true, true]]);
 });
