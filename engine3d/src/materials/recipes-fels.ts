@@ -1,9 +1,10 @@
 // Gemalter Fels: Farbe wie bei `bild` aus der Vertexfarbe, ohne Raumlicht. Dazu Korn und Relief aus dem Rauschen, denn auf einer Wand,
 // die das Bild füllt, liegen die Ecken des Netzes viel zu weit auseinander. A sagt, wie rau die Stelle ist: 0 glatte Bruchfläche, 1 Abschlag.
 // Licht rechnet hier keines. Das Relief nimmt an, dass es wie auf gemalten Flächen von links oben kommt.
-import { attribute, dot, float, log2, max, select, smoothstep, sRGBTransferEOTF, texture3D, varying, vec3, vec4 } from "three/tsl";
+import { attribute, dot, float, log2, max, select, smoothstep, sRGBTransferEOTF, varying, vec3, vec4 } from "three/tsl";
 import { sharpFootprint } from "./filter.ts";
 import { NOISE_SIZE, noiseTextures } from "./noise.ts";
+import { readNoise } from "./noisePacked.ts";
 import { readsNoise } from "./patterns.ts";
 import type { HallLook } from "./recipes-halls.ts";
 import { detail, featureSize, grainy, place, skew, unskew, type F, type V3, type V4 } from "./surface.ts";
@@ -24,7 +25,7 @@ const REGAIN = 0.25;
 function chips(weight: F): V4 {
   if (!readsNoise()) return vec4(0, 0, 0, 0.5) as V4;
   const level = log2(sharpFootprint.mul(GRAIN * NOISE_SIZE * 2 / COARSE).clamp(1, 2)) as F;
-  const t = select(weight.greaterThan(0.004), texture3D(noiseTextures().relief, skew(place.mul(GRAIN) as V3), level) as unknown as V4, vec4(0.5));
+  const t = select(weight.greaterThan(0.004), readNoise(noiseTextures().relief, skew(place.mul(GRAIN) as V3), level as F), vec4(0.5));
   const off = t.sub(0.5).mul(level.mul(REGAIN).add(1)).mul(weight) as V4;
   return vec4(unskew(off.xyz.mul(2) as V3), off.w.add(0.5)) as V4;
 }
