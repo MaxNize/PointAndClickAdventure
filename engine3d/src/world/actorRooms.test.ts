@@ -6,8 +6,9 @@ import { test, type TestContext } from "node:test";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { createEventBus } from "@engine/core/runtime/events.ts";
-import type { Material, Mesh, Object3D } from "three/webgpu";
+import { SkinnedMesh, type Material, type Mesh, type Object3D } from "three/webgpu";
 import { createRuntimeHost } from "../app/runtimeHost.ts";
+import { coverOf } from "../render/casterCovers.ts";
 import { settleShaders } from "../render/sameShaders.ts";
 import { createActors } from "./actors.ts";
 import { indexNodes, type LoadedAsset } from "./assets.ts";
@@ -33,6 +34,9 @@ async function setup(t: TestContext, worldsNow: typeof worlds = worlds) {
   const errors = t.mock.method(console, "error", () => {}).mock, gpu = await createFakeGpu(), { scene, renderer, camera } = gpu;
   settleShaders(renderer);
   const { root, clips } = body(), figure: LoadedAsset = { root, node: indexNodes(root), clips };
+  // Ein zweites Stück am selben Skelett, damit die Figur einen Schattenkörper hat (shadowBody.ts)
+  const skin = root.getObjectByProperty("isSkinnedMesh", true) as SkinnedMesh, second = new SkinnedMesh(skin.geometry.clone(), (skin.material as Material).clone());
+  second.bind(skin.skeleton, skin.bindMatrix); skin.parent!.add(second);
   let freed = 0;
   root.traverse((o) => { o.frustumCulled = false; if ((o as Mesh).isMesh) { o.userData.dark = "figur-hell"; ((o as Mesh).material as Material).name = "mat:figur-stoff"; (o as Mesh).geometry.addEventListener("dispose", () => { freed++; }); } });
   const things = new Map([[GUEST, figure], ...[...content.items.keys()].map((id) => [id, asset("messing")] as const)]);
@@ -75,6 +79,17 @@ test("FA-E-35: Figuren je Raum: kommen, gehen und kommen wieder, ohne neue Progr
   }
   assert.ok(actors.view(key, FIRST), "Dieselbe Figur in der Rotunde bleibt stehen");
   assert.equal(freed(), 0, "und mit ihr die Netze, die alle drei teilen");
+});
+
+test("FA-E-33, FA-E-35: Jede Figur hat genau einen Schattenkörper. Er kommt und geht mit ihr, auch wenn der Raum abbricht", async (t) => {
+  const { stage, actors, things, come, go, root } = await setup(t), casts = () => { let n = 0; root.traverse((o) => { if (coverOf(o)) n++; }); return n; }, before = casts();
+  assert.equal(before, 2, "Spielfigur und Gast im ersten Raum");
+  await come(); assert.equal(casts(), 3); go(); assert.equal(casts(), before);
+  stage.add(ROOM, assetsOf(ROOM));
+  const steps = actors.entering(ROOM, things);
+  while (casts() === before) assert.ok(!steps.next().done);
+  steps.return(undefined as never);
+  assert.equal(casts(), before, "abgebrochen");
 });
 
 test("FA-E-35: Figuren je Raum: Aussehen und feste Stufe gelten auch für eine Figur, die später kommt", async (t) => {
@@ -170,5 +185,5 @@ test("FA-E-77, FA-E-91: Beginnt eine Figur zu zerfallen, übersetzt die Grafik n
   await at(0.5); assert.ok(spare.every((o) => o.visible));
   stage.setActive(FIRST); go();
   assert.equal(twins(root).length, 0, "nach dem Raum");
-  root.traverse((o) => { if ((o as Mesh).isMesh) assert.ok(o.layers.mask & 1 || o.userData.target !== undefined, `${o.name} bleibt verschwunden`); });
+  root.traverse((o) => { if ((o as Mesh).isMesh) assert.ok(o.layers.mask & 1 || o.userData.target !== undefined || coverOf(o), `${o.name} bleibt verschwunden`); });
 });
