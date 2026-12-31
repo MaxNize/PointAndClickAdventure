@@ -58,7 +58,7 @@ for (const still of [false, true]) {
     wall.mesh.frustumCulled = false;
     scene.add(wall.mesh);
     main.getTexture("velocity");
-    const run = (picture: string, sec: number) => { for (let t = 0; t < sec; t += DT) { sent.clear(); wall.update(DT, { picture, figures: [] }); draw(); } };
+    const run = (picture: string, sec: number) => { for (let t = 0; t < sec; t += DT) { sent.clear(); wall.update(DT, { picture, figures: [] }, () => ({ picture: "b", figures: [] })); draw(); } };
     /** Wie weit Bild b nach `sec` angekommen ist. Solange dieser Wert unter 1 liegt, meldet das Programm die Kanten. */
     const coming = (sec: number) => [...sent].some((v) => Math.abs(v - (1 - (1 - sec / TIMES.arrive) ** 3)) < 1e-4);
     run("a", 2);
