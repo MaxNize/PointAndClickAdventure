@@ -39,6 +39,13 @@ function read(mesh: SkinnedMesh, chains: RegExp): Raw {
   return out;
 }
 
+/** Punkte nach ihrem Gelenk sortiert: So rechnet, wer sie jedes Bild braucht, je Gelenk nur einmal */
+export function byBone(list: readonly Skin[], bone: (name: string) => Object3D): { bone: Object3D; points: Vector3[] }[] {
+  const all = new Map<string, Vector3[]>();
+  for (const { bone: name, at } of list) { const points = all.get(name); if (points) points.push(at); else all.set(name, [at]); }
+  return [...all].map(([name, points]) => ({ bone: bone(name), points }));
+}
+
 const BIN = 0.04, CHAIN = /^(?!(thumb|index|middle|ring|pinky)_).+_\d+_\d+$/;
 export function measureForRest(root: Object3D, bone: (name: string) => Object3D): RestMeasures {
   const points: Raw = [], joint = bone("thigh_l").position.y;

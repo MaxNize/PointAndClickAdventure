@@ -1,7 +1,7 @@
 // Schwungketten für Mantel, Rock und Schal: Punkte mit Trägheit, die zur Ruheform zurückwollen, an festen Längen hängen und
 // an den Beinen abprallen. Gerechnet wird in festen Schritten von 1/120 s, das Ergebnis hängt nicht an der Bildrate.
-import { Quaternion, Vector3, type Object3D } from "three";
-import { setWorldQuaternion } from "./ik.ts";
+import { Matrix4, Quaternion, Vector3, type Object3D } from "three";
+import { collider, type Capsule } from "./springBars.ts";
 
 export type ChainOptions = {
   /** Rückkehr zur Form (1/s²) oben und an der Spitze. */ stiff: readonly [number, number];
@@ -12,7 +12,7 @@ export type ChainOptions = {
   /** Nachbarn, die zusammenhängen, als Nummern der Ketten. Über einen Schlitz hinweg steht nichts. */ rings?: readonly (readonly number[])[];
   /** Geknöpfte Stellen: [Kette, Kette, Zahl der Glieder von oben], die nicht auseinandergehen. */ seams?: readonly (readonly [number, number, number])[];
 };
-export type Capsule = { from: Object3D; to: Object3D; radius: number; /** Verschiebung in Metern im Bezug der Gelenke. */ offset?: Vector3; /** Nur für Ketten dieses Namens. */ only?: string };
+export type { Capsule } from "./springBars.ts";
 type Chain = { name: string; bones: Object3D[]; tip: Vector3; options: ChainOptions; index: number };
 
 const STEP = 1 / 120, GRAVITY = 9.81, MAX_STEPS = 24, /** Schritte, in denen der Stoff nach einem Sprung seine Lage findet */ SETTLE = 40;
@@ -51,39 +51,30 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
     for (const ring of options.rings ?? []) ring.slice(1).forEach((n, k) => link(options, ring[k], n, Infinity, false));
     for (const [one, two, count] of options.seams ?? []) link(options, one, two, count, true);
   }
-  const bars = capsules.map((c) => ({ ...c, a0: new Vector3(), b0: new Vector3(), a1: new Vector3(), b1: new Vector3(), a: new Vector3(), b: new Vector3() }));
+  const body = collider(capsules, ground), pushes = chains.map((c) => body.pusher(c.name, c.options.margin));
   let fresh = true, left = 0, shapes: readonly (ChainShape | undefined)[] | undefined;
   /** Nach dem Sitzen haben die Glieder wieder ihre Länge und Lage */
   const home = chains.map((c) => c.bones.map((b) => b.position.clone())), restore = (i: number) => chains[i].bones.forEach((b, k) => { b.position.copy(home[i][k]); b.scale.setScalar(1); });
 
-  const base = new Quaternion(), v1 = new Vector3(), v2 = new Vector3(), rest = new Vector3(), root = new Vector3(), moved = new Vector3();
+  const base = new Quaternion(), v1 = new Vector3(), v2 = new Vector3(), rest = new Vector3(), root = new Vector3(), moved = new Vector3(), back = new Matrix4(), spare = new Vector3();
+  /** Drehung in der Welt aus der fertigen Weltlage, ohne die Kette der Eltern noch einmal zu rechnen */
+  const turnOf = (o: Object3D, out: Quaternion) => { o.matrixWorld.decompose(spare, out, stretch); };
   /** Ruheform: starr am Elternknochen der Kette. */
   const measure = () => {
     chains.forEach((c, i) => {
       const s = states[i], parent = c.bones[0].parent!, shape = shapes?.[i];
       if (shape) { s.to.forEach((p, k) => p.copy(shape.points[k])); s.points.forEach((p, k) => { p.length = s.to[k].distanceTo(s.to[k + 1]); }); s.up.set(0, 1, 0); return; }
-      parent.getWorldQuaternion(base);
-      c.bones[0].getWorldPosition(s.to[0]);
+      turnOf(parent, base);
+      s.to[0].copy(c.bones[0].position).applyMatrix4(parent.matrixWorld);
       s.up.set(0, 1, 0).applyQuaternion(base);
       c.bones.forEach((b, k) => { s.to[k + 1].copy(k + 1 < c.bones.length ? c.bones[k + 1].position : c.tip).applyQuaternion(base).add(s.to[k]); void b; });
     });
     if (shapes) for (const l of links) { const [i, j, k] = l.of; l.length = shapes[i] && shapes[j] ? states[i].to[k].distanceTo(states[j].to[k]) : l.home; }
-    for (const b of bars) { if (b.offset) { b.from.localToWorld(b.a1.copy(b.offset)); b.to.localToWorld(b.b1.copy(b.offset)); } else { b.from.getWorldPosition(b.a1); b.to.getWorldPosition(b.b1); } }
+    body.measure();
   };
-  const begin = () => { states.forEach((s) => s.from.forEach((p, k) => p.copy(s.to[k]))); for (const b of bars) { b.a0.copy(b.a1); b.b0.copy(b.b1); } };
+  const begin = () => { states.forEach((s) => s.from.forEach((p, k) => p.copy(s.to[k]))); body.begin(); };
 
-  const along = new Vector3(), near = new Vector3(), middle = new Vector3();
-  const push = (p: Vector3, margin: number, name: string): void => {
-    for (const { a, b, radius, only } of bars) {
-      if (only !== undefined && only !== name) continue;
-      along.copy(b).sub(a);
-      const t = Math.min(1, Math.max(0, near.copy(p).sub(a).dot(along) / along.lengthSq()));
-      near.copy(a).addScaledVector(along, t);
-      const d = p.distanceTo(near), r = radius + margin;
-      if (d < r && d > 1e-6) p.sub(near).multiplyScalar(r / d).add(near);
-    }
-    p.y = Math.max(p.y, 0.012 + (ground?.matrixWorld.elements[13] ?? 0));
-  };
+  const middle = new Vector3(), stretch = new Vector3();
   const before = states.map((s) => s.points.map(() => new Vector3()));
 
   const straight = new Vector3(), way = new Vector3(), last = new Vector3(), carry = new Quaternion();
@@ -99,7 +90,7 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
   };
 
   const step = (share: number, dt: number) => {
-    for (const b of bars) { b.a.lerpVectors(b.a0, b.a1, share); b.b.lerpVectors(b.b0, b.b1, share); }
+    body.at(share);
     chains.forEach((c, i) => {
       const { points, from, to, up } = states[i], o = c.options, n = points.length;
       points.forEach((p, k) => {
@@ -124,14 +115,14 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
         a.x.add(v1); b.x.sub(v1);
       }
       chains.forEach((c, i) => {
-        const { points, from, to } = states[i];
+        const { points, from, to } = states[i], push = pushes[i];
         let anchor = root.lerpVectors(from[0], to[0], share);
         points.forEach((p, k) => {
-          push(p.x, c.options.margin, c.name);
+          push(p.x);
           // Auch die Mitte des Glieds darf nicht im Bein stecken
           middle.copy(anchor).add(p.x).multiplyScalar(0.5);
           moved.copy(middle);
-          push(moved, c.options.margin, c.name);
+          push(moved);
           p.x.addScaledVector(moved.sub(middle), 1.2);
           const d = p.x.distanceTo(anchor);
           if (d > 1e-6) p.x.sub(anchor).multiplyScalar(p.length / d).add(anchor);
@@ -155,7 +146,7 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
     for (let i = 0; i < SETTLE; i++) { step(1, STEP); for (const { points } of states) for (const p of points) p.v.set(0, 0, 0); }
     for (const { points } of states) for (const p of points) p.last.copy(p.off);
   };
-  const turn = new Quaternion(), world = new Quaternion();
+  const turn = new Quaternion(), world = new Quaternion(), above = new Quaternion();
   return {
     wind,
     reset() { fresh = true; },
@@ -185,15 +176,18 @@ export function createSprings(list: readonly Chain[], capsules: readonly Capsule
       const blend = left / STEP;
       chains.forEach((c, i) => {
         const s = states[i], parent = c.bones[0].parent!, shape = shapes?.[i];
-        parent.getWorldQuaternion(base);
+        turnOf(parent, base);
         let start = s.to[0];
         c.bones.forEach((bone, k) => {
           const end = v2.lerpVectors(s.points[k].last, s.points[k].off, blend).add(s.to[k + 1]).clone(), straight = v1.copy(s.to[k + 1]).sub(s.to[k]).normalize().clone();
           turn.setFromUnitVectors(straight, end.clone().sub(start).normalize());
-          if (shape) { bone.position.copy(bone.parent!.worldToLocal(start.clone())); bone.scale.setScalar(shape.scales[k] / (k > 0 ? shape.scales[k - 1] : 1)); }
-          setWorldQuaternion(bone, world.copy(turn).multiply(shape ? shape.turns[k] : base));
+          if (shape) { bone.position.copy(start).applyMatrix4(back.copy(bone.parent!.matrixWorld).invert()); bone.scale.setScalar(shape.scales[k] / (k > 0 ? shape.scales[k - 1] : 1)); }
+          // Die Glieder hängen aneinander: Der Bezug ist die Drehung des vorigen, und gerechnet wird jede Weltlage nur einmal
+          bone.quaternion.copy(above.copy(k > 0 ? world : base).invert()).multiply(world.copy(turn).multiply(shape ? shape.turns[k] : base));
+          if (shape) bone.updateWorldMatrix(false, false);
           start = end;
         });
+        c.bones[0].updateWorldMatrix(false, true);
       });
     },
   };
