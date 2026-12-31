@@ -91,7 +91,7 @@ function checkLeaves({ room, def, add }: Ctx, key: string, leaves: string, actor
 }
 
 /** Kann `seen` gelten, während `when` gilt? Alle anderen Flags sind offen. `undefined`: zu groß zum Durchprobieren */
-function together(when: Condition, seen: Condition): boolean | undefined {
+export function together(when: Condition, seen: Condition): boolean | undefined {
   const names = [...new Set([...atoms(when), ...atoms(seen)])];
   if (names.length > MOST) return undefined;
   return Array.from({ length: 2 ** names.length }, (_, bits) => {

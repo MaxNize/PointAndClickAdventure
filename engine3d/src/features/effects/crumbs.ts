@@ -52,7 +52,7 @@ export function crumbNode(from: V4, seed: V4, { dust, floor, spread }: Fall<F>, 
 
 export type Crumbs = { readonly mesh: Mesh; /** Licht ohne Richtung am Ort des Staubs */ readonly air: Color; /** Schreibt die Geburt der Flocke `i` (raumlokal). Sie kommen der Reihe nach. */ birth(i: number, x: number, y: number, z: number, time: number): void; /** Ab hier gibt es keine mehr */ clear(): void; floor: number; dispose(): void };
 
-export function createCrumbs({ look, count, spread, shading, random }: { look: DissolveStuff; count: number; /** m */ spread: number; shading: Shading; random: () => number }): Crumbs {
+export function createCrumbs({ look, count, spread, shading, random }: { look: Pick<DissolveStuff, "color" | "dark" | "dust">; count: number; /** m */ spread: number; shading: Shading; random: () => number }): Crumbs {
   const { dust } = look, geometry = new InstancedBufferGeometry(), shape = quad();
   geometry.setIndex(shape.getIndex());
   geometry.setAttribute("position", shape.getAttribute("position"));

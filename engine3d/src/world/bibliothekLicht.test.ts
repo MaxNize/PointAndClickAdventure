@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import type { Material, Mesh } from "three";
+import { type Material, type Mesh, Vector3 } from "three";
 import { DOORWAY } from "../../assets-src/kit/doorway.ts";
 import { leaf, TILT } from "../../assets-src/bibliothek-pult/book.ts";
 import { createKit } from "../../assets-src/kit/index.ts";
@@ -75,4 +75,12 @@ test("FA-E-34: Offen zeigt der Schein im Gitter von der Bibliothek weg, sonst wi
     assert.ok(z < -0.9, "Zu: Der Schein zeigt ins Magazin");
     assert.ok(ahead < -0.4, `Offen: Der Schein zeigt mit ${ahead.toFixed(2)} noch zur Bibliothek`);
   }
+});
+
+test("FA-E-41: In keinem Gespräch blickt die Kamera längs in den Schatten der Lukensprosse, sonst läge er als schwarzer Streifen über Fabula", () => {
+  // Der Schatten der mittleren Sprosse (Richtung z) ist im Dunst eine Ebene durch die Lampe. Fabula steht darin, die Kamera muss daneben stehen.
+  const lamp = new Vector3(...strahl!.position), across = new Vector3(...strahl!.target).sub(lamp).cross(new Vector3(0, 0, 1)).normalize();
+  const cameras = Object.entries(read("bibliothek/cameras").cameras as Record<string, { position: number[] }>).filter(([name]) => name.startsWith("gespraech-r04"));
+  assert.equal(cameras.length, 6);
+  for (const [name, { position }] of cameras) { const off = Math.abs(new Vector3(...position).sub(lamp).dot(across)); assert.ok(off > 0.3, `${name}: ${off.toFixed(2)} m neben dem Schatten`); }
 });

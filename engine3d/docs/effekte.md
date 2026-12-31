@@ -111,9 +111,9 @@ Heiße Luft verschiebt das Bild dahinter ein wenig, das Muster steigt auf (`src/
 
 ## Auflösung
 
-Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Das Aussehen rechnet `src/materials/dissolve.ts`, den Stand `dissolveState.ts`. Auf ein Flag hin lösen sich Figuren und Modelle auf (`src/world/dissolves.ts`, für Figuren `dissolveActor.ts`, Regeln im [Vertrag](vertrag/aufloesung.md)), noch in keinem Raum.
+Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reißt, bricht weg und bleibt als Haufen liegen. Das Aussehen rechnet `src/materials/dissolve.ts`, den Stand `dissolveState.ts`. Auf ein Flag hin lösen sich Figuren und Modelle auf (`src/world/dissolves.ts`, für Figuren `dissolveActor.ts`, Regeln im [Vertrag](vertrag/aufloesung.md)), im Spiel zuerst in der Halle von Kapitel 3 (`kapitel3/world3d/halle/effekte.json`, Kamera und Glut dazu in `szenen.json`).
 
-- **Staub** (`src/features/effects/roomDust.ts`): Flocken (`crumbs.ts`) liegen wie der Schnee als weiche Vierecke im Hauptpass, mit echtem Licht und Schatten, nie schmaler als zwei Bildpunkte. Der Hauptprozessor schreibt nur Ort und Zeit der Geburt, den Fall rechnet das Programm. Wolken (`crumbClouds.ts`) kommen nach der Kantenglättung und machen die Kante weich. Wie weit Flocken streuen und wie groß die Wolken sind, folgt aus der Fläche des Ziels (`spreadOf`, `cloudsOf`). Ohne WebGPU sind fallende Flocken kaum zu sehen: Ihre Maske kommt beim Ersatzfilter nicht an, und er mittelt sie weg. Dort tragen die Wolken und der liegende Staub den Effekt. `?effects=dissolve` zeigt nur den Staub. Die Ansicht hat noch ihre eigenen Krümel (`src/viewer/dissolveCrumbs.ts`).
+- **Staub** (`src/features/effects/roomDust.ts`): Flocken (`crumbs.ts`) liegen wie der Schnee als weiche Vierecke im Hauptpass, mit echtem Licht und Schatten, nie schmaler als zwei Bildpunkte. Der Hauptprozessor schreibt nur Ort und Zeit der Geburt, den Fall rechnet das Programm. Wolken (`crumbClouds.ts`) kommen nach der Kantenglättung und machen die Kante weich. Wie weit Flocken streuen und wie groß die Wolken sind, folgt aus der Fläche des Ziels (`spreadOf`, `cloudsOf`). Ohne WebGPU sind fallende Flocken so gut zu sehen wie mit, denn der Ersatzfilter holt sie nach ihrer Maske aus dem neuen Bild ([Kantenglättung](kantenglaettung.md)). Auf Testbildern mit angehaltener Uhr fehlen sie leicht, warum, steht dort. `?effects=dissolve` zeigt nur den Staub. Die Ansicht hat noch ihre eigenen Krümel (`src/viewer/dissolveCrumbs.ts`).
 - **Ausprobieren:** `viewer.html?scene=aufloesung`. `ziel=figur` (`figur=<id>`), `nah` (Ausschnitt, `knochen=<name>` ist Pflicht) oder `modell` (`asset=<id>`). Dazu `yaw`, `clip`, `quality` und `backend=webgl`. `heil=1` zeigt dasselbe Ziel ohne Vorbereitung, zum Vergleich mit Stand 0.
 - **Ein Stand** von 0 bis 1 sagt, welchen Anteil ihres Wegs die Front hinter sich hat. Er darf unterwegs stehen bleiben, nichts wird simuliert. Was danach kommt, zählt in Sekunden (`settled`). Bei „Bewegung verringern“ blendet stattdessen das Ganze aus (`fade`).
 - **Arme** gehen von ihrem Ende her, der Rumpf von oben, an der Schulter treffen sie sich. `dissolveParts(root, { arms: true })` (`src/world/dissolveParts.ts`) teilt dafür jedes Netz, an dem beides hängt, nach Knochen: dieselben Ecken, dasselbe Skelett, ein Zeichenaufruf mehr. Aufrufen, solange die Figur in Ruhelage steht, und erst, wenn sie sich auflösen soll. `undo` stellt die Netze wieder her. Den Weg der Arme gibt `limbOf`, `markDissolve` bekommt je Teil `arm`.
@@ -121,6 +121,18 @@ Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reiß
 - **Schatten:** `showGone` schreibt den Stand ans Netz (`userData.gone`), nach jeder Änderung am Lauf. Nur solange er sich ändert, zählt das Netz als bewegt.
 - **Kein Abbild hinter der Front:** Das Band um die laufende Front meldet der Kantenglättung, dass dort gleich nichts mehr steht, siehe [Kantenglättung](kantenglaettung.md). Dafür merkt sich `showGone` den letzten Schritt der Front (`stride`).
 - **Kein Varying mehr:** Der Bruch rechnet mit dem Ort in Ruhe, den die Muster der Materialien schon führen.
+
+## Figur im Schatten
+
+Wie eine Figur im Schatten steht (FA-E-96), Einträge siehe [Vertrag](vertrag/figur-im-schatten.md).
+
+- **Kopie statt Raster:** `src/materials/shade.ts` zeichnet die Figur nach allem Undurchsichtigen und liest dabei die Kopie des Bildes hinter ihr, dieselbe wie Glas (`behind.ts`). Sie schreibt weiter Tiefe. So sieht man nur ihre vorderste Fläche, ohne Punktraster und ohne Sortieren. Die Kopie entsteht auch mit abgeschalteter Brechung, solange jemand im Schatten ist (`shadow.shown`).
+- **Mischen im Shader:** Das Material gilt als durchsichtig, mischt aber nicht (`NoBlending`). Sonst bliebe im Hauptpass die Normale der Fläche dahinter stehen, bei der Tiefe der Figur, und die Verdeckung rechnete falsch.
+- **Deckung:** 0,8 in der Fläche (`COVER`), am Rand weniger. Vor hellem Grund bleibt etwas vom Hintergrund stehen, sonst wäre sie ein Loch im Bild.
+- **Zwillinge:** Beim Aufbau des Raums hängt an jedem Netz ein ausgeblendeter Zwilling mit der Fassung (`-schatten`), an Stoff, Haar und Leder dazu der Ruß (`-russ`). An ihnen findet das Aufwärmen die Programme. Der Beginn tauscht nur noch Materialien. Wer in keinem Raum einen Eintrag hat, bekommt keine.
+- **Ihr Glas zuletzt:** Glas schreibt keine Tiefe, Tusche und Ruß übermalten es. Solange sie verborgen ist, kommt es deshalb nach beiden (`renderOrder`). Was es bricht, liest es aus der Kopie ohne ihren Körper: Im Glas sieht man den Raum hinter ihr.
+- **Fronten:** Stand und Dauer rechnet `shadeState.ts`, ohne Shader. Alle Muster hängen an der Figur in Bindehaltung und wandern beim Gehen nicht.
+- **Splitter:** Endet es aus Angst, löst `src/features/effects/shards.ts` bis zu 90 der Flocken, die auch beim Auflösen fallen (`crumbs.ts`), dunkel und größer. Es gibt sie nur in Räumen mit einem Eintrag `fear`, sie entstehen mit dem Raum und sind vorgewärmt. Die Plätze liegen gleichmäßig auf den Netzen, die zu sehen sind. `?effects=shade` zeigt nur sie.
 
 ## In der Demo
 
@@ -148,6 +160,8 @@ Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reiß
 `npm run e2e:wandel` (dazu `-- --backend webgl`, `-- --quality mittel`) verwandelt den Putto und zurück: kein neues Programm, Stand 0 wie vorher, und sechs Bilder nach dem Durchgang der Kante steht das Bild, auch bei fahrender Kamera. Ein Zuspätkommen um ein einziges Bild macht den Test rot.
 
 `npm run e2e:aufloesen` (dazu `-- --backend webgl`, `-- --quality mittel`) löst den Brunnen mit dem Putto auf. Den Eintrag dazu bekommt nur die Seite des Tests, im Foyer steht keiner. Geprüft: Stand 0 sieht aus wie ohne Eintrag, bei 0,4 fehlt das Modell oben und steht unten noch, der Lauf vom Flag bis zum Verschwinden baut kein Programm, zehn Bilder nach der Front steht kein Abbild des alten Stoffs mehr, und mit gesetztem Flag geladen wird das Modell nie gezeichnet.
+
+`npm run e2e:schatten` (dazu `-- --backend webgl`, `-- --quality mittel`) verbirgt die Spielfigur im Foyer und zeigt sie durch Licht wieder, auch hier steht der Eintrag nur im Test. Geprüft: Ihre Netze tragen dabei die Tusche und danach nicht mehr, und in beiden Läufen entsteht kein Programm.
 
 `npm run e2e:nachziehen` schaltet im Maschinenraum die Maschine an und aus und lässt einen Blitz aufleuchten: Kurz danach darf kaum mehr vom alten Bild stehen als beim unveränderten `@pmndrs/upscaler`, und im Stand muss das Bild schärfer sein als seines. Wer ein Licht oder eine Farbe wechseln lässt, während die Kamera steht, braucht dafür keine Maske, siehe [Bildkette](bildkette.md).
 

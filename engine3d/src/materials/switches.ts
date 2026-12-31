@@ -8,6 +8,8 @@ export const refraction = bends as unknown as F & { value: number };
 
 /** Flimmert in diesem Bild irgendwo heiße Luft? Setzt features/effects. Auch ohne Glas braucht sie dann die Kopie (behind.ts). */
 export const heat = { shown: false };
+/** Ist in diesem Bild eine Figur im Schatten? Setzt features/figureShade. Auch sie liest die Kopie. */
+export const shadow = { shown: false };
 
 /** Dunkelt die Bildkette Fugen und Ecken ab? Licht, das als leuchtende Fläche auf einem Boden liegt, braucht das, sonst deckt es seine Zeichnung zu. */
 export const occlusion = { on: true };
