@@ -17,8 +17,8 @@ const times = (a: Rgb, b: Rgb) => a.map((v, i) => v * b[i]!) as unknown as Rgb;
 /** Lampe mal Faktor von Kapitel 2, linear */
 const shown = (home: string, color: string, role: Role): Rgb => times(linearOf(color), factorOf(yellow, palettes.get(home)!, role));
 
-/** Zwei Wochen haben eine eigene Abstufung der Farbwelt: Schnee und Abend */
-const SHADES: Record<string, string> = { "zeit.s3w17": "citrinitas-winter", "zeit.s4w6": "citrinitas-abend" };
+/** Drei Wochen haben eine eigene Abstufung der Farbwelt: Schnee, Abend und die Nacht im Keller */
+const SHADES: Record<string, string> = { "zeit.s3w17": "citrinitas-winter", "zeit.s4w6": "citrinitas-abend", "zeit.s4w7": "citrinitas-nacht" };
 
 test("FA-E-55: In Kapitel 2 gilt überall Citrinitas oder ihre Abstufung der Woche, auch mit den Zeitflags, die von Kapitel 1 übrig sind, in Kapitel 1 nie", () => {
   assert.deepEqual(issues, []);
@@ -103,6 +103,14 @@ test("FA-E-55: In Kapitel 2 leuchtet das Tageslicht in Lehrgang und auf dem Plat
       if (id === "lehrgang") assert.ok(["part:aussicht-herbst", "part:aussicht-fruehling"].some(seen), "schwarzes Fenster");
     }
   }
+});
+
+test("FA-E-83: In der Nacht von Woche 7 bleibt der Mond im Kellerflügel kühl, sonst gleicht die Farbwelt Citrinitas", () => {
+  const { lights, look } = worlds.get("kellerfluegel")!, night = palettes.get("citrinitas-nacht")!, { nacht, ...rest } = night.roles, { nacht: usual, ...same } = yellow.roles;
+  assert.notDeepEqual(nacht, usual);
+  assert.deepEqual([rest, night.plaster], [same, yellow.plaster]);
+  const [r, g, b] = times(linearOf((lights.mond as { color: string }).color), factorOf(night, palettes.get(look!.palette!)!, "nacht"));
+  assert.ok(b > 1.3 * g && g > 1.2 * r, `${r} ${g} ${b}`);
 });
 
 test("FA-E-55: An den Toren hat jede Lampe eine Rolle, im Winter von Kapitel 1 ändert keine etwas, in Kapitel 2 wird Silber warm", () => {

@@ -43,7 +43,7 @@ function hiddenPairs(game: ReturnType<typeof play>, x: number): string[] {
 test("FA-E-40: Auf dem Fest verdeckt kein Gast einen anderen, wo Vita auch steht", (t) => {
   const game = play(t);
   game.enter("festsaal", MOST);
-  const seen = [250, 400, 900, 1100, 1400, 1600, 1750, 2000, 2300, 2720].flatMap((x) => hiddenPairs(game, x).map((pair) => `${x}: ${pair}`));
+  const seen = Array.from({ length: 29 }, (_, i) => 200 + 100 * i).flatMap((x) => hiddenPairs(game, x).map((pair) => `${x}: ${pair}`));
   assert.deepEqual(seen, []);
 });
 
