@@ -81,7 +81,7 @@
       "visibleIf": {
         "all": [
           { "flag": "kapitel3.begonnen" },
-          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } }
+          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }, { "flag": "k3.keller.takt-a" }] } }
         ]
       }
     },
@@ -471,6 +471,15 @@
       "facing": "left",
       "walkTo": { "x": 1380, "y": 400 },
       "visibleIf": { "flag": "k3.r03.e2.laeuft" },
+      "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
+    },
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 640,
+      "y": 400,
+      "facing": "back",
+      "walkTo": { "x": 800, "y": 660 },
+      "visibleIf": { "flag": "k3.keller.takt-b" },
       "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
     }
   ]

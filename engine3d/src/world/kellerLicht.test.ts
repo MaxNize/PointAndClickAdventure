@@ -31,7 +31,7 @@ test("FA-E-34: Das Licht von vorn trifft alle Mündungen gleich und brennt in je
 });
 
 test("FA-E-34: In Kapitel 3 brennt die Flamme genau dann, wenn die Fackel leuchtet", () => {
-  for (const flags of [K3, NIGHT, ...CROSSINGS.kapitel3, [...K3, "zeit.s5ferien"], [...K3, "zeit.s6w2"]]) {
+  for (const flags of [K3, NIGHT, ...CROSSINGS.kapitel3, [...K3, "zeit.s5ferien"], [...K3, "zeit.s6w2"], [...NIGHT, "k3.keller.takt-a"]]) {
     const drives = drivesAt("kapitel3", flags), lit = drives.lightLevel("fackel") > 0;
     assert.equal((drives.shown.get("part:k3-fackel-flamme") ?? 1) > 0, lit, flags.at(-1));
     assert.equal(drives.lightLevel("fackelschein") > 0, lit, flags.at(-1));

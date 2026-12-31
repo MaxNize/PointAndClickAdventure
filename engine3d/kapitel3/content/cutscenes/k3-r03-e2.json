@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "id": "k3-r03-e2",
   "steps": [
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k3.keller.stimmung-c" } },
+      "then": [
+        { "type": "startCutscene", "cutscene": "k3-keller-stimmung-c" },
+        { "type": "wait", "ms": 5000 }
+      ]
+    },
     { "type": "setFlag", "flag": "k3.r03.e2.laeuft" },
     { "type": "walkTo", "x": 700, "y": 900 },
     { "type": "startDialog", "dialog": "k3-r03-e2" },

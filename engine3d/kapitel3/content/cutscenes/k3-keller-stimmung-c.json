@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-keller-stimmung-c",
+  "steps": [
+    { "type": "walkTo", "x": 800, "y": 660 },
+    { "type": "face", "facing": "back" },
+    { "type": "wait", "ms": 600 },
+    { "type": "setFlag", "flag": "k3.keller.takt-a" },
+    { "type": "wait", "ms": 1400 },
+    { "type": "setFlag", "flag": "k3.keller.takt-b" },
+    { "type": "wait", "ms": 1200 },
+    { "type": "setFlag", "flag": "k3.keller.takt-c" },
+    { "type": "wait", "ms": 800 },
+    { "type": "clearFlag", "flag": "k3.keller.takt-a" },
+    { "type": "wait", "ms": 1300 },
+    { "type": "clearFlag", "flag": "k3.keller.takt-c" },
+    { "type": "wait", "ms": 900 },
+    { "type": "walkTo", "x": 1500, "y": 260, "character": "zweite-wache-am-incendium" },
+    { "type": "clearFlag", "flag": "k3.keller.takt-b" },
+    { "type": "setFlag", "flag": "k3.keller.stimmung-c" },
+    { "type": "wait", "ms": 600 }
+  ]
+}
