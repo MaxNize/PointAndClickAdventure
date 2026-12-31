@@ -9,8 +9,8 @@
     },
     "r02-blatt": { "position": [4.6, 2.0, 9.6], "target": [4.6, 1.886, 9.269], "fov": 45 },
     "schreibtisch": {
-      "position": [7.9, 2.2, 7.3],
-      "target": [9.05, 0.72, 3.5],
+      "position": [7.85, 2.15, 7.6],
+      "target": [8.4, 0.72, 3.5],
       "fov": 34,
       "near": {
         "when": {
