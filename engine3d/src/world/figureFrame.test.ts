@@ -22,13 +22,13 @@ function play(make = createCharacterRig) {
   const { root, clips } = body(true), room = new Object3D(), rig = make(root, clips, SPEC, { plant: true }), seen: number[][] = [];
   room.position.set(2, 0.1, 1); room.rotation.y = 0.6; room.add(root);
   rig.play("idle", { fade: 0 });
+  const turns: Record<number, () => void> = { 100() { rig.rest(DESK); rig.settle(); }, 150() { rig.lookAt(new Vector3(4, 1, 3)); } };
   let count = 0;
   for (let f = 0; f < 200; f++) {
     const walks = f < 75;
     if (walks) { root.rotation.y += 0.02; root.translateZ(1.1 * DT); }
     rig.setSpeed(walks ? 1.1 : 0); if (f < 100) rig.play(walks ? "walk" : "idle");
-    if (f === 100) { rig.rest(DESK); rig.settle(); }
-    if (f === 150) rig.lookAt(new Vector3(4, 1, 3));
+    turns[f]?.();
     const cost = counted(() => rig.update(DT));
     if (f >= 100) count += cost;
     if (f % 25 === 24) seen.push(BONES.flatMap((name) => rig.bones.get(name)!.getWorldPosition(new Vector3()).toArray()));
