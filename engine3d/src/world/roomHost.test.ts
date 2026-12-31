@@ -97,17 +97,20 @@ test("FA-E-31: Ein halb gebauter Raum, der für den gewünschten ruht, bricht ab
 });
 
 test("FA-E-31: Öffnet sich eine Tür, rückt ihr Raum vor, was gerade lädt, läuft weiter", async () => {
-  const log: string[] = [], order = ["b", "c", "d", "e"];
+  const log: string[] = [], order = ["b", "c", "d", "e"], from: string[] = [], signals: AbortSignal[] = [];
   const host = createRoomHost({
-    first: "a", rings: (from) => { assert.equal(from, "a"); return [[...order]]; }, pinned: () => ["a"], budget: { megabytes: 1e6 }, megabytes: () => 0, turn: () => tick(), delay: () => tick(),
-    work: { async load(room, signal) { log.push(room); await tick(5); signal.throwIfAborted(); return { files: room, missing: false }; }, *build() { yield "steht"; }, warm: () => Promise.resolve(), free(room) { log.push(`frei ${room}`); }, complete: () => Promise.resolve(false) },
+    first: "x", rings: (room) => { from.push(room); return [[...order]]; }, pinned: () => ["x"], budget: { megabytes: 1e6 }, megabytes: () => 0, turn: () => tick(), delay: () => tick(),
+    work: { async load(room, signal) { log.push(room); signals.push(signal); await tick(5); signal.throwIfAborted(); return { files: room, missing: false }; }, *build() { yield "steht"; }, warm: () => Promise.resolve(), free(room) { log.push(`frei ${room}`); }, complete: () => Promise.resolve(false) },
   });
   while (!log.length) await tick();
+  host.settle("a");
   order.splice(0, 4, "e", "b", "c", "d");
   host.reorder();
+  assert.equal(from.at(-1), "a", "gezählt wird ab dem Raum, in dem man ist");
   assert.equal(host.phase("b"), "loading");
   await host.done;
   assert.deepEqual(log, ["b", "e", "c", "d"]);
+  assert.ok(signals.every(({ aborted }) => !aborted), "abgebrochen wird nichts");
   host.reorder();
   await host.done;
   assert.equal(log.length, 4, "es beginnt nichts von vorn");
