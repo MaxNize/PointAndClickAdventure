@@ -22,8 +22,8 @@
     },
     "becken-grund": { "position": [4, 3, 4.3], "target": [4, 0.3, 2.1], "fov": 40 },
     "gespraech-s5f-ankunft-cognitio-gutta-professor": { "position": [3.35, 1.55, 4.75], "target": [4.95, 1.5, 3.6], "fov": 30 },
-    "gespraech-s5f-ankunft-player": { "position": [5.6, 1.5, 4.2], "target": [4.2, 1.38, 3.8], "fov": 30 },
+    "gespraech-s5f-ankunft-player": { "position": [5.55, 1.5, 5.2], "target": [4.35, 1.38, 3.75], "fov": 30 },
     "gespraech-s5f-gespraech-cognitio-gutta-professor": { "position": [3.35, 1.55, 4.75], "target": [4.95, 1.5, 3.6], "fov": 30 },
-    "gespraech-s5f-gespraech-player": { "position": [5.6, 1.5, 4.2], "target": [4.2, 1.38, 3.8], "fov": 30 }
+    "gespraech-s5f-gespraech-player": { "position": [5.55, 1.5, 5.2], "target": [4.35, 1.38, 3.75], "fov": 30 }
   }
 }

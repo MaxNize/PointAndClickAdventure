@@ -1,0 +1,21 @@
+// Bilder und Sätze in Kapitel 3, die zueinander passen: freier Blick auf Vita im Labor, Blick ins Becken, Haltung zum Satz. Ohne Browser.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { GAMES } from "../../tools/lib/games.mjs";
+import { PLAYER_SPEAKER, shotName, withPartner } from "../features/director/dialogShots.ts";
+import { loadGame } from "./loadGame.ts";
+import { METERS_PER_UNIT } from "./roomFrame.ts";
+
+const game = loadGame(GAMES.kapitel3);
+const metres = ({ x, y }: { x: number; y: number }) => [x * METERS_PER_UNIT, y * METERS_PER_UNIT] as const;
+
+test("FA-E-86: Im Labor steht Gutta neben Vita im Bild, nicht groß davor, solange sie spricht", () => {
+  const gutta = game.content.rooms.get("kellerraum")!.def.characters!.find((c) => c.character.startsWith("cognitio"))!, vita = metres(gutta.walkTo), other = metres(gutta);
+  for (const dialog of ["s5f-ankunft", "s5f-gespraech"]) {
+    const view = withPartner(game.worlds.get("kellerraum")!.cameras[shotName(dialog, PLAYER_SPEAKER)]!, vita, other);
+    assert.ok(view, `${dialog}: Beide passen nicht ins Bild`);
+    const [x, , z] = view.position, far = Math.hypot(other[0] - x, other[1] - z), own = Math.hypot(vita[0] - x, vita[1] - z);
+    assert.ok(far > 1.4, `${dialog}: Gutta steht ${far.toFixed(2)} m vor der Kamera`);
+    assert.ok(own < far + 0.5, `${dialog}: Vita steht ${(own - far).toFixed(2)} m hinter ihm`);
+  }
+});
