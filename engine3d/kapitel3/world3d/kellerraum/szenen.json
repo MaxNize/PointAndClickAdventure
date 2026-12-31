@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "s6w2-sinkt-kupfer": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 },
+    "s6w2-sinkt-zinn": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 },
+    "s6w2-sinkt-blei": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 },
     "s6w2-leer": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 },
     "s6w2-splitter": { "on": "cutscene", "shots": [{ "how": "schnitt", "path": "becken-grund" }], "back": 0 }
   },

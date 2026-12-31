@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w2-sinkt-blei",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r01.blei" },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "Blei. Es gurgelt lange. Das klingt beleidigt." }
+  ]
+}

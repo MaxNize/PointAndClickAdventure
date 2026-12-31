@@ -19,3 +19,12 @@ test("FA-E-86: Im Labor steht Gutta neben Vita im Bild, nicht groß davor, solan
     assert.ok(own < far + 0.5, `${dialog}: Vita steht ${(own - far).toFixed(2)} m hinter ihm`);
   }
 });
+test("FA-E-86: Sinkt der Schlamm im Becken, zeigt ihn die Kamera von oben, bevor Vita davon spricht", () => {
+  const { scenes = {} } = game.worlds.get("kellerraum")!, { hotspots = {} } = game.content.rooms.get("kellerraum")!.def;
+  for (const metal of ["kupfer", "zinn", "blei"]) {
+    const id = `s6w2-sinkt-${metal}`;
+    assert.deepEqual(scenes[id]?.shots.map(({ how, path }) => [how, path]), [["schnitt", "becken-grund"]], id);
+    assert.ok(JSON.stringify(hotspots[`hotspot-${metal}`]).includes(`"cutscene":"${id}"`), `${metal}: Der Griff startet ${id} nicht`);
+    assert.deepEqual(game.content.cutscenes.get(id)!.steps.map((s) => s.type), ["setFlag", "wait", "say"], id);
+  }
+});
