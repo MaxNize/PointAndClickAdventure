@@ -4,6 +4,7 @@
 import type { Object3D } from "three";
 import { Vector2, type Node } from "three/webgpu";
 import { attribute, cameraViewMatrix, dFdx, dFdy, faceDirection, float, Fn, If, mix, modelViewMatrix, normalViewGeometry, normalWorldGeometry, positionGeometry, positionLocal, positionPrevious, positionView, positionViewDirection, smoothstep, uniform, varying, vec3, vec4 } from "three/tsl";
+import { readsMesh } from "./meshValue.ts";
 import type { MaterialName } from "./names.ts";
 import { under } from "./night.ts";
 import type { LitFromBehind } from "./skipLamps.ts";
@@ -19,8 +20,8 @@ export const isSnowy = (name: string): name is SnowyName => (SNOWY as readonly s
 export type SnowData = { snow?: number; snowFrom?: Vector2 };
 type Frame = { object: Object3D | null };
 const EVERYWHERE = new Vector2(-2, -1), dataOf = ({ object }: Frame) => (object?.userData ?? {}) as SnowData;
-const amountOf = uniform(0).onObjectUpdate((frame: Frame) => dataOf(frame).snow ?? 0) as unknown as F;
-const fromOf = uniform(EVERYWHERE).onObjectUpdate((frame: Frame) => dataOf(frame).snowFrom ?? EVERYWHERE) as unknown as V2;
+const amountOf = readsMesh(uniform(0).onObjectUpdate((frame: Frame) => dataOf(frame).snow ?? 0), "snow") as unknown as F;
+const fromOf = readsMesh(uniform(EVERYWHERE).onObjectUpdate((frame: Frame) => dataOf(frame).snowFrom ?? EVERYWHERE), "snowFrom") as unknown as V2;
 
 /** Kacheln je Meter: Buchten im Rand von 5 bis 10 cm und Krümel. Das Muster hängt an der Figur in Bindehaltung, es wandert beim Gehen nicht. */
 const BAYS = 3, CRUMBS = 9;

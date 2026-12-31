@@ -87,6 +87,7 @@ Diese Codes stehen in der Konsole des Browsers. Meist läuft das Spiel mit einem
 | `figure.unknown`, `figure.dark-unknown`, `actors.player-unknown`, `actors.room-twice` | Figur ohne GLB, Angaben und grauen Körper, oder mit unbekanntem dunklem Material, oder nicht spielbar, oder ihr Raum steht schon |
 | `light.load-failed`, `light.file-broken`, `light.file-used`, `light.unbaked-room`, `bake.stale`, `bake.layer-unknown` | Lichtdatei fehlt, ist kaputt, für einen zweiten Besuch nicht neu geladen oder passt nicht zu einem Asset |
 | `bake.layers-full` | Der Raum hat mehr als 32 Lichtschichten. Schalter zusammenlegen |
+| `render.calm-off`, `render.calm-drift` | `calm-off`: Eine neue Fassung von three hat ihr Inneres geändert, ruhende Netze rechnen wieder in jedem Bild. `calm-drift`: Nur mit `ruhe=pruefen`, ein ruhendes Netz hätte einen alten Wert behalten ([Hauptpass](../hauptpass.md#ruhende-netze)) |
 | `render.keep-off`, `render.drop-off` | Eine neue Fassung von three hat ihr Inneres geändert, sonst läuft alles. `keep-off`: Räume stocken beim Wiederkommen (`src/render/keepPrograms.ts`). `drop-off`: Gegangene Räume bleiben im Speicher (`src/render/dropLists.ts`) |
 | `light.node-missing`, `light.main-missing`, `light.sun-missing`, `light.slots-short` | Knoten einer Lampe oder Hauptlicht fehlt, oder Lampen fielen weg |
 | `light.glass-missing` | Der Knoten aus `glass` oder sein Bild der Scheibe fehlt, das Licht bleibt ungefärbt |
