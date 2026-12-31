@@ -31,15 +31,18 @@ const BY_NAME: Record<string, { maker: RegExp; kinds: readonly (readonly [RegExp
 /** „ANGLE (AMD, AMD Radeon(TM) 860M Graphics (0x00001114) Direct3D11 …)“ wird „angle (amd, amd radeon 860m graphics  direct3d11 …)“. */
 const plain = (name: string): string => name.toLowerCase().replace(/\((tm|r|c)\)|[™®]/g, "").replace(/\(?0x[0-9a-f]+\)?/g, "").replace(/ +/g, " ");
 
+function kindByName({ maker, kinds }: (typeof BY_NAME)[string], name: string): GpuKind {
+  const text = plain(name);
+  // Bei zwei Karten verschiedener Hersteller kann WebGL auf der anderen laufen.
+  if (SOFTWARE.test(text) || !maker.test(text)) return "unbekannt";
+  return kinds.find(([pattern]) => pattern.test(text))?.[1] ?? "unbekannt";
+}
+
 /** `name` wird nur gelesen, wenn Hersteller und Beschreibung nicht genügen. */
 export function gpuKind({ vendor, description, isFallbackAdapter }: GpuFacts, name: () => string = () => ""): GpuKind {
   if (isFallbackAdapter || SOFTWARE.test(description)) return "unbekannt";
-  const known = BY_VENDOR[vendor.toLowerCase()], rules = BY_NAME[vendor.toLowerCase()];
-  if (known || !rules) return known ?? "unbekannt";
-  const text = plain(description || name());
-  // Bei zwei Karten verschiedener Hersteller kann WebGL auf der anderen laufen.
-  if (SOFTWARE.test(text) || !rules.maker.test(text)) return "unbekannt";
-  return rules.kinds.find(([pattern]) => pattern.test(text))?.[1] ?? "unbekannt";
+  const maker = vendor.toLowerCase(), rules = BY_NAME[maker];
+  return rules ? kindByName(rules, description || name()) : BY_VENDOR[maker] ?? "unbekannt";
 }
 
 /** Name der Grafik aus WebGL. Ohne Entwicklerschalter nennt WebGPU nur Hersteller und Bauart. Scheitert es, bleibt der Name leer. */
