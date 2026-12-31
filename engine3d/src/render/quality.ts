@@ -24,9 +24,8 @@ export type Quality = {
   dof: boolean;
   /** Bildraumspiegelung auf Boden, Öl und Metall, Maske: materials/mirror.ts. `quality`: Anteil der höchsten Schrittzahl je Strahl */
   ssr: { scale: number; quality: number } | null;
-  /** Der Boden zeigt den Raum als Spiegelbild, wo world3d es sagt (floorMirror.ts). `scale`: Kantenlänge im Verhältnis zur Innenauflösung. `least`: kleinere Teile
-   *  (Bildpunkte im Spiegelbild) fehlen darin (floorSmall.ts), 0: keine */
-  floor: { scale: number; least: number } | null;
+  /** Der Boden zeigt den Raum als Spiegelbild, wo world3d es sagt (floorMirror.ts). `scale`: Kantenlänge im Verhältnis zur Innenauflösung */
+  floor: { scale: number } | null;
   /** Kontaktschatten des Hauptlichts */
   contact: boolean;
   /** Bewegungsunschärfe für Gegenstände und Figuren, siehe motionBlur.ts */
@@ -47,7 +46,7 @@ export type UpscaleName = keyof typeof UPSCALE;
 export const AO = { aus: null, mittel: { scale: 0.5, samples: 6 }, hoch: { scale: 0.5, samples: 8 }, ultra: { scale: 1, samples: 16 } } as const satisfies Record<string, Quality["ao"]>;
 export const GODRAYS = { aus: null, mittel: { scale: 0.5, steps: 16 }, hoch: { scale: 0.5, steps: 24 }, ultra: { scale: 0.5, steps: 48 } } as const satisfies Record<string, Quality["godrays"]>;
 export const SSR = { aus: null, mittel: { scale: 0.5, quality: 0.2 }, hoch: { scale: 0.5, quality: 0.3 } } as const satisfies Record<string, Quality["ssr"]>;
-export const FLOOR = { aus: null, mittel: { scale: 0.35, least: 6 }, hoch: { scale: 0.5, least: 0 } } as const satisfies Record<string, Quality["floor"]>;
+export const FLOOR = { aus: null, mittel: { scale: 0.35 }, hoch: { scale: 0.5 } } as const satisfies Record<string, Quality["floor"]>;
 export const BLOOM = { aus: null, mittel: { scale: 0.35 }, hoch: { scale: 0.5 } } as const satisfies Record<string, Quality["bloom"]>;
 export const SHADOWS = { niedrig: { size: 1024, hz: 30 }, hoch: { size: 2048, hz: 0 } } as const satisfies Record<string, Quality["sunShadow"]>;
 

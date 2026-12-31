@@ -11,14 +11,14 @@ const readSavedGraphics = (text: string | null, start: "niedrig" | "hoch") => re
 const read = (search: string) => readGraphicsAddress(new URLSearchParams(search));
 
 test("FA-E-33: Niedrig, Mittel, Hoch und Ultra zeichnen mit genau diesen Zahlen", () => {
-  const on = { dof: true, contact: true, motion: true, normals: true, antialias: "fsr", bloom: { scale: 0.5 }, ssr: { scale: 0.5, quality: 0.3 }, floor: { scale: 0.5, least: 0 }, sunShadow: { size: 2048, hz: 0 } };
+  const on = { dof: true, contact: true, motion: true, normals: true, antialias: "fsr", bloom: { scale: 0.5 }, ssr: { scale: 0.5, quality: 0.3 }, floor: { scale: 0.5 }, sunShadow: { size: 2048, hz: 0 } };
   assert.deepEqual(qualityOf(presetSettings("niedrig")), {
     name: "niedrig", renderScale: 0.57, normals: false, antialias: "fsr", sunShadow: { size: 1024, hz: 30 }, shadowSpots: 0, particles: 0.4,
     ao: null, godrays: null, bloom: { scale: 0.5 }, dof: false, ssr: null, floor: null, contact: false, motion: false,
   });
   assert.deepEqual(qualityOf(presetSettings("mittel")), {
     ...on, name: "mittel", renderScale: 0.57, shadowSpots: 1, particles: 1, ao: { scale: 0.5, samples: 6 }, godrays: { scale: 0.5, steps: 16 },
-    bloom: { scale: 0.35 }, ssr: { scale: 0.5, quality: 0.2 }, floor: { scale: 0.35, least: 6 },
+    bloom: { scale: 0.35 }, ssr: { scale: 0.5, quality: 0.2 }, floor: { scale: 0.35 },
   });
   assert.deepEqual((["niedrig", "mittel", "hoch", "ultra"] as const).map((name) => [presetSettings(name).surface, presetSettings(name).output, presetSettings(name).fps]), [["hoch", "1440p", 60], ["mittel", "1080p", 60], ["hoch", "1440p", 60], ["hoch", "1440p", 30]]);
   assert.deepEqual(qualityOf(hoch), { ...on, name: "hoch", renderScale: 0.57, shadowSpots: 1, particles: 1, ao: { scale: 0.5, samples: 8 }, godrays: { scale: 0.5, steps: 24 } });
@@ -30,7 +30,7 @@ test("FA-E-98: Jede Güte, die das Menü anbietet, ergibt in jeder Stufe ihre We
     indirect: ["ao", { aus: null, mittel: { scale: 0.5, samples: 6 }, hoch: { scale: 0.5, samples: 8 }, ultra: { scale: 1, samples: 16 } }],
     godrays: ["godrays", { aus: null, mittel: { scale: 0.5, steps: 16 }, hoch: { scale: 0.5, steps: 24 }, ultra: { scale: 0.5, steps: 48 } }],
     ssr: ["ssr", { aus: null, mittel: { scale: 0.5, quality: 0.2 }, hoch: { scale: 0.5, quality: 0.3 } }],
-    floor: ["floor", { aus: null, mittel: { scale: 0.35, least: 6 }, hoch: { scale: 0.5, least: 0 } }],
+    floor: ["floor", { aus: null, mittel: { scale: 0.35 }, hoch: { scale: 0.5 } }],
     bloom: ["bloom", { aus: null, mittel: { scale: 0.35 }, hoch: { scale: 0.5 } }],
   } as const;
   for (const key of GRADED) {
