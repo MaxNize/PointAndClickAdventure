@@ -80,7 +80,7 @@ test("FA-E-79: Nach endGame bleibt das letzte Bild mit seiner Kulisse stehen", (
   const state = { ended: false, flags: new Set(), inventory: new Map(), cutscenes: [], epilog: { epilog: "probe", step: 0 } as object | undefined };
   const def = { schemaVersion: 1, id: "probe", pictures: { b: { figures: [{ figure: "anna", shades: [{ as: "filled" }] }] } }, steps: [{ picture: "b", text: "Text" }], after: [] };
   const room = { id: "raum", group: new Group(), frame: { toWorld: () => new Vector3(0, 2, 4) }, world: { epilogs: { probe: look }, cameras: { wand: VIEW } } } as unknown as StageRoom;
-  const renderer = { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(2560, 1440) };
+  const renderer = { getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(2560, 1440), initTexture() {} };
   const epilogs = createEpilogs({ host: { runtime: { state, content: { epilogs: new Map([["probe", { def }]]) } } }, stage: { active: room }, renderer } as unknown as Parameters<typeof createEpilogs>[0], createDesk(() => ({ position: new Vector3(0, 2, 5), target: new Vector3(0, 2, 0), fov: 40 })));
   epilogs.room!(room);
   const count = made.length;

@@ -27,6 +27,13 @@ export const SHRINK = 2;
 export const SETTLED = [8, 20] as const;
 
 const EDITS: [was: string, now: string][] = [
+  // Das Gewicht der neun Nachbarn ist ein Produkt aus x und y: sechs Werte genügen statt achtzehn. Auch am Rand, denn eingeklemmt wird je Achse.
+  ["var alphaMax = -1.0e5;", `var alphaMax = -1.0e5;
+    let tapX = srcPos.x - vec3f(clamp(vec3i(baseTexel.x) + vec3i(-1, 0, 1), vec3i(0), vec3i(maxCoord.x)));
+    let tapY = srcPos.y - vec3f(clamp(vec3i(baseTexel.y) + vec3i(-1, 0, 1), vec3i(0), vec3i(maxCoord.y)));
+    let lobeX = vec3f(lanczos2(tapX.x), lanczos2(tapX.y), lanczos2(tapX.z));
+    let lobeY = vec3f(lanczos2(tapY.x), lanczos2(tapY.y), lanczos2(tapY.z));`],
+  ["let w = lanczos2(d.x) * lanczos2(d.y);", "let w = lobeX[x + 1] * lobeY[y + 1];"],
   // Im Stand zählt jeder Messpunkt für sich nach seinem Abstand (`near`). Das hochgerechnete Bild des Pakets mischt die Nachbarn nach Bildpunkten der
   // Innenauflösung hinein und verschiebt so jede Kante ein wenig, je nach Lage des Bildpunkts anders.
   ["var weightSum = 0.0;", `var weightSum = 0.0;
