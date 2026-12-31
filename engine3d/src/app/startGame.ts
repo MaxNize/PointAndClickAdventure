@@ -132,8 +132,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const previews = createPreviews({ renderer, stage, refresh: actors.refresh, draw() { features.update({ dt: 0, time }); floorMirror(); pipeline.render(); } });
   const turns: (() => void)[] = [];
   const { surface, bag } = startSurface(ctx, { ui: options.ui, drawings, built, opening: palettes.opening });
-  const warmup = await createWarmup({
-    stage, first: shownRoom, ...warmPass(renderer, () => pipeline.scenePass), warmed: features.warmed, reveal: previews.reveal, slice: () => sliceOf(transit),
+  const pass = warmPass(renderer, () => pipeline.scenePass), warmup = await createWarmup({
+    stage, first: shownRoom, ...pass, warmed: features.warmed, reveal: previews.reveal, slice: () => sliceOf(transit),
   }, (share) => onProgress(0.7 + 0.25 * share, "Das Licht wird eingestellt"));
   baked.delete(startRoom); // liegt jetzt auf der Grafikkarte
   files.calmly(() => new Promise((go) => turns.push(go)));
@@ -144,8 +144,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   // Mindestens zwei Bilder, dazu so viele, bis der Kantenfilter übersetzt und sein Verlauf gefüllt ist.
   // Im ersten zeichnen auch dunkle Lampen ihre Schattenkarte: Den Startraum wärmt sonst niemand mit Schatten auf.
   for (let i = 0; i < 2 || !pipeline.smoothed; i++) { highlight.update(1); features.update({ dt: 0, time: 0 }); if (i) pipeline.render(); else withoutShadowCache(() => pipeline.render()); await new Promise(requestAnimationFrame); }
-  highlight.set(undefined);
-  highlight.update(1);
+  highlight.set(undefined); highlight.update(1);
+  await pass.calm();
 
   const listeners = new Set<(t: FrameTime) => void>();
   const leap = createLeap(events); let frozen = false, started = false; const rest = restBehindTitle(options.title, rebuild, () => [graphics.values, player.value]);
