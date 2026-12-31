@@ -2,9 +2,18 @@
   "schemaVersion": 1,
   "id": "honor-plumbum-mitschueler",
   "name": "Honor Plumbum",
-  "unknown": { "name": "Blei", "until": { "flag": "honor.vorgestellt" } },
-  "height": 326,
-  "speed": 189,
-  "textColor": "#9ab4ff",
-  "pivots": { "side": {}, "front": {}, "back": {} }
+  "unknown": {
+    "name": "Blei",
+    "until": {
+      "flag": "honor.vorgestellt"
+    }
+  },
+  "height": 303,
+  "speed": 191,
+  "textColor": "#8fa3c7",
+  "pivots": {
+    "side": {},
+    "front": {},
+    "back": {}
+  }
 }
