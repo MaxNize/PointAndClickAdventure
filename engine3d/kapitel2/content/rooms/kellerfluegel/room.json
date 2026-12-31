@@ -596,11 +596,11 @@
     },
     {
       "character": "regina-aurum-zimmerpartnerin",
-      "x": 620,
-      "y": 1240,
+      "x": 480,
+      "y": 1110,
       "facing": "back",
       "visibleIf": { "flag": "zeit.s4w7" },
-      "walkTo": { "x": 700, "y": 1300 },
+      "walkTo": { "x": 580, "y": 1180 },
       "verbs": {
         "look": [{ "type": "say", "text": "Regina. Ihre Hand ist kalt." }],
         "talk": [{ "type": "say", "text": "Ich bin hier. Glaube ich.", "speaker": "regina-aurum-zimmerpartnerin" }]
