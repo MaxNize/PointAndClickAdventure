@@ -64,13 +64,14 @@ function* buildDust({ stage, room, shading, amount }: Options, running: Running[
   for (const { bodies } of sources) { const own: Surface[] = []; surfaces.push(own); for (const body of bodies) { own.push(surfaceOf(body)); yield "Flächen für den Staub"; } }
   const most = (all: readonly Surface[]) => all.reduce((n, { area }) => Math.max(n, area), 0);
   const counts = shareOut(surfaces.map((all, i) => most(all) * sources[i]!.look.dust.perM2), amount);
-  for (const [i, source] of sources.entries()) {
+  /** Flocken eines Eintrags, je Körper ein Schritt, dann seine Wolken und der Boden */
+  const build = function* (source: DustSource, own: readonly Surface[], count: number): Generator<string, void> {
     // Staub einer Figur hat deren Licht, sonst wäre er neben ihr viel dunkler.
-    const group = source.def.actor === undefined ? room.id : "shared", random = createRandom(seedOf(source.name) * 1e6), { look, def } = source, area = most(surfaces[i]!), cloud = cloudsOf(area, def.sec, amount), cloudy = look.cloud > 0 && cloud.count > 0;
+    const group = source.def.actor === undefined ? room.id : "shared", random = createRandom(seedOf(source.name) * 1e6), { look, def } = source, area = most(own), cloud = cloudsOf(area, def.sec, amount), cloudy = look.cloud > 0 && cloud.count > 0;
     const falling: Falling[] = [], entry: Running = { source, group, lamps: createLamps(stage, room, group), falling, clouds: undefined, floor: undefined, leaps: NaN, at: new Vector3(), random };
     running.push(entry);
-    for (const surface of surfaces[i]!) if (surface.area > 0) {
-      const spots = scatter(surface, Math.round(counts[i]! * surface.area / area), random), crumbs = createCrumbs({ look, count: Math.max(1, spots.length), spread: spreadOf(area), shading, random });
+    for (const surface of own.filter((s) => s.area > 0)) {
+      const spots = scatter(surface, Math.round(count * surface.area / area), random), crumbs = createCrumbs({ look, count: Math.max(1, spots.length), spread: spreadOf(area), shading, random });
       room.group.add(crumbs.mesh); stage.prepare(crumbs.mesh, group);
       falling.push({ body: surface.body, spots, crumbs, next: 0, used: 0, every: cloudy ? Math.max(1, Math.floor(spots.length / cloud.count)) : Infinity, seen: false, until: -Infinity });
       yield "Flocken";
@@ -80,9 +81,10 @@ function* buildDust({ stage, room, shading, amount }: Options, running: Running[
       entry.clouds = createClouds({ look, size: cloud.size, alive: cloud.alive, shading, random });
       root.add(entry.clouds.mesh);
     }
-    if (def.actor === undefined && surfaces[i]!.length) entry.floor = yield* floorUnder(surfaces[i]![0]!.body.root, room.group);
+    if (def.actor === undefined && own.length) entry.floor = yield* floorUnder(own[0]!.body.root, room.group);
     yield "Staub";
-  }
+  };
+  for (const [i, source] of sources.entries()) yield* build(source, surfaces[i]!, counts[i]!);
 
   /** Nach einem Sprung liegt nichts mehr da, und was die Front dabei überging, gibt keinen Staub. */
   const leap = (r: Running) => {

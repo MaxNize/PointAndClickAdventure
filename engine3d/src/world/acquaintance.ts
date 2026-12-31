@@ -1,5 +1,6 @@
 // Wie bekannt eine Figur ist, zur Laufzeit: Augenpunkte, Seelenlicht und der Wandel von Stufe zu Stufe. Alles entsteht beim
 // Laden, der Wandel ändert nur Zahlen und Sichtbarkeit. Das Aussehen steht in world3d/figurenlook, der Shader in night.ts.
+import { trianglesOf, type Head } from "./headTriangles.ts";
 import { BufferAttribute, MathUtils, Mesh, MeshBasicMaterial, SkinnedMesh, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from "three/webgpu";
 import { MATERIAL_PREFIX } from "../materials/names.ts";
 import { fabricFor, PLAIN_FABRIC } from "../materials/fabrics.ts";
@@ -42,7 +43,7 @@ function faceOf(root: Object3D, head: Object3D, blick: Vector3, spacing: number)
   root.traverse((o) => { if ((o as SkinnedMesh).isSkinnedMesh) meshes.push(o as SkinnedMesh); });
   const key = meshes[0]?.geometry, cached = key && faces.get(key);
   if (cached) return cached;
-  const all: { at: Vector3[]; index: ArrayLike<number> }[] = [];
+  const all: Head[] = [];
   let width = 0;
   for (const m of meshes) {
     const bone = m.skeleton.bones.indexOf(head as never), { skinIndex, skinWeight, position } = m.geometry.attributes as Record<string, BufferAttribute>;
@@ -57,8 +58,7 @@ function faceOf(root: Object3D, head: Object3D, blick: Vector3, spacing: number)
     }
     all.push({ at, index: m.geometry.index?.array ?? Uint32Array.from({ length: position.count }, (_, i) => i) });
   }
-  const triangles: Vector3[] = []; // Nur die am Kopf, je drei Ecken: `front` geht viermal darüber.
-  for (const { at, index } of all) for (let i = 0; i + 2 < index.length; i += 3) { const a = at[index[i]!], b = at[index[i + 1]!], c = at[index[i + 2]!]; if (a && b && c) triangles.push(a, b, c); }
+  const triangles = all.flatMap(trianglesOf); // `front` geht viermal darüber.
   /** Vorderste Stelle auf dem Strahl durch die Augenhöhe, der von vorn (`rise` 0) oder von schräg oben kommt */
   const front = (x: number, rise = 0, from = 0) => {
     let z = -Infinity;
