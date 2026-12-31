@@ -1,6 +1,15 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "r10-gebet": {
+      "on": "cutscene",
+      "marks": { "daneben": { "when": { "says": "player", "nth": 2 } } },
+      "shots": [
+        { "how": "schnitt", "path": [{ "t": 0, "position": [23.2, 1.4, 8.6], "target": [21.8, 1, 2.8], "fov": 18 }] },
+        { "mark": "daneben", "how": "schnitt", "path": "standard" }
+      ],
+      "back": 0
+    },
     "zeit-s4w17": {
       "on": "cutscene",
       "ui": false,

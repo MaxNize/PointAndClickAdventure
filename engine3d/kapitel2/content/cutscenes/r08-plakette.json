@@ -13,7 +13,8 @@
         { "type": "say", "text": "„Redire Cinis.“ Hinten Asche. Und vorn steht der erste Wunsch." },
         { "type": "say", "text": "Redire. Zurückkommen." },
         { "type": "say", "text": "Redire?" },
-        { "type": "say", "text": "Der Blick wandert von der Tür zu mir. Dann wieder zur Tür." }
+        { "type": "say", "text": "Der Blick wandert von der Tür zu mir. Dann wieder zur Tür." },
+        { "type": "setFlag", "flag": "k2.r08.plakette-gelesen" }
       ]
     }
   ]

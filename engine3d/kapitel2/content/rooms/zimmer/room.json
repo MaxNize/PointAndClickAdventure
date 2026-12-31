@@ -308,7 +308,7 @@
           { "type": "wait", "ms": 900 },
           { "type": "setFlag", "flag": "k2.ende" },
           { "type": "say", "text": "Achtzehn Jahre lang sagt mir keiner etwas. Und dann alle an einem Tag." },
-          { "type": "endGame" }
+          { "type": "startCutscene", "cutscene": "s4w20-schluss" }
         ]
       }
     },

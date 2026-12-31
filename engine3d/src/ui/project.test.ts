@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { BUBBLE, bubblePlace, bubbleScale, clearOf, overHeads, SIGN, tailAt, widthOver, type Block } from "./project.ts";
 
@@ -53,7 +54,7 @@ test("FA-E-38: Blase hebt sich über den Kopf daneben, aber nicht über weit ent
 /** Was oben fest steht, so groß wie in den Stilen: Rezeptbuch, Inventar mit `items` Fächern, Knöpfe, Vitrine */
 function topRow(on: { width: number; height: number }, items: number): Block[] {
   const u = Math.min(on.width / 1920, on.height / 1080), slot = Math.max(46, 92 * u), button = Math.max(34, 52 * u), glass = Math.max(58, 108 * u), box = (left: number, top: number, width: number, height: number) => ({ left, right: left + width, top, bottom: top + height });
-  const bag = Math.min(0.54 * on.width, items * (slot + 6 * u) + 16 * u), row = 4 * button + 48 * u;
+  const bag = Math.min(0.63 * on.width, items * (slot + 6 * u) + 16 * u), row = 4 * button + 48 * u;
   return [box(24 * u, 24 * u, slot + 16 * u, slot + 16 * u), ...(items ? [box(62 * u + slot, 24 * u, bag, slot + 16 * u)] : []), box(on.width - 24 * u - row, 24 * u, row, button), box(on.width - 26 * u - glass, 56 * u + button, glass, glass * 1.62)];
 }
 const SCREENS = [[1920, 1080], [2560, 1440], [3840, 2160], [1280, 720], [1024, 768], [1600, 1200], [3440, 1440], [2560, 1080]] as const;
@@ -84,4 +85,10 @@ test("FA-E-38: Passt ein langer Satz nicht zwischen Inventar und Knöpfe, steht 
   const blocks = [{ left: 24, right: 1150, top: 24, bottom: 132 }, { left: 1640, right: 1896, top: 24, bottom: 76 }], at = (width: number) => clearOf({ left: 500, top: 42 }, { width, height: 100 }, blocks, view);
   assert.deepEqual(at(760), { left: 500, top: 132 + BUBBLE.gap + SIGN });
   assert.deepEqual(at(400), { left: 1166, top: 42 });
+});
+
+test("FA-E-38: Zwölf Dinge stehen im Inventar in einer Reihe", () => {
+  const share = Number(/\.inventory \{[^}]*max-width: calc\((\d+) \* var\(--vw\)\)/.exec(readFileSync(new URL("./styles/book.css", import.meta.url), "utf8"))![1]) / 100;
+  // Fach 92, Abstand 6, Rand 8, wie in inventory.css
+  assert.ok(12 * 98 - 6 + 16 <= share * 1920, `${share}`);
 });

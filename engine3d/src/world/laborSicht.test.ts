@@ -77,6 +77,12 @@ test("FA-E-37: Beim Leeren schneidet die Kamera auf den Grund, dort liegen die H
     assert.ok(JSON.stringify(game.content.cutscenes.get(id)).includes('"k3.r01.geloest"},{"type":"wait"'), `${id}: Das Bild bekommt keine Zeit`);
   }
 });
+test("FA-E-41: Nach dem Leeren sind die Hefte aus der nahen Ansicht zu treffen, bis sie gelesen sind", async () => {
+  const all = await things, flags = [...EVENING, "k3.r01.geloest"], active = new Set(Object.entries(hotspots).flatMap(([id, h]) => (holds(h.visibleIf, flags) ? [id] : [])));
+  const near = Object.entries(room.cameras).filter(([, c]) => c.near && holds(c.near.when, flags) && c.near.at?.includes("hotspot-hefte"));
+  assert.equal(near.length, 1);
+  for (const [name, camera] of near) assert.ok(clickable(eye(camera), "hotspot-hefte", all, active), name);
+});
 test("FA-E-79: Vor der Fläche der Schattenbilder steht und hängt nichts", async () => {
   const all = (await things).filter((t) => !t.hotspot), c = eye(room.cameras.wand!), { position: [x, y], size: [w, h] } = room.epilogs!["schattenbild-1"]!;
   for (let i = 0; i <= 8; i++) for (let k = 0; k <= 5; k++) {

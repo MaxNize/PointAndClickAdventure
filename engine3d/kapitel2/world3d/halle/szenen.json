@@ -33,6 +33,21 @@
       "plays": [{ "do": "text", "lines": ["Semester 4, Woche 15"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
+    "r09-dichter": {
+      "on": "cutscene",
+      "shots": [{ "how": "schnitt", "path": "gespraech-r09-stufe-1-player" }],
+      "back": 0
+    },
+    "r09-aussage": {
+      "on": "cutscene",
+      "shots": [{ "how": "schnitt", "path": "gespraech-r09-stufe-4-fides-stannum-neuer-freund" }],
+      "back": 0
+    },
+    "r09-ende": {
+      "on": "cutscene",
+      "shots": [{ "how": "schnitt", "path": "gespraech-r09-stufe-4-player" }],
+      "back": 0
+    },
     "r09-heller": {
       "on": "cutscene",
       "marks": { "hand": { "when": { "flag": "k2.r09.hell-2" } } },

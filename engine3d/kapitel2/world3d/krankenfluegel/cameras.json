@@ -32,6 +32,7 @@
         "when": {
           "all": [
             { "flag": "zeit.s4w11" },
+            { "not": { "flag": "k2.r08.plakette-gelesen" } },
             { "not": { "flag": "k2.r08.geloest" } },
             { "not": { "flag": "k2.r02.lauscht" } }
           ]

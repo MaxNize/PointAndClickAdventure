@@ -1,6 +1,18 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "r04-kiste": {
+      "on": "cutscene",
+      "shots": [{ "how": "schnitt", "path": [{ "t": 0, "position": [1.95, 1.35, 5.6], "target": [1.95, 1.1, 0.8], "fov": 30 }] }]
+    },
+    "s4w20-schluss": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }],
+      "look": { "exposure": [[0, 1], [1.8, 0]] },
+      "plays": [{ "do": "text", "lines": ["Ende von Kapitel 2"], "at": [2.5] }],
+      "back": "stay"
+    },
     "zeit-s3w20": {
       "on": "cutscene",
       "ui": false,

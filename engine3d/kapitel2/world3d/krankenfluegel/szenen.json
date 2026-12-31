@@ -61,6 +61,10 @@
       "back": 0,
       "shots": [{ "how": "schnitt", "path": "ecke" }]
     },
+    "r08-plakette": {
+      "on": "cutscene",
+      "shots": [{ "how": "schnitt", "path": "plakette" }]
+    },
     "r08-geloest": {
       "on": "cutscene",
       "shots": [
