@@ -30,5 +30,6 @@ Der Lehrsaal ist das Stilvorbild der Räume von Kapitel 1. Seine Lampen sind dir
 - **Rötlicher Putz bleibt.** Silber wird darauf leicht violett, das ist so gewollt.
 - **Blau auf rötlichem Putz braucht viel Stärke.** Die Oberfläche schluckt es, deshalb steht `nachtluft` auf 12.
 - **Aussicht:** `silber` in `aussicht-korridor/{brush,sky,land}.ts`, derselbe Blick wie `tag` ohne Sonnenscheibe. Der Korridor benutzt diese Fassung noch nicht.
+- **Winter:** In den Winterwochen steht `part:aussicht-schnee` vor den Fenstern, derselbe Blick mit Schnee auf Dächern, Kuppel und Hängen (`view` mit `snow`, gemalt in `aussicht-korridor/snow.ts`), dazu fällt draußen leichter Schnee (`schnee-draussen` in `effekte.json`). Beides schaltet das Raumteil `jahr-schnee` (`jahreszeiten.json`). Die Wochen stehen in `room.json`: Kapitel 1 nennt 19 und 20, Kapitel 2 setzt sie unter `inheritedParts` neu auf 17 und 20. Das Licht im Raum bleibt gleich.
 - **Die goldene Sonne im Planetenwerk** ist stumpfer als früher (`balls.ts`). Blank wirkte sie im weißen Licht wie Seelengold.
 - **Sonne ohne gebackenen Anteil** (`"bake": "none"`): Ihren Schein im Raum tragen `himmel-*`, `fleck-*` und `abend*`, damit jedes Fenster einzeln ausgeht.
