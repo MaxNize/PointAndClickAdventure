@@ -1471,11 +1471,11 @@
     },
     {
       "character": "audacia-ferrum-neue-freundin",
-      "x": 1330,
+      "x": 1720,
       "y": 585,
       "facing": "right",
       "walkTo": {
-        "x": 1510,
+        "x": 1870,
         "y": 640
       },
       "visibleIf": {
