@@ -17,7 +17,7 @@
       "position": [5, 2.75, 12.6],
       "target": [5, 1.62, 0],
       "fov": 31,
-      "follow": { "center": 5, "deadZone": 0.6, "factor": 1 }
+      "follow": { "center": 5, "deadZone": 0.6, "factor": 0.65 }
     }
   },
   "passages": { "zimmer": { "how": "blende", "ms": 900 }, "lehrgang": { "how": "blende", "ms": 900 } },

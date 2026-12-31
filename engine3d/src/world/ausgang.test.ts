@@ -97,6 +97,12 @@ test("FA-E-86: Vita hält den Leuchtstein, solange die Begegnung dauert, und heb
     assert.equal(evalCondition(raise!.when, state(...flags)), evalCondition(signals["stein-blendet"]!.when, state(...flags)), `hebt: ${flags.join(", ")}`);
   }
 });
+test("FA-E-86: Solange der Stein blendet, hängt sein Schein an ihm, damit er in der Hand nicht dunkel bleibt", () => {
+  const { lights = {}, gives = {} } = worlds.get(ROOM)!, { carried, bake } = lights.steinschein as unknown as { carried: { give: string }; bake: string };
+  assert.ok(gives[carried.give], carried.give);
+  assert.equal(bake, "none");
+  assert.ok(signals["stein-blendet"]!.drives.some((drive) => "light" in drive && drive.light === "steinschein"), "Er geht nicht mit an");
+});
 test("FA-E-86: Wer den Stein nicht hebt, sieht weder Blendung noch offenes Tor", (t) => {
   assert.deepEqual(encounter(t, "nische", "k3-r03-neu"), [""]);
 });
@@ -104,7 +110,7 @@ test("FA-E-86: Wer den Stein nicht hebt, sieht weder Blendung noch offenes Tor",
 test("FA-E-55: Der Stein blendet weich auf und behält seine Farbe, alle anderen Lampen folgen der Farbwelt", () => {
   const { lights = {} } = worlds.get(ROOM)!, [drive] = signals["stein-blendet"]!.drives as unknown as { ms: number; offMs: number }[];
   assert.ok(drive!.ms >= 300 && drive!.offMs >= 300, "Er schaltet hart");
-  for (const [name, light] of Object.entries(lights)) assert.equal("role" in light && light.role !== undefined, name !== "stein-blendet", name);
+  for (const [name, light] of Object.entries(lights)) assert.equal("role" in light && light.role !== undefined, !["stein-blendet", "steinschein"].includes(name), name);
   assert.ok(!("flicker" in lights["stein-blendet"]!), "Er flackert");
   assert.ok(Object.values(lights).filter((l) => "shadow" in l && l.shadow).length <= 2, "Mehr als zwei Lampen mit Schatten");
 });
