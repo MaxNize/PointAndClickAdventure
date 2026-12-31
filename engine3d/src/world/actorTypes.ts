@@ -8,7 +8,7 @@ import type { ClipAt, FigureModel } from "./figures.ts";
 import type { FigureShade } from "./figureShade.ts";
 import type { FigureSnow } from "./figureSnow.ts";
 import type { LagPose } from "./lagPose.ts";
-import type { Acquaintance } from "./nightLook.ts";
+import type { Acquaintance } from "./nightLook.ts"; import type { ShadowBody } from "./shadowBody.ts";
 
 /** Lage in der Welt. `yaw`: Drehung um y, 0 blickt nach +Z. */
 export type ActorPose = { position: Vector3; yaw: number; moving?: boolean; /** Sie geht rückwärts: `yaw` gilt auch unterwegs, bei jedem Tempo. */ backwards?: boolean };
@@ -49,6 +49,7 @@ export type Entry = ActorView & {
   /** Angemeldete Formen (freeRoom.ts): Dieselbe Figur steht in mehreren Räumen und als Spielfigur, alle teilen sich ihre Netze. */
   readonly held: readonly BufferGeometry[];
   readonly known?: Known | undefined;
+  /** Wirft den Schatten der ganzen Figur (shadowBody.ts) */ readonly cast?: ShadowBody | undefined;
   /** Haltung im spiegelnden Boden, wenn sie eine eigene hat */
   readonly lag?: LagPose | undefined;
   /** Zusatzdrehung des Körpers zum Ziel einer Aktion, höchstens 50°. Mit `whole` ganz hin, bis zur nächsten Lage aus dem Kern (FA-E-89). */
@@ -107,4 +108,4 @@ export type Actors = {
 };
 
 /** Ein Körper und wie gut man ihn kennt */
-export type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined; snow: FigureSnow | undefined; shade: FigureShade; held: readonly BufferGeometry[] };
+export type Body = { id: string; model: FigureModel; who: Acquaintance | undefined; known: Known | undefined; snow: FigureSnow | undefined; shade: FigureShade; held: readonly BufferGeometry[]; cast: ShadowBody | undefined };
