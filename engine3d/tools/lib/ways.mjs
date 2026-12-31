@@ -76,13 +76,15 @@ function playSteps(rt, content, { from, steps }, after) {
 
 /**
  * Spielt `input` in `game` (von `loadGame`). `after(state, step)` sieht den Zustand am Anfang (-1) und nach jedem Schritt.
+ * `watch(runtime)` kommt vor dem Start: Wer sich dort an den Ereignissen des Kerns anmeldet, sieht auch jeden Stand mitten in einem Schritt.
  * Rückgabe wie bei `playWalkthrough`, eine Abweichung von `expect` ist `failure` mit `way.unexpected`.
  */
-export function playWay({ content }, input, after = () => {}) {
+export function playWay({ content }, input, after = () => {}, watch = () => {}) {
   const errors = [], read = readWay(input);
   if (!read.ok) return { ended: false, state: undefined, errors, failure: read.failure };
   const { way } = read, rt = createRuntime(content, { room: content.game.startRoom, spawn: content.game.startSpawn });
   rt.events.on("error", (e) => errors.push(e));
+  watch(rt);
   let failure = playSteps(rt, content, way, after);
   const wrong = failure ? [] : differences(rt.state, way.expect);
   if (wrong.length) failure = fail("way.unexpected", wrong.join("; "), way.steps.length - 1);

@@ -520,11 +520,6 @@
         "Method 'play'": [11]
       }
     },
-    "engine3d/src/features/sound/page/measure.ts": {
-      "complexity": {
-        "Async function 'measureRoom'": [11]
-      }
-    },
     "engine3d/src/input/roomPoint.ts": {
       "complexity": {
         "Function 'roomPoint'": [15]
