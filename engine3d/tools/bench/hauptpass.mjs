@@ -3,13 +3,14 @@
 //   node tools/bench/hauptpass.mjs messen  <raum> <fall,fall> [Optionen]   GPU-Zeit je Fall, Median. Nur bei ruhigem Rechner, nur WebGPU.
 // Fälle, mit + kombinierbar: basis (weder Überspringen noch Bewegung je Ecke), ueberspringen, tempo (Bewegung je Ecke),
 //   ohne-blitz, ohne-lampen, ohne-schatten, ohne-spiegelung, ohne-bewegung, nur-geometrie.
-//   Gegenproben, sie müssen anschlagen: falsch (überspringt zu viel), naiv (Summen entstehen erst im Zweig). Das Spiel selbst läuft mit ueberspringen+tempo.
+//   ruhe (ruhende Netze behalten ihre Werte, in allen anderen Fällen rechnet jedes Netz).
+//   Gegenproben, sie müssen anschlagen: falsch (überspringt zu viel), naiv (Summen entstehen erst im Zweig), ruhe-falsch (weckt kein Netz). Das Spiel selbst läuft mit ueberspringen+tempo+ruhe.
 // Optionen: --blitz (der Blitz brennt), --view "x,y,z>x,y,z@fov" in Metern des Raums oder der Name einer festen Ansicht, --runden 4, --query "backend=webgl"
 import { launch, openPage, parseArgs, startServer } from "../lib/browser.mjs";
 
-const CASES = ["basis", "ueberspringen", "tempo", "falsch", "naiv", "ohne-blitz", "ohne-lampen", "ohne-schatten", "ohne-spiegelung", "ohne-bewegung", "nur-geometrie"];
+const CASES = ["basis", "ueberspringen", "tempo", "falsch", "naiv", "ohne-blitz", "ohne-lampen", "ohne-schatten", "ohne-spiegelung", "ohne-bewegung", "nur-geometrie", "ruhe", "ruhe-falsch"];
 /** Diese Fälle ändern das Bild nicht. Weicht einer ab, endet `pruefen` mit Fehler. */
-const SAME = new Set(["basis", "ueberspringen", "tempo"]);
+const SAME = new Set(["basis", "ueberspringen", "tempo", "ruhe"]);
 /** Bildpunkte, und Anteil der Werte, die WebGL2 um eine Stufe anders runden darf, beides wie in tools/check/steps/hauptpass.mjs */
 const APART = 0.02, ROUNDED = 0.001;
 
@@ -19,7 +20,7 @@ async function run({ mode, cases, rounds, blitz, view }) {
   // Dieselben Fassungen von three wie das Spiel, Vite hängt eine Nummer an die Adresse.
   const from = async (file, part) => import((await (await fetch(file)).text()).match(new RegExp(`from "([^"]*${part}[^"]*)"`))[1]);
   const T = await from("/src/render/highlight.ts", "three_webgpu"), t = await from("/src/materials/surface.ts", "three_tsl");
-  const { skipLamps } = await import("/src/materials/skipLamps.ts"), { measure } = await import("/src/render/measure.ts");
+  const { skipLamps } = await import("/src/materials/skipLamps.ts"), { measure } = await import("/src/render/measure.ts"), { setCalm } = await import("/src/render/calmMeshes.ts");
   if (view) { window.__k3d.setView(view); await window.__k3d.settle(3); }
   // Die Schleife des Spiels meldet sich in jedem Bild neu an. Einmal verschluckt, steht sie. Danach geht der Aufruf wieder,
   // denn mit WebGL2 wartet three damit auf das Auslesen.
@@ -27,6 +28,14 @@ async function run({ mode, cases, rounds, blitz, view }) {
   window.requestAnimationFrame = () => 0;
   await new Promise((go) => setTimeout(go, 200));
   window.requestAnimationFrame = nextTick;
+  const { needsRefresh } = renderer._nodes, drawnOnce = new WeakMap();
+  /** Gegenprobe: Ein Netz rechnet nur beim ersten Mal, danach nur noch das erste je Durchgang. */
+  const neverWakes = (drawn) => {
+    const id = renderer._nodes.nodeFrame.renderId, build = drawn.getNodeBuilderState(), full = needsRefresh.call(renderer._nodes, drawn), old = drawnOnce.has(drawn) && drawnOnce.get(build) === id;
+    drawnOnce.set(drawn, id); drawnOnce.set(build, id);
+    return old ? 0 : full;
+  };
+  const calm = (on) => { setCalm(on.has("ruhe") ? "an" : "aus"); renderer._nodes.needsRefresh = on.has("ruhe-falsch") ? neverWakes : needsRefresh; };
   const { nodeFrame } = renderer._nodes, next = () => {
     nodeFrame.update();
     // `time` in den Mustern (Wasser der Rotunde) zählt die echte Uhr. Zum Vergleichen steht sie.
@@ -58,6 +67,7 @@ async function run({ mode, cases, rounds, blitz, view }) {
   const apply = (name) => {
     const on = new Set(name.split("+")), way = ["falsch", "naiv", "ueberspringen"].find((x) => on.has(x)) ?? "aus", tempo = on.has("tempo") ? "tempo" : "";
     if (tempo) t.velocity.setup = fast; else delete t.velocity.setup; // darunter liegt der Weg von three
+    calm(on);
     pass.setMRT(on.has("ohne-bewegung") ? mrtStill : tempo ? mrtFast : mrtSlow);
     const want = on.has("ohne-lampen") ? [] : on.has("ohne-blitz") ? lamps.filter((l) => l.name !== "blitz") : lamps;
     if (stage.lights(group).length !== want.length) stage.setLights(group, want);

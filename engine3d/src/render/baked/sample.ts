@@ -3,6 +3,7 @@
 // Programm.
 import { DataTexture, FloatType, RGFormat, Vector4, type Node, type Object3D, type Texture, type TextureNode } from "three/webgpu";
 import { cameraViewMatrix, instanceIndex, int, ivec2, mix, modelWorldMatrix, positionLocal, texture, textureLoad, uniform, varying, vec4, vertexIndex } from "three/tsl";
+import { readsMesh } from "../../materials/meshValue.ts";
 import { LIGHT_WIDTH, type LightEntry, type LightFile } from "./lightFile.ts";
 import type { LightPair } from "./seatLight.ts";
 
@@ -20,7 +21,7 @@ export const probeSlot = (): ProbeSlot => ({ low: new Vector4(0, 0, 0, 0), high:
 const DARK = probeSlot(), PROBE = new Vector4(0, 0, 0, KIND.probe);
 
 type Self = { object: Object3D | null };
-const perObject = (get: (o: Object3D | null) => Vector4) => uniform(new Vector4(0, 0, 0, 0)).onObjectUpdate(({ object }: Self) => get(object)) as unknown as V4;
+const perObject = (get: (o: Object3D | null) => Vector4) => readsMesh(uniform(new Vector4(0, 0, 0, 0)).onObjectUpdate(({ object }: Self) => get(object)), "baked", "probe") as unknown as V4;
 const slot = perObject((o) => (o?.userData.baked as Vector4 | undefined) ?? (o?.userData.probe ? PROBE : NONE));
 const [low, high, lowDirection, highDirection] = (["low", "high", "lowDirection", "highDirection"] as const).map((key) => perObject((o) => ((o?.userData.probe as ProbeSlot | undefined) ?? DARK)[key])) as [V4, V4, V4, V4];
 
