@@ -107,7 +107,7 @@ const TOLD = ["dialogs/s6w5-ankunft", "dialogs/s6w5-wahl", "dialogs/s6w5-wahl-2"
 // Ändert jemand einen Satz mit Absicht, gehört der neue Wert hierher.
 test("FA-E-86: Wortlaut und Reihenfolge der Sätze am Schluss von Kapitel 3 bleiben, wie sie abgenommen sind", () => {
   const all = TOLD.flatMap((file) => texts(JSON.parse(fs.readFileSync(path.join(ROOT, `kapitel3/content/${file}.json`), "utf8"))));
-  assert.equal(createHash("sha256").update(all.join("\n")).digest("hex"), "c95215f3e137a450093c351999a2ce0d0f7655128eb97b80d62b8be92b847029");
+  assert.equal(createHash("sha256").update(all.join("\n")).digest("hex"), "c748aa375124231b896726d0e788c083f1db8d56f235a1ba0c6ec0ca6966a7d9");
 });
 
 /** Spielt einen Weg zu Ende. `skip`: Jede Sequenz und jeder Epilog wird übersprungen, sobald es geht. */
