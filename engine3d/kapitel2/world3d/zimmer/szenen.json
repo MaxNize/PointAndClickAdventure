@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "scenes": {
+    "r04-kiste": {
+      "on": "cutscene",
+      "shots": [{ "how": "schnitt", "path": [{ "t": 0, "position": [1.95, 1.35, 5.6], "target": [1.95, 1.1, 0.8], "fov": 30 }] }]
+    },
     "zeit-s3w20": {
       "on": "cutscene",
       "ui": false,
