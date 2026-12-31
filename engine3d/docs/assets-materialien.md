@@ -113,3 +113,12 @@ Nur für Splitter des Meteors, Regeln für das Netz im [Vertrag](vertrag/materia
 Narben, Gewebe und Strähnen folgen der **UV in Metern**: Leder in Feldern von rund 4 mm, Leinwandbindung mit 1,9 mm je Faden, Haarsträhnen längs U. Beide Aussehen teilen sich einen Griff ins Rauschen. Wie die Figur auf das Raumlicht antwortet, steht in `figureMaterial.ts` (Regler in [figuren-bauen.md](figuren-bauen.md#vita-eigene-vereinfachte-fassung-einer-glb)).
 
 **Werte in `mesh.userData`** (`tile`, `flow`, `night`, `glow`) setzt das Asset nach `kit.mesh`, sie landen als `extras` in der GLB. Im Spiel darf man sie jederzeit ändern, ein eigenes Material braucht es dafür nicht. Teile mit verschiedenen Werten fasst der Export nicht zusammen.
+
+## Rauschen im Speicher
+
+Alle Muster lesen zwei 3D-Texturen aus `src/materials/noise.ts` (64³): Flecken und Relief. Teuer ist dabei das Nachladen aus dem Speicher, nicht die Rechnung. Jeder Bildpunkt liest eine andere Stelle.
+
+- **Das Relief liegt blockkomprimiert** (BC5, `noisePacked.ts`), wenn die Grafikeinheit `texture-compression-bc-sliced-3d` kann. BC5 braucht je Griff ein Viertel des Speichers, fasst aber nur zwei Kanäle. Deshalb liegen zwei Kacheln nebeneinander in einer Textur, und aus einem Griff werden zwei. Gepackt wird beim Start.
+- **Relief immer über `readNoise` lesen**, nie mit `texture3D`. Welcher Weg gilt, entscheidet sich beim Bauen des Programms. In WebGL2 und ohne das Merkmal bleibt es bei RGBA8 und einem Griff.
+- **Nur zum Lesen angelegt:** three legt jede Textur auch als Ziel zum Zeichnen an, und so liegen 3D-Texturen ungünstiger im Speicher. `noiseLevels.ts` ersetzt sie in WebGPU deshalb vor dem ersten Bild durch eigene. Das Bild ist dasselbe.
+- **Was nicht lohnte:** BC7 mit einem Griff ist noch etwas schneller, der Fehler im Relief aber fünfmal so groß, das Korn wird flacher. Die Flecken in BC5 bringen nichts dazu. Zwei Kanäle je Kachel ohne Kompression sind langsamer als vier. Ganze Verkleinerungsstufen statt gemischter sparen dazu nur wenig, und der Übergang müsste gestreut werden, das kann flimmern.

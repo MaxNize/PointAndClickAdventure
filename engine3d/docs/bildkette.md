@@ -185,7 +185,7 @@ Auf flach gesehenen Böden und Wänden deckt ein Bildpunkt einen langen, schmale
 
 - **Nicht über `texture.anisotropy`:** Die Muster liegen in 3D-Texturen, dort übergeht die Grafikeinheit den Wert (gemessen auf der Radeon 860M, bei 2D wirkt er).
 - **Ein Griff je Textur genügt:** Die lange Seite mittelt die Kantenglättung, weil sie das Bild jedes Mal ein wenig versetzt. Zwei Griffe flimmerten gemessen gleich viel. Jeder zusätzliche Griff in beide Texturen kostete nativ grob 1 ms (ohne Verkleinerungsstufen, unter Fremdlast gemessen).
-- **Verkleinerungsstufen** rechnet `noiseLevels.ts` selbst und lädt sie in `createRenderer` hoch, three 0.188 füllt sie bei 3D-Texturen nicht. Wer einen eigenen Renderer anlegt, ruft `prepareNoise(renderer)` auf, sonst sind ferne Flächen farblos.
+- **Verkleinerungsstufen** rechnet `noiseLevels.ts` selbst und lädt sie in `createRenderer` hoch, three 0.188 füllt sie bei 3D-Texturen nicht. Wer einen eigenen Renderer anlegt, ruft `prepareNoise(renderer)` auf, sonst sind ferne Flächen farblos. Wie das Rauschen im Speicher liegt, steht bei den [Materialien](assets-materialien.md#rauschen-im-speicher).
 - **Zweiter Griff nur, wo man ihn sieht:** `grainWhere(kacheln je Meter, gewicht)` und `fiberWhere` lesen in einer Verzweigung (`lookupWhere`). Ist das Gewicht 0, entfällt der Griff, das Korn gilt dann als eben. Ableitungen stehen davor, WGSL verbietet sie darin.
 - **In Rezepten:** `sharp(größe)` für alles aus `detail` und `relief`, `grainy(größe)` für Korn auf großen Flächen, das bis zur Grenze eines Bildpunkts zu sehen sein soll, `visible(größe)` für gerechnete Muster wie Sinus und Raster, `visibleAlong` und `perAxis` für Fugen.
 
