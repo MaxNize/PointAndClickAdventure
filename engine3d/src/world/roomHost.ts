@@ -45,6 +45,8 @@ export type RoomHost = {
   want(room: string): Promise<void>;
   /** Man ist angekommen. Ab hier zählt der Abstand neu. */
   settle(active: string): void;
+  /** Eine Tür kann sich geöffnet oder geschlossen haben: Die Reihenfolge der Räume, die noch kommen, zählt neu. Was läuft, läuft weiter. */
+  reorder(): void;
   /** Weitere Räume warten, bis `work` fertig ist. Nur ein gewünschter wartet nicht. */
   after(work: Promise<unknown>): void;
   /** Erfüllt, wenn gerade nichts mehr zu tun ist */
@@ -58,7 +60,7 @@ const sleep = (ms: number) => new Promise<void>((go) => setTimeout(go, ms));
 export function createRoomHost<T>({ work, first, lacking = false, rings, pinned, budget, megabytes, turn, slice = () => 4, delay = sleep }: RoomHostDeps<T>): RoomHost {
   type Job = { stop: AbortController; ended: Promise<void> };
   const phases = new Map<string, RoomPhase>([[first, "ready"]]), jobs = new Map<string, Job>(), sizes = new Map<string, number>(), seen = new Map([[first, 1]]), sleepers = new Set<() => void>();
-  let wanted: string | undefined, held = 0, visits = 1, around = rings(first), looping: Promise<void> | undefined;
+  let wanted: string | undefined, held = 0, visits = 1, settled = first, around = rings(first), looping: Promise<void> | undefined;
   const phase = (room: string) => phases.get(room) ?? "empty", ready = (room: string) => phase(room) === "ready";
   const wake = () => { for (const go of sleepers) go(); sleepers.clear(); };
   const blocked = (room: string | undefined) => (wanted === undefined ? held > 0 : wanted !== room);
@@ -164,7 +166,8 @@ export function createRoomHost<T>({ work, first, lacking = false, rings, pinned,
       wake();
       while (!ready(room) && wanted === room) await start(room);
     },
-    settle(active) { seen.set(active, ++visits); around = rings(active); broken.clear(); go(); },
+    settle(active) { seen.set(active, ++visits); settled = active; around = rings(active); broken.clear(); go(); },
+    reorder() { around = rings(settled); },
     after(other) { const over = () => { held--; wake(); }; held++; other.then(over, over); },
     get done() { return (async () => { while (looping ?? jobs.size) await Promise.all([looping, ...[...jobs.values()].map((j) => j.ended)]); })(); },
   };

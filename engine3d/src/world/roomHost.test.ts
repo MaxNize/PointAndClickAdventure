@@ -95,3 +95,20 @@ test("FA-E-31: Ein halb gebauter Raum, der für den gewünschten ruht, bricht ab
   await Promise.race([go("d"), tick(1000).then(() => { throw new Error("„d“ kommt nie"); })]);
   assert.deepEqual([host.ready("d"), stands.has("b")], [true, false]);
 });
+
+test("FA-E-31: Öffnet sich eine Tür, rückt ihr Raum vor, was gerade lädt, läuft weiter", async () => {
+  const log: string[] = [], order = ["b", "c", "d", "e"];
+  const host = createRoomHost({
+    first: "a", rings: (from) => { assert.equal(from, "a"); return [[...order]]; }, pinned: () => ["a"], budget: { megabytes: 1e6 }, megabytes: () => 0, turn: () => tick(), delay: () => tick(),
+    work: { async load(room, signal) { log.push(room); await tick(5); signal.throwIfAborted(); return { files: room, missing: false }; }, *build() { yield "steht"; }, warm: () => Promise.resolve(), free(room) { log.push(`frei ${room}`); }, complete: () => Promise.resolve(false) },
+  });
+  while (!log.length) await tick();
+  order.splice(0, 4, "e", "b", "c", "d");
+  host.reorder();
+  assert.equal(host.phase("b"), "loading");
+  await host.done;
+  assert.deepEqual(log, ["b", "e", "c", "d"]);
+  host.reorder();
+  await host.done;
+  assert.equal(log.length, 4, "es beginnt nichts von vorn");
+});

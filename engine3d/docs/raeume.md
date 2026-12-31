@@ -19,7 +19,7 @@ Die Reihenfolge führt `src/world/roomHost.ts`. Gearbeitet wird am Ende eines Bi
 
 `src/world/residency.ts` rechnet das ohne three:
 
-- **Laden:** nach der Zahl der Wechsel vom aktuellen Raum aus, also Nachbarn, dann deren Nachbarn. Unter den Nachbarn kommt der zuletzt besuchte zuerst.
+- **Laden:** nach der Zahl der Wechsel vom aktuellen Raum aus, also Nachbarn, dann deren Nachbarn. Unter den Nachbarn kommt der zuletzt besuchte zuerst, danach die hinter offenen Türen: Die Tür ist sichtbar, und ihr `exit.if` gilt. Dasselbe gilt in jedem weiteren Ring. Ändert sich ein Flag oder das Inventar, zählt die Reihenfolge neu. Verschlossene Räume laden auch, nur später.
 - **Freigeben:** erst ab 2 GB belegtem Grafikspeicher (`renderer.info.memory.total`). Dann geht, wo man am längsten nicht war.
 - **Nie freigegeben** werden der aktuelle Raum, beide Räume einer Fahrt und alle Nachbarn, auch nicht über der Grenze.
 
