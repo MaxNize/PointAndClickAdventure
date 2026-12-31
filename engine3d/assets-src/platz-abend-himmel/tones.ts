@@ -22,7 +22,7 @@ export const SHADE: V3 = [0.34, 0.37, 0.4];
 export const HAZE = { sun: lin(0xc07a48), side: lin(0x7a4a36) } as const;
 
 /** Wie nah eine Richtung an der Sonne liegt: 1 mitten im Schein, 0 außerhalb */
-const near = (way: V3, reach: number) => 1 - smooth(0, reach, Math.hypot(way[0] - SKY.at[0], way[1] - SKY.at[1], way[2] - SKY.at[2]));
+export const near = (way: V3, reach: number) => 1 - smooth(0, reach, Math.hypot(way[0] - SKY.at[0], way[1] - SKY.at[1], way[2] - SKY.at[2]));
 /** Farbe des Himmels in einer Richtung (Länge 1), linear */
 export const skyAt = (way: V3): V3 => mix(mix(SKY.low, SKY.high, smooth(0, 0.62, Math.abs(way[1]))), SKY.glow, 0.95 * near(way, 0.5) ** 2);
 /** Farbe des Dunstes in einer Richtung */

@@ -3,15 +3,43 @@
   "signals": {
     "klang-frueher": { "when": { "flag": "k3.platz.frueher" }, "drives": [{ "do": "sound", "sound": "summen-frueher" }] },
     "klang-stein": {
-      "when": { "not": { "any": [{ "flag": "k3.platz.frueher" }, { "flag": "k3.platz.b" }] } },
+      "when": { "not": { "any": [{ "flag": "k3.platz.frueher" }, { "flag": "k3.platz.a" }, { "flag": "k3.platz.b" }] } },
       "drives": [{ "do": "sound", "sound": "summen" }]
-    }
+    },
+    "klang-wind": {
+      "when": { "not": { "any": [{ "flag": "k3.platz.a5" }, { "flag": "k3.platz.f" }] } },
+      "drives": [{ "do": "sound", "sound": "wind" }]
+    },
+    "klang-morgen": { "when": { "flag": "k3.platz.m" }, "drives": [{ "do": "sound", "sound": "wind-morgen" }] },
+    "klang-staub-1": {
+      "when": { "all": [{ "flag": "szene.s6w5-b.staub" }, { "not": { "flag": "szene.s6w5-b.ruht" } }] },
+      "drives": [{ "do": "sound", "sound": "staub-1" }]
+    },
+    "klang-ruht-1": { "when": { "flag": "szene.s6w5-b.ruht" }, "drives": [{ "do": "sound", "sound": "ruht-1" }] },
+    "klang-staub-2": {
+      "when": { "all": [{ "flag": "szene.s6w5-b.m11" }, { "not": { "flag": "szene.s6w5-b.ruht2" } }] },
+      "drives": [{ "do": "sound", "sound": "staub-2" }]
+    },
+    "klang-ruht-2": { "when": { "flag": "szene.s6w5-b.ruht2" }, "drives": [{ "do": "sound", "sound": "ruht-2" }] },
+    "klang-staub-3": {
+      "when": { "all": [{ "flag": "szene.s6w5-b-still.m1" }, { "not": { "flag": "szene.s6w5-b-still.ruht" } }] },
+      "drives": [{ "do": "sound", "sound": "staub-3" }]
+    },
+    "klang-ruht-3": { "when": { "flag": "szene.s6w5-b-still.ruht" }, "drives": [{ "do": "sound", "sound": "ruht-3" }] }
   },
   "sounds": {
     "wind": { "sound": "nacht-platz-a-nur-wind", "gain": 0.8 },
+    "wind-morgen": { "sound": "nacht-platz-a-nur-wind", "gain": 0.35 },
     "boden": { "sound": "boden-stein", "gain": 0.5 },
     "summen-frueher": { "sound": "glut-summt", "gain": 0.35 },
     "summen": { "sound": "glut-summt", "gain": 0.17 },
-    "s6w5-ankommen": { "sound": "grollen-reisst-ab", "gain": 0.6 }
+    "staub-1": { "sound": "staub-rieselt-b", "gain": 0.6 },
+    "ruht-1": { "sound": "staub-setzt-sich-b", "gain": 0.6 },
+    "staub-2": { "sound": "staub-rieselt-b", "gain": 0.35 },
+    "ruht-2": { "sound": "staub-setzt-sich-b", "gain": 0.35 },
+    "staub-3": { "sound": "staub-rieselt-b", "gain": 0.6 },
+    "ruht-3": { "sound": "staub-setzt-sich-b", "gain": 0.6 },
+    "s6w5-ankommen": { "sound": "grollen-reisst-ab", "gain": 0.6 },
+    "s6w5-a-schluss": { "sound": "lied-bricht-ab-b", "gain": 0.45 }
   }
 }

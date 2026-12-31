@@ -31,8 +31,7 @@
     { "do": "choose", "option": "nische" },
     { "do": "exit", "target": "hotspot-kellertuer" },
     { "do": "exit", "target": "hotspot-muendung-rechts" },
-    { "do": "useItem", "item": "splitter", "target": "hotspot-schacht" },
-    { "do": "exit", "target": "hotspot-tor" }
+    { "do": "useItem", "item": "splitter", "target": "hotspot-schacht" }
   ],
   "expect": {
     "flags": ["k3.r03.splitter", "k3.r03.geloest"],

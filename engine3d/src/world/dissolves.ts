@@ -18,7 +18,7 @@ export type Shown = Pick<DissolveRun, "level" | "settled" | "fade">;
 /** Eintrag einer Figur. `wear`: bekommt nach jedem Bild den Stand, das Ergebnis meldet sie wieder ab. */
 export type ActorDissolve = { readonly def: DissolveDef; /** Fehlt, wenn es den Stoff nicht gibt */ readonly look: DissolveStuff | undefined; wear(show: (now: Shown) => void, body?: DustBody): () => void };
 /** Ein Körper, der zu Staub wird. `root` sagt, ob er zu sehen ist, `run` den Weg der Front. Die Spielfigur hat mehrere, einer davon ist zu sehen. */
-export type DustBody = { readonly root: Object3D; readonly run: DissolveRun; readonly parts: readonly DissolvePart[] };
+export type DustBody = { readonly root: Object3D; readonly run: DissolveRun; readonly parts: readonly DissolvePart[]; /** Ecken, die mit dem Beginn weg sind (dissolveHand.ts). Sie geben keinen Staub. */ readonly lost?: ((mesh: DissolvePart["mesh"], vertex: number) => boolean) | undefined };
 /** `leaps` zählt weiter, wenn der Stand springt (Laden, Überspringen, zurück auf heil, „Bewegung verringern“): Dann ist kein Staub in der Luft. */
 export type DustSource = { readonly name: string; readonly def: DissolveDef; readonly look: DissolveStuff; readonly now: { readonly level: number; readonly leaps: number }; readonly bodies: ReadonlySet<DustBody> };
 

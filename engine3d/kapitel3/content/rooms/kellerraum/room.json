@@ -625,8 +625,7 @@
                         "type": "if",
                         "cond": { "flag": "k3.r01.kupfer" },
                         "then": [
-                          { "type": "setFlag", "flag": "k3.r01.zinn" },
-                          { "type": "say", "text": "Zinn. Er sinkt weiter. Eine Ecke Papier kommt heraus." },
+                          { "type": "startCutscene", "cutscene": "s6w2-sinkt-zinn" },
                           {
                             "type": "if",
                             "cond": { "all": [{ "flag": "k3.r01.stimme-1" }, { "flag": "k3.r01.stimme-2" }] },
@@ -815,8 +814,7 @@
                     "cond": { "flag": "k3.r01.kupfer" },
                     "then": [{ "type": "say", "text": "Der ist schon offen." }],
                     "else": [
-                      { "type": "setFlag", "flag": "k3.r01.kupfer" },
-                      { "type": "say", "text": "Kupfer. Der Schlamm sinkt eine Handbreit." },
+                      { "type": "startCutscene", "cutscene": "s6w2-sinkt-kupfer" },
                       { "type": "startCutscene", "cutscene": "s6w2-stimme" }
                     ]
                   }
@@ -988,8 +986,7 @@
                         "type": "if",
                         "cond": { "flag": "k3.r01.zinn" },
                         "then": [
-                          { "type": "setFlag", "flag": "k3.r01.blei" },
-                          { "type": "say", "text": "Blei. Es gurgelt lange. Das klingt beleidigt." },
+                          { "type": "startCutscene", "cutscene": "s6w2-sinkt-blei" },
                           { "type": "startCutscene", "cutscene": "s6w2-stimme" }
                         ],
                         "else": [

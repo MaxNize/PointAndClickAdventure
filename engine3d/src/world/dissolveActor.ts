@@ -9,6 +9,7 @@ import { createDissolve, levelAt, markDissolve, showGone, wayOf, type DissolveRu
 import { isMaterialName, type MaterialName } from "../materials/names.ts";
 import type { Body, Entry } from "./actorTypes.ts";
 import { actorState } from "./clips.ts";
+import { handOf } from "./dissolveHand.ts";
 import { dissolveParts, eachCorner, limbOf, restOf, type DissolvePart } from "./dissolveParts.ts";
 import type { DissolveDef, DissolveStuff } from "./dissolveSchema.ts";
 import type { DustBody, Shown } from "./dissolves.ts";
@@ -117,10 +118,11 @@ export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuf
   const made = runOver(root, def, look, parts, bones);
   if (!made) { drop(); return missing("origin-missing"); }
   const { run, arms } = made, undos = parts.map(({ mesh, toRest, arm }) => { mesh.userData = readingFrom(source.get(mesh) ?? source.get(mesh.parent!)!); prepare(mesh); return markDissolve(mesh, run, toRest, arm && arms); });
-  const stiff = other.map((mesh) => stiffIn(root, mesh, run)), hide = createHiding();
+  const stiff = other.map((mesh) => stiffIn(root, mesh, run)), hide = createHiding(), hand = handOf(root, [...parts, ...dissolveParts(root, { of: other }).parts]);
   const show = ({ level, fade, settled }: Shown) => {
     const on = level > 0 || fade < 1;
     Object.assign(run, { level, fade, settled });
+    hand.empty(on);
     for (const { mesh, twin } of twins) { hide(mesh, on); twin.visible = on && level < 1; }
     for (const { mesh, until } of stiff) hide(mesh, level > 0 && (level >= 1 || level >= until));
     for (const { mesh } of parts) showGone(mesh);
@@ -130,7 +132,7 @@ export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuf
   let ready = false;
   // Bricht der Aufbau hier ab, kennt noch niemand `undo`.
   try { yield "Auflösen"; ready = true; } finally { if (!ready) undo(); }
-  return { body: { root, run, parts }, show, rest, undo };
+  return { body: { root, run, parts, lost: hand.lost }, show, rest, undo };
 }
 
 export type ActorDissolves = {

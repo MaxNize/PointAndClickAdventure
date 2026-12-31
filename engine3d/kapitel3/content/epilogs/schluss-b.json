@@ -225,5 +225,5 @@
     { "picture": "feld", "text": "Wo der Stein lag, ist wieder ein Feld." },
     { "picture": "feld", "text": "Es gibt, was es kann. Mehr verlangt niemand." }
   ],
-  "after": [{ "type": "endGame" }]
+  "after": [{ "type": "startCutscene", "cutscene": "s6w5-b-morgen" }, { "type": "endGame" }]
 }

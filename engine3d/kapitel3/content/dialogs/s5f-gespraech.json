@@ -263,7 +263,7 @@
       ]
     },
     "thema-5": {
-      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Setz dich. Nein. Ich setze mich." }],
+      "lines": [{ "speaker": "cognitio-gutta-professor", "text": "Setz dich. Nein. Das hört man besser im Stehen." }],
       "effects": [
         { "type": "startEpilog", "epilog": "schattenbild-4" },
         {

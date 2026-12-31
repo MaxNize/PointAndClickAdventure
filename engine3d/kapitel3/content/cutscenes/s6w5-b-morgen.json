@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-b-morgen",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.platz.m" },
+    { "type": "wait", "ms": 16000 }
+  ]
+}

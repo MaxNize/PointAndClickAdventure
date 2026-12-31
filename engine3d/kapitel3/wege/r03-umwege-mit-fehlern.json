@@ -51,8 +51,7 @@
     { "do": "exit", "target": "hotspot-tor" },
     { "do": "choose", "option": "welt" },
     { "do": "exit", "target": "hotspot-tor" },
-    { "do": "choose", "option": "ernte" },
-    { "do": "exit", "target": "hotspot-tor" }
+    { "do": "choose", "option": "ernte" }
   ],
   "expect": {
     "flags": ["k3.r03.u1.fehler-1", "k3.r03.u1.fehler-2", "k3.r03.u2.falsch-2", "k3.r03.s3.falsch-2", "k3.r03.geloest"],

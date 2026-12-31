@@ -1,14 +1,17 @@
 // Netze einer Figur, die sich auflöst (FA-E-77, FA-E-91), ohne Bühne. Mit Bühne und Raumwechsel: features/director/dissolveActor.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BoxGeometry, Mesh, MeshBasicNodeMaterial, Vector3, type Object3D } from "three/webgpu";
+import { Bone, BoxGeometry, Group, Mesh, MeshBasicNodeMaterial, Vector3, type Object3D } from "three/webgpu";
+import { spotsOn, surfaceOf } from "../features/effects/crumbField.ts";
+import { createRandom } from "../features/effects/emission.ts";
 import { frontAt, readDissolve, wayOf } from "../materials/dissolveState.ts";
 import { createLibrary } from "../materials/library.ts";
-import { dressActor } from "./dissolveActor.ts";
-import { restOf } from "./dissolveParts.ts";
+import { dressActor, type ActorWear } from "./dissolveActor.ts";
+import { heldBy, restOf } from "./dissolveParts.ts";
 import type { DissolveDef, DissolveStuff } from "./dissolveSchema.ts";
 import { finish } from "./steps.ts";
 import { body } from "./testFigure.ts";
+import { readBuilt } from "./testMeshes.ts";
 
 const STAUB: DissolveStuff = { color: "#9a9186", dark: "#3b3630", cracks: { scale: 42, ahead: 0.4 }, edge: { width: 0.05, ragged: 0.07, plates: 0.25 }, dust: { perM2: 1, size: [0.002, 0.007], fall: 1, wind: [0, 0] }, cloud: 0.3 };
 const at = (level: number, fade = 1) => ({ level, fade, settled: 0 }), drawn = (mesh: Object3D) => (mesh.layers.mask & 1) === 1 && mesh.visible;
@@ -112,4 +115,51 @@ test("FA-E-91: Bricht der Aufbau am Zwischenhalt ab, bleibt kein Zwilling an der
   assert.ok(shape().length > before.length);
   steps.return(undefined as never);
   assert.ok(shape().length === before.length && shape().every((v, i) => v === before[i]));
+});
+
+test("FA-E-91: Was lose in der Hand liegt, ist mit dem Beginn weg und nach dem Zurücksetzen wieder da", () => {
+  const { root } = body(), library = createLibrary(), prop = new Mesh(new BoxGeometry(0.02, 0.02, 0.02), new MeshBasicNodeMaterial({ name: "mat:messing" }));
+  prop.name = "prop_r"; root.getObjectByName("hand_r")!.add(prop); library.apply(root);
+  const wear = finish(dressActor(root, MANN, STAUB, { material: (name) => library.dissolving(name), prepare() {} })), size = () => prop.scale.x;
+  wear.show(at(0));
+  assert.equal(size(), 1);
+  wear.show(at(0.01));
+  assert.ok(size() < 0.001);
+  wear.rest();
+  assert.equal(size(), 1);
+});
+
+test("FA-E-91: Ein großer Gegenstand in der Hand zerfällt mit, auch wenn er an Gelenken unter ihr hängt, und ist nach dem Zurücksetzen wieder da", () => {
+  const { root } = body(), library = createLibrary(), prop = new Group(), chain = new Bone();
+  const part = (name: string, high: number, y: number) => { const mesh = new Mesh(new BoxGeometry(0.02, high, 0.02).translate(0, y, 0), new MeshBasicNodeMaterial({ name: "mat:messing" })); mesh.name = name; return mesh; };
+  const grip = part("griff", 0.1, 0), broom = part("besen", 0.1, -1);
+  prop.name = "prop_r"; prop.add(grip, chain); chain.add(broom); root.getObjectByName("hand_r")!.add(prop); library.apply(root);
+  const wear = finish(dressActor(root, MANN, STAUB, { material: (name) => library.dissolving(name), prepare() {} })), twin = (mesh: Mesh) => mesh.children.find((o) => o.name.endsWith("-aufloesen"))!;
+  wear.show(at(0.3));
+  assert.deepEqual([prop.scale.x, drawn(twin(grip)), drawn(twin(broom))], [1, true, true]);
+  wear.show(at(1)); assert.deepEqual([drawn(twin(grip)), drawn(twin(broom))], [false, false]);
+  wear.rest(); assert.deepEqual([prop.scale.x, drawn(grip), drawn(broom)], [1, true, true]);
+});
+
+test("FA-E-91: Blendet ein Clip den Gegenstand aus, bleibt er es nach dem Zurücksetzen, auch wenn zwei Räume die Hand leeren", () => {
+  const { root } = body(), library = createLibrary(), prop = new Mesh(new BoxGeometry(0.02, 0.02, 0.02), new MeshBasicNodeMaterial({ name: "mat:messing" }));
+  prop.name = "prop_r"; root.getObjectByName("hand_r")!.add(prop); library.apply(root);
+  const [one, two] = [0, 1].map(() => finish(dressActor(root, MANN, STAUB, { material: (name) => library.dissolving(name), prepare() {} }))) as [ActorWear, ActorWear];
+  for (const own of [0, 1]) {
+    prop.scale.setScalar(own);
+    one.show(at(0.1)); two.show(at(0.1)); one.rest();
+    assert.equal(prop.scale.x, 1e-4, "der andere leert sie noch");
+    two.rest(); assert.equal(prop.scale.x, own);
+  }
+});
+
+for (const [id, small] of [["domus-lignum-hausmeister", false], ["cognitio-gutta-professor", true], ["vita", true]] as const) test(`FA-E-91: Echte Figur „${id}“: Was an der Hand hängt, ${small ? "ist mit dem Beginn weg und gibt keinen Staub" : "zerfällt mit und gibt Staub"}`, async () => {
+  const root = await readBuilt(id), library = createLibrary(), prop = root.getObjectByName("prop_r")!, hung = new Set<Object3D>();
+  prop.traverse((o) => hung.add(o)); library.apply(root);
+  const wear = finish(dressActor(root, { ...MANN, from: ["head"] }, STAUB, { material: (name) => library.dissolving(name), prepare() {} })), { area, patches } = surfaceOf(wear.body!);
+  const spots = spotsOn({ area, patches }, 4000, createRandom(7), () => 0), share = spots.filter(({ mesh, corners: [i] }) => heldBy(mesh, hung)(i) > 0.5).length / spots.length;
+  wear.show(at(0.01));
+  assert.equal(prop.scale.x, small ? 1e-4 : 1);
+  assert.ok(small ? share === 0 : share > 0.1, `${(share * 100).toFixed(1)} % des Staubs`);
+  wear.rest(); assert.equal(prop.scale.x, 1);
 });
