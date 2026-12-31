@@ -190,9 +190,10 @@ for (const [room, state] of Object.entries(STATES)) SCENES[`ziele-${room}`] = Ob
   console.log(`  ${room}: ${seen.length} Ziele im Bild`);
 }, { query: `room=${room}&${state}` });
 
-const server = await startServer(), browser = await launch();
+// Mit leerem Speicher: `grafik` prüft, was das Menü selbst hineinschreibt.
+const server = await startServer(), browser = await launch([], { preset: null });
 /** Skalierung von Windows. Nur ein eigener Browser stellt sie echt nach: Mit `deviceScaleFactor` meldet Chromium in `devicePixelContentBoxSize` die Größe ohne sie. */
-const scaled = (scale) => launch([`--force-device-scale-factor=${scale}`, `--window-size=${width},${height}`]);
+const scaled = (scale) => launch([`--force-device-scale-factor=${scale}`, `--window-size=${width},${height}`], { preset: null });
 fs.mkdirSync(out, { recursive: true });
 try {
   for (const name of args.only ? args.only.split(",") : Object.keys(SCENES)) {

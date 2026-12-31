@@ -38,7 +38,26 @@ export async function startServer() {
 }
 
 /** `channel: "chromium"` ist das volle Chromium ohne Fenster. Die kleine „headless shell“ hat keine Grafik. */
-export const launch = (args = []) => chromium.launch({ channel: process.env.SHOT_CHANNEL ?? "chromium", headless: true, args: ["--enable-webgpu-developer-features", ...args] });
+const chrome = (args) => chromium.launch({ channel: process.env.SHOT_CHANNEL ?? "chromium", headless: true, args });
+
+/** Der leere Speicher bekommt die Stufe, als hätte sie jemand im Menü gewählt. Ohne WebGPU bleibt es bei der Startstufe, dort ist das immer Niedrig. Läuft in der Seite. */
+export function fillStore(preset) {
+  if (!navigator.gpu || new URLSearchParams(location.search).get("backend") === "webgl") return;
+  try { if (localStorage.getItem("kabinett3d.grafik") === null) localStorage.setItem("kabinett3d.grafik", JSON.stringify({ version: 4, preset, base: preset })); } catch { /* Seite ohne Speicher, etwa about:blank */ }
+}
+
+/**
+ * Alle Läufe rechnen in derselben Stufe, sonst hinge jedes Bild und jede Messung an der Grafik des Rechners. `quality=` in der Adresse geht vor.
+ * `preset: null` lässt den Speicher leer, `developer: false` startet wie bei Spielern ohne Entwicklerschalter.
+ */
+export async function launch(args = [], { preset = "hoch", developer = true } = {}) {
+  const browser = await chrome([...(developer ? ["--enable-webgpu-developer-features"] : []), ...args]);
+  if (preset === null) return browser;
+  // Auch `browser.newPage` legt seinen Kontext über `newContext` an.
+  const open = browser.newContext.bind(browser);
+  browser.newContext = async (options) => { const context = await open(options); await context.addInitScript(fillStore, preset); return context; };
+  return browser;
+}
 
 /** Ohne `width` gilt die Größe des Browserfensters. Öffnet eine Seite, sammelt Fehler und wartet, bis sie über `window.__k3d` bereit meldet. `requests`: Pfade aller Anfragen, auch der späteren. `performance` in der Seite hört nach 250 auf, das sind schon die Module. */
 export async function openPage(browser, url, { width, height, timeout = 60_000, prepare = undefined }) {
