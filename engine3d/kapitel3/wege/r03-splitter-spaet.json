@@ -38,8 +38,7 @@
     { "do": "choose", "option": "horchen" },
     { "do": "choose", "option": "licht-matt" },
     { "do": "exit", "target": "hotspot-muendung-rechts" },
-    { "do": "choose", "option": "splitter" },
-    { "do": "exit", "target": "hotspot-tor" }
+    { "do": "choose", "option": "splitter" }
   ],
   "expect": {
     "flags": ["k3.r03.splitter", "k3.r03.geloest", "k3.r03.neu-1"],

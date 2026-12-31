@@ -40,8 +40,7 @@
     { "do": "exit", "target": "hotspot-muendung-links" },
     { "do": "choose", "option": "seite" },
     { "do": "interact", "target": "hotspot-gang", "verb": "use" },
-    { "do": "choose", "option": "licht" },
-    { "do": "exit", "target": "hotspot-tor" }
+    { "do": "choose", "option": "licht" }
   ],
   "expect": {
     "flags": ["k3.r03.s1.hilfe", "k3.r03.s2.umweg", "k3.r03.s3.hilfe", "k3.r03.geloest"],
