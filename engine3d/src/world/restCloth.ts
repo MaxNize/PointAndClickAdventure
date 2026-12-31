@@ -52,14 +52,16 @@ export function createRestCloth(root: Object3D, bone: (name: string) => Object3D
     const seat = top + p.thick * 0.2;
     return { corners: [from, v3(from.x * 1.15, seat + 0.01, Math.min(from.z - 0.02, -edge * 0.75)), v3(from.x * 1.25, seat + 0.004, -edge - FORWARD_EDGE), v3(from.x * 1.4, Math.max(FLOOR, seat - p.total), -edge - 0.05)], normals: [v3(0, 0.6, -1).normalize(), UP, v3(0, 0, -1)] };
   };
-  /** Drei Glieder liegen genau in den Ecken, bei anderer Zahl gehen sie den Weg in ihrer Länge ab */
+  /** Drei Glieder liegen genau in den Ecken, bei anderer Zahl gehen sie den Weg in ihrer Länge ab, auf einem kürzeren gleichmäßig gestaucht */
   const nodes = ({ lengths, kind }: Part, { corners, normals }: Course): { points: Vector3[]; poles: Vector3[] } => {
     const [a, b, c, d] = corners as [Vector3, Vector3, Vector3, Vector3], points = [a], poles: Vector3[] = [];
     if (lengths.length === 3 && kind !== "tail") return { points: [a, b, c, c.clone().add(d.clone().sub(c).clampLength(0, Math.min(lengths[2]!, c.y - FLOOR)))], poles: normals };
     const ends = [a.distanceTo(b), b.distanceTo(c), c.distanceTo(d)], whole = ends.reduce((x, y) => x + y, 0);
+    // Ist der Weg kürzer als der Stoff, staucht es alle Glieder gleich. Sonst lägen die letzten auf einem Punkt, und Größe 0 geteilt durch Größe 0 ist keine Zahl
+    const share = Math.min(1, whole / lengths.reduce((x, y) => x + y, 0));
     let gone = 0;
     for (const length of lengths) {
-      gone = Math.min(whole, gone + length);
+      gone = Math.min(whole, gone + length * share);
       let s = gone, i = 0;
       while (i < 2 && s > ends[i]!) { s -= ends[i]!; i++; }
       points.push(corners[i]!.clone().lerp(corners[i + 1]!, Math.min(1, s / ends[i]!)));
