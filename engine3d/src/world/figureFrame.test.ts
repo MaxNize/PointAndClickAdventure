@@ -9,12 +9,19 @@ import { body, spec } from "./testFigure.ts";
 
 const DT = 1 / 50, BONES = ["hand_l", "hand_r", "coat_0_2", "coat_2_2"], DESK = { height: 0.45, clear: 0.5, desk: { height: 0.68, edge: 0.2 } };
 const SPEC = spec({ capsules: [{ from: "thigh_l", to: "shin_l", radius: 0.06 }, { from: "thigh_r", to: "shin_r", radius: 0.06, offset: [0, 0, 0.01], only: "coat" }] });
+/** Zählt die Weltlagen, die three in `run` rechnet */
+function counted(run: () => void): number {
+  const own = Object3D.prototype.updateWorldMatrix;
+  let count = 0;
+  Object3D.prototype.updateWorldMatrix = function (...a) { count++; return own.apply(this, a); };
+  try { run(); } finally { Object3D.prototype.updateWorldMatrix = own; }
+  return count;
+}
 /** Geht im Bogen, hält an, setzt sich und sieht zur Seite. Ein Eintrag je 25 Bilder, dazu gezählt im Sitzen: gerechnete Weltlagen je Bild */
 function play(make = createCharacterRig) {
   const { root, clips } = body(true), room = new Object3D(), rig = make(root, clips, SPEC, { plant: true }), seen: number[][] = [];
   room.position.set(2, 0.1, 1); room.rotation.y = 0.6; room.add(root);
   rig.play("idle", { fade: 0 });
-  const own = Object3D.prototype.updateWorldMatrix;
   let count = 0;
   for (let f = 0; f < 200; f++) {
     const walks = f < 75;
@@ -22,8 +29,8 @@ function play(make = createCharacterRig) {
     rig.setSpeed(walks ? 1.1 : 0); if (f < 100) rig.play(walks ? "walk" : "idle");
     if (f === 100) { rig.rest(DESK); rig.settle(); }
     if (f === 150) rig.lookAt(new Vector3(4, 1, 3));
-    if (f >= 100) Object3D.prototype.updateWorldMatrix = function (...a) { count++; return own.apply(this, a); };
-    try { rig.update(DT); } finally { Object3D.prototype.updateWorldMatrix = own; }
+    const cost = counted(() => rig.update(DT));
+    if (f >= 100) count += cost;
     if (f % 25 === 24) seen.push(BONES.flatMap((name) => rig.bones.get(name)!.getWorldPosition(new Vector3()).toArray()));
   }
   return { seen, count: count / 100 };
