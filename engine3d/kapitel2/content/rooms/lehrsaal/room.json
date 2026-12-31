@@ -70,6 +70,7 @@
     }
   },
   "inheritedParts": {
+    "jahr-schnee": { "visibleIf": { "any": [{ "flag": "zeit.s3w17" }, { "flag": "zeit.s3w20" }] } },
     "tafel-geschichte": { "visibleIf": { "not": { "flag": "kapitel2.begonnen" } } },
     "tafel-techniken": { "visibleIf": { "not": { "flag": "kapitel2.begonnen" } } },
     "tafel-grundlagen": { "visibleIf": { "not": { "flag": "kapitel2.begonnen" } } },
