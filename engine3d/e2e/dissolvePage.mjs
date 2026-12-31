@@ -1,4 +1,4 @@
-// Eine Seite der Demo, in deren Foyer sich der Brunnen mit dem Putto auflöst (aufloesen.mjs). Kein Raum im Repo hat so einen Eintrag:
+// Eine Seite der Demo, in deren Foyer sich der Brunnen mit dem Putto auflöst (aufloesen.mjs). Die Demo selbst hat keinen Eintrag:
 // Er kommt erst auf dem Weg zum Browser in die Daten dieser einen Seite. Ohne ihn lädt dieselbe Seite wie im Spiel, zum Vergleich.
 import fs from "node:fs";
 import path from "node:path";
