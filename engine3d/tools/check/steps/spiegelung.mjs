@@ -54,7 +54,7 @@ export default {
     try {
       const { page, errors: broken, info } = await openPage(browser, `${server.base}viewer.html?ui=0&asset=probe`, { width: 320, height: 180, timeout: 120_000 });
       if (!info) return { errors: broken };
-      const WAYS = [false, true], runs = [...WAYS.flatMap((webgl) => ["hoch", "mittel"].map((quality) => () => checkPrograms(page, webgl, quality))), ...WAYS.map((webgl) => () => checkPlace(page, webgl)), ...WAYS.map((webgl) => () => checkGlow(page, webgl))];
+      const WAYS = [false, true], runs = [...WAYS.flatMap((webgl) => ["hoch", "niedrig"].map((quality) => () => checkPrograms(page, webgl, quality))), ...WAYS.map((webgl) => () => checkPlace(page, webgl)), ...WAYS.map((webgl) => () => checkGlow(page, webgl))];
       for (const run of runs) { const { errors: wrong, note } = await run(); errors.push(...wrong); notes.push(note); }
       errors.push(...broken);
     } finally { await browser.close(); await server.close(); }

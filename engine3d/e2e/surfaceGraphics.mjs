@@ -1,29 +1,29 @@
-// Grafikmenü und Leistungsanzeige für `surface.mjs`. Menü: Jede Zeile mit der Maus, alles noch einmal nur mit Tasten, dann Neuladen ohne Vorgabe in der Adresse.
+// Grafikmenü und Performance-Overlay für `surface.mjs`. Menü: Jede Zeile mit der Maus, alles noch einmal nur mit Tasten, dann Neuladen ohne Vorgabe in der Adresse.
 const read = (page) => page.evaluate(() => {
   const { game } = window.__spiel, { settings, pipeline } = game.ctx, { width, height } = pipeline.scenePass.renderTarget;
   return { ...settings.graphics.values, figures: settings.values.figures, out: game.output().join(" × "), inside: `${width} × ${height}`, rebuild: game.rebuild.state };
 });
-const menu = (page) => page.locator("[data-testid=graphics-menu]");
-const row = (page, key) => page.locator(`.grafik [data-row=${key}]`);
+export const menu = (page) => page.locator("[data-testid=graphics-menu]");
+export const row = (page, key) => page.locator(`.grafik [data-row=${key}]`);
 const expect = (what, is, want) => { if (is !== want) throw new Error(`Grafikmenü, ${what}: ${is} statt ${want}`); };
 /** Bis die Bildkette umgebaut ist und zwei Bilder in der neuen Größe stehen */
 const settled = async (page) => {
   await page.waitForFunction(() => window.__spiel.game.rebuild.state !== "umbau", undefined, { timeout: 60000 }).catch(() => { throw new Error("Grafikmenü: Der Umbau wird nicht fertig"); });
   await page.waitForTimeout(150);
 };
-const pick = async (page, key, value) => { await row(page, key).locator(`label:has([value="${value}"])`).click(); await settled(page); const now = await read(page); expect(`${key} auf ${value}`, String(now[key]), String(value)); expect(`${key}, Umbau`, now.rebuild, "fertig"); return now; };
+export const pick = async (page, key, value) => { await row(page, key).locator(`label:has([value="${value}"])`).click(); await settled(page); const now = await read(page); expect(`${key} auf ${value}`, String(now[key]), String(value)); expect(`${key}, Umbau`, now.rebuild, "fertig"); return now; };
 /** Der Browser meldet das Schließen erst nach dem Verschwinden. Erst dann läuft auch die Uhr wieder. */
 const closed = async (page) => { await menu(page).waitFor({ state: "hidden", timeout: 3000 }); await page.waitForFunction(() => !window.__spiel.state().held, undefined, { timeout: 3000 }).catch(() => { throw new Error("Nach dem Menü steht die Uhr noch"); }); };
-const checked = (page, key) => row(page, key).locator("input:checked").getAttribute("value");
+export const checked = (page, key) => row(page, key).locator("input:checked").getAttribute("value");
 
-const WANT = { output: "900p", upscale: "quality", fps: 30, shadows: "mittel", indirect: "aus", godrays: false, bloom: false, dof: false, contact: false, ssr: false, glass: false, sheen: false, heat: false, motion: false, anisotropy: 2, models: "fein", figures: "farbig" };
+const WANT = { output: "900p", upscale: "quality", fps: 30, shadows: "niedrig", indirect: "aus", godrays: "aus", bloom: "aus", dof: false, contact: false, ssr: "aus", floor: "mittel", surface: "mittel", glass: false, sheen: false, heat: false, motion: false, anisotropy: 2, models: "ultra", figures: "farbig" };
 
 /** Alle Räume übersetzt? Fragt nur, wartet nicht. */
 const warmedUp = (page) => page.evaluate(() => Promise.race([window.__spiel.game.warmup.done.then(() => true), new Promise((r) => setTimeout(r, 0, false))]));
 const choose = (page, preset) => row(page, "preset").locator(`label:has([value="${preset}"])`).click();
 /** Unterbricht den ersten Umbau nach dem Laden. Nur dabei stehen Programme aus: Wer schon einmal ganz umgestellt hat, findet sie bei three fertig vor. */
 const interrupt = async (page) => {
-  await choose(page, "mittel"); await page.waitForTimeout(250);
+  await choose(page, "niedrig"); await page.waitForTimeout(250);
   expect("Umbau nach 250 ms", (await read(page)).rebuild, "umbau");
   await choose(page, "hoch"); await page.waitForTimeout(3000);
   expect("zurück auf Hoch", (await read(page)).rebuild, "fertig");
@@ -39,13 +39,13 @@ export const GRAPHICS = {
     await open(); const before = await targets();
     await interrupt(page);
     await page.waitForFunction((n) => window.__spiel.game.ctx.renderer.info.memory.renderTargets <= n, before, { timeout: 60000 }).catch(async () => { throw new Error(`Nach dem Umschalten bleiben Ziele liegen: ${await targets()} statt ${before}`); });
-    // Ohne Pause durch alle Stufen, zuletzt zählt der letzte Wunsch. Dann die Schalter, die in Mittel den Hauptpass tauschen.
-    for (const preset of ["mittel", "ultra", "mittel", "hoch", "mittel"]) { await choose(page, preset); await page.waitForTimeout(60); }
+    // Ohne Pause durch alle Stufen, zuletzt zählt der letzte Wunsch. Dann die Schalter, die in Niedrig den Hauptpass tauschen.
+    for (const preset of ["niedrig", "ultra", "niedrig", "hoch", "niedrig"]) { await choose(page, preset); await page.waitForTimeout(60); }
     await settled(page); expect("nach schnellem Umschalten", (await read(page)).inside, "1094 × 615");
-    await pick(page, "indirect", "gtao"); await pick(page, "indirect", "aus");
+    await pick(page, "indirect", "hoch"); await pick(page, "indirect", "aus");
     // Während die übrigen Säle noch übersetzen
     await page.reload(); await page.waitForFunction(() => window.__spiel, undefined, { timeout: 60000 });
-    await open(); await interrupt(page); await pick(page, "preset", "mittel");
+    await open(); await interrupt(page); await pick(page, "preset", "niedrig");
     if (await warmedUp(page)) console.log("  Die Säle waren vor dem Umbau fertig, der Wechsel beim Aufwärmen ist nicht geprüft");
     await page.evaluate(() => window.__k3d.ready);
   }, { query: "room=foyer" }),
@@ -177,21 +177,21 @@ export const GRAPHICS = {
     const panel = page.locator("[data-testid=performance]"), value = (name) => panel.locator(`[data-value=${name}]`).textContent();
     // Nichts darf in three oder im Browser zurückbleiben, auch nicht zwischen zwei gemessenen Bildern.
     const hooks = () => page.evaluate(() => { const { backend } = window.__spiel.game.ctx.renderer; return [backend.timestampQueryPool === null, /native code/.test(String(GPUCommandEncoder.prototype.beginComputePass))].join(); });
-    if (await panel.count()) throw new Error("Die Leistungsanzeige ist ohne Zutun an");
+    if (await panel.count()) throw new Error("Das Performance-Overlay ist ohne Zutun an");
     expect("Griffe vor dem Einschalten", await hooks(), "true,true");
     await page.keyboard.press("l"); await panel.waitFor({ timeout: 3000 });
     await page.waitForFunction(() => /\d/.test(document.querySelector("[data-value=gpu]").textContent), undefined, { timeout: 20000 }).catch(() => { throw new Error("Es kommt keine GPU-Zeit"); });
     await page.waitForTimeout(6000);
     const read = Object.fromEntries(await Promise.all(["fps", "interval", "cpu", "gpu", "worst", "size"].map(async (k) => [k, await value(k)])));
     console.log(`  ${JSON.stringify(read)}`);
-    for (const k of ["fps", "interval", "cpu", "gpu", "worst"]) if (!(parseFloat(read[k].replace(",", ".")) > 0)) throw new Error(`Leistungsanzeige, ${k}: ${read[k]}`);
-    if (!/^\d+ FPS$/.test(read.worst)) throw new Error(`Leistungsanzeige, 1% Low: ${read.worst} statt ganzer FPS`);
-    if (!/intern \d+ × \d+$/.test(read.size)) throw new Error(`Leistungsanzeige: ${read.size}`);
+    for (const k of ["fps", "interval", "cpu", "gpu", "worst"]) if (!(parseFloat(read[k].replace(",", ".")) > 0)) throw new Error(`Performance-Overlay, ${k}: ${read[k]}`);
+    if (!/^\d+ FPS$/.test(read.worst)) throw new Error(`Performance-Overlay, 1% Low: ${read.worst} statt ganzer FPS`);
+    if (!/intern \d+ × \d+$/.test(read.size)) throw new Error(`Performance-Overlay: ${read.size}`);
     const under = await page.evaluate(() => { const r = document.querySelector(".leistung").getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.tagName; });
     expect("Klick durch die Anzeige", under, "CANVAS");
     await shoot("leistung-werkstatt");
     await page.goto(page.url().replace(/quality=\w+&?/, "").replace("room=werkstatt", "room=foyer")); await page.waitForFunction(() => window.__k3d); await page.evaluate(() => window.__k3d.ready);
-    await panel.waitFor({ timeout: 3000 }).catch(() => { throw new Error("Die Leistungsanzeige übersteht das Neuladen nicht"); });
+    await panel.waitFor({ timeout: 3000 }).catch(() => { throw new Error("Das Performance-Overlay übersteht das Neuladen nicht"); });
     await page.waitForTimeout(7000); await shoot("leistung-rotunde");
     await page.keyboard.press("g"); await menu(page).waitFor({ timeout: 3000 }); await page.waitForTimeout(400); await shoot("grafik-mit-leistung");
     await row(page, "meter").locator('label:has([value="false"])').click(); await panel.waitFor({ state: "detached", timeout: 3000 });

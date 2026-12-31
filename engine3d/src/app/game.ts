@@ -38,7 +38,7 @@ export type Game = {
   toScreen(world: Vector3): { x: number; y: number } | undefined;
   /** Ruft `listener` nach jedem Bild, wenn alle Lagen feststehen */
   onFrame(listener: (t: FrameTime) => void): () => void;
-  /** Hängt die Messung der Leistungsanzeige um jedes gezeichnete Bild. Gibt eine Funktion zum Abhängen zurück. */
+  /** Hängt die Messung des Performance-Overlays um jedes gezeichnete Bild. Gibt eine Funktion zum Abhängen zurück. */
   setMeter(meter: FrameMeter): () => void;
   /** Feste Ansicht für Bilder: gilt vor den Paketen, damit auch deren eigene Durchgänge sie sehen, und noch einmal danach. */
   setShot(look: (() => void) | undefined): void;

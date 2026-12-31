@@ -22,7 +22,7 @@ const open = async (query, prepare) => {
   page.on("console", (m) => { if (m.type() === "error") check("Konsole", false, m.text().slice(0, 300)); });
   page.on("pageerror", (e) => check("Ausnahme", false, String(e).slice(0, 300)));
   await prepare?.(page);
-  await page.goto(`${server.base}index.html?quality=${args.quality ?? "mittel"}${query}${args.query ? `&${args.query}` : ""}`);
+  await page.goto(`${server.base}index.html?quality=${args.quality ?? "niedrig"}${query}${args.query ? `&${args.query}` : ""}`);
   return page;
 };
 /** Schreibt ab „Eintreten“ frei jeden Bildabstand mit, dazu die Zeit vom Klick bis zum ersten Bild danach. */

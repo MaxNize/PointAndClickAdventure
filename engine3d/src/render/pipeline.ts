@@ -1,6 +1,6 @@
 // Bildkette mit Umbau im Betrieb. Vorn steht der Hauptpass (Farbe, Normale, Bewegung), dahinter die Kette aus chain.ts.
 // Wechselt ein Effekt, entsteht eine neue Kette am selben Hauptpass. Er behält seinen `mrt()`-Knoten, denn daran hängen in
-// three die Programme aller Materialien. Nur wenn die Ziele des Hauptpasses andere werden (Mittel ohne Normalen), bekommt
+// three die Programme aller Materialien. Nur wenn die Ziele des Hauptpasses andere werden (Niedrig ohne Normalen), bekommt
 // er eine neue Fassung, und die Materialien werden im Hintergrund übersetzt.
 // Eine neue Kette zeichnet zuerst ein Probebild ins Leere. Erst wenn das ohne Fehler steht, löst sie die alte ab.
 import { BlendMode, HalfFloatType, MaterialBlending, Matrix4, RenderPipeline, RenderTarget, RGBAFormat, UnsignedByteType } from "three/webgpu";

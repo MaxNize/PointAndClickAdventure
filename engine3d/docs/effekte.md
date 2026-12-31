@@ -107,7 +107,7 @@ Heiße Luft verschiebt das Bild dahinter ein wenig, das Muster steigt auf (`src/
 - **An und ab** schwillt sie in 3 und 5 s, denn Luft bleibt warm.
 - **Figuren und Gegenstände davor bleiben scharf.** Die Fläche hat eine Tiefe, und ein versetzter Messpunkt, der näher liegt als sie, fällt auf den eigenen Bildpunkt zurück.
 - **Eine Bildkopie** für Glas und Hitze (`src/materials/behind.ts`), aufgenommen vor allem Durchsichtigen. Heiße Luft kommt zuerst, Glas, Wasser und Staub liegen unverzerrt darüber, Dampf und Funken erst über dem fertigen Bild.
-- **Schalter** „Hitzeflimmern“ (`heat`), in Mittel aus. Bei „Bewegung verringern“ ist es immer aus. Das Umschalten baut kein Programm.
+- **Schalter** „Hitzeflimmern“ (`heat`), in Niedrig aus. Bei „Bewegung verringern“ ist es immer aus. Das Umschalten baut kein Programm.
 
 ## Auflösung
 
@@ -157,11 +157,11 @@ Wie eine Figur im Schatten steht (FA-E-96), Einträge siehe [Vertrag](vertrag/fi
 
 `npm run e2e:effekte` prüft im Browser: neutral ist bildgleich, ein Wechsel baut kein Programm, ein Klick trifft auch bei vollem Schwanken.
 
-`npm run e2e:wandel` (dazu `-- --backend webgl`, `-- --quality mittel`) verwandelt den Putto und zurück: kein neues Programm, Stand 0 wie vorher, und sechs Bilder nach dem Durchgang der Kante steht das Bild, auch bei fahrender Kamera. Ein Zuspätkommen um ein einziges Bild macht den Test rot.
+`npm run e2e:wandel` (dazu `-- --backend webgl`, `-- --quality niedrig`) verwandelt den Putto und zurück: kein neues Programm, Stand 0 wie vorher, und sechs Bilder nach dem Durchgang der Kante steht das Bild, auch bei fahrender Kamera. Ein Zuspätkommen um ein einziges Bild macht den Test rot.
 
-`npm run e2e:aufloesen` (dazu `-- --backend webgl`, `-- --quality mittel`) löst den Brunnen mit dem Putto auf. Den Eintrag dazu bekommt nur die Seite des Tests, im Foyer steht keiner. Geprüft: Stand 0 sieht aus wie ohne Eintrag, bei 0,4 fehlt das Modell oben und steht unten noch, der Lauf vom Flag bis zum Verschwinden baut kein Programm, zehn Bilder nach der Front steht kein Abbild des alten Stoffs mehr, und mit gesetztem Flag geladen wird das Modell nie gezeichnet.
+`npm run e2e:aufloesen` (dazu `-- --backend webgl`, `-- --quality niedrig`) löst den Brunnen mit dem Putto auf. Den Eintrag dazu bekommt nur die Seite des Tests, im Foyer steht keiner. Geprüft: Stand 0 sieht aus wie ohne Eintrag, bei 0,4 fehlt das Modell oben und steht unten noch, der Lauf vom Flag bis zum Verschwinden baut kein Programm, zehn Bilder nach der Front steht kein Abbild des alten Stoffs mehr, und mit gesetztem Flag geladen wird das Modell nie gezeichnet.
 
-`npm run e2e:schatten` (dazu `-- --backend webgl`, `-- --quality mittel`) verbirgt die Spielfigur im Foyer und zeigt sie durch Licht wieder, auch hier steht der Eintrag nur im Test. Geprüft: Ihre Netze tragen dabei die Tusche und danach nicht mehr, und in beiden Läufen entsteht kein Programm.
+`npm run e2e:schatten` (dazu `-- --backend webgl`, `-- --quality niedrig`) verbirgt die Spielfigur im Foyer und zeigt sie durch Licht wieder, auch hier steht der Eintrag nur im Test. Geprüft: Ihre Netze tragen dabei die Tusche und danach nicht mehr, und in beiden Läufen entsteht kein Programm.
 
 `npm run e2e:nachziehen` schaltet im Maschinenraum die Maschine an und aus und lässt einen Blitz aufleuchten: Kurz danach darf kaum mehr vom alten Bild stehen als beim unveränderten `@pmndrs/upscaler`, und im Stand muss das Bild schärfer sein als seines. Wer ein Licht oder eine Farbe wechseln lässt, während die Kamera steht, braucht dafür keine Maske, siehe [Bildkette](bildkette.md).
 

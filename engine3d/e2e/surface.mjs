@@ -7,7 +7,7 @@ import { ROOT } from "../tools/lib/alias.mjs";
 import { launch, openPage, parseArgs, startServer } from "../tools/lib/browser.mjs";
 import { occlusion } from "./occlusion.mjs";
 import { trail } from "./trail.mjs";
-import { GRAPHICS } from "./surfaceGraphics.mjs";
+import { GRAPHICS_MENU } from "./surfaceGrades.mjs";
 import { screenEffects } from "./screenEffects.mjs";
 
 const args = parseArgs(process.argv.slice(2), { out: "wert", size: "wert", only: "wert", query: "wert" });
@@ -39,7 +39,7 @@ const drawCursor = ([x, y]) => {
 };
 
 const SCENES = {
-  ...GRAPHICS,
+  ...GRAPHICS_MENU,
   // Kontaktschatten und Spiegelungen: Bild an gegen aus, siehe screenEffects.mjs
   bildraum: screenEffects,
   "bildraum-buehne": Object.assign((...a) => screenEffects(...a), { query: "room=buehne" }),
@@ -190,9 +190,9 @@ for (const [room, state] of Object.entries(STATES)) SCENES[`ziele-${room}`] = Ob
   console.log(`  ${room}: ${seen.length} Ziele im Bild`);
 }, { query: `room=${room}&${state}` });
 
-const server = await startServer(), browser = await launch();
+const server = await startServer(), browser = await launch([], { preset: null }); // `grafik` prüft, was das Menü selbst speichert
 /** Skalierung von Windows. Nur ein eigener Browser stellt sie echt nach: Mit `deviceScaleFactor` meldet Chromium in `devicePixelContentBoxSize` die Größe ohne sie. */
-const scaled = (scale) => launch([`--force-device-scale-factor=${scale}`, `--window-size=${width},${height}`]);
+const scaled = (scale) => launch([`--force-device-scale-factor=${scale}`, `--window-size=${width},${height}`], { preset: null });
 fs.mkdirSync(out, { recursive: true });
 try {
   for (const name of args.only ? args.only.split(",") : Object.keys(SCENES)) {

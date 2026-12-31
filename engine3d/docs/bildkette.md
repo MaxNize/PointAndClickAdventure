@@ -4,40 +4,9 @@
 
 Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe (alles in Innenauflösung) → Kantenglättung auf Ausgabegröße → Bewegungsunschärfe → Leuchten → Vignette → Effekte → Bildstimmung → Saum und Nahansicht.
 
-## Einstellungen
+Was sich davon einstellen lässt, steht in [Grafikstufen](grafikstufen.md).
 
-`ctx.settings.graphics` hält sie, `change({ … })` ändert sie und speichert unter `kabinett3d.grafik`. Was in der Adresse steht (`quality=`, `gfx=`), geht vor und wird nicht gespeichert. Werte und Regeln stehen in `src/app/graphics.ts`.
-
-| Wert | Bedeutung |
-|---|---|
-| `preset` | `mittel`, `hoch`, `ultra`. Eine Einzeländerung macht `eigene` daraus |
-| `output` | größte Ausgabe: `720p`, `900p`, `1080p` (Vorgabe bei WebGL2), `1440p` (Vorgabe). Mehr Bildpunkte, als das Fenster hat, gibt es nicht. `nativ` rechnet genau diese, ohne Obergrenze |
-| `upscale` | Innenauflösung je Achse: `performance` 0,5, `balanced` 0,57 (Vorgabe in Mittel und Hoch), `quality` 0,67, `ultraQuality` 0,75, `native` 1,0 (Vorgabe in Ultra). Handwahl schaltet `adaptive` aus |
-| `fps` | Grenze: 30, 60 oder `unbegrenzt`. Gezeichnet wird jedes n-te Bild des Schirms, das der Grenze am nächsten kommt, damit alle Abstände gleich sind: 60 ergibt bei 120 Hz 60, bei 144 Hz 72, bei 75 Hz 75. `unbegrenzt` zeichnet jedes Bild des Schirms, mehr gibt der Browser nicht her. Der Kern bekommt immer die volle Zeit |
-| `indirect` | `gtao`, `aus`, später `ssgi` |
-| `shadows` | `mittel` halbiert die Kantenlänge der Schattenkarten |
-| `godrays`, `bloom`, `dof`, `ssr` | Teile der Kette |
-| `floor` | [Spiegelnder Boden](#spiegelnder-boden), wo ein Raum ihn hat. An in Hoch und Ultra |
-| `anisotropy` | anisotrope Filterung der Oberflächen: 1 (aus), 2, 4, 8 (Vorgabe in jeder Voreinstellung). Kosten der Stufen: noch nicht ohne Fremdlast gemessen |
-| `models` | [Fassung der Figuren](vertrag/figur.md#normale-und-feine-fassung): `normal`, `fein` (Vorgabe in Ultra). Gilt ab dem nächsten Start, im laufenden Spiel wird keine Figur getauscht. Welche Datei lädt, entscheidet `src/app/modelFiles.ts` |
-| `motion` | [Bewegungsunschärfe](#bewegungsunschärfe) für Gegenstände und Figuren, an in Hoch und Ultra |
-| `adaptive` | Innenauflösung nach Last wechseln, noch ohne Wirkung. Nur in Mittel an: In Hoch und Ultra kämen unter Last die Schlieren zurück |
-| `glass`, `sheen` | Glas bricht das Bild dahinter, Samt schimmert, siehe [Glas und Samt](licht-und-bild.md#glas-und-samt) |
-| `heat` | Hitzeflimmern, siehe [Effekte](effekte.md#hitzeflimmern) |
-| `contact` | Kontaktschatten des Hauptlichts, siehe [Kontaktschatten](#kontaktschatten) |
-
-### Grafikmenü
-
-`src/ui/grafik`, im Titel und im Spiel (Knopf oder Taste G). `rows.ts` ist die Tabelle dazu: **Ein neuer Schalter braucht dort eine Zeile.** Was noch keine Wirkung hat (`ssgi`, `adaptive`), steht nicht darin, und „Figurenmodelle“ fehlt, solange keine feine Figur gebaut ist (`isShown`). Neben Auflösung und FSR stehen die wirklich gerechneten Bildpunkte, sie folgen auch der Fenstergröße.
-
-- **Aufbau:** Voreinstellung oben, darunter zwei Spalten: links Bild und Licht, rechts Material und Effekte sowie Anzeige. Der Hinweis (`hint`) steht unter dem Namen. In Fenstern unter etwa 900 Punkten Breite stehen die Gruppen untereinander, dann rollt das Blatt. In 1080 Punkten ist noch Platz für zwei Zeilen, eine links und eine rechts.
-- **Voreinstellung:** `fps` und `output` gehören nicht zum Vergleich mit der Voreinstellung, nur die Effekte und `upscale` machen „Eigene“ daraus. Ohne eigene Wahl gilt Hoch in 1440p mit 0,57 (Werkstatt 66, Rotunde 72, Maschinenraum 71 FPS bei ruhigem Rechner), bei WebGL2 Mittel in 1080p. Das steht an einer Stelle: `fallback` in `startGame.ts`, die Werte in `PRESETS` (`graphics.ts`).
-- **Speicher:** Er hält nur fest, was jemand gewählt hat, also die Voreinstellung mit Namen und jede Abweichung davon. So erreicht eine neue Vorgabe auch, wer schon einmal im Menü war. Speicher der Fassungen 1 und 2 enthielten alles: 1080p und in Hoch 0,67 gelten dort nicht als gewählt.
-- **Umbau:** `game.rebuild` sagt, ob die Kette gerade umgebaut wird. Dann steht unten „Das Licht wird umgebaut“. Läuft eine Zwischensequenz, wartet der Umbau, bis das Menü zu und sie vorbei ist.
-- **Ohne WebGPU** heißt FSR dort „Hochskalierung“, mit denselben Faktoren.
-- **Figuren** (dunkel, farbig) und Leistungsanzeige liegen in `ctx.settings` und unter `kabinett3d.anzeige` (`displayStore.ts`), nicht bei der Bildkette. Beide Fassungen der Figuren sind schon beim Laden übersetzt.
-
-### Leistungsanzeige
+## Performance-Overlay
 
 Taste L, Grafikmenü oder `leistung=1`. Zahlen als Mittel über eine halbe Sekunde, der Graph zeigt die letzten 240 Bilder. Messung: `src/render/frameMeter.ts` und `gpuTime.ts`, Anzeige: `src/ui/leistung`.
 
@@ -77,7 +46,7 @@ Das Spiel füllt jedes Fenster von 4:3 bis 21:9 (`NARROWEST`, `WIDEST` in `src/a
 |---|---|
 | Innenauflösung, Zahl der Proben, anisotrope Filterung | nur Werte, ab dem nächsten Bild |
 | Verdeckung, Kontaktschatten, Lichtbahnen, Leuchten, Tiefenschärfe, Spiegelung, spiegelnder Boden, Bewegungsunschärfe | neue Kette hinter demselben Hauptpass, kein Material wird übersetzt |
-| Mittel ↔ Hoch | der Hauptpass bekommt andere Ziele, alle Materialien werden im Hintergrund übersetzt (einmal je Sitzung, Sekunden) |
+| Niedrig ↔ jede andere Stufe | der Hauptpass bekommt andere Ziele, alle Materialien werden im Hintergrund übersetzt (einmal je Sitzung, Sekunden) |
 
 - **Nichts wird schwarz:** Die neue Kette zeichnet zwei Probebilder ins Leere, während die alte weiterläuft. Scheitert eins, bleibt die alte und die Konsole nennt `gfx.switch-failed`. Bei WebGL2 fallen dabei nur Ausnahmen auf, Shaderfehler stehen einzeln in der Konsole.
 - **Warten:** Solange `calm()` nein sagt (Fahrt, Zwischensequenz), wartet der Umbau.
@@ -116,7 +85,7 @@ Filter, Innenauflösung, Umrisse bewegter Figuren, gepunktete Kanten im Stand un
 
 ## Tiefenschärfe
 
-`src/render/dof.ts` hängt ab Hoch immer in der Kette. Bei `controls.blur` unter 0,01 zeichnet sie nichts und reicht ihr Eingangsbild durch, ohne neues Programm. Schwächeres `blur` macht zugleich den scharfen Bereich tiefer, deshalb springt beim Ein- und Ausblenden nichts. Die ersten zwei Bilder jeder Kette laufen mit `blur` 1, damit die Programme beim Laden entstehen und nicht beim ersten Gespräch.
+`src/render/dof.ts` hängt ab Mittel immer in der Kette. Bei `controls.blur` unter 0,01 zeichnet sie nichts und reicht ihr Eingangsbild durch, ohne neues Programm. Schwächeres `blur` macht zugleich den scharfen Bereich tiefer, deshalb springt beim Ein- und Ausblenden nichts. Die ersten zwei Bilder jeder Kette laufen mit `blur` 1, damit die Programme beim Laden entstehen und nicht beim ersten Gespräch.
 
 ## Bewegungsunschärfe
 
@@ -172,12 +141,12 @@ Wo ein Raum `floor` nennt ([Raum](vertrag/raum.md#polierter-boden)), zeichnet `s
 - **Nur auf der Fläche des Raums:** Auf einer Türfahrt liegt der Boden des Nachbarn auf gleicher Höhe daneben. `floorArea.ts` hält den Abstand zum Umriss als kleine Textur bereit. Je Bild gibt es nur einen Boden und eine Höhe.
 - **Verzug der Spiegelung je Figur:** Nennt eine Figur `mirrorDelay` ([Figur](vertrag/figur.md#angaben-world3dfigurenidjson)), steht sie im Spiegelbild in einer eigenen Haltung (`src/world/lagPose.ts`). Der Kopf zeigt, was er vor so vielen Sekunden tat, Hals, Brust und Lende einen Teil davon (`SHARE`). Ort, Becken, Beine und Hände samt Werkzeug sind immer die von jetzt, die Ellbogen gleichen aus: So reißt am Boden nichts auf, und in Ruhe deckt sich beides. `FloorSource.pose` tauscht dafür zwischen den beiden Augen nur die Textur mit den Gelenken, auch die des vorigen Bildes, sonst stimmte die Bewegung für den Kantenfilter nicht. Dasselbe Netz, dasselbe Programm, kein Aufruf mehr. Zwei Texturen je Skelett, bei 96 Gelenken je 6,3 KB.
 - **Weggelassen:** Durchsichtiges (`renderer.transparent`) und Kleinteile unter 7 cm Halbmesser, bei Lichtern an Figuren wie ihren Augen unter 4 cm (`src/app/floorMirror.ts`). Ist der Boden nicht im Bild oder nennt der Raum kein `reflect`, zeichnet nichts.
-- **Nur der Ausschnitt, den der Boden zeigt:** `partOf` legt ein Rechteck um den Umriss, mit 64 Bildpunkten Rand für Weichzeichner und schiefe Fliesen. Wer dort weiter weg liest, vergrößert `MARGIN`.
+- **Nur der Ausschnitt, den der Boden zeigt:** `partOf` legt ein Rechteck um den Umriss, mit 64 Bildpunkten Rand für Weichzeichner und schiefe Fliesen. Wer dort weiter weg liest, vergrößert `MARGIN`. Die Unschärfe (`BLUR`) zählt in Bildpunkten der Güte Hoch, `fine` rechnet sie auf ein kleineres Bild um, sonst liefen Lichter in Mittel zu blassen Flecken aus.
 - **Strahlen (SSR) rechnen auch auf dem Boden:** Ihr Ergebnis gilt dort nicht, aber ihr Weichzeichner trägt es auf Flächen daneben. Spart man sie, ändern sich Schwellen und Sockelkanten.
 - **Freigabe:** Die Ziele teilen sich in three die Angaben mit dem Hauptpass und warten deshalb wie er auf `holdTargets.ts`.
 - **Wie stark** eine Stelle spiegelt, folgt aus dem Glanz in A der Normale und dem Blickwinkel (`floorShare`). Den Glanz der Lampen stellt `polish` für den ganzen Boden, denn das Material darf keinen weiteren Griff in eine Textur bekommen.
 - **Nass und trocken:** `FloorSource.map` nennt die Nässekarte des Raums (`src/render/floorMap.ts`). Wert 1 ist nass und genau das Bild ohne Karte. Bei 0 bleibt vom Glanz nur `matt`, das Spiegelbild ist dann blass und unscharf, und die Fliese darunter etwas heller. Der zweite Kanal nennt Abdrücke: Dort liegt ein Hauch aus dem mittleren Licht des Spiegelbilds (`floorLight`), flach gesehen dichter, sonst ginge eine Spur im dunklen Spiegelbild unter. Karte, Ausschnitt und `matt` sind Werte und brauchen kein neues Programm. Gerechnet wird die Karte auf der CPU (`src/features/wet/paint.ts`): 2 cm je Bildpunkt, höchstens 512 je Seite, kein Muster unter 6 cm, denn sie hat keine Verkleinerungsstufen. Schließt sich der Film oder trocknet der Boden, rechnet jeder Schritt nur die wandernde Front (`front.ts`). Der Lampenglanz bleibt auch auf Trockenem, solange noch etwas nass ist. Trocknet der ganze Boden, senkt `src/features/wet/room.ts` dazu `userData.polish` der Hülle und hebt `matt` im selben Maß, das Produkt bleibt gleich. Seine Karte gibt ein Paket mit `ctx.floors.set(raum, karte)` ab und nimmt sie vor dem Freigeben mit `undefined` zurück. **Linear filtern** muss schon der Platzhalter: three schreibt die Art zu filtern fest ins Programm.
-- **Schalter aus** (und in Mittel): Das Spiegelbild fehlt, die Politur (`polish`) bleibt. Matt gerechnet liefe der Glanz der Sonne auf den Fliesen so breit, dass der Fleck am Boden weiß überstrahlt.
+- **Schalter aus** (und in Niedrig): Das Spiegelbild fehlt, die Politur (`polish`) bleibt. Matt gerechnet liefe der Glanz der Sonne auf den Fliesen so breit, dass der Fleck am Boden weiß überstrahlt.
 
 ## Anisotrope Filterung
 

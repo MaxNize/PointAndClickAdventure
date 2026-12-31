@@ -20,7 +20,7 @@ test("FA-E-61: Räume, Übergaben, Figuren, Gegenstände, Rezeptbuch und Spielfi
 
 test("FA-E-61: Die feine Fassung, die das Spiel statt der normalen lädt, steht mit auf der Liste", async () => {
   const built = ["vita", "vita-fein"], asked: string[] = [];
-  await chooseModels("fein", built, (url) => { asked.push(url); return Promise.reject(new Error("egal")); })("/vita.glb").catch(() => {});
+  await chooseModels("ultra", built, (url) => { asked.push(url); return Promise.reject(new Error("egal")); })("/vita.glb").catch(() => {});
   assert.ok(asked.every((url) => modelsOf(prolog, ["vita"], built).includes(url.slice(1, -4))), String(asked));
 });
 

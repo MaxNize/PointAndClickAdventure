@@ -28,7 +28,7 @@ test("FA-E-36: Effekte je Raum: Kommt der Raum wieder, sind sie da, geht er, zei
   come(ROOM);
   const seen = new WeakRef<Object3D>(stage.room(ROOM).group), lamp = flash();
   assert.ok(lamp, "Die Werkstatt hat Funken, also eine Lampe für den Blitz");
-  graphics.values.base = "mittel";
+  graphics.values.base = "niedrig";
   for (const f of graphics.listeners) f();
   tick();
   assert.equal(flash(), lamp, "Eine andere Stufe baut die Effekte neu, die Lampe bleibt");
@@ -42,6 +42,24 @@ test("FA-E-36: Effekte je Raum: Kommt der Raum wieder, sind sie da, geht er, zei
   come(ROOM);
   assert.ok(flash());
   go(ROOM);
+  assert.deepEqual(problems(), []);
+});
+
+test("FA-E-33: Effekte entstehen nur neu, wenn sich der Anteil der Teilchen ändert, auch wenn die Stufe mitten im Aufbau wechselt", async (t) => {
+  const { come, go, graphics, problems } = await setup(t, { effects }), known = EFFECTS as Required<typeof EFFECTS>, make = known.squeak;
+  let during = () => {};
+  const built = t.mock.method(known, "squeak", (...args: Parameters<typeof make>) => { const now = during; during = () => {}; now(); return make(...args); }).mock;
+  const turn = (base: string) => { graphics.values.base = base; for (const f of graphics.listeners) f(); };
+  /** Wie oft der Effekt dabei entsteht */
+  const count = (work: () => void) => { const before = built.callCount(); work(); return built.callCount() - before; };
+  const once = count(() => come(ROOM));
+  assert.ok(once > 0, "In der Werkstatt quietscht etwas");
+  assert.deepEqual(["mittel", "hoch", "ultra", "niedrig", "hoch"].map((base) => count(() => turn(base))), [0, 0, once, once, once], "Mittel und Hoch haben gleich viele Teilchen");
+  for (const [base, times] of [["mittel", 1], ["ultra", 2]] as const) {
+    go(ROOM);
+    during = () => turn(base);
+    assert.equal(count(() => come(ROOM)), times * once, `beim Aufbau auf ${base}`);
+  }
   assert.deepEqual(problems(), []);
 });
 

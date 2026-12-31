@@ -47,7 +47,7 @@ function Sheet({ game }: { game: Game }) {
   const output = useSyncExternalStore(game.onFrame, () => size(game.output()));
   const inside = useSyncExternalStore(game.onFrame, () => size(innerSize(game.output(), usableScale(renderer, values.upscale))));
   const fsr = usableFilter(renderer, "fsr") === "fsr";
-  const note = (row: Row) => (row.key === "output" ? output : row.key === "upscale" ? `Intern ${inside}` : row.hint);
+  const note = (row: Row) => (row.key === "output" ? output : row.key === "upscale" ? `Intern ${inside}` : undefined);
   const line = (row: Row) => {
     const now = row.from === "grafik" ? values[row.key] : display[row.key];
     const pick = (value: unknown) => { if (row.from === "grafik") graphics.change({ [row.key]: value }); else settings.set({ [row.key]: value }); };

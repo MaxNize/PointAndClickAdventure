@@ -16,7 +16,7 @@ import { mountDeviceLost } from "../ui/loss/standalone.tsx";
 mountDeviceLost();
 
 /** Für Bilder: volle Auflösung, volle Verdeckung, keine Lichtbahnen. `quality=hoch` zeigt es wie im Spiel. */
-const PICTURE: Quality = { ...QUALITY.ultra, renderScale: 1, antialias: "traa", godrays: null, ssr: false, dof: false };
+const PICTURE: Quality = { ...QUALITY.ultra, renderScale: 1, antialias: "traa", godrays: null, ssr: null, dof: false };
 
 /** Zollstock links neben dem Asset, Striche alle 10 cm, lange Striche alle halben Meter. */
 function ruler(box: Box3): LineSegments {

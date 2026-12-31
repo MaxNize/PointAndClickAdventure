@@ -37,7 +37,6 @@ type State = RendererUtils.RendererState;
 /** Die Typen kennen nur die Fassungen ohne Zustand. */
 const { resetRendererAndSceneState: reset, restoreRendererAndSceneState: restore } = RendererUtils as unknown as { resetRendererAndSceneState(r: object, s: Scene, state?: State): State; restoreRendererAndSceneState(r: object, s: Scene, state: State): void };
 let saved: State;
-type Inner = { _callDepth: number };
 
 /** Steht da, bis der erste Boden seine Fläche nennt. Filtert wie sie (floorArea.ts), denn three schreibt die Art zu filtern fest ins Programm. */
 const noShape = () => Object.assign(new DataTexture(new Uint8Array(1), 1, 1, RedFormat), { minFilter: LinearFilter, magFilter: LinearFilter });
@@ -47,8 +46,9 @@ export class FloorMirrorNode extends Node<"vec4"> {
   static get type() { return "FloorMirrorNode"; }
   /** 1, wenn das Spiegelbild zu diesem Bild gehört */
   readonly on = uniform(0);
-  readonly glowing = uniform(0);
-  readonly height = uniform(0);
+  readonly glowing = uniform(0); readonly height = uniform(0);
+  /** Schärfe des Spiegelbilds im Verhältnis zur Güte Hoch. Damit ist der Boden in jeder Güte gleich weit verwischt (floorSeen.ts). */
+  readonly fine = uniform(1);
   /** Fläche des Bodens, siehe `FloorArea` */
   readonly shape = texture(noShape()) as TextureNode;
   readonly place = uniform(new Vector4(0, 0, 1, 1));
@@ -68,8 +68,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
   private readonly eye = new PerspectiveCamera();
   private readonly glowTarget = new RenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
   private side: RenderTarget | undefined;
-  private readonly source: PassNode;
-  private readonly asks: Asks;
+  private readonly source: PassNode; private readonly asks: Asks;
 
   constructor(source: PassNode, asks: Asks) {
     super("vec4");
@@ -146,7 +145,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
     this.toWorld.value.copy(camera.matrixWorld);
     this.lens.value.copy(eye.projectionMatrixInverse);
     saved = reset(renderer, scene, saved);
-    const auto = scene.matrixWorldAutoUpdate, inner = renderer as unknown as Inner, depth = inner._callDepth;
+    const auto = scene.matrixWorldAutoUpdate, inner = renderer as unknown as { _callDepth: number }, depth = inner._callDepth;
     let hidden: Object3D[] = [], unpose: (() => void) | undefined;
     try {
       hidden = source.skip().filter((o) => o.visible);

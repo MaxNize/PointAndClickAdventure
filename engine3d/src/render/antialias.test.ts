@@ -9,7 +9,7 @@ import { QUALITY } from "./quality.ts";
 const on = (backend: object) => ({ backend }) as unknown as WebGPURenderer;
 
 test("FA-E-33: Jede Stufe rechnet mit `fsr`", () => {
-  assert.deepEqual([QUALITY.mittel.antialias, QUALITY.hoch.antialias, QUALITY.ultra.antialias], ["fsr", "fsr", "fsr"]);
+  assert.deepEqual([QUALITY.niedrig.antialias, QUALITY.hoch.antialias, QUALITY.ultra.antialias], ["fsr", "fsr", "fsr"]);
 });
 
 test("FA-E-33: Ohne WebGPU tritt `traa` an die Stelle von `fsr`, und gerechnet wird immer nativ", () => {

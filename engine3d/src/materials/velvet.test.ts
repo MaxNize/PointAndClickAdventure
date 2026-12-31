@@ -9,7 +9,7 @@ import type { F, V3 } from "./surface.ts";
 
 const bright = ([r = 0, g = 0, b = 0]: number[]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
-test("FA-E-33: Samt behält ohne eigenen Schimmer (Stufe Mittel) sein Muster, auch flach gesehen", () => {
+test("FA-E-33: Samt behält ohne eigenen Schimmer (Stufe Niedrig) sein Muster, auch flach gesehen", () => {
   // Dunkler Grund und helle Linie des Teppichs im Zimmer, linear
   const ground = vec3(new Vector3(0.05, 0.016, 0.025)) as V3, line = vec3(new Vector3(0.27, 0.025, 0.02)) as V3;
   for (const graze of [0, 0.4, 0.7, 1]) {

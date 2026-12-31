@@ -3,10 +3,11 @@ import { PCFShadowMap, WebGPURenderer } from "three/webgpu";
 import { prepareNoise } from "../materials/noise.ts";
 import { setCalm, skipCalm, type CalmMode } from "./calmMeshes.ts";
 import { deviceLoss, type DeviceLoss } from "./deviceLoss.ts";
+import { gpuKind, SOFTWARE, webglName, type GpuKind } from "./gpuKind.ts";
 import { applyKabinettTones } from "./toneMap.ts";
 
 export type BackendName = "webgpu" | "webgl";
-export type RendererInfo = { backend: BackendName; adapter: string; software: boolean };
+export type RendererInfo = { backend: BackendName; adapter: string; software: boolean; /** Bei WebGL2 immer unbekannt, dort entscheidet sie nichts. Sonst erst beim ersten Lesen bestimmt, das kann einen WebGL-Kontext kosten. */ readonly gpu: GpuKind };
 export type RendererHandle = { renderer: WebGPURenderer; info: RendererInfo };
 
 export type RendererOptions = {
@@ -19,21 +20,22 @@ export type RendererOptions = {
   calm?: CalmMode;
 };
 
-const SOFTWARE = /swiftshader|llvmpipe|basic render|software/i;
+export function describeWebgpu(info: GPUAdapterInfo | undefined, name = webglName): RendererInfo {
+  if (!info) return { backend: "webgpu", adapter: "unbekannt", software: false, gpu: "unbekannt" };
+  // `description` steht nur mit --enable-webgpu-developer-features, sonst bleiben Hersteller und Bauart.
+  const adapter = info.description || `${info.vendor} ${info.architecture}`;
+  let kind: GpuKind | undefined;
+  return { backend: "webgpu", adapter, software: SOFTWARE.test(adapter) || info.isFallbackAdapter === true, get gpu() { return (kind ??= gpuKind(info, name)); } };
+}
 
 /** Backend und Grafikname des laufenden Renderers. Ein Softwareadapter wird gemeldet, nie stillschweigend benutzt. */
 async function describe(renderer: WebGPURenderer): Promise<RendererInfo> {
   const backend = renderer.backend as { isWebGPUBackend?: boolean; gl?: WebGL2RenderingContext; device?: GPUDevice };
-  if (backend.isWebGPUBackend) {
-    const info = backend.device?.adapterInfo;
-    // `description` steht nur mit --enable-webgpu-developer-features, sonst bleiben Hersteller und Bauart.
-    const adapter = info ? info.description || `${info.vendor} ${info.architecture}` : "unbekannt";
-    return { backend: "webgpu", adapter, software: SOFTWARE.test(adapter) || info?.isFallbackAdapter === true };
-  }
+  if (backend.isWebGPUBackend) return describeWebgpu(backend.device?.adapterInfo);
   const gl = backend.gl;
   const ext = gl?.getExtension("WEBGL_debug_renderer_info");
   const adapter = gl ? String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "unbekannt";
-  return { backend: "webgl", adapter, software: SOFTWARE.test(adapter) };
+  return { backend: "webgl", adapter, software: SOFTWARE.test(adapter), gpu: "unbekannt" };
 }
 
 /**

@@ -29,7 +29,7 @@ try {
   for (const room of args.room ? [args.room] : rooms) {
     const best = new Map();
     for (const flags of statesOf(room)) {
-      const { page, errors } = await openPage(browser, `${server.base}index.html?${args.query ?? "quality=mittel"}&room=${room}&flags=${flags}`, { width, height });
+      const { page, errors } = await openPage(browser, `${server.base}index.html?${args.query ?? "quality=niedrig"}&room=${room}&flags=${flags}`, { width, height });
       for (const e of errors) { console.error(`FEHLER ${e}`); code = 1; }
       if (errors.length) { await page.close(); continue; }
       for (const t of await page.evaluate(() => window.__spiel.targets())) best.set(t, best.get(t) ?? 0);

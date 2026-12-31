@@ -40,7 +40,7 @@ export async function compareCubes(renderer: WebGPURenderer, got: CubeRenderTarg
   return { faces, mirrored };
 }
 
-export async function checkCapture(forceWebGL: boolean, quality: "hoch" | "mittel"): Promise<CaptureCheck> {
+export async function checkCapture(forceWebGL: boolean, quality: "hoch" | "niedrig"): Promise<CaptureCheck> {
   const renderer = new WebGPURenderer({ forceWebGL }), scene = new Scene(), camera = new PerspectiveCamera(50, 1, 0.1, 60);
   renderer.setSize(128, 128);
   await renderer.init();

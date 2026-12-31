@@ -1,4 +1,4 @@
-// Verwandlung im Browser: `npm run e2e:wandel`, mit `-- --backend webgl` in WebGL2, `--quality mittel`. Fährt den Putto der Rotunde von
+// Verwandlung im Browser: `npm run e2e:wandel`, mit `-- --backend webgl` in WebGL2, `--quality niedrig`. Fährt den Putto der Rotunde von
 // Stein zu Gold und zurück. Rot, wenn das ein Programm baut, wenn Stand 0 das Bild ändert oder die Kante nachzieht.
 // Bilder wie im Spiel: 2560 x 1440 mit der Vorgabe für das Hochrechnen. `--shots <ordner>` speichert sie.
 import fs from "node:fs";

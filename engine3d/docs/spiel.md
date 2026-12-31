@@ -6,8 +6,8 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 
 | Schalter in der Adresse | Werte |
 |---|---|
-| `quality` | Voreinstellung `mittel`, `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst Hoch in 1440p mit FSR 0,57, bei WebGL2 Mittel in 1080p |
-| `gfx` | einzelne Einstellungen, z. B. `gfx=upscale:native,bloom:0,output:720p,fps:30`, siehe [Bildkette](bildkette.md#einstellungen). Vergleichsbilder immer mit `gfx=upscale:native` |
+| `quality` | Voreinstellung `niedrig` und `mittel` (beide 1080p), `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst die [Startstufe](grafikstufen.md#startstufe): Hoch mit eigener Grafikkarte, Niedrig bei WebGL2, sonst Mittel |
+| `gfx` | einzelne Einstellungen, z. B. `gfx=upscale:native,bloom:0,output:720p,fps:30`, siehe [Grafikstufen](grafikstufen.md#einstellungen). Vergleichsbilder immer mit `gfx=upscale:native` |
 | `backend` | `webgpu` (Vorgabe), `webgl` |
 | `szene` | Beginnt an einer Szene der Lösungswege, z. B. `?szene=korridor-abend`, nur im Entwicklungsserver ([Hilfen für Tester](handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |
 | `room`, `flags`, `items` | Startraum in Ruhe mit diesem Stand, z. B. `?room=maschinenraum&flags=maschinenraum.laeuft`. `onEnter` läuft dann nicht |
@@ -19,14 +19,14 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `stimmung`, `ruhig=1` | feste Bildstimmung und „Bewegung verringern“, siehe [Effekte der Engine](effekte.md#schalter-in-der-adresse) |
 | `effects` | `0` schaltet alle Effekte aus, `sparks,steam` zeigt nur diese |
 | `figuren` | `dunkel`, `farbig`: geht vor der gespeicherten Wahl |
-| `leistung` | `1` zeigt die Leistungsanzeige, `0` nicht: geht vor der gespeicherten Wahl |
+| `leistung` | `1` zeigt das Performance-Overlay, `0` nicht: geht vor der gespeicherten Wahl |
 | `physics=0` | Zahnräder in der Glaskugel und Kette stehen still |
 | `figur=lio` oder `vita` | wen man spielt, geht vor der letzten Wahl vom Titel und wird nicht gespeichert. Mit einem Spielstand gilt dessen Figur. Ab „Eintreten“ steht die Figur fest |
 | `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel. Mit `title=0`, `ui=0`, `room`, `flags` oder `items` liest und schreibt das Spiel keinen [Spielstand](vertrag/spielstand.md) |
 
-Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, nur „Figurenmodelle“ gilt erst ab dem nächsten Start, siehe [Bildkette](bildkette.md#grafikmenü).
+Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, nur „Figurenmodelle“ gilt erst ab dem nächsten Start, siehe [Grafikstufen](grafikstufen.md#grafikmenü).
 
-Taste `L` zeigt oben links FPS, Frametime, CPU- und GPU-Zeit (`src/ui/leistung`), siehe [Bildkette](bildkette.md#leistungsanzeige).
+Taste `L` zeigt oben links FPS, Frametime, CPU- und GPU-Zeit (`src/ui/leistung`), siehe [Bildkette](bildkette.md#performance-overlay).
 
 Taste `M` schaltet allen Ton stumm. Lautstärke und Musik stehen hinter dem Knopf mit dem Lautsprecher (`src/ui/toolbar`).
 
@@ -117,4 +117,4 @@ const undo = titleGate.openWith(async (title) => { zeigeSvg(); title.clear(); aw
 
 **Klickregeln:** `npm run check -- klickregeln` hängt im Browser die Oberfläche der Engine und die eigene nacheinander ein, schickt beiden dieselben Mausereignisse und vergleicht nach jedem Schritt Befehle, Menü, Hand, Sprechblase und Spielstand. Neue Lagen kommen in `CASES` in `e2e/rules.tsx`.
 
-**Klicktest:** `npm run e2e` (rund 2,5 Minuten) spielt Hauptweg und Nebenweg, `--only haupt|neben` nur einen. `--shots <ordner>` speichert ein Bild je Station. `--von 14 --bis 25` spielt nur diese Schritte (ab 1), `--raum werkstatt` nur die in diesem Raum, je Besuch auf einer eigenen Seite. Den Spielstand davor rechnet der Kern aus (`tools/content3d/sections.mjs`), am Ende muss der Stand im Browser dazu passen. `--query "quality=mittel&backend=webgl"` spielt mit WebGL2. Er liest nur, wo ein Ziel im Bild liegt, alles andere sind echte Klicks. Rot bei Konsolenfehlern, verfehlten Zielen, unerwarteten Fehlerereignissen und wenn die Grafik während einer Türfahrt Programme neu baut (dann stockt das Bild).
+**Klicktest:** `npm run e2e` (rund 2,5 Minuten) spielt Hauptweg und Nebenweg, `--only haupt|neben` nur einen. `--shots <ordner>` speichert ein Bild je Station. `--von 14 --bis 25` spielt nur diese Schritte (ab 1), `--raum werkstatt` nur die in diesem Raum, je Besuch auf einer eigenen Seite. Den Spielstand davor rechnet der Kern aus (`tools/content3d/sections.mjs`), am Ende muss der Stand im Browser dazu passen. `--query "quality=niedrig&backend=webgl"` spielt mit WebGL2. Er liest nur, wo ein Ziel im Bild liegt, alles andere sind echte Klicks. Rot bei Konsolenfehlern, verfehlten Zielen, unerwarteten Fehlerereignissen und wenn die Grafik während einer Türfahrt Programme neu baut (dann stockt das Bild).

@@ -6,7 +6,7 @@ const args = parseArgs(process.argv.slice(2), { room: "wert", out: "wert", exit:
 const server = await startServer(), browser = await launch(), images = [];
 let failed = false;
 try {
-  const { page, errors } = await openPage(browser, `${server.base}index.html?quality=mittel&room=${room}`, { ...size, timeout: 90_000 });
+  const { page, errors } = await openPage(browser, `${server.base}index.html?quality=niedrig&room=${room}`, { ...size, timeout: 90_000 });
   const pose = () => page.evaluate(() => { const c = window.__spiel.game.ctx.camera; return [...c.position.toArray(), ...c.quaternion.toArray()]; });
   const off = (a, b) => Math.hypot(...[0, 1, 2].map((i) => a[i] - b[i])), shoot = async () => images.push((await page.screenshot({ type: "jpeg" })).toString("base64"));
   const check = (what, ok, value) => { console.log(`${ok ? "ok  " : "ROT "} ${what}: ${value}`); if (!ok) failed = true; };

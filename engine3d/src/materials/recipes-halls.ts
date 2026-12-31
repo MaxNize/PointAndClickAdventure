@@ -66,7 +66,7 @@ const tiles: HallRecipe = (s) => {
 const PILE = 0.431;
 /** Farbe der Haarspitzen: die des Stoffs, dazu ein Hauch Rosa */
 const tips = (base: V3): V3 => base.mul(2.4).add(hex(0xc8606a).mul(0.35)) as V3;
-/** Samt ohne eigenen Schimmer (Stufe Mittel): Was der Schimmer im Mittel dazugäbe, steht hier in der Farbe. Es folgt der des Stoffs, sonst verschwindet jedes Muster. `graze`: 1 streifend gesehen */
+/** Samt ohne eigenen Schimmer (Stufe Niedrig): Was der Schimmer im Mittel dazugäbe, steht hier in der Farbe. Es folgt der des Stoffs, sonst verschwindet jedes Muster. `graze`: 1 streifend gesehen */
 export const plainVelvet = (base: V3, graze: F): V3 => base.mul(PILE).add(tips(base).mul(graze.pow(2).mul(0.16))) as V3;
 
 export const HALL_RECIPES: Record<HallName, HallRecipe> = {

@@ -1,4 +1,4 @@
-// Bildzeit, CPU- und GPU-Zeit der letzten Bilder für die Leistungsanzeige. Gibt es nur, solange die Anzeige an ist. Alles liegt
+// Bildzeit, CPU- und GPU-Zeit der letzten Bilder für das Performance-Overlay. Gibt es nur, solange die Anzeige an ist. Alles liegt
 // in festen Feldern, je Bild entsteht nichts Neues.
 import type { WebGPURenderer } from "three/webgpu";
 import { createGpuTime, type GpuTime } from "./gpuTime.ts";

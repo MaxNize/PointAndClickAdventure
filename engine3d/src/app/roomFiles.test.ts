@@ -9,7 +9,7 @@ const EMPTY = JSON.stringify({ asset: { version: "2.0" }, scene: 0, scenes: [{ n
 const BUILT = ["hubert", "lio", "vita", "vita-fein", "werkstatt-huelle"], PLAYERS = ["lio", "vita"], never = new AbortController().signal;
 
 /** Startet in der Werkstatt, wo Hubert steht. `broken`: Diese Dateien kommen nicht an. */
-async function start(t: TestContext, models: "normal" | "fein", { built = BUILT, broken = [] as string[] } = {}) {
+async function start(t: TestContext, models: "hoch" | "ultra", { built = BUILT, broken = [] as string[] } = {}) {
   const asked: string[] = [], said: string[] = [], shares: number[] = [];
   for (const how of ["error", "warn", "log"] as const) t.mock.method(console, how, (text: string) => { said.push(text); });
   t.mock.method(globalThis, "fetch", (url: string) => { asked.push(url); return Promise.resolve(broken.includes(url) ? new Response(null, { status: 404 }) : new Response(EMPTY)); });
@@ -19,25 +19,25 @@ async function start(t: TestContext, models: "normal" | "fein", { built = BUILT,
 }
 const ROOM = ["hubert", "lio", "vita", "werkstatt-huelle"];
 
-test("FA-E-43: In Stufe „fein“ lädt eine Figur mit feiner Fassung nur diese, eine ohne die normale. Alle kennen sie weiter unter ihrem Namen", async (t) => {
-  const { asked, said, shares, assets } = await start(t, "fein");
+test("FA-E-43: In Stufe „ultra“ lädt eine Figur mit feiner Fassung nur diese, eine ohne die normale. Alle kennen sie weiter unter ihrem Namen", async (t) => {
+  const { asked, said, shares, assets } = await start(t, "ultra");
   assert.deepEqual([asked.sort(), assets, said], [["/hubert.glb", "/lio.glb", "/vita-fein.glb", "/werkstatt-huelle.glb"], ROOM, []]);
   assert.deepEqual(shares, [0.25, 0.5, 0.75, 1]);
 });
 
-test("FA-E-43: In Stufe „normal“ fragt niemand nach einer feinen Fassung, auch nicht beim nächsten Raum", async (t) => {
-  const { files, asked, said, assets } = await start(t, "normal");
+test("FA-E-43: In Stufe „hoch“ fragt niemand nach einer feinen Fassung, auch nicht beim nächsten Raum", async (t) => {
+  const { files, asked, said, assets } = await start(t, "hoch");
   await files.store.want("foyer", ["vita"], never);
   assert.deepEqual([asked.sort(), assets, said], [ROOM.map((id) => `/${id}.glb`), ROOM, []]);
 });
 
-test("FA-E-43: Ist keine feine Fassung gebaut, gilt in Stufe „fein“ still die normale", async (t) => {
-  const { asked, said } = await start(t, "fein", { built: ROOM });
+test("FA-E-43: Ist keine feine Fassung gebaut, gilt in Stufe „ultra“ still die normale", async (t) => {
+  const { asked, said } = await start(t, "ultra", { built: ROOM });
   assert.deepEqual([asked.sort(), said], [ROOM.map((id) => `/${id}.glb`), []]);
 });
 
 test("FA-E-43: Lädt die feine Fassung nicht, steht die normale da. Das wird einmal gemeldet, auch wenn die Figur geht und wiederkommt", async (t) => {
-  const { files, asked, said, shares, assets } = await start(t, "fein", { broken: ["/vita-fein.glb"] });
+  const { files, asked, said, shares, assets } = await start(t, "ultra", { broken: ["/vita-fein.glb"] });
   assert.deepEqual([assets, files.lost.get("werkstatt"), shares.at(-1)], [ROOM, [], 1]);
   files.store.release("spielfiguren");
   await files.store.want("foyer", ["vita"], never);
@@ -48,7 +48,7 @@ test("FA-E-43: Lädt die feine Fassung nicht, steht die normale da. Das wird ein
 });
 
 test("FA-E-43: Fehlen beide Fassungen einer Figur im Raum, fragt das Nachholen nach der normalen", async (t) => {
-  const { files, said } = await start(t, "fein", { built: [...BUILT, "hubert-fein"], broken: ["/hubert-fein.glb", "/hubert.glb"] });
+  const { files, said } = await start(t, "ultra", { built: [...BUILT, "hubert-fein"], broken: ["/hubert-fein.glb", "/hubert.glb"] });
   assert.deepEqual([files.lost.get("werkstatt"), said.length], [["/hubert.glb"], 2]);
 });
 

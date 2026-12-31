@@ -1,4 +1,4 @@
-// Leistungsanzeige oben links. Taste L oder Grafikmenü. React legt nur die Felder an, Zahlen und Graph schreibt die Messung selbst.
+// Performance-Overlay oben links. Taste L oder Grafikmenü. React legt nur die Felder an, Zahlen und Graph schreibt die Messung selbst.
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { innerSize } from "../../app/graphics.ts";
 import { usableScale } from "../../render/antialias.ts";

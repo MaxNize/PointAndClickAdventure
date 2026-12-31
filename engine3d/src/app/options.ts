@@ -5,12 +5,12 @@ import { readPatterns, type Patterns } from "../materials/patterns.ts";
 import { STAGES, type StageName } from "../materials/night.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
 import type { Look } from "../world/figureLook.ts";
-import { readGraphicsAddress, type GraphicsChange } from "./graphicsStore.ts";
+import { readGraphicsAddress, type GraphicsAddress } from "./graphicsStore.ts";
 import { readPlayerAddress } from "./playerStore.ts";
 
 export type GameOptions = {
   /** `quality` und `gfx`: gehen vor dem Speicher und werden nicht gespeichert */
-  graphics: GraphicsChange;
+  graphics: GraphicsAddress;
   /** `kanten`: anderer Kantenfilter, nur für Vergleiche. `aus`: ohne Filter und ohne Versatz der Projektion */
   antialias?: Antialias | "aus";
   /** `raster=aus`: ohne das Rauschen gegen Farbstufen, nur für Vergleiche */
@@ -40,7 +40,7 @@ export type GameOptions = {
   player?: string;
   /** `figuren=dunkel|farbig`: geht vor dem Speicher und wird nicht gespeichert */
   figures?: Look;
-  /** `leistung=1|0`: Leistungsanzeige, geht vor dem Speicher und wird nicht gespeichert */
+  /** `leistung=1|0`: Performance-Overlay, geht vor dem Speicher und wird nicht gespeichert */
   meter?: boolean;
   /** `fluessigkeit=alt`: Flüssigkeiten der Figuren wie in den Clips, zum Vergleichen und Messen */
   oldLiquids: boolean;

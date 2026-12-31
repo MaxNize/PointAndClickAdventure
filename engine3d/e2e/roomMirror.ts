@@ -16,7 +16,7 @@ export async function checkMirror(forceWebGL: boolean): Promise<MirrorCheck> {
   const renderer = new WebGPURenderer({ forceWebGL }), scene = new Scene(), camera = new PerspectiveCamera(50, 1, 0.1, 60);
   renderer.setSize(SIZE, SIZE);
   await renderer.init();
-  const pipeline = createPipeline({ renderer, scene, camera, quality: QUALITY.mittel }), capture = createCapture(renderer, () => pipeline.scenePass);
+  const pipeline = createPipeline({ renderer, scene, camera, quality: QUALITY.niedrig }), capture = createCapture(renderer, () => pipeline.scenePass);
   const room = new Group(), walls = new Mesh(new BoxGeometry(...ROOM.toArray()), new MeshBasicNodeMaterial({ side: BackSide }));
   // Breite Streifen in jeder Achse: Ein Versatz fällt auf, die Auflösung der Aufnahme nicht.
   (walls.material as MeshBasicNodeMaterial).colorNode = vec3(sin(positionLocal.x.mul(1.7)), sin(positionLocal.y.mul(2.1).add(1)), sin(positionLocal.z.mul(1.9).add(2))).mul(0.4).add(0.5);

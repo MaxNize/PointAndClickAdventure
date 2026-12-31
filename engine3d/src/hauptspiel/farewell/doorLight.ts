@@ -26,7 +26,7 @@ export const doorAt = ({ world }: BlockRoom["plan"]) => world.assets.find(({ id 
 
 /**
  * Der Keil liegt über den Dielen und deckt sie zu. In Hoch zeichnet die Verdeckung der Bildkette ihre Fugen danach wieder hinein. Wo sie
- * fehlt (Stufe Mittel), hebt ein Teil des Lichts stattdessen an, was auf dem Boden schon steht: `share` davon, `lift`-mal so stark.
+ * fehlt (Stufe Niedrig), hebt ein Teil des Lichts stattdessen an, was auf dem Boden schon steht: `share` davon, `lift`-mal so stark.
  */
 const BARE = { share: 0.2, lift: 3 };
 export function layWedge(material: MeshBasicNodeMaterial): (level: number) => void {

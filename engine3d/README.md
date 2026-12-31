@@ -24,7 +24,7 @@ Alle fünf Räume der Demo „Das Kabinett der Kunststücke“ als 3D-Szene, vie
 | `npm run content3d` | `content3d/` neu ableiten, siehe [docs/inhalt-und-raeume.md](docs/inhalt-und-raeume.md) |
 | `npm run e2e` | Kapitel mit echten Mausklicks durchspielen, siehe [docs/spiel.md](docs/spiel.md) |
 | `npm run e2e:unterpfad` | den fertigen Build des Prologs unter seinem Unterpfad bis zum Ende spielen. Rot bei jeder fehlenden Datei. Mit `-- --ohne-bau` ohne neuen Build, mit `-- --loeschen vita.glb` als Gegenprobe |
-| `npm run e2e:oberflaeche` | Bilder von Titel, Menü, Dialog, Saum, Inventar, Ansehen, Ton, Vergleich, Grafikmenü, Leistungsanzeige und Hilfe, dazu Schildchen und Menüs in allen fünf Räumen, prüft Ränder, Schriftgröße, den Weg nur mit Tasten und dass kein Wasser durch Figuren scheint |
+| `npm run e2e:oberflaeche` | Bilder von Titel, Menü, Dialog, Saum, Inventar, Ansehen, Ton, Vergleich, Grafikmenü, Performance-Overlay und Hilfe, dazu Schildchen und Menüs in allen fünf Räumen, prüft Ränder, Schriftgröße, den Weg nur mit Tasten und dass kein Wasser durch Figuren scheint |
 | `npm run e2e:figuren` | Lio läuft gerade, um Ecken, hält an und wendet. Rot, wenn ein aufgesetzter Fuß rutscht. `--shots <ordner>` speichert den Gang als Bildstreifen |
 | `npm run e2e:schatten` | vergleicht das Bild mit Ruhekarten und mit ganz gezeichneten Schatten: Werkstatt, Presse, Türfahrt, Maschinenraum. `--backend webgl`, dazu die Tiefe jeder Schattenkarte. `--gegenprobe` muss rot werden |
 | `npm run e2e:laden` | misst die Zeit bis zum Titel und bis alle Räume bereit sind, dazu den längsten Halt in den 12 s dahinter und wie schnell „Eintreten“ reagiert (beide unter 300 ms, auf ausgelastetem Rechner sind es mehr), dann ein Klick auf eine Tür, deren Saal noch lädt. Rot, wenn er zu früh zu sehen ist oder die Fahrt etwas neu übersetzt |
@@ -84,6 +84,7 @@ Neu hier? [Die 3D-Engine auf einen Blick](docs/handbuch.md) zeigt, wie du das Sp
 | [planetenwerk.md](docs/planetenwerk.md) | Planetenwerk im Lehrsaal: Getriebe, Bewegung, glimmende Kugeln, Schwanken |
 | [vorfuehrtisch-und-kessel.md](docs/vorfuehrtisch-und-kessel.md) | Lehrsaal: Vorführtisch, Kessel mit Sud und Blasen, Gefäße der Rätsel K1-R02 und K1-R03 |
 | [hoersaal-moebel.md](docs/hoersaal-moebel.md) | Bänke, Kreide und Handschrift, Seile zu den Läden |
+| [grafikstufen.md](docs/grafikstufen.md) | Stufen und Güten, Startstufe, Speicher, Grafikmenü |
 | [bildkette.md](docs/bildkette.md) | vom Hauptpass zum fertigen Bild, dazu [hauptpass.md](docs/hauptpass.md), [lichtbahnen.md](docs/lichtbahnen.md) und [kantenglaettung.md](docs/kantenglaettung.md) |
 | [effekte.md](docs/effekte.md) | Bildstimmung, Verwandlung, Hitzeflimmern, dazu [fluessigkeit.md](docs/fluessigkeit.md) |
 | [partikel-physik-klang.md](docs/partikel-physik-klang.md) | Funken, Dampf, Feuerwerk, Physik der Werkstatt, Klänge |
