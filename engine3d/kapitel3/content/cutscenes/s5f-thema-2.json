@@ -24,7 +24,7 @@
       "then": [
         { "type": "say", "text": "Neben ihm steht noch eine.", "speaker": "vita" },
         { "type": "say", "text": "Auch das ist keine Replika.", "speaker": "cognitio-gutta-professor" },
-        { "type": "say", "text": "Ich setze mich. Er redet nicht weiter, bis ich wieder stehe." },
+        { "type": "say", "text": "Ich sage lange nichts. Er redet nicht weiter, bis ich ihn wieder ansehe." },
         { "type": "wait", "ms": 1200 }
       ]
     },

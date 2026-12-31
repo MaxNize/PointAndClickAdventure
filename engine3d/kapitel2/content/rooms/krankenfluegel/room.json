@@ -1280,7 +1280,7 @@
           {
             "type": "if",
             "cond": { "flag": "k2.r08.geloest" },
-            "then": [{ "type": "say", "text": "Er weint noch. Ich setze mich dazu." }],
+            "then": [{ "type": "say", "text": "Er weint noch. Ich bleibe einen Moment bei ihm." }],
             "else": [
               {
                 "type": "if",
