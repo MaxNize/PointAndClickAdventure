@@ -95,7 +95,9 @@ test("FA-E-34: Der Mond trifft die Statue und nicht den Platz von Fides daneben"
 const NEAR = 1, FAR = 19;
 const range = (to: number, step = 0.3) => Array.from({ length: Math.floor(to / step) }, (_, i) => 0.1 + i * step);
 /** Punkte auf Boden, Rückwand und rechter Stirnwand */
-const inside = [...range(ROOM.w).flatMap((x) => [...range(FRONT).map((z) => new Vector3(x, 0.02, z)), ...range(6).map((y) => new Vector3(x, y, 0.03))]), ...range(FRONT).flatMap((z) => range(6).map((y) => new Vector3(ROOM.w - 0.05, y, z)))];
+const inside = (step: number) => [...range(ROOM.w, step).flatMap((x) => [...range(FRONT, step).map((z) => new Vector3(x, 0.02, z)), ...range(6, step).map((y) => new Vector3(x, y, 0.03))]), ...range(FRONT, step).flatMap((z) => range(6, step).map((y) => new Vector3(ROOM.w - 0.05, y, z)))];
+/** Feines Raster gegen schmale Striche. Näher als `SPARE` an der nahen Grenze zeigt das Bild schon Licht, wo rechnerisch noch Schatten ist. */
+const FINE = 0.05, SPARE = 0.09;
 /** Alle Dreiecke in einem Suchbaum */
 function solidOf(meshes: Mesh[]): ReturnType<typeof buildBvh> {
   const corners = ({ geometry: g, matrixWorld }: Mesh) => { const at = g.getAttribute("position"); return Array.from({ length: g.index?.count ?? at.count }, (_, i) => new Vector3().fromBufferAttribute(at, g.index?.getX(i) ?? i).applyMatrix4(matrixWorld).toArray()).flat(); };
@@ -105,11 +107,13 @@ test("FA-E-34: Kein Stand der Sonne scheint durch Wände, die Schattenkarte fass
   const solid = solidOf(await shell());
   for (const name of SUNS) {
     const from = new Vector3(...lights[name]!.position), way = new Vector3(...lights[name]!.target).sub(from).normalize();
-    const leaks = inside.filter((p) => {
+    const leaks = (step: number, leaky: (depth: number, hit: (far: number) => boolean) => boolean) => inside(step).filter((p) => {
       const depth = p.clone().sub(from).dot(way), q = p.clone().addScaledVector(way, -0.03), hit = (far: number) => solid.hit(q.x, q.y, q.z, -way.x, -way.y, -way.z, far);
-      return hit(40) && (depth > FAR || !hit(depth - NEAR));
-    });
-    assert.deepEqual(leaks.map((p) => p.toArray().map((n) => n.toFixed(1)).join("/")), [], name);
+      return leaky(depth, hit) && hit(40);
+    }).map((p) => p.toArray().map((n) => n.toFixed(2)).join("/"));
+    assert.deepEqual(leaks(0.3, (depth) => depth > FAR), [], `${name}: hinter der fernen Grenze`);
+    const near = leaks(FINE, (depth, hit) => !hit(depth - NEAR - SPARE));
+    assert.equal(near.length, 0, `${name}: ${near.length} Punkte an der nahen Grenze, etwa ${near[0]}`);
   }
 });
 
