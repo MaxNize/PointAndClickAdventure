@@ -54,3 +54,25 @@ test("FA-E-36: Am Abendplatz dauert das Grollen so lange wie das Bild, mit dem e
   assert.equal((steps[1] as { ms: number }).ms, GROWS * 1000);
   assert.equal(cues.hall, undefined, "Nachhall klänge nach dem Schnitt weiter");
 });
+
+test("FA-E-73: Kellerflügel: Die Schritte enden vor dem einzelnen Schritt, und der Klang der Dunkelheit kommt genau mit dem Licht", () => {
+  const { room, content, cues, on } = load(GAMES.kapitel2, "kellerfluegel"), block = (key: string) => cues.switched.find((c) => c.key === key)!.block, MOOD = ["stimmung-a", "stimmung-a-2", "stimmung-b"];
+  /** Wann welcher dieser Klänge in der Sequenz angeht (ms), beim ersten Mal und ohne die Dauer der Sätze */
+  const starts = (id: string) => {
+    const flags = new Set<string>(), begun: [string, number, string][] = []; let ms = 0, before = new Set<string>();
+    for (const s of content.cutscenes.get(id)!.steps.flatMap((x) => (x.type === "if" ? x.then : [x]))) {
+      if (s.type === "wait") ms += s.ms;
+      if (s.type === "setFlag") flags.add(s.flag);
+      if (s.type === "clearFlag") flags.delete(s.flag);
+      const now = on(...flags);
+      for (const k of MOOD) if (now.has(k) && !before.has(k)) begun.push([k, ms, "flag" in s ? `${s.type} ${s.flag}` : s.type]);
+      before = now;
+    }
+    return begun;
+  };
+  const [walk, last, ...rest] = starts("r07-kreuzung-2");
+  assert.deepEqual([walk![0], last![0], rest], ["stimmung-a", "stimmung-a-2", []]);
+  assert.ok(last![1] - walk![1] >= block("stimmung-a").seconds * 1000 + 500, "dazwischen ist es mindestens eine halbe Sekunde still");
+  assert.deepEqual(starts("r07-versteckt").map(([k, , step]) => [k, step]), [["stimmung-b", "clearFlag k2.keller.takt-b"]]);
+  assert.deepEqual(MOOD.map((k) => room.sounds[k]!.sound), ["keller-gang-zwei", "keller-gang-zwei-schluss", "keller-nah"]);
+});

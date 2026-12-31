@@ -20,6 +20,28 @@
     { "type": "say", "text": "Was ist? Du bist ganz steif.", "speaker": "regina-aurum-zimmerpartnerin" },
     { "type": "say", "text": "Er fühlt sich falsch an." },
     { "type": "setFlag", "flag": "k2.werkzeuge" },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.keller.stimmung-b" } },
+      "then": [
+        { "type": "clearFlag", "flag": "k2.r07.vorbei" },
+        { "type": "wait", "ms": 1800 },
+        { "type": "setFlag", "flag": "k2.keller.takt-b" },
+        { "type": "wait", "ms": 900 },
+        { "type": "setFlag", "flag": "k2.keller.takt-c" },
+        { "type": "wait", "ms": 1200 },
+        { "type": "clearFlag", "flag": "k2.keller.takt-b" },
+        { "type": "wait", "ms": 2500 },
+        { "type": "say", "text": "Abends wird abgeschlossen.", "speaker": "domus-lignum-hausmeister" },
+        { "type": "wait", "ms": 1200 },
+        { "type": "setFlag", "flag": "k2.keller.takt-b" },
+        { "type": "wait", "ms": 800 },
+        { "type": "clearFlag", "flag": "k2.keller.takt-c" },
+        { "type": "setFlag", "flag": "k2.r07.schwarz" },
+        { "type": "wait", "ms": 700 },
+        { "type": "clearFlag", "flag": "k2.keller.takt-b" }
+      ]
+    },
     { "type": "setFlag", "flag": "k2.r07.schwarz" },
     { "type": "wait", "ms": 700 },
     { "type": "clearFlag", "flag": "k2.r07.umkehr" },
@@ -33,6 +55,15 @@
     { "type": "wait", "ms": 300 },
     { "type": "clearFlag", "flag": "k2.r07.schwarz" },
     { "type": "wait", "ms": 700 },
+    {
+      "type": "if",
+      "cond": { "not": { "flag": "k2.keller.stimmung-b" } },
+      "then": [
+        { "type": "say", "text": "Ich habe ihn weggehen hören.", "speaker": "regina-aurum-zimmerpartnerin" },
+        { "type": "say", "text": "Ja. Weggehen." },
+        { "type": "setFlag", "flag": "k2.keller.stimmung-b" }
+      ]
+    },
     { "type": "say", "text": "Stehen bleiben. Nicht atmen. Woher kommt er?" }
   ]
 }

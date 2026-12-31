@@ -4,6 +4,7 @@
   "steps": [
     { "type": "say", "text": "Im Seitengang, an dem er schon vorbei ist." },
     { "type": "setFlag", "flag": "k2.r07.eimer-seite" },
+    { "type": "setFlag", "flag": "k2.keller.stimmung-d" },
     { "type": "wait", "ms": 1300 },
     { "type": "walkTo", "x": 300, "y": 420, "character": "domus-lignum-hausmeister" },
     { "type": "say", "text": "Eimer stehen. Eimer liegen nicht.", "speaker": "domus-lignum-hausmeister" },

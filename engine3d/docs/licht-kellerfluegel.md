@@ -37,7 +37,7 @@ Jede Fassung der Gänge kommt an jedem Bogen vor, und an jedem Bogen ist genau e
 
 Das Kapitel setzt Lichtseite, Mond und Fackel unter `inheritedSignals` neu und bringt die Fackel als [Beigabe](vertrag/schicht.md#beigaben) mit.
 
-- **Die Flamme ist ein eigenes Teil** (`part:k3-fackel-flamme`), vier Zungen, die sich mit `sway` um ihren Fuß wiegen. Funken aus `emitters.json` darf eine Beigabe nicht haben.
+- **Die Flamme ist ein eigenes Teil** (`part:k3-fackel-flamme`), vier Zungen, die sich mit `sway` um ihren Fuß wiegen. Sie geht mit der Lampe an und aus: Wer die Bedingung von `fackel` ändert, ändert auch die des Teils (`kellerLicht.test.ts`). Funken aus `emitters.json` darf eine Beigabe nicht haben.
 - **Flamme und Lampe haben dieselbe Bedingung,** die Flamme in `room.json`, die Lampe in `effekte.json`. Wer eine ändert, ändert beide, ein Test vergleicht sie.
 
 ## Prüfen

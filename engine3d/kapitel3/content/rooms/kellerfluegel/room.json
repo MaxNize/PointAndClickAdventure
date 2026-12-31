@@ -81,11 +81,12 @@
       "visibleIf": {
         "all": [
           { "flag": "kapitel3.begonnen" },
-          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } }
+          { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }, { "flag": "k3.keller.takt-a" }] } }
         ]
       }
     },
-    "k3-schacht": { "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.umweg" }] } }
+    "k3-schacht": { "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.umweg" }] } },
+    "k3-keller-mopp": { "visibleIf": { "flag": "zeit.s6w2" } }
   },
   "onEnter": [
     {
@@ -139,6 +140,11 @@
                 "then": [
                   { "type": "say", "text": "Nicht abgeschlossen. Seit zwei Wochen wird hier abends nichts mehr." }
                 ]
+              },
+              {
+                "type": "if",
+                "cond": { "flag": "zeit.s5ferien" },
+                "then": [{ "type": "setFlag", "flag": "k3.keller.stimmung-a" }]
               },
               { "type": "changeRoom", "room": "kellerraum", "spawn": "start" }
             ],
@@ -364,22 +370,41 @@
       }
     },
     "hotspot-nische": {
-      "visibleIf": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] },
+      "visibleIf": {
+        "any": [
+          { "all": [{ "flag": "zeit.s5ferien" }, { "flag": "k3.keller.stimmung-a" }] },
+          { "flag": "zeit.s6w2" }
+        ]
+      },
       "verbs": {
         "look": [
           {
             "type": "if",
-            "cond": { "flag": "k3.stufe.zwei" },
-            "then": [{ "type": "say", "text": "Eine Nische." }],
-            "else": [{ "type": "say", "text": "Hier haben zwei gestanden. Das Mondlicht passt noch genau." }]
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Leer. Ich weiß nicht, warum ich nachsehe." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.stufe.zwei" },
+                "then": [{ "type": "say", "text": "Eine Nische." }],
+                "else": [{ "type": "say", "text": "Hier haben zwei gestanden. Das Mondlicht passt noch genau." }]
+              }
+            ]
           }
         ],
         "use": [
           {
             "type": "if",
-            "cond": { "flag": "k3.stufe.zwei" },
-            "then": [{ "type": "say", "text": "Eine Nische." }],
-            "else": [{ "type": "say", "text": "Hier haben zwei gestanden. Das Mondlicht passt noch genau." }]
+            "cond": { "flag": "zeit.s5ferien" },
+            "then": [{ "type": "say", "text": "Leer. Ich weiß nicht, warum ich nachsehe." }],
+            "else": [
+              {
+                "type": "if",
+                "cond": { "flag": "k3.stufe.zwei" },
+                "then": [{ "type": "say", "text": "Eine Nische." }],
+                "else": [{ "type": "say", "text": "Hier haben zwei gestanden. Das Mondlicht passt noch genau." }]
+              }
+            ]
           }
         ]
       }
@@ -398,9 +423,47 @@
         "leuchtstein": [{ "type": "say", "text": "Kein Licht. Hinter der Tür steht einer." }],
         "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }]
       }
+    },
+    "hotspot-keller-mopp": {
+      "name": "Mopp",
+      "walkTo": { "x": 1480, "y": 860 },
+      "facing": "right",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.keller.stimmung-b" },
+            "then": [{ "type": "say", "text": "Ich habe kurz geglaubt, er steht da." }],
+            "else": [
+              { "type": "say", "text": "Sein Mopp. Jemand hat oben aufgeräumt." },
+              { "type": "setFlag", "flag": "k3.keller.stimmung-b" }
+            ]
+          }
+        ]
+      }
     }
   },
   "characters": [
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1520,
+      "y": 1070,
+      "facing": "left",
+      "walkTo": { "x": 1270, "y": 1080 },
+      "visibleIf": { "all": [{ "flag": "zeit.s5ferien" }, { "not": { "flag": "k3.keller.stimmung-a" } }] },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "any": [{ "flag": "k2.r07.splitter" }, { "flag": "k3.stufe.zwei" }] },
+            "then": [{ "type": "say", "text": "Der Hausmeister. Er sieht zur letzten Tür." }],
+            "else": [{ "type": "say", "text": "Der Hausmeister. Er steht da, wo wir gestanden haben." }]
+          }
+        ],
+        "talk": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    },
     {
       "character": "zweite-wache-am-incendium",
       "x": 1500,
@@ -408,6 +471,15 @@
       "facing": "left",
       "walkTo": { "x": 1380, "y": 400 },
       "visibleIf": { "flag": "k3.r03.e2.laeuft" },
+      "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
+    },
+    {
+      "character": "zweite-wache-am-incendium",
+      "x": 640,
+      "y": 400,
+      "facing": "back",
+      "walkTo": { "x": 800, "y": 660 },
+      "visibleIf": { "flag": "k3.keller.takt-b" },
       "verbs": { "look": [{ "type": "say", "text": "Zu eurem Schutz, hat er gesagt. Sie schaut nach innen." }] }
     }
   ]
