@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { BoxGeometry, DepthTexture, Matrix4, Mesh, MeshStandardNodeMaterial, OrthographicCamera, RenderTarget, Scene, type WebGPURenderer } from "three/webgpu";
+import { COVER_LAYER } from "./casterCovers.ts";
 import { MOVING_LAYER, REST_LAYER } from "./casters.ts";
 import { createShadowCache, invalidateShadows, setShadowCache, withoutShadowCache } from "./shadowCache.ts";
 
-const REST = 2 ** REST_LAYER, MOVING = 2 ** MOVING_LAYER;
+const REST = 2 ** REST_LAYER, MOVING = 2 ** MOVING_LAYER, WARMING = 1 + 2 ** COVER_LAYER;
 /** Lampen auf derselben Szene. Der Renderer schreibt nur mit, welche Ebenen er zeichnet, ob er vorher löscht und wann er kopiert. */
 function setup(lamps: number) {
   const log: string[] = [], scene = new Scene(), wall = new Mesh(new BoxGeometry(), new MeshStandardNodeMaterial()), wheel = wall.clone();
   scene.add(wall, wheel); wall.castShadow = wheel.castShadow = true;
-  const renderer = { autoClear: true, render(_: unknown, { layers: { mask } }: OrthographicCamera) { log.push(`${mask === 1 ? "alles" : mask === REST ? "ruhend" : mask === MOVING ? "bewegt" : mask}${this.autoClear ? "" : " darüber"}`); }, copyTextureToTexture(from: DepthTexture) { log.push(from.name === "Schatten / Ruhekarte" ? "zurück" : "sichern"); } };
+  const renderer = { autoClear: true, render(_: unknown, { layers: { mask } }: OrthographicCamera) { log.push(`${mask === 1 ? "alles" : mask === REST ? "ruhend" : mask === MOVING ? "bewegt" : mask === WARMING ? "alles samt Stellvertretern" : mask}${this.autoClear ? "" : " darüber"}`); }, copyTextureToTexture(from: DepthTexture) { log.push(from.name === "Schatten / Ruhekarte" ? "zurück" : "sichern"); } };
   const make = () => { const map = new RenderTarget(64, 64, { count: 0 }), cache = createShadowCache(); map.depthTexture = new DepthTexture(64, 64); return { map, cache, eye: new OrthographicCamera(), matrix: new Matrix4() }; };
   const seats = Array.from({ length: lamps }, make);
   let frameId = 1e6 * Math.random() | 0;
@@ -51,7 +52,7 @@ test("FA-E-33: Lampe versetzt oder Karte größer: alles neu. Dreht sich die Lam
 test("FA-E-33: Das Aufwärmen merkt sich nichts, danach und nach dem Umbau eines Raums ist alles neu", () => {
   const { draw, frame } = setup(1);
   frame(); draw(); frame();
-  assert.deepEqual(withoutShadowCache(draw), ["direkt", "alles"]);
+  assert.deepEqual(withoutShadowCache(draw), ["direkt", "alles samt Stellvertretern"]);
   frame(); assert.deepEqual(draw(), FULL);
   invalidateShadows(); frame(); assert.deepEqual(draw(), FULL);
   frame(); assert.deepEqual(draw(), ["nichts"]);
