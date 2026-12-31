@@ -13,7 +13,7 @@ function normalAt(x = 0, z = 0, wave = 0): V3 {
 /** Netz mit allem, was das Material liest. Die Bemalung kommt von einer Ecke des Vorbilds. */
 export function dress(geometry: BufferGeometry, like: BufferGeometry): BufferGeometry {
   const color = like.getAttribute("color"), { count } = geometry.getAttribute("position");
-  if (color) { const { itemSize } = color, one = Array.from({ length: itemSize }, (_, c) => color.getComponent(0, c)); geometry.setAttribute("color", new BufferAttribute(new Float32Array(Array.from({ length: count * itemSize }, (_, i) => one[i % itemSize]!)), itemSize)); }
+  if (color) { const { itemSize } = color, all = new Float32Array(count * itemSize); for (let i = 0; i < all.length; i++) all[i] = color.getComponent(0, i % itemSize); geometry.setAttribute("color", new BufferAttribute(all, itemSize)); }
   return geometry;
 }
 function build(points: readonly V3[], normals: readonly V3[], index: number[]): BufferGeometry {

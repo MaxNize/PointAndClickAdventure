@@ -1,8 +1,9 @@
 // Übersetzt die Programme der Räume, bevor man sie sieht: der Startraum vor dem Titelbild, jeder weitere in kleinen Portionen,
 // sobald er gebaut ist (roomHost.ts). Das Übersetzen dauert zehnmal so lang wie das Bauen.
 //
-// Eine Portion sind wenige Meshes. Erst übersetzt three ihre Farbe im Hintergrund (`compileAsync`), eines nach dem anderen, dann
-// zeichnet ein Bild, das niemand sieht, die Portion samt Schatten. Alle anderen Meshes liegen so lange auf keiner Ebene.
+// Erst übersetzt three die Farbe aller Meshes im Hintergrund (`compileAsync`), eines nach dem anderen. Es bekommt dafür nur das
+// eine Mesh, die übrige Szene fasst dabei niemand an. Danach zeichnen Bilder, die niemand sieht, je eine Portion samt Schatten,
+// das sind wenige Meshes. Nur dafür liegen alle anderen auf keiner Ebene.
 //
 // In WebGL2 ist ein Programm damit noch nicht fertig (`settle`): Chromium übersetzt es unter Windows beim ersten Zeichnen ein zweites
 // Mal, und so lange steht alles. Dort zeichnet der Startraum schon hinter dem Ladebild, danach kommt je Bild höchstens ein neues Material.
@@ -12,7 +13,7 @@ import { timed } from "./steps.ts";
 import type { Stage } from "./stage.ts";
 import type { Transit } from "./transit.ts";
 
-/** Meshes je Portion. Die meisten teilen sich ein Programm, deshalb zählt vor allem, wie viele neu sind. */
+/** Meshes je Portion, und so viele übersetzen höchstens zugleich. Die meisten teilen sich ein Programm, deshalb zählt vor allem, wie viele neu sind. */
 const PORTION = 12;
 const NOTHING = new Layers();
 NOTHING.mask = 0;
@@ -31,8 +32,8 @@ export type WarmupDeps = {
   stage: Stage;
   /** Raum, in dem es beginnt. Er wird vor dem Titelbild am Stück übersetzt */
   first: string;
-  /** Übersetzt im Hintergrund, was gerade sichtbar ist */
-  compile(): Promise<void>;
+  /** Übersetzt im Hintergrund, was gerade sichtbar ist, oder nur `mesh` */
+  compile(mesh?: Mesh): Promise<void>;
   /** Zeichnet, was gerade sichtbar ist, ohne dass es jemand sieht: für Schatten und Texturen */
   draw(): void;
   /** Zeichnet den ganzen Raum einmal durch die volle Bildkette, vor dem nächsten Bild */
@@ -54,24 +55,31 @@ const meshesOf = (root: Object3D) => {
 
 const isSeen = (mesh: Object3D) => { for (let o: Object3D | null = mesh; o; o = o.parent) if (!o.visible) return false; return true; };
 
+type Undo = (() => void)[];
+/** Zeigt ein Mesh auch, wenn es selbst oder etwas darüber ausgeblendet ist oder es hinter der Kamera steht. */
+function uncover(mesh: Mesh, undo: Undo) {
+  const { frustumCulled } = mesh;
+  mesh.frustumCulled = false;
+  undo.push(() => { mesh.frustumCulled = frustumCulled; });
+  for (let o: Object3D | null = mesh; o; o = o.parent) if (!o.visible) { const hidden = o; hidden.visible = true; undo.push(() => { hidden.visible = false; }); }
+}
+const cover = (mesh: Mesh, undo: Undo) => { const { layers } = mesh; mesh.layers = NOTHING; undo.push(() => { mesh.layers = layers; }); };
+const restore = (undo: Undo) => { for (const back of undo.reverse()) back(); };
+
+/** Zeigt für `run` ein Mesh ohne die Meshes darunter und lässt die übrige Szene in Ruhe. Danach ist alles wie vorher. */
+export function alone<T>(mesh: Mesh, run: () => T): T {
+  const undo: Undo = [];
+  for (const child of mesh.children) child.traverse((o) => { if ((o as Mesh).isMesh) cover(o as Mesh, undo); });
+  uncover(mesh, undo);
+  try { return run(); } finally { restore(undo); }
+}
+
 /** Zeigt für `run` nur `portion`, auch Ausgeblendetes und was hinter der Kamera steht. Danach ist alles wie vorher. */
 export function only<T>(scene: Object3D, portion: readonly Mesh[], run: () => T): T {
-  const undo: (() => void)[] = [], wanted = new Set<Object3D>(portion);
-  for (const mesh of meshesOf(scene)) {
-    if (wanted.has(mesh)) continue;
-    const { layers } = mesh;
-    mesh.layers = NOTHING;
-    undo.push(() => { mesh.layers = layers; });
-  }
-  for (const mesh of portion) {
-    const { frustumCulled } = mesh;
-    mesh.frustumCulled = false;
-    undo.push(() => { mesh.frustumCulled = frustumCulled; });
-    for (let o: Object3D | null = mesh; o && !o.visible; o = o.parent) { const hidden = o; hidden.visible = true; undo.push(() => { hidden.visible = false; }); }
-    // Auch über einem sichtbaren Teil kann noch ein ausgeblendetes liegen.
-    for (let o = mesh.parent; o; o = o.parent) if (!o.visible) { const hidden = o; hidden.visible = true; undo.push(() => { hidden.visible = false; }); }
-  }
-  try { return run(); } finally { for (const back of undo.reverse()) back(); }
+  const undo: Undo = [], wanted = new Set<Object3D>(portion);
+  for (const mesh of meshesOf(scene)) if (!wanted.has(mesh)) cover(mesh, undo);
+  for (const mesh of portion) uncover(mesh, undo);
+  try { return run(); } finally { restore(undo); }
 }
 
 /** Türen, Figuren und Gegenstände gehören zu keinem Raum, sie kommen mit dem ersten, der sie braucht. Hier gefragt und nicht gemerkt, sonst hielte das Aufwärmen jeden Raum fest, der später geht. */
@@ -116,29 +124,38 @@ export async function createWarmup({ stage, first, compile, draw, reveal, warmed
   // Den Startraum zeichnet ohnehin gleich das erste Bild, aber nur, was dort zu sehen ist. In WebGL2 ist schon alles gezeichnet.
   const unseen = all.splice(0).filter((m) => !settle && !isSeen(m));
 
-  /** Netz für Netz: Übergibt man three mehrere auf einmal, übersetzt es sie auch dann zu Ende, wenn inzwischen eine Fahrt beginnt. */
-  const translate = async (room: string, part: readonly Mesh[], turn: () => Promise<void>) => {
-    const running: Promise<void>[] = [];
+  /**
+   * Netz für Netz: Übergibt man three mehrere auf einmal, übersetzt es sie auch dann zu Ende, wenn inzwischen eine Fahrt beginnt.
+   * Es wartet nicht auf jedes, aber offen ist höchstens eine Portion. Mehr muss eine Fahrt also nie abwarten.
+   */
+  const translate = async (room: string, meshes: readonly Mesh[], turn: () => Promise<void>) => {
+    const open = new Set<Promise<void>>(), failed: unknown[] = [], check = () => { if (failed.length) throw failed[0]; };
     let end = -Infinity;
     try {
-      for (const mesh of part) {
-        if (performance.now() >= end) { await turn(); end = performance.now() + slice(); }
-        running.push(timed(`${room}: übersetzen`, () => only(scene, [mesh], compile)));
+      for (const mesh of meshes) {
+        const full = open.size >= portion;
+        if (full) await Promise.race(open);
+        // Auch nach dem Warten: Inzwischen kann eine Fahrt begonnen haben, oder niemand braucht den Raum noch.
+        if (full || performance.now() >= end) { await turn(); end = performance.now() + slice(); }
+        check();
+        const one: Promise<void> = timed(`${room}: übersetzen`, () => alone(mesh, () => compile(mesh))).catch((e: unknown) => { failed.push(e); }).then(() => { open.delete(one); });
+        open.add(one);
       }
-      await Promise.all(running);
-    } finally { await Promise.allSettled(running); } // Bricht jemand ab, geht der Raum erst, wenn nichts mehr an ihm übersetzt.
+    } finally { await Promise.all(open); } // Bricht jemand ab, geht der Raum erst, wenn nichts mehr an ihm übersetzt.
+    check();
   };
   return {
     async heat(room, turn) {
-      for (const cold = coldIn(room); cold.length;) {
-        const part = cold.splice(0, portion);
-        await translate(room, part, turn);
-        while (part.length) {
-          await turn();
-          const now = take(part);
-          timed(`${room}: zeichnen`, () => only(scene, now, draw));
-          for (const m of now) warm.add(m);
-        }
+      await turn();
+      // Für ein einzelnes Mesh rechnet three die Eltern nicht nach. Ob sie spiegeln, steckt aber im Programm.
+      scene.updateMatrixWorld();
+      const cold = coldIn(room);
+      await translate(room, cold, turn);
+      while (cold.length) {
+        await turn();
+        const part = take(cold);
+        timed(`${room}: zeichnen`, () => only(scene, part, draw));
+        for (const m of part) warm.add(m);
       }
       // Danach eine Portion je Bild und nie während einer Fahrt
       for (const work of warmed(room)) do await turn(); while (timed(`${room}: Nacharbeit`, () => work.next()));

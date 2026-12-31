@@ -4,6 +4,7 @@ import type { Object3D } from "three/webgpu";
 import { abs, attribute, clamp, float, floor, fract, fwidth, hash, max, min, mix, normalGeometry, normalView, normalWorld, positionGeometry, positionViewDirection, select, sign, smoothstep, sRGBTransferEOTF, time, uniform, uv, varying, vec2, vec3 } from "three/tsl";
 import { perAxis } from "./filter.ts";
 import { floorPolish, wipeMarks } from "./floorPolish.ts";
+import { readsMesh } from "./meshValue.ts";
 import type { SurfaceName } from "./names.ts";
 import { sheenOn } from "./switches.ts";
 import type { Look, Recipe } from "./recipes.ts";
@@ -33,7 +34,7 @@ function ramp(t: F, stops: readonly (readonly [at: number, color: number])[]): V
 }
 
 /** Zahl je Objekt aus `mesh.userData`. Im Asset gesetzt landet sie über `extras` in der GLB, im Spiel darf sie sich ändern. */
-const perObject = (key: string, fallback: number): F => uniform(fallback).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData[key] as number | undefined) ?? fallback) as unknown as F;
+const perObject = (key: string, fallback: number): F => readsMesh(uniform(fallback).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData[key] as number | undefined) ?? fallback), key) as unknown as F;
 
 /** Fliesen aus der UV in Metern. `extras.tile` = Kantenlänge: ab 10 cm Schachbrett, darunter Mosaik mit streuenden Tönen. */
 const tiles: HallRecipe = (s) => {

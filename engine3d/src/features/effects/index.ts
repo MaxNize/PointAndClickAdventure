@@ -6,11 +6,12 @@ import { usableScale } from "../../render/antialias.ts";
 import { QUALITY, UPSCALE } from "../../render/quality.ts";
 import type { Feature } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
-import { undoable } from "../../world/undoable.ts";
+import { finish, undoing } from "../../world/steps.ts";
+import { undoableSteps } from "../../world/undoable.ts";
 import { createFlashes } from "./flashes.ts";
 import { createGlowPass } from "./overlay.ts";
-import { createRoomDust, type RoomDust } from "./roomDust.ts";
-import { startRoomEffects, type RoomEffects } from "./roomEffects.ts";
+import { creatingRoomDust, type RoomDust } from "./roomDust.ts";
+import { startingRoomEffects, type RoomEffects } from "./roomEffects.ts";
 import { advance, createShading, pixelAt } from "./shading.ts";
 import { createRoomShards, type RoomShards } from "./shards.ts";
 
@@ -24,11 +25,12 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view, e
   // Wie viele Teilchen es gibt, steckt in den Netzen. Mit der Voreinstellung wechselt es, dann entstehen sie neu.
   let built = graphics.values.base;
   const rooms = new Map<StageRoom, RoomEffects>(), dusts = new Map<StageRoom, RoomDust>(), shards = new Map<StageRoom, RoomShards>();
-  const build = (room: StageRoom) => {
-    const made = startRoomEffects({ stage, room, shading, flashes, amount: QUALITY[built].particles, wanted: (e) => !only || only.includes(e), allowed: (e) => e !== "heat" || flickers() });
+  /** Zwischen den Schritten laufen Bilder. Die Listen kennen deshalb nur Fertiges, bei einem Abbruch räumt jedes Stück sich selbst weg, den Rest `drop`. */
+  const building = function* (room: StageRoom): Generator<string, void> {
+    const made = yield* startingRoomEffects({ stage, room, shading, flashes, amount: QUALITY[built].particles, wanted: (e) => !only || only.includes(e), allowed: (e) => e !== "heat" || flickers() });
+    const dust = !only || only.includes("dissolve") ? yield* undoing(creatingRoomDust({ stage, room, shading, amount: QUALITY[built].particles }), () => made.dispose()) : undefined;
     rooms.set(room, made);
     pass.scene.add(made.root);
-    const dust = !only || only.includes("dissolve") ? createRoomDust({ stage, room, shading, amount: QUALITY[built].particles }) : undefined;
     if (dust) { dusts.set(room, dust); made.root.add(dust.root); }
     const ink = !only || only.includes("shade") ? createRoomShards({ stage, actor, room, shading, amount: QUALITY[built].particles }) : undefined;
     if (ink) shards.set(room, ink);
@@ -44,12 +46,17 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view, e
   const off = graphics.subscribe(() => {
     if (graphics.values.base === built) return;
     built = graphics.values.base;
-    for (const room of [...rooms.keys()]) { drop(room); build(room); }
+    for (const room of [...rooms.keys()]) { drop(room); finish(building(room)); }
   });
   const leapt = events.on("caughtUp", () => { for (const s of shards.values()) s.clear(); });
   return {
     // Auch nach einem Fehler: Ein Blitz ohne Raum hielte jedes Bild an (flashes.ts, `ensure`).
-    room: (room) => undoable((later) => { later(() => drop(room)); build(room); return {}; }),
+    room: (room) => undoableSteps(function* (later) {
+      later(() => drop(room));
+      // Wechselt dabei die Grafikstufe, steht schon die alte Zahl an Teilchen darin: noch einmal.
+      for (let from: typeof built | undefined; from !== built;) { if (from !== undefined) drop(room); from = built; yield* building(room); }
+      return {};
+    }),
     // Den Startraum zeichnet gleich das erste Bild hinter dem Ladebalken, dort stört kein Halt.
     warmed(id) { const made = [...rooms].find(([room]) => room.id === id)?.[1]; return made && stage.active.id !== id ? pass.compile(made.root) : undefined; },
     update({ time }) {

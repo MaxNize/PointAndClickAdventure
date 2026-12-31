@@ -14,6 +14,7 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `ui=0` | ohne Oberfläche, für Bilder |
 | `muster` | nur zum Messen: `aus` nimmt allen Oberflächen das Muster, `aus:ziegel,dielen` nur diesen, `ohne-griffe` rechnet weiter, liest aber kein Rauschen, siehe [Leistung messen](bilder-und-messen.md#leistung-messen) |
 | `schatten=immer` | jede Schattenkarte jedes Bild ganz neu statt nur das Bewegte, siehe [Bildkette](hauptpass.md#schatten) |
+| `ruhe` | `aus`: jedes Netz rechnet jedes Bild voll. `pruefen`: meldet Werte, die bei ruhenden Netzen stehen geblieben wären, siehe [Hauptpass](hauptpass.md#ruhende-netze) |
 | `raster=aus` | ohne das Rauschen gegen Farbstufen, siehe [Bildkette](bildkette.md#rauschen-gegen-farbstufen) |
 | `stimmung`, `ruhig=1` | feste Bildstimmung und „Bewegung verringern“, siehe [Effekte der Engine](effekte.md#schalter-in-der-adresse) |
 | `effects` | `0` schaltet alle Effekte aus, `sparks,steam` zeigt nur diese |

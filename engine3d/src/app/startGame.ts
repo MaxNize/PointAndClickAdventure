@@ -60,7 +60,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
 
   const area = watchCanvasSize(canvas);
   onProgress(0.1, "Die Lampen werden angezündet");
-  const { renderer, info } = await createRenderer({ canvas, forceWebGL: options.forceWebGL, dithering: options.dithering });
+  const { renderer, info } = await createRenderer({ canvas, forceWebGL: options.forceWebGL, dithering: options.dithering, calm: options.calm });
   setPatterns(options.patterns);
   setShadowCache(!options.freshShadows);
   // Ohne eigene Wahl beginnt es in der Stufe, die zur Grafik passt (startPreset).

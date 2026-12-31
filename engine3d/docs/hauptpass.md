@@ -10,8 +10,21 @@ Was der Hauptpass in welcher Reihenfolge zeichnet, was er auslässt und welche K
 
 - **Lampen** (`src/materials/skipLamps.ts`): Jedes Material aus `withBakedLight` rechnet eine Lampe samt Schatten nur, wo sie etwas beiträgt. Sie fällt weg bei Stärke 0, auf abgewandten Flächen, außer Reichweite und neben dem Kegel. Bei dunklen Figuren zählt eine Lampe auch auf abgewandten Flächen (`litFromBehind`), ihre Lichtkante lebt von Lampen im Rücken. Was die Lichtfarbe braucht (`lampAnswer`, `answerDark`), hängt sich vor `skipLamps` ein: Außerhalb des Zweigs rechnet three den Schatten sonst ein zweites Mal, und zwar immer. Ein Blitz, der gerade nicht brennt, kostet also fast nichts und darf trotzdem immer in der Lampenliste stehen. Die Bedingung ist ein Wert im Shader, an- und ausgehende Lampen übersetzen nichts.
 - **Bewegungsvektoren** (`src/render/velocity.ts`) entstehen je Ecke statt je Bildpunkt.
+- **Ruhende Netze** behalten ihre Werte auf der Grafikkarte, siehe [unten](#ruhende-netze).
 
-Das Bild bleibt dabei gleich, das prüfen `npm run check -- hauptpass` an kleinen Szenen (WebGPU und WebGL2) und `node tools/bench/hauptpass.mjs pruefen <raum> ueberspringen+tempo` im ganzen Spiel. `messen` statt `pruefen` misst die GPU-Zeit je Teil, dafür muss der Rechner ruhig sein. Fälle und Optionen stehen oben in der Datei.
+Das Bild bleibt dabei gleich, das prüfen `npm run check -- hauptpass` an kleinen Szenen (WebGPU und WebGL2) und `node tools/bench/hauptpass.mjs pruefen <raum> ueberspringen+tempo+ruhe` im ganzen Spiel. `messen` statt `pruefen` misst die GPU-Zeit je Teil, dafür muss der Rechner ruhig sein. Fälle und Optionen stehen oben in der Datei.
+
+## Ruhende Netze
+
+three rechnet in jedem Bild für jedes Netz alle Werte neu und vergleicht sie mit dem Puffer. `src/render/calmMeshes.ts` erspart das Netzen, an denen sich nichts geändert hat. Gezeichnet werden sie weiterhin.
+
+- **Verglichen wird**, wovon die Werte abhängen: Weltmatrix, Geometrie, Material, Kamera, die angemeldeten Schlüssel aus `userData` und einmal je Programm alle gemeinsamen Werte und Texturen. Ist etwas anders, rechnet das Netz sofort voll. Es ruht erst nach einem zweiten gleichen Bild, vorher stünde im Bewegungsvektor noch die alte Lage.
+- **Je Programm rechnet ein Netz immer**, es schreibt Kamera, Lampen und Schatten fort.
+- **Immer voll:** Figuren, Durchsichtiges, `positionNode` und alles, was der Vergleich nicht einordnen kann.
+- **Neues Uniform je Netz:** `readsMesh(uniform(…).onObjectUpdate(…), "schluessel")` (`src/materials/meshValue.ts`) nennt, was es aus `userData` liest. Ohne Anmeldung bleibt das Bild richtig, aber alle Netze mit diesem Material rechnen jedes Bild. Liest es mehr als angemeldet, bleibt der Wert stehen.
+- **Eine Uhr oder ein flackernder Pegel** gehört mit `.setGroup(renderGroup)` in die gemeinsame Gruppe. Sonst weckt der Wert in jedem Bild jedes Netz seines Programms.
+- **Prüfen:** `ruhe=pruefen` rechnet auch Ruhendes und meldet jede Abweichung als `render.calm-drift`. `ruhe=aus` schaltet es ab.
+- **Beim Aktualisieren von three prüfen:** `_nodes.needsRefresh`, `_textures`, `_bindings.updateForRender`, `NodeFrame.js` und `Bindings.js` (`calmMeshes.test.ts`). Meldung `render.calm-off`: Alles rechnet voll wie ohne den Vergleich.
 
 ## Schatten
 

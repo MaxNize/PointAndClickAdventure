@@ -1,5 +1,6 @@
 // Schalter der Spielseite in der Adresse, für Bilder, Tests und zum Ausprobieren.
 import { ANTIALIAS, type Antialias } from "../render/antialias.ts";
+import { CALM_MODES, type CalmMode } from "../render/calmMeshes.ts";
 import { readPatterns, type Patterns } from "../materials/patterns.ts";
 import { STAGES, type StageName } from "../materials/night.ts";
 import type { SavedState } from "@engine/core/schema/state.ts";
@@ -20,6 +21,8 @@ export type GameOptions = {
   mood?: string;
   /** `schatten=immer`: jede Schattenkarte jedes Bild ganz neu, zum Vergleichen und Messen (render/shadowCache.ts) */
   freshShadows: boolean;
+  /** `ruhe=aus`: jedes Netz rechnet jedes Bild voll. `ruhe=pruefen`: meldet, was dabei stehen geblieben wäre (render/calmMeshes.ts) */
+  calm: CalmMode;
   /** `wandel=<name>:<stand>`: hält eine Verwandlung des Startraums zwischen 0 und 1 fest. `wandel=aus`: ohne die zweite Fassung der Materialien, zum Messen */
   change?: { id: string; at: number | "aus" };
   forceWebGL: boolean;
@@ -59,6 +62,12 @@ function readRooms(rooms: string | null): { rooms?: number } {
   return { rooms: Number(rooms) };
 }
 
+function readCalm(wanted: string | null): CalmMode {
+  const calm = CALM_MODES.find((m) => m === (wanted ?? "an"));
+  if (!calm) throw new Error(`Unbekannte ruhe „${wanted}“. Es gibt: ${CALM_MODES.join(", ")}`);
+  return calm;
+}
+
 export function readGameOptions(search: string): GameOptions {
   const q = new URLSearchParams(search), backend = q.get("backend") ?? "webgpu", room = q.get("room");
   if (backend !== "webgpu" && backend !== "webgl") throw new Error(`Unbekanntes backend „${backend}“. Es gibt: webgpu, webgl`);
@@ -79,5 +88,5 @@ export function readGameOptions(search: string): GameOptions {
   if (wanted !== null && !stage) throw new Error(`Unbekannte Stufe „${wanted}“. Es gibt: ${STAGES.join(", ")}`);
   const meter = q.get("leistung");
   if (meter !== null && meter !== "0" && meter !== "1") throw new Error(`Unbekannte leistung „${meter}“. Es gibt: 0, 1`);
-  return { ...readRooms(q.get("raeume")), ...(meter === null ? {} : { meter: meter === "1" }), ...(figures ? { figures } : {}), ...readPlayerAddress(q), ...(stage ? { stage } : {}), dithering: dither !== "aus", freshShadows: shadows === "immer", ...(patterns === null ? {} : { patterns: readPatterns(patterns) }), ...(antialias ? { antialias } : {}), ...(mood === null ? {} : { mood }), ...(wandel === null ? {} : { change }), graphics: readGraphicsAddress(q), oldLight: light === "alt", oldLiquids: liquids === "alt", forceWebGL: backend === "webgl", ui: q.get("ui") !== "0", title: q.get("ui") !== "0" && !room && q.get("title") !== "0", flags: list(q.get("flags")), items: list(q.get("items")), ...(room ? { room } : {}) };
+  return { ...readRooms(q.get("raeume")), ...(meter === null ? {} : { meter: meter === "1" }), ...(figures ? { figures } : {}), ...readPlayerAddress(q), ...(stage ? { stage } : {}), dithering: dither !== "aus", freshShadows: shadows === "immer", calm: readCalm(q.get("ruhe")), ...(patterns === null ? {} : { patterns: readPatterns(patterns) }), ...(antialias ? { antialias } : {}), ...(mood === null ? {} : { mood }), ...(wandel === null ? {} : { change }), graphics: readGraphicsAddress(q), oldLight: light === "alt", oldLiquids: liquids === "alt", forceWebGL: backend === "webgl", ui: q.get("ui") !== "0", title: q.get("ui") !== "0" && !room && q.get("title") !== "0", flags: list(q.get("flags")), items: list(q.get("items")), ...(room ? { room } : {}) };
 }

@@ -7,6 +7,7 @@ import type { WorldContext } from "../../world/context.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import type { StirAct, TimingView } from "../../world/timingSchema.ts";
 import type { Desk } from "../director/desk.ts";
+import { finish, undoing } from "../../world/steps.ts";
 import { createTimingCamera } from "./camera.ts";
 import { LOOKS } from "./looks/index.ts";
 import { boilMark } from "./looks/kettle/heatLook.ts";
@@ -29,17 +30,31 @@ function marksOf({ phase, call }: OpenTiming, { brew }: TimingView, heat?: OpenH
 /** So viel früher als der Schlag kam der Klick (s). Die Blase platzt erst auf dem Schlag. */
 const earlyBy = ({ beat, at }: OpenTiming, n: number) => Math.min(0.5, Math.max(0, ((beat?.beats[n]?.at ?? at) - at) / 1000));
 
-/** Nichts, wenn der Raum keine Zeitspiele zeigt oder der Kern keines davon kennt */
-export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk, room: StageRoom, source: TimingSource) {
+/** In Schritten. Bei einem Abbruch hält der Raum nichts mehr davon. */
+export function creatingTimingView(ctx: ViewContext, desk: Desk, room: StageRoom, source: TimingSource) {
+  const looks: Looks = new Map();
+  return undoing(buildView(ctx, desk, room, source, looks), () => letGo(room, looks));
+}
+/** Dasselbe in einem Zug */
+export const createTimingView = (...given: Parameters<typeof creatingTimingView>) => finish(creatingTimingView(...given));
+
+type Looks = Map<string, Look | undefined>;
+function letGo(room: StageRoom, looks: Looks): void {
+  for (const id of Object.keys(room.world.timings)) room.ownTimings.delete(id);
+  for (const look of looks.values()) look?.dispose();
+}
+
+/** Nichts, wenn der Raum keine Zeitspiele zeigt oder der Kern keines davon kennt. `looks`: leer, bei einem Abbruch steht darin, was schon gebaut ist */
+function* buildView({ host, stage, actor }: ViewContext, desk: Desk, room: StageRoom, source: TimingSource, looks: Looks) {
   const specs = Object.entries(room.world.timings).filter(([id]) => source.spec(id) !== undefined), { drives } = room;
   if (!specs.length) return undefined;
-  const looks = new Map<string, Look | undefined>(), camera = createTimingCamera(desk, room), hidden = new Set<Object3D>();
+  const camera = createTimingCamera(desk, room), hidden = new Set<Object3D>();
   /** Spiele an denselben Knoten teilen sich ein Aussehen. */
   const keyOf = ({ look, nodes }: TimingView) => JSON.stringify([look, nodes]);
   for (const [id, spec] of specs) {
     const key = keyOf(spec);
     if (!looks.has(key)) {
-      const look = LOOKS[spec.look]({ node: (name) => room.node(name), library: stage.library(room.id), drives }, spec.nodes, specs.find(([, s]) => s.brew && keyOf(s) === key)?.[1].brew);
+      const look = yield* LOOKS[spec.look]({ node: (name) => room.node(name), library: stage.library(room.id), drives }, spec.nodes, specs.find(([, s]) => s.brew && keyOf(s) === key)?.[1].brew);
       if (!look) console.error(`room3d.timing-node: Zum Zeitspiel „${id}“ fehlen Knoten in „${room.id}“`);
       looks.set(key, look);
     }
@@ -119,6 +134,6 @@ export function createTimingView({ host, stage, actor }: ViewContext, desk: Desk
       }
     },
     reset() { camera.reset(); if (!current()) leave(); },
-    dispose() { off(); leave(); for (const [id] of specs) room.ownTimings.delete(id); for (const look of looks.values()) look?.dispose(); },
+    dispose() { off(); leave(); letGo(room, looks); },
   };
 }

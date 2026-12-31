@@ -441,7 +441,6 @@
     },
     "engine3d/src/features/effects/roomEffects.ts": {
       "complexity": {
-        "Function 'createRoomEffects'": [19],
         "Method 'update'": [19]
       }
     },
@@ -641,7 +640,7 @@
     "engine3d/src/world/acquaintance.ts": {
       "complexity": {
         "Function 'faceOf'": [18],
-        "Arrow function": [13],
+        "Arrow function": [11],
         "Function 'createKnown'": [16]
       }
     },

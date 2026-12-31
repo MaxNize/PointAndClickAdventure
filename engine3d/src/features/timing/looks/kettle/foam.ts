@@ -43,8 +43,12 @@ function ballsOf(geometry: BufferGeometry): Ball[] {
   });
 }
 
-export function createFoam(model: Mesh) {
-  const balls = ballsOf(model.geometry), geometry = dress(mergeGeometries(balls.map(({ r }) => new SphereGeometry(r, ...ROUND))), model.geometry), at = geometry.getAttribute("position") as BufferAttribute, from = at.clone();
+export function* creatingFoam(model: Mesh) {
+  const balls = ballsOf(model.geometry);
+  yield "Schaum: Kugeln";
+  const spheres = balls.map(({ r }) => new SphereGeometry(r, ...ROUND));
+  yield "Schaum: Netz";
+  const geometry = dress(mergeGeometries(spheres), model.geometry), at = geometry.getAttribute("position") as BufferAttribute, from = at.clone();
   const mesh = new Mesh(geometry, model.material);
   mesh.name = "zeitspiel-schaum"; mesh.userData.glow = 0.42; mesh.castShadow = false;
   let level = 0, way = { from: 0, to: 0, t: 1, sec: 1 }, drawn = -1;

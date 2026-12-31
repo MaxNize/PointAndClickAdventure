@@ -1,7 +1,7 @@
 // Welche Räume geladen und welche freigegeben werden.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { neighbours, planRooms, rings, type Budget } from "./residency.ts";
+import { neighbours, openWays, planRooms, rings, type Budget } from "./residency.ts";
 
 type Rooms = Parameters<typeof rings>[0];
 /** `a: "b c"`: Türen von a nach b und c, `a: ">b"`: ohne Tür */
@@ -16,6 +16,21 @@ test("FA-E-31: Nachbarn sind Räume hinter Türen und ohne Tür, danach zählt d
   const rooms = house({ a: "b >c", b: "a d", c: "", d: "b e", e: "d", insel: "" });
   assert.deepEqual(neighbours(rooms, "a"), ["b", "c"]);
   assert.deepEqual(rings(rooms, "a"), [["b", "c"], ["d"], ["e"], ["insel"]]);
+});
+
+test("FA-E-31: In jedem Ring kommt zuerst, wohin offene Türen führen, der erste bleibt ganz vor dem zweiten, das zuletzt Besuchte vorn", () => {
+  const rooms = house({ a: "b c d", b: "a e", c: "a f g", d: "a h", e: "", f: "", g: "", h: "" }), shut = new Set(["a>b", "c>f"]), open = (from: string, to: string) => !shut.has(`${from}>${to}`);
+  assert.deepEqual(rings(rooms, "a"), [["b", "c", "d"], ["e", "f", "g", "h"]], "ohne Angabe wie die Daten");
+  assert.deepEqual(rings(rooms, "a", open), [["c", "d", "b"], ["g", "h", "f", "e"]], "„e“ liegt hinter der verschlossenen Tür nach „b“");
+  const now = { pinned: ["a"], resident: [{ id: "a", megabytes: 1 }], rings: rings(rooms, "a", open), size: () => 1 };
+  assert.deepEqual(planRooms({ ...now, lastSeen: (id) => (id === "d" ? 1 : 0) }, { megabytes: 2048 }).load, ["d", "c", "b", "g", "h", "f", "e"]);
+});
+
+test("FA-E-31: Offen ist ein Nachbar mit einer sichtbaren Tür, deren Bedingung gilt, und immer ohne Tür", () => {
+  const door = (room: string, visibleIf?: string, unless?: string) => ({ name: room, ...(visibleIf && { visibleIf: { flag: visibleIf } }), exit: { room, spawn: "s", ...(unless && { if: { flag: unless } }) } });
+  const rooms = new Map([["a", { def: { hotspots: { bild: { name: "Bild" }, zu: door("b", "da", "auf"), "zweite-tuer": door("b", "spaet"), frei: door("c") } }, world: { passages: { d: { how: "schnitt" } } } }]]) as unknown as Rooms;
+  const from = (...flags: string[]) => { const open = openWays(rooms, (c) => c === undefined || flags.includes((c as { flag: string }).flag)); return ["b", "c", "d", "e"].filter((to) => open("a", to)); };
+  assert.deepEqual([from(), from("da"), from("auf"), from("da", "auf"), from("spaet")], [["c", "d"], ["c", "d"], ["c", "d"], ["b", "c", "d"], ["b", "c", "d"]]);
 });
 
 test("FA-E-31: Reicht der Speicher, laden alle Räume, der zuletzt besuchte Nachbar zuerst, und keiner geht", () => {

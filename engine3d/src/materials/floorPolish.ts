@@ -2,9 +2,10 @@
 // Netz (`userData.polish`, `userData.wiped`), ein Programm genügt für alle Böden.
 import type { Object3D } from "three/webgpu";
 import { floor, fract, fwidth, hash, min, smoothstep, uniform, vec2 } from "three/tsl";
+import { readsMesh } from "./meshValue.ts";
 import { place, type F, type V2 } from "./surface.ts";
 
-const ofMesh = (key: string): F => uniform(0).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData[key] as number | undefined) ?? 0) as unknown as F;
+const ofMesh = (key: string): F => readsMesh(uniform(0).onObjectUpdate(({ object }: { object: Object3D | null }) => (object?.userData[key] as number | undefined) ?? 0), key) as unknown as F;
 
 /** Schreibt die Politur des Raums an jedes Netz seiner Hülle. Andere Assets bleiben, wie sie sind. */
 export function polishShell({ id, floor: finish }: { id: string; floor?: { polish: number; wiped?: number | undefined } }, asset: string, root: Object3D): void {

@@ -4,8 +4,9 @@ import { texture } from "three/tsl";
 import { createRoomDrives, type PhaseHit } from "../../world/drives.ts";
 import type { LightGroup, Stage, StageRoom } from "../../world/stage.ts";
 import { content, worlds } from "../../world/testWorld.ts";
+import { finish } from "../../world/steps.ts";
 import { createFlashes } from "./flashes.ts";
-import { startRoomEffects } from "./roomEffects.ts";
+import { startingRoomEffects } from "./roomEffects.ts";
 import { createShading } from "./shading.ts";
 
 /** Bühne ohne Grafik: ein Raum, Lichter als Listen */
@@ -17,7 +18,7 @@ export function setup(id: string, only: string, flags: string[], build: (group: 
   const room = { id, def, world, group, drives, node: () => undefined, asset: () => undefined } as unknown as StageRoom;
   const stage = { lights: (g: LightGroup) => lights.get(g) ?? [], setLights: (g: LightGroup, l: readonly Light[]) => void lights.set(g, l), prepare() {} } as unknown as Stage;
   const flashes = createFlashes(stage), shading = createShading(texture(new DepthTexture(4, 4)));
-  const effects = startRoomEffects({ stage, room, shading, flashes, amount: 1, wanted: (e) => e === only });
+  const again = () => startingRoomEffects({ stage, room, shading, flashes, amount: 1, wanted: (e) => e === only }), effects = finish(again());
   flashes.ensure();
   const set = (names: string[], snap = false) => drives.sync({ flags: new Set(names), inventory: new Map() } as never, { snap });
   set(flags, true);
@@ -32,7 +33,7 @@ export function setup(id: string, only: string, flags: string[], build: (group: 
     return n;
   };
   return {
-    hits, set, group, room, alive, stage, effects, get time() { return time; },
+    /** Noch einmal, in Schritten */ again, hits, set, group, room, alive, stage, effects, get time() { return time; },
     flash: () => (lights.get(id as LightGroup) ?? []).find((l) => l.name === "blitz") as PointLight | undefined,
     step(dt: number) { time += dt; drives.update(dt); const busy = effects.update(time); flashes.update(); return busy; },
   };

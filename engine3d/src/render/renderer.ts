@@ -1,6 +1,7 @@
 // Erzeugt den Renderer und sagt, auf welcher Grafik er läuft. WebGPU zuerst, sonst WebGL2 über denselben Renderer.
 import { PCFShadowMap, WebGPURenderer } from "three/webgpu";
 import { prepareNoise } from "../materials/noise.ts";
+import { setCalm, skipCalm, type CalmMode } from "./calmMeshes.ts";
 import { deviceLoss, type DeviceLoss } from "./deviceLoss.ts";
 import { gpuKind, SOFTWARE, webglName, type GpuKind } from "./gpuKind.ts";
 import { applyKabinettTones } from "./toneMap.ts";
@@ -15,6 +16,8 @@ export type RendererOptions = {
   forceWebGL?: boolean;
   /** Feines Rauschen gegen Farbstufen. Aus nur für Vergleiche. */
   dithering?: boolean;
+  /** Ruhende Netze überspringen (calmMeshes.ts). Anders als `an` nur für Vergleiche. */
+  calm?: CalmMode;
 };
 
 function describeWebgpu(info: GPUAdapterInfo | undefined): RendererInfo {
@@ -56,7 +59,7 @@ export function reportDeviceLoss(renderer: Pick<WebGPURenderer, "onDeviceLost">,
   }) as typeof renderer.onDeviceLost;
 }
 
-export async function createRenderer({ canvas, forceWebGL = false, dithering = true }: RendererOptions): Promise<RendererHandle> {
+export async function createRenderer({ canvas, forceWebGL = false, dithering = true, calm = "an" }: RendererOptions): Promise<RendererHandle> {
   // Kantenglättung macht die Bildkette zeitlich, MSAA muss dafür aus sein.
   const renderer = new WebGPURenderer({ canvas, antialias: false, forceWebGL, powerPreference: "high-performance" });
   await renderer.init();
@@ -65,6 +68,8 @@ export async function createRenderer({ canvas, forceWebGL = false, dithering = t
   applyOutput(renderer, dithering);
   reportDeviceLoss(renderer);
   prepareNoise(renderer);
+  setCalm(calm);
+  skipCalm(renderer);
   return { renderer, info: await describe(renderer) };
 }
 
