@@ -22,7 +22,21 @@ type Open = Pick<EffectContext, "state" | "events">;
 export function readEpilog(content: ContentIndex, state: Pick<GameState, "epilog" | "flags" | "inventory">): EpilogView | undefined {
   const def = state.epilog && content.epilogs.get(state.epilog.epilog)?.def;
   if (!def) return undefined;
-  const step = Math.min(state.epilog!.step, def.steps.length - 1), { picture, text } = def.steps[step]!;
+  return viewOf(def, Math.min(state.epilog!.step, def.steps.length - 1), state);
+}
+
+/** Was nach dem nächsten Weiterschalten zu sehen wäre, wenn bis dahin nichts anderes geschieht. `undefined`: Die Folge endet. */
+export function peekEpilog(content: ContentIndex, state: Pick<GameState, "epilog" | "flags" | "inventory">): EpilogView | undefined {
+  const now = readEpilog(content, state), step = now ? stepFrom(now.def, now.step + 1, state) : -1;
+  return now && step >= 0 ? viewOf(now.def, step, state) : undefined;
+}
+
+type Known = Pick<GameState, "flags" | "inventory">;
+/** Erster Schritt ab `from`, dessen Bedingung jetzt gilt, sonst -1 */
+const stepFrom = ({ steps }: Epilog, from: number, state: Known) => steps.findIndex((s, i) => i >= from && (s.if === undefined || evalCondition(s.if, state)));
+
+function viewOf(def: Epilog, step: number, state: Known): EpilogView {
+  const { picture, text } = def.steps[step]!;
   const drawn = Object.hasOwn(def.pictures, picture) ? def.pictures[picture] : undefined;
   const figures = drawn?.figures.flatMap(({ figure, shades }): Shadow[] => {
     const now = shades.find((s) => s.if === undefined || evalCondition(s.if, state));
@@ -41,10 +55,10 @@ export function shutEpilog({ state, events }: Open): boolean {
 }
 
 /** Zeigt den ersten Schritt ab `from`, dessen Bedingung jetzt gilt (FA-E-90). Kommt keiner mehr, endet die Folge. */
-function show(ctx: EffectContext, { id, steps }: Epilog, from: number): void {
-  const step = steps.findIndex((s, i) => i >= from && (s.if === undefined || evalCondition(s.if, ctx.state)));
+function show(ctx: EffectContext, def: Epilog, from: number): void {
+  const step = stepFrom(def, from, ctx.state);
   if (step < 0) return void shutEpilog(ctx);
-  ctx.state.epilog = { epilog: id, step };
+  ctx.state.epilog = { epilog: def.id, step };
   ctx.events.emit("epilogStep", ctx.state.epilog);
 }
 

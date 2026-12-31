@@ -6,7 +6,7 @@ import { repoRoot } from "../../../../tools/check/docs/lib.mjs";
 import { readContent } from "../../../../tools/content/readContent.mjs";
 import { validateContent } from "../content/validate.ts";
 import { createRuntime } from "../runtime/runtime.ts";
-import { readEpilog } from "./epilog.ts";
+import { peekEpilog, readEpilog } from "./epilog.ts";
 
 const FILES = readContent(path.join(repoRoot(), "e2e", "fixtures", "content")).files;
 const set = (flag) => ({ type: "setFlag", flag }), HERE = { flag: "anna.da" }, GONE = { flag: "bert.da" };
@@ -81,4 +81,18 @@ test("FA-E-90: Gilt doch kein Schritt, gibt es kein Bild, Folgen und Rest laufen
   rt.content.epilogs.get("eins").def.steps[0].if = GONE; // Der Validator lässt das nicht zu.
   rt.runEffects([GO, REST]);
   assert.deepEqual([log, books(), rest(), rt.busy], [[], 1, true, false]);
+});
+
+test("FA-E-79: Der Blick auf das nächste Bild trifft genau, was das Weiterschalten zeigt, und ändert nichts", () => {
+  for (const [, conds, want] of FIVE) {
+    const { rt, seen, on } = start(conds);
+    assert.equal(peekEpilog(rt.content, rt.state), undefined);
+    rt.runEffects([GO]);
+    for (const [i] of want.entries()) {
+      const soon = peekEpilog(rt.content, rt.state);
+      assert.deepEqual([soon?.step, soon?.picture, seen.length], [want[i + 1], want[i + 1] === undefined ? undefined : `b${want[i + 1]}`, i + 1]);
+      on();
+      assert.deepEqual(readEpilog(rt.content, rt.state), soon);
+    }
+  }
 });

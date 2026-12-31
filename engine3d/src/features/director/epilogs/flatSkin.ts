@@ -3,7 +3,7 @@ import { DataTexture, LinearFilter, MeshBasicNodeMaterial, SRGBColorSpace, type 
 import { mix, texture, uniform } from "three/tsl";
 import type { EpilogLook } from "../../../world/epilogSchema.ts";
 import type { Blend, createBlend, Slot } from "./blend.ts";
-import { drawPicture, sizeOf } from "./draw.ts";
+import { pictureSteps, sizeOf } from "./draw.ts";
 import type { Want } from "./layout.ts";
 
 export type Skin = {
@@ -12,7 +12,8 @@ export type Skin = {
   /** Größe einer Zeichenfläche in Bildpunkten */ canvas(slot: Slot): { width: number; height: number };
   /** Farbraum und Bildstufen */ prepare(t: CanvasTexture, slot: Slot): void;
   /** Platzhalter im selben Format */ blank(slot: Slot): Texture;
-  paint(slot: Slot, c: CanvasRenderingContext2D, want: Want, last?: Want): void;
+  /** Zeichnung in Stücken (ahead.ts) */ paint(slot: Slot, c: CanvasRenderingContext2D, want: Want, last?: Want): Iterable<void>;
+  /** Die fertige Zeichnung kommt an die Wand. */ begin(want: Want, last?: Want): void;
   /** Das neue Bild wird zum alten. */ keep(): void;
   follow(flow: Blend, dt: number): void;
 };
@@ -36,9 +37,9 @@ export function flatSkin(look: EpilogLook): Skin {
   material.colorNode = shown.rgb.mul(POWER);
   material.opacityNode = shown.a.mul(light);
   return {
-    material, maps, rules: {}, blank, canvas: () => sizeOf(look), keep() {},
+    material, maps, rules: {}, blank, canvas: () => sizeOf(look), keep() {}, begin() {},
     prepare(t) { t.colorSpace = SRGBColorSpace; t.minFilter = LinearFilter; t.generateMipmaps = false; },
-    paint(slot, c, want) { drawPicture(c, look, want, slot === "own"); },
+    paint: (slot, c, want) => pictureSteps(c, look, want, slot === "own"),
     follow(flow) { light.value = smooth(flow.light); blend.value = smooth(flow.blend); own.value = smooth(flow.own); },
   };
 }
