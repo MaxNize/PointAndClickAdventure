@@ -34,6 +34,30 @@
         },
         "at": ["hotspot-statue"]
       }
-    }
+    },
+    "gespraech-r09-stufe-1-fides-stannum-neuer-freund": {
+      "position": [7.45, 1.5, 3.1],
+      "target": [8, 1.36, 1.3],
+      "fov": 30
+    },
+    "gespraech-r09-stufe-1-player": { "position": [9.43, 1.5, 1.44], "target": [7.6, 1.36, 1.7], "fov": 30 },
+    "gespraech-r09-stufe-2-fides-stannum-neuer-freund": {
+      "position": [7.45, 1.5, 3.1],
+      "target": [8, 1.36, 1.3],
+      "fov": 30
+    },
+    "gespraech-r09-stufe-2-player": { "position": [9.43, 1.5, 1.44], "target": [7.6, 1.36, 1.7], "fov": 30 },
+    "gespraech-r09-stufe-3-fides-stannum-neuer-freund": {
+      "position": [7.45, 1.5, 3.1],
+      "target": [8, 1.36, 1.3],
+      "fov": 30
+    },
+    "gespraech-r09-stufe-3-player": { "position": [9.43, 1.5, 1.44], "target": [7.6, 1.36, 1.7], "fov": 30 },
+    "gespraech-r09-stufe-4-fides-stannum-neuer-freund": {
+      "position": [7.45, 1.5, 3.1],
+      "target": [8, 1.36, 1.3],
+      "fov": 30
+    },
+    "gespraech-r09-stufe-4-player": { "position": [9.43, 1.5, 1.44], "target": [7.6, 1.36, 1.7], "fov": 30 }
   }
 }
