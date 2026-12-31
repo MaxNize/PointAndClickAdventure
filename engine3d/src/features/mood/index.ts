@@ -2,6 +2,7 @@
 // Dazu Belichtung, Leuchten, Vignette und Verdeckung des Raums aus `look.picture` in lights.json, mit derselben Blende.
 // `?stimmung=<name>` zeigt überall eine feste, `neutral` das unveränderte Bild, `aus` nimmt den Schritt ganz heraus (Messen).
 // Alle Werte: docs/effekte.md.
+import { calmMotion } from "../../app/motion.ts";
 import { readGameOptions } from "../../app/options.ts";
 import { holdSoul } from "../../materials/soul.ts";
 import type { Feature } from "../../world/context.ts";
@@ -22,7 +23,7 @@ const mood: Feature = ({ stage, host, pipeline, view, events }) => {
   const usual: Picture = { exposure: 1, bloom: controls.bloomStrength.value, vignette: controls.vignette.value, occlusion: controls.aoStrength.value };
   // Ohne Tür springt die Stimmung mit dem Bild, sonst färbte der alte Raum noch den neuen.
   const leap = createLeap(events);
-  const mixer = createMoodMixer(forced === undefined ? effects : { ...effects, rules: [] });
+  const mixer = createMoodMixer(forced === undefined ? effects : { ...effects, rules: [] }, undefined, calmMotion);
   return {
     update({ dt }) {
       const { id, world, drives } = stage.active;

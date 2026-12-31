@@ -2,7 +2,14 @@
   "schemaVersion": 1,
   "id": "kellerfluegel",
   "name": "Kellerflügel",
-  "walkable": { "outer": [[170, 240], [1630, 240], [1630, 1480], [170, 1480]] },
+  "walkable": {
+    "outer": [
+      [170, 240],
+      [1630, 240],
+      [1630, 1480],
+      [170, 1480]
+    ]
+  },
   "depth": { "far": { "y": 240, "scale": 1 }, "near": { "y": 1480, "scale": 1 } },
   "spawns": { "start": { "x": 420, "y": 1250, "facing": "back" } },
   "onEnter": [
@@ -43,9 +50,7 @@
       }
     },
     "gang-mitte-b": {
-      "visibleIf": {
-        "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }]
-      }
+      "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] }
     },
     "gang-mitte-c": {
       "visibleIf": {
@@ -76,9 +81,7 @@
       }
     },
     "gang-rechts-c": {
-      "visibleIf": {
-        "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }]
-      }
+      "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.tuer" }, { "flag": "k2.r07.geloest" }] }
     },
     "einbau-l1": {
       "visibleIf": {
@@ -137,7 +140,15 @@
         "any": [{ "flag": "k2.r07.kreuzung-2" }, { "flag": "k2.r07.horcht" }, { "flag": "k2.r07.geloest" }]
       }
     },
-    "eimer-nah": { "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.horcht" }] } }
+    "eimer-nah": {
+      "visibleIf": {
+        "any": [
+          { "flag": "k2.r07.kreuzung-3" },
+          { "flag": "k2.r07.horcht" },
+          { "all": [{ "flag": "k2.keller.stimmung-d" }, { "flag": "k2.r07.geloest" }, { "flag": "zeit.s4w7" }] }
+        ]
+      }
+    }
   },
   "hotspots": {
     "hotspot-muendung-links": {
@@ -490,7 +501,19 @@
       "walkTo": { "x": 560, "y": 900 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+        "look": [
+          { "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" },
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k2.r07.horcht" }, { "not": { "flag": "k2.keller.stimmung-c" } }] },
+            "then": [
+              { "type": "setFlag", "flag": "k2.keller.takt-e" },
+              { "type": "setFlag", "flag": "k2.keller.stimmung-c" },
+              { "type": "wait", "ms": 1200 },
+              { "type": "clearFlag", "flag": "k2.keller.takt-e" }
+            ]
+          }
+        ],
         "use": [
           {
             "type": "if",
@@ -509,7 +532,19 @@
       "walkTo": { "x": 900, "y": 900 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+        "look": [
+          { "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" },
+          {
+            "type": "if",
+            "cond": { "all": [{ "flag": "k2.r07.horcht" }, { "not": { "flag": "k2.keller.stimmung-c" } }] },
+            "then": [
+              { "type": "setFlag", "flag": "k2.keller.takt-e" },
+              { "type": "setFlag", "flag": "k2.keller.stimmung-c" },
+              { "type": "wait", "ms": 1200 },
+              { "type": "clearFlag", "flag": "k2.keller.takt-e" }
+            ]
+          }
+        ],
         "use": [
           {
             "type": "if",
@@ -521,12 +556,42 @@
       }
     },
     "hotspot-eimer-nah": {
-      "visibleIf": { "any": [{ "flag": "k2.r07.kreuzung-3" }, { "flag": "k2.r07.horcht" }] },
+      "visibleIf": {
+        "any": [
+          { "flag": "k2.r07.kreuzung-3" },
+          { "flag": "k2.r07.horcht" },
+          { "all": [{ "flag": "k2.keller.stimmung-d" }, { "flag": "k2.r07.geloest" }, { "flag": "zeit.s4w7" }] }
+        ]
+      },
       "name": "Eimer neben uns",
       "walkTo": { "x": 800, "y": 1180 },
       "facing": "back",
       "verbs": {
-        "look": [{ "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" }],
+        "look": [
+          {
+            "type": "if",
+            "cond": {
+              "all": [{ "flag": "k2.keller.stimmung-d" }, { "flag": "k2.r07.geloest" }, { "flag": "zeit.s4w7" }]
+            },
+            "then": [
+              { "type": "say", "text": "Der Eimer aus dem Seitengang. Er steht. Genau neben uns." },
+              { "type": "setFlag", "flag": "k2.keller.stimmung-e" }
+            ],
+            "else": [
+              { "type": "say", "text": "Noch ein Eimer. Wer braucht hier unten so viele?" },
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "k2.r07.horcht" }, { "not": { "flag": "k2.keller.stimmung-c" } }] },
+                "then": [
+                  { "type": "setFlag", "flag": "k2.keller.takt-e" },
+                  { "type": "setFlag", "flag": "k2.keller.stimmung-c" },
+                  { "type": "wait", "ms": 1200 },
+                  { "type": "clearFlag", "flag": "k2.keller.takt-e" }
+                ]
+              }
+            ]
+          }
+        ],
         "use": [
           {
             "type": "if",
@@ -549,9 +614,7 @@
       "name": "Glatte Stelle",
       "walkTo": { "x": 900, "y": 1000 },
       "facing": "back",
-      "verbs": {
-        "look": [{ "type": "say", "text": "Glatt. In der Mitte sogar noch glatter. Hier geht jemand oft." }]
-      }
+      "verbs": { "look": [{ "type": "say", "text": "Glatt. In der Mitte sogar noch glatter. Hier geht jemand oft." }] }
     },
     "hotspot-treppe": {
       "name": "Treppe hinauf",
@@ -567,6 +630,15 @@
             "type": "if",
             "cond": { "flag": "k2.r07.geloest" },
             "then": [
+              {
+                "type": "if",
+                "cond": { "all": [{ "flag": "k2.keller.stimmung-d" }, { "not": { "flag": "k2.keller.stimmung-e" } }] },
+                "then": [
+                  { "type": "say", "text": "Stand der vorhin schon da?", "speaker": "regina-aurum-zimmerpartnerin" },
+                  { "type": "say", "text": "Nein." },
+                  { "type": "setFlag", "flag": "k2.keller.stimmung-e" }
+                ]
+              },
               { "type": "startCutscene", "cutscene": "zeit-s4w9" },
               { "type": "changeRoom", "room": "zimmer", "spawn": "von-korridor" }
             ],
@@ -617,7 +689,31 @@
       "y": 480,
       "facing": "right",
       "walkTo": { "x": 1050, "y": 800 },
-      "visibleIf": { "flag": "k2.r07.horcht" },
+      "visibleIf": { "all": [{ "flag": "k2.r07.horcht" }, { "not": { "flag": "k2.keller.stimmung-c" } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Ohne Lampe." }],
+        "talk": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1180,
+      "y": 480,
+      "facing": "front",
+      "walkTo": { "x": 1050, "y": 800 },
+      "visibleIf": { "all": [{ "flag": "k2.r07.horcht" }, { "flag": "k2.keller.stimmung-c" }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Der Hausmeister. Eben stand er anders." }],
+        "talk": [{ "type": "say", "text": "Lieber nicht." }]
+      }
+    },
+    {
+      "character": "domus-lignum-hausmeister",
+      "x": 1440,
+      "y": 900,
+      "facing": "right",
+      "walkTo": { "x": 1300, "y": 1000 },
+      "visibleIf": { "flag": "k2.keller.takt-c" },
       "verbs": {
         "look": [{ "type": "say", "text": "Der Hausmeister. Ohne Lampe." }],
         "talk": [{ "type": "say", "text": "Lieber nicht." }]

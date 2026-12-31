@@ -10,6 +10,7 @@ import { HALLS } from "./halls.ts";
 import { HITS } from "./hits.ts";
 import { JOURNEY } from "./journey.ts";
 import { CELLAR } from "./kellerlabor.ts";
+import { CELLAR_MOOD } from "./keller.ts";
 import { KETTLE } from "./kesselspiele.ts";
 import { WARD_SOUNDS } from "./krankenfluegel.ts";
 import { KEY_TABLE } from "./legetisch.ts";
@@ -35,7 +36,7 @@ import { WEEK2 } from "./woche2.ts";
 import type { Block, BlockSet } from "./types.ts";
 
 export type { Block, BlockKind } from "./types.ts";
-export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...SQUARE_AIR, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...WEEK2, ...STACKS, ...HALLWAY, ...STUDY, ...ACCIDENT, ...GREAT_HALL, ...SCALES, ...SULPHUR, ...HOURGLASS, ...GATE, ...KETTLE, ...BREWING, ...KEY_TABLE, ...FADING, ...WARD_SOUNDS, ...CELLAR, ...MUSIC };
+export const BLOCKS: Readonly<BlockSet> = { ...LOOPS, ...HITS, ...SHOW, ...ROOMS, ...FEAST, ...JOURNEY, ...CORRIDOR, ...EXAM, ...BOOK, ...SQUARE, ...SQUARE_AIR, ...ENDING, ...FLOORS, ...HALLS, ...LECTURE, ...WEEK2, ...STACKS, ...HALLWAY, ...STUDY, ...ACCIDENT, ...GREAT_HALL, ...SCALES, ...SULPHUR, ...HOURGLASS, ...GATE, ...KETTLE, ...BREWING, ...KEY_TABLE, ...FADING, ...WARD_SOUNDS, ...CELLAR, ...CELLAR_MOOD, ...MUSIC };
 /** Abtastrate aller Bausteine außer der Musik */
 export const RATE = 48000;
 const CREST = 7;

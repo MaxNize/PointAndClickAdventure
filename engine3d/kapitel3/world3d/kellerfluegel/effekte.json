@@ -9,12 +9,30 @@
     "saum-a": { "when": { "any": [{ "flag": "k3.r03.u2.kreuzung-2" }, { "flag": "k3.r03.u2.kreuzung-3" }] } },
     "saum-b": { "when": { "not": { "flag": "k3.r03.u2.kreuzung-3" } } },
     "mond": { "when": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } },
-    "fackel": { "when": { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }] } } }
+    "fackel": {
+      "when": { "not": { "any": [{ "flag": "zeit.s5ferien" }, { "flag": "zeit.s6w2" }, { "flag": "k3.keller.takt-a" }] } }
+    },
+    "klang-boden": {
+      "when": {
+        "not": {
+          "any": [
+            { "flag": "k2.keller.takt-b" },
+            { "flag": "k2.keller.takt-c" },
+            { "flag": "k2.keller.takt-e" },
+            { "flag": "k3.keller.takt-a" }
+          ]
+        }
+      }
+    }
   },
   "signals": {
     "k3-schwarz": {
       "when": { "flag": "k3.r03.schwarz" },
       "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 500, "offMs": 600 }]
+    },
+    "zugluft": {
+      "when": { "flag": "k3.keller.takt-a" },
+      "drives": [{ "do": "mood", "mood": "vorspann-schwarz", "ms": 250, "offMs": 120 }]
     }
   }
 }
