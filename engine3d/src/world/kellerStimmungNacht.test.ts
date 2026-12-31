@@ -85,3 +85,14 @@ test("FA-E-73: Im Dunkeln klingt nur der Wind, bis Stahl auf Stein schlägt, und
   assert.equal(light - first(STRIKE), SECOND_STROKE * 1000);
   assert.ok(first(LEATHER) - first(STRIKE) >= 1800, "Erst wenn die Flamme steht, knarzt das Leder");
 });
+
+test("FA-E-41: Zur Begegnung tritt die Wache aus dem dunklen Gang auf ihren Platz, die Ansicht bleibt dabei stehen", () => {
+  const ENTRY = "k3-r03-wache", { shots, plays = [], back } = world.scenes[ENTRY]!, walk = plays.find((p) => p.do === "figure" && p.who === GUARD), home = def.characters!.find((c) => c.character === GUARD && shows(c.visibleIf, [...NIGHT, "k3.r03.e2.laeuft"]))!;
+  assert.ok(walk?.do === "figure");
+  const [start] = walk.points, end = walk.points.at(-1)!, long = walk.points.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - walk.points[i]![0], p[1] - walk.points[i]![1]), 0);
+  assert.ok(start![1] < -1.5, "Sie beginnt hinter der Mündung");
+  assert.deepEqual([end[0] / 0.005, end[1] / 0.005], [home.x, home.y]);
+  const { steps } = game.content.cutscenes.get(ENTRY)! as { steps: Step[] };
+  assert.ok(steps.reduce((ms, s) => ms + (s.ms ?? 0), 0) >= (long / walk.speed!) * 1000, "Die Sequenz wartet, bis sie steht");
+  assert.deepEqual([shots.map((s) => s.path), back], [["k3-e2"], 0]);
+});
