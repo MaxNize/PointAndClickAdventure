@@ -47,8 +47,9 @@ export class FloorMirrorNode extends Node<"vec4"> {
   static get type() { return "FloorMirrorNode"; }
   /** 1, wenn das Spiegelbild zu diesem Bild gehört */
   readonly on = uniform(0);
-  readonly glowing = uniform(0);
-  readonly height = uniform(0);
+  readonly glowing = uniform(0); readonly height = uniform(0);
+  /** Schärfe des Spiegelbilds im Verhältnis zur Güte Hoch. Damit ist der Boden in jeder Güte gleich weit verwischt (floorSeen.ts). */
+  readonly fine = uniform(1);
   /** Fläche des Bodens, siehe `FloorArea` */
   readonly shape = texture(noShape()) as TextureNode;
   readonly place = uniform(new Vector4(0, 0, 1, 1));
@@ -57,8 +58,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
   /** Kehrwert der Projektion des gespiegelten Auges */
   readonly lens = uniform(new Matrix4());
   /** Bildpunkte im Verhältnis zum Hauptpass. `least`: Teile mit weniger fehlen im Spiegelbild, 0: keine */
-  scale = 0.5; least = 0;
-  warm = false;
+  scale = 0.5; least = 0; warm = false;
   readonly picture: TextureNode;
   readonly far: TextureNode;
   readonly motion: TextureNode;
@@ -149,7 +149,7 @@ export class FloorMirrorNode extends Node<"vec4"> {
     const auto = scene.matrixWorldAutoUpdate, inner = renderer as unknown as { _callDepth: number }, depth = inner._callDepth;
     let hidden: Object3D[] = [], unpose: (() => void) | undefined;
     try {
-      hidden = this.small.add(source.skip(), { scene, eye, height: target.height, least: this.warm ? 0 : this.least }).filter((o) => o.visible);
+      hidden = this.small.add(source.skip(), { scene, eye, height: target.height, least: this.least, all: this.warm }).filter((o) => o.visible);
       for (const o of hidden) o.visible = false;
       unpose = source.pose?.();
       scene.matrixWorldAutoUpdate = false;

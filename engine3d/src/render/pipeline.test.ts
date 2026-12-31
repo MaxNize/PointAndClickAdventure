@@ -200,7 +200,7 @@ test("FA-E-40: Das erste gesehene Bild nach ungesehenen beginnt ohne deren unsch
   assert.deepEqual([cutsAfter(), cutsAfter(true), cutsAfter(true), cutsAfter(), cutsAfter(false)], [0, 0, 0, 1, 1]);
 });
 
-test("FA-E-33: Mittel baut mit WebGPU `fsr` ein, mit WebGL2 `traa` in voller Auflösung, denn hochrechnen kann es nicht", async () => {
+test("FA-E-33: Niedrig baut mit WebGPU `fsr` ein, mit WebGL2 `traa` in voller Auflösung, denn hochrechnen kann es nicht", async () => {
   assert.deepEqual(fixture({ quality: QUALITY.niedrig }).filters, ["fsr"]);
   const renderer = { backend: { isWebGLBackend: true }, toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace, setOpaqueSort() {} } as unknown as WebGPURenderer;
   const { filters, tuned, pipeline } = fixture({ quality: QUALITY.niedrig, renderer });

@@ -42,7 +42,7 @@ function partOf(mesh: Mesh): Part {
 }
 
 /** `eye`: das Auge unter dem Boden, `height`: Bildpunkte seines Bildes */
-type View = { scene: Object3D; eye: PerspectiveCamera; height: number; least: number };
+type View = { scene: Object3D; eye: PerspectiveCamera; height: number; least: number; /** Alles zeichnen, für das Aufwärmen */ all?: boolean };
 
 export class SmallParts {
   private parts = new Map<Mesh, Part>();
@@ -52,8 +52,8 @@ export class SmallParts {
    * `skip` und dazu, was im Spiegelbild unter `least` Bildpunkten breit und hoch wäre. Ist `skip` eine andere Liste als beim vorigen Mal, sucht es die Netze
    * neu, sonst rechnet es nur ihre Größe. So hält es nie länger eines fest als der Aufrufer.
    */
-  add(skip: readonly Object3D[], { scene, eye, height, least }: View): readonly Object3D[] {
-    if (least <= 0) { this.forget(); return skip; }
+  add(skip: readonly Object3D[], { scene, eye, height, least, all }: View): readonly Object3D[] {
+    if (all || least <= 0) { this.forget(); return skip; }
     if (this.round !== skip) this.search(scene, skip);
     const { elements: v } = eye.matrixWorldInverse, zoom = Math.abs(eye.projectionMatrix.elements[5]!) * height, missing = [...skip];
     for (const part of this.parts.values()) {

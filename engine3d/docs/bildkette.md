@@ -10,9 +10,9 @@ Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe
 
 | Wert | Bedeutung |
 |---|---|
-| `preset` | `niedrig`, `hoch`, `ultra`. Eine Einzeländerung macht `eigene` daraus |
-| `output` | größte Ausgabe: `720p`, `900p`, `1080p` (Vorgabe bei WebGL2), `1440p` (Vorgabe). Mehr Bildpunkte, als das Fenster hat, gibt es nicht. `nativ` rechnet genau diese, ohne Obergrenze |
-| `upscale` | Innenauflösung je Achse: `performance` 0,5, `balanced` 0,57 (Vorgabe in Niedrig und Hoch), `quality` 0,67, `ultraQuality` 0,75, `native` 1,0 (Vorgabe in Ultra). Handwahl schaltet `adaptive` aus |
+| `preset` | `niedrig`, `mittel`, `hoch`, `ultra`. Mittel hat jeden Effekt von Hoch, sparsamer gerechnet, und zeichnet 1080p. Eine Einzeländerung macht `eigene` daraus |
+| `output` | größte Ausgabe: `720p`, `900p`, `1080p` (Vorgabe bei WebGL2), `1440p` (Vorgabe, in Mittel 1080p). Mehr Bildpunkte, als das Fenster hat, gibt es nicht. `nativ` rechnet genau diese, ohne Obergrenze |
+| `upscale` | Innenauflösung je Achse: `performance` 0,5, `balanced` 0,57 (Vorgabe in Niedrig, Mittel und Hoch), `quality` 0,67, `ultraQuality` 0,75, `native` 1,0 (Vorgabe in Ultra). Handwahl schaltet `adaptive` aus |
 | `fps` | Grenze: 30, 60 oder `unbegrenzt`. Gezeichnet wird jedes n-te Bild des Schirms, das der Grenze am nächsten kommt, damit alle Abstände gleich sind: 60 ergibt bei 120 Hz 60, bei 144 Hz 72, bei 75 Hz 75. `unbegrenzt` zeichnet jedes Bild des Schirms, mehr gibt der Browser nicht her. Der Kern bekommt immer die volle Zeit |
 | `indirect`, `godrays`, `ssr`, `floor`, `bloom` | Verdeckung (GTAO), Lichtbahnen, Spiegelung, [spiegelnder Boden](#spiegelnder-boden) und Leuchten, je mit Güte: `aus`, `mittel`, `hoch`, die ersten beiden auch `ultra`. In der Adresse heißt `0` aus und `1` die Güte der Stufe. Was eine Güte rechnet, steht in den Tabellen in `src/render/quality.ts`. Ein Wechsel ändert nur Werte, allein die Verdeckung baut dabei ein Programm neu |
 | `shadows` | `niedrig`, `hoch`. `niedrig` halbiert die Kantenlänge der Schattenkarten |
@@ -20,8 +20,8 @@ Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe
 | `surface` | Muster der Oberflächen: `hoch` wie gemalt, `mittel` liest sie eine [Verkleinerungsstufe](#anisotrope-filterung) früher, ganz nahe Flächen bleiben scharf (`coarseness` in `filter.ts`) |
 | `anisotropy` | anisotrope Filterung der Oberflächen: 1 (aus), 2, 4, 8 (Vorgabe in jeder Voreinstellung). Kosten der Stufen: noch nicht ohne Fremdlast gemessen |
 | `models` | [Fassung der Figuren](vertrag/figur.md#normale-und-feine-fassung): `hoch` lädt die normale, `ultra` die feine (Vorgabe in Ultra). Gilt ab dem nächsten Start, im laufenden Spiel wird keine Figur getauscht. Welche Datei lädt, entscheidet `src/app/modelFiles.ts` |
-| `motion` | [Bewegungsunschärfe](#bewegungsunschärfe) für Gegenstände und Figuren, an in Hoch und Ultra |
-| `adaptive` | Innenauflösung nach Last wechseln, noch ohne Wirkung. Nur in Niedrig an: In Hoch und Ultra kämen unter Last die Schlieren zurück |
+| `motion` | [Bewegungsunschärfe](#bewegungsunschärfe) für Gegenstände und Figuren, an ab Mittel |
+| `adaptive` | Innenauflösung nach Last wechseln, noch ohne Wirkung. Nur in Niedrig an: Ab Mittel kämen unter Last die Schlieren zurück |
 | `glass`, `sheen` | Glas bricht das Bild dahinter, Samt schimmert, siehe [Glas und Samt](licht-und-bild.md#glas-und-samt) |
 | `heat` | Hitzeflimmern, siehe [Effekte](effekte.md#hitzeflimmern) |
 | `contact` | Kontaktschatten des Hauptlichts, siehe [Kontaktschatten](#kontaktschatten) |
@@ -77,7 +77,7 @@ Das Spiel füllt jedes Fenster von 4:3 bis 21:9 (`NARROWEST`, `WIDEST` in `src/a
 |---|---|
 | Innenauflösung, Zahl der Proben, anisotrope Filterung | nur Werte, ab dem nächsten Bild |
 | Verdeckung, Kontaktschatten, Lichtbahnen, Leuchten, Tiefenschärfe, Spiegelung, spiegelnder Boden, Bewegungsunschärfe | neue Kette hinter demselben Hauptpass, kein Material wird übersetzt |
-| Mittel ↔ Hoch | der Hauptpass bekommt andere Ziele, alle Materialien werden im Hintergrund übersetzt (einmal je Sitzung, Sekunden) |
+| Niedrig ↔ jede andere Stufe | der Hauptpass bekommt andere Ziele, alle Materialien werden im Hintergrund übersetzt (einmal je Sitzung, Sekunden) |
 
 - **Nichts wird schwarz:** Die neue Kette zeichnet zwei Probebilder ins Leere, während die alte weiterläuft. Scheitert eins, bleibt die alte und die Konsole nennt `gfx.switch-failed`. Bei WebGL2 fallen dabei nur Ausnahmen auf, Shaderfehler stehen einzeln in der Konsole.
 - **Warten:** Solange `calm()` nein sagt (Fahrt, Zwischensequenz), wartet der Umbau.
@@ -116,7 +116,7 @@ Filter, Innenauflösung, Umrisse bewegter Figuren, gepunktete Kanten im Stand un
 
 ## Tiefenschärfe
 
-`src/render/dof.ts` hängt ab Hoch immer in der Kette. Bei `controls.blur` unter 0,01 zeichnet sie nichts und reicht ihr Eingangsbild durch, ohne neues Programm. Schwächeres `blur` macht zugleich den scharfen Bereich tiefer, deshalb springt beim Ein- und Ausblenden nichts. Die ersten zwei Bilder jeder Kette laufen mit `blur` 1, damit die Programme beim Laden entstehen und nicht beim ersten Gespräch.
+`src/render/dof.ts` hängt ab Mittel immer in der Kette. Bei `controls.blur` unter 0,01 zeichnet sie nichts und reicht ihr Eingangsbild durch, ohne neues Programm. Schwächeres `blur` macht zugleich den scharfen Bereich tiefer, deshalb springt beim Ein- und Ausblenden nichts. Die ersten zwei Bilder jeder Kette laufen mit `blur` 1, damit die Programme beim Laden entstehen und nicht beim ersten Gespräch.
 
 ## Bewegungsunschärfe
 
@@ -172,7 +172,7 @@ Wo ein Raum `floor` nennt ([Raum](vertrag/raum.md#polierter-boden)), zeichnet `s
 - **Nur auf der Fläche des Raums:** Auf einer Türfahrt liegt der Boden des Nachbarn auf gleicher Höhe daneben. `floorArea.ts` hält den Abstand zum Umriss als kleine Textur bereit. Je Bild gibt es nur einen Boden und eine Höhe.
 - **Verzug der Spiegelung je Figur:** Nennt eine Figur `mirrorDelay` ([Figur](vertrag/figur.md#angaben-world3dfigurenidjson)), steht sie im Spiegelbild in einer eigenen Haltung (`src/world/lagPose.ts`). Der Kopf zeigt, was er vor so vielen Sekunden tat, Hals, Brust und Lende einen Teil davon (`SHARE`). Ort, Becken, Beine und Hände samt Werkzeug sind immer die von jetzt, die Ellbogen gleichen aus: So reißt am Boden nichts auf, und in Ruhe deckt sich beides. `FloorSource.pose` tauscht dafür zwischen den beiden Augen nur die Textur mit den Gelenken, auch die des vorigen Bildes, sonst stimmte die Bewegung für den Kantenfilter nicht. Dasselbe Netz, dasselbe Programm, kein Aufruf mehr. Zwei Texturen je Skelett, bei 96 Gelenken je 6,3 KB.
 - **Weggelassen:** Durchsichtiges (`renderer.transparent`) und Kleinteile unter 7 cm Halbmesser, bei Lichtern an Figuren wie ihren Augen unter 4 cm (`src/app/floorMirror.ts`). In der Güte Mittel dazu Netze, die im Spiegelbild kleiner als 6 Bildpunkte wären (`floorSmall.ts`, `FLOOR.mittel.least`). Zurück kommen sie erst beim 1,3-Fachen, sonst sprängen sie. Figuren, Leuchtendes und Bewegtes bleiben. Ist der Boden nicht im Bild oder nennt der Raum kein `reflect`, zeichnet nichts.
-- **Nur der Ausschnitt, den der Boden zeigt:** `partOf` legt ein Rechteck um den Umriss, mit 64 Bildpunkten Rand für Weichzeichner und schiefe Fliesen. Wer dort weiter weg liest, vergrößert `MARGIN`.
+- **Nur der Ausschnitt, den der Boden zeigt:** `partOf` legt ein Rechteck um den Umriss, mit 64 Bildpunkten Rand für Weichzeichner und schiefe Fliesen. Wer dort weiter weg liest, vergrößert `MARGIN`. Die Unschärfe (`BLUR`) zählt in Bildpunkten der Güte Hoch, `fine` rechnet sie auf ein kleineres Bild um, sonst liefen Lichter in Mittel zu blassen Flecken aus.
 - **Strahlen (SSR) rechnen auch auf dem Boden:** Ihr Ergebnis gilt dort nicht, aber ihr Weichzeichner trägt es auf Flächen daneben. Spart man sie, ändern sich Schwellen und Sockelkanten.
 - **Freigabe:** Die Ziele teilen sich in three die Angaben mit dem Hauptpass und warten deshalb wie er auf `holdTargets.ts`.
 - **Wie stark** eine Stelle spiegelt, folgt aus dem Glanz in A der Normale und dem Blickwinkel (`floorShare`). Den Glanz der Lampen stellt `polish` für den ganzen Boden, denn das Material darf keinen weiteren Griff in eine Textur bekommen.

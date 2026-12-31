@@ -32,6 +32,7 @@ Taste `G` öffnet das Grafikmenü. Was du dort wählst, wirkt sofort und bleibt 
 | Voreinstellung | Für wen | Was sie ausmacht |
 |---|---|---|
 | Niedrig | schwächere Rechner | ohne Spiegelungen, Lichtbahnen und Tiefenschärfe |
+| Mittel | Laptops | alle Effekte, sparsamer gerechnet, in 1920 × 1080 |
 | Hoch | Vorgabe | alle Effekte. Das Bild wird kleiner gerechnet und dann scharf vergrößert |
 | Ultra | starke Grafikkarten | alle Effekte in voller Auflösung, feinere Figuren, auf 30 Bilder je Sekunde begrenzt |
 

@@ -44,7 +44,7 @@ Nennt `passages` in `world3d` den Zielraum, fährt keine Kamera (`src/world/pass
 
 - Name: `gespraech-<dialog>-<sprecher>`, Lio heißt `player` und braucht immer eine Ansicht, weil ihn die Auswahl zeigt.
 - Eine einzelne Antwort darf eine eigene Ansicht haben: `gespraech-<dialog>-knoten-<knoten>`. Sie gilt für alle Sätze des Knotens, die Auswahl zeigt wieder Lio. Beispiel: Vitas Kolben, der in ihrer gewöhnlichen Ansicht unten aus dem Bild ragt.
-- `target` liegt knapp unter dem Gesicht, etwa 20 cm zum Zuhörer hin. Dort liegt die Schärfe, `focus` (m) verschiebt sie. Unscharf wird es ab Stufe Hoch.
+- `target` liegt knapp unter dem Gesicht, etwa 20 cm zum Zuhörer hin. Dort liegt die Schärfe, `focus` (m) verschiebt sie. Unscharf wird es ab Stufe Mittel.
 - Die Kamera steht 0,7 bis 1 m hinter und gut 1 m neben dem Zuhörer, immer auf der Seite der Standardkamera.
 - Steht jemand mehr als 30 cm neben seinem Platz (nach dem Theaterstück), läuft eine Zwischensequenz oder fehlt die Ansicht, bleibt die Folgekamera.
 - `dialog.test.ts` findet neue Dialoge selbst und meldet fehlende Ansichten, Wände, Möbel, verdeckte Gesichter und Achsensprünge.

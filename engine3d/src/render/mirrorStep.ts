@@ -6,7 +6,7 @@ import type { ChainOptions } from "./chain.ts";
 import { FloorMirrorNode } from "./floorMirror.ts";
 import { FloorMotionNode } from "./floorMotion.ts";
 import { createMirror } from "./mirror.ts";
-import type { Quality } from "./quality.ts";
+import { FLOOR, type Quality } from "./quality.ts";
 
 /** Was die Kette sich merkt: Knoten zum Aufräumen und Werte, die mit der Stufe wechseln */
 type Keep = { own<T extends object>(node: T): T; tuners: ((q: Quality) => void)[] };
@@ -40,6 +40,6 @@ export function createMirrorStep({ scenePass, camera, quality, floor: ask, floor
   }
   if (!floor) return { over, velocity: plain, warm() {}, forget() {} };
   const motion = moves = own(new FloorMotionNode(scenePass, floor, floorShare()));
-  tuners.push((q) => { if (q.floor) { floor.scale = q.floor.scale; floor.least = q.floor.least; } });
+  tuners.push((q) => { if (q.floor) { floor.scale = q.floor.scale; floor.least = q.floor.least; floor.fine.value = q.floor.scale / FLOOR.hoch.scale; } });
   return { over, velocity: () => motion.getTextureNode(), warm(on) { floor.warm = motion.warm = on; }, forget: () => { motion.forget(); floor.calm.forget(); } };
 }

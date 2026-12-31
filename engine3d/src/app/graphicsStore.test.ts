@@ -83,6 +83,17 @@ test("FA-E-33: Die Ausgabe folgt der Stufe nur, solange sie nie gewählt wurde",
   assert.equal(applyChange({ values: other, picked: { output: false, fps: false } }, { bloom: "aus" }, WEBGPU).values.output, "720p", "Eine Einzeländerung lässt sie stehen");
 });
 
+test("FA-E-33: Mittel rechnet 1080p und Hoch 1440p, auch gespeichert, aus der Adresse und beim Wechsel im Menü. Eine gewählte Ausgabe bleibt", () => {
+  const storage = memory(), at = (search = "") => { const { preset, output } = createGraphicsStore({ storage, address: address(search) }).values; return `${preset} ${output}`; };
+  createGraphicsStore({ storage }).change({ preset: "mittel" });
+  assert.deepEqual(JSON.parse(storage.text!), { version: 4, preset: "mittel", base: "mittel" });
+  assert.deepEqual([at(), at("quality=hoch"), at("quality=mittel")], ["mittel 1080p", "hoch 1440p", "mittel 1080p"]);
+  createGraphicsStore({ storage }).change({ preset: "hoch" });
+  assert.deepEqual([at(), at("quality=mittel"), at("quality=mittel&gfx=output:1440p")], ["hoch 1440p", "mittel 1080p", "mittel 1440p"]);
+  createGraphicsStore({ storage }).change({ output: "900p" });
+  assert.deepEqual([at(), at("quality=mittel")], ["hoch 900p", "mittel 900p"]);
+});
+
 test("FA-E-33: Eine Ausgabe aus der Adresse bleibt beim Wechsel der Stufe, gilt aber nur für diese Sitzung. Eine gespeicherte geht der Stufe aus der Adresse vor", () => {
   const storage = memory(), store = createGraphicsStore({ storage, address: address("gfx=output:720p") });
   store.change({ preset: "ultra" });
@@ -100,5 +111,5 @@ test("FA-E-99: gfx=godrays:1 und gfx=indirect:0 gelten weiter: Güte der Stufe a
   assert.equal(at("gfx=godrays:0,indirect:0", ultra), "aus,aus");
   assert.equal(at("gfx=godrays:mittel,indirect:ultra"), "ultra,mittel");
   for (const bad of ["gfx=godrays:sparsam", "gfx=indirect:gtao", "gfx=ssr:normal", "gfx=models:fein"]) assert.throws(() => address(bad), /Diesen Wert gibt es nicht\. Es gibt: .*hoch/, bad);
-  assert.throws(() => address("quality=ausgewogen"), /Es gibt: niedrig, hoch, ultra/);
+  assert.throws(() => address("quality=ausgewogen"), /Es gibt: niedrig, mittel, hoch, ultra/);
 });

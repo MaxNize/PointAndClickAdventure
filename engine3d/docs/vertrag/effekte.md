@@ -54,7 +54,7 @@ Der Schnee fällt langsam in einem Kasten und nimmt jedes Licht des Raums mit se
 - **Wände und Dächer kennt er nicht.** Endet eine Fläche vor der Wand, fällt nichts hindurch. Drinnen und draußen sind zwei Einträge, ein Vordach lässt man zwischen zwei Flächen aus.
 - **Große Flächen** teilt man in mehrere Einträge mit gleichem `rate`, `top`, `bottom` und `wind`. 40 × 15 m bei 12 m Höhe und `rate` 4 wären 28.800 Flocken, also zwei Einträge. Nachbarn überlappen sich um **0,3 m (60 Einheiten)**: So weit blendet jede Fläche zum Rand hin aus, zusammen ergibt das an der Naht wieder volle Dichte. Ohne Überlappung bliebe dort ein Streifen ohne Schnee, mit mehr fiele er dichter. Zum Schalten bekommt jeder Eintrag seinen eigenen Antrieb `emit` im selben Signal.
 - `phase` und `burst` gibt es nicht. An und aus geht es mit `emit`, in 8 s werden es mehr oder weniger Flocken. Nach dem Laden steht der Zustand sofort.
-- **Stufen:** In Mittel sind es 40 % der Flocken, in Ultra 150 %.
+- **Stufen:** In Niedrig sind es 40 % der Flocken, in Ultra 150 %.
 - **„Bewegung verringern“:** In 2 s hören Pendeln und Böen auf, der gerade, langsame Fall bleibt. Angehalten sähen die Punkte wie ein Fehler aus.
 - Im Spiegelbild des Bodens fehlen die Flocken. Liegender Schnee ist ein [Material](material.md#schnee).
 
@@ -133,7 +133,7 @@ Verdecken Kulissen einander ganz, nennt `covers` sie der Reihe nach, die vorders
 - **Große Räume:** Die Nässekarte hat 2 cm je Bildpunkt, aber höchstens 512 je Seite. Über rund 10 m Kantenlänge wird sie gröber, und Abdrücke zerfallen: Bei 40 m sind es 8 cm, ein Abdruck ist 10 cm breit. Lass `prints` dort weg.
 - Das gebackene Licht bleibt gültig, denn `effekte.json` zählt nicht dazu.
 - **Übersprungen, geladen, neu betreten:** Der Boden steht sofort im Endzustand, ohne Abdrücke. Ein Übergang läuft nur vor den Augen des Spielers. Gefüllt wird die Karte in `src/features/wet`.
-- Unter Mittel oder mit abgeschaltetem „Spiegelnden Boden“ fehlt das Spiegelbild, und mit ihm Pfützen, Bahnen und Abdrücke. Zu sehen ist nur, wie der Boden im Ganzen Glanz verliert, wenn er trocknet.
+- In Niedrig oder mit abgeschaltetem „Spiegelnden Boden“ fehlt das Spiegelbild, und mit ihm Pfützen, Bahnen und Abdrücke. Zu sehen ist nur, wie der Boden im Ganzen Glanz verliert, wenn er trocknet.
 
 ## Regeln
 

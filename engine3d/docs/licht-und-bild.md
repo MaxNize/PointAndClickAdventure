@@ -187,7 +187,7 @@ Beide Stände in 1920 × 1080 nativ, gleiche Kamera, gleiche Zeit. `licht=alt` i
 
 ## Glas und Samt
 
-Beides steht im Grafikmenü, in Hoch und Ultra an, in Niedrig aus. Aus heißt: die Fassung davor, zum Vergleichen. Die Schalter liegen in `src/materials/switches.ts`. Der Schalter ist ein Wert im Shader, kein neues Programm.
+Beides steht im Grafikmenü, ab Mittel an, in Niedrig aus. Aus heißt: die Fassung davor, zum Vergleichen. Die Schalter liegen in `src/materials/switches.ts`. Der Schalter ist ein Wert im Shader, kein neues Programm.
 
 **Glas** (`glas`, `glas-alt`, `glas-rauch`, `wasser`) bricht das Bild dahinter (`src/materials/glass.ts`), ohne `transmission`:
 

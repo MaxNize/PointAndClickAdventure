@@ -6,7 +6,7 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 
 | Schalter in der Adresse | Werte |
 |---|---|
-| `quality` | Voreinstellung `niedrig`, `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst Hoch in 1440p mit FSR 0,57, bei WebGL2 Niedrig in 1080p |
+| `quality` | Voreinstellung `niedrig`, `mittel` (1080p), `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst Hoch in 1440p mit FSR 0,57, bei WebGL2 Niedrig in 1080p |
 | `gfx` | einzelne Einstellungen, z. B. `gfx=upscale:native,bloom:0,output:720p,fps:30`, siehe [Bildkette](bildkette.md#einstellungen). Vergleichsbilder immer mit `gfx=upscale:native` |
 | `backend` | `webgpu` (Vorgabe), `webgl` |
 | `szene` | Beginnt an einer Szene der Lösungswege, z. B. `?szene=korridor-abend`, nur im Entwicklungsserver ([Hilfen für Tester](handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |

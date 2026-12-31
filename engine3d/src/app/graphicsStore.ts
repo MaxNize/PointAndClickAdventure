@@ -10,8 +10,8 @@ export const GRAPHICS_STORE = "kabinett3d.grafik";
  * auch nie Gewähltes (`dropOldDefaults`). Alle werden gelesen, geschrieben wird 4.
  */
 const VERSION = 4;
-/** Bildgrenze der Stufen in Fassung 1 und 2. Nicht aus PRESETS lesen, dort darf sie sich ändern. */
-const OLD_FPS: Record<QualityName, GraphicsSettings["fps"]> = { niedrig: 60, hoch: 60, ultra: 30 };
+/** Bildgrenze der Stufen in Fassung 1 und 2 (`mittel` gab es unter diesem Namen noch nicht). Nicht aus PRESETS lesen, dort darf sie sich ändern. */
+const OLD_FPS: Record<QualityName, GraphicsSettings["fps"]> = { niedrig: 60, mittel: 60, hoch: 60, ultra: 30 };
 /** Bis Fassung 3 hießen diese Werte anders. */
 const OLD_NAMES: Record<string, Record<string, string>> = {
   preset: { mittel: "niedrig" }, base: { mittel: "niedrig" }, shadows: { mittel: "niedrig" }, models: { normal: "hoch", fein: "ultra" },

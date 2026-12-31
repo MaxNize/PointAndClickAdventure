@@ -4,7 +4,7 @@
 // Das Leuchten läuft nach der Kantenglättung und bezieht sich auf die Ausgabe.
 import type { Antialias } from "./antialias.ts";
 
-export type QualityName = "niedrig" | "hoch" | "ultra";
+export type QualityName = "niedrig" | "mittel" | "hoch" | "ultra";
 
 export type Quality = {
   name: QualityName;
@@ -58,6 +58,11 @@ export const QUALITY: Record<QualityName, Quality> = {
   niedrig: {
     name: "niedrig", renderScale: UPSCALE.balanced, normals: false, antialias: "fsr", sunShadow: SHADOWS.niedrig, shadowSpots: 0,
     ao: AO.aus, godrays: GODRAYS.aus, bloom: BLOOM.hoch, dof: false, ssr: SSR.aus, floor: FLOOR.aus, contact: false, motion: false, particles: 0.4,
+  },
+  // Hat jeden Effekt von Hoch, nur sparsamer. Nur Werte, deshalb baut der Wechsel zwischen beiden den Hauptpass nicht um.
+  mittel: {
+    name: "mittel", renderScale: UPSCALE.balanced, normals: true, antialias: "fsr", sunShadow: SHADOWS.hoch, shadowSpots: 1,
+    ao: AO.mittel, godrays: GODRAYS.mittel, bloom: BLOOM.mittel, dof: true, ssr: SSR.mittel, floor: FLOOR.mittel, contact: true, motion: true, particles: 1,
   },
   hoch: {
     name: "hoch", renderScale: UPSCALE.balanced, normals: true, antialias: "fsr", sunShadow: SHADOWS.hoch, shadowSpots: 1,

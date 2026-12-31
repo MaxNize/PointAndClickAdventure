@@ -26,9 +26,9 @@ const effects = {
   models: oneOf("hoch", "ultra"),
 };
 export const graphicsSchema = z.object({
-  preset: oneOf("niedrig", "hoch", "ultra", "eigene"),
+  preset: oneOf("niedrig", "mittel", "hoch", "ultra", "eigene"),
   /** Zuletzt gewählte Voreinstellung. Liefert bei „eigene“, was keinen Schalter hat: Teilchen, Normalen und Kantenfilter. */
-  base: oneOf("niedrig", "hoch", "ultra"),
+  base: oneOf("niedrig", "mittel", "hoch", "ultra"),
   output: keysOf(OUTPUTS),
   /** Grenze der Bildrate, siehe frameGate.ts */
   fps: z.union([z.literal(30), z.literal(60), z.literal("unbegrenzt")]),
@@ -45,6 +45,7 @@ export type GradedKey = (typeof GRADED)[number];
 
 const PRESETS: Record<QualityName, Pick<GraphicsSettings, EffectKey | "fps">> = {
   niedrig: { fps: 60, upscale: "balanced", surface: "hoch", indirect: "aus", shadows: "niedrig", ssr: "aus", floor: "aus", contact: false, glass: false, sheen: false, heat: false, motion: false, godrays: "aus", bloom: "hoch", dof: false, anisotropy: 8, models: "hoch" },
+  mittel: { fps: 60, upscale: "balanced", surface: "mittel", indirect: "mittel", shadows: "hoch", ssr: "mittel", floor: "mittel", contact: true, glass: true, sheen: true, heat: true, motion: true, godrays: "mittel", bloom: "mittel", dof: true, anisotropy: 8, models: "hoch" },
   hoch: { fps: 60, upscale: "balanced", surface: "hoch", indirect: "hoch", shadows: "hoch", ssr: "hoch", floor: "hoch", contact: true, glass: true, sheen: true, heat: true, motion: true, godrays: "hoch", bloom: "hoch", dof: true, anisotropy: 8, models: "hoch" },
   ultra: { fps: 30, upscale: "native", surface: "hoch", indirect: "ultra", shadows: "hoch", ssr: "hoch", floor: "hoch", contact: true, glass: true, sheen: true, heat: true, motion: true, godrays: "ultra", bloom: "hoch", dof: true, anisotropy: 8, models: "ultra" },
 };
@@ -57,11 +58,11 @@ const WEBGPU: Machine = { webgpu: true };
 export const startPreset = ({ webgpu }: Machine): QualityName => (webgpu ? "hoch" : "niedrig");
 
 /** Ausgabe einer Stufe, solange niemand eine gewählt hat */
-const OUTPUT_OF: Record<QualityName, OutputName> = { niedrig: "1440p", hoch: "1440p", ultra: "1440p" };
+const OUTPUT_OF: Record<QualityName, OutputName> = { niedrig: "1440p", mittel: "1080p", hoch: "1440p", ultra: "1440p" };
 /** Ohne WebGPU gibt es kein FSR, und 1440p wäre in jeder Stufe zu langsam. */
 export const startOutput = (name: QualityName, { webgpu }: Machine): OutputName => (webgpu ? OUTPUT_OF[name] : "1080p");
 
-/** Hoch rechnet 1440p mit 0,57, damit Zeit für Licht und Effekte bleibt, Ultra nativ. Beide ohne Anpassung: Weniger Innenauflösung brächte unter Last die Schlieren zurück. */
+/** Hoch rechnet 1440p mit 0,57, damit Zeit für Licht und Effekte bleibt, Mittel 1080p mit 0,57, Ultra nativ. Alle drei ohne Anpassung: Weniger Innenauflösung brächte unter Last die Schlieren zurück. */
 export const presetSettings = (name: QualityName, machine: Machine = WEBGPU): GraphicsSettings => ({ preset: name, base: name, output: startOutput(name, machine), adaptive: name === "niedrig", ...PRESETS[name] });
 
 /**

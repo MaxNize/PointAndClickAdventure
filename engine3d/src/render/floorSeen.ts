@@ -12,7 +12,7 @@ type V4 = Node<"vec4">;
 
 /** Bis hier wächst die Unschärfe mit dem Abstand, m */
 const FAR = 3;
-/** Unschärfe je Meter bei ganz mattem Boden, in Bildpunkten des Spiegelbilds */
+/** Unschärfe je Meter bei ganz mattem Boden, in Bildpunkten des Spiegelbilds der Güte Hoch */
 const BLUR = 7;
 /** So weit verzieht eine schiefe Fliese das Bild, je Meter Abstand */
 const RIPPLE = 0.035;
@@ -65,7 +65,7 @@ export const floorSeen = (floor: FloorMirrorNode, on: F, at: V3, normal: V3, g: 
     const reachAt = (uv: V2) => (getViewPosition(uv, floor.far.sample(uv).r, floor.lens) as unknown as V3).sub(from).length().min(FAR) as unknown as F;
     const lean = normal.sub(up.mul(normal.dot(up))).toVar();
     const uv = here.sub(lean.xy.mul(RIPPLE).mul(reachAt(here)).div(at.z.negate().max(1))).toVar() as unknown as V2;
-    const reach = reachAt(uv).toVar(), level = reach.mul(g.oneMinus()).mul(BLUR).add(1).log2().clamp(0, 5).toVar();
+    const reach = reachAt(uv).toVar(), level = reach.mul(g.oneMinus()).mul(BLUR).mul(floor.fine).add(1).log2().clamp(0, 5).toVar();
     const step = float(2).pow(level).mul(0.75).div(vec2(floor.picture.size(int(0) as never) as never)).mul(vec2(1 / STRETCH, STRETCH)) as V2;
     const read = (p: V2) => {
       const c = floor.picture.sample(p.add(floor.calm.shift)).level(level).toVar() as V4;
