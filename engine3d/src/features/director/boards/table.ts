@@ -2,6 +2,7 @@
 // seinem Raum und geht mit ihm.
 import { Group, MathUtils, Raycaster, Vector2, type Object3D } from "three/webgpu";
 import { shownBoard } from "@engine/core/board/plan.ts";
+import type { Laid } from "@engine/core/board/rules.ts";
 import { laidOf } from "@engine/core/state/boards.ts";
 import { evalCondition } from "@engine/core/state/conditions.ts";
 import type { Board } from "@engine/core/schema/index.ts";
@@ -70,8 +71,11 @@ function furnish({ ctx, room, def, look, root }: Deps) {
 export function createTable(deps: Deps) {
   const { ctx, desk, room, def, look, hands } = deps, { runtime } = ctx.host, { state } = runtime;
   const things = furnish(deps), { group, pieces, paint, glue } = things, ray = new Raycaster(), ndc = new Vector2();
+  /** Die Lage aus den Flags zu lesen, kostet. Solange `update` zeichnet, ändert sie niemand, dann genügt einmal je Bild */
+  let laid: Laid | undefined;
+  const read = () => laidOf(shownBoard(def, state), state.flags);
   const layout = createLayout(def, look, {
-    laid: () => laidOf(shownBoard(def, state), state.flags),
+    laid: () => laid ?? read(),
     place: (piece, place) => void runtime.dispatch({ type: "place", piece, place }),
     turn: (piece, by) => void runtime.dispatch({ type: "turnPiece", piece, by }),
   });
@@ -82,6 +86,16 @@ export function createTable(deps: Deps) {
   /** Liegt die Unterlage da? Am offenen Brett immer, auch wenn seine letzten Effekte die Bedingung schon ändern. */
   const lies = () => look.mat.when === undefined || flow.phase !== "idle" || evalCondition(look.mat.when, state);
   group.visible = lies();
+  const draw = (dt: number, hand: Hand) => {
+    const there = group.visible = lies();
+    // Ein Stück, das nicht zur Wahl steht (FA-E-74), fehlt samt Schatten.
+    const here = new Set(there && flow.out ? layout.ids : []);
+    motion.update(dt, hand, calmMotion());
+    const poses = flow.wrong && flow.glued !== undefined ? new Map([...motion.poses].map(([id, p]) => [id, { ...p }])) : motion.poses;
+    glue.update(flow.glued, flow.wrong, layout, poses);
+    for (const [id, o] of pieces) put(o, poses.get(id)!, here.has(id));
+    paint.update(dt, poses, layout.slots(), hand.held && layout.slotAt(hand.at), there ? (ride.near ? 1 : 0) : undefined, here);
+  };
   return {
     def, layout, flow,
     get near() { return ride.near; },
@@ -93,14 +107,8 @@ export function createTable(deps: Deps) {
     },
     update(dt: number, hand: Hand) {
       ride.update(dt); flow.update(dt);
-      const there = group.visible = lies();
-      // Ein Stück, das nicht zur Wahl steht (FA-E-74), fehlt samt Schatten.
-      const here = new Set(there && flow.out ? layout.ids : []);
-      motion.update(dt, hand, calmMotion());
-      const poses = flow.wrong && flow.glued !== undefined ? new Map([...motion.poses].map(([id, p]) => [id, { ...p }])) : motion.poses;
-      glue.update(flow.glued, flow.wrong, layout, poses);
-      for (const [id, o] of pieces) put(o, poses.get(id)!, here.has(id));
-      paint.update(dt, poses, layout.slots(), hand.held && layout.slotAt(hand.at), there ? (ride.near ? 1 : 0) : undefined, here);
+      laid = read();
+      try { draw(dt, hand); } finally { laid = undefined; }
     },
     /** Eine Fahrt durch die Tür übernimmt: Leim, Knöpfe und Kamera lassen gleich los, während der Fahrt läuft kein `update`. */
     reset() { flow.drop(); ride.forget(); },

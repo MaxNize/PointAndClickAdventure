@@ -122,6 +122,7 @@ rig.settle();                  // nach Raumwechsel oder Einblenden
 - Vierter Parameter `{ plant: true }`: Die Figur bewegt sich wirklich, aufgesetzte Füße bleiben in der Welt stehen. Der Betrachter lässt ihn weg, dort läuft sie auf der Stelle.
 - `lookAt` und `reach` drehen nur Oberkörper, Kopf und Arm. Den ganzen Körper bis 50° zum Ziel dreht das Spiel nur bei der Spielfigur. Gäste drehen nur den Kopf, ihre Grenze `look.yaw` muss deshalb bis zu einem Sprecher schräg neben ihnen reichen. Vita: 45°/20° in 0,7 s, ruhiger als Lio.
 - **Greifhand:** `"reach": "l"` in den Angaben, Vorgabe `r`. Danach richten sich Arm, Ellbogen, Reichweite und Handfläche (`anchor:griff-l`), und was sie nimmt, liegt in dieser Hand (`director/grab.ts`). Der Clip `reach` muss dieselbe Hand vorstrecken. Vita greift mit `l`, in `r` hält sie den Kolben.
+- **Rechenzeit:** `update` bestimmt die Weltlagen zu Beginn einmal, auch die der Eltern. Arme (`restPose.ts`) und Stoff (`springs.ts`, Kollisionskörper in `springBars.ts`) lesen danach `matrixWorld` und rechnen sie nicht je Punkt neu. Wer dazwischen ein Gelenk ändert, ruft an ihm `updateWorldMatrix(false, true)` auf. An den Gelenken gilt nur `quaternion`, `rotation` wird nicht nachgeführt. `figureFrame.test.ts` hält Haltung und Aufwand fest.
 - `rig.springs.wind` ist Luft in m/s. Im Spiel bleibt er null, weil sich die Figur wirklich bewegt.
 - Ortssprünge über 60 cm je Bild erkennt die Kette selbst und schleift nicht nach. Dort und nach `settle` findet sie ihre Lage neben den Kapseln sofort und ohne Schwung.
 
