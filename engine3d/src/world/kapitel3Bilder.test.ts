@@ -1,13 +1,14 @@
 // Bilder und Sätze in Kapitel 3, die zueinander passen: freier Blick auf Vita im Labor, Blick ins Becken, Haltung zum Satz. Ohne Browser.
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { Point } from "@engine/core/schema/index.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { PLAYER_SPEAKER, shotName, withPartner } from "../features/director/dialogShots.ts";
 import { loadGame } from "./loadGame.ts";
 import { METERS_PER_UNIT } from "./roomFrame.ts";
 
 const game = loadGame(GAMES.kapitel3);
-const metres = ({ x, y }: { x: number; y: number }) => [x * METERS_PER_UNIT, y * METERS_PER_UNIT] as const;
+const metres = ({ x, y }: { x: number; y: number }): Point => [x * METERS_PER_UNIT, y * METERS_PER_UNIT];
 
 test("FA-E-86: Im Labor steht Gutta neben Vita im Bild, nicht groß davor, solange sie spricht", () => {
   const gutta = game.content.rooms.get("kellerraum")!.def.characters!.find((c) => c.character.startsWith("cognitio"))!, vita = metres(gutta.walkTo), other = metres(gutta);
