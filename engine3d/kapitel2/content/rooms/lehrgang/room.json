@@ -118,7 +118,7 @@
                                                 "then": [
                                                   {
                                                     "type": "say",
-                                                    "text": "„Nächste Woche Gebetstag. Alle.“ Das letzte Wort ist unterstrichen."
+                                                    "text": "„Woche 16: Gebetstag. Alle.“ Das letzte Wort ist unterstrichen."
                                                   }
                                                 ],
                                                 "else": [
