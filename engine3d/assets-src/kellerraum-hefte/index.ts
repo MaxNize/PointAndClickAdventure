@@ -56,7 +56,8 @@ export default defineAsset({
     return kit.group(
       kit.pivot("papierecke", [0, 0, 0], kit.mesh(corner, "papier")),
       kit.part("hefte", kit.mesh(kit.merge(on(upper.paper), under(lower.paper)), "papier"), kit.mesh(kit.merge(hide(on(upper.back)), hide(under(lower.covers))), "leder"), kit.mesh(on(upper.ink), "tafel", { castShadow: false }), kit.mesh(kit.merge(on(upper.mud), under(lower.mud)), MUD),
-        kit.hotspot("hotspot-hefte", kit.place(kit.bevelBox(0.52, 0.24, 0.38, { bevel: 0 }), { at: [0, GROUND + 0.12, BACK] }))),
+        // Reicht über den Rand des Beckens: Der verdeckt die Hefte aus der nahen Ansicht, und sie wären nicht zu treffen.
+        kit.hotspot("hotspot-hefte", kit.place(kit.bevelBox(0.52, 0.92, 0.38, { bevel: 0 }), { at: [0, GROUND + 0.46, BACK] }))),
     );
   },
 });
