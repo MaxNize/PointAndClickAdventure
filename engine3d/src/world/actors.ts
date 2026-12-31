@@ -17,7 +17,7 @@ import type { SceneEvents } from "./context.ts"; import { createActorDissolves, 
 import { NIGHT_ON, setNightLook } from "../materials/night.ts";
 import { createKnown, type Known } from "./acquaintance.ts";
 import { createFigureLook, type Look } from "./figureLook.ts";
-import { createFigure } from "./figures.ts"; import { createFigureSnow, snowsOnFigures, snowyFigures } from "./figureSnow.ts";
+import { createFigure } from "./figures.ts"; import { createFigureShade } from "./figureShade.ts"; import { createFigureSnow, snowsOnFigures, snowyFigures } from "./figureSnow.ts";
 import { APART, clampTurn, createFollow, yawTo } from "./follow.ts";
 import { freeTree, holdGeometry } from "./freeRoom.ts";
 import { glintOf, soulOf, stageOf, type NightLook } from "./nightLook.ts";
@@ -53,13 +53,13 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     stage.prepare(model.root, "shared");
     model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.getWorldPosition(new Vector3()) });
     model.onPlant = (foot, at, yaw) => events.emit("footPlanted", { actor: key, foot, at, yaw });
-    return { id, model, who, known, snow: snowy.has(id) ? createFigureSnow(model.root, stage.library("shared")) : undefined, held: holdGeometry(model.root) };
+    return { id, model, who, known, snow: snowy.has(id) ? createFigureSnow(model.root, stage.library("shared")) : undefined, shade: createFigureShade(model.root, stage.library("shared")), held: holdGeometry(model.root) };
   }
 
   /** `at`: was sich durch die Welt bewegt, bei der Spielfigur der Träger ihrer Körper */
   function figureEntry(key: string, body: Body, room: RoomPlan | undefined, at: Object3D = body.model.root): Entry & { wear(body: Body): void } {
     const follow = createFollow();
-    let { id, model, known, snow } = body; // die Spielfigur tauscht sie in `wear`
+    let { id, model, known, snow, shade } = body; // die Spielfigur tauscht sie in `wear`
     root.add(at); if (room) at.visible = false; // Bis der ganze Raum steht (`refresh`): Dazwischen laufen Bilder, und sie stünde am Nullpunkt der Welt.
     let bodyTarget: Vector3 | undefined, lookTarget: Vector3 | undefined, moving = false, backwards = false, led = false, whole = false, facing = 0;
     const from = (v: Vector3) => yawTo(v.x - follow.position.x, v.z - follow.position.z);
@@ -79,12 +79,12 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       home: () => (room ? homeOf(room, id) : standing(stage.plan(state.room), state.player)),
       lookAt(v) { lookTarget = v?.clone(); }, get look() { return lookTarget; },
       turnTo(v, all = false) { bodyTarget = v?.clone(); lookTarget = v?.clone(); whole = all; },
-      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; }, get led() { return led; }, get snow() { return snow; },
+      reach: (v: Vector3) => model.reach?.(v), clipAt: (clip) => model.clipAt?.(clip), get backwards() { return model.backwards ?? false; }, get led() { return led; }, get snow() { return snow; }, get shade() { return shade; },
       sync: (snap: boolean) => model.sync?.(state, snap),
       wear(next: Body) {
         if (next.model === model) return;
         model.root.visible = false;
-        ({ id, model, known, snow } = next);
+        ({ id, model, known, snow, shade } = next);
         model.root.visible = true;
         model.sync?.(state, true);
         model.setActivity(actorActivity(state, key));
@@ -169,15 +169,15 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   const drop = ({ root, held, known, lag }: Pick<Entry, "root" | "held" | "known" | "lag">) => { if (known) looks.delete(known); lag?.dispose(); stage.seat("shared").forget(root); freeTree(root, held); };
   const leave: Actors["leave"] = (id) => { dissolving.leave(id); for (const e of entries.filter((x) => x.room === id)) { entries.splice(entries.indexOf(e), 1); drop(e); } };
   /** Ein Körper samt Schneeflächen, noch vor der Szene: Dort übersetzte ein anderer Raum ihn sonst halb fertig mit. */
-  const arriving = function* (who: string, from: ReadonlyMap<string, LoadedAsset>, snows: boolean): Generator<string, Body> {
+  const arriving = function* (who: string, from: ReadonlyMap<string, LoadedAsset>, snows: boolean, shaded: boolean): Generator<string, Body> {
     const body = bodyOf(`figur-${who}`, who, from), { snow, model: { root, lag }, held, known } = body;
-    if (snow) { yield* undoing(snow.lay(), () => drop({ root, lag, held, known })); if (snows) snow.prepare(true); }
+    if (snow) { yield* undoing(snow.lay(), () => drop({ root, lag, held, known })); if (snows) snow.prepare(true); } if (shaded) body.shade.prepare();
     return body;
   };
   const stand: Actors["entering"] = function* (id, from) {
-    const room = stage.plan(id), { items = [] } = room.def, snows = snowsOnFigures(room.world);
+    const room = stage.plan(id), { items = [] } = room.def, snows = snowsOnFigures(room.world), shaded = new Set(Object.values(room.world.shades).map((s) => s.actor));
     if (snows) for (const { snow } of bodies.values()) { snow?.prepare(false); yield "Schnee"; } // die Spielfigur, falls sie hierher kommt
-    for (const who of castOf(room.def)) { figureEntry(`figur-${who}`, yield* arriving(who, from, snows), room); yield `Figur ${who}`; } // ein Körper, auch bei mehreren Plätzen
+    if (shaded.has(PLAYER)) for (const { shade } of bodies.values()) { shade.prepare(); yield "Schatten"; } for (const who of castOf(room.def)) { figureEntry(`figur-${who}`, yield* arriving(who, from, snows, shaded.has(who)), room); yield `Figur ${who}`; } // ein Körper, auch bei mehreren Plätzen
     for (const p of items) { const e = createItemEntry(stage, room, p, { asset: from.get(p.item), name: runtime.content.items.get(p.item)?.def.name }); e.root.visible = false; root.add(e.root); entries.push(e); yield `Gegenstand ${p.item}`; }
     yield* dissolving.entering(id, entries, bodies.values()); dressAll(); reset(id); refresh();
   };

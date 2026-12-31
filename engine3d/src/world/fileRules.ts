@@ -1,8 +1,8 @@
 // Zwei Dateien eines Raums zählen nicht zu seinem gebackenen Licht (tools/licht/key.mjs): effekte.json und szenen.json. Hier steht,
-// was sie enthalten dürfen. Umgekehrt stehen Szenen und Zeitspiele nur in szenen.json und `covers` und `dissolves` nur in effekte.json.
+// was sie enthalten dürfen. Umgekehrt stehen Szenen und Zeitspiele nur in szenen.json und `covers`, `dissolves` und `shades` nur in effekte.json.
 import type { Issue } from "./issues.ts";
 
-const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid", "dissolve"], OWN = ["covers", "dissolves"], EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", ...OWN, "liquids", "signals", "emitters"];
+const EFFECTS = "effekte.json", EFFECT_DRIVES = ["mood", "change", "liquid", "dissolve"], OWN = ["covers", "dissolves", "shades"], EFFECT_KEYS = ["schemaVersion", "mood", "floor", "changes", ...OWN, "liquids", "signals", "emitters"];
 /** Emitter ohne eigenes Licht */
 const UNLIT = ["heat", "snow"];
 const SCENES = "szenen.json", SCENE_KEYS = ["scenes", "gives", "boards", "epilogs", "timings"], SCENE_DRIVES = ["light", "glow"], ALL_KEYS = ["schemaVersion", ...SCENE_KEYS, "signals"];

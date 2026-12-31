@@ -43,6 +43,7 @@
     "e2e:unterpfad": "node e2e/unterpfad.mjs",
     "e2e:ziele": "node e2e/targets.mjs",
     "e2e:effekte": "node e2e/effekte.mjs",
+    "e2e:schatten": "node e2e/schatten.mjs",
     "e2e:hitze": "node e2e/hitze.mjs",
     "e2e:wandel": "node e2e/wandel.mjs",
     "e2e:aufloesen": "node e2e/aufloesen.mjs",
