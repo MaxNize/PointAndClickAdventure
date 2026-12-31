@@ -18,6 +18,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 3, Woche 20", "Noten"], "at": [1.1, 1.9], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w4": {
@@ -25,6 +26,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 4", "Nachts"], "at": [1.1, 1.9], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w10": {
@@ -32,6 +34,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 10"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     }
   },

@@ -37,6 +37,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Am nächsten Morgen"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s3w17": {
@@ -44,6 +45,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 3, Woche 17", "Schnee"], "at": [1.1, 1.9], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w13": {
@@ -51,6 +53,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 13"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
     "r02-tinktur": {

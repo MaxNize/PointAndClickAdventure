@@ -36,8 +36,17 @@ export function deeper<T>(renderer: WebGPURenderer, run: () => T): T {
 
 /** `scenePass`: der Hauptpass (`pipeline.scenePass`), jedes Mal neu gefragt, weil er beim Umbau der Bildkette wechseln kann */
 export function warmPass(renderer: WebGPURenderer, scenePass: () => PassNode) {
-  const pass = () => scenePass() as Inner;
+  const pass = () => scenePass() as Inner, gl = (renderer.backend as { isWebGLBackend?: boolean }).isWebGLBackend ? renderer.getContext() as unknown as WebGL2RenderingContext : undefined;
+  const settle = gl && (async () => { gl.getError(); await new Promise(requestAnimationFrame); });
   return {
+    /**
+     * Nur in WebGL2: wartet, bis alles Gezeichnete fertig ist, und dann ein Bild. ANGLE (Chromium unter Windows) übersetzt vorab nur für
+     * ein einzelnes Ziel. Der Hauptpass schreibt in zwei, also übersetzt es beim ersten Zeichnen noch einmal, im Hauptfaden der Grafik.
+     * `compileAsync` und `KHR_parallel_shader_compile` merken davon nichts. `finish()` wartet in Chromium nicht, `getError()` schon.
+     */
+    ...(settle && { settle }),
+    /** Vor der Freigabe des Startraums: In WebGL2 wie `settle`, in WebGPU gibt es nichts abzuwarten. */
+    async calm() { await settle?.(); },
     /** Übersetzt im Hintergrund, was jetzt sichtbar ist. Später Ausgeblendetes gehört noch dazu. */
     compile: () => deeper(renderer, () => pass().compileAsync(renderer)),
     /** Zeichnet in das Ziel des Hauptpasses, samt Schatten. Das nächste Bild überschreibt es. */

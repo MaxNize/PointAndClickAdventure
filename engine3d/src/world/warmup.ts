@@ -3,7 +3,10 @@
 //
 // Eine Portion sind wenige Meshes. Erst übersetzt three ihre Farbe im Hintergrund (`compileAsync`), eines nach dem anderen, dann
 // zeichnet ein Bild, das niemand sieht, die Portion samt Schatten. Alle anderen Meshes liegen so lange auf keiner Ebene.
-import { Layers, type InstancedBufferGeometry, type Mesh, type Object3D } from "three/webgpu";
+//
+// In WebGL2 ist ein Programm damit noch nicht fertig (`settle`): Chromium übersetzt es unter Windows beim ersten Zeichnen ein zweites
+// Mal, und so lange steht alles. Dort zeichnet der Startraum schon hinter dem Ladebild, danach kommt je Bild höchstens ein neues Material.
+import { Layers, type InstancedBufferGeometry, type Material, type Mesh, type Object3D } from "three/webgpu";
 import type { Portions } from "./context.ts";
 import { timed } from "./steps.ts";
 import type { Stage } from "./stage.ts";
@@ -37,6 +40,8 @@ export type WarmupDeps = {
   /** Was die Pakete noch zu tun haben, sobald die Programme des Raums stehen, etwa seine Spiegelung aufnehmen */
   warmed?(room: string): readonly Portions[];
   portion?: number;
+  /** Nur in WebGL2: wartet, bis die Grafik alles Gezeichnete fertig hat, und dann ein Bild (warmPass.ts) */
+  settle?(): Promise<void>;
   /** So lange (ms) darf das Übersetzen ein Bild aufhalten */
   slice?(): number;
 };
@@ -81,18 +86,35 @@ export function countInstances(meshes: readonly Mesh[]) {
   for (const { geometry } of meshes) if ((geometry as InstancedBufferGeometry).instanceCount === Infinity) (geometry as InstancedBufferGeometry).instanceCount = 1;
 }
 
-export async function createWarmup({ stage, first, compile, draw, reveal, warmed = () => [], portion = PORTION, slice = () => 4 }: WarmupDeps, onProgress: (share: number) => void = () => {}): Promise<Warmup> {
-  const { scene } = stage, warm = new WeakSet<Mesh>();
+export async function createWarmup({ stage, first, compile, draw, reveal, warmed = () => [], portion = PORTION, settle, slice = () => 4 }: WarmupDeps, onProgress: (share: number) => void = () => {}): Promise<Warmup> {
+  const { scene } = stage, warm = new WeakSet<Mesh>(), drawn = new WeakSet<Material>();
   const coldIn = (room: string) => { const cold = [...meshesOf(stage.room(room).group), ...betweenRooms(stage)].filter((m) => !warm.has(m)); countInstances(cold); return cold; };
+  /** Nimmt aus `cold`, was in ein Bild darf. Übersetzt die Grafik erst beim Zeichnen, endet sie vor dem zweiten neuen Material. */
+  const take = (cold: Mesh[]): Mesh[] => {
+    let n = 0, fresh = 0;
+    for (; n < Math.min(portion, cold.length); n++) {
+      const added = [cold[n]!.material].flat().filter((m) => !drawn.has(m));
+      if (settle && fresh && added.length) break;
+      for (const m of added) drawn.add(m);
+      fresh += added.length;
+    }
+    return cold.splice(0, n);
+  };
+  /** Die Schatten der Raumlampen zeichnet three nur, wenn im Bild etwas steht, das sie beleuchten. Figuren haben eigene Lampen. */
+  const drawFirst = (part: readonly Mesh[]) => {
+    const lit = [...stage.rooms.values()].filter((r) => r.group.visible).flatMap((r) => meshesOf(r.group)).filter(isSeen).slice(0, 1);
+    try { only(scene, [...lit, ...part], draw); } catch (e) { console.error(`warmup.failed: Ausgeblendetes im Startraum kann beim ersten Auftritt stocken: ${String(e)}`); }
+  };
 
   // Vor dem Titelbild stört nichts, also alles auf einmal: Die Grafik übersetzt dann mehrere Programme nebeneinander.
   const all = coldIn(first);
   await only(scene, all, compile);
   for (const m of all) warm.add(m);
+  if (settle) for (const cold = [...all]; cold.length;) { drawFirst(take(cold)); await settle(); onProgress(1 - cold.length / all.length); }
   onProgress(1);
   for (const work of warmed(first)) while (work.next());
-  // Den Startraum zeichnet ohnehin gleich das erste Bild, aber nur, was dort zu sehen ist.
-  const unseen = all.splice(0).filter((m) => !isSeen(m));
+  // Den Startraum zeichnet ohnehin gleich das erste Bild, aber nur, was dort zu sehen ist. In WebGL2 ist schon alles gezeichnet.
+  const unseen = all.splice(0).filter((m) => !settle && !isSeen(m));
 
   /** Netz für Netz: Übergibt man three mehrere auf einmal, übersetzt es sie auch dann zu Ende, wenn inzwischen eine Fahrt beginnt. */
   const translate = async (room: string, part: readonly Mesh[], turn: () => Promise<void>) => {
@@ -111,9 +133,12 @@ export async function createWarmup({ stage, first, compile, draw, reveal, warmed
       for (const cold = coldIn(room); cold.length;) {
         const part = cold.splice(0, portion);
         await translate(room, part, turn);
-        await turn();
-        timed(`${room}: zeichnen`, () => only(scene, part, draw));
-        for (const m of part) warm.add(m);
+        while (part.length) {
+          await turn();
+          const now = take(part);
+          timed(`${room}: zeichnen`, () => only(scene, now, draw));
+          for (const m of now) warm.add(m);
+        }
       }
       // Danach eine Portion je Bild und nie während einer Fahrt
       for (const work of warmed(room)) do await turn(); while (timed(`${room}: Nacharbeit`, () => work.next()));
@@ -122,9 +147,7 @@ export async function createWarmup({ stage, first, compile, draw, reveal, warmed
     async finish(turn) {
       while (unseen.length) {
         await turn();
-        // Die Schatten der Raumlampen zeichnet three nur, wenn im Bild etwas steht, das sie beleuchten. Figuren haben eigene Lampen.
-        const lit = [...stage.rooms.values()].filter((r) => r.group.visible).flatMap((r) => meshesOf(r.group)).filter(isSeen).slice(0, 1), part = [...lit, ...unseen.splice(0, portion)];
-        try { only(scene, part, draw); } catch (e) { console.error(`warmup.failed: Ausgeblendetes im Startraum kann beim ersten Auftritt stocken: ${String(e)}`); }
+        drawFirst(unseen.splice(0, portion));
       }
     },
   };

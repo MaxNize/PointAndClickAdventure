@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s3w17",
   "steps": [
-    { "type": "say", "text": "Woche 17. Schnee." },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s3w4" },
     { "type": "clearFlag", "flag": "tag.abend" },
     { "type": "clearFlag", "flag": "zimmer.lampe-aus" },

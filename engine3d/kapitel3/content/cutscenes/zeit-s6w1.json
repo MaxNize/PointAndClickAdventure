@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s6w1",
   "steps": [
-    { "type": "say", "text": "Semester 6, Woche 1, nachts" },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s5w10" },
     { "type": "setFlag", "flag": "tag.abend" },
     { "type": "setFlag", "flag": "zeit.s6w1" }
