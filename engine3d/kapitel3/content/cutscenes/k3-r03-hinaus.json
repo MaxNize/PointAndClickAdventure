@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "k3-r03-hinaus",
+  "steps": [
+    { "type": "startCutscene", "cutscene": "k3-r03-draussen" },
+    { "type": "if", "cond": { "flag": "k3.w4.nacht" }, "then": [{ "type": "changeRoom", "room": "druckerei", "spawn": "start" }] }
+  ]
+}

@@ -155,3 +155,14 @@ for (const { n, room, spawn, start, right, flags } of DECISIONS) test(`FA-E-86: 
     assert.ok(has(`e${n}.fertig`), `zweiter Versuch: ${name}`);
   }
 });
+
+test("FA-E-86: Wer sich im Kellerflügel an die Wand drückt, geht vorher zu ihr hin, zwischen zwei Gänge", () => {
+  const { rt, run, errors } = night("kellerfluegel", "start", ["k3.r03.s2.frei"]), at: number[][] = [], looks: string[] = [];
+  rt.events.on("say", ({ text }) => { if (text.startsWith("Glatte Wand.")) { at.push([rt.state.player.x, rt.state.player.y]); looks.push(rt.state.player.facing); } });
+  run([exit("hotspot-muendung-links"), choose("nische"), choose("nische"), choose("nische")]);
+  assert.deepEqual([at.length, errors], [3, []]);
+  assert.deepEqual(looks, ["front", "front", "front"], "mit dem Rücken zur Wand");
+  // Die Gänge sind 1,3 m breit, die Rückwand liegt bei 0. Näher als 1,2 m kommt niemand heran.
+  const left = 300 + 130, right = 900 - 130;
+  for (const [x, y] of at) assert.ok(x! > left && x! < right && y! <= 260, `${x}/${y}`);
+});

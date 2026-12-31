@@ -25,8 +25,7 @@
   },
   "steps": [
     { "do": "interact", "target": "hotspot-karte", "verb": "use" },
-    { "do": "choose", "option": "splitter" },
-    { "do": "exit", "target": "hotspot-tor" }
+    { "do": "choose", "option": "splitter" }
   ],
   "expect": {
     "flags": ["k3.r03.splitter", "k3.r03.geloest"],
