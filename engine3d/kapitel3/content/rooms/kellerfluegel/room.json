@@ -85,7 +85,8 @@
         ]
       }
     },
-    "k3-schacht": { "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.umweg" }] } }
+    "k3-schacht": { "visibleIf": { "all": [{ "flag": "k3.w4.nacht" }, { "flag": "k3.r03.s2.umweg" }] } },
+    "k3-keller-mopp": { "visibleIf": { "flag": "zeit.s6w2" } }
   },
   "onEnter": [
     {
@@ -421,6 +422,25 @@
       "useItem": {
         "leuchtstein": [{ "type": "say", "text": "Kein Licht. Hinter der Tür steht einer." }],
         "splitter": [{ "type": "startCutscene", "cutscene": "k3-r03-splitter" }]
+      }
+    },
+    "hotspot-keller-mopp": {
+      "name": "Mopp",
+      "walkTo": { "x": 1480, "y": 860 },
+      "facing": "right",
+      "visibleIf": { "flag": "zeit.s6w2" },
+      "verbs": {
+        "look": [
+          {
+            "type": "if",
+            "cond": { "flag": "k3.keller.stimmung-b" },
+            "then": [{ "type": "say", "text": "Ich habe kurz geglaubt, er steht da." }],
+            "else": [
+              { "type": "say", "text": "Sein Mopp. Jemand hat oben aufgeräumt." },
+              { "type": "setFlag", "flag": "k3.keller.stimmung-b" }
+            ]
+          }
+        ]
       }
     }
   },
