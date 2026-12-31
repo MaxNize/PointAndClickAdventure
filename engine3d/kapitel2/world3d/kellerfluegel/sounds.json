@@ -1,6 +1,5 @@
 {
   "schemaVersion": 1,
-  "phases": { "klang-stimmung": { "rpm": 126, "upSec": 0, "downSec": 0 } },
   "signals": {
     "klang-steht": { "when": { "flag": "k2.r07.steht" }, "drives": [{ "do": "sound", "sound": "schritt-letzter" }] },
     "klang-kommt-1": {
@@ -177,23 +176,21 @@
       "caption": { "text": "murmel, murmel", "loud": 1 }
     },
     "stimmung-a": {
-      "sound": "stein-klopfen",
+      "sound": "keller-gang-zwei",
       "node": "hotspot:hotspot-treppe",
-      "gain": 0.12,
-      "phase": "klang-stimmung",
-      "at": [0.05, 0.4],
+      "gain": 1.4,
       "caption": { "text": "tapp, tapp", "loud": 1 }
     },
     "stimmung-a-2": {
-      "sound": "stein-klopfen",
+      "sound": "keller-gang-zwei-schluss",
       "node": "hotspot:hotspot-treppe",
-      "gain": 0.3,
+      "gain": 1.4,
       "caption": { "text": "tapp.", "loud": 1 }
     },
     "stimmung-b": {
-      "sound": "stein-klopfen",
+      "sound": "keller-nah",
       "node": "hotspot:hotspot-mondlicht",
-      "gain": 1,
+      "gain": 0.38,
       "caption": { "text": "knarz", "loud": 1 }
     }
   }
