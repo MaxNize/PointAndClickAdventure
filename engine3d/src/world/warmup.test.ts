@@ -118,6 +118,48 @@ test("FA-E-31: Wird der Raum mitten im Übersetzen aufgegeben, endet das Aufwär
   assert.equal(await ended, "Error: aufgegeben");
 });
 
+/** Startraum und `b` mit `n` Meshes. Was übersetzt, bleibt offen, bis der Test es beendet. */
+async function slowRoom(n: number, slice: () => number) {
+  const { stage } = setup({ a: 1, b: n }), open: PromiseWithResolvers<void>[] = [], log: string[] = [];
+  const compile = (mesh?: Mesh) => { if (!mesh) return Promise.resolve(); log.push("übersetzt"); const one = Promise.withResolvers<void>(); open.push(one); return one.promise; };
+  return { open, log, idle: () => new Promise((go) => setTimeout(go, 3)), ...(await createWarmup({ stage, first: "a", compile, draw() { log.push("gezeichnet"); }, slice, reveal: () => Promise.resolve() })) };
+}
+
+test("FA-E-31: Höchstens zwölf Netze übersetzen zugleich, gezeichnet wird erst, wenn alle fertig sind", async () => {
+  const { open, log, idle, heat } = await slowRoom(30, () => 1000), over = heat("b", () => Promise.resolve());
+  await idle();
+  assert.equal(open.length, 12);
+  for (let done = 0; done < 30; done++) { assert.ok(open.length - done <= 12, `${open.length - done} offen`); assert.ok(!log.includes("gezeichnet")); open[done]!.resolve(); await idle(); }
+  await over;
+  assert.deepEqual(log, [...Array<string>(30).fill("übersetzt"), ...Array<string>(3).fill("gezeichnet")]);
+});
+
+test("FA-E-31: Beginnt eine Fahrt, während zwölf Netze offen sind, kommt keines dazu, bis sie vorbei ist, und ein Abbruch wird bemerkt", async () => {
+  const { open, idle, heat } = await slowRoom(15, () => 1000), ride = Promise.withResolvers<void>();
+  let riding = false;
+  const over = heat("b", () => (riding ? ride.promise : Promise.resolve())).catch(String);
+  await idle();
+  riding = true;
+  open[0]!.resolve();
+  await idle();
+  assert.equal(open.length, 12, "die alte Scheibe läuft weiter");
+  ride.reject(new Error("aufgegeben"));
+  for (const one of open) one.resolve();
+  assert.deepEqual([await over, open.length], ["Error: aufgegeben", 12]);
+});
+
+test("FA-E-31: Scheitert eines von vier Netzen, wirft das Aufwärmen den ersten Fehler, auch wenn es längst beim nächsten ist", async () => {
+  for (const at of [0, 3]) {
+    const { open, log, idle, heat } = await slowRoom(4, () => 0), over = heat("b", idle as () => Promise<void>).catch(String);
+    while (open.length <= at) await idle();
+    open[at]!.reject(new Error("Programm kaputt"));
+    await idle(); await idle();
+    for (const one of open) one.resolve();
+    assert.equal(await over, "Error: Programm kaputt");
+    assert.ok(open.length <= at + 2 && !log.includes("gezeichnet"));
+  }
+});
+
 test("FA-E-31: Instanzen, die ihr Raum noch nie gezählt hat, zeichnet das Aufwärmen als eine statt als unendlich viele", async () => {
   const { stage } = setup({ a: 1, b: 1 }), grass = [Infinity, 40, 0].map((n) => Object.assign(new InstancedBufferGeometry(), { instanceCount: n })), drawn: number[][] = [];
   for (const g of grass) stage.room("b").group.add(new Mesh(g, new MeshBasicNodeMaterial()));
