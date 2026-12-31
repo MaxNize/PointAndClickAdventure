@@ -4,11 +4,13 @@ import test from "node:test";
 import { evalCondition, initialState } from "../../../src/engine/core/state/conditions.ts";
 import { GAMES } from "../../tools/lib/games.mjs";
 import { playWay } from "../../tools/lib/ways.mjs";
+import { SECOND_STROKE } from "../features/sound/blocks/keller.ts";
 import { createRoomDrives } from "./drives.ts";
 import { loadGame } from "./loadGame.ts";
 import { CALM_MS } from "./moodRamp.ts";
 
 const game = loadGame(GAMES.kapitel3), ROOM = "kellerfluegel", world = game.worlds.get(ROOM)!, { def } = game.content.rooms.get(ROOM)!;
+const STRIKE = "k3-stimmung-c", LEATHER = "k3-stimmung-c-2";
 const SCENE = "k3-keller-stimmung-c", MEETING = "k3-r03-e2", ONCE = "k3.keller.stimmung-c", GUARD = "zweite-wache-am-incendium";
 const NIGHT = ["k2.r07.geloest", ...[1, 2, 3].map((n) => `kapitel${n}.begonnen`), "zeit.s6w4", "tag.abend", "k3.w4.nacht", "k3.r03.begonnen", "k3.r03.s2.frei"];
 type Cond = Parameters<typeof evalCondition>[0];
@@ -74,9 +76,12 @@ test("FA-E-37: Die Ansicht schneidet erst, wenn es auch bei „Bewegung verringe
   assert.ok(typeof back === "number" && back >= 2, "ruhige Rückfahrt");
 });
 
-test("FA-E-73: Im Dunkeln klingt nur der Wind", () => {
+test("FA-E-73: Im Dunkeln klingt nur der Wind, bis Stahl auf Stein schlägt, und mit dem zweiten Schlag kommt das Licht", () => {
   const on = (flags: Set<string>) => { const drives = drivesAt(flags); return Object.keys(world.sounds).filter((k) => k !== "hall" && drives.isOn("sounds", k)); };
   const steps = timeline(SCENE, NIGHT).filter((s) => dark(s.flags));
   assert.ok(steps.length > 1);
-  for (const { flags } of steps) assert.deepEqual(on(flags), ["k3-weg-4-links"]);
+  for (const { flags } of steps) assert.deepEqual(on(flags), flags.has("k3.keller.takt-c") ? ["k3-weg-4-links", STRIKE] : ["k3-weg-4-links"]);
+  const all = timeline(SCENE, NIGHT), first = (key: string) => all.find((s) => on(s.flags).includes(key))!.at, light = all.find((s, i) => i > 0 && dark(all[i - 1]!.flags) && !dark(s.flags))!.at;
+  assert.equal(light - first(STRIKE), SECOND_STROKE * 1000);
+  assert.ok(first(LEATHER) - first(STRIKE) >= 1800, "Erst wenn die Flamme steht, knarzt das Leder");
 });
