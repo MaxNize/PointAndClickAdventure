@@ -1,22 +1,19 @@
 // Staub aller Auflösungen eines Raums (FA-E-91): je Körper ein Vorrat Flocken, je Eintrag weiche Wolken. Läuft die Front über einen Platz,
 // löst sich dort eine Flocke, und jede soundsovielte bringt eine Wolke mit. Ohne Eintrag im Raum gibt es hier nichts, und solange nichts
 // fällt, zeichnet niemand etwas. Den Stand rechnet world/dissolves.ts. Verhalten: docs/vertrag/aufloesung.md.
-import { Box3, Group, Matrix4, Raycaster, Vector3, type Light, type Object3D } from "three/webgpu";
-import { addAir } from "../../render/baked/air.ts";
+import { Box3, Group, Matrix4, Raycaster, Vector3, type Object3D } from "three/webgpu";
 import type { DustBody, DustSource } from "../../world/dissolves.ts";
 import { seedOf } from "../../world/motions.ts";
 import type { LightGroup, Stage, StageRoom } from "../../world/stage.ts";
-import { FLASH } from "../light/slots.ts";
 import { cloudsOf, createClouds, type Clouds } from "./crumbClouds.ts";
-import { longest, placeOf, scatter, shareOut, spreadOf, surfaceOf, type Spot, type Surface } from "./crumbField.ts";
+import { longest, placeOf, scatter, shareOut, spreadOf, surfaceOf, worn, type Spot, type Surface } from "./crumbField.ts";
 import { createCrumbs, type Crumbs } from "./crumbs.ts";
 import { createRandom } from "./emission.ts";
-import { createLightSample, sampleLights } from "./lightSample.ts";
+import { createLamps, type Lamps } from "./lamps.ts";
 import type { Shading } from "./shading.ts";
 
 type Falling = { body: DustBody; spots: readonly Spot[]; crumbs: Crumbs; /** Nächste Stelle, die die Front erreicht, und nächster freier Platz im Vorrat */ next: number; used: number; /** Jede soundsovielte bringt eine Wolke mit */ every: number; /** War der Körper zuletzt zu sehen? */ seen: boolean; /** Bis dahin ist etwas in der Luft oder am Boden */ until: number };
-type Lamps = { /** Lampen des Raums, raumlokal, oder die der Figuren in der Welt */ readonly world: boolean; all: readonly Light[]; ambient: readonly Light[]; /** Liste der Bühne, aus der sie stammen */ from: readonly Light[] | undefined };
-type Running = { source: DustSource; /** Platz, dessen Licht der Staub hat */ group: LightGroup; lights: Lamps; falling: Falling[]; clouds: Clouds | undefined; /** Boden unter einem Modell, bei Figuren der, auf dem sie stehen */ floor: number | undefined; leaps: number; /** Dort misst der Staub sein Licht (raumlokal) */ at: Vector3; random: () => number };
+type Running = { source: DustSource; /** Platz, dessen Licht der Staub hat */ group: LightGroup; lamps: Lamps; falling: Falling[]; clouds: Clouds | undefined; /** Boden unter einem Modell, bei Figuren der, auf dem sie stehen */ floor: number | undefined; leaps: number; /** Dort misst der Staub sein Licht (raumlokal) */ at: Vector3; random: () => number };
 export type RoomDust = { /** Wolken im Durchgang „glow“, raumlokal */ readonly root: Group; /** Gibt zurück, ob dort etwas zu zeichnen ist */ update(time: number): boolean; dispose(): void };
 type Options = { stage: Pick<Stage, "lights" | "prepare" | "seat">; room: Pick<StageRoom, "id" | "group" | "dissolves">; shading: Shading; /** Anteil der Teilchen je Stufe */ amount: number };
 
@@ -28,16 +25,6 @@ function floorUnder(root: Object3D, group: Group): number {
   const hit = box.isEmpty() ? undefined : ray.intersectObject(group, true).find(({ object }) => shown(object, group) && !belongs(object, root));
   return hit ? group.worldToLocal(hit.point).y : 0;
 }
-/** Diese Fassung eines Netzes hängt am Netz der Figur, das je nach Aussehen fehlt. */
-const worn = ({ mesh }: Spot, root: Object3D): boolean => { for (let o: Object3D | null = mesh; o && o !== root; o = o.parent) if (!o.visible) return false; return true; };
-
-const listOf = (group: string): Lamps => ({ world: group === "shared", all: [], ambient: [], from: undefined });
-/** Neu ausgewählt wird nur, wenn die Bühne eine andere Liste hat */
-function relist(lamps: Lamps, now: readonly Light[]): void {
-  if (now === lamps.from) return;
-  lamps.from = now; lamps.all = now.filter((l) => l.name !== FLASH);
-  lamps.ambient = lamps.all.filter((l) => "isAmbientLight" in l || "isHemisphereLight" in l);
-}
 
 /** Hat die Front die nächste Stelle schon erreicht? */
 const reached = ({ next, spots }: Falling, level: number): boolean => next < spots.length && spots[next]!.level <= level;
@@ -45,7 +32,7 @@ const reached = ({ next, spots }: Falling, level: number): boolean => next < spo
 export function createRoomDust({ stage, room, shading, amount }: Options): RoomDust | undefined {
   const sources = room.dissolves.dust;
   if (!sources.length) return undefined;
-  const root = new Group(), light = createLightSample(), air = createLightSample(), toRoom = new Matrix4(), at = new Vector3();
+  const root = new Group(), toRoom = new Matrix4(), at = new Vector3();
   room.group.updateWorldMatrix(true, true);
   const surfaces = sources.map((source) => [...source.bodies].map(surfaceOf)), most = (all: readonly Surface[]) => all.reduce((n, { area }) => Math.max(n, area), 0);
   const counts = shareOut(surfaces.map((all, i) => most(all) * sources[i]!.look.dust.perM2), amount);
@@ -59,7 +46,7 @@ export function createRoomDust({ stage, room, shading, amount }: Options): RoomD
     });
     const clouds = cloudy ? createClouds({ look, size: puffs.size, alive: puffs.alive, shading, random }) : undefined;
     if (clouds) root.add(clouds.mesh);
-    return { source, group, lights: listOf(group), falling, clouds, floor: def.actor === undefined && surfaces[i]!.length ? floorUnder(surfaces[i]![0]!.body.root, room.group) : undefined, leaps: NaN, at: new Vector3(), random };
+    return { source, group, lamps: createLamps(stage, room, group), falling, clouds, floor: def.actor === undefined && surfaces[i]!.length ? floorUnder(surfaces[i]![0]!.body.root, room.group) : undefined, leaps: NaN, at: new Vector3(), random };
   });
 
   /** Nach einem Sprung liegt nichts mehr da, und was die Front dabei überging, gibt keinen Staub. */
@@ -101,11 +88,8 @@ export function createRoomDust({ stage, room, shading, amount }: Options): RoomD
     if (alive) shine(r, time); else r.clouds?.rest(time);
   };
   let last: number | undefined;
-  const shine = ({ at: spot, falling, clouds, lights }: Running, time: number) => {
-    relist(lights, stage.lights(lights.world ? "shared" : room.id));
-    at.copy(spot); if (lights.world) at.applyMatrix4(room.group.matrixWorld);
-    sampleLights(lights.all, at, light); addAir(room.group, spot, light.ambient);
-    sampleLights(lights.ambient, at, air); addAir(room.group, spot, air.ambient);
+  const shine = ({ at: spot, falling, clouds, lamps }: Running, time: number) => {
+    const { light, air } = lamps.at(spot);
     for (const f of falling) f.crumbs.air.copy(air.ambient);
     clouds?.update(time, light);
   };

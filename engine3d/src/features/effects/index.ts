@@ -1,5 +1,5 @@
 // Partikel und Lichtblitze. Was es gibt, steht in world3d/<raum>/emitters.json, wie es aussieht, in den
-// Dateien der registry.ts. `?effects=0` schaltet alles aus, `?effects=steam,dust` zeigt nur diese (Messen, Prüfen). Der Staub beim Auflösen heißt dort `dissolve`.
+// Dateien der registry.ts. `?effects=0` schaltet alles aus, `?effects=steam,dust` zeigt nur diese (Messen, Prüfen). Der Staub beim Auflösen heißt dort `dissolve`, die Splitter der Tusche `shade`.
 import { calmMotion } from "../../app/motion.ts";
 import { heat } from "../../materials/switches.ts";
 import { usableScale } from "../../render/antialias.ts";
@@ -12,8 +12,9 @@ import { createGlowPass } from "./overlay.ts";
 import { createRoomDust, type RoomDust } from "./roomDust.ts";
 import { startRoomEffects, type RoomEffects } from "./roomEffects.ts";
 import { advance, createShading, pixelAt } from "./shading.ts";
+import { createRoomShards, type RoomShards } from "./shards.ts";
 
-const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view }) => {
+const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view, events, actor }) => {
   const only = new URLSearchParams(location.search).get("effects")?.split(",");
   if (only?.[0] === "0") return { dispose() {} };
   const { graphics } = settings, renderScale = () => UPSCALE[usableScale(renderer, graphics.values.upscale)];
@@ -22,20 +23,22 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
   const flickers = () => graphics.values.heat && !calmMotion();
   // Wie viele Teilchen es gibt, steckt in den Netzen. Mit der Voreinstellung wechselt es, dann entstehen sie neu.
   let built = graphics.values.base;
-  const rooms = new Map<StageRoom, RoomEffects>(), dusts = new Map<StageRoom, RoomDust>();
+  const rooms = new Map<StageRoom, RoomEffects>(), dusts = new Map<StageRoom, RoomDust>(), shards = new Map<StageRoom, RoomShards>();
   const build = (room: StageRoom) => {
     const made = startRoomEffects({ stage, room, shading, flashes, amount: QUALITY[built].particles, wanted: (e) => !only || only.includes(e), allowed: (e) => e !== "heat" || flickers() });
     rooms.set(room, made);
     pass.scene.add(made.root);
     const dust = !only || only.includes("dissolve") ? createRoomDust({ stage, room, shading, amount: QUALITY[built].particles }) : undefined;
     if (dust) { dusts.set(room, dust); made.root.add(dust.root); }
+    const ink = !only || only.includes("shade") ? createRoomShards({ stage, actor, room, shading, amount: QUALITY[built].particles }) : undefined;
+    if (ink) shards.set(room, ink);
     flashes.ensure();
   };
   const drop = (room: StageRoom) => {
     const made = rooms.get(room);
     made?.dispose(); made?.root.removeFromParent();
-    dusts.get(room)?.dispose();
-    rooms.delete(room); dusts.delete(room);
+    dusts.get(room)?.dispose(); shards.get(room)?.dispose();
+    rooms.delete(room); dusts.delete(room); shards.delete(room);
     flashes.drop(room.id);
   };
   const off = graphics.subscribe(() => {
@@ -43,6 +46,7 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
     built = graphics.values.base;
     for (const room of [...rooms.keys()]) { drop(room); build(room); }
   });
+  const leapt = events.on("caughtUp", () => { for (const s of shards.values()) s.clear(); });
   return {
     // Auch nach einem Fehler: Ein Blitz ohne Raum hielte jedes Bild an (flashes.ts, `ensure`).
     room: (room) => undoable((later) => { later(() => drop(room)); build(room); return {}; }),
@@ -55,6 +59,7 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
       let busy = false;
       for (const r of rooms.values()) busy = r.update(time) || busy;
       for (const d of dusts.values()) busy = d.update(time) || busy;
+      for (const s of shards.values()) s.update(time, calmMotion());
       heat.shown = [...rooms.values()].some((r) => r.heat);
       flashes.update();
       renderer.getDrawingBufferSize(pass.size).multiplyScalar(renderScale());
@@ -62,7 +67,7 @@ const effects: Feature = ({ stage, camera, renderer, pipeline, settings, view })
       pass.prepare(busy, view.exposure * view.light);
     },
     dispose() {
-      off();
+      off(); leapt();
       flashes.dispose();
       pass.dispose();
     },

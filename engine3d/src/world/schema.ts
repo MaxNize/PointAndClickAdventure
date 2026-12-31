@@ -6,7 +6,7 @@ import { condition } from "@engine/core/schema/condition.ts";
 import { id, point, positive } from "@engine/core/schema/common.ts";
 import { GLOW_COLORS, type GlowName } from "../materials/names.ts";
 import { annex, type Annex } from "./annexSchema.ts"; import { boardLook } from "./boardSchema.ts"; import { epilogLook } from "./epilogSchema.ts";
-import { dissolve, dissolveDrive } from "./dissolveSchema.ts"; import { emitter } from "./emitterSchema.ts";
+import { dissolve, dissolveDrive } from "./dissolveSchema.ts"; import { shade } from "./shadeSchema.ts"; import { emitter } from "./emitterSchema.ts";
 import { floorArea, floorFinish, ring, type FloorFinish } from "./floorSchema.ts";
 import { greyList } from "./greySchema.ts";
 import { light, look, type Look } from "./lightSchema.ts";
@@ -114,7 +114,7 @@ const camera = strict({
 const hotspotFields = { node: node("hotspot"), lookAt: anyNode.optional(), grip: node("anchor").optional(), closeup: id.optional() };
 
 /** Alle Abschnitte mit benannten Einträgen. Jedes Fragment darf jeden Abschnitt füllen, jeden Schlüssel aber nur einmal. */
-export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "dissolves", "covers", "liquids", "walkers", "scenes", "gives", "rests", "boards", "epilogs", "timings"] as const;
+export const SECTIONS = ["hotspots", "parts", "phases", "signals", "motions", "lights", "emitters", "cameras", "sounds", "actors", "changes", "dissolves", "shades", "covers", "liquids", "walkers", "scenes", "gives", "rests", "boards", "epilogs", "timings"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const entries = {
@@ -131,7 +131,7 @@ const entries = {
   sounds: z.record(id, sound).optional(),
   /** Figur aus room.json: welchen Clip sie in diesem Raum statt `idle` oder `talk` zeigt. Der erste mit erfülltem `when` gilt. */
   actors: z.record(id, strict({ clips: z.array(strict({ for: z.enum(["idle", "talk"]), clip: id, when: condition.optional() })).min(1) })).optional(),
-  changes: z.record(id, change).optional(), /** nur in effekte.json */ dissolves: z.record(id, dissolve).optional(),
+  changes: z.record(id, change).optional(), /** nur in effekte.json */ dissolves: z.record(id, dissolve).optional(), shades: z.record(id, shade).optional(),
   /** Kulissen, die einander ganz verdecken, vorderste zuerst (applyDrives.ts), nur in effekte.json */ covers: z.record(id, z.array(movable).min(2).refine((l) => new Set(l).size === l.length, "nennt einen Knoten zweimal")).optional(), liquids: z.record(id, liquid).optional(),
   walkers: z.record(id, walker).optional(), /** nur in szenen.json */ scenes: z.record(id, scene).optional(), gives: z.record(id, give).optional(), boards: z.record(id, boardLook).optional(), epilogs: z.record(id, epilogLook).optional(), timings: z.record(id, timingView).optional(), rests: z.record(id, rest).optional(),
 };
