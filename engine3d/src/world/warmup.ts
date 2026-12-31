@@ -1,8 +1,9 @@
 // Übersetzt die Programme der Räume, bevor man sie sieht: der Startraum vor dem Titelbild, jeder weitere in kleinen Portionen,
 // sobald er gebaut ist (roomHost.ts). Das Übersetzen dauert zehnmal so lang wie das Bauen.
 //
-// Eine Portion sind wenige Meshes. Erst übersetzt three ihre Farbe im Hintergrund (`compileAsync`), eines nach dem anderen, dann
-// zeichnet ein Bild, das niemand sieht, die Portion samt Schatten. Alle anderen Meshes liegen so lange auf keiner Ebene.
+// Eine Portion sind wenige Meshes. Erst übersetzt three ihre Farbe im Hintergrund (`compileAsync`), eines nach dem anderen. Es
+// bekommt dafür nur das eine Mesh, die übrige Szene fasst dabei niemand an. Dann zeichnet ein Bild, das niemand sieht, die
+// Portion samt Schatten. Nur dafür liegen alle anderen Meshes auf keiner Ebene.
 //
 // In WebGL2 ist ein Programm damit noch nicht fertig (`settle`): Chromium übersetzt es unter Windows beim ersten Zeichnen ein zweites
 // Mal, und so lange steht alles. Dort zeichnet der Startraum schon hinter dem Ladebild, danach kommt je Bild höchstens ein neues Material.
@@ -31,8 +32,8 @@ export type WarmupDeps = {
   stage: Stage;
   /** Raum, in dem es beginnt. Er wird vor dem Titelbild am Stück übersetzt */
   first: string;
-  /** Übersetzt im Hintergrund, was gerade sichtbar ist */
-  compile(): Promise<void>;
+  /** Übersetzt im Hintergrund, was gerade sichtbar ist, oder nur `mesh` */
+  compile(mesh?: Mesh): Promise<void>;
   /** Zeichnet, was gerade sichtbar ist, ohne dass es jemand sieht: für Schatten und Texturen */
   draw(): void;
   /** Zeichnet den ganzen Raum einmal durch die volle Bildkette, vor dem nächsten Bild */
@@ -54,24 +55,31 @@ const meshesOf = (root: Object3D) => {
 
 const isSeen = (mesh: Object3D) => { for (let o: Object3D | null = mesh; o; o = o.parent) if (!o.visible) return false; return true; };
 
+type Undo = (() => void)[];
+/** Zeigt ein Mesh auch, wenn es selbst oder etwas darüber ausgeblendet ist oder es hinter der Kamera steht. */
+function uncover(mesh: Mesh, undo: Undo) {
+  const { frustumCulled } = mesh;
+  mesh.frustumCulled = false;
+  undo.push(() => { mesh.frustumCulled = frustumCulled; });
+  for (let o: Object3D | null = mesh; o; o = o.parent) if (!o.visible) { const hidden = o; hidden.visible = true; undo.push(() => { hidden.visible = false; }); }
+}
+const cover = (mesh: Mesh, undo: Undo) => { const { layers } = mesh; mesh.layers = NOTHING; undo.push(() => { mesh.layers = layers; }); };
+const restore = (undo: Undo) => { for (const back of undo.reverse()) back(); };
+
+/** Zeigt für `run` ein Mesh ohne die Meshes darunter und lässt die übrige Szene in Ruhe. Danach ist alles wie vorher. */
+export function alone<T>(mesh: Mesh, run: () => T): T {
+  const undo: Undo = [];
+  for (const child of mesh.children) child.traverse((o) => { if ((o as Mesh).isMesh) cover(o as Mesh, undo); });
+  uncover(mesh, undo);
+  try { return run(); } finally { restore(undo); }
+}
+
 /** Zeigt für `run` nur `portion`, auch Ausgeblendetes und was hinter der Kamera steht. Danach ist alles wie vorher. */
 export function only<T>(scene: Object3D, portion: readonly Mesh[], run: () => T): T {
-  const undo: (() => void)[] = [], wanted = new Set<Object3D>(portion);
-  for (const mesh of meshesOf(scene)) {
-    if (wanted.has(mesh)) continue;
-    const { layers } = mesh;
-    mesh.layers = NOTHING;
-    undo.push(() => { mesh.layers = layers; });
-  }
-  for (const mesh of portion) {
-    const { frustumCulled } = mesh;
-    mesh.frustumCulled = false;
-    undo.push(() => { mesh.frustumCulled = frustumCulled; });
-    for (let o: Object3D | null = mesh; o && !o.visible; o = o.parent) { const hidden = o; hidden.visible = true; undo.push(() => { hidden.visible = false; }); }
-    // Auch über einem sichtbaren Teil kann noch ein ausgeblendetes liegen.
-    for (let o = mesh.parent; o; o = o.parent) if (!o.visible) { const hidden = o; hidden.visible = true; undo.push(() => { hidden.visible = false; }); }
-  }
-  try { return run(); } finally { for (const back of undo.reverse()) back(); }
+  const undo: Undo = [], wanted = new Set<Object3D>(portion);
+  for (const mesh of meshesOf(scene)) if (!wanted.has(mesh)) cover(mesh, undo);
+  for (const mesh of portion) uncover(mesh, undo);
+  try { return run(); } finally { restore(undo); }
 }
 
 /** Türen, Figuren und Gegenstände gehören zu keinem Raum, sie kommen mit dem ersten, der sie braucht. Hier gefragt und nicht gemerkt, sonst hielte das Aufwärmen jeden Raum fest, der später geht. */
@@ -123,13 +131,16 @@ export async function createWarmup({ stage, first, compile, draw, reveal, warmed
     try {
       for (const mesh of part) {
         if (performance.now() >= end) { await turn(); end = performance.now() + slice(); }
-        running.push(timed(`${room}: übersetzen`, () => only(scene, [mesh], compile)));
+        running.push(timed(`${room}: übersetzen`, () => alone(mesh, () => compile(mesh))));
       }
       await Promise.all(running);
     } finally { await Promise.allSettled(running); } // Bricht jemand ab, geht der Raum erst, wenn nichts mehr an ihm übersetzt.
   };
   return {
     async heat(room, turn) {
+      await turn();
+      // Für ein einzelnes Mesh rechnet three die Eltern nicht nach. Ob sie spiegeln, steckt aber im Programm.
+      scene.updateMatrixWorld();
       for (const cold = coldIn(room); cold.length;) {
         const part = cold.splice(0, portion);
         await translate(room, part, turn);

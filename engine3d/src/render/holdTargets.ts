@@ -6,6 +6,11 @@
 import type { PassNode } from "three/webgpu";
 
 type Hold = <T extends Pick<PassNode, "compileAsync" | "dispose">>(pass: T) => T;
+type Counted = (run: () => Promise<void>) => Promise<void>;
+/** Wie ein Pass in Obhut mitzählt */
+const counters = new WeakMap<object, Counted>();
+/** Führt `run` so aus, als übersetzte der Pass selbst: Steht er in Obhut, bleibt sein Ziel bis zum Ende. Für einzelne Netze (warmPass.ts) */
+export const whileHeld = (pass: object, run: () => Promise<void>): Promise<void> => (counters.get(pass) ?? ((free) => free()))(run);
 /** `later`: führt `free` aus, sobald kein Pass mehr übersetzt. Für andere Ziele mit den Formaten des Hauptpasses (floorMirror.ts). */
 export type TargetHolder = Hold & { later(free: () => void): void };
 
@@ -18,14 +23,16 @@ export function createTargetHolder(): TargetHolder {
   const waiting = new Set<() => void>();
   let running = 0;
   const later = (free: () => void) => { if (running) waiting.add(free); else free(); };
+  const counted: Counted = async (run) => {
+    running++;
+    try { await run(); } finally {
+      if (--running === 0) { for (const free of waiting) free(); waiting.clear(); }
+    }
+  };
   const hold: Hold = (pass) => {
     const compile = pass.compileAsync.bind(pass), dispose = pass.dispose.bind(pass);
-    pass.compileAsync = async (renderer) => {
-      running++;
-      try { await compile(renderer); } finally {
-        if (--running === 0) { for (const free of waiting) free(); waiting.clear(); }
-      }
-    };
+    counters.set(pass, counted);
+    pass.compileAsync = (renderer) => counted(() => compile(renderer));
     pass.dispose = () => { later(dispose); };
     return pass;
   };
