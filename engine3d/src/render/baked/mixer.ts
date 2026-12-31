@@ -2,7 +2,7 @@
 // Hauptpass liest nur das Ergebnis und kostet deshalb gleich viel, egal wie viele Schichten es gibt. Neu gemischt wird nur,
 // wenn sich ein Gewicht oder eine Farbe ändert. Heraus kommen Farbe und Hauptrichtung, wie shape.ts sie braucht, die Richtung in Weltachsen.
 // Gemischt wird mit einem Programm für alle Räume (mixProgram.ts) in die Ziele des Raumplatzes (seatLight.ts).
-import { Matrix4, type RenderTarget, type WebGPURenderer } from "three/webgpu";
+import { Matrix4, type DataArrayTexture, type RenderTarget, type WebGPURenderer } from "three/webgpu";
 import type { Rgb } from "../../world/palettes.ts";
 import { LIGHT_WIDTH, type LightFile } from "./lightFile.ts";
 import { layerPair, MAX_LAYERS, mixProgram, type MixJob } from "./mixProgram.ts";
@@ -16,6 +16,8 @@ export type Mixer = {
   tint(layer: string, by: Rgb): void;
   /** Zählt mit jedem geänderten Gewicht und jeder geänderten Farbe hoch */
   readonly version: number;
+  /** Bringt die Schichten vor dem ersten Mischen einzeln auf die Grafikkarte, zusammen hielten sie das Bild rund 100 ms an. Ohne das lädt `update` sie in einem Zug. */
+  uploading(): Generator<string, void>;
   /** Mischt, falls nötig. `true`: Es hat gemischt. Außerhalb eines Bildes aufrufen. */
   update(): boolean;
   /** Gibt die Schichten frei. Die Ziele gehören dem Platz und bleiben. */
@@ -31,8 +33,14 @@ function partsOf(file: LightFile, vertices: RenderTarget, map: RenderTarget): Pa
   return [single, { target: map, large: layerPair(file.mapData, size, size, base, false), largeCount: base, ...(smallCount && { small: layerPair(file.smallData, edge, edge, smallCount, true) }), smallCount }];
 }
 
+function uploadLayer(renderer: Pick<WebGPURenderer, "initTexture">, t: DataArrayTexture, layer: number): void {
+  t.addLayerUpdate(layer);
+  t.needsUpdate = true;
+  renderer.initTexture(t);
+}
+
 /** `seat`: schon auf diese Datei eingerichtet (`sit`). `toWorld`: Lage des Raums in der Welt */
-export function createMixer(renderer: Pick<WebGPURenderer, "getRenderTarget" | "setRenderTarget">, file: LightFile, seat: Pick<SeatLight, "vertices" | "map">, toWorld = new Matrix4()): Mixer {
+export function createMixer(renderer: Pick<WebGPURenderer, "getRenderTarget" | "setRenderTarget" | "initTexture">, file: LightFile, seat: Pick<SeatLight, "vertices" | "map">, toWorld = new Matrix4()): Mixer {
   if (file.layers.length > MAX_LAYERS) throw new Error(`bake.layers-full: „${file.room}“ hat ${file.layers.length} Schichten, es gibt Platz für ${MAX_LAYERS}`);
   const values = file.layers.map(() => 1), tints = file.layers.map((): Rgb => [1, 1, 1]), place = toWorld.clone(), parts = partsOf(file, seat.vertices, seat.map), textures = parts.flatMap(({ large = [], small = [] }) => [...large, ...small]);
   let dirty = true, uploaded = false, version = 0;
@@ -56,6 +64,9 @@ export function createMixer(renderer: Pick<WebGPURenderer, "getRenderTarget" | "
       if (tints[i]!.every((v, c) => v === by[c])) return;
       tints[i] = [...by];
       changed();
+    },
+    *uploading() {
+      if (!uploaded) for (const t of textures) for (let layer = 0; layer < t.image.depth; layer++) { uploadLayer(renderer, t, layer); yield "Licht: Schicht"; }
     },
     update() {
       if (!dirty) return false;

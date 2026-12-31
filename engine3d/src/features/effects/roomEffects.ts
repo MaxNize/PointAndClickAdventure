@@ -13,7 +13,9 @@ import { addAir } from "../../render/baked/air.ts";
 import { FLASH } from "../light/slots.ts";
 import greyPoints from "./greyPoints.json" with { type: "json" };
 import { createLightSample, sampleLights } from "./lightSample.ts";
-import { EFFECTS } from "./registry.ts";
+import { finish, undoing } from "../../world/steps.ts";
+import { preparing } from "./noise.ts";
+import { EFFECTS, TEXTURES } from "./registry.ts";
 import type { Shading } from "./shading.ts";
 import type { Effect } from "./types.ts";
 
@@ -46,17 +48,22 @@ type Options = {
 const isAmbient = (l: Light) => (l as { isAmbientLight?: boolean }).isAmbientLight === true || (l as { isHemisphereLight?: boolean }).isHemisphereLight === true;
 const release = (running: readonly Running[]) => { for (const { effect } of running) { effect.object.removeFromParent(); effect.dispose(); } };
 
+/** Der Effekt nimmt sich die Textur selbst, `lease` hält sie nur bis dahin. */
+const made = (build: () => Effect, lease: { release(): void } | undefined): Effect => { try { return build(); } finally { lease?.release(); } };
+
 /** Vor einer nahen Kamera macht ein Zeitspiel Dampf dünner. */
 const thinOf = ({ drives }: StageRoom, emitter: string) => drives.thin.get(emitter) ?? 1;
 
-/** Scheitert ein Effekt, sind auch die schon gebauten wieder weg. */
-export function startRoomEffects(options: Options): RoomEffects {
+/** Je Effekt ein Schritt. Scheitert einer oder bricht jemand ab, sind auch die schon gebauten wieder weg. */
+export function startingRoomEffects(options: Options): Generator<string, RoomEffects> {
   const running: Running[] = [];
-  try { return createRoomEffects(options, running); } catch (e) { release(running); throw e; }
+  return undoing(createRoomEffects(options, running), () => release(running));
 }
+/** Dasselbe in einem Zug */
+export const startRoomEffects = (options: Options): RoomEffects => finish(startingRoomEffects(options));
 
 /** `running`: leer. Wirft der Aufbau, steht darin, was schon gebaut ist. */
-function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allowed = () => true }: Options, running: Running[]): RoomEffects {
+function* createRoomEffects({ stage, room, shading, flashes, amount, wanted, allowed = () => true }: Options, running: Running[]): Generator<string, RoomEffects> {
   const root = new Group(), light = createLightSample(), turn = new Quaternion(), parent = new Quaternion();
   root.matrixAutoUpdate = false;
   room.group.updateWorldMatrix(true, true);
@@ -93,7 +100,8 @@ function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allo
     if (!wanted(emitter.effect)) continue;
     const factory = EFFECTS[emitter.effect];
     if (!factory) { console.error(`effects.unknown: Effekt „${emitter.effect}“ (${room.id}, ${name}) ist nicht gebaut. Es gibt: ${Object.keys(EFFECTS).join(", ")}`); continue; }
-    const effect = factory({ name, emitter, shading, amount, seed: seedOf(name), room: inside, below: below(emitter.node) }), ramp = effect.ramp ?? { up: 0, down: 0 };
+    const texture = TEXTURES[emitter.effect], lease = texture && (yield* preparing<{ dispose(): void }>(texture));
+    const effect = made(() => factory({ name, emitter, shading, amount, seed: seedOf(name), room: inside, below: below(emitter.node) }), lease), ramp = effect.ramp ?? { up: 0, down: 0 };
     const r: Running = {
       name, node: emitter.node, effectName: emitter.effect, effect, wheel: createFlywheel(60, ramp.up, ramp.down), origin: new Vector3(), direction: new Vector3(0, 1, 0), hits: [], turns: 0, epoch: 0,
       ...(emitter.phase === undefined ? {} : { phase: emitter.phase }), ...(emitter.burst ? { at: emitter.burst.at } : {}),
@@ -107,6 +115,7 @@ function createRoomEffects({ stage, room, shading, flashes, amount, wanted, allo
     }
     if (effect.layer === "scene") { room.group.add(effect.object); stage.prepare(effect.object, room.id); } else root.add(effect.object);
     if (effect.replacesGrey) room.node(`grau:${name}`)?.clear();
+    yield `Effekt ${name}`;
   }
 
   // Eine gemeinsame Lampe für alles, was `lamp` hat. Werte aus `lights.<name>` des ersten solchen Effekts, der dort steht.

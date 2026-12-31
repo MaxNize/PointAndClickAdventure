@@ -111,6 +111,7 @@ const light: Feature = ({ host, stage, scene, renderer, pipeline, events, baked,
       levels.update(0, true);
       later(palette.followPlaster(raw, () => stage.library(id).params("putz").tint.value));
       later(palette.follow(raw, version, () => { attached.paint(values); levels.paint(); bake?.dye(); }));
+      if (bake) yield* bake.mixer.uploading();
       bake?.mixer.update();
       // Alles andere nimmt die Messpunkte: Bewegtes und Graukästen je Netz.
       if (bake) { group.traverse((o) => { if ((o as Mesh).isMesh) probes.add(o, { rooms: [bake.room], direct: true }); }); bakedRooms.push(bake.room); later(() => void bakedRooms.splice(bakedRooms.indexOf(bake.room), 1)); later(openAir(bake.room)); }

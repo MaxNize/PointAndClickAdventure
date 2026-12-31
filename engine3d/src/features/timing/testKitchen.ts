@@ -7,7 +7,7 @@ import type { StageRoom } from "../../world/stage.ts";
 import { timingView, type TimingView } from "../../world/timingSchema.ts";
 import { createDesk } from "../director/desk.ts";
 import { fakeSource } from "./testTiming.ts";
-import { createTimingView, type ViewContext } from "./view.ts";
+import { createTimingView, creatingTimingView, type ViewContext } from "./view.ts";
 
 export const ROUND = { slotMs: 1000, slots: "x-", listen: 1, times: 2 };
 const still = { view: "nah", wide: 15, sec: 2, exposure: 0.5, look: "kettle", nodes: { skin: "pivot:suppe", streaks: "pivot:fett", foam: "part:haube", paddleMaterial: "kelle" } };
@@ -43,7 +43,9 @@ export function kitchen(specs = { takt: { foam: 4 }, ruf: { foam: 3 }, suppe: { 
   /** So viele Bilder im Menü: Die Spieluhr steht. */
   const pause = (frames = 60) => { for (let i = 0; i < frames; i++) { made?.update(); desk.update(0.05); } return desk.update(0.05); };
   const wait = (sec: number) => { for (let t = 0; t < sec; t += 0.05) step(); };
-  return { made, room, src, step, pause, wait, desk, drives, steered, marks: () => [...marks.names], pot, paddle, people, nodes, gone, refresh };
+  /** Noch einmal, in Schritten */
+  const again = () => creatingTimingView(ctx, desk, room, src);
+  return { again, made, room, src, step, pause, wait, desk, drives, steered, marks: () => [...marks.names], pot, paddle, people, nodes, gone, refresh };
 }
 
 const foamOf = (k: ReturnType<typeof kitchen>) => k.pot.getObjectByName("zeitspiel-schaum") as Mesh;
