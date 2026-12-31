@@ -1,7 +1,7 @@
 // Welche Räume bereitliegen: reine Rechnung ohne three. Geladen wird nach der Zahl der Wechsel vom Raum aus, in dem man ist,
-// also zuerst die Nachbarn, dann deren Nachbarn. Freigegeben wird erst über der Grenze, und nie, was man mit dem nächsten
+// also zuerst die Nachbarn, dann deren Nachbarn. In jedem Ring kommt vor, wohin offene Türen führen. Freigegeben wird erst über der Grenze, und nie, was man mit dem nächsten
 // Schritt erreicht. Den Ablauf dazu hat roomHost.ts.
-import type { Room } from "@engine/core/schema/index.ts";
+import type { Condition, Room } from "@engine/core/schema/index.ts";
 import type { Room3D } from "./schema.ts";
 
 /** `rooms` senkt für Tests die Zahl der Räume. Dann gehen auch Nachbarn. */
@@ -19,12 +19,24 @@ export function neighbours(rooms: Rooms, from: string): string[] {
   return [...new Set([...exits, ...Object.keys(at?.world.passages ?? {})])].filter((id) => id !== from && rooms.has(id));
 }
 
-/** Alle anderen Räume in Ringen: ein Wechsel entfernt, zwei, … Im letzten steht, was kein Weg verbindet. */
-export function rings(rooms: Rooms, from: string): string[][] {
-  const seen = new Set([from]), out: string[][] = [];
-  for (let edge = neighbours(rooms, from); edge.length; edge = [...new Set(edge.flatMap((id) => neighbours(rooms, id)))].filter((id) => !seen.has(id))) {
+/** Kommt man jetzt von einem Raum in den anderen? */
+export type Open = (from: string, to: string) => boolean;
+/** Eine Tür dorthin muss sichtbar sein und ihr `exit.if` gelten. Ohne Tür (`passages`) geht es immer. `holds`: wertet der Kern aus */
+export const openWays = (rooms: Rooms, holds: (condition: Condition | undefined) => boolean): Open => (from, to) => {
+  const at = rooms.get(from);
+  return at !== undefined && (at.world.passages[to] !== undefined || Object.values(at.def.hotspots ?? {}).some(({ exit, visibleIf }) => exit?.room === to && holds(visibleIf) && holds(exit.if)));
+};
+
+/** Alle anderen Räume in Ringen: ein Wechsel entfernt, zwei, … Im letzten steht, was kein Weg verbindet. In jedem Ring zuerst, wohin man durch offene Türen kommt. */
+export function rings(rooms: Rooms, from: string, open: Open = () => true): string[][] {
+  const seen = new Set([from]), reached = new Set([from]), out: string[][] = [];
+  for (let last = [from]; ;) {
+    const edge = [...new Set(last.flatMap((id) => neighbours(rooms, id)))].filter((id) => !seen.has(id));
+    if (!edge.length) break;
+    const ways = new Set(last.filter((id) => reached.has(id)).flatMap((id) => neighbours(rooms, id).filter((to) => open(id, to)))), free = edge.filter((id) => ways.has(id));
     for (const id of edge) seen.add(id);
-    out.push(edge);
+    for (const id of free) reached.add(id);
+    out.push((last = [...free, ...edge.filter((id) => !ways.has(id))]));
   }
   const rest = [...rooms.keys()].filter((id) => !seen.has(id));
   return rest.length ? [...out, rest] : out;

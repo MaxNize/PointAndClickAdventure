@@ -1,9 +1,14 @@
 // Übersetzen und Zeichnen im Hauptpass der Bildkette, ohne dass ein Bild erscheint (warmup.ts). Greift in Interna von three
 // 0.188 ein: Der Hauptpass läuft im Spiel eine Ebene tiefer (in `pipeline.render`), und three trennt danach seine Schlüssel.
-import { RendererUtils, type PassNode, type Scene, type WebGPURenderer } from "three/webgpu";
+import { RendererUtils, Vector2, type Camera, type Mesh, type PassNode, type Scene, type WebGPURenderer } from "three/webgpu";
+import { whileHeld } from "../render/holdTargets.ts";
 import { withoutShadowCache } from "../render/shadowCache.ts";
 
-type Inner = PassNode & { scene: Scene; _previousTextures: object; updateBefore(frame: { renderer: WebGPURenderer }): void };
+type Inner = PassNode & {
+  scene: Scene; camera: Camera; contextNode: object | null; _mrt: Parameters<WebGPURenderer["setMRT"]>[0];
+  _setupRenderTarget(r: WebGPURenderer): void; _getContextNode(r: WebGPURenderer): WebGPURenderer["contextNode"];
+  _previousTextures: object; updateBefore(frame: { renderer: WebGPURenderer }): void;
+};
 /** Die Typen kennen die Fassungen mit Szene nicht. */
 const { saveRendererAndSceneState: save, restoreRendererAndSceneState: restore } = RendererUtils as unknown as { saveRendererAndSceneState(r: object, s: Scene): object; restoreRendererAndSceneState(r: object, s: Scene, state: object): void };
 /** Womit three gerade zeichnet (Renderer.js, `_renderScene`) */
@@ -34,6 +39,30 @@ export function deeper<T>(renderer: WebGPURenderer, run: () => T): T {
   try { return run(); } finally { inner._callDepth--; }
 }
 
+const size = new Vector2();
+/**
+ * `PassNode.compileAsync` für ein einziges Netz: dasselbe Ziel, aber three geht nicht durch die ganze Szene. Lampen, Hintergrund
+ * und Schlüssel kommen weiter aus ihr. Matrizen rechnet es nur ab dem Netz abwärts, die der Eltern müssen also stimmen.
+ */
+async function compileMesh(pass: Inner, renderer: WebGPURenderer, mesh: Mesh): Promise<void> {
+  const target = renderer.getRenderTarget(), mrt = renderer.getMRT(), { contextNode } = renderer;
+  let running: Promise<unknown>;
+  try {
+    pass._setupRenderTarget(renderer);
+    renderer.getDrawingBufferSize(size);
+    pass.setSize(size.width, size.height);
+    renderer.setRenderTarget(pass.renderTarget);
+    renderer.setMRT(pass._mrt);
+    if (pass.contextNode !== null) renderer.contextNode = pass._getContextNode(renderer);
+    running = renderer.compileAsync(mesh, pass.camera, pass.scene);
+  } finally {
+    renderer.setRenderTarget(target);
+    renderer.setMRT(mrt);
+    renderer.contextNode = contextNode;
+  }
+  await running;
+}
+
 /** `scenePass`: der Hauptpass (`pipeline.scenePass`), jedes Mal neu gefragt, weil er beim Umbau der Bildkette wechseln kann */
 export function warmPass(renderer: WebGPURenderer, scenePass: () => PassNode) {
   const pass = () => scenePass() as Inner, gl = (renderer.backend as { isWebGLBackend?: boolean }).isWebGLBackend ? renderer.getContext() as unknown as WebGL2RenderingContext : undefined;
@@ -47,8 +76,8 @@ export function warmPass(renderer: WebGPURenderer, scenePass: () => PassNode) {
     ...(settle && { settle }),
     /** Vor der Freigabe des Startraums: In WebGL2 wie `settle`, in WebGPU gibt es nichts abzuwarten. */
     async calm() { await settle?.(); },
-    /** Übersetzt im Hintergrund, was jetzt sichtbar ist. Später Ausgeblendetes gehört noch dazu. */
-    compile: () => deeper(renderer, () => pass().compileAsync(renderer)),
+    /** Übersetzt im Hintergrund, was jetzt sichtbar ist, oder nur `mesh`. Später Ausgeblendetes gehört noch dazu. */
+    compile: (mesh?: Mesh) => deeper(renderer, () => { const p = pass(); return mesh ? whileHeld(p, () => compileMesh(p, renderer, mesh)) : p.compileAsync(renderer); }),
     /** Zeichnet in das Ziel des Hauptpasses, samt Schatten. Das nächste Bild überschreibt es. */
     draw() {
       const p = pass(), before = p._previousTextures, back = remember(renderer, p.scene);
