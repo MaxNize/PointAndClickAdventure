@@ -1418,11 +1418,11 @@
     {
       "character": "honor-plumbum-mitschueler",
       "x": 1344,
-      "y": 1380,
+      "y": 1300,
       "facing": "right",
       "walkTo": {
         "x": 1490,
-        "y": 1380
+        "y": 1300
       },
       "visibleIf": {
         "flag": "k1.s2.w20"
