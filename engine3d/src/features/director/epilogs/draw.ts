@@ -44,7 +44,7 @@ function frame(c: CanvasRenderingContext2D, look: EpilogLook) {
 }
 
 /** Alle Stücke auf einmal */
-const whole = (steps: Iterable<void>): void => { for (const _ of steps); };
+const whole = (steps: Iterable<void>): void => { Array.from(steps); };
 
 /** Bild ohne `light`. `own`: goldene Figuren mit eigener Farbe zeigen sie */
 export function* pictureSteps(c: CanvasRenderingContext2D, look: EpilogLook, want: Want, own: boolean): Generator<void> {
