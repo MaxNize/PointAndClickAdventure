@@ -37,6 +37,8 @@ Nachts gibt es nur eine Öllampe. `lampenstrahl` (mit Schatten) und `lampenschei
 
 ## Kameras
 
+Die Standardkamera folgt Vita nur zu 65 %. Folgte sie ganz, sähe man links neben der Wand den Himmel, sobald Vita in der Ecke steht. `krankenfluegel.test.ts` rechnet beide Seiten nach, auch für 21:9.
+
 | Ansicht | Wann |
 |---|---|
 | `r02-lauschen` | nahe Ansicht beim Zuhören, alle sechs Betten im Bild |

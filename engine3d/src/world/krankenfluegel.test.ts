@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { BED, ROD, VAULT, WINDOW } from "../../assets-src/krankenfluegel-huelle/measures.ts";
+import { BED, FRONT, ROD, ROOM, VAULT, WINDOW } from "../../assets-src/krankenfluegel-huelle/measures.ts";
+import { followed, standardView } from "./standardView.ts";
 
 type Cond = { flag?: string; not?: Cond; all?: Cond[]; any?: Cond[] };
 type Seated = { character: string; x: number; y: number; facing: string; rest?: string; visibleIf?: Cond };
@@ -64,5 +65,14 @@ test("FA-E-31 Beim Lauschen sind alle sechs Fußgitter mit ihren Nummern im Bild
   for (const x of BED.x) for (const s of [-1, 1]) {
     const p = sub([x + (s * BED.w) / 2, 0.55, BED.z + BED.l / 2], eye), deep = dot(p, ahead);
     assert.ok(Math.abs(dot(p, right)) < deep * half * (16 / 9) && Math.abs(dot(p, up)) < deep * half, `Bett bei ${x} m steht nicht ganz im Bild`);
+  }
+});
+
+test("FA-E-31 Steht Vita ganz links oder rechts, reicht die Seitenwand bis über den Bildrand hinaus, auch in 21:9", () => {
+  const view = standardView(base), xs = (room.walkable.outer as number[][]).map(([x]) => x!), half = Math.tan((view.fov * Math.PI) / 360);
+  for (const aspect of [16 / 9, 21 / 9]) for (const [x, wall] of [[Math.min(...xs), 0], [Math.max(...xs), ROOM.w]] as const) {
+    // Die Kamera schaut gerade nach hinten. Hier trifft ihr Bildrand die Wand, davor wäre neben der Wand der Himmel zu sehen
+    const { position: [eye, , z] } = followed(view, [x, 1000]), edge = z - Math.abs(eye - wall) / (half * aspect);
+    assert.ok(edge < FRONT - 0.1, `Vita bei ${x}: Bildrand trifft die Wand bei ${edge.toFixed(2)} m, sie endet bei ${FRONT} m`);
   }
 });
