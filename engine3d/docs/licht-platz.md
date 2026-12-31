@@ -30,7 +30,7 @@ Maße, Joche, Sonne und Mond stehen in `assets-src/platz-huelle/plan.ts`, alle a
 - **`putz` ist rötlich.** Unter blauem Licht wird er violett. Die kühlen Lampen am Platz gehen deshalb ins Türkis, erst zusammen mit dem Putz entsteht Silbergrau. Wer eine Lampe blauer stellt, bekommt das Violett zurück.
 - **Risse als Spalten** (`platz-stein/cracks.ts`): Das Netz ist genau an Kante, Rand, Fuß der Wand und Kern der Glut aufgeschnitten (`CUT`). Der Verlauf der großen Risse steht in `CRACKS` und passt zum Stein in der Ferne.
 - **Himmel hinter den Bögen:** Hinter den Flügeln läge im Durchblick der Stein. Eigene Himmelsflächen dicht hinter der Öffnung machen den Tag sichtbar. Mauer und Himmel lesen dieselben Maße (`platz-ring/opening.ts`).
-- **Unten geschlossene Mauer im Rücken der Klasse:** Hinter Gesichtern bleibt es dunkel, sonst sieht man beim Gebet den Atem nicht. Tageslicht zeigt dort nur die kleine Pforte am Ende des Tors.
+- **Unten geschlossene Mauer im Rücken der Klasse:** Hinter Gesichtern bleibt es dunkel, sonst sieht man beim Gebet den Atem nicht. Tageslicht zeigt dort nur die kleine Pforte am Ende des Tors. Von vorn gesehen sind die zugemauerten Bögen fast schwarz und das Bild wirkt leer. Beim Gebet blickt die Kamera deshalb schräg an der Reihe entlang und leicht nach oben, zu den Bögen mit Himmel. Hinter den Atemwolken bleibt Mauer (`platzGebet.test.ts`).
 
 ## Lampen
 
