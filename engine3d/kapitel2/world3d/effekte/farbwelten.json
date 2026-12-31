@@ -25,6 +25,18 @@
       "kante": ["#d2c48c", 0.62],
       "putz": ["#d4ffe6", 1.36]
     },
+    "citrinitas-nacht": {
+      "base": "albedo",
+      "sonne": ["#f6d588", 1.05],
+      "himmel": ["#e7b47e", 1],
+      "nacht": ["#aab6dc", 0.85],
+      "schatten": ["#464466", 1.2],
+      "dunst": ["#d4c684", 1],
+      "lampe": 0.5,
+      "glas": 0.5,
+      "kante": ["#d2c48c", 0.62],
+      "putz": ["#d4ffe6", 1.36]
+    },
     "citrinitas-winter": {
       "base": "albedo",
       "sonne": ["#b4c4dc", 0.4],
@@ -41,6 +53,7 @@
   "rules": [
     { "palette": "citrinitas", "when": { "flag": "kapitel2.begonnen" } },
     { "palette": "citrinitas-winter", "when": { "flag": "zeit.s3w17" } },
-    { "palette": "citrinitas-abend", "when": { "flag": "zeit.s4w6" } }
+    { "palette": "citrinitas-abend", "when": { "flag": "zeit.s4w6" } },
+    { "palette": "citrinitas-nacht", "when": { "flag": "zeit.s4w7" } }
   ]
 }

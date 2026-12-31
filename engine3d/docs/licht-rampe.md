@@ -7,14 +7,15 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Raum `rampe` aus Kapitel 3. 
 | Lampe | Aufgabe | Schicht |
 |---|---|---|
 | `fackel` | Hauptlicht mit Schatten, gebacken und in Echtzeit | `fackel` |
-| `fackelschein` | kleiner Schein an der Wand um die Flamme | – |
+| `fackelschein` | kleiner Schein an der Wand um die Flamme, ganz gebacken, der Echtzeitplatz gehört `steinschein` | `fackelschein` |
 | `raumschein`, `gang` | schwacher Rest, damit Karren und Seitengang lesbar bleiben | `schatten` |
 | `aussenluft` | Nachthimmel auf Fassade und Erdrampe | `aussenluft` |
 | `torschein` | warmes Licht hinter der Spielfigur, nur im Bild von draußen | – |
 | `stein-blendet` | Leuchtstein, der die Wache blendet, mit eigenem Schatten | – |
+| `steinschein` | kleiner Schein um den Leuchtstein in Vitas Hand, nur solange er blendet | – |
 | `saum-fackel`, `saum-kuehl`, `figurenschein` | nur auf Figuren: warme Kante links, kühle rechts, etwas Licht von vorn | – |
 
-`stein-blendet` hat keine Rolle: Leuchtfarben färbt keine Farbwelt mit. Alle anderen Lampen haben eine. Den Stein dazu hält Vita während der Begegnung in der Hand und hebt ihn, wenn er blendet (`gives` in `szenen.json`). Die Lampe hängt nicht an ihm, sie steht dort, wo ihre Hand dann ist.
+`stein-blendet` und `steinschein` haben keine Rolle: Leuchtfarben färbt keine Farbwelt mit. Alle anderen Lampen haben eine. Den Stein dazu hält Vita während der Begegnung in der Hand und hebt ihn, wenn er blendet (`gives` in `szenen.json`). `steinschein` hängt mit `carried` an ihm. `stein-blendet` nicht, die Lampe steht dort, wo ihre Hand dann ist.
 
 **Die Blendung ist kein Blitz.** Das Licht geht in 300 ms auf, steht ruhig und geht in 600 ms wieder aus. Es flackert nicht, aus Rücksicht auf lichtempfindliche Menschen. Die Lampe hat einen festen Ort, denn in dieser Szene steht die Spielfigur immer am selben Platz.
 
