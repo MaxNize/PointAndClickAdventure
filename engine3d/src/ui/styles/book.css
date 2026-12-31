@@ -6,7 +6,7 @@
 .game3d .recipe-book button { cursor: var(--cursor-take); }
 
 .game3d .recipe-book-button { --slot: max(46px, calc(var(--u) * 92)); --size: calc(var(--slot) + var(--u) * 16); z-index: 6; top: calc(var(--u) * 24); left: calc(var(--u) * 24); font-family: var(--serif); }
-.game3d:has(> .recipe-book-button) > .inventory { left: calc(var(--u) * 62 + max(46px, var(--u) * 92)); max-width: calc(54 * var(--vw)); }
+.game3d:has(> .recipe-book-button) > .inventory { left: calc(var(--u) * 62 + max(46px, var(--u) * 92)); max-width: calc(63 * var(--vw)); }
 .game3d .recipe-book-button > button { border: 0; border-radius: calc(var(--u) * 11); background: var(--grain), linear-gradient(170deg, #5b3522, #311b14); color: #d98f55; box-shadow: var(--brass-frame), var(--drop); cursor: var(--cursor-take); }
 .game3d .recipe-book-button > button:is(:hover, :focus-visible) { background: var(--grain), linear-gradient(170deg, #7d4a2e, #43261b); color: #f6b983; }
 .game3d .recipe-book-button > button:focus-visible { outline: max(2px, calc(var(--u) * 3)) solid #fff0c4; outline-offset: calc(var(--u) * 8); }
