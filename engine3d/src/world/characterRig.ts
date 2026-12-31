@@ -78,7 +78,8 @@ const bell = (t: number, [from, to]: readonly [number, number], length: number) 
 export function createCharacterRig(root: Object3D, clips: readonly AnimationClip[], spec: FigureSpec, { plant = false, calm }: RigOptions = {}): CharacterRig {
   const bones = new Map<string, Object3D>(), named = new Map<string, Object3D>(), mixer = new AnimationMixer(root), actions = new Map<string, AnimationAction>();
   root.traverse((o) => {
-    if ((o as { isBone?: boolean }).isBone) bones.set(o.name, o);
+    // three rechnet sonst bei jeder Drehung die Winkel (`rotation`) nach. An den Gelenken eines Rigs liest sie niemand, dort gilt nur `quaternion`
+    if ((o as { isBone?: boolean }).isBone) { bones.set(o.name, o); (o.quaternion as unknown as { _onChange(callback: () => void): void })._onChange(() => {}); }
     named.set((o.userData.name as string | undefined) ?? o.name, o);
     // Die Hüllkugel gilt für die Bindehaltung. Erhobene Arme und Sprünge fielen am Bildrand sonst weg.
     if ((o as SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
@@ -167,6 +168,7 @@ export function createCharacterRig(root: Object3D, clips: readonly AnimationClip
       for (const e of pose) { e.q.copy(e.b.quaternion); e.p.copy(e.b.position); }
       const steps = clips.find((c) => c.name === current)?.userData.steps as { t: number; foot: "l" | "r" }[] | undefined;
       if (steps && action && rig.onStep && dt > 0) for (const s of steps) if (t0 <= action.time ? s.t >= t0 && s.t < action.time : s.t >= t0 || s.t < action.time) rig.onStep(s.foot);
+      root.updateWorldMatrix(true, false); // auch die Eltern: Danach verlassen sich Arme und Stoff auf fertige Weltlagen
       root.updateMatrixWorld(true);
       if (!seating.lower()) feet?.update(dt, { stretch: stretch(), weight: sum > 0 ? (weights.get("walk") ?? 0) / sum : 0, walking: current === "walk", turnLeft });
 

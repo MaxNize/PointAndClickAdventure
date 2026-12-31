@@ -4,7 +4,7 @@
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3, type AnimationClip, type Object3D } from "three";
 import { setWorldQuaternion, solveTwoBone } from "./ik.ts";
 import { createGesture } from "./restGesture.ts";
-import { measureForRest } from "./restMeasure.ts";
+import { byBone, measureForRest } from "./restMeasure.ts";
 
 export type Rest = {
   /** Oberkante des Sitzes über dem Boden */ height: number; /** Tiefe des Sitzes, Vorgabe 0,29 */ depth?: number;
@@ -66,7 +66,7 @@ export function createRestPose(root: Object3D, bone: (name: string) => Object3D,
   const facingRoot = new Quaternion(), origin = new Vector3(), world = (v: Vector3) => v.applyQuaternion(facingRoot).add(origin), turned = (q: Quaternion) => q.premultiply(facingRoot);
   const local = (v: Vector3) => v.sub(origin).applyQuaternion(facingRoot.clone().invert());
   const frame = () => { root.getWorldQuaternion(facingRoot); root.getWorldPosition(origin); };
-  const probe = new Vector3();
+  const toRoot = new Matrix4(), toBone = new Matrix4(), ones = new Vector3(1, 1, 1);
 
   /** Höhe der Schenkelgelenke und Lage des Knies: Der Schenkel liegt vom Gesäß bis zur Vorderkante auf, die Sohle steht */
   const sit = ({ height, depth = 0.29, clear = Infinity, turn = 0 }: Rest) => {
@@ -112,8 +112,17 @@ export function createRestPose(root: Object3D, bone: (name: string) => Object3D,
     curl(arm, 38);
     put(arm, wrist, facing(side, cheek.clone().sub(wrist).add(v3(0, 0.08, -0.055)), v3(-k, 0.1, 0.1)), elbow.clone().sub(shoulder.clone().lerp(wrist, 0.5)));
   };
-  /** So weit liegt der tiefste Punkt von Hand und Ärmel über der Platte */
-  const gap = ({ side }: Arm, { height, edge }: Desk) => { let low = Infinity; for (const { bone: name, at } of m.arm[side]) { const p = local(bone(name).localToWorld(probe.copy(at))); if (p.z > edge - 0.004) low = Math.min(low, p.y); } return low === Infinity ? 0 : low - height - 0.0015; };
+  const skins = { l: byBone(m.arm.l, bone), r: byBone(m.arm.r, bone) };
+  /** So weit liegt der tiefste Punkt von Hand und Ärmel über der Platte. Nur nach `put`: Das hat die Weltlagen des Arms schon gerechnet, je Gelenk genügt eine Matrix */
+  const gap = ({ side }: Arm, { height, edge }: Desk) => {
+    let low = Infinity;
+    toRoot.compose(origin, facingRoot, ones).invert();
+    for (const { bone: b, points } of skins[side]) {
+      const e = toBone.multiplyMatrices(toRoot, b.matrixWorld).elements;
+      for (const { x, y, z } of points) if (e[2]! * x + e[6]! * y + e[10]! * z + e[14]! > edge - 0.004) low = Math.min(low, e[1]! * x + e[5]! * y + e[9]! * z + e[13]!);
+    }
+    return low === Infinity ? 0 : low - height - 0.0015;
+  };
   const onDesk = (arm: Arm, desk: Desk, { out, in: inside, turn = 40, roll = 0, curl: bent = 10 }: Exclude<HandPlace, string>, key: string) => {
     const { side } = arm, k = sideOf(side), hand = facing(side, v3(-k * Math.sin(turn * RAD), 0, Math.cos(turn * RAD)), v3(-k * Math.sin(roll * RAD), -Math.cos(roll * RAD), 0)), from = local(arm.chain.upper.getWorldPosition(new Vector3())), shoulder = from.y - desk.height;
     // Je näher die Schulter über der Platte, desto weiter gehen die Ellbogen hinaus statt hinab, sonst hebt die Kante den Unterarm an
