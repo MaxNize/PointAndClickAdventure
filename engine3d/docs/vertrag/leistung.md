@@ -11,7 +11,7 @@
 | Neue Grafikprogramme beim Raumwechsel | 0, sonst ruckelt es | `npm run e2e` |
 | Dreiecke je Asset | Richtwert `budget.triangles` | Hinweis `asset.heavy` |
 | Dreiecke je Figur | feste Grenze nach `role` | Fehler `figure.triangles` |
-| Dreiecke im Blickfeld, samt Figuren der Stufe `normal` | höchstens 2,0 Mio., ab 1,5 Mio. ein Hinweis | Fehler `room3d.triangles`, `npm run check -- szenengrenze` |
+| Dreiecke im Blickfeld, samt Figuren der Stufe `hoch` | höchstens 2,0 Mio., ab 1,5 Mio. ein Hinweis | Fehler `room3d.triangles`, `npm run check -- szenengrenze` |
 | Gebackenes Licht je Raum | Richtwert 10 MB | Hinweis `light.large` |
 
 `npm run bench` ist kein Teil von `npm run check`. Es braucht einen ruhigen Rechner mit Grafikkarte. Läuft nebenbei etwas anderes, sind die Zahlen wertlos.

@@ -31,14 +31,16 @@ Taste `G` öffnet das Grafikmenü. Was du dort wählst, wirkt sofort und bleibt 
 
 | Voreinstellung | Für wen | Was sie ausmacht |
 |---|---|---|
-| Niedrig | schwächere Rechner | ohne Spiegelungen, Lichtbahnen und Tiefenschärfe |
-| Mittel | Laptops | alle Effekte, sparsamer gerechnet, in 1920 × 1080 |
-| Hoch | Vorgabe | alle Effekte. Das Bild wird kleiner gerechnet und dann scharf vergrößert |
+| Niedrig | schwächere Rechner, Vorgabe ohne WebGPU | ohne Spiegelungen, Lichtbahnen und Tiefenschärfe |
+| Mittel | Laptops, Vorgabe ohne eigene Grafikkarte | alle Effekte, sparsamer gerechnet, in 1920 × 1080 |
+| Hoch | Vorgabe mit eigener Grafikkarte | alle Effekte. Das Bild wird kleiner gerechnet und dann scharf vergrößert |
 | Ultra | starke Grafikkarten | alle Effekte in voller Auflösung, feinere Figuren, auf 30 Bilder je Sekunde begrenzt |
+
+Beim ersten Start wählt das Spiel die Stufe nach der Grafik des Rechners. Hast du selbst eine gewählt, gilt deine.
 
 Das Vergrößern heißt **FSR**, im Menü „FSR 3.1 Upscaling“. Bei „Balanced“ rechnet die Karte nur 57 Prozent der Breite und Höhe, das spart viel Zeit. Unser Ziel in Hoch: stabile 30 Bilder je Sekunde bei einer Ausgabe von 2560 × 1440 auf unserem Referenz-Laptop.
 
-Das Spiel nutzt **WebGPU**, den neuen Weg des Browsers zur Grafikkarte. Fehlt er, startet es mit dem älteren WebGL2, dann in Niedrig. Mehr: [Leistung](vertrag/leistung.md), [Bildkette](bildkette.md).
+Das Spiel nutzt **WebGPU**, den neuen Weg des Browsers zur Grafikkarte. Fehlt er, startet es mit dem älteren WebGL2, dann in Niedrig. Mehr: [Grafikstufen](grafikstufen.md), [Leistung](vertrag/leistung.md), [Bildkette](bildkette.md).
 
 ## 10. Inhalte selbst bauen
 

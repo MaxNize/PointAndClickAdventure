@@ -4,40 +4,9 @@
 
 Verdeckung → Kontaktschatten → Spiegelung → Lichtbahnen → Tiefenschärfe (alles in Innenauflösung) → Kantenglättung auf Ausgabegröße → Bewegungsunschärfe → Leuchten → Vignette → Effekte → Bildstimmung → Saum und Nahansicht.
 
-## Einstellungen
+Was sich davon einstellen lässt, steht in [Grafikstufen](grafikstufen.md).
 
-`ctx.settings.graphics` hält sie, `change({ … })` ändert sie und speichert unter `kabinett3d.grafik`. Was in der Adresse steht (`quality=`, `gfx=`), geht vor und wird nicht gespeichert. Werte und Regeln stehen in `src/app/graphics.ts`.
-
-| Wert | Bedeutung |
-|---|---|
-| `preset` | `niedrig`, `mittel`, `hoch`, `ultra`. Mittel hat jeden Effekt von Hoch, sparsamer gerechnet, und zeichnet 1080p. Eine Einzeländerung macht `eigene` daraus |
-| `output` | größte Ausgabe: `720p`, `900p`, `1080p` (Vorgabe bei WebGL2), `1440p` (Vorgabe, in Mittel 1080p). Mehr Bildpunkte, als das Fenster hat, gibt es nicht. `nativ` rechnet genau diese, ohne Obergrenze |
-| `upscale` | Innenauflösung je Achse: `performance` 0,5, `balanced` 0,57 (Vorgabe in Niedrig, Mittel und Hoch), `quality` 0,67, `ultraQuality` 0,75, `native` 1,0 (Vorgabe in Ultra). Handwahl schaltet `adaptive` aus |
-| `fps` | Grenze: 30, 60 oder `unbegrenzt`. Gezeichnet wird jedes n-te Bild des Schirms, das der Grenze am nächsten kommt, damit alle Abstände gleich sind: 60 ergibt bei 120 Hz 60, bei 144 Hz 72, bei 75 Hz 75. `unbegrenzt` zeichnet jedes Bild des Schirms, mehr gibt der Browser nicht her. Der Kern bekommt immer die volle Zeit |
-| `indirect`, `godrays`, `ssr`, `floor`, `bloom` | Verdeckung (GTAO), Lichtbahnen, Spiegelung, [spiegelnder Boden](#spiegelnder-boden) und Leuchten, je mit Güte: `aus`, `mittel`, `hoch`, die ersten beiden auch `ultra`. In der Adresse heißt `0` aus und `1` die Güte der Stufe. Was eine Güte rechnet, steht in den Tabellen in `src/render/quality.ts`. Ein Wechsel ändert nur Werte, allein die Verdeckung baut dabei ein Programm neu |
-| `shadows` | `niedrig`, `hoch`. `niedrig` halbiert die Kantenlänge der Schattenkarten |
-| `dof` | Tiefenschärfe in Nahaufnahmen |
-| `surface` | Muster der Oberflächen: `hoch` wie gemalt, `mittel` liest sie eine [Verkleinerungsstufe](#anisotrope-filterung) früher, ganz nahe Flächen bleiben scharf (`coarseness` in `filter.ts`) |
-| `anisotropy` | anisotrope Filterung der Oberflächen: 1 (aus), 2, 4, 8 (Vorgabe in jeder Voreinstellung). Kosten der Stufen: noch nicht ohne Fremdlast gemessen |
-| `models` | [Fassung der Figuren](vertrag/figur.md#normale-und-feine-fassung): `hoch` lädt die normale, `ultra` die feine (Vorgabe in Ultra). Gilt ab dem nächsten Start, im laufenden Spiel wird keine Figur getauscht. Welche Datei lädt, entscheidet `src/app/modelFiles.ts` |
-| `motion` | [Bewegungsunschärfe](#bewegungsunschärfe) für Gegenstände und Figuren, an ab Mittel |
-| `adaptive` | Innenauflösung nach Last wechseln, noch ohne Wirkung. Nur in Niedrig an: Ab Mittel kämen unter Last die Schlieren zurück |
-| `glass`, `sheen` | Glas bricht das Bild dahinter, Samt schimmert, siehe [Glas und Samt](licht-und-bild.md#glas-und-samt) |
-| `heat` | Hitzeflimmern, siehe [Effekte](effekte.md#hitzeflimmern) |
-| `contact` | Kontaktschatten des Hauptlichts, siehe [Kontaktschatten](#kontaktschatten) |
-
-### Grafikmenü
-
-`src/ui/grafik`, im Titel und im Spiel (Knopf oder Taste G). `rows.ts` ist die Tabelle dazu: **Ein neuer Schalter braucht dort eine Zeile.** Was noch keine Wirkung hat (`adaptive`), steht nicht darin, und „Figurenmodelle“ fehlt, solange keine feine Figur gebaut ist (`isShown`). Neben Auflösung und FSR stehen die wirklich gerechneten Bildpunkte, sie folgen auch der Fenstergröße.
-
-- **Aufbau:** Voreinstellung oben, darunter zwei Spalten: links Bild und Licht, rechts Material und Effekte sowie Anzeige. Alle Stufen und Güten heißen in dieser Reihenfolge Aus, Niedrig, Mittel, Hoch, Ultra, Maximum (`GRADES`), sonst gibt es nur Aus und An. Erklärungen unter den Namen gibt es nicht. In Fenstern unter etwa 900 Punkten Breite stehen die Gruppen untereinander, dann rollt das Blatt. In 1080 Punkten ist noch Platz für eine Zeile links.
-- **Voreinstellung:** `fps` und `output` gehören nicht zum Vergleich mit der Voreinstellung, nur die Effekte und `upscale` machen „Eigene“ daraus. Ohne eigene Wahl gilt Hoch in 1440p mit 0,57 (Werkstatt 66, Rotunde 72, Maschinenraum 71 FPS bei ruhigem Rechner), bei WebGL2 Niedrig in 1080p. Das steht an einer Stelle: `startPreset`, die Werte in `PRESETS` (beide in `graphics.ts`). Wer die Ausgabe nie gewählt hat, bekommt beim Wechsel die der neuen Stufe.
-- **Speicher:** Er hält nur fest, was jemand gewählt hat, also die Voreinstellung mit Namen und jede Abweichung davon. So erreicht eine neue Vorgabe auch, wer schon einmal im Menü war. Geschrieben wird Fassung 4. Ältere liest `graphicsStore.ts` und übersetzt sie: `mittel` hieß früher, was jetzt `niedrig` heißt, und Effekte waren nur an oder aus (`true` wird die Güte der Stufe). Fassung 1 und 2 enthielten alles: 1080p, in Hoch 0,67 und die Bildgrenze der Stufe gelten dort nicht als gewählt.
-- **Umbau:** `game.rebuild` sagt, ob die Kette gerade umgebaut wird. Dann steht unten „Das Licht wird umgebaut“. Läuft eine Zwischensequenz, wartet der Umbau, bis das Menü zu und sie vorbei ist.
-- **Ohne WebGPU** heißt „FSR 3.1 Upscaling“ dort „Hochskalierung“, mit denselben Faktoren.
-- **Figuren** (dunkel, farbig) und Performance-Overlay liegen in `ctx.settings` und unter `kabinett3d.anzeige` (`displayStore.ts`), nicht bei der Bildkette. Beide Fassungen der Figuren sind schon beim Laden übersetzt.
-
-### Performance-Overlay
+## Performance-Overlay
 
 Taste L, Grafikmenü oder `leistung=1`. Zahlen als Mittel über eine halbe Sekunde, der Graph zeigt die letzten 240 Bilder. Messung: `src/render/frameMeter.ts` und `gpuTime.ts`, Anzeige: `src/ui/leistung`.
 

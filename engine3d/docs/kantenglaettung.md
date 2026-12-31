@@ -9,7 +9,7 @@ Wie aus dem Bild in Innenauflösung ein ruhiges Bild in Ausgabegröße wird. Was
 | `native` | Native | 1,0 | Ultra |
 | `ultraQuality` | Ultra Quality | 0,75 | |
 | `quality` | Quality | 0,67 | |
-| `balanced` | Balanced | 0,57 | Niedrig, Mittel und **Hoch**, Vorgabe des Spiels: lässt in 1440p Zeit für Licht und Effekte |
+| `balanced` | Balanced | 0,57 | Niedrig, Mittel und **Hoch**: lässt in 1440p Zeit für Licht und Effekte |
 | `performance` | Performance | 0,5 | |
 
 - **Ohne WebGPU tritt `traa` an seine Stelle** (`usableFilter`), TRAA von three: `fsr` rechnet in Compute, das gibt es in WebGL2 nicht. TRAA kann nicht hochskalieren, deshalb rechnet WebGL2 immer nativ, egal was `upscale` sagt. Wer die Innenauflösung braucht, fragt `usableScale`. Im Menü entfällt dort die Auswahl, schneller wird es über eine kleinere Ausgabe.

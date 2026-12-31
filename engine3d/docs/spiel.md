@@ -6,8 +6,8 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 
 | Schalter in der Adresse | Werte |
 |---|---|
-| `quality` | Voreinstellung `niedrig`, `mittel` (1080p), `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst Hoch in 1440p mit FSR 0,57, bei WebGL2 Niedrig in 1080p |
-| `gfx` | einzelne Einstellungen, z. B. `gfx=upscale:native,bloom:0,output:720p,fps:30`, siehe [Bildkette](bildkette.md#einstellungen). Vergleichsbilder immer mit `gfx=upscale:native` |
+| `quality` | Voreinstellung `niedrig`, `mittel` (1080p), `hoch`, `ultra`. Ohne Angabe gilt, was gespeichert ist, sonst die [Startstufe](grafikstufen.md#startstufe): Hoch mit eigener Grafikkarte, Niedrig bei WebGL2, sonst Mittel |
+| `gfx` | einzelne Einstellungen, z. B. `gfx=upscale:native,bloom:0,output:720p,fps:30`, siehe [Grafikstufen](grafikstufen.md#einstellungen). Vergleichsbilder immer mit `gfx=upscale:native` |
 | `backend` | `webgpu` (Vorgabe), `webgl` |
 | `szene` | Beginnt an einer Szene der Lösungswege, z. B. `?szene=korridor-abend`, nur im Entwicklungsserver ([Hilfen für Tester](handbuch/02-spielen-und-pruefen.md#hilfen-für-tester)) |
 | `room`, `flags`, `items` | Startraum in Ruhe mit diesem Stand, z. B. `?room=maschinenraum&flags=maschinenraum.laeuft`. `onEnter` läuft dann nicht |
@@ -23,7 +23,7 @@ Wie aus Inhalt, Räumen und Assets das laufende Spiel wird. Der Code liegt in `s
 | `figur=lio` oder `vita` | wen man spielt, geht vor der letzten Wahl vom Titel und wird nicht gespeichert. Mit einem Spielstand gilt dessen Figur. Ab „Eintreten“ steht die Figur fest |
 | `title=0` | ohne Titel, das Kapitel beginnt sofort. Mit `room` und `ui=0` gibt es nie einen Titel. Mit `title=0`, `ui=0`, `room`, `flags` oder `items` liest und schreibt das Spiel keinen [Spielstand](vertrag/spielstand.md) |
 
-Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, nur „Figurenmodelle“ gilt erst ab dem nächsten Start, siehe [Bildkette](bildkette.md#grafikmenü).
+Taste `G` öffnet das Grafikmenü (`src/ui/grafik`), auch im Titel. Was dort steht, wirkt sofort und bleibt nach dem Neuladen, nur „Figurenmodelle“ gilt erst ab dem nächsten Start, siehe [Grafikstufen](grafikstufen.md#grafikmenü).
 
 Taste `L` zeigt oben links FPS, Frametime, CPU- und GPU-Zeit (`src/ui/leistung`), siehe [Bildkette](bildkette.md#performance-overlay).
 
