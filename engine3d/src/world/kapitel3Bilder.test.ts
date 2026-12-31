@@ -28,3 +28,11 @@ test("FA-E-86: Sinkt der Schlamm im Becken, zeigt ihn die Kamera von oben, bevor
     assert.deepEqual(game.content.cutscenes.get(id)!.steps.map((s) => s.type), ["setFlag", "wait", "say"], id);
   }
 });
+// Vita ist ausgenommen: Die Spielfigur kennt keine Ruheplätze.
+test("FA-E-86: Wer in einem Gespräch zu Vita sagt, dass er sich setzt, hat dort einen Ruheplatz", () => {
+  for (const [id, dialog] of game.content.dialogs) for (const { speaker, text } of Object.values(dialog.nodes).flatMap((n) => n.lines ?? [])) {
+    if (speaker === "vita" || speaker === PLAYER_SPEAKER || !/\bIch setze mich\b/.test(text)) continue;
+    const seats = [...game.content.rooms.values()].filter((r) => JSON.stringify(r.def).includes(`"dialog":"${id}"`)).flatMap((r) => (r.def.characters ?? []).filter((c) => c.character === speaker && c.rest));
+    assert.ok(seats.length > 0, `${id}: ${speaker} sagt „${text}“ und bleibt stehen`);
+  }
+});
