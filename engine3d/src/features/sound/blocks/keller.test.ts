@@ -4,11 +4,11 @@ import { test } from "node:test";
 import { filter, peakOf, rmsOf, thud } from "../dsp.ts";
 import { loudness } from "../store.ts";
 import { renderBlock } from "./index.ts";
-import { CELLAR_MOOD, LAST_STEP, STOPS_AT } from "./keller.ts";
+import { CELLAR_MOOD, STOPS_AT } from "./keller.ts";
 
 const RATE = 48000, OUT = loudness({ muted: false, volume: 0.7 }), db = (x: number) => 20 * Math.log10(x + 1e-12);
-const PEAK: Record<string, number> = { "keller-gang-zwei": -20, "keller-nah": -9, "feuerstein-nah": -9, "leder-ruhig": -24 };
-const NAMES = Object.keys(PEAK).flatMap((name) => [`${name}-a`, `${name}-b`]), wave = (name: string) => renderBlock(name).channels[0]!;
+const PEAK: Record<string, number> = { "keller-gang-zwei": -32, "keller-gang-zwei-schluss": -20, "keller-nah": -9, "feuerstein-nah": -9, "leder-ruhig": -24 };
+const NAMES = Object.keys(PEAK), wave = (name: string) => renderBlock(name).channels[0]!;
 /** Kürzeste Zeit (ms) von einem Zehntel der Spitze bis zu 90 %, über alle Einsätze */
 function fastest(x: Float32Array): number {
   const top = peakOf([x]), hold = 0.02 * RATE; let quiet = 0, held = 0, seen = -hold, best = Infinity, up = false;
@@ -24,9 +24,9 @@ function fastest(x: Float32Array): number {
 const above = (x: Float32Array) => peakOf([[0, 1, 2].reduce<Float32Array>((y) => filter(y, RATE, "high", 3000), x.slice())]);
 const level = (x: Float32Array, from: number, to: number) => db(rmsOf([x.subarray(Math.round(from * RATE), Math.round(to * RATE))]));
 
-test("FA-E-73: Kellerflügel: Jeder Klang hat zwei Fassungen und genau seine Spitze", () => {
+test("FA-E-73: Kellerflügel: Jeder Klang hat genau seine Spitze", () => {
   assert.deepEqual(Object.keys(CELLAR_MOOD).sort(), [...NAMES].sort());
-  for (const name of NAMES) { const peak = db(peakOf([wave(name)]) * OUT), want = PEAK[name.slice(0, -2)]!; assert.ok(Math.abs(peak - want) < 0.1, `${name}: ${peak.toFixed(1)} statt ${want} dBFS`); }
+  for (const name of NAMES) { const peak = db(peakOf([wave(name)]) * OUT), want = PEAK[name]!; assert.ok(Math.abs(peak - want) < 0.1, `${name}: ${peak.toFixed(1)} statt ${want} dBFS`); }
 });
 
 test("FA-E-73: Kellerflügel: Kein Klang steigt schneller an als in 25 ms, keiner ist über 3 kHz lauter als −20 dBFS", () => {
@@ -38,13 +38,11 @@ test("FA-E-73: Kellerflügel: Kein Klang steigt schneller an als in 25 ms, keine
   assert.ok(fastest(thud(RATE, 116, 70, 0.3)) < 25, "Gegenprobe: ein harter Schlag fällt auf");
 });
 
-test("FA-E-73: Kellerflügel: Pausen sind still, Enden sind kurz und ohne Knacken", () => {
-  for (const name of ["keller-gang-zwei-a", "keller-gang-zwei-b"]) { const x = wave(name); assert.ok(level(x, LAST_STEP - 0.5, LAST_STEP - 0.05) < level(x, LAST_STEP, LAST_STEP + 0.1) - 45, name); }
-  for (const [name, end] of [["keller-nah-a", STOPS_AT + 0.04], ["keller-nah-b", 0.8]] as const) {
-    const x = wave(name); assert.ok(level(x, end - 0.14, end - 0.04) > db(peakOf([x])) - 18, `${name} klingt vorher aus`); assert.ok(level(x, end + 0.02, end + 0.12) < -80, `${name} klingt nach`);
-  }
+test("FA-E-73: Kellerflügel: Der Klang beim Licht bricht ab, ohne vorher auszuklingen", () => {
+  const x = wave("keller-nah"), end = STOPS_AT + 0.04;
+  assert.ok(level(x, end - 0.14, end - 0.04) > db(peakOf([x])) - 18, "klingt vorher aus"); assert.ok(level(x, end + 0.02, end + 0.12) < -80, "klingt nach");
 });
 
 test("FA-E-73: Kellerflügel: Tiefe Klänge tragen auch auf kleinen Lautsprechern", () => {
-  for (const name of ["keller-nah-a", "keller-nah-b", "feuerstein-nah-a"]) { const x = wave(name), small = filter(filter(x.slice(), RATE, "high", 180), RATE, "high", 180); assert.ok(db(rmsOf([x])) - db(rmsOf([small])) < 10, name); }
+  for (const name of ["keller-nah", "feuerstein-nah"]) { const x = wave(name), small = filter(filter(x.slice(), RATE, "high", 180), RATE, "high", 180); assert.ok(db(rmsOf([x])) - db(rmsOf([small])) < 10, name); }
 });

@@ -1,17 +1,18 @@
-// Stimmung im Kellerflügel: vier Klänge in je zwei Fassungen zur Auswahl. Noch nennt sie kein Raum.
+// Stimmung im Kellerflügel: einzelne Klänge für einmalige Augenblicke, nach Hörprobe angenommen.
 // Alle setzen weich ein (RISE) und sind oben gedämpft, damit sie auch im Kopfhörer nie stechen.
-import { bandNoise, between, clamp01, filter, mix, modes, puff, shape, squeal, thud } from "../dsp.ts";
+import { bandNoise, clamp01, createRng, filter, mix, modes, puff, seedOf, shape, squeal, thud } from "../dsp.ts";
 import { hit, type Brush } from "./hits.ts";
-import { drop } from "./loops.ts";
-import type { BlockSet } from "./types.ts";
+import type { Block, BlockSet } from "./types.ts";
 
 /** Kürzester Anstieg in Sekunden */
 export const RISE = 0.05;
 /** Zeiten innerhalb der Bausteine in Sekunden */
-export const LAST_STEP = 2.8, SECOND_STROKE = 0.6, STOPS_AT = 0.6;
+export const SECOND_STROKE = 0.6, STOPS_AT = 0.6;
 /** Spitze in dBFS bei Lautstärke 0,7, `gain` 1 und ohne Ort. Ein Ort in der Mitte nimmt 3 dB weg. */
 const peakAt = (dbfs: number) => 10 ** (dbfs / 20) / (0.7 * 0.7 * 1.4);
 
+/** Der Name eines Bausteins ist sonst sein Zufall. Der feste Startwert hält den angenommenen Klang, auch wenn der Baustein anders heißt. */
+const seeded = (seed: string, block: Block): Block => ({ ...block, render: (t) => block.render({ ...t, rng: createRng(seedOf(`${seed}/${t.variant}`)) }) });
 const eased = (x: number) => Math.sin((Math.PI / 2) * clamp01(x)) ** 2;
 const soft = (x: Float32Array, rate: number, rise = RISE) => shape(x, rate, (s) => eased(s / rise));
 /** Teile auf eigener Spur, gemeinsam geformt und weich verdichtet, danach oben gedämpft */
@@ -42,7 +43,6 @@ function step(b: Brush, at: number, gain: number, weight: number): void {
 }
 function walk(b: Brush): void {
   for (let i = 0; i < 4; i++) { step(b, i * 0.55 + b.pick(0, 0.024), b.pick(0.34, 0.4), 0); step(b, i * 0.55 + b.pick(0.19, 0.215), b.pick(0.27, 0.33), 0.2); }
-  step(b, LAST_STEP, 1, 1);
 }
 
 /** Kurzer rauer Zug aus vielen kleinen Haken */
@@ -71,14 +71,12 @@ function leather(b: Brush, at: number, seconds: number, hz: number, gain: number
 }
 
 export const CELLAR_MOOD: BlockSet = {
-  "keller-gang-zwei-a": hit("Stimmung im Kellerflügel 1, Fassung A", 3.4, peakAt(-20), walk),
-  "keller-gang-zwei-b": hit("Stimmung im Kellerflügel 1, Fassung B", 5, peakAt(-20), (b) => {
-    const { r, rng, add, pick } = b; walk(b);
-    for (const [k, late] of [0.11, 0.2, 0.33, 0.47].entries()) add(puff(r, rng, 0.35, [120, 900 - 130 * k], RISE, 0.05), LAST_STEP + late, 0.42 / (1 + k * 0.6));
-    add(puff(r, rng, 2, [140, 700], 0.09, 0.36), LAST_STEP + 0.03, 0.3);
-    for (const s of [0.3, 0.52, 0.95, 1.4]) add(soft(drop(r, pick(420, 760), 0.03), r, 0.026), LAST_STEP + s, pick(0.1, 0.2));
-  }),
-  "keller-nah-a": hit("Stimmung im Kellerflügel 2, Fassung A", 0.8, peakAt(-9), (b) => {
+  "keller-gang-zwei": seeded("keller-gang-zwei-a", hit("Stimmung im Kellerflügel 1, acht leichte Schritte", 2.1, peakAt(-32), walk)),
+  "keller-gang-zwei-schluss": seeded("keller-gang-zwei-a", hit("Stimmung im Kellerflügel 1, ein einzelner Schritt", 0.6, peakAt(-20), (b) => {
+    walk({ ...b, add: () => {} }); // rückt nur den Zufall weiter, sonst klingt der Schritt anders als in der Hörprobe
+    step(b, 0, 1, 1);
+  })),
+  "keller-nah": seeded("keller-nah-a", hit("Stimmung im Kellerflügel 2", 0.8, peakAt(-9), (b) => {
     const { r, rng, pick } = b, n = Math.round(STOPS_AT * r);
     b.add(layer(b, STOPS_AT + 0.05, (own) => {
       own.add(thud(r, 116, 70, 0.3), 0, 0.95); own.add(voice(b, STOPS_AT + 0.05, () => 70, 0.05), 0, 0.3); own.add(voice(b, STOPS_AT + 0.05, () => 74.3, 0.05), 0, 0.26);
@@ -87,27 +85,13 @@ export const CELLAR_MOOD: BlockSet = {
       own.add(shape(bandNoise(n, r, rng, [300, 1500]), r, (s) => 0.45 + 0.55 * Math.sin(2 * Math.PI * (21 * s + 9 * s * s)) ** 2), 0, 1.2);
       for (let s = 0.05; s < STOPS_AT; s += pick(0.014, 0.03)) own.add(modes(r, [[pick(300, 420), 0.7, 0.012], [pick(720, 960), 0.4, 0.007]]), s, pick(0.8, 1.6));
     }, (s) => eased(s / RISE) * (1 - 0.35 * (s / STOPS_AT)) * eased((STOPS_AT + 0.04 - s) / 0.04), 2, 2600), 0, 1);
-  }),
-  "keller-nah-b": hit("Stimmung im Kellerflügel 2, Fassung B", 1, peakAt(-9), (b) => {
-    const { r, rng } = b, seconds = 0.8, n = Math.round(seconds * r), x = (s: number) => clamp01(s / seconds);
-    b.add(layer(b, seconds, (own) => {
-      own.add(thud(r, 104, 66, 0.16), 0, 0.9);
-      // Drei Bänder, das obere wächst am stärksten: Es wird heller.
-      own.add(shape(bandNoise(n, r, rng, [240, 620]), r, (s) => 1.5 - 0.6 * x(s)), 0, 1.5); own.add(shape(bandNoise(n, r, rng, [620, 1250]), r, (s) => 0.5 + x(s)), 0, 1.7);
-      own.add(shape(bandNoise(n, r, rng, [1250, 2700]), r, (s) => 0.15 + x(s) ** 2), 0, 1.5);
-      own.add(shape(voice(b, seconds, (s) => 61 + 34 * x(s) ** 2, 0.9), r, (s) => 0.7 + 0.3 * Math.sin(2 * Math.PI * 27 * s)), 0, 0.34);
-    }, (s) => eased(s / RISE) * (0.72 * Math.exp(-s / 0.35) + x(s) ** 1.6) * eased((seconds - s) / 0.04), 1.8, 2800), 0, 1);
-  }),
-  "feuerstein-nah-a": hit("Stimmung im Kellerflügel 3, Fassung A", 2.6, peakAt(-9), (b) => {
+  })),
+  "feuerstein-nah": seeded("feuerstein-nah-a", hit("Stimmung im Kellerflügel 3", 2.6, peakAt(-9), (b) => {
     strike(b, 0, 0.62); strike(b, SECOND_STROKE, 0.72);
     b.add(soft(thud(b.r, 112, 58, 0.13), b.r, 0.045), SECOND_STROKE + 0.09, 0.95); flame(b, SECOND_STROKE + 0.07, 1.9, 0.07, 0.62, 0.09);
-  }),
-  "feuerstein-nah-b": hit("Stimmung im Kellerflügel 3, Fassung B", 3, peakAt(-9), (b) => {
-    strike(b, 0, 1); flame(b, 0.1, 2.8, 0.55, 0.16, 0.45); leather(b, 1.35, 0.5, between(b.rng, 225, 245), 0.16);
-  }),
-  "leder-ruhig-a": hit("Stimmung im Kellerflügel 4, Fassung A", 0.7, peakAt(-24), (b) => leather(b, 0, 0.62, b.pick(205, 225), 1)),
-  "leder-ruhig-b": hit("Stimmung im Kellerflügel 4, Fassung B", 1.2, peakAt(-24), (b) => {
+  })),
+  "leder-ruhig": seeded("leder-ruhig-b", hit("Stimmung im Kellerflügel 4", 1.2, peakAt(-24), (b) => {
     for (const s of [0, 0.1, 0.23]) b.add(shape(bandNoise(Math.round(0.16 * b.r), b.r, b.rng, [280, 1300]), b.r, (x) => Math.sin(Math.PI * clamp01(x / 0.16)) ** 1.5), s, b.pick(0.4, 0.7));
     leather(b, 0.5, 0.55, b.pick(215, 240), 1);
-  }),
+  })),
 };
