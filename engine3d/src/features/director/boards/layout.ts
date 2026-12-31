@@ -9,7 +9,7 @@ import { areaOf, beside as besideStrip, freeSpot, halfOf } from "./strips.ts";
 export type Spot = readonly [x: number, z: number];
 export type Slot = { id: string; /** Mitte */ z: number; long: number };
 /** Der Stand im Kern: lesen und die zwei Befehle, die ihn ändern. In `laid` stehen nur Stücke, die zur Wahl stehen (`shownBoard`). */
-export type Core = { laid(): Laid; place(piece: string, place: string | null): void; turn(piece: string, by: 1 | -1): void };
+export type Core = { /** Dasselbe Objekt heißt: nichts hat sich geändert */ laid(): Laid; place(piece: string, place: string | null): void; turn(piece: string, by: 1 | -1): void };
 
 /** So nah an der Mitte gilt ein Stück als auf einen Platz gelegt. Lose liegt es mindestens `CLEAR` daneben. */
 const REACH = 0.05, CLEAR = 0.09, /** Abstand loser Stücke */ APART = 0.056, /** So weit zur Seite führen die Pfeile */ ASIDE = 0.14;
@@ -26,10 +26,14 @@ export function createLayout(def: Board, look: Pick<BoardLook, "pieces" | "colum
   const free = new Map<string, Spot>(all.map((id) => [id, look.pieces[id]!.at]));
   const placeOf = (id: string) => core.laid()[id]?.place, others = (id: string) => Object.keys(core.laid()).filter((o) => o !== id && placeOf(o) === undefined);
   /** Plätze von oben nach unten. Sie stapeln sich von unten, ein längeres Stück braucht mehr. */
-  const slots = (): Slot[] => {
+  let stacked: { laid: Laid; slots: readonly Slot[] } | undefined;
+  const slots = (): readonly Slot[] => {
     const laid = core.laid();
+    if (stacked?.laid === laid) return stacked.slots;
     let foot = bottom;
-    return places.toReversed().map(({ id }) => { const on = pieceAt(laid, id), long = on === undefined ? empty : look.pieces[on]!.long, z = foot - long / 2; foot -= long; return { id, z, long }; }).toReversed();
+    const now = places.toReversed().map(({ id }) => { const on = pieceAt(laid, id), long = on === undefined ? empty : look.pieces[on]!.long, z = foot - long / 2; foot -= long; return { id, z, long }; }).toReversed();
+    stacked = { laid, slots: now };
+    return now;
   };
   /** Platz unter einem Punkt, sonst liegt das Stück lose */
   const slotAt = ([x, z]: Spot): string | undefined => {
@@ -53,11 +57,14 @@ export function createLayout(def: Board, look: Pick<BoardLook, "pieces" | "colum
   const loose = new Set<string>();
   const layDown = (id: string, at: Spot) => { free.set(id, strips ? freeSpot(at, sizeOf(id), others(id).filter((o) => loose.has(o)).map((o) => ({ at: free.get(o)!, half: sizeOf(o) })), look) : settle(id, at)); loose.add(id); };
   /** Nimmt der Kern Streifen von den Plätzen (`resetBoard`), kann an ihrem alten Ort inzwischen ein anderer liegen. */
+  let tidied: Laid | undefined;
   const tidy = () => {
-    if (!strips) return;
+    const laid = core.laid();
+    if (!strips || laid === tidied) return;
+    tidied = laid;
     // Wer gerade nicht zur Wahl steht, hält seinen Ort nicht frei. Kommt er wieder, sucht er sich einen.
-    for (const id of loose) if (!(id in core.laid())) loose.delete(id);
-    for (const id of Object.keys(core.laid())) if (placeOf(id) !== undefined) loose.delete(id); else if (!loose.has(id)) layDown(id, free.get(id)!);
+    for (const id of loose) if (!(id in laid)) loose.delete(id);
+    for (const id of Object.keys(laid)) if (laid[id]!.place !== undefined) loose.delete(id); else if (!loose.has(id)) layDown(id, free.get(id)!);
   };
   const angleOf = (id: string) => (((core.laid()[id]?.turn ?? 0) + (look.pieces[id]!.turned ?? 0)) * 2 * Math.PI) / turns;
   const restOf = (id: string): Spot => { tidy(); const at = placeOf(id); return at === undefined ? free.get(id)! : [0, slots().find((s) => s.id === at)!.z]; };
