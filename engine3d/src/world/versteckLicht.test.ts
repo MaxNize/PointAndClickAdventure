@@ -94,3 +94,13 @@ test("FA-E-37: Bei der Ankunft zeigt jeder Schnitt frei, wer gerade spricht", ()
   assert.equal(shots.length, 4);
   assert.deepEqual(found, []);
 });
+test("FA-E-86: Beim Aufbruch steht die Spielfigur im ersten Bild frei, keiner der beiden an der Presse steht hinter oder vor ihr", () => {
+  const view = room.scenes!["s6w4-aufbruch"]!.shots[0]!.path[0] as View, her = metres(def.hotspots!["hotspot-brief"]!.walkTo!), { at, grey } = room.assets.find((a) => a.id === "druckerei-leute")!, from = view.position;
+  const camera = new PerspectiveCamera(view.fov, 16 / 9, 0.1, 40);
+  camera.position.set(...(from as [number, number, number])); camera.lookAt(...(view.target as [number, number, number])); camera.updateMatrixWorld(true);
+  /** Linker und rechter Rand im Bild, `half` ist die halbe Breite in Metern */
+  const edges = (x: number, z: number, half: number) => { const d = Math.hypot(x - from[0]!, z - from[2]!), nx = -(z - from[2]!) / d, nz = (x - from[0]!) / d; return [-half, half].map((k) => new Vector3(x + nx * k, 1.3, z + nz * k).project(camera).x) as [number, number]; };
+  const [left, right] = edges(her.x, her.z, 0.25), people = (grey as { at: number[] }[]).map((g) => edges(at![0]! / 200 + g.at[0]!, at![1]! / 200 + g.at[2]!, 0.23));
+  assert.deepEqual([faults(view, her, HIM), people.length], [[], 2]);
+  for (const [l, r] of people) assert.ok((l > right || r < left) && l > -1 && r < 1, `sie ${left.toFixed(2)} bis ${right.toFixed(2)}, dahinter ${l.toFixed(2)} bis ${r.toFixed(2)}`);
+});

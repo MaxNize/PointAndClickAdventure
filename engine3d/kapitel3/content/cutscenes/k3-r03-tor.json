@@ -30,7 +30,7 @@
           "else": [{ "type": "setFlag", "flag": "k3.r03.s3.falsch-1" }]
         }
       ],
-      "else": [{ "type": "startCutscene", "cutscene": "k3-r03-draussen" }]
+      "else": [{ "type": "startCutscene", "cutscene": "k3-r03-hinaus" }]
     }
   ]
 }

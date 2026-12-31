@@ -39,8 +39,7 @@
     { "do": "choose", "option": "licht" },
     { "do": "interact", "target": "hotspot-dienstplan", "verb": "look" },
     { "do": "exit", "target": "hotspot-tor" },
-    { "do": "choose", "option": "ernte" },
-    { "do": "exit", "target": "hotspot-tor" }
+    { "do": "choose", "option": "ernte" }
   ],
   "expect": {
     "flags": ["k3.r03.s1.umweg", "k3.r03.s2.umweg", "k3.r03.s3.umweg", "k3.r03.geloest"],
