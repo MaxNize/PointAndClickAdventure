@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Spot } from "./grid.ts";
-import { CLOSE_TIME, createWetPaint, DRY_TIME, MOST_PRINTS, type WetPaint } from "./paint.ts";
+import { CLOSE_TIME, createWetPaint, creatingWetPaint, DRY_TIME, MOST_PRINTS, type WetPaint } from "./paint.ts";
 import { filmOf } from "./testFilm.ts";
 
 const RING: Spot[] = [[0, 0], [6, 0], [6, 4], [0, 4]], ISLAND: Spot[] = [[1, 1], [4, 1], [4, 3], [1, 3]];
@@ -195,4 +195,12 @@ test("FA-E-42: Neben der Nässe steht der Abdruck selbst in der Karte, nur auf n
   const dry = fresh();
   dry.reset("trocken"); dry.print({ at: [2, 2], yaw: 0, foot: "l" });
   assert.equal(pressed(dry), 0);
+});
+
+test("FA-E-31: Die Karte rechnet in Schritten und ist danach dieselbe wie in einem Zug", () => {
+  const work = creatingWetPaint({ ring: RING, dry: ISLAND }), names: string[] = [];
+  let step = work.next();
+  for (; !step.done; step = work.next()) names.push(step.value);
+  assert.deepEqual(names, ["Nässe: Rand", "Nässe: Flecken", "Nässe: Reihenfolge"]);
+  assert.ok(Buffer.compare(step.value.map.data, createWetPaint({ ring: RING, dry: ISLAND }).map.data) === 0);
 });

@@ -107,14 +107,17 @@ test("FA-E-91: Zwei Räume mit derselben Spielfigur verstecken ihre Netze gemein
   }
 });
 
-test("FA-E-91: Bricht der Aufbau am Zwischenhalt ab, bleibt kein Zwilling an der Figur", () => {
+test("FA-E-31: Netze teilen, Weg messen und zusammensetzen sind drei Schritte. Bricht der Aufbau nach einem davon ab, bleibt kein Zwilling an der Figur", () => {
   const { root, library, wear } = dressed(), shape = () => { const all: unknown[] = []; root.traverse((o) => all.push(o, (o as Mesh).geometry)); return all; };
   wear.undo();
-  const before = shape(), steps = dressActor(root, MANN, STAUB, { material: (name) => library.dissolving(name), prepare() {} });
-  assert.equal(steps.next().done, false);
-  assert.ok(shape().length > before.length);
-  steps.return(undefined as never);
-  assert.ok(shape().length === before.length && shape().every((v, i) => v === before[i]));
+  const before = shape(), start = () => dressActor(root, MANN, STAUB, { material: (name) => library.dissolving(name), prepare() {} });
+  for (const at of [1, 2, 3]) {
+    const steps = start();
+    for (let i = 0; i < at; i++) assert.equal(steps.next().done, false, `Schritt ${i + 1}`);
+    assert.ok(shape().length > before.length);
+    steps.return(undefined as never);
+    assert.ok(shape().length === before.length && shape().every((v, i) => v === before[i]), `Abbruch nach Schritt ${at}`);
+  }
 });
 
 test("FA-E-91: Was lose in der Hand liegt, ist mit dem Beginn weg und nach dem Zurücksetzen wieder da", () => {

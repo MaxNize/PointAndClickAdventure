@@ -15,6 +15,7 @@ import type { DissolveDef, DissolveStuff } from "./dissolveSchema.ts";
 import type { DustBody, Shown } from "./dissolves.ts";
 import { isExtra, nameOf } from "./figureNames.ts";
 import { castsOf, orderOf } from "./figureShade.ts";
+import { undoing } from "./steps.ts";
 import type { Stage } from "./stageTypes.ts";
 
 const NOWHERE = new Layers();
@@ -65,11 +66,11 @@ function runOver(root: Object3D, { from }: DissolveDef, look: DissolveStuff, par
 
 type Stiff = { mesh: Mesh; /** Ab diesem Stand fehlt es */ until: number };
 /** Was keine Fassung hat, etwa eine Flüssigkeit, geht im Ganzen, sobald die Front seine Mitte erreicht: Sonst schwebte es allein in der Luft. */
-function stiffIn(root: Object3D, mesh: Mesh, run: DissolveRun): Stiff {
-  const [part] = dissolveParts(root, { of: [mesh] }).parts, middle = new Vector3();
+function stiffIn(part: DissolvePart, run: DissolveRun): Stiff {
+  const middle = new Vector3();
   let count = 0;
-  eachCorner(part!, (at) => { middle.add(at); count++; });
-  return { mesh, until: levelAt(run, wayOf(run, middle.divideScalar(Math.max(1, count)))) };
+  eachCorner(part, (at) => { middle.add(at); count++; });
+  return { mesh: part.mesh, until: levelAt(run, wayOf(run, middle.divideScalar(Math.max(1, count)))) };
 }
 
 /** Netze der Figur, auch ausgeblendete: Ihr Aussehen kann mitten im Lauf wechseln. Klickkörper zeichnet niemand, Zwillinge und Ruß lösen sich nicht mit auf. */
@@ -102,7 +103,10 @@ function withoutFront(meshes: readonly Mesh[]): ActorWear {
   return { show, rest, undo: rest };
 }
 
-/** Nach allem aufrufen, was der Figur noch Netze oder Materialien gibt. Ein Graukasten hat keins der Bibliothek und verschwindet am Ende ohne Effekt. */
+/** Ein Bild Pause */
+function* oneStep(): Generator<string, void> { yield "Auflösen"; }
+/** Netze teilen, Weg messen, zusammensetzen. Was von der Haltung abhängt, liest der erste Schritt, danach darf sich die Figur bewegen. Ein Abbruch nimmt alles zurück.
+ *  Nach allem aufrufen, was der Figur noch Netze oder Materialien gibt. Ein Graukasten hat keins der Bibliothek und verschwindet am Ende ohne Effekt. */
 export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuff | undefined, { material, prepare }: Surfaces): Generator<string, ActorWear> {
   const { own, other } = meshesOf(root), missing = (what: string) => { console.warn(`dissolve.${what}: „${def.actor}“ verschwindet ohne Effekt`); return withoutFront([...own, ...other]); };
   if (!look) return missing("look-unknown");
@@ -115,10 +119,13 @@ export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuf
     for (const { mesh } of parts) mesh.dispatchEvent({ type: "dispose" } as never); // three gibt nur dabei her, was es je Netz hält
     for (const { twin } of twins) twin.removeFromParent();
   };
+  const rigid = dissolveParts(root, { of: other }).parts; // ohne `arms` je Netz genau eines
+  yield* undoing(oneStep(), drop);
   const made = runOver(root, def, look, parts, bones);
   if (!made) { drop(); return missing("origin-missing"); }
+  yield* undoing(oneStep(), drop);
   const { run, arms } = made, undos = parts.map(({ mesh, toRest, arm }) => { mesh.userData = readingFrom(source.get(mesh) ?? source.get(mesh.parent!)!); prepare(mesh); return markDissolve(mesh, run, toRest, arm && arms); });
-  const stiff = other.map((mesh) => stiffIn(root, mesh, run)), hide = createHiding(), hand = handOf(root, [...parts, ...dissolveParts(root, { of: other }).parts]);
+  const stiff = rigid.map((part) => stiffIn(part, run)), hide = createHiding(), hand = handOf(root, [...parts, ...rigid]);
   const show = ({ level, fade, settled }: Shown) => {
     const on = level > 0 || fade < 1;
     Object.assign(run, { level, fade, settled });
@@ -129,9 +136,7 @@ export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuf
   };
   const rest = () => show({ level: 0, fade: 1, settled: 0 });
   const undo = () => { rest(); for (const back of undos.splice(0)) back(); drop(); };
-  let ready = false;
-  // Bricht der Aufbau hier ab, kennt noch niemand `undo`.
-  try { yield "Auflösen"; ready = true; } finally { if (!ready) undo(); }
+  yield* undoing(oneStep(), undo); // Bricht der Aufbau hier ab, kennt noch niemand `undo`.
   return { body: { root, run, parts, lost: hand.lost }, show, rest, undo };
 }
 

@@ -1,5 +1,6 @@
 // Nässekarte eines Bodens: wo der Film steht, den der Mopp gelegt hat, und wo Füße ihn weggedrückt haben. 255 ist ganz nass und sieht
 // aus wie der polierte Boden ohne Karte, 0 trocken (render/floorMap.ts). Reine Rechnung ohne three und ohne Browser.
+import { finish } from "../../world/steps.ts";
 import { AT_ONCE, createFront, sortCells, TICK, type Draw, type Front, type Order } from "./front.ts";
 import { awayFrom, createGrid, noiseField, rectAround, spread, whole, xOf, zOf, type Rect, type Spot } from "./grid.ts";
 import { footprint, mopReach, mopStroke, PRINT_REACH, seam, type Print } from "./stamps.ts";
@@ -44,11 +45,19 @@ export type WetPaint = {
   update(dt: number, want: { wet: boolean; island: boolean }): boolean;
 };
 
-export function createWetPaint({ ring, dry, prints: life = 0 }: WetFloor): WetPaint {
+/** Dasselbe wie `creatingWetPaint` in einem Zug */
+export const createWetPaint = (floor: WetFloor): WetPaint => finish(creatingWetPaint(floor));
+
+/** Rauschen und Reihenfolge über die ganze Karte dauern, deshalb in Schritten. Vorher steht nirgends etwas davon. */
+export function* creatingWetPaint({ ring, dry, prints: life = 0 }: WetFloor): Generator<string, WetPaint> {
   const grid = createGrid(ring), { width, height } = grid, size = width * height, data = new Uint8Array(2 * size);
   const film = new Float32Array(size), pressed = new Float32Array(size), mopped = new Uint32Array(size);
-  const ragged = noiseField(grid, [0.6, 0.22, 0.09]), patches = noiseField(grid, [0.7, 0.2]), outside = dry && awayFrom(dry);
+  const ragged = noiseField(grid, [0.6, 0.22, 0.09]);
+  yield "Nässe: Rand";
+  const patches = noiseField(grid, [0.7, 0.2]), outside = dry && awayFrom(dry);
+  yield "Nässe: Flecken";
   const blotches = sortCells(Uint32Array.from({ length: size }, (_, i) => i), patches);
+  yield "Nässe: Reihenfolge";
   let marks: Mark[] = [], now = 0, turn = 0, change: Change | undefined, dirty = true, since = TICK, goal: WetState = "nass";
 
   const each = ({ x0, z0, x1, z1 }: Rect, act: (i: number, x: number, z: number) => void) => {

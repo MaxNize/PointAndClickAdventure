@@ -126,3 +126,20 @@ test("FA-E-63: Zeitspiele sind eine Szene der Regie und kein eigenes Paket, sons
   assert.ok(packs.length > 5);
   for (const name of packs) assert.match(readFileSync(new URL(`${name}/index.ts`, root), "utf8"), /export default|default as|as default/, name);
 });
+
+test("FA-E-31: Der Kessel entsteht in Schritten. Bricht jemand ab, hängt nichts Neues daran, und der Raum zeigt keine eigene Ansicht", () => {
+  const k = kitchen(), parts = () => { let n = 0; k.pot.traverse(() => { n++; }); return n; };
+  k.made!.dispose();
+  const before = parts(), names = [...k.again()];
+  assert.deepEqual(names, ["Schaum: Kugeln", "Schaum: Netz", "Schaum"]);
+  assert.ok(parts() > before);
+  for (const at of [1, 2, 3]) {
+    const other = kitchen();
+    other.made!.dispose();
+    const work = other.again();
+    for (let i = 0; i < at; i++) work.next();
+    work.return(undefined as never);
+    assert.equal(other.pot.getObjectByName("zeitspiel-kessel"), undefined);
+    assert.equal(other.room.ownTimings.size, 0);
+  }
+});
