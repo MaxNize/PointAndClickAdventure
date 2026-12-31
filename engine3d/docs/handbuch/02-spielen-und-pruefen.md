@@ -20,14 +20,18 @@ Alle Befehle gelten im Ordner `engine3d`:
 
 | Was | Befehl | Adresse |
 |---|---|---|
-| Hauptspiel (Prolog) | `npm run spiel -- hauptspiel` | `http://127.0.0.1:5301/` |
-| Kapitel 1 | `npm run spiel -- kapitel1` | `http://127.0.0.1:5301/` |
+| Das ganze Spiel: Prolog und Kapitel 1 bis 3 am Stück | `npm run spiel -- gesamt` | `http://127.0.0.1:5301/` |
+| nur den Prolog | `npm run spiel -- hauptspiel` | `http://127.0.0.1:5301/` |
+| nur ein Kapitel | `npm run spiel -- kapitel1`, `kapitel2` oder `kapitel3` | `http://127.0.0.1:5301/` |
 | Demo „Kabinett der Kunststücke“ | `npm run dev` | `http://127.0.0.1:5301/` |
 | Figurenraum | `npm run figurenraum` | öffnet sich von selbst |
 
 Öffne die Adresse in Chrome oder Edge. Lass das Terminal offen, solange du spielst. Beenden: `Strg + C`. Läuft schon ein Spiel, meldet das zweite, dass der Port belegt ist. Beende erst das andere.
 
-Der Prolog ist ausgestaltet, Kapitel 1 ist noch im Aufbau. **Graue Kästen mit Schrift sind dort Absicht**, es fehlt nur das Modell. Wege, Rätsel und Gespräche gehen trotzdem.
+Das Spiel ist vom Prolog bis zum Ende durchspielbar, an Bild, Ton und Texten wird noch gearbeitet.
+
+- **Am Stück oder einzeln:** `gesamt` geht am Ende eines Kapitels von selbst ins nächste, mit allem, was bis dahin geschah. Ein einzelnes Kapitel beginnt mit einem festen Anfangsstand. Ob eine frühere Entscheidung später wirkt, siehst du deshalb nur in `gesamt`.
+- **Graue Kästen mit Schrift** sind Platzhalter für ein Modell. Steht einer da, lass `npm run assets` noch einmal laufen. Bleibt er, melde ihn.
 
 ## Maus und Tasten
 
@@ -68,7 +72,7 @@ Das Spiel sichert von selbst im Speicher deines Browsers, sobald gerade nichts l
 
 **Gut zu wissen:**
 
-- Prolog, Kapitel 1 und Demo haben je einen eigenen Stand, auch wenn sie unter derselben Adresse laufen.
+- Jedes Spiel hat seinen eigenen Stand, auch wenn alle unter derselben Adresse laufen: `gesamt`, `hauptspiel`, `kapitel1`, `kapitel2`, `kapitel3` und die Demo. Ein Stand aus `kapitel2` taucht in `gesamt` nicht auf.
 - Mitten in einer Szene entsteht kein Stand. Hörst du dort auf, siehst du sie beim nächsten Mal noch einmal ganz.
 - Dein voriges Spiel hebt das Spiel einmal auf. Ein Versuch unter 5 Minuten verdrängt dabei kein längeres Spiel, auch wenn du dafür nur kurz einen anderen Stand geladen hast. Du findest es unter „Laden“ als „Vorheriges Spiel“. Auch beim Laden eines Platzes wandert dein bisheriges Spiel dorthin.
 - Die drei Plätze ändert nur, wer selbst darauf speichert.
@@ -110,7 +114,7 @@ Häng Zusätze an die Adresse. Der erste beginnt mit `?`, jeder weitere mit `&`:
 
 | Zusatz | Wirkung |
 |---|---|
-| `room=korridor` | beginnt in diesem Raum. Hauptspiel: `vorplatz`, `zimmer`, `korridor`, `pruefungssaal`. Kapitel 1 zum Beispiel: `lehrgang`, `lehrsaal`. Demo: `foyer`, `werkstatt`, `galerie`, `buehne`, `maschinenraum` |
+| `room=korridor` | beginnt in diesem Raum. Prolog: `vorplatz`, `zimmer`, `korridor`, `pruefungssaal`. Kapitel zum Beispiel: `lehrgang`, `lehrsaal`, `halle`. Demo: `foyer`, `werkstatt`, `galerie`, `buehne`, `maschinenraum` |
 | `flags=tag.abend` | so, als wäre das schon geschehen. Mehrere mit Komma |
 | `items=box-der-mutter` | mit diesem Gegenstand im Inventar. Mehrere mit Komma |
 | `szene=r02-beginn` | beginnt an dieser [Szene](#hilfen-für-tester), mit allem, was bis dahin geschah. Nicht zusammen mit `room`, `flags`, `items` oder `title=0` |
@@ -124,7 +128,7 @@ Mit `room` beginnt der Raum in Ruhe: Was sonst beim Betreten geschieht, etwa ein
 
 ## Die fertige Seite ansehen
 
-`npm run auslieferung:vorschau` baut den Prolog so, wie er später online steht, und startet ihn unter `http://127.0.0.1:5310/PointAndClickAdventure/`. Veröffentlicht wird dabei nichts, das geht nur über [Online stellen](04-online-stellen.md).
+Online steht nur der Prolog, die Kapitel und `gesamt` gelten noch als vorläufig. `npm run auslieferung:vorschau` baut den Prolog so, wie er später online steht, und startet ihn unter `http://127.0.0.1:5310/PointAndClickAdventure/`. Veröffentlicht wird dabei nichts, das geht nur über [Online stellen](04-online-stellen.md).
 
 - **Was mitgeht:** nur die Spielseite und die Modelle und das Licht, die der Prolog laden kann, zusammen rund 230 MB. Der Befehl nennt die Größe, auch die bis zum Titel. Das Ergebnis liegt in `dist/pages`. Daneben steht `lizenzen.txt` mit den Lizenztexten aller Bibliotheken.
 - **Es bricht ab?** Die Meldung nennt jede fehlende Datei und den Befehl, der sie holt.
