@@ -7,7 +7,7 @@ import { gpuKind, SOFTWARE, webglName, type GpuKind } from "./gpuKind.ts";
 import { applyKabinettTones } from "./toneMap.ts";
 
 export type BackendName = "webgpu" | "webgl";
-export type RendererInfo = { backend: BackendName; adapter: string; software: boolean; /** Bei WebGL2 immer unbekannt, dort entscheidet sie nichts. */ gpu: GpuKind };
+export type RendererInfo = { backend: BackendName; adapter: string; software: boolean; /** Bei WebGL2 immer unbekannt, dort entscheidet sie nichts. Sonst erst beim ersten Lesen bestimmt, das kann einen WebGL-Kontext kosten. */ readonly gpu: GpuKind };
 export type RendererHandle = { renderer: WebGPURenderer; info: RendererInfo };
 
 export type RendererOptions = {
@@ -20,11 +20,12 @@ export type RendererOptions = {
   calm?: CalmMode;
 };
 
-function describeWebgpu(info: GPUAdapterInfo | undefined): RendererInfo {
+export function describeWebgpu(info: GPUAdapterInfo | undefined, name = webglName): RendererInfo {
   if (!info) return { backend: "webgpu", adapter: "unbekannt", software: false, gpu: "unbekannt" };
   // `description` steht nur mit --enable-webgpu-developer-features, sonst bleiben Hersteller und Bauart.
   const adapter = info.description || `${info.vendor} ${info.architecture}`;
-  return { backend: "webgpu", adapter, software: SOFTWARE.test(adapter) || info.isFallbackAdapter === true, gpu: gpuKind(info, webglName) };
+  let kind: GpuKind | undefined;
+  return { backend: "webgpu", adapter, software: SOFTWARE.test(adapter) || info.isFallbackAdapter === true, get gpu() { return (kind ??= gpuKind(info, name)); } };
 }
 
 /** Backend und Grafikname des laufenden Renderers. Ein Softwareadapter wird gemeldet, nie stillschweigend benutzt. */

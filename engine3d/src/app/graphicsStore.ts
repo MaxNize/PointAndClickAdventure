@@ -41,14 +41,16 @@ function resolve(raw: Readonly<Record<string, unknown>>, base: QualityName): Rec
 }
 
 /** Stufe, die hinter gespeicherten Werten steht */
-const baseOf = ({ base, preset }: Record<string, unknown>, fallback: QualityName): QualityName => [base, preset].find(isQualityName) ?? fallback;
+const baseOf = ({ base, preset }: Record<string, unknown>, machine: Machine): QualityName => [base, preset].find(isQualityName) ?? startPreset(machine);
 
 /** Übersetzt die Fassungen 1 bis 3. Keine Wahl geht verloren. */
-function upgrade(raw: Record<string, unknown>, fallback: QualityName): Record<string, unknown> {
+function upgrade(raw: Record<string, unknown>, machine: Machine): Record<string, unknown> {
   const named = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" ? OLD_NAMES[k]?.[v] ?? v : v]));
   if (raw.indirect === "gtao" || raw.indirect === "ssgi") named.indirect = true;
-  const base = baseOf(named, fallback), saved = resolve(named, base);
+  const base = baseOf(named, machine), saved = resolve(named, base);
   if (saved.version !== 3) dropOldDefaults(saved, base);
+  // Niedrig hieß früher Mittel und zeichnete mit WebGPU 1440p, solange niemand etwas anderes wählte. Heute sind es 1080p, dort gilt 1440p deshalb als gewählt.
+  if (base === "niedrig" && machine.webgpu) saved.output ??= "1440p";
   return saved;
 }
 
@@ -61,17 +63,17 @@ function dropOldDefaults(saved: Record<string, unknown>, base: QualityName) {
 }
 
 /** Gewählte Werte aus dem Speicher. Ein kaputter oder unbekannter fehlt einzeln, bei einer fremden Fassung fehlen alle. */
-function readChosen(text: string | null, fallback: QualityName): Partial<GraphicsSettings> {
+function readChosen(text: string | null, machine: Machine): Partial<GraphicsSettings> {
   let raw: unknown;
   try { raw = JSON.parse(text ?? "null"); } catch { return {}; }
   if (!z.object({ version: z.literal([1, 2, 3, VERSION]) }).safeParse(raw).success) return {};
-  const saved = (raw as { version: number }).version === VERSION ? raw as Record<string, unknown> : upgrade(raw as Record<string, unknown>, fallback);
+  const saved = (raw as { version: number }).version === VERSION ? raw as Record<string, unknown> : upgrade(raw as Record<string, unknown>, machine);
   return Object.fromEntries(Object.entries(graphicsSchema.shape).flatMap(([k, field]) => { const v = field.safeParse(saved[k]); return v.success ? [[k, v.data]] : []; }));
 }
 
-/** Liest den Speicher, was fehlt, kommt aus den Vorgaben. */
+/** Liest den Speicher, was fehlt, kommt aus den Vorgaben. Nach der Grafik fragt es nur, wenn keine Stufe darin steht. */
 export function readSaved(text: string | null, machine: Machine): GraphicsState {
-  const first = startPreset(machine), { preset = first, base = preset === "eigene" ? first : preset, ...rest } = readChosen(text, first);
+  const { preset = startPreset(machine), base = preset === "eigene" ? startPreset(machine) : preset, ...rest } = readChosen(text, machine);
   const own = presetSettings(preset === "eigene" ? base : preset, machine), { output = own.output, fps = own.fps, adaptive = own.adaptive } = rest;
   return {
     picked: { output: rest.output !== undefined, fps: rest.fps !== undefined },
@@ -129,13 +131,14 @@ export function createGraphicsStore({ storage, address = {}, machine = FULL_MACH
   // Ein gesperrter Speicher (privates Fenster) darf das Spiel nicht aufhalten.
   try { text = storage?.getItem(GRAPHICS_STORE) ?? null; } catch { /* bleibt bei der Vorgabe */ }
   // Getrennt geführt: Was die Adresse vorgibt, gilt nur im laufenden Spiel und wandert nie in den Speicher.
-  let saved = readSaved(text, machine);
-  let live = applyChange(saved, resolve(address, isQualityName(address.preset) ? address.preset : saved.values.base) as GraphicsChange, machine);
+  // Eine Stufe aus der Adresse ersetzt die gespeicherte ganz. Dann braucht der Start die Grafik nicht, erst eine Änderung liest `saved`.
+  const wanted = isQualityName(address.preset) ? address.preset : undefined, start = readSaved(text, wanted ? { webgpu: machine.webgpu, gpu: "unbekannt" } : machine);
+  let saved: GraphicsState | undefined, live = applyChange(start, resolve(address, wanted ?? start.values.base) as GraphicsChange, machine);
   const listeners = new Set<() => void>();
   return {
     get values() { return live.values; },
     change(change) {
-      saved = applyChange(saved, change, machine);
+      saved = applyChange(saved ?? readSaved(text, machine), change, machine);
       try { storage?.setItem(GRAPHICS_STORE, JSON.stringify({ version: VERSION, ...chosenOf(saved, machine) })); } catch { /* gilt nur für diese Sitzung */ }
       const before = live.values, next = applyChange(live, change, machine), same = (Object.keys(before) as (keyof GraphicsSettings)[]).every((k) => next.values[k] === before[k]);
       live = same ? { values: before, picked: next.picked } : next;

@@ -64,7 +64,7 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   setPatterns(options.patterns);
   setShadowCache(!options.freshShadows);
   // Ohne eigene Wahl beginnt es in der Stufe, die zur Grafik passt (startPreset).
-  const graphics = createGraphicsStore({ storage: browserStorage(), address: options.graphics, machine: { webgpu: info.backend === "webgpu", gpu: info.gpu } }), settings = createSettings({}, graphics);
+  const graphics = createGraphicsStore({ storage: browserStorage(), address: options.graphics, machine: { webgpu: info.backend === "webgpu", get gpu() { return info.gpu; } } }), settings = createSettings({}, graphics);
   keepDisplay(settings, browserStorage(), { ...(options.figures ? { figures: options.figures } : {}), ...(options.meter === undefined ? {} : { meter: options.meter }) });
   const events = createEventBus<SceneEvents>();
   const scene = new Scene();

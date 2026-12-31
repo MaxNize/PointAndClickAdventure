@@ -7,7 +7,7 @@ Welche Stufen es gibt, was jede rechnet, womit das Spiel startet und was es sich
 | | Niedrig | Mittel | Hoch | Ultra |
 |---|---|---|---|---|
 | Startstufe | ohne WebGPU | eingebaute und unbekannte Grafik | eigene Grafikkarte | nie |
-| Ausgabe mit WebGPU, sonst 1080p | 1440p | 1080p | 1440p | 1440p |
+| Ausgabe mit WebGPU, sonst 1080p | 1080p | 1080p | 1440p | 1440p |
 | Innenauflösung (`upscale`) | 0,57 | 0,57 | 0,57 | 1,0 |
 | Bildgrenze | 60 | 60 | 60 | 30 |
 | Oberflächen (`surface`) | hoch | mittel | hoch | hoch |
@@ -32,6 +32,8 @@ Ohne gespeicherte Wahl und ohne `quality=` richtet sich die Stufe nach der Grafi
 
 **Der Name bleibt auf dem Rechner:** Er wird weder gespeichert noch gesendet noch protokolliert. Weiter geht nur die Art. Fehlt ein Gerät, kommt sein Name zuerst in `gpuKind.test.ts`, dann das Muster in `BY_NAME`.
 
+**Nur wenn nötig:** `gpu` in `RendererInfo` bestimmt die Art erst beim ersten Lesen. Steht eine Stufe im Speicher oder in der Adresse, entsteht kein WebGL-Kontext.
+
 Der [Figurenraum](figurenraum.md) startet mit WebGPU immer in Hoch, damit Figuren auf jedem Rechner gleich aussehen.
 
 ## Speicher
@@ -40,6 +42,7 @@ Unter `kabinett3d.grafik` steht nur, was jemand gewählt hat: die Voreinstellung
 
 - **Ausgabe und Bildgrenze** zählen erst als gewählt, wenn sie jemand anklickt. Sonst folgen sie der Stufe.
 - **Geschrieben wird Fassung 4.** Ältere liest `graphicsStore.ts` und übersetzt sie (FA-E-99): `mittel` hieß früher, was jetzt `niedrig` heißt, und Effekte waren nur an oder aus (`true` wird die Güte der Stufe).
+- **Ein altes `mittel` ohne gewählte Ausgabe** zeichnete mit WebGPU 1440p. Dort gilt 1440p als gewählt, denn Niedrig zeichnet jetzt 1080p.
 - **Fassung 1 und 2 enthielten alles:** 1080p, in Hoch 0,67 und die Bildgrenze der Stufe gelten dort nicht als gewählt.
 
 ## Werkzeuge
@@ -53,7 +56,7 @@ Unter `kabinett3d.grafik` steht nur, was jemand gewählt hat: die Voreinstellung
 | Wert | Bedeutung |
 |---|---|
 | `preset` | `niedrig`, `mittel`, `hoch`, `ultra`. Mittel hat jeden Effekt von Hoch, sparsamer gerechnet, und zeichnet 1080p. Eine Einzeländerung macht `eigene` daraus |
-| `output` | größte Ausgabe: `720p`, `900p`, `1080p` (Vorgabe in Mittel und bei WebGL2), `1440p` (Vorgabe ab Hoch). Mehr Bildpunkte, als das Fenster hat, gibt es nicht. `nativ` rechnet genau diese, ohne Obergrenze |
+| `output` | größte Ausgabe: `720p`, `900p`, `1080p` (Vorgabe in Niedrig, Mittel und bei WebGL2), `1440p` (Vorgabe ab Hoch). Mehr Bildpunkte, als das Fenster hat, gibt es nicht. `nativ` rechnet genau diese, ohne Obergrenze |
 | `upscale` | Innenauflösung je Achse: `performance` 0,5, `balanced` 0,57 (Vorgabe in Niedrig, Mittel und Hoch), `quality` 0,67, `ultraQuality` 0,75, `native` 1,0 (Vorgabe in Ultra). Handwahl schaltet `adaptive` aus |
 | `fps` | Grenze: 30, 60 oder `unbegrenzt`. Gezeichnet wird jedes n-te Bild des Schirms, das der Grenze am nächsten kommt, damit alle Abstände gleich sind: 60 ergibt bei 120 Hz 60, bei 144 Hz 72, bei 75 Hz 75. `unbegrenzt` zeichnet jedes Bild des Schirms, mehr gibt der Browser nicht her. Der Kern bekommt immer die volle Zeit |
 | `indirect`, `godrays`, `ssr`, `floor`, `bloom` | Verdeckung (GTAO), Lichtbahnen, Spiegelung, [spiegelnder Boden](bildkette.md#spiegelnder-boden) und Leuchten, je mit Güte: `aus`, `mittel`, `hoch`, die ersten beiden auch `ultra`. In der Adresse heißt `0` aus und `1` die Güte der Stufe. Was eine Güte rechnet, steht in den Tabellen in `src/render/quality.ts`. Ein Wechsel ändert nur Werte, allein die Verdeckung baut dabei ein Programm neu |

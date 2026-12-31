@@ -1,4 +1,4 @@
-// Höchstens 2,0 Mio. Dreiecke im Blickfeld, samt Figuren der Stufe `normal` (FA-E-45). Gezählt wird im laufenden Spiel, denn Gras, Laub
+// Höchstens 2,0 Mio. Dreiecke im Blickfeld, samt Figuren in der normalen Fassung (FA-E-45). Gezählt wird im laufenden Spiel, denn Gras, Laub
 // und vieles andere baut erst der Code. Schatten und Spiegelungen zählen nicht. Die Grenze steht in tools/check/sceneLimits.json.
 import { ROOT } from "../../lib/alias.mjs";
 import { gameDirs } from "../../lib/games.mjs";

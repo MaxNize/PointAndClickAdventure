@@ -25,7 +25,7 @@ test("FA-E-99: „An“ aus den Fassungen 1 bis 3 wird die Güte der Stufe dahin
 });
 
 test("FA-E-99: Umbenannte Stufen werden übersetzt, in Fassung 4 heißt „mittel“ nicht mehr „niedrig“", () => {
-  for (const version of [1, 2, 3]) assert.deepEqual(read(`{"version":${version},"preset":"mittel","base":"mittel"}`), presetSettings("niedrig"), String(version));
+  for (const version of [1, 2, 3]) assert.deepEqual(read(`{"version":${version},"preset":"mittel","base":"mittel"}`), { ...presetSettings("niedrig"), output: "1440p" }, String(version));
   assert.deepEqual(read(`{"version":3,"preset":"eigene","base":"ultra","shadows":"mittel","models":"normal"}`), changeGraphics(presetSettings("ultra"), { shadows: "niedrig", models: "hoch" }));
   assert.equal(read(`{"version":3,"preset":"eigene","base":"hoch","models":"fein"}`).models, "ultra");
   assert.deepEqual(read(`{"version":4,"preset":"eigene","base":"hoch","shadows":"mittel","bloom":"mittel"}`), changeGraphics(presetSettings("hoch"), { bloom: "mittel" }));
@@ -34,7 +34,7 @@ test("FA-E-99: Umbenannte Stufen werden übersetzt, in Fassung 4 heißt „mitte
 test("FA-E-99: Eine gespeicherte Voreinstellung bleibt sie selbst, eine einzelne Abweichung bleibt die einzige", () => {
   assert.deepEqual(read(`{"version":3,"preset":"ultra","base":"ultra"}`), presetSettings("ultra"));
   assert.deepEqual(read(`{"version":3,"preset":"eigene","base":"hoch","ssr":false}`), changeGraphics(presetSettings("hoch"), { ssr: "aus" }));
-  assert.deepEqual(read(`{"version":3,"preset":"eigene","base":"mittel","godrays":true}`), changeGraphics(presetSettings("niedrig"), { godrays: "hoch" }));
+  assert.deepEqual(read(`{"version":3,"preset":"eigene","base":"mittel","godrays":true}`), changeGraphics(presetSettings("niedrig"), { godrays: "hoch", output: "1440p" }));
   assert.equal(read(`{"version":3,"preset":"eigene","base":"hoch","ssr":true,"dof":false}`).ssr, "hoch");
 });
 
@@ -55,6 +55,18 @@ test("FA-E-99: Ein altes „Hoch“ ohne gewählte Ausgabe bleibt mit WebGPU bei
   const old = `{"version":3,"preset":"hoch","base":"hoch"}`, chosen = `{"version":3,"preset":"hoch","base":"hoch","output":"900p"}`;
   assert.deepEqual(read(old, LAPTOP), presetSettings("hoch"));
   assert.deepEqual([WEBGPU, LAPTOP, WEBGL].map((m) => [read(old, m).output, read(chosen, m).output]), [["1440p", "900p"], ["1440p", "900p"], ["1080p", "900p"]]);
+});
+
+test("FA-E-99: Niedrig zeichnet 1080p. Ein altes „Mittel“ ohne gewählte Ausgabe behält mit WebGPU seine 1440p, auch nach der nächsten Änderung", () => {
+  const at = (text: string | null, machine = WEBGPU, search = "") => createGraphicsStore({ storage: memory(text), machine, address: address(search) }).values.output;
+  assert.deepEqual([at(`{"version":4,"preset":"niedrig","base":"niedrig"}`), at(null, WEBGPU, "quality=niedrig")], ["1080p", "1080p"]);
+  for (const version of [1, 2, 3]) for (const preset of ["mittel", "eigene"]) {
+    const old = `{"version":${version},"preset":"${preset}","base":"mittel","bloom":false}`, chosen = old.replace("}", ',"output":"900p"}');
+    assert.deepEqual([at(old), at(old, LAPTOP), at(old, WEBGL), at(chosen)], ["1440p", "1440p", "1080p", "900p"], old);
+    const storage = memory(old);
+    createGraphicsStore({ storage }).change({ dof: true });
+    assert.equal(createGraphicsStore({ storage }).values.output, "1440p", old);
+  }
 });
 
 test("FA-E-99: Die Bildgrenze der Stufe gilt in den Fassungen 1 und 2 nicht als gewählt, jede andere schon", () => {
@@ -123,6 +135,17 @@ test("FA-E-97: Ohne gespeicherte Wahl folgt die Stufe der Grafik, ihre Ausgabe k
   assert.equal(start(LAPTOP, `{"version":4,"preset":"ultra","base":"ultra"}`), "ultra 1440p");
   assert.equal(start(LAPTOP, `{"version":4,"preset":"hoch","base":"hoch"}`, "quality=mittel"), "mittel 1080p");
   assert.equal(start(LAPTOP, null, "quality=hoch"), "hoch 1440p");
+});
+
+test("FA-E-97: Nach der Grafik fragt der Start nur, wenn weder Speicher noch Adresse eine Stufe nennen", () => {
+  let asked = 0;
+  const machine: Machine = { webgpu: true, get gpu() { asked++; return "eingebaut" as const; } }, start = (text: string | null, search = "") => { asked = 0; const store = createGraphicsStore({ storage: memory(text), address: address(search), machine }); return { store, asked }; };
+  for (const [text, search] of [[`{"version":4,"preset":"hoch","base":"hoch"}`, ""], [SHORT("mittel", "gtao", true), ""], [FULL(1, "ultra", "aus", false), ""], [null, "quality=hoch"]] as const) assert.equal(start(text, search).asked, 0, `${text} ${search}`);
+  assert.ok(start(null).asked > 0 && start(null, "gfx=dof:0").asked > 0);
+  // Gespeichert wird auch dann die Startstufe des Rechners, nicht die Stufe aus der Adresse.
+  const storage = memory();
+  createGraphicsStore({ storage, address: address("quality=ultra"), machine }).change({ dof: false });
+  assert.deepEqual(JSON.parse(storage.text!), { version: 4, preset: "eigene", base: "mittel", dof: false });
 });
 
 test("FA-E-97: Der Speicher nennt nie, welche Grafik erkannt wurde, und auf einem anderen Rechner gilt die gewählte Stufe weiter", () => {

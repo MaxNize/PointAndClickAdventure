@@ -8,7 +8,7 @@ Werkzeuge, um Bilder zu prüfen und die Leistung zu messen.
 
 | Schalter | Werte |
 |---|---|
-| `quality` | `niedrig`, `hoch` (Vorgabe), `ultra` |
+| `quality` | `niedrig`, `mittel`, `hoch` (Vorgabe), `ultra` |
 | `backend` | `webgpu` (Vorgabe), `webgl` |
 | `off` | `ao`, `godrays`, `bloom`, `taa`, `shadow`, `spotshadow`, `grid`, `lightsnode`, `materials`, mit Komma getrennt |
 | `lib=1` | Materialien aus `src/materials` statt der Stellvertreter |

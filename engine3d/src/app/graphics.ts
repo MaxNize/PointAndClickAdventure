@@ -40,7 +40,7 @@ export const graphicsSchema = z.object({
 export type GraphicsSettings = z.infer<typeof graphicsSchema>;
 type EffectKey = keyof typeof effects;
 const EFFECTS = Object.keys(effects) as EffectKey[];
-/** Effekte mit Güte. In der Adresse gelten auch 0 und 1, siehe `gradeOf` in graphicsStore.ts. */
+/** Effekte mit Güte. In der Adresse gelten auch 0 und 1, siehe `resolve` in graphicsStore.ts. */
 export const GRADED = ["indirect", "godrays", "ssr", "floor", "bloom"] as const;
 export type GradedKey = (typeof GRADED)[number];
 
@@ -52,22 +52,22 @@ const PRESETS: Record<QualityName, Pick<GraphicsSettings, EffectKey | "fps">> = 
 };
 
 /** Worauf das Spiel läuft. Davon hängen Vorgaben ab, nie etwas, das jemand gewählt hat. */
-export type Machine = { webgpu: boolean; gpu: GpuKind };
+export type Machine = { webgpu: boolean; /** Darf ein Getter sein: Gelesen wird er nur für `startPreset`. */ readonly gpu: GpuKind };
 /** Eigene Karte mit WebGPU: das Maß, wo niemand einen Rechner nennt */
 export const FULL_MACHINE: Machine = { webgpu: true, gpu: "eigen" };
 
 /** Stufe ohne Speicher und Adresse. Was unbekannt ist, beginnt vorsichtig, höher stellen kann es jeder im Menü. */
-export function startPreset({ webgpu, gpu }: Machine): QualityName {
-  if (!webgpu) return "niedrig";
-  return gpu === "eigen" ? "hoch" : "mittel";
+export function startPreset(machine: Machine): QualityName {
+  if (!machine.webgpu) return "niedrig";
+  return machine.gpu === "eigen" ? "hoch" : "mittel";
 }
 
 /** Ausgabe einer Stufe, solange niemand eine gewählt hat */
-const OUTPUT_OF: Record<QualityName, OutputName> = { niedrig: "1440p", mittel: "1080p", hoch: "1440p", ultra: "1440p" };
+const OUTPUT_OF: Record<QualityName, OutputName> = { niedrig: "1080p", mittel: "1080p", hoch: "1440p", ultra: "1440p" };
 /** Ohne WebGPU gibt es kein FSR, und 1440p wäre in jeder Stufe zu langsam. */
 export const startOutput = (name: QualityName, { webgpu }: Machine): OutputName => (webgpu ? OUTPUT_OF[name] : "1080p");
 
-/** Hoch rechnet 1440p mit 0,57, damit Zeit für Licht und Effekte bleibt, Mittel 1080p mit 0,57, Ultra nativ. Alle drei ohne Anpassung: Weniger Innenauflösung brächte unter Last die Schlieren zurück. */
+/** Hoch rechnet 1440p mit 0,57, damit Zeit für Licht und Effekte bleibt, Niedrig und Mittel 1080p mit 0,57, Ultra nativ. Ab Mittel ohne Anpassung: Weniger Innenauflösung brächte unter Last die Schlieren zurück. */
 export const presetSettings = (name: QualityName, machine: Machine = FULL_MACHINE): GraphicsSettings => ({ preset: name, base: name, output: startOutput(name, machine), adaptive: name === "niedrig", ...PRESETS[name] });
 
 /**
