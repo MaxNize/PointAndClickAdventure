@@ -6,6 +6,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 5, Woche 10", "Es wird früh dunkel"], "at": [1.1, 1.9], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s6w5": {
@@ -13,6 +14,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Der nächste Abend"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
     "s5w1-ankunft": {

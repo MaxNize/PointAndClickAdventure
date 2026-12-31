@@ -6,6 +6,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 2"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w6-morgen": {
@@ -13,6 +14,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Am nächsten Abend"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w7": {
@@ -20,6 +22,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 7", "Nachts"], "at": [1.1, 1.9], "until": 4.9 }],
       "back": 1.4
     },
     "zeit-s4w15": {
@@ -27,6 +30,7 @@
       "ui": false,
       "shots": [{ "sec": 0.4, "path": "standard" }],
       "look": { "exposure": [[0, 1], [0.4, 0]] },
+      "plays": [{ "do": "text", "lines": ["Semester 4, Woche 15"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
     "r09-heller": {

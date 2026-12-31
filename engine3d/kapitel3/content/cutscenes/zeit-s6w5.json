@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "zeit-s6w5",
   "steps": [
-    { "type": "say", "text": "Der nächste Abend." },
+    { "type": "wait", "ms": 5000 },
     { "type": "clearFlag", "flag": "zeit.s6w4" },
     { "type": "clearFlag", "flag": "k3.w4.nacht" },
     { "type": "setFlag", "flag": "zeit.s6w5" }
