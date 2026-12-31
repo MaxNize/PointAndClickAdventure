@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Color, Group, Vector3 } from "three/webgpu";
 import type { FigureNight } from "../materials/night.ts";
-import { eyeLight } from "./figureLight.ts";
+import { carried, eyeLight } from "./figureLight.ts";
 
 const FRAME = 1 / 60;
 function face(known = 2, fresh = true) {
@@ -33,3 +33,12 @@ test("FA-E-35: Augenpunkte der Fremden haben keine Lider, und die Welle des Wand
 });
 
 test("FA-E-35: Figuren im alten Stoff behalten ihren Schein", () => { assert.equal(face(2, false).hold(0, 0.4).at(-1), 1); });
+
+test("FA-E-91: Ist der Kolben weg, liegt auch sein Schein nicht mehr auf Hand und Rock, und mit ihm kommt er wieder", () => {
+  const root = new Group(), prop = new Group(), liquid = new Group(), night: FigureNight = { known: 2, soul: new Color(), eyes: [new Vector3(), new Vector3()], height: 1.6 };
+  liquid.name = "liquid"; prop.add(liquid); root.add(prop); root.scale.setScalar(0.5);
+  const step = carried(root, night, true), at = (size: number) => { prop.scale.setScalar(size); step(); return night.carry!.color.g; }, full = at(1);
+  assert.ok(full > 0.5);
+  assert.ok(at(1e-4) < 1e-3, "Schein ohne Kolben");
+  assert.equal(at(1), full);
+});

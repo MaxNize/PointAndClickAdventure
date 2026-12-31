@@ -8,12 +8,19 @@ import { createShine } from "./blink.ts";
 /** Seelenlicht auf dunklem Stoff: satter als die Leuchtfarbe, blasses Gold sähe dort olivgrün aus. */
 export const rich = ({ r, g, b }: Color) => { const top = Math.max(r, g, b); return new Color(...([r, g, b].map((v) => (v / top) ** 2) as [number, number, number])); };
 
-/** Leuchtendes in der Hand (Kolben): Der neue Stoff legt seinen Schein auf Hand und Rock. Gibt zurück, was je Bild zu tun ist. */
+/** So groß ist ein Knoten noch, gemessen an der Figur: Clips und das Auflösen (dissolveHand.ts) blenden über die Größe aus, was sie trägt */
+function shown(o: Object3D, root: Object3D): number {
+  let size = 1;
+  for (let up = o.parent; up && up !== root; up = up.parent) size *= up.scale.x;
+  return MathUtils.clamp(size, 0, 1);
+}
+
+/** Leuchtendes in der Hand (Kolben): Der neue Stoff legt seinen Schein auf Hand und Rock, solange es zu sehen ist. Gibt zurück, was je Bild zu tun ist. */
 export function carried(root: Object3D, night: FigureNight, fresh: boolean): () => void {
   const held = fresh ? root.getObjectByName("liquid") : undefined;
   if (!held) return () => {};
-  const lamp = night.carry = { at: new Vector3(), color: rich(new Color(GLOW_COLORS.gruen)) };
-  return () => { held.getWorldPosition(lamp.at); };
+  const full = rich(new Color(GLOW_COLORS.gruen)), lamp = night.carry = { at: new Vector3(), color: full.clone() };
+  return () => { held.getWorldPosition(lamp.at); lamp.color.copy(full).multiplyScalar(shown(held, root)); };
 }
 
 /** So träge (Sekunden) folgt der Schein den Lidern. Ein Lidschlag (0,2 s) dämpft ihn weich, ohne zu flackern. Bleiben die Augen zu, ist er nach 0,4 s weg, beim Lächeln bleibt ein Rest (`eyeLight`). */
