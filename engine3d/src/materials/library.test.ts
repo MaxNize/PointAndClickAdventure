@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Mesh, MeshBasicNodeMaterial, type Node, type NodeMaterial } from "three/webgpu";
+import { Color, Mesh, MeshBasicNodeMaterial, type Node, type NodeMaterial } from "three/webgpu";
 import { bevelBox } from "../../assets-src/kit/geom.ts";
 import { paintColor } from "../../assets-src/kit/paint.ts";
 import { PASSES } from "../../tools/licht/albedo.ts";
 import { createLibrary } from "./library.ts";
 import { liquidState, readLiquid } from "./liquidState.ts";
-import { FIGURE_COLORS, MATERIAL_NAMES } from "./names.ts";
+import { FIGURE_COLORS, GLOW_COLORS, MATERIAL_NAMES, type MaterialName } from "./names.ts";
 import type { RoomMaterial } from "./roomMaterial.ts";
 
 /** Verschiedene Texturgriffe in allen Eingängen eines Materials. Derselbe Knoten zählt einmal, so übersetzt ihn auch three. */
@@ -117,6 +117,12 @@ test("FA-E-32: leuchten-figur nimmt seine Farbe vom Netz: ein Material für alle
   assert.equal(colors.length, 1);
   const shown = (userData: object) => { colors[0]!.update({ object: { userData } }); return (colors[0]!.value as { getHexString(): string }).getHexString(); };
   assert.deepEqual([shown({ color: "#ffb48a" }), shown({}), shown({ color: "#8fd0d0" })], ["ffb48a", "ffcf6b", "8fd0d0"]);
+});
+
+test("FA-E-31: Die Farbe von Leuchtendem ist ein Wert und keine Zahl im Shader, sonst bräuchte jede ein eigenes Programm", () => {
+  const library = createLibrary(), kinds = (name: string, color: number) => nodesIn((library.get(`leuchten-${name}` as MaterialName) as RoomMaterial).emissiveNode as Node)
+    .filter((node) => { const { value } = node as unknown as { value?: Color }; return value?.isColor === true && value.equals(new Color(color)); }).map(({ type }) => type);
+  for (const [name, color] of Object.entries(GLOW_COLORS)) assert.ok(kinds(name, color).includes("UniformNode"), name);
 });
 
 test("FA-E-32: Liegender Schnee fängt Schatten und wirft keinen, alle anderen Materialien ohne Schatten fangen auch keinen", () => {
