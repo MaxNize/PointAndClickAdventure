@@ -14,8 +14,8 @@ const CLIP = { x: 460, y: 0, width: 1000, height: 1080 };
 /** Rechtecke im Ausschnitt: Kopf und Lupe, Putto mit Schale, Beckenrand vorn. Das Wasser und seine Ringe sehen bei jedem Laden anders aus. */
 const HEAD = [440, 290, 180, 60], PUTTO = [430, 280, 240, 290], RIM = [180, 920, 640, 140], STONE = [PUTTO, RIM];
 
-/** So viele Stufen darf das Bild kurz nach der Front im Mittel vom ausgeschwungenen abweichen: gemessen 0,4 am Kopf, ohne die Marke der Front 1,1 */
-const GHOST = 0.7;
+/** So viele Stufen darf das Bild kurz nach der Front im Mittel vom ausgeschwungenen abweichen. Gemessen am Kopf mit laufender Uhr: 0,48 und 0,49 in WebGPU, 0,39 in WebGL2, ohne die Marke der Front 1,06 (WebGPU) */
+const GHOST = 0.6;
 
 /** Abstand zweier Bilder (größter Kanal). `spot`: nur Bildpunkte, an denen sich diese beiden um mehr als 24 Stufen unterscheiden, also die des Modells. `areas`: nur in diesen Rechtecken. `near`: Anteil bis 12 Stufen in Prozent */
 const distance = async ([a, b, spot, areas]) => {
@@ -83,11 +83,12 @@ async function checkRun({ expect, film }, page) {
   expect("Der Lauf baut keine Programme", programs === 0, programs);
 }
 
-/** Kein Geisterbild: Die Front läuft Bild für Bild bis `to` und hält. Zehn Bilder später sieht es dort, wo Stoff war, aus wie ausgeschwungen. `force` zeigt sie ohne Staub. */
+/** Kein Geisterbild: Die Front läuft Bild für Bild bis `to` und hält, die Uhr läuft mit. Erst nach zehn weiteren Bildern steht sie, damit beide Aufnahmen denselben Augenblick zeigen. Dort, wo Stoff war, sieht es dann aus wie ausgeschwungen. `force` zeigt sie ohne Staub. */
 async function checkGhost({ shot, expect }, page, heal, gone) {
   for (const [from, to, area, what] of [[0, 0.4, HEAD, "am Kopf"], [0.4, 1, RIM, "am Becken"]]) {
     await page.evaluate(async ([name, start, end, sec]) => {
-      const { game } = window.__spiel, { dissolves } = game.ctx.stage.active, n = Math.round((end - start) * sec * 60), step = async (level) => { await new Promise(requestAnimationFrame); dissolves.force(name, level); game.step(1 / 60); };
+      let clock = 120; // wie beim Öffnen, dissolvePage.mjs
+      const { game } = window.__spiel, { dissolves } = game.ctx.stage.active, n = Math.round((end - start) * sec * 60), step = async (level) => { await new Promise(requestAnimationFrame); window.__k3d.setTime(clock += 1 / 60); dissolves.force(name, level); game.step(1 / 60); };
       dissolves.force(name, start);
       await window.__k3d.settle(70);
       for (let i = 1; i <= n; i++) await step(start + ((end - start) * i) / n);
