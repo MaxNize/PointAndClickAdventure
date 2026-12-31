@@ -32,7 +32,7 @@ Geschaltet wird in `licht.json`. Je Spielstand gilt höchstens einer der ersten 
 | Ansicht | Wann |
 |---|---|
 | `becken` | nahe Ansicht am Becken, alle Griffe und die Spielfigur im Bild |
-| `becken-grund` | Schnitt steil von oben, wenn das Becken leer läuft. Über den vorderen Rand reicht der Blick aus `becken` nicht bis auf den Grund |
+| `becken-grund` | Schnitt steil von oben, solange der Schlamm sinkt und wenn das Becken leer läuft. Über den vorderen Rand reicht der Blick aus `becken` nicht bis auf den Grund |
 | `wand` | Schattenbilder |
 | `gespraech-s5f-…` | Gespräch, beide Ansichten auf der Lampenseite |
 

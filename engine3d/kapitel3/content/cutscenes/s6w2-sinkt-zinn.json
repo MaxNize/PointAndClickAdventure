@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w2-sinkt-zinn",
+  "steps": [
+    { "type": "setFlag", "flag": "k3.r01.zinn" },
+    { "type": "wait", "ms": 600 },
+    { "type": "say", "text": "Zinn. Er sinkt weiter. Eine Ecke Papier kommt heraus." }
+  ]
+}
