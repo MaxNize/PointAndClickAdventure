@@ -29,14 +29,15 @@ export function heldBy(mesh: Mesh, hung: ReadonlySet<Object3D>): (vertex: number
   const own = skeleton.bones.map((b) => hung.has(b));
   return (i) => [0, 1, 2, 3].reduce((sum, c) => sum + (own[skinIndex.getComponent(i, c)] ? skinWeight.getComponent(i, c) : 0), 0);
 }
-/** Ecken, die dieses Netz wirklich zeichnet. Nach dem Teilen führt jeder Teil noch alle. */
-function drawn({ geometry }: Mesh): Iterable<number> {
-  return geometry.index ? new Set(geometry.index.array) : Array.from({ length: geometry.attributes.position!.count }, (_, i) => i);
-}
-/** Jede gezeichnete Ecke in Ruhe. Der Vektor gilt nur während des Aufrufs. */
+/** Jede gezeichnete Ecke in Ruhe, einmal. Nach dem Teilen führt jeder Teil noch alle, es zählt der Index. Der Vektor gilt nur während des Aufrufs. */
 export function eachCorner({ mesh, toRest }: DissolvePart, visit: (at: Vector3, vertex: number) => void): void {
-  const at = new Vector3(), position = mesh.geometry.attributes.position!;
-  for (const i of drawn(mesh)) visit(at.fromBufferAttribute(position, i).applyMatrix4(toRest), i);
+  const at = new Vector3(), { index, attributes: { position } } = mesh.geometry, seen = new Uint8Array(position!.count);
+  for (let n = 0, all = index?.count ?? position!.count; n < all; n++) {
+    const i = index ? index.array[n]! : n;
+    if (seen[i]) continue;
+    seen[i] = 1;
+    visit(at.fromBufferAttribute(position!, i).applyMatrix4(toRest), i);
+  }
 }
 /** Alle Ecken in Ruhe, die an diesem Knochen oder an einem unter ihm hängen. Was nur daneben liegt, gehört nicht dazu. */
 export function hangingOn(root: Object3D, bone: string, parts: readonly DissolvePart[]): Vector3[] {

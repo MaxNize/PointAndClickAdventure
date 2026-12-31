@@ -12,7 +12,7 @@ import { DEFAULT_OUTLINE } from "../../world/roomShape.ts";
 import type { StageRoom } from "../../world/stage.ts";
 import type { Spot } from "./grid.ts";
 import { createMop } from "./mop.ts";
-import { CLOSE_TIME, createWetPaint, DRY_TIME, type WetState } from "./paint.ts";
+import { CLOSE_TIME, creatingWetPaint, DRY_TIME, type WetState } from "./paint.ts";
 
 type Wet = NonNullable<FloorFinish["wet"]>;
 /** Höher über dem Boden zählt ein Fuß nicht, m: Er steht auf einem Podest oder einer Stufe. */
@@ -20,10 +20,12 @@ const ON_FLOOR = 0.05;
 /** So lange braucht ein Übergang höchstens, s. Das Schließen bereitet sich ein paar Bilder lang vor. */
 const lengthOf = (to: WetState) => (to === "trocken" ? DRY_TIME : CLOSE_TIME) + 0.5;
 
-export function createWetRoom({ host: { runtime }, stage, events, floors, actor }: Pick<WorldContext, "host" | "stage" | "events" | "floors" | "actor">, room: StageRoom, polish: number, wet: Wet): RoomPart {
+/** Bis die Karte gerechnet ist, hört und meldet hier noch nichts. Danach entsteht alles in einem Schritt. */
+export function* createWetRoom({ host: { runtime }, stage, events, floors, actor }: Pick<WorldContext, "host" | "stage" | "events" | "floors" | "actor">, room: StageRoom, polish: number, wet: Wet): Generator<string, RoomPart> {
   const { frame, world, group } = room, ground = world.frame.position[1];
   const spot = (p: Point): Spot => { const { x, z } = frame.toWorld(p, 0); return [x, z]; };
-  const paint = createWetPaint({ ring: (world.frame.outline ?? DEFAULT_OUTLINE).map(spot), dry: wet.dry?.area.map(spot), prints: wet.prints }), { data, width, height, area } = paint.map;
+  const paint = yield* creatingWetPaint({ ring: (world.frame.outline ?? DEFAULT_OUTLINE).map(spot), dry: wet.dry?.area.map(spot), prints: wet.prints }), { data, width, height, area } = paint.map;
+  yield "Nässe: Karte";
   const image = Object.assign(new DataTexture(data, width, height, RGFormat), { minFilter: LinearFilter, magFilter: LinearFilter });
   const map: FloorMap = { image, area: new Vector4(...area), matt: wet.matt }, shell = room.asset(`${room.id}-huelle`), tiles = shell ? polishedParts(shell.root) : [];
   const mop = wet.mop && createMop(wet.mop, ground, () => actor(`figur-${wet.mop!.actor}`, room.id)?.root);

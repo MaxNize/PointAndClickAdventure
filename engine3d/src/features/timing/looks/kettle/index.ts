@@ -4,7 +4,7 @@ import { Group, Mesh, type Object3D } from "three/webgpu";
 import type { CreateLook, LookFrame } from "../look.ts";
 import { createBrew } from "./brew.ts";
 import { createBrewing } from "./brewing.ts";
-import { createFoam } from "./foam.ts";
+import { creatingFoam } from "./foam.ts";
 import { createPaddle } from "./paddle.ts";
 import { createStir, type Stir } from "./stir.ts";
 import { createTin } from "./tin.ts";
@@ -24,11 +24,14 @@ function potOf(node: Room["node"], names: Parameters<CreateLook>[1]) {
   return kettle && froth && model && blue && pale && bubbles ? { kettle, froth, model, blue, pale, bubbles } : undefined;
 }
 
-export const createKettle: CreateLook = (room, names, brews) => {
+/** Der Schaum rechnet am längsten und steht zuerst. Erst mit dem letzten Schritt hängt etwas am Kessel. */
+export const createKettle: CreateLook = function* (room, names, brews) {
   const { node, library } = room, pot = potOf(node, names);
   if (!pot) return undefined;
   const { kettle, froth, model, blue, pale, bubbles } = pot;
-  const foam = createFoam(bubbles), paddle = createPaddle(model), brew = createBrew(blue, pale), group = new Group();
+  const foam = yield* creatingFoam(bubbles);
+  yield "Schaum";
+  const paddle = createPaddle(model), brew = createBrew(blue, pale), group = new Group();
   const tin = createPaddle(createTin(library)), brewing = brews && createBrewing(room, brew, pale);
   group.name = "zeitspiel-kessel"; tin.mesh.name = "zeitspiel-zinn"; tin.mesh.visible = paddle.mesh.visible = foam.mesh.visible = false;
   group.add(foam.mesh, paddle.mesh, tin.mesh, ...brew.meshes, ...(brewing?.meshes ?? []));

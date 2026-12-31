@@ -1,5 +1,6 @@
 // Wie bekannt eine Figur ist, zur Laufzeit: Augenpunkte, Seelenlicht und der Wandel von Stufe zu Stufe. Alles entsteht beim
 // Laden, der Wandel ändert nur Zahlen und Sichtbarkeit. Das Aussehen steht in world3d/figurenlook, der Shader in night.ts.
+import { trianglesOf, type Head } from "./headTriangles.ts";
 import { BufferAttribute, MathUtils, Mesh, MeshBasicMaterial, SkinnedMesh, SphereGeometry, Vector3, type BufferGeometry, type Object3D } from "three/webgpu";
 import { MATERIAL_PREFIX } from "../materials/names.ts";
 import { fabricFor, PLAIN_FABRIC } from "../materials/fabrics.ts";
@@ -28,7 +29,7 @@ export type Known = {
 
 type Face = { points: [Vector3, Vector3]; width: number; /** Etwas verdeckt die Augen, etwa ein Mützenschirm */ covered: boolean };
 /** Blick von schräg oben, unter dem die Augen frei sein müssen (Tangens von 25°): So sieht man Köpfe, die sich neigen. */
-const ABOVE = 0.47, COVER = 0.03;
+const ABOVE = 0.47, COVER = 0.03, /** Dreiecke, die so weit (m) neben dem Strahl liegen, trifft er auch mit Rundungsfehlern nicht. */ SLACK = 1e-4;
 /** Gesicht je Form, Figuren gibt es mehrfach (Kolben steht in jedem Raum). Lage im Raum des Kopfs. */
 const faces = new WeakMap<BufferGeometry, Face>();
 const materialOf = (o: Object3D) => ((o as Mesh).material as { name: string }).name.replace(MATERIAL_PREFIX, "");
@@ -42,7 +43,7 @@ function faceOf(root: Object3D, head: Object3D, blick: Vector3, spacing: number)
   root.traverse((o) => { if ((o as SkinnedMesh).isSkinnedMesh) meshes.push(o as SkinnedMesh); });
   const key = meshes[0]?.geometry, cached = key && faces.get(key);
   if (cached) return cached;
-  const all: { at: Vector3[]; index: ArrayLike<number> }[] = [];
+  const all: Head[] = [];
   let width = 0;
   for (const m of meshes) {
     const bone = m.skeleton.bones.indexOf(head as never), { skinIndex, skinWeight, position } = m.geometry.attributes as Record<string, BufferAttribute>;
@@ -57,14 +58,14 @@ function faceOf(root: Object3D, head: Object3D, blick: Vector3, spacing: number)
     }
     all.push({ at, index: m.geometry.index?.array ?? Uint32Array.from({ length: position.count }, (_, i) => i) });
   }
+  const triangles = all.flatMap(trianglesOf); // `front` geht viermal darüber.
   /** Vorderste Stelle auf dem Strahl durch die Augenhöhe, der von vorn (`rise` 0) oder von schräg oben kommt */
   const front = (x: number, rise = 0, from = 0) => {
     let z = -Infinity;
     const high = (v: Vector3) => v.y - (v.z - from) * rise;
-    for (const { at, index } of all) for (let i = 0; i + 2 < index.length; i += 3) {
-      const [a, b, c] = [at[index[i]!], at[index[i + 1]!], at[index[i + 2]!]];
-      if (!a || !b || !c) continue;
-      const [ay, by, cy] = [high(a), high(b), high(c)], area = (b.x - a.x) * (cy - ay) - (c.x - a.x) * (by - ay);
+    for (let i = 0; i < triangles.length; i += 3) {
+      const a = triangles[i]!, b = triangles[i + 1]!, c = triangles[i + 2]!; if (Math.min(a.x, b.x, c.x) > x + SLACK || Math.max(a.x, b.x, c.x) < x - SLACK) continue;
+      const ay = high(a), by = high(b), cy = high(c), area = (b.x - a.x) * (cy - ay) - (c.x - a.x) * (by - ay);
       if (Math.abs(area) < 1e-10) continue;
       const v = ((x - a.x) * (cy - ay) - (c.x - a.x) * (blick.y - ay)) / area, w = ((b.x - a.x) * (blick.y - ay) - (x - a.x) * (by - ay)) / area;
       if (v >= 0 && w >= 0 && v + w <= 1) z = Math.max(z, a.z + v * (b.z - a.z) + w * (c.z - a.z));

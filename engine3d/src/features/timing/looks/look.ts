@@ -28,4 +28,4 @@ export type Look = {
 };
 export type LookRoom = { node(name: string): Object3D | undefined; library: Library; drives: Pick<RoomDrives, "thin" | "glow"> };
 /** Baut nichts, wenn ein Knoten fehlt. Bis das erste Spiel beginnt, ist davon nichts zu sehen. `brew`: Eines der Spiele an diesen Knoten ist ein Brauen. */
-export type CreateLook = (room: LookRoom, nodes: TimingView["nodes"], brew?: BrewView) => Look | undefined;
+export type CreateLook = (room: LookRoom, nodes: TimingView["nodes"], brew?: BrewView) => Generator<string, Look | undefined>;

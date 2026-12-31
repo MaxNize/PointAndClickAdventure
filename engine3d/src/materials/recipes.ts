@@ -1,7 +1,8 @@
 // Die Oberflächen des Vertrags. Jedes Rezept greift höchstens zweimal ins Rauschen. Farben stammen aus der
 // Artstyle-Palette oder sind Mischungen daraus.
 import type { Weave } from "./fabricLight.ts";
-import { abs, float, floor, fract, hash, max, min, mix, normalView, normalWorld, positionViewDirection, select, sign, smoothstep, uv, vec2, vec3 } from "three/tsl";
+import { abs, float, floor, fract, hash, max, min, mix, normalView, normalWorld, positionViewDirection, select, sign, smoothstep, uniform, uv, vec2, vec3 } from "three/tsl";
+import { Color } from "three/webgpu";
 import { GLOW_COLORS, MATERIALS, type GlowColor, type SurfaceName } from "./names.ts";
 import type { GlassLook } from "./glass.ts";
 import { FELS_RECIPES } from "./recipes-fels.ts";
@@ -175,7 +176,8 @@ export const RECIPES: Record<Exclude<SurfaceName, "schnitt">, Recipe> = {
 
 /** Leuchtendes: heißer Kern, satter Rand. `glow` kommt je Objekt aus `userData.glow`, `color` ist eine Farbe der Palette oder ein Regler je Netz (leuchten-figur). `glint`: Anteil des Kerns, fehlt er, ist es der ganze. */
 export const glowRecipe = (color: GlowColor | V3, glow: F, glint?: F): Recipe => (s) => {
+  // Die Farbe ist ein Wert und keine Zahl im Shader: Sonst bräuchte jede ein eigenes Programm.
   // Etwas satter als die Palette: Über 0,62 bleicht die Farbabbildung (toneMap.ts) leicht, so kommt der Palettenton heraus.
-  const c = (typeof color === "string" ? hex(GLOW_COLORS[color]) : color).pow(vec3(1.2)) as V3, ball = facing().pow(2) as F, core = (glint ? ball.mul(glint) : ball) as F, spots = detail(place.mul(5) as V3).x as F;
+  const c = (typeof color === "string" ? uniform(new Color(GLOW_COLORS[color])) as unknown as V3 : color).pow(vec3(1.2)) as V3, ball = facing().pow(2) as F, core = (glint ? ball.mul(glint) : ball) as F, spots = detail(place.mul(5) as V3).x as F;
   return { color: c.mul(0.25).mul(cavity(s.ao)) as V3, rough: f(0.35) as F, emissive: blend(c, hex(0xfff8e0), core.mul(0.1).mul(glow.clamp(0, 1)) as F).mul(core.mul(0.9).add(0.9)).mul(spots.mul(0.3).add(0.85)).mul(glow) as V3 };
 };
