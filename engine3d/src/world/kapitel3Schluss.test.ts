@@ -1,6 +1,8 @@
 // Der Schluss von Kapitel 3, ohne Browser: Welche Bilder und Sätze kommen in welchem Spielstand, und in welchem Zustand sind die Figuren?
 // Erkannt wird alles am Inhalt, nicht an den Namen der Epiloge und Bilder: Wie die Folge auf Dateien verteilt ist, zählt nicht.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { readEpilog, type Shadow } from "@engine/core/epilogs/epilog.ts";
@@ -96,4 +98,40 @@ test("FA-E-86: Was am Schluss von Kapitel 3 zu lesen ist, hängt am Spielstand",
   assert.deepEqual(["s6w5-b-wie", "s6w5-b-morgen"].map((n) => [says(n, "Sie haben „dich“"), says(n, "Sie haben mir gesagt")]), [[0, 0], [1, 1]]);
   assert.deepEqual(["Da war ein Grund", "Mein Mund geht auf", "Assentior wartet."].map((s) => says("s6w5-a-gesperrt", s)), [1, 0, 2]);
   assert.deepEqual([says("s6w5-a", "Da war ein Grund"), says("stand-knapp-zu", "Mein Mund geht auf"), says("stand-dunkel", "Da war ein Grund")], [0, 1, 1]);
+});
+
+/** Alle Sätze einer Inhaltsdatei in ihrer Reihenfolge, mit Sprecher */
+const texts = (v: unknown): string[] => (v && typeof v === "object" ? [...("text" in v && typeof v.text === "string" ? [`${"speaker" in v ? String(v.speaker) : ""}|${v.text}`] : []), ...Object.values(v).flatMap(texts)] : []);
+const TOLD = ["dialogs/s6w5-ankunft", "dialogs/s6w5-wahl", "dialogs/s6w5-wahl-2", "cutscenes/s6w5-a", "epilogs/schluss-a", "cutscenes/s6w5-b", "dialogs/s6w5-letztes", "epilogs/schluss-b"];
+
+// Ändert jemand einen Satz mit Absicht, gehört der neue Wert hierher.
+test("FA-E-86: Wortlaut und Reihenfolge der Sätze am Schluss von Kapitel 3 bleiben, wie sie abgenommen sind", () => {
+  const all = TOLD.flatMap((file) => texts(JSON.parse(fs.readFileSync(path.join(ROOT, `kapitel3/content/${file}.json`), "utf8"))));
+  assert.equal(createHash("sha256").update(all.join("\n")).digest("hex"), "c748aa375124231b896726d0e788c083f1db8d56f235a1ba0c6ec0ca6966a7d9");
+});
+
+/** Spielt einen Weg zu Ende. `skip`: Jede Sequenz und jeder Epilog wird übersprungen, sobald es geht. */
+function finish(name: string, skip: boolean) {
+  const { way } = WAYS.find((w) => w.name === name)!, rt = createRuntime(game.content, { room: game.content.game!.startRoom, spawn: game.content.game!.startSpawn });
+  rt.start();
+  rest(rt);
+  if (way.from) applySavedState(rt, { schemaVersion: 1, inventory: [], ...way.from } as never);
+  let ends = 0;
+  rt.events.on("gameEnded", () => void ends++);
+  for (const step of way.steps!) {
+    assert.deepEqual(playStep(rt, step, DEFAULTS), { ok: true }, `${name}: ${JSON.stringify(step)}`);
+    for (let i = 0; skip && i < 200 && rt.busy && !rt.state.dialog?.options?.length; i++) { rt.dispatch({ type: "skip" }); rt.tick(1); }
+    rest(rt);
+  }
+  return { ends, flags: [...rt.state.flags].sort(), at: [Math.round(rt.state.player.x), Math.round(rt.state.player.y)] };
+}
+
+test("FA-E-86: Jeder Weg am Schluss von Kapitel 3 endet genau einmal, auch übersprungen, und lässt denselben Spielstand zurück", async (t) => {
+  for (const end of ["a", "b"]) assert.equal(JSON.stringify(game.content.epilogs.get(`schluss-${end}`)!.def.after).split('"endGame"').length - 1, 1, `schluss-${end}: endGame`);
+  for (const { name } of WAYS) await t.test(name, () => {
+    const seen = finish(name, false), skipped = finish(name, true);
+    assert.equal(seen.ends, 1, "Spielende");
+    assert.deepEqual(skipped, seen);
+    for (const flag of seen.flags.includes("k3.wahl.a") ? ["a", "a2", "a3"] : ["b", "c", "c2", "c3", "c4", "d", "e", "f", "m"]) assert.ok(seen.flags.includes(`k3.platz.${flag}`), flag);
+  });
 });

@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "id": "r02-verscheucht",
   "steps": [
+    { "type": "clearFlag", "flag": "k2.r02.schatten" },
     {
       "type": "say",
       "text": "Wer ist da? RAUS. Das ist ein Krankenflügel und KEIN Theater.",
@@ -9,7 +10,6 @@
     },
     { "type": "setFlag", "flag": "k2.r02.schwarz" },
     { "type": "wait", "ms": 700 },
-    { "type": "clearFlag", "flag": "k2.r02.schatten" },
     { "type": "clearFlag", "flag": "k2.r02.lauscht" },
     { "type": "changeRoom", "room": "krankenfluegel", "spawn": "start" },
     { "type": "wait", "ms": 300 },

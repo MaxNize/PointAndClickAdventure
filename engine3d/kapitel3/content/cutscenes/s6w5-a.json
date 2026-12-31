@@ -7,28 +7,41 @@
     { "type": "face", "facing": "back" },
     { "type": "say", "text": "Hier. Die flache Hand. Wie beim ersten Mal.", "speaker": "cognitio-gutta-professor" },
     { "type": "say", "text": "Vita!", "speaker": "assentior-atramentum" },
+    { "type": "wait", "ms": 600 },
     {
       "type": "if",
       "cond": { "flag": "k3.stufe.vier" },
       "then": [{ "type": "say", "text": "Es ist warm." }],
       "else": [{ "type": "say", "text": "Es ist warm. Wie zugedeckt." }]
     },
+    { "type": "wait", "ms": 1200 },
     { "type": "setFlag", "flag": "k3.platz.a" },
     { "type": "say", "text": "Das Gold beginnt unter ihrer Hand und hat es nicht eilig." },
-    { "type": "wait", "ms": 800 },
+    { "type": "wait", "ms": 4100 },
+    { "type": "setFlag", "flag": "k3.platz.a2" },
+    { "type": "wait", "ms": 2500 },
+    { "type": "setFlag", "flag": "k3.platz.a3" },
     { "type": "say", "text": "Oh. Ich weiß, wie viele Steine das sind. Ich weiß, wer sie gelegt hat." },
     { "type": "say", "text": "Ich weiß, was hinter jeder Tür ist." },
     { "type": "say", "text": "Wir wissen es." },
+    { "type": "wait", "ms": 2000 },
     { "type": "say", "text": "Sag das noch einmal.", "speaker": "cognitio-gutta-professor" },
+    { "type": "wait", "ms": 1000 },
     { "type": "say", "text": "Vita. Sag „ich“.", "speaker": "cognitio-gutta-professor" },
+    { "type": "wait", "ms": 2000 },
     { "type": "say", "text": "Sie sieht ihn freundlich an." },
-    { "type": "wait", "ms": 1500 },
+    { "type": "wait", "ms": 3500 },
     { "type": "say", "text": "Wir danken." },
+    { "type": "wait", "ms": 1000 },
     { "type": "say", "text": "Das hatte ich notiert.", "speaker": "cognitio-gutta-professor" },
+    { "type": "wait", "ms": 800 },
+    { "type": "setFlag", "flag": "k3.platz.a4" },
+    { "type": "wait", "ms": 2800 },
+    { "type": "setFlag", "flag": "k3.platz.a5" },
     {
       "type": "say",
       "text": "Assentior nimmt ihre andere Hand. Er lässt sie auch nicht los, als seine aus Gold ist."
     },
-    { "type": "wait", "ms": 1000 }
+    { "type": "wait", "ms": 7000 }
   ]
 }

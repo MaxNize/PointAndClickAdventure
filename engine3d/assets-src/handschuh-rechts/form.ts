@@ -9,18 +9,18 @@ import type { Kit } from "../kit/types.ts";
 export type Stitch = readonly [row: number, column: number];
 export type Glove = { wool: BufferGeometry; rib: BufferGeometry; tail: BufferGeometry };
 
-type Tube = { /** Mitte, halbe Breite und halbe Tiefe an der Stelle t von 0 bis 1 */ at: (t: number) => { mid: V3; a: number; b: number; up: V3 }; around: number; rows: number };
+export type Tube = { /** Mitte, halbe Breite und halbe Tiefe an der Stelle t von 0 bis 1 */ at: (t: number) => { mid: V3; a: number; b: number; up: V3 }; around: number; rows: number };
 const smooth = (t: number) => t * t * (3 - 2 * t), round = (t: number, from: number) => (t < from ? 1 : Math.sqrt(Math.max(0.0001, 1 - ((t - from) / (1 - from)) ** 2)));
 const LEAN = 0.016;
-const HAND: Tube = { around: 30, rows: 25, at: (t) => ({ mid: [LEAN * smooth(t) - 0.004 * Math.sin(t * 5), 0.045 + 0.15 * t, 0.002 * Math.sin(t * 6)], a: (0.036 + 0.009 * Math.sin(Math.min(1, t * 1.7) * 1.57)) * round(t, 0.6), b: (0.0135 + 0.002 * Math.sin(t * 3)) * round(t, 0.66), up: [0, 1, 0] }) };
-const THUMB: Tube = { around: 13, rows: 11, at: (t) => ({ mid: [-0.032 - 0.036 * t, 0.083 + 0.05 * t, 0.003], a: 0.0145 * round(t, 0.5), b: 0.0115 * round(t, 0.5), up: [-0.5, 0.86, 0] }) };
+export const HAND: Tube = { around: 30, rows: 25, at: (t) => ({ mid: [LEAN * smooth(t) - 0.004 * Math.sin(t * 5), 0.045 + 0.15 * t, 0.002 * Math.sin(t * 6)], a: (0.036 + 0.009 * Math.sin(Math.min(1, t * 1.7) * 1.57)) * round(t, 0.6), b: (0.0135 + 0.002 * Math.sin(t * 3)) * round(t, 0.66), up: [0, 1, 0] }) };
+export const THUMB: Tube = { around: 13, rows: 11, at: (t) => ({ mid: [-0.032 - 0.036 * t, 0.083 + 0.05 * t, 0.003], a: 0.0145 * round(t, 0.5), b: 0.0115 * round(t, 0.5), up: [-0.5, 0.86, 0] }) };
 
 function point({ at }: Tube, u: number, t: number, out: number): V3 {
   const { mid, a, b, up } = at(Math.min(1, Math.max(0, t))), ang = u * Math.PI * 2, c = Math.cos(ang) * (a + out), s = Math.sin(ang) * (b + out);
   return [mid[0] + c * up[1], mid[1] - c * up[0], mid[2] + s];
 }
 /** Glatter Kern unter den Maschen, damit nichts durchscheint */
-function core(tube: Tube, sink: number): BufferGeometry {
+export function core(tube: Tube, sink: number): BufferGeometry {
   const points: number[] = [], index: number[] = [], n = 26, m = 14;
   for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) points.push(...point(tube, i / n, j / m, sink));
   for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + ((i + 1) % n); index.push(a, a + n, b + n, a, b + n, b); }

@@ -96,7 +96,7 @@ test("FA-E-34: In jedem Spielstand gilt genau ein Lichtzustand, Glut und Schein 
 
 test("FA-E-55: Am Abendplatz tragen nur Glut, Risse und Schein keine Rolle, und ihre Stimmungen tönen nicht", () => {
   const plain = Object.entries(lamps).filter(([, l]) => !l.role).map(([id]) => id).sort();
-  assert.deepEqual(plain, ["glut", "glutgrund", "luft-a", "rissschein", "saum-a", "schein-a"]);
+  assert.deepEqual(plain, ["glut", "glutgrund", "luft-a", "rissschein", "saum-a", "schein-a", "sonne-a"]);
   const { moods } = JSON.parse(fs.readFileSync(path.join(ROOT, "kapitel3/world3d/effekte/stimmungen.json"), "utf8")) as { moods: Record<string, object> };
   for (const id of ["platz-a", "platz-b"]) assert.deepEqual(Object.keys(moods[id]!).sort(), ["contrast", "exposure"], id);
 });
