@@ -208,6 +208,6 @@ test("FA-E-73: die Prüfung findet Geräusche ohne Text und Texte ohne Ort, Räu
 });
 
 test("FA-E-73: ein Flag unter „when“, das nichts setzt, meldet die Prüfung an seiner Stelle", () => {
-  const room = { ...worldOf({ atem: { ...SOUNDS.atem!, caption: { text: "huuu", loud: 1, when: { flag: "keller.dunckel" } } } }), cameras: {} };
+  const room = { ...worldOf({ atem: { ...SOUNDS.atem!, caption: { text: "huuu", loud: 1, when: { flag: "keller.dunckel" } } } }), cameras: {}, shades: {} };
   assert.deepEqual(checkFlags(new Map([["keller", { room, origins: new Map() }]]), content).map((i) => `${i.code} ${i.path}`), ["room3d.flag-never sounds.atem.caption.when"]);
 });

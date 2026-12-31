@@ -60,7 +60,8 @@ test("FA-E-40: Nach Ordos Lob warten Prüfer und Honor, Ordo ist gegangen, und d
   const game = play(t);
   game.enter("pruefungssaal", DONE);
   const { frame, world } = game.stage.active, { characters = [] } = roomOf("pruefungssaal"), scene = worlds.get("pruefungssaal")!.scenes["r05-lob"]!;
-  assert.deepEqual([scene.back, scene.look], [undefined, undefined], "das Bild bleibt hell und fährt zurück");
+  const { exposure } = scene.look as { exposure: [number, number][] };
+  assert.deepEqual([scene.back, exposure.at(-1)![1]], [undefined, 1], "das Bild wird wieder hell und fährt zurück");
   assert.deepEqual(targetsOf("pruefungssaal", game.state).filter((id) => !id.startsWith("hotspot-")).sort(), [HONOR, PRUEFER].sort());
   assert.deepEqual(crowded(game, "pruefungssaal").filter((line) => line.startsWith("gespraech-")), []);
   for (const who of [PRUEFER, HONOR]) {
