@@ -10,7 +10,7 @@
         { "type": "wait", "ms": 5000 }
       ]
     },
-    { "type": "setFlag", "flag": "k3.r03.e2.laeuft" },
+    { "type": "startCutscene", "cutscene": "k3-r03-wache" },
     { "type": "walkTo", "x": 700, "y": 900 },
     { "type": "startDialog", "dialog": "k3-r03-e2" },
     {

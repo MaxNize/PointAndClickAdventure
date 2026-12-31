@@ -14,6 +14,20 @@
         }
       ],
       "back": 5
+    },
+    "k3-r03-wache": {
+      "on": "cutscene",
+      "shots": [{ "path": "k3-e2" }],
+      "plays": [
+        {
+          "do": "figure",
+          "who": "zweite-wache-am-incendium",
+          "points": [[7.5, -2.1, -0.85], [7.5, -0.55, 0], [7.5, 1.5, 0]],
+          "speed": 0.9,
+          "go": [[0, 4]]
+        }
+      ],
+      "back": 0
     }
   }
 }

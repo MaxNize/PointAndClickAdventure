@@ -3,10 +3,11 @@
 // Körpers, zweier kleinerer Kristalle im Inneren, der Kanten und feiner Lichtpunkte auf den Flächen. Durch die Spiegelungen
 // steht all das vielfach hintereinander: Innen ist mehr Platz als außen. Nichts davon bewegt sich von selbst.
 import { Vector3, Vector4, type Object3D } from "three/webgpu";
-import { cameraPosition, float, Fn, hash, log2, Loop, max, min, mix, modelWorldMatrixInverse, normalGeometry, normalView, positionGeometry, positionViewDirection, reflect, refract, select, smoothstep, step, texture3D, uniform, vec3, vec4 } from "three/tsl";
+import { cameraPosition, float, Fn, hash, log2, Loop, max, min, mix, modelWorldMatrixInverse, normalGeometry, normalView, positionGeometry, positionViewDirection, reflect, refract, select, smoothstep, step, uniform, vec3, vec4 } from "three/tsl";
 import { FAR, facetsOf, MAX_FACETS } from "./facets.ts";
 import { fineness, footprint } from "./filter.ts";
 import { NOISE_SIZE, noiseTextures } from "./noise.ts";
+import { readNoise } from "./noisePacked.ts";
 import { readsNoise } from "./patterns.ts";
 import type { Look } from "./recipes.ts";
 import { hex, place, relief, sharp, tilt, type F, type Surface, type V3, type V4 } from "./surface.ts";
@@ -47,7 +48,7 @@ const stroke = (distance: F, pixel: F): F => { const width = max(pixel.mul(1.3),
  * sein, der Kantenfilter setzt sie aus vielen Bildern zusammen. Hier nicht: Was man im Kristall sieht, wandert anders als seine Oberfläche, der
  * Filter findet es im vorigen Bild nicht wieder und macht aus zu feinem Korn ein Labyrinth.
  */
-const cloud = (at: V3, scale: number, pixel: F): V4 => (readsNoise() ? texture3D(noiseTextures().relief, at.mul(scale), log2(pixel.mul(scale * NOISE_SIZE).max(1))) : vec4(0.5)) as unknown as V4;
+const cloud = (at: V3, scale: number, pixel: F): V4 => (readsNoise() ? readNoise(noiseTextures().relief, at.mul(scale) as V3, log2(pixel.mul(scale * NOISE_SIZE).max(1)) as F) : vec4(0.5)) as unknown as V4;
 
 /** Was ein Blick sieht, der den Kristall verlässt: dunkles Grün, wenige helle Felder. Sie machen einzelne Flächen gleißend hell. Ihr Rand
  * läuft erst grün, dann eisig, dann weiß an, wie Licht, das ein Prisma bricht. */

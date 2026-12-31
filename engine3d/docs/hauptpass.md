@@ -41,6 +41,8 @@ Eine Schattenkarte wird nur so weit neu gezeichnet, wie sich etwas geändert hat
 - **Eine Änderung nur über ein `uniform` sieht er nicht**, wenn sie den Schatten verformt, ohne dass das Material `positionNode` oder `maskNode` hat. Dann `invalidateShadows()` rufen.
 - **Raum einsetzen oder entfernen:** danach `invalidateShadows()`. Beim Aufwärmen liegt nur eine Portion der Netze im Bild, `warmPass.ts` zeichnet deshalb in `withoutShadowCache`. Dabei zeichnen auch dunkle Lampen ihre Karte, damit das erste Einschalten nicht stockt.
 - Ruhendes liegt zusätzlich auf Ebene 29, Bewegtes auf 30. Beide sieht nur die Schattenkamera, `layers.set(0)` an einem Netz schadet nicht.
+- **Schattenkörper:** Die Hautnetze einer Figur trennt nur das Material, im Schatten zählt die Form. `src/world/shadowBody.ts` verbindet sie deshalb je Schattenseite zu einem Netz auf Ebene 30, die Originale verlassen diese Ebene. `src/render/casterCovers.ts` entscheidet das jedes Bild neu: Ist ein Netz verborgen, löst es sich auf, blendet aus oder trägt es ein Material mit Maske, Verschiebung oder Durchsicht, wirft es selbst, und mit ihm alle Stücke dahinter. Der Weg `direkt` zeichnet immer die Originale. Auf Ebene 27 sieht nur das Aufwärmen den Körper, damit sein Programm bereitsteht.
+- Ein Schattenkörper liegt neben den Figuren in der Szene, nicht unter ihrer Wurzel. Wer einer Figur ein Netz mit neuer Form gibt, muss nichts anmelden: Es wirft selbst.
 - Es gibt zwei Ruhekarten, bei 2048² je 16 MB: für den Raum und den Nachbarn in der Türfahrt.
 - Nur Räume mit Lichtdatei speichern zwischen. Mit `licht=alt` wird jede Karte ganz gezeichnet.
 

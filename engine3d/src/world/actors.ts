@@ -23,7 +23,7 @@ import { freeTree, holdGeometry } from "./freeRoom.ts";
 import { glintOf, soulOf, stageOf, type NightLook } from "./nightLook.ts";
 import { createSeat } from "./seat.ts"; import { createSpeakerGaze } from "./speakerGaze.ts";
 import { finish, undoing } from "./steps.ts";
-import type { RoomPlan, Stage } from "./stage.ts";
+import { createShadowBody } from "./shadowBody.ts"; import type { RoomPlan, Stage } from "./stage.ts";
 
 export type { ActorPose, Actors, ActorView } from "./actorTypes.ts";
 
@@ -34,8 +34,8 @@ const MAX_BODY = (50 * Math.PI) / 180;
 type Deps = { host: RuntimeHost; stage: Stage; events: EventBus<SceneEvents>; /** GLB der Spielfiguren und der Räume, die schon stehen */ assets: ReadonlyMap<string, LoadedAsset>; /** Figuren, die man spielen kann. Es beginnt die aus dem Inhalt. */ players: readonly string[]; /** Angaben aus world3d/figuren je Figur */ figures: ReadonlyMap<string, FigureSpec>; nightLook: NightLook; camera: Camera };
 
 export function createActors({ host, stage, events, assets, players, figures, nightLook, camera }: Deps): Actors {
-  const { runtime } = host, { state } = runtime, root = new Group();
-  stage.scene.add(root);
+  const { runtime } = host, { state } = runtime, root = new Group(), casts = new Group();
+  stage.scene.add(root.add(casts));
   const point = new Vector3(), watched = (at: Vector3) => { const { x, y, z } = point.copy(at).project(camera); return Math.abs(x) < VIEW && Math.abs(y) < VIEW && z < 1; };
   const entries: Entry[] = [], looks = new Set<Known>();
   let fixed: number | undefined, dressed: Look | undefined;
@@ -50,10 +50,10 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     // Wie gut Vita jemanden kennt, steht in den Angaben der Figur. Sich selbst kennt die Spielfigur immer.
     const who = asset && spec?.acquaintance, look = createFigureLook(model.root, stage.library("shared")), known = who && createKnown(model.root, who, nightLook, { height: spec.height, look, textColor: runtime.content.characters.get(id)?.def.textColor, watched });
     if (known) looks.add(known);
-    stage.prepare(model.root, "shared");
+    stage.prepare(model.root, "shared"); const cast = createShadowBody(model.root, casts);
     model.onStep = (foot) => events.emit("footstep", { actor: key, foot, world: model.root.getWorldPosition(new Vector3()) });
     model.onPlant = (foot, at, yaw) => events.emit("footPlanted", { actor: key, foot, at, yaw });
-    return { id, model, who, known, snow: snowy.has(id) ? createFigureSnow(model.root, stage.library("shared")) : undefined, shade: createFigureShade(model.root, stage.library("shared")), held: holdGeometry(model.root) };
+    return { id, model, who, known, cast, snow: snowy.has(id) ? createFigureSnow(model.root, stage.library("shared")) : undefined, shade: createFigureShade(model.root, stage.library("shared")), held: [model.root, ...(cast?.meshes ?? [])].flatMap(holdGeometry) };
   }
 
   /** `at`: was sich durch die Welt bewegt, bei der Spielfigur der Träger ihrer Körper */
@@ -66,7 +66,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
     const show = () => { at.position.copy(follow.position); at.rotation.y = follow.yaw; at.updateWorldMatrix(true, false); };
     const rest = room && createActorRest(room, id, state, model, known), stance = stanceOf(rest), seat = room && createSeat(room.def, id, state, (snap) => { const to = entry.home!(); if (!moving) entry.place(to, { snap: snap || to.position.distanceTo(follow.position) > APART }); }); // Nach `walkTo` hängt der Körper noch hinter dem Kern und läuft weich aus.
     const entry = {
-      key, room: room?.id, root: at, held: body.held, known: body.known, get lag() { return model.lag; }, get bubble() { return model.bubble - (model.drop ?? 0); }, get eyes() { return model.height * 0.86 - (model.drop ?? 0); },
+      key, room: room?.id, root: at, held: body.held, known: body.known, cast: body.cast, get lag() { return model.lag; }, get bubble() { return model.bubble - (model.drop ?? 0); }, get eyes() { return model.height * 0.86 - (model.drop ?? 0); },
       place(pose, { snap = false, leads = false } = {}) {
         led = leads; ({ moving = false, backwards = false } = pose);
         const now = stance(pose, { led, snap, from: follow.position, look: lookTarget });
@@ -166,12 +166,12 @@ export function createActors({ host, stage, events, assets, players, figures, ni
   };
   /** Farbig oder dunkel stellt auch Regler, die alle Figuren teilen. Deshalb immer für alle. */
   const dressAll = () => { if (dressed) for (const l of looks) l.dress(dressed); };
-  const drop = ({ root, held, known, lag }: Pick<Entry, "root" | "held" | "known" | "lag">) => { if (known) looks.delete(known); lag?.dispose(); stage.seat("shared").forget(root); freeTree(root, held); };
+  const drop = ({ root, held, known, lag, cast }: Pick<Entry, "root" | "held" | "known" | "lag" | "cast">) => { if (known) looks.delete(known); cast?.free(); lag?.dispose(); stage.seat("shared").forget(root); freeTree(root, held); };
   const leave: Actors["leave"] = (id) => { dissolving.leave(id); for (const e of entries.filter((x) => x.room === id)) { entries.splice(entries.indexOf(e), 1); drop(e); } };
   /** Ein Körper samt Schneeflächen, noch vor der Szene: Dort übersetzte ein anderer Raum ihn sonst halb fertig mit. */
   const arriving = function* (who: string, from: ReadonlyMap<string, LoadedAsset>, snows: boolean, shaded: boolean): Generator<string, Body> {
-    const body = bodyOf(`figur-${who}`, who, from), { snow, model: { root, lag }, held, known } = body;
-    if (snow) { yield* undoing(snow.lay(), () => drop({ root, lag, held, known })); if (snows) snow.prepare(true); } if (shaded) body.shade.prepare();
+    const body = bodyOf(`figur-${who}`, who, from), { snow, model: { root, lag }, held, known, cast } = body;
+    if (snow) { yield* undoing(snow.lay(), () => drop({ root, lag, held, known, cast })); if (snows) snow.prepare(true); } if (shaded) body.shade.prepare();
     return body;
   };
   const stand: Actors["entering"] = function* (id, from) {
@@ -205,7 +205,7 @@ export function createActors({ host, stage, events, assets, players, figures, ni
       if (!next) throw new Error(`actors.player-unknown: „${id}“ kann man nicht spielen. Es gibt: ${[...bodies.keys()].join(", ")}`);
       player.wear(next);
     },
-    keepPlayer() { for (const [id, { model }] of bodies) if (!model.root.visible) { model.root.removeFromParent(); bodies.delete(id); } },
+    keepPlayer() { for (const [id, { model, cast }] of bodies) if (!model.root.visible) { model.root.removeFromParent(); cast?.free(); bodies.delete(id); } },
     setLook(look) { NIGHT_ON.value = look === "dunkel" ? 1 : 0; dressed = look; dressAll(); },
     fixStage(next) { fixed = next; for (const e of entries) e.meet?.(true); },
     update(dt) { gaze.update(); for (const e of entries) if (e.root.visible) e.update(dt); },

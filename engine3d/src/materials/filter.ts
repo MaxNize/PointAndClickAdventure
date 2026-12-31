@@ -4,8 +4,9 @@
 // so den ganzen Streifen ab. Mehrere Griffe je Bild brachten gemessen nicht weniger Flimmern, nur Kosten.
 // Der Schalter der Grafikeinheit (`texture.anisotropy`) hilft nicht: Bei 3D-Texturen übergeht sie ihn.
 import type { Data3DTexture } from "three/webgpu";
-import { cross, dFdx, dFdy, fwidth, log2, max, mix, positionGeometry, select, texture3D, uniform, vec4 } from "three/tsl";
+import { cross, dFdx, dFdy, fwidth, log2, max, mix, positionGeometry, select, uniform, vec4 } from "three/tsl";
 import { NOISE_SIZE } from "./noise.ts";
+import { readNoise } from "./noisePacked.ts";
 import { readsNoise } from "./patterns.ts";
 import type { F, V2, V3, V4 } from "./surface.ts";
 
@@ -39,7 +40,7 @@ const FULL_GRAIN = 3;
 export function lookup(source: Data3DTexture, p: V3): V4 {
   if (!readsNoise()) return vec4(0.5) as V4;
   const long = select(rightLong.greaterThan(downLong), dFdx(p), dFdy(p)).length().mul(fineness).mul(NOISE_SIZE) as F;
-  return texture3D(source, p, log2(long.div(stretch).div(FULL_DETAIL).max(1))) as unknown as V4;
+  return readNoise(source, p, log2(long.div(stretch).div(FULL_DETAIL).max(1)) as F);
 }
 
 /**
@@ -50,5 +51,5 @@ export function lookup(source: Data3DTexture, p: V3): V4 {
 export function lookupWhere(source: Data3DTexture, p: V3, scale: number | F, weight: F): V4 {
   if (!readsNoise()) return vec4(0.5) as V4;
   const level = log2((typeof scale === "number" ? sharpFootprint.mul(scale * NOISE_SIZE / FULL_GRAIN) : sharpFootprint.mul(scale).mul(NOISE_SIZE / FULL_GRAIN)).max(1));
-  return mix(vec4(0.5), select(weight.greaterThan(0.004), texture3D(source, p, level) as unknown as V4, vec4(0.5)), weight) as V4;
+  return mix(vec4(0.5), select(weight.greaterThan(0.004), readNoise(source, p, level as F), vec4(0.5)), weight) as V4;
 }

@@ -125,3 +125,15 @@ test("FA-E-62: room3d.board-look meldet Streifen ohne Platz und Teile auf einer 
   assert.deepEqual(found({ mat: { ...look.mat, carries: ["part:stift"] } }), [`${CODE}.mat.carries`]);
   assert.deepEqual([35, 0].map((tilt) => found({ tilt, mat: { ...look.mat, when: undefined, carries: ["part:stift"] } })), [[`${CODE}.mat.carries`], []]);
 });
+
+test("FA-E-62: Ändert sich im Kern nichts, rechnet der Tisch die Lage nicht neu, und die Streifen liegen trotzdem gleich", () => {
+  let laid: Laid = Object.fromEntries(IDS.map((id) => [id, { turn: 0 }]));
+  const core = (same: boolean) => ({ laid: () => (same ? laid : { ...laid }), place: (id: string, to: string | null) => { laid = place(laid, id, to ?? undefined); }, turn() {} });
+  const long = { ...look, pieces: { ...look.pieces, a: { ...look.pieces["a"]!, long: 0.05 } } }, quick = createLayout(def, long, core(true)), plain = createLayout(def, long, core(false)), both = () => [quick, plain].map((l) => [IDS.map((id) => l.restOf(id)), l.slots()]);
+  const same = () => { const [a, b] = both(); assert.deepEqual(a, b); };
+  same();
+  const moves: [string, [number, number]][] = [["a", [0, 0.05]], ["b", [0, 0.05]], ["c", [0, -0.05]], ["b", [0.14, 0]], ["a", [-0.14, 0.03]], ["c", [0.14, 0.01]]];
+  for (const [id, at] of moves) { const start = laid; quick.drop(id, at); laid = start; plain.drop(id, at); same(); }
+  assert.equal(quick.slots(), quick.slots(), "die Plätze bleiben dasselbe Objekt");
+  laid = Object.fromEntries(IDS.map((id) => [id, { turn: 0 }])); same();
+});

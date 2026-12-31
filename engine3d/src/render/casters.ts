@@ -2,6 +2,7 @@
 // Türfahrt brauchen zwei Lampen dieselbe Antwort. Niemand meldet etwas an, der Wächter vergleicht jedes sichtbare Netz mit
 // dem letzten Bild. Ruhendes und Bewegtes liegen danach zusätzlich auf eigenen Ebenen, die nur Schattenkameras sehen
 // (shadowCache.ts). Kommt ohne Renderer aus.
+import { coverOf, settleCover } from "./casterCovers.ts";
 import type { BufferGeometry, InstancedMesh, Material, Mesh, NodeMaterial, Object3D, SkinnedMesh } from "three/webgpu";
 
 /** Zusätzliche Ebenen der Schattenwerfer. Ebene 0 ist das Bild, 1 gehört den Klickzielen. */
@@ -38,6 +39,7 @@ const sharesOf = ({ userData: { shown = -1, gone = -1 } }: Object3D): { shown: n
 export function createCasterWatch(calm = CALM_FRAMES): CasterWatch {
   const known = new WeakMap<Object3D, Caster>(), state = { rest: 0, moving: 0, movers: 0 };
   let tick = 0, last: Caster[] = [], now: Caster[] = [];
+  const met: NonNullable<ReturnType<typeof coverOf>>[] = [], casts = (o: Object3D) => { const c = known.get(o); return c?.tick === tick && c.moves; };
 
   /** Übernimmt den Stand des Netzes und sagt, ob er anders ist als der gemerkte. */
   const changed = (o: Mesh, c: Caster): boolean => {
@@ -73,7 +75,9 @@ export function createCasterWatch(calm = CALM_FRAMES): CasterWatch {
     look(scene) {
       tick++;
       state.movers = 0;
-      scene.traverseVisible(visit);
+      scene.traverseVisible((o) => { visit(o); const cover = o.castShadow && coverOf(o); if (cover) met.push(cover); });
+      for (const cover of met) settleCover(cover, MOVING_LAYER, casts); // erst jetzt: Vorher steht nicht fest, wer alles wirft
+      met.length = 0;
       for (const c of last) if (c.tick !== tick) { if (c.moves) state.moving++; else state.rest++; }
       [last, now] = [now, last];
       now.length = 0;

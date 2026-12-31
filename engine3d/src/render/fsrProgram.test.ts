@@ -38,6 +38,15 @@ test("FA-E-33: am bewegten Umriss gilt die weitere Grenze, sonst die des Pakets"
   assert.ok(!/NaN|undefined/.test(code.slice(code.indexOf("fn alongEdge"), code.indexOf("fn alongEdge") + 20000)));
 });
 
+test("FA-E-33: je Achse einmal gerechnet, wiegt jeder Nachbar genau so viel wie im Paket, auch am Bildrand", () => {
+  const code = sharpenStill(chunk!)!, main = code.slice(code.indexOf("let srcPos = "), code.indexOf("//* History Reprojection"));
+  assert.equal(main.match(/lanczos2\(/g)?.length, 6);
+  assert.match(main, /let w = lobeX\[x \+ 1\] \* lobeY\[y \+ 1\];/);
+  // Die beiden Zeilen aus dem Programm, eine Achse nach der anderen, gegen den Abstand, den das Paket je Nachbar rechnet
+  for (const axis of ["x", "y"]) assert.ok(main.includes(`srcPos.${axis} - vec3f(clamp(vec3i(baseTexel.${axis}) + vec3i(-1, 0, 1), vec3i(0), vec3i(maxCoord.${axis})))`), axis);
+  assert.match(main, /let coord = clamp\(baseTexel \+ vec2i\(x, y\), vec2i\(0\), maxCoord\);\s+let d = srcPos - vec2f\(coord\);/);
+});
+
 test("FA-E-33: das ruhigere Gewicht gilt nur an Umrissen und nur beim Hochrechnen, der kurze Verlauf bleibt der des Pakets", () => {
   const code = sharpenStill(chunk!)!;
   assert.match(code, /let steep = mix\(5\.0, 2\.5, depthStep \* clamp\(\(ratio\.x - 1\.0\) \* 2\.0, 0\.0, 1\.0\)\);/);

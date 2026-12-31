@@ -3,6 +3,7 @@
 // 3D heißt: keine UV nötig, keine Nähte, das Muster läuft um jede Kante. Kachelt nahtlos.
 import { Data3DTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, type WebGPURenderer } from "three/webgpu";
 import { levelsOf, uploadLevels } from "./noiseLevels.ts";
+import { canPack } from "./noisePacked.ts";
 
 export const NOISE_SIZE = 64;
 const N = NOISE_SIZE;
@@ -91,6 +92,7 @@ export function noiseTextures(): { detail: Data3DTexture; relief: Data3DTexture 
     for (let c = 0; c < 3; c++) slope[c][o] = Math.min(1, Math.max(0, 0.5 + s[c] * 1.2));
   }
   made = { detail: texture(detail, "rauschen-flecken"), relief: texture([...slope, height], "rauschen-relief") };
+  made.relief.userData.pairs = true; // dort zählen alle vier Kanäle, und das Korn liest es am feinsten: `readNoise`
   return made;
 }
 
@@ -98,5 +100,5 @@ export function noiseTextures(): { detail: Data3DTexture; relief: Data3DTexture 
 export function prepareNoise(renderer: WebGPURenderer): void {
   const { detail, relief } = noiseTextures();
   uploadLevels(renderer, detail);
-  uploadLevels(renderer, relief);
+  uploadLevels(renderer, relief, canPack(renderer));
 }
