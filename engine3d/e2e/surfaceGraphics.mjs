@@ -16,7 +16,7 @@ export const pick = async (page, key, value) => { await row(page, key).locator(`
 const closed = async (page) => { await menu(page).waitFor({ state: "hidden", timeout: 3000 }); await page.waitForFunction(() => !window.__spiel.state().held, undefined, { timeout: 3000 }).catch(() => { throw new Error("Nach dem Menü steht die Uhr noch"); }); };
 export const checked = (page, key) => row(page, key).locator("input:checked").getAttribute("value");
 
-const WANT = { output: "900p", upscale: "quality", fps: 30, shadows: "niedrig", indirect: "aus", godrays: "aus", bloom: "aus", dof: false, contact: false, ssr: "aus", floor: "mittel", glass: false, sheen: false, heat: false, motion: false, anisotropy: 2, models: "ultra", figures: "farbig" };
+const WANT = { output: "900p", upscale: "quality", fps: 30, shadows: "niedrig", indirect: "aus", godrays: "aus", bloom: "aus", dof: false, contact: false, ssr: "aus", floor: "mittel", surface: "mittel", glass: false, sheen: false, heat: false, motion: false, anisotropy: 2, models: "ultra", figures: "farbig" };
 
 /** Alle Räume übersetzt? Fragt nur, wartet nicht. */
 const warmedUp = (page) => page.evaluate(() => Promise.race([window.__spiel.game.warmup.done.then(() => true), new Promise((r) => setTimeout(r, 0, false))]));

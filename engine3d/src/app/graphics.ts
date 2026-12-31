@@ -3,7 +3,7 @@
 import { z } from "zod";
 import type { Antialias } from "../render/antialias.ts";
 import type { Size } from "./canvasSize.ts";
-import { AO, BLOOM, FLOOR, GODRAYS, QUALITY, SHADOWS, SSR, UPSCALE, type Quality, type QualityName, type UpscaleName } from "../render/quality.ts";
+import { AO, BLOOM, COARSENESS, FLOOR, GODRAYS, QUALITY, SHADOWS, SSR, UPSCALE, type Quality, type QualityName, type UpscaleName } from "../render/quality.ts";
 
 /** Größte Ausgabe in Bildpunkten. Mehr, als das Fenster hat, wird nie gerechnet. `nativ` rechnet immer alle. */
 export const OUTPUTS = { "720p": [1280, 720], "900p": [1600, 900], "1080p": [1920, 1080], "1440p": [2560, 1440], nativ: [Infinity, Infinity] } as const;
@@ -17,8 +17,8 @@ const effects = {
   upscale: keysOf(UPSCALE), shadows: keysOf(SHADOWS),
   /** Mit Güte, Werte in quality.ts. `indirect` ist die Verdeckung (GTAO). */
   indirect: keysOf(AO), godrays: keysOf(GODRAYS), ssr: keysOf(SSR), floor: keysOf(FLOOR), bloom: keysOf(BLOOM),
-  /** Muster der Oberflächen, noch ohne Wirkung */
-  surface: oneOf("mittel", "hoch"),
+  /** Muster der Oberflächen */
+  surface: keysOf(COARSENESS),
   contact: z.boolean(), glass: z.boolean(), sheen: z.boolean(), heat: z.boolean(), motion: z.boolean(), dof: z.boolean(),
   /** Anisotrope Filterung der Oberflächen, 1 ist aus. */
   anisotropy: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)]),
@@ -83,7 +83,7 @@ export function qualityOf(s: GraphicsSettings, antialias?: Antialias | "aus"): Q
   return {
     ...base, renderScale: UPSCALE[s.upscale], antialias: antialias && antialias !== "aus" ? antialias : base.antialias, sunShadow: SHADOWS[s.shadows],
     ao: AO[s.indirect], godrays: GODRAYS[s.godrays], ssr: SSR[s.ssr], floor: FLOOR[s.floor], bloom: BLOOM[s.bloom],
-    dof: s.dof, contact: s.contact, motion: s.motion, coarse: s.surface === "mittel" ? 1 : 0,
+    dof: s.dof, contact: s.contact, motion: s.motion,
   };
 }
 

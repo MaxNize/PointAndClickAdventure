@@ -14,6 +14,12 @@ import type { F, V2, V3, V4 } from "./surface.ts";
 export const anisotropy = uniform(8);
 
 /**
+ * 2 liest das Rauschen eine Verkleinerungsstufe früher, das spart Speicherzugriffe (`surface` in der Güte Mittel). 1 rechnet wie gemalt. Ganz nahe Flächen
+ * behalten in beiden Fällen die volle Feinheit. Wann ein Muster ausblendet, ändert sich nicht. Gilt für alle Materialien zugleich, ohne neues Programm.
+ */
+export const coarseness = uniform(1);
+
+/**
  * So viel vom gerechneten Bildpunkt zählt für die Feinheit der Muster: die Innenauflösung im Verhältnis zur Ausgabe (setzt pipeline.ts je Bild). Der
  * Kantenfilter setzt aus versetzten Bildern feinere Zeichnung zusammen, als eines allein hat. Ohne diesen Wert blenden die Muster vorher aus.
  */
@@ -40,7 +46,7 @@ const FULL_GRAIN = 3;
 export function lookup(source: Data3DTexture, p: V3): V4 {
   if (!readsNoise()) return vec4(0.5) as V4;
   const long = select(rightLong.greaterThan(downLong), dFdx(p), dFdy(p)).length().mul(fineness).mul(NOISE_SIZE) as F;
-  return readNoise(source, p, log2(long.div(stretch).div(FULL_DETAIL).max(1)) as F);
+  return readNoise(source, p, log2(long.div(stretch).mul(coarseness).div(FULL_DETAIL).max(1)) as F);
 }
 
 /**
@@ -50,6 +56,6 @@ export function lookup(source: Data3DTexture, p: V3): V4 {
  */
 export function lookupWhere(source: Data3DTexture, p: V3, scale: number | F, weight: F): V4 {
   if (!readsNoise()) return vec4(0.5) as V4;
-  const level = log2((typeof scale === "number" ? sharpFootprint.mul(scale * NOISE_SIZE / FULL_GRAIN) : sharpFootprint.mul(scale).mul(NOISE_SIZE / FULL_GRAIN)).max(1));
+  const level = log2((typeof scale === "number" ? sharpFootprint.mul(scale * NOISE_SIZE / FULL_GRAIN) : sharpFootprint.mul(scale).mul(NOISE_SIZE / FULL_GRAIN)).mul(coarseness).max(1));
   return mix(vec4(0.5), select(weight.greaterThan(0.004), readNoise(source, p, level as F), vec4(0.5)), weight) as V4;
 }

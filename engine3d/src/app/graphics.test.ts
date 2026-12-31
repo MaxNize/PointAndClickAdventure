@@ -11,9 +11,9 @@ const readSavedGraphics = (text: string | null, start: "niedrig" | "hoch") => re
 const read = (search: string) => readGraphicsAddress(new URLSearchParams(search));
 
 test("FA-E-33: Niedrig, Hoch und Ultra zeichnen mit genau diesen Zahlen", () => {
-  const on = { dof: true, contact: true, motion: true, normals: true, antialias: "fsr", coarse: 0, bloom: { scale: 0.5 }, ssr: { scale: 0.5, quality: 0.3 }, floor: { scale: 0.5, least: 0 }, sunShadow: { size: 2048, hz: 0 } };
+  const on = { dof: true, contact: true, motion: true, normals: true, antialias: "fsr", bloom: { scale: 0.5 }, ssr: { scale: 0.5, quality: 0.3 }, floor: { scale: 0.5, least: 0 }, sunShadow: { size: 2048, hz: 0 } };
   assert.deepEqual(qualityOf(presetSettings("niedrig")), {
-    name: "niedrig", renderScale: 0.57, normals: false, antialias: "fsr", coarse: 0, sunShadow: { size: 1024, hz: 30 }, shadowSpots: 0, particles: 0.4,
+    name: "niedrig", renderScale: 0.57, normals: false, antialias: "fsr", sunShadow: { size: 1024, hz: 30 }, shadowSpots: 0, particles: 0.4,
     ao: null, godrays: null, bloom: { scale: 0.5 }, dof: false, ssr: null, floor: null, contact: false, motion: false,
   });
   assert.deepEqual(qualityOf(hoch), { ...on, name: "hoch", renderScale: 0.57, shadowSpots: 1, particles: 1, ao: { scale: 0.5, samples: 8 }, godrays: { scale: 0.5, steps: 24 } });

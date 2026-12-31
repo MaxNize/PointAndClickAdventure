@@ -31,8 +31,6 @@ export type Quality = {
   contact: boolean;
   /** Bewegungsunschärfe für Gegenstände und Figuren, siehe motionBlur.ts */
   motion: boolean;
-  /** Muster der Oberflächen: 1 rechnet sie gröber, 0 wie gemalt. Noch ohne Wirkung */
-  coarse: 0 | 1;
   /** Anteil der Partikel. */
   particles: number;
 };
@@ -53,18 +51,21 @@ export const FLOOR = { aus: null, mittel: { scale: 0.35, least: 6 }, hoch: { sca
 export const BLOOM = { aus: null, mittel: { scale: 0.35 }, hoch: { scale: 0.5 } } as const satisfies Record<string, Quality["bloom"]>;
 export const SHADOWS = { niedrig: { size: 1024, hz: 30 }, hoch: { size: 2048, hz: 0 } } as const satisfies Record<string, Quality["sunShadow"]>;
 
+/** Muster der Oberflächen: `coarseness` in materials/filter.ts. Gehört zum Material und nicht zur Bildkette, deshalb steht es nicht in `Quality`. */
+export const COARSENESS = { mittel: 2, hoch: 1 } as const;
+
 export const QUALITY: Record<QualityName, Quality> = {
   niedrig: {
     name: "niedrig", renderScale: UPSCALE.balanced, normals: false, antialias: "fsr", sunShadow: SHADOWS.niedrig, shadowSpots: 0,
-    ao: AO.aus, godrays: GODRAYS.aus, bloom: BLOOM.hoch, dof: false, ssr: SSR.aus, floor: FLOOR.aus, contact: false, motion: false, coarse: 0, particles: 0.4,
+    ao: AO.aus, godrays: GODRAYS.aus, bloom: BLOOM.hoch, dof: false, ssr: SSR.aus, floor: FLOOR.aus, contact: false, motion: false, particles: 0.4,
   },
   hoch: {
     name: "hoch", renderScale: UPSCALE.balanced, normals: true, antialias: "fsr", sunShadow: SHADOWS.hoch, shadowSpots: 1,
-    ao: AO.hoch, godrays: GODRAYS.hoch, bloom: BLOOM.hoch, dof: true, ssr: SSR.hoch, floor: FLOOR.hoch, contact: true, motion: true, coarse: 0, particles: 1,
+    ao: AO.hoch, godrays: GODRAYS.hoch, bloom: BLOOM.hoch, dof: true, ssr: SSR.hoch, floor: FLOOR.hoch, contact: true, motion: true, particles: 1,
   },
   ultra: {
     name: "ultra", renderScale: UPSCALE.native, normals: true, antialias: "fsr", sunShadow: SHADOWS.hoch, shadowSpots: 2,
-    ao: AO.ultra, godrays: GODRAYS.ultra, bloom: BLOOM.hoch, dof: true, ssr: SSR.hoch, floor: FLOOR.hoch, contact: true, motion: true, coarse: 0, particles: 1.5,
+    ao: AO.ultra, godrays: GODRAYS.ultra, bloom: BLOOM.hoch, dof: true, ssr: SSR.hoch, floor: FLOOR.hoch, contact: true, motion: true, particles: 1.5,
   },
 };
 

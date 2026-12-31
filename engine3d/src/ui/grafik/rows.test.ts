@@ -12,7 +12,7 @@ test("FA-E-43: „Figurenmodelle“ steht im Menü, sobald eine Figur beide Fass
 });
 
 test("FA-E-98: Stufen heißen überall gleich und stehen in fester Reihenfolge, sonst gibt es nur Aus und An", () => {
-  const order: string[] = Object.values(GRADES), stages = new Set(["preset", "shadows", "models", "indirect", "godrays", "bloom", "ssr", "floor"]);
+  const order: string[] = Object.values(GRADES), stages = new Set(["preset", "shadows", "models", "indirect", "godrays", "bloom", "ssr", "floor", "surface"]);
   assert.deepEqual(order, ["Aus", "Niedrig", "Mittel", "Hoch", "Ultra", "Maximum"]);
   for (const row of [PRESET, ...COLUMNS.flat().flatMap((g) => g.rows)]) {
     const names = row.choices.map(([, name]) => name).filter((n) => n !== "Eigene");

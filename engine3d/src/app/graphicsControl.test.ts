@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DirectionalLight, PointLight, Scene, type PassNode } from "three/webgpu";
-import { anisotropy } from "../materials/filter.ts";
+import { anisotropy, coarseness } from "../materials/filter.ts";
 import { occlusion, refraction, sheenOn } from "../materials/switches.ts";
 import type { Quality } from "../render/quality.ts";
 import { applyGraphics, createCalm } from "./graphicsControl.ts";
@@ -44,6 +44,11 @@ test("FA-E-38: Jede Einstellung landet an ihrer Stelle, und nur dort", () => {
   assert.equal(anisotropy.value, 8);
   graphics.change({ anisotropy: 2 });
   assert.equal(anisotropy.value, 2);
+  assert.equal(coarseness.value, 1, "Hoch liest die Muster wie gemalt");
+  graphics.change({ surface: "mittel" });
+  assert.equal(coarseness.value, 2);
+  graphics.change({ surface: "hoch" });
+  assert.equal(coarseness.value, 1);
   // Glas und Samt: in Hoch an, in Niedrig aus, einzeln schaltbar
   assert.deepEqual([refraction.value, sheenOn()], [1, true]);
   graphics.change({ glass: false });

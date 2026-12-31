@@ -1,8 +1,8 @@
 // Zeilen des Grafikmenüs, geordnet nach Gruppen. Ein neuer Schalter aus `GraphicsSettings` braucht nur eine Zeile. Nicht gezeigt wird, was noch keine
-// Wirkung hat: `adaptive` und `surface`.
+// Wirkung hat: `adaptive`.
 import { hasFineModels } from "../../app/modelFiles.ts";
 import { OUTPUTS, type GraphicsSettings, type OutputName } from "../../app/graphics.ts";
-import { AO, BLOOM, FLOOR, GODRAYS, QUALITY, SHADOWS, SSR, UPSCALE } from "../../render/quality.ts";
+import { AO, BLOOM, COARSENESS, FLOOR, GODRAYS, QUALITY, SHADOWS, SSR, UPSCALE } from "../../render/quality.ts";
 import type { SettingsValues } from "../../app/settings.ts";
 
 /** `[Wert, Name, zweite Zeile]` */
@@ -47,6 +47,7 @@ export const COLUMNS: readonly (readonly Group[])[] = [
     { title: "Material und Effekte", rows: [
       { from: "grafik", key: "ssr", label: "Spiegelungen (SSR)", choices: grades(SSR) },
       { from: "grafik", key: "floor", label: "Spiegelnder Boden", choices: grades(FLOOR) },
+      { from: "grafik", key: "surface", label: "Oberflächen", choices: grades(COARSENESS) },
       { from: "grafik", key: "glass", label: "Glas", choices: ONOFF },
       { from: "grafik", key: "sheen", label: "Samt", choices: ONOFF },
       { from: "grafik", key: "heat", label: "Hitzeflimmern", choices: ONOFF },

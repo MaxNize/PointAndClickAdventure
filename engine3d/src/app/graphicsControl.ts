@@ -2,11 +2,11 @@
 // Bildschleife (startGame.ts) selbst, die Teilchen baut features/effects.
 import type { Camera, DirectionalLight, Light, Object3D } from "three/webgpu";
 import type { Runtime } from "@engine/core/runtime/runtime.ts";
-import { anisotropy } from "../materials/filter.ts";
+import { anisotropy, coarseness } from "../materials/filter.ts";
 import { occlusion, refraction, setSheen } from "../materials/switches.ts";
 import type { Antialias } from "../render/antialias.ts";
 import type { Pipeline } from "../render/pipeline.ts";
-import { SHADOWS } from "../render/quality.ts";
+import { COARSENESS, SHADOWS } from "../render/quality.ts";
 import type { Transit } from "../world/transit.ts";
 import { qualityOf, type GraphicsSettings } from "./graphics.ts";
 import type { GraphicsStore } from "./graphicsStore.ts";
@@ -46,7 +46,7 @@ export function applyGraphics({ graphics, pipeline, lamps, resize, antialias, ne
   let state: Rebuild["state"] = "fertig", turn = 0;
   const report = (next: Rebuild["state"]) => { if (next !== state) { state = next; for (const l of [...listeners]) l(); } };
   let now = graphics.values, pass = pipeline.scenePass;
-  const setMaterials = () => { anisotropy.value = now.anisotropy; refraction.value = now.glass ? 1 : 0; occlusion.on = now.indirect !== "aus"; setSheen(now.sheen); };
+  const setMaterials = () => { anisotropy.value = now.anisotropy; coarseness.value = COARSENESS[now.surface]; refraction.value = now.glass ? 1 : 0; occlusion.on = now.indirect !== "aus"; setSheen(now.sheen); };
   setShadows(now.shadows);
   setMaterials();
   graphics.subscribe(() => {

@@ -9,7 +9,7 @@ export const GRAPHICS_MENU = {
     await page.evaluate(() => window.__spiel.game.warmup.done);
     await page.evaluate(() => { window.__built = []; for (const make of ["createRenderPipeline", "createRenderPipelineAsync"]) { const original = GPUDevice.prototype[make]; GPUDevice.prototype[make] = function (d) { window.__built.push(d.label || "ohne Namen"); return original.call(this, d); }; } });
     await page.locator("[data-testid=graphics-button]").click(); await menu(page).waitFor({ timeout: 3000 });
-    for (const key of ["indirect", "godrays", "ssr", "floor", "bloom"]) {
+    for (const key of ["indirect", "godrays", "ssr", "floor", "bloom", "surface"]) {
       const start = await checked(page, key), grades = (await row(page, key).locator("input").evaluateAll((all) => all.map((e) => e.value))).filter((v) => v !== "aus");
       if (grades.length < 2) throw new Error(`${key} bietet keine zwei Güten an`);
       for (const grade of [...grades, start]) {
