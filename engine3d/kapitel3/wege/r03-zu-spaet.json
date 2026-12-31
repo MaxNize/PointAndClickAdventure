@@ -50,8 +50,7 @@
     { "do": "choose", "option": "seite" },
     { "do": "useItem", "item": "leuchtstein", "target": "hotspot-fackel" },
     { "do": "interact", "target": "hotspot-gang", "verb": "use" },
-    { "do": "choose", "option": "licht" },
-    { "do": "exit", "target": "hotspot-tor" }
+    { "do": "choose", "option": "licht" }
   ],
   "expect": {
     "flags": ["k3.r03.neu-1", "k3.r03.neu-2", "k3.r03.licht", "k3.r03.geloest"],

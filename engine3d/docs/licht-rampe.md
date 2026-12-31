@@ -14,7 +14,7 @@ Ergänzt [Licht und Bild](licht-und-bild.md) um den Raum `rampe` aus Kapitel 3. 
 | `stein-blendet` | Leuchtstein, der die Wache blendet, mit eigenem Schatten | – |
 | `saum-fackel`, `saum-kuehl`, `figurenschein` | nur auf Figuren: warme Kante links, kühle rechts, etwas Licht von vorn | – |
 
-`stein-blendet` hat keine Rolle: Leuchtfarben färbt keine Farbwelt mit. Alle anderen Lampen haben eine.
+`stein-blendet` hat keine Rolle: Leuchtfarben färbt keine Farbwelt mit. Alle anderen Lampen haben eine. Den Stein dazu hält Vita während der Begegnung in der Hand und hebt ihn, wenn er blendet (`gives` in `szenen.json`). Die Lampe hängt nicht an ihm, sie steht dort, wo ihre Hand dann ist.
 
 **Die Blendung ist kein Blitz.** Das Licht geht in 300 ms auf, steht ruhig und geht in 600 ms wieder aus. Es flackert nicht, aus Rücksicht auf lichtempfindliche Menschen. Die Lampe hat einen festen Ort, denn in dieser Szene steht die Spielfigur immer am selben Platz.
 
@@ -34,7 +34,7 @@ Beide Wechsel liegen in einem Schnitt, niemand sieht den Flügel springen.
 
 ## Das Bild von draußen
 
-Nach der Lösung schneidet das Bild nach draußen und schaut zurück. Die Einstellung steht in `szenen.json` an `k3-r03-draussen` und gilt auch, wenn eine andere Szene diese startet. `k3-r03-blick` zeigt dasselbe Bild noch einmal, wenn man das offene Tor ansieht.
+Nach der Lösung schneidet das Bild nach draußen und schaut zurück. Die Einstellung steht in `szenen.json` an `k3-r03-draussen` und gilt auch, wenn eine andere Szene diese startet. Gestartet wird sie immer über `k3-r03-hinaus`. Diese Sequenz wechselt gleich danach in die Druckerei, die Blende beginnt auf dem Bild von draußen. `k3-r03-blick` zeigt dasselbe Bild noch einmal, wenn man das offene Tor ansieht. Das geht nur noch in Spielständen, die nach der Lösung drinnen stehen; dort führt auch der Klick aufs Tor weiter.
 
 - **Licht:** Die Marke `aussen` beider Szenen schaltet `torschein` an und `fackelschein` aus. So steht die Spielfigur als Umriss im warmen Tor.
 - **Fassade:** `assets-src/rampe-aussen`, Maße in `rampe-huelle/plan.ts`. Sie füllt das Bild auch in 21:9, deshalb gibt es keinen Himmel. Genau ein Fenster ist hell.

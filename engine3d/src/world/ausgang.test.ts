@@ -1,5 +1,5 @@
 // Der Ausgang (Raum `rampe`) in der echten Regie, ohne Browser und Modelle (FA-E-86): Welcher Weg auch immer zur Lösung führt, danach schaut
-// das Bild von draußen zurück. Die Szene hängt nur an `k3-r03-draussen`, gestartet wird sie aus drei anderen Sequenzen.
+// das Bild von draußen zurück, und von dort geht es gleich weiter. Die Szene hängt nur an `k3-r03-draussen`, `k3-r03-hinaus` startet sie aus drei anderen Sequenzen.
 // Die beiden Gespräche laufen in Sequenzen, dort gelten nur Ansichten aus szenen.json (FA-E-37).
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -13,44 +13,50 @@ import { direct } from "../features/director/scenes/testScenes.ts";
 import { loadGame } from "./loadGame.ts";
 import { playWorld } from "./testPassages.ts";
 
-const { content, worlds } = loadGame(GAMES.kapitel3), ROOM = "rampe", LINE = "Draußen. Ich habe vergessen, wie groß Luft ist.";
+const { content, worlds } = loadGame(GAMES.kapitel3), ROOM = "rampe", NEXT = "druckerei", LINE = "Draußen. Ich habe vergessen, wie groß Luft ist.";
 const right = Object.values(content.dialogs.get("k3-r03-losung")!.nodes).flatMap((n) => n.options ?? []).find((o) => !(o.effects ?? []).some((e) => e.type === "setFlag"))!;
 
 /** Der Raum mit gesetzten Merkern. Beim Betreten sagt Vita einen Satz, danach ist der Kern frei. */
 function enter(t: { after(fn: () => void): void }, flags: readonly string[]) {
   const game = { ...content.game!, startRoom: ROOM, startSpawn: "start" };
-  const run = direct(t, playWorld(t, { content: { ...content, game }, worlds: new Map([[ROOM, worlds.get(ROOM)!]]), assets: new Map(), players: [game.player] }));
+  const run = direct(t, playWorld(t, { content: { ...content, game }, worlds: new Map([ROOM, NEXT].map((id) => [id, worlds.get(id)!])), assets: new Map(), players: [game.player] }));
   run.wait(12);
   run.runtime.runEffects(flags.map((flag) => ({ type: "setFlag" as const, flag })));
   return run;
 }
 
-/** Spielt `cutscene` bis zum Ende und nennt je Bild im gelösten Zustand den Ort der Kamera */
+/** Spielt `cutscene` bis zum Ende und nennt für jedes Bild nach dem Satz draußen, wie tief im Ausgang die Kamera steht, solange er zu sehen ist (0: das Licht ist schon das von innen) */
 function play(t: { after(fn: () => void): void }, cutscene: string, flags: readonly string[]) {
   const run = enter(t, flags), { state } = run.runtime;
   const texts = new Set<string>(), depths: number[] = [];
   run.runtime.events.on("say", (e) => { texts.add(e.text); });
   run.begin({ type: "startCutscene", cutscene });
-  for (let i = 0; i < 60 * 90 && (i < 5 || state.cutscenes.length); i++) {
+  const outside = () => { if (texts.has(LINE) && run.visible().includes(ROOM)) depths.push(run.marks().includes("k3-r03-draussen.aussen") ? run.pose().position[2] : 0); };
+  for (let i = 0; i < 60 * 90 && (i < 5 || (state.cutscenes.length && state.room === ROOM)); i++) {
     if (state.dialog) run.runtime.dispatch({ type: "choose", option: right.id } as Command);
     run.step();
-    if (state.cutscenes.includes("k3-r03-draussen")) depths.push(run.pose().position[2]);
+    outside();
   }
-  const end = run.pose().position;
-  run.wait(1);
-  return { depths, texts, end, after: run.pose().position, solved: state.flags.has("k3.r03.geloest"), player: state.player };
+  run.wait(2, outside);
+  return { run, depths, solved: state.flags.has("k3.r03.geloest") };
 }
 
 for (const [name, cutscene, flags] of [
   ["Hilfe", "k3-r03-s3", ["k3.r03.e3.fertig", "k3.r03.s3.hilfe"]],
   ["Losung", "k3-r03-tor", ["k3.r03.e3.fertig", "k3.r03.s3.umweg", "k3.r03.s3.elf"]],
   ["Splitter", "k3-r03-splitter", ["k3.r03.s3.da"]],
-] as const) test(`FA-E-86: Nach der Lösung schaut das Bild von draußen zurück, am Ende wieder von innen: ${name}`, (t) => {
-  const { depths, texts, after, solved } = play(t, cutscene, flags);
-  assert.ok(solved && texts.has(LINE), "die Lösung kommt nicht");
-  assert.ok(depths.length > 60, `nur ${depths.length} Bilder`);
-  assert.deepEqual(depths.slice(1).filter((z) => z > -10), [], "die Kamera ist noch im Raum");
-  assert.ok(after[2] > 5, "danach steht sie wieder innen");
+] as const) test(`FA-E-86: Nach der Lösung schaut das Bild von draußen zurück, und ohne einen Blick nach innen geht es weiter: ${name}`, (t) => {
+  const { run, depths, solved } = play(t, cutscene, [...flags, "k3.w4.nacht", "zeit.s6w4"]);
+  assert.ok(solved && depths.length > 60, `die Lösung kommt nicht, ${depths.length} Bilder`);
+  assert.deepEqual(depths.filter((z) => z > -10), [], "Kamera oder Licht sind noch oder wieder drinnen");
+  assert.deepEqual([run.runtime.state.room, run.visible(), run.log.at(-1)], [NEXT, [NEXT], `end ${ROOM} ${NEXT} blende`]);
+});
+
+test("FA-E-86: Ein Spielstand, der nach der Lösung noch drinnen steht, kommt mit einem Klick aufs Tor weiter", (t) => {
+  const run = enter(t, ["k3.w4.nacht", "zeit.s6w4", "k3.r03.e3.fertig", "k3.r03.geloest"]);
+  run.runtime.dispatch({ type: "exit", target: "hotspot-tor" } as Command);
+  run.wait(8);
+  assert.equal(run.runtime.state.room, NEXT);
 });
 
 for (const [name, cutscene, dialog, place, flags] of [
@@ -83,6 +89,13 @@ function encounter(t: { after(fn: () => void): void }, answer: string, stop: str
 
 test("FA-E-86: Das Tor ist während der Begegnung zu, danach angelehnt, nach der Lösung offen, und der Stein blendet genau einmal", (t) => {
   assert.deepEqual(encounter(t, "licht", "k3-r03-draussen"), ["", "stein-blendet", "tor-angelehnt", "tor-angelehnt+tor-offen"]);
+});
+test("FA-E-86: Vita hält den Leuchtstein, solange die Begegnung dauert, und hebt ihn genau dann, wenn er blendet", () => {
+  const { held, raise } = worlds.get(ROOM)!.gives!.leuchtstein!, state = (...flags: string[]) => ({ flags: new Set(flags), inventory: new Map([["leuchtstein", 1]]), counters: new Map() }) as never;
+  for (const flags of [[], ["k3.r03.e3.laeuft"], ["k3.r03.e3.laeuft", "k3.r03.e3.fertig"], ["k3.r03.e3.fertig"]]) {
+    assert.equal(evalCondition(held as never, state(...flags)), flags.includes("k3.r03.e3.laeuft"), `hält: ${flags.join(", ")}`);
+    assert.equal(evalCondition(raise!.when, state(...flags)), evalCondition(signals["stein-blendet"]!.when, state(...flags)), `hebt: ${flags.join(", ")}`);
+  }
 });
 test("FA-E-86: Wer den Stein nicht hebt, sieht weder Blendung noch offenes Tor", (t) => {
   assert.deepEqual(encounter(t, "nische", "k3-r03-neu"), [""]);
