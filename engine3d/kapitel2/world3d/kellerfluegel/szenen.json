@@ -3,6 +3,7 @@
   "scenes": {
     "r07-versteckt": {
       "on": "cutscene",
+      "ui": false,
       "marks": {
         "nah": { "when": { "flag": "k2.keller.takt-c" } },
         "zurueck": { "when": { "flag": "k2.r07.schwarz" } }

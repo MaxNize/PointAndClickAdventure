@@ -101,6 +101,7 @@ test("FA-E-37: Die Ansicht schneidet in einer Sequenz nur, wenn es schon ganz du
       assert.ok(light + 1 < cut && dark >= CALM_MS, `${id}: ${dark} ms dunkel`);
     }
     assert.equal(cuts.length, id === "r07-versteckt" ? 2 : 0, id);
+    if (cuts.length) assert.equal(world.scenes[id]!.ui, false, `${id}: Knöpfe und Tasche leuchten im Dunkeln`);
   }
 });
 
