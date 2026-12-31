@@ -17,6 +17,11 @@
       "plays": [{ "do": "text", "lines": ["Der nächste Abend"], "at": [1.1], "until": 4.9 }],
       "back": 1.4
     },
+    "s5w1-weg": {
+      "on": "cutscene",
+      "ui": false,
+      "shots": [{ "sec": 0.4, "path": "standard" }]
+    },
     "s5w1-ankunft": {
       "on": "dialog",
       "marks": {
