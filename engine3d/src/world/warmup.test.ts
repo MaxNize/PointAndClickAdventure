@@ -140,6 +140,30 @@ test("FA-E-31: Arbeit der Pakete am fertigen Raum: vor dem Titel am Stück, dana
   await warmup.done;
 });
 
+test("FA-E-31: Übersetzt die Grafik erst beim Zeichnen (WebGL2), ist der Startraum vor dem Titelbild ganz gezeichnet, danach kommt je Bild höchstens ein neues Material", async () => {
+  const { stage, seen } = setup({ a: 4, b: 4 }), drawn: string[][] = [], shares: number[] = [];
+  let settled = 0;
+  for (const id of ["a", "b"]) (stage.room(id).group.getObjectByName(`${id}-2`) as Mesh).material = new MeshBasicNodeMaterial();
+  const deps = { stage, first: "a", compile: () => Promise.resolve(), draw: () => { drawn.push(seen()); }, reveal: () => Promise.resolve(), turn: () => Promise.resolve() };
+  const warmup = await createWarmup({ ...deps, settle: () => { settled++; return Promise.resolve(); } }, (share) => shares.push(share));
+  assert.deepEqual([...new Set(drawn.flat())].sort(), ["a-0", "a-1", "a-2", "a-3", "figur", "gast"], "auch Ausgeblendetes, vor dem Titelbild");
+  assert.equal(settled, drawn.length, "nach jeder Portion wartet das Ladebild auf die Grafik");
+  assert.ok(shares.length > 2 && shares.at(-1) === 1 && shares.every((s, i) => !i || s >= shares[i - 1]!), "der Balken rückt mit");
+  drawn.length = 0;
+  await warmup.finish(deps.turn);
+  assert.equal(drawn.length, 0, "nach der Freigabe kommt im Startraum nichts nach");
+  const [other, late] = ["b-0", "b-3"].map((name) => stage.room("b").group.getObjectByName(name) as Mesh) as [Mesh, Mesh];
+  late.material = other.material = new MeshBasicNodeMaterial();
+  await warmup.heat("b", deps.turn);
+  const known = new Set(["a-0", "a-2"].map((name) => (stage.room("a").group.getObjectByName(name) as Mesh).material));
+  for (const part of drawn) {
+    const fresh = new Set(part.map((name) => (stage.room("b").group.getObjectByName(name) as Mesh).material).filter((m) => !known.has(m)));
+    assert.ok(fresh.size <= 1, `${part.join(", ")}: ${fresh.size} neue Materialien in einem Bild`);
+    for (const m of fresh) known.add(m);
+  }
+  assert.deepEqual([drawn.flat().sort(), known.size], [["b-0", "b-1", "b-2", "b-3"], 4]);
+});
+
 test("FA-E-31: Scheitert das Aufwärmen, meldet es sich, und der Raum ist trotzdem frei", async (t) => {
   const { stage } = setup({ a: 1, b: 2, c: 2 }), said = t.mock.method(console, "error", () => {});
   let calls = 0;
