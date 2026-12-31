@@ -66,8 +66,8 @@ test("FA-E-34: Beide Fassungen des Kraters sind dasselbe Netz mit höchstens 90.
   assert.deepEqual(plain.index!.array, second.index!.array);
   assert.notDeepEqual(plain.attributes.color!.array, second.attributes.color!.array);
   // Die vordere blendet weich ein, die hintere steht ohne eigenen Antrieb. Voll da, verdeckt sie die hintere.
-  assert.deepEqual(read("effekte.json").covers.krater, ["part:krater-a", "part:krater"]);
+  assert.deepEqual(read("effekte.json").covers.krater, ["part:krater-m", "part:krater-a", "part:krater"]);
   const { parts, signals } = read("licht.json"), drives = [...Object.values(parts), ...Object.values(signals)].flatMap((o) => (o as { drives: { node?: string; fadeMs?: number }[] }).drives).filter((d) => d.node?.startsWith("part:krater"));
-  assert.deepEqual(drives.map((d) => d.node), ["part:krater-a"]);
+  assert.deepEqual(drives.map((d) => d.node), ["part:krater-a", "part:krater-m"]);
   assert.ok(drives[0]!.fadeMs! >= 1000);
 });

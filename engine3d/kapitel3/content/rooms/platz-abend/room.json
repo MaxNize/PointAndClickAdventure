@@ -14,7 +14,15 @@
     "stein-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a" }, { "flag": "k3.platz.b" }, { "flag": "k3.platz.frueher" }] } } },
     "stein-2": { "visibleIf": { "flag": "k3.platz.a" } },
     "stein-3": { "visibleIf": { "flag": "k3.platz.b" } },
-    "stadt-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.c" }, { "flag": "k3.platz.frueher" }] } } }
+    "nah-1": { "visibleIf": { "any": [{ "flag": "k3.platz.a3" }, { "flag": "k3.platz.e" }] } },
+    "nah-2": { "visibleIf": { "any": [{ "flag": "k3.platz.a3" }, { "flag": "k3.platz.e" }] } },
+    "figur-1": { "visibleIf": { "flag": "k3.platz.a4" } },
+    "figur-2": { "visibleIf": { "flag": "k3.platz.a5" } },
+    "rest-1": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "flag": "rettung.regina" }] } },
+    "rest-2": { "visibleIf": { "all": [{ "flag": "k3.platz.f" }, { "not": { "flag": "rettung.regina" } }] } },
+    "rest-3": { "visibleIf": { "flag": "k3.platz.m" } },
+    "rest-4": { "visibleIf": { "flag": "k3.platz.m" } },
+    "stadt-1": { "visibleIf": { "not": { "any": [{ "flag": "k3.platz.c4" }, { "flag": "k3.platz.frueher" }] } } }
   },
   "hotspots": {
     "hotspot-stein": {
@@ -65,7 +73,7 @@
       "y": 820,
       "facing": "left",
       "walkTo": { "x": 1420, "y": 940 },
-      "visibleIf": { "not": { "flag": "k3.platz.b" } },
+      "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a4" }, { "flag": "k3.platz.b" }] } },
       "verbs": {
         "look": [{ "type": "say", "text": "Kupfer. Die Tinte ist fort. Er hat heute nichts geschrieben." }],
         "talk": [
@@ -92,6 +100,7 @@
             "then": [
               { "type": "startCutscene", "cutscene": "s6w5-b" },
               { "type": "startDialog", "dialog": "s6w5-letztes" },
+              { "type": "startCutscene", "cutscene": "s6w5-b-still" },
               { "type": "startCutscene", "cutscene": "s6w5-b-bilder" }
             ]
           }
@@ -100,10 +109,22 @@
     },
     {
       "character": "assentior-atramentum",
+      "x": 1044,
+      "y": 892,
+      "facing": "right",
+      "walkTo": { "x": 900, "y": 1080 },
+      "visibleIf": { "all": [{ "flag": "k3.platz.a3" }, { "not": { "any": [{ "flag": "k3.platz.a5" }, { "flag": "k3.platz.m" }] } }] },
+      "verbs": {
+        "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }]
+      }
+    },
+    {
+      "character": "assentior-atramentum",
       "x": 780,
       "y": 1000,
       "facing": "right",
       "walkTo": { "x": 900, "y": 1080 },
+      "visibleIf": { "not": { "any": [{ "flag": "k3.platz.a5" }, { "flag": "k3.platz.m" }] } },
       "verbs": {
         "look": [{ "type": "say", "text": "Tinte. Er geht einen halben Schritt vor mir. Schon die ganze Zeit." }],
         "talk": [

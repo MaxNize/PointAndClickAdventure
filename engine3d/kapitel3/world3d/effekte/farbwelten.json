@@ -12,7 +12,22 @@
       "glas": 0.5,
       "kante": ["#e0a078", 0.6],
       "putz": ["#d3efff", 1.5]
+    },
+    "rubedo-morgen": {
+      "base": "albedo",
+      "sonne": ["#b9cdea", 0.62],
+      "himmel": ["#8ea6cc", 0.6],
+      "nacht": ["#8ea6cc", 0.6],
+      "schatten": ["#3a4468", 0.9],
+      "dunst": ["#a4b4c8", 0.7],
+      "lampe": 0.5,
+      "glas": 0.5,
+      "kante": ["#9fb0c8", 0.5],
+      "putz": ["#d3efff", 1.5]
     }
   },
-  "rules": [{ "palette": "rubedo", "when": { "flag": "kapitel3.begonnen" } }]
+  "rules": [
+    { "palette": "rubedo", "when": { "flag": "kapitel3.begonnen" } },
+    { "palette": "rubedo-morgen", "when": { "flag": "k3.platz.m" } }
+  ]
 }

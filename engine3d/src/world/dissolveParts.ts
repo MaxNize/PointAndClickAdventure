@@ -23,7 +23,7 @@ export function restOf(root: Object3D, name: string): Vector3 {
   return at;
 }
 /** Welcher Anteil einer Ecke an diesen Knochen hängt. Ohne Gewichte: keiner. */
-function heldBy(mesh: Mesh, hung: ReadonlySet<Object3D>): (vertex: number) => number {
+export function heldBy(mesh: Mesh, hung: ReadonlySet<Object3D>): (vertex: number) => number {
   const { skeleton } = mesh as SkinnedMesh, { skinIndex, skinWeight } = mesh.geometry.attributes as Record<string, Read | undefined>;
   if (!skeleton || !skinIndex || !skinWeight) return () => 0;
   const own = skeleton.bones.map((b) => hung.has(b));

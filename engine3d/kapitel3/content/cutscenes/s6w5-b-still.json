@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "s6w5-b-still",
+  "steps": [
+    { "type": "wait", "ms": 3000 },
+    { "type": "setFlag", "flag": "k3.platz.f" },
+    { "type": "wait", "ms": 17000 }
+  ]
+}

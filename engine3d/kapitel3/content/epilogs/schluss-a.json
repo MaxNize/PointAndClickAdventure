@@ -227,5 +227,5 @@
     { "picture": "stimme", "text": "Irgendwo im Gold singt eine Stimme." },
     { "picture": "stimme", "text": "und halte noch seine Hand" }
   ],
-  "after": [{ "type": "endGame" }]
+  "after": [{ "type": "startCutscene", "cutscene": "s6w5-a-schluss" }, { "type": "endGame" }]
 }

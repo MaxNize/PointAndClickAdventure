@@ -30,11 +30,12 @@ export type Spot = { mesh: Mesh; corners: readonly [number, number, number]; wei
 const dusty = ({ material }: Mesh): boolean => !/^mat:(leuchten|glas)|^(leuchten|glas)/.test((material as { name: string }).name);
 const a = new Vector3(), b = new Vector3(), c = new Vector3(), corner = (mesh: Mesh, i: number): number => mesh.geometry.index?.getX(i) ?? i;
 
-export function surfaceOf<B extends Pick<DustBody, "parts">>(body: B): Surface<B> {
+export function surfaceOf<B extends Pick<DustBody, "parts" | "lost">>(body: B): Surface<B> {
   let area = 0;
   const patches = body.parts.filter(({ mesh }) => dusty(mesh)).map(({ mesh, arm, toRest }) => {
     const { index, attributes: { position } } = mesh.geometry, sums = new Float64Array(Math.floor((index?.count ?? position!.count) / 3)), read = (i: number, to: Vector3) => to.fromBufferAttribute(position!, corner(mesh, i)).applyMatrix4(toRest);
     for (let i = 0; i < sums.length; i++) {
+      if (body.lost?.(mesh, corner(mesh, 3 * i))) { sums[i] = area; continue; }
       read(3 * i, a); read(3 * i + 1, b); read(3 * i + 2, c);
       sums[i] = area += b.sub(a).cross(c.sub(a)).length() / 2;
     }

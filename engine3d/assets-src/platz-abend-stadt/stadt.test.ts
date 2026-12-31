@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Box3, type BufferGeometry, Vector3 } from "three";
+import { Box3, type BufferGeometry, type Object3D, Vector3 } from "three";
 import { createKit } from "../kit/index.ts";
 import { volume, weld } from "../kit/solid.ts";
+import asset from "./index.ts";
 import { FOOT, HEAD, HEADS, QUARTERS, TOWN } from "./plan.ts";
 import { type House, houses } from "./town.ts";
 
@@ -32,4 +33,8 @@ test("FA-E-32: Jedes Haus steht unter dem Kraterrand, keins ragt über 6 m oder 
 test("FA-E-32: Hinter den Köpfen ragt kein Turm auf", () => {
   const over = ({ body }: House, x: number) => { const p = body.attributes.position!, v = new Vector3(); for (let i = 0; i < p.count; i++) if (v.fromBufferAttribute(p as never, i).y > HEAD.chin && Math.abs(v.x - x) < HEAD.half) return true; return false; };
   for (const x of HEADS) assert.deepEqual(all.filter((h) => over(h, x)).map((h) => h.x), [], `über x ${x}`);
+});
+test("FA-E-32: Die Lichter hängen unter ihrem Viertel", async () => {
+  const root = await asset.build(createKit(asset.id).kit) as Object3D;
+  QUARTERS.forEach((_, i) => assert.equal(root.getObjectByName(`part:lichter-${i + 1}`)?.parent?.name, `part:viertel-${i + 1}`));
 });
