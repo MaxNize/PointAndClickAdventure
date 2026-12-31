@@ -1,7 +1,7 @@
 // Klicktest: `npm run e2e`. Spielt das Kapitel im Browser mit echten Mausklicks auf projizierte Punkte, einmal den Hauptweg
 // (content3d/walkthrough.json), einmal den Nebenweg (tools/content3d/nebenweg.json). Rot bei jedem Konsolenfehler, bei
 // unerwarteten Fehlerereignissen des Kerns und wenn ein Ziel nicht zu treffen ist. Optionen: --only haupt|neben,
-// --shots <ordner> für ein Bild je Station, --query "quality=hoch" (oder "quality=mittel&backend=webgl"), --size 1920x1080.
+// --shots <ordner> für ein Bild je Station, --query "quality=hoch" (oder "quality=niedrig&backend=webgl"), --size 1920x1080.
 // --von 14 --bis 25 spielt nur diese Schritte (ab 1 gezählt), --raum werkstatt nur die in diesem Raum, je Besuch auf einer
 // eigenen Seite. --figur vita wählt sie wie ein Spieler auf dem Titel und spielt mit ihren Texten. Den Spielstand davor rechnet der Kern aus, und am Ende eines Abschnitts muss der Stand im Browser dazu passen.
 import fs from "node:fs";
@@ -133,7 +133,7 @@ async function play(page, name, { steps, errors, seals }, shoot, { from, to }, s
 }
 
 /** Ab einem späteren Schritt gibt es keinen Titel: Dann stehen Spielstand und Figur in der Adresse. */
-const addressOf = ({ query = "quality=mittel", figur }, { from }, states) => [query, ...(from ? [queryOf(states[from]), ...(figur ? [`figur=${figur}`] : [])] : [])].join("&");
+const addressOf = ({ query = "quality=niedrig", figur }, { from }, states) => [query, ...(from ? [queryOf(states[from]), ...(figur ? [`figur=${figur}`] : [])] : [])].join("&");
 
 async function main() {
   const args = parseArgs(process.argv.slice(2), { only: "wert", shots: "wert", query: "wert", size: "wert", raum: "wert", von: "wert", bis: "wert", figur: "wert" });

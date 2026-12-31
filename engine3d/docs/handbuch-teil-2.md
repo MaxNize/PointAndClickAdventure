@@ -31,13 +31,13 @@ Taste `G` öffnet das Grafikmenü. Was du dort wählst, wirkt sofort und bleibt 
 
 | Voreinstellung | Für wen | Was sie ausmacht |
 |---|---|---|
-| Mittel | schwächere Rechner | ohne Spiegelungen, Lichtbahnen und Tiefenschärfe |
+| Niedrig | schwächere Rechner | ohne Spiegelungen, Lichtbahnen und Tiefenschärfe |
 | Hoch | Vorgabe | alle Effekte. Das Bild wird kleiner gerechnet und dann scharf vergrößert |
 | Ultra | starke Grafikkarten | alle Effekte in voller Auflösung, feinere Figuren, auf 30 Bilder je Sekunde begrenzt |
 
-Das Vergrößern heißt **FSR**. Bei „Balanced“ rechnet die Karte nur 57 Prozent der Breite und Höhe, das spart viel Zeit. Unser Ziel in Hoch: stabile 30 Bilder je Sekunde bei einer Ausgabe von 2560 × 1440 auf unserem Referenz-Laptop.
+Das Vergrößern heißt **FSR**, im Menü „FSR 3.1 Upscaling“. Bei „Balanced“ rechnet die Karte nur 57 Prozent der Breite und Höhe, das spart viel Zeit. Unser Ziel in Hoch: stabile 30 Bilder je Sekunde bei einer Ausgabe von 2560 × 1440 auf unserem Referenz-Laptop.
 
-Das Spiel nutzt **WebGPU**, den neuen Weg des Browsers zur Grafikkarte. Fehlt er, startet es mit dem älteren WebGL2, dann in Mittel. Mehr: [Leistung](vertrag/leistung.md), [Bildkette](bildkette.md).
+Das Spiel nutzt **WebGPU**, den neuen Weg des Browsers zur Grafikkarte. Fehlt er, startet es mit dem älteren WebGL2, dann in Niedrig. Mehr: [Leistung](vertrag/leistung.md), [Bildkette](bildkette.md).
 
 ## 10. Inhalte selbst bauen
 

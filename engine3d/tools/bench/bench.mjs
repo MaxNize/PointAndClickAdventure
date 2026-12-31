@@ -18,7 +18,7 @@ const HELP = `npm run bench -- [Optionen]
   --out <datei>    Rohwerte als JSON
   --no-passes      ohne GPU-Zeiten je Pass (prüft, ob die Messung selbst bremst)`;
 
-const STUFEN = ["webgpu", "webgl"].flatMap((b) => ["mittel", "hoch", "ultra"].map((q) => [`${b} ${q}`, `quality=${q}&backend=${b}`]));
+const STUFEN = ["webgpu", "webgl"].flatMap((b) => ["niedrig", "hoch", "ultra"].map((q) => [`${b} ${q}`, `quality=${q}&backend=${b}`]));
 const SCHALTER = [
   ["Hoch", ""], ["ohne GTAO", "off=ao"], ["ohne Lichtbahnen", "off=godrays"], ["ohne Leuchten", "off=bloom"], ["ohne Spot-Schatten", "off=spotshadow"],
   ["ohne Sondengitter", "off=grid"], ["ohne prozedurale Muster", "off=materials"], ["alle Lichter ohne lightsNode", "off=lightsnode"],

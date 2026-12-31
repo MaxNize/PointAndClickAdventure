@@ -9,7 +9,7 @@
 /* Zwei Spalten, solange jede ihre längste Zeile („Anisotrope Filterung“) fasst, sonst eine. Dann rollt das Blatt. */
 .grafik__columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24em, 100%), 1fr)); column-gap: calc(var(--u) * 48); margin-top: calc(var(--u) * 6); }
 .grafik h3 { margin: 0; padding: calc(var(--u) * 16) 0 calc(var(--u) * 5); font-size: 1.14em; line-height: 1.2; color: var(--rust); }
-/* Der Hinweis steht unter dem Namen, die Auswahl daneben. Eine neue Zeile braucht rund 62 Punkte, Platz ist für vier. */
+/* Nur unter „Auflösung“ stehen die gerechneten Bildpunkte, die Auswahl daneben. */
 .grafik__row { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 0.6em; min-width: 0; margin: 0; padding: calc(var(--u) * 7) 0; border: 0; border-top: var(--hair) solid #7c2f2233; }
 .grafik h3 + .grafik__row { border-top-color: #7c2f2266; }
 .grafik__row--top { display: flex; justify-content: center; column-gap: 1.2em; }

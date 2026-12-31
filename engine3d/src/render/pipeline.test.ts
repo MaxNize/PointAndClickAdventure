@@ -70,8 +70,8 @@ test("FA-E-33: Ein Effekt weniger baut die Kette neu, aber der Hauptpass bleibt:
   assert.equal(sceneDepth.value, depth);
 });
 
-test("FA-E-33: Mittel hat andere Ziele im Hauptpass. Die Materialien werden vorher übersetzt, die Tiefe wechselt am selben Knoten", async () => {
-  const { pipeline, passes, state, log } = fixture(), { sceneDepth } = pipeline, depth = sceneDepth.value, done = pipeline.apply(QUALITY.mittel);
+test("FA-E-33: Niedrig hat andere Ziele im Hauptpass. Die Materialien werden vorher übersetzt, die Tiefe wechselt am selben Knoten", async () => {
+  const { pipeline, passes, state, log } = fixture(), { sceneDepth } = pipeline, depth = sceneDepth.value, done = pipeline.apply(QUALITY.niedrig);
   pipeline.render();
   assert.deepEqual(log, ["Bild"], "Ohne übersetzte Materialien noch keine Probe");
   for (let i = 0; i < 2; i++) { await settle(); pipeline.render(); }
@@ -127,7 +127,7 @@ test("FA-E-33: Während einer Fahrt wartet der Umbau, und ein neuer Wunsch über
 });
 
 test("FA-E-33: Jeder Teil der Kette steht im Schlüssel", () => {
-  const { hoch } = QUALITY, keys = [hoch, { ...hoch, ao: null }, { ...hoch, godrays: null }, { ...hoch, bloom: null }, { ...hoch, dof: false }, { ...hoch, ssr: false }, { ...hoch, floor: null }, { ...hoch, contact: false }].map(chainKey);
+  const { hoch } = QUALITY, keys = [hoch, { ...hoch, ao: null }, { ...hoch, godrays: null }, { ...hoch, bloom: null }, { ...hoch, dof: false }, { ...hoch, ssr: null }, { ...hoch, floor: null }, { ...hoch, contact: false }].map(chainKey);
   assert.equal(new Set(keys).size, keys.length);
   assert.equal(chainKey({ ...hoch, renderScale: 0.5 }), chainKey(hoch));
 });
@@ -144,7 +144,7 @@ test("FA-E-33: Der Hauptpass ist von außen zu erreichen, damit die Räume dahin
   const { pipeline, passes } = fixture();
   const matches = (n: number) => { assert.equal(pipeline.scenePass, passes[n]); assert.equal(pipeline.scenePass.getTexture("depth"), pipeline.sceneDepth.value); };
   matches(0);
-  const done = pipeline.apply(QUALITY.mittel);
+  const done = pipeline.apply(QUALITY.niedrig);
   for (let i = 0; i < 6; i++) { await settle(); pipeline.render(); }
   assert.equal(await done, true);
   assert.notEqual(passes[0], passes[1]);
@@ -201,11 +201,11 @@ test("FA-E-40: Das erste gesehene Bild nach ungesehenen beginnt ohne deren unsch
 });
 
 test("FA-E-33: Mittel baut mit WebGPU `fsr` ein, mit WebGL2 `traa` in voller Auflösung, denn hochrechnen kann es nicht", async () => {
-  assert.deepEqual(fixture({ quality: QUALITY.mittel }).filters, ["fsr"]);
+  assert.deepEqual(fixture({ quality: QUALITY.niedrig }).filters, ["fsr"]);
   const renderer = { backend: { isWebGLBackend: true }, toneMapping: NoToneMapping, outputColorSpace: SRGBColorSpace, setOpaqueSort() {} } as unknown as WebGPURenderer;
-  const { filters, tuned, pipeline } = fixture({ quality: QUALITY.mittel, renderer });
+  const { filters, tuned, pipeline } = fixture({ quality: QUALITY.niedrig, renderer });
   assert.deepEqual([filters, tuned.at(-1)!.renderScale], [["traa"], 1]);
-  assert.equal(await pipeline.apply({ ...QUALITY.mittel, renderScale: 0.5 }), true);
+  assert.equal(await pipeline.apply({ ...QUALITY.niedrig, renderScale: 0.5 }), true);
   assert.equal(tuned.at(-1)!.renderScale, 1);
 });
 
@@ -230,7 +230,7 @@ test("FA-E-33: Stufenwechsel: Ein Hauptpass wird erst freigegeben, wenn nichts m
   const { pipeline, renderer, passes } = fixture(), open: (() => void)[] = [], gone: number[] = [];
   renderer.compileAsync = () => new Promise<void>((done) => open.push(done));
   const watch = () => { const n = passes.length - 1; (passes[n] as PassNode).renderTarget.addEventListener("dispose", () => gone.push(n)); };
-  const superseded = pipeline.apply(QUALITY.mittel);
+  const superseded = pipeline.apply(QUALITY.niedrig);
   watch();
   const warming = pipeline.scenePass.compileAsync(renderer);
   assert.equal(await pipeline.apply(QUALITY.hoch), true);
@@ -242,7 +242,7 @@ test("FA-E-33: Stufenwechsel: Ein Hauptpass wird erst freigegeben, wenn nichts m
   open[1]!();
   await warming;
   assert.deepEqual(gone, [1]);
-  const last = pipeline.apply(QUALITY.mittel);
+  const last = pipeline.apply(QUALITY.niedrig);
   watch();
   pipeline.dispose();
   open[2]!();

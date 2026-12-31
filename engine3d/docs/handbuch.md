@@ -59,7 +59,7 @@ Du bist im Ordner `engine3d`. Wähl einen Befehl:
 
 | Problem | Lösung |
 |---|---|
-| Es ruckelt | `G` drücken, kleinere Auflösung oder Voreinstellung „Mittel“ wählen. `L` zeigt die Bilder je Sekunde, ab 30 ist es in Ordnung |
+| Es ruckelt | `G` drücken, kleinere Auflösung oder Voreinstellung „Niedrig“ wählen. `L` zeigt die Bilder je Sekunde, ab 30 ist es in Ordnung |
 | Graue Kästen im Raum | Fehlt nur das Modell, ist das in Kapitel 1 noch Absicht. Im Prolog und in der Demo hilft `npm run assets` |
 | Räume sehen flach und falsch beleuchtet aus | Das Licht fehlt: `git lfs install`, dann `git lfs pull` |
 | „Port 5301 is already in use“ | Es läuft schon ein Spiel. Beende es im anderen Terminal mit `Strg + C` |

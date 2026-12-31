@@ -65,7 +65,7 @@ async function sit(id: string, seat: Object3D, library: ReturnType<typeof create
 
 async function start() {
   const query = new URLSearchParams(location.search), canvas = document.getElementById("view") as HTMLCanvasElement, id = query.get("ding") ?? "gefaehrt";
-  const { renderer, info } = await createRenderer({ canvas, forceWebGL: false }), quality = { ...QUALITY.hoch, renderScale: 1, antialias: "traa" as const, godrays: null, ssr: false, dof: false };
+  const { renderer, info } = await createRenderer({ canvas, forceWebGL: false }), quality = { ...QUALITY.hoch, renderScale: 1, antialias: "traa" as const, godrays: null, ssr: null, dof: false };
   const files = import.meta.glob<{ default: unknown }>("../../../assets-src/*/laufwerk.json"), def = walker.parse((await files[`../../../assets-src/${id}/laufwerk.json`]!()).default);
   const { scene, sun, follow } = createField(4096), library = createLibrary(), asset = await loadAsset(id, library);
   asset.root.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh) o.receiveShadow = o.castShadow = true; });

@@ -1,69 +1,122 @@
 // Merkt sich die Grafikeinstellungen über den Neustart hinaus. Was in der Adresse steht, geht vor und wird nicht gespeichert.
 import { z } from "zod";
-import { isQualityName, type QualityName } from "../render/quality.ts";
-import { changeGraphics, graphicsSchema, presetSettings, type GraphicsSettings } from "./graphics.ts";
+import { isQualityName, QUALITY, type QualityName } from "../render/quality.ts";
+import { changeGraphics, GRADED, graphicsSchema, presetSettings, startOutput, startPreset, type GradedKey, type GraphicsSettings, type Machine } from "./graphics.ts";
 
 export const GRAPHICS_STORE = "kabinett3d.grafik";
 /**
- * 3: Im Speicher steht nur, was jemand gewählt hat, sonst käme eine neue Vorgabe nie an. 1 und 2 hielten immer alles fest, auch
- * die alten Vorgaben 1080p und 0,67 (in 1 dazu die Anpassung). Diese gelten deshalb nicht als gewählt.
+ * Im Speicher steht nur, was jemand gewählt hat, sonst käme eine neue Vorgabe nie an.
+ * 4: neue Namen, `mittel` ist seitdem eine andere Stufe. 3 und älter hatten Effekte nur an oder aus, 1 und 2 hielten immer alles fest,
+ * auch nie Gewähltes (`dropOldDefaults`). Alle werden gelesen, geschrieben wird 4.
  */
-const VERSION = 3;
+const VERSION = 4;
+/** Bildgrenze der Stufen in Fassung 1 und 2. Nicht aus PRESETS lesen, dort darf sie sich ändern. */
+const OLD_FPS: Record<QualityName, GraphicsSettings["fps"]> = { niedrig: 60, hoch: 60, ultra: 30 };
+/** Bis Fassung 3 hießen diese Werte anders. */
+const OLD_NAMES: Record<string, Record<string, string>> = {
+  preset: { mittel: "niedrig" }, base: { mittel: "niedrig" }, shadows: { mittel: "niedrig" }, models: { normal: "hoch", fein: "ultra" },
+};
 
 export type GraphicsChange = Parameters<typeof changeGraphics>[1];
+/** Änderung aus der Adresse. Effekte mit Güte dürfen dort auch nur an oder aus sein, `1` oder `0`. Welche Güte „an“ ist, weiß erst `resolve`. */
+export type GraphicsAddress = Omit<GraphicsChange, GradedKey> & { [K in GradedKey]?: GraphicsSettings[K] | boolean };
 export type GraphicsStore = {
   readonly values: Readonly<GraphicsSettings>;
   change(change: GraphicsChange): void;
   /** Passt zu `useSyncExternalStore` mit `() => graphics.values`. */
   subscribe(listener: () => void): () => void;
 };
+/** Werte und was davon jemand gewählt hat. Der Rest folgt der Stufe und dem Rechner. */
+export type GraphicsState = { values: GraphicsSettings; picked: { output: boolean; fps: boolean } };
 type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 
+/** Setzt für an und aus die Güte ein: „An“ ist die der Stufe `base`. Hat die Stufe den Effekt nicht, ist es `hoch`. */
+function resolve(raw: Readonly<Record<string, unknown>>, base: QualityName): Record<string, unknown> {
+  const own = presetSettings(base), next = { ...raw };
+  for (const key of GRADED) {
+    if (raw[key] === false) next[key] = "aus";
+    if (raw[key] === true) next[key] = own[key] === "aus" ? "hoch" : own[key];
+  }
+  return next;
+}
+
+/** Stufe, die hinter gespeicherten Werten steht */
+const baseOf = ({ base, preset }: Record<string, unknown>, fallback: QualityName): QualityName => [base, preset].find(isQualityName) ?? fallback;
+
+/** Übersetzt die Fassungen 1 bis 3. Keine Wahl geht verloren. */
+function upgrade(raw: Record<string, unknown>, fallback: QualityName): Record<string, unknown> {
+  const named = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" ? OLD_NAMES[k]?.[v] ?? v : v]));
+  if (raw.indirect === "gtao" || raw.indirect === "ssgi") named.indirect = true;
+  const base = baseOf(named, fallback), saved = resolve(named, base);
+  if (saved.version !== 3) dropOldDefaults(saved, base);
+  return saved;
+}
+
+/** Was die Fassungen 1 und 2 festhielten, ohne dass es jemand gewählt hatte */
+function dropOldDefaults(saved: Record<string, unknown>, base: QualityName) {
+  if (saved.version === 1) delete saved.adaptive;
+  if (saved.output === "1080p") delete saved.output;
+  if (saved.base === "hoch" && saved.upscale === "quality") delete saved.upscale;
+  if (saved.fps === OLD_FPS[base]) delete saved.fps;
+}
+
 /** Gewählte Werte aus dem Speicher. Ein kaputter oder unbekannter fehlt einzeln, bei einer fremden Fassung fehlen alle. */
-function readChosen(text: string | null): Partial<GraphicsSettings> {
+function readChosen(text: string | null, fallback: QualityName): Partial<GraphicsSettings> {
   let raw: unknown;
   try { raw = JSON.parse(text ?? "null"); } catch { return {}; }
-  if (!z.object({ version: z.literal([1, 2, VERSION]) }).safeParse(raw).success) return {};
-  const saved = { ...(raw as Record<string, unknown>) };
-  if (saved.version === 1) delete saved.adaptive;
-  if (saved.version !== VERSION && saved.output === "1080p") delete saved.output;
-  if (saved.version !== VERSION && saved.base === "hoch" && saved.upscale === "quality") delete saved.upscale;
+  if (!z.object({ version: z.literal([1, 2, 3, VERSION]) }).safeParse(raw).success) return {};
+  const saved = (raw as { version: number }).version === VERSION ? raw as Record<string, unknown> : upgrade(raw as Record<string, unknown>, fallback);
   return Object.fromEntries(Object.entries(graphicsSchema.shape).flatMap(([k, field]) => { const v = field.safeParse(saved[k]); return v.success ? [[k, v.data]] : []; }));
 }
 
 /** Liest den Speicher, was fehlt, kommt aus den Vorgaben. */
-export function readSavedGraphics(text: string | null, fallback: QualityName): GraphicsSettings {
-  const { output } = presetSettings(fallback);
-  const { preset = fallback, base = preset === "eigene" ? fallback : preset, ...rest } = readChosen(text);
-  // Eine Voreinstellung steht nur mit Namen im Speicher, ihre Werte kommen aus dem Programm und dürfen sich dort ändern.
-  if (preset !== "eigene") return { ...presetSettings(preset), output, ...Object.fromEntries(["output", "fps", "adaptive"].flatMap((k) => (k in rest ? [[k, rest[k as "output"]]] : []))) };
-  const start = { ...presetSettings(base), output };
-  return { ...changeGraphics(start, rest), adaptive: rest.adaptive ?? start.adaptive };
+export function readSaved(text: string | null, machine: Machine): GraphicsState {
+  const first = startPreset(machine), { preset = first, base = preset === "eigene" ? first : preset, ...rest } = readChosen(text, first);
+  const own = presetSettings(preset === "eigene" ? base : preset, machine), { output = own.output, fps = own.fps, adaptive = own.adaptive } = rest;
+  return {
+    picked: { output: rest.output !== undefined, fps: rest.fps !== undefined },
+    // Eine Voreinstellung steht nur mit Namen im Speicher, ihre Werte kommen aus dem Programm und dürfen sich dort ändern.
+    values: { ...(preset === "eigene" ? changeGraphics(own, rest, machine) : own), output, fps, adaptive },
+  };
 }
 
-/** Was davon in den Speicher gehört: die Voreinstellung mit Namen und jede Abweichung von ihr. Die Ausgabe gehört zu keiner Voreinstellung, sie zählt ab der ersten Wahl. */
-function chosenOf(settings: GraphicsSettings, output: boolean): Partial<GraphicsSettings> {
-  const start = presetSettings(settings.base);
-  return Object.fromEntries(Object.entries(settings).filter(([k, v]) => k === "preset" || k === "base" || (k === "output" ? output : v !== start[k as keyof GraphicsSettings])));
+/** Eine neue Stufe bringt ihre Bildgrenze mit und, solange niemand eine Ausgabe gewählt hat, auch die. */
+export function applyChange({ values, picked }: GraphicsState, change: GraphicsChange, machine: Machine): GraphicsState {
+  const next = changeGraphics(values, change, machine), preset = change.preset === "eigene" ? undefined : change.preset;
+  const now = { output: picked.output || change.output !== undefined, fps: change.fps !== undefined || (picked.fps && !preset) };
+  return { picked: now, values: preset && !now.output ? { ...next, output: startOutput(preset, machine) } : next };
+}
+
+/** Was davon in den Speicher gehört: die Voreinstellung mit Namen und jede Abweichung von ihr. Ausgabe und Bildgrenze zählen ab der ersten Wahl. */
+function chosenOf({ values, picked }: GraphicsState, machine: Machine): Record<string, unknown> {
+  const own = presetSettings(values.base, machine);
+  const chosen = (k: string, v: unknown) => k === "preset" || k === "base" || (k === "output" || k === "fps" ? picked[k] : v !== own[k as keyof GraphicsSettings]);
+  return Object.fromEntries(Object.entries(values).filter(([k, v]) => chosen(k, v)));
+}
+
+const SWITCHES = graphicsSchema.omit({ preset: true, base: true }).shape as Record<string, z.ZodType>;
+/** Ein Schalter aus `gfx`: 0 oder 1, Zahlen als Zahl, alles andere als Name */
+function readSwitch(key: string, text: string): unknown {
+  const field = SWITCHES[key];
+  if (!field) throw new Error(`Unbekannter Schalter „${key}“ in gfx. Es gibt: ${Object.keys(SWITCHES).join(", ")}`);
+  const names = field instanceof z.ZodEnum ? field.options : [], graded = (GRADED as readonly string[]).includes(key);
+  const value = [text === "1" ? true : text === "0" ? false : undefined, Number(text), text].find((v) => field.safeParse(v).success || (graded && typeof v === "boolean"));
+  if (value === undefined) throw new Error(`gfx=${key}:${text}: Diesen Wert gibt es nicht${names.length ? `. Es gibt: ${names.join(", ")}${graded ? ", dazu 1 und 0" : ""}` : ""}`);
+  return value;
 }
 
 /** `quality=ultra&gfx=ssr:0,upscale:native` aus der Adresse. Tippfehler brechen ab, sonst zeigte ein Bild still etwas anderes. */
-export function readGraphicsAddress(q: URLSearchParams): GraphicsChange {
+export function readGraphicsAddress(q: URLSearchParams): GraphicsAddress {
   const change: Record<string, unknown> = {}, preset = q.get("quality");
   if (preset !== null) {
-    if (!isQualityName(preset)) throw new Error(`Unbekannte Stufe „${preset}“. Es gibt: mittel, hoch, ultra`);
+    if (!isQualityName(preset)) throw new Error(`Unbekannte Stufe „${preset}“. Es gibt: ${Object.keys(QUALITY).join(", ")}`);
     change.preset = preset;
   }
-  const shape = graphicsSchema.omit({ preset: true, base: true }).shape as Record<string, z.ZodType>;
   for (const part of (q.get("gfx") ?? "").split(",").filter(Boolean)) {
-    const [key = "", text = ""] = part.split(":"), field = shape[key];
-    if (!field) throw new Error(`Unbekannter Schalter „${key}“ in gfx. Es gibt: ${Object.keys(shape).join(", ")}`);
-    // Schalter als 0 oder 1, Zahlen als Zahl, alles andere als Name
-    const value = [text === "1" ? true : text === "0" ? false : undefined, Number(text), text].find((v) => field.safeParse(v).success);
-    if (value === undefined) throw new Error(`gfx=${key}:${text}: Diesen Wert gibt es nicht`);
-    change[key] = value;
+    const [key = "", text = ""] = part.split(":");
+    change[key] = readSwitch(key, text);
   }
-  return change as GraphicsChange;
+  return change as GraphicsAddress;
 }
 
 /** Schon der Zugriff wirft, wenn der Browser den Speicher sperrt. */
@@ -71,27 +124,22 @@ export function browserStorage(): globalThis.Storage | undefined {
   try { return localStorage; } catch { return undefined; }
 }
 
-export function createGraphicsStore({ storage, address = {}, fallback = "hoch" }: { storage?: Storage | undefined; address?: GraphicsChange; /** Ohne Speicher und Adresse */ fallback?: QualityName } = {}): GraphicsStore {
-  let saved = presetSettings(fallback), outputChosen = false;
+export function createGraphicsStore({ storage, address = {}, machine = { webgpu: true } }: { storage?: Storage | undefined; address?: GraphicsAddress; machine?: Machine } = {}): GraphicsStore {
+  let text: string | null = null;
   // Ein gesperrter Speicher (privates Fenster) darf das Spiel nicht aufhalten.
-  try {
-    const text = storage?.getItem(GRAPHICS_STORE) ?? null;
-    saved = readSavedGraphics(text, fallback);
-    outputChosen = "output" in readChosen(text);
-  } catch { /* bleibt bei der Vorgabe */ }
-  let values = changeGraphics(saved, address);
+  try { text = storage?.getItem(GRAPHICS_STORE) ?? null; } catch { /* bleibt bei der Vorgabe */ }
+  // Getrennt geführt: Was die Adresse vorgibt, gilt nur im laufenden Spiel und wandert nie in den Speicher.
+  let saved = readSaved(text, machine);
+  let live = applyChange(saved, resolve(address, isQualityName(address.preset) ? address.preset : saved.values.base) as GraphicsChange, machine);
   const listeners = new Set<() => void>();
   return {
-    get values() { return values; },
+    get values() { return live.values; },
     change(change) {
-      // Nur die Änderung wandert in den Speicher, nicht das, was die Adresse vorgibt.
-      saved = changeGraphics(saved, change);
-      outputChosen ||= change.output !== undefined;
-      try { storage?.setItem(GRAPHICS_STORE, JSON.stringify({ version: VERSION, ...chosenOf(saved, outputChosen) })); } catch { /* gilt nur für diese Sitzung */ }
-      const next = changeGraphics(values, change);
-      if ((Object.keys(next) as (keyof GraphicsSettings)[]).every((k) => next[k] === values[k])) return;
-      values = next;
-      for (const listener of [...listeners]) listener();
+      saved = applyChange(saved, change, machine);
+      try { storage?.setItem(GRAPHICS_STORE, JSON.stringify({ version: VERSION, ...chosenOf(saved, machine) })); } catch { /* gilt nur für diese Sitzung */ }
+      const before = live.values, next = applyChange(live, change, machine), same = (Object.keys(before) as (keyof GraphicsSettings)[]).every((k) => next.values[k] === before[k]);
+      live = same ? { values: before, picked: next.picked } : next;
+      if (!same) for (const listener of [...listeners]) listener();
     },
     subscribe(listener) { listeners.add(listener); return () => void listeners.delete(listener); },
   };

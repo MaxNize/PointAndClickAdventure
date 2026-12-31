@@ -4,7 +4,7 @@
 // Das Leuchten läuft nach der Kantenglättung und bezieht sich auf die Ausgabe.
 import type { Antialias } from "./antialias.ts";
 
-export type QualityName = "mittel" | "hoch" | "ultra";
+export type QualityName = "niedrig" | "hoch" | "ultra";
 
 export type Quality = {
   name: QualityName;
@@ -22,14 +22,17 @@ export type Quality = {
   bloom: { scale: number } | null;
   /** Tiefenschärfe hängt in der Kette. Ob sie gerade läuft, entscheidet die Kamera über `controls.blur`, bei 0 kostet sie nichts. */
   dof: boolean;
-  /** Bildraumspiegelung auf Boden, Öl und Metall, Maske: materials/mirror.ts */
-  ssr: boolean;
-  /** Der Boden zeigt den Raum als Spiegelbild, wo world3d es sagt (floorMirror.ts). `scale`: Kantenlänge im Verhältnis zur Innenauflösung */
-  floor: { scale: number } | null;
+  /** Bildraumspiegelung auf Boden, Öl und Metall, Maske: materials/mirror.ts. `quality`: Anteil der höchsten Schrittzahl je Strahl */
+  ssr: { scale: number; quality: number } | null;
+  /** Der Boden zeigt den Raum als Spiegelbild, wo world3d es sagt (floorMirror.ts). `scale`: Kantenlänge im Verhältnis zur Innenauflösung. `least`: kleinere Teile
+   *  (Bildpunkte im Spiegelbild) fehlen darin, noch ohne Wirkung */
+  floor: { scale: number; least: number } | null;
   /** Kontaktschatten des Hauptlichts */
   contact: boolean;
   /** Bewegungsunschärfe für Gegenstände und Figuren, siehe motionBlur.ts */
   motion: boolean;
+  /** Muster der Oberflächen: 1 rechnet sie gröber, 0 wie gemalt. Noch ohne Wirkung */
+  coarse: 0 | 1;
   /** Anteil der Partikel. */
   particles: number;
 };
@@ -38,18 +41,30 @@ export type Quality = {
 export const UPSCALE = { performance: 0.5, balanced: 0.57, quality: 0.67, ultraQuality: 0.75, native: 1 } as const;
 export type UpscaleName = keyof typeof UPSCALE;
 
+/**
+ * Güten je Effekt. Diese Tabellen sind die einzige Stelle mit Zahlen: Das Menü bietet ihre Namen an, die Stufen unten verweisen darauf.
+ * Eine Güte heißt wie die Stufe, zu der sie gehört. Alle Namen in Reihenfolge: aus, niedrig, mittel, hoch, ultra, maximum.
+ * Ein Wechsel zwischen zwei Güten ändert nur Werte. Neue Programme braucht allein die Zahl der Proben bei der Verdeckung (GTAONode baut sie fest ein).
+ */
+export const AO = { aus: null, mittel: { scale: 0.5, samples: 6 }, hoch: { scale: 0.5, samples: 8 }, ultra: { scale: 1, samples: 16 } } as const satisfies Record<string, Quality["ao"]>;
+export const GODRAYS = { aus: null, mittel: { scale: 0.5, steps: 16 }, hoch: { scale: 0.5, steps: 24 }, ultra: { scale: 0.5, steps: 48 } } as const satisfies Record<string, Quality["godrays"]>;
+export const SSR = { aus: null, mittel: { scale: 0.5, quality: 0.2 }, hoch: { scale: 0.5, quality: 0.3 } } as const satisfies Record<string, Quality["ssr"]>;
+export const FLOOR = { aus: null, mittel: { scale: 0.35, least: 6 }, hoch: { scale: 0.5, least: 0 } } as const satisfies Record<string, Quality["floor"]>;
+export const BLOOM = { aus: null, mittel: { scale: 0.35 }, hoch: { scale: 0.5 } } as const satisfies Record<string, Quality["bloom"]>;
+export const SHADOWS = { niedrig: { size: 1024, hz: 30 }, hoch: { size: 2048, hz: 0 } } as const satisfies Record<string, Quality["sunShadow"]>;
+
 export const QUALITY: Record<QualityName, Quality> = {
-  mittel: {
-    name: "mittel", renderScale: UPSCALE.balanced, normals: false, antialias: "fsr", sunShadow: { size: 1024, hz: 30 }, shadowSpots: 0,
-    ao: null, godrays: null, bloom: { scale: 0.5 }, dof: false, ssr: false, floor: null, contact: false, motion: false, particles: 0.4,
+  niedrig: {
+    name: "niedrig", renderScale: UPSCALE.balanced, normals: false, antialias: "fsr", sunShadow: SHADOWS.niedrig, shadowSpots: 0,
+    ao: AO.aus, godrays: GODRAYS.aus, bloom: BLOOM.hoch, dof: false, ssr: SSR.aus, floor: FLOOR.aus, contact: false, motion: false, coarse: 0, particles: 0.4,
   },
   hoch: {
-    name: "hoch", renderScale: UPSCALE.balanced, normals: true, antialias: "fsr", sunShadow: { size: 2048, hz: 0 }, shadowSpots: 1,
-    ao: { scale: 0.5, samples: 8 }, godrays: { scale: 0.5, steps: 24 }, bloom: { scale: 0.5 }, dof: true, ssr: true, floor: { scale: 0.5 }, contact: true, motion: true, particles: 1,
+    name: "hoch", renderScale: UPSCALE.balanced, normals: true, antialias: "fsr", sunShadow: SHADOWS.hoch, shadowSpots: 1,
+    ao: AO.hoch, godrays: GODRAYS.hoch, bloom: BLOOM.hoch, dof: true, ssr: SSR.hoch, floor: FLOOR.hoch, contact: true, motion: true, coarse: 0, particles: 1,
   },
   ultra: {
-    name: "ultra", renderScale: UPSCALE.native, normals: true, antialias: "fsr", sunShadow: { size: 2048, hz: 0 }, shadowSpots: 2,
-    ao: { scale: 1, samples: 16 }, godrays: { scale: 0.5, steps: 48 }, bloom: { scale: 0.5 }, dof: true, ssr: true, floor: { scale: 0.5 }, contact: true, motion: true, particles: 1.5,
+    name: "ultra", renderScale: UPSCALE.native, normals: true, antialias: "fsr", sunShadow: SHADOWS.hoch, shadowSpots: 2,
+    ao: AO.ultra, godrays: GODRAYS.ultra, bloom: BLOOM.hoch, dof: true, ssr: SSR.hoch, floor: FLOOR.hoch, contact: true, motion: true, coarse: 0, particles: 1.5,
   },
 };
 

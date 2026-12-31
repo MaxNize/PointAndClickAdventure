@@ -38,15 +38,15 @@ try {
     // Räume des Grundspiels zählen mit ihm, in einer Schicht nur, wenn sie etwas hineinstellt.
     if (!loaded.own.has(room) && !loaded.world.extras.has(room)) continue;
     const views = viewsOf(loaded.worlds.get(room), loaded.content.rooms.get(room).def), query = `ui=0&room=${room}&${GFX}`;
-    const seen = await visit(browser, server.base, `${query}normal`, (page) => countAll(page, states, views));
+    const seen = await visit(browser, server.base, `${query}hoch`, (page) => countAll(page, states, views));
     sights.push(...seen.map(({ stand, ...s }) => ({ room, state: stateName(states, stand), ...s })));
     const [worst] = worstPerRoom(seen.map((s) => ({ room, ...s })));
     if (!worst) { errors.push(`${room}: nichts gezählt`); continue; }
-    if (hasFine(worst)) fine[room] = (await visit(browser, server.base, `${query}fein`, (page) => countAll(page, [states[worst.stand]], views.filter((v) => v.name === worst.view))))[0]?.total;
+    if (hasFine(worst)) fine[room] = (await visit(browser, server.base, `${query}ultra`, (page) => countAll(page, [states[worst.stand]], views.filter((v) => v.name === worst.view))))[0]?.total;
   }
   const opening = OPENINGS[game];
   if (opening && (!only.length || only.includes("eroeffnung"))) {
-    const seen = await visit(browser, server.base, `${GFX}normal`, async (page) => {
+    const seen = await visit(browser, server.base, `${GFX}hoch`, async (page) => {
       await page.locator("[data-testid=title-enter]").click({ timeout: 60_000 });
       return page.evaluate(({ seconds, every }) => window.__zaehler.film(seconds, every), opening);
     });

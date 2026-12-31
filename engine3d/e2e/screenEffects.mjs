@@ -3,7 +3,7 @@
 // Läuft als „bildraum“ in surface.mjs.
 import { countPrograms } from "./programs.mjs";
 
-const OFF = { contact: false, ssr: false };
+const OFF = { contact: false, ssr: "aus" };
 /** Beide Blicke liegen im Hauptlicht, im Dunkeln gäbe es keinen Kontaktschatten: Rampenlichter vor dem Vorhang, Vitrine der Galerie auf glasierten Fliesen */
 const VIEWS = { buehne: "4.2,1.9,4.6>4.2,1.05,2@30", galerie: "6.4,1.2,6.6>5.6,0.1,4.6@30" };
 /** Ab so viel Helligkeit (0 bis 255) zählt ein Punkt als verändert */
@@ -45,10 +45,10 @@ export const screenEffects = Object.assign(async (page, shoot) => {
   await page.evaluate(() => window.__spiel.game.warmup.done);
   await countPrograms(page);
   // Einmal durch alle Fassungen: Im ersten Bild nach dem Laden ziehen Licht und Figuren noch nach, das wäre sonst der größte Unterschied.
-  for (const change of [OFF, { contact: true, ssr: true }]) await show(page, change, view);
+  for (const change of [OFF, { contact: true, ssr: "hoch" }]) await show(page, change, view);
   await show(page, OFF, view); const plain = await shot();
   await show(page, { ...OFF, contact: true }, view); const contact = await shot(); await shoot(`bildraum-${room}-kontakt`);
-  await show(page, { ...OFF, ssr: true }, view); const mirror = await shot(); await shoot(`bildraum-${room}-spiegelung`);
+  await show(page, { ...OFF, ssr: "hoch" }, view); const mirror = await shot(); await shoot(`bildraum-${room}-spiegelung`);
   const programs = await page.evaluate(() => window.__programs);
   await show(page, OFF, view); const again = await shot();
   const noise = await compare(page, plain, again), dark = await compare(page, plain, contact), shine = await compare(page, plain, mirror), text = (o) => `${o.darker.toFixed(3)} % dunkler, ${o.brighter.toFixed(3)} % heller`;

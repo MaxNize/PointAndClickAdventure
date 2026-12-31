@@ -23,7 +23,7 @@ export type MirrorStep = {
 };
 
 /** Spiegelt die Stufe überhaupt etwas? */
-export const mirrors = (q: Quality): boolean => q.ssr || q.floor !== null;
+export const mirrors = (q: Quality): boolean => q.ssr !== null || q.floor !== null;
 
 export function createMirrorStep({ scenePass, camera, quality, floor: ask, floorEffects, later, noTemporal }: ChainOptions, { own, tuners }: Keep): MirrorStep {
   const plain = () => scenePass.getTextureNode("velocity");
@@ -32,11 +32,11 @@ export function createMirrorStep({ scenePass, camera, quality, floor: ask, floor
   const floor = quality.floor ? own(new FloorMirrorNode(scenePass, { ask, effects: floorEffects, later })) : undefined;
   // Braucht den Anteil aus `createMirror`, und das liest umgekehrt aus ihm. Ohne zeitliche Glättung gibt es keine Bewegung.
   let moves: FloorMotionNode | undefined;
-  const { node, over: blend, floorShare } = createMirror({ color, depth, packed, camera, rays: quality.ssr, floor, ...(noTemporal ? {} : { stirred: () => moves!.stirred }) });
+  const { node, over: blend, floorShare } = createMirror({ color, depth, packed, camera, rays: quality.ssr !== null, floor, ...(noTemporal ? {} : { stirred: () => moves!.stirred }) });
   const over: MirrorStep["over"] = (below) => vec4(blend(below.rgb), below.a);
   if (node) {
     own(node);
-    tuners.push((q) => { node.resolutionScale = q.renderScale * 0.5; });
+    tuners.push((q) => { if (q.ssr) { node.resolutionScale = q.renderScale * q.ssr.scale; node.quality.value = q.ssr.quality; } });
   }
   if (!floor) return { over, velocity: plain, warm() {}, forget() {} };
   const motion = moves = own(new FloorMotionNode(scenePass, floor, floorShare()));

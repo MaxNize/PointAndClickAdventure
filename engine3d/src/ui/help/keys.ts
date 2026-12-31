@@ -10,7 +10,7 @@ const KEYS = [
   [["+", "−"], "Näher heran und zurück"],
   [["V"], "Zeichnung vergleichen"],
   [["G"], "Grafik einstellen"],
-  [["L"], "Leistung anzeigen"],
+  [["L"], "Performance-Overlay"],
   [["M"], "Ton aus und an"],
   [["H"], "Diese Ordnung zeigen"],
 ] as const;

@@ -13,7 +13,7 @@ export type SettingsValues = {
   compare: number;
   /** Figuren dunkel mit Stufen der Bekanntschaft (Vorgabe) oder farbig (Vita) wie in ihrer Vorlage gemalt */
   figures: Look;
-  /** Leistungsanzeige oben links. Taste L, siehe src/ui/leistung */
+  /** Performance-Overlay oben links. Taste L, siehe src/ui/leistung */
   meter: boolean;
 };
 

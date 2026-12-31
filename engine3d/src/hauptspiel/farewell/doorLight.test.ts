@@ -4,7 +4,7 @@ import { AdditiveBlending, CustomBlending, MeshBasicNodeMaterial, SrcAlphaFactor
 import { occlusion } from "../../materials/switches.ts";
 import { layWedge } from "./doorLight.ts";
 
-test("FA-E-33: Der Lichtkeil an der Zimmertür lässt die Dielen auch ohne Verdeckung (Stufe Mittel) durchscheinen", () => {
+test("FA-E-33: Der Lichtkeil an der Zimmertür lässt die Dielen auch ohne Verdeckung (Stufe Niedrig) durchscheinen", () => {
   const material = new MeshBasicNodeMaterial(), lay = layWedge(material);
   try {
     occlusion.on = true;

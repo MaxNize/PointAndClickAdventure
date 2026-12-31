@@ -63,8 +63,8 @@ export async function startGame(canvas: HTMLCanvasElement, { content, variants, 
   const { renderer, info } = await createRenderer({ canvas, forceWebGL: options.forceWebGL, dithering: options.dithering });
   setPatterns(options.patterns);
   setShadowCache(!options.freshShadows);
-  // WebGL2 rechnet langsamer, dort beginnt es ohne eigene Wahl in Mittel.
-  const graphics = createGraphicsStore({ storage: browserStorage(), address: options.graphics, fallback: info.backend === "webgl" ? "mittel" : "hoch" }), settings = createSettings({}, graphics);
+  // WebGL2 rechnet langsamer, dort beginnt es ohne eigene Wahl in Niedrig.
+  const graphics = createGraphicsStore({ storage: browserStorage(), address: options.graphics, machine: { webgpu: info.backend === "webgpu" } }), settings = createSettings({}, graphics);
   keepDisplay(settings, browserStorage(), { ...(options.figures ? { figures: options.figures } : {}), ...(options.meter === undefined ? {} : { meter: options.meter }) });
   const events = createEventBus<SceneEvents>();
   const scene = new Scene();

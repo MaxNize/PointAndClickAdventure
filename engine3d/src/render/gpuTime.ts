@@ -1,4 +1,4 @@
-// GPU-Zeit ganzer Bilder für die Leistungsanzeige. `passTimer.ts` misst einzelne Pässe zum Vergleichen und sieht kein Compute,
+// GPU-Zeit ganzer Bilder für das Performance-Overlay. `passTimer.ts` misst einzelne Pässe zum Vergleichen und sieht kein Compute,
 // hier zählt nur die Summe, aber mit allem: auch der Kantenfilter (`fsr`) rechnet in Compute, an three vorbei.
 // WebGPU: Jeder Pass schreibt Anfang und Ende in einen eigenen, festen Vorrat. Gezählt wird die Zeit, in der mindestens ein Pass
 // lief. Pausen, in denen die Grafik auf den Prozessor wartet, zählen nicht. Es ist höchstens ein Bild unterwegs, die Bilder

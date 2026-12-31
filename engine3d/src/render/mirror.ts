@@ -36,7 +36,6 @@ function createRays({ color, depth, packed, camera }: Parts) {
   const node = ssr(seen as unknown as TextureNode, depth, sample((at) => unpackRGBToNormal(packed.sample(at).rgb)), { metalnessNode: packed.a, roughnessNode: gloss.oneMinus(), camera, binaryRefine: true });
   node.maxDistance.value = 2.6;
   node.thickness.value = 0.12;
-  node.quality.value = 0.3;
   node.maxLuminance.value = 3;
   return node;
 }

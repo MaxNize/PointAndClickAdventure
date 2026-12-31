@@ -80,7 +80,7 @@ async function main() {
   const server = await startServer(), browser = await launch(), failed = [];
   if (args.shots) fs.mkdirSync(args.shots, { recursive: true });
   try {
-    const { page, errors } = await openPage(browser, `${server.base}index.html?room=werkstatt&ui=0&quality=mittel&${args.query ?? ""}`, { width, height });
+    const { page, errors } = await openPage(browser, `${server.base}index.html?room=werkstatt&ui=0&quality=niedrig&${args.query ?? ""}`, { width, height });
     if (args.shots) await page.evaluate(() => { const { game } = window.__spiel, { camera } = game.ctx; game.onFrame(() => { const p = game.ctx.actor("player").root.position; camera.position.set(p.x + 0.3, 1.2, p.z + 3.3); camera.lookAt(p.x, 0.85, p.z); if (camera.fov !== 34) { camera.fov = 34; camera.updateProjectionMatrix(); }; camera.updateMatrixWorld(); }); });
     for (const [name, walk] of Object.entries(WALKS)) {
       if (args.only && !args.only.split(",").includes(name)) continue;

@@ -6,7 +6,7 @@ import { anisotropy } from "../materials/filter.ts";
 import { occlusion, refraction, setSheen } from "../materials/switches.ts";
 import type { Antialias } from "../render/antialias.ts";
 import type { Pipeline } from "../render/pipeline.ts";
-import { QUALITY } from "../render/quality.ts";
+import { SHADOWS } from "../render/quality.ts";
 import type { Transit } from "../world/transit.ts";
 import { qualityOf, type GraphicsSettings } from "./graphics.ts";
 import type { GraphicsStore } from "./graphicsStore.ts";
@@ -32,7 +32,7 @@ export function createShadowSizes(lamps: Object3D): (shadows: GraphicsSettings["
     if (!(o as Light).isLight || !light.castShadow) return;
     const size = full.get(light) ?? light.shadow.mapSize.width;
     full.set(light, size);
-    light.shadow.mapSize.setScalar((size * QUALITY[shadows].sunShadow.size) / QUALITY.hoch.sunShadow.size);
+    light.shadow.mapSize.setScalar((size * SHADOWS[shadows].size) / SHADOWS.hoch.size);
   });
 }
 

@@ -14,7 +14,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on("console", (m) => { if (m.type() === "error") check("Konsole", false, m.text().slice(0, 300)); });
   page.on("pageerror", (e) => check("Ausnahme", false, String(e).slice(0, 300)));
-  await page.goto(`${server.base}index.html?room=foyer&quality=mittel${limit ? `&raeume=${limit}` : ""}${args.query ? `&${args.query}` : ""}`);
+  await page.goto(`${server.base}index.html?room=foyer&quality=niedrig${limit ? `&raeume=${limit}` : ""}${args.query ? `&${args.query}` : ""}`);
   await page.waitForFunction(() => window.__spiel, undefined, wait);
   await countPrograms(page, "window.__spiel.game.transit.active && !window.__spiel.game.transit.waiting");
   // Ein Programm, das beim Zeichnen entsteht statt im Hintergrund, hielt das Bild bis zu 0,5 s an. Ausgenommen: Schatten, der erste Lauf der Bildkette und die Bildchen der Gegenstände (kurze Shader).

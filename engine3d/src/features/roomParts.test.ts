@@ -28,7 +28,7 @@ test("FA-E-36: Effekte je Raum: Kommt der Raum wieder, sind sie da, geht er, zei
   come(ROOM);
   const seen = new WeakRef<Object3D>(stage.room(ROOM).group), lamp = flash();
   assert.ok(lamp, "Die Werkstatt hat Funken, also eine Lampe für den Blitz");
-  graphics.values.base = "mittel";
+  graphics.values.base = "niedrig";
   for (const f of graphics.listeners) f();
   tick();
   assert.equal(flash(), lamp, "Eine andere Stufe baut die Effekte neu, die Lampe bleibt");

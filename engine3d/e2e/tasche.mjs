@@ -45,7 +45,7 @@ try {
   page.on("console", (m) => { if (m.type() === "error") check("Konsole", false, m.text().slice(0, 300)); });
   await page.addInitScript(watch);
   if (saved) await page.addInitScript(({ key, text }) => localStorage.setItem(key, text), saved);
-  await page.goto(`${server.base}index.html?quality=mittel${saved ? "" : `&items=${items}`}`);
+  await page.goto(`${server.base}index.html?quality=niedrig${saved ? "" : `&items=${items}`}`);
   await page.waitForFunction(() => document.querySelector("[data-testid=title]")?.dataset.phase === "ready", undefined, wait);
   await page.locator(`[data-testid=title-${saved ? "resume" : "enter"}]`).click({ timeout: 5000 });
   const first = await (await page.waitForFunction(() => window.__first, undefined, wait)).jsonValue();

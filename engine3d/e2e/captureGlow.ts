@@ -30,7 +30,7 @@ export async function checkGlow(forceWebGL: boolean): Promise<GlowCheck> {
   const renderer = new WebGPURenderer({ forceWebGL }), scene = new Scene(), camera = new PerspectiveCamera(50, 1, 0.1, 60);
   renderer.setSize(64, 64);
   await renderer.init();
-  const pipeline = createPipeline({ renderer, scene, camera, quality: QUALITY.mittel }), capture = createCapture(renderer, () => pipeline.scenePass);
+  const pipeline = createPipeline({ renderer, scene, camera, quality: QUALITY.niedrig }), capture = createCapture(renderer, () => pipeline.scenePass);
   const dark = new MeshBasicNodeMaterial({ color: 0x050505, side: BackSide });
   scene.add(new Mesh(new BoxGeometry(12, 12, 12), dark));
   const from = new Vector3(0.3, 0.4, -0.2), white = new MeshBasicNodeMaterial({ color: new Color(4, 4, 4) });
