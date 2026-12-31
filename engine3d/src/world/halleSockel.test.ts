@@ -37,6 +37,11 @@ test("FA-E-32: Der zweite Sockel schneidet weder die Statue daneben noch die Lam
   assert.ok(own.max.z < front, `Sockel bis z ${own.max.z.toFixed(2)}, der Weg beginnt bei ${front.toFixed(2)}`);
 });
 
+test("FA-E-34: Der Schein der Lampe am zweiten Sockel sitzt an der Lampe, an der Flamme", () => {
+  const light = world.lights!.sockellampe as unknown as { position: number[] }, [x, z] = placeOf(lampe.id);
+  assert.ok(Math.hypot(light.position[0]! - x / 200, light.position[2]! - z! / 200) < 0.05 && light.position[1]! < 0.5, light.position.join("/"));
+});
+
 test("FA-E-32: Auf dem Schild des zweiten Sockels steht Wort für Wort, was der Klick vorliest", () => {
   const texts = JSON.stringify(room.hotspots!["hotspot-sockel"]!.verbs!.look);
   assert.ok(texts.toUpperCase().includes(LABEL.map((line) => `${line}.`).join(" ")), LABEL.join(" / "));

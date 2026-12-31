@@ -10,7 +10,7 @@ Geschaltet wird in `licht.json`, die Bildstimmungen in `effekte.json`. Es gilt i
 |---|---|---|---|
 | Tag | `sonne` | `tag-sonne`, `tag-himmel` | Statue und Nische |
 | Abend | `abendsonne`, Stand von `sonne` | `abend-sonne`, `abend-lampen` | obere Statue und Büste, links die warme Türlampe |
-| Nacht | `mond`, Stand von `sonne` | `nacht-mond`, `nacht-luft` | linke Seite der Statue und Nische |
+| Nacht | `mond`, Stand von `sonne` | `nacht-mond`, `nacht-luft` | Statue und rechte Seite der Nische |
 
 - **Rollen statt Endfarben:** `look.palette` ist `vorlage`, jede Lampe hat eine Rolle, erst die [Farbwelt](vertrag/farbwelten.md) färbt. Ausgenommen ist nur eine der beiden Vorratslampen.
 - **Die Türlampe** am Abend besteht aus `tuerlampe` (mit Schatten) und `lampenschein` in Echtzeit, dazu `tuerhof` gebacken. Die beiden `leuchter` an den Pfeilern sind nur gebacken.
@@ -41,7 +41,7 @@ Das Treffen an der Statue ändert nur Licht, Belichtung und Kontrast, je in 900 
 
 Die Halle bekommt dort weder eigene Lampen noch gebackenes Licht. Kapitel 3 schaltet um, was Kapitel 2 mitbringt, `src/world/halleKapitel3.test.ts` prüft es:
 
-- **Unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale)** stehen `tag`, `abend`, `nacht` und `nacht-luft`, dazu `abend-flammen` und `klang-abend` mit der Bedingung von `abend` und `klang-nacht` mit der von `nacht`. Wer eines ändert, ändert alle. `schwellenglut` folgt einem Flag, `sockellampe` hat dieselbe Bedingung wie das Raumteil `k3-lampe`: ohne Lampe kein Schein.
+- **Unter [`inheritedSignals`](vertrag/schicht.md#geerbte-signale)** stehen `tag`, `abend`, `nacht` und `nacht-luft`, dazu `abend-flammen` und `klang-abend` mit der Bedingung von `abend` und `klang-nacht` mit der von `nacht`. Wer eines ändert, ändert alle. `schwellenglut` folgt einem Flag, `sockellampe` hat dieselbe Bedingung wie das Raumteil `k3-lampe`: ohne Lampe kein Schein. Ihr Licht steht fest an derselben Stelle wie `halle-lampe` in `beigabe.json`. Wer die Lampe verschiebt, verschiebt `sockellampe` mit und backt neu.
 - **Unter `inheritedParts`** steht die Kellertür. Sie ist offen, wenn der Klicktext es sagt oder ein Mitschüler sie geöffnet hat, sonst zu. Den Spalt gibt es nicht mehr.
 - **Zweiter Sockel** (`halle-sockel`): Er ist geschaltet und deshalb nicht gebacken, sein Schatten fehlt im Boden. Links und rechts steht er mit dunklen Lagern auf, den Schmutzrand am Fuß trägt das Modell selbst. Vorn in der Mitte bleibt ein Spalt, sein dunkler Boden gehört zum Modell.
 
@@ -65,7 +65,7 @@ Die Halle bekommt dort weder eigene Lampen noch gebackenes Licht. Kapitel 3 scha
 ## Fallen
 
 - **Alle Stände der Sonne brauchen denselben Abstand zwischen `position` und `target`,** hier 12,5 m. `src/features/light/stands.ts` stellt jeden Stand in den Abstand des ersten. Sonst schneidet die Schattenkarte Schattenwerfer weg, und Licht läuft über den Boden. Das gilt für jeden Raum mit mehreren Ständen.
-- **Die Schattenkarte reicht von 1 bis 19 m vor der Sonne.** Steht die Sonne zu weit weg, scheint sie durch die hintere rechte Ecke, steht sie zu nah, durch die linke Wand auf den Boden. Der Spielraum beträgt nur rund 0,2 m, ein Test rechnet für jeden Stand nach. Wer einen Stand entlang des Strahls verschiebt, verschiebt `position` und `target` zusammen.
+- **Die Schattenkarte reicht von 1 bis 19 m vor der Sonne.** Steht die Sonne zu weit weg, scheint sie durch die hintere rechte Ecke, steht sie zu nah, durch die linke Wand auf den Boden. Der Spielraum beträgt nur rund 0,2 m, ein Test rechnet für jeden Stand nach. Wer einen Stand entlang des Strahls verschiebt, verschiebt `position` und `target` zusammen. Reicht es an keiner Stelle, hilft nur eine andere Richtung: Je mehr das Licht nach rechts und unten zeigt, desto kürzer der Weg durch die Halle. Zur nahen Grenze hält der Test 9 cm Abstand, denn das Bild zeigt dort schon früher Licht, als die Rechnung sagt.
 - **Die Hülle ist nur 11 m tief,** denn die Schattenkarte der Sonne reicht nicht weiter. Weiter vorn läge ungeschattetes Licht auf dem Boden.
 - **Der Mond trifft die Statue, aber nicht den Platz rechts daneben.** Wer dort steht, bleibt im Schatten. Wer Mond, Fenster oder Statue verschiebt, prüft beides, der Test rechnet nach.
 - **`licht.json` und `base.json` zählen Zeichen für Zeichen zum gebackenen Licht.** Auch wer dort nur eine Schaltung ändert, muss neu backen.
