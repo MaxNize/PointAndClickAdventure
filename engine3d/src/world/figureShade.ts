@@ -13,6 +13,10 @@ const beneath = new WeakMap<Mesh, { plain: Material; casts: boolean }>();
 export function dress(mesh: Mesh, material: Material): void { const under = beneath.get(mesh); if (under) under.plain = material; else mesh.material = material; }
 /** Wirft es Schatten, wenn es nicht verborgen ist? */
 export const castsOf = (mesh: Mesh): boolean => beneath.get(mesh)?.casts ?? mesh.castShadow;
+/** Ihr Glas kommt nach Tusche (0) und Ruß (1), sonst übermalten sie es: Es schreibt keine Tiefe. Hier steht seine Reihenfolge sonst. */
+const GLASS_LAST = 2, glassBefore = new WeakMap<Mesh, number>();
+/** Wann es gezeichnet wird, wenn sie nicht verborgen ist */
+export const orderOf = (mesh: Mesh): number => glassBefore.get(mesh) ?? mesh.renderOrder;
 
 export type FigureShade = {
   /** Vor dem Aufwärmen des Raums: ausgeblendete Zwillinge mit der Fassung und der Ruß, einmal je Körper. Sonst übersetzte die Grafik beim ersten Mal, und das Bild stockte. */
@@ -68,7 +72,7 @@ function copyOf(mesh: Mesh, material: Material, suffix: string, userData: object
 
 /** Nach `stage.prepare` aufrufen: Erst dann tragen die Netze ihre Oberflächen. `library` ist dieselbe wie dort. */
 export function createFigureShade(root: Object3D, library: Library): FigureShade {
-  const parts: Part[] = [];
+  const parts: Part[] = [], glass: Mesh[] = [];
   let shade: Shade | undefined, soot: NodeMaterial | undefined, on = false;
   const add = (mesh: Mesh) => {
     const name = nameOf(mesh), hidden = library.shaded(name as MaterialName);
@@ -84,6 +88,7 @@ export function createFigureShade(root: Object3D, library: Library): FigureShade
     prepare() {
       if (shade) return;
       const meshes: Mesh[] = [];
+      root.traverse((o) => { const m = o as Mesh; if (m.isMesh && !Array.isArray(m.material) && /^glas/.test(m.material.name)) glass.push(m); });
       root.traverse((o) => { const m = o as Mesh; if (m.isMesh && !isExtra(m) && !Array.isArray(m.material) && m.userData.target === undefined && m.userData.liquid === undefined && isShaded(nameOf(m))) meshes.push(m); });
       shade = measure(meshes);
       meshes.forEach(add);
@@ -98,11 +103,13 @@ export function createFigureShade(root: Object3D, library: Library): FigureShade
         mesh.userData.shade = shade; mesh.castShadow = casts && seen;
         if (cloud) cloud.visible = true;
       }
+      if (!on) for (const mesh of glass) { glassBefore.set(mesh, mesh.renderOrder); mesh.renderOrder = GLASS_LAST; }
       on = true;
     },
     rest() {
       if (!on) return;
       on = false;
+      for (const mesh of glass) { mesh.renderOrder = orderOf(mesh); glassBefore.delete(mesh); }
       for (const { mesh, hidden, soot: cloud } of parts) {
         const { plain, casts } = beneath.get(mesh)!;
         beneath.delete(mesh);

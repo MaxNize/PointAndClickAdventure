@@ -88,3 +88,10 @@ test("FA-E-96: Taut nach der Tür noch Schnee auf ihr, deckt die Tusche in jedem
   shade.rest(); assert.deepEqual(names(), white); shade.show(FULL); snow.clear(); assert.deepEqual(names(), inked);
   shade.rest(); assert.deepEqual(names(), before);
 });
+
+test("FA-E-96: Solange sie verborgen ist, kommt ihr Glas nach Tusche und Ruß, danach wieder wie vorher", () => {
+  const { shade, root, all } = figure(), glass = all.find((m) => m.name === "brille")!, others = () => meshesIn(root).filter((m) => m !== glass).map((m) => m.renderOrder);
+  glass.renderOrder = -1; shade.prepare(); assert.equal(glass.renderOrder, -1);
+  shade.show(FULL); shade.show(FULL); assert.ok(glass.renderOrder > Math.max(...others()));
+  shade.rest(); assert.equal(glass.renderOrder, -1);
+});

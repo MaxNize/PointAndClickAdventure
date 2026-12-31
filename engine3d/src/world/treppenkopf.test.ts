@@ -56,6 +56,19 @@ test("FA-E-40: Von jeder Kamera im Korridor aus sieht man Vita hinter dem Gelän
   assert.deepEqual(out, []);
 });
 
+test("FA-E-55: Der Schacht ist je Kapitel in seiner Farbwelt gemalt, an derselben Stelle und gleich hell", () => {
+  const versions = root.getObjectsByProperty("type", "Group").filter((o) => String(o.name).startsWith("palette:")), names = versions.map((o) => o.name.slice("palette:".length));
+  assert.deepEqual(names, ["albedo", "citrinitas", "rubedo", "nigredo"]);
+  const looks = versions.slice(0, 3).map((o) => {
+    const { position, color } = (o.children[0] as Mesh).geometry.attributes, sum = [0, 0, 0];
+    for (let i = 0; i < color!.count; i++) { sum[0]! += color!.getX(i); sum[1]! += color!.getY(i); sum[2]! += color!.getZ(i); }
+    return { points: position!.count, r: sum[0]!, b: sum[2]!, light: 0.2126 * sum[0]! + 0.7152 * sum[1]! + 0.0722 * sum[2]! };
+  });
+  const [silver, sulphur, copper] = looks as [typeof looks[0], typeof looks[0], typeof looks[0]];
+  assert.ok(silver.b > silver.r && sulphur.r > sulphur.b && copper.r > sulphur.r, JSON.stringify(looks));
+  for (const { points, light } of looks) { assert.equal(points, silver.points); assert.ok(Math.abs(light / silver.light - 1) < 0.2, `Helligkeit ${light / silver.light}`); }
+});
+
 test("FA-E-40: Keine Kamera sieht unter die Einfassung", () => {
   const plate = place.grey![0]!, [w, , d] = plate.box, [x, , z] = plate.at, out = new Set<string>();
   for (const shot of shotsAt(1400, 530)) {

@@ -13,7 +13,7 @@ import { dissolveParts, eachCorner, limbOf, restOf, type DissolvePart } from "./
 import type { DissolveDef, DissolveStuff } from "./dissolveSchema.ts";
 import type { DustBody, Shown } from "./dissolves.ts";
 import { isExtra, nameOf } from "./figureNames.ts";
-import { castsOf } from "./figureShade.ts";
+import { castsOf, orderOf } from "./figureShade.ts";
 import type { Stage } from "./stageTypes.ts";
 
 const NOWHERE = new Layers();
@@ -36,8 +36,8 @@ function bindsIn(root: Object3D): Map<Object3D, Matrix4> {
 /** Angaben, die sich zur Laufzeit ändern (Glut, Bekanntschaft), liest der Zwilling am Netz mit. Eigen sind nur Nummer und Stand der Auflösung. */
 const readingFrom = (mesh: Object3D): Record<string, unknown> => Object.create(mesh.userData) as Record<string, unknown>;
 function twinOf(mesh: Mesh, material: Material): Mesh {
-  const { geometry, receiveShadow, frustumCulled, renderOrder } = mesh, skin = mesh as SkinnedMesh, twin = skin.isSkinnedMesh ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
-  Object.assign(twin, { name: `${mesh.name}-aufloesen`, visible: false, castShadow: castsOf(mesh), receiveShadow, frustumCulled, renderOrder });
+  const { geometry, receiveShadow, frustumCulled } = mesh, skin = mesh as SkinnedMesh, twin = skin.isSkinnedMesh ? new SkinnedMesh(geometry, material) : new Mesh(geometry, material);
+  Object.assign(twin, { name: `${mesh.name}-aufloesen`, visible: false, castShadow: castsOf(mesh), receiveShadow, frustumCulled, renderOrder: orderOf(mesh) });
   if (skin.isSkinnedMesh) { (twin as SkinnedMesh).bind(skin.skeleton, skin.bindMatrix); Object.assign(twin, { boundingBox: skin.boundingBox, boundingSphere: skin.boundingSphere }); }
   if (mesh.morphTargetInfluences) Object.assign(twin, { morphTargetInfluences: mesh.morphTargetInfluences, morphTargetDictionary: mesh.morphTargetDictionary });
   mesh.add(twin);
