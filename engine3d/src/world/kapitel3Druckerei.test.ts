@@ -46,3 +46,7 @@ test("FA-E-86: In `druckerei` endet nur ein Weg mit allen drei Antworten und ohn
   assert.deepEqual(ends.filter(({ near, complete }) => near !== complete), []);
   assert.ok(ends.some(({ near }) => near) && ends.some(({ near }) => !near));
 });
+
+test("FA-E-41: In `druckerei` stehen bei der Ankunft weder Gepäck noch Knöpfe vor dem Schwarz", () => {
+  assert.equal(game.worlds.get("druckerei")!.scenes["s5w1-weg"]!.ui, false);
+});
