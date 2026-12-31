@@ -8,10 +8,10 @@ import { loadGame } from "./loadGame.ts";
 
 const chapter1 = loadGame(GAMES.kapitel1!), chapter2 = loadGame(GAMES.kapitel2!), { start, since } = chapter2.layer!;
 /** Jede Woche, in der man den Gang betritt */
-const AUTUMN = ["zeit.s3w1"], SPRING = ["zeit.s4w1", "zeit.s4w10", "zeit.s4w13", "zeit.s4w15", "zeit.s4w17"], NIGHT = ["zeit.s4w6"];
+const AUTUMN = ["zeit.s3w1"], SPRING = ["zeit.s4w1", "zeit.s4w10", "zeit.s4w13", "zeit.s4w15", "zeit.s4w17"], EVENING = ["zeit.s4w6"];
 /** Die Treppe setzt diese Wochen, bevor der Raum wechselt. Das Licht darf dabei nicht umspringen. */
 const LEAVING = ["zeit.s4w11", "zeit.s4w16", "zeit.s4w19"];
-const LANTERNS = ["laterne-links", "laterne-mitte", "laterne-treppe"];
+const LANTERNS = ["abend-links", "abend-mitte", "abend-treppe", "lehrsaalglas"];
 
 function drivesOf({ worlds, content }: typeof chapter2, flags: string[]) {
   const drives = createRoomDrives(worlds.get("lehrgang")!, content.rooms.get("lehrgang")!.def);
@@ -36,10 +36,10 @@ const inChapter2 = (...flags: string[]) => [...start.flags, since, ...flags];
 const LOOKS = {
   autumn: { sun: ["sonne"], view: ["part:aussicht-herbst"], tree: ["laub-hell", "laub-dunkel"], mood: [], window: ["fenster-wind"] },
   spring: { sun: ["sonne"], view: ["part:aussicht-fruehling"], tree: ["bluete"], mood: [], window: ["fenster-traufe"] },
-  night: { sun: ["mond-sommer"], view: ["part:aussicht-sommernacht"], tree: ["laub-nacht"], mood: ["gang-nacht"], window: ["fenster-nacht"] },
+  evening: { sun: ["mond"], view: ["part:aussicht-abend"], tree: ["laub-dunkel"], mood: ["gang-abend"], window: ["fenster-nacht"] },
 };
 
-for (const [name, weeks] of [["autumn", AUTUMN], ["spring", [...SPRING, ...LEAVING]], ["night", NIGHT]] as const) for (const week of weeks) {
+for (const [name, weeks] of [["autumn", AUTUMN], ["spring", [...SPRING, ...LEAVING]], ["evening", EVENING]] as const) for (const week of weeks) {
   test(`FA-E-87: Lehrgang in Kapitel 2, ${week}: ein Sonnenstand, eine Aussicht und ein Klang am Fenster passen zusammen`, () => {
     assert.deepEqual(look(chapter2, inChapter2(week)), LOOKS[name]);
     assert.deepEqual(look(chapter2, inChapter2(week, "tag.abend")), LOOKS[name], "mit tag.abend");
@@ -47,18 +47,18 @@ for (const [name, weeks] of [["autumn", AUTUMN], ["spring", [...SPRING, ...LEAVI
 }
 
 test("FA-E-87: In Woche 6 brennen im Lehrgang die Laternen, und es ist still im Haus. Am Tag ist es umgekehrt", () => {
-  for (const week of [...AUTUMN, ...SPRING, ...NIGHT]) {
-    const d = drivesOf(chapter2, inChapter2(week)), night = NIGHT.includes(week);
-    for (const lamp of LANTERNS) assert.equal(d.isOn("lights", lamp), night, `${week}: ${lamp}`);
-    assert.equal(d.isOn("lights", "saum-silber"), !night, week);
-    for (const sound of ["akademie", "zettel"]) assert.equal(d.isOn("sounds", sound), !night, `${week}: ${sound}`);
+  for (const week of [...AUTUMN, ...SPRING, ...EVENING]) {
+    const d = drivesOf(chapter2, inChapter2(week)), evening = EVENING.includes(week);
+    for (const lamp of LANTERNS) assert.equal(d.isOn("lights", lamp), evening, `${week}: ${lamp}`);
+    assert.equal(d.isOn("lights", "saum-silber"), !evening, week);
+    for (const sound of ["akademie", "zettel"]) assert.equal(d.isOn("sounds", sound), !evening, `${week}: ${sound}`);
   }
 });
 
 test("FA-E-87: Gutta pfeift in Kapitel 2 nur, wenn er in seinem Zimmer ist, und nur dann ist Licht unter seiner Tür", () => {
   // In s4w1 steht er bei der Enthüllung in der Halle.
   const home = ["zeit.s4w10", "zeit.s4w13", "zeit.s4w15"];
-  for (const week of [...AUTUMN, ...SPRING, ...NIGHT, ...LEAVING.slice(2)]) {
+  for (const week of [...AUTUMN, ...SPRING, ...EVENING, ...LEAVING.slice(2)]) {
     const d = drivesOf(chapter2, inChapter2(week));
     assert.deepEqual([d.isOn("sounds", "gutta-pfeift"), d.isOn("lights", "spaltlicht")], [home.includes(week), home.includes(week)], week);
   }

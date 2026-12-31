@@ -1,4 +1,4 @@
-// Gespräche in Anwesen, Büro und an den Toren: Wer spricht, ist zu sehen, niemand steht davor. Gerechnet aus den Daten, ohne Grafik.
+// Gespräche in Anwesen, Büro, Halle und an den Toren: Wer spricht, ist zu sehen, niemand steht davor. Gerechnet aus den Daten, ohne Grafik.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PerspectiveCamera, Vector3 } from "three/webgpu";
@@ -20,10 +20,11 @@ const AWAY = ["k2.anwesen.gutta-auf", "k2.anwesen.gutta-fort"], DOOR = ["k2.w19.
   "s4w19-tor-fabula": ["k2.gemeldet.fabula"], "s4w19-tor-redire": ["k2.gemeldet.redire"], "s4w19-tor-fides": ["k2.gemeldet.fides"],
 };
 /** Woche und Ort: Wer in zwei Räumen vorkommt, steht nur in dem, in dem es gerade spielt */
-const whenOf = (dialog: string) => dialog.startsWith("s3w20-") ? ["zeit.s3w20", "k2.anwesen.fahrt"] : ["zeit.s4w19", ...(dialog.startsWith("s4w19-tor-") ? ["k2.w19.tore"] : [])];
+const NIGHT = ["zeit.s4w13", "k2.w13.nacht", "k2.r09.gefunden", "k2.r09.tinktur"];
+const whenOf = (dialog: string) => dialog.startsWith("r09-") ? NIGHT : dialog.startsWith("s3w20-") ? ["zeit.s3w20", "k2.anwesen.fahrt"] : ["zeit.s4w19", ...(dialog.startsWith("s4w19-tor-") ? ["k2.w19.tore"] : [])];
 const stateOf = (dialog: string) => ({ flags: new Set(["kapitel2.begonnen", ...whenOf(dialog), ...(DURING[dialog] ?? [])]), inventory: new Map<string, number>() });
-const TALKS = ["anwesen", "buero", "tore"].flatMap((room) => {
-  const { def } = content.rooms.get(room)!, all = new Set(talksOf(def).map((t) => t.dialog).filter((d) => /^s(3w20|4w19)-/.test(d)));
+const TALKS = ["anwesen", "buero", "halle", "tore"].flatMap((room) => {
+  const { def } = content.rooms.get(room)!, all = new Set(talksOf(def).map((t) => t.dialog).filter((d) => /^(s3w20|s4w19|r09)-/.test(d)));
   return [...all].map((dialog) => ({ room, talk: talksOf(def, stateOf(dialog)).find((t) => t.dialog === dialog)! }));
 });
 
@@ -59,8 +60,8 @@ function faults(room: string, talk: Talk, speaker: string, view = worlds.get(roo
   ];
 }
 
-test("FA-E-83: In jedem Gespräch in Anwesen, Büro und an den Toren ist der Sprecher frei zu sehen", () => {
-  assert.equal(TALKS.length, 13);
+test("FA-E-83: In jedem Gespräch in Anwesen, Büro, Halle und an den Toren ist der Sprecher frei zu sehen", () => {
+  assert.equal(TALKS.length, 17);
   assert.ok(TALKS.every(({ talk }) => talk), "ein Gespräch, das zu seiner Zeit niemand führt");
   assert.deepEqual(TALKS.flatMap(({ room, talk }) => [...speakersOf(talk.dialog)].flatMap((s) => faults(room, talk, s).map((f) => `${talk.dialog}, ${s}: ${f}`))), []);
 });

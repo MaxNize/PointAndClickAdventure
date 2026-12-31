@@ -12,16 +12,20 @@
     { "type": "say", "text": "Ja. Ich glaube, das waren Sie." },
     { "type": "wait", "ms": 700 },
     { "type": "setFlag", "flag": "k3.w1.glut" },
+    { "type": "wait", "ms": 700 },
+    { "type": "face", "facing": "front", "character": "domus-lignum-hausmeister" },
+    { "type": "wait", "ms": 1800 },
     { "type": "face", "facing": "right", "character": "domus-lignum-hausmeister" },
     { "type": "say", "text": "Er dreht sich zu mir um. Langsam, und auf einmal ganz genau." },
     { "type": "say", "text": "Komm zu uns. Ausbreiten.", "speaker": "domus-lignum-hausmeister" },
-    { "type": "wait", "ms": 400 },
-    { "type": "clearFlag", "flag": "k3.w1.glut" },
+    { "type": "wait", "ms": 1200 },
     { "type": "setFlag", "flag": "k3.w1.vorbei" },
-    { "type": "wait", "ms": 500 },
+    { "type": "wait", "ms": 7000 },
     { "type": "say", "text": "Dann ist da kein Hausmeister mehr. Nur Schlamm, der noch warm ist." },
+    { "type": "clearFlag", "flag": "k3.w1.glut" },
     { "type": "say", "text": "Ein Schlüsselbund. Eine Plakette. „Domus Lignum.“" },
     { "type": "say", "text": "Das war nicht seine Stimme. Es hat mich gemeint." },
-    { "type": "say", "text": "Gutta hat gesagt, es will nichts." }
+    { "type": "say", "text": "Gutta hat gesagt, es will nichts." },
+    { "type": "wait", "ms": 1200 }
   ]
 }
