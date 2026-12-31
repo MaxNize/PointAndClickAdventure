@@ -1,7 +1,7 @@
 // Rechnung zum Staub beim Auflösen (FA-E-91), ohne Grafik: wie viele Flocken es gibt, wo sie sich lösen und wo sie zu einer Zeit sind.
 // Jede kennt ihren Platz auf der Oberfläche und den Stand, bei dem die Front ihn erreicht. Danach fällt sie nach geschlossener Formel.
 // Dieselbe Formel steht als Programm in crumbs.ts (`crumbNode`).
-import { MathUtils, Vector3, type Mesh, type SkinnedMesh } from "three/webgpu";
+import { MathUtils, Vector3, type Mesh, type Object3D, type SkinnedMesh } from "three/webgpu";
 import { levelAt, wayOf } from "../../materials/dissolveState.ts";
 import type { DustBody } from "../../world/dissolves.ts";
 import type { DissolveStuff } from "../../world/dissolveSchema.ts";
@@ -22,7 +22,7 @@ export const LIFE = { rise: 0.08, lie: [2, 6], fade: 3 } as const;
 
 /** Ein Netz einer Auflösung und seine Dreiecke, die Flächen fortlaufend summiert */
 type Patch = { mesh: Mesh; arm: boolean; toRest: DustBody["parts"][number]["toRest"]; /** Je Dreieck die Summe bis dahin (m²) */ sums: Float64Array };
-export type Surface = { body: DustBody; patches: Patch[]; /** m² */ area: number };
+export type Surface<B extends Pick<DustBody, "parts"> = DustBody> = { body: B; patches: Patch[]; /** m² */ area: number };
 /** Platz einer Flocke: Dreieck, Lage darin und Stand, bei dem die Front kommt */
 export type Spot = { mesh: Mesh; corners: readonly [number, number, number]; weights: readonly [number, number, number]; level: number };
 
@@ -30,7 +30,7 @@ export type Spot = { mesh: Mesh; corners: readonly [number, number, number]; wei
 const dusty = ({ material }: Mesh): boolean => !/^mat:(leuchten|glas)|^(leuchten|glas)/.test((material as { name: string }).name);
 const a = new Vector3(), b = new Vector3(), c = new Vector3(), corner = (mesh: Mesh, i: number): number => mesh.geometry.index?.getX(i) ?? i;
 
-export function surfaceOf(body: DustBody): Surface {
+export function surfaceOf<B extends Pick<DustBody, "parts">>(body: B): Surface<B> {
   let area = 0;
   const patches = body.parts.filter(({ mesh }) => dusty(mesh)).map(({ mesh, arm, toRest }) => {
     const { index, attributes: { position } } = mesh.geometry, sums = new Float64Array(Math.floor((index?.count ?? position!.count) / 3)), read = (i: number, to: Vector3) => to.fromBufferAttribute(position!, corner(mesh, i)).applyMatrix4(toRest);
@@ -54,21 +54,26 @@ const firstAbove = (sums: Float64Array, at: number): number => {
   while (low < high) { const mid = (low + high) >> 1; if (sums[mid]! < at) low = mid + 1; else high = mid; }
   return low;
 };
-/** Plätze nach Fläche verteilt, in der Reihenfolge, in der die Front sie erreicht */
-export function scatter({ body: { run }, patches, area }: Surface, count: number, random: () => number): Spot[] {
+/** Plätze nach Fläche verteilt. `levelOf` sagt, wann der Platz an der Reihe ist, aus seinem Ort in Ruhe. */
+export function spotsOn({ patches, area }: Pick<Surface, "patches" | "area">, count: number, random: () => number, levelOf: (at: Vector3, arm: boolean) => number): Spot[] {
   const used = patches.filter(({ sums }) => sums.length);
   if (!used.length || area <= 0) return [];
-  const spots = Array.from({ length: count }, (): Spot => {
+  return Array.from({ length: count }, (): Spot => {
     const at = random() * area, { mesh, arm, toRest, sums } = used.find((p) => p.sums.at(-1)! >= at) ?? used.at(-1)!, i = 3 * firstAbove(sums, at);
     // Gleichmäßig im Dreieck, auch in einem großen
     const s = Math.sqrt(random()), t = random(), weights = [1 - s, s * (1 - t), s * t] as const, corners = [corner(mesh, i), corner(mesh, i + 1), corner(mesh, i + 2)] as const;
     a.set(0, 0, 0);
     corners.forEach((v, k) => a.addScaledVector(b.fromBufferAttribute(mesh.geometry.attributes.position!, v), weights[k]!));
-    const way = wayOf(run, a.applyMatrix4(toRest), arm) + (random() * 1.6 - 0.8) * run.look.edge.ragged;
-    return { mesh, corners, weights, level: MathUtils.clamp(levelAt(run, way), 1e-6, 1) };
+    return { mesh, corners, weights, level: levelOf(a.applyMatrix4(toRest), arm) };
   });
-  return spots.sort((x, y) => x.level - y.level);
 }
+/** Dasselbe in der Reihenfolge, in der die Front sie erreicht */
+export function scatter(surface: Surface, count: number, random: () => number): Spot[] {
+  const { run } = surface.body, levelOf = (at: Vector3, arm: boolean) => MathUtils.clamp(levelAt(run, wayOf(run, at, arm) + (random() * 1.6 - 0.8) * run.look.edge.ragged), 1e-6, 1);
+  return spotsOn(surface, count, random, levelOf).sort((x, y) => x.level - y.level);
+}
+/** Diese Fassung eines Netzes hängt am Netz der Figur, das je nach Aussehen fehlt. */
+export const worn = ({ mesh }: Spot, root: Object3D): boolean => { for (let o: Object3D | null = mesh; o && o !== root; o = o.parent) if (!o.visible) return false; return true; };
 /** Wo der Platz jetzt in der Welt ist, bei Figuren mit der Haltung dieses Bildes */
 export function placeOf({ mesh, corners, weights }: Spot, out: Vector3): Vector3 {
   out.set(0, 0, 0);

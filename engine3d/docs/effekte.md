@@ -122,6 +122,18 @@ Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reiß
 - **Kein Abbild hinter der Front:** Das Band um die laufende Front meldet der Kantenglättung, dass dort gleich nichts mehr steht, siehe [Kantenglättung](kantenglaettung.md). Dafür merkt sich `showGone` den letzten Schritt der Front (`stride`).
 - **Kein Varying mehr:** Der Bruch rechnet mit dem Ort in Ruhe, den die Muster der Materialien schon führen.
 
+## Figur im Schatten
+
+Wie eine Figur im Schatten steht (FA-E-96), Einträge siehe [Vertrag](vertrag/figur-im-schatten.md).
+
+- **Kopie statt Raster:** `src/materials/shade.ts` zeichnet die Figur nach allem Undurchsichtigen und liest dabei die Kopie des Bildes hinter ihr, dieselbe wie Glas (`behind.ts`). Sie schreibt weiter Tiefe. So sieht man nur ihre vorderste Fläche, ohne Punktraster und ohne Sortieren. Die Kopie entsteht auch mit abgeschalteter Brechung, solange jemand im Schatten ist (`shadow.shown`).
+- **Mischen im Shader:** Das Material gilt als durchsichtig, mischt aber nicht (`NoBlending`). Sonst bliebe im Hauptpass die Normale der Fläche dahinter stehen, bei der Tiefe der Figur, und die Verdeckung rechnete falsch.
+- **Deckung:** 0,8 in der Fläche (`COVER`), am Rand weniger. Vor hellem Grund bleibt etwas vom Hintergrund stehen, sonst wäre sie ein Loch im Bild.
+- **Zwillinge:** Beim Aufbau des Raums hängt an jedem Netz ein ausgeblendeter Zwilling mit der Fassung (`-schatten`), an Stoff, Haar und Leder dazu der Ruß (`-russ`). An ihnen findet das Aufwärmen die Programme. Der Beginn tauscht nur noch Materialien. Wer in keinem Raum einen Eintrag hat, bekommt keine.
+- **Ihr Glas zuletzt:** Glas schreibt keine Tiefe, Tusche und Ruß übermalten es. Solange sie verborgen ist, kommt es deshalb nach beiden (`renderOrder`). Was es bricht, liest es aus der Kopie ohne ihren Körper: Im Glas sieht man den Raum hinter ihr.
+- **Fronten:** Stand und Dauer rechnet `shadeState.ts`, ohne Shader. Alle Muster hängen an der Figur in Bindehaltung und wandern beim Gehen nicht.
+- **Splitter:** Endet es aus Angst, löst `src/features/effects/shards.ts` bis zu 90 der Flocken, die auch beim Auflösen fallen (`crumbs.ts`), dunkel und größer. Es gibt sie nur in Räumen mit einem Eintrag `fear`, sie entstehen mit dem Raum und sind vorgewärmt. Die Plätze liegen gleichmäßig auf den Netzen, die zu sehen sind. `?effects=shade` zeigt nur sie.
+
 ## In der Demo
 
 | Stelle | Auslöser | Was passiert |
@@ -148,6 +160,8 @@ Eine Front läuft über eine Figur oder ein Modell: Der Stoff wird stumpf, reiß
 `npm run e2e:wandel` (dazu `-- --backend webgl`, `-- --quality mittel`) verwandelt den Putto und zurück: kein neues Programm, Stand 0 wie vorher, und sechs Bilder nach dem Durchgang der Kante steht das Bild, auch bei fahrender Kamera. Ein Zuspätkommen um ein einziges Bild macht den Test rot.
 
 `npm run e2e:aufloesen` (dazu `-- --backend webgl`, `-- --quality mittel`) löst den Brunnen mit dem Putto auf. Den Eintrag dazu bekommt nur die Seite des Tests, im Foyer steht keiner. Geprüft: Stand 0 sieht aus wie ohne Eintrag, bei 0,4 fehlt das Modell oben und steht unten noch, der Lauf vom Flag bis zum Verschwinden baut kein Programm, zehn Bilder nach der Front steht kein Abbild des alten Stoffs mehr, und mit gesetztem Flag geladen wird das Modell nie gezeichnet.
+
+`npm run e2e:schatten` (dazu `-- --backend webgl`, `-- --quality mittel`) verbirgt die Spielfigur im Foyer und zeigt sie durch Licht wieder, auch hier steht der Eintrag nur im Test. Geprüft: Ihre Netze tragen dabei die Tusche und danach nicht mehr, und in beiden Läufen entsteht kein Programm.
 
 `npm run e2e:nachziehen` schaltet im Maschinenraum die Maschine an und aus und lässt einen Blitz aufleuchten: Kurz danach darf kaum mehr vom alten Bild stehen als beim unveränderten `@pmndrs/upscaler`, und im Stand muss das Bild schärfer sein als seines. Wer ein Licht oder eine Farbe wechseln lässt, während die Kamera steht, braucht dafür keine Maske, siehe [Bildkette](bildkette.md).
 
