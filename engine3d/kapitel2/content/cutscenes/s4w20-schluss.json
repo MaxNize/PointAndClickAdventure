@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "s4w20-schluss",
+  "steps": [
+    { "type": "wait", "ms": 6500 },
+    { "type": "endGame" }
+  ]
+}

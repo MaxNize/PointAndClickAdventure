@@ -78,5 +78,6 @@ Die Halle bekommt dort weder eigene Lampen noch gebackenes Licht. Kapitel 3 scha
 | `runde` | solange die Runde des Hausmeisters läuft: Hahn, Eimer, Büste und Kellertür zugleich |
 | `vor-der-statue` | erster Besuch, an Statue und Flugblatt |
 | `treffpunkt` | in der Nacht an der Statue |
+| `gespraech-r09-…` | nachts mit Fides: er allein vor dem Mondlicht der Nische, bei der Auswahl beide von oben. Das Flugblatt liegt hinter keinem Kopf |
 
 Die nahen Ansichten schließen sich über ihre Bedingungen aus. Tests prüfen, dass alle genannten Dinge frei im Bild liegen.

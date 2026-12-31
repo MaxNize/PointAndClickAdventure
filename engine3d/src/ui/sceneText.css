@@ -15,3 +15,8 @@
 .scene-text[data-single] .scene-text__first { font-size: max(22px, calc(2.5 * var(--vw))); padding-left: 0.12em; letter-spacing: 0.12em; }
 .scene-text__below { position: absolute; left: 0; right: 0; top: calc(74.5% + 0.55em); font-size: max(17px, calc(1.75 * var(--vw))); letter-spacing: 0.08em; line-height: 1.35; }
 .scene-text__below p:first-child { line-height: normal; }
+/* Zitat im Schwarz (Vorspann): ohne Linie und mit mindestens fünf Zeilen. Die Verse stehen gleich groß in der Bildmitte, die letzte Zeile ist die Quelle. */
+.scene-text[data-plain]:has(.scene-text__below p:nth-child(4)) { display: flex; flex-direction: column; justify-content: center; }
+.scene-text[data-plain]:has(.scene-text__below p:nth-child(4)) p { position: static; padding: 0; font-size: max(20px, calc(2.2 * var(--vw))); letter-spacing: 0.06em; line-height: 1.7; }
+.scene-text[data-plain]:has(.scene-text__below p:nth-child(4)) .scene-text__below { position: static; font-size: inherit; letter-spacing: normal; }
+.scene-text[data-plain]:has(.scene-text__below p:nth-child(4)) .scene-text__below p:last-child { margin-top: 1.6em; font-size: max(16px, calc(1.5 * var(--vw))); font-style: italic; color: #d9c3a0; }
