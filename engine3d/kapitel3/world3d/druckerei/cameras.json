@@ -4,7 +4,7 @@
     "tuerseite": {
       "position": [3.6, 1.9, 9.9],
       "target": [3.6, 1.25, 0.8],
-      "fov": 40,
+      "fov": 42,
       "near": {
         "when": {
           "all": [
