@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "passages": {
-    "halle": { "how": "schnitt" },
-    "krankenfluegel": { "how": "schnitt" },
-    "buero": { "how": "schnitt" }
+    "halle": { "how": "blende", "ms": 900 },
+    "krankenfluegel": { "how": "blende", "ms": 900 },
+    "buero": { "how": "blende", "ms": 900 }
   }
 }
