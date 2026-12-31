@@ -123,7 +123,7 @@
         "m6": { "when": { "says": "cognitio-gutta-professor", "nth": 6 } },
         "m9": { "when": { "flag": "k3.platz.c" } },
         "m10": { "when": { "says": "assentior-atramentum", "nth": 2 } },
-        "m11": { "when": { "flag": "k3.platz.d" } }
+        "m11": { "when": { "flag": "k3.platz.d" } }, "staub": { "when": { "flag": "k3.platz.b" } }, "ruht": { "mark": "staub", "after": 4.6 }, "ruht2": { "mark": "m11", "after": 5.6 }
       },
       "shots": [
         {
@@ -203,7 +203,7 @@
     "s6w5-b-still": {
       "on": "cutscene",
       "ui": false,
-      "marks": { "m0": 0, "m1": { "when": { "flag": "k3.platz.f" } }, "m2": { "mark": "m1", "after": 10 } },
+      "marks": { "m0": 0, "m1": { "when": { "flag": "k3.platz.f" } }, "m2": { "mark": "m1", "after": 10 }, "ruht": { "mark": "m1", "after": 5.6 } },
       "shots": [
         { "sec": 2.8, "path": [{ "t": 0, "position": [3.96, 1.45, 7.75], "target": [3.96, 1.45, 5], "fov": 26 }] },
         { "mark": "m1", "how": "schnitt", "path": "nah" },

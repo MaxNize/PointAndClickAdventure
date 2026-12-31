@@ -113,3 +113,15 @@ test("FA-E-91: Bricht der Aufbau am Zwischenhalt ab, bleibt kein Zwilling an der
   steps.return(undefined as never);
   assert.ok(shape().length === before.length && shape().every((v, i) => v === before[i]));
 });
+
+test("FA-E-91: Was lose in der Hand liegt, ist mit dem Beginn weg und nach dem Zurücksetzen wieder da", () => {
+  const { root } = body(), library = createLibrary(), prop = new Mesh(new BoxGeometry(0.02, 0.02, 0.02), new MeshBasicNodeMaterial({ name: "mat:messing" }));
+  prop.name = "prop_r"; root.getObjectByName("hand_r")!.add(prop); library.apply(root);
+  const wear = finish(dressActor(root, MANN, STAUB, { material: (name) => library.dissolving(name), prepare() {} })), size = () => prop.scale.x;
+  wear.show(at(0));
+  assert.equal(size(), 1);
+  wear.show(at(0.01));
+  assert.ok(size() < 0.001);
+  wear.rest();
+  assert.equal(size(), 1);
+});

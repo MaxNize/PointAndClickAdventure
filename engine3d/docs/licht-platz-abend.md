@@ -73,7 +73,7 @@ Kamera und Wege der Sequenzen `s6w5-*` stehen in `szenen.json`, Sätze, Pausen u
 
 ## Klang
 
-`sounds.json`, nur vorhandene Bausteine, keine Musik: der Nachtwind immer, `boden-stein` für Schritte und `glut-summt` für den Stein. In der Erinnerung summt er so laut wie in Kapitel 1, sein Rest halb so laut, ohne Ort und gleichmäßig. In Zustand b verstummt er, der Wind bleibt.
+`sounds.json`, nur vorhandene Bausteine, keine `musik-…`: der Nachtwind immer, `boden-stein` für Schritte und `glut-summt` für den Stein. In der Erinnerung summt er so laut wie in Kapitel 1, sein Rest halb so laut, ohne Ort und gleichmäßig. In Zustand a und b verstummt er. Der Wind setzt mit `k3.platz.a5` und `k3.platz.f` aus und kommt am Morgen leiser wieder. `staub-…` und `ruht-…` hängen an Marken in `szenen.json` und klingen deshalb nur in ihrer Sequenz, nie nach dem Laden. `s6w5-a-schluss` heißt wie seine Sequenz und bestimmt ihre Länge.
 
 ## Kameras
 

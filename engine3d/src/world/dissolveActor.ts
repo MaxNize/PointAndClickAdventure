@@ -102,6 +102,13 @@ function withoutFront(meshes: readonly Mesh[]): ActorWear {
   return { show, rest, undo: rest };
 }
 
+/** Was lose in der Hand liegt (`prop_r`), zerfällt nicht mit: Es ist weg, sobald es losgeht, samt Verschluss und Inhalt. Sonst hinge es noch da, wenn die Hand schon fehlt. */
+function handEmptier(root: Object3D): (empty: boolean) => void {
+  const prop = root.getObjectByName("prop_r"), own = prop?.scale.clone();
+  let empty = false;
+  return (now) => { if (!prop || now === empty) return; empty = now; if (now) prop.scale.setScalar(1e-4); else prop.scale.copy(own!); };
+}
+
 /** Nach allem aufrufen, was der Figur noch Netze oder Materialien gibt. Ein Graukasten hat keins der Bibliothek und verschwindet am Ende ohne Effekt. */
 export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuff | undefined, { material, prepare }: Surfaces): Generator<string, ActorWear> {
   const { own, other } = meshesOf(root), missing = (what: string) => { console.warn(`dissolve.${what}: „${def.actor}“ verschwindet ohne Effekt`); return withoutFront([...own, ...other]); };
@@ -118,10 +125,11 @@ export function* dressActor(root: Object3D, def: DissolveDef, look: DissolveStuf
   const made = runOver(root, def, look, parts, bones);
   if (!made) { drop(); return missing("origin-missing"); }
   const { run, arms } = made, undos = parts.map(({ mesh, toRest, arm }) => { mesh.userData = readingFrom(source.get(mesh) ?? source.get(mesh.parent!)!); prepare(mesh); return markDissolve(mesh, run, toRest, arm && arms); });
-  const stiff = other.map((mesh) => stiffIn(root, mesh, run)), hide = createHiding();
+  const stiff = other.map((mesh) => stiffIn(root, mesh, run)), hide = createHiding(), emptyHand = handEmptier(root);
   const show = ({ level, fade, settled }: Shown) => {
     const on = level > 0 || fade < 1;
     Object.assign(run, { level, fade, settled });
+    emptyHand(on);
     for (const { mesh, twin } of twins) { hide(mesh, on); twin.visible = on && level < 1; }
     for (const { mesh, until } of stiff) hide(mesh, level > 0 && (level >= 1 || level >= until));
     for (const { mesh } of parts) showGone(mesh);
