@@ -1,0 +1,66 @@
+{
+  "id": "iuvare-sal-professor-alchemie",
+  "name": "Iuvare Sal",
+  "rolle": "Professor für Alchemie",
+  "gruppe": "Lehrkräfte",
+  "leuchtfarbe": "#d6f5ea",
+  "startclip": "idle",
+  "geste": {
+    "clip": "daumen-hoch",
+    "text": "Der coole Professor: „Kriegen wir hin.“"
+  },
+  "gang": "Schlendernd, eine Hand in der Tasche, immer etwas zu spät",
+  "clips": {
+    "idle": {
+      "sekunden": 6.0
+    },
+    "talk": {
+      "sekunden": 3.0
+    },
+    "walk": {
+      "sekunden": 1.24,
+      "stride": 1.2208,
+      "steps": [
+        {
+          "t": 0,
+          "foot": "l"
+        },
+        {
+          "t": 0.62,
+          "foot": "r"
+        }
+      ]
+    },
+    "winken": {
+      "sekunden": 2.8
+    },
+    "reach": {
+      "sekunden": 0.7,
+      "hold": [
+        0.28,
+        0.42
+      ]
+    },
+    "daumen-hoch": {
+      "sekunden": 2.6
+    }
+  },
+  "leere": 0,
+  "goldstatue": false,
+  "homunkulus": false,
+  "lichtquelle": [
+    {
+      "farbe": "#d6f5ea",
+      "gelenk": "hips",
+      "ort": [
+        -0.0788,
+        -0.0074,
+        0.08039
+      ],
+      "gross": 0.17,
+      "vor": 0.07,
+      "still": 1
+    }
+  ],
+  "haarlinie": "#2d241f"
+}
