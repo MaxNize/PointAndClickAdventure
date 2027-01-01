@@ -13,7 +13,7 @@ Fassung: _wird nach der Abstimmung eingetragen_
 | BenedictGlatz | Benedict Glatz | 30.12.2026|
 | Mahmo47 | | |
 | mainduff | | |
-| DarthCrash | | |
+| DarthCrash | Dimitrios Tsigaropoulos | 01.01.2027 |
 | CreativeName06 | | |
 
 So geht es: Datei im Branch des Pull Requests auf GitHub öffnen, Stift-Symbol, **nur die eigene Zeile** ausfüllen, „Commit changes“ direkt in denselben Branch. Kein Agent macht das für dich.
